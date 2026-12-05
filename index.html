@@ -556,6 +556,7 @@ body:not(.nofuri) .td-d{line-height:1.95}
 #gachaActions button b{font-size:12px}
 #gachaActions button.wide{grid-column:1 / -1}
 
+.flyItem{position:fixed;z-index:240;font-size:30px;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .td-empty{text-align:center;color:var(--muted);font-weight:800;font-size:13px;padding:18px 0}
 /* ===== v19: KO演出を約4秒見せる（背景だけフラッシュ） ===== */
 .koOverlay{animation:koFadeIn .16s ease-out;background:radial-gradient(circle,rgba(255,255,255,.94),rgba(255,255,255,.15) 62%)}
@@ -1590,6 +1591,47 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     scrollQuizTop();
   }
 
+  function updHpBar(){
+    const hp2 = Math.max(0, sState.maxHp - sState.dmg);
+    const fill = document.getElementById("hpFill"), txt = document.getElementById("hpText");
+    if(fill) fill.style.width = Math.round(hp2 / sState.maxHp * 100) + "%";
+    if(txt) txt.textContent = "HP " + hp2 + "/" + sState.maxHp;
+    return hp2;
+  }
+  function hitFx(label){
+    const battle = document.querySelector(".battle");
+    if(battle){ battle.classList.remove("hit"); void battle.offsetWidth; battle.classList.add("hit"); setTimeout(function(){ battle.classList.remove("hit"); }, 520); }
+    const fd = document.getElementById("floatDmg");
+    if(fd){ fd.textContent = label; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
+    sfxHit();
+  }
+  /* アイテムが敵に向かって飛んでいく演出（約0.45秒） */
+  function flyItem(emoji, fromEl, cb){
+    const enemy = document.querySelector(".battle .me");
+    if(!fromEl || !enemy || typeof fromEl.getBoundingClientRect !== "function"){ if(cb) cb(); return; }
+    const a = fromEl.getBoundingClientRect(), b = enemy.getBoundingClientRect();
+    const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2;
+    const x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+    const dx = x1 - x0, dy = y1 - y0;
+    const peak = Math.min(-70, dy - 90);
+    const el = document.createElement("div");
+    el.className = "flyItem";
+    el.textContent = emoji;
+    el.style.left = x0 + "px";
+    el.style.top = y0 + "px";
+    document.body.appendChild(el);
+    let done = false;
+    function finish(){ if(done) return; done = true; el.remove(); if(cb) cb(); }
+    try{
+      const anim = el.animate([
+        { transform: "translate(-50%,-50%) scale(.85) rotate(0deg)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + (dx * 0.5) + "px), calc(-50% + " + (dy * 0.5 + peak) + "px)) scale(1.25) rotate(180deg)", offset: 0.55, opacity: 1 },
+        { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(.7) rotate(360deg)", opacity: 0.95 }
+      ], { duration: 450, easing: "cubic-bezier(.3,.1,.45,1)", fill: "forwards" });
+      anim.onfinish = finish;
+    }catch(e){ finish(); return; }
+    setTimeout(finish, 700);
+  }
   function bindItems(q){
     const bar = document.getElementById("itembar");
     if(!bar) return;
@@ -1597,59 +1639,67 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       b.onclick = function(){
         const id = b.dataset.use;
         if(itemCount(id) <= 0) return;
-        /* すべてのアイテムは、まず確認してから使う */
+        const emoji = b.querySelector(".ie") ? b.querySelector(".ie").textContent : "✨";
+        function refreshBtn(){
+          b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
+          b.disabled = itemCount(id) <= 0;
+        }
+        function consume(){ G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI(); refreshBtn(); }
+
         if(id === "n15"){
           if(!confirm("『ロットアウト』を使用しますか？\nこのステージを強制突破できます！")) return;
           if(!confirm("本当に使用しますか？\nクイズせずに突破しますよ？")) return;
           if(!confirm("マジで？")) return;
-          G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
-          b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
-          b.disabled = itemCount(id) <= 0;
-          sState.dmg = sState.maxHp; sState.forced = true;
-          showKO("💥 ロットアウト発動！強制突破！！", 5000);
-          setTimeout(renderStageResult, 900);
+          consume();
+          flyItem(emoji, b, function(){
+            hitFx("💥 強制突破！");
+            enemySay("んな、バカな…！");
+            showKO("💥 ロットアウト発動！強制突破！！", 5000);
+            setTimeout(function(){ sState.dmg = sState.maxHp; sState.forced = true; renderStageResult(); }, 700);
+          });
           return;
         }
+
         if(id === "i01"){
           if(sState.dmg >= sState.maxHp) return;
           if(!confirm("『パージ弾』を使用しますか？\n敵に30ダメージを与えます。（残り" + itemCount(id) + "個）")) return;
-          G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
-          sState.dmg = Math.min(sState.maxHp, sState.dmg + 30);
-          const hp2 = Math.max(0, sState.maxHp - sState.dmg);
-          const fill = document.getElementById("hpFill"), txt = document.getElementById("hpText");
-          if(fill) fill.style.width = Math.round(hp2 / sState.maxHp * 100) + "%";
-          if(txt) txt.textContent = "HP " + hp2 + "/" + sState.maxHp;
-          enemySay("ぐはっ…パージ弾だと…！");
-          const fd = document.getElementById("floatDmg");
-          if(fd){ fd.textContent = "🧪 -30"; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
-          b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
-          b.disabled = itemCount(id) <= 0;
-          if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 5000); setTimeout(renderStageResult, 900); }
+          consume();
+          flyItem(emoji, b, function(){
+            sState.dmg = Math.min(sState.maxHp, sState.dmg + 30);
+            const hp2 = updHpBar();
+            hitFx("🧪 -30");
+            enemySay(hp2 <= 0 ? "ぐわああ…やられた…！" : "ぐはっ…パージ弾だと…！");
+            if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 5000); setTimeout(renderStageResult, 900); }
+          });
           return;
         }
+
         if(id === "i02"){
           if(!confirm("『型締ブースト』を使用しますか？\n次の正解ダメージが+15されます。（残り" + itemCount(id) + "個）")) return;
-          G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
-          sState.boost = (sState.boost || 0) + 15;
-          enemySay("型締ブースト…だが、まだだ！");
-          b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
-          b.disabled = itemCount(id) <= 0;
+          consume();
+          flyItem(emoji, b, function(){
+            sState.boost = (sState.boost || 0) + 15;
+            hitFx("🔧 ブースト!");
+            enemySay("型締ブースト…だが、まだだ！");
+          });
           return;
         }
+
         if(id === "i03"){
           if(sState.usedHint) return;
           if(!confirm("『万能ヒント』を使用しますか？\nこの問題のヒント（NG例）を開きます。（残り" + itemCount(id) + "個）")) return;
-          G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
-          sState.usedHint = true;
-          b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
-          b.disabled = true;
-          const card = document.getElementById("qcard");
-          const box = document.createElement("div");
-          box.className = "hintbox";
-          box.innerHTML = '<b>💡 万能ヒント（NG例から考えよう）</b><br>' + nl2br(q.ng);
-          const ch = card.querySelector(".choices");
-          card.insertBefore(box, ch);
-          enemySay("ヒントなんて、やめておけよ！");
+          consume();
+          flyItem(emoji, b, function(){
+            sState.usedHint = true;
+            b.disabled = true;
+            const card = document.getElementById("qcard");
+            const box = document.createElement("div");
+            box.className = "hintbox";
+            box.innerHTML = '<b>💡 万能ヒント（NG例から考えよう）</b><br>' + nl2br(q.ng);
+            const ch = card.querySelector(".choices");
+            card.insertBefore(box, ch);
+            enemySay("ヒントなんて、やめておけよ！");
+          });
           return;
         }
       };
