@@ -2,7 +2,7 @@
  *  - アプリ画面をキャッシュしてオフラインでも開ける
  *  - Web Push を受けてポップアップ通知を出す
  */
-const CACHE = "molding-quiz-v5";
+const CACHE = "molding-quiz-v6";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=2", "./icon-512.png?v=2", "./apple-touch-icon.png?v=2"];
 
 self.addEventListener("install", (e) => {

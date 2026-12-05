@@ -393,6 +393,12 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     document.getElementById("tab-today").setAttribute("aria-selected", which === "today" ? "true" : "false");
     document.getElementById("tab-stage").setAttribute("aria-selected", which === "stage" ? "true" : "false");
   }
+  /* 問題が切り替わったら、問題文が見えるよう画面の一番上へ戻す */
+  function scrollQuizTop(){
+    document.documentElement.scrollTop = 0;
+    if(document.body) document.body.scrollTop = 0;
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch(e){ window.scrollTo(0, 0); }
+  }
   let toastTimer = null;
   function toast(text){
     const t = document.getElementById("toast");
@@ -456,6 +462,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + (k < tState.i ? "done" : "") + '"></i>'; }
     view.innerHTML = '<div class="dots">' + dots + '</div><div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>';
     bindChoices(q, function(correct){ tState.answered = true; if(correct) tState.score++; record(q, correct); paintAnswer(q, correct); });
+    scrollQuizTop();
   }
   function finishToday(){
     tState.done = true;
@@ -471,6 +478,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
       '<button class="btn ghost" id="again">もう一度見る</button></div>';
     document.getElementById("go-stage").onclick = openStageList;
     document.getElementById("again").onclick = function(){ tState = {qs:tState.qs, i:0, score:0, answered:false, done:false}; renderToday(); };
+    scrollQuizTop();
   }
 
   /* ---------- 問題カード ---------- */
@@ -581,6 +589,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
       '<button class="btn ghost" id="back">ステージ一覧へ</button>';
     bindChoices(q, function(correct){ record(q, correct); paintAnswer(q, correct); });
     document.getElementById("back").onclick = openStageList;
+    scrollQuizTop();
   }
   function renderStageResult(){
     const st = sState.st, pct = rate(st), cleared = isClear(st);
@@ -593,6 +602,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
       '<button class="btn ghost" id="to-list">ステージ一覧へ</button></div>';
     document.getElementById("again-stage").onclick = function(){ startStage(st.id); };
     document.getElementById("to-list").onclick = openStageList;
+    scrollQuizTop();
   }
 
 /* ---------- スマホ通知（Web Push・登録不要） ---------- */
