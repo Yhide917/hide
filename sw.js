@@ -1,8 +1,9 @@
 /* 成形知識クイズ PWA Service Worker
  *  - アプリ画面をキャッシュしてオフラインでも開ける
  *  - Web Push を受けてポップアップ通知を出す
+ *  - 画面本体は常にネットワークから取り直す（古い画面を掴んだままにしない）
  */
-const CACHE = "molding-quiz-v6";
+const CACHE = "molding-quiz-v7";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=2", "./icon-512.png?v=2", "./apple-touch-icon.png?v=2"];
 
 self.addEventListener("install", (e) => {
@@ -24,18 +25,38 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  /* 画面本体は network-only。GitHub Pages の HTTP キャッシュも使わない */
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put("./index.html", copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() =>
+          caches.match("./index.html").then((hit) => hit || caches.match("./"))
+        )
     );
     return;
   }
+
+  /* 設定・データ系（sw.js / manifest / quiz.json など）は network-first */
+  if (url.pathname.endsWith("/sw.js") || /\.(?:json|webmanifest)$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req, { cache: "no-store" })
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  /* 画像・アイコンなどは cache-first（速さ優先） */
   e.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
