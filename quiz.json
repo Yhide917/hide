@@ -2351,7 +2351,7 @@
   "merit": "<ruby>基準<rt>きじゅん</rt></ruby>を<ruby>数字<rt>すうじ</rt></ruby>で知っておけば、「まだ使える」の勘に頼らず、<ruby>交換<rt>こうかん</rt></ruby>の判断をはっきり決められる。",
   "demerit": "切れを<ruby>見落とし<rt>みおとし</rt></ruby>たまま使うと、<ruby>吊<rt>つ</rt></ruby>っている<ruby>途中<rt>とちゅう</rt></ruby>でワイヤが切れ、<ruby>荷<rt>に</rt></ruby>が落ちる。",
   "field": "ワイヤは<ruby>全長<rt>ぜんちょう</rt></ruby>を手でなで、<ruby>素線<rt>そせん</rt></ruby>の飛び出しを探す。1よりの中の切れ数を数え、10%に近ければ<ruby>交換<rt>こうかん</rt></ruby>する。",
-  "ng": "「まだ数本だから」と、<ruby>素線<rt>そせん</rt></ruby>が10本以上切れたワイヤを次の<ruby>金型<rt>かながた</rt></ruby>吊りに使う。",
+  "ng": "「まだ数本だから」と、<ruby>素線<rt>そせん</rt></ruby>が10本以上切れたワイヤを次の<ruby>金型<rt>かながた</rt></ruby><ruby>吊<rt>つ</rt></ruby>りに使う。",
   "hot": true
  },
  {
@@ -2370,8 +2370,8 @@
   "why": "クレーン<ruby>等安全規則<rt>とうあんぜんきそく</rt></ruby>で、フックの口の開きが<ruby>製造<rt>せいぞう</rt></ruby>されたときの10%を超えて広がったものは<ruby>使用<rt>しよう</rt></ruby>してはならない。口が開くのは、<ruby>定格<rt>ていかく</rt></ruby>以上の<ruby>力<rt>ちから</rt></ruby>がかかった<ruby>証拠<rt>しょうこ</rt></ruby>で、そのまま使うと折れて<ruby>荷<rt>に</rt></ruby>が落ちる。",
   "merit": "<ruby>口開き<rt>くちあき</rt></ruby>を測っておけば、フックの<ruby>劣化<rt>れっか</rt></ruby>を<ruby>数字<rt>すうじ</rt></ruby>で判断でき、<ruby>交換<rt>こうかん</rt></ruby>の<ruby>時期<rt>じき</rt></ruby>を<ruby>間違え<rt>まちがえ</rt></ruby>ない。",
   "demerit": "口が開いたフックを使うと、<ruby>玉掛け<rt>たまがけ</rt></ruby>ワイヤが外れやすくなり、<ruby>荷<rt>に</rt></ruby>が落ちる。<ruby>強度<rt>きょうど</rt></ruby>も落ちている。",
-  "field": "ノギスで<ruby>口開き<rt>くちあき</rt></ruby>を測り、<ruby>製造時<rt>せいぞうじ</rt></ruby>の<ruby>寸法<rt>すんぽう</rt></ruby>と比べる。外れ止めのバネが効くかも一緒に見る。",
-  "ng": "口が広がってワイヤが外れやすいのに、外れ止めで止まるからと使い続ける。"
+  "field": "ノギスで<ruby>口開き<rt>くちあき</rt></ruby>を測り、<ruby>製造時<rt>せいぞうじ</rt></ruby>の<ruby>寸法<rt>すんぽう</rt></ruby>と比べる。<ruby>外れ止め<rt>はずれどめ</rt></ruby>のバネが効くかも一緒に見る。",
+  "ng": "口が広がってワイヤが外れやすいのに、<ruby>外れ止め<rt>はずれどめ</rt></ruby>で止まるからと使い続ける。"
  },
  {
   "id": "exam-12",
@@ -2444,9 +2444,9 @@
    "<ruby>停電<rt>ていでん</rt></ruby>のときに、自動で<ruby>発電<rt>はつでん</rt></ruby>して動かすのだ"
   ],
   "a": 0,
-  "why": "インターロックは、<ruby>条件<rt>じょうけん</rt></ruby>がそろわないと<ruby>危険<rt>きけん</rt></ruby>な<ruby>動作<rt>どうさ</rt></ruby>をさせない<ruby>仕組み<rt>しくみ</rt></ruby>。たとえば、<ruby>運転室<rt>うんてんしつ</rt></ruby>のドアが開いていたら<ruby>走行<rt>そうこう</rt></ruby>できなくする、押しボタンを離したら止まる、など。<ruby>故障<rt>こしょう</rt></ruby>したときに<ruby>安全<rt>あんぜん</rt></ruby>側へ倒れる（フェイルセーフ）のが基本。",
+  "why": "インターロックは、<ruby>条件<rt>じょうけん</rt></ruby>がそろわないと<ruby>危険<rt>きけん</rt></ruby>な<ruby>動作<rt>どうさ</rt></ruby>をさせない<ruby>仕組み<rt>しくみ</rt></ruby>。たとえば、<ruby>運転室<rt>うんてんしつ</rt></ruby>のドアが開いていたら<ruby>走行<rt>そうこう</rt></ruby>できなくする、<ruby>押しボタン<rt>おしぼたん</rt></ruby>を離したら止まる、など。<ruby>故障<rt>こしょう</rt></ruby>したときに<ruby>安全<rt>あんぜん</rt></ruby>側へ倒れる（フェイルセーフ）のが基本。",
   "merit": "うっかり<ruby>操作<rt>そうさ</rt></ruby>しても、<ruby>危険<rt>きけん</rt></ruby>な<ruby>動作<rt>どうさ</rt></ruby>に進まないので、<ruby>挟まれ<rt>はさまれ</rt></ruby>や<ruby>巻き込まれ<rt>まきこまれ</rt></ruby>の<ruby>事故<rt>じこ</rt></ruby>を防げる。",
-  "demerit": "インターロックを外して使うと、ドアが開いたまま動いたり、押しボタンを離しても止まらなくなる。",
+  "demerit": "インターロックを外して使うと、ドアが開いたまま動いたり、<ruby>押しボタン<rt>おしぼたん</rt></ruby>を離しても止まらなくなる。",
   "field": "インターロックが働くかは、<ruby>始業前<rt>しぎょうまえ</rt></ruby>にわざと<ruby>条件<rt>じょうけん</rt></ruby>を外して、動かないことを確かめる。",
   "ng": "「<ruby>作業<rt>さぎょう</rt></ruby>が遅くなる」とドアのインターロックを<ruby>短絡<rt>たんらく</rt></ruby>して、開けたまま<ruby>走行<rt>そうこう</rt></ruby>する。"
  },
@@ -2738,7 +2738,7 @@
   "why": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が低い<ruby>荷<rt>に</rt></ruby>は、少し傾いても<ruby>重心<rt>じゅうしん</rt></ruby>が元の<ruby>位置<rt>いち</rt></ruby>に戻ろうとするので<ruby>安定<rt>あんてい</rt></ruby>する。<ruby>重心<rt>じゅうしん</rt></ruby>が高い<ruby>荷<rt>に</rt></ruby>は、少しの<ruby>揺れ<rt>ゆれ</rt></ruby>で大きく傾き、<ruby>振れ<rt>ふれ</rt></ruby>が収まりにくい。ワイヤを短くすると<ruby>振れ幅<rt>ふれはば</rt></ruby>は小さくなるが、<ruby>重心<rt>じゅうしん</rt></ruby>の高さそのものは変わらない。",
   "merit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>の低い<ruby>吊り方<rt>つりかた</rt></ruby>を選ぶと、<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>の<ruby>停止<rt>ていし</rt></ruby>や<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>の切り返しでも<ruby>荷<rt>に</rt></ruby>が<ruby>振れ<rt>ふれ</rt></ruby>にくく、<ruby>周囲<rt>しゅうい</rt></ruby>への<ruby>接触<rt>せっしょく</rt></ruby>を防げる。",
   "demerit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>を下げるために長いワイヤを使うと、今度は<ruby>振れ<rt>ふれ</rt></ruby>やすくなる。<ruby>吊<rt>つ</rt></ruby>り高さと<ruby>安定<rt>あんてい</rt></ruby>の両方を見る必要がある。",
-  "field": "重い物を下にして<ruby>吊<rt>つ</rt></ruby>る、長い物は縦に<ruby>吊<rt>つ</rt></ruby>るなどを選ぶ。<ruby>停止<rt>ていし</rt></ruby>時の荷<ruby>振れ<rt>ふれ</rt></ruby>は、<ruby>目標<rt>もくひょう</rt></ruby>の少し手前で<ruby>操作<rt>そうさ</rt></ruby>を止める追いノッチで抑える。",
+  "field": "重い物を下にして<ruby>吊<rt>つ</rt></ruby>る、長い物は縦に<ruby>吊<rt>つ</rt></ruby>るなどを選ぶ。<ruby>停止<rt>ていし</rt></ruby>時の<ruby>荷<rt>に</rt></ruby><ruby>振れ<rt>ふれ</rt></ruby>は、<ruby>目標<rt>もくひょう</rt></ruby>の少し手前で<ruby>操作<rt>そうさ</rt></ruby>を止める追いノッチで抑える。",
   "ng": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が上の<ruby>荷<rt>に</rt></ruby>を高い<ruby>位置<rt>いち</rt></ruby>で<ruby>素早く<rt>すばやく</rt></ruby>運び、<ruby>停止<rt>ていし</rt></ruby>のたびに大きく揺らす。"
  },
  {
@@ -2746,7 +2746,7 @@
   "category": "exam",
   "course": "exam",
   "difficulty": "学科",
-  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>の働きとして、正しいのは？",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>の<ruby>働き<rt>はたらき</rt></ruby>として、正しいのは？",
   "c": [
    "フックが<ruby>上限<rt>じょうげん</rt></ruby>に達したとき、<ruby>巻上げ<rt>まきあげ</rt></ruby><ruby>動力<rt>どうりょく</rt></ruby>を切りブレーキをかける",
    "<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>を超える<ruby>荷<rt>に</rt></ruby>を<ruby>吊<rt>つ</rt></ruby>ったとき、<ruby>巻上げ<rt>まきあげ</rt></ruby>を止める",
@@ -2784,7 +2784,7 @@
   "category": "exam",
   "course": "exam",
   "difficulty": "学科",
-  "q": "<span class=\"term-chip\" data-term=\"シャックル\">シャックル</span>の正しい使い方として、正しいのはどれ？",
+  "q": "<span class=\"term-chip\" data-term=\"シャックル\">シャックル</span>の正しい<ruby>使い方<rt>つかいかた</rt></ruby>として、正しいのはどれ？",
   "c": [
    "ピンは手で軽く締めるだけでよく、増し締めはしない",
    "ピンは<ruby>確実<rt>かくじつ</rt></ruby>にねじ込み、割ピンなどで抜け止めをする",
@@ -2792,7 +2792,7 @@
    "ピンが緩んでも、<ruby>荷<rt>に</rt></ruby>を<ruby>吊<rt>つ</rt></ruby>れば自然に締まってくる"
   ],
   "a": 1,
-  "why": "<span class=\"term-chip\" data-term=\"シャックル\"><ruby>シャックル<rt>しゃっくる</rt></ruby></span>は、ピンを最後まで<ruby>確実<rt>かくじつ</rt></ruby>にねじ込み、<span class=\"term-chip\" data-term=\"割ピン\">割ピン</span>やワイヤで抜け止めをする。ピンが緩んだまま<ruby>吊<rt>つ</rt></ruby>ると、<ruby>荷<rt>に</rt></ruby>の<ruby>振動<rt>しんどう</rt></ruby>で外れて<ruby>落下<rt>らっか</rt></ruby>する。また、シャックルは<ruby>本体<rt>ほんたい</rt></ruby>とピンを結ぶ<ruby>方向<rt>ほうこう</rt></ruby>（<ruby>上下<rt>じょうげ</rt></ruby>）に<ruby>荷重<rt>かじゅう</rt></ruby>をかけるもので、<ruby>横方向<rt>よこほうこう</rt></ruby>に引っ張る使い方は<ruby>強度<rt>きょうど</rt></ruby>が落ちる。",
+  "why": "<span class=\"term-chip\" data-term=\"シャックル\"><ruby>シャックル<rt>しゃっくる</rt></ruby></span>は、ピンを最後まで<ruby>確実<rt>かくじつ</rt></ruby>にねじ込み、<span class=\"term-chip\" data-term=\"割ピン\">割ピン</span>やワイヤで抜け止めをする。ピンが緩んだまま<ruby>吊<rt>つ</rt></ruby>ると、<ruby>荷<rt>に</rt></ruby>の<ruby>振動<rt>しんどう</rt></ruby>で外れて<ruby>落下<rt>らっか</rt></ruby>する。また、シャックルは<ruby>本体<rt>ほんたい</rt></ruby>とピンを結ぶ<ruby>方向<rt>ほうこう</rt></ruby>（<ruby>上下<rt>じょうげ</rt></ruby>）に<ruby>荷重<rt>かじゅう</rt></ruby>をかけるもので、<ruby>横方向<rt>よこほうこう</rt></ruby>に引っ張る<ruby>使い方<rt>つかいかた</rt></ruby>は<ruby>強度<rt>きょうど</rt></ruby>が落ちる。",
   "merit": "ピンを<ruby>確実<rt>かくじつ</rt></ruby>に締めて抜け止めすれば、<ruby>吊<rt>つ</rt></ruby>っている<ruby>途中<rt>とちゅう</rt></ruby>で外れる<ruby>事故<rt>じこ</rt></ruby>を防げる。<ruby>点検<rt>てんけん</rt></ruby>もしやすくなる。",
   "demerit": "増し締めや抜け止めの<ruby>手間<rt>てま</rt></ruby>がかかる。何度も使ううちに、ピンのねじや<span class=\"term-chip\" data-term=\"割ピン\"><ruby>割ピン<rt>わりぴん</rt></ruby></span>の<ruby>穴<rt>あな</rt></ruby>が<ruby>摩耗<rt>まもう</rt></ruby>する。",
   "field": "使う前に、ピンが最後まで入っているか、<span class=\"term-chip\" data-term=\"割ピン\"><ruby>割ピン<rt>わりぴん</rt></ruby></span>が付いているかを指で確かめる。横引きにならない<ruby>吊り方<rt>つりかた</rt></ruby>を選ぶ。",
@@ -2883,15 +2883,15 @@
   "c": [
    "フックの<ruby>塗装<rt>とそう</rt></ruby>の色と、<ruby>銘板<rt>めいばん</rt></ruby>の<ruby>文字<rt>もじ</rt></ruby>の大きさ",
    "フックの重さと、ワイヤロープの長さ",
-   "口の開き・<ruby>摩耗<rt>まもう</rt></ruby>・<ruby>亀裂<rt>きれつ</rt></ruby>と、外れ止めの<ruby>機能<rt>きのう</rt></ruby>",
+   "口の開き・<ruby>摩耗<rt>まもう</rt></ruby>・<ruby>亀裂<rt>きれつ</rt></ruby>と、<ruby>外れ止め<rt>はずれどめ</rt></ruby>の<ruby>機能<rt>きのう</rt></ruby>",
    "フックの<ruby>回転<rt>かいてん</rt></ruby>の速さと、ブレーキの音"
   ],
   "a": 2,
-  "why": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>は、口の開きが<ruby>製造時<rt>せいぞうじ</rt></ruby>の10%を超えていないか、<ruby>摩耗<rt>まもう</rt></ruby>や<ruby>亀裂<rt>きれつ</rt></ruby>がないか、外れ止めが正しく働くかを見る。口が開いたフックは、<ruby>荷<rt>に</rt></ruby>が外れやすくなっている。外れ止めが<ruby>変形<rt>へんけい</rt></ruby>したり、ばねが弱ったりしていないかも確かめる。",
+  "why": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>は、口の開きが<ruby>製造時<rt>せいぞうじ</rt></ruby>の10%を超えていないか、<ruby>摩耗<rt>まもう</rt></ruby>や<ruby>亀裂<rt>きれつ</rt></ruby>がないか、<ruby>外れ止め<rt>はずれどめ</rt></ruby>が正しく働くかを見る。口が開いたフックは、<ruby>荷<rt>に</rt></ruby>が外れやすくなっている。<ruby>外れ止め<rt>はずれどめ</rt></ruby>が<ruby>変形<rt>へんけい</rt></ruby>したり、ばねが弱ったりしていないかも確かめる。",
   "merit": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>を<ruby>点検<rt>てんけん</rt></ruby>すれば、<ruby>荷<rt>に</rt></ruby>が外れる<ruby>事故<rt>じこ</rt></ruby>の多くを防げる。<ruby>交換<rt>こうかん</rt></ruby>の<ruby>時期<rt>じき</rt></ruby>も早めに分かる。",
-  "demerit": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>は見た目が丈夫なので、<ruby>摩耗<rt>まもう</rt></ruby>や口の開きを<ruby>見落とし<rt>みおとし</rt></ruby>やすい。外れ止めは、動かしてみないと分からない。",
-  "field": "<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>で、外れ止めを指で動かし、ばねの効きを見る。口の開きはノギスで測り、<ruby>記録<rt>きろく</rt></ruby>に残す。",
-  "ng": "外れ止めが曲がって<ruby>荷<rt>に</rt></ruby>に当たらない<ruby>状態<rt>じょうたい</rt></ruby>なのに、そのまま使い続ける。"
+  "demerit": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>は見た目が丈夫なので、<ruby>摩耗<rt>まもう</rt></ruby>や口の開きを<ruby>見落とし<rt>みおとし</rt></ruby>やすい。<ruby>外れ止め<rt>はずれどめ</rt></ruby>は、動かしてみないと分からない。",
+  "field": "<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>で、<ruby>外れ止め<rt>はずれどめ</rt></ruby>を指で動かし、ばねの効きを見る。口の開きはノギスで測り、<ruby>記録<rt>きろく</rt></ruby>に残す。",
+  "ng": "<ruby>外れ止め<rt>はずれどめ</rt></ruby>が曲がって<ruby>荷<rt>に</rt></ruby>に当たらない<ruby>状態<rt>じょうたい</rt></ruby>なのに、そのまま使い続ける。"
  },
  {
   "id": "exam-39",
@@ -2955,7 +2955,7 @@
   "category": "exam",
   "course": "exam",
   "difficulty": "学科",
-  "q": "<span class=\"term-chip\" data-term=\"サーマルリレー\">サーマルリレー</span>（<ruby>熱動継電器<rt>ねつどうけいでんき</rt></ruby>）の働きとして、正しいのは？",
+  "q": "<span class=\"term-chip\" data-term=\"サーマルリレー\">サーマルリレー</span>（<ruby>熱動継電器<rt>ねつどうけいでんき</rt></ruby>）の<ruby>働き<rt>はたらき</rt></ruby>として、正しいのは？",
   "c": [
    "<ruby>電動機<rt>でんどうき</rt></ruby>が<ruby>過負荷<rt>かふか</rt></ruby>で<ruby>熱<rt>ねつ</rt></ruby>くなる前に、<ruby>回路<rt>かいろ</rt></ruby>を<ruby>遮断<rt>しゃだん</rt></ruby>する",
    "<ruby>電動機<rt>でんどうき</rt></ruby>の<ruby>回転数<rt>かいてんすう</rt></ruby>を、<ruby>負荷<rt>ふか</rt></ruby>に合わせて自動で変える",
@@ -2965,7 +2965,7 @@
   "a": 0,
   "why": "<span class=\"term-chip\" data-term=\"サーマルリレー\"><ruby>サーマルリレー<rt>さーまるりれー</rt></ruby></span>は、<ruby>電動機<rt>でんどうき</rt></ruby>に流れる<ruby>電流<rt>でんりゅう</rt></ruby>でバイメタルを温め、<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>が続くと<ruby>接点<rt>せってん</rt></ruby>を開いて<ruby>回路<rt>かいろ</rt></ruby>を<ruby>遮断<rt>しゃだん</rt></ruby>する。<ruby>電動機<rt>でんどうき</rt></ruby>が焼ける前に止めるための<ruby>保護装置<rt>ほごそうち</rt></ruby>。<ruby>回転数<rt>かいてんすう</rt></ruby>を変えるのはインバータ、<ruby>漏電<rt>ろうでん</rt></ruby>を逃がすのはアースや<span class=\"term-chip\" data-term=\"漏電遮断器\"><ruby>漏電遮断器<rt>ろうでんしゃだんき</rt></ruby></span>で、役割が違う。",
   "merit": "<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>で<ruby>電動機<rt>でんどうき</rt></ruby>を焼く前に止めてくれるので、<ruby>修理<rt>しゅうり</rt></ruby>の<ruby>費用<rt>ひよう</rt></ruby>と<ruby>停止時間<rt>ていしじかん</rt></ruby>を減らせる。<ruby>復帰<rt>ふっき</rt></ruby>すればまた使える。",
-  "demerit": "何度も<ruby>作動<rt>さどう</rt></ruby>するときは、無理な使い方や<ruby>機械<rt>きかい</rt></ruby>の<ruby>異常<rt>いじょう</rt></ruby>が原因。リセットを繰り返すと、原因を<ruby>見逃す<rt>みのがす</rt></ruby>。",
+  "demerit": "何度も<ruby>作動<rt>さどう</rt></ruby>するときは、無理な<ruby>使い方<rt>つかいかた</rt></ruby>や<ruby>機械<rt>きかい</rt></ruby>の<ruby>異常<rt>いじょう</rt></ruby>が原因。リセットを繰り返すと、原因を<ruby>見逃す<rt>みのがす</rt></ruby>。",
   "field": "<ruby>作動<rt>さどう</rt></ruby>したら、まず<ruby>荷<rt>に</rt></ruby>の重さ・ブレーキの引きずり・<ruby>欠相<rt>けっそう</rt></ruby>を確かめる。冷えてからリセットし、<ruby>再発<rt>さいはつ</rt></ruby>するなら原因を直す。",
   "ng": "<ruby>作動<rt>さどう</rt></ruby>するたびにリセットボタンを押し、原因を確かめずに使い続ける。"
  },
@@ -3257,7 +3257,7 @@
   ],
   "a": 2,
   "why": "<ruby>橋形<rt>きょうがた</rt></ruby><span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<ruby>脚部<rt>きゃくぶ</rt></ruby>には、<ruby>水平力<rt>すいへいりょく</rt></ruby>に耐える<span class=\"term-chip\" data-term=\"剛脚\"><ruby>剛脚<rt>ごうきゃく</rt></ruby></span>と、<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の<ruby>温度<rt>おんど</rt></ruby>による伸び縮みを逃がす<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>がある。<ruby>揺脚<rt>ようきゃく</rt></ruby>はガーダと<span class=\"term-chip\" data-term=\"ピンヒンジ\"><ruby>ピンヒンジ<rt>ぴんひんじ</rt></ruby></span>で<ruby>接合<rt>せつごう</rt></ruby>し、<ruby>前後<rt>ぜんご</rt></ruby>に<ruby>揺れ<rt>ゆれ</rt></ruby>て<ruby>伸縮<rt>しんしゅく</rt></ruby>を<ruby>吸収<rt>きゅうしゅう</rt></ruby>する。<ruby>剛脚<rt>ごうきゃく</rt></ruby>は<ruby>固定<rt>こてい</rt></ruby>に近い<ruby>構造<rt>こうぞう</rt></ruby>で、<ruby>水平力<rt>すいへいりょく</rt></ruby>を<ruby>支<rt>ささ</rt></ruby>える。なお、スパンはクレーンが<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>するレールの<ruby>中心<rt>ちゅうしん</rt></ruby>間の<ruby>水平<rt>すいへい</rt></ruby><ruby>距離<rt>きょり</rt></ruby>をいう。",
-  "merit": "<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>の働きを知ると、<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>時の<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の伸びや、脚のガタの意味が分かる。<ruby>異常<rt>いじょう</rt></ruby>な音の原因も追える。",
+  "merit": "<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>の<ruby>働き<rt>はたらき</rt></ruby>を知ると、<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>時の<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の伸びや、脚のガタの意味が分かる。<ruby>異常<rt>いじょう</rt></ruby>な音の原因も追える。",
   "demerit": "<span class=\"term-chip\" data-term=\"ピンヒンジ\"><ruby>ピンヒンジ<rt>ぴんひんじ</rt></ruby></span>は<ruby>摩耗<rt>まもう</rt></ruby>しやすく、<ruby>給油<rt>きゅうし</rt></ruby>を怠ると動きが渋る。ガタが大きくなると<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>が<ruby>不安定<rt>ふあんてい</rt></ruby>になる。",
   "field": "<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>のピンとブッシュに、<ruby>摩耗<rt>まもう</rt></ruby>・ガタ・<ruby>給油<rt>きゅうし</rt></ruby>切れがないかを見る。<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>時に脚が引きずる音がしたら<ruby>点検<rt>てんけん</rt></ruby>する。",
   "ng": "<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>のピンを<ruby>溶接<rt>ようせつ</rt></ruby>で<ruby>固定<rt>こてい</rt></ruby>し、<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の伸びを逃がせなくする。"
@@ -3499,7 +3499,7 @@
   "category": "exam",
   "course": "exam",
   "difficulty": "学科",
-  "q": "「ゼロノッチインターロック」の働きとして、正しいのは？",
+  "q": "「ゼロノッチインターロック」の<ruby>働き<rt>はたらき</rt></ruby>として、正しいのは？",
   "c": [
    "一般に、ハンドルを倒すと、自動でブレーキだけが緩む",
    "人によっては、<ruby>電源<rt>でんげん</rt></ruby>を切らずに、<ruby>制御器<rt>せいぎょき</rt></ruby>を<ruby>分解<rt>ぶんかい</rt></ruby>できるようにする",
@@ -3538,7 +3538,7 @@
   "category": "exam",
   "course": "exam",
   "difficulty": "学科",
-  "q": "「エンコーダー型<ruby>制御器<rt>せいぎょき</rt></ruby>」の説明として、正しいのは？",
+  "q": "「エンコーダー<ruby>型<rt>かた</rt></ruby><ruby>制御器<rt>せいぎょき</rt></ruby>」の説明として、正しいのは？",
   "c": [
    "ふつうは、ハンドルで<ruby>主回路<rt>しゅかいろ</rt></ruby>を<ruby>直接開閉<rt>ちょくせつかいへい</rt></ruby>する、最も<ruby>簡単<rt>かんたん</rt></ruby>な<ruby>制御器<rt>せいぎょき</rt></ruby>",
    "<ruby>機械的<rt>きかいてき</rt></ruby>なカムで、決まった<ruby>位置<rt>いち</rt></ruby>だけを<ruby>検出<rt>けんしゅつ</rt></ruby>する<ruby>制御器<rt>せいぎょき</rt></ruby>",
@@ -3546,7 +3546,7 @@
    "ハンドルの<ruby>位置<rt>いち</rt></ruby>を<ruby>連続的<rt>れんぞくてき</rt></ruby>に<ruby>検出<rt>けんしゅつ</rt></ruby>し、<ruby>間接<rt>かんせつ</rt></ruby><ruby>制御<rt>せいぎょ</rt></ruby>で<ruby>速度<rt>そくど</rt></ruby>を<ruby>指令<rt>しれい</rt></ruby>する"
   ],
   "a": 3,
-  "why": "エンコーダー型<ruby>制御器<rt>せいぎょき</rt></ruby>は、ハンドルの<ruby>回転<rt>かいてん</rt></ruby><ruby>角度<rt>かくど</rt></ruby>をエンコーダーで<ruby>連続的<rt>れんぞくてき</rt></ruby>に<ruby>検出<rt>けんしゅつ</rt></ruby>し、その<ruby>信号<rt>しんごう</rt></ruby>を<ruby>制御装置<rt>せいぎょそうち</rt></ruby>に送って、インバータなどで<ruby>速度<rt>そくど</rt></ruby>を<ruby>指令<rt>しれい</rt></ruby>する<ruby>間接<rt>かんせつ</rt></ruby><ruby>制御<rt>せいぎょ</rt></ruby>。細かな<ruby>速度<rt>そくど</rt></ruby><ruby>調整<rt>ちょうせい</rt></ruby>ができ、<ruby>荷<rt>に</rt></ruby>の<ruby>振れ<rt>ふれ</rt></ruby>を抑えた<ruby>運転<rt>うんてん</rt></ruby>に向く。",
+  "why": "エンコーダー<ruby>型<rt>かた</rt></ruby><ruby>制御器<rt>せいぎょき</rt></ruby>は、ハンドルの<ruby>回転<rt>かいてん</rt></ruby><ruby>角度<rt>かくど</rt></ruby>をエンコーダーで<ruby>連続的<rt>れんぞくてき</rt></ruby>に<ruby>検出<rt>けんしゅつ</rt></ruby>し、その<ruby>信号<rt>しんごう</rt></ruby>を<ruby>制御装置<rt>せいぎょそうち</rt></ruby>に送って、インバータなどで<ruby>速度<rt>そくど</rt></ruby>を<ruby>指令<rt>しれい</rt></ruby>する<ruby>間接<rt>かんせつ</rt></ruby><ruby>制御<rt>せいぎょ</rt></ruby>。細かな<ruby>速度<rt>そくど</rt></ruby><ruby>調整<rt>ちょうせい</rt></ruby>ができ、<ruby>荷<rt>に</rt></ruby>の<ruby>振れ<rt>ふれ</rt></ruby>を抑えた<ruby>運転<rt>うんてん</rt></ruby>に向く。",
   "merit": "ハンドルの動きを細かく読み取れるので、<ruby>低速<rt>ていそく</rt></ruby>から<ruby>高速<rt>こうそく</rt></ruby>まで滑らかに<ruby>操作<rt>そうさ</rt></ruby>できる。",
   "demerit": "センサーや<ruby>基板<rt>きばん</rt></ruby>が<ruby>故障<rt>こしょう</rt></ruby>すると、<ruby>操作<rt>そうさ</rt></ruby>が効かなくなる。<ruby>粉<rt>こな</rt></ruby>じんや<ruby>湿気<rt>しっき</rt></ruby>に弱いことがある。",
   "field": "ハンドルの遊びや、戻りの悪さがないかを見る。<ruby>表示<rt>ひょうじ</rt></ruby>と実際の動きがずれたら、<ruby>校正<rt>こうせい</rt></ruby>を<ruby>依頼<rt>いらい</rt></ruby>する。",
@@ -3997,7 +3997,7 @@
   "why": "<span class=\"term-chip\" data-term=\"月次自主検査\"><ruby>月次自主検査<rt>げつじじしゅこけんさ</rt></ruby></span>では、<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>その他の<ruby>安全装置<rt>あんぜんそうち</rt></ruby>、<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span><ruby>警報装置<rt>けいほうそうち</rt></ruby>、ブレーキ・クラッチ、<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>・つりチェーンの<ruby>損傷<rt>そんしょう</rt></ruby>、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>などつり具の<ruby>損傷<rt>そんしょう</rt></ruby>、<ruby>配線<rt>はいせん</rt></ruby>・<span class=\"term-chip\" data-term=\"集電装置\"><ruby>集電装置<rt>しゅうでんそうち</rt></ruby></span>・<ruby>配電盤<rt>はいでんばん</rt></ruby>・<ruby>開閉器<rt>かいへいき</rt></ruby>・コントローラの<ruby>異常<rt>いじょう</rt></ruby>を見る。<ruby>構造<rt>こうぞう</rt></ruby>部分や<ruby>基礎<rt>きそ</rt></ruby>、<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>は<ruby>年次<rt>ねんじ</rt></ruby><ruby>検査<rt>けんさ</rt></ruby>。",
   "merit": "<ruby>月次<rt>げつじ</rt></ruby>で<ruby>日常的<rt>にちじょうてき</rt></ruby>に使う部分を<ruby>点検<rt>てんけん</rt></ruby>すれば、<ruby>摩耗<rt>まもう</rt></ruby>や<ruby>異常<rt>いじょう</rt></ruby>を早く見つけられる。",
   "demerit": "<ruby>項目<rt>こうもく</rt></ruby>が多く、形だけの<ruby>点検<rt>てんけん</rt></ruby>になりやすい。実際に動かして確かめることが大切。",
-  "field": "<ruby>月次<rt>げつじ</rt></ruby><ruby>検査<rt>けんさ</rt></ruby>表に沿って、ブレーキの効き・ワイヤの<ruby>傷<rt>きず</rt></ruby>・<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>の外れ止めを確認する。<ruby>異常<rt>いじょう</rt></ruby>は直ちに<ruby>補修<rt>ほしゅう</rt></ruby>する。",
+  "field": "<ruby>月次<rt>げつじ</rt></ruby><ruby>検査<rt>けんさ</rt></ruby>表に沿って、ブレーキの効き・ワイヤの<ruby>傷<rt>きず</rt></ruby>・<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>の<ruby>外れ止め<rt>はずれどめ</rt></ruby>を確認する。<ruby>異常<rt>いじょう</rt></ruby>は直ちに<ruby>補修<rt>ほしゅう</rt></ruby>する。",
   "ng": "<ruby>月次<rt>げつじ</rt></ruby><ruby>検査<rt>けんさ</rt></ruby>を「<ruby>目視<rt>もくし</rt></ruby>だけ」で済ませ、ブレーキの効きを確かめない。"
  },
  {
