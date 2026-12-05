@@ -188,7 +188,7 @@ main{flex:1;display:flex;flex-direction:column}
 }
 .catch-overlay.show{display:flex;animation:fade-in .2s ease both}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
-.catch-stage{position:relative;width:min(92vw,440px);height:min(92vw,440px);display:flex;align-items:center;justify-content:center;flex:none}
+.catch-stage{position:relative;z-index:1;width:min(92vw,440px);height:min(92vw,440px);display:flex;align-items:center;justify-content:center;flex:none}
 .ball{width:62%;max-width:220px;filter:drop-shadow(0 12px 12px #00000022);transform-origin:50% 88%}
 .ball svg{display:block;width:100%;height:auto;overflow:visible}
 .ball .top,.ball .bot{transition:transform .5s cubic-bezier(.2,.9,.3,1.5),opacity .35s}
@@ -218,6 +218,7 @@ main{flex:1;display:flex;flex-direction:column}
 .sparkles span{position:absolute;font-size:26px;opacity:0;animation:spark 1.1s ease-out forwards}
 @keyframes spark{0%{opacity:0;transform:scale(.3) translateY(0)}35%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(.9) translateY(-28px)}}
 .get-card{
+  position:relative;z-index:2;
   width:min(92vw,420px);margin-top:6px;background:#fff;border-radius:26px;padding:14px 18px 16px;
   box-shadow:0 10px 0 #ffffff66,0 18px 34px #1c5d8833;text-align:center;
   opacity:0;transform:translateY(24px);pointer-events:none;
@@ -313,7 +314,7 @@ main{flex:1;display:flex;flex-direction:column}
 #screen-grass{position:relative;justify-content:center;gap:12px;text-align:center}
 .grass-top h2{margin:0;font-size:clamp(19px,5.2vw,25px);font-weight:900;color:#fff;text-shadow:0 3px 0 #4aa9de,0 6px 12px #2b6f9e55;line-height:1.3}
 .grass-top p{margin:8px 0 0;font-size:14.5px;font-weight:900;color:#2a6a96;background:#ffffffcc;border-radius:999px;padding:5px 14px;display:inline-block}
-.grass-field{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px 0}
+.grass-field{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px auto;max-width:480px}
 .bush{
   position:relative;width:29%;min-width:92px;max-width:150px;aspect-ratio:1/1;
   border-radius:26px;background:linear-gradient(180deg,#d9f7bd,#9ee87c);
@@ -343,7 +344,7 @@ main{flex:1;display:flex;flex-direction:column}
 .rare-wrap .rarity{font-size:12.5px}
 
 /* ---------- throw ---------- */
-.throw-head{font-size:clamp(16px,4.4vw,20px);font-weight:900;color:#7a4500;background:#fff8d8e6;border-radius:999px;padding:8px 16px;text-align:center;line-height:1.45;margin-bottom:6px;box-shadow:0 3px 0 #e8c86055}
+.throw-head{position:relative;z-index:2;font-size:clamp(16px,4.4vw,20px);font-weight:900;color:#7a4500;background:#fff8d8e6;border-radius:999px;padding:8px 16px;text-align:center;line-height:1.45;margin-bottom:6px;box-shadow:0 3px 0 #e8c86055}
 .catch-stage .ball{position:absolute;bottom:1%;width:30%;max-width:120px}
 .wild{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .wild .wild-img{width:100%;height:min(50vh,330px);object-fit:contain;filter:drop-shadow(0 12px 12px #00000022)}
@@ -354,6 +355,7 @@ main{flex:1;display:flex;flex-direction:column}
 .escape-mark.go{animation:puff .9s ease-out forwards}
 @keyframes puff{0%{opacity:0;transform:scale(.4) translateX(0)}30%{opacity:1;transform:scale(1.1) translateX(0)}100%{opacity:0;transform:scale(1.4) translateX(26px)}}
 .throw-btn{
+  position:relative;z-index:2;
   width:min(92vw,420px);margin-top:8px;padding:16px 18px;border-radius:22px;
   background:linear-gradient(180deg,#ff8f8f,#ee4b4b);color:#fff;font-size:19px;font-weight:900;
   box-shadow:0 6px 0 #b62f2f,0 10px 22px #7a101033;letter-spacing:.03em;
@@ -365,9 +367,9 @@ main{flex:1;display:flex;flex-direction:column}
 @keyframes ball-throw{0%{transform:translateY(0) rotate(0);opacity:.2}25%{opacity:1}100%{transform:translateY(-130px) rotate(600deg)}}
 .ball.thrown.shake{animation:none;transform:translateY(-130px)}
 .ball.thrown.shake svg{animation:ball-shake .38s ease-in-out 3}
-.rare-glow{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 44%,#fff3b0d9,#ffd54a55 34%,transparent 62%)}
+.rare-glow{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#fff3b0a8,#ffd54a33 36%,transparent 62%)}
 .catch-overlay.rare .rare-glow{opacity:1;animation:rare-pulse 1.8s ease-in-out infinite}
-@keyframes rare-pulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes rare-pulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.8;transform:scale(1.05)}}
 .get-badge.escape{background:#7fa8c8;box-shadow:0 3px 0 #5b83a3}
 .catch-overlay.rare .catch-stage{filter:drop-shadow(0 0 12px #ffd54a88)}
 .catch-overlay.carded .catch-stage{width:min(58vw,250px);height:min(58vw,250px);transition:width .3s,height .3s}

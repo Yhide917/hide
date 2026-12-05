@@ -940,6 +940,11 @@
     $('monsterPop').className = 'monster-pop';
     $('monsterPop').innerHTML = '';
     $('getCard').className = 'get-card';
+    $('getBadge').textContent = '';
+    $('getType').innerHTML = '';
+    $('getName').innerHTML = '';
+    $('getComment').textContent = '';
+    $('getDexLine').textContent = '';
     $('sparkles').innerHTML = '';
     $('escapeMark').className = 'escape-mark';
     $('wild').className = 'wild';
