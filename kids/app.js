@@ -556,6 +556,7 @@
 
   function renderQuestion() {
     if (!run) return;
+    window.scrollTo(0, 0);
     var q = run.list[run.i];
     $('cat').textContent = (CAT_EMOJI[q.cat] || '') + ' ' + q.cat;
     $('qtext').textContent = q.q;
@@ -636,9 +637,13 @@
       $('fbTitle').textContent = 'おしい！ つぎは できるよ';
       var right = q.choices[q.ans];
       var rl = (typeof right === 'string') ? right : right.t;
-      $('fbExp').textContent = 'こたえは「' + rl + '」。' + q.exp;
+      var prefix = (q.exp.indexOf(rl) >= 0) ? '' : 'こたえは「' + rl + '」。';
+      $('fbExp').textContent = prefix + q.exp;
       nextBtn.style.display = 'block';
       nextBtn.textContent = (run.i >= 4) ? 'けっかを みる →' : 'つぎへ →';
+      setTimeout(function () {
+        try { fb.scrollIntoView({ behavior: 'smooth', block: 'end' }); } catch (e) {}
+      }, 90);
     }
   }
 
