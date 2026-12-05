@@ -637,7 +637,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     scrollQuizTop();
   }
 
-  /* ---------- クレーン・デリック（試験向け）コース ---------- */
+  /* ---------- クレーン・デリック運転士（クレーン限定）コース ---------- */
   let eState = null;
   function startExam(){
     tMode = "exam"; setTab("exam");
@@ -658,7 +658,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     view.innerHTML =
       '<div class="card" style="padding:14px 16px">' +
       '<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900">' +
-      '<span>📜 クレーン・デリック（試験向け）</span>' +
+      '<span>📜 クレーン・デリック運転士（クレーン限定）</span>' +
       '<span style="margin-left:auto;color:var(--brand)">' + (done ? Math.round(eState.score / done * 100) + '%' : '—') + '</span></div>' +
       '<div class="bar"><i style="width:' + (n ? Math.round(done / n * 100) : 0) + '%"></i></div>' +
       '<div style="font-size:11.5px;color:var(--muted);font-weight:800">学科4科目（クレーンの知識・原動機と電気・力学・関係法令）' +
@@ -676,7 +676,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     eState.done = true;
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
-      '<p>クレーン・デリック（試験向け）はここまで！' + (sc === n ? "全問正解🎉" : "間違えた問題はもう一周で復習できるよ") + '</p></div>' +
+      '<p>クレーン・デリック運転士（クレーン限定）はここまで！' + (sc === n ? "全問正解🎉" : "間違えた問題はもう一周で復習できるよ") + '</p></div>' +
       '<button class="btn" id="exam-again">もう一周する</button>' +
       '<p class="tiny" style="margin-top:10px">※このコースの成績はステージの正解率には入りません</p></div>';
     document.getElementById("exam-again").onclick = function(){
