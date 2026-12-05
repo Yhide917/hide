@@ -70,6 +70,23 @@ function todayIds(qs, p) {
   const n = qs.length;
   let s = (p.y * 10000 + p.m * 100 + p.d) % 2147483647;
   if (!s) s = 7;
+  const p1 = qs.filter((q) => q.pattern !== 2);
+  const p2 = qs.filter((q) => q.pattern === 2);
+  if (p1.length >= 4 && p2.length >= 1) {
+    const pick = (arr, k, seed) => {
+      const used = {}, out = [];
+      let x = seed;
+      while (out.length < Math.min(k, arr.length)) {
+        x = (x * 1103515245 + 12345) % 2147483648;
+        const i = x % arr.length;
+        if (!used[i]) { used[i] = 1; out.push(arr[i].id); }
+      }
+      return out;
+    };
+    const ids = pick(p1, 4, s).concat(pick(p2, 1, (s + 987654321) % 2147483647));
+    const r = s % ids.length;
+    return ids.slice(r).concat(ids.slice(0, r));
+  }
   const used = {}, out = [];
   while (out.length < Math.min(5, n)) {
     s = (s * 1103515245 + 12345) % 2147483648;
