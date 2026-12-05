@@ -2588,5 +2588,1516 @@
   "demerit": "作用点を無視すると、同じ力でも思った方向に動かず、荷が振れたり回ったりする。",
   "field": "荷を吊るときも、力の大きさ（重さ）・向き（真下）・作用点（重心）を意識すると、傾きを予想できる。",
   "ng": "「強く引けば動く」とだけ考えて、引く位置を決めずに荷を回してしまう。"
+ },
+ {
+  "id": "exam-23",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "「<span class=\"term-chip\" data-term=\"定滑車\"><ruby>定滑車<rt>ていかっしゃ</rt></ruby></span>」を1個使って質量1tの荷を引き上げるとき、正しいのはどれ？",
+  "c": [
+   "力は約0.5tになり、引くロープの長さは半分で済む",
+   "力は約2tに増えるが、引くロープの長さは半分で済む",
+   "力は約1tのままで、ロープを引く向きだけを変えられる",
+   "力は約1tのままで、引くロープの長さも半分で済む"
+  ],
+  "a": 2,
+  "why": "<span class=\"term-chip\" data-term=\"定滑車\">定滑車</span>は天井などに固定した滑車で、ロープの向きを変えるだけで、力の大きさは変えない。だから1tの荷なら、摩擦を考えなければ約1tの力で引く必要があり、引くロープの長さも荷が上がる高さと同じ。<ruby>動滑車<rt>どうかっしゃ</rt></ruby>と組み合わせると力は小さくなるが、その分ロープを長く引くことになる。",
+  "merit": "<span class=\"term-chip\" data-term=\"定滑車\"><ruby>定滑車<rt>ていかっしゃ</rt></ruby></span>は力の向きを変えられるので、引っ張りやすい姿勢で作業でき、腰や手への負担を減らせる。",
+  "demerit": "力の大きさは小さくならないので、重い荷ほど大きな力がいる。滑車の摩擦やロープの重さで、実際はもう少し重く感じる。",
+  "field": "手元でロープを引ける位置に<span class=\"term-chip\" data-term=\"定滑車\"><ruby>定滑車<rt>ていかっしゃ</rt></ruby></span>を付けると、巻上げ機から離れた所でも安全な姿勢で引ける。滑車の溝と軸の摩耗も見る。",
+  "ng": "「滑車を使えば半分の力で吊れる」と思い込み、1tの荷を0.5t用のロープで引こうとする。"
+ },
+ {
+  "id": "exam-24",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "質量2tの荷を2本のワイヤで、<span class=\"term-chip\" data-term=\"吊り角度\">吊り角度</span>90°で吊った。1本にかかる<span class=\"term-chip\" data-term=\"張力\">張力</span>はおよそいくら？",
+  "c": [
+   "約0.7t",
+   "約1.0t",
+   "約1.4t",
+   "約2.0t"
+  ],
+  "a": 2,
+  "why": "2本吊りの1本あたりの<span class=\"term-chip\" data-term=\"張力\"><ruby>張力<rt>ちょうりょく</rt></ruby></span>は、荷重÷（2×cos（<span class=\"term-chip\" data-term=\"吊り角度\"><ruby>吊り角度<rt>つりかくど</rt></ruby></span>÷2））で求める。90°ならcos45°≒0.707なので、2t÷（2×0.707）≒1.41t。45°（cos22.5°≒0.924）なら約1.08t、120°なら1本1tになる。角度が開くほど1本の負担は増える。",
+  "merit": "角度ごとの倍率を覚えておけば、同じ荷でもワイヤを太くするか、吊り点を変えるかを吊る前に判断できる。",
+  "demerit": "90°を超えると<span class=\"term-chip\" data-term=\"張力\"><ruby>張力<rt>ちょうりょく</rt></ruby></span>の増え方が急になる。細いワイヤのまま角度を開くと、切断や<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>の変形につながる。",
+  "field": "現場では<span class=\"term-chip\" data-term=\"吊り角度\"><ruby>吊り角度<rt>つりかくど</rt></ruby></span>60°以内を目安にする。90°近く開きそうなときは、長いワイヤに替えるか、吊り点を広げて角度を狭くする。",
+  "ng": "「2本吊りだから1本1t」と半分にし、90°のまま1t用のワイヤで吊る。"
+ },
+ {
+  "id": "exam-25",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "長さ2mの荷を両端で2点吊りする。<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が左端から0.5mにあるとき、ワイヤにかかる力は？",
+  "c": [
+   "左側に荷重の3倍、右側に1倍の割合でかかる",
+   "左右とも同じで、荷重の半分ずつかかる",
+   "右側に荷重の3倍、左側に1倍の割合でかかる",
+   "重心の位置に関係なく、2本で半分ずつかかる"
+  ],
+  "a": 0,
+  "why": "2点吊りの力は、<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>からの距離に反比例して分かれる。左端から0.5m、右端まで1.5mなので、左は1.5/2＝0.75、右は0.5/2＝0.25。左に荷重の3倍、右に1倍の割合でかかる。重心に近い側ほど大きな力を受ける。",
+  "merit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>位置から力の割合を出せば、1本ずつに必要なワイヤの太さを選べる。片側だけ細いワイヤを使う事故を防げる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>を見誤ると、片側のワイヤや吊り点に定格以上の力がかかる。見た目が水平でも、力は偏っていることがある。",
+  "field": "吊る前に、荷の重い側を確認して吊り点を<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>に寄せる。試しに少し浮かせて、どちらが下がるかを見る。",
+  "ng": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が端に寄っているのに、左右同じ長さのワイヤで吊って「均等にかかっている」と思う。"
+ },
+ {
+  "id": "exam-26",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "金型を4点で吊るとき、ワイヤにかかる力について正しいのは？",
+  "c": [
+   "4本で支えるので、1本あたり荷重の4分の1になる",
+   "4点吊りは3点で支えるので、1本は遊んで力がかからない",
+   "ワイヤの長さを揃えれば、重心が偏っても力は均等になる",
+   "重心が偏ると、特定の1本に力が集中することがある"
+  ],
+  "a": 3,
+  "why": "4点吊りは、4本の長さや吊り点の位置で力の配分が変わる。<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が偏っていたり、ワイヤの長さが違ったりすると、4本で均等に支えるとは限らず、特定の1本や2本に集中する。実際には3点で支えて1本が遊ぶこともある。",
+  "merit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>を考えて4点を選び、長さを揃えれば、金型を水平に保ちやすく、1本あたりの負担もそろう。",
+  "demerit": "4点吊りは見た目で安心しやすいが、偏りを見落とすと1本に過大な力がかかり、アイボルトごと抜けることがある。",
+  "field": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>が<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>の真上に来るように吊り、4本のワイヤの張りを目と手で確かめる。張っていないワイヤがあれば、吊り点か長さを見直す。",
+  "ng": "「4本あるから大丈夫」と、<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>もワイヤの長さも確かめずに吊る。"
+ },
+ {
+  "id": "exam-27",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "質量1tの荷にかかる重力の大きさとして、およそ正しいのは？",
+  "c": [
+   "約1.0kN",
+   "約4.9kN",
+   "約9.8kN",
+   "約98kN"
+  ],
+  "a": 2,
+  "why": "質量1tは1000kg。重力の加速度を9.8m/s²とすると、力は1000×9.8＝9800N＝9.8kN。質量と力（重さ）は別のもので、1tの荷を吊るときは約9.8kNの力がワイヤにかかる。",
+  "merit": "質量を力に直せると、ワイヤの使用荷重や<span class=\"term-chip\" data-term=\"シャックル\"><ruby>シャックル<rt>しゃっくる</rt></ruby></span>の定格と比べて、余裕があるかを数字で確かめられる。",
+  "demerit": "kNとkgを混同すると、必要な強度を10倍近く見誤る。表示の単位を確かめずに選ぶと危険。",
+  "field": "ワイヤや<span class=\"term-chip\" data-term=\"シャックル\"><ruby>シャックル<rt>しゃっくる</rt></ruby></span>の表示はkNのことが多い。荷の質量に9.8を掛けて、<span class=\"term-chip\" data-term=\"吊り角度\"><ruby>吊り角度<rt>つりかくど</rt></ruby></span>の分も足して比べる。",
+  "ng": "「1tだから9.8kN」を「1kN」と読み違え、細すぎる吊り具を選ぶ。"
+ },
+ {
+  "id": "exam-28",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "切断荷重60kNのワイヤで、最大8kNの荷を吊る。<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>用として使えるか？",
+  "c": [
+   "安全係数が0.13なので、6未満で使えない",
+   "安全係数が7.5なので、6以上あり使える",
+   "安全係数が7.5なので、10以上必要で使えない",
+   "安全係数が52なので、6以上あり使える"
+  ],
+  "a": 1,
+  "why": "<span class=\"term-chip\" data-term=\"安全係数\">安全係数</span>は、切断荷重÷実際にかかる荷重。60÷8＝7.5で、<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>用<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>に必要な6以上を満たす。ただし<span class=\"term-chip\" data-term=\"吊り角度\"><ruby>吊り角度<rt>つりかくど</rt></ruby></span>が開くと1本にかかる荷重は増えるので、その分も考えて使う。",
+  "merit": "計算して確かめれば、手元のワイヤが使えるかどうかを吊る前に判断できる。記録に残せば、選定の理由も説明できる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"安全係数\"><ruby>安全係数<rt>あんぜんけいすう</rt></ruby></span>は荷重が一定のときの値。衝撃や角度の変化で荷重が増えると、実際の余裕は小さくなる。",
+  "field": "切断荷重はワイヤの銘板やカタログで確認する。<span class=\"term-chip\" data-term=\"吊り角度\"><ruby>吊り角度<rt>つりかくど</rt></ruby></span>が60°を超えるときは、1本あたりの<span class=\"term-chip\" data-term=\"張力\"><ruby>張力<rt>ちょうりょく</rt></ruby></span>を出してから比べる。",
+  "ng": "切断荷重だけを見て「60kNだから8kNは余裕」と、<span class=\"term-chip\" data-term=\"安全係数\"><ruby>安全係数<rt>あんぜんけいすう</rt></ruby></span>を計算せずに使う。"
+ },
+ {
+  "id": "exam-29",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "長さ6mのはりを両端で支え、左端から2mの所に3tの荷を吊った。右端の支点にかかる力は？",
+  "c": [
+   "右端には約1.5tの力がかかる",
+   "右端には約2tの力がかかる",
+   "右端には約3tの力がかかる",
+   "右端には約1tの力がかかる"
+  ],
+  "a": 3,
+  "why": "<span class=\"term-chip\" data-term=\"モーメント\"><ruby>モーメント<rt>もーめんと</rt></ruby></span>のつり合いで考える。左端を支点にすると、荷重3t×2m＝6t・mを、右端の力×6mが支える。右端＝6÷6＝1t。左端には残りの2tがかかる。",
+  "merit": "<span class=\"term-chip\" data-term=\"モーメント\"><ruby>モーメント<rt>もーめんと</rt></ruby></span>で反力を出せば、はりや吊り具のどこにどれだけの力がかかるかを、吊る前に見当をつけられる。",
+  "demerit": "荷重を支点間の中央に置いたときだけ半分ずつになる。位置がずれると、片側だけに大きくかかる。",
+  "field": "長い荷を2点で吊るときは、<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が吊り点の間のどこにあるかで配分が変わる。重心に近い側のワイヤを太くする。",
+  "ng": "「3tを2点で支えるから1.5tずつ」と、荷の位置を考えずにワイヤを選ぶ。"
+ },
+ {
+  "id": "exam-30",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "荷を吊って運ぶとき、荷の<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>と安定について正しいのは？",
+  "c": [
+   "重心が高い荷ほど、振れにくく安定して運べる",
+   "重心が低い荷ほど、振れにくく安定して運べる",
+   "重心の高さは、荷の振れやすさには関係がない",
+   "重心が高い荷は、ワイヤを短くすれば必ず安定する"
+  ],
+  "a": 1,
+  "why": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が低い荷は、少し傾いても重心が元の位置に戻ろうとするので安定する。重心が高い荷は、少しの揺れで大きく傾き、振れが収まりにくい。ワイヤを短くすると振れ幅は小さくなるが、重心の高さそのものは変わらない。",
+  "merit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>の低い吊り方を選ぶと、<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>の停止や<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>の切り返しでも荷が振れにくく、周囲への接触を防げる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>を下げるために長いワイヤを使うと、今度は振れやすくなる。吊り高さと安定の両方を見る必要がある。",
+  "field": "重い物を下にして吊る、長い物は縦に吊るなどを選ぶ。<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>はゆっくり発進・ゆっくり停止を心がける。",
+  "ng": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が上の荷を高い位置で素早く運び、停止のたびに大きく揺らす。"
+ },
+ {
+  "id": "exam-31",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"巻過防止装置\">巻過防止装置</span>の働きとして、正しいのは？",
+  "c": [
+   "フックが上限に達したとき、巻上げ動力を切りブレーキをかける",
+   "定格荷重を超える荷を吊ったとき、巻上げを止める",
+   "ワイヤロープがシーブから外れたとき、警報を鳴らす",
+   "ふつうは、横行や走行の速度が上がりすぎたとき、自動で減速する"
+  ],
+  "a": 0,
+  "why": "<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>（過巻防止装置）は、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>やつり具が上限に近づくと、自動的に巻上げの動力を遮断し、ブレーキを作動させて止める装置。<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>を巻きすぎて切ったり、フックをドラムにぶつけたりするのを防ぐ。<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>を超えたときに働くのは<span class=\"term-chip\" data-term=\"<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>防止装置\"><ruby>過負荷防止装置<rt>かふかぼうしそうち</rt></ruby></span>やロードリミッタで、役割が違う。",
+  "merit": "うっかり巻上げボタンを押し続けても、装置が止めてくれるので、ワイヤの切断や荷の落下を防げる。",
+  "demerit": "装置に頼りすぎると、作動した原因を確かめずに使い続ける。故障や調整不良に気づかないこともある。",
+  "field": "<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>で、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>をゆっくり上げて作動するか確かめる。作動位置が高すぎたり低すぎたりしたら調整する。",
+  "ng": "<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>が作動したので、配線を外して使えるようにしてしまう。"
+ },
+ {
+  "id": "exam-32",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>用<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>の廃棄基準で、直径について正しいのは？",
+  "c": [
+   "公称直径より3%以上細くなったもの",
+   "公称直径より5%以上細くなったもの",
+   "公称直径より7%以上細くなったもの",
+   "公称直径より10%以上細くなったもの"
+  ],
+  "a": 2,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>等安全規則では、<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>の直径が公称直径の7%以上減少しているものは使用してはいけない。摩耗や腐食で細くなったワイヤは、見た目より強度が落ちている。素線の切断は10%以上、<span class=\"term-chip\" data-term=\"キンク\"><ruby>キンク<rt>きんく</rt></ruby></span>や著しい腐食も使用禁止。",
+  "merit": "直径を測って基準と比べれば、まだ使えるかどうかを数字で判断できる。交換の時期も説明できる。",
+  "demerit": "7%は見た目では分かりにくい。ノギスで測らないと、摩耗を見落として使い続けることがある。",
+  "field": "点検時にノギスで測り、公称直径と比べる。測る場所は、摩耗しやすい<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>に当たる部分にする。",
+  "ng": "「まだ切れていないから」と、細くなったワイヤをそのまま使い続ける。"
+ },
+ {
+  "id": "exam-33",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"シャックル\">シャックル</span>の正しい使い方として、正しいのはどれ？",
+  "c": [
+   "ピンは手で軽く締めるだけでよく、増し締めはしない",
+   "ピンは確実にねじ込み、割ピンなどで抜け止めをする",
+   "シャックルは横方向に引っ張ると、より強く使える",
+   "ピンが緩んでも、荷を吊れば自然に締まってくる"
+  ],
+  "a": 1,
+  "why": "<span class=\"term-chip\" data-term=\"シャックル\"><ruby>シャックル<rt>しゃっくる</rt></ruby></span>は、ピンを最後まで確実にねじ込み、<span class=\"term-chip\" data-term=\"割ピン\">割ピン</span>やワイヤで抜け止めをする。ピンが緩んだまま吊ると、荷の振動で外れて落下する。また、シャックルは本体とピンを結ぶ方向（上下）に荷重をかけるもので、横方向に引っ張る使い方は強度が落ちる。",
+  "merit": "ピンを確実に締めて抜け止めすれば、吊っている途中で外れる事故を防げる。点検もしやすくなる。",
+  "demerit": "増し締めや抜け止めの手間がかかる。何度も使ううちに、ピンのねじや<span class=\"term-chip\" data-term=\"割ピン\"><ruby>割ピン<rt>わりぴん</rt></ruby></span>の穴が摩耗する。",
+  "field": "使う前に、ピンが最後まで入っているか、<span class=\"term-chip\" data-term=\"割ピン\"><ruby>割ピン<rt>わりぴん</rt></ruby></span>が付いているかを指で確かめる。横引きにならない吊り方を選ぶ。",
+  "ng": "ピンを手で軽く回しただけで吊り、<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>の振動でピンが外れて荷を落とす。"
+ },
+ {
+  "id": "exam-34",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>の「<span class=\"term-chip\" data-term=\"あだ巻き\"><ruby>あだ巻き<rt>あだまき</rt></ruby></span>」が適しているのは、どんな荷？",
+  "c": [
+   "箱や金型のように、角がはっきりした荷",
+   "一般に、2点で吊るとバランスが取れない、偏った荷",
+   "ワイヤをフックに直接掛けて吊る、軽い荷",
+   "長尺物や滑りやすい荷で、締め付けて吊りたい荷"
+  ],
+  "a": 3,
+  "why": "<span class=\"term-chip\" data-term=\"あだ巻き\"><ruby>あだ巻き<rt>あだまき</rt></ruby></span>（チョーカ巻き）は、荷にワイヤを回して自分の端をくぐらせ、引くほど荷を締め付ける吊り方。丸棒やパイプのような長尺物、滑りやすい荷がずれないように吊るのに向く。角のある荷は、<span class=\"term-chip\" data-term=\"角当て\"><ruby>角当て<rt>かどあて</rt></ruby></span>をしないとワイヤが傷む。",
+  "merit": "荷を締め付けるので、滑りやすい物でもはずれにくい。1本のワイヤで吊れるので、準備も簡単。",
+  "demerit": "締め付ける力が荷に伝わるので、壊れやすい物や薄い物には向かない。荷を傷めることもある。",
+  "field": "長尺物は2点で<span class=\"term-chip\" data-term=\"あだ巻き\"><ruby>あだ巻き<rt>あだまき</rt></ruby></span>にし、荷の端が下がらないようにする。角に当たる所には<span class=\"term-chip\" data-term=\"角当て\"><ruby>角当て<rt>かどあて</rt></ruby></span>を当てる。",
+  "ng": "角のある金型を、<span class=\"term-chip\" data-term=\"角当て\"><ruby>角当て<rt>かどあて</rt></ruby></span>なしの<span class=\"term-chip\" data-term=\"あだ巻き\"><ruby>あだ巻き<rt>あだまき</rt></ruby></span>で吊り、ワイヤが角で切れる。"
+ },
+ {
+  "id": "exam-35",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"ナイロンスリング\">ナイロンスリング</span>を使うとき、注意することは？",
+  "c": [
+   "鋼より強いので、角当てをせずそのまま掛けてよい",
+   "酸性の薬品には強く、付いたままでも問題ない",
+   "角に当たる所には角当てを当て、酸や熱を避ける",
+   "熱に強く、溶接の火花が当たっても切れない"
+  ],
+  "a": 2,
+  "why": "<span class=\"term-chip\" data-term=\"ナイロンスリング\"><ruby>ナイロンスリング<rt>ないろんすりんぐ</rt></ruby></span>は軽くて扱いやすいが、角に当たると切れやすく、酸やアルカリで劣化し、熱にも弱い。角部には<span class=\"term-chip\" data-term=\"角当て\">角当て</span>を使い、薬品や溶接の火花がかかる場所では使わない。切れ目やほつれがあれば交換する。",
+  "merit": "軽くて柔らかく、製品を傷つけにくい。金属のワイヤより扱いが楽で、狭い所にも掛けやすい。",
+  "demerit": "切れ・ほつれ・薬品・熱に弱く、寿命が読みにくい。荷重がかかった状態で角に当たると、急に切れることがある。",
+  "field": "使う前に、擦り切れ・切れ目・変色を確かめる。角には当て物をし、酸やアルカリの付いた手袋で触らない。",
+  "ng": "角のある鋼材にそのまま掛け、切れ目が入っているのに気づかずに吊る。"
+ },
+ {
+  "id": "exam-36",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>に<span class=\"term-chip\" data-term=\"キンク\">キンク</span>（折れ癖）が付いたとき、正しいのは？",
+  "c": [
+   "キンクしたワイヤは強度が落ちるので、使ってはいけない",
+   "ふつうは、形を直せば強度は戻るので、そのまま使ってよい",
+   "キンクした部分を切り取れば、残りは使ってよい",
+   "キンクは見た目の問題で、強度には影響しない"
+  ],
+  "a": 0,
+  "why": "<span class=\"term-chip\" data-term=\"キンク\"><ruby>キンク<rt>きんく</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>がよじれて輪になり、無理に引っ張られて折れ癖が付いた状態。この部分は素線が傷み、強度が大きく落ちる。形を直しても元には戻らず、使用してはいけない。切り取って短くするのも、長さが変わり、よりが緩むので認められない。",
+  "merit": "<span class=\"term-chip\" data-term=\"キンク\"><ruby>キンク<rt>きんく</rt></ruby></span>を早く見つけて交換すれば、吊っている途中での切断を防げる。保管の仕方を見直すきっかけにもなる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"キンク\"><ruby>キンク<rt>きんく</rt></ruby></span>は一度付くとなおせず、ワイヤを交換するしかない。予備を用意しておかないと、作業が止まる。",
+  "field": "ワイヤは巻きぐせを付けず、直径の大きい巻きで保管する。ほどくときは、よりが戻らないように真っすぐ引く。",
+  "ng": "<span class=\"term-chip\" data-term=\"キンク\"><ruby>キンク<rt>きんく</rt></ruby></span>した所を踏んで無理に伸ばし、そのまま使い続ける。"
+ },
+ {
+  "id": "exam-37",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"定格荷重\">定格荷重</span>の表示について、法律で求められているのは？",
+  "c": [
+   "運転者と玉掛け者が常に分かるよう表示する",
+   "運転者だけが見える場所に、小さく表示しておく",
+   "点検記録簿に記載しておけば、本体への表示は不要",
+   "定格荷重は口頭で伝えるだけでよく、表示は要らない"
+  ],
+  "a": 0,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>等安全規則では、クレーンの<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>を運転者の見やすい位置に明確に表示すること、そして運転者と<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>をする者が常に定格荷重を知ることができるようにすることが定められている。<span class=\"term-chip\" data-term=\"玉掛け者\"><ruby>玉掛け者<rt>たまがけしゃ</rt></ruby></span>は、吊る前に定格荷重を確かめて、荷と吊り具の重さが収まるかを判断する。",
+  "merit": "表示があれば、運転者も<span class=\"term-chip\" data-term=\"<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>者\"><ruby>玉掛け者<rt>たまがけしゃ</rt></ruby></span>も同じ数字を見て判断できる。<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>の事故を、声かけの前に防げる。",
+  "demerit": "表示が汚れて読めないと、意味がない。シールが剥がれたり、文字が薄くなったりしやすい。",
+  "field": "表示板の数字を、始業前と型替えのたびに確認する。見えにくい所にある場合は、見やすい位置に付け直す。",
+  "ng": "<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>を知らないまま、経験だけで「このくらいなら大丈夫」と吊る。"
+ },
+ {
+  "id": "exam-38",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>の点検で、見るべきところは？",
+  "c": [
+   "フックの塗装の色と、銘板の文字の大きさ",
+   "フックの重さと、ワイヤロープの長さ",
+   "口の開き・摩耗・亀裂と、外れ止めの機能",
+   "フックの回転の速さと、ブレーキの音"
+  ],
+  "a": 2,
+  "why": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>は、口の開きが製造時の10%を超えていないか、摩耗や亀裂がないか、外れ止めが正しく働くかを見る。口が開いたフックは、荷が外れやすくなっている。外れ止めが変形したり、ばねが弱ったりしていないかも確かめる。",
+  "merit": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>を点検すれば、荷が外れる事故の多くを防げる。交換の時期も早めに分かる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>は見た目が丈夫なので、摩耗や口の開きを見落としやすい。外れ止めは、動かしてみないと分からない。",
+  "field": "<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>で、外れ止めを指で動かし、ばねの効きを見る。口の開きはノギスで測り、記録に残す。",
+  "ng": "外れ止めが曲がって荷に当たらない状態なのに、そのまま使い続ける。"
+ },
+ {
+  "id": "exam-39",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>するとき、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>の位置について正しいのは？",
+  "c": [
+   "荷の重心から外れた所に吊ると、荷が回らず安定する",
+   "フックは荷の端の真上に来るように吊るのが基本",
+   "フックの位置は、荷の重心と関係なく決めてよい",
+   "荷の重心の真上にフックが来るように吊る"
+  ],
+  "a": 3,
+  "why": "<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>が荷の<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>の真上に来ていないと、吊った瞬間に荷が傾き、ワイヤに偏った力がかかる。重心の真上にフックを置くと、荷は水平のまま吊れて、ワイヤにも均等に力がかかる。重心が分からないときは、少し浮かせて傾きを見る。",
+  "merit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>の真上で吊れば、荷が振れにくく、ワイヤや吊り具の負担も揃う。運びやすく、置くときも安定する。",
+  "demerit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>を探るのに少し時間がかかる。見た目で重心を決めると、肉厚の偏りを見落とす。",
+  "field": "金型なら、肉厚や中子の位置から<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>を想像する。試しに数センチ浮かせて、傾く側を確かめてから本吊りする。",
+  "ng": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>を確かめずに端で吊り、荷が傾いたまま機械にぶつける。"
+ },
+ {
+  "id": "exam-40",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>が通る<span class=\"term-chip\" data-term=\"シーブ\">シーブ</span>（滑車）の点検で、見るべきところは？",
+  "c": [
+   "シーブの色と、取り付けボルトの本数",
+   "溝の摩耗、ワイヤの外れ、乱巻きの有無",
+   "シーブの回転音と、グリスの量だけ",
+   "シーブの直径と、ワイヤの本数だけ"
+  ],
+  "a": 1,
+  "why": "<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>は、ワイヤが通る溝が摩耗していないか、ワイヤが溝から外れていないか、ドラムに乱巻きしていないかを見る。溝が摩耗すると、ワイヤが寄って傷み、切断の原因になる。ワイヤが外れたまま巻くと、シーブやフレームを壊す。",
+  "merit": "<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>と巻き姿を点検すれば、ワイヤの偏摩耗や切断を早く見つけられる。養生も長持ちする。",
+  "demerit": "<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>は高い所にあることが多く、見落としやすい。溝の摩耗は、外からでは分かりにくい。",
+  "field": "<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>で、ワイヤが通る所を上から見て、溝から外れていないか確かめる。乱巻きは、一度巻き直す。",
+  "ng": "ワイヤが<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>の縁に乗ったまま巻き、ワイヤとシーブの両方を傷める。"
+ },
+ {
+  "id": "exam-41",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "三相200Vの<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>で<span class=\"term-chip\" data-term=\"欠相\">欠相</span>が起きると、どうなる？",
+  "c": [
+   "電圧が上がって、電動機の回転が速くなる",
+   "ブレーキが効かなくなり、荷が勝手に下がる",
+   "電動機が回らず、異音や過熱の原因になる",
+   "操作回路だけが切れて、主回路は正常に動く"
+  ],
+  "a": 2,
+  "why": "欠相は、三相のうち1本の線が切れたり、接触不良になったりした状態。電動機に流れる電流のバランスが崩れ、回らなくなったり、うなり音を出したり、残りの線に大きな電流が流れて過熱したりする。そのまま使うと、巻線が焼けることがある。",
+  "merit": "欠相を早く見つければ、電動機の焼損や、動かない<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>での無理な操作を防げる。",
+  "demerit": "欠相は、ブレーカーが落ちないこともあり、気づきにくい。異音や熱を、負荷のせいだと誤解しやすい。",
+  "field": "動かない、うなる、熱いと感じたら、まず電源を切り、3本の線と端子の緩みを確かめる。復電後は、試運転で音と動きを見る。",
+  "ng": "欠相のまま何度も操作を繰り返し、電動機の巻線を焼いてしまう。"
+ },
+ {
+  "id": "exam-42",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"サーマルリレー\">サーマルリレー</span>（熱動継電器）の働きとして、正しいのは？",
+  "c": [
+   "電動機が過負荷で熱くなる前に、回路を遮断する",
+   "電動機の回転数を、負荷に合わせて自動で変える",
+   "漏れた電気を地面に逃がして、感電を防ぐ",
+   "停電したときに、ブレーキを自動で開放する"
+  ],
+  "a": 0,
+  "why": "<span class=\"term-chip\" data-term=\"サーマルリレー\"><ruby>サーマルリレー<rt>さーまるりれー</rt></ruby></span>は、電動機に流れる電流でバイメタルを温め、<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>が続くと接点を開いて回路を遮断する。電動機が焼ける前に止めるための保護装置。回転数を変えるのはインバータ、漏電を逃がすのはアースや<span class=\"term-chip\" data-term=\"漏電遮断器\"><ruby>漏電遮断器<rt>ろうでんしゃだんき</rt></ruby></span>で、役割が違う。",
+  "merit": "<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>で電動機を焼く前に止めてくれるので、修理の費用と停止時間を減らせる。復帰すればまた使える。",
+  "demerit": "何度も作動するときは、無理な使い方や機械の異常が原因。リセットを繰り返すと、原因を見逃す。",
+  "field": "作動したら、まず荷の重さ・ブレーキの引きずり・欠相を確かめる。冷えてからリセットし、再発するなら原因を直す。",
+  "ng": "作動するたびにリセットボタンを押し、原因を確かめずに使い続ける。"
+ },
+ {
+  "id": "exam-43",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "同じ点に、互いに直角な2つの力（3Nと4N）が働いている。<span class=\"term-chip\" data-term=\"合力\"><ruby>合力<rt>ごうりょく</rt></ruby></span>の大きさは？",
+  "c": [
+   "1N",
+   "5N",
+   "7N",
+   "12N"
+  ],
+  "a": 1,
+  "hot": true,
+  "why": "直角に働く2力の<span class=\"term-chip\" data-term=\"合力\"><ruby>合力<rt>ごうりょく</rt></ruby></span>は、三平方の定理で求める。√（3²＋4²）＝√25＝5N。同じ向きなら足して7N、反対向きなら引いて1Nになる。角度が直角でないときは、力の平行四辺形を描いて考える。",
+  "merit": "<span class=\"term-chip\" data-term=\"合力\"><ruby>合力<rt>ごうりょく</rt></ruby></span>を出せば、ワイヤや吊り点に実際にかかる力を1つにまとめて考えられる。吊り具選びの基礎になる。",
+  "demerit": "向きを考えずに足すと、実際より大きな力や小さな力になる。直角以外では単純な足し算はできない。",
+  "field": "<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>では、2本のワイヤの<span class=\"term-chip\" data-term=\"張力\"><ruby>張力<rt>ちょうりょく</rt></ruby></span>を合成した力が荷の重さとつり合う。角度が開くほど、<span class=\"term-chip\" data-term=\"合力\"><ruby>合力<rt>ごうりょく</rt></ruby></span>に対して1本の張力が大きくなる。",
+  "ng": "3Nと4Nを足して7Nと答え、実際の5Nより大きな力を想定して、必要以上に太い吊り具を選ぶ。"
+ },
+ {
+  "id": "exam-44",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "1つの物体に3つの力が働いてつり合っているとき、正しいのは？",
+  "c": [
+   "3つの力は、すべて同じ向きにそろっている",
+   "3つの力のうち、最も大きい力は必ず2倍になる",
+   "3つの力の大きさは、すべて等しくなければならない",
+   "3つの力のベクトルを順につなぐと、三角形になる"
+  ],
+  "a": 3,
+  "why": "3力がつり合うとき、それぞれの力のベクトルを頭から尾へ順につなぐと、出発点に戻る三角形になる。2力なら同じ大きさで反対向き、3力なら三角形の辺の関係になる。大きさが等しい必要はない。",
+  "merit": "力の三角形を描けば、分からない1つの力の大きさや向きを、図から読み取れる。計算の見通しが立つ。",
+  "demerit": "図を描かずに式だけで解くと、向きの取り違えに気づきにくい。縮尺がいい加減だと、読み取りの誤差が出る。",
+  "field": "3本のワイヤで吊る場合も、それぞれの<span class=\"term-chip\" data-term=\"張力\"><ruby>張力<rt>ちょうりょく</rt></ruby></span>をベクトルでつなぐと閉じた三角形になる。1本だけ張りが強いと、他の2本で調整している。",
+  "ng": "「3力がつり合う＝3つとも同じ大きさ」と思い込み、偏った荷の吊り方を誤る。"
+ },
+ {
+  "id": "exam-45",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "天井<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>が10秒間に8m<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>しながら、同じ10秒間に6m<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>した。つり荷が動いた距離は？",
+  "c": [
+   "6m",
+   "8m",
+   "10m",
+   "14m"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>と<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>は直角に組み合わさるので、荷の動きは直角三角形の斜辺になる。√（8²＋6²）＝√100＝10m。10秒間なので、荷の速度は1.0m/s。走行と横行の速度を足して14mとしない。",
+  "merit": "合成した動きをイメージすると、荷がどこを通るかを予測できる。周囲の機械や人に当たる範囲も見当をつけられる。",
+  "demerit": "2方向の速度をそのまま足すと、実際より大きな距離や速度になり、制動距離の判断を誤る。",
+  "field": "<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>と<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>を同時に操作すると、荷は斜めに動く。停止させるタイミングは、1方向だけのときより早めにする。",
+  "ng": "8mと6mを足して14mと考え、停止位置を大きく外す。"
+ },
+ {
+  "id": "exam-46",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "水平な床の物体を引っ張り、動き始める直前の力が588Nだった。静止摩擦係数0.6のとき、物体の質量は？",
+  "c": [
+   "36kg",
+   "86kg",
+   "100kg",
+   "120kg"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"摩擦力\"><ruby>摩擦力<rt>まさつりょく</rt></ruby></span>は、垂直抗力（ここでは重力）に摩擦係数を掛けた値。588N＝μ×W×9.8なので、W＝588÷（0.6×9.8）＝100kg。質量と力の単位を混ぜないように、9.8を掛けて考える。",
+  "merit": "摩擦係数から動かす力を計算できれば、台車やスライドを引くときの力の見当がつく。",
+  "demerit": "摩擦係数は、材質・面の粗さ・油や水で変わる。計算値どおりに動かないことがある。",
+  "field": "重い金型を床で引くときは、摩擦が大きな抵抗になる。コロや台車を使って、摩擦を転がりに変えると楽になる。",
+  "ng": "588Nをそのまま58.8kgと考え、質量を10倍近く見誤る。"
+ },
+ {
+  "id": "exam-47",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "直径2cmの丸棒の先に質量100kgの荷をつる。丸棒に生じる<span class=\"term-chip\" data-term=\"引張応力\"><ruby>引張応力<rt>ひっぱりおうりょく</rt></ruby></span>に最も近いのは？",
+  "c": [
+   "1N/mm²",
+   "3N/mm²",
+   "6N/mm²",
+   "8N/mm²"
+  ],
+  "a": 1,
+  "why": "<span class=\"term-chip\" data-term=\"引張応力\"><ruby>引張応力<rt>ひっぱりおうりょく</rt></ruby></span>＝力÷<span class=\"term-chip\" data-term=\"断面積\"><ruby>断面積<rt>だんめんせき</rt></ruby></span>。力は100×9.8＝980N。直径2cm＝20mmなので、断面積はπ×10²≒314mm²。980÷314≒3.1N/mm²。応力は、力だけでなく断面積の大きさでも変わる。",
+  "merit": "応力で考えれば、同じ荷でも棒を太くすれば余裕が増えることが分かる。材料を選ぶときの目安になる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"断面積\"><ruby>断面積<rt>だんめんせき</rt></ruby></span>を直径のまま計算すると、桁を間違える。半径と直径の取り違えにも注意する。",
+  "field": "吊りボルトや<span class=\"term-chip\" data-term=\"シャックル\"><ruby>シャックル<rt>しゃっくる</rt></ruby></span>の強さは、ねじの谷の径（<span class=\"term-chip\" data-term=\"断面積\"><ruby>断面積<rt>だんめんせき</rt></ruby></span>）で決まる。見た目の太さだけで判断しない。",
+  "ng": "「100kgだから100N/mm²」と、<span class=\"term-chip\" data-term=\"断面積\"><ruby>断面積<rt>だんめんせき</rt></ruby></span>で割るのを忘れる。"
+ },
+ {
+  "id": "exam-48",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "質量10kgの荷を、同じ長さの2本のロープで鉛直線から30°の角度で支える。1人が引く力に最も近いのは？",
+  "c": [
+   "5N",
+   "12N",
+   "50N",
+   "57N"
+  ],
+  "a": 3,
+  "hot": true,
+  "why": "左右のロープの<span class=\"term-chip\" data-term=\"張力\"><ruby>張力<rt>ちょうりょく</rt></ruby></span>をTとすると、鉛直方向のつり合いは2Tcos30°＝10×9.8。T＝98÷（2×0.866）≒57N。角度が開くほど、1本あたりの張力は大きくなる。鉛直（0°）なら49Nずつ。",
+  "merit": "角度を含めて計算すれば、細いロープで足りるかどうかを事前に判断できる。",
+  "demerit": "「2本だから半分」と49Nで済ませると、実際は57Nで、15%以上の余分がかかる。",
+  "field": "ロープを開いて支えるほど、1本の負担は増える。できるだけ鉛直に近い形で吊るのが安全。",
+  "ng": "角度を考えずに、荷重の半分の強さのロープを選ぶ。"
+ },
+ {
+  "id": "exam-49",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"動滑車\"><ruby>動滑車<rt>どうかっしゃ</rt></ruby></span>を1個使って荷を吊るとき、引き上げる力とロープを引く長さは？",
+  "c": [
+   "力は2倍になり、引くロープの長さは半分になる",
+   "力は半分になり、引くロープの長さは2倍になる",
+   "力も引く長さも、定滑車を使ったときと同じになる",
+   "力は4分の1になり、引くロープの長さは4倍になる"
+  ],
+  "a": 1,
+  "why": "<span class=\"term-chip\" data-term=\"動滑車\"><ruby>動滑車<rt>どうかっしゃ</rt></ruby></span>は荷と一緒に動く滑車で、ロープ2本で荷を支える形になる。だから引く力は荷の半分で済むが、ロープは荷が上がる高さの2倍を引く必要がある。仕事（力×距離）は変わらない。",
+  "merit": "小さな力で重い物を上げられるので、人力の補助や軽いホイストに向く。",
+  "demerit": "ロープを長く引くので、作業スペースが必要。滑車の数が増えると、摩擦のロスも増える。",
+  "field": "<span class=\"term-chip\" data-term=\"動滑車\"><ruby>動滑車<rt>どうかっしゃ</rt></ruby></span>を使うときは、ロープの端をどこに固定するかを決める。固定点にも荷の半分の力がかかる。",
+  "ng": "力が半分になることだけ覚え、ロープの長さが足りずに途中で止まる。"
+ },
+ {
+  "id": "exam-50",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "質量1tの荷を10m巻き上げるのに10秒かかった。<span class=\"term-chip\" data-term=\"仕事率\"><ruby>仕事率<rt>しごとりつ</rt></ruby></span>（動力）はおよそいくら？",
+  "c": [
+   "約1.0kW",
+   "約4.9kW",
+   "約9.8kW",
+   "約98kW"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "仕事＝力×距離＝9800N×10m＝98kJ。<span class=\"term-chip\" data-term=\"仕事率\"><ruby>仕事率<rt>しごとりつ</rt></ruby></span>＝仕事÷時間＝98kJ÷10s＝9.8kW。時間が半分なら19.6kWになる。動力は、荷の重さと速さの両方で変わる。",
+  "merit": "動力を計算できれば、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の巻上能力や発熱、電気代の見当をつけられる。",
+  "demerit": "加速や摩擦を無視した値なので、実際にはもう少し大きな動力がいる。安全率も見る。",
+  "field": "巻上げ速度を上げると動力は比例して増える。能力ぎりぎりの荷を速く上げると、電動機に負担がかかる。",
+  "ng": "「1tだから1kW」と、距離と時間を考えずに動力を見積もる。"
+ },
+ {
+  "id": "exam-51",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>で荷を旋回させるとき、荷に働く<span class=\"term-chip\" data-term=\"遠心力\"><ruby>遠心力<rt>えんしんりょく</rt></ruby></span>について正しいのは？",
+  "c": [
+   "速度が2倍になると、遠心力は2倍になる",
+   "遠心力は、旋回の半径が大きいほど大きくなる",
+   "遠心力は、荷の質量には関係しない",
+   "速度が2倍になると、遠心力は4倍になる"
+  ],
+  "a": 3,
+  "why": "<span class=\"term-chip\" data-term=\"遠心力\"><ruby>遠心力<rt>えんしんりょく</rt></ruby></span>は、質量×速度²÷半径で表される。速度が2倍になると2²＝4倍、半径が2倍になると半分になる。荷が重いほど、速いほど、小回りするほど大きくなる。",
+  "merit": "<span class=\"term-chip\" data-term=\"遠心力\"><ruby>遠心力<rt>えんしんりょく</rt></ruby></span>の性質を知っておくと、旋回をゆっくり行う理由が分かる。荷の振れを抑える運転につながる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"遠心力\"><ruby>遠心力<rt>えんしんりょく</rt></ruby></span>は見えないので、速度を上げるまで大きさに気づかない。急な旋回で荷が外へ振れる。",
+  "field": "旋回は低速で、半径を大きく取る。荷が振れたら、その振れに合わせてゆっくり止める。",
+  "ng": "旋回を速くして時間を短縮し、<span class=\"term-chip\" data-term=\"遠心力\"><ruby>遠心力<rt>えんしんりょく</rt></ruby></span>で荷が外へ振れて人や機械に当たる。"
+ },
+ {
+  "id": "exam-52",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "物体の<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>について、正しいのは？",
+  "c": [
+   "重心は、必ず物体の内部になければならない",
+   "円柱の重心は、上下の底面の中心を結ぶ線の中点にある",
+   "一般に、複雑な形の物体は、重心が2つ以上ある",
+   "一般に、傾けて重心の鉛直線が底面の外に出ても、元に戻る"
+  ],
+  "a": 1,
+  "hot": true,
+  "why": "均質な円柱なら、<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>は上下の底面の中心を結ぶ線分の中点にある。重心は物体の外にあってもよく、輪やＬ字形では外部に来る。重心の鉛直線が底面から外れると、物体は倒れる。",
+  "merit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>の位置が分かれば、吊り方や置き方を決められる。倒れにくい向きも判断できる。",
+  "demerit": "形が複雑だったり、中に空洞や重い部品があったりすると、計算だけでは合わない。",
+  "field": "金型は肉厚が偏るので、図面の<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>と実際が違うことがある。地切りで傾きを見て、吊り点を直す。",
+  "ng": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が物体の外にあるはずがないと思い込み、輪状の荷の吊り方を誤る。"
+ },
+ {
+  "id": "exam-53",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "天井<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の「<span class=\"term-chip\" data-term=\"キャンバ\"><ruby>キャンバ<rt>きゃんば</rt></ruby></span>」の説明として、正しいのは？",
+  "c": [
+   "荷がかかる前に、ガーダへあらかじめ付けておく上向きの反り",
+   "荷を吊ったときに、ガーダが下向きにたわんだ量",
+   "トロリをガーダの端まで寄せたときの、すき間の距離",
+   "ジブの中心線と、水平面とがなす角度のこと"
+  ],
+  "a": 0,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"キャンバ\"><ruby>キャンバ<rt>きゃんば</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span><span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>が荷重でたわむ前に、あらかじめ上向きに付けておく反り。荷を吊ったときにガーダが水平になるようにする。<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>の<span class=\"term-chip\" data-term=\"寄り\"><ruby>寄り<rt>より</rt></ruby></span>や<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span>の傾斜角、定格速度とは別の用語。",
+  "merit": "<span class=\"term-chip\" data-term=\"キャンバ\"><ruby>キャンバ<rt>きゃんば</rt></ruby></span>を正しく付けておくと、荷を吊っても<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>が下がりすぎず、<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>の<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>が安定する。",
+  "demerit": "<span class=\"term-chip\" data-term=\"キャンバ\"><ruby>キャンバ<rt>きゃんば</rt></ruby></span>が不足すると、荷を吊ったときに<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>が下にたわみ、<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>の抵抗や異音が出る。",
+  "field": "<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の反りは、目視と水準器で点検する。異常にたわむときは、<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>や腐食を疑う。",
+  "ng": "<span class=\"term-chip\" data-term=\"キャンバ\"><ruby>キャンバ<rt>きゃんば</rt></ruby></span>を「たわみそのもの」と覚え、点検で逆向きに判断する。"
+ },
+ {
+  "id": "exam-54",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "起伏する<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span><span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の「ジブの傾斜角」の説明として、正しいのは？",
+  "c": [
+   "ジブの取付けピンから先端までの長さ",
+   "ジブ先端のシーブから地面までの高さ",
+   "ジブの中心線と水平面とがなす角",
+   "ジブとクレーン本体との間のすき間の角"
+  ],
+  "a": 2,
+  "why": "<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span>の傾斜角は、ジブの中心線と水平面とがなす角。角度を大きくするとジブは起きて<span class=\"term-chip\" data-term=\"作業半径\"><ruby>作業半径<rt>さぎょうはんけい</rt></ruby></span>が小さくなり、小さくすると倒れて作業半径が大きくなる。長さや高さ、すき間の角ではない。",
+  "merit": "傾斜角と<span class=\"term-chip\" data-term=\"作業半径\"><ruby>作業半径<rt>さぎょうはんけい</rt></ruby></span>の関係が分かると、<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>表を正しく読める。<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span>を動かしたときの吊れる荷の変化も判断できる。",
+  "demerit": "傾斜角を<span class=\"term-chip\" data-term=\"作業半径\"><ruby>作業半径<rt>さぎょうはんけい</rt></ruby></span>と混同すると、吊れる荷を誤る。角度を変えたのに<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>を見直さないと<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>になる。",
+  "field": "<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span>の角度計や表示で確かめる。角度を変えたら、必ず<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>表を見直す。",
+  "ng": "<span class=\"term-chip\" data-term=\"寄り\"><ruby>寄り<rt>より</rt></ruby></span>を「荷と<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>のずれ」と勘違いし、吊り位置の調整に使う。"
+ },
+ {
+  "id": "exam-55",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "起伏する<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span><span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の「<span class=\"term-chip\" data-term=\"作業半径\"><ruby>作業半径<rt>さぎょうはんけい</rt></ruby></span>」の説明として、正しいのは？",
+  "c": [
+   "教科書では、ジブの長さそのもので、傾斜角を変えても変わらない値",
+   "ジブの取付けピン中心から、ジブ先端のシーブ中心までの水平距離",
+   "一般に、フックから地面までの、鉛直方向の距離のこと",
+   "一般に、定格荷重を吊ったときに、ジブがたわむ量のこと"
+  ],
+  "a": 1,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"作業半径\"><ruby>作業半径<rt>さぎょうはんけい</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span>の取付けピンの中心から、ジブ先端の<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>の中心までの水平距離。ジブを起こすと小さくなり、倒すと大きくなる。作業半径が大きいほど、吊れる<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>は小さくなる。",
+  "merit": "<span class=\"term-chip\" data-term=\"作業半径\"><ruby>作業半径<rt>さぎょうはんけい</rt></ruby></span>と<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>の関係を知れば、届く範囲でどれだけ吊れるかを、作業前に判断できる。",
+  "demerit": "半径を大きく取ると、<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>は急に下がる。同じ荷でも、遠くへ届かせると吊れなくなる。",
+  "field": "<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span>の角度と長さを変えたら、必ず<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>表を見直す。<span class=\"term-chip\" data-term=\"作業半径\"><ruby>作業半径<rt>さぎょうはんけい</rt></ruby></span>は、実際の<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>位置で確かめる。",
+  "ng": "「<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span>が届けば吊れる」と思い、<span class=\"term-chip\" data-term=\"作業半径\"><ruby>作業半径<rt>さぎょうはんけい</rt></ruby></span>を広げて<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>を超える。"
+ },
+ {
+  "id": "exam-56",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span><span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の構造について、正しいのは？",
+  "c": [
+   "プレートガーダは、細い部材を三角形に組んだ構造",
+   "ボックスガーダは、水平力を支えられないので補けたが必須",
+   "Ｉビームガーダは、単独で水平力を十分に支えられる",
+   "ボックスガーダは箱形の断面で、水平力も支えられる"
+  ],
+  "a": 3,
+  "why": "ボックス<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>は鋼板を箱形に組み合わせたもので、上下左右の荷重に強く、水平力も支えられる。プレートガーダは鋼板を溶接した形、ＩビームガーダはＩ形鋼を使うので、水平力には<span class=\"term-chip\" data-term=\"補けた\"><ruby>補けた<rt>ほけた</rt></ruby></span>を付ける。三角形の骨組は<span class=\"term-chip\" data-term=\"トラス構造\"><ruby>トラス構造<rt>とらすこうぞう</rt></ruby></span>。",
+  "merit": "構造の違いを知ると、<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>のたわみや振れの原因を考えやすい。補修の方法も判断できる。",
+  "demerit": "箱形は内部が腐食しやすく、外から見えにくい。塗装や排水の穴の点検が欠かせない。",
+  "field": "<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の側面に<span class=\"term-chip\" data-term=\"補けた\"><ruby>補けた<rt>ほけた</rt></ruby></span>があるか、溶接部に亀裂がないかを見る。箱形は、水抜き穴の詰まりも確かめる。",
+  "ng": "「箱形は弱い」と思い込み、<span class=\"term-chip\" data-term=\"補けた\"><ruby>補けた<rt>ほけた</rt></ruby></span>を付け足して重量を増やす。"
+ },
+ {
+  "id": "exam-57",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "橋形<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の脚部の「<span class=\"term-chip\" data-term=\"剛脚\"><ruby>剛脚<rt>ごうきゃく</rt></ruby></span>」と「<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>」について、正しいのは？",
+  "c": [
+   "ふつうは、剛脚はピンヒンジで接合し、水平力を受け流す",
+   "揺脚は溶接で固定し、ガーダの水平力を受ける",
+   "揺脚はピンヒンジで接合し、ガーダの伸び縮みを逃がす",
+   "剛脚と揺脚は、どちらも同じ構造で区別がない"
+  ],
+  "a": 2,
+  "why": "橋形<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の脚部には、水平力に耐える<span class=\"term-chip\" data-term=\"剛脚\"><ruby>剛脚<rt>ごうきゃく</rt></ruby></span>と、<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の温度による伸び縮みを逃がす<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>がある。揺脚はガーダと<span class=\"term-chip\" data-term=\"ピンヒンジ\"><ruby>ピンヒンジ<rt>ぴんひんじ</rt></ruby></span>で接合し、前後に揺れて伸縮を吸収する。剛脚は固定に近い構造で、水平力を支える。",
+  "merit": "<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>の働きを知ると、<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>時の<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の伸びや、脚のガタの意味が分かる。異常な音の原因も追える。",
+  "demerit": "<span class=\"term-chip\" data-term=\"ピンヒンジ\"><ruby>ピンヒンジ<rt>ぴんひんじ</rt></ruby></span>は摩耗しやすく、給油を怠ると動きが渋る。ガタが大きくなると<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>が不安定になる。",
+  "field": "<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>のピンとブッシュに、摩耗・ガタ・給油切れがないかを見る。<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>時に脚が引きずる音がしたら点検する。",
+  "ng": "<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>のピンを溶接で固定し、<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の伸びを逃がせなくする。"
+ },
+ {
+  "id": "exam-58",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の巻上げブレーキの<span class=\"term-chip\" data-term=\"制動トルク\"><ruby>制動トルク<rt>せいどうとるく</rt></ruby></span>について、正しいのは？",
+  "c": [
+   "定格荷重を吊ったときのトルクの150%以上に調整する",
+   "定格荷重を吊ったときのトルクの50%以上に調整する",
+   "定格荷重を吊ったときのトルクと同じでよいとされる",
+   "ブレーキは停止用なので、トルクの決まりはないとされる"
+  ],
+  "a": 0,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の巻上げ装置のブレーキは、<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>に相当する荷を吊ったときのトルクの150%以上になるように調整する。荷を確実に保持し、停止させられる余裕を持たせるため。ブレーキが弱いと、荷が勝手に下がる。",
+  "merit": "<span class=\"term-chip\" data-term=\"制動トルク\"><ruby>制動トルク<rt>せいどうとるく</rt></ruby></span>に余裕があれば、定格の荷を吊っても止まり、保持できる。急停止でも荷が落ちにくい。",
+  "demerit": "強すぎるブレーキは、停止の衝撃を大きくし、ワイヤや構造に負担をかける。調整には限度がある。",
+  "field": "ブレーキの効きは、<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>を吊って停止させ、下がらないかで確かめる。調整は専門の人が行う。",
+  "ng": "ブレーキの調整を自己流で緩め、荷がゆっくり下がるのを放置する。"
+ },
+ {
+  "id": "exam-59",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "ドラム形電磁ブレーキの特徴として、正しいのは？",
+  "c": [
+   "停電するとばねの力で制動がかかる、無電圧作動型",
+   "通電すると制動がかかり、停電すると開放される",
+   "ブレーキの力は、電動機の回転数に比例して弱くなる",
+   "油圧だけで動き、電気は使わないブレーキである"
+  ],
+  "a": 0,
+  "why": "ドラム形電磁ブレーキは、ばねで制動をかけ、電磁石に通電すると制動を開放する無電圧作動型。停電や配線の断線で電気が消えると、ばねの力でブレーキがかかり、荷が落ちるのを防ぐ。",
+  "merit": "停電時にも自動でブレーキがかかるので、荷の落下を防げる。フェイルセーフの考え方にかなっている。",
+  "demerit": "通電しないとブレーキが緩まないので、電気系統の故障で動かせなくなる。開放の確認が必要。",
+  "field": "<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>で、ブレーキの開放と制動を確かめる。停電したとき、荷が下がらないかを確認しておく。",
+  "ng": "ブレーキを「通電でかかる」と思い込み、停電時に荷が落ちると考えない。"
+ },
+ {
+  "id": "exam-60",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の給油・点検で、<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>を重点的に見る場所は？",
+  "c": [
+   "ワイヤの中央部と、ペイントの塗られた部分",
+   "ドラムに巻かれている部分の、一番内側だけを見る",
+   "シーブを通過する部分と、ロープ端部の取付け部分",
+   "フックから最も遠い、ロープの末端だけを見る"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>を通過するたびに繰り返し曲げを受け、素線が疲労する。ロープ端部の取付け部分も、応力が集中しやすい。この2か所を重点的に点検する。中央部だけ見ても、傷みは見つからない。",
+  "merit": "傷みやすい所を重点的に見れば、切断の前に交換できる。点検の時間も集中できる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>部分は高所や狭所にあり、見落としやすい。端部は、ソケットやクリップの陰になる。",
+  "field": "<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>に当たる部分は、<span class=\"term-chip\" data-term=\"素線切れ\"><ruby>素線切れ<rt>そせんぎれ</rt></ruby></span>・摩耗・形の崩れを見る。端部は、クリップの増し締めと、より戻しがないかを見る。",
+  "ng": "ワイヤの中央だけを見て「異常なし」と判断し、<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>部分の<span class=\"term-chip\" data-term=\"素線切れ\"><ruby>素線切れ<rt>そせんぎれ</rt></ruby></span>を見逃す。"
+ },
+ {
+  "id": "exam-61",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の運動と安全装置の組合せとして、正しいのは？",
+  "c": [
+   "横行 … 斜行防止装置で、横の動きを止める",
+   "一般に、走行 … 重錘式の巻過防止装置で、走りを止める",
+   "巻下げ … 車輪止めで、下がる動きを止める",
+   "巻上げ … リミットスイッチを用いた巻過防止装置"
+  ],
+  "a": 3,
+  "why": "巻上げに対しては、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>が上限に達したときに止める<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>が付く。リミットスイッチや重錘式の検出器で位置を感じる。<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>・<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>には車輪止めや<span class=\"term-chip\" data-term=\"逸走防止装置\"><ruby>逸走防止装置<rt>いっそうぼうしそうち</rt></ruby></span>、斜行防止装置は走行に組み合わせるのが一般的。",
+  "merit": "運動と装置の対応を覚えると、どの動きにどの安全装置が働くかを、とっさに判断できる。",
+  "demerit": "装置の名前だけを覚えると、組み合わせを混同する。実際にどの動きを止めるのかを考える。",
+  "field": "<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>を上げて作動を確かめる。<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>の車輪止めは、レールの端で止まるかを見る。",
+  "ng": "巻下げに<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>が付いていると思い込み、点検項目を間違える。"
+ },
+ {
+  "id": "exam-62",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>の「フィラー形」の構造として、正しいのは？",
+  "c": [
+   "一般に、太い素線だけでより合わせ、断面を三角形にした形",
+   "山のすき間に細い素線を詰めて、断面を丸くした形",
+   "繊維の芯を中心に置き、外周を平らにした形",
+   "8本のストランドを、同じ向きに重ねた形"
+  ],
+  "a": 1,
+  "why": "フィラー形は、ストランドの山と山のすき間にフィラー線を詰めて、ロープの断面を円形に近づけた構造。表面が滑らかで、<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>との接触が均一になり、摩耗しにくい。<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>やエレベーターで使われる。",
+  "merit": "断面が丸いので、<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>に均等に当たり、摩耗や形の崩れが少ない。寿命が長くなる。",
+  "demerit": "構造が複雑で、価格が高い。<span class=\"term-chip\" data-term=\"素線切れ\"><ruby>素線切れ<rt>そせんぎれ</rt></ruby></span>が内部で起きると、外から見つけにくい。",
+  "field": "フィラー形は、外側の素線だけでなく、山の間の細い線の切れも見る。定期に交換する。",
+  "ng": "断面が丸いので安心し、内部の<span class=\"term-chip\" data-term=\"素線切れ\"><ruby>素線切れ<rt>そせんぎれ</rt></ruby></span>を点検しない。"
+ },
+ {
+  "id": "exam-63",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "三相交流の説明として、正しいのは？",
+  "c": [
+   "一般に、3つの電流の大きさと向きが、時間がたっても一定のもの",
+   "直流を3つに分けて、それぞれ別の電圧にしたもの",
+   "3つの単相交流を組み合わせ、大きさと向きが時間で変わる",
+   "単相交流より周波数が低く、電圧が一定だというもの"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "三相交流は、120°ずつ位相のずれた3つの単相交流を組み合わせたもの。それぞれの電流・電圧は時間とともに大きさと向きが変わる。3本の線で、同じ電力を少ない電流で送れる。",
+  "merit": "三相は電力の伝送効率がよく、電動機を滑らかに回せる。工場の動力に向いている。",
+  "demerit": "1本が欠けると、電動機が回らない・過熱する。相のバランスに注意がいる。",
+  "field": "三相200Vの3本の線を確かめ、欠相がないかを見る。検相器で相の順番を確認する。",
+  "ng": "三相を「電圧が一定の電気」と覚え、欠相の危険を見落とす。"
+ },
+ {
+  "id": "exam-64",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "三相誘導電動機の<span class=\"term-chip\" data-term=\"同期速度\"><ruby>同期速度<rt>どうきそくど</rt></ruby></span>について、正しいのは？",
+  "c": [
+   "周波数が一定なら、極数が少ないほど速くなる",
+   "一般に、周波数が一定なら、極数が少ないほど遅くなる",
+   "極数が同じなら、周波数が低いほど速くなる",
+   "同期速度は、電圧の大きさだけで決まる"
+  ],
+  "a": 0,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"同期速度\"><ruby>同期速度<rt>どうきそくど</rt></ruby></span>は、120×周波数÷<span class=\"term-chip\" data-term=\"極数\"><ruby>極数<rt>きょくすう</rt></ruby></span>で求める。50Hz・4極なら120×50÷4＝1500min⁻¹。極数が少ないほど速く、多いほど遅い。周波数が高いほど速くなる。電圧は回転数ではなく、主にトルクに影響する。",
+  "merit": "式を知れば、周波数や<span class=\"term-chip\" data-term=\"極数\"><ruby>極数<rt>きょくすう</rt></ruby></span>から回転数の見当がつく。インバータで速度を変える理由も分かる。",
+  "demerit": "実際の回転数は、すべりの分だけ<span class=\"term-chip\" data-term=\"同期速度\"><ruby>同期速度<rt>どうきそくど</rt></ruby></span>より少し遅い。計算値と表示が違っても異常とは限らない。",
+  "field": "50Hzと60Hzで回転数が変わる。インバータの設定周波数と、実際の回転数を比べてみる。",
+  "ng": "「<span class=\"term-chip\" data-term=\"極数\"><ruby>極数<rt>きょくすう</rt></ruby></span>が多いほど速い」と逆に覚え、速度の計算を間違える。"
+ },
+ {
+  "id": "exam-65",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "三相誘導電動機の「すべり」について、正しいのは？",
+  "c": [
+   "一般に、負荷がかかると、回転数が同期速度より2〜5%速くなる",
+   "すべりは、電源の周波数を変えても常に一定であるという",
+   "一般に、すべりは、電動機の温度だけで決まる値である",
+   "負荷がかかると、回転数が同期速度より2〜5%ほど遅くなる"
+  ],
+  "a": 3,
+  "why": "誘導電動機は、固定子の回転磁界より少し遅い回転で回ることで、回転子に電流が流れてトルクを生む。この遅れをすべりといい、定格負荷で2〜5%程度。負荷が大きいほどすべりは増える。",
+  "merit": "すべりを知ると、なぜ実際の回転数が<span class=\"term-chip\" data-term=\"同期速度\"><ruby>同期速度<rt>どうきそくど</rt></ruby></span>より少し低いのかが分かる。異常な低下にも気づける。",
+  "demerit": "すべりが大きくなりすぎると、発熱が増えて効率が落ちる。<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>のサインでもある。",
+  "field": "回転数がいつもより低い、音がうなる、熱いと感じたら、負荷や電源を確かめる。",
+  "ng": "「<span class=\"term-chip\" data-term=\"同期速度\"><ruby>同期速度<rt>どうきそくど</rt></ruby></span>どおりに回るはず」と思い、わずかな遅れを故障と決めつける。"
+ },
+ {
+  "id": "exam-66",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"かご形\"><ruby>かご形<rt>かごがた</rt></ruby></span>三相誘導電動機の回転子の構造として、正しいのは？",
+  "c": [
+   "回転子の巻線を、スリップリングで外部につなぐ構造",
+   "鉄心の周りに、太い導線をかご形に並べた簡単な構造",
+   "永久磁石を回転子に埋め込み、制御器で回す構造",
+   "整流子とブラシで、電流の向きを切り替える構造"
+  ],
+  "a": 1,
+  "why": "<span class=\"term-chip\" data-term=\"かご形\"><ruby>かご形<rt>かごがた</rt></ruby></span>回転子は、鉄心の溝に太い<span class=\"term-chip\" data-term=\"導体\"><ruby>導体<rt>どうたい</rt></ruby></span>（バー）を並べ、両端をリングでつないだ、かごのような構造。構造が簡単で丈夫、保守が少ない。<span class=\"term-chip\" data-term=\"巻線形\"><ruby>巻線形<rt>まきせんがた</rt></ruby></span>は<span class=\"term-chip\" data-term=\"スリップリング\"><ruby>スリップリング<rt>すりっぷりんぐ</rt></ruby></span>で外部抵抗をつなぎ、直流機は<span class=\"term-chip\" data-term=\"整流子\"><ruby>整流子<rt>せいりゅうし</rt></ruby></span>と<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>を使う。",
+  "merit": "<span class=\"term-chip\" data-term=\"かご形\"><ruby>かご形<rt>かごがた</rt></ruby></span>は丈夫で安価、故障が少ない。<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>のように頻繁に使う機械に向く。",
+  "demerit": "始動電流が大きく、速度制御が難しい。インバータなどで補う必要がある。",
+  "field": "<span class=\"term-chip\" data-term=\"かご形\"><ruby>かご形<rt>かごがた</rt></ruby></span>は、回転子に触れずに使える。異音や振動が出たら、軸受や固定子の巻線を疑う。",
+  "ng": "<span class=\"term-chip\" data-term=\"かご形\"><ruby>かご形<rt>かごがた</rt></ruby></span>と<span class=\"term-chip\" data-term=\"巻線形\"><ruby>巻線形<rt>まきせんがた</rt></ruby></span>を混同し、<span class=\"term-chip\" data-term=\"スリップリング\"><ruby>スリップリング<rt>すりっぷりんぐ</rt></ruby></span>があると思って点検する。"
+ },
+ {
+  "id": "exam-67",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"巻線形\"><ruby>巻線形<rt>まきせんがた</rt></ruby></span>三相誘導電動機の特徴として、正しいのは？",
+  "c": [
+   "一般に、回転子に永久磁石を使い、ブラシが不要な構造である",
+   "固定子の巻線がなく、電磁石だけで回る構造である",
+   "かご形より構造が簡単で、保守がほとんど要らない",
+   "回転子の巻線を、スリップリングを通して外部抵抗につなぐ"
+  ],
+  "a": 3,
+  "why": "<span class=\"term-chip\" data-term=\"巻線形\"><ruby>巻線形<rt>まきせんがた</rt></ruby></span>は、固定子にも回転子にも巻線があり、回転子の巻線を<span class=\"term-chip\" data-term=\"スリップリング\"><ruby>スリップリング<rt>すりっぷりんぐ</rt></ruby></span>と<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>を通して外部抵抗につなぐ。二次抵抗を変えることで、始動電流を抑えたり、速度を調整したりできる。<span class=\"term-chip\" data-term=\"かご形\"><ruby>かご形<rt>かごがた</rt></ruby></span>より構造が複雑で、保守がいる。",
+  "merit": "始動時の電流を抑え、大きなトルクを出せる。<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の巻上げのように、重い荷をゆっくり動かすのに向く。",
+  "demerit": "<span class=\"term-chip\" data-term=\"スリップリング\"><ruby>スリップリング<rt>すりっぷりんぐ</rt></ruby></span>や<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>の摩耗、粉じんの付着で手入れがいる。<span class=\"term-chip\" data-term=\"かご形\"><ruby>かご形<rt>かごがた</rt></ruby></span>より高価。",
+  "field": "<span class=\"term-chip\" data-term=\"スリップリング\"><ruby>スリップリング<rt>すりっぷりんぐ</rt></ruby></span>の表面を清掃し、<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>の長さと当たりを見る。粉がたまると、絶縁不良になる。",
+  "ng": "<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>を点検せずに使い続け、接触不良で回転が不安定になる。"
+ },
+ {
+  "id": "exam-68",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "直流電動機の特徴として、正しいのは？",
+  "c": [
+   "一般に、速度制御は苦手だが、ブラシがなく保守は不要",
+   "速度制御は得意だが、整流子とブラシの保守が必要",
+   "一般に、交流専用で、直流電源では回らない",
+   "永久磁石だけで回り、電気の配線が要らない"
+  ],
+  "a": 1,
+  "why": "直流電動機は、界磁と電機子の電流を変えて速度を細かく制御できる。一方で、<span class=\"term-chip\" data-term=\"整流子\"><ruby>整流子<rt>せいりゅうし</rt></ruby></span>と<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>で電流の向きを切り替えるため、ブラシの摩耗や火花の手入れがいる。<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>では、古い機種や特殊な用途で使われる。",
+  "merit": "低速から高速まで、滑らかに速度を変えられる。大きな始動トルクも出しやすい。",
+  "demerit": "<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>と<span class=\"term-chip\" data-term=\"整流子\"><ruby>整流子<rt>せいりゅうし</rt></ruby></span>の摩耗、火花による劣化がある。保守の手間と費用がかかる。",
+  "field": "<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>の長さ、<span class=\"term-chip\" data-term=\"整流子\"><ruby>整流子<rt>せいりゅうし</rt></ruby></span>の汚れ、火花の状態を見る。粉は清掃し、絶縁を保つ。",
+  "ng": "<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>の火花を放置し、<span class=\"term-chip\" data-term=\"整流子\"><ruby>整流子<rt>せいりゅうし</rt></ruby></span>を傷めて運転できなくする。"
+ },
+ {
+  "id": "exam-69",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の「ユニバーサル制御器」の説明として、正しいのは？",
+  "c": [
+   "1本のハンドルを前後左右に操作し、2つの動きを同時に出せる",
+   "教科書では、2本のハンドルを別々に操作し、必ず1つずつ動かす",
+   "一般に、ボタンを押すだけで、決まった順番に自動で動く",
+   "一般に、無線の電波で、離れた所から操作する制御器"
+  ],
+  "a": 0,
+  "why": "ユニバーサル制御器は、1本の操作ハンドルを前後・左右・斜めに動かすことで、巻上げと<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>など2つの制御器を、同時にまたは単独で操作できる。1人で複数の動きを扱えるので、作業が速く、荷の振れも抑えやすい。",
+  "merit": "2つの動きを同時に操作できるので、荷を斜めに動かすときも滑らかに運べる。ハンドル1本で済み、操作が覚えやすい。",
+  "demerit": "同時操作に慣れるまで、意図しない動きが出やすい。斜め操作で2つが一緒に動くことを忘れがち。",
+  "field": "操作の前に、ハンドルを各方向へ動かし、どの動きが出るかを確かめる。慣れるまでは1つずつ動かす。",
+  "ng": "斜めに操作して2つ同時に動かし、荷を周囲の機械にぶつける。"
+ },
+ {
+  "id": "exam-70",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "「ゼロノッチインターロック」の働きとして、正しいのは？",
+  "c": [
+   "一般に、ハンドルを倒すと、自動でブレーキだけが緩む",
+   "人によっては、電源を切らずに、制御器を分解できるようにする",
+   "各ハンドルが停止位置にないと、主電磁接触器を投入できない",
+   "一般に、荷重が定格を超えたとき、巻上げを停止する"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "ゼロノッチインターロックは、すべての制御器のハンドルが停止位置（ゼロノッチ）に戻っていないと、主<span class=\"term-chip\" data-term=\"電磁接触器\"><ruby>電磁接触器<rt>でんじせっしょくき</rt></ruby></span>を入れられない仕組み。電源投入の瞬間に、ハンドルが動いたままで<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>が急に動き出すのを防ぐ。",
+  "merit": "電源を入れた瞬間の飛び出しを防げる。停電後の復電時にも、安全に再開できる。",
+  "demerit": "ハンドルが完全に戻っていないと、電源が入らず「故障」と勘違いする。戻り具合の点検がいる。",
+  "field": "始業時に、すべてのハンドルが停止位置にあることを指差し確認してから、電源を入れる。",
+  "ng": "ハンドルを倒したまま電源を入れ、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>が急に動き出して人に当たる。"
+ },
+ {
+  "id": "exam-71",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の「間接制御」の説明として、正しいのは？",
+  "c": [
+   "操作ハンドルで、主回路の大電流を直接開閉する",
+   "小さな操作電流で電磁接触器を動かし、主回路を開閉する",
+   "一般に、シーケンサーを使わず、機械的なリンクだけで動かす",
+   "無線の信号だけで、主回路を直接開閉する方式"
+  ],
+  "a": 1,
+  "why": "間接制御は、操作器で<span class=\"term-chip\" data-term=\"電磁接触器\"><ruby>電磁接触器<rt>でんじせっしょくき</rt></ruby></span>のコイルに小さな電流を流し、その接点で主回路の大きな電流を開閉する方式。操作する人は弱い電流に触れるだけで済み、感電の危険が少ない。直接制御は、ハンドルで主回路を直接開閉する。",
+  "merit": "操作回路が低電圧・小電流なので、操作が軽く、感電の危険も少ない。遠隔操作もしやすい。",
+  "demerit": "<span class=\"term-chip\" data-term=\"電磁接触器\"><ruby>電磁接触器<rt>でんじせっしょくき</rt></ruby></span>やリレーなどの部品が増え、故障箇所が多くなる。接点の溶着にも注意がいる。",
+  "field": "操作しても動かないときは、操作回路のヒューズと<span class=\"term-chip\" data-term=\"電磁接触器\"><ruby>電磁接触器<rt>でんじせっしょくき</rt></ruby></span>のコイルを確かめる。主回路だけを見ない。",
+  "ng": "主回路だけを点検し、操作回路の接点不良を見落として「電動機が壊れた」と判断する。"
+ },
+ {
+  "id": "exam-72",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "「エンコーダー型制御器」の説明として、正しいのは？",
+  "c": [
+   "ふつうは、ハンドルで主回路を直接開閉する、最も簡単な制御器",
+   "機械的なカムで、決まった位置だけを検出する制御器",
+   "ブレーキの油圧だけを調整する、補助的な制御器",
+   "ハンドルの位置を連続的に検出し、間接制御で速度を指令する"
+  ],
+  "a": 3,
+  "why": "エンコーダー型制御器は、ハンドルの回転角度をエンコーダーで連続的に検出し、その信号を制御装置に送って、インバータなどで速度を指令する間接制御。細かな速度調整ができ、荷の振れを抑えた運転に向く。",
+  "merit": "ハンドルの動きを細かく読み取れるので、低速から高速まで滑らかに操作できる。",
+  "demerit": "センサーや基板が故障すると、操作が効かなくなる。粉じんや湿気に弱いことがある。",
+  "field": "ハンドルの遊びや、戻りの悪さがないかを見る。表示と実際の動きがずれたら、校正を依頼する。",
+  "ng": "エンコーダーを「直接開閉する制御器」と覚え、点検の内容を間違える。"
+ },
+ {
+  "id": "exam-73",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "天井<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>線\"><ruby>トロリ線<rt>とろりせん</rt></ruby></span>の材料として、多く使われるのは？",
+  "c": [
+   "ゴムで被覆した軟銅線",
+   "アルミの薄い板を重ねたもの",
+   "溝付硬銅トロリ線やレール",
+   "鉄の丸棒を裸で並べたもの"
+  ],
+  "a": 2,
+  "why": "<span class=\"term-chip\" data-term=\"<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>線\"><ruby>トロリ線<rt>とろりせん</rt></ruby></span>には、集電子が摺動しても摩耗しにくい溝付硬銅トロリ線や、レールが使われる。溝の部分に集電子を当てて、安定して電気を取る。軟銅線は柔らかく摩耗しやすいので、長い距離の給電には向かない。",
+  "merit": "硬く摩耗しにくい材料なので、長期間使えて、集電の接触も安定する。",
+  "demerit": "溝が摩耗したり、継ぎ目がずれたりすると、火花が出て集電不良になる。点検と交換がいる。",
+  "field": "<span class=\"term-chip\" data-term=\"<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>線\"><ruby>トロリ線<rt>とろりせん</rt></ruby></span>の溝の摩耗、継ぎ目の段差、汚れを見る。集電子の摩耗も合わせて確認する。",
+  "ng": "<span class=\"term-chip\" data-term=\"<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>線\"><ruby>トロリ線<rt>とろりせん</rt></ruby></span>の継ぎ目をやすりで削らず、段差で集電子が跳ねて火花を出す。"
+ },
+ {
+  "id": "exam-74",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "「絶縁<span class=\"term-chip\" data-term=\"<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>線\"><ruby>トロリ線<rt>とろりせん</rt></ruby></span>方式」の説明として、正しいのは？",
+  "c": [
+   "トロリ線を絶縁物で覆い、すき間から集電子を摺動させる",
+   "一般に、トロリ線をすべて樹脂で埋め、電気を通さないようにする",
+   "トロリ線を使わず、電池でクレーンを動かす方式",
+   "一般に、トロリ線を水で冷やし、発熱を抑える方式"
+  ],
+  "a": 0,
+  "why": "絶縁<span class=\"term-chip\" data-term=\"<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>線\"><ruby>トロリ線<rt>とろりせん</rt></ruby></span>方式は、1本ずつのトロリ線を、すその開いた絶縁物で覆ったもの。集電子はそのすき間を摺動して集電する。人が誤って触れても感電しにくく、粉じんや異物の付着も防げる。",
+  "merit": "充電部が露出しないので、感電の危険が少ない。粉じんの多い工場でも集電が安定する。",
+  "demerit": "絶縁物が劣化したり、すき間にゴミが詰まったりすると、集電不良や漏電の原因になる。",
+  "field": "絶縁物のひび割れ、すき間の詰まり、集電子の摩耗を見る。清掃は電源を切って行う。",
+  "ng": "絶縁物が破れているのに気づかず、充電部に触れて感電する。"
+ },
+ {
+  "id": "exam-75",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"キャブタイヤケーブル\"><ruby>キャブタイヤケーブル<rt>きゃぶたいやけーぶる</rt></ruby></span>の特徴として、正しいのは？",
+  "c": [
+   "細い素線をより合わせ、外装も厚く、引きずりに強い",
+   "一般に、単線の太い銅線を使い、曲げに強いケーブルである",
+   "外装が薄く軽いので、固定配線だけに使われる",
+   "水に弱く、屋外では使えないケーブルである"
+  ],
+  "a": 0,
+  "why": "<span class=\"term-chip\" data-term=\"キャブタイヤケーブル\"><ruby>キャブタイヤケーブル<rt>きゃぶたいやけーぶる</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"導体\"><ruby>導体<rt>どうたい</rt></ruby></span>に細い素線を多数より合わせ、外装の被覆も厚く丈夫に作られている。屈曲や引きずりを繰り返す、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の給電や移動電源に適している。単線は曲げると折れやすい。",
+  "merit": "曲げや引きずりに強く、移動する機械にも使える。断線しにくく、扱いやすい。",
+  "demerit": "重くてかさばり、値段も高い。外装が傷むと、水や油が浸入して絶縁不良になる。",
+  "field": "ケーブルの外装の傷、つぶれ、より戻しを見る。移動する部分は、引っ張られないように余裕を持たせる。",
+  "ng": "ケーブルを無理に引っ張って配線し、素線が切れて欠相する。"
+ },
+ {
+  "id": "exam-76",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の旋回体やケーブル巻取式の回転部分への給電に使うのは？",
+  "c": [
+   "トロリバー",
+   "ヒューズ",
+   "スリップリング",
+   "一般に、サーマルリレー"
+  ],
+  "a": 2,
+  "why": "旋回体のように、ぐるぐる回り続ける部分へ電気を送るには、回転しても接触を保てる<span class=\"term-chip\" data-term=\"スリップリング\"><ruby>スリップリング<rt>すりっぷりんぐ</rt></ruby></span>（集電環）を使う。<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>バーは直線的に動く部分の給電、ヒューズや<span class=\"term-chip\" data-term=\"サーマルリレー\"><ruby>サーマルリレー<rt>さーまるりれー</rt></ruby></span>は保護部品で、給電の役目はない。",
+  "merit": "<span class=\"term-chip\" data-term=\"スリップリング\"><ruby>スリップリング<rt>すりっぷりんぐ</rt></ruby></span>なら、回転を止めずに電気を送れる。ケーブルのよじれや断線を防げる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>と環の摩耗、粉じんの付着で接触不良になる。定期の清掃と交換がいる。",
+  "field": "<span class=\"term-chip\" data-term=\"スリップリング\"><ruby>スリップリング<rt>すりっぷりんぐ</rt></ruby></span>の環の汚れ、<span class=\"term-chip\" data-term=\"ブラシ\"><ruby>ブラシ<rt>ぶらし</rt></ruby></span>の長さ、火花の有無を見る。粉は乾いた布で拭く。",
+  "ng": "旋回部分に普通のケーブルを配線し、よじれて断線させる。"
+ },
+ {
+  "id": "exam-77",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"過電流継電器\"><ruby>過電流継電器<rt>かでんりゅうけいでんき</rt></ruby></span>が作動する原因として、考えられるのは？",
+  "c": [
+   "電動機の回路が断線して、電流が流れなくなった",
+   "電源の電圧が下がって、電流が減った",
+   "ブレーキの油圧が上がりすぎた",
+   "電動機の短絡や過負荷で、大きな電流が流れた"
+  ],
+  "a": 3,
+  "why": "<span class=\"term-chip\" data-term=\"過電流継電器\"><ruby>過電流継電器<rt>かでんりゅうけいでんき</rt></ruby></span>は、決まった以上の電流が流れると作動する。原因は、電動機の短絡・<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>・欠相などで、大きな電流が流れたとき。断線や電圧低下では、電流はむしろ減るので、過電流では作動しない。",
+  "merit": "作動の原因を考えることで、短絡や<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>を早く見つけ、電動機の焼損を防げる。",
+  "demerit": "作動したからといって、すぐにリセットして使うと、原因が残ったまま再発する。",
+  "field": "作動したら、電源を切り、配線の短絡・端子の緩み・荷の重さを確かめる。復電後は、電流計を見ながら試運転する。",
+  "ng": "<span class=\"term-chip\" data-term=\"過電流継電器\"><ruby>過電流継電器<rt>かでんりゅうけいでんき</rt></ruby></span>が作動するたびにリセットし、配線の短絡を放置して火災にする。"
+ },
+ {
+  "id": "exam-78",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "電動機がうなるが起動しないとき、原因として考えられるのは？",
+  "c": [
+   "電源の周波数が高すぎること",
+   "欠相や、負荷が大きすぎること",
+   "ブレーキが緩みすぎていること",
+   "トロリ線の電圧が高すぎること"
+  ],
+  "a": 1,
+  "hot": true,
+  "why": "電動機がうなって回らないときは、三相のうち1本が欠けている（欠相）、負荷が大きすぎる、ブレーキが引きずっている、軸受が固着しているなどが考えられる。欠相のまま通電すると、巻線が過熱して焼ける。",
+  "merit": "原因を切り分ければ、電源側か機械側かを判断できる。むやみに電動機を交換せずに済む。",
+  "demerit": "うなりを「重いから」と決めつけて操作を続けると、巻線を焼いて修理が大きくなる。",
+  "field": "まず電源を切り、3本の線と端子を確かめる。ブレーキの引きずりと、手で回るかを確認する。",
+  "ng": "うなったまま何度も起動を繰り返し、電動機の巻線を焼く。"
+ },
+ {
+  "id": "exam-79",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"導体\"><ruby>導体<rt>どうたい</rt></ruby></span>と<span class=\"term-chip\" data-term=\"絶縁体\"><ruby>絶縁体<rt>ぜつえんたい</rt></ruby></span>の組合せとして、正しいのは？",
+  "c": [
+   "導体：塩水 ／ 絶縁体：鋳鉄",
+   "導体：黒鉛 ／ 絶縁体：鋼",
+   "導体：アルミニウム ／ 絶縁体：磁器",
+   "一般に、導体：ガラス ／ 絶縁体：大理石"
+  ],
+  "a": 2,
+  "why": "電気をよく通すのが<span class=\"term-chip\" data-term=\"導体\"><ruby>導体<rt>どうたい</rt></ruby></span>で、アルミニウム・銅・鉄など。通しにくいのが<span class=\"term-chip\" data-term=\"絶縁体\"><ruby>絶縁体<rt>ぜつえんたい</rt></ruby></span>で、磁器・ガラス・ゴム・空気など。塩水は導体、鋼や鋳鉄も導体、黒鉛も導体なので、組合せが逆になっているものは誤り。",
+  "merit": "<span class=\"term-chip\" data-term=\"導体\"><ruby>導体<rt>どうたい</rt></ruby></span>と<span class=\"term-chip\" data-term=\"絶縁体\"><ruby>絶縁体<rt>ぜつえんたい</rt></ruby></span>の区別が分かると、感電の危険がある場所と、絶縁して守る場所を判断できる。",
+  "demerit": "水や湿った物は、ふだんは<span class=\"term-chip\" data-term=\"絶縁体\"><ruby>絶縁体<rt>ぜつえんたい</rt></ruby></span>でも<span class=\"term-chip\" data-term=\"導体\"><ruby>導体<rt>どうたい</rt></ruby></span>になることがある。濡れた手袋や床は危険。",
+  "field": "電気を扱うときは、乾いた絶縁手袋と絶縁靴を使う。水気のある場所では、特に注意する。",
+  "ng": "「ガラスは<span class=\"term-chip\" data-term=\"絶縁体\"><ruby>絶縁体<rt>ぜつえんたい</rt></ruby></span>だから大丈夫」と、割れたガラスや濡れた床の上で電気作業をする。"
+ },
+ {
+  "id": "exam-80",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "感電による人体への影響について、正しいのは？",
+  "c": [
+   "電流の大きさ・通電時間・電流の種類・体質で変わる",
+   "一般に、電圧の大きさだけで決まり、時間は関係しない",
+   "電流が小さいほど、人体への影響は大きい",
+   "感電した人は、必ずその場で意識を失う"
+  ],
+  "a": 0,
+  "why": "感電の影響は、流れる電流の大きさ、通電時間、電流の種類（交流か直流か）、体質などで変わる。同じ電圧でも、濡れた手や足元では電流が流れやすく、危険が増す。短時間でも大きな電流は致命傷になる。",
+  "merit": "影響の要因を知っておくと、絶縁手袋・絶縁靴・<span class=\"term-chip\" data-term=\"漏電遮断器\"><ruby>漏電遮断器<rt>ろうでんしゃだんき</rt></ruby></span>など、何で身を守るかが分かる。",
+  "demerit": "「低電圧だから安全」と思い込むと、濡れた場所での感電を見落とす。",
+  "field": "電気作業は、電源を切り、検電し、アースを取ってから行う。濡れた手で触らない。",
+  "ng": "電源を切らずに充電部へ触れ、感電して落下する。"
+ },
+ {
+  "id": "exam-81",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>・デリック運転士<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>を他人に譲渡・貸与したとき、どうなる？",
+  "c": [
+   "一般に、本人の免許はそのままで、貸した相手だけが処分される",
+   "一般に、免許証を返せば、処分を受けずに済む",
+   "一般に、免許の種類が、自動的に上位のものに変わる",
+   "免許の取消しや、効力の一時停止の処分を受けることがある"
+  ],
+  "a": 3,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>は本人だけが使えるもので、他人に譲渡したり貸したりしてはいけない。違反すると、免許の取消しや効力の一時停止の処分を受けることがある。免許証を貸すと、資格のない人が運転して事故を起こす危険がある。",
+  "merit": "<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>を本人限りで管理すれば、資格のない人の運転を防げる。事故の責任も明確になる。",
+  "demerit": "現場では「ちょっと貸して」と言われやすい。断ることで人間関係が気になることもある。",
+  "field": "<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>は常に自分で管理し、他人に渡さない。作業前に、運転する本人の免許を確認する。",
+  "ng": "「すぐ返すから」と<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>を同僚に貸し、無資格運転を見逃す。"
+ },
+ {
+  "id": "exam-82",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "労働安全衛生法違反で免許を取り消された者について、正しいのは？",
+  "c": [
+   "取消しの日から30日を経過すれば、すぐ免許を受けられる",
+   "取消しの日から1年を経過しないと、免許を受けられない",
+   "取消し後も、同じ種類の免許をすぐに再取得できる",
+   "取消しは記録に残らず、再取得に制限はない"
+  ],
+  "a": 1,
+  "why": "免許を取り消された者は、取消しの日から起算して1年を経過しないと、その免許を受けることができない。30日は<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>の返還期限で、再取得までの期間とは別。",
+  "merit": "再取得までの期間を守ることで、安全意識を問い直す機会になる。法令の重みを伝えられる。",
+  "demerit": "1年の間は、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の運転業務に就けない。仕事や収入に大きく影響する。",
+  "field": "処分を受けたら、返還期限と再取得の時期を、労働局の通知で確かめる。1年は長いので、早めに相談する。",
+  "ng": "「30日たてばまた取れる」と勘違いし、無資格のまま運転を続ける。"
+ },
+ {
+  "id": "exam-83",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "免許に係る業務に就いている者が、氏名を変更したときは？",
+  "c": [
+   "免許証はそのままでよく、名乗るだけでよい",
+   "免許を新しく取り直さなければならない",
+   "変更を届け出れば、免許証は不要になる",
+   "免許証の書替えを受けなければならない"
+  ],
+  "a": 3,
+  "why": "免許に係る業務に現に就いている者は、氏名を変更したとき、<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>の書替えを受けなければならない。免許証の氏名と本人が一致しないと、本人確認ができず、資格の確認に支障が出る。",
+  "merit": "書替えをしておけば、現場での本人確認がスムーズに進み、作業を止めずに済む。",
+  "demerit": "書替えには申請の手間と日数がかかる。旧姓のまま使っていると、指摘されることがある。",
+  "field": "結婚や改姓のあとは、早めに労働局へ申請する。申請書と<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>、変更を証明する書類を用意する。",
+  "ng": "旧姓の<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>のまま現場に入り、本人確認ができずに作業を止められる。"
+ },
+ {
+  "id": "exam-84",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "免許の取消しの処分を受けた者は、<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>をいつまでに返還する？",
+  "c": [
+   "一般に、処分を受けた日から起算して10日以内",
+   "処分を受けた日から起算して30日以内",
+   "処分を受けた日から起算して1年以内",
+   "返還の期限は決められていない"
+  ],
+  "a": 1,
+  "why": "免許の取消しの処分を受けた者は、処分を受けた日から起算して30日以内に、免許を取り消した都道府県労働局長に<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>を返還しなければならない。1年は再取得までの期間で、返還期限ではない。",
+  "merit": "期限を守れば、返還の遅れによる余計な処分を避けられる。記録も整理できる。",
+  "demerit": "30日は意外に短い。通知が届いてから、書類をそろえるのに手間取ることがある。",
+  "field": "処分の通知が届いたら、日付を確認し、30日以内に返還する。返還の記録を残しておく。",
+  "ng": "<span class=\"term-chip\" data-term=\"免許証\"><ruby>免許証<rt>めんきょしょう</rt></ruby></span>を手元に置いたままにし、返還の遅れで処分が重くなる。"
+ },
+ {
+  "id": "exam-85",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>・デリック運転士免許（クレーン限定）で運転できるものは？",
+  "c": [
+   "クレーン全般。デリックの運転には限定なしの免許などが必要",
+   "クレーンとデリックの、どちらも自由に運転できる",
+   "ふつうは、デリック全般。クレーンには床上操作式の免許が必要",
+   "つり上げ荷重5t未満のクレーンとデリックだけ"
+  ],
+  "a": 0,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>限定の免許は、クレーンのみ運転できる。デリックを運転するには、限定なしのクレーン・デリック運転士免許が必要。クレーン限定でも、つり上げ荷重20tのクライミング式<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span>クレーンなど、クレーンであれば運転できる。",
+  "merit": "自分の免許で何を運転できるかを正確に知れば、無資格運転を防げる。現場の配置も判断できる。",
+  "demerit": "「<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>・デリック」という名前から、デリックも運転できると誤解しやすい。",
+  "field": "作業前に、運転する機械が<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>かデリックかを確かめる。デリックなら、限定なしの免許を持つ人に任せる。",
+  "ng": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>限定の免許でデリックを運転し、無資格運転になる。"
+ },
+ {
+  "id": "exam-86",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "1か月を超える期間使用しなかった<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を、再び使い始めるときは？",
+  "c": [
+   "1か月以内に使えばよかったので、検査は不要",
+   "年次検査を受けていれば、再開時の検査は不要",
+   "使用を再開する際に、所定の自主検査を行う",
+   "運転者が動けばよいと確かめれば、検査は不要"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "1か月を超える期間使用しない<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>は、その使用しない期間の月次検査を免除されるかわりに、使用を再び開始する際に、所定の事項について自主検査を行わなければならない。長く動かさなかった機械は、錆き・固着・绝缘不良が進んでいる。",
+  "merit": "再開前の検査で、久しぶりの運転による事故を防げる。異常を早く見つけられる。",
+  "demerit": "再開のたびに検査の手間がかかる。検査を忘れて、いきなり動かすと危険。",
+  "field": "休止前と再開前に、ブレーキ・ワイヤ・配線・絶縁を重点的に見る。試運転は無負荷から始める。",
+  "ng": "何か月も動かしていない<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を、点検せずにいきなり定格の荷で動かす。"
+ },
+ {
+  "id": "exam-87",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "床上操作式<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>（有線コントローラーで床上から運転し、運転者が荷と一緒に移動する方式）の運転業務に必要なのは？",
+  "c": [
+   "ふつうは、クレーン・デリック運転士免許だけで、技能講習は要らない",
+   "クレーン・デリック運転士免許か、床上操作式クレーン運転技能講習",
+   "一般に、玉掛け技能講習を修了していれば、免許は要らない",
+   "一般に、特別教育を修了していれば、免許は要らない"
+  ],
+  "a": 1,
+  "why": "床上操作式<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の運転は、クレーン・デリック運転士免許を持つ人か、床上操作式クレーン運転<span class=\"term-chip\" data-term=\"技能講習\"><ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby></span>を修了した人が行える。床上で荷と一緒に移動する方式なので、運転者が荷の近くで操作する。",
+  "merit": "<span class=\"term-chip\" data-term=\"技能講習\"><ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby></span>を修了すれば、免許がなくても床上操作式<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を運転できる。現場の人員を確保しやすい。",
+  "demerit": "<span class=\"term-chip\" data-term=\"技能講習\"><ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby></span>は、床上操作式<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>に限られる。天井クレーンの運転には免許が必要。",
+  "field": "運転する<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>が、床上操作式かどうかを確かめる。方式が違えば、必要な資格も変わる。",
+  "ng": "<span class=\"term-chip\" data-term=\"技能講習\"><ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby></span>だけで、運転室のある天井<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を運転してしまう。"
+ },
+ {
+  "id": "exam-88",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "つり上げ荷重5t未満の<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の運転業務に必要なのは？",
+  "c": [
+   "クレーン・デリック運転士免許の取得",
+   "玉掛け技能講習を修了していること",
+   "床上操作式クレーン運転技能講習の修了",
+   "クレーン運転業務に係る特別教育の修了"
+  ],
+  "a": 3,
+  "hot": true,
+  "why": "つり上げ荷重5t以上の<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の運転にはクレーン・デリック運転士免許が必要だが、5t未満なら、クレーン運転業務に係る<span class=\"term-chip\" data-term=\"特別教育\"><ruby>特別教育<rt>とくべつきょういく</rt></ruby></span>を修了すれば運転できる。ただし、床上操作式は<span class=\"term-chip\" data-term=\"技能講習\"><ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby></span>、<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>は別の資格がいる。",
+  "merit": "<span class=\"term-chip\" data-term=\"特別教育\"><ruby>特別教育<rt>とくべつきょういく</rt></ruby></span>なら取得の期間と費用を抑えられ、5t未満の<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を動かせる。",
+  "demerit": "5t未満でも、無資格で運転すれば法令違反。教育の記録を残しておく必要がある。",
+  "field": "機械のつり上げ荷重を銘板で確かめ、5t未満か以上かで必要な資格を判断する。",
+  "ng": "「小さい<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>だから誰でも運転できる」と、<span class=\"term-chip\" data-term=\"特別教育\"><ruby>特別教育<rt>とくべつきょういく</rt></ruby></span>を受けずに動かす。"
+ },
+ {
+  "id": "exam-89",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "18歳未満の者を就かせてはいけない業務は？",
+  "c": [
+   "クレーンの玉掛けの業務",
+   "クレーンの給油の業務",
+   "クレーンの運転の業務",
+   "クレーンの清掃の業務"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "労働安全衛生法と労働安全衛生法施行令により、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の運転の業務は18歳未満の者を就かせてはいけない業務（就業制限）に定められている。<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>や給油、清掃は、18歳未満でも条件を満たせば行える。",
+  "merit": "就業制限を守ることで、判断力や経験の未熟な若年者を危険から守れる。",
+  "demerit": "現場では人手不足から、若い人に運転を任せたくなる。年齢の確認を忘れやすい。",
+  "field": "運転を任せる前に、生年月日を確認する。18歳未満は、運転以外の補助的な業務に就かせる。",
+  "ng": "「慣れているから」と、17歳の作業者に<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を運転させる。"
+ },
+ {
+  "id": "exam-90",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>用の<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>や<span class=\"term-chip\" data-term=\"シャックル\"><ruby>シャックル<rt>しゃっくる</rt></ruby></span>の<span class=\"term-chip\" data-term=\"安全係数\"><ruby>安全係数<rt>あんぜんけいすう</rt></ruby></span>は、いくつ以上でなければならない？",
+  "c": [
+   "5以上",
+   "4以上",
+   "6以上",
+   "10以上"
+  ],
+  "a": 0,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>用の<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>は<span class=\"term-chip\" data-term=\"安全係数\"><ruby>安全係数<rt>あんぜんけいすう</rt></ruby></span>6以上、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>・<span class=\"term-chip\" data-term=\"シャックル\"><ruby>シャックル<rt>しゃっくる</rt></ruby></span>・リングなどの金具は5以上でなければならない。金具はワイヤより材質が均一で、衝撃にも強いため、少し小さい値が定められている。",
+  "merit": "金具の<span class=\"term-chip\" data-term=\"安全係数\"><ruby>安全係数<rt>あんぜんけいすう</rt></ruby></span>を知れば、ワイヤと同じ6以上と勘違いせず、正しく選べる。",
+  "demerit": "中古の金具は、見た目で強度が分からない。表示や記録がないものは使わない。",
+  "field": "金具の表示と、切断荷重の記録を確かめる。さび・摩耗・変形があるものは使わない。",
+  "ng": "ワイヤが6以上だからと、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>も6以上必要だと思い込み、5の金具を排除する。"
+ },
+ {
+  "id": "exam-91",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"落成検査\"><ruby>落成検査<rt>らくせいけんさ</rt></ruby></span>の<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>でかける荷重は？",
+  "c": [
+   "定格荷重の1.25倍に相当する荷重",
+   "定格荷重の1.0倍に相当する荷重",
+   "定格荷重の1.1倍に相当する荷重",
+   "定格荷重の0.8倍に相当する荷重"
+  ],
+  "a": 0,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を設置したときの<span class=\"term-chip\" data-term=\"落成検査\"><ruby>落成検査<rt>らくせいけんさ</rt></ruby></span>では、<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>の1.25倍に相当する荷重を吊って、つり上げ・<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>・<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>などの作動を定格速度で行う<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>をする。ただし、<span class=\"term-chip\" data-term=\"年次自主検査\"><ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby></span>の荷重試験は定格荷重に相当する荷重で、倍率が違う。",
+  "merit": "<span class=\"term-chip\" data-term=\"落成検査\"><ruby>落成検査<rt>らくせいけんさ</rt></ruby></span>で余裕を見て試験することで、実際の使用時の安全を確かめられる。",
+  "demerit": "1.25倍と、年次検査の1.0倍を混同しやすい。試験の種類ごとに覚える必要がある。",
+  "field": "検査の種類を確かめ、<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>の倍率を間違えない。試験の記録は保存する。",
+  "ng": "<span class=\"term-chip\" data-term=\"年次自主検査\"><ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby></span>で1.25倍の荷重をかけ、機械に余計な負担をかける。"
+ },
+ {
+  "id": "exam-92",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"性能検査\"><ruby>性能検査<rt>せいのうけんさ</rt></ruby></span>について、正しいのは？",
+  "c": [
+   "一般に、一度受けたら、その後は受ける必要がない",
+   "一般に、事業者が自社で行えば、監督署の検査は不要",
+   "クレーン検査証の有効期間ごとに、労働基準監督署長の検査を受ける",
+   "人によっては、運転者が毎日行えば、性能検査の代わりになる"
+  ],
+  "a": 2,
+  "why": "<span class=\"term-chip\" data-term=\"性能検査\"><ruby>性能検査<rt>せいのうけんさ</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>検査証の有効期間ごとに、労働基準監督署長が行う検査。各部分の構造と機能の点検に加え、<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>を行う。事業者の自主検査や毎日の点検とは、種類も実施者も違う。",
+  "merit": "<span class=\"term-chip\" data-term=\"性能検査\"><ruby>性能検査<rt>せいのうけんさ</rt></ruby></span>を受けることで、機械が法令の基準を満たしていることを、外部の目で確かめられる。",
+  "demerit": "検査の時期を過ぎると、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を使えなくなる。日程の調整が必要。",
+  "field": "検査証の有効期間を掲示し、期限が近づいたら早めに申請する。検査の日は、作業を止められるようにする。",
+  "ng": "検査証の期限が切れていることに気づかず、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を使い続ける。"
+ },
+ {
+  "id": "exam-93",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"主要構造部\"><ruby>主要構造部<rt>しゅようこうぞうぶ</rt></ruby></span>を変更したとき、必要なのは？",
+  "c": [
+   "年次自主検査を受けるだけでよい",
+   "運転者が試運転すればよい",
+   "何も必要なく、そのまま使える",
+   "変更検査を受ける"
+  ],
+  "a": 3,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"主要構造部\"><ruby>主要構造部<rt>しゅようこうぞうぶ</rt></ruby></span>（<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>、脚、<span class=\"term-chip\" data-term=\"ジブ\"><ruby>ジブ<rt>じぶ</rt></ruby></span>など）を変更したときは、<span class=\"term-chip\" data-term=\"変更検査\"><ruby>変更検査<rt>へんこうけんさ</rt></ruby></span>を受けなければならない。構造が変わると、強度や安定が変わるため。軽微な変更でも、判断に迷ったら監督署に確認する。",
+  "merit": "<span class=\"term-chip\" data-term=\"変更検査\"><ruby>変更検査<rt>へんこうけんさ</rt></ruby></span>を受けておけば、変更後の強度や安全性が確認でき、事故の責任も明確になる。",
+  "demerit": "検査の手間と時間がかかり、作業を止める必要がある。変更の範囲によっては、申請が複雑。",
+  "field": "構造に手を入れる前に、監督署やメーカーに相談する。変更の図面と記録を残す。",
+  "ng": "<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>に補強材を溶接して、<span class=\"term-chip\" data-term=\"変更検査\"><ruby>変更検査<rt>へんこうけんさ</rt></ruby></span>を受けずに使い続ける。"
+ },
+ {
+  "id": "exam-94",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"年次自主検査\"><ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby></span>で行う<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>の荷重は？",
+  "c": [
+   "定格荷重の1.25倍に相当する荷重",
+   "定格荷重に相当する荷重",
+   "つり上げ荷重の1.1倍に相当する荷重",
+   "定格荷重の0.8倍に相当する荷重"
+  ],
+  "a": 1,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"年次自主検査\"><ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby></span>の<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"定格荷重\"><ruby>定格荷重<rt>ていかくかじゅう</rt></ruby></span>に相当する荷重を吊って、つり上げ・<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>・旋回・<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>などの作動を定格速度で行う。<span class=\"term-chip\" data-term=\"落成検査\"><ruby>落成検査<rt>らくせいけんさ</rt></ruby></span>の1.25倍とは違い、実際の使用荷重で確かめる。",
+  "merit": "実際に使う荷重で試験すれば、ふだんの作業に近い状態で、機械の異常を見つけられる。",
+  "demerit": "<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>の準備には、試験用の荷と時間がいる。実施できる場所も限られる。",
+  "field": "試験の前に、ワイヤ・ブレーキ・構造部を点検する。試験の結果は、3年間保存する。",
+  "ng": "年次検査を「書類だけ」で済ませ、<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>を行わない。"
+ },
+ {
+  "id": "exam-95",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"月次自主検査\"><ruby>月次自主検査<rt>げつじじしゅこけんさ</rt></ruby></span>の項目に入っているのは、どれ？",
+  "c": [
+   "一般に、基礎の沈下・ガーダの変形・ボルトの緩み",
+   "荷重試験と、構造部分の亀裂の有無",
+   "巻過防止装置・ブレーキ・ワイヤ・フック",
+   "運転室の清掃と、銘板の塗り直し"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"月次自主検査\"><ruby>月次自主検査<rt>げつじじしゅこけんさ</rt></ruby></span>では、<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>その他の安全装置、<span class=\"term-chip\" data-term=\"過負荷\"><ruby>過負荷<rt>かふか</rt></ruby></span>警報装置、ブレーキ・クラッチ、<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>・つりチェーンの損傷、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>などつり具の損傷、配線・<span class=\"term-chip\" data-term=\"集電装置\"><ruby>集電装置<rt>しゅうでんそうち</rt></ruby></span>・配電盤・開閉器・コントローラの異常を見る。構造部分や基礎、<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>は年次検査。",
+  "merit": "月次で日常的に使う部分を点検すれば、摩耗や異常を早く見つけられる。",
+  "demerit": "項目が多く、形だけの点検になりやすい。実際に動かして確かめることが大切。",
+  "field": "月次検査表に沿って、ブレーキの効き・ワイヤの傷・<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>の外れ止めを確認する。異常は直ちに補修する。",
+  "ng": "月次検査を「目視だけ」で済ませ、ブレーキの効きを確かめない。"
+ },
+ {
+  "id": "exam-96",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>の項目に入っているのは、どれ？",
+  "c": [
+   "巻過防止装置・ブレーキ・コントローラの機能",
+   "基礎の亀裂と、アンカーボルトの緩みの確認",
+   "ガーダのたわみと、溶接部の亀裂の確認",
+   "荷重試験と、定格荷重の表示の確認"
+  ],
+  "a": 0,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>では、<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>・ブレーキ・クラッチ・コントローラの機能、ランウェイの上と<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>が<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>するレールの状態、<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>が通っている箇所の状態を見る。基礎や<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の構造、<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>は、月次・年次検査の項目。",
+  "merit": "毎日の点検で、その日の作業に使えるかを確かめられる。小さな異常を早く見つけられる。",
+  "demerit": "毎日のことなので、慣れて手抜きになりやすい。指差し確認が有効。",
+  "field": "始業前に、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>を上げて<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>の作動、ブレーキの効き、コントローラの戻りを確かめる。",
+  "ng": "「昨日も動いたから」と、点検せずに電源を入れる。"
+ },
+ {
+  "id": "exam-97",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の自主検査の記録の保存期間として、正しいのは？",
+  "c": [
+   "1年間",
+   "2年間",
+   "3年間",
+   "5年間"
+  ],
+  "a": 2,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>等安全規則では、年次・月次の自主検査などの結果を記録し、3年間保存しなければならない。ただし、<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>の記録は保存義務の対象から除かれている。異常を認めたときは、直ちに補修する。",
+  "merit": "記録を残せば、点検の履歴が分かり、異常の傾向や交換の時期を判断できる。",
+  "demerit": "3年分の記録は場所を取り、整理が大変。電子保存のルールも決めておく必要がある。",
+  "field": "検査年月日・方法・箇所・結果・実施者を記録する。ファイルを機械ごとに分けて保管する。",
+  "ng": "検査をしたのに記録を残さず、監督署の確認で説明できない。"
+ },
+ {
+  "id": "exam-98",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>の、つり具の上面と接触物の下面との間隔について、正しいのは？",
+  "c": [
+   "一般に、直働式は0.25m以上、それ以外は0.05m以上",
+   "直働式もそれ以外も、0.05m以上でよい",
+   "直働式もそれ以外も、0.5m以上必要である",
+   "直働式は0.05m以上、それ以外は0.25m以上"
+  ],
+  "a": 3,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>構造規格では、<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>が働いたとき、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>などのつり具の上面と、ドラムや<span class=\"term-chip\" data-term=\"トロリ\"><ruby>トロリ<rt>とろり</rt></ruby></span>フレームなどの下面との間隔が、直働式で0.05m以上、それ以外で0.25m以上になるように調整する。直働式は、装置が直接押されて止まる方式。",
+  "merit": "間隔を守れば、巻きすぎで<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>が接触する前に止まり、ワイヤの切断を防げる。",
+  "demerit": "間隔が狭すぎると接触し、広すぎると巻上げの余裕が減る。調整には専門の知識がいる。",
+  "field": "作動位置を確かめ、つり具と上面のすき間を測る。調整は、取扱説明書に従って行う。",
+  "ng": "直働式とそれ以外を逆に覚え、間隔を0.05mにしてしまう。"
+ },
+ {
+  "id": "exam-99",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>作業中の立入りについて、正しいのは？",
+  "c": [
+   "一般に、合図者がいれば、つり荷の下に立ち入ってよい",
+   "つり荷の下には、労働者を立ち入らせてはいけない",
+   "荷が軽ければ、つり荷の下で作業してよい",
+   "短時間なら、つり荷の下を通ってよい"
+  ],
+  "a": 1,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>等安全規則では、つり荷の下に労働者を立ち入らせてはいけない。ワイヤの切断や荷の外れ、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>の故障で、荷が落ちる危険がある。<span class=\"term-chip\" data-term=\"合図\"><ruby>合図<rt>あいず</rt></ruby></span>者や軽い荷でも例外にはならない。",
+  "merit": "立入りを禁止すれば、荷の落下による死亡事故を防げる。作業の動線も整理される。",
+  "demerit": "狭い現場では、つい近道をしたくなる。囲いや声かけがないと、守られにくい。",
+  "field": "ロープやカラーコーンで立入区域を示し、作業前に声をかける。<span class=\"term-chip\" data-term=\"合図\"><ruby>合図<rt>あいず</rt></ruby></span>者も、荷の下に立たない。",
+  "ng": "「すぐ終わるから」と、つり荷の下を通り抜ける。"
+ },
+ {
+  "id": "exam-100",
+  "category": "exam",
+  "course": "exam",
+  "difficulty": "学科",
+  "q": "<span class=\"term-chip\" data-term=\"強風\"><ruby>強風<rt>きょうふう</rt></ruby></span>のため<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>作業に危険が予想されるとき、事業者はどうする？",
+  "c": [
+   "運転者を増やせば、作業を続けてよい",
+   "定格荷重を半分にすれば、作業を続けてよい",
+   "荷を低く吊れば、作業を続けてよい",
+   "作業を中止しなければならない"
+  ],
+  "a": 3,
+  "hot": true,
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>等安全規則では、<span class=\"term-chip\" data-term=\"強風\"><ruby>強風<rt>きょうふう</rt></ruby></span>のためクレーンに係る作業の実施について危険が予想されるときは、作業を中止しなければならない。強風の目安は、10分間の平均風速が毎秒10m以上。屋外の<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>クレーンは、瞬間風速30m/sを超えるおそれがあるとき、<span class=\"term-chip\" data-term=\"逸走防止装置\"><ruby>逸走防止装置<rt>いっそうぼうしそうち</rt></ruby></span>を作動させる。",
+  "merit": "早めに中止すれば、荷の振れや<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の逸走による事故を防げる。作業員の安全を優先できる。",
+  "demerit": "中止すると作業が遅れ、工程に影響する。判断をためらうと、危険な状態で続けてしまう。",
+  "field": "風速計を設置し、平均風速10m/sを目安に中止を判断する。荷を降ろし、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>を固定し、電源を切る。",
+  "ng": "「もう少しで終わる」と作業を続け、突風で荷が振られて人に当たる。"
  }
 ]
