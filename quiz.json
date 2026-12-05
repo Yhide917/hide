@@ -2738,7 +2738,7 @@
   "why": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が低い荷は、少し傾いても重心が元の位置に戻ろうとするので安定する。重心が高い荷は、少しの揺れで大きく傾き、振れが収まりにくい。ワイヤを短くすると振れ幅は小さくなるが、重心の高さそのものは変わらない。",
   "merit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>の低い吊り方を選ぶと、<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>の停止や<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>の切り返しでも荷が振れにくく、周囲への接触を防げる。",
   "demerit": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>を下げるために長いワイヤを使うと、今度は振れやすくなる。吊り高さと安定の両方を見る必要がある。",
-  "field": "重い物を下にして吊る、長い物は縦に吊るなどを選ぶ。<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>はゆっくり発進・ゆっくり停止を心がける。",
+  "field": "重い物を下にして吊る、長い物は縦に吊るなどを選ぶ。停止時の荷振れは、目標の少し手前で操作を止める追いノッチで抑える。",
   "ng": "<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>が上の荷を高い位置で素早く運び、停止のたびに大きく揺らす。"
  },
  {
@@ -2767,13 +2767,13 @@
   "difficulty": "学科",
   "q": "<span class=\"term-chip\" data-term=\"玉掛け\"><ruby>玉掛け<rt>たまがけ</rt></ruby></span>用<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>の廃棄基準で、直径について正しいのは？",
   "c": [
-   "公称直径より3%以上細くなったもの",
-   "公称直径より5%以上細くなったもの",
-   "公称直径より7%以上細くなったもの",
-   "公称直径より10%以上細くなったもの"
+   "公称直径の7%を超えて細くなったもの",
+   "公称直径の5%を超えて細くなったもの",
+   "公称直径の10%を超えて細くなったもの",
+   "公称直径の3%を超えて細くなったもの"
   ],
   "a": 2,
-  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>等安全規則では、<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>の直径が公称直径の7%以上減少しているものは使用してはいけない。摩耗や腐食で細くなったワイヤは、見た目より強度が落ちている。素線の切断は10%以上、<span class=\"term-chip\" data-term=\"キンク\"><ruby>キンク<rt>きんく</rt></ruby></span>や著しい腐食も使用禁止。",
+  "why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>等安全規則では、<span class=\"term-chip\" data-term=\"ワイヤロープ\"><ruby>ワイヤロープ<rt>わいやろーぷ</rt></ruby></span>の直径の減少が公称直径の7%を超えるものは使用してはいけない（7%ちょうどは基準内）。摩耗や腐食で細くなったワイヤは、見た目より強度が落ちている。素線の切断は10%以上、<span class=\"term-chip\" data-term=\"キンク\"><ruby>キンク<rt>きんく</rt></ruby></span>や著しい腐食も使用禁止。",
   "merit": "直径を測って基準と比べれば、まだ使えるかどうかを数字で判断できる。交換の時期も説明できる。",
   "demerit": "7%は見た目では分かりにくい。ノギスで測らないと、摩耗を見落として使い続けることがある。",
   "field": "点検時にノギスで測り、公称直径と比べる。測る場所は、摩耗しやすい<span class=\"term-chip\" data-term=\"シーブ\"><ruby>シーブ<rt>しーぶ</rt></ruby></span>に当たる部分にする。",
@@ -2958,7 +2958,7 @@
   "q": "<span class=\"term-chip\" data-term=\"サーマルリレー\">サーマルリレー</span>（熱動継電器）の働きとして、正しいのは？",
   "c": [
    "電動機が過負荷で熱くなる前に、回路を遮断する",
-   "電動機の回転数を、負荷に合わせて自動で変える",
+   "一般に、電動機の回転数を、負荷に合わせて自動で変える",
    "漏れた電気を地面に逃がして、感電を防ぐ",
    "停電したときに、ブレーキを自動で開放する"
   ],
@@ -3256,7 +3256,7 @@
    "剛脚と揺脚は、どちらも同じ構造で区別がない"
   ],
   "a": 2,
-  "why": "橋形<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の脚部には、水平力に耐える<span class=\"term-chip\" data-term=\"剛脚\"><ruby>剛脚<rt>ごうきゃく</rt></ruby></span>と、<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の温度による伸び縮みを逃がす<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>がある。揺脚はガーダと<span class=\"term-chip\" data-term=\"ピンヒンジ\"><ruby>ピンヒンジ<rt>ぴんひんじ</rt></ruby></span>で接合し、前後に揺れて伸縮を吸収する。剛脚は固定に近い構造で、水平力を支える。",
+  "why": "橋形<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>の脚部には、水平力に耐える<span class=\"term-chip\" data-term=\"剛脚\"><ruby>剛脚<rt>ごうきゃく</rt></ruby></span>と、<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の温度による伸び縮みを逃がす<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>がある。揺脚はガーダと<span class=\"term-chip\" data-term=\"ピンヒンジ\"><ruby>ピンヒンジ<rt>ぴんひんじ</rt></ruby></span>で接合し、前後に揺れて伸縮を吸収する。剛脚は固定に近い構造で、水平力を支える。なお、スパンはクレーンが<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>するレールの中心間の水平距離をいう。",
   "merit": "<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>の働きを知ると、<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>時の<span class=\"term-chip\" data-term=\"ガーダ\"><ruby>ガーダ<rt>がーだ</rt></ruby></span>の伸びや、脚のガタの意味が分かる。異常な音の原因も追える。",
   "demerit": "<span class=\"term-chip\" data-term=\"ピンヒンジ\"><ruby>ピンヒンジ<rt>ぴんひんじ</rt></ruby></span>は摩耗しやすく、給油を怠ると動きが渋る。ガタが大きくなると<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>が不安定になる。",
   "field": "<span class=\"term-chip\" data-term=\"揺脚\"><ruby>揺脚<rt>ようきゃく</rt></ruby></span>のピンとブッシュに、摩耗・ガタ・給油切れがないかを見る。<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>時に脚が引きずる音がしたら点検する。",
@@ -3337,7 +3337,7 @@
   "why": "巻上げに対しては、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>が上限に達したときに止める<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>が付く。リミットスイッチや重錘式の検出器で位置を感じる。<span class=\"term-chip\" data-term=\"横行\"><ruby>横行<rt>おうこう</rt></ruby></span>・<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>には車輪止めや<span class=\"term-chip\" data-term=\"逸走防止装置\"><ruby>逸走防止装置<rt>いっそうぼうしそうち</rt></ruby></span>、斜行防止装置は走行に組み合わせるのが一般的。",
   "merit": "運動と装置の対応を覚えると、どの動きにどの安全装置が働くかを、とっさに判断できる。",
   "demerit": "装置の名前だけを覚えると、組み合わせを混同する。実際にどの動きを止めるのかを考える。",
-  "field": "<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>を上げて作動を確かめる。<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>の車輪止めは、レールの端で止まるかを見る。",
+  "field": "<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"フック\"><ruby>フック<rt>ふっく</rt></ruby></span>を上げて作動を確かめる。<span class=\"term-chip\" data-term=\"走行\"><ruby>走行<rt>そうこう</rt></ruby></span>レールの車輪止めは、走行車輪の直径の2分の1以上の高さにする。",
   "ng": "巻下げに<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>が付いていると思い込み、点検項目を間違える。"
  },
  {
