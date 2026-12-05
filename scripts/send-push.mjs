@@ -13,16 +13,17 @@
 import fs from "node:fs";
 import webpush from "web-push";
 
-const API = process.env.PUSH_API_URL;
+const CFG = JSON.parse(fs.readFileSync(new URL("../push-config.json", import.meta.url), "utf8"));
+const API = process.env.PUSH_API_URL || CFG.apiUrl;
 const TOKEN = process.env.PUSH_API_TOKEN;
-const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY;
+const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY || CFG.vapidPublicKey;
 const VAPID_PRIVATE = process.env.VAPID_PRIVATE_KEY;
-const SUBJECT = process.env.VAPID_SUBJECT || "https://hide243009170601.github.io/hide/";
-const APP_URL = process.env.APP_URL || "https://hide243009170601.github.io/hide/";
+const SUBJECT = process.env.VAPID_SUBJECT || CFG.appUrl;
+const APP_URL = process.env.APP_URL || CFG.appUrl;
 const MAX_PER_DAY = 5;
 
 if (!API || !TOKEN || !VAPID_PUBLIC || !VAPID_PRIVATE) {
-  console.error("missing env: PUSH_API_URL / PUSH_API_TOKEN / VAPID keys");
+  console.error("missing config: push-config.json か PUSH_API_TOKEN / VAPID_PRIVATE_KEY");
   process.exit(1);
 }
 webpush.setVapidDetails(SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
