@@ -361,7 +361,7 @@ html.light .top h1{color:var(--brand)}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 各ステージ正解率90%で次のステージ解放 ／ 版 <span id="appver">v18</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 各ステージ5問クエストで不良モンスターを撃破 ／ 版 <span id="appver">v18</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="term-modal" id="termModal" hidden>
@@ -1052,7 +1052,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   function openStageList(){
     tMode = "stage"; setTab("stage");
     let html = '<div class="card"><h2 style="margin:0 0 4px;font-size:17px">ステージで学ぶ</h2>' +
-      '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:700">各ステージを10問以上解いて<b>正解率90%以上</b>で次のステージが解放！</p></div>';
+      '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:700">各ステージは<b>5問クエスト</b>！正解でモンスターにダメージ、全問正解で撃破！</p></div>';
     STAGES.forEach(function(st){
       const unlocked = isUnlocked(st), r = S.stages[st.id], pct = rate(st), cleared = isClear(st);
       html += '<button class="stage' + (unlocked ? "" : " locked") + (cleared ? " cleared" : "") + '" data-sid="' + st.id + '"' + (unlocked ? "" : " disabled") + '>' +
