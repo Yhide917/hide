@@ -3,7 +3,7 @@
  *  - Web Push を受けてポップアップ通知を出す
  *  - 画面本体は常にネットワークから取り直す（古い画面を掴んだままにしない）
  */
-const CACHE = "molding-quiz-v20";
+const CACHE = "molding-quiz-v21";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=2", "./icon-512.png?v=2", "./apple-touch-icon.png?v=2"];
 
 self.addEventListener("install", (e) => {
