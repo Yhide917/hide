@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ポケモン ぼうけん クイズ｜ちえあそび・たしざん</title>
-<meta name="description" content="5さいから あそべる、ポケモンと なかよくなる ちえあそびクイズ。ひらがな・かず・いろ・とけい・たしざんを たのしく まなぼう！">
+<title>ポケモン ぼうけん クイズ｜ちえあそび・たしざん・まちがいさがし</title>
+<meta name="description" content="5さいから あそべる、ポケモンと なかよくなる ちえあそびクイズ。ひらがな・かず・いろ・とけい・たしざん・まちがいさがしを たのしく まなぼう！">
 <meta name="theme-color" content="#79d0ff">
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -27,7 +27,10 @@
 <div id="app">
   <header class="topbar">
     <a class="brand" href="./"><span class="bag">🎒</span><span>ポケモン ぼうけん</span></a>
-    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">🔊 おと オン</button>
+    <div class="top-right">
+      <span class="timer-chip" id="timerChip" hidden>⏰ あと <b id="timerLeft">10</b>ぷん</span>
+      <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">🔊 おと オン</button>
+    </div>
   </header>
 
   <div class="ball-gauge" id="ballGauge" aria-live="polite">
@@ -40,7 +43,7 @@
     <section class="screen show" id="screen-home">
       <div class="hero">
         <h1>ポケモン<br><span>ぼうけん クイズ</span></h1>
-        <p class="sub">ちえあそび・たしざん</p>
+        <p class="sub">ちえあそび・たしざん・まちがいさがし</p>
       </div>
       <div class="mascots" id="homeMascots" aria-hidden="true"></div>
       <button class="big-btn play" id="playBtn" type="button">
@@ -51,11 +54,16 @@
         <span class="big-emoji">➕</span>
         <span class="t">たしざん 5もん<small>5〜6さいむけ かずの れんしゅう</small></span>
       </button>
+      <button class="big-btn mm" id="mmBtn" type="button">
+        <span class="big-emoji">🔍</span>
+        <span class="t">マルかバツ！<small>まちがいさがし 10もん</small></span>
+      </button>
       <button class="big-btn dex" id="dexBtn" type="button">
         <span class="big-emoji">📖</span>
         <span class="t">ずかんを みる<small id="dexCountHome">0 / 40 ひき</small></span>
       </button>
       <p class="tiny">おとの でる ゲームだよ。おうちの ひとと いっしょに あそぼう！<br>ポケモンの ずと なまえは PokéAPI から おかりしています</p>
+      <button class="chip-btn time-set" id="timeSetBtn" type="button">⏰ じかんセット</button>
     </section>
 
     <!-- クイズ -->
@@ -66,7 +74,10 @@
         <div class="qcount" id="qcount">1 / 5</div>
       </div>
       <div class="qcard">
-        <span class="cat" id="cat">かず</span>
+        <div class="qhdr">
+          <span class="cat" id="cat">かず</span>
+          <button class="speak-btn" id="quizSpeak" type="button">🗣️ よむ</button>
+        </div>
         <h2 class="qtext" id="qtext"></h2>
         <div class="figure" id="figure"></div>
         <div class="choices" id="choices"></div>
@@ -78,6 +89,83 @@
       </div>
     </section>
 
+    <!-- 🔍 マルかバツ！ むずかしさ -->
+    <section class="screen" id="screen-mmdiff">
+      <div class="mm-top">
+        <button class="chip-btn" id="mmBack" type="button">← もどる</button>
+      </div>
+      <div class="mm-start">
+        <h2 class="mm-title">🔍 マルかバツ！<span>まちがいさがし</span></h2>
+        <p class="mm-lead">でてきた ポケモンが<br><b>ほんもの</b>なら「マル」、<b>どこか ちがう</b>なら「バツ」！<br>むずかしさを えらんでね</p>
+        <button class="diff-btn d1" id="diffEasy" type="button">
+          <span class="de">🟢</span>
+          <span class="dt">かんたん<small>すぐ わかる おおきな ちがい</small></span>
+        </button>
+        <button class="diff-btn d2" id="diffNormal" type="button">
+          <span class="de">🟡</span>
+          <span class="dt">ふつう<small>よく みれば わかる ちがい</small></span>
+        </button>
+        <button class="diff-btn d3" id="diffHard" type="button">
+          <span class="de">🔴</span>
+          <span class="dt">むずかしい<small>じーっと みて みつける ちがい</small></span>
+        </button>
+        <p class="mm-note">10もん ちゅう 5もんくらいが ちがう ポケモンだよ</p>
+      </div>
+    </section>
+
+    <!-- ➕ たしざん むずかしさ -->
+    <section class="screen" id="screen-adddiff">
+      <div class="mm-top">
+        <button class="chip-btn" id="addBack" type="button">← もどる</button>
+      </div>
+      <div class="mm-start">
+        <h2 class="mm-title">➕ たしざん<span>5もん</span></h2>
+        <p class="mm-lead">かずを かぞえて たす？<br>すうじだけで たす？</p>
+        <button class="diff-btn d1" id="addEasy" type="button">
+          <span class="de">🟢</span>
+          <span class="dt">かんたん<small>えを みて かぞえる たしざん（2〜10）</small></span>
+        </button>
+        <button class="diff-btn d3" id="addHard" type="button">
+          <span class="de">🔴</span>
+          <span class="dt">むずかしい<small>すうじだけ（2〜20・ときどき 3つの かず）</small></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 🔍 マルかバツ！ もんだい -->
+    <section class="screen" id="screen-mm">
+      <div class="quiz-top">
+        <button class="chip-btn" id="mmQuit" type="button">← やめる</button>
+        <div class="dots mm-dots" id="mmDots"></div>
+        <div class="qcount" id="mmCount">1 / 10</div>
+      </div>
+      <div class="mm-card">
+        <div class="mm-head">
+          <div class="qhdr">
+            <span class="mm-diff-badge" id="mmDiffBadge">🟢 かんたん</span>
+            <button class="speak-btn" id="mmSpeak" type="button">🗣️ よむ</button>
+          </div>
+          <h2 class="mm-q" id="mmQ">この ポケモン、ほんものかな？</h2>
+        </div>
+        <div class="mm-figure" id="mmFigure"></div>
+        <div class="mm-choices" id="mmChoices">
+          <button class="mm-btn maru" id="mmMaru" type="button">
+            <span class="mi">⭕</span>
+            <span class="mt">マル<small>ほんもの！</small></span>
+          </button>
+          <button class="mm-btn batsu" id="mmBatsu" type="button">
+            <span class="mi">❌</span>
+            <span class="mt">バツ<small>なんか おかしい！</small></span>
+          </button>
+        </div>
+        <div class="feedback" id="mmFeedback" hidden>
+          <div class="fb-title" id="mmFbTitle"></div>
+          <p class="fb-exp" id="mmFbExp"></p>
+          <button class="next-btn" id="mmNext" type="button">つぎの もんだい ▶</button>
+        </div>
+      </div>
+    </section>
+
     <!-- くさむら（ボール まんたんの ごほうび） -->
     <section class="screen" id="screen-grass">
       <div class="grass-top">
@@ -85,7 +173,7 @@
         <p>どれか 1つ タッチしよう！</p>
       </div>
       <div class="grass-field" id="grassField"></div>
-      <p class="grass-note">🔴 ボールは まんたん！ 5もん せいかいの ごほうびだよ</p>
+      <p class="grass-note" id="grassNote">🔴 ボールは まんたん！ 5もん せいかいの ごほうびだよ</p>
       <button class="chip-btn grass-quit" id="grassQuit" type="button">← やめる</button>
     </section>
 
@@ -93,6 +181,7 @@
     <section class="screen" id="screen-result">
       <h2 id="resultTitle">ぼうけん おわり！</h2>
       <div class="result-stars" id="resultStars"></div>
+      <p class="result-diff" id="resultDiff" hidden></p>
       <p class="result-line" id="resultLine"></p>
       <div class="result-mons" id="resultMons"></div>
       <div class="result-actions">
@@ -130,7 +219,7 @@
     <div class="wild" id="wild"></div>
     <div class="flash" id="flash"></div>
     <div class="ball" id="ball">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
+      <svg class="ball-red" viewBox="0 0 100 100" aria-hidden="true">
         <defs>
           <clipPath id="ballClip"><circle cx="50" cy="50" r="45"/></clipPath>
         </defs>
@@ -149,6 +238,91 @@
         <circle cx="50" cy="50" r="7" fill="#e9f6ff" stroke="#2b2b2b" stroke-width="2"/>
         <circle cx="46" cy="46" r="2.5" fill="#ffffff"/>
       </svg>
+      <svg class="ball-super" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <clipPath id="sballClip"><circle cx="50" cy="50" r="45"/></clipPath>
+        </defs>
+        <g clip-path="url(#sballClip)">
+          <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="#2b7fe0"/>
+          <path d="M-2 50 A52 52 0 0 0 102 50 Z" fill="#ffffff"/>
+          <path d="M-2 34 A52 52 0 0 1 102 34 L102 40 L-2 40 Z" fill="#e33b3b"/>
+          <path d="M-2 46 A52 52 0 0 1 102 46 L102 51 L-2 51 Z" fill="#e33b3b"/>
+          <rect x="-2" y="45" width="104" height="10" fill="#2b2b2b"/>
+        </g>
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+        <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#2b2b2b" stroke-width="4"/>
+        <circle cx="50" cy="50" r="7" fill="#e9f6ff" stroke="#2b2b2b" stroke-width="2"/>
+      </svg>
+      <svg class="ball-hyper" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <clipPath id="hballClip"><circle cx="50" cy="50" r="45"/></clipPath>
+        </defs>
+        <g clip-path="url(#hballClip)">
+          <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="#2b2b2b"/>
+          <path d="M-2 50 A52 52 0 0 0 102 50 Z" fill="#ffffff"/>
+          <path d="M12 12 L26 12 L26 42 L40 42 L40 12 L54 12 L54 42 L68 42 L68 12 L82 12 L82 50 L12 50 Z" fill="#ffd23e" opacity=".95"/>
+          <rect x="-2" y="45" width="104" height="10" fill="#2b2b2b"/>
+        </g>
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+        <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#2b2b2b" stroke-width="4"/>
+        <circle cx="50" cy="50" r="7" fill="#e9f6ff" stroke="#2b2b2b" stroke-width="2"/>
+      </svg>
+      <svg class="ball-premier" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><clipPath id="pballClip"><circle cx="50" cy="50" r="45"/></clipPath></defs>
+        <g clip-path="url(#pballClip)">
+          <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="#ffffff"/>
+          <path d="M-2 50 A52 52 0 0 0 102 50 Z" fill="#f7fbff"/>
+          <path d="M-2 20 A52 52 0 0 1 102 20 L102 27 L-2 27 Z" fill="#e33b3b"/>
+          <rect x="-2" y="45" width="104" height="10" fill="#2b2b2b"/>
+        </g>
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+        <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#2b2b2b" stroke-width="4"/>
+        <circle cx="50" cy="50" r="7" fill="#ffe9ef" stroke="#2b2b2b" stroke-width="2"/>
+      </svg>
+      <svg class="ball-love" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><clipPath id="lballClip"><circle cx="50" cy="50" r="45"/></clipPath></defs>
+        <g clip-path="url(#lballClip)">
+          <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="#ff8fc4"/>
+          <path d="M-2 50 A52 52 0 0 0 102 50 Z" fill="#ffffff"/>
+          <path d="M50 22 c-3-6 -12-6 -14 1 c-2 6 5 11 14 18 c9-7 16-12 14-18 c-2-7 -11-7 -14-1 z" fill="#ff3d7f" stroke="#d12a63" stroke-width="1.6"/>
+          <rect x="-2" y="45" width="104" height="10" fill="#2b2b2b"/>
+        </g>
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+        <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#2b2b2b" stroke-width="4"/>
+        <circle cx="50" cy="50" r="7" fill="#ffd7e8" stroke="#2b2b2b" stroke-width="2"/>
+      </svg>
+      <svg class="ball-net" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <clipPath id="nballClip"><circle cx="50" cy="50" r="45"/></clipPath>
+          <pattern id="netPat" width="14" height="14" patternUnits="userSpaceOnUse">
+            <path d="M0 0 L14 14 M14 0 L0 14" stroke="#ffffff" stroke-width="2.4" opacity=".85"/>
+          </pattern>
+        </defs>
+        <g clip-path="url(#nballClip)">
+          <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="#59c6e8"/>
+          <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="url(#netPat)"/>
+          <path d="M-2 50 A52 52 0 0 0 102 50 Z" fill="#ffffff"/>
+          <rect x="-2" y="45" width="104" height="10" fill="#2b2b2b"/>
+        </g>
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+        <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#2b2b2b" stroke-width="4"/>
+        <circle cx="50" cy="50" r="7" fill="#e3f7ff" stroke="#2b2b2b" stroke-width="2"/>
+      </svg>
+      <svg class="ball-master" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <clipPath id="mballClip"><circle cx="50" cy="50" r="45"/></clipPath>
+        </defs>
+        <g clip-path="url(#mballClip)">
+          <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="#7b3fb8"/>
+          <path d="M-2 50 A52 52 0 0 0 102 50 Z" fill="#ffffff"/>
+          <rect x="-2" y="45" width="104" height="10" fill="#2b2b2b"/>
+          <circle cx="20" cy="24" r="12" fill="#ff8fc4" stroke="#c65a99" stroke-width="3"/>
+          <circle cx="80" cy="24" r="12" fill="#ff8fc4" stroke="#c65a99" stroke-width="3"/>
+        </g>
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+        <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#2b2b2b" stroke-width="4"/>
+        <text x="50" y="57" text-anchor="middle" font-size="19" font-weight="900" fill="#7b3fb8">M</text>
+      </svg>
     </div>
     <div class="monster-pop" id="monsterPop"></div>
     <div class="sparkles" id="sparkles"></div>
@@ -163,13 +337,13 @@
     </div>
     <h3 id="getName"></h3>
     <p class="comment" id="getComment"></p>
+    <button class="speak-btn get-speak" id="getSpeak" type="button">🗣️ よむ</button>
     <div class="dex-line" id="getDexLine"></div>
     <button class="next-btn" id="getNext" type="button">つぎへ →</button>
   </div>
 </div>
 
-<!-- ずかん したシート -->
-<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+<!-- ずかん したシート --><div class="sheet-backdrop" id="sheetBackdrop" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
     <button class="sheet-close" id="sheetClose" type="button">とじる ✕</button>
     <div class="sheet-mon" id="sheetMon"></div>
@@ -178,9 +352,46 @@
     <span class="type-wrap" id="sheetType"></span>
     <p class="comment-bubble" id="sheetComment"></p>
     <button class="cry-btn" id="sheetCry" type="button">🎵 こえを きく</button>
+    <button class="speak-btn sheet-speak" id="sheetSpeak" type="button">🗣️ よむ</button>
   </div>
 </div>
 
-<script src="app.js?v=9"></script>
+<!-- ⏰ あそべる じかん（おうちの ひと用） -->
+<div class="time-sheet" id="timeSheet" hidden>
+  <div class="time-card">
+    <h3>⏰ あそべる じかん</h3>
+    <p class="time-lead">おうちの ひとが えらんでね</p>
+    <div class="time-opts" id="timeOpts">
+      <button type="button" data-min="0">オフ</button>
+      <button type="button" data-min="5">5ぷん</button>
+      <button type="button" data-min="10">10ぷん</button>
+      <button type="button" data-min="15">15ぷん</button>
+      <button type="button" data-min="20">20ぷん</button>
+      <button type="button" data-min="30">30ぷん</button>
+    </div>
+    <p class="time-now" id="timeNow"></p>
+    <button class="chip-btn time-close" id="timeClose" type="button">とじる ✕</button>
+  </div>
+</div>
+
+<!-- 😴 タイムアップ -->
+<div class="sleep-overlay" id="sleepOverlay" hidden>
+  <div class="sleep-card">
+    <div class="sleep-mon" id="sleepMon" aria-hidden="true"></div>
+    <h2>😴 きょうの ぼうけんは おしまい！</h2>
+    <p id="sleepNote">目を やすめて、また あした あそぼうね！</p>
+    <button class="small-btn unlock-btn" id="unlockBtn" type="button">おうちの ひとへ（つづける）</button>
+    <div class="unlock-box" id="unlockBox" hidden>
+      <p class="unlock-q" id="unlockQ">7 × 8 ＝ ？</p>
+      <div class="unlock-row">
+        <input class="unlock-input" id="unlockInput" type="tel" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="こたえ">
+        <button class="unlock-ok" id="unlockOk" type="button">こたえる</button>
+      </div>
+      <p class="unlock-note" id="unlockNote">せいかいに なると 10ぷん つづけて あそべるよ</p>
+    </div>
+  </div>
+</div>
+
+<script src="app.js?v=10"></script>
 </body>
 </html>
