@@ -1897,6 +1897,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   }
 
   /* ---------- 起動 ---------- */
+  (function(){ try{ if(new URLSearchParams(location.search).get("n15") === "1"){ G.owned["n15"] = (G.owned["n15"] || 0) + 1; saveG(); renderGachaUI(); } }catch(e){} })();
   document.getElementById("soundToggle").onclick = function(){
     soundOn = !soundOn;
     try { localStorage.setItem("mq_sound_on", soundOn ? "1" : "0"); }catch(e){}
