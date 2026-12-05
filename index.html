@@ -731,30 +731,6 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
   document.getElementById("tab-today").onclick = startToday;
   document.getElementById("tab-stage").onclick = openStageList;
   document.getElementById("qcount").textContent = Q.length;
-  (function(){
-    const ivSel = document.getElementById("interval");
-    const shSel = document.getElementById("sh"), ehSel = document.getElementById("eh");
-    const box = document.getElementById("shifts");
-    (DATA.intervals || []).forEach(function(o){
-      const opt = document.createElement("option"); opt.value = o.v; opt.textContent = o.label; ivSel.appendChild(opt);
-    });
-    for(let h=0; h<24; h++){
-      const a = document.createElement("option"); a.value = h; a.textContent = h + ":00"; shSel.appendChild(a);
-      const b = document.createElement("option"); b.value = h; b.textContent = h + ":00"; ehSel.appendChild(b);
-    }
-    function mark(){ box.querySelectorAll(".shiftbtn").forEach(function(b){ b.classList.toggle("on", b.dataset.k === activePreset); }); }
-    (DATA.presets || []).forEach(function(p){
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "shiftbtn"; b.dataset.k = p.k;
-      const m = p.label.match(/（(.*)）/);
-      if(p.k === "custom"){ b.innerHTML = "カスタム"; }
-      else { b.innerHTML = p.label.split("（")[0] + "<small>" + (m ? m[1] : "") + "</small>"; }
-      b.onclick = function(){ activePreset = p.k; if(p.s >= 0){ shSel.value = String(p.s); ehSel.value = String(p.e); } mark(); };
-      box.appendChild(b);
-    });
-    [shSel, ehSel].forEach(function(sel){ sel.onchange = function(){ activePreset = "custom"; mark(); }; });
-    activePreset = "shift1"; shSel.value = "7"; ehSel.value = "16"; ivSel.value = "0"; mark();
-  })();
   renderHero();
   (function(){
     const p = new URLSearchParams(location.search).get("p");
