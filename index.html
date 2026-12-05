@@ -377,6 +377,9 @@ html.light .top h1{color:var(--brand)}
 @keyframes koFlash{0%{opacity:0}14%{opacity:1}100%{opacity:0}}
 @keyframes koText{0%{transform:translate(-50%,-50%) scale(.6)}30%{transform:translate(-50%,-50%) scale(1.18)}100%{transform:translate(-50%,-50%) scale(1)}}
 @keyframes confetti{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(540deg)}}
+
+.sound-toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:900}
+.sound-toggle.off{opacity:.55}
 </style>
 </head>
 <body>
@@ -388,6 +391,7 @@ html.light .top h1{color:var(--brand)}
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダーク</button>
         <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな ON</button>
         <button class="gacha-toggle" id="gachaToggle" type="button">🎰 ガチャ ON</button>
+        <button class="sound-toggle" id="soundToggle" type="button">🔊 音 ON</button>
       </div>
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
@@ -1097,6 +1101,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     });
   }
   function paintAnswer(q, correct){
+    if(correct) sfxHit(); else sfxWrong();
     const card = document.getElementById("qcard");
     card.querySelectorAll(".choice").forEach(function(x){
       const k = +x.dataset.k;
@@ -1167,6 +1172,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     tMode = "stage"; setTab("stage"); renderStage();
   }
   function showKO(text){
+    sfxKO();
     const o = document.createElement("div");
     o.className = "koOverlay";
     let conf = "";
@@ -1796,6 +1802,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     if(gPulling) return;
     if(G.tickets < 1){ document.getElementById("gMsg").textContent = "チケットが足りないよ。今日の5問やステージ撃破でたまるよ！"; return; }
     gPulling = true;
+    sfxGachaSpin();
     G.tickets -= 1; saveG(); renderGachaUI();
     const r = pickRarity();
     const pool = CARDS.filter(function(c){ return c.r === r; });
@@ -1817,6 +1824,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       cap.style.opacity = "0";
       res.innerHTML = cardHTML(c) + (r === 4 ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
       res.hidden = false; res.className = "gResult show";
+      sfxGachaOpen(r);
       msg.textContent = c.id === "n15" ? ("💥 ロットアウト ×1 ゲット！（残り" + G.owned[c.id] + "個）") : ((isNew ? "🎉 NEW！" : "🔁 ダブり（所持数 " + G.owned[c.id] + "）") + "  " + stars(c.r) + "「" + c.n + "」");
       document.getElementById("gPull").disabled = false;
       gPulling = false;
@@ -1825,7 +1833,77 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     }, 2050);
   }
 
+
+  /* ---------- 効果音（Web Audio・外部ファイルなし） ---------- */
+  let soundOn = true;
+  try { soundOn = localStorage.getItem("mq_sound_on") !== "0"; } catch(e){}
+  let AC = null;
+  function ac(){
+    if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } }
+    if(AC && AC.state === "suspended"){ try{ AC.resume(); }catch(e){} }
+    return AC;
+  }
+  function tone(freq, dur, type, vol, when, slideTo){
+    if(!soundOn) return;
+    const c = ac(); if(!c) return;
+    const t0 = c.currentTime + (when || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function noiseBoom(){
+    if(!soundOn) return;
+    const c = ac(); if(!c) return;
+    const len = Math.floor(c.sampleRate * 0.35);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420;
+    const g = c.createGain(); g.gain.setValueAtTime(0.16, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.34);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+  }
+  function sfxHit(){
+    tone(880, 0.07, "square", 0.05, 0);
+    tone(1320, 0.09, "square", 0.04, 0.045);
+  }
+  function sfxWrong(){
+    tone(180, 0.18, "sawtooth", 0.055, 0, 110);
+  }
+  function sfxKO(){
+    [523,659,784,1047].forEach(function(f,i){ tone(f, 0.16, "triangle", 0.06, i * 0.09); });
+    tone(1568, 0.25, "sine", 0.04, 0.40);
+    noiseBoom();
+  }
+  function sfxGachaSpin(){
+    for(let i=0;i<7;i++){ tone(380 + i * 55, 0.05, "square", 0.025, i * 0.07); }
+  }
+  function sfxGachaOpen(r){
+    const notes = r >= 4 ? [523,659,784,1047,1319,1568] : (r === 3 ? [523,659,784,1047] : (r === 2 ? [523,659,784] : [523]));
+    notes.forEach(function(f,i){ tone(f, 0.13, "triangle", 0.055, i * 0.075); });
+    if(r >= 3) noiseBoom();
+  }
+  function renderSoundUI(){
+    const b = document.getElementById("soundToggle");
+    if(!b) return;
+    b.textContent = soundOn ? "🔊 音 ON" : "🔇 音 OFF";
+    b.className = "sound-toggle" + (soundOn ? "" : " off");
+  }
+
   /* ---------- 起動 ---------- */
+  document.getElementById("soundToggle").onclick = function(){
+    soundOn = !soundOn;
+    try { localStorage.setItem("mq_sound_on", soundOn ? "1" : "0"); }catch(e){}
+    renderSoundUI();
+    if(soundOn) sfxHit();
+  };
+  renderSoundUI();
   document.getElementById("gachaToggle").onclick = function(){
     gachaOn = !gachaOn; saveGachaOn(); renderGachaUI();
     if(!gachaOn) closeGacha();
