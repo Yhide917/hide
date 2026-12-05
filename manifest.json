@@ -1,0 +1,17 @@
+{
+  "name": "成形知識クイズ｜目指せ！不良デストロイヤー！",
+  "short_name": "成形クイズ",
+  "description": "1日5問・自然に身につく・不良に強くなる。成形の知識クイズ。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f3fb",
+  "theme_color": "#5b4bec",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
