@@ -1,0 +1,919 @@
+/* ポケモン ぼうけん クイズ
+ * 5さいからの ちえあそび。ぜんぶ ひらがな・カタカナ。
+ * ポケモンの ずは PokéAPI の こうしきアートワークを がいぶ さんしょうしています。
+ * データは この端末の localStorage だけに ほぞんします。
+ */
+(function () {
+  'use strict';
+
+  var ART_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
+  var SPRITE_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+  var PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+    '<circle cx="50" cy="50" r="42" fill="#eef4fa" stroke="#b9c9d8" stroke-width="4"/>' +
+    '<path d="M8 50a42 42 0 0 1 84 0z" fill="#dbe6f0"/>' +
+    '<rect x="8" y="46" width="84" height="8" fill="#b9c9d8"/>' +
+    '<circle cx="50" cy="50" r="12" fill="#fff" stroke="#b9c9d8" stroke-width="4"/>' +
+    '</svg>'
+  );
+
+  /* =========================================================
+     ずかん ポケモン（20ひき）
+     ========================================================= */
+  var POKEMON = [
+    { id:25,  name:'ピカチュウ', kana:'ぴかちゅう', types:['でんき'], comment:'ほっぺに でんきを ためるよ。ぴかぴか！' },
+    { id:1,   name:'フシギダネ', kana:'ふしぎだね', types:['くさ','どく'], comment:'せなかの たねが すこしずつ おおきくなるよ' },
+    { id:4,   name:'ヒトカゲ',   kana:'ひとかげ', types:['ほのお'], comment:'しっぽの ほのおが ゆらゆら もえてるよ' },
+    { id:7,   name:'ゼニガメ',   kana:'ぜにがめ', types:['みず'], comment:'こうらに みずを ためて とばせるよ' },
+    { id:6,   name:'リザードン', kana:'りざーどん', types:['ほのお','ひこう'], comment:'おおきな つばさで そらを とぶよ' },
+    { id:133, name:'イーブイ',   kana:'いーぶい', types:['ノーマル'], comment:'いろんな すがたに しんか できるんだって' },
+    { id:39,  name:'プリン',     kana:'ぷりん', types:['ノーマル','フェアリー'], comment:'うたごえが とっても きれいだよ' },
+    { id:143, name:'カビゴン',   kana:'かびごん', types:['ノーマル'], comment:'たべて ねて のんびり するのが すき' },
+    { id:94,  name:'ゲンガー',   kana:'げんがー', types:['ゴースト','どく'], comment:'かげに かくれて びっくり させるよ' },
+    { id:151, name:'ミュウ',     kana:'みゅう', types:['エスパー'], comment:'でんせつの ポケモン！ なんでも おぼえるよ' },
+    { id:149, name:'カイリュー', kana:'かいりゅー', types:['ドラゴン','ひこう'], comment:'そらを とぶのが だいすきな なかま' },
+    { id:130, name:'ギャラドス', kana:'ぎゃらどす', types:['みず','ひこう'], comment:'おこると こわいけど ほんとは やさしい？' },
+    { id:384, name:'レックウザ', kana:'れっくうざ', types:['ドラゴン','ひこう'], comment:'おおぞらを かけめぐる でんせつ！' },
+    { id:445, name:'ガブリアス', kana:'がぶりあす', types:['ドラゴン','じめん'], comment:'すなの なかを すいすい およぐよ' },
+    { id:448, name:'ルカリオ',   kana:'るかりお', types:['かくとう','はがね'], comment:'なかまを まもる かっこいい ファイター' },
+    { id:658, name:'ゲッコウガ', kana:'げっこうが', types:['みず','あく'], comment:'かげから ひょいと あらわれる にんじゃ' },
+    { id:778, name:'ミミッキュ', kana:'みみっきゅ', types:['ゴースト','フェアリー'], comment:'ばけものが すきな ふしぎな ポケモン' },
+    { id:906, name:'ニャオハ',   kana:'にゃおは', types:['くさ'], comment:'くさの かおりが する ネコの なかま' },
+    { id:909, name:'ホゲータ',   kana:'ほげーた', types:['ほのお'], comment:'おなかの ほのおで あったか ごはん' },
+    { id:912, name:'クワッス',   kana:'くわっす', types:['みず'], comment:'いつも きれいに している おしゃれさん' }
+  ];
+
+  var TYPE_COLOR = {
+    'でんき':'#E8AC00','ほのお':'#E85E22','みず':'#2B93D8','くさ':'#3F9E45','こおり':'#45B8D6',
+    'かくとう':'#C4482F','どく':'#9243B8','じめん':'#B0863A','ひこう':'#5E9AD4','エスパー':'#D94C86',
+    'むし':'#7AAC20','いわ':'#98805A','ゴースト':'#5C4A90','ドラゴン':'#4454BA','あく':'#473E52',
+    'はがね':'#75849A','フェアリー':'#E56BAA','ノーマル':'#A08E72'
+  };
+
+  /* =========================================================
+     クイズ（54もん）
+     ========================================================= */
+  var QUESTIONS = [
+    /* --- かず --- */
+    { cat:'かず', q:'ボールが 3こと 2こ。あわせて なんこ？', fig:{t:'count',item:'ball',groups:[3,2]}, choices:['4こ','5こ','6こ'], ans:1, exp:'3こと 2こで、あわせて 5こだよ。ゆびで かぞえてみよう！' },
+    { cat:'かず', q:'ほしが 4つ あるよ。もう 1つ ふえたら なんこ？', fig:{t:'count',item:'star',groups:[4,1]}, choices:['5こ','4こ','6こ'], ans:0, exp:'4つの つぎは 5つ。ひとつ ふえたね！' },
+    { cat:'かず', q:'モンスターが 6ひき いるよ。2ひき かえったら のこりは なんびき？', fig:{t:'count',item:'mon',groups:[6]}, choices:['4ひき','5ひき','3ひき'], ans:0, exp:'6から 2 ひくと 4。のこりは 4ひきだよ。' },
+    { cat:'かず', q:'1、2、3、… つぎの かずは どれ？', choices:['4','5','2'], ans:0, exp:'1、2、3、4。ひとつずつ ふえていくよ。' },
+    { cat:'かず', q:'5より おおきい かずは どれ？', choices:['3','7','5'], ans:1, exp:'7は 5より おおきいよ。かずの ならびを みてみよう。' },
+    { cat:'かず', q:'あめが 10こ。5こ たべたら のこりは なんこ？', fig:{t:'count',item:'candy',groups:[10]}, choices:['5こ','4こ','6こ'], ans:0, exp:'10から 5 ひくと 5。のこりは 5こだよ。' },
+    { cat:'かず', q:'ボールが 4こと 4こ。あわせて なんこ？', fig:{t:'count',item:'ball',groups:[4,4]}, choices:['8こ','7こ','9こ'], ans:0, exp:'4と 4で 8こ。おおきい かずだね！' },
+    { cat:'かず', q:'1こと 1こと 1こ。あわせて なんこ？', fig:{t:'count',item:'mon',groups:[1,1,1]}, choices:['3こ','2こ','4こ'], ans:0, exp:'1が 3つで 3こだよ。' },
+    { cat:'かず', q:'「3」は なんて よむ？', choices:['さん','に','よん'], ans:0, exp:'3は「さん」と よむよ。' },
+    { cat:'かず', q:'「7」は なんて よむ？', choices:['なな','ろく','はち'], ans:0, exp:'7は「なな」と よむよ。「しち」とも いうんだ。' },
+    { cat:'かず', q:'ボールを 1こずつ あげます。3にんで いくつ いる？', choices:['3こ','2こ','4こ'], ans:0, exp:'1こ × 3にん = 3こだよ。' },
+
+    /* --- いろ --- */
+    { cat:'いろ', q:'ぴかちゅう（ピカチュウ）は なにいろが おおい？', choices:['きいろ','あか','あお'], ans:0, exp:'ぴかちゅう（ピカチュウ）は きいろ！ でんきの ポケモンだよ。' },
+    { cat:'いろ', q:'モンスターボールの うえの いろは なにいろ？', fig:{t:'shape',kind:'pokeball'}, choices:['あか','みどり','しろ'], ans:0, exp:'うえが あか、したが しろの ボールだよ。' },
+    { cat:'いろ', q:'みずは なにいろ？', choices:['あお','きいろ','あか'], ans:0, exp:'うみや みずは あおく みえるね。' },
+    { cat:'いろ', q:'くさは なにいろ？', choices:['みどり','あか','むらさき'], ans:0, exp:'くさは みどりいろ。はっぱも みどりだね。' },
+    { cat:'いろ', q:'いちごは なにいろ？', choices:['あか','あお','きいろ'], ans:0, exp:'いちごは あかい くだものだよ。' },
+    { cat:'いろ', q:'そらは はれた ひに なにいろ？', choices:['あお','みどり','くろ'], ans:0, exp:'はれた ひの そらは あおいね。' },
+
+    /* --- かたち --- */
+    { cat:'かたち', q:'この かたちの なまえは？', fig:{t:'shape',kind:'circle'}, choices:['まる','さんかく','しかく'], ans:0, exp:'ころんと まるい かたちだよ。' },
+    { cat:'かたち', q:'この かたちの なまえは？', fig:{t:'shape',kind:'triangle'}, choices:['さんかく','まる','ほし'], ans:0, exp:'かどが 3つ あるから さんかくだよ。' },
+    { cat:'かたち', q:'おうちの テレビの かたちは どれ？', choices:['しかく','まる','さんかく'], ans:0, exp:'テレビは しかくい かたちだね。' },
+    { cat:'かたち', q:'ボールの かたちは どれ？', choices:['まる','しかく','さんかく'], ans:0, exp:'ボールは ころころ まるいよ。' },
+
+    /* --- ことば --- */
+    { cat:'ことば', q:'「ぴかちゅう」の さいしょの もじは どれ？', fig:{t:'word',text:'ぴかちゅう'}, choices:['ぴ','か','ち'], ans:0, exp:'さいしょの もじは「ぴ」だよ。' },
+    { cat:'ことば', q:'「あつい」の はんたいの ことばは？', choices:['つめたい','おおきい','たかい'], ans:0, exp:'あついの はんたいは つめたい！' },
+    { cat:'ことば', q:'「おおきい」の はんたいの ことばは？', choices:['ちいさい','ながい','たかい'], ans:0, exp:'おおきいの はんたいは ちいさいだよ。' },
+    { cat:'ことば', q:'「モンスターボール」の さいしょの もじは？', choices:['も','ん','す'], ans:0, exp:'さいしょの もじは「も」だよ。' },
+    { cat:'ことば', q:'「あ」から はじまる ことばは どれ？', choices:['あめ','いぬ','うみ'], ans:0, exp:'「あめ」は「あ」から はじまるよ。' },
+    { cat:'ことば', q:'「し」から はじまる ことばは どれ？', choices:['しか','とり','くま'], ans:0, exp:'「しか」は「し」から はじまるよ。' },
+    { cat:'ことば', q:'「いぬ」の こえは どれ？', choices:['わんわん','にゃー','こけこっこ'], ans:0, exp:'いぬは「わんわん」と なくよ。' },
+    { cat:'ことば', q:'「くさ」の さいごの もじは どれ？', choices:['さ','く','し'], ans:0, exp:'「くさ」の おわりは「さ」だよ。' },
+
+    /* --- とけい --- */
+    { cat:'とけい', q:'ながいはりが 12、みじかいはりが 3。なんじ？', fig:{t:'clock',h:3,m:0}, choices:['3じ','12じ','6じ'], ans:0, exp:'みじかいはりが さしている かずが じかんだよ。3じ！' },
+    { cat:'とけい', q:'ながいはりが 12、みじかいはりが 6。なんじ？', fig:{t:'clock',h:6,m:0}, choices:['6じ','9じ','3じ'], ans:0, exp:'みじかいはりが 6を さしているね。6じだよ。' },
+    { cat:'とけい', q:'ながいはりが 12、みじかいはりが 9。なんじ？', fig:{t:'clock',h:9,m:0}, choices:['9じ','6じ','12じ'], ans:0, exp:'みじかいはりが 9を さしているよ。9じ！' },
+    { cat:'とけい', q:'ながいはりが 6。みじかいはりは 12と 1の あいだ。なんじ なんぷん？', fig:{t:'clock',h:12,m:30}, choices:['12じはん','6じはん','12じ'], ans:0, exp:'ながいはりが 6の ときは「はん」だよ。12じはん！' },
+
+    /* --- くらべっこ --- */
+    { cat:'くらべっこ', q:'いちばん おおきいのは どれ？', fig:{t:'size',shape:'star',sizes:[0.55,1,0.78]}, choices:['1ばん','2ばん','3ばん'], ans:1, noShuffle:true, exp:'2ばんの ほしが いちばん おおきいね。' },
+    { cat:'くらべっこ', q:'いちばん ちいさいのは どれ？', fig:{t:'size',shape:'star',sizes:[0.9,0.5,0.72]}, choices:['1ばん','2ばん','3ばん'], ans:1, noShuffle:true, exp:'2ばんの ほしが いちばん ちいさいよ。' },
+    { cat:'くらべっこ', q:'いちばん ながい せんは どれ？', fig:{t:'lines',lens:[0.55,1,0.78]}, choices:['1ばん','2ばん','3ばん'], ans:1, noShuffle:true, exp:'2ばんの せんが いちばん ながいね。' },
+
+    /* --- しょうかいした ポケモン --- */
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:25}, choices:['ぴかちゅう（ピカチュウ）','いーぶい（イーブイ）','ぷりん（プリン）'], ans:0, exp:'ぴかちゅう（ピカチュウ）だよ！ ほっぺに でんきを ためるんだ。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:1}, choices:['ふしぎだね（フシギダネ）','ぜにがめ（ゼニガメ）','ひとかげ（ヒトカゲ）'], ans:0, exp:'ふしぎだね（フシギダネ）だよ！ せなかに たねが あるね。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:4}, choices:['ひとかげ（ヒトカゲ）','りざーどん（リザードン）','ほげーた（ホゲータ）'], ans:0, exp:'ひとかげ（ヒトカゲ）だよ！ しっぽに ほのおが あるよ。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:7}, choices:['ぜにがめ（ゼニガメ）','くわっす（クワッス）','ぎゃらどす（ギャラドス）'], ans:0, exp:'ぜにがめ（ゼニガメ）だよ！ こうらが じょうぶなんだ。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:133}, choices:['いーぶい（イーブイ）','ぷりん（プリン）','かびごん（カビゴン）'], ans:0, exp:'いーぶい（イーブイ）だよ！ しんかが たのしみだね。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:143}, choices:['かびごん（カビゴン）','がぶりあす（ガブリアス）','るかりお（ルカリオ）'], ans:0, exp:'かびごん（カビゴン）だよ！ おおきくて のんびりやさん。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:778}, choices:['みみっきゅ（ミミッキュ）','げんがー（ゲンガー）','みゅう（ミュウ）'], ans:0, exp:'みみっきゅ（ミミッキュ）だよ！ ぬのを かぶった ふしぎな ポケモン。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:906}, choices:['にゃおは（ニャオハ）','ほげーた（ホゲータ）','くわっす（クワッス）'], ans:0, exp:'にゃおは（ニャオハ）だよ！ くさの かおりが するよ。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:94}, choices:['げんがー（ゲンガー）','みみっきゅ（ミミッキュ）','みゅう（ミュウ）'], ans:0, exp:'げんがー（ゲンガー）だよ！ げんがーは ゴーストの ポケモン。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:151}, choices:['みゅう（ミュウ）','ぷりん（プリン）','いーぶい（イーブイ）'], ans:0, exp:'みゅう（ミュウ）だよ！ でんせつの ポケモンなんだ。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:384}, choices:['れっくうざ（レックウザ）','かいりゅー（カイリュー）','ぎゃらどす（ギャラドス）'], ans:0, exp:'れっくうざ（レックウザ）だよ！ おおぞらを とぶ でんせつ。' },
+    { cat:'ポケモン', q:'この ポケモンの なまえは なーんだ？', fig:{t:'poke',id:448}, choices:['るかりお（ルカリオ）','げっこうが（ゲッコウガ）','がぶりあす（ガブリアス）'], ans:0, exp:'るかりお（ルカリオ）だよ！ かっこいい ファイターだね。' },
+
+    /* --- タイプ --- */
+    { cat:'タイプ', q:'ほのおに つよいのは どれ？', choices:[{t:'みず',c:'#2B93D8'},{t:'くさ',c:'#3F9E45'},{t:'でんき',c:'#E8AC00'}], ans:0, exp:'ほのおは みずで きえちゃうよ。みずが つよい！' },
+    { cat:'タイプ', q:'みずに つよいのは どれ？', choices:[{t:'くさ',c:'#3F9E45'},{t:'ほのお',c:'#E85E22'},{t:'でんき',c:'#E8AC00'}], ans:0, exp:'くさは みずを のんで げんき！ だから くさが つよいよ。' },
+    { cat:'タイプ', q:'くさに つよいのは どれ？', choices:[{t:'ほのお',c:'#E85E22'},{t:'みず',c:'#2B93D8'},{t:'こおり',c:'#45B8D6'}], ans:0, exp:'ほのおは くさを もやしちゃう。だから ほのおが つよいよ。' },
+    { cat:'タイプ', q:'ぴかちゅう（ピカチュウ）の でんきに つよいのは どれ？', choices:[{t:'じめん',c:'#B0863A'},{t:'みず',c:'#2B93D8'},{t:'ひこう',c:'#5E9AD4'}], ans:0, exp:'でんきは じめんに きかないんだ。じめんが つよいよ。' },
+    { cat:'タイプ', q:'ひとかげ（ヒトカゲ）の ほのおに つよいのは どれ？', choices:[{t:'みず',c:'#2B93D8'},{t:'くさ',c:'#3F9E45'},{t:'でんき',c:'#E8AC00'}], ans:0, exp:'ひとかげ（ヒトカゲ）の ほのおも みずが にがて。みずが つよいよ。' },
+    { cat:'タイプ', q:'ぜにがめ（ゼニガメ）の みずに つよいのは どれ？', choices:[{t:'くさ',c:'#3F9E45'},{t:'ほのお',c:'#E85E22'},{t:'でんき',c:'#E8AC00'}], ans:0, exp:'ぜにがめ（ゼニガメ）の みずも くさが つよいよ。' },
+
+    /* --- なぞなぞ --- */
+    { cat:'なぞなぞ', q:'そらを とぶ ポケモンの タイプは？', choices:['ひこう','みず','じめん'], ans:0, exp:'そらを とぶのは ひこうタイプ！' },
+    { cat:'なぞなぞ', q:'モンスターボールで なにを する？', choices:['なかまを ゲット','ごはんを たべる','ねる'], ans:0, exp:'ボールで ポケモンを ゲットするよ！' },
+    { cat:'なぞなぞ', q:'よるに でてくる ふわふわの ポケモンは？', choices:['ゴースト','ほのお','いわ'], ans:0, exp:'ゴーストは よるが すきなんだって。' },
+    { cat:'なぞなぞ', q:'こおりの ポケモンを さわると どんな かんじ？', choices:['つめたい','あつい','ふわふわ'], ans:0, exp:'こおりは つめたいね。ひやっと するよ。' }
+  ];
+
+  var CAT_EMOJI = { 'かず':'🔢', 'いろ':'🎨', 'かたち':'🔺', 'ことば':'✏️', 'とけい':'🕒', 'くらべっこ':'📏', 'ポケモン':'🖼️', 'タイプ':'⚡', 'なぞなぞ':'❓' };
+
+  /* =========================================================
+     ずの よみこみ
+     ========================================================= */
+  window.__pokeImgError = function (img) {
+    var stage = img.getAttribute('data-stage');
+    var id = img.getAttribute('data-id');
+    if (stage === '0' || stage === null) {
+      img.setAttribute('data-stage', '1');
+      img.src = SPRITE_BASE + id + '.png';
+    } else {
+      img.onerror = null;
+      img.setAttribute('data-stage', '2');
+      img.src = PLACEHOLDER;
+    }
+  };
+
+  function pokeImg(id, cls, eager, size) {
+    var wh = size ? ' width="' + size + '" height="' + size + '"' : '';
+    return '<img class="' + (cls || '') + '" src="' + ART_BASE + id + '.png"' + wh +
+      ' alt="" data-id="' + id + '" data-stage="0" loading="' + (eager ? 'eager' : 'lazy') +
+      '" decoding="async" onerror="window.__pokeImgError&&window.__pokeImgError(this)">';
+  }
+
+  var preloadCache = {};
+  function preloadPoke(id, cb) {
+    if (preloadCache[id] === 'ok' || preloadCache[id] === 'fail') { if (cb) cb(); return; }
+    var done = false;
+    function finish(ok) {
+      if (done) return;
+      done = true;
+      preloadCache[id] = ok ? 'ok' : 'fail';
+      if (cb) cb();
+    }
+    var im = new Image();
+    im.onload = function () { finish(true); };
+    im.onerror = function () {
+      var im2 = new Image();
+      im2.onload = function () { finish(true); };
+      im2.onerror = function () { finish(false); };
+      im2.src = SPRITE_BASE + id + '.png';
+    };
+    im.src = ART_BASE + id + '.png';
+    setTimeout(function () { finish(true); }, 2600);
+  }
+
+  /* =========================================================
+     ほぞん
+     ========================================================= */
+  var DEX_KEY = 'kids_monster_dex_v1';
+  var SOUND_KEY = 'kids_sound_v1';
+
+  function loadDex() {
+    try {
+      var raw = localStorage.getItem(DEX_KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && d.v === 1 && d.got && typeof d.got === 'object') return d;
+      }
+    } catch (e) {}
+    return { v: 1, got: {} };
+  }
+  var dex = loadDex();
+
+  function saveDex() {
+    try { localStorage.setItem(DEX_KEY, JSON.stringify(dex)); } catch (e) {}
+  }
+
+  /* =========================================================
+     おと（Web Audio）
+     ========================================================= */
+  var Sound = (function () {
+    var ctx = null;
+    var on = true;
+    try { on = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) {}
+
+    function ensure() {
+      if (!on) return null;
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = new AC(); } catch (e) { return null; }
+      }
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      return ctx;
+    }
+
+    function tone(freq, delay, dur, type, vol) {
+      var c = ensure();
+      if (!c) return;
+      try {
+        var t = c.currentTime + (delay || 0);
+        var o = c.createOscillator();
+        var g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.12), t + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + dur + 0.04);
+      } catch (e) {}
+    }
+
+    function slide(f1, f2, delay, dur, type, vol) {
+      var c = ensure();
+      if (!c) return;
+      try {
+        var t = c.currentTime + (delay || 0);
+        var o = c.createOscillator();
+        var g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(f1, t);
+        o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.12), t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + dur + 0.04);
+      } catch (e) {}
+    }
+
+    return {
+      unlock: function () { ensure(); },
+      isOn: function () { return on; },
+      setOn: function (v) {
+        on = !!v;
+        try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch (e) {}
+        if (on) this.tap();
+      },
+      tap: function () { tone(760, 0, 0.06, 'square', 0.06); },
+      correct: function () {
+        [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.085, 0.2, 'triangle', 0.15); });
+        tone(1568, 0.35, 0.28, 'sine', 0.08);
+      },
+      wrong: function () {
+        tone(392, 0, 0.16, 'sine', 0.1);
+        tone(294, 0.16, 0.26, 'sine', 0.09);
+      },
+      ballShake: function () { tone(520, 0, 0.05, 'square', 0.05); tone(300, 0.05, 0.06, 'triangle', 0.05); },
+      pop: function () { slide(500, 1400, 0, 0.16, 'triangle', 0.12); },
+      get: function () {
+        [784, 988, 1175, 1568, 2093].forEach(function (f, i) { tone(f, i * 0.075, 0.24, 'triangle', 0.12); });
+        tone(1047, 0.42, 0.4, 'sine', 0.07);
+      },
+      cry: function (i) {
+        var base = 520 + (i % 7) * 38;
+        tone(base, 0, 0.09, 'square', 0.07);
+        tone(base * 1.5, 0.1, 0.12, 'square', 0.06);
+        tone(base * 1.25, 0.23, 0.18, 'triangle', 0.07);
+      },
+      nope: function () { tone(340, 0, 0.1, 'triangle', 0.06); }
+    };
+  })();
+
+  /* =========================================================
+     ちいさな どうぐ
+     ========================================================= */
+  function $(id) { return document.getElementById(id); }
+  function rand(n) { return Math.floor(Math.random() * n); }
+  function pick(a) { return a[rand(a.length)]; }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = rand(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function starPath(cx, cy, r, inner) {
+    var pts = [];
+    for (var i = 0; i < 10; i++) {
+      var rr = (i % 2 === 0) ? r : inner;
+      var ang = -Math.PI / 2 + i * Math.PI / 5;
+      pts.push([cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr]);
+    }
+    return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ') + ' Z';
+  }
+  function typeChips(types) {
+    return types.map(function (t) {
+      return '<span class="type-chip" style="background:' + (TYPE_COLOR[t] || '#8a9ab0') + '">' + t + '</span>';
+    }).join('');
+  }
+  function byId(id) {
+    for (var i = 0; i < POKEMON.length; i++) if (POKEMON[i].id === id) return POKEMON[i];
+    return null;
+  }
+  function dispName(m) { return m.kana + '（' + m.name + '）'; }
+  function nameHtml(m) { return '<span class="nm-h">' + m.kana + '</span><span class="nm-k">（' + m.name + '）</span>'; }
+
+  /* =========================================================
+     図解 SVG・画像
+     ========================================================= */
+  function itemIcon(kind, x, y, i) {
+    var s = '';
+    if (kind === 'ball') {
+      s += '<g transform="translate(' + x + ' ' + y + ')">';
+      s += '<circle r="16" fill="#fff" stroke="#2b3a55" stroke-width="2.5"/>';
+      s += '<path d="M-16 0 A16 16 0 0 1 16 0 Z" fill="#ff5b5b" stroke="#2b3a55" stroke-width="2.5"/>';
+      s += '<rect x="-16" y="-3" width="32" height="6" fill="#2b3a55"/>';
+      s += '<circle r="5.5" fill="#fff" stroke="#2b3a55" stroke-width="2.5"/>';
+      s += '</g>';
+    } else if (kind === 'star') {
+      s += '<path d="' + starPath(x, y, 17, 7.5) + '" fill="#FFD23E" stroke="#E0A400" stroke-width="2.5" stroke-linejoin="round"/>';
+    } else if (kind === 'candy') {
+      s += '<g transform="translate(' + x + ' ' + y + ')">';
+      s += '<path d="M-12 -6 l-12 -9 l2 30 l10 -9 z" fill="#FF8FB8" stroke="#D4609C" stroke-width="2"/>';
+      s += '<path d="M12 -6 l12 -9 l-2 30 l-10 -9 z" fill="#FF8FB8" stroke="#D4609C" stroke-width="2"/>';
+      s += '<circle r="14" fill="#FFB3D9" stroke="#D4609C" stroke-width="2.5"/>';
+      s += '<path d="M-6 2 q6 -9 11 -2 q4 6 -3 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+      s += '</g>';
+    } else {
+      var cols = ['#FFD93B', '#8FE3FF', '#FFB3D9', '#B6D94C'];
+      var c = cols[i % cols.length];
+      s += '<g transform="translate(' + x + ' ' + y + ')">';
+      s += '<path d="M-13 -8 L-18 -22 L-4 -13 Z" fill="' + c + '" stroke="#5b6b82" stroke-width="2"/>';
+      s += '<path d="M13 -8 L18 -22 L4 -13 Z" fill="' + c + '" stroke="#5b6b82" stroke-width="2"/>';
+      s += '<circle r="16" fill="' + c + '" stroke="#5b6b82" stroke-width="2.5"/>';
+      s += '<circle cx="-5.5" cy="-2" r="3" fill="#2b3a55"/><circle cx="5.5" cy="-2" r="3" fill="#2b3a55"/>';
+      s += '<path d="M-4 6 q4 4 8 0" fill="none" stroke="#5b6b82" stroke-width="2" stroke-linecap="round"/>';
+      s += '</g>';
+    }
+    return s;
+  }
+
+  function countFig(f) {
+    var groups = f.groups || [1];
+    var total = groups.reduce(function (a, b) { return a + b; }, 0);
+    var IW = 38, GAP = 16, H = 200;
+    var width = total * IW + (groups.length - 1) * GAP + 24;
+    var x = 12 + IW / 2;
+    var out = '';
+    var n = 0;
+    groups.forEach(function (g, gi) {
+      for (var k = 0; k < g; k++) {
+        out += itemIcon(f.item || 'ball', x, 100, n);
+        x += IW; n++;
+      }
+      if (gi < groups.length - 1) x += GAP;
+    });
+    return '<svg viewBox="0 0 ' + width + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + out + '</svg>';
+  }
+
+  function clockFig(f) {
+    var h = f.h || 12, m = f.m || 0;
+    var cx = 160, cy = 104, r = 74;
+    var s = '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#fff" stroke="#79D0FF" stroke-width="9"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r - 8) + '" fill="none" stroke="#DBEEFF" stroke-width="2"/>';
+    for (var i = 0; i < 12; i++) {
+      var a = i * Math.PI / 6;
+      var x1 = cx + Math.sin(a) * (r - 14), y1 = cy - Math.cos(a) * (r - 14);
+      var x2 = cx + Math.sin(a) * (r - 7), y2 = cy - Math.cos(a) * (r - 7);
+      s += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#B9D8F5" stroke-width="3" stroke-linecap="round"/>';
+    }
+    s += '<text x="' + cx + '" y="' + (cy - r + 30) + '" text-anchor="middle" font-size="21" font-weight="900" fill="#2b3a55">12</text>';
+    s += '<text x="' + (cx + r - 22) + '" y="' + (cy + 8) + '" text-anchor="middle" font-size="21" font-weight="900" fill="#2b3a55">3</text>';
+    s += '<text x="' + cx + '" y="' + (cy + r - 12) + '" text-anchor="middle" font-size="21" font-weight="900" fill="#2b3a55">6</text>';
+    s += '<text x="' + (cx - r + 22) + '" y="' + (cy + 8) + '" text-anchor="middle" font-size="21" font-weight="900" fill="#2b3a55">9</text>';
+    var ha = (h % 12) * 30 + m * 0.5, ma = m * 6;
+    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - 40) + '" stroke="#2b3a55" stroke-width="11" stroke-linecap="round" transform="rotate(' + ha + ' ' + cx + ' ' + cy + ')"/>';
+    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - 58) + '" stroke="#FF7A2F" stroke-width="7" stroke-linecap="round" transform="rotate(' + ma + ' ' + cx + ' ' + cy + ')"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#2b3a55"/>';
+    s += '</svg>';
+    return s;
+  }
+
+  function sizeFig(f) {
+    var sizes = f.sizes || [0.6, 1, 0.8];
+    var xs = [85, 210, 335];
+    var baseR = 46;
+    var s = '<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    sizes.forEach(function (sc, i) {
+      var r = baseR * sc;
+      var cy = 150 - r;
+      if (f.shape === 'mon') {
+        s += '<g transform="translate(' + xs[i] + ' ' + cy + ') scale(' + sc + ')">';
+        s += '<path d="M-22 -14 L-32 -40 L-8 -24 Z" fill="#FFD93B" stroke="#5b6b82" stroke-width="3"/>';
+        s += '<path d="M22 -14 L32 -40 L8 -24 Z" fill="#FFD93B" stroke="#5b6b82" stroke-width="3"/>';
+        s += '<circle r="30" fill="#FFD93B" stroke="#5b6b82" stroke-width="3.5"/>';
+        s += '<circle cx="-11" cy="-4" r="6" fill="#2b3a55"/><circle cx="11" cy="-4" r="6" fill="#2b3a55"/>';
+        s += '<path d="M-8 12 q8 8 16 0" fill="none" stroke="#5b6b82" stroke-width="3" stroke-linecap="round"/>';
+        s += '</g>';
+      } else {
+        s += '<path d="' + starPath(xs[i], cy, r, r * 0.44) + '" fill="#FFD23E" stroke="#E0A400" stroke-width="3.5" stroke-linejoin="round"/>';
+      }
+      s += '<circle cx="' + xs[i] + '" cy="178" r="15" fill="#E8F6FF" stroke="#79D0FF" stroke-width="3"/>';
+      s += '<text x="' + xs[i] + '" y="184" text-anchor="middle" font-size="17" font-weight="900" fill="#2b5d80">' + (i + 1) + '</text>';
+    });
+    s += '</svg>';
+    return s;
+  }
+
+  function linesFig(f) {
+    var lens = f.lens || [0.6, 1, 0.8];
+    var cols = ['#79C7FF', '#8FE36B', '#FFB36B'];
+    var s = '<svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    lens.forEach(function (v, i) {
+      var y = 45 + i * 50;
+      s += '<line x1="72" y1="' + y + '" x2="' + (72 + 290 * v) + '" y2="' + y + '" stroke="' + cols[i] + '" stroke-width="18" stroke-linecap="round"/>';
+      s += '<circle cx="38" cy="' + y + '" r="15" fill="#E8F6FF" stroke="#79D0FF" stroke-width="3"/>';
+      s += '<text x="38" y="' + (y + 6) + '" text-anchor="middle" font-size="17" font-weight="900" fill="#2b5d80">' + (i + 1) + '</text>';
+    });
+    s += '</svg>';
+    return s;
+  }
+
+  function shapeFig(f) {
+    var k = f.kind;
+    var s = '<svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    if (k === 'circle') {
+      s += '<circle cx="110" cy="92" r="62" fill="#FFD93B" stroke="#E0A400" stroke-width="6"/>';
+    } else if (k === 'triangle') {
+      s += '<path d="M110 28 L176 152 L44 152 Z" fill="#8FE3FF" stroke="#3FA8CA" stroke-width="6" stroke-linejoin="round"/>';
+    } else if (k === 'square') {
+      s += '<rect x="48" y="30" width="124" height="124" rx="16" fill="#B6D94C" stroke="#6E8F16" stroke-width="6"/>';
+    } else if (k === 'pokeball') {
+      s += '<g transform="translate(110 92) scale(3.4)">';
+      s += '<circle r="40" fill="#fff" stroke="#2b3a55" stroke-width="4"/>';
+      s += '<path d="M-40 0 A40 40 0 0 1 40 0 Z" fill="#ff4d4d" stroke="#2b3a55" stroke-width="4"/>';
+      s += '<rect x="-40" y="-6" width="80" height="12" fill="#2b3a55"/>';
+      s += '<circle r="13" fill="#fff" stroke="#2b3a55" stroke-width="4"/>';
+      s += '<circle r="5" fill="#DBEEFF" stroke="#2b3a55" stroke-width="2"/>';
+      s += '</g>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  function wordFig(f) {
+    var t = f.text || '';
+    return '<svg viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<rect x="30" y="28" width="360" height="114" rx="28" fill="#FFF6C6" stroke="#FFD23E" stroke-width="6"/>' +
+      '<text x="210" y="112" text-anchor="middle" font-size="58" font-weight="900" fill="#2b3a55" letter-spacing="3">' + t + '</text>' +
+      '</svg>';
+  }
+
+  function pokeFigure(f) {
+    return '<div class="poke-figure"><span class="halo" aria-hidden="true"></span>' +
+      pokeImg(f.id, 'poke-img', true) + '</div>';
+  }
+
+  function figureSvg(f) {
+    if (!f) return '';
+    if (f.t === 'count') return countFig(f);
+    if (f.t === 'clock') return clockFig(f);
+    if (f.t === 'size') return sizeFig(f);
+    if (f.t === 'lines') return linesFig(f);
+    if (f.t === 'shape') return shapeFig(f);
+    if (f.t === 'word') return wordFig(f);
+    if (f.t === 'poke') return pokeFigure(f);
+    return '';
+  }
+
+  /* =========================================================
+     画面
+     ========================================================= */
+  var screens = ['home', 'quiz', 'result', 'dex'];
+  function showScreen(name) {
+    screens.forEach(function (n) {
+      var el = $('screen-' + n);
+      if (el) el.classList.toggle('show', n === name);
+    });
+    window.scrollTo(0, 0);
+    if (name === 'home') {
+      renderHomeMascots();
+      updateHomes();
+    }
+    if (name === 'dex') renderDex();
+  }
+
+  function gotCount() { return Object.keys(dex.got).length; }
+
+  function updateHomes() {
+    $('dexCountHome').textContent = gotCount() + ' / 20 ひき';
+  }
+
+  function renderHomeMascots() {
+    var ids = [25, 133, 151];
+    $('homeMascots').innerHTML = ids.map(function (id) {
+      var m = byId(id);
+      return '<div class="m">' + pokeImg(id, 'home-poke', true) + (m ? '<span class="mname">' + m.kana + '</span>' : '') + '</div>';
+    }).join('');
+  }
+
+  /* =========================================================
+     クイズ
+     ========================================================= */
+  var run = null;
+  var catchTimers = [];
+  var catchToken = 0;
+
+  function prepareQuestion(q) {
+    var obj = JSON.parse(JSON.stringify(q));
+    if (!obj.noShuffle) {
+      var order = shuffle([0, 1, 2]);
+      obj.choices = order.map(function (i) { return q.choices[i]; });
+      obj.ans = order.indexOf(q.ans);
+    }
+    return obj;
+  }
+
+  function startAdventure() {
+    var cats = shuffle(Object.keys(CAT_EMOJI).filter(function (c) {
+      return QUESTIONS.some(function (q) { return q.cat === c; });
+    })).slice(0, 5);
+    var list = cats.map(function (c) {
+      var pool = QUESTIONS.filter(function (q) { return q.cat === c; });
+      return prepareQuestion(pick(pool));
+    });
+    run = { list: list, i: 0, answered: false, correct: 0, results: [], caught: [] };
+    showScreen('quiz');
+    renderQuestion();
+    /* つぎの もんだいの ずを さきに よんでおく */
+    list.forEach(function (q) {
+      if (q.fig && q.fig.t === 'poke') preloadPoke(q.fig.id);
+    });
+  }
+
+  function renderQuestion() {
+    if (!run) return;
+    var q = run.list[run.i];
+    $('cat').textContent = (CAT_EMOJI[q.cat] || '') + ' ' + q.cat;
+    $('qtext').textContent = q.q;
+    $('figure').innerHTML = figureSvg(q.fig);
+    $('qcount').textContent = (run.i + 1) + ' / 5';
+
+    var dots = '';
+    for (var i = 0; i < 5; i++) {
+      var cls = 'dot';
+      if (run.results[i] === true) cls += ' ok';
+      else if (run.results[i] === false) cls += ' ng';
+      else if (i === run.i) cls += ' on';
+      dots += '<span class="' + cls + '"></span>';
+    }
+    $('dots').innerHTML = dots;
+
+    var cbox = $('choices');
+    cbox.className = 'choices';
+    cbox.innerHTML = q.choices.map(function (c, i) {
+      var label = (typeof c === 'string') ? c : c.t;
+      var dot = (typeof c === 'object' && c.c) ? '<span class="dotc" style="background:' + c.c + '"></span>' : '';
+      return '<button class="choice" type="button" data-i="' + i + '">' +
+        '<span class="num">' + (i + 1) + '</span>' +
+        '<span class="label">' + label + '</span>' + dot +
+        '</button>';
+    }).join('');
+
+    Array.prototype.forEach.call(cbox.children, function (btn) {
+      btn.addEventListener('click', function () {
+        answer(parseInt(btn.getAttribute('data-i'), 10));
+      });
+    });
+
+    $('feedback').hidden = true;
+    $('feedback').className = 'feedback';
+    $('fbNext').style.display = 'block';
+    run.answered = false;
+  }
+
+  function answer(idx) {
+    if (!run || run.answered) return;
+    run.answered = true;
+    var q = run.list[run.i];
+    var ok = idx === q.ans;
+    run.results[run.i] = ok;
+    if (ok) run.correct++;
+
+    var cbox = $('choices');
+    cbox.classList.add('locked');
+    Array.prototype.forEach.call(cbox.children, function (btn, i) {
+      if (i === q.ans) btn.classList.add('correct');
+      else if (i === idx) btn.classList.add('wrong');
+      else btn.classList.add('dim');
+    });
+
+    var fb = $('feedback');
+    fb.hidden = false;
+    fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+    var nextBtn = $('fbNext');
+
+    if (ok) {
+      Sound.correct();
+      $('fbTitle').textContent = 'せいかい！ ✨';
+      $('fbExp').textContent = q.exp;
+      nextBtn.style.display = 'none';
+
+      var mon = pickMonster();
+      var started = false;
+      var go = function () {
+        if (started || !run) return;
+        started = true;
+        playCatch(mon);
+      };
+      preloadPoke(mon.id, function () { setTimeout(go, 700); });
+      setTimeout(go, 2000);
+    } else {
+      Sound.wrong();
+      $('fbTitle').textContent = 'おしい！ つぎは できるよ';
+      var right = q.choices[q.ans];
+      var rl = (typeof right === 'string') ? right : right.t;
+      $('fbExp').textContent = 'こたえは「' + rl + '」。' + q.exp;
+      nextBtn.style.display = 'block';
+      nextBtn.textContent = (run.i >= 4) ? 'けっかを みる →' : 'つぎへ →';
+    }
+  }
+
+  function pickMonster() {
+    var got = Object.keys(dex.got);
+    var used = run ? run.caught : [];
+    var pool = POKEMON.filter(function (m) {
+      return got.indexOf(String(m.id)) < 0 && used.indexOf(m.id) < 0;
+    });
+    if (!pool.length) {
+      pool = POKEMON.filter(function (m) { return used.indexOf(m.id) < 0; });
+    }
+    if (!pool.length) pool = POKEMON.slice();
+    return pick(pool);
+  }
+
+  function playCatch(mon) {
+    if (!run) return;
+    var key = String(mon.id);
+    var isNew = !dex.got[key];
+    if (isNew) dex.got[key] = { first: Date.now(), n: 1 };
+    else dex.got[key].n = (dex.got[key].n || 1) + 1;
+    saveDex();
+    run.caught.push(mon.id);
+
+    var overlay = $('catchOverlay');
+    var ball = $('ball');
+    var flash = $('flash');
+    var pop = $('monsterPop');
+    var card = $('getCard');
+    var sparkles = $('sparkles');
+
+    catchToken++;
+    clearCatchTimers();
+    ball.className = 'ball';
+    flash.className = 'flash';
+    pop.className = 'monster-pop';
+    pop.innerHTML = '';
+    card.className = 'get-card';
+    sparkles.innerHTML = '';
+
+    $('getBadge').textContent = isNew ? 'ゲット！' : 'また あえたね！';
+    $('getBadge').className = 'get-badge' + (isNew ? '' : ' same');
+    $('getType').innerHTML = typeChips(mon.types);
+    $('getName').innerHTML = nameHtml(mon);
+    $('getComment').textContent = mon.comment;
+    $('getDexLine').textContent = isNew
+      ? '📖 ずかんに とうろく！ ' + gotCount() + ' / 20 ひき'
+      : '📖 ずかんは ' + gotCount() + ' / 20 ひき';
+
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    ball.classList.add('shake');
+    Sound.ballShake();
+
+    catchTimers.push(setTimeout(function () { Sound.ballShake(); }, 380));
+    catchTimers.push(setTimeout(function () { Sound.ballShake(); }, 760));
+    catchTimers.push(setTimeout(function () {
+      ball.classList.remove('shake');
+      ball.classList.add('open');
+      flash.classList.add('go');
+      Sound.pop();
+    }, 1120));
+    catchTimers.push(setTimeout(function () {
+      pop.innerHTML = '<div class="pop-glow"></div>' + pokeImg(mon.id, 'pop-img', true);
+      pop.classList.add('go');
+      Sound.get();
+      spawnSparkles();
+    }, 1300));
+    catchTimers.push(setTimeout(function () {
+      card.classList.add('go');
+      ball.classList.add('gone');
+    }, 1700));
+  }
+
+  function spawnSparkles() {
+    var box = $('sparkles');
+    var chars = ['✨', '⭐', '💫', '✨', '🌟', '✨'];
+    for (var i = 0; i < 8; i++) {
+      var sp = document.createElement('span');
+      sp.textContent = chars[i % chars.length];
+      sp.style.left = (8 + Math.random() * 84) + '%';
+      sp.style.top = (10 + Math.random() * 70) + '%';
+      sp.style.animationDelay = (i * 0.05) + 's';
+      box.appendChild(sp);
+    }
+  }
+
+  function clearCatchTimers() {
+    catchTimers.forEach(function (t) { clearTimeout(t); });
+    catchTimers = [];
+  }
+
+  function closeCatchAndAdvance() {
+    clearCatchTimers();
+    $('catchOverlay').classList.remove('show');
+    $('catchOverlay').setAttribute('aria-hidden', 'true');
+    $('ball').className = 'ball';
+    $('monsterPop').className = 'monster-pop';
+    $('monsterPop').innerHTML = '';
+    $('getCard').className = 'get-card';
+    if (!run) return;
+    run.i++;
+    if (run.i >= 5) finish();
+    else renderQuestion();
+  }
+
+  function finish() {
+    var n = run.correct;
+    showScreen('result');
+
+    if (n === 5) $('resultTitle').textContent = 'パーフェクト！ 🎉';
+    else if (n === 4) $('resultTitle').textContent = 'すごい！ あと ちょっと！';
+    else if (n === 3) $('resultTitle').textContent = 'がんばったね！';
+    else $('resultTitle').textContent = 'よく がんばったね！';
+
+    var stars = '';
+    for (var i = 0; i < 5; i++) stars += run.results[i] ? '⭐' : '☆';
+    $('resultStars').textContent = stars;
+
+    var newCount = run.caught.length;
+    var line = n + 'もん せいかい！ ';
+    line += newCount > 0 ? ('ポケモンが ' + newCount + 'ひき ふえたよ！') : 'つぎは きっと ゲットできるよ！';
+    if (n === 5) line = '5もん ぜんぶ せいかい！ ポケモンが ' + newCount + 'ひき ふえたよ！';
+    $('resultLine').textContent = line;
+
+    $('resultMons').innerHTML = run.caught.map(function (id) {
+      var m = byId(id);
+      return m ? '<div class="m">' + pokeImg(id, 'res-poke', true) + '<span class="rn">' + m.kana + '<small>' + m.name + '</small></span></div>' : '';
+    }).join('');
+
+    if (n === 5) confetti();
+    updateHomes();
+  }
+
+  function confetti() {
+    var box = document.createElement('div');
+    box.className = 'confetti';
+    var chars = ['🎉', '⭐', '✨', '🎊', '💫'];
+    for (var i = 0; i < 26; i++) {
+      var sp = document.createElement('span');
+      sp.textContent = chars[i % chars.length];
+      sp.style.left = Math.random() * 100 + '%';
+      sp.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+      sp.style.animationDelay = (Math.random() * 0.9) + 's';
+      sp.style.fontSize = (16 + Math.random() * 16) + 'px';
+      box.appendChild(sp);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 4600);
+  }
+
+  /* =========================================================
+     ずかん
+     ========================================================= */
+  function renderDex() {
+    var count = gotCount();
+    $('dexCount').textContent = count + ' / 20 ひき';
+    $('dexBar').style.width = (count / 20 * 100) + '%';
+    $('dexComplete').classList.toggle('show', count >= 20);
+
+    $('dexGrid').innerHTML = POKEMON.map(function (m) {
+      var has = !!dex.got[String(m.id)];
+      return '<button class="dex-cell" type="button" data-id="' + m.id + '" aria-label="' + (has ? m.name : 'まだ いない ポケモン') + '">' +
+        (has
+          ? pokeImg(m.id, 'dex-img', false, 120)
+          : '<img class="dex-img unk" src="' + PLACEHOLDER + '" alt="" width="120" height="120"><span class="qm">？</span>') +
+        (has ? '<span class="nm">' + m.kana + '</span><span class="nm2">' + m.name + '</span>' : '<span class="nm">？？？</span>') +
+        '</button>';
+    }).join('');
+
+    Array.prototype.forEach.call($('dexGrid').children, function (cell) {
+      cell.addEventListener('click', function () {
+        var id = parseInt(cell.getAttribute('data-id'), 10);
+        if (dex.got[String(id)]) openSheet(id);
+        else Sound.nope();
+      });
+    });
+  }
+
+  var sheetId = null;
+  function openSheet(id) {
+    var m = byId(id);
+    if (!m) return;
+    sheetId = id;
+    $('sheetMon').innerHTML = pokeImg(id, 'sheet-img', true);
+    $('sheetName').innerHTML = nameHtml(m);
+    $('sheetType').innerHTML = typeChips(m.types);
+    $('sheetComment').textContent = m.comment;
+    $('sheetBackdrop').hidden = false;
+    Sound.cry(POKEMON.indexOf(m));
+  }
+  function closeSheet() {
+    $('sheetBackdrop').hidden = true;
+    sheetId = null;
+  }
+
+  /* =========================================================
+     おと ボタン
+     ========================================================= */
+  function renderSoundBtn() {
+    var on = Sound.isOn();
+    var b = $('soundBtn');
+    b.textContent = on ? '🔊 おと オン' : '🔇 おと オフ';
+    b.classList.toggle('off', !on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  /* =========================================================
+     イベント
+     ========================================================= */
+  function nav(id, fn) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('click', function () {
+      Sound.tap();
+      fn();
+    });
+  }
+
+  nav('playBtn', startAdventure);
+  nav('againBtn', startAdventure);
+  nav('dexBtn', function () { showScreen('dex'); });
+  nav('resultDexBtn', function () { showScreen('dex'); });
+  nav('homeBtn', function () { showScreen('home'); });
+  nav('quitBtn', function () { showScreen('home'); });
+  nav('dexBack', function () { showScreen('home'); });
+  nav('sheetClose', closeSheet);
+  nav('sheetCry', function () {
+    if (!sheetId) return;
+    var m = byId(sheetId);
+    if (m) Sound.cry(POKEMON.indexOf(m));
+  });
+  nav('fbNext', function () {
+    if (!run) return;
+    run.i++;
+    if (run.i >= 5) finish();
+    else renderQuestion();
+  });
+  nav('getNext', closeCatchAndAdvance);
+
+  $('soundBtn').addEventListener('click', function () {
+    Sound.setOn(!Sound.isOn());
+    renderSoundBtn();
+  });
+
+  $('sheetBackdrop').addEventListener('click', function (e) {
+    if (e.target === $('sheetBackdrop')) closeSheet();
+  });
+
+  document.addEventListener('pointerdown', function () { Sound.unlock(); }, { once: true, passive: true });
+
+  document.addEventListener('keydown', function (e) {
+    if (!run || !$('screen-quiz').classList.contains('show')) return;
+    if (/^[1-3]$/.test(e.key) && !run.answered) {
+      answer(parseInt(e.key, 10) - 1);
+    }
+  });
+
+  /* =========================================================
+     スタート
+     ========================================================= */
+  renderSoundBtn();
+  updateHomes();
+  renderHomeMascots();
+
+  /* 動作チェック用（?kidstest=1 の ときだけ） */
+  if (location.search.indexOf('kidstest=1') >= 0) {
+    window.__kidsTest = {
+      run: function () { return run; },
+      dex: function () { return dex; },
+      POKEMON: POKEMON,
+      QUESTIONS: QUESTIONS
+    };
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();

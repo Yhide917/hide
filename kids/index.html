@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ポケモン ぼうけん クイズ｜ちえあそび 5もん</title>
+<meta name="description" content="5さいから あそべる、ポケモンと なかよくなる ちえあそびクイズ。ひらがな・かず・いろ・とけいを たのしく まなぼう！">
+<meta name="theme-color" content="#79d0ff">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="sun"></span>
+  <span class="cloud c1"></span>
+  <span class="cloud c2"></span>
+  <span class="cloud c3"></span>
+  <span class="hill"></span>
+  <span class="hill h2"></span>
+</div>
+
+<div id="app">
+  <header class="topbar">
+    <a class="brand" href="../"><span class="bag">🎒</span><span>ポケモン ぼうけん</span></a>
+    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">🔊 おと オン</button>
+  </header>
+
+  <main>
+    <!-- ホーム -->
+    <section class="screen show" id="screen-home">
+      <div class="hero">
+        <h1>ポケモン<br><span>ぼうけん クイズ</span></h1>
+        <p class="sub">ちえあそび 5もん</p>
+      </div>
+      <div class="mascots" id="homeMascots" aria-hidden="true"></div>
+      <button class="big-btn play" id="playBtn" type="button">
+        <span class="big-emoji">🎮</span>
+        <span class="t">ぼうけんする<small>5もん クイズに ちょうせん！</small></span>
+      </button>
+      <button class="big-btn dex" id="dexBtn" type="button">
+        <span class="big-emoji">📖</span>
+        <span class="t">ずかんを みる<small id="dexCountHome">0 / 20 ひき</small></span>
+      </button>
+      <p class="tiny">おとの でる ゲームだよ。おうちの ひとと いっしょに あそぼう！<br>ポケモンの ずと なまえは PokéAPI から おかりしています</p>
+    </section>
+
+    <!-- クイズ -->
+    <section class="screen" id="screen-quiz">
+      <div class="quiz-top">
+        <button class="chip-btn" id="quitBtn" type="button">← やめる</button>
+        <div class="dots" id="dots"></div>
+        <div class="qcount" id="qcount">1 / 5</div>
+      </div>
+      <div class="qcard">
+        <span class="cat" id="cat">かず</span>
+        <h2 class="qtext" id="qtext"></h2>
+        <div class="figure" id="figure"></div>
+        <div class="choices" id="choices"></div>
+        <div class="feedback" id="feedback" hidden>
+          <div class="fb-title" id="fbTitle"></div>
+          <p class="fb-exp" id="fbExp"></p>
+          <button class="next-btn" id="fbNext" type="button">つぎへ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- けっか -->
+    <section class="screen" id="screen-result">
+      <h2 id="resultTitle">ぼうけん おわり！</h2>
+      <div class="result-stars" id="resultStars"></div>
+      <p class="result-line" id="resultLine"></p>
+      <div class="result-mons" id="resultMons"></div>
+      <div class="result-actions">
+        <button class="big-btn play" id="againBtn" type="button">
+          <span class="big-emoji">🔁</span>
+          <span class="t">もういちど<small>あたらしい 5もんに ちょうせん！</small></span>
+        </button>
+        <button class="small-btn" id="resultDexBtn" type="button">📖 ずかんを みる</button>
+        <button class="small-btn" id="homeBtn" type="button">🏠 おうちへ もどる</button>
+      </div>
+    </section>
+
+    <!-- ずかん -->
+    <section class="screen" id="screen-dex">
+      <div class="dex-top">
+        <button class="chip-btn" id="dexBack" type="button">← もどる</button>
+        <h2>📖 ポケモンずかん</h2>
+      </div>
+      <div class="dex-progress">
+        <div class="bar"><i id="dexBar"></i></div>
+        <p id="dexCount">0 / 20 ひき</p>
+      </div>
+      <div class="dex-grid" id="dexGrid"></div>
+      <div class="dex-complete" id="dexComplete">🎉 ずかん コンプリート！ 20ひき ぜんいん あつめたよ！</div>
+      <p class="tiny">ゲットした モンスターを タップすると、こえが きけるよ</p>
+    </section>
+  </main>
+</div>
+
+<!-- ゲット演出 -->
+<div class="catch-overlay" id="catchOverlay" aria-hidden="true">
+  <div class="catch-stage">
+    <div class="flash" id="flash"></div>
+    <div class="ball" id="ball">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <clipPath id="ballClip"><circle cx="50" cy="50" r="45"/></clipPath>
+        </defs>
+        <g clip-path="url(#ballClip)">
+          <g class="top">
+            <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="#ff4d4d"/>
+            <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="none" stroke="#c92f2f" stroke-width="2"/>
+          </g>
+          <g class="bot">
+            <path d="M-2 50 A52 52 0 0 0 102 50 Z" fill="#ffffff"/>
+          </g>
+          <rect x="-2" y="45" width="104" height="10" fill="#2b2b2b"/>
+        </g>
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+        <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#2b2b2b" stroke-width="4"/>
+        <circle cx="50" cy="50" r="7" fill="#e9f6ff" stroke="#2b2b2b" stroke-width="2"/>
+        <circle cx="46" cy="46" r="2.5" fill="#ffffff"/>
+      </svg>
+    </div>
+    <div class="monster-pop" id="monsterPop"></div>
+    <div class="sparkles" id="sparkles"></div>
+  </div>
+  <div class="get-card" id="getCard">
+    <div class="get-top">
+      <span class="get-badge" id="getBadge">ゲット！</span>
+      <span class="type-wrap" id="getType"></span>
+    </div>
+    <h3 id="getName"></h3>
+    <p class="comment" id="getComment"></p>
+    <div class="dex-line" id="getDexLine"></div>
+    <button class="next-btn" id="getNext" type="button">つぎへ →</button>
+  </div>
+</div>
+
+<!-- ずかん したシート -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+    <button class="sheet-close" id="sheetClose" type="button">とじる ✕</button>
+    <div class="sheet-mon" id="sheetMon"></div>
+    <h3 id="sheetName"></h3>
+    <span class="type-wrap" id="sheetType"></span>
+    <p class="comment-bubble" id="sheetComment"></p>
+    <button class="cry-btn" id="sheetCry" type="button">🎵 こえを きく</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
