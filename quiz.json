@@ -911,7 +911,7 @@
    "油圧の方が必ず精密"
   ],
   "a": 0,
-  "why": "電動機は<span class=\"term-chip\" data-term=\"射出\"><ruby>射出<rt>しゃしゅつ</rt></ruby></span>・<span class=\"term-chip\" data-term=\"計量\"><ruby>計量<rt>けいりょう</rt></ruby></span>・<span class=\"term-chip\" data-term=\"型締\"><ruby>型締<rt>かたしめ</rt></ruby></span>をサーボモーターで動かす。油圧機はポンプで作った油圧で<span class=\"term-chip\" data-term=\"シリンダー\">シリンダー</span>を動かす。動力の伝え方が違うので、<ruby>精度<rt>せいど</rt></ruby>・エネルギー・音・保守が変わる。",
+  "why": "電動成形機は<span class=\"term-chip\" data-term=\"射出\"><ruby>射出<rt>しゃしゅつ</rt></ruby></span>・<span class=\"term-chip\" data-term=\"計量\"><ruby>計量<rt>けいりょう</rt></ruby></span>・<span class=\"term-chip\" data-term=\"型締\"><ruby>型締<rt>かたしめ</rt></ruby></span>をサーボモーターで動かす。油圧成形機はポンプで作った油圧で<span class=\"term-chip\" data-term=\"シリンダー\">シリンダー</span>を動かす。動力の伝え方が違うので、<ruby>精度<rt>せいど</rt></ruby>・エネルギー・音・保守が変わる。",
   "merit": "電動は位置と圧の<ruby>再現性<rt>さいげんせい</rt></ruby>が高く、省エネ・静か・油漏れなし。油圧は大きな<span class=\"term-chip\" data-term=\"型締力\"><ruby>型締力<rt>かたしめりょく</rt></ruby></span>と<span class=\"term-chip\" data-term=\"射出圧\"><ruby>射出圧<rt>しゃしゅつあつ</rt></ruby></span>を安価に出せ、衝撃に強い。",
   "demerit": "電動は高価で、大きな型締力は苦手。油圧は<ruby>油温<rt>ゆおん</rt></ruby>で条件が変わり、エネルギー効率が悪く、油漏れ・騒音・廃油の管理が要る。",
   "field": "<ruby>精密部品<rt>せいみつぶひん</rt></ruby>・<ruby>薄肉<rt>うすにく</rt></ruby>・<ruby>寸法<rt>すんぽう</rt></ruby>の厳しい品は電動が有利。大型で力が要る品は油圧が多い。条件を移すときは同じ<ruby>数値<rt>すうち</rt></ruby>でも挙動が違うと知っておく。",
