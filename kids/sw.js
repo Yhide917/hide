@@ -2,7 +2,7 @@
  *  この ページの スコープ（/hide/kids/）だけを キャッシュします。
  *  PokéAPI の ずは よみこんだ ぶんを ためて、つぎから はやく だします。
  */
-var CACHE = 'pokemon-kids-v2';
+var CACHE = 'pokemon-kids-v3';
 var ASSETS = [
   './',
   './index.html',
@@ -74,15 +74,14 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  /* CSS・JS などは キャッシュ優先で はやく */
+  /* CSS・JS・アイコンなども ネットワーク優先（あたらしい ばんを すぐ 反映） */
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
-        return res;
-      }).catch(function () { return hit; });
+    fetch(req).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) { return hit || caches.match('./index.html'); });
     })
   );
 });
