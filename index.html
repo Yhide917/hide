@@ -264,6 +264,14 @@ html.light .top h1{color:var(--brand)}
 .exmodes{display:flex;gap:7px;margin:0 0 12px}
 .exmodes .em{flex:1;min-height:44px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12px;font-weight:900;line-height:1.25;padding:4px 5px;cursor:pointer}
 .exmodes .em.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+/* ===== クレーン試験：問題カード上部の進み具合（コンパクト） ===== */
+.exprog{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.exprog-top{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:900;line-height:1.3}
+.exprog-name{flex:1;min-width:0}
+.exprog-score{color:var(--brand);white-space:nowrap}
+.exprog .bar{height:7px;margin:6px 0 4px}
+.exprog-sub{display:flex;align-items:flex-end;gap:8px;font-size:11px;color:var(--muted);font-weight:800}
+.exprog-sub span:last-child{margin-left:auto;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -312,7 +320,7 @@ html.light .top h1{color:var(--brand)}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 各ステージ正解率90%で次のステージ解放 ／ 版 <span id="appver">v14</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 各ステージ正解率90%で次のステージ解放 ／ 版 <span id="appver">v15</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="term-modal" id="termModal" hidden>
@@ -535,6 +543,18 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
       const se2 = document.scrollingElement || document.documentElement;
       if(se2) se2.scrollTop = 0;
     });
+  }
+  /* クレーン試験：問題カードがタブのすぐ下、画面の一番上に来るようにスクロール */
+  function scrollExamTop(){
+    function go(){
+      try{
+        const tabs = document.querySelector(".tabs");
+        const y = tabs ? Math.max(0, Math.round(tabs.getBoundingClientRect().top + window.scrollY)) : 0;
+        window.scrollTo({ top: y, left: 0, behavior: "auto" });
+      }catch(e){ try{ window.scrollTo(0, 0); }catch(e2){} }
+    }
+    go();
+    requestAnimationFrame(go);
   }
   let toastTimer = null;
   function toast(text){
@@ -888,10 +908,11 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     });
   }
   function renderExamEmpty(){
-    view.innerHTML = examModeBar() + examStatsHTML() +
+    view.innerHTML = examModeBar() +
       '<div class="card"><p style="font-weight:800;margin:0 0 10px">苦手な問題はまだありません。</p>' +
       '<p style="font-size:13px;color:var(--muted);font-weight:700">全問モードで間違えた問題が、ここに集まります。正解すると自動で外れます。</p>' +
-      '<button class="btn" id="exam-all">全問を解く</button></div>';
+      '<button class="btn" id="exam-all">全問を解く</button></div>' +
+      examStatsHTML();
     bindExamModes(); bindExamStats();
     document.getElementById("exam-all").onclick = function(){ startExamMode("all"); };
   }
@@ -904,15 +925,16 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     const n = eState.qs.length, done = eState.i;
     const badge = eState.mode === "mock" ? "📝 本番模擬40問"
       : (eState.mode === "weak" ? "🔁 苦手だけ" : "📜 クレーン・デリック運転士（クレーン限定）");
-    view.innerHTML = examModeBar() + examStatsHTML() +
-      '<div class="card" style="padding:14px 16px">' +
-      '<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900">' +
-      '<span>' + badge + '</span>' +
-      '<span style="margin-left:auto;color:var(--brand)">' + (done ? Math.round(eState.score / done * 100) + '%' : '—') + '</span></div>' +
+    view.innerHTML = examModeBar() +
+      '<div class="card" id="qcard">' +
+      '<div class="exprog">' +
+      '<div class="exprog-top"><span class="exprog-name">' + badge + '</span>' +
+      '<span class="exprog-score">' + (done ? Math.round(eState.score / done * 100) + '%' : '—') + '</span></div>' +
       '<div class="bar"><i style="width:' + (n ? Math.round(done / n * 100) : 0) + '%"></i></div>' +
-      '<div style="font-size:11.5px;color:var(--muted);font-weight:800">学科4科目（クレーンの知識・原動機と電気・力学・関係法令）' +
-      '<span style="float:right">' + (eState.i + 1) + ' / ' + n + '問</span></div></div>' +
-      '<div class="card" id="qcard">' + questionBlock(q, eState.i, eState.qs.length) + '</div>' +
+      '<div class="exprog-sub"><span>学科4科目（クレーンの知識・原動機と電気・力学・関係法令）</span>' +
+      '<span>' + (eState.i + 1) + ' / ' + n + '問</span></div></div>' +
+      questionBlock(q, eState.i, eState.qs.length) + '</div>' +
+      examStatsHTML() +
       '<button class="btn ghost" id="exam-restart">このモードの最初から</button>';
     bindChoices(q, function(correct){
       eState.answered = true;
@@ -925,7 +947,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     });
     bindExamModes(); bindExamStats(); bindExamTools();
     document.getElementById("exam-restart").onclick = function(){ startExamMode(eState.mode); };
-    scrollQuizTop();
+    scrollExamTop();
   }
   function renderExamResult(){
     const n = eState.qs.length, sc = eState.score;
@@ -950,14 +972,15 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     }else{
       verdict = '<p>クレーン・デリック運転士（クレーン限定）はここまで！' + (sc === n ? "全問正解🎉" : "間違えた問題はもう一周で復習できるよ") + '</p>';
     }
-    view.innerHTML = examModeBar() + examStatsHTML() +
+    view.innerHTML = examModeBar() +
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' + verdict + '</div>' +
       (isMock ? '<div style="font-size:12px;font-weight:900;margin:4px 0 2px">科目別（各40%以上・全体60%以上）</div>' + subjHTML : '') +
       '<button class="btn" id="exam-again">' + (eState.mode === "weak" ? "苦手をもう一周" : (isMock ? "もう一回40問" : "もう一周する")) + '</button>' +
-      '<p class="tiny" style="margin-top:10px">※このコースの成績はステージの正解率には入りません</p></div>';
+      '<p class="tiny" style="margin-top:10px">※このコースの成績はステージの正解率には入りません</p></div>' +
+      examStatsHTML();
     document.getElementById("exam-again").onclick = function(){ startExamMode(eState.mode); };
     bindExamModes(); bindExamStats();
-    scrollQuizTop();
+    scrollExamTop();
   }
 
 /* ---------- スマホ通知（Web Push・登録不要） ---------- */
