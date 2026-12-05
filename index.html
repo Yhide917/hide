@@ -511,6 +511,11 @@ body:not(.nofuri) .hsec li{line-height:1.95}
 .foe-item .ft{font-size:10.5px;font-weight:800;color:var(--brand);margin-top:5px;line-height:1.4}
 .foe-item .fd{font-size:10px;color:var(--muted);font-weight:700;line-height:1.45;margin-top:3px}
 @media (max-width:360px){.foe-grid{grid-template-columns:1fr}}
+.ei-btn{margin-top:16px;padding:12px 26px;border-radius:14px;background:#fbbf24;color:#3b2a00;font-size:15.5px;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.28);animation:eiBtn 1.3s ease-in-out infinite}
+@keyframes eiBtn{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.itembar .it-t{line-height:1.25}
+.itembar .it-t span{font-size:9px;color:var(--muted)}
+
 
 /* ===== v19: 敵登場の読みやすさ・バトルバー調整 ===== */
 .enemyIntro{background:radial-gradient(circle at 50% 38%,rgba(239,68,68,.52),rgba(8,10,16,.97) 58%)}
@@ -1463,11 +1468,9 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       '<div class="ei-stage">' + (sb.rare ? '✨ レア乱入' : 'STAGE ' + sb.id) + (sb.boss && !sb.rare ? '　👑 BOSS' : '') + '</div>' +
       '<div class="ei-name">' + sb.n + '</div>' +
       '<div class="ei-say">「' + sb.taunt + '」</div>' +
-      '<div class="ei-tap">タップでスタート</div>';
+      '<div class="ei-btn">⚔️ バトル開始！（閉じる）</div>';
     let closed = false;
-    let tm = null;
-    function close(){ if(closed) return; closed = true; if(tm) clearTimeout(tm); o.classList.add("out"); setTimeout(function(){ o.remove(); }, 220); done(); }
-    tm = setTimeout(close, 2600);
+    function close(){ if(closed) return; closed = true; o.classList.add("out"); setTimeout(function(){ o.remove(); }, 220); done(); }
     o.onclick = close;
     document.body.appendChild(o);
   }
@@ -1486,7 +1489,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     let closed = false;
     let tm = null;
     function close(){ if(closed) return; closed = true; if(tm) clearTimeout(tm); o.classList.add("out"); setTimeout(function(){ o.remove(); }, 220); }
-    tm = setTimeout(close, ms || 4000);
+    tm = setTimeout(close, ms || 5000);
     o.onclick = close;
   }
 
@@ -1506,11 +1509,11 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   function itemBarHTML(){
     if(!battleOn || !gachaOn) return "";
     const items = [["i01","🧪","パージ弾","敵に30"],["i02","🔧","型締ブースト","次の正解+15"],["i03","💡","万能ヒント","補足を開く"],["n15","💥","ロットアウト","強制突破"]];
-    let html = '<div class="itembar" id="itembar"><span class="it-t">🎒 アイテム</span>';
+    let html = '<div class="itembar" id="itembar"><span class="it-t">🎒 アイテム<br><span style="font-weight:800">使うと減る</span></span>';
     items.forEach(function(it){
       const n = itemCount(it[0]);
       html += '<button type="button" class="itembtn" data-use="' + it[0] + '"' + (n > 0 ? "" : " disabled") + '>' +
-        '<span class="ie">' + it[1] + '</span><span class="in">' + it[2] + '<br><b>×' + n + '</b></span></button>';
+        '<span class="ie">' + it[1] + '</span><span class="in">' + it[2] + '<br><b>残り' + n + '個</b></span></button>';
     });
     return html + '</div>';
   }
@@ -1561,7 +1564,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
           const fd = document.getElementById("floatDmg");
           if(fd){ fd.textContent = "⚔️ -" + per; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
           enemySay(hp2 <= 0 ? "ぐわああ…やられた…！" : foe.hit);
-          if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 4000); setTimeout(renderStageResult, 900); }
+          if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 5000); setTimeout(renderStageResult, 900); }
         }
       }else if(battleOn){
         enemySay(foe.attack);
@@ -1585,7 +1588,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
           if(!confirm("本当に『ロットアウト』を使ってこの段階を強制突破しますか？")) return;
           G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
           sState.dmg = sState.maxHp; sState.forced = true;
-          showKO("💥 ロットアウト発動！強制突破！！", 4000);
+          showKO("💥 ロットアウト発動！強制突破！！", 5000);
           setTimeout(renderStageResult, 900);
           return;
         }
@@ -1600,16 +1603,16 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
           enemySay("ぐはっ…パージ弾だと…！");
           const fd = document.getElementById("floatDmg");
           if(fd){ fd.textContent = "🧪 -30"; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
-          b.querySelector("b").textContent = "×" + itemCount(id);
+          b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
           b.disabled = itemCount(id) <= 0;
-          if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 4000); setTimeout(renderStageResult, 900); }
+          if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 5000); setTimeout(renderStageResult, 900); }
           return;
         }
         if(id === "i02"){
           G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
           sState.boost = (sState.boost || 0) + 15;
           enemySay("型締ブースト…だが、まだだ！");
-          b.querySelector("b").textContent = "×" + itemCount(id);
+          b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
           b.disabled = itemCount(id) <= 0;
           return;
         }
@@ -1617,7 +1620,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
           if(sState.usedHint) return;
           G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
           sState.usedHint = true;
-          b.querySelector("b").textContent = "×" + itemCount(id);
+          b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
           b.disabled = true;
           const card = document.getElementById("qcard");
           const box = document.createElement("div");
@@ -2248,7 +2251,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const el = document.getElementById("gDexGrid"); if(!el) return;
     let html = "";
     CARDS.forEach(function(c){
-      const got = !!G.owned[c.id];
+      const got = (c.id in G.owned);
       html += '<div class="dex-item rar' + c.r + (got ? "" : " locked") + '">' +
         '<div class="e">' + (got ? c.e : "❔") + '</div>' +
         '<div class="n">' + (got ? c.n : "？？？") + '</div>' +
@@ -2577,12 +2580,6 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   document.getElementById("termSearch").addEventListener("input", renderTermList);
   (function(){ const c = document.getElementById("termCount"); if(c) c.textContent = TERM_LIST.length + "語"; })();
 
-  /* DEV HOOK */
-  window.__test = {
-    ko: function(t){ showKO(t || "💥 撃破！討伐完了！！", 4000); },
-    tickets: function(n){ G.tickets = n; saveG(); renderGachaUI(); },
-    levelUp: function(n){ S.xp = n; save(); renderHero(); }
-  };
   /* ---------- 起動 ---------- */
   document.getElementById("soundToggle").onclick = function(){
     soundOn = !soundOn;
