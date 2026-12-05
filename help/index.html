@@ -374,16 +374,20 @@ label.f input:focus{outline:2px solid #f3b4bb;border-color:#e2898f}
   }
 
   /* ---- URLハッシュのデータを読み込んでURLから消す（読み込み直後・描画前） ---- */
-  try{
+  function importHash(){
     var m = (location.hash || "").match(/[#&]d=([A-Za-z0-9\-_]+)/);
-    if (m){
-      var incoming = normalize(decodeB64(m[1]));
-      localStorage.setItem(KEY, JSON.stringify(incoming));
-    }
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-  }catch(e){
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    if (!m) return false;
+    var ok = false;
+    try{
+      localStorage.setItem(KEY, JSON.stringify(normalize(decodeB64(m[1]))));
+      ok = true;
+    }catch(e){ ok = false; }
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    return ok;
   }
+  importHash();
+  /* 同じタブで新しい専用URLを開いたとき（ハッシュだけ変わる場合）も読み込む */
+  window.addEventListener("hashchange", function(){ if (importHash()) render(); });
 
   function load(){
     try{ return normalize(JSON.parse(localStorage.getItem(KEY) || "null")); }
