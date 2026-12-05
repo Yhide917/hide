@@ -561,16 +561,51 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     const b = btoa(unescape(encodeURIComponent(s)));
     return b.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
-  function api(params){
+  const API_TIMEOUT = 20000;
+
+  /* 本命：CORS付きfetch（GASは access-control-allow-origin:* を返す） */
+  function fetchApi(params){
+    const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const tm = ctl ? setTimeout(function(){ try { ctl.abort(); } catch(e){} }, API_TIMEOUT) : null;
+    function stop(){ if(tm) clearTimeout(tm); }
+    const opt = { method: "GET", credentials: "omit", redirect: "follow", cache: "no-store" };
+    if(ctl) opt.signal = ctl.signal;
+    return fetch(API + "?" + params + "&_=" + Date.now(), opt).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function(t){
+      try { return JSON.parse(t); }
+      catch(e){ throw new Error("JSONではない応答: " + String(t).slice(0, 60)); }
+    }).then(function(d){ stop(); return d; }, function(e){
+      stop();
+      if(e && e.name === "AbortError") throw new Error("timeout");
+      throw new Error((e && e.message) ? e.message : String(e));
+    });
+  }
+
+  /* 予備：従来のJSONP（fetchが失敗したときだけ） */
+  function jsonpApi(params){
     return new Promise(function(res, rej){
       const cb = "mqcb" + Date.now() + Math.floor(Math.random() * 1e6);
       const s = document.createElement("script");
-      const tm = setTimeout(function(){ done(); rej(new Error("timeout")); }, 20000);
+      const tm = setTimeout(function(){ done(); rej(new Error("timeout")); }, API_TIMEOUT);
       function done(){ clearTimeout(tm); try { delete window[cb]; } catch(e){ window[cb] = undefined; } s.remove(); }
       window[cb] = function(d){ done(); res(d); };
-      s.onerror = function(){ done(); rej(new Error("network")); };
+      s.onerror = function(){ done(); rej(new Error("script error")); };
       s.src = API + "?" + params + "&callback=" + cb + "&_=" + Date.now();
       document.body.appendChild(s);
+    });
+  }
+
+  function api(params){
+    return fetchApi(params).catch(function(fe){
+      const fmsg = (fe && fe.message) ? fe.message : String(fe);
+      try { console.warn("[push] fetch失敗→JSONPで再試行:", fmsg); } catch(e){}
+      return jsonpApi(params).catch(function(je){
+        const jmsg = (je && je.message) ? je.message : String(je);
+        try { console.warn("[push] JSONPも失敗:", jmsg); } catch(e){}
+        throw new Error("network（fetch: " + fmsg + " / jsonp: " + jmsg + "）");
+      });
     });
   }
 
