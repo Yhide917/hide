@@ -549,8 +549,10 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     function go(){
       try{
         const tabs = document.querySelector(".tabs");
-        const y = tabs ? Math.max(0, Math.round(tabs.getBoundingClientRect().top + window.scrollY)) : 0;
-        window.scrollTo({ top: y, left: 0, behavior: "auto" });
+        if(!tabs){ window.scrollTo(0, 0); return; }
+        let y = 0, el = tabs;
+        while(el){ y += el.offsetTop; el = el.offsetParent; }
+        window.scrollTo({ top: Math.max(0, y - 4), left: 0, behavior: "auto" });
       }catch(e){ try{ window.scrollTo(0, 0); }catch(e2){} }
     }
     go();
