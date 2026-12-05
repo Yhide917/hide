@@ -549,10 +549,12 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     function go(){
       try{
         const tabs = document.querySelector(".tabs");
-        if(!tabs){ window.scrollTo(0, 0); return; }
-        let y = 0, el = tabs;
+        const v = document.getElementById("view");
+        if(!v){ window.scrollTo(0, 0); return; }
+        let y = 0, el = v;
         while(el){ y += el.offsetTop; el = el.offsetParent; }
-        window.scrollTo({ top: Math.max(0, y - 4), left: 0, behavior: "auto" });
+        const th = tabs ? tabs.offsetHeight : 0;
+        window.scrollTo({ top: Math.max(0, y - th), left: 0, behavior: "auto" });
       }catch(e){ try{ window.scrollTo(0, 0); }catch(e2){} }
     }
     go();
