@@ -260,6 +260,14 @@ html.light .top h1{color:var(--brand)}
 .calc-keys button.fn{background:var(--secbg);color:var(--muted)}
 .calc-keys button.z{grid-column:span 2}
 .calc-keys button.r2{grid-row:span 2}
+/* 電卓のすぐ上に出す「よく使う数値メモ」（2行・控えめ） */
+.calc-memo{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 0;margin-top:8px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:12px;font-weight:800;line-height:1.5;font-variant-numeric:tabular-nums}
+.calc-memo .cm-t{font-size:10.5px;font-weight:900;letter-spacing:.03em;color:var(--brand);margin-right:7px;white-space:nowrap}
+.calc-memo .cm-i{white-space:nowrap}
+.calc-memo .cm-i + .cm-i::before{content:"／";margin:0 5px;color:var(--muted);font-weight:700;opacity:.6}
+.calc-memo .cm-br{flex:0 0 100%;height:0}
+.calc-memo .cm-k{color:var(--muted)}
+.calc-memo .cm-k + .cm-i::before{content:"／";margin:0 5px;color:var(--muted);font-weight:700;opacity:.6}
 /* ===== クレーン試験：モード切り替え ===== */
 .exmodes{display:flex;gap:7px;margin:0 0 12px}
 .exmodes .em{flex:1;min-height:44px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12px;font-weight:900;line-height:1.25;padding:4px 5px;cursor:pointer}
@@ -322,7 +330,7 @@ html.light .top h1{color:var(--brand)}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 各ステージ正解率90%で次のステージ解放 ／ 版 <span id="appver">v16</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 各ステージ正解率90%で次のステージ解放 ／ 版 <span id="appver">v17</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="term-modal" id="termModal" hidden>
@@ -694,6 +702,12 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
       '<div class="hintbox" id="hintbox" hidden><b>💡 ヒント：</b>' + (q.hint || "着眼点を考えてみよう。") + '</div>' +
       '<div class="calc-body" id="calc-body" hidden>' +
       '<div class="calc-display" id="calc-display">0</div>' +
+      '<div class="calc-memo" aria-label="よく使う数値メモ">' +
+        '<span class="cm-t">📌 よく使う数値メモ</span>' +
+        '<span class="cm-i">√2≒1.41</span><span class="cm-i">√3≒1.73</span><span class="cm-i">重力 9.8</span>' +
+        '<span class="cm-br"></span>' +
+        '<span class="cm-k">吊り角(2本)</span><span class="cm-i">60°×0.58</span><span class="cm-i">90°×0.71</span><span class="cm-i">120°×1.00</span>' +
+      '</div>' +
       '<div class="calc-keys">' + kb + '</div></div>';
   }
   function calcValue(src){
