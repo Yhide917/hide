@@ -288,7 +288,7 @@ html.light .top h1{color:var(--brand)}
 .title-head .big{font-size:44px;line-height:1}
 .title-head .tt{flex:1}
 .title-head .tt .now{font-size:11px;font-weight:900;color:var(--muted)}
-.title-head .tt .nm{font-size:23px;font-weight:900;color:var(--brand);line-height:1.25}
+.title-head .tt .nm{font-size:28px;font-weight:900;color:var(--brand);line-height:1.25}
 .title-head .x{border:0;background:var(--bg);color:var(--ink);font-size:16px;font-weight:900;border-radius:999px;width:34px;height:34px}
 .title-sub{font-size:12.5px;font-weight:800;color:var(--muted);margin:8px 0 12px;line-height:1.6;white-space:pre-line}
 .title-switch{display:flex;gap:6px;margin:0 0 10px}
@@ -738,8 +738,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       const isCur = r.cur === t;
       html += '<div class="title-row' + (got ? "" : " locked") + (isCur ? " current" : "") + '">' +
         '<span class="ic">' + (got ? t.ic : "🔒") + '</span>' +
-        '<span class="n">' + (got ? t.n : "？？？") + '<div class="d">' + (got ? t.d : (isMold ? "Lv." : "") + t.min + (isMold ? "で解放" : "問で解放")) + '</div></span>' +
-        '<span class="st">' + (isCur ? "いまここ" : (got ? "解放済" : "🔒")) + '</span></div>';
+        '<span class="n">' + t.n + '<div class="d">' + t.d + '</div></span>' +
+        '<span class="st">' + (isCur ? "いまここ" : (got ? "解放済" : "🔒 " + (isMold ? "Lv." : "") + t.min + (isMold ? "" : "問"))) + '</span></div>';
     });
     document.getElementById("titleList").innerHTML = html;
   }
