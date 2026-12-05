@@ -525,12 +525,13 @@ body:not(.nofuri) .hsec li{line-height:1.95}
 /* ===== v19: 用語辞典 ===== */
 .gacha-actions button.wide{grid-column:1 / -1}
 .termdex-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:160;padding:10px}
+.termdex-card .gacha-head{flex:0 0 auto}
 .termdex-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 50px -20px #000}
-.termdex-card input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:15px;font-weight:700;margin:8px 0 6px}
-.td-rows{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px}
+.termdex-card input{flex:0 0 auto;width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:15px;font-weight:700;margin:8px 0 6px}
+.td-rows{display:flex;flex:0 0 auto;gap:5px;overflow-x:auto;padding-bottom:6px}
 .td-row{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:900}
 .td-row.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
-.td-list{overflow:auto;flex:1;min-height:0;padding-top:4px}
+.td-list{overflow:auto;flex:1 1 auto;min-height:120px;padding-top:4px}
 .td-item{border-bottom:1px solid var(--line);padding:9px 2px}
 .td-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .td-h b{font-size:15.5px;font-weight:900;color:var(--brand)}
@@ -2576,6 +2577,12 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   document.getElementById("termSearch").addEventListener("input", renderTermList);
   (function(){ const c = document.getElementById("termCount"); if(c) c.textContent = TERM_LIST.length + "語"; })();
 
+  /* DEV HOOK */
+  window.__test = {
+    ko: function(t){ showKO(t || "💥 撃破！討伐完了！！", 4000); },
+    tickets: function(n){ G.tickets = n; saveG(); renderGachaUI(); },
+    levelUp: function(n){ S.xp = n; save(); renderHero(); }
+  };
   /* ---------- 起動 ---------- */
   document.getElementById("soundToggle").onclick = function(){
     soundOn = !soundOn;
