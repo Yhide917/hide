@@ -312,6 +312,55 @@ html.light .top h1{color:var(--brand)}
 .battle .dmg{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:900;color:#ef4444;opacity:0;pointer-events:none;text-shadow:0 1px 0 #fff}
 .battle .dmg.show{animation:dmgpop .95s ease-out}
 @keyframes dmgpop{0%{opacity:0;transform:translateY(0) scale(.8)}18%{opacity:1;transform:translateY(-8px) scale(1.18)}65%{opacity:1;transform:translateY(-16px) scale(1)}100%{opacity:0;transform:translateY(-26px) scale(1)}}
+
+.gacha-toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:900}
+.gacha-toggle.off{opacity:.55}
+.gacha-actions{display:flex;gap:8px;margin:0 0 10px}
+.gacha-actions button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 6px;font-size:12px;font-weight:900}
+.gacha-actions b{color:var(--brand);font-size:13px}
+.gacha-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:140;padding:10px}
+.gacha-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;width:100%;max-width:520px;max-height:90vh;overflow:auto;box-shadow:0 20px 50px -20px #000}
+.gacha-head{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900}
+.gacha-head .x{margin-left:auto;border:0;background:var(--bg);color:var(--ink);font-size:15px;font-weight:900;border-radius:999px;width:32px;height:32px}
+.gacha-ticket{font-size:12px;font-weight:800;color:var(--muted);margin:6px 0 8px}
+.gacha-ticket b{color:var(--brand);font-size:16px}
+.gacha-stage{position:relative;height:230px;border-radius:16px;background:radial-gradient(circle at 50% 40%,var(--soft),var(--bg));border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.capsule{position:absolute;left:50%;top:34px;width:88px;height:88px;margin-left:-44px;opacity:0;transform:translateY(-170px);filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
+.cap-top,.cap-bottom{position:absolute;left:0;width:88px;height:44px;background:linear-gradient(135deg,#f8fafc,#cbd5e1);border:3px solid #64748b}
+.cap-top{top:0;border-radius:44px 44px 6px 6px;transform-origin:bottom center;transition:transform .35s ease,opacity .35s}
+.cap-bottom{bottom:0;border-radius:6px 6px 44px 44px;transform-origin:top center;transition:transform .35s ease,opacity .35s;background:linear-gradient(135deg,#e2e8f0,#94a3b8)}
+.cap-band{position:absolute;left:0;top:39px;width:88px;height:10px;background:#f59e0b;border-top:2px solid #b45309;border-bottom:2px solid #b45309}
+.capsule.drop{animation:capDrop .55s ease-out forwards}
+.capsule.shake{animation:capShake .45s linear infinite}
+.capsule.glow1{box-shadow:0 0 24px 8px rgba(255,255,255,.8)}
+.capsule.glow2{box-shadow:0 0 28px 10px rgba(56,189,248,.85)}
+.capsule.glow3{box-shadow:0 0 32px 12px rgba(251,191,36,.9)}
+.capsule.glow4{animation:capRainbow .7s linear infinite}
+.capsule.crack .cap-top{transform:translateY(-26px) rotate(-28deg);opacity:.9}
+.capsule.crack .cap-bottom{transform:translateY(22px) rotate(18deg);opacity:.9}
+.capsule.crack .cap-band{opacity:0}
+@keyframes capDrop{0%{opacity:0;transform:translateY(-170px)}70%{opacity:1;transform:translateY(8px)}85%{transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes capShake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-7px) rotate(-3deg)}75%{transform:translateX(7px) rotate(3deg)}}
+@keyframes capRainbow{0%{box-shadow:0 0 30px 10px #f87171}25%{box-shadow:0 0 30px 10px #fbbf24}50%{box-shadow:0 0 30px 10px #34d399}75%{box-shadow:0 0 30px 10px #60a5fa}100%{box-shadow:0 0 30px 10px #f87171}}
+.gResult{position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.7)}
+.gResult.show{animation:cardPop .45s ease-out forwards}
+@keyframes cardPop{to{opacity:1;transform:scale(1)}}
+.gMsg{min-height:20px;text-align:center;font-size:12px;font-weight:800;color:var(--muted);margin:4px 0 10px}
+.card-big{width:168px;border-radius:16px;padding:12px 10px;text-align:center;background:var(--card);border:2px solid var(--rc,#94a3b8);box-shadow:0 10px 28px -10px rgba(0,0,0,.5)}
+.card-big .st{font-size:12px;color:var(--rc);font-weight:900;letter-spacing:1px}
+.card-big .em{font-size:42px;line-height:1.2;margin:2px 0}
+.card-big .nm{font-size:13px;font-weight:900;line-height:1.25}
+.card-big .ln{font-size:10px;color:var(--muted);font-weight:700;margin-top:4px;line-height:1.4}
+.card-big .bo{font-size:10.5px;font-weight:900;color:var(--brand);margin-top:6px}
+.rar1{--rc:#94a3b8}.rar2{--rc:#0ea5e9}.rar3{--rc:#f59e0b}.rar4{--rc:#a855f7}
+.dex-head{font-size:13px;font-weight:900;margin:8px 0 6px}
+.dex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dex-item{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;background:var(--card)}
+.dex-item.locked{opacity:.38;filter:grayscale(1)}
+.dex-item .e{font-size:24px;line-height:1.2}
+.dex-item .n{font-size:9.5px;font-weight:900;line-height:1.25}
+.dex-item .s{font-size:9px;color:var(--rc);font-weight:900}
+.rainbow-text{background:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#60a5fa,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
 </style>
 </head>
 <body>
@@ -322,12 +371,18 @@ html.light .top h1{color:var(--brand)}
       <div class="topbar-btns">
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダーク</button>
         <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな ON</button>
+        <button class="gacha-toggle" id="gachaToggle" type="button">🎰 ガチャ ON</button>
       </div>
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
   </div>
 
   <section class="hero" id="hero"></section>
+
+  <div class="gacha-actions" id="gachaActions">
+    <button id="gachaOpen" type="button">🎰 ガチャ <b id="gTicket">0</b>枚</button>
+    <button id="dexOpen" type="button">🃏 図鑑 <b id="gDex">0/28</b></button>
+  </div>
 
   <div class="tabs" role="tablist">
     <button class="tab" id="tab-today" role="tab" aria-selected="true">今日の5問</button>
@@ -369,6 +424,20 @@ html.light .top h1{color:var(--brand)}
     <div class="nm" id="termName"></div>
     <div class="df" id="termDef"></div>
     <button class="btn small" id="termClose">とじる</button>
+  </div>
+</div>
+<div class="gacha-modal" id="gachaModal" hidden>
+  <div class="gacha-card">
+    <div class="gacha-head">🎰 現場の奥義ガチャ<button class="x" id="gachaClose" aria-label="とじる">✕</button></div>
+    <div class="gacha-ticket">チケット <b id="gTicket2">0</b> 枚 ／ 所持カード <span id="gOwn">0</span>/28</div>
+    <div class="gacha-stage" id="gStage">
+      <div class="capsule" id="capsule"><div class="cap-top"></div><div class="cap-bottom"></div><div class="cap-band"></div></div>
+      <div class="gResult" id="gResult"></div>
+    </div>
+    <button class="btn" id="gPull">1枚でガチャを回す</button>
+    <div class="gMsg" id="gMsg">今日の5問やステージ撃破でチケットがたまるよ！</div>
+    <div class="dex-head">🃏 奥義カード図鑑 <span id="gDexCount"></span></div>
+    <div class="dex-grid" id="gDex"></div>
   </div>
 </div>
 <div class="title-modal" id="titleModal" hidden>
@@ -826,6 +895,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   function finishToday(){
     tState.done = true;
     S.today = {date: todayIdString(), done: true, score: tState.score}; save();
+    addTicket(1);
     renderTodayResult();
   }
   function renderTodayResult(){
@@ -1077,7 +1147,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const pool = Q.filter(function(q){ return st.cats.indexOf(q.category) >= 0; });
     const shuffled = pool.slice().sort(function(){ return Math.random() - 0.5; });
     const qs = shuffled.slice(0, Math.min(5, shuffled.length));
-    sState = {st: st, qs: qs, i: 0, score: 0, dmg: 0, maxHp: qs.length * 20};
+    sState = {st: st, qs: qs, i: 0, score: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false};
     tMode = "stage"; setTab("stage"); renderStage();
   }
   function renderStage(){
@@ -1105,13 +1175,14 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       record(q, correct);
       if(correct){
         sState.score++;
-        sState.dmg = Math.min(sState.maxHp, sState.dmg + 20);
+        const per = 20 + gachaBonus();
+        sState.dmg = Math.min(sState.maxHp, sState.dmg + per);
         const hp2 = Math.max(0, sState.maxHp - sState.dmg);
         const fill = document.getElementById("hpFill"), txt = document.getElementById("hpText"), dmg = document.getElementById("dmgMsg");
         if(fill) fill.style.width = Math.round(hp2 / sState.maxHp * 100) + "%";
         if(txt) txt.textContent = "HP " + hp2 + "/" + sState.maxHp;
         if(dmg){
-          dmg.textContent = hp2 <= 0 ? "💥 撃破！" : "⚔️ 20ダメージ！";
+          dmg.textContent = hp2 <= 0 ? "💥 撃破！" : "⚔️ " + per + "ダメージ！";
           dmg.classList.remove("show");
           void dmg.offsetWidth;
           dmg.classList.add("show");
@@ -1127,11 +1198,13 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const m = st.monster || {e:"👾", n:"不良モンスター"};
     const killed = sState.dmg >= sState.maxHp;
     const rest = Math.max(0, sState.maxHp - sState.dmg);
+    if(killed && !sState.rewarded){ sState.rewarded = true; addTicket(1); }
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + (killed ? "💥" : rest + " HP") + '</div>' +
       '<p>' + m.e + ' ' + m.n + '　' + sState.score + ' / ' + sState.qs.length + '問正解</p></div>' +
       '<p style="text-align:center;font-weight:900;color:' + (killed ? "var(--ok)" : "var(--brand)") + '">' +
-      (killed ? "💥 撃破！討伐完了！" : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう") + '</p>' +
+      (killed ? "💥 撃破！討伐完了！" : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう") +
+      (gachaBonus() > 0 ? ' <span style="font-size:11.5px;color:var(--muted)">（奥義ボーナス +' + gachaBonus() + '）</span>' : '') + '</p>' +
       '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">' +
       'STAGE ' + st.id + '　' + st.name + '（累計 ' + S.stages[st.id].c + '/' + S.stages[st.id].a + '問正解）</p>' +
       '<button class="btn" id="again-stage">' + (killed ? "もう一度たたかう" : "リベンジする") + '</button>' +
@@ -1215,6 +1288,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   function renderExamResult(){
     const n = eState.qs.length, sc = eState.score;
     eState.done = true;
+    if(eState.mode === "daily" && !eState.rewarded){ eState.rewarded = true; addTicket(1); }
     const isMock = eState.mode === "mock";
     let subjHTML = "", allSubOk = true;
     SUBJECTS.forEach(function(x){
@@ -1559,7 +1633,163 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeTerm(); });
   })();
 
+
+  /* ---------- ガチャ＆現場の奥義カード ---------- */
+  const CARDS = [
+    {id:"c01", r:1, e:"🧤", n:"基本の手袋", l:"安全はここから。", b:1},
+    {id:"c02", r:1, e:"🧹", n:"ウエスの相棒", l:"拭き取りは基本。", b:1},
+    {id:"c03", r:1, e:"📏", n:"ノギス番長", l:"寸法は嘘をつかない。", b:1},
+    {id:"c04", r:1, e:"🧴", n:"離型剤少なめ", l:"適量が一番。", b:1},
+    {id:"c05", r:1, e:"🔧", n:"六角レンチ", l:"緩みを見逃さない。", b:1},
+    {id:"c06", r:1, e:"🗒️", n:"条件メモ", l:"変えたら必ず記録。", b:1},
+    {id:"c07", r:1, e:"🧊", n:"水温チェック", l:"チラーの温度を見る。", b:1},
+    {id:"c08", r:1, e:"🪝", n:"地切り一番", l:"少し浮かせて確認。", b:1},
+    {id:"c09", r:2, e:"🧊", n:"チラーの温度番人", l:"流量と水温を毎日見る。", b:1},
+    {id:"c10", r:2, e:"🧼", n:"ベント清掃の達人", l:"生産前のひと手間。", b:1},
+    {id:"c11", r:2, e:"🎯", n:"保圧コントロール", l:"ヒケとバリの間を取る。", b:1},
+    {id:"c12", r:2, e:"🧤", n:"玉掛けマイスター", l:"角度60°以内。", b:1},
+    {id:"c13", r:2, e:"🔥", n:"焼けを見逃さない目", l:"温度と滞留を疑う。", b:1},
+    {id:"c14", r:2, e:"💧", n:"乾燥マスター", l:"露点まで見る。", b:1},
+    {id:"c15", r:2, e:"🧩", n:"ウェルドずらし", l:"合流位置を動かす。", b:1},
+    {id:"c16", r:2, e:"🛠️", n:"型替え職人", l:"取付と確認を一瞬で。", b:1},
+    {id:"c17", r:3, e:"🧽", n:"絶対ガス抜き・真鍮ブラシ", l:"溝を傷つけず落とす。", b:2},
+    {id:"c18", r:3, e:"⚙️", n:"条件出しの魔術師", l:"1つ動かして見る。", b:2},
+    {id:"c19", r:3, e:"🧊", n:"冷却水路の探検家", l:"詰まりとスケールを追う。", b:2},
+    {id:"c20", r:3, e:"🪢", n:"ワイヤロープの目", l:"素線切れを見逃さない。", b:2},
+    {id:"c21", r:3, e:"👁️", n:"異物の追跡者", l:"発生源を切り分ける。", b:2},
+    {id:"c22", r:3, e:"🧪", n:"材料博士", l:"吸湿と熱安定性に強い。", b:2},
+    {id:"c23", r:3, e:"🧯", n:"トラブル鎮火隊", l:"落ち着いて順番に。", b:2},
+    {id:"c24", r:4, e:"👑", n:"黄金のクッション管理", l:"射出量を完全に読む。", b:3},
+    {id:"c25", r:4, e:"🏗️", n:"天空のクレーン奥義", l:"地切りから合図まで完璧。", b:3},
+    {id:"c26", r:4, e:"💥", n:"不良デストロイヤーの証", l:"不良を出さない現場へ。", b:3},
+    {id:"c27", r:4, e:"❄️", n:"完全冷却の覇者", l:"温度ムラを許さない。", b:3},
+    {id:"c28", r:4, e:"🧼", n:"生産前メンテの神髄", l:"立ち上げ前に全部見る。", b:3}
+  ];
+  const GKEY = "mq_gacha_v1";
+  let G = (function(){
+    try{
+      const o = JSON.parse(localStorage.getItem(GKEY) || "null");
+      if(o && typeof o === "object"){
+        return {tickets:+o.tickets || 0, owned:o.owned || {}, pulls:+o.pulls || 0};
+      }
+    }catch(e){}
+    return {tickets:1, owned:{}, pulls:0};
+  })();
+  let gachaOn = true;
+  try { gachaOn = localStorage.getItem("mq_gacha_on") !== "0"; } catch(e){}
+  function saveG(){ try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
+  function saveGachaOn(){ try{ localStorage.setItem("mq_gacha_on", gachaOn ? "1" : "0"); }catch(e){} }
+  function ownedCount(){ return CARDS.filter(function(c){ return G.owned[c.id]; }).length; }
+  function gachaBonus(){
+    if(!gachaOn) return 0;
+    let s = 0;
+    CARDS.forEach(function(c){ if(G.owned[c.id]) s += c.b; });
+    return Math.min(5, s);
+  }
+  function addTicket(n){
+    if(!gachaOn || n <= 0) return;
+    G.tickets += n; saveG(); renderGachaUI();
+    toast("🎫 ガチャチケット +" + n + "枚！");
+  }
+  function renderGachaUI(){
+    const t = G.tickets, own = ownedCount();
+    ["gTicket","gTicket2"].forEach(function(id){ const el=document.getElementById(id); if(el) el.textContent = t; });
+    ["gDex","gOwn"].forEach(function(id){ const el=document.getElementById(id); if(el) el.textContent = own; });
+    const d = document.getElementById("gDexCount"); if(d) d.textContent = "（" + own + "/" + CARDS.length + "）";
+    const acts = document.getElementById("gachaActions");
+    if(acts) acts.style.display = gachaOn ? "flex" : "none";
+    const btn = document.getElementById("gachaToggle");
+    if(btn){
+      btn.textContent = gachaOn ? "🎰 ガチャ ON" : "🎰 ガチャ OFF";
+      btn.className = "gacha-toggle" + (gachaOn ? "" : " off");
+    }
+    renderDex();
+  }
+  function stars(r){ return "★".repeat(r); }
+  function cardHTML(c){
+    return '<div class="card-big rar' + c.r + '">' +
+      '<div class="st">' + stars(c.r) + '</div>' +
+      '<div class="em">' + c.e + '</div>' +
+      '<div class="nm">' + c.n + '</div>' +
+      '<div class="ln">' + c.l + '</div>' +
+      '<div class="bo">バトル攻撃 +' + c.b + '</div></div>';
+  }
+  function renderDex(){
+    const el = document.getElementById("gDex"); if(!el) return;
+    let html = "";
+    CARDS.forEach(function(c){
+      const got = !!G.owned[c.id];
+      html += '<div class="dex-item rar' + c.r + (got ? "" : " locked") + '">' +
+        '<div class="e">' + (got ? c.e : "❔") + '</div>' +
+        '<div class="n">' + (got ? c.n : "？？？") + '</div>' +
+        '<div class="s">' + stars(c.r) + '</div></div>';
+    });
+    el.innerHTML = html;
+  }
+  let gPulling = false;
+  function openGacha(){
+    if(!gachaOn){ toast("ガチャはOFFだよ"); return; }
+    document.getElementById("gachaModal").hidden = false;
+    document.getElementById("gResult").hidden = true;
+    document.getElementById("gResult").className = "gResult";
+    const cap = document.getElementById("capsule");
+    cap.className = "capsule"; cap.style.opacity = "";
+    document.getElementById("gResult").innerHTML = "";
+    document.getElementById("gMsg").textContent = "チケットを1枚使って、奥義カードを引こう！";
+    renderGachaUI();
+  }
+  function closeGacha(){ document.getElementById("gachaModal").hidden = true; }
+  function pickRarity(){
+    const x = Math.random() * 100;
+    if(x < 4) return 4;
+    if(x < 18) return 3;
+    if(x < 52) return 2;
+    return 1;
+  }
+  function pullGacha(){
+    if(gPulling) return;
+    if(G.tickets < 1){ document.getElementById("gMsg").textContent = "チケットが足りないよ。今日の5問やステージ撃破でたまるよ！"; return; }
+    gPulling = true;
+    G.tickets -= 1; saveG(); renderGachaUI();
+    const r = pickRarity();
+    const pool = CARDS.filter(function(c){ return c.r === r; });
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    const isNew = !G.owned[c.id];
+    G.owned[c.id] = (G.owned[c.id] || 0) + 1; G.pulls++; saveG();
+    const cap = document.getElementById("capsule");
+    const res = document.getElementById("gResult");
+    const msg = document.getElementById("gMsg");
+    cap.className = "capsule"; res.hidden = true; res.className = "gResult";
+    document.getElementById("gPull").disabled = true;
+    requestAnimationFrame(function(){ cap.classList.add("drop"); });
+    msg.textContent = "カプセルが落ちてきた…";
+    setTimeout(function(){ cap.classList.add("shake"); }, 560);
+    setTimeout(function(){ cap.classList.add("glow" + r); msg.textContent = r === 4 ? "✨ 昇格！虹色に光ってる…！" : "なにか光った…！"; }, 1050);
+    setTimeout(function(){ cap.classList.add("crack"); }, 1650);
+    setTimeout(function(){
+      cap.style.opacity = "0";
+      res.innerHTML = cardHTML(c) + (r === 4 ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
+      res.hidden = false; res.className = "gResult show";
+      msg.textContent = (isNew ? "🎉 NEW！" : "🔁 ダブり（所持数 " + G.owned[c.id] + "）") + "  " + stars(c.r) + "「" + c.n + "」";
+      document.getElementById("gPull").disabled = false;
+      gPulling = false;
+      renderGachaUI();
+      if(r >= 3) setTimeout(function(){ toast(r === 4 ? "✨ ★4 昇格！" : "🌟 ★3 ゲット！"); }, 300);
+    }, 2050);
+  }
+
   /* ---------- 起動 ---------- */
+  document.getElementById("gachaToggle").onclick = function(){
+    gachaOn = !gachaOn; saveGachaOn(); renderGachaUI();
+    if(!gachaOn) closeGacha();
+    toast(gachaOn ? "🎰 ガチャ ON" : "ガチャ OFF（シンプル学習）");
+  };
+  document.getElementById("gachaOpen").onclick = openGacha;
+  document.getElementById("dexOpen").onclick = openGacha;
+  document.getElementById("gachaClose").onclick = closeGacha;
+  document.getElementById("gachaModal").addEventListener("click", function(e){ if(e.target === this) closeGacha(); });
+  document.getElementById("gPull").onclick = pullGacha;
+  renderGachaUI();
   document.getElementById("tab-today").onclick = startToday;
   document.getElementById("tab-stage").onclick = openStageList;
   document.getElementById("tab-exam").onclick = startExam;
