@@ -278,7 +278,7 @@ html.light .top h1{color:var(--brand)}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">全<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 各ステージ正解率90%で次のステージ解放 ／ 版 <span id="appver">v8</span></p>
+  <p class="tiny">全<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 各ステージ正解率90%で次のステージ解放 ／ 版 <span id="appver">v9</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="term-modal" id="termModal" hidden>
@@ -400,10 +400,17 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
 
   /* ---------- 画面共通 ---------- */
   const view = document.getElementById("view");
+  const MOTTOS = {
+    today: "🎯 目指せ！不良デストロイヤー！",
+    stage: "🎯 目指せ！不良デストロイヤー！",
+    exam: "🏗️ 目指せ！一発合格クレーンマスター！"
+  };
   function setTab(which){
     document.getElementById("tab-today").setAttribute("aria-selected", which === "today" ? "true" : "false");
     document.getElementById("tab-stage").setAttribute("aria-selected", which === "stage" ? "true" : "false");
     document.getElementById("tab-exam").setAttribute("aria-selected", which === "exam" ? "true" : "false");
+    const mo = document.querySelector(".motto");
+    if(mo && MOTTOS[which]) mo.textContent = MOTTOS[which];
   }
   /* 問題が切り替わったら、問題文が見えるよう画面の一番上へ戻す */
   function scrollQuizTop(){
