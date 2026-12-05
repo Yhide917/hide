@@ -548,6 +548,14 @@ body:not(.nofuri) .hsec li{line-height:1.95}
 .td-h span{font-size:11px;font-weight:800;color:var(--muted)}
 .td-d{font-size:13px;line-height:1.7;font-weight:700;margin-top:3px}
 body:not(.nofuri) .td-d{line-height:1.95}
+
+/* ===== v19: 上部メニューを確実に2列グリッドに ===== */
+#gachaActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gachaActions button{min-height:50px;padding:6px 10px}
+#gachaActions button span{white-space:nowrap;font-size:12px}
+#gachaActions button b{font-size:12px}
+#gachaActions button.wide{grid-column:1 / -1}
+
 .td-empty{text-align:center;color:var(--muted);font-weight:800;font-size:13px;padding:18px 0}
 /* ===== v19: KO演出を約4秒見せる（背景だけフラッシュ） ===== */
 .koOverlay{animation:koFadeIn .16s ease-out;background:radial-gradient(circle,rgba(255,255,255,.94),rgba(255,255,255,.15) 62%)}
@@ -1595,6 +1603,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
           if(!confirm("本当に使用しますか？\nクイズせずに突破しますよ？")) return;
           if(!confirm("マジで？")) return;
           G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
+          b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
+          b.disabled = itemCount(id) <= 0;
           sState.dmg = sState.maxHp; sState.forced = true;
           showKO("💥 ロットアウト発動！強制突破！！", 5000);
           setTimeout(renderStageResult, 900);
@@ -2591,13 +2601,6 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   document.getElementById("termSearch").addEventListener("input", renderTermList);
   (function(){ const c = document.getElementById("termCount"); if(c) c.textContent = TERM_LIST.length + "語"; })();
 
-  /* DEV HOOK */
-  window.__test = {
-    ko: function(t){ showKO(t || "💥 撃破！討伐完了！！", 5000); },
-    tickets: function(n){ G.tickets = n; saveG(); renderGachaUI(); },
-    items: function(n){ G.owned.n15 = n; G.owned.i01 = n; G.owned.i02 = n; G.owned.i03 = n; saveG(); renderGachaUI(); if(typeof sState !== "undefined" && sState) renderStage(); },
-    levelUp: function(n){ S.xp = n; save(); renderHero(); }
-  };
   /* ---------- 起動 ---------- */
   document.getElementById("soundToggle").onclick = function(){
     soundOn = !soundOn;
