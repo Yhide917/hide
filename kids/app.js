@@ -767,7 +767,7 @@
 
     $('resultMons').innerHTML = run.caught.map(function (id) {
       var m = byId(id);
-      return m ? '<div class="m">' + pokeImg(id, 'res-poke', true) + '<span class="rn">' + m.kana + '<small>' + m.name + '</small></span></div>' : '';
+      return m ? '<div class="m">' + pokeImg(id, 'res-poke', true) + '<span class="rn">' + m.kana + '<small>（' + m.name + '）</small></span></div>' : '';
     }).join('');
 
     if (n === 5) confetti();
@@ -806,7 +806,7 @@
         (has
           ? pokeImg(m.id, 'dex-img', false, 120)
           : '<img class="dex-img unk" src="' + PLACEHOLDER + '" alt="" width="120" height="120"><span class="qm">？</span>') +
-        (has ? '<span class="nm">' + m.kana + '</span><span class="nm2">' + m.name + '</span>' : '<span class="nm">？？？</span>') +
+        (has ? '<span class="nm">' + m.kana + '</span><span class="nm2">（' + m.name + '）</span>' : '<span class="nm">？？？</span>') +
         '</button>';
     }).join('');
 

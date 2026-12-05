@@ -268,7 +268,6 @@ main{flex:1;display:flex;flex-direction:column}
 .dex-cell .dex-img.unk{opacity:.5;filter:grayscale(.4)}
 .dex-cell .nm{font-size:11px;font-weight:900;color:#2a5d80;line-height:1.15;margin-top:0;white-space:nowrap;overflow:hidden;max-width:100%}
 .dex-cell .nm2{font-size:8.5px;font-weight:800;color:#7192ad;line-height:1.1;margin-top:1px;white-space:nowrap;overflow:hidden;max-width:100%}
-.dex-cell .unknown{display:none}
 .dex-cell .qm{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:900;color:#9fc0d8;padding-top:6px}
 .dex-cell.is-new::after{content:"NEW";position:absolute;top:-7px;right:-5px;background:#ff8a4c;color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:999px;box-shadow:0 2px 0 #d05f26}
 .dex-complete{margin-top:14px;text-align:center;background:linear-gradient(180deg,#fff6c6,#ffe066);border-radius:20px;padding:12px;font-weight:900;color:#7a4b00;box-shadow:0 5px 0 #e0a400;display:none}
