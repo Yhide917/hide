@@ -87,7 +87,9 @@ function plain(s) {
     .replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 }
 
-const quiz = JSON.parse(fs.readFileSync(new URL("../quiz.json", import.meta.url), "utf8"));
+// 通知は通常コース（成形＋工場クレーン）だけ。試験向けコースは混ぜない
+const quiz = JSON.parse(fs.readFileSync(new URL("../quiz.json", import.meta.url), "utf8"))
+  .filter((q) => q.course !== "exam");
 const byId = {};
 quiz.forEach((q) => { byId[q.id] = q; });
 
