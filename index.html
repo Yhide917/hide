@@ -361,6 +361,22 @@ html.light .top h1{color:var(--brand)}
 .dex-item .n{font-size:9.5px;font-weight:900;line-height:1.25}
 .dex-item .s{font-size:9px;color:var(--rc);font-weight:900}
 .rainbow-text{background:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#60a5fa,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+
+.battle .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.battle.hit .flash{animation:hitFlash .45s}
+.battle.hit .me{animation:enemyHit .45s}
+.battle .floatDmg{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:20px;font-weight:900;color:#ef4444;opacity:0;pointer-events:none;text-shadow:0 1px 0 #fff,0 0 8px #fbbf24}
+.battle .floatDmg.show{animation:floatDmg .8s ease-out}
+@keyframes hitFlash{0%{opacity:0}12%{opacity:.92}100%{opacity:0}}
+@keyframes enemyHit{0%,100%{transform:translateX(0) rotate(0)}18%{transform:translateX(-7px) rotate(-9deg)}38%{transform:translateX(6px) rotate(7deg)}58%{transform:translateX(-4px) rotate(-4deg)}78%{transform:translateX(3px) rotate(2deg)}}
+@keyframes floatDmg{0%{opacity:0;transform:translate(-50%,12px) scale(.8)}20%{opacity:1;transform:translate(-50%,-4px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
+.lotout{width:100%;margin:0 0 8px;border:1px solid #f59e0b;background:linear-gradient(90deg,#fef3c7,#fde68a);color:#92400e;border-radius:12px;padding:8px;font-size:12px;font-weight:900}
+.koOverlay{position:fixed;inset:0;z-index:210;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,0) 62%);animation:koFlash 1.15s ease-out forwards;overflow:hidden}
+.koText{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-size:25px;font-weight:900;color:#dc2626;text-shadow:0 2px 0 #fff,0 0 20px #fbbf24;white-space:nowrap;animation:koText .8s ease-out}
+.koOverlay span{position:absolute;top:-30px;font-size:22px;animation:confetti 1.05s ease-in forwards}
+@keyframes koFlash{0%{opacity:0}14%{opacity:1}100%{opacity:0}}
+@keyframes koText{0%{transform:translate(-50%,-50%) scale(.6)}30%{transform:translate(-50%,-50%) scale(1.18)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(540deg)}}
 </style>
 </head>
 <body>
@@ -381,7 +397,7 @@ html.light .top h1{color:var(--brand)}
 
   <div class="gacha-actions" id="gachaActions">
     <button id="gachaOpen" type="button">🎰 ガチャ <b id="gTicket">0</b>枚</button>
-    <button id="dexOpen" type="button">🃏 図鑑 <b id="gDex">0/28</b></button>
+    <button id="dexOpen" type="button">🃏 図鑑 <b id="gDex">0/30</b></button>
   </div>
 
   <div class="tabs" role="tablist">
@@ -429,7 +445,7 @@ html.light .top h1{color:var(--brand)}
 <div class="gacha-modal" id="gachaModal" hidden>
   <div class="gacha-card">
     <div class="gacha-head">🎰 現場の奥義ガチャ<button class="x" id="gachaClose" aria-label="とじる">✕</button></div>
-    <div class="gacha-ticket">チケット <b id="gTicket2">0</b> 枚 ／ 所持カード <span id="gOwn">0</span>/28</div>
+    <div class="gacha-ticket">チケット <b id="gTicket2">0</b> 枚 ／ 所持カード <span id="gOwn">0</span>/30</div>
     <div class="gacha-stage" id="gStage">
       <div class="capsule" id="capsule"><div class="cap-top"></div><div class="cap-bottom"></div><div class="cap-band"></div></div>
       <div class="gResult" id="gResult"></div>
@@ -1150,6 +1166,18 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     sState = {st: st, qs: qs, i: 0, score: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false};
     tMode = "stage"; setTab("stage"); renderStage();
   }
+  function showKO(text){
+    const o = document.createElement("div");
+    o.className = "koOverlay";
+    let conf = "";
+    const emo = ["✨","🎉","💥","⭐","🌈"];
+    for(let i=0;i<16;i++){
+      conf += '<span style="left:' + Math.round(Math.random()*96) + '%;animation-delay:' + (Math.random()*0.25).toFixed(2) + 's">' + emo[i % emo.length] + '</span>';
+    }
+    o.innerHTML = '<div class="koText">' + text + '</div>' + conf;
+    document.body.appendChild(o);
+    setTimeout(function(){ o.remove(); }, 1200);
+  }
   function renderStage(){
     const q = sState.qs[sState.i];
     if(!q){ renderStageResult(); return; }
@@ -1160,7 +1188,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       '<div class="battle"><span class="me">' + m.e + '</span>' +
       '<div><div class="mn">' + m.n + '</div><div class="hp"><i id="hpFill" style="width:' + Math.round(hp / sState.maxHp * 100) + '%"></i></div></div>' +
       '<span class="hpt" id="hpText">HP ' + hp + '/' + sState.maxHp + '</span>' +
-      '<span class="dmg" id="dmgMsg"></span></div>' +
+      '<span class="dmg" id="dmgMsg"></span><span class="flash"></span><span class="floatDmg" id="floatDmg"></span></div>' +
+      (gachaOn && (G.owned["n15"] || 0) > 0 ? '<button class="lotout" id="lotoutBtn">💥 ロットアウトを使う（残り' + (G.owned["n15"] || 0) + '個）</button>' : '') +
       '<div class="card" style="padding:14px 16px">' +
       '<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900">' +
       '<span>' + (st.quest || st.name) + '</span>' +
@@ -1187,10 +1216,24 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
           void dmg.offsetWidth;
           dmg.classList.add("show");
         }
+        const battle = document.querySelector(".battle");
+        if(battle){ battle.classList.remove("hit"); void battle.offsetWidth; battle.classList.add("hit"); setTimeout(function(){ battle.classList.remove("hit"); }, 520); }
+        const fd = document.getElementById("floatDmg");
+        if(fd){ fd.textContent = "⚔️ -" + per; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
+        if(hp2 <= 0) showKO("💥 撃破！討伐完了！！");
       }
       paintAnswer(q, correct);
     });
     document.getElementById("back").onclick = openStageList;
+    const lb = document.getElementById("lotoutBtn");
+    if(lb) lb.onclick = function(){
+      if(confirm("本当に『ロットアウト』を使ってこのステージを強制突破しますか？")){
+        G.owned["n15"] = Math.max(0, (G.owned["n15"] || 0) - 1); saveG(); renderGachaUI();
+        sState.dmg = sState.maxHp;
+        showKO("💥 ロットアウト発動！強制突破！！");
+        setTimeout(function(){ renderStageResult(); }, 650);
+      }
+    };
     scrollQuizTop();
   }
   function renderStageResult(){
@@ -1649,21 +1692,23 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     {id:"c11", r:2, e:"🎯", n:"保圧コントロール", l:"ヒケとバリの間を取る。", b:1},
     {id:"c12", r:2, e:"🧤", n:"玉掛けマイスター", l:"角度60°以内。", b:1},
     {id:"c13", r:2, e:"🔥", n:"焼けを見逃さない目", l:"温度と滞留を疑う。", b:1},
-    {id:"c14", r:2, e:"💧", n:"乾燥マスター", l:"露点まで見る。", b:1},
-    {id:"c15", r:2, e:"🧩", n:"ウェルドずらし", l:"合流位置を動かす。", b:1},
-    {id:"c16", r:2, e:"🛠️", n:"型替え職人", l:"取付と確認を一瞬で。", b:1},
+    {id:"n01", r:2, e:"⚡", n:"ビリビリバリ", l:"バリが出たら型締力と圧力。", b:1},
+    {id:"n02", r:2, e:"🎯", n:"ショートショット", l:"末端まで届かせろ。", b:1},
+    {id:"n03", r:2, e:"🕸️", n:"イトバリア", l:"糸引きをシャットアウト。", b:1},
+    {id:"n09", r:2, e:"👊", n:"条件調整パンチ", l:"1つ動かして見る。", b:1},
+    {id:"n11", r:2, e:"🦵", n:"サックバックキック", l:"タレを蹴り飛ばす。", b:1},
     {id:"c17", r:3, e:"🧽", n:"絶対ガス抜き・真鍮ブラシ", l:"溝を傷つけず落とす。", b:2},
-    {id:"c18", r:3, e:"⚙️", n:"条件出しの魔術師", l:"1つ動かして見る。", b:2},
-    {id:"c19", r:3, e:"🧊", n:"冷却水路の探検家", l:"詰まりとスケールを追う。", b:2},
-    {id:"c20", r:3, e:"🪢", n:"ワイヤロープの目", l:"素線切れを見逃さない。", b:2},
-    {id:"c21", r:3, e:"👁️", n:"異物の追跡者", l:"発生源を切り分ける。", b:2},
-    {id:"c22", r:3, e:"🧪", n:"材料博士", l:"吸湿と熱安定性に強い。", b:2},
-    {id:"c23", r:3, e:"🧯", n:"トラブル鎮火隊", l:"落ち着いて順番に。", b:2},
-    {id:"c24", r:4, e:"👑", n:"黄金のクッション管理", l:"射出量を完全に読む。", b:3},
-    {id:"c25", r:4, e:"🏗️", n:"天空のクレーン奥義", l:"地切りから合図まで完璧。", b:3},
-    {id:"c26", r:4, e:"💥", n:"不良デストロイヤーの証", l:"不良を出さない現場へ。", b:3},
-    {id:"c27", r:4, e:"❄️", n:"完全冷却の覇者", l:"温度ムラを許さない。", b:3},
-    {id:"c28", r:4, e:"🧼", n:"生産前メンテの神髄", l:"立ち上げ前に全部見る。", b:3}
+    {id:"c18", r:3, e:"⚙️", n:"条件出しの魔術師", l:"条件を読む。", b:2},
+    {id:"n05", r:3, e:"🛢️", n:"廃棄グリス", l:"古いグリスは捨てる。", b:2},
+    {id:"n06", r:3, e:"🛑", n:"ラインストッパー", l:"流れを止めて切り分ける。", b:2},
+    {id:"n07", r:3, e:"🔨", n:"金型ブレイカー", l:"型の傷は致命傷。", b:2},
+    {id:"n08", r:3, e:"💦", n:"ホース破裂噴射", l:"劣化ホースを見抜く。", b:2},
+    {id:"n10", r:3, e:"🌪️", n:"保圧トルネード", l:"ヒケを吹き飛ばす。", b:2},
+    {id:"n12", r:3, e:"💨", n:"射出速度残像", l:"速さで流れを作る。", b:2},
+    {id:"n13", r:3, e:"⚡", n:"高速型替え", l:"段取りの鬼。", b:2},
+    {id:"n14", r:3, e:"👥", n:"昼交代分身", l:"引き継ぎも完璧。", b:2},
+    {id:"n04", r:4, e:"🌈", n:"ナイトメアショートインフィニティエメラルドクラッシュ", l:"伝説の一撃。", b:4},
+    {id:"n15", r:4, e:"💥", n:"ロットアウト", l:"ステージを強制突破する消費型チート。", b:0}
   ];
   const GKEY = "mq_gacha_v1";
   let G = (function(){
@@ -1694,7 +1739,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   function renderGachaUI(){
     const t = G.tickets, own = ownedCount();
     ["gTicket","gTicket2"].forEach(function(id){ const el=document.getElementById(id); if(el) el.textContent = t; });
-    ["gDex","gOwn"].forEach(function(id){ const el=document.getElementById(id); if(el) el.textContent = own; });
+    const gd = document.getElementById("gDex"); if(gd) gd.textContent = own + "/" + CARDS.length;
+    const go = document.getElementById("gOwn"); if(go) go.textContent = own;
     const d = document.getElementById("gDexCount"); if(d) d.textContent = "（" + own + "/" + CARDS.length + "）";
     const acts = document.getElementById("gachaActions");
     if(acts) acts.style.display = gachaOn ? "flex" : "none";
@@ -1712,7 +1758,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       '<div class="em">' + c.e + '</div>' +
       '<div class="nm">' + c.n + '</div>' +
       '<div class="ln">' + c.l + '</div>' +
-      '<div class="bo">バトル攻撃 +' + c.b + '</div></div>';
+      '<div class="bo">' + (c.id === "n15" ? "消費型チート（残り" + (G.owned[c.id] || 0) + "個）" : "バトル攻撃 +" + c.b) + '</div></div>';
   }
   function renderDex(){
     const el = document.getElementById("gDexGrid"); if(!el) return;
@@ -1771,7 +1817,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       cap.style.opacity = "0";
       res.innerHTML = cardHTML(c) + (r === 4 ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
       res.hidden = false; res.className = "gResult show";
-      msg.textContent = (isNew ? "🎉 NEW！" : "🔁 ダブり（所持数 " + G.owned[c.id] + "）") + "  " + stars(c.r) + "「" + c.n + "」";
+      msg.textContent = c.id === "n15" ? ("💥 ロットアウト ×1 ゲット！（残り" + G.owned[c.id] + "個）") : ((isNew ? "🎉 NEW！" : "🔁 ダブり（所持数 " + G.owned[c.id] + "）") + "  " + stars(c.r) + "「" + c.n + "」");
       document.getElementById("gPull").disabled = false;
       gPulling = false;
       renderGachaUI();
