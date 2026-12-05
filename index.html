@@ -944,6 +944,8 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
         if(correct) eState.subj[q.subject].c++;
       }
       record(q, correct); paintAnswer(q, correct);
+      const stEl = document.querySelector(".exstats");
+      if(stEl){ stEl.outerHTML = examStatsHTML(); bindExamStats(); }
     });
     bindExamModes(); bindExamStats(); bindExamTools();
     document.getElementById("exam-restart").onclick = function(){ startExamMode(eState.mode); };
