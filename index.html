@@ -4,29 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<script>
+/* 表示前にテーマを決める（ちらつき防止）
+   保存値 → 未設定ならシステム設定（ライトならライト、それ以外はダーク） */
+(function(){
+  try{
+    var t = localStorage.getItem("mq_theme");
+    if(t !== "light" && t !== "dark"){
+      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+    }
+    document.documentElement.classList.add(t);
+  }catch(e){
+    document.documentElement.classList.add("dark");
+  }
+})();
+</script>
 <title>🧠 成形知識クイズ</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#5b4bec">
+<meta name="theme-color" content="#0a0d14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="成形クイズ">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{
-  color-scheme:light dark;
+/* ===== テーマ =====
+   html.dark / html.light をJSで付ける（保存値 → 未設定ならシステム設定）。
+   未設定（JS前）でもライトで表示できるよう :root はライト。 */
+:root, html.light{
+  color-scheme:light;
   --bg:#f1f3fb; --card:#ffffff; --ink:#131b2c; --muted:#5d6a85; --line:#e2e6f2;
-  --brand:#5b4bec; --brand2:#8a7bff; --soft:#ece9fe; --ok:#0b8f63; --okbg:#e2f7ee;
-  --ng:#cf3f37; --ngbg:#fdecea; --gold:#b8720a; --goldbg:#fdf1dc;
+  --brand:#5b4bec; --brand2:#8a7bff; --soft:#ece9fe; --ok:#06724f; --okbg:#e2f7ee;
+  --ng:#b8342c; --ngbg:#fdecea; --gold:#96600a; --goldbg:#fdf1dc;
+  --on-brand:#ffffff; --on-brand-soft:rgba(255,255,255,.88);
+  --on-brand-bg:rgba(255,255,255,.18); --on-brand-border:rgba(255,255,255,.38); --on-brand-line:rgba(255,255,255,.30);
+  --on-ok:#ffffff; --on-ng:#ffffff;
+  --toast-bg:#131b2c; --toast-ink:#ffffff; --edge:#d9d3fb;
   --shadow:0 12px 30px -22px rgba(20,32,60,.6);
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0a0d14; --card:#161b27; --ink:#eaeefb; --muted:#9ba7bf; --line:#252d3d;
-    --brand:#9b8cff; --brand2:#b8acff; --soft:#1e1a33; --ok:#4bd8a2; --okbg:#0d2a21;
-    --ng:#ff8b80; --ngbg:#2d1512; --gold:#f0b45a; --goldbg:#33260f;
-    --shadow:0 12px 30px -22px rgba(0,0,0,.95);
-  }
+html.dark{
+  color-scheme:dark;
+  --bg:#0a0d14; --card:#161b27; --ink:#eaeefb; --muted:#9ba7bf; --line:#252d3d;
+  --brand:#9b8cff; --brand2:#b8acff; --soft:#1e1a33; --ok:#4bd8a2; --okbg:#0d2a21;
+  --ng:#ff8b80; --ngbg:#2d1512; --gold:#f0b45a; --goldbg:#33260f;
+  --on-brand:#0b0817; --on-brand-soft:rgba(0,0,0,.62);
+  --on-brand-bg:rgba(0,0,0,.12); --on-brand-border:rgba(0,0,0,.28); --on-brand-line:rgba(0,0,0,.25);
+  --on-ok:#04241a; --on-ng:#2b0b08;
+  --toast-bg:#eaeefb; --toast-ink:#0b0817; --edge:#2b2547;
+  --shadow:0 12px 30px -22px rgba(0,0,0,.95);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -50,9 +75,12 @@ body.nofuri ruby rt{display:none}
 .term-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:480px;box-shadow:0 20px 50px -20px #000}
 .term-card .nm{font-size:20px;font-weight:900;color:var(--brand);margin-bottom:6px}
 .term-card .df{font-size:15px;line-height:1.8;margin-bottom:14px}
-.furi-toggle{margin-left:auto;align-self:center;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:900;cursor:pointer}
-.furi-toggle[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
-@media (prefers-color-scheme:dark){.furi-toggle[aria-pressed="true"]{color:#0b0817}}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar-btns{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.furi-toggle{align-self:center;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.furi-toggle[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.theme-toggle{align-self:center;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;line-height:1.4}
+.theme-toggle:active{transform:scale(.97)}
 
 .top{padding:16px 0 8px}
 .top h1{margin:0;font-size:20px;letter-spacing:.01em}
@@ -66,27 +94,26 @@ body.nofuri ruby rt{display:none}
 /* ステータス（レベル・称号） */
 .hero{
   background:linear-gradient(135deg,var(--brand),var(--brand2));
-  color:#fff;border-radius:20px;padding:14px 16px;margin:10px 0 14px;
+  color:var(--on-brand);border-radius:20px;padding:14px 16px;margin:10px 0 14px;
   box-shadow:0 14px 30px -20px var(--brand);
 }
 .hero .row1{display:flex;align-items:flex-end;gap:10px}
 .hero .lv{font-size:34px;font-weight:900;line-height:1;letter-spacing:-.01em}
 .hero .xp{margin-left:auto;text-align:right;font-size:11.5px;font-weight:800;opacity:.95}
-.hero .xpbar{height:8px;border-radius:999px;background:rgba(255,255,255,.28);margin:9px 0 10px;overflow:hidden}
-.hero .xpbar > i{display:block;height:100%;background:#fff;border-radius:999px;transition:width .4s}
+.hero .xpbar{height:8px;border-radius:999px;background:var(--on-brand-line);margin:9px 0 10px;overflow:hidden}
+.hero .xpbar > i{display:block;height:100%;background:var(--on-brand);border-radius:999px;transition:width .4s}
 .badges{display:flex;gap:6px;flex-wrap:wrap}
 .badge{
   font-size:11.5px;font-weight:900;border-radius:999px;padding:4px 9px;
-  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;
+  background:var(--on-brand-bg);border:1px solid var(--on-brand-border);color:var(--on-brand);
   display:inline-flex;gap:4px;align-items:center;
 }
 .badge.off{opacity:.45;border-style:dashed}
-@media (prefers-color-scheme:dark){.hero{color:#0b0817} .badge{color:#0b0817;background:rgba(255,255,255,.35)} }
+.badge.turtle{background:var(--goldbg);border-color:var(--gold);color:var(--gold)}
 
 .tabs{position:sticky;top:0;z-index:30;display:flex;gap:8px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:14px}
 .tab{flex:1;min-height:50px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;font-size:14px;font-weight:800;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
-@media (prefers-color-scheme:dark){.tab[aria-selected="true"]{color:#0b0817}}
+.tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:var(--shadow)}
 .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:8px}
@@ -103,9 +130,9 @@ body.nofuri ruby rt{display:none}
 .choice:active{transform:scale(.99)}
 .choice .k{flex:0 0 26px;height:26px;border-radius:8px;background:var(--soft);color:var(--brand);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
 .choice.correct{border-color:var(--ok);background:var(--okbg)}
-.choice.correct .k{background:var(--ok);color:#fff}
+.choice.correct .k{background:var(--ok);color:var(--on-ok)}
 .choice.wrong{border-color:var(--ng);background:var(--ngbg)}
-.choice.wrong .k{background:var(--ng);color:#fff}
+.choice.wrong .k{background:var(--ng);color:var(--on-ng)}
 .choice[disabled]{cursor:default}
 
 .exp{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
@@ -120,11 +147,10 @@ body.nofuri ruby rt{display:none}
 .sec.ng2{background:var(--goldbg)} .sec.ng2 h4{color:var(--gold)}
 
 .btn{
-  width:100%;min-height:54px;border:none;border-radius:16px;background:var(--brand);color:#fff;
+  width:100%;min-height:54px;border:none;border-radius:16px;background:var(--brand);color:var(--on-brand);
   font-size:16px;font-weight:900;cursor:pointer;margin-top:14px;letter-spacing:.01em;
   box-shadow:0 10px 22px -14px var(--brand);
 }
-@media (prefers-color-scheme:dark){.btn{color:#0b0817}}
 .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand);box-shadow:none}
 .btn.small{min-height:44px;font-size:14px;margin-top:0}
 
@@ -154,9 +180,8 @@ body.nofuri ruby rt{display:none}
 .shifts{display:flex;gap:6px;margin-top:10px}
 .shiftbtn{flex:1;min-height:56px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;font-size:14px;font-weight:900;line-height:1.25;cursor:pointer;padding:6px 2px}
 .shiftbtn small{display:block;font-size:9.5px;font-weight:800;color:var(--muted);margin-top:2px}
-.shiftbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.shiftbtn.on small{color:rgba(255,255,255,.85)}
-@media (prefers-color-scheme:dark){.shiftbtn.on{color:#0b0817}.shiftbtn.on small{color:rgba(0,0,0,.65)}}
+.shiftbtn.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.shiftbtn.on small{color:var(--on-brand-soft)}
 .sub .row{display:flex;gap:8px;margin-top:10px}
 .sub .row .btn{flex:1}
 .msg{font-size:13px;font-weight:800;margin-top:10px;min-height:18px}
@@ -167,11 +192,10 @@ body.nofuri ruby rt{display:none}
 .score p{margin:6px 0 0;color:var(--muted);font-size:13.5px;font-weight:700}
 .toast{
   position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
-  background:#131b2c;color:#fff;padding:12px 18px;border-radius:14px;font-weight:900;font-size:14px;
+  background:var(--toast-bg);color:var(--toast-ink);padding:12px 18px;border-radius:14px;font-weight:900;font-size:14px;
   opacity:0;transition:.28s;z-index:99;box-shadow:0 16px 32px -18px #000;max-width:90vw;text-align:center;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media (prefers-color-scheme:dark){.toast{background:#eaeefb;color:#0b0817}}
 
 /* ===== PWA版：問題と4択を主役に、Lvは控えめ ===== */
 .top{padding:10px 0 2px}
@@ -186,6 +210,7 @@ body.nofuri ruby rt{display:none}
 .hero .badges{gap:4px}
 .hero .badge{font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:800}
 .hero .badge.off{display:none}
+.hero .badge.turtle{background:var(--goldbg);border-color:var(--gold);color:var(--gold);font-size:10.5px}
 .tabs{gap:6px;padding:6px 0;margin-bottom:10px}
 .tab{min-height:46px;font-size:13.5px}
 .card{padding:17px 16px}
@@ -195,8 +220,9 @@ body.nofuri ruby rt{display:none}
 .choice{min-height:64px;padding:16px 15px;font-size:17px;border-radius:18px;gap:12px;font-weight:800}
 .choice .k{flex:0 0 30px;height:30px;font-size:15px;border-radius:9px}
 .exp .sec p{font-size:15px}
-.pstate{font-size:13px;font-weight:900;border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--muted);margin:0 0 10px}
+.pstate{font-size:15.5px;line-height:1.55;font-weight:900;border-radius:12px;padding:10px 13px;background:var(--bg);color:var(--ink);margin:0 0 10px}
 .pstate.on{background:var(--okbg);color:var(--ok)}
+.pstate b{font-weight:900}
 #pushCard .btn{margin-top:12px}
 @media (max-width:360px){.qtext{font-size:20px}.choice{font-size:16px}}
 </style>
@@ -204,9 +230,12 @@ body.nofuri ruby rt{display:none}
 <body>
 <div class="wrap">
   <div class="top">
-    <div style="display:flex;align-items:flex-start;gap:8px">
+    <div class="topbar">
       <h1>🧠 成形知識クイズ</h1>
-      <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな ON</button>
+      <div class="topbar-btns">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダーク</button>
+        <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな ON</button>
+      </div>
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
     <div class="motto">🎯 目指せ！不良デストロイヤー！</div>
@@ -316,12 +345,39 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
   }
   function totalAnswered(){ let a=0,c=0; STAGES.forEach(function(st){ a+=S.stages[st.id].a; c+=S.stages[st.id].c; }); return {a:a,c:c}; }
 
+  /* ---------- 後回しレベル（クイズに答えず24時間経つごとに+1） ---------- */
+  const POSTPONE_KEY = "mq_postpone";
+  const DAY_MS = 86400000;
+  function savePostpone(o){ try { localStorage.setItem(POSTPONE_KEY, JSON.stringify(o)); } catch(e){} }
+  let PL = (function(){
+    const now = Date.now();
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(POSTPONE_KEY) || "null"); } catch(e){ o = null; }
+    if(!o || typeof o !== "object" || !isFinite(o.base) || !isFinite(o.last)){
+      o = {last: now, base: now, lv: 0};
+      savePostpone(o);
+    }
+    o.lv = Math.max(0, Math.floor(+o.lv || 0));
+    return o;
+  })();
+  /* 判定基準時刻から24時間×経過分だけレベルを上げ、基準もその分進める（二重加算しない） */
+  function postponeTick(){
+    const steps = Math.floor((Date.now() - PL.base) / DAY_MS);
+    if(steps > 0){ PL.lv += steps; PL.base += steps * DAY_MS; savePostpone(PL); }
+    return PL.lv;
+  }
+  /* 1問でも答えたら「最終回答日時」を更新して後回しレベルをリセット */
+  function postponeAnswered(){
+    PL.last = Date.now(); PL.base = PL.last; PL.lv = 0; savePostpone(PL);
+  }
+
   function record(q, correct){
     const st = stageOf(q.category), r = S.stages[st.id];
     const beforeLv = levelInfo(S.xp).lv;
     r.a += 1;
     if(correct){ r.c += 1; S.xp += XP_PER_OK; }
     save();
+    postponeAnswered();
     const afterLv = levelInfo(S.xp).lv;
     if(correct) toast("+" + XP_PER_OK + " XP");
     if(afterLv > beforeLv) setTimeout(function(){ toast("🎉 レベルアップ！ Lv." + afterLv); }, 700);
@@ -349,6 +405,10 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     BADGES.forEach(function(b){
       badges += '<span class="badge' + (got[b.id] ? "" : " off") + '" title="' + b.desc + '">' + b.icon + " " + b.name + '</span>';
     });
+    const plv = postponeTick();
+    if(plv >= 1){
+      badges = '<span class="badge turtle" title="クイズを' + plv + '日後回し中">🐢 後回しポンコツ Lv.' + plv + '</span>' + badges;
+    }
     document.getElementById("hero").innerHTML =
       '<span class="lv">Lv.' + li.lv + '</span>' +
       '<span class="xpbar"><i style="width:' + Math.round(li.inLv / li.need * 100) + '%"></i></span>' +
@@ -738,6 +798,38 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     }
     btn.onclick = function(){ on = !on; apply(); };
     apply();
+  })();
+
+  /* ---------- ライト／ダーク切り替え ---------- */
+  (function(){
+    const KEY = "mq_theme";
+    const root = document.documentElement;
+    const btn = document.getElementById("themeToggle");
+    if(!btn) return;
+    const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+    const mt = document.querySelector('meta[name="theme-color"]');
+    function stored(){
+      try { const v = localStorage.getItem(KEY); return (v === "light" || v === "dark") ? v : null; } catch(e){ return null; }
+    }
+    function mode(){ return root.classList.contains("light") ? "light" : "dark"; }
+    function paint(t){
+      root.classList.toggle("light", t === "light");
+      root.classList.toggle("dark", t === "dark");
+      btn.textContent = t === "light" ? "☀️ ライト" : "🌙 ダーク";
+      btn.setAttribute("aria-label", t === "light" ? "いまはライトモード。タップでダークモードに切り替え" : "いまはダークモード。タップでライトモードに切り替え");
+      if(mt) mt.setAttribute("content", t === "light" ? "#f1f3fb" : "#0a0d14");
+    }
+    btn.onclick = function(){
+      const t = (mode() === "light") ? "dark" : "light";
+      try { localStorage.setItem(KEY, t); } catch(e){}
+      paint(t);
+    };
+    paint(mode());
+    if(mq){
+      const follow = function(){ if(!stored()) paint(mq.matches ? "light" : "dark"); };
+      if(mq.addEventListener) mq.addEventListener("change", follow);
+      else if(mq.addListener) mq.addListener(follow);
+    }
   })();
 
   /* ---------- 用語タップでミニ解説 ---------- */
