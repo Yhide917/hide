@@ -1733,7 +1733,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     document.getElementById("gResult").hidden = true;
     document.getElementById("gResult").className = "gResult";
     const cap = document.getElementById("capsule");
-    cap.className = "capsule"; cap.style.opacity = "";
+    cap.className = "capsule"; cap.style.opacity = "1"; cap.style.transform = "translateY(0)";
     document.getElementById("gResult").innerHTML = "";
     document.getElementById("gMsg").textContent = "チケットを1枚使って、奥義カードを引こう！";
     renderGachaUI();
@@ -1759,7 +1759,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const cap = document.getElementById("capsule");
     const res = document.getElementById("gResult");
     const msg = document.getElementById("gMsg");
-    cap.className = "capsule"; res.hidden = true; res.className = "gResult";
+    cap.className = "capsule"; cap.style.opacity = ""; cap.style.transform = "";
+    res.hidden = true; res.className = "gResult";
     document.getElementById("gPull").disabled = true;
     requestAnimationFrame(function(){ cap.classList.add("drop"); });
     msg.textContent = "カプセルが落ちてきた…";
