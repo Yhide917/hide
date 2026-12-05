@@ -124,7 +124,7 @@ main{flex:1;display:flex;flex-direction:column}
   background:var(--card);border-radius:var(--radius);padding:16px 16px 18px;
   box-shadow:0 8px 0 #bfe0f4,0 14px 30px #2b6f9e20;
   border:4px solid #ffffff;
-  display:flex;flex-direction:column;gap:12px;flex:1;
+  display:flex;flex-direction:column;gap:12px;flex:0 0 auto;
   animation:card-in .3s ease both;
 }
 @keyframes card-in{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
@@ -138,7 +138,7 @@ main{flex:1;display:flex;flex-direction:column}
 .figure:empty{display:none}
 .poke-figure{position:relative;width:100%;display:flex;align-items:center;justify-content:center;flex:none}
 .poke-figure .halo{position:absolute;width:min(76vw,310px);height:min(76vw,310px);border-radius:50%;background:radial-gradient(circle,#fffbe0 0%,#ffe06655 55%,transparent 72%)}
-.poke-figure .poke-img{position:relative;width:100%;height:min(38vh,320px);object-fit:contain;filter:drop-shadow(0 10px 10px #0000001a);animation:poke-in .3s ease both}
+.poke-figure .poke-img{position:relative;width:100%;height:min(42vh,360px);object-fit:contain;filter:drop-shadow(0 10px 10px #0000001a);animation:poke-in .3s ease both}
 @keyframes poke-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .choices{display:flex;flex-direction:column;gap:10px;margin-top:auto}
 .choice{
@@ -257,14 +257,14 @@ main{flex:1;display:flex;flex-direction:column}
 .dex-progress .bar{height:14px;border-radius:999px;background:#dbeeff;overflow:hidden;box-shadow:inset 0 2px 3px #00000010}
 .dex-progress .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffd23e,#ff9e3d);transition:width .5s ease}
 .dex-progress p{margin:6px 2px 0;font-size:13px;font-weight:900;color:#357ba6;text-align:right}
-.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .dex-cell{
   position:relative;border-radius:18px;background:#ffffffee;border:3px solid #fff;
   box-shadow:0 4px 0 #b9d8f5;padding:5px 3px 4px;display:flex;flex-direction:column;align-items:center;gap:0;
   transition:transform .1s;
 }
 .dex-cell:active{transform:scale(.94)}
-.dex-cell .dex-img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;max-height:104px}
+.dex-cell .dex-img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;max-height:112px}
 .dex-cell .dex-img.unk{opacity:.5;filter:grayscale(.4)}
 .dex-cell .nm{font-size:11px;font-weight:900;color:#2a5d80;line-height:1.15;margin-top:0;white-space:nowrap;overflow:hidden;max-width:100%}
 .dex-cell .nm2{font-size:8.5px;font-weight:800;color:#7192ad;line-height:1.1;margin-top:1px;white-space:nowrap;overflow:hidden;max-width:100%}
@@ -283,8 +283,8 @@ main{flex:1;display:flex;flex-direction:column}
 }
 @keyframes sheet-up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
 .sheet-close{position:absolute;top:12px;right:14px;background:#eef6ff;color:#3b7ea6;font-weight:900;font-size:13px;padding:7px 12px;border-radius:999px}
-.sheet .sheet-mon{width:min(56vw,210px);margin:0 auto}
-.sheet .sheet-mon .sheet-img{display:block;width:100%;height:min(38vh,210px);object-fit:contain}
+.sheet .sheet-mon{width:min(62vw,260px);margin:0 auto}
+.sheet .sheet-mon .sheet-img{display:block;width:100%;height:min(42vh,260px);object-fit:contain}
 .sheet h3{margin:2px 0 6px;font-size:27px;font-weight:900;letter-spacing:.02em;line-height:1.15}
 .sheet h3 .nm-k{display:block;font-size:14px;color:#6b8aa6;margin-top:2px;letter-spacing:.04em}
 .sheet .type-chip{font-size:12px}

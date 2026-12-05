@@ -57,7 +57,7 @@
     /* --- かず --- */
     { cat:'かず', q:'ボールが 3こと 2こ。あわせて なんこ？', fig:{t:'count',item:'ball',groups:[3,2]}, choices:['4こ','5こ','6こ'], ans:1, exp:'3こと 2こで、あわせて 5こだよ。ゆびで かぞえてみよう！' },
     { cat:'かず', q:'ほしが 4つ あるよ。もう 1つ ふえたら なんこ？', fig:{t:'count',item:'star',groups:[4,1]}, choices:['5こ','4こ','6こ'], ans:0, exp:'4つの つぎは 5つ。ひとつ ふえたね！' },
-    { cat:'かず', q:'モンスターが 6ひき いるよ。2ひき かえったら のこりは なんびき？', fig:{t:'count',item:'mon',groups:[6]}, choices:['4ひき','5ひき','3ひき'], ans:0, exp:'6から 2 ひくと 4。のこりは 4ひきだよ。' },
+    { cat:'かず', q:'ポケモンが 6ひき いるよ。2ひき かえったら のこりは なんびき？', fig:{t:'count',item:'mon',groups:[6]}, choices:['4ひき','5ひき','3ひき'], ans:0, exp:'6から 2 ひくと 4。のこりは 4ひきだよ。' },
     { cat:'かず', q:'1、2、3、… つぎの かずは どれ？', choices:['4','5','2'], ans:0, exp:'1、2、3、4。ひとつずつ ふえていくよ。' },
     { cat:'かず', q:'5より おおきい かずは どれ？', choices:['3','7','5'], ans:1, exp:'7は 5より おおきいよ。かずの ならびを みてみよう。' },
     { cat:'かず', q:'あめが 10こ。5こ たべたら のこりは なんこ？', fig:{t:'count',item:'candy',groups:[10]}, choices:['5こ','4こ','6こ'], ans:0, exp:'10から 5 ひくと 5。のこりは 5こだよ。' },
@@ -682,8 +682,8 @@
     $('getName').innerHTML = nameHtml(mon);
     $('getComment').textContent = mon.comment;
     $('getDexLine').textContent = isNew
-      ? '📖 ずかんに とうろく！ ' + gotCount() + ' / 20 ひき'
-      : '📖 ずかんは ' + gotCount() + ' / 20 ひき';
+      ? 'ずかんに とうろく！ ' + gotCount() + ' / 20 ひき'
+      : 'ずかんは ' + gotCount() + ' / 20 ひき';
 
     overlay.classList.add('show');
     overlay.setAttribute('aria-hidden', 'false');
