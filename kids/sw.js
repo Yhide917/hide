@@ -2,12 +2,12 @@
  *  この ページの スコープ（/hide/kids/）だけを キャッシュします。
  *  PokéAPI の ずは よみこんだ ぶんを ためて、つぎから はやく だします。
  */
-var CACHE = 'pokemon-kids-v5';
+var CACHE = 'pokemon-kids-v7';
 var ASSETS = [
   './',
   './index.html',
-  './style.css?v=3',
-  './app.js?v=3',
+  './style.css?v=5',
+  './app.js?v=5',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

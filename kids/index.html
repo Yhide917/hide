@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ポケモン ぼうけん クイズ｜ちえあそび 5もん</title>
-<meta name="description" content="5さいから あそべる、ポケモンと なかよくなる ちえあそびクイズ。ひらがな・かず・いろ・とけいを たのしく まなぼう！">
+<title>ポケモン ぼうけん クイズ｜ちえあそび・たしざん</title>
+<meta name="description" content="5さいから あそべる、ポケモンと なかよくなる ちえあそびクイズ。ひらがな・かず・いろ・とけい・たしざんを たのしく まなぼう！">
 <meta name="theme-color" content="#79d0ff">
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -30,6 +30,11 @@
     <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">🔊 おと オン</button>
   </header>
 
+  <div class="ball-gauge" id="ballGauge" aria-live="polite">
+    <span class="bg-label" id="ballGaugeLabel">🔴 ボールまで あと 5もん</span>
+    <span class="bg-dots" id="ballGaugeDots"></span>
+  </div>
+
   <main>
     <!-- ホーム -->
     <section class="screen show" id="screen-home">
@@ -42,9 +47,13 @@
         <span class="big-emoji">🎮</span>
         <span class="t">ぼうけんする<small>5もん クイズに ちょうせん！</small></span>
       </button>
+      <button class="big-btn add" id="addBtn" type="button">
+        <span class="big-emoji">➕</span>
+        <span class="t">たしざん 5もん<small>5〜6さいむけ かずの れんしゅう</small></span>
+      </button>
       <button class="big-btn dex" id="dexBtn" type="button">
         <span class="big-emoji">📖</span>
-        <span class="t">ずかんを みる<small id="dexCountHome">0 / 20 ひき</small></span>
+        <span class="t">ずかんを みる<small id="dexCountHome">0 / 40 ひき</small></span>
       </button>
       <p class="tiny">おとの でる ゲームだよ。おうちの ひとと いっしょに あそぼう！<br>ポケモンの ずと なまえは PokéAPI から おかりしています</p>
     </section>
@@ -67,6 +76,17 @@
           <button class="next-btn" id="fbNext" type="button">つぎへ →</button>
         </div>
       </div>
+    </section>
+
+    <!-- くさむら（ボール まんたんの ごほうび） -->
+    <section class="screen" id="screen-grass">
+      <div class="grass-top">
+        <h2>🌿 くさむらが ゆれているよ！</h2>
+        <p>どれか 1つ タッチしよう！</p>
+      </div>
+      <div class="grass-field" id="grassField"></div>
+      <p class="grass-note">🔴 ボールは まんたん！ 5もん せいかいの ごほうびだよ</p>
+      <button class="chip-btn grass-quit" id="grassQuit" type="button">← やめる</button>
     </section>
 
     <!-- けっか -->
@@ -93,10 +113,10 @@
       </div>
       <div class="dex-progress">
         <div class="bar"><i id="dexBar"></i></div>
-        <p id="dexCount">0 / 20 ひき</p>
+        <p id="dexCount">0 / 40 ひき</p>
       </div>
       <div class="dex-grid" id="dexGrid"></div>
-      <div class="dex-complete" id="dexComplete">🎉 ずかん コンプリート！ 20ひき ぜんいん あつめたよ！</div>
+      <div class="dex-complete" id="dexComplete">🎉 ずかん コンプリート！ 40ひき ぜんいん あつめたよ！</div>
       <p class="tiny">ゲットした ポケモンを タップすると、こえが きけるよ</p>
     </section>
   </main>
@@ -104,7 +124,10 @@
 
 <!-- ゲット演出 -->
 <div class="catch-overlay" id="catchOverlay" aria-hidden="true">
+  <div class="throw-head" id="throwHead"></div>
+  <div class="rare-glow" id="rareGlow" aria-hidden="true"></div>
   <div class="catch-stage">
+    <div class="wild" id="wild"></div>
     <div class="flash" id="flash"></div>
     <div class="ball" id="ball">
       <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -129,10 +152,13 @@
     </div>
     <div class="monster-pop" id="monsterPop"></div>
     <div class="sparkles" id="sparkles"></div>
+    <div class="escape-mark" id="escapeMark" aria-hidden="true">💨</div>
   </div>
+  <button class="throw-btn" id="throwBtn" type="button">🔴 モンスターボールを なげる！</button>
   <div class="get-card" id="getCard">
     <div class="get-top">
       <span class="get-badge" id="getBadge">ゲット！</span>
+      <span class="rare-wrap" id="getRare"></span>
       <span class="type-wrap" id="getType"></span>
     </div>
     <h3 id="getName"></h3>
@@ -148,12 +174,13 @@
     <button class="sheet-close" id="sheetClose" type="button">とじる ✕</button>
     <div class="sheet-mon" id="sheetMon"></div>
     <h3 id="sheetName"></h3>
+    <div class="sheet-rare" id="sheetRare"></div>
     <span class="type-wrap" id="sheetType"></span>
     <p class="comment-bubble" id="sheetComment"></p>
     <button class="cry-btn" id="sheetCry" type="button">🎵 こえを きく</button>
   </div>
 </div>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

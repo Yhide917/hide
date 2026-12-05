@@ -21,26 +21,46 @@
      ずかん ポケモン（20ひき）
      ========================================================= */
   var POKEMON = [
-    { id:25,  name:'ピカチュウ', kana:'ぴかちゅう', types:['でんき'], comment:'ほっぺに でんきを ためるよ。ぴかぴか！' },
-    { id:1,   name:'フシギダネ', kana:'ふしぎだね', types:['くさ','どく'], comment:'せなかの たねが すこしずつ おおきくなるよ' },
-    { id:4,   name:'ヒトカゲ',   kana:'ひとかげ', types:['ほのお'], comment:'しっぽの ほのおが ゆらゆら もえてるよ' },
-    { id:7,   name:'ゼニガメ',   kana:'ぜにがめ', types:['みず'], comment:'こうらに みずを ためて とばせるよ' },
-    { id:6,   name:'リザードン', kana:'りざーどん', types:['ほのお','ひこう'], comment:'おおきな つばさで そらを とぶよ' },
-    { id:133, name:'イーブイ',   kana:'いーぶい', types:['ノーマル'], comment:'いろんな すがたに しんか できるんだって' },
-    { id:39,  name:'プリン',     kana:'ぷりん', types:['ノーマル','フェアリー'], comment:'うたごえが とっても きれいだよ' },
-    { id:143, name:'カビゴン',   kana:'かびごん', types:['ノーマル'], comment:'たべて ねて のんびり するのが すき' },
-    { id:94,  name:'ゲンガー',   kana:'げんがー', types:['ゴースト','どく'], comment:'かげに かくれて びっくり させるよ' },
-    { id:151, name:'ミュウ',     kana:'みゅう', types:['エスパー'], comment:'でんせつの ポケモン！ なんでも おぼえるよ' },
-    { id:149, name:'カイリュー', kana:'かいりゅー', types:['ドラゴン','ひこう'], comment:'そらを とぶのが だいすきな なかま' },
-    { id:130, name:'ギャラドス', kana:'ぎゃらどす', types:['みず','ひこう'], comment:'おこると こわいけど ほんとは やさしい？' },
-    { id:384, name:'レックウザ', kana:'れっくうざ', types:['ドラゴン','ひこう'], comment:'おおぞらを かけめぐる でんせつ！' },
-    { id:445, name:'ガブリアス', kana:'がぶりあす', types:['ドラゴン','じめん'], comment:'すなの なかを すいすい およぐよ' },
-    { id:448, name:'ルカリオ',   kana:'るかりお', types:['かくとう','はがね'], comment:'なかまを まもる かっこいい ファイター' },
-    { id:658, name:'ゲッコウガ', kana:'げっこうが', types:['みず','あく'], comment:'かげから ひょいと あらわれる にんじゃ' },
-    { id:778, name:'ミミッキュ', kana:'みみっきゅ', types:['ゴースト','フェアリー'], comment:'ばけものが すきな ふしぎな ポケモン' },
-    { id:906, name:'ニャオハ',   kana:'にゃおは', types:['くさ'], comment:'くさの かおりが する ネコの なかま' },
-    { id:909, name:'ホゲータ',   kana:'ほげーた', types:['ほのお'], comment:'おなかの ほのおで あったか ごはん' },
-    { id:912, name:'クワッス',   kana:'くわっす', types:['みず'], comment:'いつも きれいに している おしゃれさん' }
+    { id:25,  name:'ピカチュウ', kana:'ぴかちゅう', types:['でんき'], rare:2, comment:'ほっぺに でんきを ためるよ。ぴかぴか！' },
+    { id:1,   name:'フシギダネ', kana:'ふしぎだね', types:['くさ','どく'], rare:2, comment:'せなかの たねが すこしずつ おおきくなるよ' },
+    { id:4,   name:'ヒトカゲ',   kana:'ひとかげ', types:['ほのお'], rare:2, comment:'しっぽの ほのおが ゆらゆら もえてるよ' },
+    { id:7,   name:'ゼニガメ',   kana:'ぜにがめ', types:['みず'], rare:2, comment:'こうらに みずを ためて とばせるよ' },
+    { id:6,   name:'リザードン', kana:'りざーどん', types:['ほのお','ひこう'], rare:3, comment:'おおきな つばさで そらを とぶよ' },
+    { id:133, name:'イーブイ',   kana:'いーぶい', types:['ノーマル','フェアリー'], rare:2, comment:'いろんな すがたに しんか できるんだって' },
+    { id:39,  name:'プリン',     kana:'ぷりん', types:['ノーマル','フェアリー'], rare:1, comment:'うたごえが とっても きれいだよ' },
+    { id:143, name:'カビゴン',   kana:'かびごん', types:['ノーマル'], rare:2, comment:'たべて ねて のんびり するのが すき' },
+    { id:94,  name:'ゲンガー',   kana:'げんがー', types:['ゴースト','どく'], rare:2, comment:'かげに かくれて びっくり させるよ' },
+    { id:151, name:'ミュウ',     kana:'みゅう', types:['エスパー'], rare:4, comment:'でんせつの ポケモン！ なんでも おぼえるよ' },
+    { id:149, name:'カイリュー', kana:'かいりゅー', types:['ドラゴン','ひこう'], rare:3, comment:'そらを とぶのが だいすきな なかま' },
+    { id:130, name:'ギャラドス', kana:'ぎゃらどす', types:['みず','ひこう'], rare:3, comment:'おこると こわいけど ほんとは やさしい？' },
+    { id:384, name:'レックウザ', kana:'れっくうざ', types:['ドラゴン','ひこう'], rare:4, comment:'おおぞらを かけめぐる でんせつ！' },
+    { id:445, name:'ガブリアス', kana:'がぶりあす', types:['ドラゴン','じめん'], rare:3, comment:'すなの なかを すいすい およぐよ' },
+    { id:448, name:'ルカリオ',   kana:'るかりお', types:['かくとう','はがね'], rare:3, comment:'なかまを まもる かっこいい ファイター' },
+    { id:658, name:'ゲッコウガ', kana:'げっこうが', types:['みず','あく'], rare:3, comment:'かげから ひょいと あらわれる にんじゃ' },
+    { id:778, name:'ミミッキュ', kana:'みみっきゅ', types:['ゴースト','フェアリー'], rare:3, comment:'ばけものが すきな ふしぎな ポケモン' },
+    { id:906, name:'ニャオハ',   kana:'にゃおは', types:['くさ'], rare:2, comment:'くさの かおりが する ネコの なかま' },
+    { id:909, name:'ホゲータ',   kana:'ほげーた', types:['ほのお'], rare:2, comment:'おなかの ほのおで あったか ごはん' },
+    { id:912, name:'クワッス',   kana:'くわっす', types:['みず'], rare:2, comment:'いつも きれいに している おしゃれさん' },
+    { id:26,  name:'ライチュウ', kana:'らいちゅう', types:['でんき'], rare:2, comment:'ほっぺの でんきが もっと つよくなったよ' },
+    { id:37,  name:'ロコン',     kana:'ろこん', types:['ほのお'], rare:1, comment:'ふわふわの 6ぽんの しっぽが かわいいね' },
+    { id:50,  name:'ディグダ',   kana:'でぃぐだ', types:['じめん'], rare:1, comment:'つちの なかを もぐるのが とくいだよ' },
+    { id:52,  name:'ニャース',   kana:'にゃーす', types:['ノーマル'], rare:1, comment:'おかねを あつめるのが だいすきな ネコ' },
+    { id:54,  name:'コダック',   kana:'こだっく', types:['みず'], rare:1, comment:'あたまが いたいと ちからが でるんだって' },
+    { id:58,  name:'ガーディ',   kana:'がーでぃ', types:['ほのお'], rare:1, comment:'なかよしの ひとの ために がんばるよ' },
+    { id:79,  name:'ヤドン',     kana:'やどん', types:['みず','エスパー'], rare:1, comment:'のんびり していて いつも ぼーっと してるよ' },
+    { id:92,  name:'ゴース',     kana:'ごーす', types:['ゴースト','どく'], rare:1, comment:'くらがりから ひょっこり あらわれるよ' },
+    { id:131, name:'ラプラス',   kana:'らぷらす', types:['みず','こおり'], rare:3, comment:'ひとの せなかに のせて うみを はこぶよ' },
+    { id:132, name:'メタモン',   kana:'めたもん', types:['ノーマル'], rare:2, comment:'なんにでも へんしん できちゃうよ' },
+    { id:134, name:'シャワーズ', kana:'しゃわーず', types:['みず'], rare:2, comment:'みずを あやつる イーブイの なかま' },
+    { id:135, name:'サンダース', kana:'さんだーす', types:['でんき'], rare:2, comment:'でんきを ピリピリっと とばすよ' },
+    { id:136, name:'ブースター', kana:'ぶーすたー', types:['ほのお'], rare:2, comment:'もえさかる ほのおの イーブイの なかま' },
+    { id:175, name:'トゲピー',   kana:'とげぴー', types:['フェアリー'], rare:2, comment:'かわいい こえで なかまを よぶよ' },
+    { id:183, name:'マリル',     kana:'まりる', types:['みず','フェアリー'], rare:1, comment:'しっぽの まるい あわが おめかしの めじるし' },
+    { id:197, name:'ブラッキー', kana:'ぶらっきー', types:['あく'], rare:3, comment:'つきよるに めを ひからせる イーブイの なかま' },
+    { id:282, name:'サーナイト', kana:'さーないと', types:['エスパー','フェアリー'], rare:3, comment:'うつくしく やさしい エスパーの なかま' },
+    { id:393, name:'ポッチャマ', kana:'ぽっちゃま', types:['みず'], rare:2, comment:'おすまし して あるく ペンギンの なかま' },
+    { id:921, name:'パモ',       kana:'ぱも', types:['でんき'], rare:1, comment:'ほっぺを こすって でんきを だすよ' },
+    { id:959, name:'デカヌチャン', kana:'でかぬちゃん', types:['フェアリー','はがね'], rare:3, comment:'おおきな ハンマーを ふりまわす ちからもち' }
   ];
 
   var TYPE_COLOR = {
@@ -131,7 +151,66 @@
     { cat:'なぞなぞ', q:'こおりの ポケモンを さわると どんな かんじ？', choices:['つめたい','あつい','ふわふわ'], ans:0, exp:'こおりは つめたいね。ひやっと するよ。' }
   ];
 
-  var CAT_EMOJI = { 'かず':'🔢', 'いろ':'🎨', 'かたち':'🔺', 'ことば':'✏️', 'とけい':'🕒', 'くらべっこ':'📏', 'ポケモン':'🖼️', 'タイプ':'⚡', 'なぞなぞ':'❓' };
+  var CAT_EMOJI = { 'かず':'🔢', 'いろ':'🎨', 'かたち':'🔺', 'ことば':'✏️', 'とけい':'🕒', 'くらべっこ':'📏', 'ポケモン':'🖼️', 'タイプ':'⚡', 'なぞなぞ':'❓', 'たしざん':'➕' };
+
+  /* =====================================================
+     たしざん（5〜6さいむけ）
+     こたえが 2〜10 の 1けた＋1けたを 5もん
+     ===================================================== */
+  var ADD_ITEMS = ['ball', 'star', 'berry', 'candy', 'mon'];
+
+  function dayNumber() {
+    var d = new Date();
+    return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+  }
+
+  function addChoices(ans, a, b) {
+    var set = [ans];
+    var avoid = {};
+    avoid[a] = true; avoid[b] = true; /* 3±2 の 「3」「2」を まちがいの こたえに しない */
+    var deltas = shuffle([-1, 1, -2, 2, -3, 3]);
+    for (var i = 0; i < deltas.length && set.length < 3; i++) {
+      var v = ans + deltas[i];
+      if (v >= 1 && v <= 12 && set.indexOf(v) < 0 && !avoid[v]) set.push(v);
+    }
+    var extra = 1;
+    while (set.length < 3) {
+      if (set.indexOf(extra) < 0 && !avoid[extra]) set.push(extra);
+      extra++;
+    }
+    return shuffle(set).map(function (n) { return String(n); });
+  }
+
+  function makeAdditionRun() {
+    var item = ADD_ITEMS[dayNumber() % ADD_ITEMS.length];
+    var pool = [];
+    for (var a = 1; a <= 9; a++) {
+      for (var b = 1; b <= 9; b++) {
+        if (a + b >= 2 && a + b <= 10) pool.push([a, b]);
+      }
+    }
+    pool = shuffle(pool);
+    var usedSum = {};
+    var picked = [];
+    for (var i = 0; i < pool.length && picked.length < 5; i++) {
+      var sum = pool[i][0] + pool[i][1];
+      if (usedSum[sum]) continue;
+      usedSum[sum] = true;
+      picked.push(pool[i]);
+    }
+    return picked.map(function (p) {
+      var x = p[0], y = p[1], ans = x + y;
+      var choices = addChoices(ans, x, y);
+      return {
+        cat: 'たしざん',
+        q: x + ' ＋ ' + y + ' は いくつ？',
+        fig: { t: 'add', a: x, b: y, item: item },
+        choices: choices,
+        ans: choices.indexOf(String(ans)),
+        exp: x + 'と ' + y + 'を あわせると ' + ans + 'に なるよ！ ゆびで かぞえてみよう。'
+      };
+    });
+  }
 
   /* =========================================================
      ずの よみこみ
@@ -198,6 +277,21 @@
 
   function saveDex() {
     try { localStorage.setItem(DEX_KEY, JSON.stringify(dex)); } catch (e) {}
+  }
+
+  /* ボールゲージ（0〜5）：せいかい 1つで +1 */
+  var GAUGE_KEY = 'kids_ball_gauge_v1';
+  var BALL_MAX = 5;
+  function loadBalls() {
+    try {
+      var v = parseInt(localStorage.getItem(GAUGE_KEY), 10);
+      if (!isNaN(v)) return Math.max(0, Math.min(BALL_MAX, v));
+    } catch (e) {}
+    return 0;
+  }
+  var balls = loadBalls();
+  function saveBalls() {
+    try { localStorage.setItem(GAUGE_KEY, String(balls)); } catch (e) {}
   }
 
   /* =========================================================
@@ -283,6 +377,15 @@
         tone(base * 1.5, 0.1, 0.12, 'square', 0.06);
         tone(base * 1.25, 0.23, 0.18, 'triangle', 0.07);
       },
+      rustle: function () {
+        tone(190, 0, 0.05, 'square', 0.05);
+        tone(250, 0.07, 0.05, 'square', 0.05);
+        tone(210, 0.14, 0.06, 'square', 0.05);
+        tone(270, 0.21, 0.06, 'square', 0.04);
+      },
+      throwBall: function () { slide(320, 980, 0, 0.24, 'triangle', 0.1); },
+      encounter: function () { tone(660, 0, 0.1, 'square', 0.08); tone(880, 0.12, 0.14, 'square', 0.08); },
+      escape: function () { slide(760, 260, 0, 0.4, 'sine', 0.1); tone(300, 0.36, 0.3, 'sine', 0.07); },
       nope: function () { tone(340, 0, 0.1, 'triangle', 0.06); }
     };
   })();
@@ -321,31 +424,52 @@
   function dispName(m) { return m.kana + '（' + m.name + '）'; }
   function nameHtml(m) { return '<span class="nm-h">' + m.kana + '</span><span class="nm-k">（' + m.name + '）</span>'; }
 
+  /* レア度：★1ふつう 〜 ★4でんせつ */
+  var RARITY_LABEL = { 1: 'ふつう', 2: 'めずらしい', 3: 'レア！', 4: 'でんせつ！' };
+  var CATCH_RATE = { 1: 0.8, 2: 0.8, 3: 0.65, 4: 0.5 };
+  var RARITY_WEIGHT = { 1: 30, 2: 22, 3: 10, 4: 4 };
+  function rareOf(m) { return Math.max(1, Math.min(4, m.rare || 1)); }
+  function starStr(n) { var s = ''; for (var i = 0; i < n; i++) s += '★'; return s; }
+  function rarityText(m) { return starStr(rareOf(m)) + ' ' + RARITY_LABEL[rareOf(m)]; }
+  function rarityBadge(m, cls) {
+    var r = rareOf(m);
+    return '<span class="rarity r' + r + (cls ? ' ' + cls : '') + '">' + rarityText(m) + '</span>';
+  }
+
   /* =========================================================
      図解 SVG・画像
      ========================================================= */
-  function itemIcon(kind, x, y, i) {
+  function itemIcon(kind, x, y, i, sc) {
     var s = '';
+    var scale = (sc && sc !== 1) ? ' scale(' + sc + ')' : '';
     if (kind === 'ball') {
-      s += '<g transform="translate(' + x + ' ' + y + ')">';
+      s += '<g transform="translate(' + x + ' ' + y + ')' + scale + '">';
       s += '<circle r="16" fill="#fff" stroke="#2b3a55" stroke-width="2.5"/>';
       s += '<path d="M-16 0 A16 16 0 0 1 16 0 Z" fill="#ff5b5b" stroke="#2b3a55" stroke-width="2.5"/>';
       s += '<rect x="-16" y="-3" width="32" height="6" fill="#2b3a55"/>';
       s += '<circle r="5.5" fill="#fff" stroke="#2b3a55" stroke-width="2.5"/>';
       s += '</g>';
     } else if (kind === 'star') {
-      s += '<path d="' + starPath(x, y, 17, 7.5) + '" fill="#FFD23E" stroke="#E0A400" stroke-width="2.5" stroke-linejoin="round"/>';
+      s += '<g transform="translate(' + x + ' ' + y + ')' + scale + '">';
+      s += '<path d="' + starPath(0, 0, 17, 7.5) + '" fill="#FFD23E" stroke="#E0A400" stroke-width="2.5" stroke-linejoin="round"/>';
+      s += '</g>';
     } else if (kind === 'candy') {
-      s += '<g transform="translate(' + x + ' ' + y + ')">';
+      s += '<g transform="translate(' + x + ' ' + y + ')' + scale + '">';
       s += '<path d="M-12 -6 l-12 -9 l2 30 l10 -9 z" fill="#FF8FB8" stroke="#D4609C" stroke-width="2"/>';
       s += '<path d="M12 -6 l12 -9 l-2 30 l-10 -9 z" fill="#FF8FB8" stroke="#D4609C" stroke-width="2"/>';
       s += '<circle r="14" fill="#FFB3D9" stroke="#D4609C" stroke-width="2.5"/>';
       s += '<path d="M-6 2 q6 -9 11 -2 q4 6 -3 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
       s += '</g>';
+    } else if (kind === 'berry') {
+      s += '<g transform="translate(' + x + ' ' + y + ')' + scale + '">';
+      s += '<path d="M0 -11 q-2 -8 7 -11 q-1 8 -5 11" fill="#69c94f" stroke="#3f9a30" stroke-width="1.8" stroke-linejoin="round"/>';
+      s += '<circle r="14" fill="#ff8a3d" stroke="#c85a1c" stroke-width="2.5"/>';
+      s += '<circle cx="-4.5" cy="-4" r="3.6" fill="#ffd7b0" opacity=".95"/>';
+      s += '</g>';
     } else {
       var cols = ['#FFD93B', '#8FE3FF', '#FFB3D9', '#B6D94C'];
       var c = cols[i % cols.length];
-      s += '<g transform="translate(' + x + ' ' + y + ')">';
+      s += '<g transform="translate(' + x + ' ' + y + ')' + scale + '">';
       s += '<path d="M-13 -8 L-18 -22 L-4 -13 Z" fill="' + c + '" stroke="#5b6b82" stroke-width="2"/>';
       s += '<path d="M13 -8 L18 -22 L4 -13 Z" fill="' + c + '" stroke="#5b6b82" stroke-width="2"/>';
       s += '<circle r="16" fill="' + c + '" stroke="#5b6b82" stroke-width="2.5"/>';
@@ -460,6 +584,57 @@
     return s;
   }
 
+  /* たしざん: グループごとに えを ならべ、＋ と ＝？ を つなぐ */
+  function addFig(f) {
+    var a = f.a || 0, b = f.b || 0;
+    var kind = f.item || 'ball';
+    var IW = 32, SC = 0.86, PAD = 6, PLUSW = 32, EQW = 30, QW = 40, GAP = 4;
+    var PER_ROW = 5, ROW_GAP = 42;
+    function rowsOf(n) { return Math.ceil(n / PER_ROW); }
+    function boxW(n) { return Math.min(n, PER_ROW) * IW + 12; }
+    function boxH(n) { return rowsOf(n) > 1 ? 100 : 64; }
+    var H = 150, CY = 75;
+    var width = PAD + boxW(a) + PLUSW + boxW(b) + GAP + EQW + QW + PAD;
+    var x = PAD;
+    var out = '';
+
+    function drawGroup(n, startIdx, fill, stroke) {
+      var w = boxW(n), h = boxH(n), rows = rowsOf(n);
+      var s = '<rect x="' + x + '" y="' + (CY - h / 2) + '" width="' + w + '" height="' + h +
+        '" rx="18" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"/>';
+      for (var i = 0; i < n; i++) {
+        var r = Math.floor(i / PER_ROW), col = i % PER_ROW;
+        var inRow = Math.min(n - r * PER_ROW, PER_ROW);
+        var cx = x + (w - inRow * IW) / 2 + IW / 2 + col * IW;
+        var cy = CY + (r - (rows - 1) / 2) * ROW_GAP;
+        s += itemIcon(kind, cx, cy, startIdx + i, SC);
+      }
+      return s;
+    }
+
+    out += drawGroup(a, 0, '#e9f6ff', '#c3e4fb');
+    x += boxW(a);
+
+    var pcx = x + PLUSW / 2;
+    out += '<g stroke="#e8873a" stroke-width="7" stroke-linecap="round">' +
+      '<line x1="' + (pcx - 11) + '" y1="' + CY + '" x2="' + (pcx + 11) + '" y2="' + CY + '"/>' +
+      '<line x1="' + pcx + '" y1="' + (CY - 11) + '" x2="' + pcx + '" y2="' + (CY + 11) + '"/></g>';
+    x += PLUSW;
+
+    out += drawGroup(b, a, '#fff7e0', '#ffe3a3');
+    x += boxW(b) + GAP;
+
+    out += '<g stroke="#2b3a55" stroke-width="6" stroke-linecap="round">' +
+      '<line x1="' + (x + 2) + '" y1="' + (CY - 8) + '" x2="' + (x + 22) + '" y2="' + (CY - 8) + '"/>' +
+      '<line x1="' + (x + 2) + '" y1="' + (CY + 8) + '" x2="' + (x + 22) + '" y2="' + (CY + 8) + '"/></g>';
+    x += EQW;
+
+    out += '<rect x="' + x + '" y="' + (CY - 22) + '" width="' + QW + '" height="44" rx="13" fill="#ffe066" stroke="#e0a400" stroke-width="3"/>';
+    out += '<text x="' + (x + QW / 2) + '" y="' + (CY + 12) + '" text-anchor="middle" font-size="30" font-weight="900" fill="#7a4b00">?</text>';
+
+    return '<svg viewBox="0 0 ' + width + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + out + '</svg>';
+  }
+
   function wordFig(f) {
     var t = f.text || '';
     return '<svg viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
@@ -480,6 +655,7 @@
     if (f.t === 'size') return sizeFig(f);
     if (f.t === 'lines') return linesFig(f);
     if (f.t === 'shape') return shapeFig(f);
+    if (f.t === 'add') return addFig(f);
     if (f.t === 'word') return wordFig(f);
     if (f.t === 'poke') return pokeFigure(f);
     return '';
@@ -488,7 +664,7 @@
   /* =========================================================
      画面
      ========================================================= */
-  var screens = ['home', 'quiz', 'result', 'dex'];
+  var screens = ['home', 'quiz', 'grass', 'result', 'dex'];
   function showScreen(name) {
     screens.forEach(function (n) {
       var el = $('screen-' + n);
@@ -509,7 +685,20 @@
   }
 
   function updateHomes() {
-    $('dexCountHome').textContent = gotCount() + ' / 20 ひき';
+    $('dexCountHome').textContent = gotCount() + ' / ' + POKEMON.length + ' ひき';
+  }
+
+  function renderGauge() {
+    var bar = $('ballGauge');
+    if (!bar) return;
+    var left = BALL_MAX - balls;
+    $('ballGaugeLabel').textContent = balls >= BALL_MAX
+      ? '🔴 ボール まんたん！'
+      : '🔴 ボールまで あと ' + left + 'もん';
+    var s = '';
+    for (var i = 0; i < BALL_MAX; i++) s += '<span class="b' + (i < balls ? ' on' : '') + '"></span>';
+    $('ballGaugeDots').innerHTML = s;
+    bar.classList.toggle('full', balls >= BALL_MAX);
   }
 
   function renderHomeMascots() {
@@ -537,7 +726,10 @@
     return obj;
   }
 
+  var lastMode = 'adventure';
+
   function startAdventure() {
+    lastMode = 'adventure';
     var cats = shuffle(Object.keys(CAT_EMOJI).filter(function (c) {
       return QUESTIONS.some(function (q) { return q.cat === c; });
     })).slice(0, 5);
@@ -545,13 +737,20 @@
       var pool = QUESTIONS.filter(function (q) { return q.cat === c; });
       return prepareQuestion(pick(pool));
     });
-    run = { list: list, i: 0, answered: false, correct: 0, results: [], caught: [] };
+    run = { mode: 'adventure', list: list, i: 0, answered: false, correct: 0, results: [], caught: [] };
     showScreen('quiz');
     renderQuestion();
     /* つぎの もんだいの ずを さきに よんでおく */
     list.forEach(function (q) {
       if (q.fig && q.fig.t === 'poke') preloadPoke(q.fig.id);
     });
+  }
+
+  function startAddition() {
+    lastMode = 'add';
+    run = { mode: 'add', list: makeAdditionRun(), i: 0, answered: false, correct: 0, results: [], caught: [] };
+    showScreen('quiz');
+    renderQuestion();
   }
 
   function renderQuestion() {
@@ -619,20 +818,24 @@
 
     if (ok) {
       Sound.correct();
+      var wasFull = balls >= BALL_MAX;
+      balls = Math.min(BALL_MAX, balls + 1);
+      saveBalls();
+      renderGauge();
       $('fbTitle').textContent = 'せいかい！ ✨';
-      $('fbExp').textContent = q.exp;
-      nextBtn.style.display = 'none';
-
-      var mon = pickMonster();
-      var started = false;
-      var go = function () {
-        if (started || !run) return;
-        started = true;
-        playCatch(mon);
-      };
-      preloadPoke(mon.id, function () { setTimeout(go, 700); });
-      setTimeout(go, 2000);
+      $('fbExp').textContent = q.exp + (balls >= BALL_MAX && !wasFull ? ' ボールが まんたんに なったよ！' : '');
+      nextBtn.style.display = 'block';
+      if (balls >= BALL_MAX) {
+        run.throwReady = true;
+        nextBtn.textContent = '⚾ ボールを なげる！';
+      } else {
+        nextBtn.textContent = (run.i >= 4) ? 'けっかを みる →' : 'つぎへ →';
+      }
+      setTimeout(function () {
+        try { fb.scrollIntoView({ behavior: 'smooth', block: 'end' }); } catch (e) {}
+      }, 90);
     } else {
+      run.throwReady = false;
       Sound.wrong();
       $('fbTitle').textContent = 'おしい！ つぎは できるよ';
       var right = q.choices[q.ans];
@@ -657,72 +860,209 @@
       pool = POKEMON.filter(function (m) { return used.indexOf(m.id) < 0; });
     }
     if (!pool.length) pool = POKEMON.slice();
-    return pick(pool);
+    /* レアな ポケモンほど ちょっと 出にくい */
+    var total = 0;
+    pool.forEach(function (m) { total += (RARITY_WEIGHT[rareOf(m)] || 20); });
+    var r = Math.random() * total;
+    for (var i = 0; i < pool.length; i++) {
+      r -= (RARITY_WEIGHT[rareOf(pool[i])] || 20);
+      if (r < 0) return pool[i];
+    }
+    return pool[pool.length - 1];
   }
 
-  function playCatch(mon) {
+  /* =========================================================
+     くさむら → モンスターボール投げ → ゲット/にげる
+     ========================================================= */
+  var chosenMon = null;
+  var throwPhase = 'idle'; /* idle → bush → ready → throwing → done */
+  var testForceCatch = null;
+
+  function bushSvg(i) {
+    var s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    s += '<ellipse cx="50" cy="86" rx="34" ry="8" fill="#5fae45" opacity=".35"/>';
+    var cols = ['#4fae3f', '#63c24e', '#3f9a34', '#78d160'];
+    for (var k = 0; k < 7; k++) {
+      var x = 20 + k * 10;
+      var h = 22 + ((k * 5 + i * 9) % 20);
+      s += '<path d="M' + x + ' 86 q-8 -' + h + ' 2 -' + (h + 12) + ' q4 ' + (h - 2) + ' 2 ' + (h + 8) + '"' +
+        ' fill="none" stroke="' + cols[k % cols.length] + '" stroke-width="7" stroke-linecap="round"/>';
+    }
+    s += '<ellipse cx="50" cy="88" rx="30" ry="8" fill="#3f9a34"/>';
+    s += '</svg>';
+    return s;
+  }
+
+  function openGrass() {
     if (!run) return;
+    chosenMon = pickMonster();
+    throwPhase = 'idle';
+    $('grassField').innerHTML = '';
+    for (var i = 0; i < 5; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bush';
+      b.setAttribute('data-i', String(i));
+      b.setAttribute('aria-label', 'くさむら ' + (i + 1));
+      b.innerHTML = bushSvg(i);
+      b.addEventListener('click', pickBush);
+      $('grassField').appendChild(b);
+    }
+    showScreen('grass');
+    preloadPoke(chosenMon.id);
+    Sound.encounter();
+  }
+
+  function pickBush(e) {
+    if (throwPhase !== 'idle') return;
+    var el = e.currentTarget;
+    throwPhase = 'bush';
+    Sound.rustle();
+    el.classList.add('picked');
+    Array.prototype.forEach.call($('grassField').children, function (b) {
+      if (b !== el) b.classList.add('dim');
+    });
+    clearCatchTimers();
+    catchTimers.push(setTimeout(function () {
+      if (chosenMon) openThrow(chosenMon);
+    }, 950));
+  }
+
+  function openThrow(mon) {
+    if (!run) return;
+    throwPhase = 'ready';
+    var overlay = $('catchOverlay');
+    var rare = rareOf(mon);
+    catchToken++;
+    clearCatchTimers();
+    $('ball').className = 'ball';
+    $('flash').className = 'flash';
+    $('monsterPop').className = 'monster-pop';
+    $('monsterPop').innerHTML = '';
+    $('getCard').className = 'get-card';
+    $('sparkles').innerHTML = '';
+    $('escapeMark').className = 'escape-mark';
+    $('wild').className = 'wild';
+    $('wild').innerHTML = pokeImg(mon.id, 'wild-img', true);
+    $('throwHead').innerHTML = 'あ！ やせいの <b>' + dispName(mon) + '</b> が とびだした！<br>' + rarityBadge(mon);
+    $('getRare').innerHTML = rarityBadge(mon);
+    $('getBadge').className = 'get-badge';
+    $('throwBtn').hidden = false;
+    overlay.classList.remove('carded');
+    overlay.classList.toggle('rare', rare >= 3);
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    Sound.encounter();
+    if (rare >= 3) spawnSparkles(rare); /* ★3・★4は きんいろ キラキラ */
+  }
+
+  function doThrow() {
+    if (!run || !chosenMon || throwPhase !== 'ready') return;
+    throwPhase = 'throwing';
+    var mon = chosenMon;
+    $('throwBtn').hidden = true;
+    $('ball').classList.add('thrown');
+    Sound.throwBall();
+    catchTimers.push(setTimeout(function () { $('ball').classList.add('shake'); Sound.ballShake(); }, 620));
+    catchTimers.push(setTimeout(function () { Sound.ballShake(); }, 1000));
+    catchTimers.push(setTimeout(function () { Sound.ballShake(); }, 1380));
+    catchTimers.push(setTimeout(function () { resolveThrow(mon); }, 1760));
+  }
+
+  function registerMon(mon) {
     var key = String(mon.id);
     var isNew = !dex.got[key];
     if (isNew) dex.got[key] = { first: Date.now(), n: 1 };
     else dex.got[key].n = (dex.got[key].n || 1) + 1;
     saveDex();
-    run.caught.push(mon.id);
-
-    var overlay = $('catchOverlay');
-    var ball = $('ball');
-    var flash = $('flash');
-    var pop = $('monsterPop');
-    var card = $('getCard');
-    var sparkles = $('sparkles');
-
-    catchToken++;
-    clearCatchTimers();
-    ball.className = 'ball';
-    flash.className = 'flash';
-    pop.className = 'monster-pop';
-    pop.innerHTML = '';
-    card.className = 'get-card';
-    sparkles.innerHTML = '';
-
-    $('getBadge').textContent = isNew ? 'ゲット！' : 'また あえたね！';
-    $('getBadge').className = 'get-badge' + (isNew ? '' : ' same');
-    $('getType').innerHTML = typeChips(mon.types);
-    $('getName').innerHTML = nameHtml(mon);
-    $('getComment').textContent = mon.comment;
-    $('getDexLine').textContent = isNew
-      ? 'ずかんに とうろく！ ' + gotCount() + ' / 20 ひき'
-      : 'ずかんは ' + gotCount() + ' / 20 ひき';
-
-    overlay.classList.add('show');
-    overlay.setAttribute('aria-hidden', 'false');
-    ball.classList.add('shake');
-    Sound.ballShake();
-
-    catchTimers.push(setTimeout(function () { Sound.ballShake(); }, 380));
-    catchTimers.push(setTimeout(function () { Sound.ballShake(); }, 760));
-    catchTimers.push(setTimeout(function () {
-      ball.classList.remove('shake');
-      ball.classList.add('open');
-      flash.classList.add('go');
-      Sound.pop();
-    }, 1120));
-    catchTimers.push(setTimeout(function () {
-      pop.innerHTML = '<div class="pop-glow"></div>' + pokeImg(mon.id, 'pop-img', true);
-      pop.classList.add('go');
-      Sound.get();
-      spawnSparkles();
-    }, 1300));
-    catchTimers.push(setTimeout(function () {
-      card.classList.add('go');
-      ball.classList.add('gone');
-    }, 1700));
+    if (run && run.caught.indexOf(mon.id) < 0) run.caught.push(mon.id);
+    return isNew;
   }
 
-  function spawnSparkles() {
+  function resolveThrow(mon) {
+    throwPhase = 'done';
+    var rate = CATCH_RATE[rareOf(mon)] || 0.8;
+    var caught = (testForceCatch === true) ? true
+      : (testForceCatch === false) ? false
+      : Math.random() < rate;
+    var isNew = false;
+
+    $('ball').classList.remove('shake');
+    $('ball').classList.add('open');
+    $('flash').className = 'flash go';
+    Sound.pop();
+
+    if (caught) {
+      isNew = registerMon(mon);
+      $('wild').classList.add('caught');
+      $('monsterPop').innerHTML = '<div class="pop-glow"></div>' + pokeImg(mon.id, 'pop-img', true);
+      $('monsterPop').classList.add('go');
+      Sound.get();
+      spawnSparkles(rareOf(mon));
+      $('throwHead').innerHTML = '✨ やったー！ ' + dispName(mon) + ' を ゲットした！<br>' + rarityBadge(mon);
+    } else {
+      $('wild').classList.add('escape');
+      $('escapeMark').classList.add('go');
+      Sound.escape();
+      $('throwHead').innerHTML = '💨 あーっ！ ' + dispName(mon) + ' に にげられちゃった…！<br>つぎは きっと ゲットできるよ！';
+    }
+
+    balls = 0;
+    saveBalls();
+    renderGauge();
+    showCard(mon, caught, isNew);
+  }
+
+  function showCard(mon, caught, isNew) {
+    var card = $('getCard');
+    $('catchOverlay').classList.add('carded');
+    $('getBadge').textContent = caught ? (isNew ? 'ゲット！' : 'また あえたね！') : 'にげられた…';
+    $('getBadge').className = 'get-badge' + (caught && !isNew ? ' same' : '') + (caught ? '' : ' escape');
+    $('getType').innerHTML = typeChips(mon.types);
+    $('getName').innerHTML = nameHtml(mon);
+    $('getComment').textContent = caught ? mon.comment : 'つぎは きっと ゲットできるよ！ もう いちど がんばろうね。';
+    $('getDexLine').textContent = (caught && isNew ? 'ずかんに とうろく！ ' : 'ずかんは ') +
+      gotCount() + ' / ' + POKEMON.length + ' ひき';
+    $('getNext').textContent = (run && run.i >= 4) ? 'けっかを みる →' : 'つぎへ →';
+    catchTimers.push(setTimeout(function () { card.classList.add('go'); }, 380));
+  }
+
+  function advance() {
+    if (!run) return;
+    run.i++;
+    if (run.i >= 5) finish();
+    else {
+      showScreen('quiz');
+      renderQuestion();
+    }
+  }
+
+  function closeThrowAndAdvance() {
+    clearCatchTimers();
+    var overlay = $('catchOverlay');
+    overlay.classList.remove('show', 'rare', 'carded');
+    overlay.setAttribute('aria-hidden', 'true');
+    $('ball').className = 'ball';
+    $('wild').className = 'wild';
+    $('wild').innerHTML = '';
+    $('monsterPop').className = 'monster-pop';
+    $('monsterPop').innerHTML = '';
+    $('getCard').className = 'get-card';
+    $('sparkles').innerHTML = '';
+    $('escapeMark').className = 'escape-mark';
+    $('throwBtn').hidden = false;
+    throwPhase = 'idle';
+    chosenMon = null;
+    advance();
+  }
+
+  function spawnSparkles(rare) {
     var box = $('sparkles');
-    var chars = ['✨', '⭐', '💫', '✨', '🌟', '✨'];
-    for (var i = 0; i < 8; i++) {
+    var chars = (rare >= 3)
+      ? ['✨', '🌟', '⭐', '✨', '💫', '✨', '🌟', '✨']
+      : ['✨', '⭐', '💫', '✨', '🌟', '✨'];
+    var n = (rare >= 3) ? 14 : 8;
+    for (var i = 0; i < n; i++) {
       var sp = document.createElement('span');
       sp.textContent = chars[i % chars.length];
       sp.style.left = (8 + Math.random() * 84) + '%';
@@ -735,20 +1075,6 @@
   function clearCatchTimers() {
     catchTimers.forEach(function (t) { clearTimeout(t); });
     catchTimers = [];
-  }
-
-  function closeCatchAndAdvance() {
-    clearCatchTimers();
-    $('catchOverlay').classList.remove('show');
-    $('catchOverlay').setAttribute('aria-hidden', 'true');
-    $('ball').className = 'ball';
-    $('monsterPop').className = 'monster-pop';
-    $('monsterPop').innerHTML = '';
-    $('getCard').className = 'get-card';
-    if (!run) return;
-    run.i++;
-    if (run.i >= 5) finish();
-    else renderQuestion();
   }
 
   function finish() {
@@ -765,9 +1091,10 @@
     $('resultStars').textContent = stars;
 
     var newCount = run.caught.length;
-    var line = n + 'もん せいかい！ ';
+    var head = (run.mode === 'add') ? 'たしざん ' : '';
+    var line = head + n + 'もん せいかい！ ';
     line += newCount > 0 ? ('ポケモンが ' + newCount + 'ひき ふえたよ！') : 'つぎは きっと ゲットできるよ！';
-    if (n === 5) line = '5もん ぜんぶ せいかい！ ポケモンが ' + newCount + 'ひき ふえたよ！';
+    if (n === 5) line = head + '5もん ぜんぶ せいかい！ ポケモンが ' + newCount + 'ひき ふえたよ！';
     $('resultLine').textContent = line;
 
     $('resultMons').innerHTML = run.caught.map(function (id) {
@@ -801,9 +1128,9 @@
      ========================================================= */
   function renderDex() {
     var count = gotCount();
-    $('dexCount').textContent = count + ' / 20 ひき';
-    $('dexBar').style.width = (count / 20 * 100) + '%';
-    $('dexComplete').classList.toggle('show', count >= 20);
+    $('dexCount').textContent = count + ' / ' + POKEMON.length + ' ひき';
+    $('dexBar').style.width = (count / POKEMON.length * 100) + '%';
+    $('dexComplete').classList.toggle('show', count >= POKEMON.length);
 
     $('dexGrid').innerHTML = POKEMON.map(function (m) {
       var has = !!dex.got[String(m.id)];
@@ -811,7 +1138,9 @@
         (has
           ? pokeImg(m.id, 'dex-img', false, 120)
           : '<img class="dex-img unk" src="' + PLACEHOLDER + '" alt="" width="120" height="120"><span class="qm">？</span>') +
-        (has ? '<span class="nm">' + m.kana + '</span><span class="nm2">（' + m.name + '）</span>' : '<span class="nm">？？？</span>') +
+        (has
+          ? '<span class="nm">' + m.kana + '</span><span class="nm2">（' + m.name + '）</span><span class="dex-rare rr' + rareOf(m) + '">' + starStr(rareOf(m)) + '</span>'
+          : '<span class="nm">？？？</span>') +
         '</button>';
     }).join('');
 
@@ -831,6 +1160,7 @@
     sheetId = id;
     $('sheetMon').innerHTML = pokeImg(id, 'sheet-img', true);
     $('sheetName').innerHTML = nameHtml(m);
+    $('sheetRare').innerHTML = rarityBadge(m);
     $('sheetType').innerHTML = typeChips(m.types);
     $('sheetComment').textContent = m.comment;
     $('sheetBackdrop').hidden = false;
@@ -865,7 +1195,11 @@
   }
 
   nav('playBtn', startAdventure);
-  nav('againBtn', startAdventure);
+  nav('addBtn', startAddition);
+  nav('againBtn', function () {
+    if (lastMode === 'add') startAddition();
+    else startAdventure();
+  });
   nav('dexBtn', function () { showScreen('dex'); });
   nav('resultDexBtn', function () { showScreen('dex'); });
   nav('homeBtn', function () { showScreen('home'); });
@@ -874,6 +1208,11 @@
     clearCatchTimers();
     $('catchOverlay').classList.remove('show');
     $('catchOverlay').setAttribute('aria-hidden', 'true');
+    showScreen('home');
+  });
+  nav('grassQuit', function () {
+    run = null;
+    clearCatchTimers();
     showScreen('home');
   });
   nav('dexBack', function () { showScreen('home'); });
@@ -885,11 +1224,15 @@
   });
   nav('fbNext', function () {
     if (!run) return;
-    run.i++;
-    if (run.i >= 5) finish();
-    else renderQuestion();
+    if (run.throwReady) {
+      run.throwReady = false;
+      openGrass();
+      return;
+    }
+    advance();
   });
-  nav('getNext', closeCatchAndAdvance);
+  nav('getNext', closeThrowAndAdvance);
+  nav('throwBtn', doThrow);
 
   $('soundBtn').addEventListener('click', function () {
     Sound.setOn(!Sound.isOn());
@@ -915,6 +1258,7 @@
   renderSoundBtn();
   updateHomes();
   renderHomeMascots();
+  renderGauge();
 
   /* 動作チェック用（?kidstest=1 の ときだけ） */
   if (location.search.indexOf('kidstest=1') >= 0) {
@@ -922,7 +1266,17 @@
       run: function () { return run; },
       dex: function () { return dex; },
       POKEMON: POKEMON,
-      QUESTIONS: QUESTIONS
+      QUESTIONS: QUESTIONS,
+      makeAdditionRun: makeAdditionRun,
+      balls: function () { return balls; },
+      setBalls: function (n) {
+        balls = Math.max(0, Math.min(BALL_MAX, parseInt(n, 10) || 0));
+        saveBalls();
+        renderGauge();
+      },
+      forceCatch: function (v) { testForceCatch = v; },
+      throwPhase: function () { return throwPhase; },
+      answer: answer
     };
   }
 
