@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>selftest</title>
+<pre id="out">running...</pre>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzGu3y786xkNS7Zr5cHWRkcXe-IIOB_XNOT6DdleeTWRZoI3CbeST1W87z7XF_A8i9dXA/exec";
+const out = document.getElementById("out");
+const lines = [];
+function log(s){ lines.push(s); out.textContent = lines.join("\n"); }
+(async function(){
+  try {
+    const t0 = performance.now();
+    const r = await fetch(API + "?action=count&_=" + Date.now(), {method:"GET", credentials:"omit", redirect:"follow", cache:"no-store"});
+    const txt = await r.text();
+    log("FETCH ok status=" + r.status + " type=" + r.type + " ms=" + Math.round(performance.now()-t0) + " body=" + txt);
+  } catch(e) {
+    log("FETCH ng error=" + (e && e.message ? e.message : e));
+  }
+  await new Promise(function(res){
+    const cb = "mqcb" + Date.now();
+    const s = document.createElement("script");
+    const tm = setTimeout(function(){ log("JSONP timeout"); res(); }, 15000);
+    window[cb] = function(d){ clearTimeout(tm); log("JSONP body=" + JSON.stringify(d)); res(); };
+    s.onerror = function(){ clearTimeout(tm); log("JSONP ng (script error)"); res(); };
+    s.src = API + "?action=count&callback=" + cb + "&_=" + Date.now();
+    document.body.appendChild(s);
+  });
+  log("DONE");
+})();
+</script>
