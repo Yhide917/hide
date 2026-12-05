@@ -502,7 +502,11 @@
     if (name === 'dex') renderDex();
   }
 
-  function gotCount() { return Object.keys(dex.got).length; }
+  function gotCount() {
+    var n = 0;
+    POKEMON.forEach(function (m) { if (dex.got[String(m.id)]) n++; });
+    return n;
+  }
 
   function updateHomes() {
     $('dexCountHome').textContent = gotCount() + ' / 20 ひき';
@@ -860,7 +864,13 @@
   nav('dexBtn', function () { showScreen('dex'); });
   nav('resultDexBtn', function () { showScreen('dex'); });
   nav('homeBtn', function () { showScreen('home'); });
-  nav('quitBtn', function () { showScreen('home'); });
+  nav('quitBtn', function () {
+    run = null;
+    clearCatchTimers();
+    $('catchOverlay').classList.remove('show');
+    $('catchOverlay').setAttribute('aria-hidden', 'true');
+    showScreen('home');
+  });
   nav('dexBack', function () { showScreen('home'); });
   nav('sheetClose', closeSheet);
   nav('sheetCry', function () {
