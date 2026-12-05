@@ -85,8 +85,9 @@ body{
 .row .num{font-size:13px;color:var(--sub);margin-top:3px;letter-spacing:.02em}
 .row .call{
   flex:0 0 auto;width:52px;height:52px;border-radius:50%;
-  background:var(--green);color:#fff;display:grid;place-items:center;font-size:23px;
+  background:var(--green);color:#fff;display:grid;place-items:center;
 }
+.row .call svg{width:24px;height:24px;fill:currentColor;display:block}
 .row.hospital .call{background:var(--navy)}
 
 /* 救急・警察 */
@@ -168,6 +169,7 @@ button{font-family:inherit}
 .fact.tel .v{color:var(--navy)}
 .card-foot{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .card-foot .btn{width:100%;padding:16px;font-size:17px}
+.card-foot a.btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
 .hint{font-size:12.5px;color:var(--sub);text-align:center;margin:12px 0 0}
 
 /* 設定 */
@@ -188,7 +190,7 @@ label.f input:focus{outline:2px solid #f3b4bb;border-color:#e2898f}
 .ct-edit .top .ico{font-size:20px}
 .ct-edit .top .del{margin-left:auto;background:#fff;border:1px solid #efc3c7;color:var(--red);border-radius:9px;padding:7px 10px;font-size:13px;font-weight:800;cursor:pointer}
 .ct-edit .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.set-actions{display:flex;gap:10px;margin:18px 0 6px;position:sticky;bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 28%);padding:12px 0 6px}
+.set-actions{display:flex;gap:10px;margin:18px 0 6px}
 .set-actions .btn{flex:1;padding:15px}
 .set-note{font-size:12px;color:var(--sub);line-height:1.5;background:#f6f8fb;border-radius:12px;padding:10px 12px}
 </style>
@@ -286,7 +288,7 @@ label.f input:focus{outline:2px solid #f3b4bb;border-color:#e2898f}
     <a class="btn sub" id="cardCallHospital" href="#" hidden>🏥 病院に電話 / Gọi bệnh viện</a>
     <button class="btn primary" id="closeCard2" type="button">閉じる / Đóng</button>
   </div>
-  <p class="hint">監視している人に見せてください。画面の明るさを上げると見やすくなります。</p>
+  <p class="hint">この画面を、救急隊・病院の人に見せてください。画面の明るさを上げると見やすくなります。</p>
 </div>
 
 <!-- 設定 -->
@@ -443,7 +445,7 @@ label.f input:focus{outline:2px solid #f3b4bb;border-color:#e2898f}
             (c.vi ? '<span class="vi">' + esc(c.vi) + '</span>' : "") +
             (c.tel ? '<span class="num">' + esc(fmtTel(c.tel)) + '</span>' : "") +
           '</span>' +
-          '<span class="call" aria-hidden="true">📞</span>' +
+          '<span class="call" aria-hidden="true">' + PHONE_SVG + '</span>' +
         '</a>';
       }).join("");
     }
@@ -470,7 +472,7 @@ label.f input:focus{outline:2px solid #f3b4bb;border-color:#e2898f}
       $("cardHusband").textContent = (hus.ja || "") + "  " + fmtTel(hus.tel);
       var hb = $("cardCallHusband");
       hb.hidden = false; hb.href = telHref(hus.tel);
-      hb.textContent = "📞 " + (hus.ja || "夫") + "に電話 / Gọi " + (hus.vi || "chồng");
+      hb.textContent = "📞 " + (hus.ja || "夫") + "に電話 / Gọi điện";
     } else if (hus){
       $("cardHusband").textContent = hus.ja || "—";
       $("cardCallHusband").hidden = true;
@@ -486,6 +488,8 @@ label.f input:focus{outline:2px solid #f3b4bb;border-color:#e2898f}
     var d = digits(t);
     return d ? "tel:" + d : "#";
   }
+
+  var PHONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.5 21 3 13.5 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.2 1.1l-2.2 2.2z"/></svg>';
 
   /* ---- オーバーレイ ---- */
   var openEl = null;
