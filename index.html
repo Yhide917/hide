@@ -954,7 +954,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
       view.innerHTML = '<div class="card"><p style="font-weight:800">試験向けの問題は準備中です。</p></div>';
       return;
     }
-    if(eState && !eState.done && eState.mode === examMode) renderExam();
+    if(eState && !eState.done && eState.mode === examMode && !(examMode === "daily" && eState.day !== todayIdString())) renderExam();
     else startExamMode(examMode);
   }
   function startExamMode(mode){
@@ -964,7 +964,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     else if(mode === "mock") qs = pickMock();
     else if(mode === "daily") qs = examTodayIds().map(function(id){ return byId[id]; }).filter(Boolean);
     const subj = {}; SUBJECTS.forEach(function(x){ subj[x] = {a:0, c:0}; });
-    eState = {qs:qs, i:0, score:0, answered:false, done:false, mode:mode, subj:subj};
+    eState = {qs:qs, i:0, score:0, answered:false, done:false, mode:mode, subj:subj, day:(mode === "daily" ? todayIdString() : null)};
     renderExam();
   }
   function bindExamModes(){
