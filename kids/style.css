@@ -312,7 +312,7 @@ main{flex:1;display:flex;flex-direction:column}
 
 /* ---------- grass ---------- */
 #screen-grass{position:relative;justify-content:center;gap:12px;text-align:center}
-.grass-top h2{display:inline-block;margin:0;padding:9px 18px;border-radius:22px;background:#ffffffd9;font-size:clamp(18px,4.9vw,24px);font-weight:900;color:#2a6a96;line-height:1.35;box-shadow:0 4px 0 #b9ddf2,0 8px 18px #2b6f9e22}
+.grass-top h2{display:block;width:fit-content;margin:0 auto;padding:9px 18px;border-radius:22px;background:#ffffffd9;font-size:clamp(18px,4.9vw,24px);font-weight:900;color:#2a6a96;line-height:1.35;box-shadow:0 4px 0 #b9ddf2,0 8px 18px #2b6f9e22}
 .grass-top p{margin:8px 0 0;font-size:14.5px;font-weight:900;color:#2a6a96;background:#ffffffcc;border-radius:999px;padding:5px 14px;display:inline-block}
 .grass-field{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px auto;max-width:480px}
 .bush{
