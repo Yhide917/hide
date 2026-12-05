@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Help">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#b3122b">
+<title>緊急ヘルプ / Trợ giúp khẩn cấp</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --red:#c1121f;
+  --red-dark:#8d0b16;
+  --red-soft:#fdecee;
+  --navy:#123a6b;
+  --green:#0f7a4f;
+  --ink:#15181d;
+  --sub:#5a6270;
+  --bg:#eef0f4;
+  --line:#dde1e8;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  font-size:17px;line-height:1.45;
+  padding-bottom:calc(32px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+.vi{font-size:13.5px;color:var(--sub);line-height:1.35;display:block;margin-top:2px;font-weight:400}
+.hd{
+  background:linear-gradient(180deg,#c1121f,#9c0e19);
+  color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,.18);
+}
+.hd .mark{font-size:26px;line-height:1}
+.hd h1{margin:0;font-size:20px;font-weight:800 letter-spacing:.02em}
+.hd .sub{font-size:12.5px;opacity:.92;margin-top:1px}
+
+.wrap{padding:14px 14px 0;max-width:640px;margin:0 auto}
+
+/* ホーム画面追加バナー */
+.banner{
+  margin:12px 14px 0;background:#fff;border:1px solid var(--line);
+  border-radius:var(--r);padding:14px 14px 12px;box-shadow:0 1px 4px rgba(20,30,50,.06);
+  max-width:640px;
+}
+@media(min-width:668px){.banner{margin-left:auto;margin-right:auto}}
+.banner h2{margin:0 0 6px;font-size:16px}
+.banner ol{margin:6px 0 10px;padding-left:1.25em;font-size:14.5px}
+.banner ol li{margin:6px 0}
+.banner .actions{display:flex;gap:8px}
+.banner .actions button{flex:1}
+
+/* 見出し */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}
+.sec h2{margin:0;font-size:15px;font-weight:800;letter-spacing:.04em;color:#3b4250}
+.sec .sec-vi{font-size:12px;color:var(--sub)}
+
+/* 連絡先の行 */
+.list{display:flex;flex-direction:column;gap:10px}
+.row{
+  display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);
+  padding:14px 14px;min-height:80px;
+  box-shadow:0 1px 3px rgba(20,30,50,.07);
+}
+.row:active{transform:scale(.995);background:#fafbfc}
+.row .ico{
+  flex:0 0 auto;width:46px;height:46px;border-radius:50%;
+  background:var(--red-soft);display:grid;place-items:center;font-size:23px;
+}
+.row .txt{flex:1 1 auto;min-width:0}
+.row .ja{font-size:21px;font-weight:800;letter-spacing:.01em;display:block;line-height:1.25;word-break:break-word}
+.row .num{font-size:13px;color:var(--sub);margin-top:3px;letter-spacing:.02em}
+.row .call{
+  flex:0 0 auto;width:52px;height:52px;border-radius:50%;
+  background:var(--green);color:#fff;display:grid;place-items:center;font-size:23px;
+}
+.row.hospital .call{background:var(--navy)}
+
+/* 救急・警察 */
+.sos{margin-top:22px;padding-top:6px;border-top:2px dashed #cfd5df}
+.sos-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.sos-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:104px;border-radius:var(--r);border:0;color:#fff;text-decoration:none;
+  font-family:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.16);
+}
+.sos-btn .n{font-size:34px;font-weight:900;letter-spacing:.03em;line-height:1}
+.sos-btn .l{font-size:15px;font-weight:800;margin-top:4px}
+.sos-btn .lv{font-size:12px;opacity:.92}
+.sos-btn.amb{background:linear-gradient(180deg,#d61f2c,#a70f1a)}
+.sos-btn.pol{background:linear-gradient(180deg,#1c4a86,#123456)}
+.sos-note{font-size:12.5px;color:#7a4a00;background:#fff6e5;border:1px solid #f0d9b0;border-radius:12px;padding:8px 10px;margin:10px 0 0;text-align:center}
+
+/* カードボタン */
+.card-btn{
+  display:flex;align-items:center;gap:14px;width:100%;margin:20px 0 0;padding:16px;
+  background:#fff;border:3px solid var(--red);border-radius:var(--r);color:var(--ink);
+  font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(193,18,31,.14);
+}
+.card-btn .ico{font-size:30px;line-height:1}
+.card-btn .ja{font-size:19px;font-weight:800;display:block;line-height:1.3}
+.card-btn .go{margin-left:auto;color:var(--red);font-size:22px;font-weight:900}
+
+/* 空のとき */
+.empty{background:#fff;border:1px dashed #c3cad6;border-radius:var(--r);padding:18px;text-align:center;color:#3c4452}
+.empty .ja{font-size:17px;font-weight:800;display:block}
+.empty .vi{font-size:13px;margin-top:4px}
+
+/* フッター設定 */
+.ft{padding:26px 16px 8px;text-align:center}
+.ft button{
+  font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:10px 18px;font-size:14px;color:#3c4452;cursor:pointer;
+  box-shadow:0 1px 3px rgba(20,30,50,.06);
+}
+
+/* ボタン共通 */
+button{font-family:inherit}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--red);color:#fff}
+.btn.ghost{background:#fff;color:#3c4452;border:1px solid var(--line)}
+.btn.sub{background:#eef0f4;color:#2d3440}
+.btn.green{background:var(--green);color:#fff}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #efc3c7}
+
+/* オーバーレイ */
+.overlay{
+  position:fixed;inset:0;background:#fff;z-index:40;display:none;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+}
+.overlay.on{display:block}
+.overlay .close-bar{display:flex;justify-content:flex-end;position:sticky;top:0;background:linear-gradient(#fff 70%,rgba(255,255,255,0));padding-bottom:6px;z-index:2}
+.close-x{background:#eef0f4;border:0;border-radius:999px;width:44px;height:44px;font-size:20px;color:#3c4452;cursor:pointer}
+
+/* 救急隊カード */
+.med-head{text-align:center;margin:2px 0 14px}
+.med-head .k{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:14px;letter-spacing:.08em;padding:5px 12px;border-radius:999px}
+.med-head .kv{font-size:12.5px;color:var(--sub);margin-top:6px}
+.med-say{
+  border:3px solid var(--ink);border-radius:18px;padding:18px 16px;margin:0 0 16px;background:#fffdf6;
+}
+.med-say p{margin:0;font-size:26px;font-weight:900;line-height:1.42;letter-spacing:.01em}
+.med-say .vip{margin-top:12px;font-size:17px;font-weight:700;line-height:1.5;color:#3b4250;border-top:1px solid #e3dfd2;padding-top:10px}
+.med-facts{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fact{display:flex;flex-direction:column;padding:12px 15px;border-bottom:1px solid var(--line);background:#fff}
+.fact:last-child{border-bottom:0}
+.fact .k{font-size:13px;color:var(--sub);font-weight:700}
+.fact .k b{color:#3b4250}
+.fact .v{font-size:22px;font-weight:900;line-height:1.3;margin-top:3px;word-break:break-word}
+.fact .v.s{margin-top:0}
+.fact .sub{font-size:13.5px;color:#3b4250;margin-top:4px}
+.fact .vi{font-size:12.5px;color:var(--sub)}
+.fact a{color:var(--navy);text-decoration:none;font-weight:900}
+.fact.tel .v{color:var(--navy)}
+.card-foot{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.card-foot .btn{width:100%;padding:16px;font-size:17px}
+.hint{font-size:12.5px;color:var(--sub);text-align:center;margin:12px 0 0}
+
+/* 設定 */
+.set-h{font-size:22px;font-weight:900;margin:6px 0 4px}
+.set-h .vi{font-size:12.5px;font-weight:400;margin-top:2px}
+fieldset{border:1px solid var(--line);border-radius:14px;margin:14px 0;padding:10px 12px 14px;background:#fff}
+legend{font-size:13px;font-weight:800;color:#3b4250;padding:0 6px}
+label.f{display:block;margin:10px 0 0}
+label.f .lb{font-size:13px;font-weight:700;color:#3b4450}
+label.f .lb .vi{font-size:11.5px;display:inline;margin-left:4px}
+label.f input{
+  width:100%;margin-top:5px;padding:12px;font-size:17px;font-family:inherit;
+  border:1px solid #ccd2dc;border-radius:10px;background:#fbfcfd;color:var(--ink);
+}
+label.f input:focus{outline:2px solid #f3b4bb;border-color:#e2898f}
+.ct-edit{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:#fbfcfd}
+.ct-edit .top{display:flex;align-items:center;gap:8px}
+.ct-edit .top .ico{font-size:20px}
+.ct-edit .top .del{margin-left:auto;background:#fff;border:1px solid #efc3c7;color:var(--red);border-radius:9px;padding:7px 10px;font-size:13px;font-weight:800;cursor:pointer}
+.ct-edit .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.set-actions{display:flex;gap:10px;margin:18px 0 6px;position:sticky;bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 28%);padding:12px 0 6px}
+.set-actions .btn{flex:1;padding:15px}
+.set-note{font-size:12px;color:var(--sub);line-height:1.5;background:#f6f8fb;border-radius:12px;padding:10px 12px}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <span class="mark" aria-hidden="true">🆘</span>
+  <div>
+    <h1>緊急ヘルプ</h1>
+    <div class="sub">Trợ giúp khẩn cấp</div>
+  </div>
+</div>
+
+<div id="banner" class="banner" hidden>
+  <h2>📲 ホーム画面に追加<span class="vi">Thêm vào Màn hình chính</span></h2>
+  <ol>
+    <li>Safari の下の <b>共有ボタン（□↑）</b> をタップ<span class="vi">Nhấn nút Chia sẻ (□↑) ở dưới màn hình Safari</span></li>
+    <li><b>「ホーム画面に追加」</b> を選ぶ<span class="vi">Chọn “Thêm vào Màn hình chính”</span></li>
+    <li>右上の <b>「追加」</b> をタップ<span class="vi">Nhấn “Thêm” ở góc trên bên phải</span></li>
+  </ol>
+  <div class="actions">
+    <button class="btn ghost" id="bannerLater" type="button">あとで<span class="vi">Để sau</span></button>
+    <button class="btn primary" id="bannerOk" type="button">わかった<span class="vi">Đã hiểu</span></button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="sec">
+    <h2>でんわ / 連絡先</h2>
+    <span class="sec-vi">Danh bạ</span>
+  </div>
+  <div id="contacts" class="list"></div>
+
+  <div class="sec sos">
+    <h2>🚨 救急・警察</h2>
+    <span class="sec-vi">Cấp cứu・Cảnh sát</span>
+  </div>
+  <div class="sos-grid">
+    <a class="sos-btn amb" id="tel119" href="tel:119" data-tel="119">
+      <span class="n">119</span>
+      <span class="l">救急</span>
+      <span class="lv">Cấp cứu</span>
+    </a>
+    <a class="sos-btn pol" id="tel110" href="tel:110" data-tel="110">
+      <span class="n">110</span>
+      <span class="l">警察</span>
+      <span class="lv">Cảnh sát</span>
+    </a>
+  </div>
+  <p class="sos-note">押すと確認が出ます。まちがい電話に注意。<br><span class="vi" style="color:#7a4a00">Sẽ hiện xác nhận trước khi gọi. Chú ý gọi nhầm số.</span></p>
+
+  <button class="card-btn" id="openCard" type="button">
+    <span class="ico" aria-hidden="true">🪪</span>
+    <span>
+      <span class="ja">救急隊・病院に見せるカード</span>
+      <span class="vi">Thẻ đưa nhân viên y tế</span>
+    </span>
+    <span class="go" aria-hidden="true">›</span>
+  </button>
+</div>
+
+<div class="ft">
+  <button id="openSettings" type="button">⚙️ 設定 / Cài đặt</button>
+</div>
+
+<!-- 救急隊・病院カード -->
+<div class="overlay" id="cardOverlay" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <div class="close-bar"><button class="close-x" id="closeCard" type="button" aria-label="閉じる / Đóng">✕</button></div>
+  <div class="med-head">
+    <span class="k" id="cardTitle">🪪 救急隊・病院の方へ</span>
+    <div class="kv">Gửi nhân viên cấp cứu và bệnh viện</div>
+  </div>
+
+  <div class="med-say">
+    <p>私はベトナム人です。日本語が十分に話せません。現在、妊娠中です。</p>
+    <p class="vip" lang="vi">Tôi là người Việt Nam. Tôi không nói được nhiều tiếng Nhật. Hiện tôi đang mang thai.</p>
+  </div>
+
+  <div class="med-facts">
+    <div class="fact"><span class="k">氏名<b> / Họ và tên</b></span><span class="v" id="cardName">—</span></div>
+    <div class="fact"><span class="k">出産予定日<b> / Ngày dự sinh</b></span><span class="v" id="cardDue">—</span></div>
+    <div class="fact">
+      <span class="k">かかりつけの産婦人科<b> / Bệnh viện sản</b></span>
+      <span class="v" id="cardHospital">—</span>
+      <span class="sub" id="cardAddr"></span>
+      <a class="sub" id="cardHospitalTel" href="#" hidden></a>
+    </div>
+    <div class="fact tel"><span class="k">夫<b> / Chồng</b></span><span class="v" id="cardHusband">—</span></div>
+  </div>
+
+  <div class="card-foot">
+    <a class="btn green" id="cardCallHusband" href="#" hidden>📞 夫に電話 / Gọi chồng</a>
+    <a class="btn sub" id="cardCallHospital" href="#" hidden>🏥 病院に電話 / Gọi bệnh viện</a>
+    <button class="btn primary" id="closeCard2" type="button">閉じる / Đóng</button>
+  </div>
+  <p class="hint">監視している人に見せてください。画面の明るさを上げると見やすくなります。</p>
+</div>
+
+<!-- 設定 -->
+<div class="overlay" id="setOverlay" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="close-bar"><button class="close-x" id="closeSettings" type="button" aria-label="閉じる / Đóng">✕</button></div>
+  <h2 class="set-h" id="setTitle">⚙️ 設定<span class="vi">Cài đặt</span></h2>
+  <p class="set-note">この画面の内容は、このスマホの中だけに保存されます。インターネットには送られません。<span class="vi">Nội dung này chỉ được lưu trong điện thoại. Không gửi lên internet.</span></p>
+
+  <form id="setForm" autocomplete="off">
+    <fieldset>
+      <legend>本人 <span class="vi" style="display:inline">Người bệnh</span></legend>
+      <label class="f"><span class="lb">氏名<span class="vi">Họ và tên</span></span>
+        <input id="fName" type="text" inputmode="text" placeholder="名前"></label>
+      <label class="f"><span class="lb">名前（ベトナム語）<span class="vi">Tên (tiếng Việt)</span></span>
+        <input id="fNameVi" type="text" inputmode="text" placeholder="Tên"></label>
+      <label class="f"><span class="lb">出産予定日<span class="vi">Ngày dự sinh</span></span>
+        <input id="fDue" type="date"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>病院 <span class="vi" style="display:inline">Bệnh viện</span></legend>
+      <label class="f"><span class="lb">病院名<span class="vi">Tên bệnh viện</span></span>
+        <input id="fHospName" type="text" placeholder="病院名"></label>
+      <label class="f"><span class="lb">住所<span class="vi">Địa chỉ</span></span>
+        <input id="fHospAddr" type="text" placeholder="住所"></label>
+      <label class="f"><span class="lb">電話番号<span class="vi">Số điện thoại</span></span>
+        <input id="fHospTel" type="tel" inputmode="tel" placeholder="電話番号"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>連絡先 <span class="vi" style="display:inline">Danh bạ</span></legend>
+      <div id="ctEditList"></div>
+      <button class="btn sub" id="addContact" type="button" style="width:100%;margin-top:6px">＋ 連絡先を追加 / Thêm liên hệ</button>
+    </fieldset>
+
+    <div class="set-actions">
+      <button class="btn ghost" id="cancelSettings" type="button">キャンセル / Hủy</button>
+      <button class="btn primary" id="saveSettings" type="submit">保存 / Lưu</button>
+    </div>
+  </form>
+
+  <p class="set-note" style="margin-top:14px">画面の内容を全部消すときは <button class="btn danger" id="wipe" type="button" style="padding:6px 10px;font-size:13px;margin-left:4px">データを消す / Xóa dữ liệu</button></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "emergency_help_v1";
+  var BANNER_KEY = "emergency_help_banner_v1";
+
+  var EMPTY = {
+    name: "", nameVi: "", due: "",
+    hospital: { name: "", addr: "", tel: "" },
+    contacts: []
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c];
+    });
+  }
+
+  function decodeB64(s){
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  }
+
+  function normalize(o){
+    o = o || {};
+    var h = o.hospital || {};
+    var list = Array.isArray(o.contacts) ? o.contacts : [];
+    return {
+      name: o.name || "", nameVi: o.nameVi || "", due: o.due || "",
+      hospital: { name: h.name || "", addr: h.addr || "", tel: h.tel || "" },
+      contacts: list.filter(function(c){ return c && (c.ja || c.vi || c.tel); }).map(function(c){
+        return { ja: c.ja || "", vi: c.vi || "", tel: c.tel || "", icon: c.icon || "📞", role: c.role || "" };
+      })
+    };
+  }
+
+  /* ---- URLハッシュのデータを読み込んでURLから消す（読み込み直後・描画前） ---- */
+  try{
+    var m = (location.hash || "").match(/[#&]d=([A-Za-z0-9\-_]+)/);
+    if (m){
+      var incoming = normalize(decodeB64(m[1]));
+      localStorage.setItem(KEY, JSON.stringify(incoming));
+    }
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  }catch(e){
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  function load(){
+    try{ return normalize(JSON.parse(localStorage.getItem(KEY) || "null")); }
+    catch(e){ return normalize(null); }
+  }
+  function save(d){ localStorage.setItem(KEY, JSON.stringify(normalize(d))); }
+
+  function digits(t){ return String(t || "").replace(/[^0-9+]/g, ""); }
+
+  function fmtTel(t){
+    var raw = String(t || "").trim();
+    if (!raw) return "";
+    if (raw.indexOf("-") >= 0) return raw;
+    var d = raw.replace(/[^0-9]/g, "");
+    if (d.length === 11 && /^0[789]0/.test(d)) return d.slice(0,3) + "-" + d.slice(3,7) + "-" + d.slice(7);
+    if (d.length === 10 && d.indexOf("0120") === 0) return d.slice(0,4) + "-" + d.slice(4,7) + "-" + d.slice(7);
+    if (d.length === 10) return d.slice(0,3) + "-" + d.slice(3,6) + "-" + d.slice(6);
+    return raw;
+  }
+
+  function fmtDue(iso){
+    if (!iso) return "";
+    var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return iso;
+    return Number(m[1]) + "年" + Number(m[2]) + "月" + Number(m[3]) + "日";
+  }
+  function fmtDueVi(iso){
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return "";
+    return m[3] + "/" + m[2] + "/" + m[1];
+  }
+
+  /* ---- 描画 ---- */
+  function render(){
+    var d = load();
+    var box = $("contacts");
+    if (!d.contacts.length){
+      box.innerHTML =
+        '<div class="empty">' +
+          '<span class="ja">まだ連絡先がありません</span>' +
+          '<span class="vi">Chưa có thông tin liên hệ</span>' +
+          '<button class="btn primary" id="emptySet" type="button" style="margin-top:12px;width:100%">⚙️ 設定から登録 / Đăng ký trong Cài đặt</button>' +
+        '</div>';
+      var b = $("emptySet");
+      if (b) b.addEventListener("click", openSettings);
+    } else {
+      box.innerHTML = d.contacts.map(function(c){
+        var isHosp = /病院|bệnh viện|clinic/i.test((c.ja || "") + " " + (c.vi || "")) || c.icon === "🏥";
+        return '<a class="row' + (isHosp ? " hospital" : "") + '" href="' + esc(telHref(c.tel)) + '">' +
+          '<span class="ico" aria-hidden="true">' + esc(c.icon || "📞") + '</span>' +
+          '<span class="txt">' +
+            '<span class="ja">' + esc(c.ja || "連絡先") + '</span>' +
+            (c.vi ? '<span class="vi">' + esc(c.vi) + '</span>' : "") +
+            (c.tel ? '<span class="num">' + esc(fmtTel(c.tel)) + '</span>' : "") +
+          '</span>' +
+          '<span class="call" aria-hidden="true">📞</span>' +
+        '</a>';
+      }).join("");
+    }
+
+    /* 救急隊カード */
+    $("cardName").textContent = d.name || "—";
+    var dueJa = fmtDue(d.due), dueVi = fmtDueVi(d.due);
+    $("cardDue").textContent = dueJa ? dueJa + (dueVi ? "（" + dueVi + "）" : "") : "—";
+    $("cardHospital").textContent = d.hospital.name || "—";
+    $("cardAddr").textContent = d.hospital.addr || "";
+    var ht = $("cardHospitalTel"), hc = $("cardCallHospital");
+    if (d.hospital.tel){
+      ht.hidden = false;
+      ht.textContent = "☎ " + fmtTel(d.hospital.tel);
+      ht.href = telHref(d.hospital.tel);
+      hc.hidden = false;
+      hc.href = telHref(d.hospital.tel);
+    } else { ht.hidden = true; hc.hidden = true; }
+
+    var hus = d.contacts.filter(function(c){ return c.role === "husband"; })[0] ||
+              d.contacts.filter(function(c){ return /夫|chồng|husband/i.test((c.ja || "") + " " + (c.vi || "") + " " + (c.role || "")); })[0] ||
+              d.contacts[0];
+    if (hus && hus.tel){
+      $("cardHusband").textContent = (hus.ja || "") + "  " + fmtTel(hus.tel);
+      var hb = $("cardCallHusband");
+      hb.hidden = false; hb.href = telHref(hus.tel);
+      hb.textContent = "📞 " + (hus.ja || "夫") + "に電話 / Gọi " + (hus.vi || "chồng");
+    } else if (hus){
+      $("cardHusband").textContent = hus.ja || "—";
+      $("cardCallHusband").hidden = true;
+    } else {
+      $("cardHusband").textContent = "—";
+      $("cardCallHusband").hidden = true;
+    }
+
+    document.title = "🆘 緊急ヘルプ / Trợ giúp khẩn cấp";
+  }
+
+  function telHref(t){
+    var d = digits(t);
+    return d ? "tel:" + d : "#";
+  }
+
+  /* ---- オーバーレイ ---- */
+  var openEl = null;
+  function openOverlay(el){
+    if (openEl) openEl.classList.remove("on");
+    openEl = el; el.classList.add("on");
+    document.body.style.overflow = "hidden";
+    el.scrollTop = 0;
+  }
+  function closeOverlay(){
+    if (openEl) openEl.classList.remove("on");
+    openEl = null; document.body.style.overflow = "";
+  }
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeOverlay(); });
+
+  /* ---- 119/110 は確認してから発信 ---- */
+  [["tel119","119","救急 / Cấp cứu"],["tel110","110","警察 / Cảnh sát"]].forEach(function(t){
+    var el = $(t[0]);
+    el.addEventListener("click", function(e){
+      var ok = window.confirm(t[1] + "（" + t[2] + "）に電話しますか？\nGọi số " + t[1] + "?");
+      if (!ok) e.preventDefault();
+    });
+  });
+
+  /* ---- ホーム画面バナー ---- */
+  function isStandalone(){
+    return (window.navigator.standalone === true) ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  }
+  function showBanner(){
+    var dismissed = localStorage.getItem(BANNER_KEY);
+    var b = $("banner");
+    if (!dismissed && !isStandalone()){
+      b.hidden = false;
+    }
+  }
+  function hideBanner(remember){
+    $("banner").hidden = true;
+    if (remember) localStorage.setItem(BANNER_KEY, "1");
+  }
+
+  /* ---- 設定画面 ---- */
+  var draft = null;
+
+  function contactEditor(c, i){
+    return '<div class="ct-edit" data-i="' + i + '">' +
+      '<div class="top"><span class="ico">' + esc(c.icon || "📞") + '</span>' +
+        '<b style="font-size:14px">連絡先 ' + (i + 1) + '</b>' +
+        '<button class="del" type="button" data-del="' + i + '">削除 / Xóa</button></div>' +
+      '<label class="f"><span class="lb">名前（日本語）<span class="vi">Tên (tiếng Nhật)</span></span>' +
+        '<input type="text" data-k="ja" value="' + esc(c.ja) + '" placeholder="名前"></label>' +
+      '<label class="f"><span class="lb">名前（ベトナム語）<span class="vi">Tên (tiếng Việt)</span></span>' +
+        '<input type="text" data-k="vi" value="' + esc(c.vi) + '" placeholder="Tên"></label>' +
+      '<label class="f"><span class="lb">電話番号<span class="vi">Số điện thoại</span></span>' +
+        '<input type="tel" inputmode="tel" data-k="tel" value="' + esc(c.tel) + '" placeholder="電話番号"></label>' +
+      '</div>';
+  }
+
+  function renderEditors(){
+    var box = $("ctEditList");
+    if (!draft.contacts.length){
+      box.innerHTML = '<p class="set-note">連絡先がありません。「＋ 連絡先を追加」から登録できます。<span class="vi">Chưa có liên hệ. Nhấn “Thêm liên hệ”.</span></p>';
+    } else {
+      box.innerHTML = draft.contacts.map(contactEditor).join("");
+    }
+    box.querySelectorAll("[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var i = Number(btn.getAttribute("data-del"));
+        draft.contacts.splice(i, 1);
+        renderEditors();
+      });
+    });
+  }
+
+  function openSettings(){
+    draft = load();
+    $("fName").value = draft.name;
+    $("fNameVi").value = draft.nameVi;
+    $("fDue").value = draft.due;
+    $("fHospName").value = draft.hospital.name;
+    $("fHospAddr").value = draft.hospital.addr;
+    $("fHospTel").value = draft.hospital.tel;
+    renderEditors();
+    openOverlay($("setOverlay"));
+  }
+
+  $("addContact").addEventListener("click", function(){
+    collectEditors();
+    draft.contacts.push({ ja: "", vi: "", tel: "", icon: "📞", role: "" });
+    renderEditors();
+    var inputs = $("ctEditList").querySelectorAll(".ct-edit");
+    var last = inputs[inputs.length - 1];
+    if (last){
+      last.scrollIntoView({ behavior: "smooth", block: "center" });
+      var f = last.querySelector('input[data-k="ja"]');
+      if (f) setTimeout(function(){ f.focus(); }, 250);
+    }
+  });
+
+  function collectEditors(){
+    $("ctEditList").querySelectorAll(".ct-edit").forEach(function(row){
+      var i = Number(row.getAttribute("data-i"));
+      if (!draft.contacts[i]) return;
+      row.querySelectorAll("input[data-k]").forEach(function(inp){
+        draft.contacts[i][inp.getAttribute("data-k")] = inp.value.trim();
+      });
+    });
+  }
+
+  $("setForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    collectEditors();
+    var next = {
+      name: $("fName").value.trim(),
+      nameVi: $("fNameVi").value.trim(),
+      due: $("fDue").value,
+      hospital: {
+        name: $("fHospName").value.trim(),
+        addr: $("fHospAddr").value.trim(),
+        tel: $("fHospTel").value.trim()
+      },
+      contacts: draft.contacts.filter(function(c){ return c.ja || c.vi || c.tel; })
+    };
+    save(next);
+    render();
+    closeOverlay();
+  });
+
+  $("wipe").addEventListener("click", function(){
+    if (!window.confirm("保存した内容を全部消します。よろしいですか？\nXóa toàn bộ nội dung đã lưu?")) return;
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(BANNER_KEY);
+    draft = normalize(null);
+    closeOverlay();
+    render();
+  });
+
+  /* ---- 配線 ---- */
+  $("openCard").addEventListener("click", function(){ openOverlay($("cardOverlay")); });
+  $("closeCard").addEventListener("click", closeOverlay);
+  $("closeCard2").addEventListener("click", closeOverlay);
+  $("openSettings").addEventListener("click", openSettings);
+  $("closeSettings").addEventListener("click", closeOverlay);
+  $("cancelSettings").addEventListener("click", closeOverlay);
+  $("bannerOk").addEventListener("click", function(){ hideBanner(true); });
+  $("bannerLater").addEventListener("click", function(){ hideBanner(false); });
+
+  render();
+  showBanner();
+
+  if ("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
