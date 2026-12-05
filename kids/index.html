@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -76,7 +76,10 @@
       <div class="qcard">
         <div class="qhdr">
           <span class="cat" id="cat">かず</span>
-          <button class="speak-btn" id="quizSpeak" type="button">🗣️ よむ</button>
+          <div class="qhdr-btns">
+            <button class="speak-btn" id="quizSpeak" type="button">🗣️ もんだい</button>
+            <button class="speak-btn all" id="quizSpeakAll" type="button">🗣️ ぜんぶ</button>
+          </div>
         </div>
         <h2 class="qtext" id="qtext"></h2>
         <div class="figure" id="figure"></div>
@@ -143,20 +146,29 @@
         <div class="mm-head">
           <div class="qhdr">
             <span class="mm-diff-badge" id="mmDiffBadge">🟢 かんたん</span>
-            <button class="speak-btn" id="mmSpeak" type="button">🗣️ よむ</button>
+            <div class="qhdr-btns">
+              <button class="speak-btn" id="mmSpeak" type="button">🗣️ もんだい</button>
+              <button class="speak-btn all" id="mmSpeakAll" type="button">🗣️ ぜんぶ</button>
+            </div>
           </div>
           <h2 class="mm-q" id="mmQ">この ポケモン、ほんものかな？</h2>
         </div>
         <div class="mm-figure" id="mmFigure"></div>
         <div class="mm-choices" id="mmChoices">
-          <button class="mm-btn maru" id="mmMaru" type="button">
-            <span class="mi">⭕</span>
-            <span class="mt">マル<small>ほんもの！</small></span>
-          </button>
-          <button class="mm-btn batsu" id="mmBatsu" type="button">
-            <span class="mi">❌</span>
-            <span class="mt">バツ<small>なんか おかしい！</small></span>
-          </button>
+          <div class="mm-row">
+            <button class="mm-btn maru" id="mmMaru" type="button">
+              <span class="mi">⭕</span>
+              <span class="mt">マル<small>ほんもの！</small></span>
+            </button>
+            <button class="speak-mini" id="mmMaruSpeak" type="button" aria-label="マルを よむ">🗣️</button>
+          </div>
+          <div class="mm-row">
+            <button class="mm-btn batsu" id="mmBatsu" type="button">
+              <span class="mi">❌</span>
+              <span class="mt">バツ<small>なんか おかしい！</small></span>
+            </button>
+            <button class="speak-mini" id="mmBatsuSpeak" type="button" aria-label="バツを よむ">🗣️</button>
+          </div>
         </div>
         <div class="feedback" id="mmFeedback" hidden>
           <div class="fb-title" id="mmFbTitle"></div>
@@ -392,6 +404,6 @@
   </div>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

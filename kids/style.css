@@ -149,6 +149,8 @@ main{flex:1;display:flex;flex-direction:column}
 .poke-figure .poke-img{position:relative;width:100%;height:min(42vh,360px);object-fit:contain;filter:drop-shadow(0 10px 10px #0000001a);animation:poke-in .3s ease both}
 @keyframes poke-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .choices{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.choice-row{display:flex;align-items:stretch;gap:8px}
+.choice-row .choice{flex:1;min-width:0;width:auto}
 .choice{
   display:flex;align-items:center;gap:11px;width:100%;min-height:62px;
   padding:10px 14px;border-radius:20px;background:#fff;border:4px solid #d8ebff;
@@ -228,7 +230,9 @@ main{flex:1;display:flex;flex-direction:column}
 .mm-figure .mm-svg .mm-mark{animation:mm-mark-in .3s ease both}
 @keyframes mm-mark-in{from{opacity:0;transform:scale(1.35)}to{opacity:1;transform:none}}
 .mm-figure .mm-svg .mm-mark{transform-origin:center;transform-box:fill-box}
-.mm-choices{display:flex;gap:10px;margin-top:2px}
+.mm-choices{display:flex;gap:8px;margin-top:2px}
+.mm-row{flex:1;min-width:0;display:flex;align-items:stretch;gap:6px}
+.mm-row .mm-btn{flex:1;min-width:0}
 .mm-btn{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:1;
   min-height:78px;border-radius:22px;background:#fff;border:4px solid #d8ebff;
@@ -488,6 +492,7 @@ main{flex:1;display:flex;flex-direction:column}
 
 /* ---------- 🗣️ よむ ボタン ---------- */
 .qhdr{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.qhdr-btns{display:flex;align-items:center;gap:6px;flex:none}
 .speak-btn{
   display:inline-flex;align-items:center;gap:5px;flex:none;
   background:linear-gradient(180deg,#fff6c6,#ffe066);color:#7a4b00;
@@ -495,6 +500,21 @@ main{flex:1;display:flex;flex-direction:column}
   font-size:13px;font-weight:900;line-height:1;box-shadow:0 3px 0 #e0a400;
 }
 .speak-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #e0a400}
+.qhdr .speak-btn{padding:6px 11px;font-size:12.5px}
+.speak-btn.all{background:linear-gradient(180deg,#ddfbe6,#8ee6a8);color:#14663a;box-shadow:0 3px 0 #4ea86a}
+.speak-btn.all:active{box-shadow:0 1px 0 #4ea86a}
+
+/* ---------- 選択肢の となりに おく よみあげボタン ---------- */
+.speak-mini{
+  display:grid;place-items:center;flex:none;
+  width:52px;min-height:48px;padding:0;border-radius:16px;
+  background:linear-gradient(180deg,#fff6c6,#ffe066);color:#7a4b00;
+  border:3px solid #fff;box-shadow:0 4px 0 #e0a400;
+  font-size:21px;line-height:1;font-weight:900;
+}
+.speak-mini:active{transform:translateY(3px);box-shadow:0 1px 0 #e0a400}
+.mm-row .speak-mini{width:44px;border-radius:14px;font-size:19px}
+.choice-row.dim .speak-mini{opacity:.5}
 .get-speak{margin:2px auto 8px;display:flex;justify-content:center;font-size:14px;padding:8px 16px}
 .sheet-speak{margin-top:8px;width:100%;justify-content:center;padding:11px;font-size:15px;border-radius:16px}
 

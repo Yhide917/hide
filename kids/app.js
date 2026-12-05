@@ -738,18 +738,83 @@
           synth.speak(u);
         } catch (e) {}
       },
+      /* いくつかの ぶんを じゅんばんに よむ（もんだい＋こたえ など） */
+      sayAll: function (list) {
+        if (!synth || !list || !list.length) return;
+        if (!Sound.isOn()) return;
+        try {
+          if (!looked) { voice = chooseVoice(); looked = true; }
+          synth.cancel();
+          for (var i = 0; i < list.length; i++) {
+            if (!list[i]) continue;
+            var u = new window.SpeechSynthesisUtterance(String(list[i]));
+            u.lang = 'ja-JP';
+            u.rate = 0.92;
+            u.pitch = 1.08;
+            if (voice) u.voice = voice;
+            synth.speak(u);
+          }
+        } catch (e) {}
+      },
       stop: function () { try { if (synth) synth.cancel(); } catch (e) {} }
     };
   })();
 
+  /* きごう（○ × ＋ ＝ など）は、こどもに わかりやすい よみに かえる */
+  var SPEAK_SYMBOLS = [
+    [/[⭕○◯]/g, ' まる '],
+    [/[❌✕✖×]/g, ' ばつ '],
+    [/[＋+]/g, ' たす '],
+    [/[－−\-]/g, ' ひく '],
+    [/[＝=]/g, ' は '],
+    [/[〜～]/g, ' から '],
+    [/[→]/g, ' から '],
+    [/[／\/]/g, ' の '],
+    [/[・]/g, '、']
+  ];
+  function speakable(s) {
+    if (!s) return '';
+    var t = String(s);
+    for (var i = 0; i < SPEAK_SYMBOLS.length; i++) t = t.replace(SPEAK_SYMBOLS[i][0], SPEAK_SYMBOLS[i][1]);
+    return t.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  }
+
+  function choiceLabel(c) {
+    if (typeof c === 'string') return c;
+    return (c && c.t) ? String(c.t) : '';
+  }
+
+  /* 選択肢の よみあげ（「いちばん、5こ」の ように ばんごうを つける） */
+  function choiceSpeech(c, i) {
+    var label = choiceLabel(c);
+    var text = speakable(label);
+    if (!text) return '';
+    /* もう「1ばん」「2ばん」と かいて あるときは ばんごうを つけない */
+    if (/^[0-9０-９]+ばん/.test(label)) return text;
+    return kanaNum(i + 1) + 'ばん、' + text;
+  }
+
   function speakQuestion(q) {
     if (!q) return;
-    Speech.say(q.speak || q.q || '');
+    Speech.say(speakable(q.speak || q.q || ''));
+  }
+
+  /* 🗣️ ぜんぶ よむ：もんだい → 1ばん → 2ばん … の じゅん */
+  function speakQuestionAll() {
+    if (!run || !run.list) return;
+    var q = run.list[run.i];
+    if (!q) return;
+    var parts = [speakable(q.speak || q.q || '')];
+    (q.choices || []).forEach(function (c, i) {
+      var line = choiceSpeech(c, i);
+      if (line) parts.push(line);
+    });
+    Speech.sayAll(parts);
   }
 
   function hideSpeakIfNone() {
     if (Speech.available()) return;
-    var list = document.querySelectorAll('.speak-btn');
+    var list = document.querySelectorAll('.speak-btn, .speak-mini');
     for (var i = 0; i < list.length; i++) list[i].style.display = 'none';
   }
 
@@ -757,6 +822,10 @@
      ちいさな どうぐ
      ========================================================= */
   function $(id) { return document.getElementById(id); }
+  function qsa(root, sel) {
+    if (!root || !root.querySelectorAll) return [];
+    return Array.prototype.slice.call(root.querySelectorAll(sel));
+  }
   function rand(n) { return Math.floor(Math.random() * n); }
   function pick(a) { return a[rand(a.length)]; }
   function shuffle(a) {
@@ -1685,17 +1754,33 @@
     var cbox = $('choices');
     cbox.className = 'choices';
     cbox.innerHTML = q.choices.map(function (c, i) {
-      var label = (typeof c === 'string') ? c : c.t;
+      var label = choiceLabel(c);
       var dot = (typeof c === 'object' && c.c) ? '<span class="dotc" style="background:' + c.c + '"></span>' : '';
-      return '<button class="choice" type="button" data-i="' + i + '">' +
+      return '<div class="choice-row">' +
+        '<button class="choice" type="button" data-i="' + i + '">' +
         '<span class="num">' + (i + 1) + '</span>' +
         '<span class="label">' + label + '</span>' + dot +
-        '</button>';
+        '</button>' +
+        '<button class="speak-mini choice-speak" type="button" data-say="' + i + '" ' +
+        'aria-label="' + (i + 1) + 'ばんを よむ">🗣️</button>' +
+        '</div>';
     }).join('');
 
-    Array.prototype.forEach.call(cbox.children, function (btn) {
+    /* こたえの ボタンと、よみあげボタンは べつべつ（よみあげでは こたえない） */
+    Array.prototype.forEach.call(qsa(cbox, '.choice'), function (btn) {
       btn.addEventListener('click', function () {
         answer(parseInt(btn.getAttribute('data-i'), 10));
+      });
+    });
+    Array.prototype.forEach.call(qsa(cbox, '.choice-speak'), function (sp) {
+      sp.addEventListener('click', function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (e && e.preventDefault) e.preventDefault();
+        if (!run || !run.list) return;
+        var qq = run.list[run.i];
+        if (!qq || !qq.choices) return;
+        var idx = parseInt(sp.getAttribute('data-say'), 10);
+        Speech.say(speakable(choiceLabel(qq.choices[idx])));
       });
     });
 
@@ -1715,10 +1800,11 @@
 
     var cbox = $('choices');
     cbox.classList.add('locked');
-    Array.prototype.forEach.call(cbox.children, function (btn, i) {
-      if (i === q.ans) btn.classList.add('correct');
-      else if (i === idx) btn.classList.add('wrong');
-      else btn.classList.add('dim');
+    Array.prototype.forEach.call(qsa(cbox, '.choice'), function (btn) {
+      var i = parseInt(btn.getAttribute('data-i'), 10);
+      var cls = (i === q.ans) ? 'correct' : (i === idx ? 'wrong' : 'dim');
+      btn.classList.add(cls);
+      if (btn.parentNode && btn.parentNode.classList) btn.parentNode.classList.add(cls);
     });
 
     var fb = $('feedback');
@@ -1749,7 +1835,7 @@
       Sound.wrong();
       $('fbTitle').textContent = 'おしい！ つぎは できるよ';
       var right = q.choices[q.ans];
-      var rl = (typeof right === 'string') ? right : right.t;
+      var rl = choiceLabel(right);
       var prefix = (q.exp.indexOf(rl) >= 0) ? '' : 'こたえは「' + rl + '」。';
       $('fbExp').textContent = prefix + q.exp;
       nextBtn.style.display = 'block';
@@ -2229,7 +2315,16 @@
     else startAdventure();
   });
   nav('quizSpeak', function () { if (run && run.list) speakQuestion(run.list[run.i]); });
-  nav('mmSpeak', function () { Speech.say('この ポケモン、ほんものかな？'); });
+  nav('quizSpeakAll', speakQuestionAll);
+  nav('mmSpeak', function () { Speech.say(speakable('この ポケモン、ほんものかな？')); });
+  nav('mmSpeakAll', function () {
+    Speech.sayAll([
+      speakable('この ポケモン、ほんものかな？'),
+      'ほんものなら いちばん、マル。どこか ちがうなら にばん、バツ。'
+    ]);
+  });
+  nav('mmMaruSpeak', function () { Speech.say(speakable('マル。ほんもの！')); });
+  nav('mmBatsuSpeak', function () { Speech.say(speakable('バツ。なんか おかしい！')); });
   nav('getSpeak', function () {
     if (lastCardMon) Speech.say(lastCardMon.kana + '。' + lastCardMon.comment);
   });
@@ -2311,6 +2406,9 @@
       MM_A: MM_A,
       MM_VARIANTS: MM_VARIANTS,
       mmCandidates: mmCandidates,
+      speakable: speakable,
+      choiceSpeech: choiceSpeech,
+      speakQuestionAll: speakQuestionAll,
       mmMakeRun: mmMakeRun,
       goNext: goNext,
       balls: function () { return balls; },
