@@ -303,6 +303,8 @@ html.light .top h1{color:var(--brand)}
     <p class="hint">時間帯と間隔を選んで「通知をON」を押すだけ。勤務外・おやすみの時間には届きません（1日最大5問）</p>
     <div class="pstate off" id="pushNow">いま：通知OFF</div>
     <div class="shifts" id="shifts"></div>
+    <p class="tiny" style="margin:14px 0 0">通知するクイズ</p>
+    <div class="shifts" id="courses"></div>
     <div class="opts">
       <label class="opt">通知間隔<select id="interval"></select></label>
     </div>
@@ -405,7 +407,40 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     function b(m, label){
       return '<button type="button" class="em' + (examMode === m ? " on" : "") + '" data-em="' + m + '">' + label + '</button>';
     }
-    return '<div class="exmodes">' + b("all", "全問") + b("weak", "🔁 苦手だけ (" + weakCount() + "問)") + b("mock", "📝 本番模擬40問") + '</div>';
+    return '<div class="exmodes">' + b("all", "全問") + b("daily", "📅 今日の5問") + b("weak", "🔁 苦手だけ (" + weakCount() + "問)") + b("mock", "📝 本番模擬40問") + '</div>';
+  }
+  function daySeed(){
+    const d = new Date();
+    let s = (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) % 2147483647;
+    return s || 7;
+  }
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function seededShuffle(arr, seed){
+    const r = mulberry32(seed), a = arr.slice();
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(r() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  /* 試験の「今日の5問」: 4科目から1問ずつ＋日替わりの科目からもう1問 */
+  function examTodayIds(){
+    const seed = daySeed();
+    const pools = SUBJECTS.map(function(s, si){
+      return seededShuffle(EXAM.filter(function(q){ return q.subject === s; }), seed + (si + 1) * 1009);
+    });
+    const out = [];
+    pools.forEach(function(p){ if(p[0]) out.push(p[0].id); });
+    const extra = pools[seed % SUBJECTS.length];
+    if(extra && extra[1]) out.push(extra[1].id);
+    return out;
   }
   function pickMock(){
     const out = [];
@@ -927,6 +962,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     let qs = EXAM.slice();
     if(mode === "weak") qs = EXAM.filter(function(q){ return WEAK[q.id]; });
     else if(mode === "mock") qs = pickMock();
+    else if(mode === "daily") qs = examTodayIds().map(function(id){ return byId[id]; }).filter(Boolean);
     const subj = {}; SUBJECTS.forEach(function(x){ subj[x] = {a:0, c:0}; });
     eState = {qs:qs, i:0, score:0, answered:false, done:false, mode:mode, subj:subj};
     renderExam();
@@ -953,7 +989,8 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     if(!q){ renderExamResult(); return; }
     const n = eState.qs.length, done = eState.i;
     const badge = eState.mode === "mock" ? "📝 本番模擬40問"
-      : (eState.mode === "weak" ? "🔁 苦手だけ" : "📜 クレーン・デリック運転士（クレーン限定）");
+      : (eState.mode === "weak" ? "🔁 苦手だけ"
+      : (eState.mode === "daily" ? "📅 クレーン試験・今日の5問" : "📜 クレーン・デリック運転士（クレーン限定）"));
     view.innerHTML = examModeBar() +
       '<div class="card" id="qcard">' +
       '<div class="exprog">' +
@@ -1099,6 +1136,19 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
   }
 
   let preset = "shift1";
+  const COURSES = [
+    {k:"molding", label:"🏭 成形クイズ", sub:"5問"},
+    {k:"exam", label:"📜 クレーン試験", sub:"5問"},
+    {k:"both", label:"🔥 両方", sub:"成形＋クレーン"}
+  ];
+  let course = "molding";
+  function courseInfo(){ return COURSES.filter(function(x){ return x.k === course; })[0] || COURSES[0]; }
+  function courseLabel(){ const c = courseInfo(); return c.label + (c.sub ? "（" + c.sub + "）" : ""); }
+  /* GASの古い版でもコースが分かるよう、labelの先頭に M| / E| / B| を付ける */
+  function gasLabel(){
+    const tag = course === "exam" ? "E|" : (course === "both" ? "B|" : "M|");
+    return tag + currentLabel();
+  }
   function currentLabel(){
     if(preset === "custom") return "カスタム（" + $("sh").value + ":00〜" + $("eh").value + ":00）";
     const p = (DATA.presets || []).filter(function(x){ return x.k === preset; })[0];
@@ -1107,17 +1157,20 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
   function mark(){
     document.querySelectorAll("#shifts .shiftbtn").forEach(function(b){ b.classList.toggle("on", b.dataset.k === preset); });
   }
+  function markCourse(){
+    document.querySelectorAll("#courses .shiftbtn").forEach(function(b){ b.classList.toggle("on", b.dataset.k === course); });
+  }
   function showState(){
     const c = cfg();
     const el = $("pushNow");
     if(!c){ el.textContent = "いま：通知OFF"; el.className = "pstate off"; return; }
-    el.innerHTML = "いま：<b>通知ON</b> ／ " + c.label + " ／ " + ($("interval").options[$("interval").selectedIndex] || {}).textContent;
+    el.innerHTML = "いま：<b>通知ON</b> ／ " + courseLabel() + " ／ " + c.label + " ／ " + ($("interval").options[$("interval").selectedIndex] || {}).textContent;
     el.className = "pstate on";
   }
 
   /* 初期化：プリセット・間隔・時刻の選択肢 */
   (function(){
-    const ivSel = $("interval"), shSel = $("sh"), ehSel = $("eh"), box = $("shifts");
+    const ivSel = $("interval"), shSel = $("sh"), ehSel = $("eh"), box = $("shifts"), cbox = $("courses");
     (DATA.intervals || []).forEach(function(o){
       const op = document.createElement("option"); op.value = o.v; op.textContent = o.label; ivSel.appendChild(op);
     });
@@ -1135,11 +1188,19 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
       box.appendChild(b);
     });
     [shSel, ehSel].forEach(function(sel){ sel.onchange = function(){ preset = "custom"; mark(); }; });
+    COURSES.forEach(function(x){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "shiftbtn"; b.dataset.k = x.k;
+      b.innerHTML = x.label + "<small>" + x.sub + "</small>";
+      b.onclick = function(){ course = x.k; markCourse(); };
+      cbox.appendChild(b);
+    });
     const c = cfg();
     preset = (c && c.preset) || "shift1";
+    course = (c && c.course) || "molding";
     shSel.value = String(c ? c.sh : 8); ehSel.value = String(c ? c.eh : 17);
     ivSel.value = String(c ? c.iv : 0);
-    mark();
+    mark(); markCourse();
     showState();
   })();
 
@@ -1159,13 +1220,13 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
           const j = sub.toJSON();
           const payload = {
             action: "subscribe", endpoint: j.endpoint, keys: j.keys,
-            intervalMin: iv, sh: sh, eh: eh, label: currentLabel(), ua: navigator.userAgent
+            intervalMin: iv, sh: sh, eh: eh, course: course, label: gasLabel(), ua: navigator.userAgent
           };
           return api("action=subscribe&data=" + encodeURIComponent(enc64(payload))).then(function(res){
             if(!res || !res.ok){ msg((res && res.message) || "登録できませんでした", false); return; }
-            saveCfg({ iv: iv, sh: sh, eh: eh, preset: preset, label: currentLabel(), id: res.id });
+            saveCfg({ iv: iv, sh: sh, eh: eh, preset: preset, course: course, label: currentLabel(), id: res.id });
             showState();
-            msg("通知をONにしました！" + currentLabel() + "にお届けします", true);
+            msg("通知をONにしました！" + courseLabel() + "、" + currentLabel() + "にお届けします", true);
           });
         });
       });
@@ -1175,9 +1236,14 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
   };
 
   $("btn-test").onclick = function(){
+    const info = course === "exam"
+      ? {title:"📜 クレーン試験（テスト）", body:"クレーンの知識・原動機・力学・法令から、毎日5問届くよ。"}
+      : (course === "both"
+      ? {title:"🧠📜 クイズ（テスト）", body:"成形クイズとクレーン試験が、交代で毎日届くよ。"}
+      : {title:"🧠 成形知識クイズ（テスト）", body:"こんなふうに1問ずつ届くよ。「目指せ！不良デストロイヤー！」"});
     ensureSW().then(function(r){
-      return r.showNotification("🧠 成形知識クイズ（テスト）", {
-        body: "こんなふうに1問ずつ届くよ。「目指せ！不良デストロイヤー！」",
+      return r.showNotification(info.title, {
+        body: info.body,
         icon: "icon-192.png?v=2", badge: "icon-192.png?v=2", tag: "mq-test", data: { url: "./" }
       });
     }).then(function(){ msg("テスト通知を送りました（数秒待ってね）", true); })
@@ -1309,6 +1375,14 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
     const p = new URLSearchParams(location.search).get("p");
     if(p && byId[p]){
       try { history.replaceState(null, "", location.pathname); } catch(e){}
+      const q = byId[p];
+      if(q.course === "exam"){
+        tMode = "exam"; setTab("exam");
+        const subj = {}; SUBJECTS.forEach(function(x){ subj[x] = {a:0, c:0}; });
+        eState = {qs:[q], i:0, score:0, answered:false, done:false, mode:"all", subj:subj};
+        renderExam();
+        return;
+      }
       const ids = todayIds();
       const idx = ids.indexOf(p);
       if(idx >= 0 && !(S.today && S.today.date === todayIdString() && S.today.done)){

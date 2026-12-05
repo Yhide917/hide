@@ -79,6 +79,35 @@ function todayIds(qs, p) {
   return out;
 }
 
+/* ---- クレーン試験の「今日の5問」: 4科目から1問ずつ＋日替わりでもう1問 ---- */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(arr, seed) {
+  const r = mulberry32(seed), a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function examTodayIds(qs, p) {
+  const subjects = ["クレーンの知識", "原動機及び電気", "クレーンに関する力学", "関係法令"];
+  let seed = (p.y * 10000 + p.m * 100 + p.d) % 2147483647;
+  if (!seed) seed = 7;
+  const pools = subjects.map((s, si) => seededShuffle(qs.filter((q) => q.subject === s), seed + (si + 1) * 1009));
+  const out = [];
+  pools.forEach((pool) => { if (pool[0]) out.push(pool[0].id); });
+  const extra = pools[seed % subjects.length];
+  if (extra && extra[1]) out.push(extra[1].id);
+  return out;
+}
+
 function plain(s) {
   return String(s || "")
     .replace(/<rt>[^<]*<\/rt>/g, "")
@@ -87,17 +116,47 @@ function plain(s) {
     .replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 }
 
-// 通知は通常コース（成形＋工場クレーン）だけ。試験向けコースは混ぜない
-const quiz = JSON.parse(fs.readFileSync(new URL("../quiz.json", import.meta.url), "utf8"))
-  .filter((q) => q.course !== "exam");
-const byId = {};
-quiz.forEach((q) => { byId[q.id] = q; });
+// 成形コース（通常120問）とクレーン試験コース（136問）を分けて読み込む
+const allQuiz = JSON.parse(fs.readFileSync(new URL("../quiz.json", import.meta.url), "utf8"));
+const molding = allQuiz.filter((q) => q.course !== "exam");
+const exam = allQuiz.filter((q) => q.course === "exam");
+const moldingById = {};
+const examById = {};
+molding.forEach((q) => { moldingById[q.id] = q; });
+exam.forEach((q) => { examById[q.id] = q; });
 
 const now = Date.now();
 const p = jstParts(now);
 const day = dayKey(p);
 const hour = p.h;
-const ids = todayIds(quiz, p);
+const moldingIds = todayIds(molding, p);
+const examIds = examTodayIds(exam, p);
+
+/* 購読者のコース: 新しい記録は c、古いGASは label(lb) の先頭 M|/E|/B| で判定。未設定は成形。 */
+function courseOf(s) {
+  const c = String(s.c || s.course || "").toLowerCase();
+  if (c === "exam" || c === "molding" || c === "both") return c;
+  const lb = String(s.lb || "");
+  if (lb.startsWith("E|")) return "exam";
+  if (lb.startsWith("B|")) return "both";
+  return "molding";
+}
+
+function pickFor(course, n) {
+  if (course === "exam") {
+    const qid = examIds[n % examIds.length];
+    return { q: examById[qid], kind: "exam" };
+  }
+  if (course === "both") {
+    const kind = n % 2 === 0 ? "molding" : "exam";
+    const ids = kind === "exam" ? examIds : moldingIds;
+    const map = kind === "exam" ? examById : moldingById;
+    const qid = ids[Math.floor(n / 2) % ids.length];
+    return { q: map[qid], kind: kind };
+  }
+  const qid = moldingIds[n % moldingIds.length];
+  return { q: moldingById[qid], kind: "molding" };
+}
 
 const list = await api({ action: "list", token: TOKEN });
 if (!list || !list.ok) {
@@ -105,7 +164,9 @@ if (!list || !list.ok) {
   process.exit(1);
 }
 const subs = list.subs || [];
-console.log("subs:", subs.length, "day:", day, "hour(JST):", hour, "today:", ids.join(","));
+console.log("subs:", subs.length, "day:", day, "hour(JST):", hour);
+console.log("today molding:", moldingIds.join(","));
+console.log("today exam:", examIds.join(","));
 if (!subs.length) process.exit(0);
 
 const updates = [];
@@ -123,16 +184,20 @@ for (const s of subs) {
   if (!iv) iv = Math.max(20, Math.round(spanHours(s.sh, s.eh) * 60 / MAX_PER_DAY));
   if (last && now - last < iv * 60000) { skipped++; continue; }
 
-  const qid = ids[n % ids.length];
-  const q = byId[qid];
+  const course = courseOf(s);
+  const picked = pickFor(course, n);
+  const q = picked.q;
   if (!q) { skipped++; continue; }
   const text = plain(q.q);
   const body = (text.length > 90 ? text.slice(0, 90) + "…" : text) + "\n▶ タップして答え合わせ";
+  const title = picked.kind === "exam"
+    ? "📜 クレーン試験・今日の5問（" + (n + 1) + "/5）"
+    : "🧠 今日の成形クイズ（" + (n + 1) + "/5）";
   const payload = JSON.stringify({
-    title: "🧠 今日の成形クイズ（" + (n + 1) + "/5）",
+    title: title,
     body: body,
-    url: APP_URL + "?p=" + encodeURIComponent(qid),
-    tag: "molding-quiz-" + qid
+    url: APP_URL + "?p=" + encodeURIComponent(q.id),
+    tag: (picked.kind === "exam" ? "crane-quiz-" : "molding-quiz-") + q.id
   });
 
   try {
