@@ -574,7 +574,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
   }
   function renderTodayResult(){
     const n = tState.qs.length, sc = tState.score;
-    view.innerHTML = examStatsHTML() +
+    view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
       '<p>今日の5問はここまで！' + (sc === n ? "全問正解🎉" : "間違えた問題はステージで復習できるよ") + '</p></div>' +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
@@ -866,7 +866,7 @@ const DATA = {"questions":[{"id":"purge-01","category":"purge","difficulty":"基
   function renderExamResult(){
     const n = eState.qs.length, sc = eState.score;
     eState.done = true;
-    view.innerHTML =
+    view.innerHTML = examStatsHTML() +
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
       '<p>クレーン・デリック運転士（クレーン限定）はここまで！' + (sc === n ? "全問正解🎉" : "間違えた問題はもう一周で復習できるよ") + '</p></div>' +
       '<button class="btn" id="exam-again">もう一周する</button>' +
