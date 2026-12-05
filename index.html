@@ -437,7 +437,7 @@ html.light .top h1{color:var(--brand)}
     <button class="btn" id="gPull">1枚でガチャを回す</button>
     <div class="gMsg" id="gMsg">今日の5問やステージ撃破でチケットがたまるよ！</div>
     <div class="dex-head">🃏 奥義カード図鑑 <span id="gDexCount"></span></div>
-    <div class="dex-grid" id="gDex"></div>
+    <div class="dex-grid" id="gDexGrid"></div>
   </div>
 </div>
 <div class="title-modal" id="titleModal" hidden>
@@ -1715,7 +1715,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       '<div class="bo">バトル攻撃 +' + c.b + '</div></div>';
   }
   function renderDex(){
-    const el = document.getElementById("gDex"); if(!el) return;
+    const el = document.getElementById("gDexGrid"); if(!el) return;
     let html = "";
     CARDS.forEach(function(c){
       const got = !!G.owned[c.id];
