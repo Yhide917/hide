@@ -1589,8 +1589,11 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       b.onclick = function(){
         const id = b.dataset.use;
         if(itemCount(id) <= 0) return;
+        /* すべてのアイテムは、まず確認してから使う */
         if(id === "n15"){
-          if(!confirm("本当に『ロットアウト』を使ってこの段階を強制突破しますか？")) return;
+          if(!confirm("『ロットアウト』を使用しますか？\nこのステージを強制突破できます！")) return;
+          if(!confirm("本当に使用しますか？\nクイズせずに突破しますよ？")) return;
+          if(!confirm("マジで？")) return;
           G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
           sState.dmg = sState.maxHp; sState.forced = true;
           showKO("💥 ロットアウト発動！強制突破！！", 5000);
@@ -1599,6 +1602,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
         }
         if(id === "i01"){
           if(sState.dmg >= sState.maxHp) return;
+          if(!confirm("『パージ弾』を使用しますか？\n敵に30ダメージを与えます。（残り" + itemCount(id) + "個）")) return;
           G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
           sState.dmg = Math.min(sState.maxHp, sState.dmg + 30);
           const hp2 = Math.max(0, sState.maxHp - sState.dmg);
@@ -1614,6 +1618,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
           return;
         }
         if(id === "i02"){
+          if(!confirm("『型締ブースト』を使用しますか？\n次の正解ダメージが+15されます。（残り" + itemCount(id) + "個）")) return;
           G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
           sState.boost = (sState.boost || 0) + 15;
           enemySay("型締ブースト…だが、まだだ！");
@@ -1623,6 +1628,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
         }
         if(id === "i03"){
           if(sState.usedHint) return;
+          if(!confirm("『万能ヒント』を使用しますか？\nこの問題のヒント（NG例）を開きます。（残り" + itemCount(id) + "個）")) return;
           G.owned[id] = itemCount(id) - 1; saveG(); renderGachaUI();
           sState.usedHint = true;
           b.querySelector("b").textContent = "残り" + itemCount(id) + "個";
@@ -2585,6 +2591,13 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   document.getElementById("termSearch").addEventListener("input", renderTermList);
   (function(){ const c = document.getElementById("termCount"); if(c) c.textContent = TERM_LIST.length + "語"; })();
 
+  /* DEV HOOK */
+  window.__test = {
+    ko: function(t){ showKO(t || "💥 撃破！討伐完了！！", 5000); },
+    tickets: function(n){ G.tickets = n; saveG(); renderGachaUI(); },
+    items: function(n){ G.owned.n15 = n; G.owned.i01 = n; G.owned.i02 = n; G.owned.i03 = n; saveG(); renderGachaUI(); if(typeof sState !== "undefined" && sState) renderStage(); },
+    levelUp: function(n){ S.xp = n; save(); renderHero(); }
+  };
   /* ---------- 起動 ---------- */
   document.getElementById("soundToggle").onclick = function(){
     soundOn = !soundOn;
