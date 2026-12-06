@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -198,7 +198,7 @@
     <section class="screen" id="screen-battlepick">
       <div class="mm-top">
         <button class="chip-btn" id="bpBack" type="button">← もどる</button>
-        <h2 class="bp-title">⚔️ じゃんけん バトル</h2>
+        <h2 class="bp-title">⚔️ ポケモン バトル</h2>
       </div>
       <div class="bp-lead-wrap">
         <p class="bp-lead" id="bpLead">いっしょに たたかう ポケモンは<br>だれにする？</p>
@@ -212,7 +212,7 @@
     <section class="screen" id="screen-battle">
       <div class="bt-top">
         <button class="chip-btn" id="btQuit" type="button">← やめる</button>
-        <div class="bt-title">⚔️ じゃんけん バトル</div>
+        <div class="bt-title" id="btTitle">⚔️ じゃんけん バトル</div>
         <button class="speak-btn" id="btSpeak" type="button">🗣️ よむ</button>
       </div>
       <div class="bt-field" id="btField">
@@ -273,6 +273,14 @@
             <span class="bt-lbl">パー</span>
           </button>
         </div>
+        <!-- ➕ たしざん バトル：もんだい＋3たく -->
+        <div class="bt-math" id="btMath" hidden>
+          <div class="bt-qrow">
+            <div class="bt-q" id="btQ">3 ＋ 4 ＝ ？</div>
+            <button class="speak-mini bt-qspk" id="btQSpeak" type="button" aria-label="もんだいを よむ">🗣️</button>
+          </div>
+          <div class="bt-choices" id="btChoices"></div>
+        </div>
       </div>
       <div class="bt-over" id="btOver" hidden>
         <div class="bt-row" id="btRowCatch">
@@ -304,7 +312,7 @@
       <div class="result-actions">
         <button class="big-btn play" id="brAgain" type="button">
           <span class="big-emoji">⚔️</span>
-          <span class="t">もういっかい バトル！<small>つぎの あいてと じゃんけん！</small></span>
+          <span class="t">もういっかい バトル！<small id="brAgainSub">つぎの あいてと じゃんけん！</small></span>
         </button>
         <button class="small-btn" id="brChange" type="button">🔄 ポケモンを かえる</button>
         <button class="small-btn" id="brHome" type="button">🏠 おうちへ もどる</button>
@@ -379,8 +387,11 @@
         <g clip-path="url(#sballClip)">
           <path d="M-2 50 A52 52 0 0 1 102 50 Z" fill="#2b7fe0"/>
           <path d="M-2 50 A52 52 0 0 0 102 50 Z" fill="#ffffff"/>
-          <path d="M-2 34 A52 52 0 0 1 102 34 L102 40 L-2 40 Z" fill="#e33b3b"/>
-          <path d="M-2 46 A52 52 0 0 1 102 46 L102 51 L-2 51 Z" fill="#e33b3b"/>
+          <!-- あおい はんぶんの 左右に、外から なかへ むかう 赤い ライン 2本ずつ（まんなかは あおいまま） -->
+          <path d="M6 18 L30 42 L24 48 L0 24 Z" fill="#e33b3b"/>
+          <path d="M18 9 L42 33 L36 39 L12 15 Z" fill="#e33b3b"/>
+          <path d="M94 18 L70 42 L76 48 L100 24 Z" fill="#e33b3b"/>
+          <path d="M82 9 L58 33 L64 39 L88 15 Z" fill="#e33b3b"/>
           <rect x="-2" y="45" width="104" height="10" fill="#2b2b2b"/>
         </g>
         <circle cx="50" cy="50" r="45" fill="none" stroke="#2b2b2b" stroke-width="5"/>
@@ -490,6 +501,26 @@
   </div>
 </div>
 
+<!-- ⚔️ どっちの バトル？ -->
+<div class="bmode" id="battleMode" hidden>
+  <div class="bmode-card" role="dialog" aria-modal="true" aria-labelledby="bmodeTitle">
+    <h3 id="bmodeTitle">どっちの バトルにする？</h3>
+    <p class="bmode-lead">えらんでね</p>
+    <div class="bmode-opts">
+      <button class="bmode-btn rps" id="bpModeRps" type="button">
+        <span class="bmode-ico" aria-hidden="true">✊</span>
+        <span class="bmode-t">じゃんけん バトル<small>グー・チョキ・パーで たたかう</small></span>
+      </button>
+      <button class="bmode-btn math" id="bpModeMath" type="button">
+        <span class="bmode-ico" aria-hidden="true">➕</span>
+        <span class="bmode-t">たしざん バトル<small>こたえを えらんで こうげき！</small></span>
+      </button>
+    </div>
+    <button class="speak-btn bmode-speak" id="bpModeSpeak" type="button">🗣️ よむ</button>
+    <button class="chip-btn bmode-close" id="bpModeClose" type="button">やめる ✕</button>
+  </div>
+</div>
+
 <!-- ⏰ あそべる じかん（おうちの ひと用） -->
 <div class="time-sheet" id="timeSheet" hidden>
   <div class="time-card">
@@ -526,6 +557,6 @@
   </div>
 </div>
 
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
