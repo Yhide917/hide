@@ -959,9 +959,8 @@ body.has-nextbar .wrap{padding-bottom:104px}
 .gacha-rates .gr-note{margin:6px 0 0;font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.5}
 .gacha-rates .r1 i{background:#8aa3b8}.gacha-rates .r2 i{background:#3f8fe0}
 .gacha-rates .r3 i{background:#a855f7}.gacha-rates .r4 i{background:#f0a33c}
-.hfig{margin:9px 0 10px;background:var(--secbg);border:1px solid var(--line);border-radius:14px;padding:8px 8px 6px}
-.hfig svg{display:block;width:100%;max-width:340px;height:auto;margin:0 auto}
-.hfig figcaption{font-size:10.5px;color:var(--muted);font-weight:800;text-align:center;margin-top:2px}
+.hphoto{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 4px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--brand);font-size:12px;font-weight:900;text-decoration:none}
+.hphoto:active{transform:scale(.99)}
 .hnums{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
 .hnum{font-size:11.5px;font-weight:900;background:var(--soft);color:var(--brand);border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap}
 .hnum-lab{font-size:10.5px;font-weight:900;color:var(--muted);margin:0 0 2px}
@@ -3506,112 +3505,33 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     meter:  ["背圧 +2〜5MPa", "スクリュー回転 -10〜20%", "計量時間 +1〜2秒", "ホッパーのブリッジ確認"],
     void:   ["保圧 +5〜10MPa", "保圧時間 +1〜3秒", "冷却時間 +2〜5秒（肉厚部）", "背圧 +2〜5MPa"]
   };
-  function helpFig(id){
-    const A = "#e05252", B = "#2f7fd0", G = "#2f9e6f", K = "currentColor";
-    const T = function(x,y,t,size,anchor,fill){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||9)+'" font-weight="800" text-anchor="'+(anchor||"middle")+'" fill="'+(fill||K)+'">'+t+'</text>'; };
-    const svg = function(inner){ return '<svg viewBox="0 0 320 128" role="img" aria-label="図解">'+inner+'</svg>'; };
-    const moldTop = '<rect x="30" y="18" width="260" height="26" rx="6" fill="none" stroke="'+K+'" stroke-width="1.6" opacity=".55"/>';
-    const moldBot = '<rect x="30" y="84" width="260" height="26" rx="6" fill="none" stroke="'+K+'" stroke-width="1.6" opacity=".55"/>';
-    const part = '<rect x="70" y="50" width="180" height="28" rx="7" fill="none" stroke="'+B+'" stroke-width="1.8"/>';
-    switch(id){
-      case "short": return svg(moldTop+moldBot+
-        '<path d="M70 56 h180 v6 h-150 v10 h-30 z" fill="'+B+'" opacity=".25"/>'+
-        '<path d="M215 64 h35" stroke="'+A+'" stroke-width="2" stroke-dasharray="5 4"/>'+
-        '<path d="M250 64 l-7 -4 v8 z" fill="'+A+'"/>'+
-        T(160,112,"末端まで回りきらず、先端が欠ける",9)+T(246,52,"欠け",9,"middle",A));
-      case "burr": return svg(moldTop+moldBot+part+
-        '<path d="M30 74 q18 12 32 0" fill="'+A+'" opacity=".55"/>'+
-        '<path d="M250 74 q18 12 32 0" fill="'+A+'" opacity=".55"/>'+
-        '<path d="M158 20 v-10 M158 10 l-5 7 M158 10 l5 7" stroke="'+B+'" stroke-width="2"/>'+
-        T(160,112,"合わせ目から樹脂がはみ出す",9)+T(276,60,"バリ",9,"middle",A)+T(120,12,"型締力",9));
-      case "sink": return svg(moldTop+moldBot+
-        '<path d="M70 56 h40 q12 16 24 0 h116 v22 h-180 z" fill="'+B+'" opacity=".22"/>'+
-        '<path d="M110 56 q12 16 24 0" fill="none" stroke="'+A+'" stroke-width="2.2"/>'+
-        '<path d="M122 96 v-16 M122 80 l-5 7 M122 80 l5 7" stroke="'+G+'" stroke-width="2"/>'+
-        T(160,116,"肉厚部が冷えてへこむ",9)+T(122,112,"保圧で押す",8,"middle",G));
-      case "weld": return svg(moldTop+moldBot+part+
-        '<path d="M70 60 h60" stroke="'+B+'" stroke-width="2.4"/><path d="M190 60 h60" stroke="'+B+'" stroke-width="2.4"/>'+
-        '<path d="M70 70 h60" stroke="'+B+'" stroke-width="2.4"/><path d="M190 70 h60" stroke="'+B+'" stroke-width="2.4"/>'+
-        '<path d="M160 48 v34" stroke="'+A+'" stroke-width="2" stroke-dasharray="4 3"/>'+
-        T(160,112,"2方向の流れが合流して線が残る",9)+T(160,40,"ウェルド",9,"middle",A));
-      case "burn": return svg(moldTop+moldBot+part+
-        '<circle cx="232" cy="58" r="7" fill="'+A+'" opacity=".75"/>'+
-        '<path d="M232 46 q-6 -10 2 -16 q2 8 8 8 q-2 6 -10 8" fill="'+K+'" opacity=".35"/>'+
-        '<path d="M262 52 v-12 M262 40 l-4 6 M262 40 l4 6" stroke="'+G+'" stroke-width="2"/>'+
-        T(160,112,"ガスが逃げずに焦げる（ベント詰まり）",9)+T(232,90,"黒ずみ",8,"middle",A));
-      case "silver": return svg(moldTop+moldBot+part+
-        '<path d="M90 54 q20 18 2 22 M110 54 q20 18 2 22 M130 54 q20 18 2 22" fill="none" stroke="'+A+'" stroke-width="1.6"/>'+
-        '<path d="M228 40 q8 10 0 16 q-8 -6 0 -16" fill="'+B+'" opacity=".55"/>'+
-        T(160,112,"水分・分解ガスで銀色の筋",9)+T(228,70,"水分",8,"middle",B));
-      case "flow": return svg(moldTop+moldBot+part+
-        '<path d="M80 64 q18 -8 36 0 t36 0 t36 0 t36 0" fill="none" stroke="'+A+'" stroke-width="1.8"/>'+
-        '<path d="M80 72 q18 -8 36 0 t36 0 t36 0 t36 0" fill="none" stroke="'+A+'" stroke-width="1.2" opacity=".6"/>'+
-        T(160,112,"流れの跡が波紋状に残る",9));
-      case "jet": return svg(moldTop+moldBot+part+
-        '<path d="M250 64 q-30 -18 -60 4 q-12 8 -24 0" fill="none" stroke="'+A+'" stroke-width="2.2"/>'+
-        '<path d="M250 64 q-20 8 -44 2" fill="none" stroke="'+A+'" stroke-width="1.6" opacity=".7"/>'+
-        T(160,112,"ゲートから勢いよく飛び出してミミズ腫れ",9)+T(278,50,"ゲート",8));
-      case "string": return svg(moldTop+moldBot+part+
-        '<path d="M160 18 v-10" stroke="'+B+'" stroke-width="6" opacity=".3"/>'+
-        '<path d="M160 8 q4 14 -2 24 q-6 10 2 20" fill="none" stroke="'+A+'" stroke-width="1.8"/>'+
-        T(160,112,"ノズルから糸を引いて切れない",9)+T(196,20,"ノズル",8));
-      case "release": return svg(moldTop+moldBot+
-        '<path d="M92 44 h136 v40 h-136 z" fill="'+B+'" opacity=".2"/>'+
-        '<path d="M120 92 v14 M120 106 l-5 -7 M120 106 l5 -7" stroke="'+A+'" stroke-width="2"/>'+
-        '<path d="M200 92 v14 M200 106 l-5 -7 M200 106 l5 -7" stroke="'+A+'" stroke-width="2"/>'+
-        T(160,120,"製品が金型に残って抜けない",9)+T(160,36,"引き離し",8,"middle",A));
-      case "warp": return svg(moldTop+moldBot+
-        '<path d="M80 64 q50 -14 100 0 t60 -2" fill="none" stroke="'+A+'" stroke-width="2.6"/>'+
-        '<path d="M80 76 h180" stroke="'+K+'" stroke-width="1" stroke-dasharray="4 4" opacity=".5"/>'+
-        T(160,112,"冷えムラで反る・ねじれる",9)+T(250,52,"反り",8,"middle",A));
-      case "black": return svg(moldTop+moldBot+part+
-        '<circle cx="120" cy="62" r="3.2" fill="'+K+'"/><circle cx="152" cy="70" r="2.4" fill="'+K+'"/>'+
-        '<circle cx="196" cy="60" r="2.8" fill="'+K+'"/><circle cx="214" cy="72" r="2" fill="'+K+'"/>'+
-        '<circle cx="172" cy="58" r="1.8" fill="'+K+'"/>'+
-        T(160,112,"炭化物・異物が混ざる",9));
-      case "blister": return svg(moldTop+moldBot+
-        '<path d="M80 56 h180 v22 h-180 z" fill="'+B+'" opacity=".18"/>'+
-        '<path d="M140 56 q10 -14 20 0" fill="'+B+'" opacity=".35" stroke="'+A+'" stroke-width="2"/>'+
-        '<path d="M200 56 q10 -12 20 0" fill="'+B+'" opacity=".35" stroke="'+A+'" stroke-width="2"/>'+
-        T(160,112,"水分・ガスで表面がふくれる",9));
-      case "peel": return svg(moldTop+moldBot+
-        '<path d="M86 56 h150 v22 h-150 z" fill="'+B+'" opacity=".18"/>'+
-        '<path d="M150 56 q20 -10 36 2 q-14 10 -36 4" fill="'+A+'" opacity=".4" stroke="'+A+'" stroke-width="1.6"/>'+
-        T(160,112,"表面層がめくれて剥がれる",9));
-      case "runner": return svg(moldTop+moldBot+
-        '<path d="M160 20 v20 q0 6 -6 8 l-22 6" fill="none" stroke="'+K+'" stroke-width="2" opacity=".6"/>'+
-        part+
-        '<path d="M132 54 q6 10 -2 16 q-10 -4 -6 -14" fill="'+A+'" opacity=".5"/>'+
-        T(160,112,"ランナーが金型側に残る",9));
-      case "chuck": return svg(moldTop+moldBot+part+
-        '<path d="M236 42 v20 M236 62 l-10 8 M236 62 l10 8" stroke="'+A+'" stroke-width="2.4"/>'+
-        '<rect x="238" y="70" width="18" height="12" rx="3" fill="none" stroke="'+K+'" stroke-width="1.4" opacity=".6"/>'+
-        '<path d="M256 76 h12" stroke="'+G+'" stroke-width="1.6" stroke-dasharray="3 2"/>'+
-        T(160,112,"チャックがつかみ損ねて取り出せない",9));
-      case "drool": return svg(moldTop+moldBot+part+
-        '<rect x="150" y="10" width="20" height="16" rx="4" fill="none" stroke="'+K+'" stroke-width="1.5" opacity=".7"/>'+
-        '<path d="M160 26 q3 12 -2 20 q-4 8 2 12" fill="none" stroke="'+A+'" stroke-width="2"/>'+
-        '<circle cx="160" cy="88" r="3" fill="'+A+'" opacity=".6"/>'+
-        T(160,116,"ノズルから樹脂が垂れる",9)+T(196,16,"ノズル",8));
-      case "void": return svg(moldTop+moldBot+
-        '<rect x="86" y="50" width="148" height="28" rx="7" fill="'+B+'" opacity=".18" stroke="'+B+'" stroke-width="1.6"/>'+
-        '<ellipse cx="160" cy="64" rx="16" ry="9" fill="none" stroke="'+A+'" stroke-width="2.2" stroke-dasharray="4 3"/>'+
-        '<path d="M160 50 v-8" stroke="'+K+'" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>'+
-        T(160,112,"表面は膨らまず、内部に空洞（フクレとは別）",9)+T(160,42,"表面フラット",8,"middle",K));
-      case "meter": return svg(
-        '<rect x="40" y="50" width="240" height="30" rx="10" fill="none" stroke="'+K+'" stroke-width="1.6" opacity=".55"/>'+
-        '<path d="M60 65 h70 M140 65 h60 M210 65 h50" stroke="'+B+'" stroke-width="4" stroke-linecap="round"/>'+
-        '<path d="M96 44 v42" stroke="'+A+'" stroke-width="1.6" stroke-dasharray="4 3"/>'+
-        '<path d="M96 44 l-5 7 M96 44 l5 7 M96 86 l-5 -7 M96 86 l5 -7" stroke="'+A+'" stroke-width="1.4"/>'+
-        T(160,112,"計量位置が毎回ばらつく（クッション不安定）",9));
-      default: return "";
-    }
-  }
+  /* v34: 不良ヘルプの実物写真（Google画像検索）リンク */
+  const HELP_PHOTO = {
+    short:  "射出成形 ショート 未充填",
+    burr:   "射出成形 バリ",
+    sink:   "射出成形 ヒケ シンクマーク",
+    weld:   "射出成形 ウェルドライン",
+    burn:   "射出成形 焼け ガス焼け",
+    silver: "射出成形 シルバーストリーク 銀条",
+    flow:   "射出成形 フローマーク",
+    jet:    "射出成形 ジェッティング",
+    string: "射出成形 糸引き ドローリング",
+    release:"射出成形 離型不良 白化",
+    warp:   "射出成形 反り 変形",
+    black:  "射出成形 黒点 異物",
+    blister:"射出成形 フクレ ブリスター",
+    peel:   "射出成形 メクレ 表層剥離",
+    runner: "射出成形 ランナー取られ",
+    chuck:  "射出成形 取り出しロボット チャックミス",
+    drool:  "射出成形 ノズル タレ ドローリング",
+    meter:  "射出成形 計量 ばらつき",
+    void:   "射出成形 ボイド 内部空洞"
+  };
   function helpCardHTML(h){
     function li(list){ return list.map(function(t){ return '<li>' + t + '</li>'; }).join(""); }
     return '<div class="hcard" data-tag="' + h.id + '" data-txt="' + (h.name + " " + h.official + " " + h.kw).replace(/"/g, "") + '">' +
       '<div class="hh"><span class="he">' + h.e + '</span><div><div class="hn">' + h.name + '</div><div class="ho">' + h.official + '</div></div></div>' +
-      (helpFig(h.id) ? '<figure class="hfig">' + helpFig(h.id) + '<figcaption>図解：' + h.name + 'のイメージ</figcaption></figure>' : '') +
+      '<a class="hphoto" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(HELP_PHOTO[h.id] || ('射出成形 ' + h.name.replace(/<[^>]+>/g, ''))) + '" target="_blank" rel="noopener noreferrer">🔍 Googleで実物写真を見る</a>' +
       (HELP_NUMS[h.id] ? '<p class="hnum-lab">調整量の数値目安（1条件ずつ動かす）</p><div class="hnums">' + HELP_NUMS[h.id].map(function(x){ return '<span class="hnum">' + x + '</span>'; }).join("") + '</div>' : '') +
       '<div class="hsec h1"><h4>① まず確認すること</h4><ul>' + li(h.check) + '</ul></div>' +
       '<div class="hsec h2"><h4>② 調整の目安（よく見直す条件）</h4><ul>' + li(h.adj) + '</ul></div>' +
