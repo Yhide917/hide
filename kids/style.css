@@ -743,12 +743,14 @@ main{flex:1;display:flex;flex-direction:column}
 
 /* あいての あたまの うえの ふきだし（ピンチヒント） */
 .bt-think{
-  position:absolute;right:5%;top:2%;z-index:5;display:flex;align-items:center;
-  pointer-events:none;filter:drop-shadow(0 3px 4px #00000022);
+  position:absolute;right:5%;top:5%;z-index:5;display:flex;align-items:center;gap:1px;
+  padding:2px 12px 2px 6px;border-radius:999px;background:#ffffffee;border:3px solid #fff;
+  box-shadow:0 4px 0 #bfe0f4,0 7px 14px #2b6f9e2e;
+  pointer-events:none;
 }
 .bt-think[hidden]{display:none}
-.bt-think .bub{font-size:34px;line-height:1}
-.bt-think .hand{font-size:42px;line-height:1;margin-left:-7px;margin-top:-10px}
+.bt-think .bub{font-size:30px;line-height:1}
+.bt-think .hand{font-size:40px;line-height:1;margin-top:-6px}
 .bt-think.go{animation:bt-think-float 2.4s ease-in-out infinite}
 @keyframes bt-think-float{
   0%,100%{transform:translateY(0) rotate(-3deg)}
