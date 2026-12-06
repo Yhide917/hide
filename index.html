@@ -1078,7 +1078,7 @@ body.has-nextbar .wrap{padding-bottom:104px}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v36</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v37</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="nextbar" id="nextBar" hidden><button class="btn" id="nextBtn" type="button">次の問題へ</button></div>
@@ -3587,7 +3587,6 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     HELP.forEach(function(h){ chips += '<button class="hchip" data-f="' + h.id + '">' + h.name + '</button>'; });
     view.innerHTML = '<div class="card hhead"><h2 style="margin:0 0 4px;font-size:17px">🆘 不良ヘルプ</h2>' +
       '<p style="margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700">症状をタップ。まず確認 → 調整の目安 → 逆効果の順に見られるよ</p>' +
-      '<p style="margin:0 0 8px;font-size:11.5px;color:var(--muted);font-weight:800;line-height:1.6">🎮 ステージの決まり：<b>クリア</b>＝5問完走＋正答率90%以上／<b>撃破</b>＝敵HPを0（途中でもOK）</p>' +
       '<input type="search" id="hSearch" placeholder="症状や条件で検索（例：ヒケ、保圧）" autocomplete="off">' +
       '<div class="hchips" id="hChips">' + chips + '</div></div>' +
       '<details class="card hbasic" id="hbasic">' +
