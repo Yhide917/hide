@@ -1,10 +1,15 @@
 /* 成形知識クイズ PWA Service Worker
  *  - アプリ画面をキャッシュしてオフラインでも開ける
  *  - Web Push を受けてポップアップ通知を出す
+ *  - v27: 通知を受け取った時点で「今日届いた問題（qid）」を記録する
+ *        → アプリ側は「通知が届いた分だけ1問ずつ」解放する
  *  - 画面本体は常にネットワークから取り直す（古い画面を掴んだままにしない）
  */
-const CACHE = "molding-quiz-v26";
+const CACHE = "molding-quiz-v27";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=2", "./icon-512.png?v=2", "./apple-touch-icon.png?v=2"];
+
+/* 通知の受信記録（アプリと同じオリジンの CacheStorage。消さない） */
+const PUSH_STATE_CACHE = "mq-push-state";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -15,7 +20,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== PUSH_STATE_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -44,6 +49,8 @@ self.addEventListener("fetch", (e) => {
 
   /* 設定・データ系（sw.js / manifest / quiz.json など）は network-first */
   if (url.pathname.endsWith("/sw.js") || /\.(?:json|webmanifest)$/.test(url.pathname)) {
+    /* 通知の受信記録はキャッシュ経由で読むので、fetchでは触らない */
+    if (url.pathname.endsWith("/push-state.json")) return;
     e.respondWith(
       fetch(req, { cache: "no-store" })
         .then((res) => {
@@ -69,6 +76,71 @@ self.addEventListener("fetch", (e) => {
   );
 });
 
+/* ---------- v27: 今日届いた通知の記録 ---------- */
+function pushStateUrl() {
+  try {
+    return new URL("./push-state.json", self.location.href).href;
+  } catch (e) {
+    return "./push-state.json";
+  }
+}
+/* アプリの「今日の5問」と同じ日付キー（例: 2026-12-6） */
+function mqDay() {
+  const d = new Date();
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+function emptyState() {
+  return { day: mqDay(), count: 0, qids: [] };
+}
+async function readState() {
+  try {
+    const c = await caches.open(PUSH_STATE_CACHE);
+    const res = await c.match(pushStateUrl());
+    if (!res) return null;
+    const o = await res.json();
+    if (!o || typeof o !== "object") return null;
+    return {
+      day: String(o.day || ""),
+      count: Number(o.count) || 0,
+      qids: Array.isArray(o.qids) ? o.qids.map(String) : []
+    };
+  } catch (e) {
+    return null;
+  }
+}
+async function writeState(o) {
+  try {
+    const c = await caches.open(PUSH_STATE_CACHE);
+    await c.put(
+      pushStateUrl(),
+      new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } })
+    );
+  } catch (e) {}
+}
+/* 通知データから問題IDを取り出す（payload.qid → url の ?p= / ?qid=） */
+function qidOf(d) {
+  if (d && d.qid) return String(d.qid);
+  try {
+    const u = new URL((d && d.url) || "./", self.registration.scope);
+    return u.searchParams.get("p") || u.searchParams.get("qid") || "";
+  } catch (e) {
+    return "";
+  }
+}
+/* 受信1件を記録（日付が変わったら 1件目から） */
+async function recordPush(qid) {
+  const day = mqDay();
+  const cur = await readState();
+  const st = (cur && cur.day === day)
+    ? { day: day, count: Number(cur.count) || 0, qids: cur.qids.slice() }
+    : emptyState();
+  st.count = Math.min(5, st.count + 1);
+  if (qid && st.qids.indexOf(qid) < 0) st.qids.push(qid);
+  if (st.qids.length > st.count) st.count = Math.min(5, st.qids.length);
+  await writeState(st);
+  return st;
+}
+
 self.addEventListener("push", (e) => {
   let d = { title: "🧠 成形知識クイズ", body: "今日のクイズが届いたよ！", url: "./", tag: "molding-quiz" };
   try {
@@ -76,17 +148,27 @@ self.addEventListener("push", (e) => {
   } catch (err) {
     if (e.data) d.body = e.data.text();
   }
-  e.waitUntil(
-    self.registration.showNotification(d.title, {
+  const qid = qidOf(d);
+  e.waitUntil((async () => {
+    /* タップ前でも「受信した時点」で解放数を記録する */
+    const state = await recordPush(qid);
+    await self.registration.showNotification(d.title, {
       body: d.body,
       icon: "icon-192.png?v=2",
       badge: "icon-192.png?v=2",
       tag: d.tag || "molding-quiz",
       renotify: true,
       vibrate: [120, 60, 120],
-      data: { url: d.url || "./" }
-    })
-  );
+      data: { url: d.url || "./", qid: qid }
+    });
+    /* 起動中のアプリ（待機カード）へ知らせる */
+    try {
+      const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      list.forEach((c) => {
+        try { c.postMessage({ type: "mq-push", state: state }); } catch (err) {}
+      });
+    } catch (err) {}
+  })());
 });
 
 self.addEventListener("notificationclick", (e) => {

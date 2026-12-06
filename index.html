@@ -232,6 +232,29 @@ html.light .top h1{color:var(--brand)}
 .pstate.on{background:var(--okbg);color:var(--ok)}
 .pstate b{font-weight:900}
 #pushCard .btn{margin-top:12px}
+/* ===== v27: 通知が届いたら1問ずつ解放（ON/OFFスイッチ） ===== */
+.gate-row{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--secbg)}
+.gate-txt{flex:1;font-size:12.5px;font-weight:900;line-height:1.45;color:var(--ink)}
+.gate-txt small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.5}
+.switch{flex:0 0 58px;width:58px;height:32px;padding:0;border-radius:999px;border:1.5px solid var(--line);background:var(--line);position:relative;cursor:pointer;transition:background .2s,border-color .2s}
+.switch > span{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:left .2s}
+.switch[aria-checked="true"]{background:var(--brand);border-color:var(--brand)}
+.switch[aria-checked="true"] > span{left:29px}
+.course-note{margin-top:8px;text-align:left;line-height:1.55}
+.eta-line{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--soft);color:var(--brand);font-size:12.5px;font-weight:900;line-height:1.55}
+/* ===== v27: 通知待ちカード ===== */
+.card.wait{text-align:center;padding:24px 18px 20px}
+.wait-bell{font-size:46px;line-height:1;margin-bottom:8px}
+.wait-title{margin:0;font-size:21px;font-weight:900;color:var(--ink);letter-spacing:.01em}
+.wait-sub{margin:9px 0 0;font-size:14px;font-weight:800;color:var(--muted);line-height:1.75}
+.card.wait .bar{margin:16px 0 6px;height:12px}
+.wait-num{margin:0;font-size:13.5px;font-weight:900;color:var(--muted)}
+.wait-num b{font-size:22px;color:var(--brand)}
+.wait-num .wait-done{display:block;font-size:12px;font-weight:800;margin-top:4px;color:var(--ok)}
+.wait-eta{margin:16px 0 0;padding:11px 12px;border-radius:14px;background:var(--goldbg);border:1px solid var(--gold);color:var(--ink);font-size:13px;font-weight:900;line-height:1.6}
+.card.wait .btn.wait-close{margin-top:16px}
+.link-btn{display:inline-block;margin-top:16px;padding:6px 4px;border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:800;text-decoration:underline;cursor:pointer}
+.dots i.open{background:var(--brand);opacity:.38}
 @media (max-width:360px){.qtext{font-size:20px}.choice{font-size:16px}}
 /* ===== 図解イラスト（クレーン試験） ===== */
 .qfig{margin:0 0 16px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden}
@@ -936,9 +959,14 @@ html.dark .fi-say{color:#fca5a5}
     <h3>🔔 スマホにクイズ通知（登録不要・1タップ）</h3>
     <p class="hint">時間帯と間隔を選んで「通知をON」を押すだけ。勤務外・おやすみの時間には届きません（1日最大5問）</p>
     <div class="pstate off" id="pushNow">いま：通知OFF</div>
+    <div class="gate-row">
+      <div class="gate-txt">🔒 通知が届いたら1問ずつ解放<small>ONなら「今日の5問」は通知が届いた分だけ解けるよ（OFFなら5問まとめて）</small></div>
+      <button class="switch" id="gateToggle" type="button" role="switch" aria-checked="true" aria-label="通知が届いたら1問ずつ解放"><span></span></button>
+    </div>
     <div class="shifts" id="shifts"></div>
     <p class="tiny" style="margin:14px 0 0">通知するクイズ</p>
     <div class="shifts" id="courses"></div>
+    <p class="tiny course-note" id="bothNote" hidden>※両方を選ぶと、成形とクレーン合わせて1日5問がランダムで届くよ</p>
     <div class="opts">
       <label class="opt">通知間隔<select id="interval"></select></label>
     </div>
@@ -947,6 +975,8 @@ html.dark .fi-say{color:#fca5a5}
       <label class="opt">終了<select id="eh"></select></label>
     </div>
     <button class="btn" id="btn-push-on">🔔 通知をONにする（登録不要）</button>
+    <p class="eta-line" id="etaLine" hidden></p>
+    <button class="btn ghost small" id="btn-close-app" hidden>🚪 アプリを閉じて通知を待つ</button>
     <div class="row">
       <button class="btn small ghost" id="btn-test">テスト通知</button>
       <button class="btn small ghost" id="btn-push-off">通知OFF</button>
@@ -956,7 +986,7 @@ html.dark .fi-say{color:#fca5a5}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v26</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v27</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="term-modal" id="termModal" hidden>
@@ -1111,7 +1141,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   ];
 
   /* ---------- 記録（localStorage） ---------- */
-  function blank(){ const s = {}; STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){ s[sb.id] = {a:0, c:0}; }); }); return {stages:s, xp:0, today:null}; }
+  function blank(){ const s = {}; STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){ s[sb.id] = {a:0, c:0}; }); }); return {stages:s, xp:0, today:null, todayP:null}; }
   function load(){
     try{
       const raw = localStorage.getItem(LSKEY); if(!raw) return blank();
@@ -1130,6 +1160,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
         });
       }
       b.xp = +o.xp || 0; b.today = o.today || null;
+      /* v27: 今日の5問の途中経過（通知が来た分だけ進めるため） */
+      b.todayP = (o.todayP && typeof o.todayP === "object") ? o.todayP : null;
       return b;
     }catch(e){ return blank(); }
   }
@@ -1477,6 +1509,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   /* ---------- 今日の5問 ---------- */
   let tState = null, sState = null, tMode = "today", curLevelSid = null;
   let activePreset = "shift1";
+  let waitingShown = false;
   function todayIdString(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 
   /* その日の5問（日付から決まる） */
@@ -1513,26 +1546,229 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   function startToday(){
     setStagePlay(false);
     tMode = "today"; setTab("today");
+    /* 通知の受信記録をまだ読めていないときは、読めてから出す（ロックをすり抜けないように） */
+    if(!gate.ready){ gateInit().then(function(){ startToday(); }); return; }
     const ids = todayIds();
     const qs = ids.map(function(id){ return byId[id]; }).filter(Boolean);
     const d = todayIdString();
     if(S.today && S.today.date === d && S.today.done){
-      tState = {qs:qs, i:0, score:S.today.score, done:true};
+      tState = {qs:qs, i:0, score:S.today.score, done:true, track:false};
       renderTodayResult(); return;
     }
-    tState = {qs:qs, i:0, score:0, answered:false, done:false};
+    /* v27: 通知ロック中は「今日解いたところまで」から続ける */
+    let i = 0, sc = 0;
+    if(gateActive()){
+      i = Math.min(todayDoneCount(), qs.length);
+      sc = (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0;
+    }
+    tState = {qs:qs, i:i, score:sc, answered:false, done:false, track:true};
     renderToday();
   }
   function renderToday(){
+    if(!tState) return;
     if(tState.done){ renderTodayResult(); return; }
+    const lim = gateUnlocked();
+    if(tState.i >= lim){ renderWaitCard(lim); return; }
+    waitingShown = false;
     const q = tState.qs[tState.i];
     if(!q){ finishToday(); return; }
     let dots = "";
     for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + (k < tState.i ? "done" : "") + '"></i>'; }
     view.innerHTML = '<div class="dots">' + dots + '</div><div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>';
-    bindChoices(q, function(correct){ tState.answered = true; if(correct) tState.score++; record(q, correct); paintAnswer(q, correct); });
+    bindChoices(q, function(correct){ tState.answered = true; if(correct) tState.score++; record(q, correct); paintAnswer(q, correct); saveTodayProgress(); });
     scrollQuizTop();
   }
+
+  /* ---------- v27: 🔔 通知が届いた分だけ「今日の5問」を1問ずつ解放 ---------- */
+  const GATE_LS = "mq_push_gate";              /* 1問ずつ解放 ON/OFF */
+  let gateOn = true;
+  try { gateOn = localStorage.getItem(GATE_LS) !== "0"; } catch(e){}
+  const PUSH_STATE_CACHE = "mq-push-state";
+  const PUSH_STATE_KEY = (function(){ try { return new URL("./push-state.json", location.href).href; } catch(e){ return "push-state.json"; } })();
+  const gate = { ready:false, sub:false, count:0, qids:[] };
+
+  function gateCfg(){ return (window.MQ_PUSH && window.MQ_PUSH.cfg) ? window.MQ_PUSH.cfg() : null; }
+  function gateSubscribedNow(){
+    const c = gateCfg();
+    return !!c;
+  }
+  function mqPushStateRead(){
+    if(!("caches" in window)) return Promise.resolve(null);
+    return caches.open(PUSH_STATE_CACHE)
+      .then(function(c){ return c.match(PUSH_STATE_KEY); })
+      .then(function(r){ return r ? r.json() : null; })
+      .catch(function(){ return null; });
+  }
+  function mqPushStateWrite(o){
+    if(!("caches" in window)) return Promise.resolve();
+    return caches.open(PUSH_STATE_CACHE).then(function(c){
+      return c.put(PUSH_STATE_KEY, new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } }));
+    }).catch(function(){});
+  }
+  function gateApplyState(st){
+    const d = todayIdString();
+    if(st && st.day === d){
+      gate.count = Math.max(0, Math.min(5, Number(st.count) || 0));
+      gate.qids = Array.isArray(st.qids) ? st.qids.map(String).slice(0, 10) : [];
+    }else{
+      gate.count = 0; gate.qids = [];
+    }
+  }
+  /* 通知の購読状態（取れない場合は保存設定で判断） */
+  function gateProbeSub(){
+    if(!("serviceWorker" in navigator) || !("PushManager" in window)) return Promise.resolve(false);
+    return new Promise(function(res){
+      let done = false;
+      const fin = function(v){ if(done) return; done = true; res(v); };
+      setTimeout(function(){ fin(null); }, 1200);
+      try{
+        navigator.serviceWorker.ready
+          .then(function(r){ return r.pushManager.getSubscription(); })
+          .then(function(s){ fin(!!s); }, function(){ fin(null); });
+      }catch(e){ fin(null); }
+    });
+  }
+  let gateBoot = null;
+  function gateInit(){
+    if(gateBoot) return gateBoot;
+    /* 通知OFFのときは購読確認を待たず、すぐ画面を出す */
+    gateBoot = mqPushStateRead().then(function(st){
+      gateApplyState(st);
+      const hasCfg = gateSubscribedNow();
+      if(!hasCfg){
+        gate.sub = false; gate.ready = true;
+        return gate;
+      }
+      return gateProbeSub().then(function(v){
+        /* 購読が取れても取れなくても、設定が残っていれば「通知ON」とみなす
+           （取れない端末でも後から通知が届くことがあり、詰まらせないため） */
+        gate.sub = (v === true) || hasCfg;
+        gate.ready = true;
+        return gate;
+      });
+    }).catch(function(){
+      gate.ready = true;
+      gate.sub = gateSubscribedNow();
+      return gate;
+    });
+    return gateBoot;
+  }
+  /* 今日ぶんを全部まとめて解く（設定変更・テスト用の逃げ道。1日だけ） */
+  function gateEscapeOn(){ try { localStorage.setItem("mq_today_all", todayIdString()); } catch(e){} }
+  function gateEscape(){ try { return localStorage.getItem("mq_today_all") === todayIdString(); } catch(e){ return false; } }
+  /* ロックが効いているか（通知ON かつ スイッチON かつ 成形コース） */
+  function gateActive(){
+    if(!gateOn || !gate.ready || !gate.sub) return false;
+    const c = gateCfg();
+    /* クレーンだけのコースなら成形の「今日の5問」はロックしない */
+    if(c && c.course === "exam") return false;
+    return true;
+  }
+  /* 今日、解いてよい問題数（ロック中でなければ全体） */
+  function gateUnlocked(){
+    const total = (tState && tState.qs) ? tState.qs.length : todayIds().length;
+    if(tState && tState.oneOff) return total;
+    if(!gateActive() || gateEscape()) return total;
+    if(gate.qids.length){
+      const ids = (tState && tState.qs) ? tState.qs.map(function(q){ return q.id; }) : todayIds();
+      let n = 0;
+      ids.forEach(function(id){ if(gate.qids.indexOf(id) >= 0) n++; });
+      return Math.min(total, n);
+    }
+    return Math.min(total, gate.count);
+  }
+  function todayDoneCount(){
+    const d = todayIdString();
+    return (S.todayP && S.todayP.date === d) ? Math.max(0, Math.min(5, +S.todayP.n || 0)) : 0;
+  }
+  function saveTodayProgress(){
+    if(tMode !== "today" || !tState || !tState.track) return;
+    const d = todayIdString();
+    const prev = (S.todayP && S.todayP.date === d) ? (+S.todayP.n || 0) : 0;
+    S.todayP = { date: d, n: Math.max(prev, Math.min(tState.qs.length, tState.i + 1)), score: tState.score };
+    save();
+  }
+  /* 通知タップ（?p=）で開いた問題ぶんは必ず解放しておく
+     （その問題より前の問題も解けるように、先頭から idx までを解放する） */
+  function gateTapUnlock(qid, idx){
+    if(!gateActive()) return;
+    if(gateUnlocked() >= idx + 1) return;
+    const ids = todayIds();
+    for(let k = 0; k <= idx && k < ids.length; k++){
+      if(gate.qids.indexOf(ids[k]) < 0) gate.qids.push(ids[k]);
+    }
+    if(gate.qids.indexOf(qid) < 0) gate.qids.push(qid);
+    gate.count = Math.max(gate.count, gate.qids.length);
+    mqPushStateWrite({ day: todayIdString(), count: gate.count, qids: gate.qids, tap: 1 });
+  }
+  function renderWaitCard(lim){
+    waitingShown = true;
+    const total = tState.qs.length;
+    const un = Math.max(0, Math.min(total, lim));
+    const doneN = Math.min(total, todayDoneCount());
+    let dots = "";
+    for(let k=0;k<total;k++){ dots += '<i class="' + (k < doneN ? "done" : (k < un ? "open" : "")) + '"></i>'; }
+    const eta = (window.MQ_PUSH && window.MQ_PUSH.eta) ? window.MQ_PUSH.eta() : "";
+    view.innerHTML =
+      '<div class="dots">' + dots + '</div>' +
+      '<div class="card wait">' +
+        '<div class="wait-bell">🔔</div>' +
+        '<p class="wait-title">次の通知待ち中！</p>' +
+        '<p class="wait-sub">設定した時間になると、次の問題が1問届くよ。<br>アプリを閉じて待ってね。</p>' +
+        '<div class="bar"><i style="width:' + Math.round(doneN / total * 100) + '%"></i></div>' +
+        '<p class="wait-num"><b>' + un + '</b> / ' + total + '問 解放済み' +
+          (doneN ? '<span class="wait-done">今日は ' + doneN + '問 解いたよ</span>' : '') + '</p>' +
+        (eta ? '<p class="wait-eta">' + eta + '</p>' : '') +
+        '<button class="btn wait-close" id="waitClose">🚪 アプリを閉じて通知を待つ</button>' +
+        '<p class="tiny" id="closeNote" hidden>そのままホーム画面へ戻ればOK！通知が届いたらタップしてね🔔</p>' +
+        '<button class="link-btn" id="waitAll">🔓 今すぐ残りをまとめて解く</button>' +
+      '</div>';
+    document.getElementById("waitClose").onclick = gateCloseApp;
+    document.getElementById("waitAll").onclick = function(){
+      if(!window.confirm("通知を待たずに、今日の5問をぜんぶ解きますか？")) return;
+      gateEscapeOn();
+      renderToday();
+    };
+    scrollQuizTop();
+  }
+  function gateCloseApp(){
+    try { window.close(); } catch(e){}
+    /* window.close()が効かないブラウザでは案内を出す */
+    setTimeout(function(){
+      toast("そのままホーム画面へ戻って通知を待ってね！時間になったら届くよ🔔");
+      const n = document.getElementById("closeNote");
+      if(n) n.hidden = false;
+    }, 450);
+  }
+  /* アプリを開いたまま通知が届いたら、待機カードを次の問題に進める */
+  if("serviceWorker" in navigator){
+    try{
+      navigator.serviceWorker.addEventListener("message", function(e){
+        const d = e.data || {};
+        if(d.type !== "mq-push") return;
+        gateApplyState(d.state || null);
+        if(tMode === "today" && waitingShown && tState && !tState.done) renderToday();
+      });
+    }catch(e){}
+  }
+  /* 通知設定の「1問ずつ解放」スイッチ */
+  (function(){
+    const btn = document.getElementById("gateToggle");
+    if(!btn) return;
+    function apply(){
+      btn.setAttribute("aria-checked", gateOn ? "true" : "false");
+      btn.setAttribute("aria-label", "通知が届いたら1問ずつ解放：" + (gateOn ? "ON" : "OFF"));
+    }
+    btn.onclick = function(){
+      gateOn = !gateOn;
+      try { localStorage.setItem(GATE_LS, gateOn ? "1" : "0"); } catch(e){}
+      apply();
+      if(window.MQ_PUSH && window.MQ_PUSH.refresh) window.MQ_PUSH.refresh();
+      if(tMode === "today" && tState && !tState.done) renderToday();
+      toast(gateOn ? "1問ずつ解放：ON（通知が来た分だけ解けるよ）" : "1問ずつ解放：OFF（5問まとめて解けるよ）");
+    };
+    apply();
+  })();
   function finishToday(){
     tState.done = true;
     S.today = {date: todayIdString(), done: true, score: tState.score}; save();
@@ -1756,12 +1992,14 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       '<div class="sec demerit"><h4>👎 デメリット</h4><p>' + nl2br(q.demerit) + '</p></div>' +
       '<div class="sec field"><h4>🏭 現場での活かし方</h4><p>' + nl2br(q.field) + '</p></div>' +
       '<div class="sec ng2"><h4>⚠️ NG例</h4><p>' + nl2br(q.ng) + '</p></div>' +
-      '<button class="btn" id="next">' + (isLast() ? "結果を見る" : "次の問題へ") + '</button>';
+      '<button class="btn" id="next">' + nextLabel() + '</button>';
     exp.hidden = false;
     document.getElementById("next").onclick = function(){
       if(tMode === "today"){
         tState.i++;
-        if(tState.i >= tState.qs.length) finishToday(); else renderToday();
+        if(tState.i >= tState.qs.length) finishToday();
+        else if(tState.i >= gateUnlocked()) renderWaitCard(gateUnlocked());
+        else renderToday();
       }else if(tMode === "exam"){
         eState.i++;
         if(eState.i >= eState.qs.length) renderExamResult(); else renderExam();
@@ -1777,6 +2015,15 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     if(tMode === "today") return tState && tState.i >= tState.qs.length - 1;
     if(tMode === "exam") return eState && eState.i >= eState.qs.length - 1;
     return sState && sState.i >= sState.qs.length - 1;
+  }
+  /* v27: 最後の1問のボタンは、通知ロック中なら「次の通知を待つ」になる */
+  function nextLabel(){
+    if(tMode === "today"){
+      if(tState && tState.i + 1 >= tState.qs.length) return "結果を見る";
+      if(tState && tState.i + 1 >= gateUnlocked()) return "🔔 次の通知を待つ";
+      return "次の問題へ";
+    }
+    return isLast() ? "結果を見る" : "次の問題へ";
   }
 
   /* レア乱入ボス（低確率で乱入）: [絵文字, 名前, 登場, 被ダメ, 反撃] */
@@ -2620,13 +2867,58 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   }
   function markCourse(){
     document.querySelectorAll("#courses .shiftbtn").forEach(function(b){ b.classList.toggle("on", b.dataset.k === course); });
+    const note = $("bothNote");
+    if(note) note.hidden = (course !== "both");
   }
+
+  /* ---------- v27: 次の通知予定の目安（あと約○分後＝○○時ごろ） ---------- */
+  function gateCfgObj(){
+    const c = cfg();
+    if(!c) return null;
+    return { iv: Number(c.iv) || 0, sh: Number(c.sh), eh: Number(c.eh), course: c.course || "molding" };
+  }
+  function etaCfg(){
+    return gateCfgObj() || { iv: 0, sh: 8, eh: 17, course: "molding" };
+  }
+  function spanH(sh, eh){ const d = (eh - sh + 24) % 24; return d === 0 ? 24 : d; }
+  function inWin(h, sh, eh){
+    sh = Number(sh); eh = Number(eh);
+    if(sh === eh) return true;
+    return (sh < eh) ? (h >= sh && h < eh) : (h >= sh || h < eh);
+  }
+  function etaText(){
+    const c = etaCfg();
+    const iv = c.iv || Math.max(20, Math.round(spanH(c.sh, c.eh) * 60 / 5));
+    const now = new Date();
+    const nowH = now.getHours();
+    if(!inWin(nowH, c.sh, c.eh)){
+      return "つぎの通知は " + (nowH < c.sh ? "" : "明日") + c.sh + "時ごろ届くよ！";
+    }
+    const t = new Date(now.getTime() + iv * 60000);
+    t.setSeconds(0, 0);
+    t.setMinutes(t.getMinutes() + ((15 - (t.getMinutes() % 15)) % 15));
+    if(!inWin(t.getHours(), c.sh, c.eh)){
+      return "つぎの通知は " + (nowH < c.sh ? "" : "明日") + c.sh + "時ごろ届くよ！";
+    }
+    let mins = Math.round((t - now) / 60000);
+    if(mins < 1) mins = 1;
+    const hh = t.getHours(), mm = t.getMinutes();
+    return "つぎの通知は あと約" + mins + "分（" + hh + "時" + (mm ? mm + "分" : "") + "ごろ）に届くよ！";
+  }
+  /* 「今日の5問」側から使う窓口 */
+  window.MQ_PUSH = {
+    cfg: gateCfgObj,
+    eta: etaText
+  };
   function showState(){
     const c = cfg();
     const el = $("pushNow");
-    if(!c){ el.textContent = "いま：通知OFF"; el.className = "pstate off"; return; }
+    const eta = $("etaLine"), closeBtn = $("btn-close-app");
+    if(!c){ el.textContent = "いま：通知OFF"; el.className = "pstate off"; if(eta) eta.hidden = true; if(closeBtn) closeBtn.hidden = true; return; }
     el.innerHTML = "いま：<b>通知ON</b> ／ " + courseLabel() + " ／ " + c.label + " ／ " + ($("interval").options[$("interval").selectedIndex] || {}).textContent;
     el.className = "pstate on";
+    if(eta){ eta.hidden = false; eta.textContent = "🔔 " + etaText(); }
+    if(closeBtn) closeBtn.hidden = false;
   }
 
   /* 初期化：プリセット・間隔・時刻の選択肢 */
@@ -2687,7 +2979,14 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
             if(!res || !res.ok){ msg((res && res.message) || "登録できませんでした", false); return; }
             saveCfg({ iv: iv, sh: sh, eh: eh, preset: preset, course: course, label: currentLabel(), id: res.id });
             showState();
+            markCourse();
             msg("通知をONにしました！" + courseLabel() + "、" + currentLabel() + "にお届けします", true);
+            /* v27: 1問ずつ解放ONなら、そのまま「通知待ち」に切りかえる */
+            gate.sub = true; gate.ready = true;
+            if(gateOn){
+              if(window.MQ_PUSH && window.MQ_PUSH.closeCard) window.MQ_PUSH.closeCard();
+              startToday();
+            }
           });
         });
       });
@@ -2711,13 +3010,21 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       .catch(function(e){ msg("テスト通知を出せませんでした：" + (e && e.message ? e.message : e), false); });
   };
 
+  /* v27: 設定パネルからも「アプリを閉じて待つ」 */
+  (function(){
+    const b = $("btn-close-app");
+    if(b) b.onclick = function(){ gateCloseApp(); };
+  })();
+
   $("btn-push-off").onclick = function(){
     const c = cfg();
     ensureSW().then(function(r){ return r.pushManager.getSubscription(); }).then(function(sub){
       const done = function(){
         try { localStorage.removeItem(LS); } catch(e){}
+        gate.sub = false;
         showState();
         msg("通知をOFFにしました", true);
+        if(tMode === "today" && waitingShown) startToday();
       };
       if(!sub){ if(c && c.id){ api("action=unsubscribe&data=" + encodeURIComponent(enc64({ id: c.id }))).then(done); } else done(); return; }
       const ep = sub.endpoint;
@@ -3363,6 +3670,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       apply();
     };
     apply();
+    /* v27: 通知ONの直後に設定パネルを閉じる */
+    if(window.MQ_PUSH) window.MQ_PUSH.closeCard = function(){ closed = true; try { localStorage.setItem("mq_push_closed", "1"); } catch(e){} apply(); };
   })();
 
 
@@ -3695,31 +4004,39 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   renderHero();
   renderGachaUI();
   (function(){
-    const p = new URLSearchParams(location.search).get("p");
-    if(p && byId[p]){
-      try { history.replaceState(null, "", location.pathname); } catch(e){}
-      const q = byId[p];
-      if(q.course === "exam"){
-        tMode = "exam"; setTab("exam");
-        const subj = {}; SUBJECTS.forEach(function(x){ subj[x] = {a:0, c:0}; });
-        eState = {qs:[q], i:0, score:0, answered:false, done:false, mode:"all", subj:subj};
-        renderExam();
-        return;
-      }
-      const ids = todayIds();
-      const idx = ids.indexOf(p);
-      if(idx >= 0 && !(S.today && S.today.date === todayIdString() && S.today.done)){
-        startToday();
-        tState.i = idx;
+    const params = new URLSearchParams(location.search);
+    const p = params.get("p") || params.get("qid");
+    /* v27: 通知の受信記録を読んでから最初の画面を出す */
+    gateInit().then(function(){
+      if(p && byId[p]){
+        try { history.replaceState(null, "", location.pathname); } catch(e){}
+        const q = byId[p];
+        if(q.course === "exam"){
+          tMode = "exam"; setTab("exam");
+          const subj = {}; SUBJECTS.forEach(function(x){ subj[x] = {a:0, c:0}; });
+          eState = {qs:[q], i:0, score:0, answered:false, done:false, mode:"all", subj:subj};
+          renderExam();
+          return;
+        }
+        const ids = todayIds();
+        const idx = ids.indexOf(p);
+        if(idx >= 0 && !(S.today && S.today.date === todayIdString() && S.today.done)){
+          gateTapUnlock(p, idx);           /* 通知タップした問題は必ず解けるように */
+          startToday();
+          if(tState && !tState.done){
+            const j = gateActive() ? Math.max(idx, todayDoneCount()) : idx;
+            tState.i = Math.max(0, Math.min(j, gateUnlocked() - 1));
+            renderToday();
+          }
+          return;
+        }
+        tMode = "today"; setTab("today");
+        tState = {qs:[byId[p]], i:0, score:0, answered:false, done:false, track:false, oneOff:true};
         renderToday();
         return;
       }
-      tMode = "today"; setTab("today");
-      tState = {qs:[byId[p]], i:0, score:0, answered:false, done:false};
-      renderToday();
-      return;
-    }
-    startToday();
+      startToday();
+    });
   })();
 })();
 </script>

@@ -149,6 +149,19 @@ const hour = p.h;
 const moldingIds = todayIds(molding, p);
 const examIds = examTodayIds(exam, p);
 
+/* 「両方」コース: その日の5問を成形＋クレーンの混合にする（日替わりシードでランダム） */
+function bothList(p) {
+  let seed = (p.y * 10000 + p.m * 100 + p.d) % 2147483647;
+  if (!seed) seed = 7;
+  const r = mulberry32(seed ^ 0x5f356495);
+  const k = 1 + Math.floor(r() * 4); /* 成形1〜4問・クレーンは残り（どちらも必ず入る） */
+  const list = moldingIds.slice(0, k).map((id) => ({ kind: "molding", id }))
+    .concat(examIds.slice(0, 5 - k).map((id) => ({ kind: "exam", id })));
+  return seededShuffle(list, seed + 77).slice(0, 5);
+}
+const bothIdsList = bothList(p);
+console.log("today both:", bothIdsList.map((x) => x.kind + "-" + x.id).join(","));
+
 /* 購読者のコース: 新しい記録は c、古いGASは label(lb) の先頭 M|/E|/B| で判定。未設定は成形。 */
 function courseOf(s) {
   const c = String(s.c || s.course || "").toLowerCase();
@@ -165,11 +178,10 @@ function pickFor(course, n) {
     return { q: examById[qid], kind: "exam" };
   }
   if (course === "both") {
-    const kind = n % 2 === 0 ? "molding" : "exam";
-    const ids = kind === "exam" ? examIds : moldingIds;
-    const map = kind === "exam" ? examById : moldingById;
-    const qid = ids[Math.floor(n / 2) % ids.length];
-    return { q: map[qid], kind: kind };
+    /* 成形・クレーンが日替わりでランダムに混ざる（合計5問） */
+    const item = bothIdsList[n % bothIdsList.length];
+    const map = item.kind === "exam" ? examById : moldingById;
+    return { q: map[item.id], kind: item.kind };
   }
   const qid = moldingIds[n % moldingIds.length];
   return { q: moldingById[qid], kind: "molding" };
@@ -214,6 +226,8 @@ for (const s of subs) {
     title: title,
     body: body,
     url: APP_URL + "?p=" + encodeURIComponent(q.id),
+    qid: q.id,
+    kind: picked.kind,
     tag: (picked.kind === "exam" ? "crane-quiz-" : "molding-quiz-") + q.id
   });
 
