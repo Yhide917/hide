@@ -2941,7 +2941,9 @@
     battle.toGrass = false;
     $('btOver').hidden = true;
     btOverRow('btCatchFoe', 'btRowCatch', false);
-    $('btActions').hidden = false;
+    $('btActions').hidden = (battle.mode === 'math');
+    $('btMath').hidden = (battle.mode !== 'math');
+    $('btFavRow').hidden = (battle.mode === 'math');
     $('btPlay').hidden = false;
     $('btActions').classList.remove('locked');
     btHandsReset();
