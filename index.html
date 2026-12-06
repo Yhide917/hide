@@ -766,6 +766,14 @@ html.dark .fi-say{color:#fca5a5}
 .fi-desc{margin:10px 0 0;font-size:13px;font-weight:800;line-height:1.75;text-align:left;background:var(--secbg);border-radius:12px;padding:11px 12px;overflow-wrap:anywhere}
 .fi-desc.lock{color:var(--muted);font-weight:800;text-align:center}
 .foeinfo-card .btn{margin-top:14px}
+/* ===== v23: 記録リセットの3段階確認 ===== */
+.reset-card{max-width:420px}
+.reset-step{display:inline-block;font-size:11px;font-weight:900;color:var(--ng);background:var(--ngbg);border-radius:999px;padding:3px 10px;margin-bottom:10px;letter-spacing:.04em}
+.reset-nm{font-size:18px;font-weight:900;line-height:1.35;margin:0 0 8px;overflow-wrap:anywhere}
+.reset-msg{font-size:14px;font-weight:800;line-height:1.75;margin:0 0 16px;overflow-wrap:anywhere}
+.reset-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reset-actions .btn{margin-top:0}
+.reset-actions .btn.go{background:var(--ng);color:#fff;box-shadow:0 10px 22px -14px var(--ng)}
 </style>
 </head>
 <body>
@@ -832,7 +840,7 @@ html.dark .fi-say{color:#fca5a5}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v22</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v23</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="term-modal" id="termModal" hidden>
@@ -913,6 +921,17 @@ html.dark .fi-say{color:#fca5a5}
     <div class="title-sub" id="titleSub"></div>
     <div class="title-switch"><button data-tc="mold" id="tcMold">🏭 成形クイズ</button><button data-tc="crane" id="tcCrane">📜 クレーン試験</button></div>
     <div class="title-list" id="titleList"></div>
+  </div>
+</div>
+<div class="term-modal" id="resetModal" hidden>
+  <div class="term-card reset-card" role="dialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetMsg">
+    <div class="reset-step" id="resetStep">確認 1 / 3</div>
+    <div class="reset-nm" id="resetTitle">記録をリセット</div>
+    <p class="reset-msg" id="resetMsg"></p>
+    <div class="reset-actions">
+      <button class="btn ghost small" id="resetCancel">キャンセル</button>
+      <button class="btn small" id="resetOk">OK</button>
+    </div>
   </div>
 </div>
 
@@ -1683,6 +1702,34 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const b = document.getElementById("resumeStage");
     if(b) b.onclick = function(){ renderStage(); };
   }
+  /* ---------- v23: 記録リセットは3段階の確認を順番に出し、3回ともOKのときだけ実行 ---------- */
+  const RESET_STEPS = [
+    {nm:"記録をリセット", msg:"これまでの学習記録（レベル・XP）と称号、ステージの記録をすべてリセットしますか？"},
+    {nm:"本当に消去しますか？", msg:"元には戻せません！レベルも称号もステージの記録も、全部消えます。"},
+    {nm:"最終確認", msg:"本当にすべての記録をリセットしてもよろしいですか？"}
+  ];
+  let resetStep = 0;
+  function showResetStep(){
+    const st = RESET_STEPS[resetStep];
+    document.getElementById("resetStep").textContent = "確認 " + (resetStep + 1) + " / " + RESET_STEPS.length;
+    document.getElementById("resetTitle").textContent = st.nm;
+    document.getElementById("resetMsg").textContent = st.msg;
+    const ok = document.getElementById("resetOk");
+    ok.textContent = resetStep === RESET_STEPS.length - 1 ? "リセットする" : "OK";
+    ok.classList.toggle("go", resetStep === RESET_STEPS.length - 1);
+    document.getElementById("resetModal").hidden = false;
+  }
+  function openResetAsk(){ resetStep = 0; showResetStep(); }
+  function closeResetAsk(){ document.getElementById("resetModal").hidden = true; resetStep = 0; }
+  function nextResetStep(){
+    if(resetStep < RESET_STEPS.length - 1){ resetStep++; showResetStep(); return; }
+    closeResetAsk();
+    S = blank(); save(); renderHero(); openStageList();
+    toast("🗑️ 記録をリセットしたよ");
+  }
+  document.getElementById("resetOk").onclick = nextResetStep;
+  document.getElementById("resetCancel").onclick = function(){ closeResetAsk(); toast("キャンセルしたよ。記録はそのまま"); };
+
   function openStageList(){
     setStagePlay(false);
     tMode = "stage"; setTab("stage"); curLevelSid = null;
@@ -1702,16 +1749,14 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
         '<span class="rt">' + (openCnt ? '<span class="pct">' + pct + '%</span><br>' + done + '/6段階' + (cleared ? "<br>👑 クリア" : "") : '<span class="lk">🔒</span><br>未解放') + '</span></button>';
     });
     html += '<div class="card"><p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);font-weight:800">Lv.' + levelInfo(S.xp).lv + ' ／ XP ' + S.xp + '</p>' +
-      '<button class="btn ghost small" id="reset">記録をリセット（テスト用）</button></div>';
+      '<button class="btn ghost small" id="reset">記録をリセット</button></div>';
     view.innerHTML = html;
     view.querySelectorAll(".stage").forEach(function(b){ b.onclick = function(){
       if(b.classList.contains("locked")){ toast("🔒 " + LOCK_HINT); return; }
       openLevelList(+b.dataset.sid);
     }; });
     bindResume();
-    document.getElementById("reset").onclick = function(){
-      if(confirm("レベル・称号・段階の記録をすべてリセットします。いい？")){ S = blank(); save(); renderHero(); openStageList(); }
-    };
+    document.getElementById("reset").onclick = openResetAsk;
     scrollQuizTop();
   }
 
