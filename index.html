@@ -959,9 +959,23 @@ body.has-nextbar .wrap{padding-bottom:104px}
 .gacha-rates .gr-note{margin:6px 0 0;font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.5}
 .gacha-rates .r1 i{background:#8aa3b8}.gacha-rates .r2 i{background:#3f8fe0}
 .gacha-rates .r3 i{background:#a855f7}.gacha-rates .r4 i{background:#f0a33c}
-.hbasic{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
-.hbasic h3{font-size:14.5px;margin:0 0 4px;font-weight:900}
+/* v35: 初歩ミスチェックは初期状態で閉じた1行バー（タップで開閉） */
+.hbasic{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0;margin:0 0 12px;box-shadow:var(--shadow);overflow:hidden}
+.hbasic>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 13px 11px 14px;min-height:50px;-webkit-tap-highlight-color:transparent}
+.hbasic>summary::-webkit-details-marker{display:none}
+.hbasic>summary::marker{content:""}
+.hbasic>summary:active{background:var(--soft)}
+.hbasic .hbt{font-size:14.5px;font-weight:900;line-height:1.35}
+.hbasic .hbn{font-size:10.5px;font-weight:800;color:var(--muted);margin-left:auto;white-space:nowrap;text-align:right;line-height:1.35}
+.hbasic .hbc{flex:0 0 auto;font-size:12px;font-weight:900;color:var(--brand);line-height:1;transition:transform .18s ease}
+.hbasic[open]>summary .hbc{transform:rotate(180deg)}
+.hbasic .hbn-on{display:none}
+.hbasic[open] .hbn-on{display:inline}
+.hbasic[open] .hbn-off{display:none}
+.hbasic .hbb{padding:0 14px 13px}
+.hbasic:not([open]) .hbb{display:none}
 .hbasic p{font-size:11.5px;color:var(--muted);font-weight:800;margin:0 0 8px;line-height:1.5}
+.hbasic .hbhint{display:block;margin-top:3px;font-size:10.5px;font-weight:800;color:var(--brand);opacity:.85}
 .hbasic ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}
 .hbasic li{font-size:12.5px;font-weight:800;line-height:1.55;padding-left:19px;position:relative}
 .hbasic li:before{content:"\2610";position:absolute;left:0;top:0;color:var(--brand);font-weight:900}
@@ -1057,7 +1071,7 @@ body.has-nextbar .wrap{padding-bottom:104px}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v34</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v35</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="nextbar" id="nextBar" hidden><button class="btn" id="nextBtn" type="button">次の問題へ</button></div>
@@ -3533,7 +3547,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     meter:  "射出成形 計量 ばらつき",
     void:   "射出成形 ボイド 内部空洞"
   };
-  /* v34: 成形条件を触る前の初歩ミスチェック（共通） */
+  /* v34: 成形条件を触る前の初歩ミスチェック（共通）／v35: 初期状態は閉じた1行バー、タップで開閉 */
   const HBASIC = [
     "ホッパーが<ruby>空<rt>から</rt></ruby>（<ruby>原料<rt>げんりょう</rt></ruby>切れ）・シャッター<ruby>閉<rt>し</rt></ruby>",
     "<ruby>冷却水<rt>れいきゃくすい</rt></ruby>のバルブ<ruby>閉<rt>し</rt></ruby>",
@@ -3542,6 +3556,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     "<ruby>別製品<rt>べつせいひん</rt></ruby>の<ruby>条件<rt>じょうけん</rt></ruby>・<ruby>仮条件<rt>かりじょうけん</rt></ruby>のまま動いていないか",
     "<ruby>安全扉<rt>あんぜんとびら</rt></ruby>が<ruby>開<rt>あ</rt></ruby>いたまま・インターロック<ruby>作動<rt>さどう</rt></ruby>",
     "<ruby>金型<rt>かながた</rt></ruby>のセット・<ruby>型厚<rt>かたあつ</rt></ruby>・<ruby>取付<rt>とりつ</rt></ruby>けボルトの<ruby>緩<rt>ゆる</rt></ruby>み",
+    "<ruby>金型<rt>かながた</rt></ruby>メンテ：ベント・パーティング<ruby>面<rt>めん</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>忘れ／<ruby>防錆剤<rt>ぼうせいざい</rt></ruby>・パーツクリーナーの<ruby>拭<rt>ふ</rt></ruby>き<ruby>残<rt>のこ</rt></ruby>し",
     "ノズルの<ruby>接触不良<rt>せっしょくふりょう</rt></ruby>・タッチしすぎ",
     "サーモカップル<ruby>外<rt>はず</rt></ruby>れ（<ruby>表示<rt>ひょうじ</rt></ruby>だけ<ruby>低<rt>ひく</rt></ruby>い）",
     "<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>袋<rt>ふくろ</rt></ruby><ruby>違<rt>ちが</rt></ruby>い・グレード<ruby>違<rt>ちが</rt></ruby>い・<ruby>粉砕材<rt>ふんさいざい</rt></ruby>の<ruby>混入<rt>こんにゅう</rt></ruby>",
@@ -3566,9 +3581,12 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
       '<p style="margin:0 0 8px;font-size:11.5px;color:var(--muted);font-weight:800;line-height:1.6">🎮 ステージの決まり：<b>クリア</b>＝5問完走＋正答率90%以上／<b>撃破</b>＝敵HPを0（途中でもOK）</p>' +
       '<input type="search" id="hSearch" placeholder="症状や条件で検索（例：ヒケ、保圧）" autocomplete="off">' +
       '<div class="hchips" id="hChips">' + chips + '</div></div>' +
-      '<div class="card hbasic"><h3>⚡ まず初歩ミスチェック！</h3>' +
-      '<p>条件を触る前に、まずここ。意外と初歩的なミスが原因のことが多いよ。</p><ul>' +
-      HBASIC.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul></div>' +
+      '<details class="card hbasic" id="hbasic">' +
+      '<summary><span class="hbt">⚡ まず初歩ミスチェック！</span>' +
+      '<span class="hbn"><span class="hbn-off">' + HBASIC.length + '項目・タップで開く</span><span class="hbn-on">タップで閉じる</span></span>' +
+      '<span class="hbc">▾</span></summary>' +
+      '<div class="hbb"><p>条件を触る前に、まずここ。意外と初歩的なミスが原因のことが多いよ。<span class="hbhint">枠の外をタップ／スクロールで閉じるよ</span></p><ul>' +
+      HBASIC.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul></div></details>' +
       '<div id="hList">' + HELP.map(helpCardHTML).join("") + '</div>' +
       '<p class="tiny" style="text-align:left">※樹脂・グレード・金型形状で傾向が逆になる場合があります。1条件ずつ動かして、結果を見ながら確認してね。</p>';
     const input = document.getElementById("hSearch");
@@ -3592,6 +3610,58 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     });
     scrollQuizTop();
   }
+
+  /* v35: 初歩ミスチェックは枠外タップ・スライド（touchstart/touchmove）・一定の画面スクロールで自動で閉じる */
+  let hbOpenedAt = 0, hbBaseScroll = null, hbQuietUntil = 0;
+  function hbEl(){ return document.getElementById("hbasic"); }
+  function hbClose(){ const h = hbEl(); if(h && h.open) h.open = false; }
+  function hbOpenNow(){
+    hbOpenedAt = Date.now();
+    hbBaseScroll = hbScrollTop();
+    /* 開いた直後の自動スクロールでは閉じないように */
+    hbQuietUntil = hbOpenedAt + 900;
+    const h = hbEl();
+    if(!h) return;
+    /* 開いた中身が画面に入るように、必要なら最小限スクロールして見せる（上部のタブ帯の分だけ空ける） */
+    requestAnimationFrame(function(){
+      try{
+        const r = h.getBoundingClientRect();
+        const vh = window.innerHeight || 844;
+        const tabs = document.querySelector(".tabs");
+        const pad = (tabs ? tabs.getBoundingClientRect().height : 0) + 10;
+        if(r.top >= pad - 2 && r.bottom <= vh - 6) return;
+        window.scrollTo({ top: Math.max(0, hbScrollTop() + r.top - pad), behavior: "smooth" });
+      }catch(e){}
+    });
+  }
+  function hbScrollTop(){ return window.pageYOffset || (document.scrollingElement && document.scrollingElement.scrollTop) || 0; }
+  document.addEventListener("toggle", function(e){
+    if(e.target && e.target.id === "hbasic" && e.target.open) hbOpenNow();
+  }, true);
+  function hbOutside(e){
+    const h = hbEl();
+    if(h && h.open && e.target && !h.contains(e.target)) hbClose();
+  }
+  function hbScroll(){
+    const h = hbEl();
+    if(!h || !h.open) return;
+    const now = Date.now();
+    if(now < hbQuietUntil){ hbBaseScroll = hbScrollTop(); return; }
+    if(now - hbOpenedAt < 250) return;
+    const y = hbScrollTop();
+    if(hbBaseScroll === null){ hbBaseScroll = y; return; }
+    /* 少しのゆれでは閉じず、16px以上動いたら閉じる */
+    if(Math.abs(y - hbBaseScroll) >= 16) hbClose();
+  }
+  document.addEventListener("pointerdown", hbOutside, true);
+  document.addEventListener("touchstart", hbOutside, {capture:true, passive:true});
+  document.addEventListener("touchmove", function(e){
+    /* 枠の中だけで指を動かしたときは閉じない */
+    const h = hbEl();
+    if(h && h.open && e.target && !h.contains(e.target)) hbClose();
+  }, {capture:true, passive:true});
+  window.addEventListener("scroll", hbScroll, {passive:true});
+  document.addEventListener("scroll", hbScroll, {capture:true, passive:true});
 
   /* ---------- ガチャ＆現場の奥義カード ---------- */
   const CARDS = [
