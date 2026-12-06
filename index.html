@@ -774,6 +774,31 @@ html.dark .fi-say{color:#fca5a5}
 .reset-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .reset-actions .btn{margin-top:0}
 .reset-actions .btn.go{background:var(--ng);color:#fff;box-shadow:0 10px 22px -14px var(--ng)}
+/* ===== v23: 自動強化カード／バトルアイテムの種類バッジと説明 ===== */
+.kindrow{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:7px}
+.kind{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:900;border-radius:999px;padding:2px 7px;line-height:1.4;white-space:nowrap}
+.kind.card{background:var(--soft);color:var(--brand);border:1px solid var(--line)}
+.kind.item{background:var(--goldbg);color:var(--gold);border:1px dashed var(--gold)}
+.kind-explain{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px dashed var(--line);font-size:11.5px;font-weight:800;line-height:1.75;color:var(--ink);text-align:left}
+.kind-explain p{margin:0}
+.kind-explain b{color:var(--brand)}
+.kind-explain .bi{color:var(--gold)}
+.card-big .kindrow{margin-top:6px}
+.card-big .kind{white-space:normal;text-align:center;font-size:9px;line-height:1.35;display:inline-block}
+.dex-item{position:relative}
+.dex-item .k{position:absolute;top:3px;right:4px;font-size:10px;line-height:1;font-weight:900}
+.cd-kind{margin-top:8px}
+.cd-kind .kind{font-size:11px;padding:3px 10px}
+/* 確認ダイアログ（アイテム使用など） */
+.ask-card{max-width:400px;text-align:center}
+.ask-nm{font-size:17px;font-weight:900;line-height:1.4;margin:0 0 8px;overflow-wrap:anywhere}
+.ask-msg{font-size:13.5px;font-weight:800;line-height:1.7;margin:0 0 16px;white-space:pre-line;overflow-wrap:anywhere}
+.ask-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ask-actions .btn{margin-top:0}
+.ask-step{display:inline-block;font-size:11px;font-weight:900;color:var(--ng);background:var(--ngbg);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.ask-actions .btn.go{background:var(--ng);color:#fff;box-shadow:0 10px 22px -14px var(--ng)}
+#askModal{z-index:260}
+#itemModal{z-index:250}
 </style>
 </head>
 <body>
@@ -865,6 +890,11 @@ html.dark .fi-say{color:#fca5a5}
       <button class="btn ten" id="gPull10">🎫 10枚で10連</button>
     </div>
     <div class="gMsg" id="gMsg">今日の5問やステージ撃破でチケットがたまるよ！</div>
+    <div class="kind-explain">
+      <p><b>⚔️ 自動強化カード</b>＝持ってるだけで攻撃力UP（消費なし）</p>
+      <p><span class="bi">🎒 バトルアイテム</span>＝ステージ中に敵へ投げて使える使い捨てアイテム！</p>
+      <p style="margin-top:4px;font-size:11px;color:var(--muted)">ガチャでは およそ3回に1回、🎒アイテム が出るよ。</p>
+    </div>
     <div class="dex-head">🃏 奥義カード図鑑 <span id="gDexCount"></span></div>
     <div class="dex-grid" id="gDexGrid"></div>
   </div>
@@ -900,8 +930,12 @@ html.dark .fi-say{color:#fca5a5}
 </div>
 <div class="item-modal" id="itemModal" hidden>
   <div class="item-card">
-    <div class="gacha-head">🎒 アイテム<button class="x" id="itemClose" aria-label="とじる">✕</button></div>
-    <p class="item-lead">持っているアイテムだけ表示。タップして使うよ（使うと1個減る）</p>
+    <div class="gacha-head">🎒 バトルアイテム<button class="x" id="itemClose" aria-label="とじる">✕</button></div>
+    <p class="item-lead">持っているアイテムだけ表示。タップして敵に投げよう（使うと1個減る）</p>
+    <div class="kind-explain" style="margin-bottom:10px">
+      <p><span class="bi">🎒 ここは使い捨てアイテム</span>：バトル中に敵へ投げて発動するよ。</p>
+      <p><b>⚔️ 自動強化カード</b>は持ってるだけで効果が出る（消費なし）。カード図鑑で見られるよ。</p>
+    </div>
     <div class="item-list" id="itemList"></div>
   </div>
 </div>
@@ -921,6 +955,17 @@ html.dark .fi-say{color:#fca5a5}
     <div class="title-sub" id="titleSub"></div>
     <div class="title-switch"><button data-tc="mold" id="tcMold">🏭 成形クイズ</button><button data-tc="crane" id="tcCrane">📜 クレーン試験</button></div>
     <div class="title-list" id="titleList"></div>
+  </div>
+</div>
+<div class="term-modal" id="askModal" hidden>
+  <div class="term-card ask-card" role="dialog" aria-modal="true" aria-labelledby="askNm" aria-describedby="askMsg">
+    <div class="ask-step" id="askStep" hidden></div>
+    <div class="ask-nm" id="askNm"></div>
+    <p class="ask-msg" id="askMsg"></p>
+    <div class="ask-actions">
+      <button class="btn ghost small" id="askNo" type="button">キャンセル</button>
+      <button class="btn small" id="askYes" type="button">OK</button>
+    </div>
   </div>
 </div>
 <div class="term-modal" id="resetModal" hidden>
@@ -1800,7 +1845,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const pool = (st.cats || []).indexOf("all") >= 0 ? Q : Q.filter(function(q){ return (st.cats || []).indexOf(q.category) >= 0; });
     const shuffled = pool.slice().sort(function(){ return Math.random() - 0.5; });
     const qs = shuffled.slice(0, Math.min(5, shuffled.length));
-    sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false, boost: 0, usedHint: false, forced: false, foe: null, active: true};
+    sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true};
     /* 低確率でレア乱入ボス */
     if(battleOn && Math.random() < 0.18){
       const ri = Math.floor(Math.random() * RARE_FOES.length);
@@ -1901,10 +1946,20 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   }
   /* ---------- v21: バトルアイテム（🎒ボタン＋一覧モーダル） ---------- */
   const ITEM_DEFS = [
-    {id:"i01", e:"🧪", n:"パージ弾",    eff:"敵に30ダメージ",          badge:"-30 HP",  d:"シリンダーを洗うノリで敵のHPを30けずる一発。使った瞬間に残りが1個減るので、撃破が近いときに投げるのが正解。"},
-    {id:"i02", e:"🔧", n:"型締ブースト", eff:"次の正解ダメージ +15",   badge:"+15",     d:"次の1問を正解したときだけダメージが15増える。使ったことを忘れて次の1問を落とすと、15は黙って消える。"},
-    {id:"i03", e:"💡", n:"万能ヒント",   eff:"NG例（ヒント）を開く",    badge:"ヒント",  d:"その問題のNG例を開いて選択肢を絞る。1問につき1回まで。開いた瞬間に残りが減る。"},
-    {id:"n15", e:"💥", n:"ロットアウト", eff:"ステージを強制突破",      badge:"強制突破", d:"クイズを解かずにステージを突破する最終兵器。確認が3回出るのは、押し間違いで消えると悲しいから。"}
+    {id:"i01", e:"🧪", n:"パージ弾",       eff:"敵に30ダメージ",      badge:"-30 HP",  dmg:30,  ask:"敵に30ダメージを与えるよ。", d:"シリンダーを洗うノリで敵のHPを30けずる一発。使った瞬間に残りが1個減るので、撃破が近いときに投げるのが正解。"},
+    {id:"i02", e:"🔧", n:"型締ブースト",    eff:"次の正解ダメージ +15",  badge:"+15",     boost:15, ask:"次の正解ダメージが+15されるよ。", d:"次の1問を正解したときだけダメージが15増える。使ったことを忘れて次の1問を落とすと、15は黙って消える。"},
+    {id:"i03", e:"💡", n:"万能ヒント",      eff:"NG例（ヒント）を開く",   badge:"ヒント",  hint:1,   ask:"この問題のNG例（ヒント）を開くよ。1問につき1回まで。", d:"その問題のNG例を開いて選択肢を絞る。1問につき1回まで。開いた瞬間に残りが減る。"},
+    {id:"n15", e:"💥", n:"ロットアウト",    eff:"ステージを強制突破",     badge:"強制突破", force:1,  ask:"このステージを強制突破できるよ！", d:"クイズを解かずにステージを突破する最終兵器。確認が3回出るのは、押し間違いで消えると悲しいから。"},
+    {id:"n01", e:"⚡", n:"ビリビリバリ",    eff:"敵に25ダメージ",       badge:"-25 HP",  dmg:25,  ask:"敵に25ダメージを与えるよ。", d:"バリの電気をそのまま敵に流し込む一撃。バリは嫌だけど、投げるのは気持ちいい。"},
+    {id:"n05", e:"🛢️", n:"廃棄グリス",     eff:"敵に20ダメージ",       badge:"-20 HP",  dmg:20,  ask:"敵に20ダメージを与えるよ。", d:"古いグリスは捨てる。敵にもべったり投げつけて、動きを鈍らせる。"},
+    {id:"n08", e:"💦", n:"ホース破裂噴射",  eff:"敵に35ダメージ",       badge:"-35 HP",  dmg:35,  ask:"敵に35ダメージを与えるよ。", d:"劣化ホースは突然噴く。その勢いをそのまま敵に向ける。"},
+    {id:"n10", e:"🌪️", n:"保圧トルネード",   eff:"敵に40ダメージ",       badge:"-40 HP",  dmg:40,  ask:"敵に40ダメージを与えるよ。", d:"ヒケを吹き飛ばす勢いの保圧を、渦にして敵にぶつける。"},
+    {id:"n11", e:"🦵", n:"サックバックキック", eff:"敵に25ダメージ",      badge:"-25 HP",  dmg:25,  ask:"敵に25ダメージを与えるよ。", d:"射出のあとのひと下げ。その一歩を敵の顔面に入れる。"},
+    {id:"n12", e:"💨", n:"射出速度残像",    eff:"次の正解ダメージ +25",  badge:"+25",     boost:25, ask:"次の正解ダメージが+25されるよ。", d:"速さで流れを作る。残像が消える前に、次の一撃が決まる。"},
+    {id:"n04", e:"🌈", n:"ナイトメアショートインフィニティエメラルドクラッシュ", eff:"敵に70ダメージ！", badge:"-70 HP", dmg:70, ask:"敵に70ダメージを与えるよ！（名前が長いだけある）", d:"名前が長い。長い名前の攻撃ほど、たいてい効かない。でもこれは本当に痛い。"},
+    {id:"n09", e:"👊", n:"条件調整パンチ",  eff:"敵に30ダメージ",       badge:"-30 HP",  dmg:30,  ask:"敵に30ダメージを与えるよ。", d:"1個動かして、結果を見る。動かすのは条件だけじゃなく、拳も。"},
+    {id:"n07", e:"🔨", n:"金型ブレイカー",  eff:"敵に35ダメージ",       badge:"-35 HP",  dmg:35,  ask:"敵に35ダメージを与えるよ。", d:"型の傷は致命傷。その重さをそのまま振り下ろす。"},
+    {id:"n14", e:"👥", n:"昼交代分身",      eff:"次の正解ダメージ 2回分（×2）", badge:"×2", multi:2, ask:"次の正解ダメージが2回分（×2）になるよ。", d:"引き継ぎが完璧な分身が、次の一撃を2回分にしてくれる。"}
   ];
   function itemDef(id){ for(let i=0;i<ITEM_DEFS.length;i++){ if(ITEM_DEFS[i].id === id) return ITEM_DEFS[i]; } return null; }
   function itemTotal(){ let t = 0; ITEM_DEFS.forEach(function(it){ t += itemCount(it.id); }); return t; }
@@ -1913,7 +1968,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     if(b){ const bb = b.querySelector("b"); if(bb) bb.textContent = "（" + itemTotal() + "）"; }
   }
   function itemBarHTML(){
-    if(!battleOn || !gachaOn) return "";
+    if(!battleOn) return "";
     return '<div class="itembar" id="itembar">' +
       '<button type="button" class="itemOpen" id="itemOpen" aria-haspopup="dialog">' +
       '<span class="ie">🎒</span><span class="in">アイテム</span><b>（' + itemTotal() + '）</b></button></div>';
@@ -1938,7 +1993,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   }
   let itemQ = null;
   function openItemModal(){
-    if(!battleOn || !gachaOn) return;
+    if(!battleOn) return;
     renderItemList();
     const box = document.getElementById("itemList");
     if(box) box.querySelectorAll(".item-row").forEach(function(b){ b.onclick = function(){ useItem(b.dataset.use, itemQ); }; });
@@ -1946,63 +2001,96 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   }
   function closeItemModal(){ const m = document.getElementById("itemModal"); if(m) m.hidden = true; }
 
+  /* アプリ内の確認ダイアログ（ブラウザのconfirmに頼らない） */
+  function askConfirm(opt){
+    return new Promise(function(resolve){
+      const m = document.getElementById("askModal");
+      if(!m){ resolve(false); return; }
+      const step = document.getElementById("askStep");
+      document.getElementById("askNm").textContent = opt.title || "確認";
+      document.getElementById("askMsg").textContent = opt.msg || "";
+      if(opt.step){ step.textContent = opt.step; step.hidden = false; } else { step.hidden = true; }
+      const yes = document.getElementById("askYes"), no = document.getElementById("askNo");
+      yes.textContent = opt.ok || "OK";
+      no.textContent = opt.cancel || "キャンセル";
+      yes.classList.toggle("go", !!opt.danger);
+      let settled = false;
+      function finish(v){ if(settled) return; settled = true; yes.onclick = null; no.onclick = null; m.hidden = true; resolve(v); }
+      yes.onclick = function(){ finish(true); };
+      no.onclick = function(){ finish(false); };
+      m.hidden = false;
+    });
+  }
+  function applyItemFx(def, q){
+    if(!sState) return;
+    if(def.dmg){
+      sState.dmg = Math.min(sState.maxHp, sState.dmg + def.dmg);
+      const hp2 = updHpBar();
+      hitFx(def.e + " -" + def.dmg);
+      enemySay(hp2 <= 0 ? "ぐわああ…やられた…！" : "ぐはっ…" + def.n + "だと…！");
+      if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 5000); setTimeout(renderStageResult, 900); }
+      return;
+    }
+    if(def.boost){
+      sState.boost = (sState.boost || 0) + def.boost;
+      hitFx(def.e + " 次の正解+" + def.boost);
+      enemySay(def.n + "…だが、まだだ！");
+      return;
+    }
+    if(def.multi){
+      sState.multi = Math.max(sState.multi || 1, def.multi);
+      hitFx(def.e + " 次の正解×" + def.multi);
+      enemySay("分身…！ずるいぞ！");
+      return;
+    }
+    if(def.hint){
+      sState.usedHint = true;
+      const card = document.getElementById("qcard");
+      if(card && q){
+        const box = document.createElement("div");
+        box.className = "hintbox";
+        box.innerHTML = '<b>💡 万能ヒント（NG例から考えよう）</b><br>' + nl2br(q.ng);
+        const ch = card.querySelector(".choices");
+        if(ch) card.insertBefore(box, ch); else card.appendChild(box);
+      }
+      sfxHit();
+      enemySay("ヒントなんて、やめておけよ！");
+      return;
+    }
+    if(def.force){
+      hitFx("💥 強制突破！");
+      enemySay("んな、バカな…！");
+      showKO("💥 ロットアウト発動！強制突破！！", 5000);
+      setTimeout(function(){ sState.dmg = sState.maxHp; sState.forced = true; renderStageResult(); }, 700);
+    }
+  }
   function useItem(id, q){
     const def = itemDef(id);
     if(!def || itemCount(id) <= 0) return;
     if(!sState) return;
-    if(id === "i01" && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ"); return; }
-    if(id === "i03" && sState.usedHint){ toast("この問題ではもうヒントを使ってるよ"); return; }
-    const ask = {
-      i01: "『パージ弾』を使う？\n敵に30ダメージを与えるよ。（残り" + itemCount(id) + "個）",
-      i02: "『型締ブースト』を使う？\n次の正解ダメージが+15されるよ。（残り" + itemCount(id) + "個）",
-      i03: "『万能ヒント』を使う？\nこの問題のNG例を開くよ。（残り" + itemCount(id) + "個）",
-      n15: "『ロットアウト』を使う？\nこのステージを強制突破できるよ！（残り" + itemCount(id) + "個）"
-    }[id];
-    if(!confirm(ask)) return;
-    if(id === "n15"){
-      if(!confirm("本当に使う？\nクイズを解かずに突破するよ？")) return;
-      if(!confirm("マジで？（これが最後の確認）")) return;
-    }
-    G.owned[id] = Math.max(0, itemCount(id) - 1); saveG(); renderGachaUI();
-    closeItemModal();
-    refreshItemBtn();
-    const from = document.getElementById("itemOpen");
-    flyItem(def.e, from, function(){
-      const foe = sState.foe || sState.sb;
-      if(id === "i01"){
-        sState.dmg = Math.min(sState.maxHp, sState.dmg + 30);
-        const hp2 = updHpBar();
-        hitFx("🧪 -30");
-        enemySay(hp2 <= 0 ? "ぐわああ…やられた…！" : "ぐはっ…パージ弾だと…！");
-        if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 5000); setTimeout(renderStageResult, 900); }
-        return;
-      }
-      if(id === "i02"){
-        sState.boost = (sState.boost || 0) + 15;
-        hitFx("🔧 ブースト!");
-        enemySay("型締ブースト…だが、まだだ！");
-        return;
-      }
-      if(id === "i03"){
-        sState.usedHint = true;
-        const card = document.getElementById("qcard");
-        if(card && q){
-          const box = document.createElement("div");
-          box.className = "hintbox";
-          box.innerHTML = '<b>💡 万能ヒント（NG例から考えよう）</b><br>' + nl2br(q.ng);
-          const ch = card.querySelector(".choices");
-          card.insertBefore(box, ch);
-        }
-        enemySay("ヒントなんて、やめておけよ！");
-        return;
-      }
-      if(id === "n15"){
-        hitFx("💥 強制突破！");
-        enemySay("んな、バカな…！");
-        showKO("💥 ロットアウト発動！強制突破！！", 5000);
-        setTimeout(function(){ sState.dmg = sState.maxHp; sState.forced = true; renderStageResult(); }, 700);
-      }
-    });
+    if(def.dmg && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ"); return; }
+    if(def.hint && sState.usedHint){ toast("この問題ではもうヒントを使ってるよ"); return; }
+    const left = itemCount(id);
+    askConfirm({title: def.e + " " + def.n + " を使う？", msg: (def.ask || def.eff) + "\n（残り" + left + "個）", ok: "使う", danger: true})
+      .then(function(ok){
+        if(!ok) return false;
+        if(!def.force) return true;
+        return askConfirm({title: "💥 ロットアウト（確認 2 / 3）", msg: "本当に使う？\nクイズを解かずにステージを突破するよ？", ok: "使う", danger: true})
+          .then(function(ok2){
+            if(!ok2) return false;
+            return askConfirm({title: "💥 ロットアウト（確認 3 / 3・最終）", msg: "マジで？\nこれが最後の確認だよ。", ok: "強制突破する", danger: true});
+          });
+      })
+      .then(function(ok){
+        if(!ok) return;
+        if(itemCount(id) <= 0){ closeItemModal(); return; }
+        G.owned[id] = Math.max(0, itemCount(id) - 1); saveG(); renderGachaUI();
+        closeItemModal();
+        refreshItemBtn();
+        const from = document.getElementById("itemOpen");
+        flyItem(def.e, from, function(){ applyItemFx(def, q); });
+      })
+      .catch(function(){});
   }
   function setStagePlay(on){ document.body.classList.toggle("stageplay", !!on); }
   function renderStage(){
@@ -2029,13 +2117,14 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       '<div class="card" id="qcard">' + questionBlock(q, sState.i, sState.qs.length) + '</div>';
     bindChoices(q, function(correct){
       const boost = sState.boost || 0;
-      if(!correct) sState.boost = 0;
+      if(!correct){ sState.boost = 0; sState.multi = 1; }
       record(q, correct, sb.id);
       if(correct){
         sState.score++;
         if(battleOn){
-          const per = 20 + gachaBonus() + boost;
+          const per = Math.round((20 + gachaBonus() + boost) * (sState.multi || 1));
           sState.boost = 0;
+          sState.multi = 1;
           sState.dmg = Math.min(sState.maxHp, sState.dmg + per);
           const hp2 = Math.max(0, sState.maxHp - sState.dmg);
           const fill = document.getElementById("hpFill"), txt = document.getElementById("hpText"), dmg = document.getElementById("dmgMsg");
@@ -2077,11 +2166,18 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const st = sState.st, sb = sState.sb, foe = sState.foe || sb;
     const pct = lvRate(sb), killed = sState.dmg >= sState.maxHp;
     const rest = Math.max(0, sState.maxHp - sState.dmg);
+    let dropIt = null;
     if(killed){
       markFoe(foe.id, true);
       if(!sState.rewarded){
         sState.rewarded = true;
         addTicket(foe.rare ? 2 : 1);
+        /* v23: 撃破で🎒アイテムがドロップ（65%・ロットアウトは除く） */
+        if(Math.random() < 0.65){
+          dropIt = pickItemCard(true);
+          G.owned[dropIt.id] = (G.owned[dropIt.id] || 0) + 1;
+          saveG(); renderGachaUI();
+        }
       }
     }
     const scoreLine = sState.score + " / " + sState.qs.length + "問正解";
@@ -2096,6 +2192,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       '<div class="card"><div class="score"><div class="big">' + (battleOn ? (killed ? "💥" : rest + " HP") : sState.score + "/" + sState.qs.length) + '</div>' +
       '<p>' + (battleOn ? (sState.forced ? "💥 ロットアウトで強制突破！" : foe.e + ' ' + foe.n + '　' + scoreLine) : scoreLine) + '</p></div>' +
       (battleOn ? '<p style="text-align:center;font-weight:900;color:' + (killed ? "var(--ok)" : "var(--brand)") + '">' + (killed ? (foe.rare ? "✨ レア乱入ボス撃破！チケット +2！" : "💥 撃破！討伐完了！") : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう") + '</p>' : '') +
+      (dropIt ? '<p style="text-align:center;font-size:12.5px;color:var(--gold);font-weight:900">🎒 ' + dropIt.e + '「' + dropIt.n + '」をドロップ！（残り' + itemCount(dropIt.id) + '個）</p>' : '') +
       (!sState.forced && gachaBonus() > 0 ? '<p style="text-align:center;font-size:11.5px;color:var(--muted)">（奥義ボーナス +' + gachaBonus() + '）</p>' : '') +
       '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（累計 ' + recOf(sb.id).c + '/' + recOf(sb.id).a + '問正解）</p>' +
       (lvClear(sb) ? '<p style="text-align:center;font-size:12.5px;color:var(--ok);font-weight:900">👑 この段階はクリア済み！</p>' : '') +
@@ -2610,23 +2707,23 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     {id:"c11", r:2, e:"🎯", n:"保圧コントロール", l:"ヒケとバリの間を取る。", d:"ヒケとバリのちょうど真ん中を狙う職人芸。真ん中は毎日動くので、毎日探す。", b:1},
     {id:"c12", r:2, e:"🧤", n:"玉掛けマイスター", l:"角度60°以内。", d:"角度60度以内。開けば開くほど1本にかかる力が増えると知っているので、声が低い。", b:1},
     {id:"c13", r:2, e:"🔥", n:"焼けを見逃さない目", l:"温度と滞留を疑う。", d:"焦げたにおいに気づける鼻と、滞留を疑える目。セットで一人前。", b:1},
-    {id:"n01", r:2, e:"⚡", n:"ビリビリバリ", l:"バリが出たら型締力と圧力。", d:"バリを見るたび、まず型締力に手が伸びる。伸びる前に合わせ面を拭こう。", b:1},
+    {id:"n01", r:2, e:"⚡", n:"ビリビリバリ", l:"敵に25ダメージ。", d:"バリを見るたび、まず型締力に手が伸びる。伸びる前に合わせ面を拭こう。その静電気を敵に投げれば25ダメージ。", b:0, w:10, use:"消費アイテム：敵に25ダメージ"},
     {id:"n02", r:2, e:"🎯", n:"ショートショット", l:"末端まで届かせろ。", d:"末端まで届かない。届かない理由は、だいたい3つくらい順番に待っている。", b:1},
     {id:"n03", r:2, e:"🕸️", n:"イトバリア", l:"糸引きをシャットアウト。", d:"ノズルから糸。切ろうとして棒で触ると、たいてい余計に伸びる。", b:1},
-    {id:"n09", r:2, e:"👊", n:"条件調整パンチ", l:"1つ動かして見る。", d:"1個動かして、結果を見る。2個同時に動かすと、神様しか理由を説明できない。", b:1},
-    {id:"n11", r:2, e:"🦵", n:"サックバックキック", l:"タレを蹴り飛ばす。", d:"射出のあとに少し下げる。このひと下げで、ノズルのタレが止まる。", b:1},
+    {id:"n09", r:2, e:"👊", n:"条件調整パンチ", l:"敵に30ダメージ。", d:"1個動かして、結果を見る。2個同時に動かすと、神様しか理由を説明できない。動かすのは条件だけじゃなく、拳も。30ダメージ。", b:0, w:9, use:"消費アイテム：敵に30ダメージ"},
+    {id:"n11", r:2, e:"🦵", n:"サックバックキック", l:"敵に25ダメージ。", d:"射出のあとに少し下げる。このひと下げで、ノズルのタレが止まる。その一歩を敵に入れれば25ダメージ。", b:0, w:10, use:"消費アイテム：敵に25ダメージ"},
     {id:"c17", r:3, e:"🧽", n:"絶対ガス抜き・真鍮ブラシ", l:"溝を傷つけず落とす。", d:"溝は傷つけない、汚れは落とす。真鍮の柔らかさに毎回助けられている。", b:2},
     {id:"c18", r:3, e:"⚙️", n:"条件出しの魔術師", l:"条件を読む。", d:"条件表を見ただけで「これ詰まるで」と言う。言われた側は、だいたい詰まる。", b:2},
-    {id:"n05", r:3, e:"🛢️", n:"廃棄グリス", l:"古いグリスは捨てる。", d:"古いグリスは捨てる。足せば治ると思っていると、動きが重くなってから気づく。", b:2},
+    {id:"n05", r:3, e:"🛢️", n:"廃棄グリス", l:"敵に20ダメージ。", d:"古いグリスは捨てる。足せば治ると思っていると、動きが重くなってから気づく。捨てる先を敵にすれば20ダメージ。", b:0, w:9, use:"消費アイテム：敵に20ダメージ"},
     {id:"n06", r:3, e:"🛑", n:"ラインストッパー", l:"流れを止めて切り分ける。", d:"一度止めて切り分ける。止められないまま走らせると、不良が増えてから止まる。", b:2},
-    {id:"n07", r:3, e:"🔨", n:"金型ブレイカー", l:"型の傷は致命傷。", d:"型の傷は致命傷。ヒヤッとした瞬間に、たいてい誰かが黙る。", b:2},
-    {id:"n08", r:3, e:"💦", n:"ホース破裂噴射", l:"劣化ホースを見抜く。", d:"劣化ホースは突然噴く。点検表に「劣化なし」と書いた翌週に限って噴く。", b:2},
-    {id:"n10", r:3, e:"🌪️", n:"保圧トルネード", l:"ヒケを吹き飛ばす。", d:"ヒケを吹き飛ばす勢いの保圧。吹き飛ばしすぎると、次はバリが飛んでくる。", b:2},
-    {id:"n12", r:3, e:"💨", n:"射出速度残像", l:"速さで流れを作る。", d:"速さで流れを作る。速すぎると、今度は焼けが走ってくる。", b:2},
+    {id:"n07", r:3, e:"🔨", n:"金型ブレイカー", l:"敵に35ダメージ。", d:"型の傷は致命傷。ヒヤッとした瞬間に、たいてい誰かが黙る。その重さを敵に振り下ろせば35ダメージ。", b:0, w:8, use:"消費アイテム：敵に35ダメージ"},
+    {id:"n08", r:3, e:"💦", n:"ホース破裂噴射", l:"敵に35ダメージ。", d:"劣化ホースは突然噴く。点検表に「劣化なし」と書いた翌週に限って噴く。その噴射を敵に向ければ35ダメージ。", b:0, w:8, use:"消費アイテム：敵に35ダメージ"},
+    {id:"n10", r:3, e:"🌪️", n:"保圧トルネード", l:"敵に40ダメージ。", d:"ヒケを吹き飛ばす勢いの保圧。吹き飛ばしすぎると、次はバリが飛んでくる。渦にして敵にぶつければ40ダメージ。", b:0, w:5, use:"消費アイテム：敵に40ダメージ"},
+    {id:"n12", r:3, e:"💨", n:"射出速度残像", l:"次の正解ダメージ +25。", d:"速さで流れを作る。速すぎると、今度は焼けが走ってくる。残像が消える前に次の一撃が決まれば、ダメージ+25。", b:0, w:8, use:"消費アイテム：次の正解+25"},
     {id:"n13", r:3, e:"⚡", n:"高速型替え", l:"段取りの鬼。", d:"段取りの鬼。工具を先に揃えるだけで、だいたい10分変わる。", b:2},
-    {id:"n14", r:3, e:"👥", n:"昼交代分身", l:"引き継ぎも完璧。", d:"引き継ぎが完璧だと、次の人が「え、もう知ってる」と言う。それが最高の褒め言葉。", b:2},
-    {id:"n04", r:4, e:"🌈", n:"ナイトメアショートインフィニティエメラルドクラッシュ", l:"伝説の一撃。", d:"名前が長い。長い名前の攻撃ほど、たいてい効かない。それでも言いたいだけ言おう。", b:4},
-    {id:"n15", r:4, e:"💥", n:"ロットアウト", l:"段階を強制突破する消費型チート。", d:"クイズを解かずに突破する最終兵器。使うときは、だいたい心が折れたあと。", b:0, use:"消費アイテム：ロットアウト（強制突破）"},
+    {id:"n14", r:3, e:"👥", n:"昼交代分身", l:"次の正解ダメージ ×2。", d:"引き継ぎが完璧だと、次の人が「え、もう知ってる」と言う。それが最高の褒め言葉。分身が次の一撃を2回分にしてくれる。", b:0, w:6, use:"消費アイテム：次の正解ダメージ×2"},
+    {id:"n04", r:4, e:"🌈", n:"ナイトメアショートインフィニティエメラルドクラッシュ", l:"敵に70ダメージ！", d:"名前が長い。長い名前の攻撃ほど、たいてい効かない。それでもこれは本当に痛い。70ダメージ。", b:0, w:3, use:"消費アイテム：敵に70ダメージ"},
+    {id:"n15", r:4, e:"💥", n:"ロットアウト", l:"段階を強制突破する消費型チート。", d:"クイズを解かずに突破する最終兵器。使うときは、だいたい心が折れたあと。", b:0, w:1, use:"消費アイテム：ロットアウト（強制突破）"},
     {id:"c19", r:1, e:"📐", n:"ノギスの目盛り読み", l:"0.05mmまで読む。", d:"0.05mmまで読める人を見ると、まわりが静かに寄ってくる。", b:1},
     {id:"c20", r:1, e:"🧽", n:"ウエス一枚", l:"まず拭いてから。", d:"まず拭く。拭いてから考える。考える前に拭くと、だいたい解決している。", b:1},
     {id:"c21", r:1, e:"🥽", n:"保護メガネ", l:"飛散に備える。", d:"飛散は予告してくれない。だから、かけ忘れた日に限って飛んでくる。", b:1},
@@ -2643,23 +2740,29 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     {id:"c32", r:3, e:"🧪", n:"乾燥機の番人", l:"露点まで見る。", d:"露点まで見る。見始めると、もう戻れない。乾燥は信じてはいけない。", b:2},
     {id:"c33", r:4, e:"🌠", n:"流星の射出速度", l:"一瞬で末端まで。", d:"一瞬で末端まで。速さで勝った日は、たいてい焼けも一緒に来る。", b:4},
     {id:"c34", r:4, e:"🛡️", n:"鉄壁の型締バランス", l:"バリを寄せつけない。", d:"バリを寄せつけない。均等にかかっている型は、閉じた音が違う。", b:4},
-    {id:"i01", r:2, e:"🧪", n:"パージ弾", l:"敵に30ダメージ。", d:"シリンダーを洗う要領で30ダメージ。パージは勢い、がモットーの一品。", b:0, use:"消費アイテム：敵に30ダメージ"},
-    {id:"i02", r:3, e:"🔧", n:"型締ブースト", l:"次の正解ダメージ+15。", d:"次の正解が15増える。使ったことを忘れると、15は静かに消える。", b:0, use:"消費アイテム：次の正解+15"},
-    {id:"i03", r:2, e:"💡", n:"万能ヒント", l:"その問題のヒントを開く。", d:"NG例を開く。ヒントは、たいてい「それをやったらダメ」の形で来る。", b:0, use:"消費アイテム：ヒントを開く"}
+    {id:"i01", r:2, e:"🧪", n:"パージ弾", l:"敵に30ダメージ。", d:"シリンダーを洗う要領で30ダメージ。パージは勢い、がモットーの一品。", b:0, w:14, use:"消費アイテム：敵に30ダメージ"},
+    {id:"i02", r:3, e:"🔧", n:"型締ブースト", l:"次の正解ダメージ+15。", d:"次の正解が15増える。使ったことを忘れると、15は静かに消える。", b:0, w:6, use:"消費アイテム：次の正解+15"},
+    {id:"i03", r:2, e:"💡", n:"万能ヒント", l:"その問題のヒントを開く。", d:"NG例を開く。ヒントは、たいてい「それをやったらダメ」の形で来る。", b:0, w:12, use:"消費アイテム：ヒントを開く"}
   ];
   const GKEY = "mq_gacha_v1";
   let G = (function(){
     try{
       const o = JSON.parse(localStorage.getItem(GKEY) || "null");
       if(o && typeof o === "object"){
-        return {tickets:+o.tickets || 0, owned:o.owned || {}, pulls:+o.pulls || 0};
+        return {tickets:+o.tickets || 0, owned:o.owned || {}, pulls:+o.pulls || 0, starter:o.starter || 0};
       }
     }catch(e){}
-    return {tickets:1, owned:{}, pulls:0};
+    return {tickets:1, owned:{}, pulls:0, starter:0};
   })();
   let gachaOn = true;
   try { gachaOn = localStorage.getItem("mq_gacha_on") !== "0"; } catch(e){}
   function saveG(){ try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
+  /* v23: 初回だけ「体験用」の🎒アイテムを配る（0個で使えない、を防ぐ） */
+  let starterJustGranted = false;
+  if(!G.starter){
+    ["i01","i03","n01","n11"].forEach(function(id){ G.owned[id] = (G.owned[id] || 0) + 1; });
+    G.starter = 1; saveG(); starterJustGranted = true;
+  }
   function saveGachaOn(){ try{ localStorage.setItem("mq_gacha_on", gachaOn ? "1" : "0"); }catch(e){} }
   function ownedCount(){ return CARDS.filter(function(c){ return c.id in G.owned; }).length; }
   function gachaBonus(){
@@ -2692,6 +2795,15 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     renderDex();
   }
   function stars(r){ return "★".repeat(r); }
+  /* v23: 「⚔️自動強化カード」と「🎒バトルアイテム」を一目で見分けるバッジ */
+  function kindBadgeHTML(c){
+    if(c.use) return '<div class="kindrow"><span class="kind item">🎒 バトルアイテム・使い捨て</span></div>';
+    return '<div class="kindrow"><span class="kind card">⚔️ 自動強化カード・持ってるだけで攻撃＋' + c.b + '</span></div>';
+  }
+  function kindNote(c){
+    if(c.use) return "ステージ中に 🎒アイテム から敵へ投げて使う使い捨てアイテム。持っているだけでは攻撃力は上がらないよ。";
+    return "持っているだけでバトル中の攻撃力が上がるカード（消費しない）。🎒アイテムではないよ。";
+  }
   function cardHTML(c){
     const bo = c.use ? (c.use + "（残り" + (G.owned[c.id] || 0) + "個）") : ("バトル攻撃 +" + c.b);
     return '<div class="card-big rar' + c.r + '">' +
@@ -2699,7 +2811,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       '<div class="em">' + c.e + '</div>' +
       '<div class="nm">' + c.n + '</div>' +
       '<div class="ln">' + c.l + '</div>' +
-      '<div class="bo">' + bo + '</div></div>';
+      '<div class="bo">' + bo + '</div>' + kindBadgeHTML(c) + '</div>';
   }
   const RARNAME = {1:"ノーマル", 2:"レア", 3:"激レア", 4:"伝説"};
   function cardEffect(c){ return c.use ? c.use : ("バトル攻撃力 +" + c.b); }
@@ -2709,6 +2821,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     CARDS.forEach(function(c){
       const got = (c.id in G.owned);
       html += '<button type="button" class="dex-item rar' + c.r + (got ? "" : " locked") + '" data-cid="' + c.id + '">' +
+        '<div class="k">' + (c.use ? "🎒" : "⚔️") + '</div>' +
         '<div class="e">' + (got ? c.e : "❔") + '</div>' +
         '<div class="n">' + (got ? c.n : "？？？") + '</div>' +
         '<div class="s">' + stars(c.r) + '</div></button>';
@@ -2728,6 +2841,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
         '<div class="cd-st">' + stars(c.r) + '　' + (RARNAME[c.r] || "") + '</div>' +
         '<div class="cd-em">❔</div>' +
         '<div class="cd-nm">？？？</div>' +
+        '<div class="cd-kind">' + kindBadgeHTML(c) + '</div>' +
         '<div class="cd-eff">効果は入手してのお楽しみ</div>' +
         '<p class="cd-desc">まだ持っていないカード。ガチャを回して引くと、ここに名前と解説が出るよ。</p>' +
         '</div>';
@@ -2738,8 +2852,10 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
         '<div class="cd-em">' + c.e + '</div>' +
         '<div class="cd-nm">' + c.n + '</div>' +
         '<div class="cd-eff">' + cardEffect(c) + '</div>' +
+        '<div class="cd-kind">' + kindBadgeHTML(c) + '</div>' +
         (c.use ? '<div class="cd-cnt">所持 ' + cnt + '個</div>' : (cnt > 1 ? '<div class="cd-cnt">' + cnt + '枚所持</div>' : '')) +
         '<p class="cd-desc">' + (c.d || "解説は準備中。") + '</p>' +
+        '<p class="cd-desc" style="color:var(--muted);font-size:11.5px">' + kindNote(c) + '</p>' +
         '</div>';
     }
     document.getElementById("cardModal").hidden = false;
@@ -2771,10 +2887,25 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     if(x < 52) return 2;
     return 1;
   }
+  /* v23: 🎒アイテムは重み付きで抽選（w が大きいほど出やすい） */
+  function pickItemCard(excludeLot){
+    const pool = CARDS.filter(function(c){ return !!c.use && !(excludeLot && c.id === "n15"); });
+    let total = 0;
+    pool.forEach(function(c){ total += (c.w || 1); });
+    let x = Math.random() * total;
+    for(let i=0;i<pool.length;i++){ x -= (pool[i].w || 1); if(x <= 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
+  const ITEM_RATE = 32; /* ガチャで🎒アイテムが出る確率（%） */
   function rollOne(){
-    const r = pickRarity();
-    const pool = CARDS.filter(function(c){ return c.r === r; });
-    const c = pool[Math.floor(Math.random() * pool.length)];
+    let c, r;
+    if(Math.random() * 100 < ITEM_RATE){
+      c = pickItemCard(false); r = c.r;
+    }else{
+      r = pickRarity();
+      const pool = CARDS.filter(function(x){ return x.r === r && !x.use; });
+      c = pool[Math.floor(Math.random() * pool.length)];
+    }
     const isNew = !G.owned[c.id];
     G.owned[c.id] = (G.owned[c.id] || 0) + 1; G.pulls++;
     return {c:c, r:r, isNew:isNew};
@@ -2834,7 +2965,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       const d = document.createElement("div");
       d.className = "ten-card rar" + x.r + (x.r === 4 ? " rainbow" : "");
       d.innerHTML = '<div class="ts">' + stars(x.r) + '</div><div class="te">' + x.c.e + '</div><div class="tn">' + x.c.n + '</div>' +
-        '<div class="tb">' + (x.isNew ? "NEW!" : "×" + G.owned[x.c.id]) + '</div>';
+        '<div class="tb">' + (x.c.use ? "🎒 " : "") + (x.isNew ? "NEW!" : "×" + G.owned[x.c.id]) + '</div>';
       d.style.opacity = "0";
       wrap.appendChild(d);
       setTimeout(function(){ d.style.opacity = "1"; d.classList.add("pop"); }, 80 * i + 60);
@@ -3152,7 +3283,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     renderBattleUI();
     toast(battleOn ? "⚔️ バトル ON（RPGモード）" : "📖 バトル OFF（シンプルクイズ）");
     const bar = document.querySelector(".battle"); if(bar) bar.hidden = !battleOn;
-    const ib = document.getElementById("itembar"); if(ib) ib.hidden = !battleOn || !gachaOn;
+    const ib = document.getElementById("itembar"); if(ib) ib.hidden = !battleOn;
   };
   renderBattleUI();
   /* ---------- v22: 🔓 全開放トグル ---------- */
@@ -3183,6 +3314,9 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     G.tickets += 5; saveG(); renderGachaUI();
     setTimeout(function(){ toast("📱 ホーム画面追加ボーナス！チケット＋5枚GET！"); }, 900);
   })();
+  if(starterJustGranted){
+    setTimeout(function(){ toast("🎒 体験用アイテムを4個プレゼント！ステージ中に敵へ投げてみて"); }, 1400);
+  }
   document.getElementById("tab-today").onclick = startToday;
   document.getElementById("tab-stage").onclick = openStageList;
   document.getElementById("tab-exam").onclick = startExam;
