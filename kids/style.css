@@ -643,7 +643,6 @@ main{flex:1;display:flex;flex-direction:column}
   background:
     radial-gradient(ellipse at 22% 88%, #a9dd8f 0 24%, transparent 25%),
     radial-gradient(ellipse at 78% 94%, #98d47e 0 30%, transparent 31%),
-    radial-gradient(circle at 50% 34%, #ffffff 0 12%, transparent 13%),
     linear-gradient(180deg,#cdeeff 0%,#eafaff 44%,#d8f4c0 45%,#bfe9a8 100%);
 }
 .bt-field::after{

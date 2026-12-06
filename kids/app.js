@@ -901,7 +901,7 @@
     'でんき': '⚡', 'ほのお': '🔥', 'みず': '💧', 'くさ': '🌿', 'こおり': '❄️',
     'かくとう': '🥊', 'どく': '🧪', 'じめん': '⛰️', 'ひこう': '🕊️', 'エスパー': '🔮',
     'むし': '🐛', 'いわ': '🪨', 'ゴースト': '👻', 'ドラゴン': '🐉', 'あく': '🌑',
-    'はがね': '⚙️', 'フェアリー': '🧚', 'ノーマル': '⭐'
+    'はがね': '⚙️', 'フェアリー': '🧚', 'ノーマル': '⚪'
   };
 
   /* こうかは ばつぐん！（あいての タイプに つよい タイプ） */
@@ -1750,7 +1750,9 @@
     }
     if (name === 'dex') renderDex();
     if ($('ballGauge')) {
-      $('ballGauge').style.display = (name === 'battle' || name === 'battlepick' || name === 'battleresult') ? 'none' : '';
+      var hideGauge = (name === 'battle' || name === 'battlepick' || name === 'battleresult') ||
+        (name === 'grass' && run && run.mode === 'battle');
+      $('ballGauge').style.display = hideGauge ? 'none' : '';
     }
   }
 
@@ -2658,16 +2660,20 @@
     if (!battle) { showScreen('home'); return; }
     var foe = battle.foe;
     var caught = (run && run.caught) ? run.caught : [];
+    var got = caught.map(function (id) { return byId(id); }).filter(Boolean);
+    var sameAsFoe = (got.length === 1 && got[0].id === foe.id);
+    var showMon = got.length ? got[0] : foe;
     $('brTitle').textContent = '🎉 バトルに かったよ！';
     var line = foe.kana + ' に かったよ！';
-    line += caught.length ? (' ' + caught.length + 'ひき ふえた！') : ' つぎは きっと つかまえられるよ！';
+    if (got.length) line += ' ' + showMon.kana + ' を つかまえた！';
+    else line += ' つぎは きっと つかまえられるよ！';
     $('brLine').textContent = line;
-    $('brFoe').innerHTML = '<div class="m">' + pokeImg(foe.id, 'br-poke', true) +
-      '<span class="rn">' + foe.kana + '</span></div>';
-    $('brMons').innerHTML = caught.map(function (id) {
-      var m = byId(id);
-      return m ? '<div class="m">' + pokeImg(id, 'res-poke', true) +
-        '<span class="rn">' + m.kana + '<small>（' + m.name + '）</small></span></div>' : '';
+    $('brFoe').innerHTML = '<div class="m">' + pokeImg(showMon.id, 'br-poke', true) +
+      '<span class="rn">' + showMon.kana + '</span></div>';
+    /* くさむらで ちがう ポケモンを つかまえた ときは その ポケモンも みせる */
+    $('brMons').innerHTML = (!got.length || sameAsFoe) ? '' : got.map(function (m) {
+      return '<div class="m">' + pokeImg(m.id, 'res-poke', true) +
+        '<span class="rn">' + m.kana + '<small>（' + m.name + '）</small></span></div>';
     }).join('');
     showScreen('battleresult');
     Sound.btWin();
