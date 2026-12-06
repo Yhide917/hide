@@ -2350,7 +2350,9 @@
     $('btThink').hidden = true;
     $('btFly').className = 'bt-fly';
     $('btDmg').className = 'bt-dmg';
+    $('btDmg').textContent = '';
     $('btBanner').className = 'bt-banner';
+    $('btBanner').textContent = '';
     showScreen('battle');
     btSetPanel('foe');
     btSetPanel('me');
