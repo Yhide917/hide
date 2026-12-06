@@ -564,7 +564,8 @@
         [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { tone(f, i * 0.075, 0.22, 'triangle', 0.14); });
         tone(2093, 0.5, 0.34, 'sine', 0.07);
       },
-      btLose: function () { slide(520, 200, 0, 0.5, 'sine', 0.1); tone(240, 0.45, 0.32, 'sine', 0.07); }
+      btLose: function () { slide(520, 200, 0, 0.5, 'sine', 0.1); tone(240, 0.45, 0.32, 'sine', 0.07); },
+      btHint: function () { tone(1175, 0, 0.08, 'sine', 0.08); tone(1568, 0.08, 0.1, 'sine', 0.08); tone(2093, 0.17, 0.16, 'sine', 0.06); }
     };
   })();
 
@@ -2331,7 +2332,9 @@
       foeHp: BATTLE_HP[rareOf(foe)],
       phase: 'ready',
       speech: '',
-      toGrass: false
+      toGrass: false,
+      hint: null,
+      hintCool: 0
     };
     $('btFoeWrap').innerHTML = pokeImg(foe.id, 'bt-img', true);
     $('btMeWrap').innerHTML = pokeImg(mon.id, 'bt-img', true);
@@ -2342,6 +2345,7 @@
     $('btFoeHand').textContent = '';
     $('btMeHand').textContent = '';
     $('btField').classList.remove('shake', 'shake-hard');
+    $('btHint').hidden = true;
     $('btFly').className = 'bt-fly';
     $('btDmg').className = 'bt-dmg';
     $('btBanner').className = 'bt-banner';
@@ -2437,7 +2441,13 @@
     battle.phase = 'busy';
     $('btActions').classList.add('locked');
     var meHand = handIdx;
-    var foeHand = (testFoeHand !== null) ? HAND_INDEX[testFoeHand] : battleFoeHand();
+    var foeHand;
+    if (testFoeHand !== null) foeHand = HAND_INDEX[testFoeHand];
+    else if (battle.hint !== null && Math.random() < 0.85) foeHand = battle.hint;
+    else foeHand = battleFoeHand();
+    if (battle.hint !== null) battle.hintCool = 1;
+    battle.hint = null;
+    battle.lastFoeHand = foeHand;
     $('btFoeHand').textContent = HANDS[foeHand].emoji;
     $('btMeHand').textContent = HANDS[meHand].emoji;
     $('btHands').classList.add('show');
@@ -2540,7 +2550,30 @@
     battle.phase = 'ready';
     $('btActions').classList.remove('locked');
     $('btHands').classList.remove('show', 'pong');
-    if (!battle.toGrass) btSay('つぎは なにを だす？ ✊ ✌️ ✋', 'つぎは なにを だす？');
+    $('btHint').hidden = true;
+    if (!battle.toGrass) {
+      btSay('つぎは なにを だす？ ✊ ✌️ ✋', 'つぎは なにを だす？');
+      maybeBattleHint();
+    }
+  }
+
+  /* 💡 ピンチ（HP はんぶん いか）の とき、たまに あいての てを おしえる */
+  function maybeBattleHint() {
+    if (!battle || battle.hint !== null || battle.phase !== 'ready') return;
+    if (battle.myHp <= 0 || battle.myHp > battle.myMax * 0.5) return;
+    if (battle.hintCool > 0) { battle.hintCool--; return; }
+    if (Math.random() > 0.5) return;
+    var fav = favHandIdx(battle.foe);
+    var others = [0, 1, 2].filter(function (i) { return i !== fav; });
+    var hand = (Math.random() < 0.7) ? fav : others[rand(others.length)];
+    battle.hint = hand;
+    var h = HANDS[hand];
+    $('btHint').innerHTML = '💡 ピンチヒント！ <b>' + battle.foe.kana + '</b>は つぎ 『' +
+      h.emoji + ' ' + h.name + '』を だしそうだよ！';
+    $('btHint').hidden = false;
+    battle.speech = 'ピンチヒント。' + battle.foe.kana + 'は つぎ ' + h.kana + 'を だしそうだよ。';
+    Sound.btHint();
+    Speech.say(speakable(battle.speech));
   }
 
   function flyTypeIcon(type, who) {
@@ -2573,6 +2606,8 @@
   function battleWin() {
     if (!battle) return;
     battle.phase = 'over';
+    $('btHint').hidden = true;
+    battle.hint = null;
     $('btActions').hidden = true;
     $('btActions').classList.remove('locked');
     $('btOver').hidden = false;
@@ -2599,7 +2634,6 @@
       results: [true], caught: [], used: [], battleFoe: foe.id
     };
     $('btOver').hidden = true;
-    $('btActions').hidden = false;
     chosenMon = foe;
     throwPhase = 'idle';
     openThrow(foe);
@@ -2616,13 +2650,14 @@
       results: [true], caught: [], used: [], battleFoe: foe.id
     };
     $('btOver').hidden = true;
-    $('btActions').hidden = false;
     openGrass(foe);
   }
 
   function battleLose() {
     if (!battle) return;
     battle.phase = 'over';
+    $('btHint').hidden = true;
+    battle.hint = null;
     $('btActions').hidden = true;
     $('btActions').classList.remove('locked');
     $('btOver').hidden = false;
@@ -2646,6 +2681,9 @@
     $('btOver').hidden = true;
     $('btActions').hidden = false;
     $('btActions').classList.remove('locked');
+    $('btHint').hidden = true;
+    battle.hint = null;
+    battle.hintCool = 0;
     $('btMeWrap').innerHTML = pokeImg(battle.me.id, 'bt-img', true);
     $('btFoeWrap').innerHTML = pokeImg(battle.foe.id, 'bt-img', true);
     setHp('me', battle.myHp);
@@ -2695,8 +2733,9 @@
         pokeImg(m.id, 'bp-img', false, 140) +
         '<span class="bp-name">' + m.kana + '</span>' +
         '<span class="bp-star r' + r + '">' + starStr(r) + '</span>' +
-        '<span class="bp-stat">' + typeIconHtml(type) + ' ' + h.emoji +
-        ' こうげき ' + BATTLE_ATK[r] + '・HP ' + BATTLE_HP[r] + '</span>' +
+        '<span class="bp-ico">' + typeIconHtml(type) + ' ' + h.emoji + '</span>' +
+        '<span class="bp-stat">こうげき ' + BATTLE_ATK[r] + '</span>' +
+        '<span class="bp-stat">HP ' + BATTLE_HP[r] + '</span>' +
         '</button>';
     }).join('');
     $('bpNote').textContent = battlePickList.length > 1
@@ -3065,6 +3104,8 @@
         if (typeof myHp === 'number') { battle.myHp = myHp; setHp('me', myHp); }
       },
       forceFoeHand: function (h) { testFoeHand = h; },
+      battleHint: function () { return battle ? battle.hint : null; },
+      maybeBattleHint: maybeBattleHint,
       forceFoeId: function (id) { testFoeId = id; },
       favHandOf: function (mon) { return favHandOf(mon || (battle && battle.me)); },
       typeAdvantage: typeAdvantage,

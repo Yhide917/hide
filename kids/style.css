@@ -626,7 +626,8 @@ main{flex:1;display:flex;flex-direction:column}
 .bp-cell .bp-star.r2{color:#2b93d8}
 .bp-cell .bp-star.r3{color:#c08a00;text-shadow:0 1px 0 #ffe9a8}
 .bp-cell .bp-star.r4{color:#d29200;text-shadow:0 1px 0 #fff0b0}
-.bp-cell .bp-stat{font-size:9.5px;font-weight:900;color:#5c7797;line-height:1.2;margin-top:2px;text-align:center}
+.bp-cell .bp-ico{font-size:12px;line-height:1.1;margin-top:1px}
+.bp-cell .bp-stat{font-size:9.5px;font-weight:900;color:#5c7797;line-height:1.25;text-align:center;white-space:nowrap}
 .bp-cell.trial{border-color:#ffe066;background:linear-gradient(180deg,#fffdf0,#fff3c4);box-shadow:0 4px 0 #e0c060}
 .bp-trial{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#ff8a4c;color:#fff;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:999px;box-shadow:0 2px 0 #d05f26;white-space:nowrap}
 .bp-note{margin:8px 0 0;text-align:center;font-size:11.5px;font-weight:800;color:#4d5f91;line-height:1.5;flex:none}
@@ -784,6 +785,17 @@ main{flex:1;display:flex;flex-direction:column}
   80%{opacity:1}
   100%{opacity:0;transform:translate(-50%,-6px) scale(1)}
 }
+
+/* 💡 ピンチヒント */
+.bt-hint{
+  flex:none;background:linear-gradient(180deg,#fff8d8,#ffe066);
+  border:3px solid #fff;border-radius:16px;padding:5px 10px;
+  font-size:12px;font-weight:900;color:#7a4b00;line-height:1.35;text-align:center;
+  box-shadow:0 3px 0 #e0a400;animation:bt-hint-in .35s ease both;
+}
+.bt-hint[hidden]{display:none}
+.bt-hint b{color:#8a2f00}
+@keyframes bt-hint-in{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
 
 /* メッセージ・ヒント */
 .bt-msg{
