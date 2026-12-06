@@ -3460,6 +3460,986 @@
 "ng": "<ruby>膨<rt>ふく</rt></ruby>らんだ<ruby>所<rt>ところ</rt></ruby>を<ruby>削<rt>けず</rt></ruby>って<ruby>平<rt>たい</rt></ruby>らにすると、<ruby>内部<rt>ないぶ</rt></ruby>の<ruby>空洞<rt>くうどう</rt></ruby>は<ruby>残<rt>のこ</rt></ruby>ったままになる。"
 },
 {
+"id": "m26-01",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 26,
+"q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"PP\">PP</span>。\n<ruby>袋<rt>ふくろ</rt></ruby>を<ruby>開<rt>あけ</rt></ruby>けてそのまま<ruby>成形機<rt>せいけいき</rt></ruby>に<ruby>入<rt>い</rt></ruby>れ、<ruby>予備乾燥<rt>よびかんそう</rt></ruby>をしないことが<ruby>多<rt>おお</rt></ruby>い。\n<ruby>理由<rt>りゆう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ポリプロピレン（PP）\nPPは<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>の<ruby>樹脂<rt>じゅし</rt></ruby>で、<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>がほとんどない。\nそのため<ruby>予備乾燥<rt>よびかんそう</rt></ruby>をしなくても、<ruby>水分<rt>すいぶん</rt></ruby>による<ruby>銀条<rt>ぎんじょう</rt></ruby>や<span class=\"term-chip\" data-term=\"加水分解\"><ruby>加水分解<rt>かすいぶんかい</rt></ruby></span>は<ruby>起<rt>お</rt></ruby>きにくい。",
+"merit": "<ruby>乾燥<rt>かんそう</rt></ruby>の<ruby>手間<rt>てま</rt></ruby>と<ruby>時間<rt>じかん</rt></ruby>をかけずに<ruby>立<rt>た</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げられる。<ruby>乾燥機<rt>かんそうき</rt></ruby>のトラブルにも<ruby>振<rt>ふ</rt></ruby>り<ruby>回<rt>まわ</rt></ruby>されにくい。",
+"demerit": "<ruby>吸湿<rt>きゅうしつ</rt></ruby>しにくいだけで、<ruby>水滴<rt>すいてき</rt></ruby>やホコリが<ruby>付<rt>つ</rt></ruby>いたままでは<ruby>不良<rt>ふりょう</rt></ruby>になる。<ruby>袋<rt>ふくろ</rt></ruby>の<ruby>保管<rt>ほかん</rt></ruby>と<span class=\"term-chip\" data-term=\"ホッパー\">ホッパー</span>の<ruby>清掃<rt>せいそう</rt></ruby>は<ruby>必要<rt>ひつよう</rt></ruby>。",
+"field": "① <ruby>乾燥<rt>かんそう</rt></ruby><ruby>不要<rt>ふよう</rt></ruby>でも、<ruby>袋<rt>ふくろ</rt></ruby>の<ruby>口<rt>くち</rt></ruby>を<ruby>開<rt>あけ</rt></ruby>けたまま<ruby>放置<rt>ほうち</rt></ruby>しない！\n② <span class=\"term-chip\" data-term=\"粉砕材\"><ruby>粉砕材<rt>ふんさいざい</rt></ruby></span>を<ruby>混<rt>ま</rt></ruby>ぜるときは、<ruby>湿気<rt>しっき</rt></ruby>た<ruby>材料<rt>ざいりょう</rt></ruby>が<ruby>入<rt>はい</rt></ruby>っていないかを<ruby>見<rt>み</rt></ruby>る！",
+"ng": "「PPは<ruby>乾燥<rt>かんそう</rt></ruby><ruby>不要<rt>ふよう</rt></ruby>」を、ほかの<ruby>材料<rt>ざいりょう</rt></ruby>にもそのまま<ruby>当<rt>あ</rt></ruby>てはめるのはNG。PAやPCは<ruby>乾燥<rt>かんそう</rt></ruby>が<ruby>必須<rt>ひっす</rt></ruby>。",
+"c": [
+"<ruby>吸湿<rt>きゅうしつ</rt></ruby>しにくく<ruby>乾燥<rt>かんそう</rt></ruby>が<ruby>不要<rt>ふよう</rt></ruby>なため",
+"<ruby>吸湿<rt>きゅうしつ</rt></ruby>しやすく<ruby>乾燥<rt>かんそう</rt></ruby>が<ruby>必須<rt>ひっす</rt></ruby>なため",
+"<ruby>熱<rt>ねつ</rt></ruby>に<ruby>弱<rt>よわ</rt></ruby>く<ruby>低温<rt>ていおん</rt></ruby>で<ruby>溶<rt>と</rt></ruby>かすため",
+"<ruby>透明<rt>とうめい</rt></ruby>で<ruby>割<rt>わ</rt></ruby>れやすいため"
+],
+"a": 0
+},
+{
+"id": "m26-02",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 26,
+"q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ABS\">ABS</span>。\n<ruby>予備乾燥<rt>よびかんそう</rt></ruby>の<ruby>目安<rt>めやす</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】アクリロニトリル・ブタジエン・スチレン<ruby>共重合体<rt>きょうじゅうごうたい</rt></ruby>（ABS）\nABSは<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>がややあり、<ruby>予備乾燥<rt>よびかんそう</rt></ruby>が<ruby>望<rt>のぞ</rt></ruby>ましい。\n<ruby>目安<rt>めやす</rt></ruby>は80℃<ruby>前後<rt>ぜんご</rt></ruby>で2〜4<ruby>時間<rt>じかん</rt></ruby>。<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>だと<ruby>銀条<rt>ぎんじょう</rt></ruby>や<ruby>外観<rt>がいかん</rt></ruby><ruby>不良<rt>ふりょう</rt></ruby>が<ruby>出<rt>で</rt></ruby>やすい。",
+"merit": "<ruby>予備乾燥<rt>よびかんそう</rt></ruby>をしておくと、<ruby>銀条<rt>ぎんじょう</rt></ruby>や<ruby>外観<rt>がいかん</rt></ruby>ムラが<ruby>減<rt>へ</rt></ruby>り、<ruby>立<rt>た</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げが<ruby>安定<rt>あんてい</rt></ruby>する。",
+"demerit": "<ruby>乾燥<rt>かんそう</rt></ruby><ruby>温度<rt>おんど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げすぎると、<ruby>材料<rt>ざいりょう</rt></ruby>が<ruby>固<rt>かた</rt></ruby>まったり<ruby>変形<rt>へんけい</rt></ruby>したりする。80℃<ruby>前後<rt>ぜんご</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きく<ruby>超<rt>こ</rt></ruby>えない。",
+"field": "① <ruby>朝<rt>あさ</rt></ruby>の<ruby>立<rt>た</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げ<ruby>前<rt>まえ</rt></ruby>に、<ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>と<ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② <ruby>袋<rt>ふくろ</rt></ruby>の<ruby>保管<rt>ほかん</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>いと<ruby>吸湿<rt>きゅうしつ</rt></ruby>するので、<ruby>開封<rt>かいふう</rt></ruby><ruby>後<rt>あと</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>も<ruby>見<rt>み</rt></ruby>る！",
+"ng": "「ABSは<ruby>乾燥<rt>かんそう</rt></ruby>しなくていい」と<ruby>決<rt>き</rt></ruby>めつけて、<ruby>銀条<rt>ぎんじょう</rt></ruby>が<ruby>出<rt>で</rt></ruby>てから<ruby>慌<rt>あわ</rt></ruby>てるのはNG。",
+"c": [
+"80℃<ruby>前後<rt>ぜんご</rt></ruby>で2〜4<ruby>時間<rt>じかん</rt></ruby>",
+"<ruby>乾燥<rt>かんそう</rt></ruby>は<ruby>一切<rt>いっさい</rt></ruby><ruby>不要<rt>ふよう</rt></ruby>",
+"120℃で12<ruby>時間<rt>じかん</rt></ruby>",
+"60℃で10<ruby>分<rt>ふん</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m26-03",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 26,
+"q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"PC\">PC</span>。\n<ruby>予備乾燥<rt>よびかんそう</rt></ruby>の<ruby>目安<rt>めやす</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ポリカーボネート（PC）\nPCは<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>が<ruby>高<rt>たか</rt></ruby>く、<ruby>予備乾燥<rt>よびかんそう</rt></ruby>は<ruby>必須<rt>ひっす</rt></ruby>。\n<ruby>目安<rt>めやす</rt></ruby>は120℃<ruby>前後<rt>ぜんご</rt></ruby>で4<ruby>時間<rt>じかん</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>。<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>だと<ruby>銀条<rt>ぎんじょう</rt></ruby>や<span class=\"term-chip\" data-term=\"加水分解\"><ruby>加水分解<rt>かすいぶんかい</rt></ruby></span>で<ruby>強度<rt>きょうど</rt></ruby><ruby>低下<rt>ていか</rt></ruby>を<ruby>起<rt>おこ</rt></ruby>こす。",
+"merit": "しっかり<ruby>乾燥<rt>かんそう</rt></ruby>すると、<ruby>透明<rt>とうめい</rt></ruby><ruby>感<rt>かん</rt></ruby>や<ruby>強度<rt>きょうど</rt></ruby>が<ruby>安定<rt>あんてい</rt></ruby>し、<ruby>銀条<rt>ぎんじょう</rt></ruby>も<ruby>出<rt>で</rt></ruby>にくい。",
+"demerit": "<ruby>乾燥<rt>かんそう</rt></ruby>しすぎや<ruby>温度<rt>おんど</rt></ruby>の<ruby>上<rt>あ</rt></ruby>げすぎは、<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>黄変<rt>おうへん</rt></ruby>や<ruby>劣化<rt>れっか</rt></ruby>につながる。<ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>と<ruby>時間<rt>じかん</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る。",
+"field": "① <ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>が<ruby>本当<rt>ほんとう</rt></ruby>に<ruby>上<rt>あ</rt></ruby>がっているか、<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>も<ruby>見<rt>み</rt></ruby>る！\n② <ruby>露点<rt>ろてん</rt></ruby>や<ruby>吸湿<rt>きゅうしつ</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>は、<span class=\"term-chip\" data-term=\"技術資料\"><ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby></span>の<ruby>推奨<rt>すいしょう</rt></ruby><ruby>範囲<rt>はんい</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>のまま<ruby>温度<rt>おんど</rt></ruby>だけ<ruby>上<rt>あ</rt></ruby>げると、<span class=\"term-chip\" data-term=\"加水分解\"><ruby>加水分解<rt>かすいぶんかい</rt></ruby></span>が<ruby>進<rt>すす</rt></ruby>み、かえって<ruby>銀条<rt>ぎんじょう</rt></ruby>や<ruby>強度<rt>きょうど</rt></ruby><ruby>低下<rt>ていか</rt></ruby>が<ruby>悪化<rt>あっか</rt></ruby>する。",
+"c": [
+"120℃<ruby>前後<rt>ぜんご</rt></ruby>で4<ruby>時間<rt>じかん</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>",
+"80℃<ruby>前後<rt>ぜんご</rt></ruby>で30<ruby>分<rt>ふん</rt></ruby>",
+"<ruby>乾燥<rt>かんそう</rt></ruby>は<ruby>一切<rt>いっさい</rt></ruby><ruby>不要<rt>ふよう</rt></ruby>",
+"<ruby>水<rt>みず</rt></ruby><ruby>洗<rt>あら</rt></ruby>いしてから<ruby>使<rt>つか</rt></ruby>う"
+],
+"a": 0
+},
+{
+"id": "m26-04",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 26,
+"q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"PA\">PA</span>（ナイロン）。\n<ruby>予備乾燥<rt>よびかんそう</rt></ruby>の<ruby>目安<rt>めやす</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ポリアミド（PA）\nPAは<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>が<ruby>高<rt>たか</rt></ruby>く、<ruby>予備乾燥<rt>よびかんそう</rt></ruby>は<ruby>必須<rt>ひっす</rt></ruby>。\n<ruby>目安<rt>めやす</rt></ruby>は80℃<ruby>前後<rt>ぜんご</rt></ruby>で4<ruby>時間<rt>じかん</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>。<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>だと<ruby>銀条<rt>ぎんじょう</rt></ruby>、<ruby>強度<rt>きょうど</rt></ruby><ruby>低下<rt>ていか</rt></ruby>、<ruby>寸法<rt>すんぽう</rt></ruby><ruby>変化<rt>へんか</rt></ruby>が<ruby>起<rt>お</rt></ruby>きやすい。",
+"merit": "<ruby>乾燥<rt>かんそう</rt></ruby>を<ruby>守<rt>まも</rt></ruby>ると、<ruby>外観<rt>がいかん</rt></ruby>と<ruby>寸法<rt>すんぽう</rt></ruby>が<ruby>安定<rt>あんてい</rt></ruby>する。<ruby>成形<rt>せいけい</rt></ruby><ruby>後<rt>あと</rt></ruby>の<ruby>吸水<rt>きゅうすい</rt></ruby>による<ruby>寸法<rt>すんぽう</rt></ruby><ruby>変化<rt>へんか</rt></ruby>も<ruby>読<rt>よ</rt></ruby>みやすくなる。",
+"demerit": "<ruby>乾燥<rt>かんそう</rt></ruby>が<ruby>不十分<rt>ふじゅうぶん</rt></ruby>だと、<ruby>金型<rt>かながた</rt></ruby>の<ruby>中<rt>なか</rt></ruby>や<ruby>成形<rt>せいけい</rt></ruby><ruby>後<rt>あと</rt></ruby>に<ruby>水分<rt>すいぶん</rt></ruby>の<ruby>影響<rt>えいきょう</rt></ruby>が<ruby>出<rt>で</rt></ruby>る。<ruby>時間<rt>じかん</rt></ruby>を<ruby>短<rt>みじか</rt></ruby>く<ruby>見積<rt>み</rt></ruby>もると<ruby>危<rt>あぶ</rt></ruby>ない。",
+"field": "① <ruby>開封<rt>かいふう</rt></ruby>した<ruby>袋<rt>ふくろ</rt></ruby>は、すぐ<ruby>乾燥機<rt>かんそうき</rt></ruby>か<ruby>密閉<rt>みっぺい</rt></ruby><ruby>容器<rt>ようき</rt></ruby>へ！\n② <ruby>梅雨<rt>つゆ</rt></ruby>や<ruby>雨<rt>あめ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>は、<ruby>乾燥時間<rt>かんそうじかん</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>し<ruby>長<rt>なが</rt></ruby>めに<ruby>見<rt>み</rt></ruby>る！",
+"ng": "「ナイロンは<ruby>乾燥<rt>かんそう</rt></ruby>しなくても<ruby>回<rt>まわ</rt></ruby>る」と<ruby>経験<rt>けいけん</rt></ruby>だけで<ruby>決<rt>き</rt></ruby>めるのはNG。ロットや<ruby>季節<rt>きせつ</rt></ruby>で<ruby>変<rt>か</rt></ruby>わる。",
+"c": [
+"80℃<ruby>前後<rt>ぜんご</rt></ruby>で4<ruby>時間<rt>じかん</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>",
+"<ruby>乾燥<rt>かんそう</rt></ruby>は<ruby>一切<rt>いっさい</rt></ruby><ruby>不要<rt>ふよう</rt></ruby>",
+"60℃<ruby>前後<rt>ぜんご</rt></ruby>で30<ruby>分<rt>ふん</rt></ruby>",
+"<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>で<ruby>冷<rt>ひ</rt></ruby>やしてから<ruby>使<rt>つか</rt></ruby>う"
+],
+"a": 0
+},
+{
+"id": "m26-05",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 26,
+"q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"POM\">POM</span>。\n<ruby>温度<rt>おんど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げすぎたときに、<ruby>特<rt>とく</rt></ruby>に<ruby>出<rt>で</rt></ruby>やすい<ruby>不良<rt>ふりょう</rt></ruby>は？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ポリアセタール（POM）\nPOMは<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>で、<ruby>熱安定性<rt>ねつあんていせい</rt></ruby>が<ruby>低<rt>ひく</rt></ruby>い。\n<ruby>温度<rt>おんど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げすぎたり、<span class=\"term-chip\" data-term=\"滞留\"><ruby>滞留<rt>たいりゅう</rt></ruby></span>させたりすると<ruby>分解<rt>ぶんかい</rt></ruby>してガスが<ruby>出<rt>で</rt></ruby>て、<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby>け</span>や<ruby>黒点<rt>こくてん</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"merit": "<ruby>温度<rt>おんど</rt></ruby>と<ruby>滞留時間<rt>たいりゅうじかん</rt></ruby>を<ruby>守<rt>まも</rt></ruby>れば、<ruby>寸法<rt>すんぽう</rt></ruby>と<ruby>外観<rt>がいかん</rt></ruby>が<ruby>安定<rt>あんてい</rt></ruby>し、<ruby>長<rt>なが</rt></ruby>く<ruby>回<rt>まわ</rt></ruby>せる。",
+"demerit": "<ruby>温度<rt>おんど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げすぎると<ruby>分解<rt>ぶんかい</rt></ruby>が<ruby>一気<rt>いっき</rt></ruby>に<ruby>進<rt>すす</rt></ruby>み、ガス・<ruby>焼<rt>や</rt></ruby>け・<ruby>空洞<rt>くうどう</rt></ruby>が<ruby>出<rt>で</rt></ruby>る。<ruby>一度<rt>いちど</rt></ruby><ruby>出<rt>で</rt></ruby>ると<ruby>止<rt>と</rt></ruby>まりにくい。",
+"field": "① <ruby>立<rt>た</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げ<ruby>時<rt>とき</rt></ruby>は、<ruby>設定<rt>せってい</rt></ruby><ruby>温度<rt>おんど</rt></ruby>を<ruby>一気<rt>いっき</rt></ruby>に<ruby>上<rt>あ</rt></ruby>げず、<ruby>分解<rt>ぶんかい</rt></ruby>ガスを<ruby>出<rt>だ</rt></ruby>さないようにする！\n② <ruby>長<rt>なが</rt></ruby>く<ruby>止<rt>と</rt></ruby>めるときは<span class=\"term-chip\" data-term=\"パージ\">パージ</span>して、<ruby>滞留<rt>たいりゅう</rt></ruby>させない！",
+"ng": "<ruby>焼<rt>や</rt></ruby>けを<ruby>消<rt>け</rt></ruby>そうと<ruby>温度<rt>おんど</rt></ruby>をさらに<ruby>上<rt>あ</rt></ruby>げるのはNG。<ruby>分解<rt>ぶんかい</rt></ruby>を<ruby>進<rt>すす</rt></ruby>めて<ruby>悪化<rt>あっか</rt></ruby>させる。",
+"c": [
+"ガス・<ruby>焼<rt>や</rt></ruby>け",
+"<ruby>銀条<rt>ぎんじょう</rt></ruby>",
+"ヒケ",
+"<ruby>反<rt>そ</rt></ruby>り"
+],
+"a": 0
+},
+{
+"id": "m26-06",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 26,
+"q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"PBT\">PBT</span>。\n<ruby>成形<rt>せいけい</rt></ruby><ruby>前<rt>まえ</rt></ruby>に<ruby>確認<rt>かくにん</rt></ruby>しておきたいことは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ポリブチレンテレフタレート（PBT）\nPBTは<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>があり、<ruby>予備乾燥<rt>よびかんそう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>。\n<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ると、<span class=\"term-chip\" data-term=\"加水分解\"><ruby>加水分解<rt>かすいぶんかい</rt></ruby></span>で<ruby>強度<rt>きょうど</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちたり、<ruby>銀条<rt>ぎんじょう</rt></ruby>が<ruby>出<rt>で</rt></ruby>たりする。",
+"merit": "<ruby>乾燥<rt>かんそう</rt></ruby>と<ruby>温度<rt>おんど</rt></ruby><ruby>管理<rt>かんり</rt></ruby>を<ruby>守<rt>まも</rt></ruby>ると、<ruby>外観<rt>がいかん</rt></ruby>と<ruby>強度<rt>きょうど</rt></ruby>が<ruby>安定<rt>あんてい</rt></ruby>する。<span class=\"term-chip\" data-term=\"ガラス繊維\">ガラス<ruby>繊維<rt>せんい</rt></ruby></span><ruby>入<rt>はい</rt></ruby>りでも<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>減<rt>へ</rt></ruby>る。",
+"demerit": "<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>のまま<ruby>高温<rt>こうおん</rt></ruby>で<ruby>回<rt>まわ</rt></ruby>すと、<span class=\"term-chip\" data-term=\"加水分解\"><ruby>加水分解<rt>かすいぶんかい</rt></ruby></span>が<ruby>進<rt>すす</rt></ruby>む。あとから<ruby>強度<rt>きょうど</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>として<ruby>出<rt>で</rt></ruby>ることがある。",
+"field": "① <ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>と<ruby>時間<rt>じかん</rt></ruby>を、<ruby>材料<rt>ざいりょう</rt></ruby>ごとの<ruby>推奨<rt>すいしょう</rt></ruby><ruby>範囲<rt>はんい</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>する！\n② <ruby>一度<rt>いちど</rt></ruby><ruby>吸湿<rt>きゅうしつ</rt></ruby>した<ruby>材料<rt>ざいりょう</rt></ruby>は、<ruby>乾燥<rt>かんそう</rt></ruby>し<ruby>直<rt>なお</rt></ruby>してから<ruby>使<rt>つか</rt></ruby>う！",
+"ng": "<ruby>乾燥<rt>かんそう</rt></ruby>を<ruby>省<rt>はぶ</rt></ruby>いて<ruby>温度<rt>おんど</rt></ruby>だけ<ruby>上<rt>あ</rt></ruby>げるのはNG。<ruby>加水分解<rt>かすいぶんかい</rt></ruby>を<ruby>進<rt>すす</rt></ruby>めるだけになる。",
+"c": [
+"<ruby>予備乾燥<rt>よびかんそう</rt></ruby>の徹底",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>",
+"<ruby>離型剤<rt>りけいざい</rt></ruby>の<ruby>銘柄<rt>めいがら</rt></ruby>",
+"<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m26-07",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 26,
+"q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"TPE\">TPE</span>。\n<ruby>特徴<rt>とくちょう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>熱<rt>ねつ</rt></ruby><ruby>可塑<rt>かそ</rt></ruby><ruby>性<rt>せい</rt></ruby>エラストマー（TPE）\nTPEはゴムのような<ruby>伸<rt>の</rt></ruby>び<ruby>縮<rt>ちぢ</rt></ruby>みを<ruby>持<rt>も</rt></ruby>ちながら、<ruby>熱<rt>ねつ</rt></ruby>で<ruby>溶<rt>と</rt></ruby>かして<ruby>成形<rt>せいけい</rt></ruby>できる<ruby>材料<rt>ざいりょう</rt></ruby>。\n<ruby>加硫<rt>かりゅう</rt></ruby>ゴムと<ruby>違<rt>ちが</rt></ruby>い、<ruby>成形<rt>せいけい</rt></ruby>のやり<ruby>直<rt>なお</rt></ruby>しやリサイクルがしやすい。",
+"merit": "<ruby>軟<rt>やわ</rt></ruby>らかく、<ruby>滑<rt>すべ</rt></ruby>り<ruby>止<rt>と</rt></ruby>めやグリップに<ruby>使<rt>つか</rt></ruby>いやすい。<ruby>成形機<rt>せいけいき</rt></ruby>でそのまま<ruby>形<rt>かたち</rt></ruby>にできる。",
+"demerit": "<ruby>軟<rt>やわ</rt></ruby>らかいぶん、<ruby>離型<rt>りけい</rt></ruby>や<ruby>取出<rt>とりだ</rt></ruby>しで<ruby>変形<rt>へんけい</rt></ruby>しやすい。<ruby>温度<rt>おんど</rt></ruby>やせん<ruby>断<rt>だん</rt></ruby>で<ruby>流れ方<rt>ながれかた</rt></ruby>が<ruby>変<rt>か</rt></ruby>わる。",
+"field": "① <ruby>離型<rt>りけい</rt></ruby>と<ruby>取出<rt>とりだ</rt></ruby>しで、<ruby>製品<rt>せいひん</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>っ<ruby>張<rt>は</rt></ruby>りすぎない！\n② <ruby>材料<rt>ざいりょう</rt></ruby>ごとに<ruby>推奨<rt>すいしょう</rt></ruby><ruby>温度<rt>おんど</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うので、<span class=\"term-chip\" data-term=\"技術資料\"><ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby></span>を<ruby>見<rt>み</rt></ruby>る！",
+"ng": "「ゴムだから」と<ruby>加硫<rt>かりゅう</rt></ruby>ゴムと<ruby>同<rt>おな</rt></ruby>じ<ruby>扱<rt>あつか</rt></ruby>いをするのはNG。TPEは<ruby>熱<rt>ねつ</rt></ruby>で<ruby>溶<rt>と</rt></ruby>ける。",
+"c": [
+"ゴムのように<ruby>伸<rt>の</rt></ruby>び<ruby>縮<rt>ちぢ</rt></ruby>みする",
+"ガラスのように<ruby>硬<rt>かた</rt></ruby>い",
+"<ruby>水<rt>みず</rt></ruby>に<ruby>溶<rt>と</rt></ruby>けて<ruby>流<rt>なが</rt></ruby>れる",
+"<ruby>熱<rt>ねつ</rt></ruby>では<ruby>溶<rt>と</rt></ruby>けない"
+],
+"a": 0
+},
+{
+"id": "m27-01",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 27,
+"q": "<ruby>現場<rt>げんば</rt></ruby>で<ruby>扱<rt>あつか</rt></ruby>う<ruby>樹脂<rt>じゅし</rt></ruby>のうち、<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>の<ruby>組み合わせ<rt>くみあわせ</rt></ruby>はどれ？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>結晶性<rt>けっしょうせい</rt></ruby><ruby>樹脂<rt>じゅし</rt></ruby>（<ruby>結晶性<rt>けっしょうせい</rt></ruby>ポリマー）\nPP・PE・POM・PA・PBTなどは<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>で、<ruby>冷<rt>ひ</rt></ruby>えると<ruby>分子<rt>ぶんし</rt></ruby>が<ruby>規則<rt>きそく</rt></ruby><ruby>正<rt>ただ</rt></ruby>しく<ruby>並<rt>なら</rt></ruby>ぶ。\nABS・PC・PS・PMMA・PVCは<span class=\"term-chip\" data-term=\"非晶性\"><ruby>非晶性<rt>ひしょうせい</rt></ruby></span>で、<ruby>透明<rt>とうめい</rt></ruby>になりやすい。",
+"merit": "<ruby>結晶性<rt>けっしょうせい</rt></ruby>か<ruby>非晶性<rt>ひしょうせい</rt></ruby>かを<ruby>知<rt>し</rt></ruby>ると、<ruby>収縮<rt>しゅうしゅく</rt></ruby>や<ruby>金型温度<rt>かながたおんど</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>が<ruby>変<rt>か</rt></ruby>えられる。",
+"demerit": "<ruby>同<rt>おな</rt></ruby>じ「プラスチック」とまとめると、<ruby>収縮<rt>しゅうしゅく</rt></ruby>や<ruby>反<rt>そ</rt></ruby>りの<ruby>見積<rt>みつ</rt></ruby>もりを<ruby>間違<rt>まちが</rt></ruby>えやすい。",
+"field": "① <ruby>図面<rt>ずめん</rt></ruby>の<ruby>寸法<rt>すんぽう</rt></ruby>を<ruby>見<rt>み</rt></ruby>るとき、<ruby>材料<rt>ざいりょう</rt></ruby>が<ruby>結晶性<rt>けっしょうせい</rt></ruby>かどうかを<ruby>先<rt>さき</rt></ruby>に<ruby>確認<rt>かくにん</rt></ruby>する！\n② <ruby>金型温度<rt>かながたおんど</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>も、<ruby>材料<rt>ざいりょう</rt></ruby>ごとの<ruby>推奨<rt>すいしょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！",
+"ng": "PPと<ruby>同<rt>おな</rt></ruby>じ<ruby>条件<rt>じょうけん</rt></ruby>のまま、PCやABSを<ruby>回<rt>まわ</rt></ruby>すのはNG。<ruby>流<rt>なが</rt></ruby>れも<ruby>収縮<rt>しゅうしゅく</rt></ruby>も<ruby>違<rt>ちが</rt></ruby>う。",
+"c": [
+"PP・PE・POM",
+"ABS・PC・PS",
+"PC・PMMA・PS",
+"ABS・PVC・PMMA"
+],
+"a": 0
+},
+{
+"id": "m27-02",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 27,
+"q": "<ruby>透明<rt>とうめい</rt></ruby>な<ruby>製品<rt>せいひん</rt></ruby>に<ruby>使<rt>つか</rt></ruby>いやすく、<span class=\"term-chip\" data-term=\"非晶性\"><ruby>非晶性<rt>ひしょうせい</rt></ruby></span>の<ruby>組み合わせ<rt>くみあわせ</rt></ruby>はどれ？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>非晶性<rt>ひしょうせい</rt></ruby><ruby>樹脂<rt>じゅし</rt></ruby>（アモルファス<ruby>樹脂<rt>じゅし</rt></ruby>）\nPC・PMMA・PSは<span class=\"term-chip\" data-term=\"非晶性\"><ruby>非晶性<rt>ひしょうせい</rt></ruby></span>で、<ruby>分子<rt>ぶんし</rt></ruby>が<ruby>乱<rt>みだ</rt></ruby>れたまま<ruby>固<rt>かた</rt></ruby>まるため<ruby>透明<rt>とうめい</rt></ruby>になりやすい。\nPP・PE・PA・POM・PBTは<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>で、<ruby>結晶<rt>けっしょう</rt></ruby>の<ruby>部分<rt>ぶぶん</rt></ruby>が<ruby>光<rt>ひかり</rt></ruby>を<ruby>散<rt>ち</rt></ruby>らすため<ruby>白<rt>しろ</rt></ruby>く<ruby>見<rt>み</rt></ruby>えやすい。",
+"merit": "<ruby>透明<rt>とうめい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>なとき、<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>選定<rt>せんてい</rt></ruby>と<ruby>金型温度<rt>かながたおんど</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>立<rt>た</rt></ruby>てやすい。",
+"demerit": "<ruby>透明<rt>とうめい</rt></ruby>でも、<ruby>傷<rt>きず</rt></ruby>や<ruby>内部<rt>ないぶ</rt></ruby>のひずみ、ウェルドが<ruby>目立<rt>めだ</rt></ruby>ちやすい。<ruby>外観<rt>がいかん</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>は<ruby>厳<rt>きび</rt></ruby>しめに<ruby>見<rt>み</rt></ruby>る。",
+"field": "① <ruby>透明<rt>とうめい</rt></ruby><ruby>品<rt>ひん</rt></ruby>は、<ruby>金型<rt>かながた</rt></ruby>の<ruby>磨<rt>みが</rt></ruby>きと<ruby>冷却<rt>れいきゃく</rt></ruby>ムラを<ruby>特<rt>とく</rt></ruby>に<ruby>見<rt>み</rt></ruby>る！\n② <ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>は、<ruby>銀条<rt>ぎんじょう</rt></ruby>としてすぐ<ruby>見<rt>み</rt></ruby>える！",
+"ng": "<ruby>透明<rt>とうめい</rt></ruby>だからと、<ruby>離型剤<rt>りけいざい</rt></ruby>を<ruby>多<rt>おお</rt></ruby>めに<ruby>吹<rt>ふ</rt></ruby>くのはNG。<ruby>白化<rt>はっか</rt></ruby>や<ruby>模様<rt>もよう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"c": [
+"PC・PMMA・PS",
+"PP・PE・PA",
+"POM・PBT・PE",
+"PA・POM・PP"
+],
+"a": 0
+},
+{
+"id": "m27-03",
+"category": "basic",
+"difficulty": "応用",
+"pattern": 1,
+"item": 27,
+"q": "<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>が<ruby>高<rt>たか</rt></ruby>く、<ruby>予備乾燥<rt>よびかんそう</rt></ruby>が<ruby>特<rt>とく</rt></ruby>に<ruby>大切<rt>たいせつ</rt></ruby>な<ruby>組み合わせ<rt>くみあわせ</rt></ruby>はどれ？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>吸湿性<rt>きゅうしつせい</rt></ruby><ruby>樹脂<rt>じゅし</rt></ruby>（<ruby>吸湿性<rt>きゅうしつせい</rt></ruby>の<ruby>高<rt>たか</rt></ruby>い<ruby>成形材料<rt>せいけいざいりょう</rt></ruby>）\nPA・PC・PBTは<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>が<ruby>高<rt>たか</rt></ruby>く、<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>だと<ruby>銀条<rt>ぎんじょう</rt></ruby>や<span class=\"term-chip\" data-term=\"加水分解\"><ruby>加水分解<rt>かすいぶんかい</rt></ruby></span>が<ruby>出<rt>で</rt></ruby>やすい。\nPP・PE・POMは<ruby>吸湿<rt>きゅうしつ</rt></ruby>しにくく、PSやPVCも<ruby>比較的<rt>ひかくてき</rt></ruby><ruby>吸湿<rt>きゅうしつ</rt></ruby>は<ruby>小<rt>ちい</rt></ruby>さい。",
+"merit": "<ruby>乾燥<rt>かんそう</rt></ruby>が<ruby>必須<rt>ひっす</rt></ruby>の<ruby>材料<rt>ざいりょう</rt></ruby>を<ruby>先<rt>さき</rt></ruby>に<ruby>知<rt>し</rt></ruby>っておくと、<ruby>立<rt>た</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げの<ruby>段取<rt>だんど</rt></ruby>りを<ruby>間違<rt>まちが</rt></ruby>えない。",
+"demerit": "<ruby>吸湿<rt>きゅうしつ</rt></ruby>しにくい<ruby>材料<rt>ざいりょう</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>管理<rt>かんり</rt></ruby>すると、<ruby>乾燥時間<rt>かんそうじかん</rt></ruby>の<ruby>見積<rt>みつ</rt></ruby>もりを<ruby>誤<rt>あやま</rt></ruby>る。",
+"field": "① <ruby>材料<rt>ざいりょう</rt></ruby><ruby>袋<rt>ふくろ</rt></ruby>ごとに、<ruby>乾燥<rt>かんそう</rt></ruby>の<ruby>要否<rt>ようひ</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けて<ruby>置<rt>お</rt></ruby>く！\n② <ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>は、<ruby>材料<rt>ざいりょう</rt></ruby>ごとの<ruby>推奨<rt>すいしょう</rt></ruby><ruby>範囲<rt>はんい</rt></ruby>で<ruby>設定<rt>せってい</rt></ruby>する！",
+"ng": "「この<ruby>材料<rt>ざいりょう</rt></ruby>は<ruby>乾燥<rt>かんそう</rt></ruby>しない」と、<ruby>吸湿性<rt>きゅうしつせい</rt></ruby>の<ruby>高<rt>たか</rt></ruby>い<ruby>材料<rt>ざいりょう</rt></ruby>まで<ruby>同<rt>おな</rt></ruby>じ<ruby>扱<rt>あつか</rt></ruby>いにするのはNG。",
+"c": [
+"PA・PC・PBT",
+"PP・PE・POM",
+"PS・ABS・PVC",
+"PP・PS・PE"
+],
+"a": 0
+},
+{
+"id": "m27-04",
+"category": "basic",
+"difficulty": "応用",
+"pattern": 1,
+"item": 27,
+"q": "<span class=\"term-chip\" data-term=\"収縮\"><ruby>収縮<rt>しゅうしゅく</rt></ruby></span>が<ruby>大<rt>おお</rt></ruby>きく、ヒケや<ruby>反<rt>そ</rt></ruby>りが<ruby>出<rt>で</rt></ruby>やすい<ruby>組み合わせ<rt>くみあわせ</rt></ruby>はどれ？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>収縮率<rt>しゅうしゅくりつ</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きい<ruby>樹脂<rt>じゅし</rt></ruby>（<ruby>結晶性<rt>けっしょうせい</rt></ruby><ruby>樹脂<rt>じゅし</rt></ruby>）\nPP・PE・POM・PA・PBTは<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>で、<span class=\"term-chip\" data-term=\"収縮\"><ruby>収縮<rt>しゅうしゅく</rt></ruby></span>が<ruby>大<rt>おお</rt></ruby>きい。\n<ruby>肉厚<rt>にくあつ</rt></ruby>の<ruby>差<rt>さ</rt></ruby>や<ruby>冷却<rt>れいきゃく</rt></ruby>ムラがあると、ヒケや<ruby>反<rt>そ</rt></ruby>りとして<ruby>出<rt>で</rt></ruby>やすい。",
+"merit": "<ruby>収縮<rt>しゅうしゅく</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きい<ruby>材料<rt>ざいりょう</rt></ruby>だと<ruby>分<rt>ふん</rt></ruby>かれば、<ruby>保圧<rt>ほあつ</rt></ruby>や<ruby>冷却<rt>れいきゃく</rt></ruby>、<ruby>金型温度<rt>かながたおんど</rt></ruby>の<ruby>見当<rt>けんとう</rt></ruby>をつけやすい。",
+"demerit": "<ruby>非晶性<rt>ひしょうせい</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じ<ruby>寸法<rt>すんぽう</rt></ruby><ruby>感覚<rt>かんかく</rt></ruby>で<ruby>作<rt>つく</rt></ruby>ると、<ruby>寸法<rt>すんぽう</rt></ruby>が<ruby>合<rt>あ</rt></ruby>わないことがある。",
+"field": "① <ruby>肉厚<rt>にくあつ</rt></ruby>が<ruby>変<rt>か</rt></ruby>わるところは、<ruby>特<rt>とく</rt></ruby>にヒケを<ruby>見<rt>み</rt></ruby>る！\n② <ruby>反<rt>そ</rt></ruby>りが<ruby>出<rt>で</rt></ruby>たら、<ruby>金型温度<rt>かながたおんど</rt></ruby>の<ruby>左右<rt>さゆう</rt></ruby><ruby>差<rt>さ</rt></ruby>と<ruby>冷却<rt>れいきゃく</rt></ruby>ムラを<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>収縮<rt>しゅうしゅく</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きい<ruby>材料<rt>ざいりょう</rt></ruby>で、<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>を<ruby>短<rt>みじか</rt></ruby>くしてサイクルだけを<ruby>優先<rt>ゆうせん</rt></ruby>するのはNG。",
+"c": [
+"PP・PE・POM",
+"PC・PS・PMMA",
+"ABS・PC・PS",
+"PVC・PMMA・PC"
+],
+"a": 0
+},
+{
+"id": "m27-05",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 2,
+"item": 27,
+"q": "<ruby>現場<rt>げんば</rt></ruby>で『ナイロン』と<ruby>呼<rt>よ</rt></ruby>ぶ<ruby>材料<rt>ざいりょう</rt></ruby>を、\n<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>の<ruby>略号<rt>りゃくごう</rt></ruby>では<ruby>何<rt>なん</rt></ruby>というか？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ポリアミド（PA）\nナイロンはポリアミドの<ruby>総称<rt>そうしょう</rt></ruby>で、<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>ではPAと<ruby>書<rt>か</rt></ruby>く。\nPA6、PA66などの<ruby>種類<rt>しゅるい</rt></ruby>があり、<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>が<ruby>高<rt>たか</rt></ruby>く<ruby>予備乾燥<rt>よびかんそう</rt></ruby>が<ruby>必須<rt>ひっす</rt></ruby>。",
+"merit": "<ruby>報告書<rt>ほうこくしょ</rt></ruby>でPAと<ruby>書<rt>か</rt></ruby>くと、<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>が<ruby>正確<rt>せいかく</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>わる。",
+"demerit": "ナイロンとだけ<ruby>書<rt>か</rt></ruby>くと、PA6かPA66か<ruby>分<rt>わ</rt></ruby>からず、<ruby>条件<rt>じょうけん</rt></ruby>の<ruby>共有<rt>きょうゆう</rt></ruby>でずれる。",
+"field": "① <ruby>報告書<rt>ほうこくしょ</rt></ruby>には「PA（ナイロン）」のように<ruby>併記<rt>へいき</rt></ruby>すると<ruby>伝<rt>つた</rt></ruby>わりやすい！\n② <ruby>材料<rt>ざいりょう</rt></ruby>のグレード<ruby>名<rt>めい</rt></ruby>まで<ruby>控<rt>ひか</rt></ruby>えておく！",
+"ng": "ナイロンとPAを<ruby>別<rt>べつ</rt></ruby>の<ruby>材料<rt>ざいりょう</rt></ruby>として<ruby>扱<rt>あつか</rt></ruby>うのはNG。<ruby>同<rt>おな</rt></ruby>じグループ。",
+"c": [
+"PA",
+"PP",
+"POM",
+"PBT"
+],
+"a": 0
+},
+{
+"id": "m27-06",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 2,
+"item": 27,
+"q": "<ruby>現場<rt>げんば</rt></ruby>で『アクリル』と<ruby>呼<rt>よ</rt></ruby>ぶ<ruby>材料<rt>ざいりょう</rt></ruby>を、\n<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>の<ruby>略号<rt>りゃくごう</rt></ruby>では<ruby>何<rt>なん</rt></ruby>というか？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ポリメタクリル<ruby>酸<rt>さん</rt></ruby>メチル（PMMA）\nアクリルはPMMAのことで、<span class=\"term-chip\" data-term=\"非晶性\"><ruby>非晶性<rt>ひしょうせい</rt></ruby></span>の<ruby>透明<rt>とうめい</rt></ruby>な<ruby>樹脂<rt>じゅし</rt></ruby>。\n<ruby>透明<rt>とうめい</rt></ruby><ruby>性<rt>せい</rt></ruby>が<ruby>高<rt>たか</rt></ruby>く、<ruby>傷<rt>きず</rt></ruby>や<ruby>割<rt>わ</rt></ruby>れには<ruby>注意<rt>ちゅうい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>。",
+"merit": "PMMAと<ruby>書<rt>か</rt></ruby>けば、<ruby>透明<rt>とうめい</rt></ruby>アクリルとして<ruby>材料<rt>ざいりょう</rt></ruby>が<ruby>正<rt>ただ</rt></ruby>しく<ruby>伝<rt>つた</rt></ruby>わる。",
+"demerit": "PSやPCと<ruby>混同<rt>こんどう</rt></ruby>すると、<ruby>耐熱<rt>たいねつ</rt></ruby>や<ruby>強度<rt>きょうど</rt></ruby>の<ruby>見積<rt>みつ</rt></ruby>もりを<ruby>間違<rt>まちが</rt></ruby>える。",
+"field": "① <ruby>透明<rt>とうめい</rt></ruby><ruby>品<rt>ひん</rt></ruby>の<ruby>材料<rt>ざいりょう</rt></ruby><ruby>名<rt>めい</rt></ruby>は、<ruby>略号<rt>りゃくごう</rt></ruby>で<ruby>控<rt>ひか</rt></ruby>えておく！\n② <ruby>割<rt>わ</rt></ruby>れやすいので、<ruby>取出<rt>とりだ</rt></ruby>しと<ruby>梱包<rt>こんぽう</rt></ruby>の<ruby>当<rt>あ</rt></ruby>たりを<ruby>見<rt>み</rt></ruby>る！",
+"ng": "「アクリル」と「ポリカ」を<ruby>同<rt>おな</rt></ruby>じ<ruby>透明<rt>とうめい</rt></ruby><ruby>材料<rt>ざいりょう</rt></ruby>として<ruby>扱<rt>あつか</rt></ruby>うのはNG。<ruby>性質<rt>せいしつ</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>う。",
+"c": [
+"PMMA",
+"PS",
+"PC",
+"ABS"
+],
+"a": 0
+},
+{
+"id": "m27-07",
+"category": "basic",
+"difficulty": "応用",
+"pattern": 2,
+"item": 27,
+"q": "<ruby>現場<rt>げんば</rt></ruby>で『バージン<ruby>材<rt>ざい</rt></ruby>』と<ruby>呼<rt>よ</rt></ruby>ぶ<ruby>材料<rt>ざいりょう</rt></ruby>の、\n<ruby>説明<rt>せつめい</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】バージン<ruby>材<rt>ざい</rt></ruby>（<ruby>新樹脂<rt>しんじゅし</rt></ruby>・<ruby>未使用<rt>みしよう</rt></ruby><ruby>材<rt>ざい</rt></ruby>）\nバージン<ruby>材<rt>ざい</rt></ruby>は、<ruby>工場<rt>こうじょう</rt></ruby>で<ruby>一度<rt>いちど</rt></ruby>も<ruby>成形<rt>せいけい</rt></ruby>に<ruby>使<rt>つか</rt></ruby>っていない<ruby>新<rt>あたら</rt></ruby>しい<ruby>材料<rt>ざいりょう</rt></ruby>のこと。\n<span class=\"term-chip\" data-term=\"粉砕材\"><ruby>粉砕材<rt>ふんさいざい</rt></ruby></span>と<ruby>混<rt>ま</rt></ruby>ぜて<ruby>使<rt>つか</rt></ruby>う<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>混<rt>ま</rt></ruby>ぜる<ruby>割合<rt>わりあい</rt></ruby>を<ruby>決<rt>き</rt></ruby>めて<ruby>管理<rt>かんり</rt></ruby>する。",
+"merit": "バージン<ruby>材<rt>ざい</rt></ruby>と<ruby>粉砕材<rt>ふんさいざい</rt></ruby>を<ruby>区別<rt>くべつ</rt></ruby>すると、<ruby>条件<rt>じょうけん</rt></ruby>や<ruby>品質<rt>ひんしつ</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>を<ruby>追<rt>お</rt></ruby>いやすい。",
+"demerit": "<ruby>粉砕材<rt>ふんさいざい</rt></ruby>の<ruby>混入率<rt>こんにゅうりつ</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がると、<ruby>流<rt>なが</rt></ruby>れや<ruby>強度<rt>きょうど</rt></ruby>が<ruby>変<rt>か</rt></ruby>わり、<ruby>不良<rt>ふりょう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"field": "① <ruby>材料<rt>ざいりょう</rt></ruby><ruby>袋<rt>ふくろ</rt></ruby>の<ruby>表示<rt>ひょうじ</rt></ruby>と、<ruby>実際<rt>じっさい</rt></ruby>に<ruby>混<rt>ま</rt></ruby>ぜた<ruby>量<rt>りょう</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>する！\n② <ruby>粉砕材<rt>ふんさいざい</rt></ruby>を<ruby>使<rt>つか</rt></ruby>うときは、<ruby>混<rt>ま</rt></ruby>ぜる<ruby>割合<rt>わりあい</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る！",
+"ng": "バージン<ruby>材<rt>ざい</rt></ruby>と<ruby>粉砕材<rt>ふんさいざい</rt></ruby>を<ruby>区別<rt>くべつ</rt></ruby>せず、<ruby>同<rt>おな</rt></ruby>じ<ruby>条件<rt>じょうけん</rt></ruby>で<ruby>回<rt>まわ</rt></ruby>すのはNG。",
+"c": [
+"<ruby>未使用<rt>みしよう</rt></ruby>の<ruby>新<rt>しん</rt></ruby><ruby>材料<rt>ざいりょう</rt></ruby>",
+"<ruby>粉砕<rt>ふんさい</rt></ruby>して<ruby>再利用<rt>さいりよう</rt></ruby>した<ruby>材<rt>ざい</rt></ruby>",
+"<ruby>色<rt>いろ</rt></ruby>を<ruby>混<rt>ま</rt></ruby>ぜた<ruby>材料<rt>ざいりょう</rt></ruby>",
+"<ruby>乾燥<rt>かんそう</rt></ruby>させた<ruby>材料<rt>ざいりょう</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m28-01",
+"category": "defect",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 28,
+"q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ショート\">ショート</span>。\n<ruby>充填<rt>じゅうてん</rt></ruby>の<ruby>途中<rt>とちゅう</rt></ruby>で<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>冷<rt>ひ</rt></ruby>えて<ruby>止<rt>と</rt></ruby>まっている。\nまず<ruby>見直<rt>みなお</rt></ruby>す<ruby>条件<rt>じょうけん</rt></ruby>は？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>未充填<rt>みじゅうてん</rt></ruby>（ショートショット）\n<ruby>充填<rt>じゅうてん</rt></ruby>の<ruby>途中<rt>とちゅう</rt></ruby>で<ruby>止<rt>と</rt></ruby>まるショートは、<ruby>流<rt>なが</rt></ruby>れが<ruby>途中<rt>とちゅう</rt></ruby>で<ruby>止<rt>と</rt></ruby>まっている<ruby>状態<rt>じょうたい</rt></ruby>。\n<span class=\"term-chip\" data-term=\"射出速度\"><ruby>射出速度<rt>しゃしゅつそくど</rt></ruby></span>と<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>を<ruby>見直<rt>みなお</rt></ruby>すと、<ruby>末端<rt>まったん</rt></ruby>まで<ruby>届<rt>とど</rt></ruby>きやすくなる。",
+"merit": "<ruby>流<rt>なが</rt></ruby>れを<ruby>止<rt>と</rt></ruby>めている<ruby>原因<rt>げんいん</rt></ruby>に<ruby>絞<rt>しぼ</rt></ruby>れるので、<ruby>条件<rt>じょうけん</rt></ruby>をやたらに<ruby>動<rt>うご</rt></ruby>かさずに<ruby>済<rt>す</rt></ruby>む。",
+"demerit": "<ruby>速度<rt>そくど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げすぎると、<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby>け</span>や<span class=\"term-chip\" data-term=\"ジェッティング\">ジェッティング</span>が<ruby>出<rt>で</rt></ruby>ることがある。<ruby>少<rt>すこ</rt></ruby>しずつ<ruby>動<rt>うご</rt></ruby>かす。",
+"field": "① まず<span class=\"term-chip\" data-term=\"射出速度\"><ruby>射出速度<rt>しゃしゅつそくど</rt></ruby></span>を<ruby>少<rt>すこ</rt></ruby>し<ruby>上<rt>あ</rt></ruby>げ、<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>が<ruby>設定<rt>せってい</rt></ruby>どおりかを<ruby>見<rt>み</rt></ruby>る！\n② それでも<ruby>届<rt>とど</rt></ruby>かないときは、<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span>や<span class=\"term-chip\" data-term=\"ベント\">ベント</span>の<ruby>詰<rt>つ</rt></ruby>まりを<ruby>疑<rt>うたが</rt></ruby>う！",
+"ng": "<span class=\"term-chip\" data-term=\"冷却時間\"><ruby>冷却時間<rt>れいきゃくじかん</rt></ruby></span>を<ruby>延<rt>の</rt></ruby>ばしても、<ruby>途中<rt>とちゅう</rt></ruby>で<ruby>止<rt>と</rt></ruby>まるショートは<ruby>直<rt>なお</rt></ruby>らない。",
+"c": [
+"<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>・<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>",
+"<ruby>突き出し量<rt>つきだしりょう</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m28-02",
+"category": "defect",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 28,
+"q": "<ruby>成形<rt>せいけい</rt></ruby><ruby>後<rt>あと</rt></ruby>のヒケを<ruby>抑<rt>おさ</rt></ruby>えたい。\nまず<ruby>見直<rt>みなお</rt></ruby>す<ruby>条件<rt>じょうけん</rt></ruby>は？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ひけ（ヒケマーク・<ruby>収縮<rt>しゅうしゅく</rt></ruby><ruby>凹<rt>へこ</rt></ruby>み）\nヒケは、<ruby>肉厚部<rt>にくあつぶ</rt></ruby>が<ruby>冷<rt>ひ</rt></ruby>えて<ruby>縮<rt>ちぢ</rt></ruby>むときに、<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>足<rt>た</rt></ruby>りなくて<ruby>表面<rt>ひょうめん</rt></ruby>がへこむ<ruby>不良<rt>ふりょう</rt></ruby>。\n<span class=\"term-chip\" data-term=\"保圧\"><ruby>保圧<rt>ほあつ</rt></ruby></span>と<span class=\"term-chip\" data-term=\"保圧時間\"><ruby>保圧時間<rt>ほあつじかん</rt></ruby></span>で、<ruby>冷<rt>ひ</rt></ruby>える<ruby>間<rt>あいだ</rt></ruby>の<ruby>樹脂<rt>じゅし</rt></ruby>を<ruby>補<rt>おぎな</rt></ruby>う。",
+"merit": "<ruby>保圧<rt>ほあつ</rt></ruby>を<ruby>適正<rt>てきせい</rt></ruby>にすると、ヒケを<ruby>抑<rt>おさ</rt></ruby>えながら<ruby>寸法<rt>すんぽう</rt></ruby>も<ruby>安定<rt>あんてい</rt></ruby>しやすい。",
+"demerit": "<ruby>保圧<rt>ほあつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げすぎると、<span class=\"term-chip\" data-term=\"バリ\">バリ</span>や<span class=\"term-chip\" data-term=\"残留応力\"><ruby>残留応力<rt>ざんりゅうおうりょく</rt></ruby></span>による<ruby>反<rt>そ</rt></ruby>りが<ruby>出<rt>で</rt></ruby>る。",
+"field": "① まず<span class=\"term-chip\" data-term=\"保圧\"><ruby>保圧<rt>ほあつ</rt></ruby></span>を<ruby>少<rt>すこ</rt></ruby>し<ruby>上<rt>あ</rt></ruby>げ、<span class=\"term-chip\" data-term=\"保圧時間\"><ruby>保圧時間<rt>ほあつじかん</rt></ruby></span>が<ruby>短<rt>みじか</rt></ruby>すぎないかを<ruby>見<rt>み</rt></ruby>る！\n② ゲートが<ruby>固<rt>かた</rt></ruby>まる<ruby>前<rt>まえ</rt></ruby>に<ruby>保圧<rt>ほあつ</rt></ruby>が<ruby>終<rt>お</rt></ruby>わっていないかも<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>保圧<rt>ほあつ</rt></ruby>だけを<ruby>最大<rt>さいだい</rt></ruby>まで<ruby>上<rt>あ</rt></ruby>げるのはNG。バリと<ruby>反<rt>そ</rt></ruby>りを<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>作<rt>つく</rt></ruby>る。",
+"c": [
+"<ruby>保圧<rt>ほあつ</rt></ruby>・<ruby>保圧時間<rt>ほあつじかん</rt></ruby>",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>",
+"<ruby>突き出し量<rt>つきだしりょう</rt></ruby>",
+"サックバック"
+],
+"a": 0
+},
+{
+"id": "m28-03",
+"category": "defect",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 28,
+"q": "<span class=\"term-chip\" data-term=\"バリ\">バリ</span>が<ruby>出<rt>で</rt></ruby>た。\n<ruby>型締力<rt>かたしめりょく</rt></ruby>はこれ<ruby>以上<rt>いじょう</rt></ruby><ruby>上<rt>あ</rt></ruby>げられないとき、\nまず<ruby>見直<rt>みなお</rt></ruby>す<ruby>条件<rt>じょうけん</rt></ruby>は？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】バリ（フラッシュ）\nバリは、<ruby>金型<rt>かながた</rt></ruby>の<ruby>合わせ目<rt>あわせめ</rt></ruby>から<ruby>樹脂<rt>じゅし</rt></ruby>がはみ<ruby>出<rt>だ</rt></ruby>して<ruby>固<rt>かた</rt></ruby>まった<ruby>部分<rt>ぶぶん</rt></ruby>。\n<ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げられないときは、<span class=\"term-chip\" data-term=\"射出圧\"><ruby>射出圧<rt>しゃしゅつあつ</rt></ruby></span>や<span class=\"term-chip\" data-term=\"保圧\"><ruby>保圧<rt>ほあつ</rt></ruby></span>が<ruby>高<rt>たか</rt></ruby>すぎないかを<ruby>見直<rt>みなお</rt></ruby>す。",
+"merit": "<ruby>圧<rt>あつ</rt></ruby>を<ruby>適正<rt>てきせい</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>すと、<ruby>金型<rt>かながた</rt></ruby>に<ruby>無理<rt>むり</rt></ruby>をかけずにバリを<ruby>抑<rt>おさ</rt></ruby>えられる。",
+"demerit": "<ruby>圧<rt>あつ</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げすぎると、<span class=\"term-chip\" data-term=\"ショート\">ショート</span>やヒケが<ruby>出<rt>で</rt></ruby>る。<ruby>少<rt>すこ</rt></ruby>しずつ<ruby>戻<rt>もど</rt></ruby>す。",
+"field": "① まず<span class=\"term-chip\" data-term=\"射出圧\"><ruby>射出圧<rt>しゃしゅつあつ</rt></ruby></span>と<span class=\"term-chip\" data-term=\"保圧\"><ruby>保圧<rt>ほあつ</rt></ruby></span>の<ruby>設定<rt>せってい</rt></ruby>を、<ruby>前<rt>まえ</rt></ruby>の<ruby>条件<rt>じょうけん</rt></ruby>と<ruby>比<rt>くら</rt></ruby>べる！\n② <ruby>合わせ面<rt>あわせめん</rt></ruby>や<span class=\"term-chip\" data-term=\"ガスベント\">ガスベント</span>に<ruby>樹脂<rt>じゅしかす</rt></ruby>カスが<ruby>付<rt>つ</rt></ruby>いていないかも<ruby>見<rt>み</rt></ruby>る！",
+"ng": "<ruby>型締力<rt>かたしめりょく</rt></ruby>だけを<ruby>上<rt>あ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。<ruby>金型<rt>かながた</rt></ruby>や<ruby>機械<rt>きかい</rt></ruby>に<ruby>負担<rt>ふたん</rt></ruby>がかかる。",
+"c": [
+"<ruby>射出圧<rt>しゃしゅつあつ</rt></ruby>・<ruby>保圧<rt>ほあつ</rt></ruby>",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>",
+"<ruby>背圧<rt>はいあつ</rt></ruby>",
+"<ruby>突き出し量<rt>つきだしりょう</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m28-04",
+"category": "defect",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 28,
+"q": "<ruby>反<rt>そ</rt></ruby>り（<ruby>変形<rt>へんけい</rt></ruby>）を<ruby>抑<rt>おさ</rt></ruby>えたい。\nまず<ruby>見直<rt>みなお</rt></ruby>すのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>成形<rt>せいけい</rt></ruby><ruby>変形<rt>へんけい</rt></ruby>（<ruby>反<rt>そ</rt></ruby>り・ねじれ）\n<ruby>反<rt>そ</rt></ruby>りは、<ruby>冷却<rt>れいきゃく</rt></ruby>や<ruby>収縮<rt>しゅうしゅく</rt></ruby>のムラで<ruby>製品<rt>せいひん</rt></ruby>が<ruby>曲<rt>ま</rt></ruby>がる<ruby>不良<rt>ふりょう</rt></ruby>。\n<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>の<ruby>左右<rt>さゆう</rt></ruby><ruby>差<rt>さ</rt></ruby>や、<ruby>冷却<rt>れいきゃく</rt></ruby>のムラをそろえることが<ruby>基本<rt>きほん</rt></ruby>になる。",
+"merit": "<ruby>温度<rt>おんど</rt></ruby>と<ruby>冷却<rt>れいきゃく</rt></ruby>をそろえると、<ruby>反<rt>そ</rt></ruby>りが<ruby>減<rt>へ</rt></ruby>り、<ruby>寸法<rt>すんぽう</rt></ruby>も<ruby>安定<rt>あんてい</rt></ruby>しやすい。",
+"demerit": "<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>を<ruby>延<rt>の</rt></ruby>ばすだけでは、<ruby>温度<rt>おんど</rt></ruby>ムラが<ruby>残<rt>のこ</rt></ruby>ると<ruby>反<rt>そ</rt></ruby>りは<ruby>消<rt>き</rt></ruby>えない。",
+"field": "① <ruby>金型<rt>かながた</rt></ruby>の<ruby>左右<rt>さゆう</rt></ruby>や<ruby>中央<rt>ちゅうおう</rt></ruby>で、<ruby>温度<rt>おんど</rt></ruby><ruby>計<rt>けい</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って<ruby>温度差<rt>おんどさ</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② <span class=\"term-chip\" data-term=\"冷却水路\"><ruby>冷却水路<rt>れいきゃくすいろ</rt></ruby></span>の<ruby>流量<rt>りゅうりょう</rt></ruby>と<ruby>詰<rt>つ</rt></ruby>まりも<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>反<rt>そ</rt></ruby>りを<ruby>保圧<rt>ほあつ</rt></ruby>だけで<ruby>押<rt>お</rt></ruby>さえ<ruby>込<rt>こ</rt></ruby>むのはNG。バリや<ruby>残留応力<rt>ざんりゅうおうりょく</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やす。",
+"c": [
+"<ruby>金型温度<rt>かながたおんど</rt></ruby>のムラ・<ruby>冷却<rt>れいきゃく</rt></ruby>",
+"<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>",
+"<ruby>背圧<rt>はいあつ</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さ",
+"サックバック<ruby>量<rt>りょう</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m28-05",
+"category": "defect",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 28,
+"q": "<span class=\"term-chip\" data-term=\"ウェルド\">ウェルド</span>の<ruby>線<rt>せん</rt></ruby>を<ruby>目立<rt>めだ</rt></ruby>たなくしたい。\nまず<ruby>見直<rt>みなお</rt></ruby>す<ruby>条件<rt>じょうけん</rt></ruby>は？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ウェルドライン\nウェルドは、2<ruby>方向<rt>ほうこう</rt></ruby>から<ruby>流<rt>なが</rt></ruby>れた<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>合流<rt>ごうりゅう</rt></ruby>する<ruby>所<rt>ところ</rt></ruby>にできる<ruby>線<rt>せん</rt></ruby>。\n<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>と<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げると、<ruby>合流部<rt>ごうりゅうぶ</rt></ruby>がなじみやすくなる。",
+"merit": "<ruby>温度<rt>おんど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げると、<ruby>線<rt>せん</rt></ruby>が<ruby>目立<rt>めだ</rt></ruby>ちにくくなり、<ruby>合流部<rt>ごうりゅうぶ</rt></ruby>の<ruby>強度<rt>きょうど</rt></ruby>も<ruby>上<rt>あ</rt></ruby>がりやすい。",
+"demerit": "<ruby>温度<rt>おんど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げすぎると、<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby>け</span>やサイクル<ruby>延<rt>の</rt></ruby>びにつながる。",
+"field": "① <span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>と<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>を、<ruby>推奨<rt>すいしょう</rt></ruby><ruby>範囲<rt>はんい</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>少<rt>すこ</rt></ruby>し<ruby>上<rt>あ</rt></ruby>げてみる！\n② <ruby>合流<rt>ごうりゅう</rt></ruby><ruby>位置<rt>いち</rt></ruby>が<ruby>変<rt>か</rt></ruby>えられるなら、<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span>の<ruby>配置<rt>はいち</rt></ruby>も<ruby>見<rt>み</rt></ruby>る！",
+"ng": "ウェルドを<ruby>完全<rt>かんぜん</rt></ruby>に<ruby>消<rt>け</rt></ruby>そうと<ruby>温度<rt>おんど</rt></ruby>だけを<ruby>上<rt>あ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。<ruby>焼<rt>や</rt></ruby>けの<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"c": [
+"<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>・<ruby>金型温度<rt>かながたおんど</rt></ruby>",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>",
+"<ruby>突き出し量<rt>つきだしりょう</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m28-06",
+"category": "defect",
+"difficulty": "応用",
+"pattern": 1,
+"item": 28,
+"q": "<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby>け</span>や<span class=\"term-chip\" data-term=\"黒点\"><ruby>黒点<rt>こくてん</rt></ruby></span>が<ruby>出<rt>で</rt></ruby>たとき、\nまず<ruby>疑<rt>うたが</rt></ruby>う<ruby>条件<rt>じょうけん</rt></ruby>は？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>焼<rt>や</rt></ruby>け（ガス<ruby>焼<rt>や</rt></ruby>け・<ruby>熱分解<rt>ねつぶんかい</rt></ruby><ruby>変色<rt>へんしょく</rt></ruby>）\n<ruby>焼<rt>や</rt></ruby>けや<ruby>黒点<rt>こくてん</rt></ruby>は、<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>熱<rt>ねつ</rt></ruby>で<ruby>分解<rt>ぶんかい</rt></ruby>して<ruby>焦<rt>こ</rt></ruby>げたもの。\n<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>が<ruby>高<rt>たか</rt></ruby>すぎる、または<span class=\"term-chip\" data-term=\"滞留\"><ruby>滞留<rt>たいりゅう</rt></ruby></span>していることが<ruby>多<rt>おお</rt></ruby>い。",
+"merit": "<ruby>温度<rt>おんど</rt></ruby>と<ruby>滞留<rt>たいりゅう</rt></ruby>を<ruby>先<rt>さき</rt></ruby>に<ruby>見<rt>み</rt></ruby>ると、<ruby>黒点<rt>こくてん</rt></ruby>の<ruby>出<rt>で</rt></ruby>どころを<ruby>絞<rt>しぼ</rt></ruby>りやすい。",
+"demerit": "<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げすぎると、<span class=\"term-chip\" data-term=\"ショート\">ショート</span>や<ruby>流<rt>なが</rt></ruby>れ<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>出<rt>で</rt></ruby>る。<ruby>少<rt>すこ</rt></ruby>しずつ<ruby>調整<rt>ちょうせい</rt></ruby>する。",
+"field": "① <ruby>設定<rt>せってい</rt></ruby><ruby>温度<rt>おんど</rt></ruby>と<ruby>実測<rt>じっそく</rt></ruby><ruby>温度<rt>おんど</rt></ruby>を<ruby>比<rt>くら</rt></ruby>べる！\n② <ruby>長<rt>なが</rt></ruby>く<ruby>止<rt>と</rt></ruby>めたあとは、<span class=\"term-chip\" data-term=\"パージ\">パージ</span>してから<ruby>回<rt>まわ</rt></ruby>す！",
+"ng": "<ruby>黒点<rt>こくてん</rt></ruby>を<ruby>消<rt>け</rt></ruby>そうと、<span class=\"term-chip\" data-term=\"パージ\">パージ</span>だけで<ruby>済<rt>す</rt></ruby>ませるのはNG。<ruby>滞留部<rt>たいりゅうぶ</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>っていれば<ruby>再発<rt>さいはつ</rt></ruby>する。",
+"c": [
+"<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>の<ruby>高<rt>たか</rt></ruby>すぎ・<ruby>滞留<rt>たいりゅう</rt></ruby>",
+"<ruby>金型温度<rt>かながたおんど</rt></ruby>の<ruby>低<rt>ひく</rt></ruby>さ",
+"<ruby>保圧<rt>ほあつ</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>",
+"<ruby>射出量<rt>しゃしゅつりょう</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m28-07",
+"category": "defect",
+"difficulty": "応用",
+"pattern": 1,
+"item": 28,
+"q": "<span class=\"term-chip\" data-term=\"PA\">PA</span>や<span class=\"term-chip\" data-term=\"PC\">PC</span>で<ruby>銀色<rt>ぎんいろ</rt></ruby>の<ruby>筋<rt>すじ</rt></ruby>（シルバー）が<ruby>出<rt>で</rt></ruby>た。\nまず<ruby>確認<rt>かくにん</rt></ruby>するのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】シルバーストリーク（<ruby>銀条<rt>ぎんじょう</rt></ruby>）\n<ruby>銀色<rt>ぎんいろ</rt></ruby>の<ruby>筋<rt>すじ</rt></ruby>は、<ruby>水分<rt>すいぶん</rt></ruby>や<ruby>分解<rt>ぶんかい</rt></ruby>ガスが<ruby>樹脂<rt>じゅし</rt></ruby>に<ruby>混<rt>ま</rt></ruby>ざって<ruby>表面<rt>ひょうめん</rt></ruby>に<ruby>出<rt>で</rt></ruby>たもの。\n<span class=\"term-chip\" data-term=\"PA\">PA</span>や<span class=\"term-chip\" data-term=\"PC\">PC</span>は<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>が<ruby>高<rt>たか</rt></ruby>く、<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>と<ruby>温度<rt>おんど</rt></ruby>の<ruby>上<rt>あ</rt></ruby>げすぎの<ruby>両方<rt>りょうほう</rt></ruby>を<ruby>見<rt>み</rt></ruby>る。",
+"merit": "<ruby>乾燥<rt>かんそう</rt></ruby>と<ruby>温度<rt>おんど</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けて<ruby>確認<rt>かくにん</rt></ruby>すると、<ruby>水分<rt>すいぶん</rt></ruby><ruby>由来<rt>ゆらい</rt></ruby>か<ruby>分解<rt>ぶんかい</rt></ruby><ruby>由来<rt>ゆらい</rt></ruby>かを<ruby>切<rt>き</rt></ruby>り<ruby>分<rt>わ</rt></ruby>けやすい。",
+"demerit": "<ruby>乾燥<rt>かんそう</rt></ruby>だけ<ruby>延<rt>の</rt></ruby>ばして<ruby>温度<rt>おんど</rt></ruby>が<ruby>高<rt>たか</rt></ruby>すぎると、<ruby>銀条<rt>ぎんじょう</rt></ruby>は<ruby>消<rt>き</rt></ruby>えない。",
+"field": "① <ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>と<ruby>時間<rt>じかん</rt></ruby>、<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>保管<rt>ほかん</rt></ruby><ruby>状態<rt>じょうたい</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② <span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>と<span class=\"term-chip\" data-term=\"滞留\"><ruby>滞留<rt>たいりゅう</rt></ruby></span><ruby>時間<rt>じかん</rt></ruby>も<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>銀条<rt>ぎんじょう</rt></ruby>を<ruby>消<rt>け</rt></ruby>そうと、<span class=\"term-chip\" data-term=\"射出速度\"><ruby>射出速度<rt>しゃしゅつそくど</rt></ruby></span>だけを<ruby>上<rt>あ</rt></ruby>げるのはNG。<ruby>悪化<rt>あっか</rt></ruby>することがある。",
+"c": [
+"<ruby>予備乾燥<rt>よびかんそう</rt></ruby>と<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>と<ruby>型厚<rt>かたあつ</rt></ruby>",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>と<ruby>水温<rt>すいおん</rt></ruby>",
+"<ruby>突き出し量<rt>つきだしりょう</rt></ruby>と<ruby>跡<rt>あと</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m28-08",
+"category": "defect",
+"difficulty": "応用",
+"pattern": 1,
+"item": 28,
+"q": "<ruby>梅雨<rt>つゆ</rt></ruby>の<ruby>時期<rt>じき</rt></ruby>に<span class=\"term-chip\" data-term=\"フクレ\">フクレ</span>が<ruby>増<rt>ふ</rt></ruby>えた。\nまず<ruby>見直<rt>みなお</rt></ruby>すのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ふくれ（ブリスター・ボイド）\nフクレは、<ruby>水分<rt>すいぶん</rt></ruby>や<ruby>分解<rt>ぶんかい</rt></ruby>ガスが<ruby>製品<rt>せいひん</rt></ruby>の<ruby>内部<rt>ないぶ</rt></ruby>や<ruby>表面<rt>ひょうめん</rt></ruby>で<ruby>膨<rt>ふく</rt></ruby>らむ<ruby>不良<rt>ふりょう</rt></ruby>。\n<ruby>梅雨<rt>つゆ</rt></ruby>は<ruby>材料<rt>ざいりょう</rt></ruby>が<span class=\"term-chip\" data-term=\"吸湿\"><ruby>吸湿<rt>きゅうしつ</rt></ruby></span>しやすく、<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>が<ruby>原因<rt>げんいん</rt></ruby>になりやすい。",
+"merit": "<ruby>季節<rt>きせつ</rt></ruby>の<ruby>湿度<rt>しつど</rt></ruby>を<ruby>意識<rt>いしき</rt></ruby>すると、<ruby>乾燥時間<rt>かんそうじかん</rt></ruby>や<ruby>保管<rt>ほかん</rt></ruby>の<ruby>見直<rt>みなお</rt></ruby>しが<ruby>早<rt>はや</rt></ruby>くできる。",
+"demerit": "<ruby>乾燥<rt>かんそう</rt></ruby>を<ruby>長<rt>なが</rt></ruby>くしても、<ruby>袋<rt>ふくろ</rt></ruby>の<ruby>開<rt>あ</rt></ruby>けっぱなしやホッパーの<ruby>湿気<rt>しっき</rt></ruby>では<ruby>意味<rt>いみ</rt></ruby>がない。",
+"field": "① <ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>と<ruby>時間<rt>じかん</rt></ruby>を、<ruby>梅雨<rt>つゆ</rt></ruby><ruby>向<rt>む</rt></ruby>けに<ruby>少<rt>すこ</rt></ruby>し<ruby>長<rt>なが</rt></ruby>めに<ruby>見<rt>み</rt></ruby>る！\n② <ruby>材料<rt>ざいりょう</rt></ruby><ruby>袋<rt>ふくろ</rt></ruby>と<span class=\"term-chip\" data-term=\"ホッパー\">ホッパー</span>のフタが<ruby>閉<rt>し</rt></ruby>まっているか<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>乾燥時間<rt>かんそうじかん</rt></ruby>だけ<ruby>延<rt>の</rt></ruby>ばして、<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>保管<rt>ほかん</rt></ruby><ruby>状態<rt>じょうたい</rt></ruby>を<ruby>放置<rt>ほうち</rt></ruby>するのはNG。",
+"c": [
+"<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>乾燥<rt>かんそう</rt></ruby>と<ruby>吸湿<rt>きゅうしつ</rt></ruby>",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>強<rt>つよ</rt></ruby>さ",
+"<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>",
+"<ruby>離型剤<rt>りけいざい</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m28-09",
+"category": "defect",
+"difficulty": "応用",
+"pattern": 1,
+"item": 28,
+"q": "ノズルから<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>糸<rt>いと</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いて<ruby>切<rt>き</rt></ruby>れない。\nまず<ruby>見直<rt>みなお</rt></ruby>すのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>糸引<rt>いとひ</rt></ruby>き（ストリンギング）\n<ruby>糸引<rt>いとひ</rt></ruby>きは、ノズルやゲートから<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>糸<rt>いと</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いて<ruby>切<rt>き</rt></ruby>れずに<ruby>残<rt>のこ</rt></ruby>る<ruby>現象<rt>げんしょう</rt></ruby>。\n<span class=\"term-chip\" data-term=\"ノズル\">ノズル</span>の<ruby>温度<rt>おんど</rt></ruby>が<ruby>高<rt>たか</rt></ruby>すぎる、または<span class=\"term-chip\" data-term=\"サックバック\">サックバック</span>が<ruby>足<rt>た</rt></ruby>りないことが<ruby>多<rt>おお</rt></ruby>い。",
+"merit": "<ruby>温度<rt>おんど</rt></ruby>とサックバックを<ruby>分<rt>わ</rt></ruby>けて<ruby>見<rt>み</rt></ruby>ると、タレと<ruby>糸引<rt>いとひ</rt></ruby>きを<ruby>切<rt>き</rt></ruby>り<ruby>分<rt>わ</rt></ruby>けられる。",
+"demerit": "<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げすぎると、<span class=\"term-chip\" data-term=\"ショート\">ショート</span>や<ruby>流<rt>なが</rt></ruby>れ<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>出<rt>で</rt></ruby>る。",
+"field": "① ノズル<ruby>温度<rt>おんど</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>し<ruby>下<rt>さ</rt></ruby>げて<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② <span class=\"term-chip\" data-term=\"サックバック\">サックバック</span>の<ruby>量<rt>りょう</rt></ruby>とタイミングを<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>糸引<rt>いとひ</rt></ruby>きを<ruby>消<rt>け</rt></ruby>そうと<ruby>温度<rt>おんど</rt></ruby>だけを<ruby>下<rt>さ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。ショートの<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"c": [
+"ノズル<ruby>温度<rt>おんど</rt></ruby>・サックバック",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>・<ruby>型厚<rt>かたあつ</rt></ruby>",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>・<ruby>水温<rt>すいおん</rt></ruby>",
+"<ruby>突き出し量<rt>つきだしりょう</rt></ruby>・<ruby>速度<rt>そくど</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m28-10",
+"category": "defect",
+"difficulty": "応用",
+"pattern": 1,
+"item": 28,
+"q": "<span class=\"term-chip\" data-term=\"離型剤\"><ruby>離型剤<rt>りけいざい</rt></ruby></span>を<ruby>吹<rt>ふ</rt></ruby>いても<ruby>製品<rt>せいひん</rt></ruby>が<ruby>金型<rt>かながた</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>る。\n<ruby>次<rt>つぎ</rt></ruby>に<ruby>見直<rt>みなお</rt></ruby>すのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>製品<rt>せいひん</rt></ruby>の<ruby>取り残し<rt>とりのこし</rt></ruby>（<ruby>離型不良<rt>りけいふりょう</rt></ruby>）\n<ruby>製品<rt>せいひん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>る<ruby>原因<rt>げんいん</rt></ruby>は、<ruby>離型抵抗<rt>りけいていこう</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きいこと。\n<span class=\"term-chip\" data-term=\"離型勾配\"><ruby>離型勾配<rt>りけいこうばい</rt></ruby></span>や<ruby>面<rt>めん</rt></ruby>の<ruby>粗<rt>あら</rt></ruby>さ、<span class=\"term-chip\" data-term=\"エジェクタ\">エジェクタ</span>の<ruby>突き出し<rt>つきだし</rt></ruby>バランスを<ruby>見直<rt>みなお</rt></ruby>す。",
+"merit": "<ruby>金型側<rt>かながたがわ</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>を<ruby>先<rt>さき</rt></ruby>に<ruby>見<rt>み</rt></ruby>ると、<ruby>離型剤<rt>りけいざい</rt></ruby>に<ruby>頼<rt>たよ</rt></ruby>らずに<ruby>直<rt>なお</rt></ruby>せる。",
+"demerit": "<ruby>離型剤<rt>りけいざい</rt></ruby>をかけ<ruby>続<rt>つづ</rt></ruby>けると、ベタつきや<ruby>白化<rt>はっか</rt></ruby>、<ruby>模様<rt>もよう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"field": "① <ruby>残<rt>のこ</rt></ruby>る<ruby>場所<rt>ばしょ</rt></ruby>の<span class=\"term-chip\" data-term=\"離型勾配\"><ruby>離型勾配<rt>りけいこうばい</rt></ruby></span>と<ruby>面<rt>めん</rt></ruby>の<ruby>傷<rt>きず</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② <span class=\"term-chip\" data-term=\"エジェクタ\">エジェクタ</span>の<ruby>突き出し量<rt>つきだしりょう</rt></ruby>とバランスを<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<span class=\"term-chip\" data-term=\"保圧\"><ruby>保圧<rt>ほあつ</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げて<ruby>押<rt>お</rt></ruby>し<ruby>込<rt>こ</rt></ruby>むのはNG。<ruby>離型抵抗<rt>りけいていこう</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やして<ruby>悪化<rt>あっか</rt></ruby>する。",
+"c": [
+"<ruby>離型勾配<rt>りけいこうばい</rt></ruby>・エジェクタ",
+"<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる",
+"<ruby>保圧<rt>ほあつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる",
+"<ruby>背圧<rt>はいあつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる"
+],
+"a": 0
+},
+{
+"id": "m29-01",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 29,
+"q": "<span class=\"term-chip\" data-term=\"ガスベント\">ガスベント</span>の<ruby>役割<rt>やくわり</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ガスベント（ベント）\nガスベントは、<ruby>金型<rt>かながた</rt></ruby>の<ruby>中<rt>なか</rt></ruby>のエアや<ruby>分解<rt>ぶんかい</rt></ruby>ガスを<ruby>外<rt>そと</rt></ruby>へ<ruby>逃<rt>に</rt></ruby>がす<ruby>細<rt>ほそ</rt></ruby>い<ruby>溝<rt>みぞ</rt></ruby>。\n<ruby>詰<rt>つ</rt></ruby>まると、<span class=\"term-chip\" data-term=\"ショート\">ショート</span>や<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby>け</span>、<span class=\"term-chip\" data-term=\"ウェルド\">ウェルド</span>が<ruby>出<rt>で</rt></ruby>やすくなる。",
+"merit": "ベントを<ruby>清掃<rt>せいそう</rt></ruby>しておくと、ガス<ruby>由来<rt>ゆらい</rt></ruby>の<ruby>不良<rt>ふりょう</rt></ruby>をまとめて<ruby>減<rt>へ</rt></ruby>らせる。",
+"demerit": "<ruby>溝<rt>みぞ</rt></ruby>を<ruby>傷<rt>きず</rt></ruby>つけたり<ruby>深<rt>ふか</rt></ruby>くしすぎたりすると、バリやガスの<ruby>吹<rt>ふ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>しの<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"field": "① <ruby>生産<rt>せいさん</rt></ruby><ruby>前<rt>まえ</rt></ruby>にベントのヤニと<ruby>汚<rt>よご</rt></ruby>れを<ruby>取<rt>と</rt></ruby>る！\n② <ruby>真鍮<rt>しんちゅう</rt></ruby>ブラシなどで、<ruby>溝<rt>みぞ</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>を<ruby>変<rt>か</rt></ruby>えないように<ruby>掃除<rt>そうじ</rt></ruby>する！",
+"ng": "ベントを<ruby>詰<rt>つ</rt></ruby>まったまま<ruby>回<rt>まわ</rt></ruby>すのはNG。<ruby>焼<rt>や</rt></ruby>けとショートを<ruby>同時<rt>どうじ</rt></ruby>に<ruby>招<rt>まね</rt></ruby>く。",
+"c": [
+"エアとガスを<ruby>逃<rt>に</rt></ruby>がす",
+"<ruby>金型<rt>かながた</rt></ruby>を<ruby>冷<rt>ひ</rt></ruby>やす",
+"<ruby>製品<rt>せいひん</rt></ruby>を<ruby>突<rt>つ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>す",
+"<ruby>樹脂<rt>じゅし</rt></ruby>をためる"
+],
+"a": 0
+},
+{
+"id": "m29-02",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 29,
+"q": "<span class=\"term-chip\" data-term=\"サックバック\">サックバック</span>の<ruby>目的<rt>もくてき</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】サックバック（<ruby>吸<rt>す</rt></ruby>い<ruby>戻<rt>もど</rt></ruby>し）\nサックバックは、<ruby>射出<rt>しゃしゅつ</rt></ruby>のあとにスクリューを<ruby>少<rt>すこ</rt></ruby>し<ruby>下<rt>さ</rt></ruby>げて、ノズルから<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>垂<rt>た</rt></ruby>れるのを<ruby>防<rt>ふせ</rt></ruby>ぐ<ruby>動<rt>うご</rt></ruby>き。\n<ruby>量<rt>りょう</rt></ruby>が<ruby>足<rt>た</rt></ruby>りないと<ruby>糸引<rt>いとひ</rt></ruby>きやタレ、多すぎると<ruby>銀条<rt>ぎんじょう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"merit": "タレを<ruby>抑<rt>おさ</rt></ruby>えると、ゲート<ruby>跡<rt>あと</rt></ruby>や<ruby>製品<rt>せいひん</rt></ruby>の<ruby>汚<rt>よご</rt></ruby>れが<ruby>減<rt>へ</rt></ruby>る。",
+"demerit": "サックバックをかけすぎると、<ruby>空気<rt>くうき</rt></ruby>を<ruby>吸<rt>す</rt></ruby>い<ruby>込<rt>こ</rt></ruby>んで<ruby>銀条<rt>ぎんじょう</rt></ruby>や<ruby>焼<rt>や</rt></ruby>けの<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"field": "① タレが<ruby>出<rt>で</rt></ruby>たら、まずサックバック<ruby>量<rt>りょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② かけすぎていないかも、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>銀条<rt>ぎんじょう</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "タレを<ruby>全部<rt>ぜんぶ</rt></ruby>サックバックで<ruby>直<rt>なお</rt></ruby>そうとするのはNG。ノズル<ruby>温度<rt>おんど</rt></ruby>も<ruby>見<rt>み</rt></ruby>る。",
+"c": [
+"ノズルからのタレ<ruby>防止<rt>ぼうし</rt></ruby>",
+"ヒケの<ruby>防止<rt>ぼうし</rt></ruby>",
+"バリの<ruby>防止<rt>ぼうし</rt></ruby>",
+"<ruby>反<rt>そ</rt></ruby>りの<ruby>防止<rt>ぼうし</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m29-03",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 29,
+"q": "<span class=\"term-chip\" data-term=\"背圧\"><ruby>背圧<rt>はいあつ</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げる<ruby>目的<rt>もくてき</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>背圧<rt>はいあつ</rt></ruby>（<ruby>可塑<rt>かそ</rt></ruby><ruby>化<rt>か</rt></ruby><ruby>背圧<rt>はいあつ</rt></ruby>）\n<ruby>背圧<rt>はいあつ</rt></ruby>は、<ruby>計量<rt>けいりょう</rt></ruby>のときにスクリューが<ruby>後<rt>あと</rt></ruby>ろへ<ruby>下<rt>さ</rt></ruby>がるのを<ruby>押<rt>お</rt></ruby>し<ruby>返<rt>かえ</rt></ruby>す<ruby>圧力<rt>あつりょく</rt></ruby>。\n<ruby>樹脂<rt>じゅし</rt></ruby>をよく<ruby>練<rt>ね</rt></ruby>り、<ruby>計量<rt>けいりょう</rt></ruby>を<ruby>安定<rt>あんてい</rt></ruby>させるためにかける。",
+"merit": "<ruby>背圧<rt>はいあつ</rt></ruby>を<ruby>適正<rt>てきせい</rt></ruby>にすると、<ruby>色<rt>いろ</rt></ruby>ムラや<ruby>計量<rt>けいりょう</rt></ruby>のばらつきが<ruby>減<rt>へ</rt></ruby>る。",
+"demerit": "<ruby>上<rt>あ</rt></ruby>げすぎると、<span class=\"term-chip\" data-term=\"剪断発熱\"><ruby>剪断発熱<rt>せんだんはつねつ</rt></ruby></span>で<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がり、<ruby>焼<rt>や</rt></ruby>けや<ruby>銀条<rt>ぎんじょう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"field": "① <ruby>計量<rt>けいりょう</rt></ruby>がばらつくとき、<ruby>背圧<rt>はいあつ</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>し<ruby>上<rt>あ</rt></ruby>げてみる！\n② <ruby>上<rt>あ</rt></ruby>げたあとは、<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がっていないか<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>背圧<rt>はいあつ</rt></ruby>を<ruby>最大<rt>さいだい</rt></ruby>まで<ruby>上<rt>あ</rt></ruby>げるのはNG。<ruby>発熱<rt>はつねつ</rt></ruby>で<ruby>材料<rt>ざいりょう</rt></ruby>を<ruby>傷<rt>いた</rt></ruby>める。",
+"c": [
+"<ruby>計量<rt>けいりょう</rt></ruby>の<ruby>安定<rt>あんてい</rt></ruby>と<ruby>混練<rt>こんれん</rt></ruby>",
+"<ruby>冷却<rt>れいきゃく</rt></ruby>の<ruby>促進<rt>そくしん</rt></ruby>",
+"<ruby>離型<rt>りけい</rt></ruby>の<ruby>改善<rt>かいぜん</rt></ruby>",
+"サイクルの<ruby>短縮<rt>たんしゅく</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m29-04",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 29,
+"q": "<span class=\"term-chip\" data-term=\"チラー\">チラー</span>の<ruby>役割<rt>やくわり</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>冷却水<rt>れいきゃくすい</rt></ruby><ruby>循環<rt>じゅんかん</rt></ruby><ruby>装置<rt>そうち</rt></ruby>（チラーユニット）\nチラーは、<ruby>水<rt>みず</rt></ruby>を<ruby>冷<rt>ひ</rt></ruby>やして<ruby>金型<rt>かながた</rt></ruby>へ<ruby>循環<rt>じゅんかん</rt></ruby>させる<ruby>装置<rt>そうち</rt></ruby>。\n<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>を<ruby>下<rt>さ</rt></ruby>げ、<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>を<ruby>安定<rt>あんてい</rt></ruby>させる<ruby>役割<rt>やくわり</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ。",
+"merit": "<ruby>水温<rt>すいおん</rt></ruby>と<ruby>流量<rt>りゅうりょう</rt></ruby>が<ruby>安定<rt>あんてい</rt></ruby>すると、<ruby>寸法<rt>すんぽう</rt></ruby>やサイクルが<ruby>安定<rt>あんてい</rt></ruby>する。",
+"demerit": "<ruby>水温<rt>すいおん</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げすぎると、<ruby>夏場<rt>なつば</rt></ruby>は<ruby>結露<rt>けつろ</rt></ruby>して<ruby>金型<rt>かながた</rt></ruby>が<ruby>濡<rt>ぬ</rt></ruby>れることがある。",
+"field": "① <ruby>水温<rt>すいおん</rt></ruby>と<ruby>戻<rt>もど</rt></ruby>り<ruby>水<rt>みず</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② ホースの<ruby>継手<rt>つぎて</rt></ruby>や<span class=\"term-chip\" data-term=\"水路\"><ruby>水路<rt>すいろ</rt></ruby></span>の<ruby>詰<rt>つ</rt></ruby>まりも<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "チラーを<ruby>止<rt>と</rt></ruby>めたまま<ruby>回<rt>まわ</rt></ruby>すのはNG。<ruby>冷却<rt>れいきゃく</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>で<ruby>反<rt>そ</rt></ruby>りやヒケが<ruby>出<rt>で</rt></ruby>る。",
+"c": [
+"<ruby>冷たい水<rt>つめたいみず</rt></ruby>を<ruby>金型<rt>かながた</rt></ruby>へ<ruby>循環<rt>じゅんかん</rt></ruby>",
+"<ruby>樹脂<rt>じゅし</rt></ruby>を<ruby>乾<rt>かわ</rt></ruby>かす",
+"<ruby>油<rt>あぶら</rt></ruby>を<ruby>温<rt>あたた</rt></ruby>めて<ruby>循環<rt>じゅんかん</rt></ruby>",
+"<ruby>製品<rt>せいひん</rt></ruby>を<ruby>運<rt>はこ</rt></ruby>ぶ"
+],
+"a": 0
+},
+{
+"id": "m29-05",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 2,
+"item": 29,
+"q": "<ruby>現場<rt>げんば</rt></ruby>で『PP』と<ruby>書<rt>か</rt></ruby>く<ruby>材料<rt>ざいりょう</rt></ruby>を、\n<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>の<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>では<ruby>何<rt>なん</rt></ruby>というか？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ポリプロピレン（PP）\nPPは<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>で、<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>がほとんどない。\n<ruby>収縮<rt>しゅうしゅく</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きく、ヒケや<ruby>反<rt>そ</rt></ruby>りが<ruby>出<rt>で</rt></ruby>やすい。<span class=\"term-chip\" data-term=\"ヒンジ\">ヒンジ</span><ruby>性<rt>せい</rt></ruby>に<ruby>優<rt>すぐ</rt></ruby>れる。",
+"merit": "<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>で<ruby>書<rt>か</rt></ruby>くと、<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>違<rt>ちが</rt></ruby>えが<ruby>減<rt>へ</rt></ruby>る。",
+"demerit": "PEやPSと<ruby>混同<rt>こんどう</rt></ruby>すると、<ruby>収縮<rt>しゅうしゅく</rt></ruby>や<ruby>耐熱<rt>たいねつ</rt></ruby>の<ruby>見積<rt>みつ</rt></ruby>もりを<ruby>間違<rt>まちが</rt></ruby>える。",
+"field": "① <ruby>材料<rt>ざいりょう</rt></ruby><ruby>名<rt>めい</rt></ruby>は<ruby>略号<rt>りゃくごう</rt></ruby>と<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>をセットで<ruby>控<rt>ひか</rt></ruby>える！\n② <ruby>材料<rt>ざいりょう</rt></ruby>ごとの<ruby>推奨<rt>すいしょう</rt></ruby><ruby>条件<rt>じょうけん</rt></ruby>を<span class=\"term-chip\" data-term=\"技術資料\"><ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby></span>で<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "「PP」と「PE」を<ruby>同<rt>おな</rt></ruby>じものとして<ruby>扱<rt>あつか</rt></ruby>うのはNG。<ruby>性質<rt>せいしつ</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>う。",
+"c": [
+"ポリプロピレン",
+"ポリエチレン",
+"ポリカーボネート",
+"ポリスチレン"
+],
+"a": 0
+},
+{
+"id": "m29-06",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 2,
+"item": 29,
+"q": "<ruby>現場<rt>げんば</rt></ruby>で『PC』と<ruby>書<rt>か</rt></ruby>く<ruby>材料<rt>ざいりょう</rt></ruby>を、\n<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>の<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>では<ruby>何<rt>なん</rt></ruby>というか？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ポリカーボネート（PC）\nPCは<span class=\"term-chip\" data-term=\"非晶性\"><ruby>非晶性<rt>ひしょうせい</rt></ruby></span>で<ruby>透明<rt>とうめい</rt></ruby><ruby>性<rt>せい</rt></ruby>が<ruby>高<rt>たか</rt></ruby>く、<span class=\"term-chip\" data-term=\"吸湿性\"><ruby>吸湿性<rt>きゅうしつせい</rt></ruby></span>が<ruby>高<rt>たか</rt></ruby>い。\n<ruby>予備乾燥<rt>よびかんそう</rt></ruby>は<ruby>必須<rt>ひっす</rt></ruby>で、<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>だと<span class=\"term-chip\" data-term=\"加水分解\"><ruby>加水分解<rt>かすいぶんかい</rt></ruby></span>や<ruby>銀条<rt>ぎんじょう</rt></ruby>が<ruby>出<rt>で</rt></ruby>る。",
+"merit": "<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>を<ruby>知<rt>し</rt></ruby>ると、<ruby>乾燥<rt>かんそう</rt></ruby>や<ruby>温度<rt>おんど</rt></ruby>の<ruby>推奨<rt>すいしょう</rt></ruby>を<ruby>資料<rt>しりょう</rt></ruby>で<ruby>引<rt>ひ</rt></ruby>ける。",
+"demerit": "ポリエステル<ruby>系<rt>けい</rt></ruby>のPBTと<ruby>混同<rt>こんどう</rt></ruby>すると、<ruby>乾燥<rt>かんそう</rt></ruby>や<ruby>温度<rt>おんど</rt></ruby>の<ruby>条件<rt>じょうけん</rt></ruby>を<ruby>間違<rt>まちが</rt></ruby>える。",
+"field": "① <ruby>透明<rt>とうめい</rt></ruby><ruby>品<rt>ひん</rt></ruby>の<ruby>材料<rt>ざいりょう</rt></ruby><ruby>名<rt>めい</rt></ruby>は、<ruby>略号<rt>りゃくごう</rt></ruby>で<ruby>正確<rt>せいかく</rt></ruby>に<ruby>控<rt>ひか</rt></ruby>える！\n② <ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>は、PCの<ruby>推奨<rt>すいしょう</rt></ruby><ruby>範囲<rt>はんい</rt></ruby>で<ruby>見<rt>み</rt></ruby>る！",
+"ng": "PCを「ポリエステル」と<ruby>同<rt>おな</rt></ruby>じ<ruby>扱<rt>あつか</rt></ruby>いにするのはNG。<ruby>別<rt>べつ</rt></ruby>の<ruby>材料<rt>ざいりょう</rt></ruby>。",
+"c": [
+"ポリカーボネート",
+"ポリプロピレン",
+"ポリアミド",
+"ポリエステル"
+],
+"a": 0
+},
+{
+"id": "m30-01",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 30,
+"q": "<ruby>同<rt>おな</rt></ruby>じ<ruby>金型<rt>かながた</rt></ruby>・<ruby>同<rt>おな</rt></ruby>じ<ruby>材料<rt>ざいりょう</rt></ruby>を2<ruby>台<rt>だい</rt></ruby>の<ruby>成形機<rt>せいけいき</rt></ruby>で<ruby>使<rt>つか</rt></ruby>うと、\n<ruby>片方<rt>かたほう</rt></ruby>の<ruby>機械<rt>きかい</rt></ruby>だけバリが<ruby>出<rt>で</rt></ruby>る。\nまず<ruby>比<rt>くら</rt></ruby>べるのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>型締力<rt>かたしめりょく</rt></ruby>（<ruby>締付力<rt>しめつけりょく</rt></ruby>）\n<ruby>機械<rt>きかい</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>えば、<span class=\"term-chip\" data-term=\"型締力\"><ruby>型締力<rt>かたしめりょく</rt></ruby></span>の<ruby>出方<rt>で</rt></ruby>や<span class=\"term-chip\" data-term=\"型厚\"><ruby>型厚<rt>かたあつ</rt></ruby></span>の<ruby>設定<rt>せってい</rt></ruby>も<ruby>変<rt>か</rt></ruby>わる。\nまず<ruby>機械側<rt>きかいがわ</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>を<ruby>比<rt>くら</rt></ruby>べ、<ruby>金型<rt>かながた</rt></ruby>の<ruby>合わせ面<rt>あわせめん</rt></ruby>に<ruby>十分<rt>じゅうぶん</rt></ruby>な<ruby>力<rt>ちから</rt></ruby>がかかっているかを<ruby>見<rt>み</rt></ruby>る。",
+"merit": "<ruby>機械<rt>きかい</rt></ruby><ruby>差<rt>さ</rt></ruby>を<ruby>先<rt>さき</rt></ruby>に<ruby>比<rt>くら</rt></ruby>べると、<ruby>金型<rt>かながた</rt></ruby>を<ruby>外<rt>はず</rt></ruby>さずに<ruby>原因<rt>げんいん</rt></ruby>を<ruby>絞<rt>しぼ</rt></ruby>れる。",
+"demerit": "<ruby>設定<rt>せってい</rt></ruby>を<ruby>比<rt>くら</rt></ruby>べずに<ruby>金型<rt>かながた</rt></ruby>を<ruby>削<rt>けず</rt></ruby>ると、<ruby>直<rt>なお</rt></ruby>っていた<ruby>機械<rt>きかい</rt></ruby>まで<ruby>不良<rt>ふりょう</rt></ruby>になる。",
+"field": "① 2<ruby>台<rt>だい</rt></ruby>の<span class=\"term-chip\" data-term=\"型締力\"><ruby>型締力<rt>かたしめりょく</rt></ruby></span>と<span class=\"term-chip\" data-term=\"型厚\"><ruby>型厚<rt>かたあつ</rt></ruby></span>の<ruby>設定値<rt>せっていち</rt></ruby>を<ruby>並<rt>なら</rt></ruby>べて<ruby>比<rt>くら</rt></ruby>べる！\n② <ruby>合わせ面<rt>あわせめん</rt></ruby>の<ruby>当たり痕<rt>あたりこん</rt></ruby>も<ruby>見<rt>み</rt></ruby>る！",
+"ng": "<ruby>片方<rt>かたほう</rt></ruby>の<ruby>機械<rt>きかい</rt></ruby>だけで<ruby>金型<rt>かながた</rt></ruby>を<ruby>削<rt>けず</rt></ruby>るのはNG。<ruby>原因<rt>げんいん</rt></ruby>が<ruby>機械<rt>きかい</rt></ruby>なら<ruby>再発<rt>さいはつ</rt></ruby>する。",
+"c": [
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>と<ruby>型厚<rt>かたあつ</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>",
+"<ruby>材料<rt>ざいりょう</rt></ruby>のロット<ruby>番号<rt>ばんごう</rt></ruby>",
+"<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>",
+"<ruby>製品<rt>せいひん</rt></ruby>の<ruby>取り出し<rt>とりだし</rt></ruby><ruby>数<rt>すう</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m30-02",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 30,
+"q": "<ruby>連続<rt>れんぞく</rt></ruby><ruby>運転<rt>うんてん</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>めて3<ruby>時間<rt>じかん</rt></ruby>ほどで、\nだんだんヒケが<ruby>増<rt>ふ</rt></ruby>えてきた。\nまず<ruby>疑<rt>うたが</rt></ruby>うのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>金型温度<rt>かながたおんど</rt></ruby>の<ruby>上昇<rt>じょうしょう</rt></ruby>（<ruby>熱<rt>ねつ</rt></ruby>だまり）\n<ruby>連続<rt>れんぞく</rt></ruby><ruby>運転<rt>うんてん</rt></ruby>で<ruby>金型<rt>かながた</rt></ruby>や<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がると、<ruby>冷却<rt>れいきゃく</rt></ruby>が<ruby>遅<rt>おく</rt></ruby>れてヒケや<ruby>反<rt>そ</rt></ruby>りが<ruby>出<rt>で</rt></ruby>やすくなる。\n<ruby>時間<rt>じかん</rt></ruby>とともに<ruby>悪化<rt>あっか</rt></ruby>するときは、<ruby>温度<rt>おんど</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>を<ruby>疑<rt>うたが</rt></ruby>う。",
+"merit": "<ruby>時間<rt>じかん</rt></ruby>で<ruby>悪化<rt>あっか</rt></ruby>する<ruby>不良<rt>ふりょう</rt></ruby>は、<ruby>温度<rt>おんど</rt></ruby>や<ruby>冷却<rt>れいきゃく</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>を<ruby>追<rt>お</rt></ruby>うと<ruby>原因<rt>げんいん</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかりやすい。",
+"demerit": "<ruby>条件<rt>じょうけん</rt></ruby>をいじる<ruby>前<rt>まえ</rt></ruby>に<ruby>温度<rt>おんど</rt></ruby>が<ruby>動<rt>うご</rt></ruby>いていると、<ruby>調整<rt>ちょうせい</rt></ruby>が<ruby>後<rt>あと</rt></ruby><ruby>手<rt>て</rt></ruby>になる。",
+"field": "① <ruby>運転<rt>うんてん</rt></ruby><ruby>前<rt>まえ</rt></ruby>と3<ruby>時間<rt>じかん</rt></ruby><ruby>後<rt>あと</rt></ruby>の<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>を<ruby>測<rt>はか</rt></ruby>って<ruby>比<rt>くら</rt></ruby>べる！\n② <span class=\"term-chip\" data-term=\"チラー\">チラー</span>の<ruby>水温<rt>すいおん</rt></ruby>と<ruby>流量<rt>りゅうりょう</rt></ruby>も<ruby>見<rt>み</rt></ruby>る！",
+"ng": "ヒケが<ruby>増<rt>ふ</rt></ruby>えるたびに<ruby>保圧<rt>ほあつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。<ruby>温度<rt>おんど</rt></ruby>が<ruby>原因<rt>げんいん</rt></ruby>なら<ruby>悪化<rt>あっか</rt></ruby>する。",
+"c": [
+"<ruby>金型温度<rt>かながたおんど</rt></ruby>の<ruby>上昇<rt>じょうしょう</rt></ruby>",
+"<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>",
+"<ruby>離型剤<rt>りけいざい</rt></ruby>のかけすぎ",
+"ノズルの<ruby>径<rt>けい</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>い"
+],
+"a": 0
+},
+{
+"id": "m30-03",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 30,
+"q": "<span class=\"term-chip\" data-term=\"パージ\">パージ</span><ruby>直後<rt>ちょくご</rt></ruby>はきれいだが、\n1<ruby>時間<rt>じかん</rt></ruby>ほどでまた<ruby>黒点<rt>こくてん</rt></ruby>が<ruby>出<rt>で</rt></ruby>てくる。\n<ruby>次<rt>つぎ</rt></ruby>に<ruby>見<rt>み</rt></ruby>るのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>滞留部<rt>たいりゅうぶ</rt></ruby>（デッドスペース）\nパージで<ruby>取<rt>と</rt></ruby>れても、スクリュー<ruby>先端<rt>せんたん</rt></ruby>や<span class=\"term-chip\" data-term=\"逆流防止弁\"><ruby>逆流防止弁<rt>ぎゃくりゅうぼうしべん</rt></ruby></span>のすき<ruby>間<rt>あいだ</rt></ruby>に<ruby>古<rt>ふる</rt></ruby>い<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ると、<ruby>黒点<rt>こくてん</rt></ruby>が<ruby>戻<rt>もど</rt></ruby>ってくる。\n<ruby>時間<rt>じかん</rt></ruby>をおいて<ruby>再発<rt>さいはつ</rt></ruby>するときは、<ruby>滞留部<rt>たいりゅうぶ</rt></ruby>を<ruby>疑<rt>うたが</rt></ruby>う。",
+"merit": "<ruby>再発<rt>さいはつ</rt></ruby>の<ruby>時間<rt>じかん</rt></ruby>を<ruby>手<rt>て</rt></ruby>がかりに、<ruby>機械側<rt>きかいがわ</rt></ruby>の<ruby>滞留<rt>たいりゅう</rt></ruby>を<ruby>絞<rt>しぼ</rt></ruby>り<ruby>込<rt>こ</rt></ruby>める。",
+"demerit": "パージを<ruby>繰り返<rt>く</rt></ruby>すだけでは、<ruby>滞留部<rt>たいりゅうぶ</rt></ruby>の<ruby>樹脂<rt>じゅし</rt></ruby>は<ruby>取<rt>と</rt></ruby>れきらない。",
+"field": "① <span class=\"term-chip\" data-term=\"逆流防止弁\"><ruby>逆流防止弁<rt>ぎゃくりゅうぼうしべん</rt></ruby></span>とスクリュー<ruby>先端<rt>せんたん</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>を<ruby>相談<rt>そうだん</rt></ruby>する！\n② パージ<ruby>材<rt>ざい</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>と<ruby>回<rt>まわ</rt></ruby>し<ruby>方<rt>かた</rt></ruby>も<ruby>見直<rt>みなお</rt></ruby>す！",
+"ng": "<ruby>黒点<rt>こくてん</rt></ruby>が<ruby>出<rt>で</rt></ruby>るたびにパージだけするのはNG。<ruby>原因<rt>げんいん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>る。",
+"c": [
+"<ruby>滞留部<rt>たいりゅうぶ</rt></ruby>と<ruby>逆流防止弁<rt>ぎゃくりゅうぼうしべん</rt></ruby>",
+"ガスベントの<ruby>溝<rt>みぞ</rt></ruby>",
+"<ruby>冷却水路<rt>れいきゃくすいろ</rt></ruby>の<ruby>流量<rt>りゅうりょう</rt></ruby>",
+"エジェクタの<ruby>速度<rt>そくど</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m30-04",
+"category": "trouble",
+"difficulty": "基礎",
+"pattern": 1,
+"item": 30,
+"q": "<span class=\"term-chip\" data-term=\"ガスベント\">ガスベント</span>を<ruby>掃除<rt>そうじ</rt></ruby>したら、<ruby>焼<rt>や</rt></ruby>けが<ruby>止<rt>と</rt></ruby>まった。\n<ruby>原因<rt>げんいん</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ガスベントの<ruby>閉塞<rt>へいそく</rt></ruby>（ベント<ruby>詰<rt>つ</rt></ruby>まり）\nベントが<ruby>詰<rt>つ</rt></ruby>まると、<ruby>金型<rt>かながた</rt></ruby>の<ruby>中<rt>なか</rt></ruby>のガスが<ruby>逃<rt>に</rt></ruby>げられず、<ruby>焼<rt>や</rt></ruby>けやショートの<ruby>原因<rt>げんいん</rt></ruby>になる。\n<ruby>掃除<rt>そうじ</rt></ruby>で<ruby>直<rt>なお</rt></ruby>ったなら、<ruby>原因<rt>げんいん</rt></ruby>は<ruby>詰<rt>つ</rt></ruby>まりだったと<ruby>切<rt>き</rt></ruby>り<ruby>分<rt>わ</rt></ruby>けられる。",
+"merit": "<ruby>直<rt>なお</rt></ruby>った<ruby>理由<rt>りゆう</rt></ruby>が<ruby>分<rt>わ</rt></ruby>かると、<ruby>次回<rt>じかい</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby><ruby>時期<rt>じき</rt></ruby>を<ruby>決<rt>き</rt></ruby>められる。",
+"demerit": "<ruby>掃除<rt>そうじ</rt></ruby>の<ruby>頻度<rt>ひんど</rt></ruby>が<ruby>低<rt>ひく</rt></ruby>いと、<ruby>同<rt>おな</rt></ruby>じ<ruby>不良<rt>ふりょう</rt></ruby>を<ruby>繰り返<rt>く</rt></ruby>す。",
+"field": "① <ruby>生産<rt>せいさん</rt></ruby><ruby>前<rt>まえ</rt></ruby>のベント<ruby>清掃<rt>せいそう</rt></ruby>を<ruby>習慣<rt>しゅうかん</rt></ruby>にする！\n② ヤニがたまりやすい<ruby>材料<rt>ざいりょう</rt></ruby>は、<ruby>清掃<rt>せいそう</rt></ruby><ruby>間隔<rt>かんかく</rt></ruby>を<ruby>短<rt>みじか</rt></ruby>くする！",
+"ng": "<ruby>掃除<rt>そうじ</rt></ruby>で<ruby>直<rt>なお</rt></ruby>ったのに、<ruby>清掃<rt>せいそう</rt></ruby>をやめてしまうのはNG。また<ruby>詰<rt>つ</rt></ruby>まる。",
+"c": [
+"ベントの<ruby>詰<rt>つ</rt></ruby>まり",
+"<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>の<ruby>低<rt>ひく</rt></ruby>さ",
+"<ruby>保圧<rt>ほあつ</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m30-05",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 30,
+"q": "<ruby>多取<rt>たど</rt></ruby>り<ruby>金型<rt>かながた</rt></ruby>で、<ruby>特定<rt>とくてい</rt></ruby>のキャビティだけ<ruby>毎回<rt>まいかい</rt></ruby>バリが<ruby>出<rt>で</rt></ruby>る。\nまず<ruby>見<rt>み</rt></ruby>るのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】パーティング<ruby>面<rt>めん</rt></ruby>の<ruby>当<rt>あ</rt></ruby>たり<ruby>不良<rt>ふりょう</rt></ruby>\n1つのキャビティだけバリが<ruby>出<rt>で</rt></ruby>るなら、その<ruby>部分<rt>ぶぶん</rt></ruby>の<ruby>合わせ面<rt>あわせめん</rt></ruby>の<ruby>当<rt>あ</rt></ruby>たりが<ruby>弱<rt>よわ</rt></ruby>い<ruby>可能性<rt>かのうせい</rt></ruby>が<ruby>高<rt>たか</rt></ruby>い。\n<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>型締力<rt>かたしめりょく</rt></ruby>ではなく、<ruby>場所<rt>ばしょ</rt></ruby>ごとの<ruby>当<rt>あ</rt></ruby>たりを<ruby>見<rt>み</rt></ruby>る。",
+"merit": "<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>絞<rt>しぼ</rt></ruby>ると、<ruby>金型<rt>かながた</rt></ruby>の<ruby>当<rt>あ</rt></ruby>たり<ruby>調整<rt>ちょうせい</rt></ruby>で<ruby>直<rt>なお</rt></ruby>せる<ruby>可能性<rt>かのうせい</rt></ruby>が<ruby>見<rt>み</rt></ruby>える。",
+"demerit": "<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げると、ほかのキャビティや<ruby>金型<rt>かながた</rt></ruby>に<ruby>負担<rt>ふたん</rt></ruby>がかかる。",
+"field": "① バリが<ruby>出<rt>で</rt></ruby>る<ruby>場所<rt>ばしょ</rt></ruby>の<ruby>当たり痕<rt>あたりこん</rt></ruby>を、<ruby>他<rt>ほか</rt></ruby>の<ruby>場所<rt>ばしょ</rt></ruby>と<ruby>比<rt>くら</rt></ruby>べる！\n② <ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる<ruby>前<rt>まえ</rt></ruby>に、<ruby>当たり面<rt>あたりめん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>型締力<rt>かたしめりょく</rt></ruby>だけを<ruby>上<rt>あ</rt></ruby>げるのはNG。<ruby>金型<rt>かながた</rt></ruby>を<ruby>傷<rt>いた</rt></ruby>めることがある。",
+"c": [
+"その<ruby>部分<rt>ぶぶん</rt></ruby>の<ruby>当たり面<rt>あたりめん</rt></ruby>",
+"<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>値<rt>あたい</rt></ruby>",
+"<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>流動性<rt>りゅうどうせい</rt></ruby>",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さ"
+],
+"a": 0
+},
+{
+"id": "m30-06",
+"category": "trouble",
+"difficulty": "応用",
+"pattern": 1,
+"item": 30,
+"q": "バリを<ruby>止<rt>と</rt></ruby>めようと<span class=\"term-chip\" data-term=\"型締力\"><ruby>型締力<rt>かたしめりょく</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げたら、\n<ruby>合わせ面<rt>あわせめん</rt></ruby>に<ruby>傷<rt>きず</rt></ruby>が<ruby>付<rt>つ</rt></ruby>いてきた。\n<ruby>次<rt>つぎ</rt></ruby>にどうするか、<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>過大<rt>かだい</rt></ruby>（<ruby>合わせ面<rt>あわせめん</rt></ruby>の<ruby>損傷<rt>そんしょう</rt></ruby>）\n<ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げすぎると、<ruby>合わせ面<rt>あわせめん</rt></ruby>が<ruby>強<rt>つよ</rt></ruby>く<ruby>当<rt>あ</rt></ruby>たって<ruby>傷<rt>きず</rt></ruby>やへたりが<ruby>出<rt>で</rt></ruby>る。\n<ruby>傷<rt>きず</rt></ruby>が<ruby>付<rt>つ</rt></ruby>いたら、まず<ruby>力<rt>ちから</rt></ruby>を<ruby>戻<rt>もど</rt></ruby>して<ruby>当たり面<rt>あたりめん</rt></ruby>を<ruby>点検<rt>てんけん</rt></ruby>する。",
+"merit": "<ruby>早<rt>はや</rt></ruby>めに<ruby>戻<rt>もど</rt></ruby>せば、<ruby>金型<rt>かながた</rt></ruby>の<ruby>傷<rt>きず</rt></ruby>を<ruby>広<rt>ひろ</rt></ruby>げずに<ruby>済<rt>す</rt></ruby>む。",
+"demerit": "<ruby>傷<rt>きず</rt></ruby>を<ruby>放置<rt>ほうち</rt></ruby>すると、バリがさらに<ruby>出<rt>で</rt></ruby>やすくなる。",
+"field": "① <ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>元<rt>もと</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>し、<ruby>当たり面<rt>あたりめん</rt></ruby>の<ruby>傷<rt>きず</rt></ruby>とカスを<ruby>確認<rt>かくにん</rt></ruby>する！\n② バリの<ruby>原因<rt>げんいん</rt></ruby>は、<ruby>圧<rt>あつ</rt></ruby>や<ruby>温度<rt>おんど</rt></ruby><ruby>側<rt>がわ</rt></ruby>でも<ruby>探<rt>さが</rt></ruby>す！",
+"ng": "<ruby>傷<rt>きず</rt></ruby>が<ruby>付<rt>つ</rt></ruby>いても<ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。<ruby>金型<rt>かながた</rt></ruby>を<ruby>傷<rt>いた</rt></ruby>める。",
+"c": [
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>戻<rt>もど</rt></ruby>し<ruby>当たり面<rt>あたりめん</rt></ruby>を<ruby>点検<rt>てんけん</rt></ruby>",
+"さらに<ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる",
+"<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げてみる",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>を<ruby>延<rt>の</rt></ruby>ばしてみる"
+],
+"a": 0
+},
+{
+"id": "m30-07",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 30,
+"q": "<span class=\"term-chip\" data-term=\"エジェクタ\">エジェクタ</span>の<ruby>速度<rt>そくど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げると<ruby>製品<rt>せいひん</rt></ruby>は<ruby>抜<rt>ぬ</rt></ruby>けるが、\n<ruby>突き出し跡<rt>つきだしあと</rt></ruby>の<ruby>周<rt>まわ</rt></ruby>りが<ruby>白<rt>しろ</rt></ruby>くなる。\n<ruby>次<rt>つぎ</rt></ruby>にどうするか、<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>突き出し<rt>つきだし</rt></ruby>による<ruby>白化<rt>はっか</rt></ruby>（エジェクタマーク）\n<ruby>突き出し<rt>つきだし</rt></ruby>が<ruby>強<rt>つよ</rt></ruby>いと、<ruby>製品<rt>せいひん</rt></ruby>がピンで<ruby>押<rt>お</rt></ruby>されて<ruby>白<rt>しろ</rt></ruby>く<ruby>変形<rt>へんけい</rt></ruby>する。\n<ruby>速度<rt>そくど</rt></ruby>だけで<ruby>押<rt>お</rt></ruby>し<ruby>切<rt>き</rt></ruby>らず、<ruby>突き出し量<rt>つきだしりょう</rt></ruby>と<span class=\"term-chip\" data-term=\"離型\"><ruby>離型<rt>りけい</rt></ruby></span>の<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>見直<rt>みなお</rt></ruby>す。",
+"merit": "<ruby>離型<rt>りけい</rt></ruby>を<ruby>良<rt>よ</rt></ruby>くすれば、<ruby>速度<rt>そくど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げなくても<ruby>抜<rt>ぬ</rt></ruby>けるようになる。",
+"demerit": "<ruby>速度<rt>そくど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けると、<ruby>白化<rt>はっか</rt></ruby>や<ruby>割<rt>わ</rt></ruby>れ、ピン<ruby>跡<rt>あと</rt></ruby>のへこみが<ruby>増<rt>ふ</rt></ruby>える。",
+"field": "① <ruby>突き出し量<rt>つきだしりょう</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>し<ruby>増<rt>ふ</rt></ruby>やし、<span class=\"term-chip\" data-term=\"離型勾配\"><ruby>離型勾配<rt>りけいこうばい</rt></ruby></span>と<ruby>面<rt>めん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② <ruby>離型剤<rt>りけいざい</rt></ruby>は<ruby>最小限<rt>さいしょうげん</rt></ruby>にして、ベタつきを<ruby>避<rt>さ</rt></ruby>ける！",
+"ng": "<ruby>白化<rt>はっか</rt></ruby>を<ruby>消<rt>け</rt></ruby>そうと<ruby>速度<rt>そくど</rt></ruby>だけを<ruby>上<rt>あ</rt></ruby>げるのはNG。<ruby>破損<rt>はそん</rt></ruby>につながる。",
+"c": [
+"<ruby>突き出し量<rt>つきだしりょう</rt></ruby>と<ruby>離型<rt>りけい</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>",
+"さらに<ruby>速度<rt>そくど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる",
+"<ruby>保圧<rt>ほあつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる",
+"<ruby>冷却<rt>れいきゃく</rt></ruby>を<ruby>短<rt>みじか</rt></ruby>くする"
+],
+"a": 0
+},
+{
+"id": "m30-08",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 30,
+"q": "ノズル<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げたら<ruby>糸引<rt>いとひ</rt></ruby>きは<ruby>減<rt>へ</rt></ruby>ったが、\nゲートの<ruby>近<rt>ちか</rt></ruby>くで<span class=\"term-chip\" data-term=\"ショート\">ショート</span>が<ruby>出<rt>で</rt></ruby>た。\n<ruby>次<rt>つぎ</rt></ruby>にどうするか、<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>糸引<rt>いとひ</rt></ruby>きと<ruby>未充填<rt>みじゅうてん</rt></ruby>のバランス<ruby>調整<rt>ちょうせい</rt></ruby>\n<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げると<ruby>糸引<rt>いとひ</rt></ruby>きは<ruby>減<rt>へ</rt></ruby>るが、<ruby>流<rt>なが</rt></ruby>れが<ruby>悪<rt>わる</rt></ruby>くなってショートが<ruby>出<rt>で</rt></ruby>る。\n<span class=\"term-chip\" data-term=\"サックバック\">サックバック</span>でタレを<ruby>抑<rt>おさ</rt></ruby>え、<ruby>温度<rt>おんど</rt></ruby>は<ruby>戻<rt>もど</rt></ruby>してバランスを<ruby>取<rt>と</rt></ruby>る。",
+"merit": "<ruby>温度<rt>おんど</rt></ruby>を<ruby>戻<rt>もど</rt></ruby>せるので、<ruby>流<rt>なが</rt></ruby>れを<ruby>保<rt>たも</rt></ruby>ったまま<ruby>糸引<rt>いとひ</rt></ruby>きを<ruby>抑<rt>おさ</rt></ruby>えられる。",
+"demerit": "<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けると、ショートやウェルドが<ruby>増<rt>ふ</rt></ruby>える。",
+"field": "① ノズル<ruby>温度<rt>おんど</rt></ruby>を<ruby>戻<rt>もど</rt></ruby>し、<span class=\"term-chip\" data-term=\"サックバック\">サックバック</span><ruby>量<rt>りょう</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>し<ruby>増<rt>ふ</rt></ruby>やす！\n② ゲート<ruby>近<rt>ちか</rt></ruby>くのショートが<ruby>消<rt>き</rt></ruby>えたか<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>糸引<rt>いとひ</rt></ruby>きだけを<ruby>見<rt>み</rt></ruby>て<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。ショートと<ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>わる。",
+"c": [
+"サックバックで<ruby>調整<rt>ちょうせい</rt></ruby>する",
+"さらに<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>を<ruby>延<rt>の</rt></ruby>ばす"
+],
+"a": 0
+},
+{
+"id": "m31-01",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 31,
+"q": "<ruby>型替<rt>かたが</rt></ruby>えのあとから、<ruby>同<rt>おな</rt></ruby>じ<ruby>材料<rt>ざいりょう</rt></ruby>なのに<ruby>製品<rt>せいひん</rt></ruby>の<ruby>寸法<rt>すんぽう</rt></ruby>がばらつく。\nまず<ruby>見<rt>み</rt></ruby>るのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>計量<rt>けいりょう</rt></ruby>のばらつき（ショット<ruby>間<rt>あいだ</rt></ruby>の<ruby>変動<rt>へんどう</rt></ruby>）\n<ruby>型替<rt>かたが</rt></ruby>えのあとは、<span class=\"term-chip\" data-term=\"計量\"><ruby>計量<rt>けいりょう</rt></ruby></span>や<ruby>温度<rt>おんど</rt></ruby>が<ruby>安定<rt>あんてい</rt></ruby>するまで<ruby>時間<rt>じかん</rt></ruby>がかかる。\n<ruby>計量位置<rt>けいりょういち</rt></ruby>がばらつくと、<ruby>充填量<rt>じゅうてんりょう</rt></ruby>が<ruby>変<rt>か</rt></ruby>わり、<ruby>寸法<rt>すんぽう</rt></ruby>もばらつく。",
+"merit": "<ruby>計量<rt>けいりょう</rt></ruby>と<ruby>温度<rt>おんど</rt></ruby>を<ruby>先<rt>さき</rt></ruby>に<ruby>見<rt>み</rt></ruby>ると、<ruby>条件<rt>じょうけん</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きく<ruby>動<rt>うご</rt></ruby>かさずに<ruby>安定<rt>あんてい</rt></ruby>させられる。",
+"demerit": "<ruby>寸法<rt>すんぽう</rt></ruby>だけを<ruby>見<rt>み</rt></ruby>て<ruby>保圧<rt>ほあつ</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かすと、<ruby>別<rt>べつ</rt></ruby>の<ruby>不良<rt>ふりょう</rt></ruby>を<ruby>呼<rt>よ</rt></ruby>ぶ。",
+"field": "① <span class=\"term-chip\" data-term=\"計量位置\"><ruby>計量位置<rt>けいりょういち</rt></ruby></span>とクッション<ruby>量<rt>りょう</rt></ruby>のばらつきを<ruby>見<rt>み</rt></ruby>る！\n② シリンダーと<ruby>金型<rt>かながた</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>が<ruby>設定<rt>せってい</rt></ruby>に<ruby>達<rt>たっ</rt></ruby>しているか<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>型替<rt>かたが</rt></ruby>え<ruby>直後<rt>ちょくご</rt></ruby>の<ruby>数<rt>すう</rt></ruby>ショットで、すぐに<ruby>条件<rt>じょうけん</rt></ruby>を<ruby>決<rt>き</rt></ruby>めるのはNG。",
+"c": [
+"<ruby>計量<rt>けいりょう</rt></ruby>の<ruby>安定<rt>あんてい</rt></ruby>と<ruby>温度<rt>おんど</rt></ruby>",
+"<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>",
+"<ruby>離型剤<rt>りけいざい</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>",
+"<ruby>取出<rt>とりだ</rt></ruby>しの<ruby>速度<rt>そくど</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m31-02",
+"category": "trouble",
+"difficulty": "応用",
+"pattern": 1,
+"item": 31,
+"q": "<ruby>金型<rt>かながた</rt></ruby>を<ruby>磨<rt>みが</rt></ruby>き<ruby>直<rt>なお</rt></ruby>した<ruby>直後<rt>ちょくご</rt></ruby>から、かえって<ruby>模様<rt>もよう</rt></ruby>が<ruby>出<rt>で</rt></ruby>るようになった。\nまず<ruby>疑<rt>うたが</rt></ruby>うのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>研磨剤<rt>けんまざい</rt></ruby>・<ruby>洗浄液<rt>せんじょうえき</rt></ruby>の<ruby>残留<rt>ざんりゅう</rt></ruby>\n<ruby>磨<rt>みが</rt></ruby>き<ruby>粉<rt>こな</rt></ruby>や<ruby>洗浄液<rt>せんじょうえき</rt></ruby>が<ruby>金型<rt>かながた</rt></ruby>のすき<ruby>間<rt>あいだ</rt></ruby>やピン<ruby>周<rt>まわ</rt></ruby>りに<ruby>残<rt>のこ</rt></ruby>ると、<ruby>射出<rt>しゃしゅつ</rt></ruby>の<ruby>熱<rt>ねつ</rt></ruby>で<ruby>気化<rt>きか</rt></ruby>して<ruby>模様<rt>もよう</rt></ruby>や<ruby>白化<rt>はっか</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる。\n<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>前後<rt>ぜんご</rt></ruby>で<ruby>変<rt>か</rt></ruby>わったなら、<ruby>残留<rt>ざんりゅう</rt></ruby>を<ruby>疑<rt>うたが</rt></ruby>う。",
+"merit": "<ruby>作業<rt>さぎょう</rt></ruby>との<ruby>前後<rt>ぜんご</rt></ruby><ruby>関係<rt>かんけい</rt></ruby>で<ruby>絞<rt>しぼ</rt></ruby>れるので、<ruby>条件<rt>じょうけん</rt></ruby>を<ruby>触<rt>さわ</rt></ruby>らずに<ruby>済<rt>す</rt></ruby>む。",
+"demerit": "<ruby>残<rt>のこ</rt></ruby>ったまま<ruby>回<rt>まわ</rt></ruby>すと、<ruby>模様<rt>もよう</rt></ruby>が<ruby>続<rt>つづ</rt></ruby>き、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>外観<rt>がいかん</rt></ruby>が<ruby>安定<rt>あんてい</rt></ruby>しない。",
+"field": "① ウエスで<ruby>拭<rt>ふ</rt></ruby>き、エアで<ruby>飛<rt>と</rt></ruby>ばしてから<ruby>型<rt>かた</rt></ruby>を<ruby>閉<rt>と</rt></ruby>じる！\n② <ruby>捨<rt>すてしょっと</rt></ruby>てショットで<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！",
+"ng": "<ruby>模様<rt>もよう</rt></ruby>を<ruby>消<rt>け</rt></ruby>そうと<ruby>離型剤<rt>りけいざい</rt></ruby>を<ruby>吹<rt>ふ</rt></ruby>くのはNG。<ruby>原因<rt>げんいん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ったままになる。",
+"c": [
+"<ruby>磨<rt>みが</rt></ruby>き<ruby>粉<rt>こな</rt></ruby>や<ruby>洗浄液<rt>せんじょうえき</rt></ruby>の<ruby>残<rt>のこ</rt></ruby>り",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>",
+"<ruby>保圧<rt>ほあつ</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>",
+"<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m31-03",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 31,
+"q": "スクリューの<ruby>回転<rt>かいてん</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げたら、<span class=\"term-chip\" data-term=\"黒点\"><ruby>黒点<rt>こくてん</rt></ruby></span>と<ruby>銀条<rt>ぎんじょう</rt></ruby>が<ruby>同時<rt>どうじ</rt></ruby>に<ruby>増<rt>ふ</rt></ruby>えた。\n<ruby>原因<rt>げんいん</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>剪断発熱<rt>せんだんはつねつ</rt></ruby>\nスクリューの<ruby>回転<rt>かいてん</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げると、<span class=\"term-chip\" data-term=\"剪断発熱\"><ruby>剪断発熱<rt>せんだんはつねつ</rt></ruby></span>で<ruby>樹脂<rt>じゅし</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がり、<ruby>分解<rt>ぶんかい</rt></ruby>ガスが<ruby>出<rt>で</rt></ruby>やすくなる。\n<ruby>黒点<rt>こくてん</rt></ruby>と<ruby>銀条<rt>ぎんじょう</rt></ruby>が<ruby>同時<rt>どうじ</rt></ruby>に<ruby>出<rt>で</rt></ruby>るのは、そのサイン。",
+"merit": "<ruby>回転<rt>かいてん</rt></ruby>と<ruby>発熱<rt>はつねつ</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>を<ruby>知<rt>し</rt></ruby>ると、<ruby>条件<rt>じょうけん</rt></ruby>を<ruby>戻<rt>もど</rt></ruby>す<ruby>判断<rt>はんだん</rt></ruby>が<ruby>早<rt>はや</rt></ruby>くなる。",
+"demerit": "<ruby>回転<rt>かいてん</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げたまま<ruby>回<rt>まわ</rt></ruby>すと、<ruby>樹脂<rt>じゅし</rt></ruby>の<ruby>劣化<rt>れっか</rt></ruby>が<ruby>進<rt>すす</rt></ruby>み、<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>続<rt>つづ</rt></ruby>く。",
+"field": "① <ruby>回転<rt>かいてん</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>し<ruby>戻<rt>もど</rt></ruby>し、<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>の<ruby>変化<rt>へんか</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② <ruby>背圧<rt>はいあつ</rt></ruby>も<ruby>上<rt>あ</rt></ruby>げすぎていないか<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>黒点<rt>こくてん</rt></ruby>をパージだけで<ruby>消<rt>け</rt></ruby>そうとするのはNG。<ruby>発熱<rt>はつねつ</rt></ruby>が<ruby>続<rt>つづ</rt></ruby>けば<ruby>再発<rt>さいはつ</rt></ruby>する。",
+"c": [
+"<ruby>剪断発熱<rt>せんだんはつねつ</rt></ruby>とガス",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>",
+"<ruby>離型剤<rt>りけいざい</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m31-04",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 31,
+"q": "<ruby>成形機<rt>せいけいき</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby><ruby>表示<rt>ひょうじ</rt></ruby>は<ruby>設定<rt>せってい</rt></ruby>どおりなのに、<ruby>製品<rt>せいひん</rt></ruby>が<span class=\"term-chip\" data-term=\"ショート\">ショート</span>する。\n<ruby>次<rt>つぎ</rt></ruby>に<ruby>確認<rt>かくにん</rt></ruby>するのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>の<ruby>実測<rt>じっそく</rt></ruby>（<ruby>熱<rt>ねつ</rt></ruby><ruby>電対<rt>でんつい</rt></ruby>による<ruby>確認<rt>かくにん</rt></ruby>）\n<ruby>表示<rt>ひょうじ</rt></ruby>が<ruby>正常<rt>せいじょう</rt></ruby>でも、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>が<ruby>低<rt>ひく</rt></ruby>いことがある。\n<span class=\"term-chip\" data-term=\"熱電対\"><ruby>熱<rt>ねつ</rt></ruby><ruby>電対<rt>でんつい</rt></ruby></span>で<ruby>測<rt>はか</rt></ruby>った<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>と、<ruby>設定値<rt>せっていち</rt></ruby>を<ruby>比<rt>くら</rt></ruby>べる。",
+"merit": "<ruby>表示<rt>ひょうじ</rt></ruby>と<ruby>実測<rt>じっそく</rt></ruby>の<ruby>差<rt>さ</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけると、ヒーターやセンサーの<ruby>異常<rt>いじょう</rt></ruby>に<ruby>気<rt>き</rt></ruby>づける。",
+"demerit": "<ruby>表示<rt>ひょうじ</rt></ruby>だけを<ruby>信<rt>しん</rt></ruby>じると、<ruby>温度<rt>おんど</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>のまま<ruby>条件<rt>じょうけん</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かして<ruby>迷<rt>まよ</rt></ruby>う。",
+"field": "① ノズルから<ruby>出<rt>だ</rt></ruby>した<ruby>樹脂<rt>じゅし</rt></ruby>を、<span class=\"term-chip\" data-term=\"熱電対\"><ruby>熱<rt>ねつ</rt></ruby><ruby>電対<rt>でんつい</rt></ruby></span>で<ruby>測<rt>はか</rt></ruby>る！\n② ヒーターの<ruby>断線<rt>だんせん</rt></ruby>や、センサーの<ruby>外<rt>はず</rt></ruby>れも<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "<ruby>表示<rt>ひょうじ</rt></ruby>が<ruby>正常<rt>せいじょう</rt></ruby>だからと、<ruby>温度<rt>おんど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。<ruby>原因<rt>げんいん</rt></ruby>が<ruby>別<rt>べつ</rt></ruby>にある。",
+"c": [
+"<ruby>実測<rt>じっそく</rt></ruby>の<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>表示<rt>ひょうじ</rt></ruby>",
+"<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>",
+"<ruby>取出<rt>とりだ</rt></ruby>しの<ruby>速度<rt>そくど</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m31-05",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 31,
+"q": "<ruby>多取<rt>たど</rt></ruby>り<ruby>金型<rt>かながた</rt></ruby>で、1つのキャビティの<ruby>製品<rt>せいひん</rt></ruby>だけ<ruby>色<rt>いろ</rt></ruby>が<ruby>薄<rt>うす</rt></ruby>い。\nまず<ruby>疑<rt>うたが</rt></ruby>うのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ゲート<ruby>詰<rt>つ</rt></ruby>まり（<ruby>流<rt>なが</rt></ruby>れの<ruby>不足<rt>ふそく</rt></ruby>）\n1つのキャビティだけ<ruby>色<rt>いろ</rt></ruby>が<ruby>薄<rt>うす</rt></ruby>いときは、その<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span>の<ruby>詰<rt>つ</rt></ruby>まりや<ruby>径<rt>けい</rt></ruby>の<ruby>差<rt>さ</rt></ruby>で、<ruby>充填<rt>じゅうてん</rt></ruby>が<ruby>不足<rt>ふそく</rt></ruby>している<ruby>可能性<rt>かのうせい</rt></ruby>がある。\n<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>絞<rt>しぼ</rt></ruby>って<ruby>見<rt>み</rt></ruby>る。",
+"merit": "キャビティごとに<ruby>見<rt>み</rt></ruby>ると、<ruby>金型側<rt>かながたがわ</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>を<ruby>特定<rt>とくてい</rt></ruby>しやすい。",
+"demerit": "<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>圧<rt>あつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げると、<ruby>他<rt>ほか</rt></ruby>のキャビティにバリが<ruby>出<rt>で</rt></ruby>る。",
+"field": "① <ruby>色<rt>いろ</rt></ruby>が<ruby>薄<rt>うす</rt></ruby>い<ruby>製品<rt>せいひん</rt></ruby>の<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span>とランナーを<ruby>見<rt>み</rt></ruby>る！\n② <ruby>他<rt>ほか</rt></ruby>のキャビティとの<ruby>充填<rt>じゅうてん</rt></ruby>の<ruby>差<rt>さ</rt></ruby>を<ruby>比<rt>くら</rt></ruby>べる！",
+"ng": "<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>保圧<rt>ほあつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げてごまかすのはNG。バリを<ruby>増<rt>ふ</rt></ruby>やす。",
+"c": [
+"そのゲートの<ruby>詰<rt>つ</rt></ruby>まり",
+"<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>保圧<rt>ほあつ</rt></ruby>の<ruby>値<rt>あたい</rt></ruby>",
+"<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>",
+"<ruby>離型剤<rt>りけいざい</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m31-06",
+"category": "trouble",
+"difficulty": "応用",
+"pattern": 1,
+"item": 31,
+"q": "バリを<ruby>抑<rt>おさ</rt></ruby>えようと<span class=\"term-chip\" data-term=\"射出速度\"><ruby>射出速度<rt>しゃしゅつそくど</rt></ruby></span>を<ruby>下<rt>さ</rt></ruby>げたら、<ruby>末端<rt>まったん</rt></ruby>が<span class=\"term-chip\" data-term=\"ショート\">ショート</span>した。\n<ruby>次<rt>つぎ</rt></ruby>にどうするか、<ruby>近<rt>ちか</rt></ruby>いものは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>と<ruby>流動<rt>りゅうどう</rt></ruby>のバランス\n<ruby>速度<rt>そくど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げると、<ruby>末端<rt>まったん</rt></ruby>まで<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>届<rt>とど</rt></ruby>きにくくなる。\n<ruby>速度<rt>そくど</rt></ruby>は<ruby>戻<rt>もど</rt></ruby>し、<span class=\"term-chip\" data-term=\"射出圧\"><ruby>射出圧<rt>しゃしゅつあつ</rt></ruby></span>や<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>でバリとショートの<ruby>境<rt>さかい</rt></ruby>を<ruby>探<rt>さが</rt></ruby>る。",
+"merit": "<ruby>速度<rt>そくど</rt></ruby>を<ruby>戻<rt>もど</rt></ruby>せるので、<ruby>流<rt>なが</rt></ruby>れを<ruby>保<rt>たも</rt></ruby>ったままバリを<ruby>抑<rt>おさ</rt></ruby>えられる。",
+"demerit": "<ruby>速度<rt>そくど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けると、ショートやウェルドが<ruby>増<rt>ふ</rt></ruby>える。",
+"field": "① <ruby>速度<rt>そくど</rt></ruby>を<ruby>戻<rt>もど</rt></ruby>し、<span class=\"term-chip\" data-term=\"射出圧\"><ruby>射出圧<rt>しゃしゅつあつ</rt></ruby></span>を<ruby>少<rt>すこ</rt></ruby>し<ruby>下<rt>さ</rt></ruby>げてみる！\n② それでもバリが<ruby>出<rt>で</rt></ruby>るなら、<ruby>型締力<rt>かたしめりょく</rt></ruby>と<ruby>当たり面<rt>あたりめん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！",
+"ng": "<ruby>末端<rt>まったん</rt></ruby>のショートを<ruby>無視<rt>むし</rt></ruby>して<ruby>速度<rt>そくど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。",
+"c": [
+"<ruby>速度<rt>そくど</rt></ruby>を<ruby>戻<rt>もど</rt></ruby>し<ruby>圧<rt>あつ</rt></ruby>と<ruby>温度<rt>おんど</rt></ruby>で<ruby>調整<rt>ちょうせい</rt></ruby>",
+"さらに<ruby>速度<rt>そくど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる",
+"<ruby>型締力<rt>かたしめりょく</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる",
+"<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>を<ruby>短<rt>みじか</rt></ruby>くする"
+],
+"a": 0
+},
+{
+"id": "m31-07",
+"category": "trouble",
+"difficulty": "実戦",
+"pattern": 1,
+"item": 31,
+"q": "<ruby>多取<rt>たど</rt></ruby>り<ruby>金型<rt>かながた</rt></ruby>で、<ruby>手前<rt>てまえ</rt></ruby>のキャビティはバリ、\n<ruby>奥<rt>おく</rt></ruby>のキャビティは<span class=\"term-chip\" data-term=\"ショート\">ショート</span>になる。\nまず<ruby>見<rt>み</rt></ruby>るのは？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ランナーバランス（<ruby>流<rt>なが</rt></ruby>れの<ruby>偏<rt>かたよ</rt></ruby>り）\n<ruby>手前<rt>てまえ</rt></ruby>だけバリ、<ruby>奥<rt>おく</rt></ruby>だけショートなら、<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>手前<rt>てまえ</rt></ruby>へ<ruby>偏<rt>かたよ</rt></ruby>って<ruby>流<rt>なが</rt></ruby>れている。\n<span class=\"term-chip\" data-term=\"ランナー\">ランナー</span>や<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span>のバランスを<ruby>見<rt>み</rt></ruby>る。",
+"merit": "<ruby>流<rt>なが</rt></ruby>れの<ruby>偏<rt>かたよ</rt></ruby>りとして<ruby>捉<rt>とら</rt></ruby>えると、<ruby>金型側<rt>かながたがわ</rt></ruby>の<ruby>調整<rt>ちょうせい</rt></ruby><ruby>箇所<rt>かしょ</rt></ruby>が<ruby>絞<rt>しぼ</rt></ruby>れる。",
+"demerit": "<ruby>圧<rt>あつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げると<ruby>手前<rt>てまえ</rt></ruby>のバリが<ruby>増<rt>ふ</rt></ruby>え、<ruby>下<rt>さ</rt></ruby>げると<ruby>奥<rt>おく</rt></ruby>のショートが<ruby>増<rt>ふ</rt></ruby>える。",
+"field": "① <ruby>各<rt>かく</rt></ruby>キャビティの<ruby>充填量<rt>じゅうてんりょう</rt></ruby>と<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span><ruby>径<rt>けい</rt></ruby>を<ruby>比<rt>くら</rt></ruby>べる！\n② ランナーの<ruby>曲<rt>ま</rt></ruby>がりや<ruby>詰<rt>つ</rt></ruby>まりも<ruby>見<rt>み</rt></ruby>る！",
+"ng": "<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>条件<rt>じょうけん</rt></ruby>だけで<ruby>直<rt>なお</rt></ruby>そうとするのはNG。<ruby>金型<rt>かながた</rt></ruby>の<ruby>流<rt>なが</rt></ruby>れが<ruby>原因<rt>げんいん</rt></ruby>。",
+"c": [
+"ランナーの<ruby>流<rt>なが</rt></ruby>れの<ruby>偏<rt>かたよ</rt></ruby>り",
+"<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>",
+"<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>",
+"<ruby>離型剤<rt>りけいざい</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m32-01",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 2,
+"item": 32,
+"q": "<ruby>現場<rt>げんば</rt></ruby>で『パージ』と<ruby>呼<rt>よ</rt></ruby>ぶ<ruby>作業<rt>さぎょう</rt></ruby>を、\n<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>では<ruby>何<rt>なん</rt></ruby>というか？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】パージ（シリンダー<ruby>洗浄<rt>せんじょう</rt></ruby>）\nパージは、シリンダーの<ruby>中<rt>なか</rt></ruby>の<ruby>古<rt>ふる</rt></ruby>い<ruby>樹脂<rt>じゅし</rt></ruby>を<ruby>出<rt>だ</rt></ruby>して、<ruby>次<rt>つぎ</rt></ruby>の<ruby>樹脂<rt>じゅし</rt></ruby>に<ruby>置き換え<rt>おきかえ</rt></ruby>る<ruby>作業<rt>さぎょう</rt></ruby>。\n<ruby>色<rt>いろ</rt></ruby><ruby>替<rt>か</rt></ruby>えや<ruby>材料<rt>ざいりょう</rt></ruby><ruby>替<rt>か</rt></ruby>えの<ruby>前<rt>まえ</rt></ruby>に<ruby>必<rt>かなら</rt></ruby>ず<ruby>行<rt>おこな</rt></ruby>う。",
+"merit": "パージを<ruby>正確<rt>せいかく</rt></ruby>に<ruby>行<rt>おこな</rt></ruby>うと、<ruby>色<rt>いろ</rt></ruby><ruby>混<rt>ま</rt></ruby>じりや<ruby>黒点<rt>こくてん</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>げる。",
+"demerit": "パージが<ruby>不十分<rt>ふじゅうぶん</rt></ruby>だと、<ruby>前<rt>まえ</rt></ruby>の<ruby>材料<rt>ざいりょう</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>って<ruby>不良<rt>ふりょう</rt></ruby>になる。",
+"field": "① <ruby>色<rt>いろ</rt></ruby><ruby>替<rt>か</rt></ruby>えの<ruby>前<rt>まえ</rt></ruby>に、パージ<ruby>材<rt>ざい</rt></ruby>でシリンダーを<ruby>洗<rt>あら</rt></ruby>う！\n② パージのあとは、<ruby>捨<rt>すてしょっと</rt></ruby>てショットで<ruby>確認<rt>かくにん</rt></ruby>する！",
+"ng": "パージを<ruby>金型<rt>かながた</rt></ruby>の<ruby>洗浄<rt>せんじょう</rt></ruby>と<ruby>混同<rt>こんどう</rt></ruby>するのはNG。<ruby>洗<rt>あら</rt></ruby>う<ruby>場所<rt>ばしょ</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>う。",
+"c": [
+"シリンダーの<ruby>洗浄<rt>せんじょう</rt></ruby>",
+"<ruby>金型<rt>かながた</rt></ruby>の<ruby>洗浄<rt>せんじょう</rt></ruby>",
+"<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>乾燥<rt>かんそう</rt></ruby>",
+"<ruby>製品<rt>せいひん</rt></ruby>の<ruby>検査<rt>けんさ</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m32-02",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 2,
+"item": 32,
+"q": "<ruby>現場<rt>げんば</rt></ruby>で『エア<ruby>抜<rt>ぬ</rt></ruby>き』と<ruby>呼<rt>よ</rt></ruby>ぶ<ruby>金型<rt>かながた</rt></ruby>の<ruby>溝<rt>みぞ</rt></ruby>を、\n<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>では<ruby>何<rt>なん</rt></ruby>というか？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】ガスベント（ベント）\nエア<ruby>抜<rt>ぬ</rt></ruby>きの<ruby>溝<rt>みぞ</rt></ruby>は、ガスベントと<ruby>呼<rt>よ</rt></ruby>ぶ。\n<ruby>金型<rt>かながた</rt></ruby>の<ruby>中<rt>なか</rt></ruby>のエアや<ruby>分解<rt>ぶんかい</rt></ruby>ガスを<ruby>逃<rt>に</rt></ruby>がし、ショートや<ruby>焼<rt>や</rt></ruby>けを<ruby>防<rt>ふせ</rt></ruby>ぐ。",
+"merit": "<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>で<ruby>話<rt>はな</rt></ruby>すと、<ruby>金型<rt>かながた</rt></ruby>のどの<ruby>部分<rt>ぶぶん</rt></ruby>かが<ruby>正確<rt>せいかく</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>わる。",
+"demerit": "スラグウェルと<ruby>混同<rt>こんどう</rt></ruby>すると、<ruby>掃除<rt>そうじ</rt></ruby>する<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>間違<rt>まちが</rt></ruby>える。",
+"field": "① <ruby>掃除<rt>そうじ</rt></ruby>する<ruby>場所<rt>ばしょ</rt></ruby>を、<ruby>図面<rt>ずめん</rt></ruby>と<ruby>名前<rt>なまえ</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>する！\n② <ruby>溝<rt>みぞ</rt></ruby>の<ruby>深<rt>ふか</rt></ruby>さを<ruby>変<rt>か</rt></ruby>えないように<ruby>清掃<rt>せいそう</rt></ruby>する！",
+"ng": "エア<ruby>抜<rt>ぬ</rt></ruby>きとスラグウェルを<ruby>同<rt>おな</rt></ruby>じ<ruby>場所<rt>ばしょ</rt></ruby>として<ruby>扱<rt>あつか</rt></ruby>うのはNG。<ruby>役割<rt>やくわり</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>う。",
+"c": [
+"ガスベント",
+"スラグウェル",
+"ランナー",
+"エジェクタ"
+],
+"a": 0
+},
+{
+"id": "m32-03",
+"category": "basic",
+"difficulty": "応用",
+"pattern": 2,
+"item": 32,
+"q": "<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby>け</span>や<ruby>黒点<rt>こくてん</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる、\n<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>熱<rt>ねつ</rt></ruby>で<ruby>出<rt>だ</rt></ruby>してしまう<ruby>気体<rt>きたい</rt></ruby>を、\n<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>では<ruby>何<rt>なん</rt></ruby>というか？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>分解<rt>ぶんかい</rt></ruby>ガス（<ruby>熱分解<rt>ねつぶんかい</rt></ruby>ガス）\n<ruby>分解<rt>ぶんかい</rt></ruby>ガスは、<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>熱<rt>ねつ</rt></ruby>で<ruby>分解<rt>ぶんかい</rt></ruby>したときに<ruby>出<rt>で</rt></ruby>る<ruby>気体<rt>きたい</rt></ruby>。\nベントが<ruby>詰<rt>つ</rt></ruby>まると<ruby>逃<rt>に</rt></ruby>げられず、<ruby>焼<rt>や</rt></ruby>けや<ruby>黒点<rt>こくてん</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる。",
+"merit": "ガスの<ruby>出<rt>で</rt></ruby>どころを<ruby>意識<rt>いしき</rt></ruby>すると、<ruby>温度<rt>おんど</rt></ruby>とベントの<ruby>見直<rt>みなお</rt></ruby>しが<ruby>早<rt>はや</rt></ruby>くなる。",
+"demerit": "ガスを<ruby>逃<rt>に</rt></ruby>がさないまま<ruby>回<rt>まわ</rt></ruby>すと、<ruby>焼<rt>や</rt></ruby>けが<ruby>広<rt>ひろ</rt></ruby>がり、<ruby>金型<rt>かながた</rt></ruby>も<ruby>汚<rt>よご</rt></ruby>れる。",
+"field": "① <span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>と<span class=\"term-chip\" data-term=\"滞留\"><ruby>滞留<rt>たいりゅう</rt></ruby></span><ruby>時間<rt>じかん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する！\n② ベントを<ruby>清掃<rt>せいそう</rt></ruby>して、ガスの<ruby>逃<rt>に</rt></ruby>げ<ruby>道<rt>みち</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る！",
+"ng": "<ruby>分解<rt>ぶんかい</rt></ruby>ガスを「エア」と<ruby>同<rt>おな</rt></ruby>じものとして<ruby>扱<rt>あつか</rt></ruby>うのはNG。<ruby>出<rt>で</rt></ruby>どころが<ruby>違<rt>ちが</rt></ruby>う。",
+"c": [
+"<ruby>分解<rt>ぶんかい</rt></ruby>ガス",
+"<ruby>冷却水<rt>れいきゃくすい</rt></ruby>",
+"<ruby>離型剤<rt>りけいざい</rt></ruby>",
+"<ruby>圧縮空気<rt>あっしゅくくうき</rt></ruby>"
+],
+"a": 0
+},
+{
+"id": "m32-04",
+"category": "basic",
+"difficulty": "基礎",
+"pattern": 2,
+"item": 32,
+"q": "<ruby>現場<rt>げんば</rt></ruby>で『<ruby>突き出し跡<rt>つきだしあと</rt></ruby>』と<ruby>呼<rt>よ</rt></ruby>ぶ<ruby>跡<rt>あと</rt></ruby>を、\n<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>では<ruby>何<rt>なん</rt></ruby>というか？",
+"why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】エジェクタマーク（<ruby>突き出し跡<rt>つきだしあと</rt></ruby>）\n<ruby>突き出し跡<rt>つきだしあと</rt></ruby>は、エジェクタピンが<ruby>製品<rt>せいひん</rt></ruby>を<ruby>押<rt>お</rt></ruby>した<ruby>跡<rt>あと</rt></ruby>。\n<ruby>強<rt>つよ</rt></ruby>く<ruby>押<rt>お</rt></ruby>しすぎると、<ruby>白化<rt>はっか</rt></ruby>やへこみになる。",
+"merit": "<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>で<ruby>言<rt>い</rt></ruby>うと、<ruby>金型<rt>かながた</rt></ruby>のどの<ruby>跡<rt>あと</rt></ruby>かが<ruby>正確<rt>せいかく</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>わる。",
+"demerit": "ゲートマークと<ruby>混同<rt>こんどう</rt></ruby>すると、<ruby>直<rt>なお</rt></ruby>す<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>間違<rt>まちが</rt></ruby>える。",
+"field": "① <ruby>跡<rt>あと</rt></ruby>が<ruby>白<rt>しろ</rt></ruby>いときは、<ruby>突き出し量<rt>つきだしりょう</rt></ruby>と<ruby>速度<rt>そくど</rt></ruby>を<ruby>見<rt>み</rt></ruby>る！\n② <ruby>跡<rt>あと</rt></ruby>の<ruby>深<rt>ふか</rt></ruby>さを、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>外観<rt>がいかん</rt></ruby><ruby>基準<rt>きじゅん</rt></ruby>と<ruby>比<rt>くら</rt></ruby>べる！",
+"ng": "<ruby>突き出し跡<rt>つきだしあと</rt></ruby>とゲート<ruby>跡<rt>あと</rt></ruby>を<ruby>同<rt>おな</rt></ruby>じものとして<ruby>扱<rt>あつか</rt></ruby>うのはNG。",
+"c": [
+"エジェクタマーク",
+"ゲートマーク",
+"パーティングライン",
+"ウェルドライン"
+],
+"a": 0
+},
+{
 "id": "exam-01",
 "category": "exam",
 "course": "exam",
