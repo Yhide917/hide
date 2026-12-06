@@ -2579,6 +2579,13 @@
     $('btThink').classList.remove('go');
     try { void $('btThink').offsetWidth; } catch (e) {}
     $('btThink').classList.add('go');
+    /* ふきだしは およそ 5びょうで きえる（つぎの ヒントが 出たら そちらを ゆうせん） */
+    var until = Date.now() + 5000;
+    battle.thinkUntil = until;
+    setTimeout(function () {
+      if (!battle || battle.thinkUntil !== until) return;
+      $('btThink').hidden = true;
+    }, 5100);
     battle.speech = 'ピンチヒント。' + battle.foe.kana + 'は つぎ ' + h.kana + 'を だしそうだよ。';
     Sound.btHint();
     Speech.say(speakable(battle.speech));
