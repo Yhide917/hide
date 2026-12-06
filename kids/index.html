@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -57,6 +57,10 @@
       <button class="big-btn mm" id="mmBtn" type="button">
         <span class="big-emoji">🔍</span>
         <span class="t">マルかバツ！<small>まちがいさがし 10もん</small></span>
+      </button>
+      <button class="big-btn battle" id="battleBtn" type="button">
+        <span class="big-emoji">⚔️</span>
+        <span class="t">じゃんけん バトル<small>つかまえた ポケモンで たたかおう！</small></span>
       </button>
       <button class="big-btn dex" id="dexBtn" type="button">
         <span class="big-emoji">📖</span>
@@ -187,6 +191,93 @@
       <div class="grass-field" id="grassField"></div>
       <p class="grass-note" id="grassNote">🔴 ボールは まんたん！ 5もん せいかいの ごほうびだよ</p>
       <button class="chip-btn grass-quit" id="grassQuit" type="button">← やめる</button>
+    </section>
+
+
+    <!-- ⚔️ じゃんけん バトル：ポケモンえらび -->
+    <section class="screen" id="screen-battlepick">
+      <div class="mm-top">
+        <button class="chip-btn" id="bpBack" type="button">← もどる</button>
+        <h2 class="bp-title">⚔️ じゃんけん バトル</h2>
+      </div>
+      <p class="bp-lead">たたかう ポケモンを<br>1ぴき タップしてね！</p>
+      <div class="bp-grid" id="bpGrid"></div>
+      <p class="bp-note" id="bpNote">クイズで ポケモンを つかまえると、ここで いっしょに たたかえるよ！</p>
+    </section>
+
+    <!-- ⚔️ じゃんけん バトル -->
+    <section class="screen" id="screen-battle">
+      <div class="bt-top">
+        <button class="chip-btn" id="btQuit" type="button">← やめる</button>
+        <div class="bt-title">⚔️ じゃんけん バトル</div>
+        <button class="speak-btn" id="btSpeak" type="button">🗣️ よむ</button>
+      </div>
+      <div class="bt-field" id="btField">
+        <div class="bt-foe-info" id="btFoeInfo">
+          <div class="bt-name" id="btFoeName"></div>
+          <div class="bt-meta"><span id="btFoeRare"></span><span id="btFoeType"></span></div>
+          <div class="bt-hp ok" id="btFoeHpWrap"><i id="btFoeHpBar"></i></div>
+          <div class="bt-hpnum" id="btFoeHpNum">HP 100 / 100</div>
+          <div class="bt-weak" id="btFoeWeak"></div>
+        </div>
+        <div class="bt-foe" id="btFoe"><div class="bt-imgwrap" id="btFoeWrap"></div></div>
+        <div class="bt-me" id="btMe"><div class="bt-imgwrap" id="btMeWrap"></div></div>
+        <div class="bt-me-info" id="btMeInfo">
+          <div class="bt-name" id="btMeName"></div>
+          <div class="bt-meta"><span id="btMeRare"></span><span id="btMeType"></span></div>
+          <div class="bt-hp ok" id="btMeHpWrap"><i id="btMeHpBar"></i></div>
+          <div class="bt-hpnum" id="btMeHpNum">HP 80 / 80</div>
+          <div class="bt-weak" id="btMeFav"></div>
+        </div>
+        <div class="bt-hands" id="btHands" aria-hidden="true">
+          <span class="bt-hand foe" id="btFoeHand"></span>
+          <span class="bt-hand me" id="btMeHand"></span>
+        </div>
+        <div class="bt-fly" id="btFly" aria-hidden="true"></div>
+        <div class="bt-dmg" id="btDmg" aria-hidden="true"></div>
+        <div class="bt-banner" id="btBanner" aria-hidden="true"></div>
+      </div>
+      <div class="bt-msg" id="btMsg" aria-live="polite">✊ ✌️ ✋ の どれかを タップしてね！</div>
+      <div class="bt-tips" id="btTips"></div>
+      <div class="bt-actions" id="btActions">
+        <button class="bt-btn rock" id="btRock" type="button" data-hand="0">
+          <span class="bt-mark">★とくい！</span>
+          <span class="bt-emoji">✊</span>
+          <span class="bt-lbl">グー</span>
+        </button>
+        <button class="bt-btn scissors" id="btScissors" type="button" data-hand="1">
+          <span class="bt-mark">★とくい！</span>
+          <span class="bt-emoji">✌️</span>
+          <span class="bt-lbl">チョキ</span>
+        </button>
+        <button class="bt-btn paper" id="btPaper" type="button" data-hand="2">
+          <span class="bt-mark">★とくい！</span>
+          <span class="bt-emoji">✋</span>
+          <span class="bt-lbl">パー</span>
+        </button>
+      </div>
+      <div class="bt-over" id="btOver" hidden>
+        <button class="bt-catch" id="btCatchFoe" type="button">⚾ たおした ポケモンを つかまえる！</button>
+        <button class="bt-next" id="btNext" type="button">🌿 くさむらを えらぶ！</button>
+        <button class="bt-sub" id="btRetry" type="button">🔁 もう いっかい！</button>
+        <button class="bt-sub" id="btChange" type="button">🔄 ポケモンを かえる</button>
+      </div>
+    </section>
+
+    <!-- ⚔️ じゃんけん バトル：けっか -->
+    <section class="screen" id="screen-battleresult">
+      <h2 id="brTitle">🎉 バトルに かったよ！</h2>
+      <div class="br-foe" id="brFoe"></div>
+      <p class="result-line" id="brLine"></p>
+      <div class="result-mons" id="brMons"></div>
+      <div class="result-actions">
+        <button class="big-btn play" id="brAgain" type="button">
+          <span class="big-emoji">⚔️</span>
+          <span class="t">もういっかい バトル！<small>つぎの あいてと じゃんけん！</small></span>
+        </button>
+        <button class="small-btn" id="brChange" type="button">🔄 ポケモンを かえる</button>
+        <button class="small-btn" id="brHome" type="button">🏠 おうちへ もどる</button>
+      </div>
     </section>
 
     <!-- けっか -->
@@ -404,6 +495,6 @@
   </div>
 </div>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

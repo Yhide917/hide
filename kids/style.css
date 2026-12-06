@@ -592,3 +592,288 @@ main{flex:1;display:flex;flex-direction:column}
 .ball-tag.t-premier{color:#5c7797;background:#ffffffdd}
 .ball-tag.t-love{color:#c62b6a;background:#ffe4efdd}
 .ball-tag.t-net{color:#1f7f9e;background:#e0f6ffdd}
+
+
+/* =========================================================
+   ⚔️ じゃんけん ポケモン バトル
+   ========================================================= */
+.big-btn.battle{background:linear-gradient(180deg,#f3ecff,#d9c8ff);box-shadow:0 7px 0 #9d80d8,0 10px 22px #522f9e22}
+.big-btn.battle:active{box-shadow:0 2px 0 #9d80d8}
+.big-btn.battle .t{color:#4b2f8f}
+.big-btn.battle small{color:#6b53a8}
+#screen-home{gap:11px}
+.mascots{height:118px}
+.mascots .home-poke{height:96px}
+
+/* ---------- ポケモンえらび ---------- */
+#screen-battlepick{min-height:0}
+.bp-title{margin:0;font-size:clamp(18px,4.7vw,22px);font-weight:900;color:#4b2f8f;text-shadow:0 2px 0 #ffffffaa}
+.bp-lead{margin:0 0 10px;text-align:center;font-size:15px;line-height:1.55;font-weight:900;color:#4b2f8f;background:#ffffffd9;border-radius:16px;padding:8px 12px;flex:none}
+.bp-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;flex:1;min-height:0;align-content:start;
+}
+.bp-cell{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:0;
+  background:#ffffffee;border:3px solid #fff;border-radius:18px;padding:5px 4px 6px;
+  box-shadow:0 4px 0 #cbb8ef;transition:transform .1s;
+}
+.bp-cell:active{transform:scale(.95)}
+.bp-cell .bp-img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;max-height:104px}
+.bp-cell .bp-name{font-size:11.5px;font-weight:900;color:#3f2b73;line-height:1.15;white-space:nowrap;overflow:hidden;max-width:100%}
+.bp-cell .bp-star{font-size:11px;font-weight:900;letter-spacing:.02em;margin-top:1px}
+.bp-cell .bp-star.r1{color:#8a9ab0}
+.bp-cell .bp-star.r2{color:#2b93d8}
+.bp-cell .bp-star.r3{color:#c08a00;text-shadow:0 1px 0 #ffe9a8}
+.bp-cell .bp-star.r4{color:#d29200;text-shadow:0 1px 0 #fff0b0}
+.bp-cell .bp-stat{font-size:9.5px;font-weight:900;color:#5c7797;line-height:1.2;margin-top:2px;text-align:center}
+.bp-cell.trial{border-color:#ffe066;background:linear-gradient(180deg,#fffdf0,#fff3c4);box-shadow:0 4px 0 #e0c060}
+.bp-trial{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#ff8a4c;color:#fff;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:999px;box-shadow:0 2px 0 #d05f26;white-space:nowrap}
+.bp-note{margin:8px 0 0;text-align:center;font-size:11.5px;font-weight:800;color:#4d5f91;line-height:1.5;flex:none}
+
+/* ---------- バトル画面 ---------- */
+#screen-battle{min-height:0;gap:6px}
+.bt-top{display:flex;align-items:center;gap:8px;flex:none}
+.bt-title{flex:1;text-align:center;font-size:13px;font-weight:900;color:#4b2f8f;background:#ffffffcc;border-radius:999px;padding:5px 10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-top .speak-btn{padding:6px 10px;font-size:12px}
+
+.bt-field{
+  position:relative;flex:1;min-height:270px;border-radius:24px;overflow:hidden;isolation:isolate;
+  border:4px solid #fff;box-shadow:0 8px 0 #bfe0f4,0 12px 26px #2b6f9e22;
+  background:
+    radial-gradient(ellipse at 22% 88%, #a9dd8f 0 24%, transparent 25%),
+    radial-gradient(ellipse at 78% 94%, #98d47e 0 30%, transparent 31%),
+    radial-gradient(circle at 50% 34%, #ffffff 0 12%, transparent 13%),
+    linear-gradient(180deg,#cdeeff 0%,#eafaff 44%,#d8f4c0 45%,#bfe9a8 100%);
+}
+.bt-field::after{
+  content:"";position:absolute;left:8%;right:8%;bottom:6%;height:14%;
+  border-radius:50%;background:radial-gradient(ellipse,#8fcf74 0%,#8fcf7466 62%,transparent 72%);
+  z-index:0;pointer-events:none;
+}
+.bt-field.shake{animation:bt-shake .34s ease-in-out}
+.bt-field.shake-hard{animation:bt-shake-hard .46s ease-in-out}
+@keyframes bt-shake{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}
+  60%{transform:translate(-2px,1px)}80%{transform:translate(2px,-1px)}
+}
+@keyframes bt-shake-hard{
+  0%,100%{transform:translate(0,0) rotate(0)}
+  15%{transform:translate(-7px,4px) rotate(-.6deg)}30%{transform:translate(7px,-5px) rotate(.7deg)}
+  45%{transform:translate(-6px,3px) rotate(-.5deg)}60%{transform:translate(5px,-3px) rotate(.4deg)}
+  80%{transform:translate(-3px,2px) rotate(-.2deg)}
+}
+
+/* あいて（上・みぎ） */
+.bt-foe{position:absolute;right:1%;top:3%;width:52%;z-index:1;pointer-events:none}
+.bt-foe .bt-imgwrap{display:flex;justify-content:flex-end;transform-origin:80% 90%}
+.bt-foe .bt-img{display:block;width:100%;height:clamp(130px,27vh,215px);object-fit:contain;filter:drop-shadow(0 8px 7px #00000018)}
+/* じぶん（下・ひだり／みぎを むく） */
+.bt-me{position:absolute;left:0;bottom:1%;width:56%;z-index:1;pointer-events:none}
+.bt-me .bt-imgwrap{transform-origin:20% 90%}
+.bt-me .bt-img{display:block;width:100%;height:clamp(140px,29vh,230px);object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 8px 7px #00000018)}
+
+/* わざを だす とき：まえへ とびだす */
+.bt-me.atk .bt-imgwrap{animation:bt-lunge-me .42s ease-out}
+@keyframes bt-lunge-me{
+  0%{transform:translate(0,0)}45%{transform:translate(7%,-9%) scale(1.06)}100%{transform:translate(0,0)}
+}
+.bt-foe.atk .bt-imgwrap{animation:bt-lunge-foe .42s ease-out}
+@keyframes bt-lunge-foe{
+  0%{transform:translate(0,0)}45%{transform:translate(-7%,9%) scale(1.06)}100%{transform:translate(0,0)}
+}
+/* ダメージ：あかく ひかって ゆれる */
+.bt-foe.hit .bt-img{animation:bt-hit .55s ease-in-out}
+.bt-me.hit .bt-img{animation:bt-hit .55s ease-in-out}
+@keyframes bt-hit{
+  0%,100%{filter:drop-shadow(0 8px 7px #00000018);transform:translate(0,0)}
+  12%{filter:brightness(1.1) sepia(1) saturate(7) hue-rotate(-38deg) drop-shadow(0 0 10px #ff3b3b);transform:translate(-6px,2px) scaleX(var(--mx,1))}
+  30%{filter:brightness(1.1) sepia(1) saturate(7) hue-rotate(-38deg) drop-shadow(0 0 12px #ff3b3b);transform:translate(6px,-2px)}
+  50%{filter:brightness(1.05) sepia(1) saturate(5) hue-rotate(-38deg);transform:translate(-4px,1px)}
+  70%{filter:brightness(1) sepia(.7) saturate(3) hue-rotate(-38deg);transform:translate(3px,-1px)}
+}
+.bt-me .bt-imgwrap.mirror{}
+.bt-me.hit .bt-img{animation-name:bt-hit-me}
+@keyframes bt-hit-me{
+  0%,100%{filter:drop-shadow(0 8px 7px #00000018);transform:translate(0,0) scaleX(-1)}
+  12%{filter:brightness(1.1) sepia(1) saturate(7) hue-rotate(-38deg) drop-shadow(0 0 10px #ff3b3b);transform:translate(-6px,2px) scaleX(-1)}
+  30%{filter:brightness(1.1) sepia(1) saturate(7) hue-rotate(-38deg) drop-shadow(0 0 12px #ff3b3b);transform:translate(6px,-2px) scaleX(-1)}
+  50%{filter:brightness(1.05) sepia(1) saturate(5) hue-rotate(-38deg);transform:translate(-4px,1px) scaleX(-1)}
+  70%{filter:brightness(1) sepia(.7) saturate(3) hue-rotate(-38deg);transform:translate(3px,-1px) scaleX(-1)}
+}
+
+/* なまえ・HP の ばん */
+.bt-foe-info,.bt-me-info{
+  position:absolute;z-index:3;width:46%;max-width:200px;
+  background:#fffffff2;border-radius:14px;padding:5px 8px 6px;
+  box-shadow:0 3px 0 #b9d8f5,0 5px 10px #2b6f9e1a;border:2px solid #fff;
+}
+.bt-foe-info{left:2%;top:3%}
+.bt-me-info{right:2%;bottom:5%}
+.bt-name{font-size:14px;font-weight:900;color:#2b3a55;line-height:1.15;letter-spacing:.01em}
+.bt-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px}
+.bt-star{font-size:10px;font-weight:900;letter-spacing:.02em;line-height:1}
+.bt-star.r1{color:#8a9ab0}
+.bt-star.r2{color:#2b93d8}
+.bt-star.r3{color:#c08a00}
+.bt-star.r4{color:#d29200}
+.bt-type{display:inline-block;color:#fff;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:999px;line-height:1.3;box-shadow:inset 0 -1px 0 #00000022;white-space:nowrap}
+.bt-hp{height:9px;border-radius:999px;background:#e6eef6;overflow:hidden;margin-top:4px;box-shadow:inset 0 1px 2px #00000018}
+.bt-hp i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#7ee08c,#43b45d);transition:width .5s cubic-bezier(.3,.9,.4,1)}
+.bt-hp.warn i{background:linear-gradient(90deg,#ffe066,#f2b21a)}
+.bt-hp.danger i{background:linear-gradient(90deg,#ff8a8a,#e33b3b)}
+.bt-hpnum{font-size:10.5px;font-weight:900;color:#4d7391;margin-top:2px;letter-spacing:.02em}
+.bt-hpnum.danger{color:#d13b3b}
+.bt-weak{font-size:9.5px;font-weight:900;color:#6b53a8;margin-top:2px;line-height:1.2}
+
+/* じゃんけんの て（まんなか） */
+.bt-hands{
+  position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) scale(.7);
+  display:flex;gap:22px;z-index:4;opacity:0;pointer-events:none;
+  background:#ffffffe0;border:3px solid #fff;border-radius:22px;padding:6px 16px;
+  box-shadow:0 6px 16px #2b6f9e2e;transition:opacity .16s,transform .16s;
+}
+.bt-hands.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.bt-hands.pong{animation:bt-pong .34s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bt-pong{0%{transform:translate(-50%,-50%) scale(.9)}55%{transform:translate(-50%,-50%) scale(1.18)}100%{transform:translate(-50%,-50%) scale(1)}}
+.bt-hand{font-size:clamp(30px,8.6vw,40px);line-height:1}
+.bt-hand.foe{transform:scaleX(1)}
+.bt-hand.me{transform:scaleX(-1)}
+
+/* タイプアイコンが とぶ／ダメージ／バナー */
+.bt-fly{position:absolute;z-index:6;font-size:40px;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 4px #00000033)}
+.bt-fly.me{left:26%;bottom:30%}
+.bt-fly.foe{right:26%;top:24%}
+.bt-fly.me.go{animation:bt-fly-me .58s ease-in both}
+.bt-fly.foe.go{animation:bt-fly-foe .58s ease-in both}
+@keyframes bt-fly-me{
+  0%{opacity:0;transform:translate(0,0) scale(.5) rotate(-20deg)}
+  20%{opacity:1;transform:translate(6px,-14px) scale(1.1) rotate(0)}
+  100%{opacity:0;transform:translate(60px,-150px) scale(1.9) rotate(18deg)}
+}
+@keyframes bt-fly-foe{
+  0%{opacity:0;transform:translate(0,0) scale(.5) rotate(20deg)}
+  20%{opacity:1;transform:translate(-6px,14px) scale(1.1) rotate(0)}
+  100%{opacity:0;transform:translate(-60px,150px) scale(1.9) rotate(-18deg)}
+}
+
+.bt-dmg{
+  position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
+  z-index:7;font-size:44px;font-weight:900;color:#fff;letter-spacing:.02em;
+  text-shadow:0 4px 0 #c0392b,0 7px 14px #7a101055;opacity:0;pointer-events:none;white-space:nowrap;
+}
+.bt-dmg.go{animation:bt-dmg-pop .95s cubic-bezier(.2,1.5,.4,1) both}
+.bt-dmg.strong{font-size:56px;color:#fff3a6;text-shadow:0 4px 0 #d9531b,0 0 18px #ffb347,0 8px 16px #7a101066}
+@keyframes bt-dmg-pop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  25%{opacity:1;transform:translate(-50%,-62%) scale(1.25)}
+  55%{opacity:1;transform:translate(-50%,-70%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-115%) scale(.95)}
+}
+.bt-banner{
+  position:absolute;left:50%;top:12%;transform:translate(-50%,-8px);
+  z-index:7;background:linear-gradient(180deg,#ff8a4c,#ee4b4b);color:#fff;
+  font-size:13px;font-weight:900;padding:5px 14px;border-radius:999px;
+  box-shadow:0 4px 0 #a92a2a,0 0 20px #ffb34788;opacity:0;pointer-events:none;white-space:nowrap;
+}
+.bt-banner.go{animation:bt-banner-in 1.1s ease both}
+@keyframes bt-banner-in{
+  0%{opacity:0;transform:translate(-50%,-14px) scale(.8)}
+  18%{opacity:1;transform:translate(-50%,0) scale(1.05)}
+  30%{transform:translate(-50%,0) scale(1)}
+  80%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-6px) scale(1)}
+}
+
+/* メッセージ・ヒント */
+.bt-msg{
+  flex:none;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;
+  background:#ffffffdd;border:3px solid #fff;border-radius:18px;padding:6px 12px;
+  font-size:clamp(13.5px,3.8vw,16.5px);font-weight:900;line-height:1.4;color:#2b3a55;
+  box-shadow:0 3px 0 #bfe0f4;
+}
+.bt-msg small{display:block;font-size:11.5px;font-weight:900;color:#2a6a96;margin-top:2px}
+.bt-tips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;flex:none;min-height:20px}
+.bt-tip{background:#ffffffd9;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:900;color:#4d5f91;line-height:1.3}
+.bt-tip.good{background:#fff3c4;color:#8a5a00;box-shadow:0 2px 0 #e8c860}
+.bt-tip.fav{background:#ffe9f2;color:#b03a68;box-shadow:0 2px 0 #e7a8c4}
+
+/* おおきい じゃんけん ボタン */
+.bt-actions{display:flex;gap:8px;flex:none;margin-top:2px}
+.bt-actions[hidden]{display:none}
+.bt-btn{
+  position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:92px;border-radius:24px;border:4px solid #fff;background:#fff;
+  transition:transform .07s ease,box-shadow .07s ease,opacity .2s;
+}
+.bt-btn .bt-emoji{font-size:clamp(34px,10vw,46px);line-height:1.02;filter:drop-shadow(0 3px 0 #00000018)}
+.bt-btn .bt-lbl{font-size:clamp(15px,4.2vw,19px);font-weight:900;line-height:1.1;margin-top:1px}
+.bt-btn:active{transform:translateY(5px)}
+.bt-btn.rock{background:linear-gradient(180deg,#fff3dc,#ffd79c);box-shadow:0 7px 0 #d99a3a}
+.bt-btn.rock .bt-lbl{color:#8a5500}
+.bt-btn.rock:active{box-shadow:0 2px 0 #d99a3a}
+.bt-btn.scissors{background:linear-gradient(180deg,#e6f3ff,#b8dcff);box-shadow:0 7px 0 #4e8fd0}
+.bt-btn.scissors .bt-lbl{color:#1c4f86}
+.bt-btn.scissors:active{box-shadow:0 2px 0 #4e8fd0}
+.bt-btn.paper{background:linear-gradient(180deg,#ffeef6,#ffc9e2);box-shadow:0 7px 0 #d1709f}
+.bt-btn.paper .bt-lbl{color:#8f2b5c}
+.bt-btn.paper:active{box-shadow:0 2px 0 #d1709f}
+.bt-btn .bt-mark{
+  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  background:#ff5d8f;color:#fff;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:999px;
+  box-shadow:0 2px 0 #c93a68;white-space:nowrap;display:none;
+}
+.bt-btn.has-fav .bt-mark{display:block}
+.bt-btn.has-fav::after{content:"";position:absolute;inset:-7px;border:3px dashed #ff8fb8;border-radius:28px;pointer-events:none}
+.bt-actions.locked .bt-btn{pointer-events:none;opacity:.55}
+.bt-actions.locked .bt-btn:active{transform:none}
+
+/* けっか・リトライ */
+.bt-over{display:flex;flex-direction:column;gap:8px;flex:none}
+.bt-over[hidden]{display:none}
+.bt-catch{
+  width:100%;padding:15px 18px;border-radius:20px;text-align:center;
+  background:linear-gradient(180deg,#ff9f9f,#ee4b4b);color:#fff;font-size:18px;font-weight:900;
+  box-shadow:0 6px 0 #b62f2f;letter-spacing:.01em;
+}
+.bt-catch:active{transform:translateY(4px);box-shadow:0 2px 0 #b62f2f}
+.bt-catch[hidden]{display:none}
+.bt-next{
+  width:100%;padding:15px 18px;border-radius:20px;text-align:center;
+  background:linear-gradient(180deg,#8ee6a8,#43b45d);color:#fff;font-size:19px;font-weight:900;
+  box-shadow:0 6px 0 #2c8242;
+}
+.bt-next:active{transform:translateY(4px);box-shadow:0 2px 0 #2c8242}
+.bt-next[hidden],.bt-sub[hidden]{display:none}
+.bt-sub{
+  width:100%;padding:12px;border-radius:18px;background:#ffffffdd;color:#4b2f8f;
+  font-size:16px;font-weight:900;border:3px solid #fff;box-shadow:0 4px 0 #cbb8ef;
+}
+.bt-sub:active{transform:translateY(3px);box-shadow:0 1px 0 #cbb8ef}
+
+/* けっか画面 */
+#screen-battleresult{justify-content:center;gap:10px;text-align:center}
+#screen-battleresult h2{margin:0;font-size:clamp(24px,6.4vw,31px);color:#fff;text-shadow:0 3px 0 #4aa9de,0 6px 12px #2b6f9e55}
+.br-foe{display:flex;justify-content:center}
+.br-foe .m{width:150px;text-align:center}
+.br-foe .br-poke{display:block;width:100%;height:140px;object-fit:contain;filter:drop-shadow(0 8px 8px #0000001a)}
+.br-foe .rn{display:block;font-size:13px;font-weight:900;color:#2a6a96;line-height:1.15;margin-top:-4px}
+
+@media (max-height:700px){
+  .bt-field{min-height:230px}
+  .bt-foe .bt-img{height:clamp(110px,24vh,175px)}
+  .bt-me .bt-img{height:clamp(120px,25vh,185px)}
+  .bt-btn{min-height:82px}
+  .bt-msg{min-height:46px;font-size:13.5px}
+  .bt-dmg{font-size:38px}
+  .bt-dmg.strong{font-size:46px}
+  .mascots{height:96px}
+  .mascots .home-poke{height:80px}
+}
+@media (max-width:360px){
+  .bt-btn{min-height:82px;border-radius:20px}
+  .bt-name{font-size:12.5px}
+  .bt-type{font-size:9px;padding:2px 6px}
+  .bt-foe-info,.bt-me-info{width:47%;padding:4px 6px}
+}

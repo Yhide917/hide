@@ -547,7 +547,24 @@
       throwBall: function () { slide(320, 980, 0, 0.24, 'triangle', 0.1); },
       encounter: function () { tone(660, 0, 0.1, 'square', 0.08); tone(880, 0.12, 0.14, 'square', 0.08); },
       escape: function () { slide(760, 260, 0, 0.4, 'sine', 0.1); tone(300, 0.36, 0.3, 'sine', 0.07); },
-      nope: function () { tone(340, 0, 0.1, 'triangle', 0.06); }
+      nope: function () { tone(340, 0, 0.1, 'triangle', 0.06); },
+      /* ⚔️ じゃんけん バトル */
+      btReady: function () { tone(620, 0, 0.06, 'square', 0.05); tone(700, 0.09, 0.06, 'square', 0.05); },
+      btPon: function () { tone(980, 0, 0.05, 'square', 0.09); tone(1310, 0.06, 0.09, 'square', 0.08); },
+      btWhoosh: function () { slide(240, 900, 0, 0.16, 'sine', 0.07); },
+      btHit: function () { tone(170, 0, 0.13, 'square', 0.13); tone(90, 0.02, 0.2, 'triangle', 0.1); },
+      btSuper: function () {
+        slide(1300, 320, 0, 0.26, 'sawtooth', 0.11);
+        tone(80, 0.05, 0.28, 'square', 0.14);
+        tone(1568, 0.12, 0.18, 'triangle', 0.08);
+      },
+      btWeak: function () { tone(260, 0, 0.12, 'triangle', 0.06); tone(200, 0.1, 0.16, 'triangle', 0.05); },
+      btTie: function () { tone(520, 0, 0.07, 'triangle', 0.07); tone(520, 0.12, 0.07, 'triangle', 0.06); },
+      btWin: function () {
+        [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { tone(f, i * 0.075, 0.22, 'triangle', 0.14); });
+        tone(2093, 0.5, 0.34, 'sine', 0.07);
+      },
+      btLose: function () { slide(520, 200, 0, 0.5, 'sine', 0.1); tone(240, 0.45, 0.32, 'sine', 0.07); }
     };
   })();
 
@@ -862,6 +879,96 @@
   var RARITY_LABEL = { 1: 'ふつう', 2: 'めずらしい', 3: 'レア！', 4: 'でんせつ！' };
   var CATCH_RATE = { 1: 0.8, 2: 0.8, 3: 0.65, 4: 0.5 };
   var RARITY_WEIGHT = { 1: 30, 2: 22, 3: 10, 4: 4 };
+
+  /* =========================================================
+     ⚔️ じゃんけん ポケモン バトル の データ
+     ・タイプ（⚡🔥💧…）と とくいな て（✊✌️✋）を もつ
+     ・じゃんけんに かった とき、とくいな て と タイプ相性で ダメージが かわる
+     ========================================================= */
+  var BATTLE_HP = { 1: 80, 2: 100, 3: 120, 4: 140 };
+  var BATTLE_ATK = { 1: 20, 2: 28, 3: 36, 4: 45 };
+  /* 1ぴきも つかまえて いなくても あそべる おためしポケモン（★1） */
+  var TRIAL_MON = { id: 25, name: 'ピカチュウ', kana: 'ぴかちゅう', types: ['でんき'], rare: 1, trial: true, comment: '' };
+
+  var HANDS = [
+    { k: 'rock', emoji: '✊', name: 'グー', kana: 'ぐー' },
+    { k: 'scissors', emoji: '✌️', name: 'チョキ', kana: 'ちょき' },
+    { k: 'paper', emoji: '✋', name: 'パー', kana: 'ぱー' }
+  ];
+  var HAND_INDEX = { rock: 0, scissors: 1, paper: 2 };
+
+  var TYPE_EMOJI = {
+    'でんき': '⚡', 'ほのお': '🔥', 'みず': '💧', 'くさ': '🌿', 'こおり': '❄️',
+    'かくとう': '🥊', 'どく': '🧪', 'じめん': '⛰️', 'ひこう': '🕊️', 'エスパー': '🔮',
+    'むし': '🐛', 'いわ': '🪨', 'ゴースト': '👻', 'ドラゴン': '🐉', 'あく': '🌑',
+    'はがね': '⚙️', 'フェアリー': '🧚', 'ノーマル': '⭐'
+  };
+
+  /* こうかは ばつぐん！（あいての タイプに つよい タイプ） */
+  var TYPE_STRONG = {
+    'でんき': ['みず', 'ひこう'],
+    'ほのお': ['くさ', 'こおり', 'むし', 'はがね'],
+    'みず': ['ほのお', 'じめん', 'いわ'],
+    'くさ': ['みず', 'じめん', 'いわ'],
+    'こおり': ['くさ', 'じめん', 'ひこう', 'ドラゴン'],
+    'かくとう': ['ノーマル', 'こおり', 'いわ', 'あく', 'はがね'],
+    'どく': ['くさ', 'フェアリー'],
+    'じめん': ['でんき', 'どく', 'いわ', 'はがね'],
+    'ひこう': ['くさ', 'かくとう', 'むし'],
+    'エスパー': ['かくとう', 'どく'],
+    'むし': ['くさ', 'エスパー', 'あく'],
+    'いわ': ['ほのお', 'こおり', 'ひこう', 'むし'],
+    'ゴースト': ['エスパー', 'ゴースト'],
+    'ドラゴン': ['ドラゴン'],
+    'あく': ['エスパー', 'ゴースト'],
+    'はがね': ['こおり', 'いわ', 'フェアリー'],
+    'フェアリー': ['かくとう', 'ドラゴン', 'あく'],
+    'ノーマル': []
+  };
+
+  /* 90ぴき それぞれの 「とくいな て」。
+     きほんは タイプで きめて、すこし ポケモンごとに かえています。 */
+  var FAV_HAND_BY_TYPE = {
+    'でんき': 'scissors', 'ほのお': 'rock', 'みず': 'paper', 'くさ': 'paper', 'こおり': 'paper',
+    'かくとう': 'rock', 'どく': 'scissors', 'じめん': 'rock', 'ひこう': 'scissors', 'エスパー': 'paper',
+    'むし': 'scissors', 'いわ': 'rock', 'ゴースト': 'paper', 'ドラゴン': 'rock', 'あく': 'scissors',
+    'はがね': 'rock', 'フェアリー': 'paper', 'ノーマル': 'rock'
+  };
+  var FAV_HAND = {
+    25: 'scissors', 1: 'paper', 4: 'rock', 7: 'paper', 6: 'rock', 133: 'paper', 39: 'paper', 143: 'rock', 94: 'paper', 151: 'paper',
+    149: 'rock', 130: 'paper', 384: 'scissors', 445: 'rock', 448: 'rock', 658: 'scissors', 778: 'paper', 906: 'paper', 909: 'rock', 912: 'paper',
+    26: 'scissors', 37: 'rock', 50: 'rock', 52: 'rock', 54: 'paper', 58: 'rock', 79: 'paper', 92: 'paper', 131: 'paper', 132: 'paper',
+    134: 'paper', 135: 'scissors', 136: 'rock', 175: 'paper', 183: 'paper', 197: 'scissors', 282: 'paper', 393: 'paper', 921: 'scissors', 959: 'rock',
+    3: 'paper', 5: 'rock', 8: 'paper', 9: 'paper', 12: 'scissors', 18: 'scissors', 24: 'scissors', 35: 'paper', 40: 'paper', 45: 'paper',
+    59: 'rock', 65: 'paper', 68: 'rock', 76: 'rock', 77: 'rock', 87: 'paper', 95: 'rock', 104: 'rock', 113: 'paper', 123: 'scissors',
+    127: 'scissors', 129: 'paper', 137: 'paper', 147: 'rock', 152: 'paper', 155: 'rock', 158: 'paper', 172: 'scissors', 179: 'scissors', 196: 'paper',
+    212: 'scissors', 243: 'scissors', 249: 'paper', 250: 'rock', 257: 'rock', 302: 'scissors', 330: 'rock', 350: 'paper', 359: 'scissors', 380: 'paper',
+    398: 'scissors', 447: 'rock', 468: 'paper', 470: 'paper', 471: 'paper', 494: 'paper', 700: 'paper', 725: 'rock', 813: 'rock', 373: 'rock'
+  };
+
+  function battleType(m) {
+    return (m && m.types && m.types[0]) ? m.types[0] : 'ノーマル';
+  }
+  function typeIconHtml(t) { return TYPE_EMOJI[t] || '⭐'; }
+  function favHandOf(m) {
+    if (!m) return 'rock';
+    return FAV_HAND[m.id] || FAV_HAND_BY_TYPE[battleType(m)] || 'rock';
+  }
+  function favHandIdx(m) { return HAND_INDEX[favHandOf(m)] || 0; }
+  /* あたえる ダメージの ばいりつ：1.6 ばつぐん / 0.75 いまひとつ / 1.0 ふつう */
+  function typeAdvantage(myType, foeType) {
+    if ((TYPE_STRONG[myType] || []).indexOf(foeType) >= 0) return 1.6;
+    if ((TYPE_STRONG[foeType] || []).indexOf(myType) >= 0) return 0.75;
+    return 1;
+  }
+  /* じゃくてんの タイプ（この タイプを こうげきすると ばつぐん） */
+  function weakTypesOf(t) {
+    var out = [];
+    Object.keys(TYPE_STRONG).forEach(function (k) {
+      if (TYPE_STRONG[k].indexOf(t) >= 0) out.push(k);
+    });
+    return out;
+  }
   function rareOf(m) { return Math.max(1, Math.min(4, m.rare || 1)); }
   function starStr(n) { var s = ''; for (var i = 0; i < n; i++) s += '★'; return s; }
   function rarityText(m) { return starStr(rareOf(m)) + ' ' + RARITY_LABEL[rareOf(m)]; }
@@ -1629,7 +1736,7 @@
   /* =========================================================
      画面
      ========================================================= */
-  var screens = ['home', 'quiz', 'grass', 'result', 'dex', 'mmdiff', 'mm', 'adddiff'];
+  var screens = ['home', 'quiz', 'grass', 'result', 'dex', 'mmdiff', 'mm', 'adddiff', 'battlepick', 'battle', 'battleresult'];
   function showScreen(name) {
     screens.forEach(function (n) {
       var el = $('screen-' + n);
@@ -1642,6 +1749,9 @@
       updateHomes();
     }
     if (name === 'dex') renderDex();
+    if ($('ballGauge')) {
+      $('ballGauge').style.display = (name === 'battle' || name === 'battlepick' || name === 'battleresult') ? 'none' : '';
+    }
   }
 
   function gotCount() {
@@ -1915,9 +2025,10 @@
     return s;
   }
 
-  function openGrass() {
+  function openGrass(prefer) {
     if (!run) return;
-    chosenMon = pickMonster();
+    /* バトルに かった あいてが まだ ずかんに いなければ、その ポケモンが くさむらから とびだす */
+    chosenMon = (prefer && !dex.got[String(prefer.id)]) ? prefer : pickMonster();
     throwPhase = 'idle';
     /* ✨ キラキラ草むら：25〜30%で 1つ が かがやく（★3・★4 かくてい） */
     luckyIndex = (Math.random() < 0.28) ? rand(5) : -1;
@@ -1933,9 +2044,9 @@
       b.addEventListener('click', pickBush);
       $('grassField').appendChild(b);
     }
-    $('grassNote').textContent = (luckyIndex >= 0)
-      ? '✨ キラキラの くさむらには レアな ポケモンが いるよ！'
-      : '🔴 ボールは まんたん！ 5もん せいかいの ごほうびだよ';
+    $('grassNote').textContent = (run && run.mode === 'battle')
+      ? ((luckyIndex >= 0) ? '✨ キラキラの くさむらには レアな ポケモンが いるよ！' : '⚔️ バトルに かった ごほうびだよ！ すきな くさむらを えらんでね')
+      : ((luckyIndex >= 0) ? '✨ キラキラの くさむらには レアな ポケモンが いるよ！' : '🔴 ボールは まんたん！ 5もん せいかいの ごほうびだよ');
     showScreen('grass');
     preloadPoke(chosenMon.id);
     if (luckyMon) preloadPoke(luckyMon.id);
@@ -1998,6 +2109,9 @@
       ? '✨ すごい！ マスターボールだ！！<br>ぜったい ゲット できるぞ！<br><b>' + dispName(mon) + '</b> ' + rarityBadge(mon)
       : ('あ！ やせいの <b>' + dispName(mon) + '</b> が とびだした！<br>' + rarityBadge(mon) +
         (bi.tag ? '<br><span class="ball-tag t-' + bi.k + '">' + bi.emoji + ' ' + bi.name + '！ ' + bi.tag + '</span>' : ''));
+    if (run && run.mode === 'battle') {
+      $('throwHead').innerHTML += '<br><span class="ball-tag">⚔️ バトルに かったから つかまえやすい！</span>';
+    }
     $('getRare').innerHTML = rarityBadge(mon);
     $('getBadge').className = 'get-badge';
     $('throwBtn').hidden = false;
@@ -2043,7 +2157,9 @@
     throwPhase = 'done';
     var baseRate = CATCH_RATE[rareOf(mon)] || 0.8;
     var bonus = masterMode ? 0 : ballInfo(ballKind).bonus(mon);
-    var rate = Math.min(1, baseRate + bonus);
+    /* バトルに かった あとは、つかれた ところを ねらえるので つかまえやすい */
+    var battleBonus = (run && run.mode === 'battle') ? 0.25 : 0;
+    var rate = Math.min(1, baseRate + bonus + battleBonus);
     var caught = masterMode ? true
       : (testForceCatch === true) ? true
       : (testForceCatch === false) ? false
@@ -2072,9 +2188,11 @@
       $('throwHead').innerHTML = '💨 あーっ！ ' + dispName(mon) + ' に にげられちゃった…！<br>つぎは きっと ゲットできるよ！';
     }
 
-    balls = 0;
-    saveBalls();
-    renderGauge();
+    if (!(run && run.mode === 'battle')) {
+      balls = 0;
+      saveBalls();
+      renderGauge();
+    }
     showCard(mon, caught, isNew);
   }
 
@@ -2148,8 +2266,458 @@
     catchTimers = [];
   }
 
+
+  /* =========================================================
+     ⚔️ じゃんけん バトル 本体
+     ========================================================= */
+  var battle = null;
+  var battlePickList = [];
+  var btTimers = [];
+  var btToken = 0;
+  var testFoeHand = null;
+  var testFoeId = null;
+
+  function clearBtTimers() {
+    btTimers.forEach(function (t) { clearTimeout(t); });
+    btTimers = [];
+  }
+  function btTimer(fn, ms) {
+    var token = btToken;
+    btTimers.push(setTimeout(function () {
+      if (token !== btToken) return;
+      fn();
+    }, ms));
+  }
+
+  function battleStats(m) {
+    var r = rareOf(m);
+    return { hp: BATTLE_HP[r], atk: BATTLE_ATK[r] };
+  }
+
+  /* あいては じぶんと おなじ くらいの つよさから えらぶ（たまに 1つ よわい／つよい） */
+  function pickBattleFoe(myRare, me) {
+    var roll = Math.random();
+    var target = myRare;
+    if (roll < 0.06) target = Math.min(4, myRare + 1);
+    else if (roll < 0.40) target = Math.max(1, myRare - 1);
+    var pool = POKEMON.filter(function (m) {
+      return rareOf(m) === target && (!me || m.id !== me.id);
+    });
+    if (!pool.length) pool = POKEMON.filter(function (m) { return !me || m.id !== me.id; });
+    /* まだ つかまえて いない ポケモンが 出やすい（ずかんが うまる） */
+    var fresh = pool.filter(function (m) { return !dex.got[String(m.id)]; });
+    if (fresh.length && Math.random() < 0.6) pool = fresh;
+    return pick(pool);
+  }
+
+  function startBattle(mon) {
+    if (!mon) return;
+    clearBtTimers();
+    btToken++;
+    Speech.stop();
+    run = null;
+    var myRare = rareOf(mon);
+    var foe = (testFoeId ? byId(testFoeId) : null) || pickBattleFoe(myRare, mon);
+    battle = {
+      me: mon,
+      foe: foe,
+      myRare: myRare,
+      foeRare: rareOf(foe),
+      myMax: BATTLE_HP[myRare],
+      foeMax: BATTLE_HP[rareOf(foe)],
+      myHp: BATTLE_HP[myRare],
+      foeHp: BATTLE_HP[rareOf(foe)],
+      phase: 'ready',
+      speech: '',
+      toGrass: false
+    };
+    $('btFoeWrap').innerHTML = pokeImg(foe.id, 'bt-img', true);
+    $('btMeWrap').innerHTML = pokeImg(mon.id, 'bt-img', true);
+    $('btOver').hidden = true;
+    $('btActions').hidden = false;
+    $('btActions').classList.remove('locked');
+    $('btHands').classList.remove('show', 'pong');
+    $('btFoeHand').textContent = '';
+    $('btMeHand').textContent = '';
+    $('btField').classList.remove('shake', 'shake-hard');
+    $('btFly').className = 'bt-fly';
+    $('btDmg').className = 'bt-dmg';
+    $('btBanner').className = 'bt-banner';
+    showScreen('battle');
+    btSetPanel('foe');
+    btSetPanel('me');
+    renderBattleButtons();
+    btSay('やせいの ' + foe.kana + ' が あらわれた！<br>✊ ✌️ ✋ で じゃんけん しよう！',
+      'やせいの ' + foe.kana + ' が あらわれた。じゃんけん しよう。');
+    preloadPoke(foe.id);
+    preloadPoke(mon.id);
+    Sound.encounter();
+  }
+
+  function btSetPanel(who) {
+    if (!battle) return;
+    var isFoe = who === 'foe';
+    var mon = isFoe ? battle.foe : battle.me;
+    var r = isFoe ? battle.foeRare : battle.myRare;
+    var type = battleType(mon);
+    $(isFoe ? 'btFoeName' : 'btMeName').textContent = mon.kana;
+    $(isFoe ? 'btFoeRare' : 'btMeRare').innerHTML =
+      '<span class="bt-star r' + r + '">' + starStr(r) + '</span>';
+    $(isFoe ? 'btFoeType' : 'btMeType').innerHTML =
+      '<span class="bt-type" style="background:' + (TYPE_COLOR[type] || '#8a9ab0') + '">' +
+      typeIconHtml(type) + ' ' + type + '</span>';
+    if (isFoe) {
+      var weak = weakTypesOf(type);
+      $('btFoeWeak').innerHTML = 'じゃくてん ' +
+        (weak.length ? weak.slice(0, 4).map(typeIconHtml).join('') : 'なし');
+    } else {
+      var h = HANDS[favHandIdx(mon)];
+      $('btMeFav').innerHTML = h.emoji + ' ' + h.name + 'が とくい';
+    }
+    setHp(who, isFoe ? battle.foeHp : battle.myHp);
+  }
+
+  function setHp(who, hp) {
+    if (!battle) return;
+    var isFoe = who === 'foe';
+    var max = isFoe ? battle.foeMax : battle.myMax;
+    var v = Math.max(0, Math.min(max, hp));
+    var bar = $(isFoe ? 'btFoeHpBar' : 'btMeHpBar');
+    var wrap = $(isFoe ? 'btFoeHpWrap' : 'btMeHpWrap');
+    var num = $(isFoe ? 'btFoeHpNum' : 'btMeHpNum');
+    var pct = max ? (v / max * 100) : 0;
+    bar.style.width = pct + '%';
+    wrap.className = 'bt-hp ' + (pct <= 25 ? 'danger' : pct <= 50 ? 'warn' : 'ok');
+    num.textContent = 'HP ' + v + ' / ' + max;
+    num.classList.toggle('danger', pct <= 25);
+  }
+
+  function renderBattleButtons() {
+    if (!battle) return;
+    var favIdx = favHandIdx(battle.me);
+    var ids = ['btRock', 'btScissors', 'btPaper'];
+    ids.forEach(function (id, i) {
+      var b = $(id);
+      if (!b) return;
+      b.classList.toggle('has-fav', i === favIdx);
+      b.setAttribute('data-hand', String(i));
+    });
+    var myType = battleType(battle.me);
+    var foeType = battleType(battle.foe);
+    var mul = typeAdvantage(myType, foeType);
+    var tips = [];
+    if (mul > 1) {
+      tips.push('<span class="bt-tip good">' + typeIconHtml(myType) + '→' + typeIconHtml(foeType) + ' ばつぐん！</span>');
+    } else if (mul < 1) {
+      tips.push('<span class="bt-tip">' + typeIconHtml(myType) + '→' + typeIconHtml(foeType) + ' いまひとつ…</span>');
+    }
+    tips.push('<span class="bt-tip fav">' + HANDS[favIdx].emoji + ' ' + HANDS[favIdx].name + 'が とくい！</span>');
+    $('btTips').innerHTML = tips.join('');
+  }
+
+  function battleFoeHand() {
+    var fav = favHandIdx(battle.foe);
+    var r = Math.random();
+    if (r < 0.4) return fav;
+    var others = [0, 1, 2].filter(function (i) { return i !== fav; });
+    return others[r < 0.7 ? 0 : 1];
+  }
+
+  function btSay(html, speech) {
+    if (!battle) return;
+    $('btMsg').innerHTML = html;
+    battle.speech = speech || '';
+  }
+
+  function battlePlay(handIdx) {
+    if (!battle || battle.phase !== 'ready') return;
+    if (typeof handIdx !== 'number' || handIdx < 0 || handIdx > 2) return;
+    battle.phase = 'busy';
+    $('btActions').classList.add('locked');
+    var meHand = handIdx;
+    var foeHand = (testFoeHand !== null) ? HAND_INDEX[testFoeHand] : battleFoeHand();
+    $('btFoeHand').textContent = HANDS[foeHand].emoji;
+    $('btMeHand').textContent = HANDS[meHand].emoji;
+    $('btHands').classList.add('show');
+    $('btHands').classList.remove('pong');
+    btSay('じゃんけん…', 'じゃんけん');
+    Sound.btReady();
+    btTimer(function () {
+      $('btHands').classList.add('pong');
+      btSay('ぽん！', 'ぽん');
+      Sound.btPon();
+    }, 480);
+    btTimer(function () { battleTurn(meHand, foeHand); }, 980);
+  }
+
+  function battleTurn(meHand, foeHand) {
+    var diff = (meHand - foeHand + 3) % 3; /* 2 = かつ / 0 = あいこ / 1 = まける */
+    if (diff === 0) {
+      btSay('あいこ！ もう いっかい！', 'あいこ。もう いっかい。');
+      Sound.btTie();
+      btTimer(function () { endBattleTurn(); }, 900);
+      return;
+    }
+    battleAttack(diff === 2 ? 'me' : 'foe', meHand, foeHand);
+  }
+
+  function battleAttack(who, meHand, foeHand) {
+    if (!battle) return;
+    var isMe = who === 'me';
+    var atkMon = isMe ? battle.me : battle.foe;
+    var defMon = isMe ? battle.foe : battle.me;
+    var hand = isMe ? meHand : foeHand;
+    var fav = hand === favHandIdx(atkMon);
+    var atkType = battleType(atkMon);
+    var defType = battleType(defMon);
+    var mul = typeAdvantage(atkType, defType);
+    var atk = isMe ? BATTLE_ATK[battle.myRare] : BATTLE_ATK[battle.foeRare];
+    var dmg = Math.max(1, Math.round(atk * (isMe ? mul : 1) * (isMe ? 1 : 0.75) * (fav ? 1.25 : 1)));
+
+    var atkEl = $(isMe ? 'btMe' : 'btFoe');
+    var defEl = $(isMe ? 'btFoe' : 'btMe');
+    atkEl.classList.add('atk');
+    Sound.btWhoosh();
+
+    var tags = [];
+    var sp = [];
+    if (fav) {
+      tags.push(HANDS[HAND_INDEX[favHandOf(atkMon)]].emoji + ' とくいの て！');
+      sp.push('とくいの て。');
+    }
+    if (mul > 1) {
+      tags.push(typeIconHtml(atkType) + ' こうかは ばつぐんだ！');
+      sp.push('こうかは ばつぐんだ。');
+    } else if (mul < 1) {
+      tags.push('こうかは いまひとつ…');
+      sp.push('こうかは いまひとつ。');
+    }
+    var html = (isMe ? 'かった！ ' : 'まけちゃった… ') + '<b>' + atkMon.kana + '</b>の こうげき！';
+    if (tags.length) html += '<br>' + tags.join(' ＋ ');
+    html += '<br>' + dmg + ' の ダメージ！';
+    var speech = (isMe ? 'かった。' : 'まけちゃった。') + atkMon.kana + 'の こうげき。' +
+      sp.join('') + dmg + ' の ダメージ。';
+
+    btTimer(function () {
+      defEl.classList.add('hit');
+      flyTypeIcon(atkType, who);
+      showBattleDamage(dmg, mul > 1, fav);
+      if (mul > 1) {
+        $('btField').classList.add('shake-hard');
+        showBattleBanner(typeIconHtml(atkType) + ' こうかは ばつぐんだ!!');
+        Sound.btSuper();
+      } else if (mul < 1) {
+        $('btField').classList.add('shake');
+        Sound.btWeak();
+      } else {
+        $('btField').classList.add('shake');
+        Sound.btHit();
+      }
+      if (isMe) {
+        battle.foeHp = Math.max(0, battle.foeHp - dmg);
+        setHp('foe', battle.foeHp);
+      } else {
+        battle.myHp = Math.max(0, battle.myHp - dmg);
+        setHp('me', battle.myHp);
+      }
+      btSay(html, speech);
+    }, 230);
+
+    btTimer(function () {
+      atkEl.classList.remove('atk');
+      defEl.classList.remove('hit');
+      $('btField').classList.remove('shake', 'shake-hard');
+      if (battle.foeHp <= 0) { battleWin(); return; }
+      if (battle.myHp <= 0) { battleLose(); return; }
+      endBattleTurn();
+    }, 1200);
+  }
+
+  function endBattleTurn() {
+    if (!battle) return;
+    battle.phase = 'ready';
+    $('btActions').classList.remove('locked');
+    $('btHands').classList.remove('show', 'pong');
+    if (!battle.toGrass) btSay('つぎは なにを だす？ ✊ ✌️ ✋', 'つぎは なにを だす？');
+  }
+
+  function flyTypeIcon(type, who) {
+    var el = $('btFly');
+    if (!el) return;
+    el.textContent = typeIconHtml(type);
+    el.className = 'bt-fly ' + who;
+    try { void el.offsetWidth; } catch (e) {}
+    el.className = 'bt-fly ' + who + ' go';
+  }
+
+  function showBattleDamage(dmg, strong, fav) {
+    var el = $('btDmg');
+    if (!el) return;
+    el.textContent = (strong ? '💥 ' : (fav ? '⭐ ' : '')) + '-' + dmg;
+    el.className = 'bt-dmg';
+    try { void el.offsetWidth; } catch (e) {}
+    el.className = 'bt-dmg go' + (strong ? ' strong' : '');
+  }
+
+  function showBattleBanner(text) {
+    var el = $('btBanner');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'bt-banner';
+    try { void el.offsetWidth; } catch (e) {}
+    el.className = 'bt-banner go';
+  }
+
+  function battleWin() {
+    if (!battle) return;
+    battle.phase = 'over';
+    $('btActions').hidden = true;
+    $('btActions').classList.remove('locked');
+    $('btOver').hidden = false;
+    $('btCatchFoe').hidden = false;
+    $('btCatchFoe').textContent = '⚾ たおした ' + battle.foe.kana + ' を つかまえる！';
+    $('btNext').hidden = false;
+    $('btRetry').hidden = true;
+    $('btChange').hidden = true;
+    $('btHands').classList.remove('show', 'pong');
+    btSay('🎉 やったー！ バトルに かったよ！<br><small>どう つかまえる？</small>',
+      'やったー。バトルに かったよ。どう つかまえる？');
+    Sound.btWin();
+    confetti();
+  }
+
+  /* たおした ポケモンに そのまま ボールを なげる */
+  function battleCatchFoe() {
+    if (!battle || battle.toGrass) return;
+    battle.toGrass = true;
+    clearBtTimers();
+    var foe = battle.foe;
+    run = {
+      mode: 'battle', i: 0, total: 1, correct: 1,
+      results: [true], caught: [], used: [], battleFoe: foe.id
+    };
+    $('btOver').hidden = true;
+    $('btActions').hidden = false;
+    chosenMon = foe;
+    throwPhase = 'idle';
+    openThrow(foe);
+  }
+
+  function battleToGrass() {
+    if (!battle || battle.toGrass) return;
+    battle.toGrass = true;
+    clearBtTimers();
+    var foe = battle.foe;
+    /* ほかの クイズと おなじ くさむら → ボール投げ の 流れを そのまま つかう */
+    run = {
+      mode: 'battle', i: 0, total: 1, correct: 1,
+      results: [true], caught: [], used: [], battleFoe: foe.id
+    };
+    $('btOver').hidden = true;
+    $('btActions').hidden = false;
+    openGrass(foe);
+  }
+
+  function battleLose() {
+    if (!battle) return;
+    battle.phase = 'over';
+    $('btActions').hidden = true;
+    $('btActions').classList.remove('locked');
+    $('btOver').hidden = false;
+    $('btNext').hidden = true;
+    $('btRetry').hidden = false;
+    $('btChange').hidden = false;
+    $('btHands').classList.remove('show', 'pong');
+    btSay('😢 まけちゃった… もう いっかい がんばろう！',
+      'まけちゃった。もう いっかい がんばろう。');
+    Sound.btLose();
+  }
+
+  function battleRetry() {
+    if (!battle) return;
+    clearBtTimers();
+    btToken++;
+    battle.myHp = battle.myMax;
+    battle.foeHp = battle.foeMax;
+    battle.phase = 'ready';
+    battle.toGrass = false;
+    $('btOver').hidden = true;
+    $('btActions').hidden = false;
+    $('btActions').classList.remove('locked');
+    $('btMeWrap').innerHTML = pokeImg(battle.me.id, 'bt-img', true);
+    $('btFoeWrap').innerHTML = pokeImg(battle.foe.id, 'bt-img', true);
+    setHp('me', battle.myHp);
+    setHp('foe', battle.foeHp);
+    btSay('もう いっかい！ ✊ ✌️ ✋ で じゃんけん しよう！',
+      'もう いっかい。じゃんけん しよう。');
+    Sound.encounter();
+  }
+
+  /* バトルに かった あと、くさむらで つかまえた けっか */
+  function battleFinish() {
+    if (!battle) { showScreen('home'); return; }
+    var foe = battle.foe;
+    var caught = (run && run.caught) ? run.caught : [];
+    $('brTitle').textContent = '🎉 バトルに かったよ！';
+    var line = foe.kana + ' に かったよ！';
+    line += caught.length ? (' ' + caught.length + 'ひき ふえた！') : ' つぎは きっと つかまえられるよ！';
+    $('brLine').textContent = line;
+    $('brFoe').innerHTML = '<div class="m">' + pokeImg(foe.id, 'br-poke', true) +
+      '<span class="rn">' + foe.kana + '</span></div>';
+    $('brMons').innerHTML = caught.map(function (id) {
+      var m = byId(id);
+      return m ? '<div class="m">' + pokeImg(id, 'res-poke', true) +
+        '<span class="rn">' + m.kana + '<small>（' + m.name + '）</small></span></div>' : '';
+    }).join('');
+    showScreen('battleresult');
+    Sound.btWin();
+    confetti();
+    updateHomes();
+  }
+
+  function renderBattlePick() {
+    battlePickList = [TRIAL_MON];
+    POKEMON.forEach(function (m) {
+      if (dex.got[String(m.id)]) battlePickList.push(m);
+    });
+    $('bpGrid').innerHTML = battlePickList.map(function (m, i) {
+      var r = rareOf(m);
+      var type = battleType(m);
+      var h = HANDS[favHandIdx(m)];
+      return '<button class="bp-cell' + (m.trial ? ' trial' : '') + '" type="button" data-i="' + i + '">' +
+        (m.trial ? '<span class="bp-trial">おためし</span>' : '') +
+        pokeImg(m.id, 'bp-img', false, 140) +
+        '<span class="bp-name">' + m.kana + '</span>' +
+        '<span class="bp-star r' + r + '">' + starStr(r) + '</span>' +
+        '<span class="bp-stat">' + typeIconHtml(type) + ' ' + h.emoji +
+        ' こうげき ' + BATTLE_ATK[r] + '・HP ' + BATTLE_HP[r] + '</span>' +
+        '</button>';
+    }).join('');
+    $('bpNote').textContent = battlePickList.length > 1
+      ? 'つかまえた ポケモンと いっしょに たたかえるよ！'
+      : 'クイズで ポケモンを つかまえると、ここで いっしょに たたかえるよ！';
+    Array.prototype.forEach.call($('bpGrid').children, function (c) {
+      c.addEventListener('click', tapBattlePick);
+    });
+  }
+
+  function openBattlePick() {
+    renderBattlePick();
+    showScreen('battlepick');
+  }
+
+  function tapBattlePick(e) {
+    var el = e.currentTarget;
+    var i = parseInt(el.getAttribute('data-i'), 10);
+    var m = battlePickList[i];
+    if (!m) return;
+    Sound.tap();
+    startBattle(m);
+  }
+
   function finish() {
     if (run && run.mode === 'mm') { mmFinish(); return; }
+    if (run && run.mode === 'battle') { battleFinish(); return; }
     var n = run.correct;
     showScreen('result');
     $('resultDiff').hidden = true;
@@ -2361,6 +2929,48 @@
   nav('getNext', closeThrowAndAdvance);
   nav('throwBtn', doThrow);
 
+  /* ⚔️ じゃんけん バトル */
+  nav('battleBtn', openBattlePick);
+  nav('bpBack', function () { showScreen('home'); });
+  nav('btRock', function () { battlePlay(0); });
+  nav('btScissors', function () { battlePlay(1); });
+  nav('btPaper', function () { battlePlay(2); });
+  nav('btQuit', function () {
+    clearBtTimers();
+    btToken++;
+    battle = null;
+    run = null;
+    showScreen('home');
+  });
+  nav('btSpeak', function () {
+    if (battle && battle.speech) Speech.say(speakable(battle.speech));
+  });
+  nav('btCatchFoe', battleCatchFoe);
+  nav('btNext', battleToGrass);
+  nav('btRetry', battleRetry);
+  nav('btChange', function () {
+    clearBtTimers();
+    btToken++;
+    battle = null;
+    run = null;
+    openBattlePick();
+  });
+  nav('brAgain', function () {
+    if (battle && battle.me) startBattle(battle.me);
+    else openBattlePick();
+  });
+  nav('brChange', function () {
+    battle = null;
+    run = null;
+    openBattlePick();
+  });
+  nav('brHome', function () {
+    clearBtTimers();
+    battle = null;
+    run = null;
+    showScreen('home');
+  });
+
   if ($('soundBtn')) $('soundBtn').addEventListener('click', function () {
     Sound.setOn(!Sound.isOn());
     renderSoundBtn();
@@ -2430,7 +3040,34 @@
       ballKind: function () { return ballKind; },
       luckyIndex: function () { return luckyIndex; },
       throwPhase: function () { return throwPhase; },
-      answer: answer
+      answer: answer,
+      /* ⚔️ じゃんけん バトル */
+      startBattle: function (id) {
+        var m = (id === 'trial' || id === 25) ? TRIAL_MON : byId(id);
+        if (m) startBattle(m);
+      },
+      battle: function () { return battle; },
+      battlePlay: battlePlay,
+      battleToGrass: battleToGrass,
+      battleCatchFoe: battleCatchFoe,
+      battleFinish: battleFinish,
+      openBattlePick: openBattlePick,
+      battlePickList: function () { return battlePickList; },
+      battleSetHp: function (foeHp, myHp) {
+        if (!battle) return;
+        if (typeof foeHp === 'number') { battle.foeHp = foeHp; setHp('foe', foeHp); }
+        if (typeof myHp === 'number') { battle.myHp = myHp; setHp('me', myHp); }
+      },
+      forceFoeHand: function (h) { testFoeHand = h; },
+      forceFoeId: function (id) { testFoeId = id; },
+      favHandOf: function (mon) { return favHandOf(mon || (battle && battle.me)); },
+      typeAdvantage: typeAdvantage,
+      openGrass: openGrass,
+      showScreen: showScreen,
+      currentScreen: function () {
+        var el = document.querySelector('.screen.show');
+        return el ? el.id.replace('screen-', '') : '';
+      }
     };
   }
 
