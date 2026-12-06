@@ -617,6 +617,20 @@ body:not(.nofuri) .td-d{line-height:1.95}
 body.hurtFlash::after{content:"";position:fixed;inset:0;z-index:235;pointer-events:none;background:radial-gradient(circle,rgba(239,68,68,.18),rgba(239,68,68,.52));animation:hurtFlash .5s ease-out}
 @keyframes hurtFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 @keyframes phShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px)}38%{transform:translateX(5px)}58%{transform:translateX(-3px)}78%{transform:translateX(2px)}}
+/* ===== v24: 🔠 文字サイズ切替（小 / 標準 / 大） ===== */
+.fs-toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:900;white-space:nowrap}
+body.fs-s .qtext{font-size:16.5px;line-height:1.6;margin:2px 0 10px;font-weight:800}
+body.fs-s:not(.nofuri) .qtext{line-height:1.8}
+body.fs-s .choices{gap:7px}
+body.fs-s .choice{min-height:0;padding:9px 11px;font-size:13.5px;line-height:1.45;gap:8px;border-radius:12px;font-weight:700}
+body.fs-s:not(.nofuri) .choice{line-height:1.7}
+body.fs-s .choice .k{flex:0 0 22px;height:22px;font-size:11px;border-radius:7px}
+body.fs-s #qcard{padding:12px 12px}
+body.fs-s .meta{font-size:10px;margin-bottom:4px}
+body.fs-l .qtext{font-size:25px;line-height:1.85;margin:4px 0 20px}
+body.fs-l .choices{gap:12px}
+body.fs-l .choice{min-height:0;padding:18px 16px;font-size:19.5px;line-height:1.8;gap:12px}
+body.fs-l .choice .k{flex:0 0 32px;height:32px;font-size:16px}
 .item-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:150;padding:10px}
 .item-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;width:100%;max-width:520px;max-height:86vh;overflow:auto;box-shadow:0 20px 50px -20px #000}
 .item-lead{margin:2px 0 10px;font-size:12px;font-weight:800;color:var(--muted)}
@@ -840,6 +854,7 @@ html.dark .fi-say{color:#fca5a5}
         <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな ON</button>
         <button class="battle-toggle" id="battleToggle" type="button">⚔️ バトル＆ガチャ ON</button>
         <button class="sound-toggle" id="soundToggle" type="button">🔊 音 ON</button>
+        <button class="fs-toggle" id="fsToggle" type="button">🔠 文字：標準</button>
         <button class="unlock-toggle off" id="unlockToggle" type="button" aria-pressed="false">🔓 全開放 OFF</button>
       </div>
     </div>
@@ -3349,6 +3364,24 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   (function(){ const c = document.getElementById("termCount"); if(c) c.textContent = TERM_LIST.length + "語"; })();
 
   /* ---------- 起動 ---------- */
+  /* ---------- v24: 🔠 文字サイズ切替（小 → 標準 → 大・localStorage保存） ---------- */
+  const FS_ORDER = ["s","n","l"], FS_LABEL = {s:"小", n:"標準", l:"大"};
+  let fsMode = "n";
+  try { const fsv = localStorage.getItem("mq_font_size"); if(fsv === "s" || fsv === "n" || fsv === "l") fsMode = fsv; } catch(e){}
+  function applyFsMode(){
+    document.body.classList.toggle("fs-s", fsMode === "s");
+    document.body.classList.toggle("fs-l", fsMode === "l");
+    const b = document.getElementById("fsToggle");
+    if(b) b.textContent = "🔠 文字：" + FS_LABEL[fsMode];
+  }
+  const fsBtn = document.getElementById("fsToggle");
+  if(fsBtn) fsBtn.onclick = function(){
+    fsMode = FS_ORDER[(FS_ORDER.indexOf(fsMode) + 1) % FS_ORDER.length];
+    try { localStorage.setItem("mq_font_size", fsMode); } catch(e){}
+    applyFsMode();
+    toast("🔠 文字サイズ：" + FS_LABEL[fsMode] + (fsMode === "s" ? "（長文も1画面に収まりやすいよ）" : ""));
+  };
+  applyFsMode();
   document.getElementById("soundToggle").onclick = function(){
     soundOn = !soundOn;
     try { localStorage.setItem("mq_sound_on", soundOn ? "1" : "0"); }catch(e){}
