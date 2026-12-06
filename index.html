@@ -1000,7 +1000,7 @@ html.dark .fi-say{color:#fca5a5}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v30</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v31</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="term-modal" id="termModal" hidden>
@@ -1624,7 +1624,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   try { gateOn = localStorage.getItem(GATE_LS) !== "0"; } catch(e){}
   const PUSH_STATE_CACHE = "mq-push-state";
   const PUSH_STATE_KEY = (function(){ try { return new URL("./push-state.json", location.href).href; } catch(e){ return "push-state.json"; } })();
-  const gate = { ready:false, sub:false, count:0, qids:[] };
+  const gate = { ready:false, sub:false, count:0, qids:[], lastAt:0 };
 
   function gateCfg(){ return (window.MQ_PUSH && window.MQ_PUSH.cfg) ? window.MQ_PUSH.cfg() : null; }
   function gateSubscribedNow(){
@@ -1649,8 +1649,10 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     if(st && st.day === d){
       gate.count = Math.max(0, Math.min(5, Number(st.count) || 0));
       gate.qids = Array.isArray(st.qids) ? st.qids.map(String).slice(0, 10) : [];
+      /* v31: 今日の日付の lastAt（最後に通知が届いた時刻）だけを使う */
+      gate.lastAt = (Number(st.lastAt) > 0) ? Number(st.lastAt) : 0;
     }else{
-      gate.count = 0; gate.qids = [];
+      gate.count = 0; gate.qids = []; gate.lastAt = 0;
     }
   }
   /* 通知の購読状態（取れない場合は保存設定で判断） */
@@ -1738,7 +1740,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     }
     if(gate.qids.indexOf(qid) < 0) gate.qids.push(qid);
     gate.count = Math.max(gate.count, gate.qids.length);
-    mqPushStateWrite({ day: todayIdString(), count: gate.count, qids: gate.qids, tap: 1 });
+    mqPushStateWrite({ day: todayIdString(), count: gate.count, qids: gate.qids, tap: 1, lastAt: gate.lastAt });
   }
   function renderWaitCard(lim){
     waitingShown = true;
@@ -3037,23 +3039,39 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     if(!inWin(nowH, c.sh, c.eh)){
       return "つぎの通知は " + (nowH < c.sh ? "" : "明日") + c.sh + "時ごろ届くよ！";
     }
-    const t = new Date(now.getTime() + iv * 60000);
+    /* v31: 「開いた時刻＋iv」ではなく、最後に通知が届いた時刻（lastAt）／
+       通知設定を保存した時刻（savedAt）を基準にする（開き直しても30分に戻らない） */
+    const baseAt = etaBase();
+    const base = baseAt > 0 ? baseAt : now.getTime();
+    const t = new Date(base + iv * 60000);
     t.setSeconds(0, 0);
     /* v29: 15分単位の切上げは「おまかせ（間隔指定なし）」のときだけ。
-       30分おき等の指定では now+iv を分単位で切り捨てる（40分後にならないように） */
+       30分おき等の指定では base+iv を分単位で切り捨てる（40分後にならないように） */
     if(auto) t.setMinutes(t.getMinutes() + ((15 - (t.getMinutes() % 15)) % 15));
+    /* v31: 予定時刻を過ぎているのに次の通知がまだ来ていない → 送信待ち */
+    if(t.getTime() <= now.getTime()){
+      return "つぎの通知は まもなく届くよ！（送信待ち）";
+    }
     if(!inWin(t.getHours(), c.sh, c.eh)){
       return "つぎの通知は " + (nowH < c.sh ? "" : "明日") + c.sh + "時ごろ届くよ！";
     }
-    let mins = Math.round((t - now) / 60000);
+    let mins = Math.ceil((t - now) / 60000);
     if(mins < 1) mins = 1;
     const hh = t.getHours(), mm = t.getMinutes();
     return "つぎの通知は あと約" + mins + "分（" + hh + "時" + (mm ? mm + "分" : "") + "ごろ）に届くよ！";
   }
+  /* v31: 残り時間の基準時刻（エポックms）＝最後に届いた通知 > 通知設定を保存した時刻 */
+  function etaBase(){
+    const c = cfg();
+    const saved = (c && Number(c.savedAt) > 0) ? Number(c.savedAt) : 0;
+    const last = (typeof gate !== "undefined" && gate && Number(gate.lastAt) > 0) ? Number(gate.lastAt) : 0;
+    return Math.max(last, saved);
+  }
   /* 「今日の5問」側から使う窓口 */
   window.MQ_PUSH = {
     cfg: gateCfgObj,
-    eta: etaText
+    eta: etaText,
+    refresh: refreshEta
   };
   function showState(){
     const c = cfg();
@@ -3064,6 +3082,15 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     el.className = "pstate on";
     if(eta){ eta.hidden = false; eta.textContent = "🔔 " + etaText(); }
     if(closeBtn) closeBtn.hidden = false;
+  }
+  /* v31: 待機カードと設定パネル（#etaLine）の残り時間を、開いたままでも進める */
+  function refreshEta(){
+    if(!cfg()) return;
+    const txt = etaText();
+    const eta = $("etaLine");
+    if(eta && !eta.hidden) eta.textContent = "🔔 " + txt;
+    const w = document.querySelector(".wait-eta");
+    if(w) w.textContent = txt;
   }
 
   /* 初期化：プリセット・間隔・時刻の選択肢 */
@@ -3094,12 +3121,20 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
       cbox.appendChild(b);
     });
     const c = cfg();
+    /* v31: 既存ユーザー（savedAtなし）は初回読み込み時に保存しておき、次回以降ここから数える */
+    if(c && typeof c === "object" && !(Number(c.savedAt) > 0)){
+      c.savedAt = Date.now();
+      saveCfg(c);
+    }
     preset = (c && c.preset) || "shift1";
     course = (c && c.course) || "molding";
     shSel.value = String(c ? c.sh : 8); ehSel.value = String(c ? c.eh : 17);
     ivSel.value = String(c ? c.iv : 0);
     mark(); markCourse();
     showState();
+    /* v31: 受信記録（lastAt）が読めたら表示を計算し直す。開いたままでも残り時間を進める */
+    try { gateInit().then(function(){ refreshEta(); }, function(){}); } catch(e){}
+    setInterval(refreshEta, 15000);
   })();
 
   $("btn-push-on").onclick = function(){
@@ -3122,7 +3157,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
           };
           return api("action=subscribe&data=" + encodeURIComponent(enc64(payload))).then(function(res){
             if(!res || !res.ok){ msg((res && res.message) || "登録できませんでした", false); return; }
-            saveCfg({ iv: iv, sh: sh, eh: eh, preset: preset, course: course, label: currentLabel(), id: res.id });
+            /* v31: 保存時刻（savedAt）を基準に残り時間を数える */
+            saveCfg({ iv: iv, sh: sh, eh: eh, preset: preset, course: course, label: currentLabel(), id: res.id, savedAt: Date.now() });
             showState();
             markCourse();
             msg("通知をONにしました！" + courseLabel() + "、" + currentLabel() + "にお届けします", true);

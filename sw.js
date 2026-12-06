@@ -6,9 +6,11 @@
  *  - v28: 通常問題を222問に増強（シンプル4択・切り分け4択）／ステージの難易度段階・未出題優先・苦手復習
  *  - v29: 用語辞典の重複を15件統合（310→295語）／通知の残り時間表示と、通知を消しただけで次に進む件を修正
  *  - v30: バトル＆ガチャOFF時のガチャ関連ボタンに案内トースト／OFF→ON時に「仕事中にプレイしてない？」確認／成形クイズ222問の難易度（基礎・応用・実戦）を再分類／背景・カード・選択肢の3段階コントラスト／用語辞典と用語ポップアップにGoogle検索リンク
+ *  - v31: 通知待ちの残り時間を「アプリを開いた時刻＋間隔」ではなく「最後に通知が届いた時刻（lastAt）／通知設定を保存した時刻（savedAt）」基準に
+ *        → recordPush で push-state.json に lastAt（受信時刻・エポックms）を保存
  *  - 画面本体は常にネットワークから取り直す（古い画面を掴んだままにしない）
  */
-const CACHE = "molding-quiz-v30";
+const CACHE = "molding-quiz-v31";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=2", "./icon-512.png?v=2", "./apple-touch-icon.png?v=2"];
 
 /* 通知の受信記録（アプリと同じオリジンの CacheStorage。消さない） */
@@ -93,7 +95,7 @@ function mqDay() {
   return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 }
 function emptyState() {
-  return { day: mqDay(), count: 0, qids: [] };
+  return { day: mqDay(), count: 0, qids: [], lastAt: 0 };
 }
 async function readState() {
   try {
@@ -105,7 +107,9 @@ async function readState() {
     return {
       day: String(o.day || ""),
       count: Number(o.count) || 0,
-      qids: Array.isArray(o.qids) ? o.qids.map(String) : []
+      qids: Array.isArray(o.qids) ? o.qids.map(String) : [],
+      /* v31: 最後に通知が届いた時刻（エポックms） */
+      lastAt: Number(o.lastAt) || 0
     };
   } catch (e) {
     return null;
@@ -135,11 +139,13 @@ async function recordPush(qid) {
   const day = mqDay();
   const cur = await readState();
   const st = (cur && cur.day === day)
-    ? { day: day, count: Number(cur.count) || 0, qids: cur.qids.slice() }
+    ? { day: day, count: Number(cur.count) || 0, qids: cur.qids.slice(), lastAt: Number(cur.lastAt) || 0 }
     : emptyState();
   st.count = Math.min(5, st.count + 1);
   if (qid && st.qids.indexOf(qid) < 0) st.qids.push(qid);
   if (st.qids.length > st.count) st.count = Math.min(5, st.qids.length);
+  /* v31: 残り時間の基準になる「最後に届いた時刻」もいっしょに保存する */
+  st.lastAt = Date.now();
   await writeState(st);
   return st;
 }
