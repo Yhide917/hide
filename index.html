@@ -398,6 +398,8 @@ body:not(.nofuri) rt{line-height:1;font-size:.5em}
 /* ===== v19: バトルON/OFF ===== */
 .battle-toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:900;white-space:nowrap}
 .battle-toggle.off{opacity:.55}
+/* v24: バトル＆ガチャOFF時の案内 */
+.gacha-off-note{margin:8px 0 0;font-size:11.5px;font-weight:900;line-height:1.5;color:var(--muted);background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:8px 10px;text-align:center}
 .battle-toggle[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--goldbg)}
 
 /* ===== v19: 段階（サブステージ）一覧 ===== */
@@ -447,6 +449,10 @@ html.dark .battle .esay{color:#fca5a5}
 .koOverlay{pointer-events:auto;cursor:pointer}
 .koOverlay.out{animation:koOut .22s ease-in forwards}
 .koTap{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-size:11.5px;font-weight:900;color:#475569;background:rgba(255,255,255,.86);border-radius:999px;padding:4px 12px;white-space:nowrap}
+/* v24: 敗北用のKOオーバーレイ（赤黒・紙吹雪なし） */
+.koOverlay.bad{background:radial-gradient(circle,rgba(127,29,29,.55),rgba(8,2,2,.82) 72%)}
+.koOverlay.bad .koText{color:#fff;text-shadow:0 2px 0 #7f1d1d,0 0 22px #ef4444}
+.koOverlay.bad .koTap{background:rgba(255,255,255,.9)}
 @keyframes koOut{to{opacity:0}}
 
 /* ===== v19: 10連ガチャ ===== */
@@ -589,6 +595,25 @@ body:not(.nofuri) .td-d{line-height:1.95}
 .itemOpen .ie{font-size:20px;line-height:1}
 .itemOpen b{color:var(--brand);font-size:14px}
 .itemOpen:active{transform:scale(.98)}
+/* v24: 問題カードの下に置く・1ステージ1個の使用済み表示 */
+.itembar.below{margin:10px 0 0}
+.itemOpen.used{border-style:dashed;background:var(--soft);color:var(--muted);cursor:default}
+.itemOpen.used b{color:var(--muted)}
+.itemOpen.used .ie{opacity:.55;filter:grayscale(1)}
+/* ===== v24: 🛡️ あなたHP＆被弾フラッシュ（ハラハラ） ===== */
+.playerhp{position:relative;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(59,130,246,.13),rgba(34,211,238,.10));border:1px solid var(--line);border-radius:14px;padding:7px 10px;margin:8px 0 0}
+.playerhp .ph-ic{font-size:17px;line-height:1;flex:0 0 auto}
+.playerhp .ph-tx{font-size:11.5px;font-weight:900;color:var(--ink);flex:0 0 auto}
+.playerhp .ph-bar{flex:1;min-width:0;height:12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.playerhp .ph-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3b82f6,#22d3ee);transition:width .35s ease}
+.playerhp.low .ph-bar i{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.playerhp .ph-num{font-size:11px;font-weight:900;color:var(--brand);flex:0 0 auto}
+.playerhp.hurt{animation:phShake .42s ease-out;border-color:var(--ng)}
+.playerhp .ph-float{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:18px;font-weight:900;color:var(--ng);opacity:0;pointer-events:none;text-shadow:0 1px 0 #fff}
+.playerhp .ph-float.show{animation:dmgpop .85s ease-out}
+body.hurtFlash::after{content:"";position:fixed;inset:0;z-index:235;pointer-events:none;background:radial-gradient(circle,rgba(239,68,68,.18),rgba(239,68,68,.52));animation:hurtFlash .5s ease-out}
+@keyframes hurtFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@keyframes phShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px)}38%{transform:translateX(5px)}58%{transform:translateX(-3px)}78%{transform:translateX(2px)}}
 .item-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:150;padding:10px}
 .item-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;width:100%;max-width:520px;max-height:86vh;overflow:auto;box-shadow:0 20px 50px -20px #000}
 .item-lead{margin:2px 0 10px;font-size:12px;font-weight:800;color:var(--muted)}
@@ -810,8 +835,7 @@ html.dark .fi-say{color:#fca5a5}
       <div class="topbar-btns">
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダーク</button>
         <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな ON</button>
-        <button class="battle-toggle" id="battleToggle" type="button">⚔️ バトル ON</button>
-        <button class="gacha-toggle" id="gachaToggle" type="button">🎰 ガチャ ON</button>
+        <button class="battle-toggle" id="battleToggle" type="button">⚔️ バトル＆ガチャ ON</button>
         <button class="sound-toggle" id="soundToggle" type="button">🔊 音 ON</button>
         <button class="unlock-toggle off" id="unlockToggle" type="button" aria-pressed="false">🔓 全開放 OFF</button>
       </div>
@@ -828,6 +852,7 @@ html.dark .fi-say{color:#fca5a5}
     <button id="titleOpen" type="button"><span>🏆 称号を見る</span></button>
     <button id="termOpen" type="button" class="wide"><span>📚 用語辞典</span><b id="termCount">0語</b></button>
   </div>
+  <p class="gacha-off-note" id="gachaOffNote" hidden>※バトル＆ガチャOFF中はガチャチケットは獲得・利用できません</p>
   </div>
   <button class="top-toggle" id="topToggle" type="button" aria-expanded="true">▲ 閉じる</button>
 
@@ -865,7 +890,7 @@ html.dark .fi-say{color:#fca5a5}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v23</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v24</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="term-modal" id="termModal" hidden>
@@ -931,7 +956,7 @@ html.dark .fi-say{color:#fca5a5}
 <div class="item-modal" id="itemModal" hidden>
   <div class="item-card">
     <div class="gacha-head">🎒 バトルアイテム<button class="x" id="itemClose" aria-label="とじる">✕</button></div>
-    <p class="item-lead">持っているアイテムだけ表示。タップして敵に投げよう（使うと1個減る）</p>
+    <p class="item-lead">持っているアイテムだけ表示。タップして敵に投げよう（1ステージにつき1個まで・使うと1個減る）</p>
     <div class="kind-explain" style="margin-bottom:10px">
       <p><span class="bi">🎒 ここは使い捨てアイテム</span>：バトル中に敵へ投げて発動するよ。</p>
       <p><b>⚔️ 自動強化カード</b>は持ってるだけで効果が出る（消費なし）。カード図鑑で見られるよ。</p>
@@ -1446,7 +1471,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
       '<p>今日の5問はここまで！' + (sc === n ? "全問正解🎉" : "間違えた問題はステージで復習できるよ") + '</p></div>' +
-      (gachaOn ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
+      (gachaOn ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '<p class="gacha-off-note">※バトル＆ガチャOFF中はガチャチケットは獲得・利用できません</p>') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
       '<button class="btn ghost" id="again">もう一度見る</button></div>';
     const gfr = document.getElementById("gachaFromResult");
@@ -1739,8 +1764,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const rest = Math.max(1, sState.qs.length - sState.i);
     return '<button type="button" class="resume-banner" id="resumeStage">' +
       '<span class="rb-ic">⏸️</span>' +
-      '<span class="rb-tx"><b>中断中：STAGE ' + sb.id + '　' + foe.e + '</b>' +
-      '<span>敵HP ' + hp + '/' + sState.maxHp + ' ／ ' + (sState.i + 1) + '/' + sState.qs.length + '問目（残り' + rest + '問）</span></span>' +
+      '<span class="rb-tx"><b>中断中：STAGE ' + sb.id + (battleOn ? '　' + foe.e : '') + '</b>' +
+      '<span>' + (battleOn ? '敵HP ' + hp + '/' + sState.maxHp + ' ／ ' : '') + (sState.i + 1) + '/' + sState.qs.length + '問目（残り' + rest + '問）</span></span>' +
       '<span class="rb-go">▶ 続きから再開</span></button>';
   }
   function bindResume(){
@@ -1789,7 +1814,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       const hasProg = !cleared && subsOf(st).some(function(sb){ const r = recOf(sb.id); return !lvClear(sb) && r.a > 0; });
       const cls = "stage" + (cleared ? " cleared" : (hasProg ? " prog" : "")) + (openCnt ? "" : " locked");
       html += '<button class="' + cls + '" data-sid="' + st.id + '">' +
-        '<span class="ic">' + st.icon + '</span>' +
+        '<span class="ic">' + (battleOn ? st.icon : "📘") + '</span>' +
         '<span><span class="nm">STAGE ' + st.id + '　' + st.name + '</span><br><span class="sb">' + st.sub + ' ／ 全6段階</span></span>' +
         '<span class="rt">' + (openCnt ? '<span class="pct">' + pct + '%</span><br>' + done + '/6段階' + (cleared ? "<br>👑 クリア" : "") : '<span class="lk">🔒</span><br>未解放') + '</span></button>';
     });
@@ -1813,7 +1838,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const unlocked = unlockedMap();
     const lockedLeft = subsOf(st).some(function(sb){ return !unlocked[sb.id]; });
     let html = (stageInProgress() && sState.st.id === sid ? resumeBannerHTML() : "") + '<div class="card" style="display:flex;align-items:center;gap:10px">' +
-      '<span style="font-size:26px;line-height:1">' + st.icon + '</span>' +
+      '<span style="font-size:26px;line-height:1">' + (battleOn ? st.icon : "📘") + '</span>' +
       '<div style="min-width:0"><div style="font-size:16px;font-weight:900">STAGE ' + st.id + '　' + st.name + '</div>' +
       '<div style="font-size:11.5px;color:var(--muted);font-weight:800">' + st.sub + ' ／ クリア ' + clearedCount(st) + '/6段階</div></div></div>' +
       (lockedLeft && !unlockAll ? '<p class="lock-hint">🔒 ' + LOCK_HINT + '</p>' : "");
@@ -1821,9 +1846,9 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       const pct = lvRate(sb), done = lvClear(sb), r = recOf(sb.id), open = !!unlocked[sb.id];
       const cls = "lvl" + (sb.boss ? " boss" : "") + (done ? " cleared" : (r.a > 0 ? " prog" : "")) + (open ? "" : " locked");
       html += '<button class="' + cls + '" data-lid="' + sb.id + '"' + (open ? "" : ' aria-disabled="true"') + '>' +
-        '<span class="le">' + sb.e + '</span>' +
-        '<span class="ln"><b>STAGE ' + sb.id + '</b>　' + sb.name + (sb.boss ? ' <span class="bossTag">👑 BOSS</span>' : '') +
-        '<br><span class="ls">' + sb.n + ' ／ 5問</span>' + ((stageInProgress() && sState.sb.id === sb.id) ? ' <span class="pauseTag">⏸️ 中断中</span>' : '') + '</span>' +
+        '<span class="le">' + (battleOn ? sb.e : "📖") + '</span>' +
+        '<span class="ln"><b>STAGE ' + sb.id + '</b>　' + sb.name + ((battleOn && sb.boss) ? ' <span class="bossTag">👑 BOSS</span>' : '') +
+        '<br><span class="ls">' + (battleOn ? sb.n + ' ／ 5問' : '5問') + '</span>' + ((stageInProgress() && sState.sb.id === sb.id) ? ' <span class="pauseTag">⏸️ 中断中</span>' : '') + '</span>' +
         '<span class="lr">' + (open ? '<b>' + pct + '%</b><br>' + (done ? "👑 クリア" : r.c + '/' + r.a + '問') : '<span class="lk">🔒</span><br>未解放') + '</span></button>';
     });
     html += '<button class="btn ghost" id="to-stages" style="margin-top:4px">ステージ一覧へ</button>';
@@ -1845,7 +1870,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const pool = (st.cats || []).indexOf("all") >= 0 ? Q : Q.filter(function(q){ return (st.cats || []).indexOf(q.category) >= 0; });
     const shuffled = pool.slice().sort(function(){ return Math.random() - 0.5; });
     const qs = shuffled.slice(0, Math.min(5, shuffled.length));
-    sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true};
+    sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true, itemUsed: false, playerHp: PLAYER_MAX_HP, defeated: false};
     /* 低確率でレア乱入ボス */
     if(battleOn && Math.random() < 0.18){
       const ri = Math.floor(Math.random() * RARE_FOES.length);
@@ -1872,14 +1897,16 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     document.body.appendChild(o);
   }
 
-  function showKO(text, ms){
-    sfxKO();
+  function showKO(text, ms, bad){
+    if(bad) sfxDefeat(); else sfxKO();
     const o = document.createElement("div");
-    o.className = "koOverlay";
+    o.className = "koOverlay" + (bad ? " bad" : "");
     let conf = "";
-    const emo = ["✨","🎉","💥","⭐","🌈"];
-    for(let i=0;i<16;i++){
-      conf += '<span style="left:' + Math.round(Math.random()*96) + '%;animation-delay:' + (Math.random()*0.25).toFixed(2) + 's">' + emo[i % emo.length] + '</span>';
+    if(!bad){
+      const emo = ["✨","🎉","💥","⭐","🌈"];
+      for(let i=0;i<16;i++){
+        conf += '<span style="left:' + Math.round(Math.random()*96) + '%;animation-delay:' + (Math.random()*0.25).toFixed(2) + 's">' + emo[i % emo.length] + '</span>';
+      }
     }
     o.innerHTML = '<div class="koText">' + text + '</div>' + conf + '<div class="koTap">タップで閉じる</div>';
     document.body.appendChild(o);
@@ -1963,15 +1990,57 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   ];
   function itemDef(id){ for(let i=0;i<ITEM_DEFS.length;i++){ if(ITEM_DEFS[i].id === id) return ITEM_DEFS[i]; } return null; }
   function itemTotal(){ let t = 0; ITEM_DEFS.forEach(function(it){ t += itemCount(it.id); }); return t; }
+  /* v24: 1ステージ（1回の挑戦）につきアイテムは1個まで */
+  const ITEM_USED_MSG = "🎒 このステージではもうアイテムを使ったよ！次のステージかリトライでまた使えるよ";
+  function itemUsedThisStage(){ return !!(sState && sState.itemUsed); }
+  function itemUsedLabel(){ return "（このステージは使用済み）"; }
   function refreshItemBtn(){
     const b = document.getElementById("itemOpen");
-    if(b){ const bb = b.querySelector("b"); if(bb) bb.textContent = "（" + itemTotal() + "）"; }
+    if(!b) return;
+    const used = itemUsedThisStage();
+    b.classList.toggle("used", used);
+    if(used) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+    const bb = b.querySelector("b");
+    if(bb) bb.textContent = used ? itemUsedLabel() : "（" + itemTotal() + "）";
   }
   function itemBarHTML(){
     if(!battleOn) return "";
-    return '<div class="itembar" id="itembar">' +
-      '<button type="button" class="itemOpen" id="itemOpen" aria-haspopup="dialog">' +
-      '<span class="ie">🎒</span><span class="in">アイテム</span><b>（' + itemTotal() + '）</b></button></div>';
+    const used = itemUsedThisStage();
+    return '<div class="itembar below" id="itembar">' +
+      '<button type="button" class="itemOpen' + (used ? " used" : "") + '" id="itemOpen" aria-haspopup="dialog"' + (used ? ' aria-disabled="true"' : '') + '>' +
+      '<span class="ie">🎒</span><span class="in">アイテム</span><b>' + (used ? itemUsedLabel() : "（" + itemTotal() + "）") + '</b></button></div>';
+  }
+  /* ---------- v24: 🛡️ あなたHP（不正解で敵の反撃・0で敗北） ---------- */
+  const PLAYER_MAX_HP = 100, PLAYER_HIT_DMG = 35;
+  function playerHpNow(){ return (sState && typeof sState.playerHp === "number") ? sState.playerHp : PLAYER_MAX_HP; }
+  function playerHpBarHTML(){
+    if(!battleOn) return "";
+    const hp = playerHpNow(), pct = Math.max(0, Math.min(100, Math.round(hp / PLAYER_MAX_HP * 100)));
+    return '<div class="playerhp' + (pct <= 35 ? " low" : "") + '" id="playerHpBar">' +
+      '<span class="ph-ic">🛡️</span><span class="ph-tx">あなた</span>' +
+      '<span class="ph-bar"><i id="phFill" style="width:' + pct + '%"></i></span>' +
+      '<span class="ph-num" id="phText">HP ' + hp + '/' + PLAYER_MAX_HP + '</span>' +
+      '<span class="ph-float" id="phFloat"></span></div>';
+  }
+  function updPlayerHpBar(){
+    const hp = playerHpNow(), pct = Math.max(0, Math.min(100, Math.round(hp / PLAYER_MAX_HP * 100)));
+    const fill = document.getElementById("phFill"), txt = document.getElementById("phText"), bar = document.getElementById("playerHpBar");
+    if(fill) fill.style.width = pct + "%";
+    if(txt) txt.textContent = "HP " + hp + "/" + PLAYER_MAX_HP;
+    if(bar) bar.classList.toggle("low", pct <= 35);
+    return hp;
+  }
+  function playerHitFx(){
+    const bar = document.getElementById("playerHpBar");
+    if(bar){
+      bar.classList.remove("hurt"); void bar.offsetWidth; bar.classList.add("hurt");
+      setTimeout(function(){ bar.classList.remove("hurt"); }, 460);
+    }
+    const fd = document.getElementById("phFloat");
+    if(fd){ fd.textContent = "-" + PLAYER_HIT_DMG; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
+    document.body.classList.remove("hurtFlash"); void document.body.offsetWidth; document.body.classList.add("hurtFlash");
+    setTimeout(function(){ document.body.classList.remove("hurtFlash"); }, 540);
+    sfxWrong();
   }
   function renderItemList(){
     const box = document.getElementById("itemList");
@@ -1994,6 +2063,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   let itemQ = null;
   function openItemModal(){
     if(!battleOn) return;
+    if(itemUsedThisStage()){ toast(ITEM_USED_MSG); return; }
     renderItemList();
     const box = document.getElementById("itemList");
     if(box) box.querySelectorAll(".item-row").forEach(function(b){ b.onclick = function(){ useItem(b.dataset.use, itemQ); }; });
@@ -2068,6 +2138,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const def = itemDef(id);
     if(!def || itemCount(id) <= 0) return;
     if(!sState) return;
+    if(sState.itemUsed){ closeItemModal(); toast(ITEM_USED_MSG); return; }
     if(def.dmg && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ"); return; }
     if(def.hint && sState.usedHint){ toast("この問題ではもうヒントを使ってるよ"); return; }
     const left = itemCount(id);
@@ -2085,10 +2156,11 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
         if(!ok) return;
         if(itemCount(id) <= 0){ closeItemModal(); return; }
         G.owned[id] = Math.max(0, itemCount(id) - 1); saveG(); renderGachaUI();
+        sState.itemUsed = true; /* v24: このステージはもう使えない */
         closeItemModal();
-        refreshItemBtn();
         const from = document.getElementById("itemOpen");
         flyItem(def.e, from, function(){ applyItemFx(def, q); });
+        refreshItemBtn();
       })
       .catch(function(){});
   }
@@ -2113,8 +2185,9 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       '<button type="button" class="backlink" id="back">← ステージ一覧</button>' +
       '<span class="slabel">STAGE ' + sb.id + '・' + (sState.i + 1) + '/' + sState.qs.length + '問</span>' +
       '<span class="spct" style="color:' + (pct >= 90 ? "var(--ok)" : "var(--brand)") + '">' + pct + '%</span></div>' +
-      battleBar + itemBarHTML() +
-      '<div class="card" id="qcard">' + questionBlock(q, sState.i, sState.qs.length) + '</div>';
+      battleBar + playerHpBarHTML() +
+      '<div class="card" id="qcard">' + questionBlock(q, sState.i, sState.qs.length) + '</div>' +
+      itemBarHTML(); /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
     bindChoices(q, function(correct){
       const boost = sState.boost || 0;
       if(!correct){ sState.boost = 0; sState.multi = 1; }
@@ -2142,9 +2215,15 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
           if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 5000); setTimeout(renderStageResult, 900); }
         }
       }else if(battleOn){
+        /* v24: 不正解で敵の反撃 → あなたHP -35。0になったらその場で敗北 */
+        sState.playerHp = Math.max(0, playerHpNow() - PLAYER_HIT_DMG);
+        playerHitFx();
         enemySay(foe.attack);
+        updPlayerHpBar();
+        if(sState.playerHp <= 0) sState.defeated = true;
       }
       paintAnswer(q, correct);
+      if(sState.defeated){ showKO("💀 敗北…！", 3200, true); setTimeout(renderStageResult, 950); }
     });
     const back = document.getElementById("back");
     if(back) back.onclick = function(){ openLevelList(st.id); };
@@ -2164,9 +2243,23 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     setStagePlay(false);
     if(sState) sState.active = false;
     const st = sState.st, sb = sState.sb, foe = sState.foe || sb;
-    const pct = lvRate(sb), killed = sState.dmg >= sState.maxHp;
+    const pct = lvRate(sb), killed = !sState.defeated && sState.dmg >= sState.maxHp;
     const rest = Math.max(0, sState.maxHp - sState.dmg);
     let dropIt = null;
+    if(sState.defeated){
+      /* v24: 敗北画面（クリア・チケット・ドロップなし） */
+      view.innerHTML =
+        '<div class="card"><div class="score"><div class="big">💀</div>' +
+        '<p>敗北…！敵の攻撃にやられた！</p></div>' +
+        '<p style="text-align:center;font-weight:900;color:var(--ng)">' + foe.e + ' ' + foe.n + '　あなた HP 0/' + PLAYER_MAX_HP + '</p>' +
+        '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（' + sState.score + ' / ' + sState.qs.length + '問正解・あと' + rest + 'ダメージで撃破だった）</p>' +
+        '<button class="btn" id="again-stage">🔄 リベンジする</button>' +
+        '<button class="btn ghost" id="to-list">← ステージ一覧へ</button></div>';
+      document.getElementById("again-stage").onclick = function(){ startStage(sb.id); };
+      document.getElementById("to-list").onclick = function(){ openStageList(); };
+      scrollQuizTop();
+      return;
+    }
     if(killed){
       markFoe(foe.id, true);
       if(!sState.rewarded){
@@ -2199,7 +2292,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       nextBtn +
       (gachaOn && killed ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="again-stage">' + (battleOn && !killed ? "リベンジする" : "もう一度たたかう") + '</button>' +
-      '<button class="btn ghost" id="to-list">← 段階一覧へ戻る</button></div>';
+      '<button class="btn ghost" id="to-list">← 段階一覧へ戻る</button>' +
+      (!battleOn ? '<p class="gacha-off-note">※バトル＆ガチャOFF中はガチャチケットは獲得・利用できません</p>' : '') + '</div>';
     const gfr2 = document.getElementById("gachaFromResult");
     if(gfr2) gfr2.onclick = openGacha;
     const nx = document.getElementById("next-stage");
@@ -2754,8 +2848,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     }catch(e){}
     return {tickets:1, owned:{}, pulls:0, starter:0};
   })();
-  let gachaOn = true;
-  try { gachaOn = localStorage.getItem("mq_gacha_on") !== "0"; } catch(e){}
+  /* v24: ガチャのON/OFFはバトルと同一（mq_gacha_on は互換のため保存だけ続ける） */
+  let gachaOn = battleOn;
   function saveG(){ try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
   /* v23: 初回だけ「体験用」の🎒アイテムを配る（0個で使えない、を防ぐ） */
   let starterJustGranted = false;
@@ -2763,7 +2857,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     ["i01","i03","n01","n11"].forEach(function(id){ G.owned[id] = (G.owned[id] || 0) + 1; });
     G.starter = 1; saveG(); starterJustGranted = true;
   }
-  function saveGachaOn(){ try{ localStorage.setItem("mq_gacha_on", gachaOn ? "1" : "0"); }catch(e){} }
+  function saveGachaOn(){ try{ localStorage.setItem("mq_battle_on", battleOn ? "1" : "0"); localStorage.setItem("mq_gacha_on", gachaOn ? "1" : "0"); }catch(e){} }
   function ownedCount(){ return CARDS.filter(function(c){ return c.id in G.owned; }).length; }
   function gachaBonus(){
     if(!gachaOn) return 0;
@@ -2773,8 +2867,9 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   }
   function addTicket(n){
     if(n <= 0) return;
+    if(!gachaOn) return; /* v24: OFF中はチケットを加算しない */
     G.tickets += n; saveG(); renderGachaUI();
-    if(gachaOn) toast("🎫 ガチャチケット +" + n + "枚！（合計 " + G.tickets + "枚）");
+    toast("🎫 ガチャチケット +" + n + "枚！（合計 " + G.tickets + "枚）");
   }
   function renderGachaUI(){
     const t = G.tickets, own = ownedCount();
@@ -2785,13 +2880,11 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const go = document.getElementById("gOwn"); if(go) go.textContent = own;
     const gt = document.getElementById("gTotal"); if(gt) gt.textContent = CARDS.length;
     const d = document.getElementById("gDexCount"); if(d) d.textContent = "（" + own + "/" + CARDS.length + "）";
-    const acts = document.getElementById("gachaActions");
-    if(acts) acts.style.display = gachaOn ? "" : "none";
-    const btn = document.getElementById("gachaToggle");
-    if(btn){
-      btn.textContent = gachaOn ? "🎰 ガチャ ON" : "🎰 ガチャ OFF";
-      btn.className = "gacha-toggle" + (gachaOn ? "" : " off");
-    }
+    /* v24: OFF時はガチャ・カード図鑑・敵図鑑だけ隠す（称号・用語辞典は残す） */
+    ["gachaOpen","dexOpen","foeOpen"].forEach(function(id){
+      const el = document.getElementById(id); if(el) el.style.display = gachaOn ? "" : "none";
+    });
+    const note = document.getElementById("gachaOffNote"); if(note) note.hidden = gachaOn;
     renderDex();
   }
   function stars(r){ return "★".repeat(r); }
@@ -2863,7 +2956,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   function closeCardDetail(){ const m = document.getElementById("cardModal"); if(m) m.hidden = true; }
   let gPulling = false;
   function openGacha(){
-    if(!gachaOn){ toast("ガチャはOFFだよ"); return; }
+    if(!gachaOn){ toast("※バトル＆ガチャOFF中はガチャを使えないよ（チケットもたまらないよ）"); return; }
     document.getElementById("gachaModal").hidden = false;
     /* v22: ホーム画面追加ボーナスの案内は未受取のときだけ */
     const pwaHint = document.getElementById("gPwaHint");
@@ -3021,6 +3114,10 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   }
   function sfxWrong(){
     tone(180, 0.18, "sawtooth", 0.055, 0, 110);
+  }
+  function sfxDefeat(){
+    [392, 330, 262, 196].forEach(function(f,i){ tone(f, 0.22, "sawtooth", 0.06, i * 0.16, f * 0.8); });
+    noiseBoom();
   }
   function sfxKO(){
     [523,659,784,1047].forEach(function(f,i){ tone(f, 0.16, "triangle", 0.06, i * 0.09); });
@@ -3254,11 +3351,6 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     if(soundOn) sfxHit();
   };
   renderSoundUI();
-  document.getElementById("gachaToggle").onclick = function(){
-    gachaOn = !gachaOn; saveGachaOn(); renderGachaUI();
-    if(!gachaOn) closeGacha();
-    toast(gachaOn ? "🎰 ガチャ ON" : "ガチャ OFF（シンプル学習）");
-  };
   document.getElementById("gachaOpen").onclick = openGacha;
   document.getElementById("dexOpen").onclick = openGacha;
   document.getElementById("gachaClose").onclick = closeGacha;
@@ -3273,17 +3365,24 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
   const btl = document.getElementById("battleToggle");
   function renderBattleUI(){
     if(!btl) return;
-    btl.textContent = battleOn ? "⚔️ バトル ON" : "⚔️ バトル OFF";
+    btl.textContent = battleOn ? "⚔️ バトル＆ガチャ ON" : "⚔️ バトル＆ガチャ OFF";
     btl.className = "battle-toggle" + (battleOn ? "" : " off");
     btl.setAttribute("aria-pressed", battleOn ? "true" : "false");
   }
   if(btl) btl.onclick = function(){
     battleOn = !battleOn;
-    try { localStorage.setItem("mq_battle_on", battleOn ? "1" : "0"); } catch(e){}
-    renderBattleUI();
-    toast(battleOn ? "⚔️ バトル ON（RPGモード）" : "📖 バトル OFF（シンプルクイズ）");
+    /* v24: バトルとガチャは1つのトグルで連動 */
+    gachaOn = battleOn; saveGachaOn();
+    renderBattleUI(); renderGachaUI();
+    if(!gachaOn) closeGacha();
+    toast(battleOn ? "⚔️ バトル＆ガチャ ON（RPGモード）" : "📖 バトル＆ガチャ OFF（シンプル学習・チケットもたまらないよ）");
     const bar = document.querySelector(".battle"); if(bar) bar.hidden = !battleOn;
     const ib = document.getElementById("itembar"); if(ib) ib.hidden = !battleOn;
+    const pb = document.getElementById("playerHpBar"); if(pb) pb.hidden = !battleOn;
+    /* ステージ一覧の敵情報は表示切替が必要なので描き直す */
+    if(tMode === "stage" && !document.body.classList.contains("stageplay")){
+      if(curLevelSid) openLevelList(curLevelSid); else openStageList();
+    }
   };
   renderBattleUI();
   /* ---------- v22: 🔓 全開放トグル ---------- */
