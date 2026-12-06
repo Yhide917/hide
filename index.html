@@ -3536,17 +3536,16 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   /* v34: 成形条件を触る前の初歩ミスチェック（共通） */
   const HBASIC = [
     "ホッパーが<ruby>空<rt>から</rt></ruby>（<ruby>原料<rt>げんりょう</rt></ruby>切れ）・シャッター<ruby>閉<rt>し</rt></ruby>",
-    "<ruby>冷却水<rt>れいきゃくすい</rt></ruby>のバルブ<ruby>閉<rt>し</rt></ruby>・チラー／<ruby>温調機<rt>おんちょうき</rt></ruby>の<ruby>電源<rt>でんげん</rt></ruby>OFF・<ruby>流量<rt>りゅうりょう</rt></ruby>ゼロ",
-    "<ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>電源<rt>でんげん</rt></ruby>OFF・ホース<ruby>外<rt>はず</rt></ruby>れ・<ruby>設定温度<rt>せっていおんど</rt></ruby>0",
-    "エア<ruby>元栓<rt>もとせん</rt></ruby><ruby>閉<rt>し</rt></ruby>・チャック<ruby>爪<rt>つめ</rt></ruby>の<ruby>緩<rt>ゆる</rt></ruby>み・<ruby>吸盤<rt>きゅうばん</rt></ruby><ruby>外<rt>はず</rt></ruby>れ",
-    "<ruby>安全扉<rt>あんぜんとびら</rt></ruby>が<ruby>開<rt>あ</rt></ruby>いたまま・インターロック<ruby>作動<rt>さどう</rt></ruby>",
+    "<ruby>冷却水<rt>れいきゃくすい</rt></ruby>のバルブ<ruby>閉<rt>し</rt></ruby>",
+    "<ruby>温調機<rt>おんちょうき</rt></ruby>・チラー・<ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>電源<rt>でんげん</rt></ruby>OFF（<ruby>流量<rt>りゅうりょう</rt></ruby>ゼロ・<ruby>設定温度<rt>せっていおんど</rt></ruby>0）",
+    "チャック<ruby>爪<rt>つめ</rt></ruby>・<ruby>吸着<rt>きゅうちゃく</rt></ruby>パッドの<ruby>緩<rt>ゆる</rt></ruby>み・<ruby>外<rt>はず</rt></ruby>れ",
     "<ruby>別製品<rt>べつせいひん</rt></ruby>の<ruby>条件<rt>じょうけん</rt></ruby>・<ruby>仮条件<rt>かりじょうけん</rt></ruby>のまま動いていないか",
+    "<ruby>安全扉<rt>あんぜんとびら</rt></ruby>が<ruby>開<rt>あ</rt></ruby>いたまま・インターロック<ruby>作動<rt>さどう</rt></ruby>",
     "<ruby>金型<rt>かながた</rt></ruby>のセット・<ruby>型厚<rt>かたあつ</rt></ruby>・<ruby>取付<rt>とりつ</rt></ruby>けボルトの<ruby>緩<rt>ゆる</rt></ruby>み",
     "ノズルの<ruby>接触不良<rt>せっしょくふりょう</rt></ruby>・タッチしすぎ",
-    "ブレーカー<ruby>落<rt>お</rt></ruby>ち・<ruby>欠相<rt>けっそう</rt></ruby>・<ruby>電源<rt>でんげん</rt></ruby>OFF",
     "サーモカップル<ruby>外<rt>はず</rt></ruby>れ（<ruby>表示<rt>ひょうじ</rt></ruby>だけ<ruby>低<rt>ひく</rt></ruby>い）",
     "<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>袋<rt>ふくろ</rt></ruby><ruby>違<rt>ちが</rt></ruby>い・グレード<ruby>違<rt>ちが</rt></ruby>い・<ruby>粉砕材<rt>ふんさいざい</rt></ruby>の<ruby>混入<rt>こんにゅう</rt></ruby>",
-    "エアブロー・バルブが<ruby>開<rt>あ</rt></ruby>きっぱなし"
+    "ブレーカー<ruby>落<rt>お</rt></ruby>ち・<ruby>欠相<rt>けっそう</rt></ruby>"
   ];
   function helpCardHTML(h){
     function li(list){ return list.map(function(t){ return '<li>' + t + '</li>'; }).join(""); }
