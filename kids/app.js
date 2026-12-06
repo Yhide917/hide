@@ -1975,6 +1975,7 @@
       if (el) el.classList.toggle('show', n === name);
     });
     if (name !== 'quiz' && name !== 'mm') Speech.stop();
+    if (name !== 'chase') chaseStopMove();
     window.scrollTo(0, 0);
     if (name === 'home') {
       renderHomeMascots();
@@ -2354,6 +2355,9 @@
     if (run && run.mode === 'battle') {
       $('throwHead').innerHTML += '<br><span class="ball-tag">⚔️ バトルに かったから つかまえやすい！</span>';
     }
+    if (run && run.mode === 'hide') {
+      $('throwHead').innerHTML += '<br><span class="ball-tag">🏃 かくれんぼで みつけた ポケモンだよ！</span>';
+    }
     $('getRare').innerHTML = rarityBadge(mon);
     $('getBadge').className = 'get-badge';
     $('throwBtn').hidden = false;
@@ -2430,7 +2434,8 @@
       $('throwHead').innerHTML = '💨 あーっ！ ' + dispName(mon) + ' に にげられちゃった…！<br>つぎは きっと ゲットできるよ！';
     }
 
-    if (!(run && run.mode === 'battle')) {
+    /* くさむら・かくれんぼは ボールゲージを つかわない（バトルも そのまま） */
+    if (!(run && (run.mode === 'battle' || run.mode === 'hide'))) {
       balls = 0;
       saveBalls();
       renderGauge();
@@ -2524,6 +2529,7 @@
   var hideTimers = [];
   var hideToken = 0;
   var chaseState = null;
+  var chaseTimer = null;   /* つかまえろ！の あいだ、ポケモンを うごかしつづける タイマー */
 
   function hideClearTimers() {
     hideTimers.forEach(function (t) { clearTimeout(t); });
@@ -2700,33 +2706,58 @@
     hideTimer(function () { startChase(mon); }, 1250);
   }
 
-  /* ---- 🏃 つかまえろ！ ---- */
+  /* ---- 🏃 つかまえろ！ ----
+     ・5かい タッチする あいだも、ポケモンは 1.3びょうごとに たいきゃく（なめらかな CSS トランジション）
+     ・5かい タッチできたら、くさむら ルートと おなじ モンスターボールで つかまえる */
+  var CHASE_STEP_MS = 1300;      /* つぎの ばしょへ うつる まで（5さいが おいかけやすい はやさ） */
+  var CHASE_TAP_MOVE_MS = 700;   /* タッチの とき、まえの いどうから これだけ たっていたら また にげる */
+  var CHASE_MISS_MAX = 3;        /* からぶり 3かいで にげられちゃう */
   var CHASE_POS = [
     { x: 50, y: 22 }, { x: 24, y: 28 }, { x: 76, y: 26 }, { x: 34, y: 46 },
     { x: 68, y: 48 }, { x: 22, y: 64 }, { x: 50, y: 62 }, { x: 78, y: 66 },
     { x: 32, y: 82 }, { x: 66, y: 84 }, { x: 50, y: 40 }
   ];
 
+  function chaseStopMove() {
+    if (chaseTimer !== null) {
+      clearInterval(chaseTimer);
+      chaseTimer = null;
+    }
+  }
+
+  function chaseStartMove() {
+    chaseStopMove();
+    if (!chaseState || chaseState.done) return;
+    chaseTimer = setInterval(function () {
+      if (!chaseState || chaseState.done) { chaseStopMove(); return; }
+      if (document.hidden) return;   /* アプリを はなれている あいだは うごかさない */
+      chaseMove();
+    }, CHASE_STEP_MS);
+  }
+
   function startChase(mon) {
     hideToken++;
     hideClearTimers();
-    chaseState = { mon: mon, left: 5, lock: 0, done: false, pos: -1 };
+    chaseStopMove();
+    chaseState = { mon: mon, left: 5, miss: 0, lock: 0, missLock: 0, lastMove: 0, done: false, pos: -1 };
     var el = $('chaseMon');
     el.innerHTML = pokeImg(mon.id, 'chase-img', true);
     el.className = 'chase-mon';
     el.setAttribute('aria-label', mon.kana + 'を タッチ');
     el.style.left = '50%';
     el.style.top = '50%';
-    $('chaseGet').classList.remove('show');
-    $('chaseGet').setAttribute('aria-hidden', 'true');
-    $('chaseMsg').textContent = '「' + mon.kana + '」を タッチ！ 5かいで ゲットだよ';
+    $('chaseAway').classList.remove('show');
+    $('chaseAway').setAttribute('aria-hidden', 'true');
+    $('chaseArea').classList.remove('miss');
+    $('chaseMsg').textContent = '「' + mon.kana + '」を タッチ！ 5かいで つかまえられるよ';
     $('chaseDots').innerHTML = hideDotsHtml();
     $('chaseCount').textContent = ((run ? run.i : 0) + 1) + ' / ' + HIDE_TOTAL;
     renderChaseHud();
     showScreen('chase');
     preloadPoke(mon.id);
     Sound.encounter();
-    hideTimer(function () { chaseMove(); }, 420);
+    hideTimer(function () { chaseMove(); }, 450);
+    chaseStartMove();
   }
 
   function renderChaseHud() {
@@ -2735,6 +2766,15 @@
     var s = '';
     for (var i = 0; i < 5; i++) s += '<span class="st' + (i < (5 - left) ? ' on' : '') + '">⭐</span>';
     $('chaseStars').innerHTML = s;
+    /* ミスの のこり（3かい からぶりすると にげられる） */
+    if ($('chaseMiss')) {
+      var mleft = CHASE_MISS_MAX - (chaseState ? Math.min(CHASE_MISS_MAX, chaseState.miss) : 0);
+      var h = '';
+      for (var j = 0; j < CHASE_MISS_MAX; j++) {
+        h += '<span class="hm' + (j < mleft ? ' on' : ' off') + '">' + (j < mleft ? '💗' : '🤍') + '</span>';
+      }
+      $('chaseMiss').innerHTML = h + '<b>ミス あと ' + mleft + 'かい</b>';
+    }
   }
 
   function chaseMove() {
@@ -2744,6 +2784,7 @@
     var guard = 0;
     while (CHASE_POS.indexOf(p) === chaseState.pos && guard++ < 8) p = CHASE_POS[rand(CHASE_POS.length)];
     chaseState.pos = CHASE_POS.indexOf(p);
+    chaseState.lastMove = Date.now();
     el.style.left = p.x + '%';
     el.style.top = p.y + '%';
   }
@@ -2764,34 +2805,65 @@
     $('chaseMsg').textContent = (chaseState.left === 1)
       ? 'あと 1かい！ さいごの ひとつ！'
       : 'あと ' + chaseState.left + 'かい！ ぴょんぴょん にげるよ';
-    chaseMove();
+    /* タッチすると びっくりして にげる。ただし れんだで すると あちこち とびすぎるので、
+       まえの いどうから すこし たって いるときだけ（ふだんは 1.3びょうの タイマーが うごかす） */
+    if (now - chaseState.lastMove > CHASE_TAP_MOVE_MS) chaseMove();
   }
 
-  function chaseCatch() {
+  /* ポケモン いがい（あそびばの あいている ところ）を タッチしたら からぶり */
+  function tapChaseArea(e) {
+    if (!chaseState || chaseState.done) return;
+    var t = e.target;
+    while (t && t !== $('chaseArea')) {
+      if (t.id === 'chaseMon') return;   /* ポケモンは tapChase が うけもつ */
+      t = t.parentNode;
+    }
+    chaseMiss();
+  }
+
+  function chaseMiss() {
+    if (!chaseState || chaseState.done) return;
+    var now = Date.now();
+    if (now - chaseState.missLock < 300) return;
+    /* いどうが はじまった ちょっと あいだ（220ms）は、おいかけて タッチした だけ かもしれないので
+       からぶりに しない（それ いがいの よはく タッチは ミス） */
+    if (now - chaseState.lastMove < 220) return;
+    chaseState.missLock = now;
+    chaseState.miss++;
+    var area = $('chaseArea');
+    area.classList.remove('miss');
+    void area.offsetWidth;
+    area.classList.add('miss');
+    Sound.nope();
+    renderChaseHud();
+    var mleft = CHASE_MISS_MAX - chaseState.miss;
+    if (mleft <= 0) { chaseEscape(); return; }
+    $('chaseMsg').textContent = 'からぶり！ あと ' + mleft + 'かい ミスすると にげられちゃうよ';
+  }
+
+  /* 3かい からぶり → にげられちゃった の えんしゅつ → つぎの ポケモンへ */
+  function chaseEscape() {
+    if (!chaseState || chaseState.done) return;
     chaseState.done = true;
+    chaseStopMove();
     var mon = chaseState.mon;
-    $('chaseMon').classList.add('caught');
-    Sound.get();
-    confetti();
-    var isNew = registerMon(mon);
-    $('chaseMsg').textContent = 'やったー！ ゲット したよ！';
-    $('cgBadge').textContent = isNew ? 'ゲット！ ずかんに とうろく！' : 'ゲット！ また あえたね！';
-    $('cgMon').innerHTML = pokeImg(mon.id, 'cg-img', true);
-    $('cgName').innerHTML = nameHtml(mon);
-    $('cgTypes').innerHTML = typeChips(mon.types);
-    $('cgComment').textContent = mon.comment;
-    $('cgDex').textContent = 'ずかん ' + gotCount() + ' / ' + POKEMON.length + ' ひき';
-    $('cgNext').textContent = (run && run.i >= HIDE_TOTAL - 1) ? 'けっかを みる →' : 'つぎの ポケモン →';
+    var el = $('chaseMon');
+    el.classList.add('escaped');
+    Sound.escape();
+    $('chaseMsg').textContent = mon.kana + 'に にげられちゃった…！';
+    renderChaseHud();
     hideTimer(function () {
-      $('chaseGet').classList.add('show');
-      $('chaseGet').setAttribute('aria-hidden', 'false');
-    }, 620);
+      $('caMon').innerHTML = pokeImg(mon.id, 'cg-img', true);
+      $('caName').innerHTML = nameHtml(mon);
+      $('chaseAway').classList.add('show');
+      $('chaseAway').setAttribute('aria-hidden', 'false');
+    }, 780);
   }
 
-  function closeChaseAndNext() {
+  function closeChaseAway() {
     hideClearTimers();
-    $('chaseGet').classList.remove('show');
-    $('chaseGet').setAttribute('aria-hidden', 'true');
+    $('chaseAway').classList.remove('show');
+    $('chaseAway').setAttribute('aria-hidden', 'true');
     var el = $('chaseMon');
     el.className = 'chase-mon';
     el.innerHTML = '';
@@ -2799,11 +2871,34 @@
     advance();
   }
 
+  function chaseCatch() {
+    if (!chaseState) return;
+    chaseState.done = true;
+    chaseStopMove();
+    var mon = chaseState.mon;
+    var el = $('chaseMon');
+    el.classList.add('caught');
+    Sound.correct();
+    $('chaseMsg').textContent = 'タッチ できた！ ボールを なげて ゲットしよう！';
+    renderChaseHud();
+    /* くさむら ルートと おなじ モンスターボールの 画面へ（なげる → ゲット → つぎの ポケモン） */
+    hideTimer(function () {
+      el.className = 'chase-mon';
+      el.innerHTML = '';
+      chosenMon = mon;
+      throwPhase = 'idle';
+      openThrow(mon);
+    }, 560);
+  }
+
   function finishHide() {
     hideToken++;
     hideClearTimers();
+    chaseStopMove();
     var caught = (run && run.caught) ? run.caught.slice() : [];
-    $('hcLine').textContent = caught.length + 'ひき ぜんぶ ゲット！ とっても じょうずだね！';
+    $('hcLine').textContent = (caught.length >= HIDE_TOTAL)
+      ? caught.length + 'ひき ぜんぶ ゲット！ とっても じょうずだね！'
+      : caught.length + 'ひき ゲット できたよ！ がんばったね！';
     $('hcMons').innerHTML = caught.map(function (id) {
       var m = byId(id);
       return m ? '<div class="m">' + pokeImg(id, 'hc-poke', true) + '<span>' + m.kana + '</span></div>' : '';
@@ -2817,11 +2912,23 @@
   function quitHide() {
     hideToken++;
     hideClearTimers();
+    chaseStopMove();
     hideState = null;
     chaseState = null;
     run = null;
-    $('chaseGet').classList.remove('show');
-    $('chaseGet').setAttribute('aria-hidden', 'true');
+    var el = $('chaseMon');
+    if (el) { el.className = 'chase-mon'; el.innerHTML = ''; }
+    var away = $('chaseAway');
+    if (away) {
+      away.classList.remove('show');
+      away.setAttribute('aria-hidden', 'true');
+    }
+    clearCatchTimers();
+    var overlay = $('catchOverlay');
+    if (overlay) {
+      overlay.classList.remove('show', 'rare', 'carded');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
     showScreen('home');
   }
 
@@ -3735,10 +3842,8 @@
     Speech.say(speakable(h));
   });
   nav('chaseMon', tapChase);
-  nav('cgNext', closeChaseAndNext);
-  nav('cgSpeak', function () {
-    if (chaseState) Speech.say(chaseState.mon.kana + '。' + chaseState.mon.comment);
-  });
+  nav('caNext', closeChaseAway);
+  if ($('chaseArea')) $('chaseArea').addEventListener('click', tapChaseArea);
   nav('hcNext', startHide);
   nav('hcEnd', function () { run = null; showScreen('home'); });
   nav('addBtn', function () { showScreen('adddiff'); });
@@ -4009,6 +4114,11 @@
       hideCoverSvg: hideCoverSvg,
       chaseState: function () { return chaseState; },
       tapChase: tapChase,
+      chaseMove: chaseMove,
+      chaseMiss: chaseMiss,
+      chaseEscape: chaseEscape,
+      closeChaseAway: closeChaseAway,
+      chaseTimerOn: function () { return chaseTimer !== null; },
       startChase: startChase,
       showScreen: showScreen,
       currentScreen: function () {

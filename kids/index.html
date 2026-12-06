@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -213,21 +213,19 @@
         <h2 class="chase-title">🏃 つかまえろ！</h2>
         <div class="chase-left" id="chaseLeft">あと 5かい！</div>
         <div class="chase-stars" id="chaseStars"></div>
+        <div class="chase-miss" id="chaseMiss" aria-live="polite"></div>
       </div>
       <div class="chase-area" id="chaseArea">
         <button class="chase-mon" id="chaseMon" type="button" aria-label="ポケモンを タッチ"></button>
       </div>
       <p class="chase-msg" id="chaseMsg" aria-live="polite">ポケモンを タッチしてね！</p>
-      <div class="chase-get" id="chaseGet" aria-hidden="true">
+      <div class="chase-get" id="chaseAway" aria-hidden="true">
         <div class="cg-card">
-          <div class="cg-badge" id="cgBadge">ゲット！</div>
-          <div class="cg-mon" id="cgMon"></div>
-          <h3 id="cgName"></h3>
-          <div class="cg-types" id="cgTypes"></div>
-          <p class="cg-comment" id="cgComment"></p>
-          <div class="cg-dex" id="cgDex"></div>
-          <button class="speak-btn" id="cgSpeak" type="button">🗣️ よむ</button>
-          <button class="next-btn" id="cgNext" type="button">つぎへ →</button>
+          <div class="cg-badge away">にげられた…</div>
+          <div class="cg-mon" id="caMon"></div>
+          <h3 id="caName"></h3>
+          <p class="cg-comment">つぎの ポケモンを さがそう！</p>
+          <button class="next-btn" id="caNext" type="button">つぎへ →</button>
         </div>
       </div>
     </section>
@@ -621,6 +619,6 @@
   </div>
 </div>
 
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
