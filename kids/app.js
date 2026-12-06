@@ -2346,6 +2346,7 @@
     $('btMeHand').textContent = '';
     $('btField').classList.remove('shake', 'shake-hard');
     $('btHint').hidden = true;
+    $('btThink').hidden = true;
     $('btFly').className = 'bt-fly';
     $('btDmg').className = 'bt-dmg';
     $('btBanner').className = 'bt-banner';
@@ -2551,6 +2552,7 @@
     $('btActions').classList.remove('locked');
     $('btHands').classList.remove('show', 'pong');
     $('btHint').hidden = true;
+    $('btThink').hidden = true;
     if (!battle.toGrass) {
       btSay('つぎは なにを だす？ ✊ ✌️ ✋', 'つぎは なにを だす？');
       maybeBattleHint();
@@ -2571,6 +2573,11 @@
     $('btHint').innerHTML = '💡 ピンチヒント！ <b>' + battle.foe.kana + '</b>は つぎ 『' +
       h.emoji + ' ' + h.name + '』を だしそうだよ！';
     $('btHint').hidden = false;
+    $('btThinkHand').textContent = h.emoji;
+    $('btThink').hidden = false;
+    $('btThink').classList.remove('go');
+    try { void $('btThink').offsetWidth; } catch (e) {}
+    $('btThink').classList.add('go');
     battle.speech = 'ピンチヒント。' + battle.foe.kana + 'は つぎ ' + h.kana + 'を だしそうだよ。';
     Sound.btHint();
     Speech.say(speakable(battle.speech));
@@ -2611,6 +2618,7 @@
     $('btActions').hidden = true;
     $('btActions').classList.remove('locked');
     $('btOver').hidden = false;
+    $('btThink').hidden = true;
     $('btCatchFoe').hidden = false;
     $('btCatchFoe').textContent = '⚾ たおした ' + battle.foe.kana + ' を つかまえる！';
     $('btNext').hidden = false;
@@ -2661,6 +2669,7 @@
     $('btActions').hidden = true;
     $('btActions').classList.remove('locked');
     $('btOver').hidden = false;
+    $('btThink').hidden = true;
     $('btNext').hidden = true;
     $('btRetry').hidden = false;
     $('btChange').hidden = false;
@@ -2682,6 +2691,7 @@
     $('btActions').hidden = false;
     $('btActions').classList.remove('locked');
     $('btHint').hidden = true;
+    $('btThink').hidden = true;
     battle.hint = null;
     battle.hintCool = 0;
     $('btMeWrap').innerHTML = pokeImg(battle.me.id, 'bt-img', true);

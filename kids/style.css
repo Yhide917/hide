@@ -741,6 +741,20 @@ main{flex:1;display:flex;flex-direction:column}
 .bt-hand.foe{transform:scaleX(1)}
 .bt-hand.me{transform:scaleX(-1)}
 
+/* あいての あたまの うえの ふきだし（ピンチヒント） */
+.bt-think{
+  position:absolute;right:5%;top:2%;z-index:5;display:flex;align-items:center;
+  pointer-events:none;filter:drop-shadow(0 3px 4px #00000022);
+}
+.bt-think[hidden]{display:none}
+.bt-think .bub{font-size:34px;line-height:1}
+.bt-think .hand{font-size:42px;line-height:1;margin-left:-7px;margin-top:-10px}
+.bt-think.go{animation:bt-think-float 2.4s ease-in-out infinite}
+@keyframes bt-think-float{
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-9px) rotate(3deg)}
+}
+
 /* タイプアイコンが とぶ／ダメージ／バナー */
 .bt-fly{position:absolute;z-index:6;font-size:40px;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 4px #00000033)}
 .bt-fly.me{left:26%;bottom:30%}
