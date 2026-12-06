@@ -609,6 +609,10 @@ main{flex:1;display:flex;flex-direction:column}
 #screen-battlepick{min-height:0}
 .bp-title{margin:0;font-size:clamp(18px,4.7vw,22px);font-weight:900;color:#4b2f8f;text-shadow:0 2px 0 #ffffffaa}
 .bp-lead{margin:0 0 10px;text-align:center;font-size:15px;line-height:1.55;font-weight:900;color:#4b2f8f;background:#ffffffd9;border-radius:16px;padding:8px 12px;flex:none}
+/* みだし＋🗣️ よむ */
+.bp-lead-wrap{display:flex;align-items:stretch;gap:6px;flex:none;margin:0 0 10px}
+.bp-lead-wrap .bp-lead{flex:1;min-width:0;margin:0;text-align:left;display:flex;align-items:center;justify-content:center}
+.bp-lead-wrap .bp-speak{width:50px;min-height:0;border-radius:16px;font-size:20px}
 .bp-grid{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;
   overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;flex:1;min-height:0;align-content:start;
@@ -727,19 +731,50 @@ main{flex:1;display:flex;flex-direction:column}
 .bt-hpnum.danger{color:#d13b3b}
 .bt-weak{font-size:9.5px;font-weight:900;color:#6b53a8;margin-top:2px;line-height:1.2}
 
-/* じゃんけんの て（まんなか） */
+/* じゃんけんの て（まんなか・上＝あいて／下＝じぶん） */
 .bt-hands{
-  position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) scale(.7);
-  display:flex;gap:22px;z-index:4;opacity:0;pointer-events:none;
-  background:#ffffffe0;border:3px solid #fff;border-radius:22px;padding:6px 16px;
-  box-shadow:0 6px 16px #2b6f9e2e;transition:opacity .16s,transform .16s;
+  position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(.72);
+  display:flex;flex-direction:column;align-items:center;z-index:4;
+  opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;
 }
 .bt-hands.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .bt-hands.pong{animation:bt-pong .34s cubic-bezier(.2,1.6,.4,1)}
 @keyframes bt-pong{0%{transform:translate(-50%,-50%) scale(.9)}55%{transform:translate(-50%,-50%) scale(1.18)}100%{transform:translate(-50%,-50%) scale(1)}}
-.bt-hand{font-size:clamp(30px,8.6vw,40px);line-height:1}
-.bt-hand.foe{transform:scaleX(1)}
-.bt-hand.me{transform:scaleX(-1)}
+.bt-hrow{
+  display:flex;align-items:center;gap:7px;
+  background:#fffffff5;border:3px solid #fff;border-radius:18px;
+  padding:3px 14px 3px 8px;box-shadow:0 5px 14px #2b6f9e33;
+  transition:transform .22s cubic-bezier(.2,1.5,.4,1),box-shadow .22s,opacity .22s,background .22s;
+}
+.bt-hrow .bt-who{
+  font-size:10.5px;font-weight:900;color:#4d7391;background:#e8f3ff;border-radius:999px;
+  padding:2px 8px;white-space:nowrap;line-height:1.3;
+}
+.bt-hrow.me .bt-who{background:#ffeef5;color:#b03a68}
+.bt-hand{font-size:clamp(30px,8.8vw,40px);line-height:1;transition:transform .22s}
+.bt-hname{font-size:13px;font-weight:900;color:#2b3a55;white-space:nowrap;line-height:1.2}
+.bt-vs{
+  margin:-2px 0;position:relative;z-index:1;
+  font-size:clamp(11.5px,3vw,13px);font-weight:900;letter-spacing:.04em;color:#fff;line-height:1.45;
+  background:linear-gradient(180deg,#8f7fe0,#5b46b0);border-radius:999px;padding:0 13px;
+  box-shadow:0 2px 0 #42328a,0 3px 8px #42328a44;white-space:nowrap;
+  transition:background .22s,transform .22s;
+}
+/* かった ほう（ひかる・おおきく） */
+.bt-hrow.win{
+  background:linear-gradient(180deg,#fffbe6,#ffe066);border-color:#ffd633;
+  box-shadow:0 0 0 3px #ffe066aa,0 0 22px #ffc61a99,0 6px 16px #2b6f9e33;
+  transform:scale(1.12);
+}
+.bt-hrow.win .bt-hand{transform:scale(1.12)}
+.bt-hrow.win .bt-hname{color:#7a4b00}
+.bt-hrow.lose{background:#f3f6f9;border-color:#e6edf4;box-shadow:0 4px 10px #2b6f9e22}
+.bt-hrow.lose .bt-hand{filter:grayscale(.8);opacity:.85}
+.bt-hrow.lose .bt-hname{color:#7d8b99}
+.bt-hrow.lose .bt-who{background:#eef2f6;color:#7d8b99}
+.bt-vs.win{background:linear-gradient(180deg,#ffc24b,#ee4b4b);box-shadow:0 2px 0 #a92a2a,0 3px 10px #ee4b4b55;transform:scale(1.1)}
+.bt-vs.lose{background:linear-gradient(180deg,#9fb2c6,#6b8296);box-shadow:0 2px 0 #4a5c6b}
+.bt-vs.tie{background:linear-gradient(180deg,#7fc7a0,#3f9a6b);box-shadow:0 2px 0 #2b7350}
 
 /* あいての あたまの うえの ふきだし（ピンチヒント） */
 .bt-think{
@@ -751,7 +786,11 @@ main{flex:1;display:flex;flex-direction:column}
 .bt-think[hidden]{display:none}
 .bt-think .bub{font-size:30px;line-height:1}
 .bt-think .hand{font-size:40px;line-height:1;margin-top:-6px}
-.bt-think.go{animation:bt-think-float 2.4s ease-in-out infinite}
+.bt-think.go{animation:bt-think-in .45s cubic-bezier(.2,1.4,.4,1) both,bt-think-float 2.4s ease-in-out .5s infinite}
+@keyframes bt-think-in{
+  from{opacity:0;transform:translateY(10px) scale(.7)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
 @keyframes bt-think-float{
   0%,100%{transform:translateY(0) rotate(-3deg)}
   50%{transform:translateY(-9px) rotate(3deg)}
@@ -775,7 +814,7 @@ main{flex:1;display:flex;flex-direction:column}
 }
 
 .bt-dmg{
-  position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
+  position:absolute;left:50%;top:29%;transform:translate(-50%,-50%);
   z-index:7;font-size:44px;font-weight:900;color:#fff;letter-spacing:.02em;
   text-shadow:0 4px 0 #c0392b,0 7px 14px #7a101055;opacity:0;pointer-events:none;white-space:nowrap;
 }
@@ -826,7 +865,24 @@ main{flex:1;display:flex;flex-direction:column}
 .bt-tip.good{background:#fff3c4;color:#8a5a00;box-shadow:0 2px 0 #e8c860}
 .bt-tip.fav{background:#ffe9f2;color:#b03a68;box-shadow:0 2px 0 #e7a8c4}
 
-/* おおきい じゃんけん ボタン */
+/* おおきい じゃんけん ボタン（とくい バッジは その て の まうえ） */
+.bt-play{display:flex;flex-direction:column;gap:0;flex:none}
+.bt-play[hidden]{display:none}
+.bt-favrow{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  height:22px;align-items:end;
+}
+.bt-fav{
+  justify-self:center;display:inline-flex;align-items:center;gap:2px;
+  opacity:0;visibility:hidden;
+  background:linear-gradient(180deg,#fff0f6,#ffd0e2);color:#c02a63;
+  font-size:clamp(10.5px,2.9vw,12.5px);font-weight:900;line-height:1.2;white-space:nowrap;
+  padding:2px 10px;border-radius:999px;border:2px solid #fff;
+  box-shadow:0 2px 0 #e26a97,0 3px 8px #ff8fb855;
+  transition:opacity .18s;
+}
+.bt-fav.on{opacity:1;visibility:visible;animation:bt-fav-pop .32s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bt-fav-pop{0%{opacity:0;transform:translateY(4px) scale(.8)}100%{opacity:1;transform:none}}
 .bt-actions{display:flex;gap:8px;flex:none;margin-top:2px}
 .bt-actions[hidden]{display:none}
 .bt-btn{
@@ -846,12 +902,6 @@ main{flex:1;display:flex;flex-direction:column}
 .bt-btn.paper{background:linear-gradient(180deg,#ffeef6,#ffc9e2);box-shadow:0 7px 0 #d1709f}
 .bt-btn.paper .bt-lbl{color:#8f2b5c}
 .bt-btn.paper:active{box-shadow:0 2px 0 #d1709f}
-.bt-btn .bt-mark{
-  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
-  background:#ff5d8f;color:#fff;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:999px;
-  box-shadow:0 2px 0 #c93a68;white-space:nowrap;display:none;
-}
-.bt-btn.has-fav .bt-mark{display:block}
 .bt-btn.has-fav::after{content:"";position:absolute;inset:-7px;border:3px dashed #ff8fb8;border-radius:28px;pointer-events:none}
 .bt-actions.locked .bt-btn{pointer-events:none;opacity:.55}
 .bt-actions.locked .bt-btn:active{transform:none}
@@ -859,6 +909,12 @@ main{flex:1;display:flex;flex-direction:column}
 /* けっか・リトライ */
 .bt-over{display:flex;flex-direction:column;gap:8px;flex:none}
 .bt-over[hidden]{display:none}
+/* ボタン＋🗣️ の ならび（ボタンの よこの よみあげ） */
+.bt-row{display:flex;align-items:stretch;gap:6px}
+.bt-row[hidden]{display:none}
+.bt-row > .bt-catch,.bt-row > .bt-next,.bt-row > .bt-sub{flex:1;min-width:0}
+.bt-row .speak-mini{width:50px;min-height:0;border-radius:18px;font-size:20px}
+.bt-row > .bt-sub ~ .speak-mini{box-shadow:0 3px 0 #e0a400}
 .bt-catch{
   width:100%;padding:15px 18px;border-radius:20px;text-align:center;
   background:linear-gradient(180deg,#ff9f9f,#ee4b4b);color:#fff;font-size:18px;font-weight:900;

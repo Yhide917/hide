@@ -799,6 +799,11 @@
     return t.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
   }
 
+  /* えもじを のぞいて よみあげ ようの 文字に する */
+  function speakClean(s) {
+    return String(s || '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{FE0E}]/gu, '');
+  }
+
   function choiceLabel(c) {
     if (typeof c === 'string') return c;
     return (c && c.t) ? String(c.t) : '';
@@ -2283,6 +2288,7 @@
   function clearBtTimers() {
     btTimers.forEach(function (t) { clearTimeout(t); });
     btTimers = [];
+    cancelHintTimer();
   }
   function btTimer(fn, ms) {
     var token = btToken;
@@ -2290,6 +2296,13 @@
       if (token !== btToken) return;
       fn();
     }, ms));
+  }
+
+  /* バトル けっか の ボタン（ボタン＋🗣️ の 行ごと だす／けす） */
+  function btOverRow(id, rowId, on) {
+    var btn = $(id), row = rowId ? $(rowId) : null;
+    if (btn) btn.hidden = !on;
+    if (row) row.hidden = !on;
   }
 
   function battleStats(m) {
@@ -2339,10 +2352,12 @@
     $('btFoeWrap').innerHTML = pokeImg(foe.id, 'bt-img', true);
     $('btMeWrap').innerHTML = pokeImg(mon.id, 'bt-img', true);
     $('btOver').hidden = true;
-    $('btCatchFoe').hidden = true;
+    btOverRow('btCatchFoe', 'btRowCatch', false);
     $('btActions').hidden = false;
+    $('btPlay').hidden = false;
     $('btActions').classList.remove('locked');
     $('btHands').classList.remove('show', 'pong');
+    btHandsReset();
     $('btFoeHand').textContent = '';
     $('btMeHand').textContent = '';
     $('btField').classList.remove('shake', 'shake-hard');
@@ -2411,6 +2426,9 @@
       if (!b) return;
       b.classList.toggle('has-fav', i === favIdx);
       b.setAttribute('data-hand', String(i));
+      /* ⭐ とくい バッジは その て の まうえ（ボタンと 同じ 3れつ） */
+      var mark = $('btFav' + i);
+      if (mark) mark.classList.toggle('on', i === favIdx);
     });
     var myType = battleType(battle.me);
     var foeType = battleType(battle.foe);
@@ -2421,7 +2439,6 @@
     } else if (mul < 1) {
       tips.push('<span class="bt-tip">' + typeIconHtml(myType) + '→' + typeIconHtml(foeType) + ' いまひとつ…</span>');
     }
-    tips.push('<span class="bt-tip fav">' + HANDS[favIdx].emoji + ' ' + HANDS[favIdx].name + 'が とくい！</span>');
     $('btTips').innerHTML = tips.join('');
   }
 
@@ -2439,10 +2456,38 @@
     battle.speech = speech || '';
   }
 
+  /* じゃんけんの て は 上＝あいて／下＝じぶん。
+     かって いる ほうを ひからせて おおきく する。 */
+  function btHandsReset() {
+    var foeRow = $('btFoeRow'), meRow = $('btMeRow'), vs = $('btVs');
+    if (foeRow) foeRow.classList.remove('win', 'lose');
+    if (meRow) meRow.classList.remove('win', 'lose');
+    if (vs) { vs.className = 'bt-vs'; vs.textContent = 'VS'; }
+  }
+
+  function btHandsResult(who) {
+    var foeRow = $('btFoeRow'), meRow = $('btMeRow'), vs = $('btVs');
+    if (!foeRow || !meRow) return;
+    foeRow.classList.remove('win', 'lose');
+    meRow.classList.remove('win', 'lose');
+    if (who === 'me') {
+      meRow.classList.add('win');
+      foeRow.classList.add('lose');
+      if (vs) { vs.className = 'bt-vs win'; vs.textContent = 'かった！'; }
+    } else if (who === 'foe') {
+      foeRow.classList.add('win');
+      meRow.classList.add('lose');
+      if (vs) { vs.className = 'bt-vs lose'; vs.textContent = 'まけた…'; }
+    } else {
+      if (vs) { vs.className = 'bt-vs tie'; vs.textContent = 'あいこ'; }
+    }
+  }
+
   function battlePlay(handIdx) {
     if (!battle || battle.phase !== 'ready') return;
     if (typeof handIdx !== 'number' || handIdx < 0 || handIdx > 2) return;
     battle.phase = 'busy';
+    cancelHintTimer();
     $('btActions').classList.add('locked');
     var meHand = handIdx;
     var foeHand;
@@ -2452,8 +2497,11 @@
     if (battle.hint !== null) battle.hintCool = 1;
     battle.hint = null;
     battle.lastFoeHand = foeHand;
+    btHandsReset();
     $('btFoeHand').textContent = HANDS[foeHand].emoji;
+    $('btFoeHandName').textContent = HANDS[foeHand].name;
     $('btMeHand').textContent = HANDS[meHand].emoji;
+    $('btMeHandName').textContent = HANDS[meHand].name;
     $('btHands').classList.add('show');
     $('btHands').classList.remove('pong');
     btSay('じゃんけん…', 'じゃんけん');
@@ -2469,12 +2517,15 @@
   function battleTurn(meHand, foeHand) {
     var diff = (meHand - foeHand + 3) % 3; /* 2 = かつ / 0 = あいこ / 1 = まける */
     if (diff === 0) {
+      btHandsResult('tie');
       btSay('あいこ！ もう いっかい！', 'あいこ。もう いっかい。');
       Sound.btTie();
-      btTimer(function () { endBattleTurn(); }, 900);
+      btTimer(function () { endBattleTurn(); }, 1100);
       return;
     }
-    battleAttack(diff === 2 ? 'me' : 'foe', meHand, foeHand);
+    var winner = diff === 2 ? 'me' : 'foe';
+    btHandsResult(winner);
+    battleAttack(winner, meHand, foeHand);
   }
 
   function battleAttack(who, meHand, foeHand) {
@@ -2558,23 +2609,68 @@
     $('btThink').hidden = true;
     if (!battle.toGrass) {
       btSay('つぎは なにを だす？ ✊ ✌️ ✋', 'つぎは なにを だす？');
-      maybeBattleHint();
+      scheduleBattleHint();
     }
   }
 
-  /* 💡 ピンチ（HP はんぶん いか）の とき、たまに あいての てを おしえる */
+  /* 💡 ヒントは すぐには ださず、てを えらばずに 5びょう たったら ふわっと だす。
+     5びょう いないに てを えらんだら キャンセル。 */
+  var HINT_DELAY = 5000;
+  function cancelHintTimer() {
+    if (battle && battle.hintTimer) {
+      clearTimeout(battle.hintTimer);
+      battle.hintTimer = null;
+    }
+  }
+  function scheduleBattleHint() {
+    if (!battle) return;
+    cancelHintTimer();
+    var b = battle;
+    var token = btToken;
+    b.hintTimer = setTimeout(function () {
+      if (battle !== b) return;
+      b.hintTimer = null;
+      if (token !== btToken) return;
+      if (b.phase !== 'ready') return;
+      maybeBattleHint();
+    }, HINT_DELAY);
+  }
+
+  /* 💡 ピンチの とき、あいての てを おしえる。
+     ・HP はんぷん いか → 50% の かくりつで
+     ・あと 1かい まけると HP 0（myHp <= あいての こうげき力）→ かならず（100%） */
+  function battleFoeAtk() {
+    if (!battle) return 0;
+    return BATTLE_ATK[battle.foeRare] || 0;
+  }
+
+  function battleLastStand() {
+    if (!battle || battle.myHp <= 0) return false;
+    return battle.myHp <= battleFoeAtk();
+  }
+
   function maybeBattleHint() {
     if (!battle || battle.hint !== null || battle.phase !== 'ready') return;
-    if (battle.myHp <= 0 || battle.myHp > battle.myMax * 0.5) return;
-    if (battle.hintCool > 0) { battle.hintCool--; return; }
-    if (Math.random() > 0.5) return;
+    if (battle.myHp <= 0) return;
+    var lastStand = battleLastStand();
+    if (!lastStand && battle.myHp > battle.myMax * 0.5) return;
+    /* あと 1かいで まける ときは、ヒントの あいだも くじも とばして ぜったいに だす */
+    if (!lastStand) {
+      if (battle.hintCool > 0) { battle.hintCool--; return; }
+      if (Math.random() > 0.5) return;
+    }
     var fav = favHandIdx(battle.foe);
     var others = [0, 1, 2].filter(function (i) { return i !== fav; });
     var hand = (Math.random() < 0.7) ? fav : others[rand(others.length)];
     battle.hint = hand;
     var h = HANDS[hand];
-    $('btHint').innerHTML = '💡 ピンチヒント！ <b>' + battle.foe.kana + '</b>は つぎ 『' +
-      h.emoji + ' ' + h.name + '』を だしそうだよ！';
+    if (lastStand) {
+      $('btHint').innerHTML = '💡 あと 1かいで ピンチ！ <b>' + battle.foe.kana + '</b>は つぎ 『' +
+        h.emoji + ' ' + h.name + '』を だしそうだよ！';
+    } else {
+      $('btHint').innerHTML = '💡 ピンチヒント！ <b>' + battle.foe.kana + '</b>は つぎ 『' +
+        h.emoji + ' ' + h.name + '』を だしそうだよ！';
+    }
     $('btHint').hidden = false;
     $('btThinkHand').textContent = h.emoji;
     $('btThink').hidden = false;
@@ -2588,9 +2684,10 @@
       if (!battle || battle.thinkUntil !== until) return;
       $('btThink').hidden = true;
     }, 5100);
-    battle.speech = 'ピンチヒント。' + battle.foe.kana + 'は つぎ ' + h.kana + 'を だしそうだよ。';
+    battle.speech = (lastStand ? 'あと 1かいで ピンチ。' : 'ピンチヒント。') +
+      battle.foe.kana + 'は つぎ ' + h.kana + 'を だしそうだよ。';
     Sound.btHint();
-    Speech.say(speakable(battle.speech));
+    /* よみあげは 「🗣️ よむ」を おした ときだけ（じどうで しゃべらない） */
   }
 
   function flyTypeIcon(type, who) {
@@ -2628,14 +2725,15 @@
     $('btHint').hidden = true;
     battle.hint = null;
     $('btActions').hidden = true;
+    $('btPlay').hidden = true;
     $('btActions').classList.remove('locked');
     $('btOver').hidden = false;
     $('btThink').hidden = true;
-    $('btCatchFoe').hidden = false;
+    btOverRow('btCatchFoe', 'btRowCatch', true);
     $('btCatchFoe').textContent = '⚾ たおした ' + battle.foe.kana + ' を つかまえる！';
-    $('btNext').hidden = false;
-    $('btRetry').hidden = true;
-    $('btChange').hidden = true;
+    btOverRow('btNext', 'btRowNext', true);
+    btOverRow('btRetry', 'btRowRetry', false);
+    btOverRow('btChange', 'btRowChange', false);
     $('btHands').classList.remove('show', 'pong');
     btSay('🎉 やったー！ バトルに かったよ！<br><small>どう つかまえる？</small>',
       'やったー。バトルに かったよ。どう つかまえる？');
@@ -2679,13 +2777,14 @@
     $('btHint').hidden = true;
     battle.hint = null;
     $('btActions').hidden = true;
+    $('btPlay').hidden = true;
     $('btActions').classList.remove('locked');
     $('btOver').hidden = false;
     $('btThink').hidden = true;
-    $('btCatchFoe').hidden = true;
-    $('btNext').hidden = true;
-    $('btRetry').hidden = false;
-    $('btChange').hidden = false;
+    btOverRow('btCatchFoe', 'btRowCatch', false);
+    btOverRow('btNext', 'btRowNext', false);
+    btOverRow('btRetry', 'btRowRetry', true);
+    btOverRow('btChange', 'btRowChange', true);
     $('btHands').classList.remove('show', 'pong');
     btSay('😢 まけちゃった… もう いっかい がんばろう！',
       'まけちゃった。もう いっかい がんばろう。');
@@ -2701,9 +2800,11 @@
     battle.phase = 'ready';
     battle.toGrass = false;
     $('btOver').hidden = true;
-    $('btCatchFoe').hidden = true;
+    btOverRow('btCatchFoe', 'btRowCatch', false);
     $('btActions').hidden = false;
+    $('btPlay').hidden = false;
     $('btActions').classList.remove('locked');
+    btHandsReset();
     $('btHint').hidden = true;
     $('btThink').hidden = true;
     battle.hint = null;
@@ -3014,6 +3115,22 @@
   });
   nav('btSpeak', function () {
     if (battle && battle.speech) Speech.say(speakable(battle.speech));
+  });
+  /* ポケモン えらびの みだし を よむ */
+  nav('bpSpeak', function () {
+    Speech.say(speakable('いっしょに たたかう ポケモンは だれにする？'));
+  });
+  /* けっか ボタンの 🗣️（ボタンの ことばを よむ） */
+  nav('btCatchSpeak', function () {
+    if (battle) Speech.say(speakable('たおした ' + battle.foe.kana + ' を つかまえる！'));
+  });
+  nav('btNextSpeak', function () { Speech.say(speakable('くさむらを えらぶ！')); });
+  nav('btRetrySpeak', function () { Speech.say(speakable('もう いっかい！')); });
+  nav('btChangeSpeak', function () { Speech.say(speakable('ポケモンを かえる')); });
+  nav('brSpeak', function () {
+    var head = speakClean($('brTitle').textContent).replace(/[！!。、]+$/, '');
+    var line = speakClean($('brLine').textContent);
+    Speech.say(speakable(head + '。' + line));
   });
   nav('btCatchFoe', battleCatchFoe);
   nav('btNext', battleToGrass);
