@@ -2718,7 +2718,8 @@
     var showMon = got.length ? got[0] : foe;
     $('brTitle').textContent = '🎉 バトルに かったよ！';
     var line = foe.kana + ' に かったよ！';
-    if (got.length) line += ' ' + showMon.kana + ' を つかまえた！';
+    if (got.length && sameAsFoe) line += ' ずかんに とうろく！ ' + gotCount() + ' / ' + POKEMON.length + ' ひき';
+    else if (got.length) line += ' ' + showMon.kana + ' を つかまえた！';
     else line += ' つぎは きっと つかまえられるよ！';
     $('brLine').textContent = line;
     $('brFoe').innerHTML = '<div class="m">' + pokeImg(showMon.id, 'br-poke', true) +
