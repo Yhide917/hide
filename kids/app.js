@@ -2339,6 +2339,7 @@
     $('btFoeWrap').innerHTML = pokeImg(foe.id, 'bt-img', true);
     $('btMeWrap').innerHTML = pokeImg(mon.id, 'bt-img', true);
     $('btOver').hidden = true;
+    $('btCatchFoe').hidden = true;
     $('btActions').hidden = false;
     $('btActions').classList.remove('locked');
     $('btHands').classList.remove('show', 'pong');
@@ -2595,10 +2596,12 @@
   function showBattleDamage(dmg, strong, fav) {
     var el = $('btDmg');
     if (!el) return;
-    el.textContent = (strong ? '💥 ' : (fav ? '⭐ ' : '')) + '-' + dmg;
+    var txt = (strong ? '💥 ' : (fav ? '⭐ ' : '')) + '-' + dmg;
+    el.textContent = txt;
     el.className = 'bt-dmg';
     try { void el.offsetWidth; } catch (e) {}
     el.className = 'bt-dmg go' + (strong ? ' strong' : '');
+    setTimeout(function () { if (el.textContent === txt) el.textContent = ''; }, 1400);
   }
 
   function showBattleBanner(text) {
@@ -2670,6 +2673,7 @@
     $('btActions').classList.remove('locked');
     $('btOver').hidden = false;
     $('btThink').hidden = true;
+    $('btCatchFoe').hidden = true;
     $('btNext').hidden = true;
     $('btRetry').hidden = false;
     $('btChange').hidden = false;
@@ -2688,6 +2692,7 @@
     battle.phase = 'ready';
     battle.toGrass = false;
     $('btOver').hidden = true;
+    $('btCatchFoe').hidden = true;
     $('btActions').hidden = false;
     $('btActions').classList.remove('locked');
     $('btHint').hidden = true;
