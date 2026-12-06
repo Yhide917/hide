@@ -194,6 +194,9 @@ html.light .top h1{color:var(--brand)}
 .score{text-align:center;padding:10px 0 4px}
 .score .big{font-size:40px;font-weight:900;color:var(--brand);line-height:1.1}
 .score p{margin:6px 0 0;color:var(--muted);font-size:13.5px;font-weight:700}
+/* v24: 結果画面の見出しを大きく（「今日の5問はここまで！」など） */
+.score .res-title{margin:10px 0 0;font-size:19px;font-weight:900;color:var(--ink);line-height:1.45;letter-spacing:.01em}
+.score .res-sub{margin:6px 0 0;font-size:14px;font-weight:800;color:var(--muted);line-height:1.7}
 .toast{
   position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
   background:var(--toast-bg);color:var(--toast-ink);padding:12px 18px;border-radius:14px;font-weight:900;font-size:14px;
@@ -1470,7 +1473,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     const n = tState.qs.length, sc = tState.score;
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
-      '<p>今日の5問はここまで！' + (sc === n ? "全問正解🎉" : "間違えた問題はステージで復習できるよ") + '</p></div>' +
+      '<p class="res-title">🎉 今日の5問はここまで！</p>' +
+      '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題はステージで復習できるよ") + '</p></div>' +
       (gachaOn ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '<p class="gacha-off-note">※バトル＆ガチャOFF中はガチャチケットは獲得・利用できません</p>') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
       '<button class="btn ghost" id="again">もう一度見る</button></div>';
@@ -2250,7 +2254,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       /* v24: 敗北画面（クリア・チケット・ドロップなし） */
       view.innerHTML =
         '<div class="card"><div class="score"><div class="big">💀</div>' +
-        '<p>敗北…！敵の攻撃にやられた！</p></div>' +
+        '<p class="res-title">敗北…！敵の攻撃にやられた！</p></div>' +
         '<p style="text-align:center;font-weight:900;color:var(--ng)">' + foe.e + ' ' + foe.n + '　あなた HP 0/' + PLAYER_MAX_HP + '</p>' +
         '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（' + sState.score + ' / ' + sState.qs.length + '問正解・あと' + rest + 'ダメージで撃破だった）</p>' +
         '<button class="btn" id="again-stage">🔄 リベンジする</button>' +
@@ -2283,7 +2287,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       : '<p class="allclear">🎉 全制覇！全36段階クリア！おつかれさま！</p>');
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + (battleOn ? (killed ? "💥" : rest + " HP") : sState.score + "/" + sState.qs.length) + '</div>' +
-      '<p>' + (battleOn ? (sState.forced ? "💥 ロットアウトで強制突破！" : foe.e + ' ' + foe.n + '　' + scoreLine) : scoreLine) + '</p></div>' +
+      '<p class="res-title">' + (battleOn ? (sState.forced ? "💥 ロットアウトで強制突破！" : foe.e + ' ' + foe.n + '　' + scoreLine) : scoreLine) + '</p></div>' +
       (battleOn ? '<p style="text-align:center;font-weight:900;color:' + (killed ? "var(--ok)" : "var(--brand)") + '">' + (killed ? (foe.rare ? "✨ レア乱入ボス撃破！チケット +2！" : "💥 撃破！討伐完了！") : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう") + '</p>' : '') +
       (dropIt ? '<p style="text-align:center;font-size:12.5px;color:var(--gold);font-weight:900">🎒 ' + dropIt.e + '「' + dropIt.n + '」をドロップ！（残り' + itemCount(dropIt.id) + '個）</p>' : '') +
       (!sState.forced && gachaBonus() > 0 ? '<p style="text-align:center;font-size:11.5px;color:var(--muted)">（奥義ボーナス +' + gachaBonus() + '）</p>' : '') +
@@ -2397,7 +2401,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
         ? '<p style="text-align:center;font-weight:900;color:var(--ok);font-size:18px">🎉 合格ライン突破！</p>'
         : '<p style="text-align:center;font-weight:900;color:var(--ng)">あと' + Math.max(0, need - sc) + '問で合格ライン（' + need + '/' + n + '問）' + (allSubOk ? '' : '<br>科目ごとの40%も必要だよ') + '</p>';
     }else{
-      verdict = '<p>クレーン・デリック運転士（クレーン限定）はここまで！' + (sc === n ? "全問正解🎉" : "間違えた問題はもう一周で復習できるよ") + '</p>';
+      verdict = '<p class="res-title">クレーン・デリック運転士（クレーン限定）はここまで！</p>' +
+        '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題はもう一周で復習できるよ") + '</p>';
     }
     view.innerHTML = examModeBar() +
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' + verdict + '</div>' +
