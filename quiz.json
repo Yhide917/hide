@@ -2,7 +2,7 @@
 {
 "id": "m01-01",
 "category": "defect",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 1,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ショート\">ショート</span>。\n<ruby>立<rt>た</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>がりからしばらく<ruby>回<rt>まわ</rt></ruby>していて、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>先端<rt>せんたん</rt></ruby><ruby>側<rt>がわ</rt></ruby>がきれいに<ruby>欠<rt>か</rt></ruby>けて<ruby>回<rt>まわ</rt></ruby>りきらない。\nまず<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>確認<rt>かくにん</rt></ruby>する<ruby>順番<rt>じゅんばん</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -82,7 +82,7 @@
 {
 "id": "m01-05",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 1,
 "q": "<ruby>薄肉<rt>うすにく</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>で<span class=\"term-chip\" data-term=\"ショート\">ショート</span>が<ruby>出<rt>で</rt></ruby>る。<ruby>材料<rt>ざいりょう</rt></ruby>を<span class=\"term-chip\" data-term=\"PP\">PP</span>から<span class=\"term-chip\" data-term=\"PC\">PC</span>に<ruby>変<rt>か</rt></ruby>えたら、<ruby>同<rt>おな</rt></ruby>じ<span class=\"term-chip\" data-term=\"成形条件\"><ruby>条件<rt>じょうけん</rt></ruby></span>では<ruby>末端<rt>まったん</rt></ruby>まで<ruby>回<rt>まわ</rt></ruby>らなくなった。\nまず<ruby>見<rt>み</rt></ruby>るべきところは？",
@@ -162,7 +162,7 @@
 {
 "id": "m02-02",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 2,
 "q": "<span class=\"term-chip\" data-term=\"型締力\"><ruby>型締力<rt>かたしめりょく</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げても<span class=\"term-chip\" data-term=\"バリ\">バリ</span>が<ruby>止<rt>と</rt></ruby>まらない。\n<ruby>次<rt>つぎ</rt></ruby>に<ruby>疑<rt>うたが</rt></ruby>うところは？",
@@ -182,7 +182,7 @@
 {
 "id": "m02-03",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 2,
 "q": "<span class=\"term-chip\" data-term=\"ガスベント\">ガスベント</span>の<ruby>所<rt>ところ</rt></ruby>だけ、ごく<ruby>薄<rt>うす</rt></ruby>く<ruby>広<rt>ひろ</rt></ruby>い<span class=\"term-chip\" data-term=\"バリ\">バリ</span>が<ruby>出<rt>で</rt></ruby>る。\n<ruby>調整<rt>ちょうせい</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -222,7 +222,7 @@
 {
 "id": "m02-05",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 2,
 "q": "<span class=\"term-chip\" data-term=\"PP\">PP</span>から<span class=\"term-chip\" data-term=\"ABS\">ABS</span>に<ruby>材料<rt>ざいりょう</rt></ruby>を<ruby>変<rt>か</rt></ruby>えたら、<ruby>同<rt>おな</rt></ruby>じ<span class=\"term-chip\" data-term=\"型締力\"><ruby>型締力<rt>かたしめりょく</rt></ruby></span>で<span class=\"term-chip\" data-term=\"バリ\">バリ</span>が<ruby>出<rt>で</rt></ruby>やすくなった。\n<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -322,7 +322,7 @@
 {
 "id": "m03-02",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 3,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ランナー取られ\">ランナー<ruby>取<rt>と</rt></ruby>られ</span>。\n<span class=\"term-chip\" data-term=\"スプルー\">スプルー</span>の<ruby>先端<rt>せんたん</rt></ruby>だけが<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>に<ruby>残<rt>のこ</rt></ruby>って、<ruby>毎<rt>まい</rt></ruby><span class=\"term-chip\" data-term=\"ショット\">ショット</span><ruby>取<rt>と</rt></ruby>られる。\n<ruby>対策<rt>たいさく</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -362,7 +362,7 @@
 {
 "id": "m03-04",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 3,
 "q": "<span class=\"term-chip\" data-term=\"ランナー取られ\">ランナー<ruby>取<rt>と</rt></ruby>られ</span>が<ruby>連続<rt>れんぞく</rt></ruby>して<ruby>起<rt>お</rt></ruby>きるとき、\n<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span><ruby>側<rt>がわ</rt></ruby>で<ruby>疑<rt>うたが</rt></ruby>うのは？",
@@ -382,7 +382,7 @@
 {
 "id": "m03-05",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 3,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ランナー取られ\">ランナー<ruby>取<rt>と</rt></ruby>られ</span>。\n<span class=\"term-chip\" data-term=\"PP\">PP</span>から<span class=\"term-chip\" data-term=\"PS\">PS</span>に<ruby>変<rt>か</rt></ruby>えたら、<span class=\"term-chip\" data-term=\"ランナー\">ランナー</span>が<ruby>取<rt>と</rt></ruby>られやすくなった。\n<ruby>見<rt>み</rt></ruby>るべきところは？",
@@ -402,7 +402,7 @@
 {
 "id": "m03-06",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 3,
 "q": "<span class=\"term-chip\" data-term=\"ランナー取られ\">ランナー<ruby>取<rt>と</rt></ruby>られ</span>が<ruby>増<rt>ふ</rt></ruby>えたので、<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span><ruby>径<rt>けい</rt></ruby>を<ruby>広<rt>ひろ</rt></ruby>げた。\n<ruby>次<rt>つぎ</rt></ruby>に<ruby>気<rt>き</rt></ruby>をつけることは？",
@@ -482,7 +482,7 @@
 {
 "id": "m04-03",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 4,
 "q": "<span class=\"term-chip\" data-term=\"ウェルドライン\">ウェルド</span>の<ruby>位置<rt>いち</rt></ruby>を、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>目立<rt>めだ</rt></ruby>たない<ruby>所<rt>ところ</rt></ruby>へ<ruby>移<rt>うつ</rt></ruby>したい。\n<ruby>方法<rt>ほうほう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -502,7 +502,7 @@
 {
 "id": "m04-04",
 "category": "defect",
-"difficulty": "基礎",
+"difficulty": "実戦",
 "pattern": 1,
 "item": 4,
 "q": "<span class=\"term-chip\" data-term=\"ウェルドライン\">ウェルド</span>を<ruby>完全<rt>かんぜん</rt></ruby>に<ruby>消<rt>け</rt></ruby>すのが<ruby>難<rt>むずか</rt></ruby>しいとき、\n<ruby>現場<rt>げんば</rt></ruby>でできる<ruby>現実<rt>げんじつ</rt></ruby><ruby>的<rt>てき</rt></ruby>な<ruby>対応<rt>たいおう</rt></ruby>は？",
@@ -522,7 +522,7 @@
 {
 "id": "m04-05",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 4,
 "q": "<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>の<span class=\"term-chip\" data-term=\"PP\">PP</span>と<span class=\"term-chip\" data-term=\"非晶性\"><ruby>非結晶性<rt>ひけっしょうせい</rt></ruby></span>の<span class=\"term-chip\" data-term=\"ABS\">ABS</span>で、<ruby>同<rt>おな</rt></ruby>じ<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>にしたら<span class=\"term-chip\" data-term=\"ウェルドライン\">ウェルド</span>の<ruby>目立<rt>めだ</rt></ruby>ち<ruby>方<rt>かた</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>った。\n<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -622,7 +622,7 @@
 {
 "id": "m05-02",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 5,
 "q": "<ruby>透明<rt>とうめい</rt></ruby>な<ruby>製品<rt>せいひん</rt></ruby>に、<ruby>白<rt>しろ</rt></ruby>い<ruby>粉<rt>こな</rt></ruby>のような<span class=\"term-chip\" data-term=\"異物\"><ruby>異物<rt>いぶつ</rt></ruby></span>が<ruby>混<rt>ま</rt></ruby>ざる。\n<ruby>疑<rt>うたが</rt></ruby>うところとして<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -642,7 +642,7 @@
 {
 "id": "m05-03",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 5,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"異物\"><ruby>異物<rt>いぶつ</rt></ruby></span>。\n<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<span class=\"term-chip\" data-term=\"キャビティ\">キャビティ</span>に<span class=\"term-chip\" data-term=\"樹脂\"><ruby>樹脂<rt>じゅし</rt></ruby></span>カスが<ruby>付着<rt>ふちゃく</rt></ruby>して、<ruby>製品<rt>せいひん</rt></ruby>に<ruby>跡<rt>あと</rt></ruby>が<ruby>付<rt>つ</rt></ruby>く。\n<ruby>対応<rt>たいおう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -762,7 +762,7 @@
 {
 "id": "m06-02",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "基礎",
 "pattern": 1,
 "item": 6,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"模様\"><ruby>模様<rt>もよう</rt></ruby></span>。\n<ruby>製品<rt>せいひん</rt></ruby>に<ruby>銀色<rt>ぎんいろ</rt></ruby>の<ruby>筋<rt>すじ</rt></ruby>が<ruby>出<rt>で</rt></ruby>る。\n<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>疑<rt>うたが</rt></ruby>うことは？",
@@ -802,7 +802,7 @@
 {
 "id": "m06-04",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 6,
 "q": "<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<ruby>表面<rt>ひょうめん</rt></ruby>を<ruby>磨<rt>みが</rt></ruby>いても<span class=\"term-chip\" data-term=\"模様\"><ruby>模様<rt>もよう</rt></ruby></span>が<ruby>消<rt>き</rt></ruby>えない。\n<ruby>次<rt>つぎ</rt></ruby>に<ruby>見<rt>み</rt></ruby>るべきは？",
@@ -822,7 +822,7 @@
 {
 "id": "m06-05",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 6,
 "q": "<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>を<span class=\"term-chip\" data-term=\"パーツクリーナー\">パーツクリーナー</span>で<ruby>拭<rt>ふ</rt></ruby>いた<ruby>直後<rt>ちょくご</rt></ruby>に<ruby>型<rt>かた</rt></ruby>を<ruby>閉<rt>と</rt></ruby>じて<ruby>打<rt>う</rt></ruby>ったら、<ruby>製品<rt>せいひん</rt></ruby>に<ruby>白<rt>しろ</rt></ruby>い<span class=\"term-chip\" data-term=\"模様\"><ruby>模様<rt>もよう</rt></ruby></span>が<ruby>出<rt>で</rt></ruby>た。\nまず<ruby>疑<rt>うたが</rt></ruby>うことは？",
@@ -882,7 +882,7 @@
 {
 "id": "m06-08",
 "category": "defect",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 6,
 "q": "<span class=\"term-chip\" data-term=\"PP\">PP</span>の<ruby>製品<rt>せいひん</rt></ruby>に<ruby>波紋<rt>はもん</rt></ruby><ruby>状<rt>じょう</rt></ruby>の<span class=\"term-chip\" data-term=\"模様\"><ruby>模様<rt>もよう</rt></ruby></span>が<ruby>出<rt>で</rt></ruby>た。<ruby>材料<rt>ざいりょう</rt></ruby>は<ruby>乾燥<rt>かんそう</rt></ruby>しなくてよいはずなのに<ruby>出<rt>で</rt></ruby>た。\n<ruby>疑<rt>うたが</rt></ruby>うところとして<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -942,7 +942,7 @@
 {
 "id": "m07-02",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 7,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"フクレ\">フクレ</span>。\n<ruby>肉厚<rt>にくあつ</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>空洞<rt>くうどう</rt></ruby>ができ、<ruby>表面<rt>ひょうめん</rt></ruby>は<ruby>盛<rt>も</rt></ruby>り<ruby>上<rt>あ</rt></ruby>がっていない。\nこの<ruby>場合<rt>ばあい</rt></ruby>に<ruby>疑<rt>うたが</rt></ruby>うのは？",
@@ -962,7 +962,7 @@
 {
 "id": "m07-03",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 7,
 "q": "<span class=\"term-chip\" data-term=\"フクレ\">フクレ</span>が<span class=\"term-chip\" data-term=\"ガスベント\">ガスベント</span>の<ruby>近<rt>ちか</rt></ruby>くだけに<ruby>出<rt>で</rt></ruby>る。\n<ruby>対策<rt>たいさく</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1022,7 +1022,7 @@
 {
 "id": "m07-06",
 "category": "defect",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 7,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"フクレ\">フクレ</span>。\n<span class=\"term-chip\" data-term=\"POM\">POM</span>の<ruby>製品<rt>せいひん</rt></ruby>で、<ruby>肉厚<rt>にくあつ</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>空洞<rt>くうどう</rt></ruby>ができた。<ruby>表面<rt>ひょうめん</rt></ruby>は<ruby>盛<rt>も</rt></ruby>り<ruby>上<rt>あ</rt></ruby>がっていない。\n<ruby>疑<rt>うたが</rt></ruby>うところとして<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1082,7 +1082,7 @@
 {
 "id": "m08-02",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 8,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ヒケ\">ヒケ</span>。\nリブの<ruby>裏側<rt>うらがわ</rt></ruby>だけ、ピンポイントでへこむ。\n<ruby>対策<rt>たいさく</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1122,7 +1122,7 @@
 {
 "id": "m08-04",
 "category": "defect",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 8,
 "q": "<span class=\"term-chip\" data-term=\"保圧\"><ruby>保圧<rt>ほあつ</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げても<span class=\"term-chip\" data-term=\"冷却時間\"><ruby>冷却時間<rt>れいきゃくじかん</rt></ruby></span>を<ruby>延<rt>の</rt></ruby>ばしても、<span class=\"term-chip\" data-term=\"ヒケ\">ヒケ</span>が<ruby>残<rt>のこ</rt></ruby>る。\n<ruby>次<rt>つぎ</rt></ruby>に<ruby>検討<rt>けんとう</rt></ruby>するのは？",
@@ -1142,7 +1142,7 @@
 {
 "id": "m08-05",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 8,
 "q": "<span class=\"term-chip\" data-term=\"PP\">PP</span>と<span class=\"term-chip\" data-term=\"ABS\">ABS</span>で<ruby>同<rt>おな</rt></ruby>じ<ruby>肉厚<rt>にくあつ</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ったら、<span class=\"term-chip\" data-term=\"ヒケ\">ヒケ</span>の<ruby>出方<rt>でかた</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>った。\n<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1282,7 +1282,7 @@
 {
 "id": "m09-04",
 "category": "defect",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 9,
 "q": "<ruby>材料<rt>ざいりょう</rt></ruby>を<ruby>変<rt>か</rt></ruby>えたら、<ruby>急<rt>きゅう</rt></ruby>に<span class=\"term-chip\" data-term=\"糸引き\"><ruby>糸<rt>いと</rt></ruby>バリ</span>が<ruby>増<rt>ふ</rt></ruby>えた。\n<ruby>見<rt>み</rt></ruby>るべきところは？",
@@ -1302,7 +1302,7 @@
 {
 "id": "m09-05",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 9,
 "q": "<span class=\"term-chip\" data-term=\"PA\">PA</span>に<ruby>材料<rt>ざいりょう</rt></ruby>を<ruby>変<rt>か</rt></ruby>えたら、<span class=\"term-chip\" data-term=\"ノズル\">ノズル</span>からの<span class=\"term-chip\" data-term=\"糸引き\"><ruby>糸<rt>いと</rt></ruby>バリ</span>が<ruby>増<rt>ふ</rt></ruby>えた。\n<ruby>見<rt>み</rt></ruby>るべきところは？",
@@ -1382,7 +1382,7 @@
 {
 "id": "m10-02",
 "category": "defect",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 10,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"メクレ\">メクレ</span>。\n<ruby>製品<rt>せいひん</rt></ruby>の<ruby>表面<rt>ひょうめん</rt></ruby>が、<ruby>層状<rt>そうじょう</rt></ruby>にべろりと<ruby>剥<rt>は</rt></ruby>がれる。\n<ruby>疑<rt>うたが</rt></ruby>うところとして<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1422,7 +1422,7 @@
 {
 "id": "m10-04",
 "category": "defect",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 10,
 "q": "<span class=\"term-chip\" data-term=\"メクレ\">メクレ</span>が<ruby>同<rt>おな</rt></ruby>じ<ruby>場所<rt>ばしょ</rt></ruby>に<ruby>何<rt>なん</rt></ruby><ruby>度<rt>ど</rt></ruby>も<ruby>出<rt>で</rt></ruby>る。\n<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span><ruby>側<rt>がわ</rt></ruby>で<ruby>見直<rt>みなお</rt></ruby>すべきは？",
@@ -1522,7 +1522,7 @@
 {
 "id": "m11-02",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 11,
 "q": "<ruby>長<rt>なが</rt></ruby>い<ruby>製品<rt>せいひん</rt></ruby>が、らせん<ruby>状<rt>じょう</rt></ruby>に<ruby>曲<rt>ま</rt></ruby>がる<span class=\"term-chip\" data-term=\"変形\"><ruby>変形<rt>へんけい</rt></ruby></span>が<ruby>出<rt>で</rt></ruby>ている。\n<ruby>疑<rt>うたが</rt></ruby>うところとして<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1562,7 +1562,7 @@
 {
 "id": "m11-04",
 "category": "trouble",
-"difficulty": "基礎",
+"difficulty": "実戦",
 "pattern": 1,
 "item": 11,
 "q": "<span class=\"term-chip\" data-term=\"変形\"><ruby>変形<rt>へんけい</rt></ruby></span>なのか、<ruby>寸法<rt>すんぽう</rt></ruby>のばらつきなのか<ruby>分<rt>わ</rt></ruby>からない。\n<ruby>切<rt>き</rt></ruby>り<ruby>分<rt>わ</rt></ruby>けとして<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1622,7 +1622,7 @@
 {
 "id": "m12-02",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 12,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"原料固まり\"><ruby>原料固<rt>げんりょうかた</rt></ruby>まり</span>。\n<ruby>融点<rt>ゆうてん</rt></ruby>の<ruby>高<rt>たか</rt></ruby>い<ruby>材料<rt>ざいりょう</rt></ruby>に<ruby>切<rt>き</rt></ruby>り<ruby>替<rt>か</rt></ruby>えたら、<ruby>粒<rt>つぶ</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>るようになった。\n<ruby>対策<rt>たいさく</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1642,7 +1642,7 @@
 {
 "id": "m12-03",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 12,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"原料固まり\"><ruby>原料固<rt>げんりょうかた</rt></ruby>まり</span>。\n<span class=\"term-chip\" data-term=\"粉砕材\"><ruby>粉砕<rt>ふんさい</rt></ruby><ruby>材<rt>ざい</rt></ruby></span>を<ruby>混<rt>ま</rt></ruby>ぜ<ruby>始<rt>はじ</rt></ruby>めてから、<ruby>粒<rt>つぶ</rt></ruby><ruby>残<rt>のこ</rt></ruby>りが<ruby>増<rt>ふ</rt></ruby>えた。\n<ruby>見<rt>み</rt></ruby>るべきところは？",
@@ -1662,7 +1662,7 @@
 {
 "id": "m12-04",
 "category": "trouble",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 12,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"原料固まり\"><ruby>原料固<rt>げんりょうかた</rt></ruby>まり</span>。\n<ruby>加熱<rt>かねつ</rt></ruby>しても<ruby>溶<rt>と</rt></ruby>けない、<ruby>硬<rt>かた</rt></ruby>いツブが<ruby>製品<rt>せいひん</rt></ruby>に<ruby>混<rt>ま</rt></ruby>ざる。\n<ruby>疑<rt>うたが</rt></ruby>うべきことは？",
@@ -1762,7 +1762,7 @@
 {
 "id": "m13-04",
 "category": "trouble",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 13,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"チャックミス\">チャックミス</span>。\n<ruby>真空<rt>しんくう</rt></ruby><ruby>吸着<rt>きゅうちゃく</rt></ruby>で<ruby>製品<rt>せいひん</rt></ruby>を<ruby>取<rt>と</rt></ruby>っている<ruby>設備<rt>せつび</rt></ruby>で、<ruby>吸着<rt>きゅうちゃく</rt></ruby>ミスが<ruby>増<rt>ふ</rt></ruby>えた。\n<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>確認<rt>かくにん</rt></ruby>することは？",
@@ -1822,7 +1822,7 @@
 {
 "id": "m14-02",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 14,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"カジリ\">カジリ</span>。\n<span class=\"term-chip\" data-term=\"スライド\">スライド</span>の<ruby>表面<rt>ひょうめん</rt></ruby>に、こすれたような<ruby>光<rt>ひか</rt></ruby>る<ruby>筋<rt>すじ</rt></ruby>が<ruby>出<rt>で</rt></ruby>てきた。\n<ruby>初期<rt>しょき</rt></ruby><ruby>対応<rt>たいおう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1862,7 +1862,7 @@
 {
 "id": "m14-04",
 "category": "trouble",
-"difficulty": "基礎",
+"difficulty": "実戦",
 "pattern": 1,
 "item": 14,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"カジリ\">カジリ</span>。\n<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>を<ruby>組<rt>く</rt></ruby>み<ruby>直<rt>なお</rt></ruby>したあとから、<span class=\"term-chip\" data-term=\"スライド\">スライド</span>の<ruby>動<rt>うご</rt></ruby>きが<ruby>悪<rt>わる</rt></ruby>くなった。\n<ruby>確認<rt>かくにん</rt></ruby>する<ruby>順番<rt>じゅんばん</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1882,7 +1882,7 @@
 {
 "id": "m14-05",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 14,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"カジリ\">カジリ</span>。\n<span class=\"term-chip\" data-term=\"スライド\">スライド</span>や<span class=\"term-chip\" data-term=\"エジェクタピン\">エジェクタピン</span>の<ruby>動<rt>うご</rt></ruby>きが<ruby>重<rt>おも</rt></ruby>いので、<span class=\"term-chip\" data-term=\"グリス\">グリス</span>を<ruby>足<rt>た</rt></ruby>そうとしている。\n<ruby>正<rt>ただ</rt></ruby>しい<ruby>進<rt>すす</rt></ruby>め<ruby>方<rt>かた</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -1982,7 +1982,7 @@
 {
 "id": "m15-04",
 "category": "trouble",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 15,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ヤケ\">ヤケ</span>。\n<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<span class=\"term-chip\" data-term=\"ガスベント清掃\">ベント</span>から、<ruby>焦<rt>こ</rt></ruby>げたようなにおいがして<ruby>製品<rt>せいひん</rt></ruby>も<ruby>黒<rt>くろ</rt></ruby>ずむ。\n<ruby>対応<rt>たいおう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2002,7 +2002,7 @@
 {
 "id": "m15-05",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "基礎",
 "pattern": 1,
 "item": 15,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ヤケ\">ヤケ</span>。\n<ruby>生産<rt>せいさん</rt></ruby><ruby>開始<rt>かいし</rt></ruby><ruby>前<rt>まえ</rt></ruby>、<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<span class=\"term-chip\" data-term=\"ガスベント清掃\">ベント</span><ruby>周<rt>まわ</rt></ruby>りに<ruby>茶色<rt>ちゃいろ</rt></ruby>いヤニが<ruby>付<rt>つ</rt></ruby>いている。\nまずどうするか、<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2122,7 +2122,7 @@
 {
 "id": "m16-04",
 "category": "trouble",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 16,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"製品取られ\"><ruby>製品取<rt>せいひんと</rt></ruby>られ</span>。\n<ruby>同<rt>おな</rt></ruby>じ<ruby>製品<rt>せいひん</rt></ruby>が、<ruby>毎回<rt>まいかい</rt></ruby><ruby>同<rt>おな</rt></ruby>じ<ruby>場所<rt>ばしょ</rt></ruby>で<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>に<ruby>残<rt>のこ</rt></ruby>る。\n<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span><ruby>側<rt>がわ</rt></ruby>で<ruby>見直<rt>みなお</rt></ruby>すべきは？",
@@ -2182,7 +2182,7 @@
 {
 "id": "m17-01",
 "category": "trouble",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 17,
 "q": "<span class=\"term-chip\" data-term=\"バルブゲート\">バルブゲート</span>の<ruby>開閉<rt>かいへい</rt></ruby>タイミングを<ruby>変<rt>か</rt></ruby>えて、<ruby>流<rt>なが</rt></ruby>れの<ruby>合流<rt>ごうりゅう</rt></ruby><ruby>位置<rt>いち</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>したい。\nまず<ruby>見<rt>み</rt></ruby>るべきポイントは？",
@@ -2202,7 +2202,7 @@
 {
 "id": "m17-02",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 17,
 "q": "<span class=\"term-chip\" data-term=\"バルブゲート\">バルブゲート</span>の<ruby>跡<rt>あと</rt></ruby>から、<span class=\"term-chip\" data-term=\"樹脂\"><ruby>樹脂<rt>じゅし</rt></ruby></span>が<ruby>糸<rt>いと</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いて<ruby>残<rt>のこ</rt></ruby>る。\n<ruby>調整<rt>ちょうせい</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby><ruby>性<rt>せい</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2242,7 +2242,7 @@
 {
 "id": "m17-04",
 "category": "trouble",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 17,
 "q": "<span class=\"term-chip\" data-term=\"バルブゲート\">バルブゲート</span>で<ruby>多段<rt>ただん</rt></ruby>に<ruby>開閉<rt>かいへい</rt></ruby>させると、\nどんな<ruby>効果<rt>こうか</rt></ruby>が<ruby>期待<rt>きたい</rt></ruby>できる？",
@@ -2302,7 +2302,7 @@
 {
 "id": "m18-02",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 18,
 "q": "<span class=\"term-chip\" data-term=\"ホットランナー\">ホットランナー</span>で<ruby>色<rt>いろ</rt></ruby><ruby>替<rt>が</rt></ruby>えをしたら、いつまでも<ruby>前<rt>まえ</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>が<ruby>混<rt>ま</rt></ruby>ざる。\n<ruby>対応<rt>たいおう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2322,7 +2322,7 @@
 {
 "id": "m18-03",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 18,
 "q": "<span class=\"term-chip\" data-term=\"ホットランナー\">ホットランナー</span>の<ruby>温度<rt>おんど</rt></ruby><ruby>表示<rt>ひょうじ</rt></ruby>が、<ruby>急<rt>きゅう</rt></ruby>に<ruby>低<rt>ひく</rt></ruby>くなった。\n<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>疑<rt>うたが</rt></ruby>うことは？",
@@ -2382,7 +2382,7 @@
 {
 "id": "m19-01",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 19,
 "q": "<ruby>夏場<rt>なつば</rt></ruby>に<span class=\"term-chip\" data-term=\"チラー\">チラー</span>の<ruby>水温<rt>すいおん</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げすぎたら、<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<ruby>表面<rt>ひょうめん</rt></ruby>が<ruby>濡<rt>ぬ</rt></ruby>れて<ruby>結露<rt>けつろ</rt></ruby>した。\n<ruby>調整<rt>ちょうせい</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby><ruby>性<rt>せい</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2442,7 +2442,7 @@
 {
 "id": "m19-04",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 19,
 "q": "<span class=\"term-chip\" data-term=\"チラー\">チラー</span>の<ruby>水<rt>みず</rt></ruby>が<ruby>汚<rt>よご</rt></ruby>れていて、<ruby>配管<rt>はいかん</rt></ruby>や<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<span class=\"term-chip\" data-term=\"水路\"><ruby>水路<rt>すいろ</rt></ruby></span>に<ruby>白<rt>しろ</rt></ruby>いカスが<ruby>付<rt>つ</rt></ruby>く。\n<ruby>対応<rt>たいおう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2482,7 +2482,7 @@
 {
 "id": "m20-01",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "実戦",
 "pattern": 1,
 "item": 20,
 "q": "<span class=\"term-chip\" data-term=\"温調機\"><ruby>温調機<rt>おんちょうき</rt></ruby></span>の<ruby>設定<rt>せってい</rt></ruby><ruby>温度<rt>おんど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げても、<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<ruby>温度<rt>おんど</rt></ruby>がなかなか<ruby>上<rt>あ</rt></ruby>がらない。\nまず<ruby>確認<rt>かくにん</rt></ruby>すべきポイントは？",
@@ -2502,7 +2502,7 @@
 {
 "id": "m20-02",
 "category": "basic",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 20,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"温調機\"><ruby>温調機<rt>おんちょうき</rt></ruby></span>。\n<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>を120℃にしたい。<ruby>水<rt>みず</rt></ruby>と<ruby>油<rt>あぶら</rt></ruby>のどちらを<ruby>使<rt>つか</rt></ruby>うか、<ruby>判断<rt>はんだん</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2542,7 +2542,7 @@
 {
 "id": "m20-04",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "実戦",
 "pattern": 1,
 "item": 20,
 "q": "<span class=\"term-chip\" data-term=\"温調機\"><ruby>温調機<rt>おんちょうき</rt></ruby></span>の<ruby>表示<rt>ひょうじ</rt></ruby><ruby>温度<rt>おんど</rt></ruby>と、<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>に<ruby>付<rt>つ</rt></ruby>けた<ruby>温度<rt>おんど</rt></ruby><ruby>計<rt>けい</rt></ruby>の<ruby>値<rt>ね</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きく<ruby>違<rt>ちが</rt></ruby>う。\n<ruby>疑<rt>うたが</rt></ruby>うところとして<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2602,7 +2602,7 @@
 {
 "id": "m21-02",
 "category": "basic",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 21,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"クレーン\">クレーン</span>。\n2<ruby>本<rt>ほん</rt></ruby>のワイヤで<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>を<ruby>吊<rt>つ</rt></ruby>るとき、<span class=\"term-chip\" data-term=\"吊り角度\"><ruby>吊<rt>つ</rt></ruby>り<ruby>角度<rt>かくど</rt></ruby></span>が<ruby>広<rt>ひろ</rt></ruby>いほど1<ruby>本<rt>ほん</rt></ruby>にかかる<ruby>力<rt>ちから</rt></ruby>はどうなる？\n<ruby>現場<rt>げんば</rt></ruby>での<ruby>判断<rt>はんだん</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2622,7 +2622,7 @@
 {
 "id": "m21-03",
 "category": "basic",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 21,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"クレーン\">クレーン</span>。\n<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>を<ruby>吊<rt>つ</rt></ruby>るとき、<span class=\"term-chip\" data-term=\"アイボルト\">アイボルト</span>と<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>で<ruby>気<rt>き</rt></ruby>をつけることは？",
@@ -2682,7 +2682,7 @@
 {
 "id": "m22-01",
 "category": "basic",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 22,
 "q": "<ruby>長期<rt>ちょうき</rt></ruby><ruby>保管<rt>ほかん</rt></ruby>していた<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>に<span class=\"term-chip\" data-term=\"防錆剤\"><ruby>防<rt>ぼう</rt></ruby><ruby>錆<rt>さび</rt></ruby>ミスト</span>が<ruby>付<rt>つ</rt></ruby>いている。\n<ruby>生産<rt>せいさん</rt></ruby><ruby>前<rt>まえ</rt></ruby>にどうするか、<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2742,7 +2742,7 @@
 {
 "id": "m22-04",
 "category": "basic",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 22,
 "q": "<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<ruby>摺動<rt>しゅうどう</rt></ruby><ruby>部<rt>ぶ</rt></ruby>から<ruby>異<rt>い</rt></ruby><ruby>音<rt>おと</rt></ruby>が<ruby>出<rt>で</rt></ruby>て、<ruby>動<rt>うご</rt></ruby>きが<ruby>重<rt>おも</rt></ruby>い。\nまず<ruby>行<rt>おこな</rt></ruby>うべきメンテナンスは？",
@@ -2802,7 +2802,7 @@
 {
 "id": "m23-01",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 23,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"原料の種類\"><ruby>原料<rt>げんりょう</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby></span>。\n<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>の<ruby>原料<rt>げんりょう</rt></ruby>と<span class=\"term-chip\" data-term=\"非晶性\"><ruby>非結晶性<rt>ひけっしょうせい</rt></ruby></span>の<ruby>原料<rt>げんりょう</rt></ruby>では、<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>を<ruby>変<rt>か</rt></ruby>えたときの<span class=\"term-chip\" data-term=\"収縮\"><ruby>収縮<rt>しゅうしゅく</rt></ruby></span>の<ruby>出方<rt>でかた</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>う。\n<ruby>現場<rt>げんば</rt></ruby>での<ruby>見方<rt>みかた</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2842,7 +2842,7 @@
 {
 "id": "m23-03",
 "category": "basic",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 23,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"原料の種類\"><ruby>原料<rt>げんりょう</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby></span>。\nガラス<span class=\"term-chip\" data-term=\"ガラス繊維\"><ruby>繊維<rt>せんい</rt></ruby></span><ruby>入<rt>い</rt></ruby>りの<ruby>原料<rt>げんりょう</rt></ruby>で、<ruby>流<rt>なが</rt></ruby>れ<ruby>方向<rt>ほうこう</rt></ruby>と<ruby>直角<rt>ちょっかく</rt></ruby><ruby>方向<rt>ほうこう</rt></ruby>の<span class=\"term-chip\" data-term=\"収縮\"><ruby>収縮<rt>しゅうしゅく</rt></ruby></span>が<ruby>大<rt>おお</rt></ruby>きく<ruby>違<rt>ちが</rt></ruby>う。\n<ruby>現場<rt>げんば</rt></ruby>で<ruby>気<rt>き</rt></ruby>をつけることは？",
@@ -2922,7 +2922,7 @@
 {
 "id": "m24-02",
 "category": "basic",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 24,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"原料による対応法\"><ruby>原料<rt>げんりょう</rt></ruby></span>による<ruby>対応<rt>たいおう</rt></ruby><ruby>法<rt>ほう</rt></ruby>。\n<span class=\"term-chip\" data-term=\"POM\">POM</span>の<ruby>製品<rt>せいひん</rt></ruby>で、<ruby>黒<rt>くろ</rt></ruby>い<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby></span>けと<span class=\"term-chip\" data-term=\"ガス\">ガス</span>が<ruby>増<rt>ふ</rt></ruby>えてきた。\n<ruby>対応<rt>たいおう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2942,7 +2942,7 @@
 {
 "id": "m24-03",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 24,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"原料による対応法\"><ruby>原料<rt>げんりょう</rt></ruby></span>による<ruby>対応<rt>たいおう</rt></ruby><ruby>法<rt>ほう</rt></ruby>。\n<span class=\"term-chip\" data-term=\"結晶性\"><ruby>結晶性<rt>けっしょうせい</rt></ruby></span>の<span class=\"term-chip\" data-term=\"PP\">PP</span>と<span class=\"term-chip\" data-term=\"非晶性\"><ruby>非結晶性<rt>ひけっしょうせい</rt></ruby></span>の<span class=\"term-chip\" data-term=\"ABS\">ABS</span>で、<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げたときの<ruby>変化<rt>へんか</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -2962,7 +2962,7 @@
 {
 "id": "m24-04",
 "category": "basic",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 24,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"原料による対応法\"><ruby>原料<rt>げんりょう</rt></ruby></span>による<ruby>対応<rt>たいおう</rt></ruby><ruby>法<rt>ほう</rt></ruby>。\n<span class=\"term-chip\" data-term=\"粉砕材\"><ruby>粉砕<rt>ふんさい</rt></ruby><ruby>材<rt>ざい</rt></ruby></span>を<ruby>混<rt>ま</rt></ruby>ぜて<ruby>使<rt>つか</rt></ruby>いたいが、<ruby>材料<rt>ざいりょう</rt></ruby>によって<ruby>許容<rt>きょよう</rt></ruby>できる<ruby>割合<rt>わりあい</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>う。\n<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -3002,7 +3002,7 @@
 {
 "id": "m25-01",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 25,
 "q": "<ruby>不良<rt>ふりょう</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>によって、<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>触<rt>さわ</rt></ruby>る<span class=\"term-chip\" data-term=\"成形条件\"><ruby>条件<rt>じょうけん</rt></ruby></span>は<ruby>変<rt>か</rt></ruby>わる。\n<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせとして<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -3042,7 +3042,7 @@
 {
 "id": "m25-03",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 25,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"成形条件\"><ruby>条件<rt>じょうけん</rt></ruby></span>のどこを<ruby>触<rt>さわ</rt></ruby>るか。\n<span class=\"term-chip\" data-term=\"射出速度\"><ruby>射出速度<rt>しゃしゅつそくど</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げると、<ruby>良<rt>よ</rt></ruby>くなる<ruby>不良<rt>ふりょう</rt></ruby>と<ruby>悪<rt>わる</rt></ruby>くなる<ruby>不良<rt>ふりょう</rt></ruby>がある。\n<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせとして<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -3102,7 +3102,7 @@
 {
 "id": "adj-01",
 "category": "adjust",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 1,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ショート\">ショート</span>。\n<ruby>細長<rt>ほそなが</rt></ruby>い<ruby>板状<rt>いたじょう</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>で、<ruby>左<rt>ひだり</rt></ruby>の<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span>から<span class=\"term-chip\" data-term=\"樹脂\"><ruby>樹脂<rt>じゅし</rt></ruby></span>が<ruby>入<rt>はい</rt></ruby>り、<ruby>右<rt>みぎ</rt></ruby>の<ruby>端<rt>はし</rt></ruby>が<ruby>最後<rt>さいご</rt></ruby>に<ruby>埋<rt>う</rt></ruby>まる<ruby>最終充填部<rt>さいしゅうじゅうてんぶ</rt></ruby>。\n<ruby>右端<rt>みぎはし</rt></ruby>だけがきれいに<ruby>欠<rt>か</rt></ruby>けて、<ruby>回<rt>まわ</rt></ruby>りきらない。\nまず<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>確認<rt>かくにん</rt></ruby>する<span class=\"term-chip\" data-term=\"成形条件\"><ruby>条件<rt>じょうけん</rt></ruby></span>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -3142,7 +3142,7 @@
 {
 "id": "adj-03",
 "category": "adjust",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 8,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ヒケ\">ヒケ</span>。\n<ruby>平<rt>たい</rt></ruby>らな<ruby>板状<rt>いたじょう</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>で、<ruby>右側<rt>みぎがわ</rt></ruby>に<ruby>肉厚<rt>にくあつ</rt></ruby>のリブがある。\nリブの<ruby>裏側<rt>うらがわ</rt></ruby>だけ、ピンポイントでへこむ。\nまず<ruby>調整<rt>ちょうせい</rt></ruby>するのは？",
@@ -3162,7 +3162,7 @@
 {
 "id": "adj-04",
 "category": "adjust",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 2,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"バリ\">バリ</span>。\n<ruby>細長<rt>ほそなが</rt></ruby>い<ruby>板状<rt>いたじょう</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>で、<ruby>左<rt>ひだり</rt></ruby>の<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span>から<span class=\"term-chip\" data-term=\"樹脂\"><ruby>樹脂<rt>じゅし</rt></ruby></span>が<ruby>入<rt>はい</rt></ruby>り、<ruby>右端<rt>みぎはし</rt></ruby>の<ruby>合<rt>あ</rt></ruby>わせ<ruby>面<rt>めん</rt></ruby>に<span class=\"term-chip\" data-term=\"バリ\">バリ</span>が<ruby>出<rt>だ</rt></ruby>る。\nまず<ruby>確認<rt>かくにん</rt></ruby>するのは？",
@@ -3222,7 +3222,7 @@
 {
 "id": "adj-07",
 "category": "adjust",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 6,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"模様\"><ruby>模様<rt>もよう</rt></ruby></span>。\n<ruby>板状<rt>いたじょう</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>で、<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span>から<ruby>放射状<rt>ほうしゃじょう</rt></ruby>に<ruby>銀色<rt>ぎんいろ</rt></ruby>の<ruby>筋<rt>すじ</rt></ruby>が<ruby>出<rt>だ</rt></ruby>ている。\nまず<ruby>見<rt>み</rt></ruby>るべきは？",
@@ -3242,7 +3242,7 @@
 {
 "id": "adj-08",
 "category": "adjust",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 3,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ランナー取られ\">ランナー<ruby>取<rt>と</rt></ruby>られ</span>。\n<span class=\"term-chip\" data-term=\"スプルー\">スプルー</span>の<ruby>先端<rt>せんたん</rt></ruby>が<ruby>金型側<rt>かながたがわ</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>って、<ruby>毎<rt>まい</rt></ruby><span class=\"term-chip\" data-term=\"ショット\">ショット</span><ruby>取<rt>と</rt></ruby>られる。\nまず<ruby>見<rt>み</rt></ruby>るべきは？",
@@ -3302,7 +3302,7 @@
 {
 "id": "gas-01",
 "category": "gas",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 15,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ヤケ\">ヤケ</span>。\n<ruby>連続<rt>れんぞく</rt></ruby>で<ruby>回<rt>まわ</rt></ruby>していると、<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span>の<ruby>近<rt>ちか</rt></ruby>くだけが<ruby>黒<rt>くろ</rt></ruby>ずみ、<ruby>時間<rt>じかん</rt></ruby>が<ruby>経つ<rt>たつ</rt></ruby>ほど<ruby>広<rt>ひろ</rt></ruby>がる。\nまず<ruby>見<rt>み</rt></ruby>るべきは？",
@@ -3362,7 +3362,7 @@
 {
 "id": "gas-04",
 "category": "gas",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 19,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"チラー\">チラー</span>。\n<span class=\"term-chip\" data-term=\"チラー\">チラー</span>の<ruby>設定<rt>せってい</rt></ruby><ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げても、<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>が<ruby>下<rt>さ</rt></ruby>がりきらない。\nまず<ruby>確認<rt>かくにん</rt></ruby>するのは？",
@@ -3382,7 +3382,7 @@
 {
 "id": "gas-05",
 "category": "gas",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 20,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"温調機\"><ruby>温調機<rt>おんちょうき</rt></ruby></span>。\n<span class=\"term-chip\" data-term=\"温調機\"><ruby>温調機<rt>おんちょうき</rt></ruby></span>のホースを<ruby>外<rt>はず</rt></ruby>して<ruby>付<rt>つ</rt></ruby>け<ruby>直<rt>なお</rt></ruby>したら、<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<ruby>片側<rt>かたがわ</rt></ruby>だけ<ruby>温度<rt>おんど</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がらない。\nまず<ruby>確認<rt>かくにん</rt></ruby>するのは？",
@@ -3462,7 +3462,7 @@
 {
 "id": "m26-01",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 26,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"PP\">PP</span>。\n<ruby>袋<rt>ふくろ</rt></ruby>を<ruby>開<rt>あけ</rt></ruby>けてそのまま<ruby>成形機<rt>せいけいき</rt></ruby>に<ruby>入<rt>い</rt></ruby>れ、<ruby>予備乾燥<rt>よびかんそう</rt></ruby>をしないことが<ruby>多<rt>おお</rt></ruby>い。\n<ruby>理由<rt>りゆう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -3482,7 +3482,7 @@
 {
 "id": "m26-02",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 26,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"ABS\">ABS</span>。\n<ruby>予備乾燥<rt>よびかんそう</rt></ruby>の<ruby>目安<rt>めやす</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -3502,7 +3502,7 @@
 {
 "id": "m26-03",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 26,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"PC\">PC</span>。\n<ruby>予備乾燥<rt>よびかんそう</rt></ruby>の<ruby>目安<rt>めやす</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -3522,7 +3522,7 @@
 {
 "id": "m26-04",
 "category": "basic",
-"difficulty": "基礎",
+"difficulty": "応用",
 "pattern": 1,
 "item": 26,
 "q": "<ruby>現場<rt>げんば</rt></ruby>でいう<span class=\"term-chip\" data-term=\"PA\">PA</span>（ナイロン）。\n<ruby>予備乾燥<rt>よびかんそう</rt></ruby>の<ruby>目安<rt>めやす</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -3722,7 +3722,7 @@
 {
 "id": "m27-07",
 "category": "basic",
-"difficulty": "応用",
+"difficulty": "基礎",
 "pattern": 2,
 "item": 27,
 "q": "<ruby>現場<rt>げんば</rt></ruby>で『バージン<ruby>材<rt>ざい</rt></ruby>』と<ruby>呼<rt>よ</rt></ruby>ぶ<ruby>材料<rt>ざいりょう</rt></ruby>の、\n<ruby>説明<rt>せつめい</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -4142,7 +4142,7 @@
 {
 "id": "m30-05",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 30,
 "q": "<ruby>多取<rt>たど</rt></ruby>り<ruby>金型<rt>かながた</rt></ruby>で、<ruby>特定<rt>とくてい</rt></ruby>のキャビティだけ<ruby>毎回<rt>まいかい</rt></ruby>バリが<ruby>出<rt>で</rt></ruby>る。\nまず<ruby>見<rt>み</rt></ruby>るのは？",
@@ -4162,7 +4162,7 @@
 {
 "id": "m30-06",
 "category": "trouble",
-"difficulty": "応用",
+"difficulty": "実戦",
 "pattern": 1,
 "item": 30,
 "q": "バリを<ruby>止<rt>と</rt></ruby>めようと<span class=\"term-chip\" data-term=\"型締力\"><ruby>型締力<rt>かたしめりょく</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げたら、\n<ruby>合わせ面<rt>あわせめん</rt></ruby>に<ruby>傷<rt>きず</rt></ruby>が<ruby>付<rt>つ</rt></ruby>いてきた。\n<ruby>次<rt>つぎ</rt></ruby>にどうするか、<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -4262,7 +4262,7 @@
 {
 "id": "m31-03",
 "category": "trouble",
-"difficulty": "実戦",
+"difficulty": "応用",
 "pattern": 1,
 "item": 31,
 "q": "スクリューの<ruby>回転<rt>かいてん</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げたら、<span class=\"term-chip\" data-term=\"黒点\"><ruby>黒点<rt>こくてん</rt></ruby></span>と<ruby>銀条<rt>ぎんじょう</rt></ruby>が<ruby>同時<rt>どうじ</rt></ruby>に<ruby>増<rt>ふ</rt></ruby>えた。\n<ruby>原因<rt>げんいん</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -4322,7 +4322,7 @@
 {
 "id": "m31-06",
 "category": "trouble",
-"difficulty": "応用",
+"difficulty": "実戦",
 "pattern": 1,
 "item": 31,
 "q": "バリを<ruby>抑<rt>おさ</rt></ruby>えようと<span class=\"term-chip\" data-term=\"射出速度\"><ruby>射出速度<rt>しゃしゅつそくど</rt></ruby></span>を<ruby>下<rt>さ</rt></ruby>げたら、<ruby>末端<rt>まったん</rt></ruby>が<span class=\"term-chip\" data-term=\"ショート\">ショート</span>した。\n<ruby>次<rt>つぎ</rt></ruby>にどうするか、<ruby>近<rt>ちか</rt></ruby>いものは？",
@@ -4402,7 +4402,7 @@
 {
 "id": "m32-03",
 "category": "basic",
-"difficulty": "応用",
+"difficulty": "基礎",
 "pattern": 2,
 "item": 32,
 "q": "<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby>け</span>や<ruby>黒点<rt>こくてん</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる、\n<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>熱<rt>ねつ</rt></ruby>で<ruby>出<rt>だ</rt></ruby>してしまう<ruby>気体<rt>きたい</rt></ruby>を、\n<ruby>技術資料<rt>ぎじゅつしりょう</rt></ruby>では<ruby>何<rt>なん</rt></ruby>というか？",
