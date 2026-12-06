@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -50,6 +50,10 @@
         <span class="big-emoji">🎮</span>
         <span class="t">ぼうけんする<small>5もん クイズに ちょうせん！</small></span>
       </button>
+      <button class="big-btn seek" id="hideBtn" type="button">
+        <span class="big-emoji">🫣</span>
+        <span class="t">かくれんぼ<small>くさむらの かげの ポケモンを さがそう！</small></span>
+      </button>
       <button class="big-btn add" id="addBtn" type="button">
         <span class="big-emoji">➕</span>
         <span class="t">たしざん 5もん<small>5〜6さいむけ かずの れんしゅう</small></span>
@@ -64,7 +68,7 @@
       </button>
       <button class="big-btn dex" id="dexBtn" type="button">
         <span class="big-emoji">📖</span>
-        <span class="t">ずかんを みる<small id="dexCountHome">0 / 40 ひき</small></span>
+        <span class="t">ずかんを みる<small id="dexCountHome">0 / 200 ひき</small></span>
       </button>
       <p class="tiny">おとの でる ゲームだよ。おうちの ひとと いっしょに あそぼう！<br>ポケモンの ずと なまえは PokéAPI から おかりしています</p>
       <button class="chip-btn time-set" id="timeSetBtn" type="button">⏰ じかんセット</button>
@@ -179,6 +183,66 @@
           <p class="fb-exp" id="mmFbExp"></p>
           <button class="next-btn" id="mmNext" type="button">つぎの もんだい ▶</button>
         </div>
+      </div>
+    </section>
+
+    <!-- 🫣 ポケモン かくれんぼ -->
+    <section class="screen" id="screen-hide">
+      <div class="hide-top">
+        <button class="chip-btn" id="hideQuit" type="button">← やめる</button>
+        <div class="dots" id="hideDots"></div>
+        <div class="qcount" id="hideCount">1 / 5</div>
+      </div>
+      <h2 class="hide-title">🫣 ポケモン かくれんぼ</h2>
+      <p class="hide-msg" id="hideMsg" aria-live="polite">くさむらや きの かげに ポケモンが かくれてるよ！</p>
+      <div class="hide-field" id="hideField"></div>
+      <div class="hide-hintrow">
+        <button class="speak-btn hide-hint-btn" id="hideHintBtn" type="button">🗣️ ヒントを きく</button>
+        <p class="hide-hint" id="hideHint" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 🫣 つかまえろ！ -->
+    <section class="screen" id="screen-chase">
+      <div class="hide-top">
+        <button class="chip-btn" id="chaseQuit" type="button">← やめる</button>
+        <div class="dots" id="chaseDots"></div>
+        <div class="qcount" id="chaseCount">1 / 5</div>
+      </div>
+      <div class="chase-head">
+        <h2 class="chase-title">🏃 つかまえろ！</h2>
+        <div class="chase-left" id="chaseLeft">あと 5かい！</div>
+        <div class="chase-stars" id="chaseStars"></div>
+      </div>
+      <div class="chase-area" id="chaseArea">
+        <button class="chase-mon" id="chaseMon" type="button" aria-label="ポケモンを タッチ"></button>
+      </div>
+      <p class="chase-msg" id="chaseMsg" aria-live="polite">ポケモンを タッチしてね！</p>
+      <div class="chase-get" id="chaseGet" aria-hidden="true">
+        <div class="cg-card">
+          <div class="cg-badge" id="cgBadge">ゲット！</div>
+          <div class="cg-mon" id="cgMon"></div>
+          <h3 id="cgName"></h3>
+          <div class="cg-types" id="cgTypes"></div>
+          <p class="cg-comment" id="cgComment"></p>
+          <div class="cg-dex" id="cgDex"></div>
+          <button class="speak-btn" id="cgSpeak" type="button">🗣️ よむ</button>
+          <button class="next-btn" id="cgNext" type="button">つぎへ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 🎉 かくれんぼ クリア -->
+    <section class="screen" id="screen-hideclear">
+      <h2 class="hc-title">🎉 ぜんぶ みつけた！</h2>
+      <p class="hc-line" id="hcLine">5ひき ぜんぶ ゲット できたよ！</p>
+      <div class="hc-mons" id="hcMons"></div>
+      <div class="result-actions">
+        <button class="big-btn play" id="hcNext" type="button">
+          <span class="big-emoji">🫣</span>
+          <span class="t">つぎへ<small>あたらしい 5ひきを さがそう！</small></span>
+        </button>
+        <button class="small-btn" id="hcEnd" type="button">🏠 おわる</button>
       </div>
     </section>
 
@@ -344,10 +408,10 @@
       </div>
       <div class="dex-progress">
         <div class="bar"><i id="dexBar"></i></div>
-        <p id="dexCount">0 / 40 ひき</p>
+        <p id="dexCount">0 / 200 ひき</p>
       </div>
       <div class="dex-grid" id="dexGrid"></div>
-      <div class="dex-complete" id="dexComplete">🎉 ずかん コンプリート！ 40ひき ぜんいん あつめたよ！</div>
+      <div class="dex-complete" id="dexComplete">🎉 ずかん コンプリート！ 200ひき ぜんいん あつめたよ！</div>
       <p class="tiny">ゲットした ポケモンを タップすると、こえが きけるよ</p>
     </section>
   </main>
@@ -557,6 +621,6 @@
   </div>
 </div>
 
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
