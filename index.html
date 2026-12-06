@@ -73,7 +73,7 @@ body.nofuri ruby rt{display:none}
 }
 .term-chip:active{background:var(--edge,#d9d3fb)}
 .choice .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
-.term-modal{position:fixed;inset:0;background:rgba(10,14,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:120;padding:16px}
+.term-modal{position:fixed;inset:0;background:rgba(10,14,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:200;padding:16px}
 .term-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:480px;box-shadow:0 20px 50px -20px #000}
 .term-card .nm{font-size:20px;font-weight:900;color:var(--brand);margin-bottom:6px}
 .term-card .df{font-size:15px;line-height:1.8;margin-bottom:14px}
@@ -553,13 +553,61 @@ body:not(.nofuri) .hsec li{line-height:1.95}
 .td-rows{display:flex;flex:0 0 auto;gap:5px;overflow-x:auto;padding-bottom:6px}
 .td-row{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:900}
 .td-row.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
-.td-list{overflow:auto;flex:1 1 auto;min-height:120px;padding-top:4px}
+.td-list{overflow:auto;flex:1 1 auto;min-height:120px;padding-top:0}
 .td-item{border-bottom:1px solid var(--line);padding:9px 2px}
 .td-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .td-h b{font-size:15.5px;font-weight:900;color:var(--brand)}
 .td-h span{font-size:11px;font-weight:800;color:var(--muted)}
 .td-d{font-size:13px;line-height:1.7;font-weight:700;margin-top:3px}
 body:not(.nofuri) .td-d{line-height:1.95}
+
+/* ===== v26: 用語辞典＝サイト内横断検索（用語・不良ヘルプ・クイズ） ===== */
+.td-head-sub{font-size:10.5px;font-weight:900;color:var(--on-brand);background:var(--brand);border-radius:999px;padding:2px 8px;letter-spacing:.04em}
+.td-lead{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--muted);margin:4px 2px 0;line-height:1.5}
+.xs-sec{margin:12px 0 0}
+.xs-sec:first-child{margin-top:2px}
+.xs-head{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:var(--ink);padding:0 2px 6px;border-bottom:2px solid var(--line);margin-bottom:6px}
+.xs-head b{font-size:11.5px;font-weight:900;color:var(--on-brand);background:var(--brand);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.xs-head span{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.xs-none{font-size:12px;font-weight:800;color:var(--muted);padding:6px 2px 2px}
+.xs-nav{display:flex;gap:6px;margin:0 0 10px;position:sticky;top:0;background:var(--card);padding:2px 0 7px;z-index:3;box-shadow:0 -6px 0 0 var(--card)}
+.xs-nav button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:42px;font-size:12px;font-weight:900;padding:4px 4px;white-space:nowrap;cursor:pointer}
+.xs-nav button.on{border-color:var(--brand);color:var(--brand);background:var(--soft)}
+.xs-nav button.off{opacity:.42}
+.xs-nav b{font-size:12px}
+.xs-help,.xs-q{width:100%;display:flex;align-items:center;gap:9px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;margin:0 0 6px;min-height:52px;cursor:pointer}
+.xs-help:active,.xs-q:active{transform:scale(.985)}
+.xs-help .xe{flex:0 0 auto;font-size:22px;line-height:1}
+.xs-help .xh{min-width:0;display:flex;flex-direction:column;gap:1px}
+.xs-help .xh b{font-size:15px;font-weight:900}
+.xs-help .xh i{font-size:11px;font-weight:800;color:var(--muted);font-style:normal}
+.xs-q .qq-c{flex:0 0 auto;font-size:10px;font-weight:900;color:var(--brand);border:1.5px solid var(--brand);border-radius:999px;padding:2px 7px;white-space:nowrap}
+.xs-q .qq-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xs-help .ar,.xs-q .ar{flex:0 0 auto;margin-left:auto;font-size:19px;font-weight:900;color:var(--brand);line-height:1}
+.hcard.hl-flag{border-color:var(--brand);animation:hlPulse 1.2s ease-out 2}
+@keyframes hlPulse{0%,100%{box-shadow:0 0 0 0 var(--soft)}50%{box-shadow:0 0 0 8px var(--soft)}}
+
+/* ===== v26: 検索結果から開くクイズ解説ポップアップ ===== */
+.qpeek-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:165;padding:10px}
+.qpeek-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 50px -20px #000}
+.qpeek-card .gacha-head{flex:0 0 auto;margin-bottom:6px}
+.qpeek-body{overflow:auto;flex:1 1 auto;min-height:120px;padding-top:2px;overscroll-behavior:contain}
+.qp-meta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.qp-q{font-size:14.5px;font-weight:800;line-height:1.75;margin:0 0 10px}
+.qp-chs{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.qp-ch{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--secbg);font-size:12.5px;font-weight:700;line-height:1.6}
+.qp-ch .kk{flex:0 0 auto;font-weight:900;color:var(--muted)}
+.qp-ch .ct{flex:1 1 auto;min-width:0}
+.qp-ch.ok{border-color:var(--ok);background:var(--okbg)}
+.qp-ch.ok .kk{color:var(--ok)}
+.qp-ch .qq-ok{flex:0 0 auto;font-size:10px;font-weight:900;color:var(--on-ok);background:var(--ok);border-radius:999px;padding:1px 7px}
+.qp-sec{margin:0 0 8px;padding:8px 11px;border-radius:12px;background:var(--secbg)}
+.qp-sec h4{margin:0 0 3px;font-size:11.5px;letter-spacing:.03em;color:var(--muted)}
+.qp-sec p{margin:0;font-size:13px;line-height:1.7;font-weight:700}
+body:not(.nofuri) .qp-sec p{line-height:1.95}
+.qp-sec.good{background:var(--okbg)} .qp-sec.good h4{color:var(--ok)}
+.qp-sec.bad{background:var(--goldbg)} .qp-sec.bad h4{color:var(--gold)}
+.qp-sec.field h4{color:var(--brand)}
 
 /* ===== v19: 上部メニューを確実に2列グリッドに ===== */
 #gachaActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -576,8 +624,8 @@ body:not(.nofuri) .td-d{line-height:1.95}
 @keyframes koFadeIn{from{opacity:0}to{opacity:1}}
 
 /* ===== v21: スマホ幅（390/411px）で横にはみ出さない ===== */
-.gacha-modal,.title-modal,.term-modal,.termdex-modal,.foe-modal,.item-modal,.carddetail-modal{width:100%;max-width:100%;box-sizing:border-box;overflow-x:hidden}
-.gacha-card,.title-card,.term-card,.termdex-card,.foe-card,.item-card,.carddetail-card{min-width:0;max-width:100%;box-sizing:border-box}
+.gacha-modal,.title-modal,.term-modal,.termdex-modal,.qpeek-modal,.foe-modal,.item-modal,.carddetail-modal{width:100%;max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.gacha-card,.title-card,.term-card,.termdex-card,.qpeek-card,.foe-card,.item-card,.carddetail-card{min-width:0;max-width:100%;box-sizing:border-box}
 .gacha-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .gacha-actions button{min-width:0;flex:initial;display:flex;align-items:center;justify-content:center;gap:5px;white-space:normal;line-height:1.3;word-break:break-word;text-align:center}
 .gacha-actions button.wide{grid-column:1 / -1}
@@ -908,7 +956,7 @@ html.dark .fi-say{color:#fca5a5}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v25</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v26</span></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="term-modal" id="termModal" hidden>
@@ -944,10 +992,17 @@ html.dark .fi-say{color:#fca5a5}
 </div>
 <div class="termdex-modal" id="termDexModal" hidden>
   <div class="termdex-card">
-    <div class="gacha-head">📚 用語辞典<button class="x" id="termDexClose" aria-label="とじる">✕</button></div>
-    <input type="search" id="termSearch" placeholder="用語を検索（ひらがな・カタカナ・漢字・英字）" autocomplete="off">
+    <div class="gacha-head">📚 用語辞典<span class="td-head-sub">横断検索</span><button class="x" id="termDexClose" aria-label="とじる">✕</button></div>
+    <p class="td-lead">キーワード1つで、用語辞典・不良ヘルプ・クイズをまとめて検索できるよ</p>
+    <input type="search" id="termSearch" placeholder="検索（用語・不良・クイズ）例：チラー、バリ" autocomplete="off">
     <div class="td-rows" id="termRows"></div>
     <div class="td-list" id="termList"></div>
+  </div>
+</div>
+<div class="qpeek-modal" id="qPeekModal" hidden>
+  <div class="qpeek-card">
+    <div class="gacha-head">🧠 関連クイズ<button class="x" id="qPeekClose" aria-label="とじる">✕</button></div>
+    <div class="qpeek-body" id="qPeekBody"></div>
   </div>
 </div>
 <div class="foe-modal" id="foeModal" hidden>
@@ -3334,13 +3389,42 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
     for(let i=0;i<TERM_ROWS.length;i++){ if(TERM_ROWS[i][1].indexOf(c) >= 0) return TERM_ROWS[i][0]; }
     return "英数";
   }
+  /* v26: 横断検索の正規化。ルビの読み（<rt>）も検索対象にし、空白は無視、カタカナはひらがなへ */
+  function plainAll(s){
+    return String(s == null ? "" : s)
+      .replace(/<rt[^>]*>([\s\S]*?)<\/rt>/gi, " $1 ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function plainNoRuby(s){
+    return String(s == null ? "" : s)
+      .replace(/<rt[^>]*>[\s\S]*?<\/rt>/gi, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function idxKey(s){ return toHira(plainAll(s)).toLowerCase().replace(/[\s\u3000]+/g, ""); }
+  function escHTML(s){
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function queryTokens(v){
+    return toHira(String(v == null ? "" : v).trim().toLowerCase()).split(/[\s\u3000]+/).filter(Boolean);
+  }
+  function hitAll(key, toks){
+    for(let i=0;i<toks.length;i++){ if(key.indexOf(toks[i]) < 0) return false; }
+    return true;
+  }
   const TERM_LIST = (function(){
     const out = [];
     if(typeof TERMS === "undefined") return out;
     Object.keys(TERMS).forEach(function(k){
       const o = TERMS[k] || {};
       const yomi = toHira(o.r || "");
-      out.push({k:k, r:yomi, d:String(o.d || ""), row:termRow(yomi || toHira(k)), key:toHira(yomi + " " + k + " " + String(o.d || "")).toLowerCase()});
+      out.push({k:k, r:yomi, d:String(o.d || ""), row:termRow(yomi || toHira(k)), key:toHira(yomi + " " + k + " " + String(o.d || "")).toLowerCase(), skey:idxKey(k + " " + yomi + " " + String(o.d || ""))});
     });
     out.sort(function(a, b){
       if(a.r === b.r) return a.k < b.k ? -1 : 1;
@@ -3361,21 +3445,142 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"基�
       b.onclick = function(){ tdRow = b.dataset.row; renderTermRows(); renderTermList(); };
     });
   }
+  /* v26: 検索インデックス（不良ヘルプ・クイズも同じ正規化で検索） */
+  const SEARCH_IDX = (function(){
+    const helps = (DATA.help || []).map(function(h){
+      return {h:h, key:idxKey([h.name, h.official, h.kw, (h.check || []).join(" "), (h.adj || []).join(" "), (h.ng || []).join(" ")].join(" "))};
+    });
+    const qs = ALL.map(function(q){
+      return {q:q, key:idxKey([q.q, (q.c || []).join(" "), q.why, q.merit, q.demerit, q.field, q.ng, q.hint, q.subject].join(" "))};
+    });
+    return {helps:helps, qs:qs};
+  })();
+  const TD_QMAX = 20;
+  function termItemHTML(t){
+    return '<div class="td-item"><div class="td-h"><b>' + t.k + '</b><span>' + (t.r || "") + '</span></div>' +
+      '<div class="td-d">' + t.d + '</div></div>';
+  }
+  function qPreviewText(q){
+    const t = plainNoRuby(q.q).replace(/\n/g, " ");
+    return t.length > 70 ? t.slice(0, 70) + "…" : t;
+  }
+  function xsHeadHTML(icon, label, n, note){
+    return '<div class="xs-head">' + icon + ' ' + label + ' <b>' + n + '件</b>' + (note ? '<span>' + note + '</span>' : '') + '</div>';
+  }
   function renderTermList(){
     const input = document.getElementById("termSearch");
-    const q = toHira((input && input.value || "").trim().toLowerCase());
-    const out = TERM_LIST.filter(function(t){
-      if(tdRow !== "all" && t.row !== tdRow) return false;
-      if(!q) return true;
-      return t.key.indexOf(q) >= 0;
-    });
+    const rowsEl = document.getElementById("termRows");
     const el = document.getElementById("termList");
-    if(!out.length){ el.innerHTML = '<div class="td-empty">見つからなかった。別の言葉で試してね。</div>'; return; }
-    el.innerHTML = out.map(function(t){
-      return '<div class="td-item"><div class="td-h"><b>' + t.k + '</b><span>' + (t.r || "") + '</span></div>' +
-        '<div class="td-d">' + t.d + '</div></div>';
-    }).join("");
+    const raw = (input && input.value || "").trim();
+
+    /* 空検索：従来どおり50音順（行フィルタ付き）の全用語 */
+    if(!raw){
+      if(rowsEl) rowsEl.hidden = false;
+      const out = TERM_LIST.filter(function(t){ return tdRow === "all" || t.row === tdRow; });
+      if(!out.length){ el.innerHTML = '<div class="td-empty">用語がまだ入っていないよ。</div>'; return; }
+      el.innerHTML = out.map(termItemHTML).join("");
+      return;
+    }
+
+    /* 検索中：用語辞典・不良ヘルプ・クイズを横断してセクション別に出す */
+    if(rowsEl) rowsEl.hidden = true;
+    const toks = queryTokens(raw);
+    const tHit = TERM_LIST.filter(function(t){ return hitAll(t.skey, toks); });
+    const hHit = SEARCH_IDX.helps.filter(function(x){ return hitAll(x.key, toks); });
+    const qHit = SEARCH_IDX.qs.filter(function(x){ return hitAll(x.key, toks); });
+    if(!tHit.length && !hHit.length && !qHit.length){
+      el.innerHTML = '<div class="td-empty">「' + escHTML(raw) + '」は見つからなかった。別の言葉で試してね。</div>';
+      return;
+    }
+    function navBtn(go, icon, label, n){
+      return '<button type="button" data-go="' + go + '" class="' + (n ? "on" : "off") + '">' + icon + ' ' + label + ' <b>' + n + '</b></button>';
+    }
+    let html = '<div class="xs-nav">' + navBtn("terms", "📚", "用語", tHit.length) + navBtn("help", "🆘", "不良", hHit.length) + navBtn("quiz", "🧠", "クイズ", qHit.length) + '</div>';
+    html += '<div class="xs-sec" id="xsTerms">' + xsHeadHTML("📚", "用語辞典", tHit.length) +
+      (tHit.length ? tHit.map(termItemHTML).join("") : '<p class="xs-none">用語辞典には見つからなかった</p>') + '</div>';
+
+    html += '<div class="xs-sec" id="xsHelp">' + xsHeadHTML("🆘", "不良ヘルプ", hHit.length, hHit.length ? "タップで開く" : "") +
+      (hHit.length ? hHit.map(function(x){
+        const h = x.h;
+        return '<button type="button" class="xs-help" data-hid="' + escHTML(h.id) + '"><span class="xe">' + (h.e || "🆘") + '</span><span class="xh"><b>' + h.name + '</b><i>' + h.official + '</i></span><span class="ar">›</span></button>';
+      }).join("") : '<p class="xs-none">不良ヘルプには見つからなかった</p>') + '</div>';
+
+    const shown = qHit.slice(0, TD_QMAX);
+    html += '<div class="xs-sec" id="xsQuiz">' + xsHeadHTML("🧠", "関連クイズ", qHit.length, qHit.length > TD_QMAX ? "上位" + TD_QMAX + "件を表示" : (qHit.length ? "タップで解説" : "")) +
+      (shown.length ? shown.map(function(x){
+        const q = x.q;
+        return '<button type="button" class="xs-q" data-qid="' + escHTML(q.id) + '"><span class="qq-c">' + escHTML(CATNAME[q.category] || q.category || "クイズ") + '</span><span class="qq-t">' + escHTML(qPreviewText(q)) + '</span><span class="ar">›</span></button>';
+      }).join("") : '<p class="xs-none">クイズには見つからなかった</p>') + '</div>';
+
+    el.innerHTML = html;
+    el.querySelectorAll(".xs-nav button").forEach(function(b){
+      b.onclick = function(){
+        const go = b.getAttribute("data-go");
+        const sec = document.getElementById(go === "terms" ? "xsTerms" : go === "help" ? "xsHelp" : "xsQuiz");
+        if(!sec) return;
+        const top = sec.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 54;
+        try { el.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch(e){ el.scrollTop = Math.max(0, top); }
+      };
+    });
+    el.querySelectorAll(".xs-help").forEach(function(b){ b.onclick = function(){ openHelpSymptom(b.getAttribute("data-hid")); }; });
+    el.querySelectorAll(".xs-q").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid")); }; });
   }
+
+  /* v26: 検索結果から不良ヘルプの症状を直接開く（モーダルを閉じてタブへ） */
+  function openHelpSymptom(id){
+    closeTermDex();
+    if(!id) return;
+    renderHelp();
+    const chip = document.querySelector('#hChips .hchip[data-f="' + id + '"]');
+    if(chip) chip.click();
+    const card = document.querySelector('#hList .hcard[data-tag="' + id + '"]');
+    if(!card) return;
+    card.classList.add("hl-flag");
+    setTimeout(function(){
+      try {
+        const tabs = document.querySelector(".tabs");
+        const th = tabs ? tabs.offsetHeight : 0;
+        let y = 0, n = card;
+        while(n){ y += n.offsetTop; n = n.offsetParent; }
+        window.scrollTo({ top: Math.max(0, y - th - 10), left: 0, behavior: "smooth" });
+      } catch(e){ try { card.scrollIntoView(); } catch(e2){} }
+    }, 90);
+    setTimeout(function(){ card.classList.remove("hl-flag"); }, 2800);
+  }
+
+  /* v26: 検索結果から問題カード＋解説をその場で見る */
+  function closeQPeek(){ document.getElementById("qPeekModal").hidden = true; }
+  function qPeekHTML(q){
+    let ch = "";
+    (q.c || []).forEach(function(c, k){
+      const ok = k === q.a;
+      ch += '<div class="qp-ch' + (ok ? " ok" : "") + '"><span class="kk">' + (KEYS[k] || (k + 1)) + '</span><span class="ct">' + nl2br(c) + '</span>' + (ok ? '<b class="qq-ok">正解</b>' : '') + '</div>';
+    });
+    function sec(cls, head, body){
+      if(!body) return "";
+      return '<div class="qp-sec ' + cls + '"><h4>' + head + '</h4><p>' + nl2br(body) + '</p></div>';
+    }
+    return '<div class="qp-meta"><span class="chip">' + escHTML(CATNAME[q.category] || q.category || "クイズ") + '</span><span class="chip diff">' + escHTML(q.difficulty || "") + '</span></div>' +
+      '<div class="qp-q">' + nl2br(q.q) + '</div>' +
+      (q.diagram ? '<figure class="qfig">' + q.diagram + '</figure>' : '') +
+      '<div class="qp-chs">' + ch + '</div>' +
+      sec("", "🔧 仕組み", q.why) +
+      sec("good", "👍 メリット", q.merit) +
+      sec("bad", "👎 デメリット", q.demerit) +
+      sec("field", "🏭 現場での活かし方", q.field) +
+      sec("bad", "⚠️ NG例", q.ng);
+  }
+  function openQPeek(id){
+    const q = byId[id];
+    if(!q) return;
+    const body = document.getElementById("qPeekBody");
+    body.innerHTML = qPeekHTML(q);
+    document.getElementById("qPeekModal").hidden = false;
+    body.scrollTop = 0;
+  }
+  document.getElementById("qPeekClose").onclick = closeQPeek;
+  document.getElementById("qPeekModal").addEventListener("click", function(e){ if(e.target === this) closeQPeek(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeQPeek(); });
   function openTermDex(){
     document.getElementById("termDexModal").hidden = false;
     const c = document.getElementById("termCount");
