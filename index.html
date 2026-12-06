@@ -959,6 +959,12 @@ body.has-nextbar .wrap{padding-bottom:104px}
 .gacha-rates .gr-note{margin:6px 0 0;font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.5}
 .gacha-rates .r1 i{background:#8aa3b8}.gacha-rates .r2 i{background:#3f8fe0}
 .gacha-rates .r3 i{background:#a855f7}.gacha-rates .r4 i{background:#f0a33c}
+.hbasic{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.hbasic h3{font-size:14.5px;margin:0 0 4px;font-weight:900}
+.hbasic p{font-size:11.5px;color:var(--muted);font-weight:800;margin:0 0 8px;line-height:1.5}
+.hbasic ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.hbasic li{font-size:12.5px;font-weight:800;line-height:1.55;padding-left:19px;position:relative}
+.hbasic li:before{content:"\2610";position:absolute;left:0;top:0;color:var(--brand);font-weight:900}
 .hphoto{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 4px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--brand);font-size:12px;font-weight:900;text-decoration:none}
 .hphoto:active{transform:scale(.99)}
 .hnums{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
@@ -3527,6 +3533,21 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     meter:  "射出成形 計量 ばらつき",
     void:   "射出成形 ボイド 内部空洞"
   };
+  /* v34: 成形条件を触る前の初歩ミスチェック（共通） */
+  const HBASIC = [
+    "ホッパーが<ruby>空<rt>から</rt></ruby>（<ruby>原料<rt>げんりょう</rt></ruby>切れ）・シャッター<ruby>閉<rt>し</rt></ruby>",
+    "<ruby>冷却水<rt>れいきゃくすい</rt></ruby>のバルブ<ruby>閉<rt>し</rt></ruby>・チラー／<ruby>温調機<rt>おんちょうき</rt></ruby>の<ruby>電源<rt>でんげん</rt></ruby>OFF・<ruby>流量<rt>りゅうりょう</rt></ruby>ゼロ",
+    "<ruby>乾燥機<rt>かんそうき</rt></ruby>の<ruby>電源<rt>でんげん</rt></ruby>OFF・ホース<ruby>外<rt>はず</rt></ruby>れ・<ruby>設定温度<rt>せっていおんど</rt></ruby>0",
+    "エア<ruby>元栓<rt>もとせん</rt></ruby><ruby>閉<rt>し</rt></ruby>・チャック<ruby>爪<rt>つめ</rt></ruby>の<ruby>緩<rt>ゆる</rt></ruby>み・<ruby>吸盤<rt>きゅうばん</rt></ruby><ruby>外<rt>はず</rt></ruby>れ",
+    "<ruby>安全扉<rt>あんぜんとびら</rt></ruby>が<ruby>開<rt>あ</rt></ruby>いたまま・インターロック<ruby>作動<rt>さどう</rt></ruby>",
+    "<ruby>別製品<rt>べつせいひん</rt></ruby>の<ruby>条件<rt>じょうけん</rt></ruby>・<ruby>仮条件<rt>かりじょうけん</rt></ruby>のまま動いていないか",
+    "<ruby>金型<rt>かながた</rt></ruby>のセット・<ruby>型厚<rt>かたあつ</rt></ruby>・<ruby>取付<rt>とりつ</rt></ruby>けボルトの<ruby>緩<rt>ゆる</rt></ruby>み",
+    "ノズルの<ruby>接触不良<rt>せっしょくふりょう</rt></ruby>・タッチしすぎ",
+    "ブレーカー<ruby>落<rt>お</rt></ruby>ち・<ruby>欠相<rt>けっそう</rt></ruby>・<ruby>電源<rt>でんげん</rt></ruby>OFF",
+    "サーモカップル<ruby>外<rt>はず</rt></ruby>れ（<ruby>表示<rt>ひょうじ</rt></ruby>だけ<ruby>低<rt>ひく</rt></ruby>い）",
+    "<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>袋<rt>ふくろ</rt></ruby><ruby>違<rt>ちが</rt></ruby>い・グレード<ruby>違<rt>ちが</rt></ruby>い・<ruby>粉砕材<rt>ふんさいざい</rt></ruby>の<ruby>混入<rt>こんにゅう</rt></ruby>",
+    "エアブロー・バルブが<ruby>開<rt>あ</rt></ruby>きっぱなし"
+  ];
   function helpCardHTML(h){
     function li(list){ return list.map(function(t){ return '<li>' + t + '</li>'; }).join(""); }
     return '<div class="hcard" data-tag="' + h.id + '" data-txt="' + (h.name + " " + h.official + " " + h.kw).replace(/"/g, "") + '">' +
@@ -3546,6 +3567,9 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
       '<p style="margin:0 0 8px;font-size:11.5px;color:var(--muted);font-weight:800;line-height:1.6">🎮 ステージの決まり：<b>クリア</b>＝5問完走＋正答率90%以上／<b>撃破</b>＝敵HPを0（途中でもOK）</p>' +
       '<input type="search" id="hSearch" placeholder="症状や条件で検索（例：ヒケ、保圧）" autocomplete="off">' +
       '<div class="hchips" id="hChips">' + chips + '</div></div>' +
+      '<div class="card hbasic"><h3>⚡ まず初歩ミスチェック！</h3>' +
+      '<p>条件を触る前に、まずここ。意外と初歩的なミスが原因のことが多いよ。</p><ul>' +
+      HBASIC.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul></div>' +
       '<div id="hList">' + HELP.map(helpCardHTML).join("") + '</div>' +
       '<p class="tiny" style="text-align:left">※樹脂・グレード・金型形状で傾向が逆になる場合があります。1条件ずつ動かして、結果を見ながら確認してね。</p>';
     const input = document.getElementById("hSearch");
