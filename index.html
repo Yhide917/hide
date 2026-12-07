@@ -3769,6 +3769,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         questionBlock(q, eState.i, n) + '</div>' +
       '<button class="btn ghost small mock-quit" id="mockQuit" type="button">⏹ 途中でやめる（ここまでで採点）</button>' +
       '<p class="mock-note">※途中で選び直せます。次の問題へ進むと、その問題の回答が確定します。</p>';
+    /* 本番に近づけるため、模擬ではヒント・電卓・公式表を出さない */
+    view.querySelectorAll(".qtools,.hintbox,.calc-body").forEach(function(x){ x.remove(); });
     bindMockChoices(q);
     document.getElementById("mockQuit").onclick = function(){
       askConfirm({title: "⏹ 途中でやめますか？", msg: "ここまでの回答で採点します。未回答の問題は不正解扱いになります。", ok: "やめて採点する", cancel: "続ける", danger: true})
