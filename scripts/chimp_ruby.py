@@ -301,7 +301,7 @@ def convert(text):
             if not out:
                 return
             last = out[-1][-1]
-            if last in " 　、。」）】・…「（/÷×＝%":
+            if last in " 　、。」）】・…「（/÷×＝%-":
                 return
             if s[:1] in "、。」），…":
                 return
