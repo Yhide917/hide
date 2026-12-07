@@ -3529,19 +3529,24 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(hp2 <= 0){
         if(q && !sState.itemKillCounted){
           sState.itemKillCounted = true;
-          if(!sState.currentAnswered){
+          let startIdx = sState.i;
+          if(sState.currentAnswered){
+            if(!sState.currentCorrect){
+              sState.score++;
+              const r = recOf(sState.sb.id);
+              r.c = Math.min(r.a, r.c + 1);
+              wrongMark(q, true);
+              S.xp += XP_PER_OK;
+              save();
+              postponeAnswered();
+              setTimeout(renderHero, 50);
+            }
+            startIdx = sState.i + 1;
+          }
+          for(let j = startIdx; j < sState.qs.length; j++){
             sState.answered = (sState.answered || 0) + 1;
             sState.score++;
-            record(q, true, sState.sb.id, true);
-          }else if(!sState.currentCorrect){
-            sState.score++;
-            const r = recOf(sState.sb.id);
-            r.c = Math.min(r.a, r.c + 1);
-            wrongMark(q, true);
-            S.xp += XP_PER_OK;
-            save();
-            postponeAnswered();
-            setTimeout(renderHero, 50);
+            record(sState.qs[j], true, sState.sb.id, true);
           }
           sState.currentAnswered = true;
           sState.currentCorrect = true;
