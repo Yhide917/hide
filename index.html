@@ -2970,7 +2970,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function recOf(sid){ if(!S.stages[sid]) S.stages[sid] = {a:0, c:0}; return S.stages[sid]; }
   function lvRate(sb){ const r = recOf(sb.id); return r.a ? Math.round(r.c/r.a*100) : 0; }
-  function lvClear(sb){ const r = recOf(sb.id); return r.a >= 5 && r.c/r.a >= 0.9; }
+  function lvClear(sb){ const r = recOf(sb.id); return !!r.forced || (r.a >= 5 && r.c/r.a >= 0.9); }
   function stageCleared(st){ const subs = subsOf(st); return subs.length > 0 && subs.every(lvClear); }
   function stageRate(st){ let a=0,c=0; subsOf(st).forEach(function(sb){ const r=recOf(sb.id); a+=r.a; c+=r.c; }); return a ? Math.round(c/a*100) : 0; }
   function clearedCount(st){ let n=0; subsOf(st).forEach(function(sb){ if(lvClear(sb)) n++; }); return n; }
@@ -3559,7 +3559,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       hitFx("💥 強制突破！");
       enemySay("んな、バカな…！");
       showKO("💥 LOT OUT発動！強制突破！！", 5000);
-      setTimeout(function(){ sState.dmg = sState.maxHp; sState.forced = true; renderStageResult(); }, 700);
+      setTimeout(function(){
+        sState.dmg = sState.maxHp;
+        sState.forced = true;
+        sState.score = sState.qs.length;
+        sState.answered = sState.qs.length;
+        const r = recOf(sState.sb.id);
+        r.a = Math.max(r.a || 0, sState.qs.length);
+        r.c = r.a;
+        r.forced = 1;
+        save();
+        renderStageResult();
+      }, 700);
     }
   }
   function useItem(id, q){
