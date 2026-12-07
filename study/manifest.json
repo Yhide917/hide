@@ -1,0 +1,15 @@
+{
+  "name": "常識・高卒認定クイズ",
+  "short_name": "常識クイズ",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
