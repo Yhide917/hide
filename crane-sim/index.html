@@ -19,6 +19,10 @@
   .hud small{display:block;color:#94a3b8;font-size:10px;font-weight:900}
   .hud b{display:block;font-size:14px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #objective{color:#fde68a}
+  .steps{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin}
+  .step{flex:0 0 auto;border:1px solid #334155;background:#111827;color:#94a3b8;border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:900}
+  .step.done{background:#14532d;border-color:#22c55e;color:#dcfce7}
+  .step.current{background:#f59e0b;border-color:#fbbf24;color:#451a03}
   .stage{position:relative;border:1px solid #263244;border-radius:18px;overflow:hidden;background:#172033;box-shadow:0 18px 45px rgba(0,0,0,.35)}
   canvas{display:block;width:100%;height:min(58vh,560px);min-height:390px;touch-action:none}
   .banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:92%;padding:8px 13px;border-radius:999px;background:rgba(127,29,29,.94);color:#fff;font-weight:900;font-size:14px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .15s}
@@ -73,6 +77,8 @@
     <div><small>安全違反</small><b id="violations">0回</b></div>
     <div class="swaybox"><small>振れ</small><b id="sway">0°</b></div>
   </section>
+
+  <nav class="steps" id="steps" aria-label="型替え手順"></nav>
 
   <section class="stage">
     <canvas id="game" width="960" height="600" aria-label="天井クレーン型替えゲーム画面"></canvas>
@@ -147,6 +153,7 @@
   const stopBtn = document.getElementById("stopBtn");
   const lampEl = document.getElementById("lamp");
   const remoteState = document.getElementById("remoteState");
+  const stepsEl = document.getElementById("steps");
 
   const WORLD = {xMin:-10, xMax:10, zMin:-6, zMax:6, hookMin:1.0, hookMax:7.7, girderY:8.7};
   const machine = {x:6.2, z:0, w:4.6, d:4.2, h:2.4, seatY:1.25};
@@ -158,11 +165,22 @@
     {x:-2.6,z:0.2,w:1.7,d:1.7,h:1.0,label:"台車",color:"#0f766e"}
   ];
   const phases = [
-    "旧金型へフックを下ろして玉掛け",
-    "旧金型を高く上げて保管場所へ運ぶ",
-    "新金型へフックを下ろして玉掛け",
-    "新金型を高く上げて成形機へ取り付ける",
-    "フックを上げて退避"
+    "クレーンで旧金型を吊る",
+    "水抜き等",
+    "クランプを外す",
+    "旧金型を持ち上げて保管場所へ",
+    "条件呼び出し",
+    "型厚調整",
+    "新しい金型を持ってくる",
+    "位置合わせ",
+    "クランプする",
+    "クレーンを外して退避",
+    "型締め",
+    "型を開く",
+    "エジェクター確認",
+    "水ホース取り付け",
+    "型締める",
+    "水を流す"
   ];
 
   let state;
@@ -190,11 +208,13 @@
       oldMold:makeMold("old",machine.x,machine.z,machine.seatY),
       newMold:makeMold("new",newStart.x,newStart.z,newStart.h),
       attached:null, workers:makeWorkers(), alarmCooldown:0,
-      placementError:0, message:""
+      placementError:0, message:"",
+      waterConnected:true, drained:false, clampsOn:true, machineClosed:false,
+      ejectorOut:false, waterFlowing:false, actionBusy:0
     };
     input.x = input.z = input.y = 0;
     overlayTitle.textContent = "型替え開始";
-    overlayBody.innerHTML = "<p>成形機の旧金型を外して保管場所へ運び、新金型を成形機へ取り付けてください。</p><ul><li>ボタンを押している間だけ動きます</li><li>急発進・急停止で吊り荷が振れます</li><li>作業者の真上を吊り荷が通ると安全違反です</li><li>警報で近くの作業者を退避させられます</li></ul>";
+    overlayBody.innerHTML = "<p>クレーン吊る→水抜き等→クランプ外す→金型持ち上げ→条件呼び出し→型厚→新しい金型持ってくる→位置合わせ→クランプ→クレーン外す→型締め→型開く→エジェクター確認→水ホース取り付け→型締める→水流す</p><ul><li>青い作業ボタンで各手順を進めます</li><li>急発進・急停止で吊り荷が振れます</li><li>作業者の真上を吊り荷が通ると安全違反です</li><li>警報で近くの作業者を退避させられます</li></ul>";
     startBtn.textContent = "▶ 型替え開始";
     overlayEl.hidden = false;
     updateHud();
@@ -203,7 +223,7 @@
   function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
   function dist2d(ax,az,bx,bz){ return Math.hypot(ax-bx,az-bz); }
   function attachedMold(){ return state.attached === "old" ? state.oldMold : state.attached === "new" ? state.newMold : null; }
-  function targetMold(){ return state.phase <= 1 ? state.oldMold : state.newMold; }
+  function targetMold(){ return state.phase <= 3 ? state.oldMold : state.newMold; }
   function ropeLength(){ return Math.max(1.4,WORLD.girderY - state.crane.hookY); }
   function loadCenter(){
     const c = state.crane, L = ropeLength();
@@ -245,31 +265,74 @@
     }catch(e){}
   }
   function attachOrDetach(){
-    if(!state.running || state.finished) return;
-    if(canAttach()){
-      const m = targetMold();
-      state.attached = m.kind;
-      showBanner(m.label + "を玉掛けしました");
-      beep(740,.08);
-      if(state.phase === 0) state.phase = 1;
-      else if(state.phase === 2) state.phase = 3;
-    }else if(canDetach()){
-      const m = attachedMold();
-      const kind = m.kind;
-      state.attached = null;
-      m.y = supportYAt(m.x,m.z);
-      beep(520,.08);
-      if(kind === "old"){
-        const err = dist2d(m.x,m.z,storage.x,storage.z);
-        state.placementError += err;
-        if(err <= 1.35){ state.phase = 2; showBanner("旧金型を保管しました"); }
-        else showBanner("保管場所からずれています。もう一度吊ってください",2400);
-      }else{
-        const err = dist2d(m.x,m.z,machine.x,machine.z);
-        state.placementError += err;
-        if(err <= 1.05){ state.phase = 4; showBanner("新金型を設置しました。フックを上げてください",2400); }
-        else showBanner("成形機の中心からずれています。もう一度吊ってください",2400);
+    if(!state.running || state.finished || state.actionBusy > 0) return;
+    const phase = state.phase;
+    if(phase === 0 || phase === 6){
+      if(canAttach()){
+        const m = targetMold();
+        state.attached = m.kind;
+        showBanner(m.label + "をクレーンで吊りました");
+        beep(740,.08);
+        state.phase = phase === 0 ? 1 : 6;
       }
+    }else if(phase === 1){
+      state.drained = true; state.waterConnected = false; state.phase = 2;
+      showBanner("水抜き等が完了しました"); beep(620,.09);
+    }else if(phase === 2){
+      state.clampsOn = false; state.phase = 3;
+      showBanner("クランプを外しました"); beep(560,.09);
+    }else if(phase === 3){
+      if(!state.attached && canAttach()){
+        state.attached = "old"; showBanner("旧金型を吊り直しました"); beep(740,.08);
+      }else if(canDetach()){
+        const m = attachedMold();
+        state.attached = null;
+        m.y = supportYAt(m.x,m.z);
+        beep(520,.08);
+        const err = dist2d(m.x,m.z,storage.x,storage.z);
+        if(err <= 1.35){
+          state.placementError += err; state.phase = 4;
+          showBanner("旧金型を保管しました。条件を呼び出してください",2400);
+        }else showBanner("保管場所からずれています。もう一度吊ってください",2400);
+      }
+    }else if(phase === 4){
+      state.phase = 5; showBanner("成形条件を呼び出しました"); beep(880,.1);
+    }else if(phase === 5){
+      state.phase = 6; showBanner("型厚調整が完了しました"); beep(700,.1);
+    }else if(phase === 7){
+      const m = state.newMold;
+      if(state.attached === "new" && m.y <= machine.seatY + .18 && dist2d(m.x,m.z,machine.x,machine.z) <= 1.05 && swayDeg() < 8){
+        state.placementError += dist2d(m.x,m.z,machine.x,machine.z);
+        m.x = machine.x; m.z = machine.z; m.y = machine.seatY;
+        state.phase = 8; showBanner("位置合わせ完了。クランプしてください",2200); beep(760,.1);
+      }
+    }else if(phase === 8){
+      state.clampsOn = true; state.phase = 9;
+      showBanner("クランプしました。クレーンを外してください",2200); beep(560,.1);
+    }else if(phase === 9){
+      if(state.attached && canDetach()){
+        state.attached = null; showBanner("クレーンを外しました。フックを上げて退避してください",2400); beep(520,.09);
+      }
+    }else if(phase === 10){
+      state.machineClosed = true; state.phase = 11; state.actionBusy = .7;
+      showBanner("型締めしました"); beep(420,.14,"square",.035);
+    }else if(phase === 11){
+      state.machineClosed = false; state.phase = 12; state.actionBusy = .7;
+      showBanner("型を開きました"); beep(500,.12,"square",.03);
+    }else if(phase === 12){
+      state.ejectorOut = true; state.phase = 13; state.actionBusy = 1.0;
+      showBanner("エジェクター動作を確認しました",2000); beep(820,.1);
+      setTimeout(() => { if(state) state.ejectorOut = false; },850);
+    }else if(phase === 13){
+      state.waterConnected = true; state.phase = 14;
+      showBanner("水ホースを取り付けました"); beep(660,.1);
+    }else if(phase === 14){
+      state.machineClosed = true; state.phase = 15; state.actionBusy = .7;
+      showBanner("型締めしました"); beep(420,.14,"square",.035);
+    }else if(phase === 15){
+      state.waterFlowing = true; state.actionBusy = .8;
+      showBanner("水を流しました。漏れなし",2200); beep(920,.16);
+      setTimeout(finish,650);
     }
     updateHud();
   }
@@ -317,6 +380,38 @@
     const m = Math.floor(sec/60), s = Math.floor(sec%60);
     return m + ":" + String(s).padStart(2,"0");
   }
+  function actionState(){
+    if(!state.running || state.finished || state.actionBusy > 0) return {label:"作業ボタン",enabled:false};
+    switch(state.phase){
+      case 0: return {label:canAttach() ? "クレーンで吊る" : "旧金型へフックを下ろす",enabled:canAttach()};
+      case 1: return {label:"水抜き等を実施",enabled:true};
+      case 2: return {label:"クランプを外す",enabled:true};
+      case 3:
+        if(!state.attached) return {label:canAttach() ? "旧金型を吊り直す" : "旧金型へフックを下ろす",enabled:canAttach()};
+        return {label:canDetach() ? "保管場所に置く" : "持ち上げて保管場所へ",enabled:canDetach()};
+      case 4: return {label:"条件呼び出し",enabled:true};
+      case 5: return {label:"型厚調整",enabled:true};
+      case 6:
+        if(state.attached === "new") return {label:"新しい金型を持ってくる",enabled:false};
+        return {label:canAttach() ? "新金型を吊る" : "新金型へフックを下ろす",enabled:canAttach()};
+      case 7: {
+        const m = state.newMold;
+        const ok = state.attached === "new" && m.y <= machine.seatY + .18 && dist2d(m.x,m.z,machine.x,machine.z) <= 1.05 && swayDeg() < 8;
+        return {label:ok ? "位置合わせ完了" : "成形機へ位置合わせ",enabled:ok};
+      }
+      case 8: return {label:"クランプする",enabled:true};
+      case 9:
+        if(state.attached) return {label:canDetach() ? "クレーンを外す" : "着地状態で外す",enabled:canDetach()};
+        return {label:"フックを上げて退避",enabled:false};
+      case 10: return {label:"型締め",enabled:true};
+      case 11: return {label:"型を開く",enabled:true};
+      case 12: return {label:"エジェクター確認",enabled:true};
+      case 13: return {label:"水ホース取り付け",enabled:true};
+      case 14: return {label:"型締める",enabled:true};
+      case 15: return {label:"水を流す",enabled:true};
+      default: return {label:"作業ボタン",enabled:false};
+    }
+  }
   function updateHud(){
     objectiveEl.textContent = state.finished ? (state.failed ? "作業中止" : "型替え完了") : phases[state.phase];
     timeEl.textContent = formatTime(state.time);
@@ -324,13 +419,14 @@
     swayEl.textContent = swayDeg().toFixed(1) + "°";
     lampEl.classList.toggle("stop",state.stopped);
     remoteState.textContent = state.stopped ? "非常停止中" : state.running ? "運転中" : "待機中";
-    if(state.attached){
-      attachBtn.textContent = canDetach() ? "玉掛けを外す" : "着地させて外す";
-      attachBtn.disabled = !canDetach();
-    }else{
-      attachBtn.textContent = canAttach() ? "玉掛けする" : "玉掛け位置へ";
-      attachBtn.disabled = !canAttach();
-    }
+    stepsEl.innerHTML = phases.map((label,i) =>
+      `<span class="step ${i < state.phase || state.finished && !state.failed ? "done" : i === state.phase ? "current" : ""}">${i+1}. ${label}</span>`
+    ).join("");
+    const currentStep = stepsEl.children[state.phase];
+    if(currentStep) currentStep.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+    const action = actionState();
+    attachBtn.textContent = action.label;
+    attachBtn.disabled = !action.enabled;
     alarmBtn.textContent = state.alarmCooldown > 0 ? "🔔 警報 " + Math.ceil(state.alarmCooldown) : "🔔 警報";
     alarmBtn.disabled = !state.running || state.alarmCooldown > 0;
   }
@@ -396,6 +492,7 @@
     if(!state.running || state.finished) return;
     state.time += dt;
     state.alarmCooldown = Math.max(0,state.alarmCooldown-dt);
+    state.actionBusy = Math.max(0,state.actionBusy-dt);
     state.collisionCooldown = Math.max(0,(state.collisionCooldown || 0)-dt);
     const c = state.crane;
     const oldLoad = loadCenter();
@@ -437,8 +534,13 @@
       checkObstacleCollision(oldLoad.x,oldLoad.z);
     }
     updateWorkers(dt);
-    if(state.phase === 4 && !state.attached && c.hookY > 5.6 && dist2d(c.x,c.z,machine.x,machine.z) > 2.2){
-      finish();
+    if(state.phase === 6 && state.attached === "new" && dist2d(state.newMold.x,state.newMold.z,machine.x,machine.z) < 2.4){
+      state.phase = 7;
+      showBanner("位置合わせしてください",1600);
+    }
+    if(state.phase === 9 && !state.attached && c.hookY > 5.6 && dist2d(c.x,c.z,machine.x,machine.z) > 2.2){
+      state.phase = 10;
+      showBanner("フック退避完了。型締めしてください",2000);
     }
     updateHud();
   }
@@ -519,6 +621,49 @@
     const seat=project(machine.x,machine.z,machine.seatY+.03);
     ctx.strokeStyle="#fde68a";ctx.lineWidth=Math.max(2,canvas.width/360);
     ctx.setLineDash([8,6]);ctx.beginPath();ctx.ellipse(seat.x,seat.y,seat.unit*1.25*seat.scale,seat.unit*.38*seat.scale,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    const mold = state.phase >= 7 ? state.newMold : state.oldMold;
+    const inMachine = dist2d(mold.x,mold.z,machine.x,machine.z) < 1.4;
+    // platens
+    const closeOffset = state.machineClosed ? .55 : 1.55;
+    [-closeOffset,closeOffset].forEach(off=>{
+      const a=project(machine.x+off,machine.z+1.15,machine.seatY);
+      const b=project(machine.x+off,machine.z+1.15,machine.seatY+2.0);
+      ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(5,canvas.width/150);
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    });
+    if(state.ejectorOut && inMachine){
+      ctx.strokeStyle="#f8fafc";ctx.lineWidth=Math.max(2,canvas.width/420);
+      [-.55,0,.55].forEach(off=>{
+        const a=project(machine.x+1.45,machine.z+off,machine.seatY+.75);
+        const b=project(machine.x+.65,machine.z+off,machine.seatY+.75);
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      });
+    }
+    if(state.clampsOn && inMachine){
+      [[-1.35,-.85],[1.35,-.85],[-1.35,.85],[1.35,.85]].forEach(([ox,oz])=>{
+        const p=project(mold.x+ox,mold.z+oz,machine.seatY+.55);
+        ctx.fillStyle="#f59e0b";ctx.strokeStyle="#78350f";ctx.lineWidth=1;
+        const sz=Math.max(7,p.unit*.34*p.scale);
+        ctx.beginPath();ctx.roundRect(p.x-sz/2,p.y-sz/2,sz,sz,3);ctx.fill();ctx.stroke();
+      });
+    }
+    if(state.waterConnected && inMachine){
+      ctx.lineCap="round";
+      [-.55,.55].forEach((off,i)=>{
+        const a=project(machine.x-2.0,machine.z+off,.35);
+        const b=project(mold.x-1.15,mold.z+off,machine.seatY+.55+i*.45);
+        ctx.strokeStyle=i ? "#ef4444" : "#2563eb";
+        ctx.lineWidth=Math.max(3,canvas.width/260);
+        ctx.beginPath();ctx.moveTo(a.x,a.y);
+        ctx.quadraticCurveTo((a.x+b.x)/2,Math.max(a.y,b.y)+seat.unit*.35,b.x,b.y);ctx.stroke();
+        if(state.waterFlowing){
+          ctx.strokeStyle="rgba(186,230,253,.95)";ctx.lineWidth=Math.max(1.5,canvas.width/520);
+          ctx.setLineDash([5,7]);ctx.lineDashOffset=-performance.now()/35;
+          ctx.beginPath();ctx.moveTo(a.x,a.y);
+          ctx.quadraticCurveTo((a.x+b.x)/2,Math.max(a.y,b.y)+seat.unit*.35,b.x,b.y);ctx.stroke();ctx.setLineDash([]);
+        }
+      });
+    }
   }
   function drawCrane(){
     const c=state.crane;
