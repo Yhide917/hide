@@ -1513,6 +1513,23 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
       ["主桁", "荷重を受ける梁"],
       ["端梁", "主桁の両端をつなぐ梁"]
     ];
+    const sling = [
+      ["玉掛け", "荷にワイヤ等を掛ける作業"],
+      ["1本吊り", "回転しやすい"],
+      ["2本吊り", "吊り角度に注意"],
+      ["3本吊り", "荷重分布に注意"],
+      ["4本吊り", "均等に掛からないことがある"],
+      ["あだ巻き", "ワイヤを荷に巻き、締め付けて吊る方法（長尺物・滑りやすい荷）"],
+      ["半掛け", "フックに掛ける方法"],
+      ["目通し", "アイに通す方法"],
+      ["絞り吊り", "荷を締め付ける吊り方"],
+      ["地切り", "荷を少し持ち上げて確認する"],
+      ["試し吊り", "バランスを確認する"],
+      ["吊り荷の回転防止", "介錯ロープを使う"],
+      ["介錯ロープ", "荷の振れ・回転を抑える"],
+      ["保護具", "ヘルメット / 手袋 / 安全靴"],
+      ["作業計画", "荷重 / 半径 / 玉掛け方法を決める"]
+    ];
     return '<details class="formula-ref" id="formulaRef">' +
       '<summary>📐 公式・重要ポイントまとめ<span class="fr-hint"><span class="fr-open">タップで開く ▾</span><span class="fr-close">タップで閉じる ▲</span></span></summary>' +
       '<div class="fr-body"><p class="fr-note">※単位をそろえてから計算する（N・kg・m・s）。吊り角度は2本のロープの間の角度で、片側は「吊り角度 ÷ 2」。θは水平からの角度。</p>' +
@@ -1523,7 +1540,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
       '<div class="fr-sec">法規・資格・検査・安全規則</div>' + rowsOf(laws) +
       '<div class="fr-sec">構造・装置・玉掛け用具</div>' + rowsOf(struct) +
       '<div class="fr-sec">力学・材料・電気（応用）</div>' + rowsOf(phys) +
-      '<div class="fr-sec">デリック・クレーンの種類・構造用語</div>' + rowsOf(kinds) + '</div></details>';
+      '<div class="fr-sec">デリック・クレーンの種類・構造用語</div>' + rowsOf(kinds) +
+      '<div class="fr-sec">玉掛けの吊り方・手順・保護具</div>' + rowsOf(sling) + '</div></details>';
   }
   function daySeed(){
     const d = new Date();
