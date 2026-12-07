@@ -87,7 +87,7 @@ body.nofuri ruby rt{display:none}
 .furi-toggle[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .theme-toggle{align-self:center;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;line-height:1.4}
 .theme-toggle:active{transform:scale(.97)}
-@media (max-width:380px){.furi-toggle,.theme-toggle{padding:5px 8px;font-size:11px}.top h1{font-size:18px}}
+@media (max-width:380px){.furi-toggle,.theme-toggle{padding:5px 8px;font-size:11px}.top h1{font-size:18px}.topbar-btns button{font-size:11px;padding:5px 8px;min-height:32px}}
 
 .top{padding:16px 0 8px}
 .top h1{margin:0;font-size:20px;letter-spacing:.01em}
@@ -393,6 +393,13 @@ html.light .top h1{color:var(--brand)}
 @keyframes capRainbow{0%{box-shadow:0 0 30px 10px #f87171}25%{box-shadow:0 0 30px 10px #fbbf24}50%{box-shadow:0 0 30px 10px #34d399}75%{box-shadow:0 0 30px 10px #60a5fa}100%{box-shadow:0 0 30px 10px #f87171}}
 .gResult{position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.7)}
 .gResult.show{animation:cardPop .45s ease-out forwards}
+/* v39: レア確定演出（★3・★4） */
+.gResult.rare3{filter:drop-shadow(0 0 16px rgba(251,191,36,.8))}
+.gResult.rare4{filter:drop-shadow(0 0 22px rgba(168,85,247,.9))}
+.gResult.rare4 .card-big{animation:rarePulse 1.15s ease-in-out infinite}
+.gResult.rare3 .card-big{animation:rarePulseGold 1.3s ease-in-out infinite}
+@keyframes rarePulse{0%,100%{box-shadow:0 0 0 2px #f87171,0 0 22px 6px rgba(248,113,113,.45)}50%{box-shadow:0 0 0 2px #60a5fa,0 0 28px 8px rgba(96,165,250,.55)}}
+@keyframes rarePulseGold{0%,100%{box-shadow:0 0 0 2px #fbbf24,0 0 20px 5px rgba(251,191,36,.45)}50%{box-shadow:0 0 0 2px #f59e0b,0 0 24px 7px rgba(245,158,11,.55)}}
 @keyframes cardPop{to{opacity:1;transform:scale(1)}}
 .gMsg{min-height:20px;text-align:center;font-size:12px;font-weight:800;color:var(--muted);margin:4px 0 10px}
 .card-big{width:168px;border-radius:16px;padding:12px 10px;text-align:center;background:var(--card);border:2px solid var(--rc,#94a3b8);box-shadow:0 10px 28px -10px rgba(0,0,0,.5)}
@@ -1020,6 +1027,91 @@ body.has-nextbar .wrap{padding-bottom:104px}
 .in-note{font-size:10.5px;font-weight:900;opacity:.85;margin-left:2px}
 .item-limit{font-size:11.5px;font-weight:900;color:var(--brand);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin:0 0 10px;line-height:1.5}
 .td-item.td-prefix{border-left:3px solid var(--brand)}
+
+/* ===== v39: 🐒チンパンジーモード（🍌たとえ） ===== */
+.chimp-toggle{border:1.5px solid #d9a63c;background:#fffbe9;color:#7a4a00;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900;white-space:nowrap;line-height:1.4}
+.chimp-toggle.on{background:#f7c948;border-color:#b8860b;color:#3a2600;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+html.dark .chimp-toggle{background:#2b2314;border-color:#a67f2c;color:#f6cf8b}
+html.dark .chimp-toggle.on{background:#f0b45a;border-color:#f7d99b;color:#2a1d05}
+.chimpbox{margin:12px 0 0;border:2px solid #f2c14e;border-radius:16px;background:linear-gradient(180deg,#fffbdf,#fff3bf);padding:11px 12px;color:#3f3200}
+.chimpbox .cb-head{font-size:13px;font-weight:900;color:#7a4a00;margin:0 0 6px}
+.chimpbox .cb-line{margin:6px 0;font-size:13px;font-weight:800;line-height:1.75;color:#3f3200;overflow-wrap:anywhere}
+.chimpbox .cb-line b{color:#8a5a09}
+.chimpbox .cb-calc{background:rgba(255,255,255,.55);border:1px dashed #d9a63c;border-radius:10px;padding:6px 8px;margin:8px 0}
+.chimpbox .cb-ans{border-top:1px dashed #d9a63c;padding-top:7px;margin-top:8px}
+.chimpbox .cb-memo{display:inline-block;margin-top:4px;font-size:12px;font-weight:900;color:#7a4a00}
+html.dark .chimpbox{background:linear-gradient(180deg,#2a2410,#231d0c);border-color:#a67f2c;color:#f7e6bd}
+html.dark .chimpbox .cb-head,html.dark .chimpbox .cb-line b,html.dark .chimpbox .cb-memo{color:#f6cf8b}
+html.dark .chimpbox .cb-line{color:#f3e6c6}
+html.dark .chimpbox .cb-calc{background:rgba(0,0,0,.22);border-color:#a67f2c}
+html.dark .chimpbox .cb-ans{border-top-color:#a67f2c}
+
+/* ===== v39: 🎰 ガチャ強化（音・振動・スキップ・天井・カプセル予告） ===== */
+.gacha-snd{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.gacha-snd button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900}
+.gacha-snd button.off{opacity:.5}
+.gacha-snd button.on{border-color:var(--gold);color:var(--gold);background:var(--goldbg)}
+.gacha-pity{display:flex;gap:6px 10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:12px;background:var(--secbg);font-size:11.5px;font-weight:900;color:var(--muted);line-height:1.5}
+.gacha-pity b{color:var(--brand);font-size:13px}
+.cap-legend{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;font-size:10px;font-weight:900;color:var(--muted);margin:0 0 8px}
+.cap-legend span{border:1.5px solid var(--line);border-radius:999px;padding:2px 7px;background:var(--card)}
+.cap-legend .l1{border-color:#8aa3b8}.cap-legend .l2{border-color:#3f8fe0;color:#3f8fe0}
+.cap-legend .l3{border-color:#a855f7;color:#a855f7}.cap-legend .l4{border-color:#f0a33c;color:#b45309}
+.capsule.p1 .cap-top,.capsule.p1 .cap-bottom{background:linear-gradient(135deg,#f8fafc,#cbd5e1);border-color:#8aa3b8}
+.capsule.p2 .cap-top,.capsule.p2 .cap-bottom{background:linear-gradient(135deg,#dbeafe,#93c5fd);border-color:#3f8fe0}
+.capsule.p3 .cap-top,.capsule.p3 .cap-bottom{background:linear-gradient(135deg,#f3e8ff,#c4b5fd);border-color:#a855f7}
+.capsule.p4 .cap-top,.capsule.p4 .cap-bottom{background:linear-gradient(135deg,#fde68a,#f0a33c);border-color:#b45309}
+.capsule.promote{animation:capPromote .6s ease-out forwards}
+@keyframes capPromote{0%{opacity:1;transform:translateY(0) scale(1)}35%{opacity:1;transform:translateY(0) scale(1.3) rotate(-8deg)}70%{opacity:1;transform:translateY(0) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.promote-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(255,239,170,.95),rgba(255,239,170,0) 62%);opacity:0}
+.promote-flash.on{animation:flashOn .6s ease-out}
+@keyframes flashOn{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.gacha-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.gacha-sub button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 6px;font-size:12px;font-weight:900}
+.gacha-sub button:disabled{opacity:.45}
+.gacha-sub button.hot{border-color:#b45309;background:linear-gradient(180deg,#fff6d8,#fbe3ad);color:#7a4a00}
+html.dark .gacha-sub button.hot{background:linear-gradient(180deg,#33280f,#2a2010);color:#f6cf8b;border-color:#e0b040}
+.gacha-btns .btn[disabled]{opacity:.45;filter:grayscale(.35)}
+.btn-shortage{margin:0 0 8px;font-size:11.5px;font-weight:900;color:var(--ng);text-align:center;line-height:1.5}
+.ten-sum{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12px;font-weight:900;line-height:1.6}
+.ten-card{padding:7px 5px}
+.ten-card .tlv{font-size:10px;font-weight:900;color:#b45309;margin-top:1px}
+.ten-card .teff{font-size:9.5px;font-weight:800;color:var(--muted);line-height:1.3;margin-top:2px;word-break:break-word}
+.ten-card .tnew{display:inline-block;margin-top:3px;font-size:9px;font-weight:900;background:#ef4444;color:#fff;border-radius:6px;padding:0 5px}
+.ten-card .tdup{color:var(--brand)}
+
+/* ===== v39: 更新バナー・使い方・更新情報 ===== */
+.ver-banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:linear-gradient(135deg,#fff4cc,#ffe08a);border:1.5px solid #d9a63c;color:#5a3c00;border-radius:14px;padding:9px 11px;margin:10px 0 0;font-size:12px;font-weight:900;line-height:1.5}
+.ver-banner .vb-t{flex:1;min-width:140px}
+.ver-banner button{border:1px solid #b8860b;background:#fffdf5;color:#5a3c00;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900}
+html.dark .ver-banner{background:linear-gradient(135deg,#33280f,#3d2f10);border-color:#a67f2c;color:#f6cf8b}
+html.dark .ver-banner button{background:#241c0b;color:#f6cf8b;border-color:#a67f2c}
+.gacha-actions .fb-link{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 6px;font-size:12px;font-weight:900;text-decoration:none;min-height:44px;line-height:1.3}
+.gacha-actions .fb-link b{color:var(--brand);font-size:13px}
+.gacha-actions .fb-link:active{transform:scale(.985)}
+.card-big .lv{font-size:10.5px;font-weight:900;color:#b45309;margin-top:3px}
+.card-big .tap{font-size:9.5px;font-weight:900;color:var(--muted);margin-top:4px}
+.dex-head.dex-flash{animation:dexFlash 1.1s ease-out}
+@keyframes dexFlash{0%{background:var(--goldbg);box-shadow:0 0 0 2px var(--gold) inset}100%{background:transparent;box-shadow:none}}
+.kind-explain .kind-list{margin:6px 0 0;padding-left:17px}
+.kind-explain .kind-list li{font-size:11px;font-weight:800;color:var(--muted);line-height:1.6;margin:2px 0}
+.kind-explain .kind-list b{color:var(--brand)}
+.info-card .gacha-head{font-size:17px}
+.info-lead{margin:8px 0 0;font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.6}
+.info-sec{margin:13px 0 0;padding:0 0 2px}
+.info-sec h4{margin:0 0 5px;font-size:13.5px;font-weight:900;color:var(--brand)}
+.info-sec p,.info-sec li{font-size:12.5px;font-weight:700;line-height:1.7;margin:3px 0}
+.info-sec ul{margin:0;padding-left:18px}
+.info-sec .kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:11.5px;font-weight:900;background:var(--secbg)}
+.info-sec .tip{display:block;margin-top:5px;padding:6px 9px;border-radius:10px;background:var(--goldbg);border:1px solid var(--gold);color:var(--ink);font-size:11.5px;font-weight:900;line-height:1.55}
+.ver-row{display:flex;gap:8px;align-items:baseline;font-size:12.5px;font-weight:800;line-height:1.6;border-bottom:1px dashed var(--line);padding:7px 0}
+.ver-row:last-child{border-bottom:0}
+.ver-row .v{flex:0 0 46px;font-weight:900;color:var(--muted)}
+.ver-row.new .v{color:#b45309}
+.ver-row .vb{flex:1;min-width:0}
+.ver-row ul{margin:3px 0 0;padding-left:16px}
+.fb-box{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:12.5px;font-weight:800;line-height:1.7}
+.fb-box b{color:var(--brand)}
 </style>
 </head>
 <body>
@@ -1033,11 +1125,17 @@ body.has-nextbar .wrap{padding-bottom:104px}
         <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな ON</button>
         <button class="battle-toggle" id="battleToggle" type="button">⚔️ バトル＆ガチャ ON</button>
         <button class="sound-toggle" id="soundToggle" type="button">🔊 音 ON</button>
+        <button class="chimp-toggle" id="chimpToggle" type="button" aria-pressed="false" title="🍌たとえ解説を表示（タップでON）">🐒 チンパンジー</button>
         <button class="fs-toggle" id="fsToggle" type="button">🔠 文字：標準</button>
         <button class="unlock-toggle off" id="unlockToggle" type="button" aria-pressed="false">🔓 全開放 OFF</button>
       </div>
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
+    <div class="ver-banner" id="verBanner" hidden>
+      <span class="vb-t">🎉 v39に更新されました！<br>ガチャ強化・🐒チンパンジーモード・使い方・ご意見フォーム</span>
+      <button type="button" id="verBannerSee">🆕 更新内容</button>
+      <button type="button" id="verBannerOk">OK</button>
+    </div>
   </div>
 
   <section class="hero" id="hero"></section>
@@ -1049,6 +1147,9 @@ body.has-nextbar .wrap{padding-bottom:104px}
     <button id="titleOpen" type="button"><span>🏆 称号を見る</span></button>
     <button id="termOpen" type="button" class="wide"><span>📚 用語辞典</span><b id="termCount">0語</b></button>
     <button id="reviewOpen" type="button" class="wide"><span>🔁 苦手復習（間違えた問題）</span><b id="wrongCount">0問</b></button>
+    <button id="howOpen" type="button"><span>❓ 使い方</span></button>
+    <button id="updOpen" type="button"><span>🆕 更新情報</span><b id="updNew" hidden>NEW</b></button>
+    <a id="fbOpen" class="wide fb-link" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer"><span>💬 ご意見・ご要望</span><b>匿名・30秒</b></a>
   </div>
   <p class="gacha-off-note" id="gachaOffNote" hidden>※バトル＆ガチャOFF中はガチャチケットは獲得・利用できません</p>
   </div>
@@ -1095,7 +1196,8 @@ body.has-nextbar .wrap{padding-bottom:104px}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v38</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各5問で不良モンスターを撃破 ／ 版 <span id="appver">v39</span></p>
+  <p class="tiny" style="text-align:center;line-height:2"><a href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer" style="color:var(--brand);font-weight:900;text-decoration:none">💬 ご意見・ご要望（匿名・30秒）</a> ／ <button id="footerHow" type="button" style="border:0;background:none;color:var(--brand);font-weight:900;font-size:inherit;padding:0;text-decoration:underline">❓ 使い方</button> ／ アプリはホーム画面に追加して使ってね</p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="nextbar" id="nextBar" hidden><button class="btn" id="nextBtn" type="button">次の問題へ</button></div>
@@ -1110,20 +1212,44 @@ body.has-nextbar .wrap{padding-bottom:104px}
   <div class="gacha-card">
     <div class="gacha-head">🎰 現場の奥義ガチャ<button class="x" id="gachaClose" aria-label="とじる">✕</button></div>
     <div class="gacha-ticket">チケット <b id="gTicket2">0</b> 枚 ／ 所持カード <span id="gOwn">0</span>/<span id="gTotal">49</span></div>
+    <div class="gacha-snd">
+      <button id="gSound" type="button">🔊 音 ON</button>
+      <button id="gVibe" type="button">📳 振動 ON</button>
+      <button id="gHow" type="button">❓ 遊び方</button>
+    </div>
     <p class="gwa" id="gPwaHint">📱 ホーム画面に追加してそこから開くと、初回チケット＋5枚もらえるよ！</p>
+    <div class="gacha-pity">
+      <span>🎯 ★4天井まで：<b id="gPityLeft">あと30回</b></span>
+      <span>🛡 10連は ★3以上 1枚 確定</span>
+    </div>
     <div class="gacha-stage" id="gStage">
+      <div class="promote-flash" id="gFlash"></div>
       <div class="capsule" id="capsule"><div class="cap-top"></div><div class="cap-bottom"></div><div class="cap-band"></div></div>
       <div class="gResult" id="gResult"></div>
     </div>
+    <div class="cap-legend" id="gLegend"><span class="l1">★1</span><span class="l2">★2</span><span class="l3">★3</span><span class="l4">★4</span><span>カプセルの色でレア度予告</span></div>
+    <div class="ten-sum" id="gTenSum" hidden></div>
     <div class="ten-wrap" id="gTenWrap" hidden></div>
+    <div class="gacha-sub" id="gachaSub">
+      <button id="gSkip" type="button" hidden>⏩ 演出スキップ</button>
+      <button id="gAgain" type="button" hidden>🎫 もう一度回す</button>
+      <button id="gTenAgain" type="button" hidden>🎫 もう10連</button>
+      <button id="gDexJump" type="button">📖 カード図鑑を見る</button>
+    </div>
     <div class="gacha-btns">
       <button class="btn" id="gPull">🎫 1枚で回す</button>
       <button class="btn ten" id="gPull10">🎫 10枚で10連</button>
     </div>
+    <p class="btn-shortage" id="gShortage" hidden></p>
     <div class="gMsg" id="gMsg">今日の5問やステージ撃破でチケットがたまるよ！</div>
     <div class="kind-explain">
-      <p><b>⚔️ 自動強化カード</b>＝持ってるだけで攻撃力UP（消費なし）</p>
-      <p><span class="bi">🎒 バトルアイテム</span>＝ステージ中に敵へ投げて使える使い捨てアイテム！</p>
+      <p><b>⚔️ 自動強化カード</b>＝持ってるだけで攻撃力UP（消費なし）。ダブると <b>Lvが上がって攻撃力もUP</b></p>
+      <p><span class="bi">🎒 バトルアイテム</span>＝ステージ中に敵へ投げて使う使い捨て（1ステージ1個まで）</p>
+      <ul class="kind-list">
+        <li>⚔️ カードの攻撃UPは <b>合計 +5 まで</b>（バトルの正解ダメージに足される）</li>
+        <li>🎒 ダメージ系はその場で敵HPを減らす／回復系は自分のHPを戻す</li>
+        <li>🎒 「次の正解+25」などは、次の1問正解したときに効く（使ったことを忘れずに）</li>
+      </ul>
       <p style="margin-top:4px;font-size:11px;color:var(--muted)">ガチャでは およそ3回に1回、🎒アイテム が出るよ。</p>
     </div>
     <div class="gacha-rates">
@@ -1133,7 +1259,7 @@ body.has-nextbar .wrap{padding-bottom:104px}
       <div class="gr-row r3"><span class="gr-name">★★★ 激レア</span><span class="gr-bar"><i style="width:9.5%"></i></span><span class="gr-pct">約9.5%</span></div>
       <div class="gr-row r4"><span class="gr-name">★★★★ 伝説</span><span class="gr-bar"><i style="width:2.7%"></i></span><span class="gr-pct">約2.7%</span></div>
       <div class="gr-row"><span class="gr-name">🎒 アイテム</span><span class="gr-bar"><i style="width:32%;background:#2f9e6f"></i></span><span class="gr-pct">32%</span></div>
-      <p class="gr-note">★の数が多いほど攻撃力アップが大きい（ノーマル +1〜2／レア +2〜4／激レア +4〜6／伝説 +8〜12）。🎒アイテムは1ステージ1個まで使える使い捨て。10連は同じ確率で10回ひくよ。</p>
+      <p class="gr-note">★の数が多いほど攻撃力アップが大きい（ノーマル +1〜2／レア +2〜4／激レア +4〜6／伝説 +8〜12）。🎒アイテムは1ステージ1個まで使える使い捨て。<br>🛡 <b>10連は★3以上が1枚確定</b>／🎯 <b>★4が出ないまま30回で★4確定（天井）</b>。天井までのカウントは、カード・アイテムどちらを引いても1回ずつ進むよ（★4カードで0に戻る）。</p>
     </div>
     <div class="dex-head">🃏 奥義カード図鑑 <span id="gDexCount"></span></div>
     <div class="dex-grid" id="gDexGrid"></div>
@@ -1225,6 +1351,103 @@ body.has-nextbar .wrap{padding-bottom:104px}
       <button class="btn ghost small" id="resetCancel">キャンセル</button>
       <button class="btn small" id="resetOk">OK</button>
     </div>
+  </div>
+</div>
+<div class="gacha-modal" id="howModal" hidden>
+  <div class="gacha-card info-card">
+    <div class="gacha-head">❓ アプリの使い方<button class="x" id="howClose" aria-label="とじる">✕</button></div>
+    <p class="info-lead">仕事の休憩中に10秒で1問。下から順に覚えればOKだよ</p>
+    <div class="info-sec">
+      <h4>📅 1. クイズを解く（今日の5問）</h4>
+      <ul>
+        <li>最初に出るのが「今日の5問」。選択肢を1つタップすると、すぐ答えと解説が出るよ</li>
+        <li>解説は <b>仕組み → メリット → デメリット → 現場での活かし方 → NG例</b> の順</li>
+        <li>下のボタンは <span class="kbd">次の問題へ</span>。最後まで解くと結果とXPが入るよ</li>
+        <li>間違えた問題は自動でたまって、<b>🔁 苦手復習</b> から何度でもやり直せる</li>
+      </ul>
+      <span class="tip">🐒 チンパンジーモードをONにすると、解説の上に🍌たとえ話が出るよ</span>
+    </div>
+    <div class="info-sec">
+      <h4>🎮 2. ステージ（バトル）</h4>
+      <ul>
+        <li>「ステージ」タブで、不良モンスターを5問ずつ撃破していくよ（1つ90%以上でクリア）</li>
+        <li>正解すると敵にダメージ。間違えると自分がダメージ。HPが0になると敗北で、また挑戦できる</li>
+        <li>右上の <span class="kbd">⚔️ バトル＆ガチャ</span> をOFFにすると、バトルなしのシンプル学習になる</li>
+      </ul>
+    </div>
+    <div class="info-sec">
+      <h4>🎒 3. アイテムとガチャ</h4>
+      <ul>
+        <li><b>⚔️ 自動強化カード</b>：持ってるだけで攻撃力が上がる（消費なし）。ダブるとLvアップでさらに強くなる</li>
+        <li><b>🎒 バトルアイテム</b>：ステージ中に投げて使う使い捨て。ダメージ・HP回復・ヒントなどがある（1ステージ1個まで）</li>
+        <li>チケットは今日の5問・ステージ撃破・ガチャ結果で増えるよ。1枚で単発、10枚で10連が回せる</li>
+        <li>ガチャは <b>カプセルの色でレア度予告</b>。色より上が出ると「昇格」演出になるよ</li>
+        <li>演出は <span class="kbd">⏩ スキップ</span> で飛ばせる。結果画面からは <span class="kbd">もう一度回す</span> で連続で回せる</li>
+        <li>音と振動は、画面上の <span class="kbd">🔊 音</span> / <span class="kbd">📳 振動</span> ボタンでいつでも切替できる</li>
+        <li>🛡 10連は★3以上1枚確定／🎯 ★4が出ないまま30回で★4確定（天井）</li>
+      </ul>
+    </div>
+    <div class="info-sec">
+      <h4>🆘 4. 不良ヘルプ・📚 用語辞典</h4>
+      <ul>
+        <li><b>不良ヘルプ</b>：症状をタップすると <b>①まず確認 → ②調整量の数値目安 → ③調整の目安 → ④逆効果</b> の順で見られる</li>
+        <li><b>用語辞典</b>：299語を検索できる。キーワード1つで不良ヘルプとクイズも一緒に探せるよ</li>
+        <li>解説中の <span class="kbd">点線の言葉</span> をタップすると、その場で意味が出る</li>
+      </ul>
+    </div>
+    <div class="info-sec">
+      <h4>📜 5. クレーン試験</h4>
+      <ul>
+        <li>4科目136問。科目別の正答率と、合格ライン（全体60%・各科目40%）の目安が見られる</li>
+        <li>計算問題は <b>電卓</b> と <b>ヒント</b> が使える。試験本番は40問だよ</li>
+      </ul>
+    </div>
+    <div class="info-sec">
+      <h4>🐒 6. チンパンジーモード（🍌たとえ解説）</h4>
+      <ul>
+        <li>画面右上の <span class="kbd">🐒 チンパンジー</span> をタップでON/OFF。設定は保存されるよ</li>
+        <li>ONにすると、成形クイズもクレーン試験も、解説に <b>🍌たとえ話</b> が出る</li>
+        <li>計算式や専門用語を、身近なものに置きかえて説明するよ</li>
+      </ul>
+    </div>
+    <div class="info-sec">
+      <h4>🔔 7. 通知</h4>
+      <ul>
+        <li>「🔔 通知設定」で時間帯と間隔を選んでONにするだけ（登録不要）</li>
+        <li>通知が届いた分だけ1問ずつ解放されるモードと、5問まとめて解けるモードがあるよ</li>
+      </ul>
+    </div>
+    <div class="info-sec">
+      <h4>💬 8. ご意見・ご要望</h4>
+      <ul>
+        <li>下のボタンから匿名で送れるよ（30秒・名前不要）</li>
+        <li>「この問題おかしい」「こういう機能がほしい」など、何でもOK</li>
+      </ul>
+      <a class="btn small" id="howFb" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin-top:8px;text-decoration:none">💬 ご意見・ご要望を送る（匿名・30秒）</a>
+    </div>
+    <button class="btn ghost" id="howOk" type="button" style="margin-top:14px">とじる</button>
+  </div>
+</div>
+<div class="gacha-modal" id="updModal" hidden>
+  <div class="gacha-card info-card">
+    <div class="gacha-head">🆕 アップデート情報<button class="x" id="updClose" aria-label="とじる">✕</button></div>
+    <p class="info-lead">いまの版：<b>v39</b>（2026-12-07）</p>
+    <div class="ver-row new"><span class="v">v39</span><div class="vb"><b>ガチャ大進化・🐒チンパンジーモード・使い方・ご意見フォーム</b>
+      <ul>
+        <li>🎰 カプセルの色でレア度予告、昇格演出、★3・★4の特別な音、振動</li>
+        <li>⏩ 演出スキップ／🎫 もう一度回す／10連の一覧カード表示</li>
+        <li>NEW・ダブり強化（Lvと上昇値）・所持数・カード詳細・図鑑への導線</li>
+        <li>🎯 ★4天井（30回）・🛡 10連★3以上確定・チケット不足の表示</li>
+        <li>🐒 チンパンジーモード（全問題に🍌たとえ解説）</li>
+        <li>❓ 使い方・🆕 更新情報・💬 ご意見・ご要望ボタン</li>
+      </ul></div></div>
+    <div class="ver-row"><span class="v">v38</span><div class="vb">クレーン公式まとめ・安全手順31問の修正・選択肢のテンプレ除去・用語の区別</div></div>
+    <div class="ver-row"><span class="v">v37</span><div class="vb">不良ヘルプの説明欄を整理</div></div>
+    <div class="ver-row"><span class="v">v36</span><div class="vb">初歩ミスチェックをタップ開閉に・症状カードを「まず確認→数値目安→調整→逆効果」の順に</div></div>
+    <div class="ver-row"><span class="v">v35</span><div class="vb">初歩ミスチェックを1行バー化・金型メンテ項目を追加</div></div>
+    <div class="ver-row"><span class="v">v34</span><div class="vb">クレーン試験136問を公式の文体に統一・吊り角度と作業半径を正確化</div></div>
+    <div class="ver-row"><span class="v">v33</span><div class="vb">タブ1行化・下部固定の次へ・ガチャ排出率・ステージ4/5に18問追加</div></div>
+    <button class="btn ghost" id="updOk" type="button" style="margin-top:14px">とじる</button>
   </div>
 </div>
 
@@ -2319,6 +2542,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     const exp = document.getElementById("exp");
     exp.innerHTML =
       '<div class="verdict ' + (correct ? "ok" : "ng") + '">' + (correct ? "⭕ 正解！ +" + XP_PER_OK + "XP" : "❌ 不正解… 正解は " + KEYS[pos]) + '</div>' +
+      chimpBoxHTML(q) +
       '<div class="sec"><h4>🔧 仕組み</h4><p>' + nl2br(q.why) + '</p></div>' +
       '<div class="sec merit"><h4>👍 メリット</h4><p>' + nl2br(q.merit) + '</p></div>' +
       '<div class="sec demerit"><h4>👎 デメリット</h4><p>' + nl2br(q.demerit) + '</p></div>' +
@@ -3778,6 +4002,119 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     if(e.target && e.target.id === "hbasic" && e.target.open) hbOpenNow();
   }, true);
 
+  /* ===== v39: 🐒 チンパンジーモードのデータ（カテゴリ・🍌たとえ辞書） ===== */
+  var CHIMP_DATA = {"cat":{"basic":{"a":"機械・金型・原料の「役割と性質」","t":"🍌 工場の機械も、キッチンの道具と同じ。「これは何の役目？」で考えると一気に楽になるよ。"},"defect":{"a":"不良の原因さがしと、見る順番","t":"🍌 不良は料理がまずいときと同じ。味付け（条件）か、材料か、道具（金型）かを順番に疑うんだ。"},"trouble":{"a":"現場で起きた困りごとの次の一手","t":"🍌 トラブルは「まず何をする？」の順番クイズ。あわてて全部いじると、余計に迷子になるよ。"},"gas":{"a":"熱・水分・ガスが原因で起きること","t":"🍌 樹脂はお風呂の湯気みたいなもので、暑すぎても湿りすぎても機嫌が悪くなるんだ。"},"adjust":{"a":"成形条件のダイヤルをどっちに回すか","t":"🍌 条件調整はエアコンのリモコンと同じ。1個ずつ動かして、変わったか見るのがコツ。"},"exam":{"a":"クレーンの決まり・計算・部品の名前","t":"🍌 クレーンの試験は「暗記カード＋算数」。むずかしい言葉は、身近なものに置きかえると覚えられる。"}},"keys":[{"k":["未充填","ショートショット","ショート"],"t":"注射器でゼリーを押しても、先っぽまで届かないとスカスカ🍌 出口が細い・押す力が弱い・ゼリーが固い、の3つを順番に疑うんだ。","m":"ショートは「届いてない」だけ。詰まり→勢い→温度の順で見る🍌","p":6},{"k":["バリ","フラッシュ"],"t":"洗濯ばさみで袋を挟んだのに、横から中身がにゅーっと出ちゃう🍌 挟む力が弱いか、入れすぎか、中身がゆるすぎ。","m":"バリは「挟み負け」。まず型締力、次に入れすぎ🍌","p":6},{"k":["ヒケ","ひけ"],"t":"パンが焼きあがったら真ん中がへこんだ🍌 中身が足りない（保圧不足）か、冷えるのが遅くて縮んじゃった。","m":"ヒケは「押し足りない・冷え足りない」🍌","p":6},{"k":["ウェルドライン","ウェルド"],"t":"2本の川が合流する所は、ぶつかった場所だけ線が残って弱い🍌 そこが製品の結合部分だよ。","m":"ウェルドは「川の合流点」。速さ・温度・ベントで消す🍌","p":6},{"k":["シルバーストリーク","銀条","銀色"],"t":"雨の日に窓が白く曇る🍌 犯人は水分か、閉じ込められた空気。まず乾燥、次にベント。","m":"銀の筋は「水分かエア」🍌","p":6},{"k":["フローマーク","流れの跡","模様"],"t":"コーヒーにミルクを入れたときの渦の跡🍌 樹脂が流れた道すじが固まって残っただけ。","m":"フローマークは「流れの跡」。シルバーとは別物🍌","p":6},{"k":["ヤケ","焼け","ガス焼け","黄変","変色"],"t":"フライパンを空焚きして焦げ付く🍌 温度が高いか、同じ所に居座りすぎ（滞留）。","m":"焼けは「熱すぎ・居座りすぎ」🍌","p":6},{"k":["黒点","炭化物","異物","ゴミ"],"t":"おでんの汁に黒いカスが浮いてる🍌 どこから入ったかを、材料・機械・金型・空気の4つで切り分ける。","m":"黒い点は「どこから入った？」の4択🍌","p":6},{"k":["糸引き","ストリンギング","糸バリ"],"t":"はちみつを垂らすと糸を引いて切れない🍌 温度が高いか、最後にひと拭き（サックバック）してない。","m":"糸引きは「はちみつ」。冷ます・引く🍌","p":6},{"k":["フクレ","ブリスター","ふくれ"],"t":"お餅をレンジでチンすると、中の水分が膨らんでふくれる🍌 表面の下で水分やガスが暴れてる。","m":"フクレは「水分が膨らんだ」🍌","p":6},{"k":["ボイド","空洞"],"t":"パンを切ったら中に大きな穴🍌 外はふくれてなくて、中だけスカスカ。","m":"ボイドは「中の穴」、フクレは「外のふくらみ」🍌","p":6},{"k":["変形","ソリ","そり","反り","ねじれ"],"t":"焼きたてのホットケーキをすぐ重ねると反る🍌 場所によって冷え方が違うと、縮み方も違って曲がる。","m":"反りは「冷え方のムラ」🍌","p":6},{"k":["メクレ","めくれ","剥離"],"t":"壁のペンキがめくれる🍌 下地と表面の伸び縮みが合わないと、上だけはがれる。","m":"メクレは「表面だけはがれる」🍌","p":6},{"k":["カジリ","かじり","焼付き"],"t":"引き出しがきしんで、木が削れて傷になる🍌 油が足りないか、すき間が合ってない。","m":"カジリは「すれる所の油切れ」🍌","p":6},{"k":["製品取られ","離型不良","製品残留","取り残し"],"t":"焼いたケーキが型から出てこない🍌 型に張りつく→勾配・離型剤・押し出しを順に見る。","m":"出てこない時は「傾き・油・押し出し」🍌","p":6},{"k":["ランナー取られ","ランナー残留"],"t":"ストローがカップから抜けずに残る🍌 ゲートが固まりすぎると、切り離せないで残っちゃう。","m":"ランナー取り残しは「ゲートで固まりすぎ」🍌","p":6},{"k":["チャックミス","チャック不良","把持ミス"],"t":"箸で豆腐をつかもうとして、つるっと逃げる🍌 力・位置・タイミングのどれかがズレてる。","m":"チャックミスは「豆腐つかみ」🍌","p":6},{"k":["原料固まり","未溶融","ペレット残り","ゲル化"],"t":"ホットケーキの粉がダマのまま焼けちゃった🍌 混ぜ不足（温度・背圧・回転）か、古い粉（熱履歴）。","m":"溶け残りは「粉のダマ」🍌","p":6},{"k":["ゲート"],"t":"家の玄関🍌 入口が狭いと入りにくいし、広すぎると外の音（バリ）が漏れる。","m":"ゲートは「玄関」。入口の太さと固まり方を見る🍌","p":0},{"k":["ランナー","スプルー"],"t":"玄関（スプルー）から各部屋へ続く廊下（ランナー）🍌 廊下が長いほど、途中で冷める。","m":"スプルー→ランナー→ゲートの順に細くなる道🍌","p":0},{"k":["キャビティ","コア"],"t":"型抜きの「型」と、その中に入る「中身」🍌 キャビティが外側、コアが内側の形。","m":"キャビティ＝外側のくぼみ、コア＝内側の出っぱり🍌","p":0},{"k":["エジェクタ"],"t":"ケーキを型から押し出すお皿🍌 押す場所や強さが強いと、表面に跡が残る。","m":"エジェクタは「押し出し役」🍌","p":0},{"k":["スライド"],"t":"引き出しの横から出てくる仕掛け🍌 横穴や引っかかりを作る、横に動く部品。","m":"スライドは「横に動く部品」🍌","p":0},{"k":["ガスベント","ベント"],"t":"圧力鍋の蒸気穴🍌 詰まると中で空気が暴れて、ショート・焼け・ウェルドが順番に来る。","m":"ベントは「蒸気穴」。生産前に掃除🍌","p":0},{"k":["冷却水路","水路","流量","水温","チラー","温調機","スケール","結露","露点"],"t":"エアコンの室外機と配管🍌 水がちゃんと流れてないと、部屋（金型）は冷えない。白いカルキ（スケール）は配管の詰まり。","m":"冷えない時は「流量・水温・詰まり」の3つ🍌","p":0},{"k":["乾燥","吸湿","除湿","水分"],"t":"濡れた靴下を履くと気持ち悪い🍌 樹脂も水分を吸うと機嫌が悪くなる。乾かす・湿らせないが基本。","m":"水分対策は「乾かす・入れない」🍌","p":0},{"k":["樹脂温度","シリンダー温度","シリンダ温度","バンドヒーター","ヒーター"],"t":"フライパンの火加減🍌 強すぎると焦げ、弱すぎると火が通らない。","m":"温度は「火加減」。高すぎ＝焦げ・低すぎ＝回らない🍌","p":0},{"k":["滞留"],"t":"同じ人がずっと行列に並んでる🍌 長く待つほど疲れて（分解して）変な色になる。","m":"滞留は「待ちすぎ」。止める時間を短く🍌","p":0},{"k":["背圧","可塑化","スクリュー","計量"],"t":"ソフトクリームを巻く🍌 練りながらためて、最後にきれいな形で出す。練りが足りないとダマが残る。","m":"計量は「練ってためる」🍌","p":0},{"k":["サックバック"],"t":"はちみつを垂らした後に、口をひと拭き🍌 引かないためのひと手間。","m":"サックバックは「最後のひと引き」🍌","p":0},{"k":["射出速度"],"t":"ホースの水を勢いよく出す🍌 速いと遠くまで届くけど、飛び散り（焼け・ジェッティング）も起きる。","m":"射出速度は「水の勢い」🍌","p":0},{"k":["射出圧力","射出圧"],"t":"押す力🍌 強く押せば届くけど、押しすぎると型が負ける（バリ）。","m":"射出圧力は「押す力」🍌","p":0},{"k":["射出量","クッション量","計量位置"],"t":"お椀によそう量🍌 最後にお玉に残る分（クッション）が減ってたら、足りてない合図。","m":"クッション量は「残り」。減ったら足りない🍌","p":0},{"k":["保圧時間"],"t":"パンを焼いた後に、型の中で押さえておく時間🍌 短いとへこむ（ヒケ）。","m":"保圧時間は「押さえておく時間」🍌","p":0},{"k":["保圧"],"t":"冷えるまでパンを上から押さえておく🍌 押さないと、縮んだ分だけ表面がへこむ。","m":"保圧は「ヒケ防止の押さえ」🍌","p":0},{"k":["型締力","型締","低圧型締"],"t":"洗濯ばさみの強さ🍌 弱いと袋の横から中身がにゅー（バリ）。閉じる直前はそっと閉じるのが低圧型締。","m":"型締力は「挟む力」。弱いとバリ🍌","p":0},{"k":["冷却時間"],"t":"冷まし時間🍌 早く出すと崩れる、長すぎると間に合わない。","m":"冷却時間は「冷まし」。短いと変形🍌","p":0},{"k":["金型温度差","金型温度"],"t":"ホットプレートの温度ムラ🍌 片側だけ熱いと、焼きムラ（反り・ヒケ）が出る。","m":"金型温度は「プレートのムラ」を見る🍌","p":0},{"k":["離型剤"],"t":"フライパンの油🍌 少しなら助かるけど、かけすぎるとベタベタで次の料理が台無し。","m":"離型剤は「油」。適量だけ🍌","p":0},{"k":["成形条件"],"t":"料理のレシピ🍌 味が違ったら、まず1つだけ調味料を変えて味見する。","m":"条件は「1個ずつ動かす」🍌","p":0},{"k":["技術資料","データシート","マニュアル"],"t":"家電の取扱説明書🍌 困ったときの正解が最初から書いてある。読むのが一番早い。","m":"迷ったら「説明書（技術資料）」🍌","p":0},{"k":["結晶性","非晶性","非結晶"],"t":"氷（結晶）とグミ（非晶）🍌 氷はカチッと縮む、グミはねっとり縮みにくい。","m":"結晶性＝よく縮む、非晶性＝縮みにくい🍌","p":0},{"k":["収縮率","収縮"],"t":"焼き縮み🍌 焼いた後にどれだけ縮むかの割合。","m":"収縮率は「焼き縮み」🍌","p":0},{"k":["粉砕材","バージン材","マスターバッチ","顔料","ドライカラー"],"t":"リサイクル野菜と新鮮野菜、絵の具🍌 混ぜる量と回数で色も強さも変わる。","m":"材料は「混ぜ方」で変わる🍌","p":0},{"k":["PP","PE","PA","PC","POM","PBT","PVC","PMMA","ABS","PS","エンプラ"],"t":"お米の種類🍌 もち米は水に浸す、パサパサ米は浸さない。樹脂も種類ごとに乾燥と温度の好みが違う。","m":"材料ごとに「乾燥・温度・縮み」が違う🍌","p":0},{"k":["パージ"],"t":"味噌汁の椀を次の味に替える前に洗う🍌 洗わないと、前の味が混ざる。","m":"パージは「器を洗う」🍌","p":0},{"k":["型替え","段取り"],"t":"模様替え🍌 道具を先にそろえるだけで、作業がぐっと早くなる。","m":"段取りは「先に道具をそろえる」🍌","p":0},{"k":["逆流防止弁","チェックリング"],"t":"一方通行のドア🍌 戻れないから、押した分が全部前へ届く。","m":"逆流防止弁は「一方通行」🍌","p":0},{"k":["ノズル"],"t":"じょうろの先🍌 先が詰まると、いくら水を入れても出てこない。","m":"ノズルは「じょうろの先」🍌","p":0},{"k":["ホッパー","ブリッジ","原料"],"t":"お米の米びつ🍌 出口で粒がつっかえると、下に何も落ちてこない（ブリッジ）。","m":"ホッパーは「米びつ」。詰まりに注意🍌","p":0},{"k":["過乾燥"],"t":"干しすぎた干し芋🍌 カラカラになりすぎると、パサパサで使えなくなる。","m":"乾燥も「やりすぎ注意」🍌","p":0},{"k":["スプルー"],"t":"玄関を入って最初の土間🍌 ここが冷えると、奥まで温かいのが届かない。","m":"スプルーは「最初の通り道」🍌","p":0},{"k":["ホットランナー","コールドランナー"],"t":"保温できる配膳台下の通り道（ホット）と、ふつうの廊下（コールド）🍌 ホットは冷えないけど、詰まりと温度管理が大事。","m":"ホットは「冷えない廊下」🍌","p":0},{"k":["バルブゲート"],"t":"部屋ごとにドアを開け閉めする仕組み🍌 開ける順番で、合流する場所（ウェルド）を動かせる。","m":"バルブゲートは「時間差のドア」🍌","p":0},{"k":["吊り角度","張力","引く力","ロープ1本"],"t":"2人で重い荷物を持つとき、離れて立つほど腕が痛い🍌 角度が開くほど1本にかかる力が増える。60°以内が目安。","m":"角度が開くほど1本が苦しい。60°以内🍌","p":8},{"k":["作業半径","ジブ"],"t":"釣り竿で遠くに糸を垂らすほど、重さに負ける🍌 腕を伸ばす（半径を大きく）ほど、吊れる重さは小さくなる。","m":"半径が大きいほど定格荷重は小さい🍌","p":0},{"k":["定格荷重","つり上げ荷重","制限荷重"],"t":"肩車で手を伸ばして持つと重い🍌 つり上げ荷重は「フックまで含む」、定格荷重は「実際に吊れる荷」、制限荷重は揚貨装置の言葉。","m":"つり上げ=フック込、定格=吊れる荷、制限=揚貨装置🍌","p":8},{"k":["安全係数","安全率","切断荷重","基本安全荷重"],"t":"100kgで切れるロープを16kgまでしか使わない🍌 それが6倍の余裕。数字が大きいほど安心。","m":"安全係数は「余裕の倍率」。ワイヤは6以上🍌","p":8},{"k":["あだ巻き","チョーカ"],"t":"袋の口をひもでぎゅっと絞る🍌 引くほど締まるから、長い物・滑る物に強い。","m":"あだ巻きは「口を絞る」🍌","p":0},{"k":["角当て","ナイロンスリング","スリング"],"t":"箱の角にタオルを当てる🍌 角に当たると、ひもは切れやすい。","m":"角には「クッション（角当て）」🍌","p":0},{"k":["ワイヤロープ","素線","キンク","ストランド","心綱","より合わせ"],"t":"何本もの細い糸をより合わせた縄🍌 1本切れてもすぐダメとは限らないけど、折り癖（キンク）が付いたら強度は落ちる。","m":"ワイヤは「より縄」。折れ癖は傷🍌","p":0},{"k":["シャックル","割ピン","アイボルト","ワイヤクリップ"],"t":"カラビナのピン🍌 ピンが抜けると一気に外れるから、抜け止め（割ピン）が命。","m":"つなぎ具は「抜け止め」まで確認🍌","p":0},{"k":["フック"],"t":"かぎ🍌 口が開いてきたら、もう荷をかけちゃダメ（製造時の10%超）。","m":"フックは「口の開き10%」🍌","p":0},{"k":["巻過防止","巻過","過負荷防止","リミットスイッチ","過巻"],"t":"エレベーターが最上階で勝手に止まる🍌 上げすぎを防ぐ安全装置。","m":"上げすぎ防止が「巻過防止」🍌","p":0},{"k":["ブレーキ","制動トルク","ライニング"],"t":"自転車のブレーキ🍌 止めるだけでなく、坂で止まったまま支える役目もある。","m":"ブレーキは「止める＋支える」。150%以上🍌","p":0},{"k":["横行","走行","トロリ","ガーダ","キャンバ","寄り"],"t":"電車（走行）と、線路の上を横に動く台車（横行）🍌 ガーダは線路そのもの。キャンバは最初から付けてある反り。","m":"走行＝全体、横行＝トロリが横🍌","p":0},{"k":["定滑車","動滑車","滑車","シーブ"],"t":"旗を上げる滑車🍌 天井に固定（定滑車）は向きを変えるだけ、荷と一緒に動く（動滑車）は力が半分・ロープは2倍。","m":"動滑車は「力半分、ロープ2倍」🍌","p":8},{"k":["モーメント","支点","シーソー","重心","安定"],"t":"シーソー🍌 重い人が支点に近いと、軽い人でも釣り合う。重心が低くて足が広いほど倒れにくい。","m":"シーソーは「重さ×距離」🍌","p":8},{"k":["合力","三平方","ベクトル","一直線上"],"t":"3Nと4Nが直角なら、合わせて5N🍌 直角三角形の斜めの辺が答え。同じ向きなら足し算、逆向きなら引き算。","m":"直角の合力は「3・4・5」🍌","p":8},{"k":["摩擦力","摩擦係数"],"t":"重いソファを押す🍌 動き出す直前までが一番重い。押す力＝重さ×摩擦係数。","m":"動き出す直前＝重さ×摩擦係数🍌","p":8},{"k":["引張応力","断面積","応力","圧縮","せん断"],"t":"細い麺はすぐ切れる、太い麺はなかなか切れない🍌 同じ力でも、断面が細いほど1か所が痛む。","m":"応力＝力÷断面積。細いほど痛い🍌","p":8},{"k":["仕事率","動力"],"t":"1秒あたりにどれだけ働いたか🍌 同じ仕事でも、早くやるほどパワーが要る。","m":"仕事率＝仕事÷時間🍌","p":8},{"k":["遠心力","運動エネルギー"],"t":"バケツの水を振り回すと、外に飛び出そうとする🍌 速さが2倍になると、力は4倍。","m":"速さ2倍で4倍（2乗）🍌","p":8},{"k":["同期速度","極数","周波数","すべり","回転数"],"t":"回転いす取り🍌 120×周波数÷極数で、回る速さが決まる。負荷がかかると少し遅れる（すべり）。","m":"同期速度＝120×周波数÷極数🍌","p":8},{"k":["インバータ"],"t":"車のアクセル🍌 周波数を変えて、モーターの速さをなめらかに変える。","m":"インバータは「アクセル」🍌","p":0},{"k":["電磁ブレーキ","無電圧作動","ばね","電磁石"],"t":"停電したら自動でロックするドア🍌 電気が切れるとばねの力でブレーキがかかるから、荷が落ちない。","m":"停電＝ブレーキON（無電圧作動）🍌","p":0},{"k":["インターロック","ゼロノッチ","連動"],"t":"鍵がそろわないとエンジンがかからない車🍌 条件がそろうまで危険な動きをさせない仕組み。","m":"インターロックは「条件がそろうまで動かない」🍌","p":0},{"k":["アース","接地","漏電","感電","絶縁抵抗","メガー","絶縁"],"t":"雨漏りの逃げ道🍌 漏れた電気を地面に逃がすのがアース。逃げ道がないと、人は感電する。","m":"漏れた電気は「アースへ逃がす」🍌","p":0},{"k":["欠相","三相","単相","電源線"],"t":"3本足の椅子の1本が折れる🍌 1本足りないと、変な音を立てて倒れそうになる（回らない・過熱）。","m":"欠相は「3本のうち1本切れ」🍌","p":0},{"k":["サーマルリレー","過電流継電器","ブレーカー","ヒューズ","短絡","過負荷"],"t":"ストーブの過熱防止🍌 熱くなりすぎる前に電気を切って、機械を守る。ヒューズは1回切れたら交換、ブレーカーは直せば戻せる。","m":"守る部品は「熱くなったら切る」🍌","p":0},{"k":["導体","絶縁体"],"t":"銅は電気の道、磁器は電気の壁🍌 通すものと通さないもの。","m":"導体＝道、絶縁体＝壁🍌","p":0},{"k":["スリップリング","トロリ線","集電装置","キャブタイヤ"],"t":"回り続けるメリーゴーランドに電気を送る🍌 回る所へは、環とブラシ（スリップリング）で送る。","m":"回る所へは「スリップリング」🍌","p":0},{"k":["歯車","軸継手","リーマボルト"],"t":"自転車のギア🍌 歯数40枚が20枚を回すと、2倍の速さで回る。","m":"歯車は「歯数の逆比」で速さが変わる🍌","p":8},{"k":["合成抵抗","直列","並列","抵抗"],"t":"細い道が2本（並列）だと流れやすい🍌 直列は足し算、並列は「積÷和」で小さくなる。","m":"直列は足し算、並列は積÷和🍌","p":8},{"k":["免許","技能講習","特別教育","就業制限","18歳"],"t":"車の免許🍌 大きい車（5t以上）は免許、小さい車（5t未満）は講習、玉掛け（1t以上）は技能講習。","m":"5t以上＝免許、5t未満＝特別教育、玉掛け1t以上＝技能講習🍌","p":0},{"k":["定期自主検査","月次","年次","作業開始前点検","落成検査","性能検査","変更検査","荷重試験","保存"],"t":"車の車検🍌 毎日（開始前）・1か月・1年・新車の納車時、とチェックの種類が決まっている。","m":"点検は「毎日・1か月・1年・設置時」🍌","p":0},{"k":["強風","逸走防止","風速"],"t":"風の強い日に傘をさす🍌 風速10m/s（10分平均）でクレーン作業は中止。","m":"10m/sで中止🍌","p":0},{"k":["立入禁止","つり荷の下","下に立"],"t":"落ちてくる物の真下は、雨が落ちる場所🍌 合図者がいても、下に立ってはいけない。","m":"つり荷の下は立入禁止🍌","p":0},{"k":["合図","巻上げ","巻下げ","急停止"],"t":"手で話す言葉🍌 手のひらを上に振る＝上げて、下に振る＝下げて、大きく振る＝急停止。","m":"合図は「手のひらの向き」で覚える🍌","p":0},{"k":["天井クレーン","橋形クレーン","ホイスト","クラブ","クレーン構造規格"],"t":"天井を走る電車（天井クレーン）と、脚で歩く電車（橋形クレーン）🍌 走るレールが建屋か地面かの違い。","m":"天井＝建屋のレール、橋形＝地面のレール🍌","p":0},{"k":["玉掛け"],"t":"荷物にひもをかけて、合図も出す係🍌 1t以上は技能講習が必要。","m":"玉掛けは「結ぶ＋合図」🍌","p":0},{"k":["地切り"],"t":"ヨイショの前に、ちょっとだけ持ち上げて確かめる🍌 この3秒で危険が分かる。","m":"地切りは「少し浮かせて確認」🍌","p":0},{"k":["クレーン"],"t":"工場の天井を走る、荷物運びの巨人🍌 動きは「巻上げ・横行・走行」の3つだけ。","m":"クレーンの動きは3つ🍌","p":-10},{"k":["白化","突き出し跡","突き出し"],"t":"曲げたり押したりした所が白くなるのは、プラスチックの「疲れ」🍌 押す面積を広げる・本数を増やすと、1か所に力が集まらない。","m":"白化は「押しすぎの疲れ」。面積と本数で分散🍌","p":0},{"k":["三要素","作用点"],"t":"力は「大きさ・向き・押す場所」の3点セット🍌 どれが欠けても、ボールは狙った所に飛ばない。","m":"力の三要素＝大きさ・向き・作用点🍌","p":0},{"k":["重力"],"t":"1kgの物には約9.8Nの重さがかかる🍌 だから1tは約9.8kN。人が持てるのは20kgくらいまでだよ。","m":"1t＝約9.8kN。Nは「押す力」の単位🍌","p":0},{"k":["条件出し","品種切替","1条件ずつ"],"t":"料理の味見と同じ🍌 基準のレシピから調味料を1つだけ変えて、味をメモする。2つ同時に変えると、何が効いたか分からなくなる。","m":"条件出しは「1個ずつ動かして記録」🍌","p":0},{"k":["曲げ荷重","曲げモーメント","しなり"],"t":"板を両端で持って、真ん中に物を乗せると、しなって曲がる🍌 ガーダも同じで、荷が乗るたびに曲げの力を受けてる。","m":"ガーダは「しなる板」。曲げ荷重がかかる🍌","p":8}]};
+  var CHIMP_CAT = CHIMP_DATA.cat, CHIMP_KEYS = CHIMP_DATA.keys;
+  /* ---------- v39: 🐒 チンパンジーモード（🍌たとえ解説） ---------- */
+  function chimpPlain(s){
+    return String(s == null ? "" : s)
+      .replace(/<rt>.*?<\/rt>/g, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  /* その問題のテーマ（見出しの不良名など）を拾う */
+  function chimpTheme(q){
+    var out = [];
+    var t = chimpPlain(q.q);
+    var m = t.match(/現場でいう(.{1,12}?)[。、]/) || t.match(/現場で『(.{1,12}?)』/);
+    if(m) out.push(m[1]);
+    var w = chimpPlain(q.why);
+    var n = w.match(/【正式名称】(.{1,16}?)(（|】|。)/);
+    if(n) out.push(n[1]);
+    return out;
+  }
+  function chimpFind(word){
+    for(var i=0;i<CHIMP_KEYS.length;i++){
+      var e = CHIMP_KEYS[i];
+      for(var j=0;j<e.k.length;j++){
+        if(word && word.indexOf(e.k[j]) >= 0) return e;
+      }
+    }
+    return null;
+  }
+  function chimpMatch(q){
+    var ans = chimpPlain(q.c && q.c[q.a]);
+    var qtext = chimpPlain(q.q);
+    var why = chimpPlain(q.why);
+    var out = [], seen = [];
+    /* 1) テーマ（現場でいう〇〇／正式名称）を最優先 */
+    chimpTheme(q).forEach(function(word){
+      var e = chimpFind(word);
+      if(e && seen.indexOf(e) < 0){ seen.push(e); out.push(e); }
+    });
+    /* 2) 答え → 問題 → 解説 の順に、具体的な言葉ほど優先 */
+    var hits = [];
+    CHIMP_KEYS.forEach(function(e){
+      if(seen.indexOf(e) >= 0) return;
+      var best = null;
+      for(var i=0;i<e.k.length;i++){
+        var k = e.k[i], where = 0, pos = 0;
+        if(ans.indexOf(k) >= 0){ where = 3; pos = ans.indexOf(k); }
+        else if(qtext.indexOf(k) >= 0){ where = 2; pos = qtext.indexOf(k); }
+        else if(why.indexOf(k) >= 0){ where = 1; pos = why.indexOf(k); }
+        if(!where) continue;
+        var sc = where * 100 + (e.p || 0) * 8 + k.length * 3 - pos / 300;
+        if(!best || sc > best.score) best = {e:e, w:where, score:sc};
+      }
+      if(best) hits.push(best);
+    });
+    hits.sort(function(a,b){ return b.score - a.score; });
+    for(var t2=0;t2<hits.length && out.length<2;t2++){
+      if(hits[t2].w >= 2 && (hits[t2].e.p || 0) >= 0) out.push(hits[t2].e);
+    }
+    if(!out.length && hits.length) out.push(hits[0].e);
+    return out.slice(0, 2);
+  }
+  function chimpIsCalc(q){
+    if(q.course !== "exam") return false;
+    var a = chimpPlain(q.c && q.c[q.a]);
+    return /[0-9０-９]/.test(a) && /(kN|N|mm|kg|t|m\/s|kW|Ω|%|倍|回転|m)/.test(a);
+  }
+  function chimpBoxHTML(q){
+    if(!q) return "";
+    var cat = CHIMP_CAT[q.course === "exam" ? "exam" : (q.category || "basic")] || CHIMP_CAT.basic;
+    var hits = chimpMatch(q);
+    var ans = chimpPlain(q.c && q.c[q.a]);
+    if(ans.length > 74) ans = ans.slice(0, 72) + "…";
+    var h = '<div class="chimpbox"' + (chimpOn ? '' : ' hidden') + '>' +
+      '<div class="cb-head">🐒 チンパンジーでもわかる🍌たとえ</div>' +
+      '<p class="cb-line"><b>🍌 きかれてるのは</b>「' + cat.a + '」だよ。</p>' +
+      '<p class="cb-line cb-cat">' + cat.t + '</p>';
+    hits.forEach(function(e){ h += '<p class="cb-line">🍌 ' + e.t + '</p>'; });
+    if(!hits.length){
+      h += '<p class="cb-line">🍌 成形は「注射器＋型抜き」と同じ。押す量・押す強さ・冷やす時間の3つを見れば、たいていの悩みは説明できるよ。</p>';
+    }
+    if(chimpIsCalc(q)){
+      h += '<p class="cb-line cb-calc">🧮 計算は「単位をそろえる → 公式に入れる → 桁を見る」の3ステップ。選択肢は近い数字で並んでるから、だいたいで大丈夫🍌</p>';
+    }
+    h += '<p class="cb-line cb-ans"><b>🍌 だから答えは</b>「' + ans + '」';
+    if(hits.length){
+      h += '<br><span class="cb-memo">🍌🍌 覚え方：' + hits.map(function(e){ return e.m.replace(/🍌\s*$/, ""); }).join("　／　") + '</span>';
+    }
+    h += '</p></div>';
+    return h;
+  }
+  /* ON/OFF（localStorage保存・全画面共通） */
+  var chimpOn = false;
+  try { chimpOn = localStorage.getItem("mq_chimp_on") === "1"; } catch(e){}
+  function saveChimp(){ try { localStorage.setItem("mq_chimp_on", chimpOn ? "1" : "0"); } catch(e){} }
+  function renderChimpUI(){
+    var b = document.getElementById("chimpToggle");
+    if(b){
+      b.textContent = chimpOn ? "🐒 チンパンジー ON" : "🐒 チンパンジー";
+      b.className = "chimp-toggle" + (chimpOn ? " on" : "");
+      b.setAttribute("aria-pressed", chimpOn ? "true" : "false");
+      b.title = chimpOn ? "🍌たとえ解説を表示中（タップでOFF）" : "🍌たとえ解説を表示（タップでON）";
+    }
+    var on = document.querySelectorAll(".chimpbox");
+    for(var i=0;i<on.length;i++) on[i].hidden = !chimpOn;
+  }
+  function toggleChimp(){
+    chimpOn = !chimpOn; saveChimp(); renderChimpUI();
+    toast(chimpOn ? "🐒 チンパンジーモード ON！解説に🍌たとえが出るよ" : "🐒 チンパンジーモード OFF（くわしい解説だけ）");
+  }
+
   /* ---------- ガチャ＆現場の奥義カード ---------- */
   const CARDS = [
     {id:"c01", r:1, e:"🧤", n:"基本の手袋", l:"安全はここから。", d:"まず手袋。素手で樹脂を触って「熱くない熱くない」と言いながら走るのが一番危ない。安全靴とセットで一人前。", b:1},
@@ -3843,17 +4180,21 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     {id:"i15", r:2, e:"🍜", n:"夜勤のカップ麺", l:"HPを40回復。", d:"3分待てない夜は、2分で食べる。それでも生き返るから、夜勤は不思議。", b:0, w:10, use:"消費アイテム：HP+40"}
   ];
   const GKEY = "mq_gacha_v1";
+  /* v39: since4 = ★4が出ないまま引いた回数（天井カウント）。既存の保存データは0から */
   let G = (function(){
     try{
       const o = JSON.parse(localStorage.getItem(GKEY) || "null");
       if(o && typeof o === "object"){
-        return {tickets:+o.tickets || 0, owned:o.owned || {}, pulls:+o.pulls || 0, starter:o.starter || 0};
+        return {tickets:+o.tickets || 0, owned:o.owned || {}, pulls:+o.pulls || 0, starter:o.starter || 0, since4:+o.since4 || 0};
       }
     }catch(e){}
-    return {tickets:1, owned:{}, pulls:0, starter:0};
+    return {tickets:1, owned:{}, pulls:0, starter:0, since4:0};
   })();
+  const PITY_MAX = 30; /* 天井：★4カードが出ないまま30回で確定 */
   /* v24: ガチャのON/OFFはバトルと同一（mq_gacha_on は互換のため保存だけ続ける） */
   let gachaOn = battleOn;
+  /* v39: ガチャの状態と演出タイマー（スキップでまとめて止める） */
+  let gPulling = false, gTenBusy = false, gTimers = [], gRevealDone = false, gCur = null, gTenGot = null;
   function saveG(){ try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
   /* v23: 初回だけ「体験用」の🎒アイテムを配る（0個で使えない、を防ぐ） */
   let starterJustGranted = false;
@@ -3863,12 +4204,24 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   }
   function saveGachaOn(){ try{ localStorage.setItem("mq_battle_on", battleOn ? "1" : "0"); localStorage.setItem("mq_gacha_on", gachaOn ? "1" : "0"); }catch(e){} }
   function ownedCount(){ return CARDS.filter(function(c){ return c.id in G.owned; }).length; }
+  /* v39: 自動強化カードはダブりでLvが上がり、攻撃力も上がる（合計+5の上限はそのまま） */
+  function cardLv(id){
+    const c = CARDS.filter(function(x){ return x.id === id; })[0];
+    if(!c || c.use) return 0;
+    return Math.min(9, G.owned[id] || 0);
+  }
+  function cardBonus(c){
+    if(!c || c.use) return 0;
+    const lv = cardLv(c.id);
+    return c.b + Math.max(0, lv - 1);
+  }
   function gachaBonus(){
     if(!gachaOn) return 0;
     let s = 0;
-    CARDS.forEach(function(c){ if(G.owned[c.id]) s += c.b; });
+    CARDS.forEach(function(c){ if(G.owned[c.id]) s += cardBonus(c); });
     return Math.min(5, s);
   }
+  function pityLeft(){ return Math.max(0, PITY_MAX - (G.since4 || 0)); }
   function addTicket(n){
     if(n <= 0) return;
     if(!gachaOn) return; /* v24: OFF中はチケットを加算しない */
@@ -3884,6 +4237,31 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     const go = document.getElementById("gOwn"); if(go) go.textContent = own;
     const gt = document.getElementById("gTotal"); if(gt) gt.textContent = CARDS.length;
     const d = document.getElementById("gDexCount"); if(d) d.textContent = "（" + own + "/" + CARDS.length + "）";
+    /* v39: 天井・チケット不足・ボタンの有効/無効 */
+    const pl = document.getElementById("gPityLeft");
+    if(pl){
+      const left = pityLeft();
+      pl.textContent = left <= 0 ? "次の1回で確定！" : ("あと " + left + "回");
+      pl.style.color = left <= 5 ? "#c2410c" : "";
+    }
+    const pull = document.getElementById("gPull"), pull10 = document.getElementById("gPull10");
+    if(pull){
+      pull.disabled = t < 1 || gPulling || gTenBusy;
+      pull.textContent = t < 1 ? "🎫 1枚で回す" : "🎫 1枚で回す（" + t + "枚）";
+    }
+    if(pull10){
+      pull10.disabled = t < 10 || gPulling || gTenBusy;
+      pull10.textContent = t < 10 ? "🎫 10枚で10連（あと" + (10 - t) + "枚）" : "🎫 10枚で10連";
+    }
+    const sh = document.getElementById("gShortage");
+    if(sh){
+      if(t < 1){ sh.hidden = false; sh.textContent = "😢 チケットが足りないよ（1枚必要）。今日の5問・ステージ撃破・ガチャでたまるよ"; }
+      else if(t < 10){ sh.hidden = false; sh.textContent = "10連にはあと " + (10 - t) + "枚。いまは単発なら回せるよ"; }
+      else { sh.hidden = true; }
+    }
+    const ag = document.getElementById("gAgain"), t10 = document.getElementById("gTenAgain");
+    if(ag && !ag.hidden){ ag.disabled = t < 1; ag.classList.toggle("hot", t >= 1); }
+    if(t10 && !t10.hidden){ t10.disabled = t < 10; t10.classList.toggle("hot", t >= 10); }
     /* v32: バトル＆ガチャOFFのときは、ガチャ・カード図鑑・敵図鑑を画面から完全に消す */
     ["gachaOpen","dexOpen","foeOpen"].forEach(function(id){
       const el = document.getElementById(id);
@@ -3896,23 +4274,31 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   /* v23: 「⚔️自動強化カード」と「🎒バトルアイテム」を一目で見分けるバッジ */
   function kindBadgeHTML(c){
     if(c.use) return '<div class="kindrow"><span class="kind item">🎒 バトルアイテム・使い捨て</span></div>';
-    return '<div class="kindrow"><span class="kind card">⚔️ 自動強化カード・持ってるだけで攻撃＋' + c.b + '</span></div>';
+    return '<div class="kindrow"><span class="kind card">⚔️ 自動強化カード・持ってるだけで攻撃＋' + cardBonus(c) + '</span></div>';
   }
   function kindNote(c){
     if(c.use) return "ステージ中に 🎒アイテム から敵へ投げて使う使い捨てアイテム。持っているだけでは攻撃力は上がらないよ。";
     return "持っているだけでバトル中の攻撃力が上がるカード（消費しない）。🎒アイテムではないよ。";
   }
   function cardHTML(c){
-    const bo = c.use ? (c.use + "（残り" + (G.owned[c.id] || 0) + "個）") : ("バトル攻撃 +" + c.b);
-    return '<div class="card-big rar' + c.r + '">' +
+    const cnt = G.owned[c.id] || 0;
+    let bo = "", lv = "";
+    if(c.use){ bo = c.use + "（所持 " + cnt + "個）"; }
+    else {
+      bo = "バトル攻撃 +" + cardBonus(c);
+      if(cardLv(c.id) > 1) lv = "Lv." + cardLv(c.id) + "　＋" + c.b + " → ＋" + cardBonus(c);
+    }
+    return '<div class="card-big rar' + c.r + '" data-cid="' + c.id + '" role="button" tabindex="0">' +
       '<div class="st">' + stars(c.r) + '</div>' +
       '<div class="em">' + c.e + '</div>' +
       '<div class="nm">' + c.n + '</div>' +
       '<div class="ln">' + c.l + '</div>' +
-      '<div class="bo">' + bo + '</div>' + kindBadgeHTML(c) + '</div>';
+      (lv ? '<div class="lv">' + lv + '</div>' : '') +
+      '<div class="bo">' + bo + '</div>' + kindBadgeHTML(c) +
+      '<div class="tap">👆 タップで詳細</div></div>';
   }
   const RARNAME = {1:"ノーマル", 2:"レア", 3:"激レア", 4:"伝説"};
-  function cardEffect(c){ return c.use ? c.use : ("バトル攻撃力 +" + c.b); }
+  function cardEffect(c){ return c.use ? c.use : ("バトル攻撃力 +" + cardBonus(c)); }
   function renderDex(){
     const el = document.getElementById("gDexGrid"); if(!el) return;
     let html = "";
@@ -3951,15 +4337,40 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
         '<div class="cd-nm">' + c.n + '</div>' +
         '<div class="cd-eff">' + cardEffect(c) + '</div>' +
         '<div class="cd-kind">' + kindBadgeHTML(c) + '</div>' +
-        (c.use ? '<div class="cd-cnt">所持 ' + cnt + '個</div>' : (cnt > 1 ? '<div class="cd-cnt">' + cnt + '枚所持</div>' : '')) +
+        (c.use ? '<div class="cd-cnt">所持 ' + cnt + '個</div>' : (cnt > 1 ? '<div class="cd-cnt">Lv.' + cardLv(c.id) + '（＋' + c.b + ' → ＋' + cardBonus(c) + '） ／ ' + cnt + '枚所持</div>' : '<div class="cd-cnt">1枚所持</div>')) +
         '<p class="cd-desc">' + (c.d || "解説は準備中。") + '</p>' +
         '<p class="cd-desc" style="color:var(--muted);font-size:11.5px">' + kindNote(c) + '</p>' +
         '</div>';
     }
+    /* v39: 詳細から図鑑へすぐ行ける導線 */
+    box.innerHTML += '<button class="btn small" id="cdDexJump" type="button" style="width:100%;margin-top:10px">📖 カード図鑑で見る（' + ownedCount() + '/' + CARDS.length + '）</button>';
+    const jb = document.getElementById("cdDexJump");
+    if(jb) jb.onclick = function(){
+      closeCardDetail();
+      const m = document.getElementById("gachaModal");
+      if(m) m.hidden = false;
+      jumpToDex();
+    };
     document.getElementById("cardModal").hidden = false;
   }
   function closeCardDetail(){ const m = document.getElementById("cardModal"); if(m) m.hidden = true; }
-  let gPulling = false;
+  function jumpToDex(){
+    const el = document.getElementById("gDexGrid"), head = document.querySelector("#gachaModal .dex-head");
+    const target = head || el;
+    if(!target) return;
+    try{ target.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){}
+    if(head){ head.classList.add("dex-flash"); setTimeout(function(){ head.classList.remove("dex-flash"); }, 1200); }
+  }
+  function gClearTimers(){ gTimers.forEach(function(t){ clearTimeout(t); }); gTimers = []; }
+  function gLater(fn, ms){ gTimers.push(setTimeout(fn, ms)); }
+  /* v39: 結果の下のボタン（スキップ/もう一度/もう10連）の表示切替 */
+  function gSetBtns(mode){
+    const sk = document.getElementById("gSkip"), ag = document.getElementById("gAgain"), t10 = document.getElementById("gTenAgain");
+    if(sk) sk.hidden = (mode !== "anim");
+    if(ag) ag.hidden = (mode !== "single");
+    if(t10) t10.hidden = (mode !== "ten");
+    renderGachaUI();
+  }
   /* v30: OFF中のガチャ関連ボタンは無反応にせず、ONにする場所を案内する */
   function gachaOffToast(){ toast("⚔️ いまはバトル＆ガチャがOFFだよ！上のボタンからONにできるよ"); }
   function openGacha(){
@@ -3972,14 +4383,17 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     res.hidden = true; res.className = "gResult"; res.innerHTML = "";
     const wrap = document.getElementById("gTenWrap");
     if(wrap){ wrap.hidden = true; wrap.innerHTML = ""; }
+    const sum = document.getElementById("gTenSum"); if(sum){ sum.hidden = true; sum.innerHTML = ""; }
     const stage = document.getElementById("gStage");
     if(stage) stage.hidden = false;
     const cap = document.getElementById("capsule");
     cap.className = "capsule"; cap.style.opacity = "1"; cap.style.transform = "translateY(0)";
+    gClearTimers(); gPulling = false; gTenBusy = false; gRevealDone = false; gCur = null; gTenGot = null;
+    gSetBtns("idle");
     document.getElementById("gMsg").textContent = "チケットを使って、奥義カードを引こう！";
     renderGachaUI();
   }
-  function closeGacha(){ document.getElementById("gachaModal").hidden = true; }
+  function closeGacha(){ gClearTimers(); gPulling = false; gTenBusy = false; document.getElementById("gachaModal").hidden = true; }
   function pickRarity(){
     const x = Math.random() * 100;
     if(x < 4) return 4;
@@ -3997,87 +4411,197 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     return pool[pool.length - 1];
   }
   const ITEM_RATE = 32; /* ガチャで🎒アイテムが出る確率（%） */
-  function rollOne(){
-    let c, r;
+  function pickCardOfR(r){
+    const pool = CARDS.filter(function(x){ return !x.use && x.r === r; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  /* v39: 抽選だけ（保存はしない）。s4はその時点の天井カウント */
+  function pickOne(s4){
+    if(s4 >= PITY_MAX - 1) return {c: pickCardOfR(4), r: 4, pity: true}; /* 天井 */
     if(Math.random() * 100 < ITEM_RATE){
-      c = pickItemCard(false); r = c.r;
-    }else{
-      r = pickRarity();
-      const pool = CARDS.filter(function(x){ return x.r === r && !x.use; });
-      c = pool[Math.floor(Math.random() * pool.length)];
+      const c = pickItemCard(false);
+      return {c:c, r:c.r, item:true};
     }
+    const r = pickRarity();
+    return {c: pickCardOfR(r), r:r};
+  }
+  /* v39: 結果を保存してNEWかどうかを返す（ダブりはLvアップ） */
+  function recordCard(c){
     const isNew = !G.owned[c.id];
     G.owned[c.id] = (G.owned[c.id] || 0) + 1; G.pulls++;
-    return {c:c, r:r, isNew:isNew};
+    if(!c.use && c.r === 4) G.since4 = 0;
+    else G.since4 = (G.since4 || 0) + 1;
+    return isNew;
+  }
+  function rollOne(){
+    const x = pickOne(G.since4 || 0);
+    x.isNew = recordCard(x.c);
+    return x;
   }
   function pullGacha(){
     if(gPulling) return;
-    if(G.tickets < 1){ document.getElementById("gMsg").textContent = "チケットが足りないよ。今日の5問や段階の撃破でたまるよ！"; return; }
+    if(G.tickets < 1){ renderGachaUI(); toast("🎫 チケットが足りないよ（1枚必要）。今日の5問やステージ撃破でたまるよ"); return; }
     gPulling = true;
-    sfxGachaSpin();
-    G.tickets -= 1; saveG(); renderGachaUI();
+    gClearTimers();
+    G.tickets -= 1;
     const got = rollOne();
-    const c = got.c, r = got.r, isNew = got.isNew;
-    saveG();
-    const wrap = document.getElementById("gTenWrap"); if(wrap) wrap.hidden = true;
-    const stage = document.getElementById("gStage"); if(stage) stage.hidden = false;
-    const cap = document.getElementById("capsule");
-    const res = document.getElementById("gResult");
-    const msg = document.getElementById("gMsg");
-    cap.className = "capsule"; cap.style.opacity = ""; cap.style.transform = "";
-    res.hidden = true; res.className = "gResult";
-    document.getElementById("gPull").disabled = true;
-    requestAnimationFrame(function(){ cap.classList.add("drop"); });
-    msg.textContent = "カプセルが落ちてきた…";
-    setTimeout(function(){ cap.classList.add("shake"); }, 560);
-    setTimeout(function(){ cap.classList.add("glow" + r); msg.textContent = r === 4 ? "✨ 昇格！虹色に光ってる…！" : "なにか光った…！"; }, 1050);
-    setTimeout(function(){ cap.classList.add("crack"); }, 1650);
-    setTimeout(function(){
-      cap.style.opacity = "0";
-      res.innerHTML = cardHTML(c) + (r === 4 ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
-      res.hidden = false; res.className = "gResult show";
-      sfxGachaOpen(r);
-      msg.textContent = c.use ? ("🎁 " + c.n + " ×1（残り" + G.owned[c.id] + "個）") : ((isNew ? "🎉 NEW！" : "🔁 ダブり（所持数 " + G.owned[c.id] + "）") + "  " + stars(c.r) + "「" + c.n + "」");
-      document.getElementById("gPull").disabled = false;
-      gPulling = false;
-      renderGachaUI();
-      if(r >= 3) setTimeout(function(){ toast(r === 4 ? "✨ ★4 昇格！" : "🌟 ★3 ゲット！"); }, 300);
-    }, 2050);
+    saveG(); renderGachaUI();
+    if(got.pity) toast("🎯 天井！ ★4確定だよ");
+    playSingle(got);
   }
-  let gTenBusy = false;
+  /* v39: 単発の演出（カプセルの色でレア度予告 → 低い色なら昇格演出） */
+  function playSingle(got){
+    const c = got.c, r = got.r;
+    const wrap = document.getElementById("gTenWrap"); if(wrap) wrap.hidden = true;
+    const sum = document.getElementById("gTenSum"); if(sum){ sum.hidden = true; sum.innerHTML = ""; }
+    const stage = document.getElementById("gStage"); if(stage) stage.hidden = false;
+    const cap = document.getElementById("capsule"), res = document.getElementById("gResult"), msg = document.getElementById("gMsg");
+    /* 予告の色：実際より1段低い色を見せることがある（昇格演出になる） */
+    let pred = r;
+    if(r >= 2 && Math.random() < 0.4) pred = r - 1;
+    cap.className = "capsule p" + pred;
+    cap.style.opacity = ""; cap.style.transform = "";
+    res.hidden = true; res.className = "gResult"; res.innerHTML = ""; res.onclick = null;
+    gRevealDone = false; gCur = got; gTenGot = null;
+    gSetBtns("anim");
+    sfxGachaSpin();
+    msg.textContent = "カプセルが落ちてきた…";
+    requestAnimationFrame(function(){ cap.classList.add("drop"); });
+    gLater(function(){ cap.classList.add("shake"); vibe(12); }, 560);
+    gLater(function(){
+      cap.classList.add("glow" + pred);
+      msg.textContent = pred >= 3 ? "おっ、いい色…！" : (pred === 2 ? "青い光…！" : "なにか光った…？");
+    }, 1000);
+    gLater(function(){
+      cap.classList.add("crack");
+      if(pred < r){ /* 昇格！ */
+        sfxPromote();
+        const fl = document.getElementById("gFlash");
+        if(fl){ fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); }
+        cap.classList.remove("p" + pred);
+        cap.classList.add("p" + r, "promote");
+        vibe([0, 45, 35, 110]);
+        msg.innerHTML = '<span class="rainbow-text">✨ パリン！昇格！★' + r + '！</span>';
+      }else if(r >= 3){
+        sfxRare(r);
+      }
+    }, 1650);
+    gLater(function(){ gReveal(got, pred); }, 2150);
+  }
+  function gReveal(got, pred){
+    if(gRevealDone) return;
+    gRevealDone = true;
+    gClearTimers();
+    const c = got.c, r = c.r, isNew = !!got.isNew;
+    const cap = document.getElementById("capsule"), res = document.getElementById("gResult"), msg = document.getElementById("gMsg");
+    cap.style.opacity = "0";
+    res.innerHTML = cardHTML(c) + ((pred != null && pred < r) ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
+    res.hidden = false; res.className = "gResult show" + (r >= 4 ? " rare4" : (r >= 3 ? " rare3" : ""));
+    res.onclick = function(){ openCardDetail(c.id); };
+    sfxGachaOpen(r);
+    if(r >= 4) vibe([0, 60, 40, 60, 40, 170]);
+    else if(r >= 3) vibe([30, 45, 30]);
+    let lvTxt = "";
+    if(!c.use && cardLv(c.id) > 1) lvTxt = "　Lv." + cardLv(c.id) + "（攻+" + cardBonus(c) + "）";
+    msg.innerHTML = c.use
+      ? ("🎁 " + c.n + " ×1（所持 " + G.owned[c.id] + "個）")
+      : ((isNew ? "🎉 <b>NEW!</b>" : "🔁 ダブり強化！") + "　" + stars(c.r) + "「" + c.n + "」" + lvTxt);
+    gPulling = false;
+    gSetBtns("single");
+    const sk = document.getElementById("gSkip"); if(sk) sk.hidden = true;
+    renderGachaUI();
+    if(r >= 3) gLater(function(){ toast(r === 4 ? "✨ ★4 ゲット！" : "🌟 ★3 ゲット！"); }, 300);
+  }
+  /* v39: 演出を飛ばして結果へ */
+  function skipGacha(){
+    if(gTenGot) tenReveal(gTenGot);
+    else if(gCur && !gRevealDone) gReveal(gCur);
+  }
+  /* v39: 10連（★3以上1枚確定・天井カウント・一覧カード表示） */
   function pullGacha10(){
     if(gPulling || gTenBusy) return;
-    if(G.tickets < 10){ document.getElementById("gMsg").textContent = "10連はチケット10枚から。いまは " + G.tickets + "枚。段階の撃破や今日の5問でたまるよ！"; return; }
-    gTenBusy = true;
-    G.tickets -= 10; saveG(); renderGachaUI();
-    sfxGachaSpin();
-    const got = [];
-    for(let i=0;i<10;i++) got.push(rollOne());
-    saveG();
+    if(G.tickets < 10){ renderGachaUI(); toast("🎫 10連はチケット10枚から。いまは " + G.tickets + "枚（あと" + (10 - G.tickets) + "枚）"); return; }
+    gTenBusy = true; gClearTimers();
+    G.tickets -= 10;
+    const picks = [];
+    let s4 = G.since4 || 0;
+    for(let i=0;i<10;i++){
+      const x = pickOne(s4);
+      if(!x.c.use && x.r === 4) s4 = 0; else s4++;
+      picks.push(x);
+    }
+    /* 🛡 保証：★3以上のカードが1枚もなければ、最後の1枚を★3以上に差し替える */
+    if(!picks.some(function(p){ return !p.c.use && p.r >= 3; })){
+      const cc = pickCardOfR(3);
+      picks[9] = {c:cc, r:cc.r, forced:true};
+    }
+    const got = picks.map(function(x){
+      const isNew = recordCard(x.c);
+      return {c:x.c, r:x.c.r, isNew:isNew, forced:!!x.forced, pity:!!x.pity};
+    });
+    saveG(); renderGachaUI();
     const wrap = document.getElementById("gTenWrap"), stage = document.getElementById("gStage");
+    const sum = document.getElementById("gTenSum");
+    const res = document.getElementById("gResult");
+    if(res){ res.hidden = true; res.className = "gResult"; res.innerHTML = ""; res.onclick = null; }
     if(stage) stage.hidden = true;
-    wrap.hidden = false; wrap.innerHTML = "";
-    let best = 0, news = 0, four = 0;
+    if(sum){ sum.hidden = true; sum.innerHTML = ""; }
+    if(wrap){ wrap.hidden = false; wrap.innerHTML = ""; }
+    gTenGot = got; gCur = null;
+    gSetBtns("anim");
+    sfxGachaSpin();
     got.forEach(function(x, i){
-      best = Math.max(best, x.r);
-      if(x.isNew) news++;
-      if(x.r === 4) four++;
       const d = document.createElement("div");
       d.className = "ten-card rar" + x.r + (x.r === 4 ? " rainbow" : "");
-      d.innerHTML = '<div class="ts">' + stars(x.r) + '</div><div class="te">' + x.c.e + '</div><div class="tn">' + x.c.n + '</div>' +
-        '<div class="tb">' + (x.c.use ? "🎒 " : "") + (x.isNew ? "NEW!" : "×" + G.owned[x.c.id]) + '</div>';
+      const eff = x.c.use ? x.c.use.replace("消費アイテム：", "") : ("攻撃 +" + cardBonus(x.c));
+      const lv = x.c.use ? ("🎒 所持 " + (G.owned[x.c.id] || 0) + "個") : ("Lv." + cardLv(x.c.id) + "　攻+" + cardBonus(x.c));
+      d.innerHTML = '<div class="ts">' + stars(x.r) + '</div>' +
+        '<div class="te">' + x.c.e + '</div>' +
+        '<div class="tn">' + x.c.n + '</div>' +
+        '<div class="tlv">' + lv + '</div>' +
+        '<div class="teff">' + eff + '</div>' +
+        '<div class="tb">' + (x.isNew ? '<span class="tnew">NEW</span>' : '<span class="tdup">🔁 ダブり</span>') + '</div>';
       d.style.opacity = "0";
+      d.onclick = function(){ openCardDetail(x.c.id); };
       wrap.appendChild(d);
-      setTimeout(function(){ d.style.opacity = "1"; d.classList.add("pop"); }, 80 * i + 60);
+      gLater(function(){ d.style.opacity = "1"; d.classList.add("pop"); }, 80 * i + 60);
     });
-    document.getElementById("gMsg").textContent = "10連、開封中…";
-    setTimeout(function(){
-      document.getElementById("gMsg").innerHTML = (four > 0 ? '<span class="rainbow-text">✨ ★4 が ' + four + '枚！</span>　' : '') + 'NEW ' + news + '枚 ／ チケット残り ' + G.tickets + '枚';
-      gTenBusy = false; gPulling = false;
-      renderGachaUI();
-      sfxGachaOpen(best);
-      if(best >= 4) toast("✨ 10連で★4ゲット！");
-    }, 1000);
+    document.getElementById("gMsg").textContent = "10連、開封中…（⏩ スキップで結果へ）";
+    gLater(function(){ tenReveal(got); }, 1150);
+  }
+  function tenReveal(got){
+    gClearTimers();
+    const wrap = document.getElementById("gTenWrap"), msg = document.getElementById("gMsg"), sum = document.getElementById("gTenSum");
+    if(wrap){
+      for(let i=0;i<wrap.children.length;i++){ wrap.children[i].style.opacity = "1"; wrap.children[i].classList.add("pop"); }
+    }
+    let best = 0, news = 0, four = 0, three = 0, items = 0, cards = 0, forced = false, pity = false;
+    got.forEach(function(x){
+      best = Math.max(best, x.r);
+      if(x.isNew) news++;
+      if(x.c.use){ items++; return; }
+      cards++;
+      if(x.r === 4) four++;
+      if(x.r === 3) three++;
+      if(x.forced) forced = true;
+      if(x.pity) pity = true;
+    });
+    if(sum){
+      sum.hidden = false;
+      sum.innerHTML = '<b>NEW ' + news + '枚</b> ／ ⚔️ カード ' + cards + '枚（<span class="rainbow-text">★4 ' + four + '</span>・★3 ' + three + '） ／ 🎒 ' + items + '個' +
+        (forced ? '<br>🛡 10連保証で ★3以上 1枚 確定！' : '') +
+        (pity ? '<br>🎯 天井で ★4 確定！' : '') +
+        '<br><span style="color:var(--muted);font-weight:800">カードをタップすると詳細が見られるよ（一覧はスクロールできるよ）</span>';
+    }
+    if(msg) msg.innerHTML = 'チケット残り ' + G.tickets + '枚 ／ もう一度回すなら下のボタンから🍌';
+    gTenBusy = false; gPulling = false; gTenGot = got;
+    gSetBtns("ten");
+    const sk = document.getElementById("gSkip"); if(sk) sk.hidden = true;
+    renderGachaUI();
+    sfxGachaOpen(best);
+    if(best >= 4) vibe([0, 60, 40, 60, 40, 170]);
+    else if(best >= 3) vibe([30, 45, 30]);
+    if(best >= 4) toast("✨ 10連で★4ゲット！");
   }
 
   /* ---------- 効果音（Web Audio・外部ファイルなし） ---------- */
@@ -4139,11 +4663,56 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     notes.forEach(function(f,i){ tone(f, 0.13, "triangle", 0.055, i * 0.075); });
     if(r >= 3) noiseBoom();
   }
+  /* v39: ★3・★4の特別なファンファーレ（8bit風） */
+  function sfxRare(r){
+    if(!soundOn) return;
+    const seq = r >= 4 ? [523,659,784,1047,1319,1568,2093] : [659,784,988,1319];
+    seq.forEach(function(f,i){
+      tone(f, 0.11, "square", 0.045, i * 0.07);
+      tone(f * 2, 0.06, "triangle", 0.018, i * 0.07 + 0.02);
+    });
+    tone(1568, 0.3, "sine", 0.035, seq.length * 0.07);
+  }
+  function noiseCrack(){
+    if(!soundOn) return;
+    const c = ac(); if(!c) return;
+    const len = Math.floor(c.sampleRate * 0.22);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1400;
+    const g = c.createGain(); g.gain.setValueAtTime(0.13, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.2);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+  }
+  /* v39: 昇格「パリン！」音 */
+  function sfxPromote(){
+    if(!soundOn) return;
+    noiseCrack();
+    [1047,1319,1568,2093].forEach(function(f,i){ tone(f, 0.10, "square", 0.04, 0.02 + i * 0.055); });
+    tone(2637, 0.3, "triangle", 0.028, 0.26);
+  }
+  /* v39: 振動（navigator.vibrate・ON/OFF保存） */
+  let vibeOn = true;
+  try { vibeOn = localStorage.getItem("mq_vibe_on") !== "0"; } catch(e){}
+  function vibe(p){
+    if(!vibeOn) return;
+    try { if(window.navigator && navigator.vibrate) navigator.vibrate(p); } catch(e){}
+  }
+  function renderVibeUI(){
+    const b = document.getElementById("gVibe");
+    if(!b) return;
+    b.textContent = vibeOn ? "📳 振動 ON" : "📴 振動 OFF";
+    b.className = vibeOn ? "on" : "off";
+    b.setAttribute("aria-pressed", vibeOn ? "true" : "false");
+  }
   function renderSoundUI(){
     const b = document.getElementById("soundToggle");
     if(!b) return;
     b.textContent = soundOn ? "🔊 音 ON" : "🔇 音 OFF";
     b.className = "sound-toggle" + (soundOn ? "" : " off");
+    const g = document.getElementById("gSound");
+    if(g){ g.textContent = soundOn ? "🔊 音 ON" : "🔇 音 OFF"; g.className = soundOn ? "on" : "off"; }
   }
 
 
@@ -4585,6 +5154,77 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   document.getElementById("cardModal").addEventListener("click", function(e){ if(e.target === this) closeCardDetail(); });
   const gp10 = document.getElementById("gPull10");
   if(gp10) gp10.onclick = pullGacha10;
+
+  /* ---------- v39: 🐒 チンパンジーモード切替 ---------- */
+  const chimpBtn = document.getElementById("chimpToggle");
+  if(chimpBtn) chimpBtn.onclick = toggleChimp;
+  renderChimpUI();
+
+  /* ---------- v39: 🎰 ガチャの追加ボタン（スキップ・もう一度・図鑑・音・振動） ---------- */
+  const gSkipBtn = document.getElementById("gSkip");
+  if(gSkipBtn) gSkipBtn.onclick = skipGacha;
+  const gAgainBtn = document.getElementById("gAgain");
+  if(gAgainBtn) gAgainBtn.onclick = function(){
+    if(G.tickets < 1){ renderGachaUI(); toast("🎫 チケットが足りないよ（1枚必要）"); return; }
+    pullGacha();
+  };
+  const gTenAgainBtn = document.getElementById("gTenAgain");
+  if(gTenAgainBtn) gTenAgainBtn.onclick = function(){
+    if(G.tickets < 10){ renderGachaUI(); toast("10連にはチケット10枚必要だよ（あと" + (10 - G.tickets) + "枚）"); return; }
+    pullGacha10();
+  };
+  const gDexJumpBtn = document.getElementById("gDexJump");
+  if(gDexJumpBtn) gDexJumpBtn.onclick = jumpToDex;
+  const gSoundBtn = document.getElementById("gSound");
+  if(gSoundBtn) gSoundBtn.onclick = function(){
+    soundOn = !soundOn;
+    try { localStorage.setItem("mq_sound_on", soundOn ? "1" : "0"); }catch(e){}
+    renderSoundUI();
+    toast(soundOn ? "🔊 音 ON" : "🔇 音 OFF");
+    if(soundOn) sfxHit();
+  };
+  const gVibeBtn = document.getElementById("gVibe");
+  if(gVibeBtn) gVibeBtn.onclick = function(){
+    vibeOn = !vibeOn;
+    try { localStorage.setItem("mq_vibe_on", vibeOn ? "1" : "0"); }catch(e){}
+    renderVibeUI();
+    if(vibeOn) vibe([25, 40, 25]);
+    toast(vibeOn ? "📳 振動 ON" : "📴 振動 OFF");
+  };
+  renderVibeUI();
+
+  /* ---------- v39: ❓使い方 / 🆕更新情報 / 💬ご意見 ---------- */
+  function openHow(){ document.getElementById("howModal").hidden = false; }
+  function closeHow(){ document.getElementById("howModal").hidden = true; }
+  function markVerSeen(){ try { localStorage.setItem("mq_seen_ver", "v39"); } catch(e){} }
+  function openUpd(){
+    document.getElementById("updModal").hidden = false;
+    markVerSeen();
+    const n = document.getElementById("updNew"); if(n) n.hidden = true;
+    const b = document.getElementById("verBanner"); if(b) b.hidden = true;
+  }
+  function closeUpd(){ document.getElementById("updModal").hidden = true; }
+  const howBtn = document.getElementById("howOpen"); if(howBtn) howBtn.onclick = openHow;
+  const updBtn = document.getElementById("updOpen"); if(updBtn) updBtn.onclick = openUpd;
+  const howCloseBtn = document.getElementById("howClose"); if(howCloseBtn) howCloseBtn.onclick = closeHow;
+  const howOkBtn = document.getElementById("howOk"); if(howOkBtn) howOkBtn.onclick = closeHow;
+  const howModalEl = document.getElementById("howModal");
+  if(howModalEl) howModalEl.addEventListener("click", function(e){ if(e.target === this) closeHow(); });
+  const updCloseBtn = document.getElementById("updClose"); if(updCloseBtn) updCloseBtn.onclick = closeUpd;
+  const updOkBtn = document.getElementById("updOk"); if(updOkBtn) updOkBtn.onclick = closeUpd;
+  const updModalEl = document.getElementById("updModal");
+  if(updModalEl) updModalEl.addEventListener("click", function(e){ if(e.target === this) closeUpd(); });
+  const gHowBtn = document.getElementById("gHow"); if(gHowBtn) gHowBtn.onclick = openHow;
+  const footerHowBtn = document.getElementById("footerHow"); if(footerHowBtn) footerHowBtn.onclick = openHow;
+  /* 更新バナー（新バージョン初回アクセス時だけ） */
+  (function(){
+    let seen = "";
+    try { seen = localStorage.getItem("mq_seen_ver") || ""; } catch(e){}
+    const banner = document.getElementById("verBanner");
+    if(banner && seen !== "v39") banner.hidden = false;
+    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v39");
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeHow(); closeUpd(); } });
+  })();
   const btl = document.getElementById("battleToggle");
   function renderBattleUI(){
     if(!btl) return;

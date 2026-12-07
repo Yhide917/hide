@@ -1,6 +1,7 @@
 /* 成形知識クイズ PWA Service Worker
  *  - アプリ画面をキャッシュしてオフラインでも開ける
  *  - Web Push を受けてポップアップ通知を出す
+ *  - v39: ガチャ大進化・🐒チンパンジーモード・❓使い方・🆕更新情報・💬ご意見フォーム / sw cache v39
  *  - v27: 通知を受け取った時点で「今日届いた問題（qid）」を記録する
  *        → アプリ側は「通知が届いた分だけ1問ずつ」解放する
  *  - v28: 通常問題を222問に増強（シンプル4択・切り分け4択）／ステージの難易度段階・未出題優先・苦手復習
@@ -15,7 +16,7 @@
  *        → recordPush で push-state.json に lastAt（受信時刻・エポックms）を保存
  *  - 画面本体は常にネットワークから取り直す（古い画面を掴んだままにしない）
  */
-const CACHE = "molding-quiz-v38";
+const CACHE = "molding-quiz-v39";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=2", "./icon-512.png?v=2", "./apple-touch-icon.png?v=2"];
 
 /* 通知の受信記録（アプリと同じオリジンの CacheStorage。消さない） */
