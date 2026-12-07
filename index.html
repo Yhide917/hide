@@ -1230,6 +1230,28 @@ html.dark .ver-banner button{background:#241c0b;color:#f6cf8b;border-color:#a67f
 .footlinks button.fl{text-decoration:underline;cursor:pointer}
 @media (max-width:365px){.footlinks{gap:1px 7px;font-size:10.5px}}
 .gacha-actions .fb-link:active{transform:scale(.985)}
+/* メニューを見やすく：文字・余白・色のコントラストを少し上げる */
+.topbar-btns{gap:7px}
+.topbar-btns button{min-height:38px;padding:7px 11px;font-size:12px;border-width:1.5px}
+#gachaActions{grid-template-columns:1fr 1fr;gap:10px}
+#gachaActions button,#gachaActions .fb-link{min-height:58px;padding:10px 12px;font-size:14px;line-height:1.3;justify-content:space-between;text-align:left;border-width:1.5px}
+#gachaActions button span,#gachaActions .fb-link span{font-size:14px;line-height:1.3;white-space:normal}
+#gachaActions button b,#gachaActions .fb-link b{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.62);font-size:13px}
+#gachaActions button.wide,#gachaActions .fb-link.wide{min-height:56px}
+#reviewOpen{--mb-ink:#9f1239;--mb-line:#fb7185;--mb-bg1:#fff7f8;--mb-bg2:#ffe4e9;--mb-badge:#be123c}
+#howOpen{--mb-ink:#334155;--mb-line:#94a3b8;--mb-bg1:#f8fafc;--mb-bg2:#e8eef5;--mb-badge:#475569}
+#updOpen{--mb-ink:#166534;--mb-line:#4ade80;--mb-bg1:#f5fff8;--mb-bg2:#dcfce7;--mb-badge:#15803d}
+#fbOpen{--mb-ink:#115e59;--mb-line:#2dd4bf;--mb-bg1:#f2fffb;--mb-bg2:#ccfbf1;--mb-badge:#0f766e}
+#gachaActions .fb-link{border-color:var(--mb-line);background:linear-gradient(180deg,var(--mb-bg1),var(--mb-bg2));color:var(--mb-ink)}
+#gachaActions .fb-link b{color:var(--mb-badge)}
+html.dark #gachaActions button b,html.dark #gachaActions .fb-link b{background:rgba(0,0,0,.22)}
+html.dark #reviewOpen{--mb-ink:#fda4af;--mb-line:#be123c;--mb-bg1:#2b1219;--mb-bg2:#211016;--mb-badge:#fb7185}
+html.dark #howOpen{--mb-ink:#cbd5e1;--mb-line:#64748b;--mb-bg1:#1b2432;--mb-bg2:#141c28;--mb-badge:#94a3b8}
+html.dark #updOpen{--mb-ink:#86efac;--mb-line:#22c55e;--mb-bg1:#10251a;--mb-bg2:#0c1d15;--mb-badge:#4ade80}
+html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#0a1d1c;--mb-badge:#2dd4bf}
+.top-toggle{min-height:42px;font-size:12.5px;border-style:solid;color:var(--ink);background:var(--soft)}
+@media (max-width:430px){.topbar-btns{gap:6px}.topbar-btns button{min-height:37px;padding:6px 9px;font-size:11.5px}#gachaActions{gap:8px}#gachaActions button,#gachaActions .fb-link{min-height:56px;padding:9px 10px;font-size:13.5px}#gachaActions button span,#gachaActions .fb-link span{font-size:13.5px}}
+@media (max-width:365px){#gachaActions button,#gachaActions .fb-link{padding:8px;font-size:12.5px}#gachaActions button span,#gachaActions .fb-link span{font-size:12.5px}#gachaActions button b,#gachaActions .fb-link b{font-size:12px;padding:1px 6px}}
 .card-big .lv{font-size:10.5px;font-weight:900;color:#b45309;margin-top:3px}
 .card-big .tap{font-size:9.5px;font-weight:900;color:var(--muted);margin-top:4px}
 .dex-head.dex-flash{animation:dexFlash 1.1s ease-out}
