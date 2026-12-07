@@ -1162,12 +1162,11 @@ html.dark .foe-id{background:#3b1414;border-color:#7f1d1d;color:#fecaca}
 .koBanner{font-size:19px;font-weight:900;color:#fff;background:linear-gradient(90deg,#dc2626,#f59e0b);padding:8px 14px;border-radius:14px;margin:0 0 10px;box-shadow:0 3px 12px rgba(0,0,0,.25);animation:newPop .5s ease-out}
 /* v42a: シンプル学習モード（バトルOFF）の軽快表示 */
 .quickbar{display:flex;gap:8px;margin:0 0 10px}
-body:not(.simple-mode) #quickTerm{display:none}
 .quickbar button{flex:1;min-height:46px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,#fff);font-size:13px;font-weight:900;color:var(--brand);cursor:pointer}
 .quickbar button:active{transform:scale(.98)}
 /* 不良ヘルプは急いで押すボタンなので大きくする */
 #tab-help{display:none}
-.quickbar #quickHelp{flex:1.2;min-height:54px;font-size:15px}
+.quickbar #quickHelp{flex:1.2;min-height:54px;font-size:15px;background:linear-gradient(180deg,#ef4444,#dc2626);border:2px solid #991b1b;color:#fff;box-shadow:0 4px 0 #7f1d1d,0 8px 18px rgba(220,38,38,.28)}
 @media (max-width:430px){#tab-help{font-size:12.5px;min-height:50px}}
 @media (max-width:365px){#tab-help{font-size:11.5px}}
 body.simple-mode .sec.merit,body.simple-mode .sec.demerit,body.simple-mode .sec.field,body.simple-mode .sec.ng2,body.simple-mode .sec-legend{display:none!important}
@@ -1313,8 +1312,8 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
 
   <section class="hero" id="hero"></section>
   <div class="quickbar" id="quickBar">
-    <button type="button" id="quickHelp">🆘 不良ヘルプ</button>
-    <button type="button" id="quickTerm">📚 用語辞典（検索）</button>
+    <button type="button" id="quickTerm">📚 用語</button>
+    <button type="button" id="quickHelp">🆘 不良ヘルプ！</button>
   </div>
 
   <div class="gacha-actions" id="gachaActions">
