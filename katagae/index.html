@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>型替え手順ノート</title>
+<meta name="description" content="型替えの手順を写真つきで作って、自分のスマホの中だけに保存できるメモアプリ。">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="型替え手順">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="btnBack" type="button" aria-label="戻る" hidden>‹</button>
+  <div class="top-title">
+    <h1 id="topTitle">型替え手順</h1>
+    <p id="topSub" class="top-sub"></p>
+  </div>
+  <button class="icon-btn" id="btnMenu" type="button" aria-label="メニュー">⋯</button>
+</header>
+
+<!-- ホーム（手順一覧） -->
+<main id="screenHome" class="screen">
+  <p class="privacy"><span class="lock" aria-hidden="true">🔒</span> 写真・手順はこのスマホの中にだけ保存されます（外部送信ゼロ）</p>
+
+  <div class="search-row">
+    <svg class="search-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M12.8 12.8 17 17"></path></svg>
+    <input id="searchInput" type="search" autocomplete="off" placeholder="手順を検索">
+    <button id="btnSearchClear" class="ico-clear" type="button" aria-label="検索をクリア" hidden>✕</button>
+  </div>
+
+  <div id="manualList" class="cards"></div>
+
+  <div id="emptyHome" class="empty" hidden>
+    <p class="empty-title">まだ手順がありません</p>
+    <p class="empty-text">「新しい手順を作る」から、<br>写真つきの型替え手順を登録できます。</p>
+  </div>
+
+  <div class="home-foot">
+    <button class="btn primary wide" id="btnNew" type="button">新しい手順を作る</button>
+    <p class="foot-note">ホーム画面に追加すると、電波がなくても開けます。</p>
+  </div>
+</main>
+
+<!-- 編集モード -->
+<main id="screenEditor" class="screen" hidden>
+  <div class="field">
+    <label class="fl" for="mTitle">手順名</label>
+    <input id="mTitle" class="inp big" type="text" maxlength="60" placeholder="例：〇〇型 型替え手順">
+  </div>
+
+  <div class="field">
+    <label class="fl" for="mTarget">対象メモ</label>
+    <textarea id="mTarget" class="inp" rows="2" maxlength="300" placeholder="型式・材料・金型など"></textarea>
+  </div>
+
+  <div class="field">
+    <label class="fl warn-fl" for="mSafety">⚠️ 事前安全確認</label>
+    <textarea id="mSafety" class="inp" rows="3" maxlength="600" placeholder="元電源OFFとロック／残圧を抜く／クレーンと吊り具の点検"></textarea>
+    <p class="hint">ここに書いた内容は、ガイドの最初に表示されます。</p>
+  </div>
+
+  <div class="section-head">
+    <h2>ステップ</h2>
+    <span id="stepCount" class="badge"></span>
+  </div>
+
+  <div id="stepList" class="steps"></div>
+
+  <button class="btn ghost wide" id="btnAddStep" type="button">ステップを追加</button>
+  <button class="btn quiet wide" id="btnBulk" type="button">雑なメモからステップを作る</button>
+
+  <div class="save-note">このスマホに自動保存されます <span id="saveState" class="save-state"></span></div>
+</main>
+
+<!-- ガイド（閲覧・実施） -->
+<main id="screenGuide" class="screen" hidden>
+  <div class="guide-head">
+    <div class="progress">
+      <div class="bar"><i id="progBar"></i></div>
+      <span id="progText" class="prog-text"></span>
+    </div>
+    <div class="seg" role="tablist" aria-label="表示の切り替え">
+      <button type="button" data-mode="step" role="tab">1つずつ</button>
+      <button type="button" data-mode="list" role="tab">一覧</button>
+    </div>
+  </div>
+  <div id="guideBody" class="guide-body"></div>
+  <div id="guideNav" class="guide-nav"></div>
+</main>
+
+<!-- メニュー -->
+<div id="sheetModal" class="modal sheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="メニュー">
+    <div class="sheet-grab"></div>
+    <div id="sheetItems" class="sheet-items"></div>
+    <button class="btn quiet wide" id="sheetClose" type="button">閉じる</button>
+  </div>
+</div>
+
+<!-- まとめてステップ作成 -->
+<div id="bulkModal" class="modal center" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+    <h2 id="bulkTitle">雑なメモからステップを作る</h2>
+    <p class="hint">「、」「。」「改行」で区切って、1つずつステップにします。安全に関わる言葉は注意欄へ分けます。</p>
+    <textarea id="bulkText" class="inp" rows="6" placeholder="例：まず水抜いて、エアーで飛ばして、ボルト4本ゆるめる、火傷注意"></textarea>
+    <div class="dialog-btns">
+      <button class="btn ghost" id="bulkCancel" type="button">キャンセル</button>
+      <button class="btn primary" id="bulkOk" type="button">ステップを作る</button>
+    </div>
+  </div>
+</div>
+
+<!-- 確認 -->
+<div id="confirmModal" class="modal center" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <h2 id="cfTitle">確認</h2>
+    <p id="cfMsg" class="cf-msg"></p>
+    <div class="dialog-btns">
+      <button class="btn ghost" id="cfCancel" type="button">キャンセル</button>
+      <button class="btn primary" id="cfOk" type="button">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- 写真に印をつける -->
+<div id="annModal" class="modal ann" hidden>
+  <div class="ann-top">
+    <button class="icon-btn" id="annClose" type="button" aria-label="閉じる">✕</button>
+    <span class="ann-title">写真に印をつける</span>
+    <button class="btn primary sm" id="annSave" type="button">保存</button>
+  </div>
+  <div class="ann-tools" role="toolbar" aria-label="ペンと色">
+    <button class="tool on" type="button" data-tool="circle">丸</button>
+    <button class="tool" type="button" data-tool="arrow">矢印</button>
+    <button class="tool" type="button" data-tool="pen">太線</button>
+    <span class="tools-sep"></span>
+    <button class="swatch on" type="button" data-color="#e11d48" style="--c:#e11d48" aria-label="赤"></button>
+    <button class="swatch" type="button" data-color="#f59e0b" style="--c:#f59e0b" aria-label="黄"></button>
+    <button class="swatch" type="button" data-color="#ffffff" style="--c:#ffffff" aria-label="白"></button>
+    <button class="swatch" type="button" data-color="#38bdf8" style="--c:#38bdf8" aria-label="水色"></button>
+  </div>
+  <div class="ann-stage">
+    <div class="ann-fit">
+      <canvas id="annBase"></canvas>
+      <canvas id="annDraw"></canvas>
+    </div>
+  </div>
+  <div class="ann-bottom">
+    <button class="btn dark sm" id="annUndo" type="button">戻す</button>
+    <button class="btn dark sm" id="annClear" type="button">全消去</button>
+    <span id="annHintText" class="ann-hint">丸：囲みたい範囲をドラッグ</span>
+  </div>
+</div>
+
+<!-- 写真の拡大 -->
+<div id="zoomModal" class="modal zoom" hidden>
+  <button class="zoom-close" id="zoomClose" type="button" aria-label="閉じる">✕</button>
+  <img id="zoomImg" alt="写真の拡大表示">
+</div>
+
+<!-- 使い方 -->
+<div id="helpModal" class="modal center" hidden>
+  <div class="dialog help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">使い方</h2>
+    <ol class="help-list">
+      <li>「新しい手順を作る」で、型替えの手順を1つ作ります。</li>
+      <li>ステップごとに写真・見出し・説明・⚠️安全メモ・確認チェックを入れます。</li>
+      <li>写真をタップすると、赤丸・矢印・太線で印をつけられます。</li>
+      <li>「ガイド」で、新人さんが1ステップずつ大きく見ながら進められます。</li>
+      <li>右上の ⋯ から、写真込みのJSON書き出し／読み込みができます（別のスマホへ移すとき用）。</li>
+    </ol>
+    <p class="help-privacy">🔒 入力した内容と写真は、この端末の中（写真はIndexedDB、文章はlocalStorage）にだけ保存されます。サーバーへの送信は一切ありません。</p>
+    <div class="dialog-btns"><button class="btn primary" id="helpClose" type="button">閉じる</button></div>
+  </div>
+</div>
+
+<input type="file" id="inpCamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="inpAlbum" accept="image/*" hidden>
+<input type="file" id="inpImport" accept="application/json,.json" hidden>
+
+<div id="toast" class="toast" hidden></div>
+<div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
