@@ -4977,16 +4977,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const o = JSON.parse(localStorage.getItem(GKEY) || "null");
       if(o && typeof o === "object"){
-        return {tickets:+o.tickets || 0, owned:o.owned || {}, pulls:+o.pulls || 0, starter:o.starter || 0, since4:+o.since4 || 0};
+        return {tickets:+o.tickets || 0, owned:o.owned || {}, pulls:+o.pulls || 0, starter:o.starter || 0, since4:+o.since4 || 0, cheat200:o.cheat200 ? 1 : 0};
       }
     }catch(e){}
-    return {tickets:1, owned:{}, pulls:0, starter:0, since4:0};
+    return {tickets:1, owned:{}, pulls:0, starter:0, since4:0, cheat200:0};
   })();
   const PITY_MAX = 30; /* 天井：★4カードが出ないまま30回で確定 */
   /* v24: ガチャのON/OFFはバトルと同一（mq_gacha_on は互換のため保存だけ続ける） */
   let gachaOn = battleOn;
   /* v39: ガチャの状態と演出タイマー（スキップでまとめて止める） */
-  let gPulling = false, gTenBusy = false, gTimers = [], gRevealDone = false, gCur = null, gTenGot = null;
+  let gPulling = false, gTenBusy = false, gTimers = [], gRevealDone = false, gCur = null, gTenGot = null, gCheatPresses = 0;
   function saveG(){ try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
   /* v23: 初回だけ「体験用」の🎒アイテムを配る（0個で使えない、を防ぐ） */
   let starterJustGranted = false;
@@ -5041,8 +5041,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       pull.disabled = t < 1 || gPulling || gTenBusy;
       pull.textContent = t < 1 ? "🎫 1枚で回す" : "🎫 1枚で回す（" + t + "枚）";
     }
+    if(t > 0) gCheatPresses = 0;
     if(pull10){
-      pull10.disabled = t < 10 || gPulling || gTenBusy;
+      pull10.disabled = (t < 10 && !(t === 0 && !G.cheat200)) || gPulling || gTenBusy;
       pull10.textContent = t < 10 ? "🎫 10枚で10連（あと" + (10 - t) + "枚）" : "🎫 10枚で10連";
     }
     const sh = document.getElementById("gShortage");
@@ -5339,6 +5340,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* v39: 10連（★3以上1枚確定・天井カウント・一覧カード表示） */
   function pullGacha10(){
     if(gPulling || gTenBusy) return;
+    if(G.tickets === 0 && !G.cheat200){
+      gCheatPresses++;
+      if(gCheatPresses >= 10){
+        gCheatPresses = 0;
+        G.cheat200 = 1;
+        G.tickets += 200;
+        saveG(); renderGachaUI();
+        toast("そんなにほしけりゃくれてやるよ（🎫 +200枚）");
+      }else{
+        renderGachaUI(); toast("🎫 10連はチケット10枚から。いまは 0枚（あと10枚）");
+      }
+      return;
+    }
     if(G.tickets < 10){ renderGachaUI(); toast("🎫 10連はチケット10枚から。いまは " + G.tickets + "枚（あと" + (10 - G.tickets) + "枚）"); return; }
     gTenBusy = true; gClearTimers();
     G.tickets -= 10;
