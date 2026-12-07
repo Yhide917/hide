@@ -1413,10 +1413,13 @@ html.dark .abs-verdict.ng{background:#3b1111;border-color:#ef4444;color:#fecaca}
 .verdict.abs-big{font-size:22px;line-height:1.45;margin-bottom:12px}
 .abs-guide{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700}
 .abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.abs-question{font-size:17px;font-weight:800;line-height:1.75;margin:0 0 10px;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere;word-break:break-word;max-height:26dvh;overflow-y:auto}
+body:not(.nofuri) .abs-question{line-height:2.05;padding-top:14px}
+.abs-question .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
 .abs-answer{font-size:18px;font-weight:900;line-height:1.65;margin:0;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;max-height:30dvh;overflow-y:auto}
-.abs-box.ng .abs-label{font-size:18px;color:#166534}
+.abs-box.ng .abs-answer-label{font-size:18px;color:#166534}
 .abs-box.ng .abs-answer{font-size:30px;line-height:1.65;padding:16px 17px;background:#f0fdf4;border:2px solid #16a34a;color:#14532d;max-height:38dvh}
-html.dark .abs-box.ng .abs-label{color:#86efac}
+html.dark .abs-box.ng .abs-answer-label{color:#86efac}
 html.dark .abs-box.ng .abs-answer{background:#123524;border-color:#22c55e;color:#dcfce7}
 body:not(.nofuri) .abs-answer{line-height:2.05;padding-top:14px}
 body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
@@ -1430,7 +1433,7 @@ body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
 @media (max-width:600px){
   .abs-box{top:6px;padding:12px;max-height:calc(100dvh - 96px)}
   .abs-answer{font-size:17px;max-height:26dvh}
-  .abs-box.ng .abs-label{font-size:17px}
+  .abs-box.ng .abs-answer-label{font-size:17px}
   .abs-box.ng .abs-answer{font-size:27px;max-height:36dvh}
   .abs-input{font-size:17px;min-height:78px;max-height:32dvh}
 }
@@ -3142,8 +3145,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox">' +
       '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解" : "❌ 不正解") + '</div>' +
       '<h4>✍️ 絶対覚えるモード</h4>' +
+      '<span class="abs-label">問題</span>' +
+      '<p class="abs-question">' + nl2br(q && q.q ? q.q : "") + '</p>' +
       '<p class="abs-guide">正解と同じ文章を入力してください。（）の中と句読点は、省略しても入力しても大丈夫です。</p>' +
-      '<span class="abs-label">正解</span>' +
+      '<span class="abs-label abs-answer-label">正解</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + nl2br(q && q.c ? q.c[q.a] : "") + '</p>' +
       '<label class="abs-label" for="absInput">入力欄</label>' +
       '<textarea class="abs-input" id="absInput" rows="' + rows + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに正解を入力"></textarea>' +
