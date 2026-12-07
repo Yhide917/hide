@@ -74,6 +74,51 @@ function toggleStrictLock() {
   toast(next ? '確認必須ロック ON：全部チェックするまで進みません' : '確認必須ロック OFF：チェックなしでも進めます');
 }
 
+/* ---------- 編集ロック（初期値OFF）
+ *  ONの間は手順の追加・編集・コピー・削除をすべて止める（閲覧・ガイド・写真拡大・JSON書き出しは自由）
+ *  ※上の「新人向け・確認必須ロック」とは別物
+ * ---------------------------------------------------------------------- */
+const EDITLOCK_KEY = 'katagae.editlock';
+function editLockOn() {
+  try { return localStorage.getItem(EDITLOCK_KEY) === 'on'; } catch (e) { return false; }
+}
+function editLockedToast() {
+  toast('🔒 編集ロック中です');
+}
+function syncEditLock() {
+  const on = editLockOn();
+  const b = $('#btnEditLock');
+  if (b) {
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? '編集ロック中（押すと解除）' : '編集ロックをかける（手順の追加・編集・削除を禁止）');
+  }
+  const s = $('#editLockState');
+  if (s) s.textContent = on ? 'ON' : 'OFF';
+  const note = $('#editLockNote');
+  if (note) note.hidden = !on;
+  ['#btnNew', '#btnBuild'].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.classList.toggle('locked', on);
+  });
+  $$('#builder input[type="checkbox"]').forEach((i) => { i.disabled = on; });
+}
+async function toggleEditLock() {
+  if (!editLockOn()) {
+    try { localStorage.setItem(EDITLOCK_KEY, 'on'); } catch (e) { /* noop */ }
+    syncEditLock();
+    renderHome();
+    toast('🔒 編集ロックをかけました（追加・編集・削除はできません）');
+    return;
+  }
+  const ok = await ask('🔒 編集ロックを解除しますか？\n解除すると、手順の追加・編集・コピー・削除ができるようになります。', { ok: '解除する' });
+  if (!ok) return;
+  try { localStorage.setItem(EDITLOCK_KEY, 'off'); } catch (e) { /* noop */ }
+  syncEditLock();
+  renderHome();
+  toast('編集ロックを解除しました');
+}
+
 /* ---------- トースト ---------- */
 let toastTimer = null;
 function toast(msg, actionLabel, actionFn) {
@@ -486,6 +531,7 @@ function haystack(m) {
 
 function renderHome() {
   const listEl = $('#manualList');
+  syncEditLock();
   const q = state.search.trim().toLowerCase();
   const all = state.manuals.slice().sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
   const items = q ? all.filter((m) => haystack(m).includes(q)) : all;
@@ -554,16 +600,18 @@ function manualCard(m, q) {
   return card;
 }
 
-/* カード右上の「⋯」：編集・コピー・削除をまとめる */
+/* カード右上の「⋯」：編集・コピー・削除をまとめる（編集ロック中はグレーで不可） */
 function openCardMenu(id) {
   const m = manualById(id);
   if (!m) return;
+  const locked = editLockOn();
   const box = $('#sheetItems');
   box.innerHTML = '';
   box.appendChild(sheetItem('ガイドを開く', () => openGuide(id)));
-  box.appendChild(sheetItem('編集', () => openEditor(id)));
-  box.appendChild(sheetItem(m.sample ? 'コピーして編集' : '複製', () => duplicateManual(id, !!m.sample)));
-  box.appendChild(sheetItem('削除', () => deleteManual(id), true));
+  if (locked) box.appendChild(sheetLockNote());
+  box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
+  box.appendChild(sheetItem(m.sample ? 'コピーして編集' : '複製', () => duplicateManual(id, !!m.sample), false, locked));
+  box.appendChild(sheetItem('削除', () => deleteManual(id), true, locked));
   $('#sheetModal').hidden = false;
 }
 
@@ -571,6 +619,7 @@ function openCardMenu(id) {
    編集モード
    ========================================================================= */
 function openEditor(id, isNew) {
+  if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
   state.editingId = id;
@@ -2028,6 +2077,7 @@ function exportOne(id) {
 }
 
 async function importFromFile(file) {
+  if (editLockOn()) return editLockedToast();
   busy(true, '読み込み中…');
   try {
     const text = await file.text();
@@ -2124,6 +2174,7 @@ async function importFromFile(file) {
    手順の複製・削除
    ========================================================================= */
 async function duplicateManual(id, openAfter) {
+  if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
   busy(true, '複製中…');
@@ -2185,6 +2236,7 @@ async function duplicateManual(id, openAfter) {
 }
 
 async function deleteManual(id) {
+  if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
   const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n写真もこの端末から消えます。`, { ok: '削除', danger: true });
@@ -2209,6 +2261,7 @@ async function deleteManual(id) {
 }
 
 async function addTemplates() {
+  if (editLockOn()) return editLockedToast();
   const ok = await ask('見本テンプレート4件を写真つきで追加します。今ある手順は残ります。', { ok: '追加する' });
   if (!ok) return;
   const fresh = seedTemplates();
@@ -2220,6 +2273,7 @@ async function addTemplates() {
 }
 
 async function deleteAll() {
+  if (editLockOn()) return editLockedToast();
   if (!state.manuals.length) return toast('手順がありません');
   const ok = await ask('すべての手順と写真をこの端末から削除します。元に戻せません。', { ok: 'すべて削除', danger: true });
   if (!ok) return;
@@ -2245,16 +2299,28 @@ async function deleteAll() {
 /* =========================================================================
    メニュー
    ========================================================================= */
-function sheetItem(label, fn, danger) {
+function sheetItem(label, fn, danger, locked) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = 'sheet-item' + (danger ? ' danger' : '');
+  b.className = 'sheet-item' + (danger ? ' danger' : '') + (locked ? ' is-locked' : '');
   b.textContent = label;
+  if (locked) {
+    b.disabled = true;
+    b.setAttribute('aria-disabled', 'true');
+  }
   b.addEventListener('click', () => {
     $('#sheetModal').hidden = true;
+    if (locked) return;
     fn();
   });
   return b;
+}
+
+function sheetLockNote() {
+  const p = document.createElement('p');
+  p.className = 'sheet-lock-note';
+  p.textContent = '🔒 編集ロック中：追加・編集・コピー・削除はできません';
+  return p;
 }
 
 function openDataNote() {
@@ -2318,18 +2384,20 @@ function openMenu() {
   );
 
   if (state.screen === 'home') {
-    box.appendChild(sheetItem('見本テンプレートを追加', addTemplates));
+    const locked = editLockOn();
+    if (locked) box.appendChild(sheetLockNote());
+    box.appendChild(sheetItem('見本テンプレートを追加', addTemplates, false, locked));
     box.appendChild(sheetItem('複合仕様ビルダーへ', () => {
       $('#builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
     box.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
-    box.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click()));
+    box.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
     box.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
     box.appendChild(lockItem());
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
     box.appendChild(themeItem());
-    box.appendChild(sheetItem('すべての手順を削除', deleteAll, true));
+    box.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
   } else if (state.screen === 'editor') {
     box.appendChild(sheetItem('保存して戻る', () => commitEdit()));
     box.appendChild(sheetItem('変更を破棄して戻る', cancelEdit));
@@ -2344,8 +2412,10 @@ function openMenu() {
     box.appendChild(themeItem());
     box.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
   } else {
+    const locked = editLockOn();
+    if (locked) box.appendChild(sheetLockNote());
     box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
-    box.appendChild(sheetItem('この手順を編集する', () => openEditor(state.guideId)));
+    box.appendChild(sheetItem('この手順を編集する', () => openEditor(state.guideId), false, locked));
     box.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
     box.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
     box.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
@@ -3150,6 +3220,7 @@ function bindEvents() {
 
   // ホーム
   $('#btnNew').addEventListener('click', () => {
+    if (editLockOn()) return editLockedToast();
     const m = normalizeManual({ title: '', steps: [normalizeStep({})] });
     state.manuals.push(m);
     saveNow();
@@ -3159,6 +3230,7 @@ function bindEvents() {
     setTimeout(() => { $('#mTitle') && $('#mTitle').focus(); }, 60);
   });
   $('#btnBuild').addEventListener('click', () => {
+    if (editLockOn()) return editLockedToast();
     const specs = {
       core: $('#spCore').checked,
       valve: $('#spValve').checked,
@@ -3378,6 +3450,9 @@ function bindEvents() {
   // 新人向け・確認必須ロック
   $('#lockToggle').addEventListener('click', toggleStrictLock);
 
+  // 編集ロック（ホーム上部）
+  $('#btnEditLock').addEventListener('click', toggleEditLock);
+
   // 使い方・共有の手順
   $('#shareClose').addEventListener('click', () => { $('#shareModal').hidden = true; });
   $('#shareDone').addEventListener('click', () => { $('#shareModal').hidden = true; });
@@ -3435,7 +3510,8 @@ function init() {
   window.__katagae = {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
-    updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor
+    updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
+    editLockOn, toggleEditLock, syncEditLock
   };
 }
 

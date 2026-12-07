@@ -40,6 +40,14 @@
 
 <!-- ホーム（手順一覧） -->
 <main id="screenHome" class="screen">
+  <div class="editlock-bar">
+    <button class="editlock-chip" id="btnEditLock" type="button" role="switch" aria-checked="false" aria-label="編集ロックをかける（手順の追加・編集・削除を禁止）">
+      <span class="editlock-ico" aria-hidden="true">🔒</span>
+      <span>編集ロック</span>
+      <span class="editlock-state" id="editLockState">OFF</span>
+    </button>
+  </div>
+  <p class="editlock-note" id="editLockNote" hidden>🔒 編集ロック中：追加・編集・コピー・削除はできません</p>
   <p class="scope-note">補給品・めったにやらない型の型替え向け</p>
 
   <div class="search-row">
@@ -262,7 +270,7 @@
       <li>ステップごとに写真・見出し・説明・⚠️安全メモ・確認チェックを入れます。「動力状態・危険表示」から電源／ヒーター／油圧／エアのON・OFFも書けます。</li>
       <li>「品質基準・不良サンプル」には、ショート・バリなどの不良サンプル・品質基準書・OK見本を、写真何枚でも登録できます。写真は赤丸・矢印で「ここが不良」と描き込めます。</li>
       <li>写真をタップすると、赤丸・矢印・太線で印をつけられます。</li>
-      <li>「ガイド」の確認チェックは確認用です（入れると消し込み）。新人さんと確認させたいときは、ガイド上部の「新人向け・確認必須ロック」をONにすると、全部チェックするまで進めなくなります。</li>
+      <li>「ガイド」の確認チェックは確認用です（入れると消し込み）。新人さんと確認させたいときは、ガイド上部の「新人向け・確認必須ロック」をONにすると、全部チェックするまで進めなくなります（手順の編集を止める「🔒 編集ロック」はホーム上部にあり、別のスイッチです）。</li>
       <li>右上の ⋯ から、チェックのリセット・ダークモード・JSON書き出し／読み込みができます。</li>
     </ol>
     <p class="help-privacy">入力した内容と写真は、この端末の中（写真はIndexedDB、文章はlocalStorage）にだけ保存されます。サーバーへの送信は一切ありません。</p>
@@ -312,6 +320,7 @@
       <div class="share-body">
         <h3>他の人・タブレット・PCへ共有する <span class="share-tag">渡し方</span></h3>
         <p>右上の「⋯」→「全手順を書き出す（JSON）」でファイルを保存します。そのファイルをLINE・メール・USBメモリなどで相手に送ります。</p>
+        <p class="share-tip">🔒 渡す前にホーム上部の「編集ロック」をONに。相手に手順を書き換えられません。</p>
       </div>
     </section>
 
