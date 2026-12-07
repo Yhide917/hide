@@ -2923,11 +2923,12 @@ function specParts(specs) {
   return ['core', 'valve', 'hot'].filter((k) => s[k]).map((k) => SPEC_LABEL[k]);
 }
 
-/* 指定アンカーの直後に仕様ステップを差し込む（同じアンカーに複数入れるときは既存の仕様ステップの後ろへ） */
+/* 指定アンカーの直後に仕様ステップを差し込む（同じアンカーに複数入れるときは既存の仕様ステップの後ろへ）
+ * アンカーは BASE_STEPS の実際のタイトルに含まれる文字列にすること（見つからないと末尾に入ってしまう）。 */
 function insertSpecStep(out, anchor, step) {
   const idx = out.findIndex((s) => s.title.includes(anchor));
   step._spec = true;
-  if (idx < 0) { out.push(step); return; }
+  if (idx < 0) { console.warn('insertSpecStep: アンカーが見つからない', anchor); out.push(step); return; }
   let at = idx;
   while (at + 1 < out.length && out[at + 1]._spec) at++;
   out.splice(at + 1, 0, step);
@@ -3101,20 +3102,20 @@ function buildSteps(specs) {
   if (sp.core) {
     insertSpecStep(out, '冷却水配管・電気', coreDisconnectStep());
     insertSpecStep(out, '冷却水・電気・油圧・エアを接続', coreConnectStep());
-    insertSpecStep(out, '型厚調整', coreInterlockStep());
+    insertSpecStep(out, '型厚を調整', coreInterlockStep());
   }
   if (sp.valve) {
     insertSpecStep(out, '冷却水配管・電気', valveDisconnectStep());
     insertSpecStep(out, '冷却水・電気・油圧・エアを接続', valveConnectStep());
-    insertSpecStep(out, '型厚調整', valveHeatStep());
+    insertSpecStep(out, '型厚を調整', valveHeatStep());
     insertSpecStep(out, '型開閉・エジェクタ', valvePinStep());
     insertSpecStep(out, '初品を確認', valveGateStep());
   }
   if (sp.hot) {
     insertSpecStep(out, '冷却水配管・電気', hotDisconnectStep());
     insertSpecStep(out, '冷却水・電気・油圧・エアを接続', hotConnectStep());
-    insertSpecStep(out, '型厚調整', hotHeatStep());
-    insertSpecStep(out, '次の原料を投入', hotPurgeStep());
+    insertSpecStep(out, '型厚を調整', hotHeatStep());
+    insertSpecStep(out, '原料を投入', hotPurgeStep());
     insertSpecStep(out, '初品を確認', hotGateStep());
   }
   return applyClampMode(out, sp.clamp);
@@ -3214,7 +3215,7 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 2;
-const SEED_VERSION = 6;
+const SEED_VERSION = 7;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
