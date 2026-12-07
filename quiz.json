@@ -4877,7 +4877,7 @@
 "why": "<ruby>機械<rt>きかい</rt></ruby>の<ruby>金属部分<rt>きんぞくぶぶん</rt></ruby>に<ruby>漏電<rt>ろうでん</rt></ruby>すると、触った人の体を通って<ruby>電気<rt>でんき</rt></ruby>が流れ、<ruby>感電<rt>かんでん</rt></ruby>する。\nアース（<ruby>接地<rt>せっち</rt></ruby>）は、漏れた<ruby>電気<rt>でんき</rt></ruby>を<ruby>大地<rt>だいち</rt></ruby>へ逃がして、<ruby>機械<rt>きかい</rt></ruby>の<ruby>電圧<rt>でんあつ</rt></ruby>が上がらないようにする。<ruby>感電<rt>かんでん</rt></ruby>を防ぐ基本で、<ruby>漏電遮断器<rt>ろうでんしゃだんき</rt></ruby>と組み合わせて人を守る。",
 "merit": "アースが取れていれば、<ruby>漏電<rt>ろうでん</rt></ruby>しても<ruby>電流<rt>でんりゅう</rt></ruby>の多くが<ruby>大地<rt>だいち</rt></ruby>へ流れ、体に流れる<ruby>電流<rt>でんりゅう</rt></ruby>を小さくできる。",
 "demerit": "アース線が切れていたり、<ruby>塗装<rt>とそう</rt></ruby>の上に付けてあったりすると、<ruby>漏電<rt>ろうでん</rt></ruby>しても逃げ場がなく、<ruby>感電<rt>かんでん</rt></ruby>の<ruby>危険<rt>きけん</rt></ruby>が大きい。",
-"field": "① まずアース線が<ruby>端子<rt>たんし</rt></ruby>に<ruby>確実<rt>かくじつ</rt></ruby>に付いているか、<ruby>断線<rt>だんせん</rt></ruby>していないかを、<ruby>始業前<rt>しぎょうまえ</rt></ruby>や<ruby>定期自主検査<rt>ていきじしゅこけんさ</rt></ruby>で見てみよう！\n② 原因を1つに決めつけず、設備・型・材料も分けて見てみよう！",
+"field": "① まずアース線が<ruby>端子<rt>たんし</rt></ruby>に<ruby>確実<rt>かくじつ</rt></ruby>に付いているか、<ruby>断線<rt>だんせん</rt></ruby>していないかを、<ruby>始業前<rt>しぎょうまえ</rt></ruby>や<ruby>定期自主検査<rt>ていきじしゅけんさ</rt></ruby>で見てみよう！\n② 原因を1つに決めつけず、設備・型・材料も分けて見てみよう！",
 "ng": "アース線が邪魔だからと外したまま、<ruby>漏電<rt>ろうでん</rt></ruby>した<ruby>機械<rt>きかい</rt></ruby>に触れて<ruby>感電<rt>かんでん</rt></ruby>するのでNG。",
 "subject": "原動機及び電気",
 "hint": "漏れた<ruby>電気<rt>でんき</rt></ruby>を、<ruby>大地<rt>だいち</rt></ruby>へ逃がす<ruby>仕組み<rt>しくみ</rt></ruby>。"
@@ -4888,16 +4888,16 @@
 "course": "exam",
 "difficulty": "学科",
 "hot": true,
-"q": "クレーンの<ruby>定期自主検査<rt>ていきじしゅこけんさ</rt></ruby>について、<ruby>誤っ<rt>あやまっ</rt></ruby>ているものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
+"q": "クレーンの<ruby>定期自主検査<rt>ていきじしゅけんさ</rt></ruby>について、<ruby>誤っ<rt>あやまっ</rt></ruby>ているものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
 "c": [
-"<ruby>月次自主検査<rt>げつじじしゅこけんさ</rt></ruby>は、1<ruby>か月<rt>かげつ</rt></ruby><ruby>以内<rt>いない</rt></ruby>ごとに1<ruby>回<rt>かい</rt></ruby><ruby>行う<rt>おこなう</rt></ruby>",
-"<ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby>では、<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷<rt>に</rt></ruby>による<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>を<ruby>行う<rt>おこなう</rt></ruby>",
+"<ruby>月次自主検査<rt>げつじじしゅけんさ</rt></ruby>は、1<ruby>か月<rt>かげつ</rt></ruby><ruby>以内<rt>いない</rt></ruby>ごとに1<ruby>回<rt>かい</rt></ruby><ruby>行う<rt>おこなう</rt></ruby>",
+"<ruby>年次自主検査<rt>ねんじじしゅけんさ</rt></ruby>では、<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷<rt>に</rt></ruby>による<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>を<ruby>行う<rt>おこなう</rt></ruby>",
 "<ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>も、3<ruby>年間<rt>ねんかん</rt></ruby>の<ruby>保存<rt>ほぞん</rt></ruby>が<ruby>義務<rt>ぎむ</rt></ruby>づけられている",
-"<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>は、3<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>しなければならない",
-"1<ruby>か月<rt>かげつ</rt></ruby>を<ruby>超え<rt>こえ</rt></ruby>て<ruby>使用<rt>しよう</rt></ruby>しなかったクレーンは、<ruby>使用<rt>しよう</rt></ruby>を<ruby>再開<rt>さいかい</rt></ruby>する<ruby>際<rt>さい</rt></ruby>に<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>を<ruby>行う<rt>おこなう</rt></ruby>"
+"<ruby>自主検査<rt>じしゅけんさ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>は、3<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>しなければならない",
+"1<ruby>か月<rt>かげつ</rt></ruby>を<ruby>超え<rt>こえ</rt></ruby>て<ruby>使用<rt>しよう</rt></ruby>しなかったクレーンは、<ruby>使用<rt>しよう</rt></ruby>を<ruby>再開<rt>さいかい</rt></ruby>する<ruby>際<rt>さい</rt></ruby>に<ruby>自主検査<rt>じしゅけんさ</rt></ruby>を<ruby>行う<rt>おこなう</rt></ruby>"
 ],
 "a": 2,
-"why": "<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前<ruby>点検<rt>てんけん</rt></ruby>は<ruby>記録<rt>きろく</rt></ruby>の3年<ruby>保存<rt>ほぞん</rt></ruby>の<ruby>対象<rt>たいしょう</rt></ruby>から除かれているので、これが誤り。\n<ruby>月次<rt>げつじ</rt></ruby>は1か月<ruby>以内<rt>いない</rt></ruby>、<ruby>年次<rt>ねんじ</rt></ruby>は1<ruby>年以内<rt>ねんいない</rt></ruby>で、<ruby>年次<rt>ねんじ</rt></ruby>は<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷<rt>に</rt></ruby>の<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>を行う。<ruby>記録<rt>きろく</rt></ruby>は3年<ruby>保存<rt>ほぞん</rt></ruby>。1か月を超えて<ruby>休止<rt>きゅうし</rt></ruby>したクレーンは、<ruby>再開<rt>さいかい</rt></ruby>時に<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>を行う。",
+"why": "<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前<ruby>点検<rt>てんけん</rt></ruby>は<ruby>記録<rt>きろく</rt></ruby>の3年<ruby>保存<rt>ほぞん</rt></ruby>の<ruby>対象<rt>たいしょう</rt></ruby>から除かれているので、これが誤り。\n<ruby>月次<rt>げつじ</rt></ruby>は1か月<ruby>以内<rt>いない</rt></ruby>、<ruby>年次<rt>ねんじ</rt></ruby>は1<ruby>年以内<rt>ねんいない</rt></ruby>で、<ruby>年次<rt>ねんじ</rt></ruby>は<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷<rt>に</rt></ruby>の<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>を行う。<ruby>記録<rt>きろく</rt></ruby>は3年<ruby>保存<rt>ほぞん</rt></ruby>。1か月を超えて<ruby>休止<rt>きゅうし</rt></ruby>したクレーンは、<ruby>再開<rt>さいかい</rt></ruby>時に<ruby>自主検査<rt>じしゅけんさ</rt></ruby>を行う。",
 "merit": "<ruby>月次<rt>げつじ</rt></ruby>でこまめに見れば、ブレーキの効きやワイヤの<ruby>傷み<rt>いたみ</rt></ruby>を早く見つけられ、大きな<ruby>事故<rt>じこ</rt></ruby>になる前に直せる。",
 "demerit": "<ruby>検査<rt>けんさ</rt></ruby>を怠ると、<ruby>異常<rt>いじょう</rt></ruby>に気づかないまま使い続け、<ruby>荷<rt>に</rt></ruby>が落ちたりクレーンが壊れたりする。",
 "field": "① まず<ruby>月次<rt>げつじ</rt></ruby>は<ruby>点検表<rt>てんけんひょう</rt></ruby>に沿って1か月に1回、<ruby>年次<rt>ねんじ</rt></ruby>は<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>も含めて1年に1回！\n② <ruby>記録<rt>きろく</rt></ruby>は3年分をファイルに残す！",
@@ -6365,14 +6365,14 @@
 "q": "1<ruby>か月<rt>かげつ</rt></ruby>を<ruby>超える<rt>こえる</rt></ruby><ruby>期間<rt>きかん</rt></ruby><ruby>使用<rt>しよう</rt></ruby>しなかったクレーンを<ruby>再び<rt>ふたたび</rt></ruby><ruby>使用<rt>しよう</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、どうしなければならないか。<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
 "c": [
 "1<ruby>か月<rt>かげつ</rt></ruby><ruby>以内<rt>いない</rt></ruby>に<ruby>使用<rt>しよう</rt></ruby>すればよいので、<ruby>検査<rt>けんさ</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である",
-"<ruby>使用<rt>しよう</rt></ruby>を<ruby>再開<rt>さいかい</rt></ruby>する<ruby>際<rt>さい</rt></ruby>に、<ruby>所定<rt>しょてい</rt></ruby>の<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>を<ruby>行わ<rt>おこなわ</rt></ruby>なければならない",
-"<ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby>を<ruby>受け<rt>うけ</rt></ruby>ていれば、<ruby>再開<rt>さいかい</rt></ruby><ruby>時<rt>とき</rt></ruby>の<ruby>検査<rt>けんさ</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である",
+"<ruby>使用<rt>しよう</rt></ruby>を<ruby>再開<rt>さいかい</rt></ruby>する<ruby>際<rt>さい</rt></ruby>に、<ruby>所定<rt>しょてい</rt></ruby>の<ruby>自主検査<rt>じしゅけんさ</rt></ruby>を<ruby>行わ<rt>おこなわ</rt></ruby>なければならない",
+"<ruby>年次自主検査<rt>ねんじじしゅけんさ</rt></ruby>を<ruby>受け<rt>うけ</rt></ruby>ていれば、<ruby>再開<rt>さいかい</rt></ruby><ruby>時<rt>とき</rt></ruby>の<ruby>検査<rt>けんさ</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である",
 "<ruby>運転者<rt>うんてんしゃ</rt></ruby>が<ruby>動作<rt>どうさ</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>すれば、<ruby>検査<rt>けんさ</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である",
 "<ruby>使用<rt>しよう</rt></ruby>を<ruby>再開<rt>さいかい</rt></ruby>する<ruby>前<rt>まえ</rt></ruby>に、<ruby>落成検査<rt>らくせいけんさ</rt></ruby>を<ruby>受け<rt>うけ</rt></ruby><ruby>直さ<rt>なおさ</rt></ruby>なければならない"
 ],
 "a": 1,
 "hot": true,
-"why": "1か月を超える<ruby>期間<rt>きかん</rt></ruby><ruby>使用<rt>しよう</rt></ruby>しない<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>は、その<ruby>使用<rt>しよう</rt></ruby>しない<ruby>期間<rt>きかん</rt></ruby>の<ruby>月次<rt>げつじ</rt></ruby><ruby>検査<rt>けんさ</rt></ruby>を<ruby>免除<rt>めんじょ</rt></ruby>されるかわりに、<ruby>使用<rt>しよう</rt></ruby>を再び<ruby>開始<rt>かいし</rt></ruby>する際に、<ruby>所定<rt>しょてい</rt></ruby>の事項について<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>を行わなければならない。\n長く動かさなかった<ruby>機械<rt>きかい</rt></ruby>は、<ruby>錆<rt>さび</rt></ruby>き・<ruby>固着<rt>こちゃく</rt></ruby>・<ruby>絶縁不良<rt>ぜつえんふりょう</rt></ruby>が進んでいる。",
+"why": "1か月を超える<ruby>期間<rt>きかん</rt></ruby><ruby>使用<rt>しよう</rt></ruby>しない<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>は、その<ruby>使用<rt>しよう</rt></ruby>しない<ruby>期間<rt>きかん</rt></ruby>の<ruby>月次<rt>げつじ</rt></ruby><ruby>検査<rt>けんさ</rt></ruby>を<ruby>免除<rt>めんじょ</rt></ruby>されるかわりに、<ruby>使用<rt>しよう</rt></ruby>を再び<ruby>開始<rt>かいし</rt></ruby>する際に、<ruby>所定<rt>しょてい</rt></ruby>の事項について<ruby>自主検査<rt>じしゅけんさ</rt></ruby>を行わなければならない。\n長く動かさなかった<ruby>機械<rt>きかい</rt></ruby>は、<ruby>錆<rt>さび</rt></ruby>き・<ruby>固着<rt>こちゃく</rt></ruby>・<ruby>絶縁不良<rt>ぜつえんふりょう</rt></ruby>が進んでいる。",
 "merit": "<ruby>再開<rt>さいかい</rt></ruby>前の<ruby>検査<rt>けんさ</rt></ruby>で、久しぶりの<ruby>運転<rt>うんてん</rt></ruby>による<ruby>事故<rt>じこ</rt></ruby>を防げる。<ruby>異常<rt>いじょう</rt></ruby>を早く見つけられる。",
 "demerit": "<ruby>再開<rt>さいかい</rt></ruby>のたびに<ruby>検査<rt>けんさ</rt></ruby>の<ruby>手間<rt>てま</rt></ruby>がかかる。<ruby>検査<rt>けんさ</rt></ruby>を忘れて、いきなり動かすと<ruby>危険<rt>きけん</rt></ruby>。",
 "field": "① まず<ruby>休止<rt>きゅうし</rt></ruby>前と<ruby>再開<rt>さいかい</rt></ruby>前に、ブレーキ・ワイヤ・<ruby>配線<rt>はいせん</rt></ruby>・<ruby>絶縁<rt>ぜつえん</rt></ruby>を<ruby>重点的<rt>じゅうてんてき</rt></ruby>に見てみよう！\n② 試<ruby>運転<rt>うんてん</rt></ruby>は無<ruby>負荷<rt>ふか</rt></ruby>から始める！",
@@ -6490,7 +6490,7 @@
 "merit": "<span class=\"term-chip\" data-term=\"落成検査\"><ruby>落成検査<rt>らくせいけんさ</rt></ruby></span>で<ruby>余裕<rt>よゆう</rt></ruby>を見て<ruby>試験<rt>しけん</rt></ruby>することで、実際の<ruby>使用<rt>しよう</rt></ruby>時の<ruby>安全<rt>あんぜん</rt></ruby>を確かめられる。",
 "demerit": "1.25倍と、<ruby>年次<rt>ねんじ</rt></ruby><ruby>検査<rt>けんさ</rt></ruby>の1.0倍を<ruby>混同<rt>こんどう</rt></ruby>しやすい。<ruby>試験<rt>しけん</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>ごとに覚える必要がある。",
 "field": "① まず<ruby>検査<rt>けんさ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>を確かめ、<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>の<ruby>倍率<rt>ばいりつ</rt></ruby>を<ruby>間違え<rt>まちがえ</rt></ruby>ない！\n② <ruby>試験<rt>しけん</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>は<ruby>保存<rt>ほぞん</rt></ruby>しよう！",
-"ng": "<span class=\"term-chip\" data-term=\"年次自主検査\"><ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby></span>で1.25倍の<ruby>荷重<rt>かじゅう</rt></ruby>をかけると、<ruby>機械<rt>きかい</rt></ruby>に余計な<ruby>負担<rt>ふたん</rt></ruby>をかけるのでNG。",
+"ng": "<span class=\"term-chip\" data-term=\"年次自主検査\"><ruby>年次自主検査<rt>ねんじじしゅけんさ</rt></ruby></span>で1.25倍の<ruby>荷重<rt>かじゅう</rt></ruby>をかけると、<ruby>機械<rt>きかい</rt></ruby>に余計な<ruby>負担<rt>ふたん</rt></ruby>をかけるのでNG。",
 "subject": "関係法令",
 "hint": "落成<ruby>検査<rt>けんさ</rt></ruby>は、<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>の○倍の<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>。"
 },
@@ -6504,11 +6504,11 @@
 "<ruby>一度<rt>いちど</rt></ruby><ruby>受け<rt>うけ</rt></ruby>た<ruby>後<rt>のち</rt></ruby>は、<ruby>受け<rt>うけ</rt></ruby>る<ruby>必要<rt>ひつよう</rt></ruby>がない",
 "<ruby>事業者<rt>じぎょうしゃ</rt></ruby>が<ruby>自社<rt>じしゃ</rt></ruby>で<ruby>行え<rt>おこなえ</rt></ruby>ば、<ruby>労働基準監督署<rt>ろうどうきじゅんかんとくしょ</rt></ruby><ruby>長<rt>ちょう</rt></ruby>の<ruby>検査<rt>けんさ</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である",
 "<ruby>運転者<rt>うんてんしゃ</rt></ruby>が<ruby>毎日<rt>まいにち</rt></ruby><ruby>行え<rt>おこなえ</rt></ruby>ば、<ruby>性能検査<rt>せいのうけんさ</rt></ruby>に<ruby>代える<rt>かえる</rt></ruby>ことができる",
-"クレーン<ruby>検査証<rt>けんさしょう</rt></ruby>の<ruby>有効期間<rt>ゆうこうきかん</rt></ruby>が<ruby>満了<rt>まんりょう</rt></ruby>しても、<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>で<ruby>代用<rt>だいよう</rt></ruby>できる",
+"クレーン<ruby>検査証<rt>けんさしょう</rt></ruby>の<ruby>有効期間<rt>ゆうこうきかん</rt></ruby>が<ruby>満了<rt>まんりょう</rt></ruby>しても、<ruby>自主検査<rt>じしゅけんさ</rt></ruby>で<ruby>代用<rt>だいよう</rt></ruby>できる",
 "クレーン<ruby>検査証<rt>けんさしょう</rt></ruby>の<ruby>有効期間<rt>ゆうこうきかん</rt></ruby>ごとに、<ruby>労働基準監督署<rt>ろうどうきじゅんかんとくしょ</rt></ruby><ruby>長<rt>ちょう</rt></ruby>の<ruby>検査<rt>けんさ</rt></ruby>を<ruby>受け<rt>うけ</rt></ruby>る"
 ],
 "a": 4,
-"why": "<span class=\"term-chip\" data-term=\"性能検査\"><ruby>性能検査<rt>せいのうけんさ</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span><ruby>検査証<rt>けんさしょう</rt></ruby>の<ruby>有効期間<rt>ゆうこうきかん</rt></ruby>ごとに、<ruby>労働基準監督署<rt>ろうどうきじゅんかんとくしょ</rt></ruby>長が行う<ruby>検査<rt>けんさ</rt></ruby>。\n各部分の<ruby>構造<rt>こうぞう</rt></ruby>と<ruby>機能<rt>きのう</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>に加え、<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>を行う。<ruby>事業者<rt>じぎょうしゃ</rt></ruby>の<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>や毎日の<ruby>点検<rt>てんけん</rt></ruby>とは、<ruby>種類<rt>しゅるい</rt></ruby>も<ruby>実施者<rt>じっししゃ</rt></ruby>も違う。",
+"why": "<span class=\"term-chip\" data-term=\"性能検査\"><ruby>性能検査<rt>せいのうけんさ</rt></ruby></span>は、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span><ruby>検査証<rt>けんさしょう</rt></ruby>の<ruby>有効期間<rt>ゆうこうきかん</rt></ruby>ごとに、<ruby>労働基準監督署<rt>ろうどうきじゅんかんとくしょ</rt></ruby>長が行う<ruby>検査<rt>けんさ</rt></ruby>。\n各部分の<ruby>構造<rt>こうぞう</rt></ruby>と<ruby>機能<rt>きのう</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>に加え、<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>を行う。<ruby>事業者<rt>じぎょうしゃ</rt></ruby>の<ruby>自主検査<rt>じしゅけんさ</rt></ruby>や毎日の<ruby>点検<rt>てんけん</rt></ruby>とは、<ruby>種類<rt>しゅるい</rt></ruby>も<ruby>実施者<rt>じっししゃ</rt></ruby>も違う。",
 "merit": "<span class=\"term-chip\" data-term=\"性能検査\"><ruby>性能検査<rt>せいのうけんさ</rt></ruby></span>を受けることで、<ruby>機械<rt>きかい</rt></ruby>が<ruby>法令<rt>ほうれい</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>を満たしていることを、<ruby>外部<rt>がいぶ</rt></ruby>の目で確かめられる。",
 "demerit": "<ruby>検査<rt>けんさ</rt></ruby>の<ruby>時期<rt>じき</rt></ruby>を過ぎると、<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span>を使えなくなる。<ruby>日程<rt>にってい</rt></ruby>の<ruby>調整<rt>ちょうせい</rt></ruby>が必要。",
 "field": "① まず<ruby>検査証<rt>けんさしょう</rt></ruby>の<ruby>有効期間<rt>ゆうこうきかん</rt></ruby>を<ruby>掲示<rt>けいじ</rt></ruby>し、<ruby>期限<rt>きげん</rt></ruby>が近づいたら早めに<ruby>申請<rt>しんせい</rt></ruby>しよう！\n② <ruby>検査<rt>けんさ</rt></ruby>の日は、<ruby>作業<rt>さぎょう</rt></ruby>を止められるようにしよう！",
@@ -6523,11 +6523,11 @@
 "difficulty": "学科",
 "q": "クレーンの<ruby>主要構造部<rt>しゅようこうぞうぶ</rt></ruby>を<ruby>変更<rt>へんこう</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>なものとして、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
 "c": [
-"<ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby>を<ruby>受け<rt>うけ</rt></ruby>るだけでよい",
+"<ruby>年次自主検査<rt>ねんじじしゅけんさ</rt></ruby>を<ruby>受け<rt>うけ</rt></ruby>るだけでよい",
 "<ruby>変更検査<rt>へんこうけんさ</rt></ruby>を<ruby>労働基準監督署<rt>ろうどうきじゅんかんとくしょ</rt></ruby><ruby>長から<rt>ながから</rt></ruby><ruby>受け<rt>うけ</rt></ruby>る",
 "<ruby>運転者<rt>うんてんしゃ</rt></ruby>が試<ruby>運転<rt>うんてん</rt></ruby>を<ruby>行え<rt>おこなえ</rt></ruby>ばよい",
 "<ruby>何<rt>なに</rt></ruby>も<ruby>必要<rt>ひつよう</rt></ruby>なく、そのまま<ruby>使用<rt>しよう</rt></ruby>できる",
-"<ruby>変更検査<rt>へんこうけんさ</rt></ruby>の<ruby>代わり<rt>かわり</rt></ruby>に、<ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby>を<ruby>受け<rt>うけ</rt></ruby><ruby>直せ<rt>なおせ</rt></ruby>ばよい"
+"<ruby>変更検査<rt>へんこうけんさ</rt></ruby>の<ruby>代わり<rt>かわり</rt></ruby>に、<ruby>年次自主検査<rt>ねんじじしゅけんさ</rt></ruby>を<ruby>受け<rt>うけ</rt></ruby><ruby>直せ<rt>なおせ</rt></ruby>ばよい"
 ],
 "a": 1,
 "hot": true,
@@ -6544,7 +6544,7 @@
 "category": "exam",
 "course": "exam",
 "difficulty": "学科",
-"q": "クレーンの<ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby>で<ruby>行う<rt>おこなう</rt></ruby><ruby>荷重試験<rt>かじゅうしけん</rt></ruby>の<ruby>荷重<rt>かじゅう</rt></ruby>として、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
+"q": "クレーンの<ruby>年次自主検査<rt>ねんじじしゅけんさ</rt></ruby>で<ruby>行う<rt>おこなう</rt></ruby><ruby>荷重試験<rt>かじゅうしけん</rt></ruby>の<ruby>荷重<rt>かじゅう</rt></ruby>として、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
 "c": [
 "<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>の1.25<ruby>倍<rt>ばい</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷重<rt>かじゅう</rt></ruby>",
 "<ruby>つり上げ<rt>つりあげ</rt></ruby><ruby>荷重<rt>かじゅう</rt></ruby>の1.1<ruby>倍<rt>ばい</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷重<rt>かじゅう</rt></ruby>",
@@ -6567,7 +6567,7 @@
 "category": "exam",
 "course": "exam",
 "difficulty": "学科",
-"q": "クレーンの<ruby>月次自主検査<rt>げつじじしゅこけんさ</rt></ruby>について、<ruby>誤っ<rt>あやまっ</rt></ruby>ているものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
+"q": "クレーンの<ruby>月次自主検査<rt>げつじじしゅけんさ</rt></ruby>について、<ruby>誤っ<rt>あやまっ</rt></ruby>ているものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
 "c": [
 "<ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby>などの<ruby>安全装置<rt>あんぜんそうち</rt></ruby>の<ruby>作動<rt>さどう</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する",
 "ブレーキ<ruby>及び<rt>および</rt></ruby>クラッチの<ruby>効き<rt>きき</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する",
@@ -6613,7 +6613,7 @@
 "category": "exam",
 "course": "exam",
 "difficulty": "学科",
-"q": "クレーンの<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>の<ruby>保存期間<rt>ほぞんきかん</rt></ruby>として、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
+"q": "クレーンの<ruby>自主検査<rt>じしゅけんさ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>の<ruby>保存期間<rt>ほぞんきかん</rt></ruby>として、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。",
 "c": [
 "3<ruby>年間<rt>ねんかん</rt></ruby>",
 "1<ruby>年間<rt>ねんかん</rt></ruby>",
@@ -6623,13 +6623,13 @@
 ],
 "a": 0,
 "hot": true,
-"why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span><ruby>等安全規則<rt>とうあんぜんきそく</rt></ruby>では、<ruby>年次<rt>ねんじ</rt></ruby>・<ruby>月次<rt>げつじ</rt></ruby>の<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>などの結果を<ruby>記録<rt>きろく</rt></ruby>し、3<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>しなければならない。\nただし、<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>の<ruby>記録<rt>きろく</rt></ruby>は<ruby>保存義務<rt>ほぞんぎむ</rt></ruby>の<ruby>対象<rt>たいしょう</rt></ruby>から除かれている。<ruby>異常<rt>いじょう</rt></ruby>を認めたときは、直ちに<ruby>補修<rt>ほしゅう</rt></ruby>する。",
+"why": "<span class=\"term-chip\" data-term=\"クレーン\"><ruby>クレーン<rt>くれーん</rt></ruby></span><ruby>等安全規則<rt>とうあんぜんきそく</rt></ruby>では、<ruby>年次<rt>ねんじ</rt></ruby>・<ruby>月次<rt>げつじ</rt></ruby>の<ruby>自主検査<rt>じしゅけんさ</rt></ruby>などの結果を<ruby>記録<rt>きろく</rt></ruby>し、3<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>しなければならない。\nただし、<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>の<ruby>記録<rt>きろく</rt></ruby>は<ruby>保存義務<rt>ほぞんぎむ</rt></ruby>の<ruby>対象<rt>たいしょう</rt></ruby>から除かれている。<ruby>異常<rt>いじょう</rt></ruby>を認めたときは、直ちに<ruby>補修<rt>ほしゅう</rt></ruby>する。",
 "merit": "<ruby>記録<rt>きろく</rt></ruby>を残せば、<ruby>点検<rt>てんけん</rt></ruby>の<ruby>履歴<rt>りれき</rt></ruby>が分かり、<ruby>異常<rt>いじょう</rt></ruby>の<ruby>傾向<rt>けいこう</rt></ruby>や<ruby>交換<rt>こうかん</rt></ruby>の<ruby>時期<rt>じき</rt></ruby>を判断できる。",
 "demerit": "3年分の<ruby>記録<rt>きろく</rt></ruby>は場所を取り、整理が大変。<ruby>電子<rt>でんし</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>のルールも決めておく必要がある。",
 "field": "① まず<ruby>検査<rt>けんさ</rt></ruby><ruby>年月日<rt>ねんがっぴ</rt></ruby>・<ruby>方法<rt>ほうほう</rt></ruby>・<ruby>箇所<rt>かしょ</rt></ruby>・結果・<ruby>実施者<rt>じっししゃ</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>しよう！\n② ファイルを<ruby>機械<rt>きかい</rt></ruby>ごとに分けて<ruby>保管<rt>ほかん</rt></ruby>しよう！",
 "ng": "<ruby>検査<rt>けんさ</rt></ruby>をしたのに<ruby>記録<rt>きろく</rt></ruby>を残さず、<ruby>監督署<rt>かんとくしょ</rt></ruby>の確認で説明できないのでNG。",
 "subject": "関係法令",
-"hint": "<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>は、○<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>。"
+"hint": "<ruby>自主検査<rt>じしゅけんさ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>は、○<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>。"
 },
 {
 "id": "exam-98",
@@ -6711,7 +6711,7 @@
 "クリップの<ruby>間隔<rt>かんかく</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>すぎ、ロープ径の6<ruby>倍<rt>ばい</rt></ruby>を<ruby>超え<rt>こえ</rt></ruby>ている",
 "<ruby>端末<rt>たんまつ</rt></ruby>の<ruby>余長<rt>よちょう</rt></ruby>が<ruby>短<rt>たん</rt></ruby>すぎ、ロープ径の6<ruby>倍<rt>ばい</rt></ruby>に<ruby>満た<rt>みた</rt></ruby>ない",
 "シンブルが<ruby>入っ<rt>はいっ</rt></ruby>ておらず、<ruby>端末<rt>たんまつ</rt></ruby>の<ruby>輪<rt>わ</rt></ruby>がつぶれて<ruby>細く<rt>ほそく</rt></ruby>なっている",
-"サドルとUボルトの<ruby>向き<rt>むき</rt></ruby>は<ruby>正しく<rt>まさしく</rt></ruby>、<ruby>増し<rt>まし</rt></ruby><ruby>締め<rt>しめ</rt></ruby>のみが<ruby>不足<rt>ふそく</rt></ruby>している"
+"サドルとUボルトの<ruby>向き<rt>むき</rt></ruby>は<ruby>正しく<rt>ただしく</rt></ruby>、<ruby>増し<rt>まし</rt></ruby><ruby>締め<rt>しめ</rt></ruby>のみが<ruby>不足<rt>ふそく</rt></ruby>している"
 ],
 "a": 0,
 "why": "⚠️ 安全：クレーン<ruby>作業<rt>さぎょう</rt></ruby>は<ruby>合図者<rt>あいずしゃ</rt></ruby>を<ruby>決<rt>き</rt></ruby>め、<ruby>吊<rt>つ</rt></ruby>り<ruby>荷<rt>に</rt></ruby>の<ruby>下<rt>した</rt></ruby>に<ruby>立<rt>た</rt></ruby>ち<ruby>入<rt>い</rt></ruby>らない。<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>を<ruby>超<rt>こ</rt></ruby>さず、<ruby>地切<rt>じぎ</rt></ruby>りで<ruby>荷<rt>に</rt></ruby>の<ruby>安定<rt>あんてい</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>してから<ruby>巻<rt>ま</rt></ruby>き<ruby>上<rt>あ</rt></ruby>げる。\nワイヤクリップは、クリップの<ruby>本体<rt>ほんたい</rt></ruby>（サドル）を<ruby>本<rt>ほん</rt></ruby>ロープ<ruby>側<rt>がわ</rt></ruby>に<ruby>当<rt>あ</rt></ruby>て、Uボルトを<ruby>端末<rt>たんまつ</rt></ruby>（アイ）<ruby>側<rt>がわ</rt></ruby>に<ruby>当<rt>あ</rt></ruby>てる。\n<ruby>逆向<rt>ぎゃくむ</rt></ruby>きに<ruby>付<rt>つ</rt></ruby>けると、<ruby>荷重<rt>かじゅう</rt></ruby>がかかったときにロープが<ruby>滑<rt>すべ</rt></ruby>り、クリップ<ruby>止<rt>と</rt></ruby>めの<ruby>保持<rt>ほじ</rt></ruby><ruby>力<rt>ちから</rt></ruby>が大きく落ちる。Uボルトが<ruby>本<rt>ほん</rt></ruby>ロープに<ruby>当<rt>あ</rt></ruby>たっていると、ロープが<ruby>型<rt>かた</rt></ruby>くずれして<ruby>傷<rt>いた</rt></ruby>みやすい。",
@@ -7102,7 +7102,7 @@
 "why": "クレーンの<ruby>電気<rt>でんき</rt></ruby>機器の<ruby>絶縁<rt>ぜつえん</rt></ruby>性は、300V以下なら0.2MΩ以上、300Vを超えるなら0.4MΩ以上。\n<ruby>測定<rt>そくてい</rt></ruby>には<span class=\"term-chip\" data-term=\"絶縁抵抗\"><ruby>絶縁抵抗<rt>ぜつえんていこう</rt></ruby></span>計（<span class=\"term-chip\" data-term=\"メガー\"><ruby>メガー<rt>めがー</rt></ruby></span>）を使う。テスターは<ruby>電圧<rt>でんあつ</rt></ruby>や<ruby>抵抗<rt>ていこう</rt></ruby>の簡易<ruby>測定<rt>そくてい</rt></ruby>用で、<ruby>絶縁<rt>ぜつえん</rt></ruby>の良否を高い<ruby>電圧<rt>でんあつ</rt></ruby>で確かめるには向かない。クランプメーターは<ruby>電流<rt>でんりゅう</rt></ruby>を測るもの。",
 "merit": "<ruby>絶縁抵抗<rt>ぜつえんていこう</rt></ruby>を<ruby>定期<rt>ていき</rt></ruby>的に測れば、<ruby>絶縁<rt>ぜつえん</rt></ruby>の<ruby>劣化<rt>れっか</rt></ruby>を<ruby>感電<rt>かんでん</rt></ruby>や<ruby>漏電<rt>ろうでん</rt></ruby>の<ruby>事故<rt>じこ</rt></ruby>になる前に見つけられる。\n<ruby>数値<rt>すうち</rt></ruby>で比較できるので<ruby>交換<rt>こうかん</rt></ruby><ruby>時期<rt>じき</rt></ruby>も判断しやすい。",
 "demerit": "<ruby>測定<rt>そくてい</rt></ruby>のたびに<ruby>電源<rt>でんげん</rt></ruby>を切り、<ruby>端子<rt>たんし</rt></ruby>を外す<ruby>手間<rt>てま</rt></ruby>がかかる。<ruby>湿気<rt>しっき</rt></ruby>の多い日は値が低く出て、判断に迷うことがある。",
-"field": "① まず<ruby>年次<rt>ねんじ</rt></ruby><ruby>自主検査<rt>じしゅこけんさ</rt></ruby>で<ruby>絶縁抵抗<rt>ぜつえんていこう</rt></ruby>を測ってみよう！\n② 前回の値と比べ、大きく下がった<ruby>回路<rt>かいろ</rt></ruby>は<ruby>配線<rt>はいせん</rt></ruby>や<ruby>電動機<rt>でんどうき</rt></ruby>を詳しく見てみよう！",
+"field": "① まず<ruby>年次<rt>ねんじ</rt></ruby><ruby>自主検査<rt>じしゅけんさ</rt></ruby>で<ruby>絶縁抵抗<rt>ぜつえんていこう</rt></ruby>を測ってみよう！\n② 前回の値と比べ、大きく下がった<ruby>回路<rt>かいろ</rt></ruby>は<ruby>配線<rt>はいせん</rt></ruby>や<ruby>電動機<rt>でんどうき</rt></ruby>を詳しく見てみよう！",
 "ng": "<ruby>電源<rt>でんげん</rt></ruby>を入れたままメガーを当てると、<ruby>測定<rt>そくてい</rt></ruby>器と自分が<ruby>感電<rt>かんでん</rt></ruby>する。必ず<ruby>電源<rt>でんげん</rt></ruby>を切り、<ruby>検電<rt>けんでん</rt></ruby>してから測るのでNG。",
 "hint": "300V以下は0.2MΩ以上。測るのは<ruby>絶縁抵抗計<rt>ぜつえんていこうけい</rt></ruby>（メガー）。",
 "hot": true
@@ -7358,7 +7358,7 @@
 "course": "exam",
 "difficulty": "学科",
 "subject": "関係法令",
-"q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>文中<rt>ぶんちゅう</rt></ruby>の［A］［B］<ruby>内<rt>ない</rt></ruby>に<ruby>入れる<rt>いれる</rt></ruby><ruby>語句<rt>ごく</rt></ruby>の<ruby>組合せ<rt>くみあわせ</rt></ruby>として、<ruby>法令<rt>ほうれい</rt></ruby><ruby>上<rt>うえ</rt></ruby>、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。<ruby>事業者<rt>じぎょうしゃ</rt></ruby>は、クレーンについて［A］に1<ruby>回<rt>かい</rt></ruby>、<ruby>定期<rt>ていき</rt></ruby>に、［B］<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>を<ruby>行わ<rt>おこなわ</rt></ruby>なければならない。",
+"q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>文中<rt>ぶんちゅう</rt></ruby>の［A］［B］<ruby>内<rt>ない</rt></ruby>に<ruby>入れる<rt>いれる</rt></ruby><ruby>語句<rt>ごく</rt></ruby>の<ruby>組合せ<rt>くみあわせ</rt></ruby>として、<ruby>法令<rt>ほうれい</rt></ruby><ruby>上<rt>うえ</rt></ruby>、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。<ruby>事業者<rt>じぎょうしゃ</rt></ruby>は、クレーンについて［A］に1<ruby>回<rt>かい</rt></ruby>、<ruby>定期<rt>ていき</rt></ruby>に、［B］<ruby>自主検査<rt>じしゅけんさ</rt></ruby>を<ruby>行わ<rt>おこなわ</rt></ruby>なければならない。",
 "c": [
 "A：1<ruby>年以内<rt>ねんいない</rt></ruby>ごと　B：<ruby>月次<rt>げつじ</rt></ruby>",
 "A：1か月<ruby>以内<rt>いない</rt></ruby>ごと　B：<ruby>月次<rt>げつじ</rt></ruby>",
@@ -7367,7 +7367,7 @@
 "A：3か月<ruby>以内<rt>いない</rt></ruby>ごと　B：<ruby>月次<rt>げつじ</rt></ruby>"
 ],
 "a": 1,
-"why": "クレーン<ruby>等安全規則<rt>とうあんぜんきそく</rt></ruby>では、<ruby>事業者<rt>じぎょうしゃ</rt></ruby>はクレーンについて1か月<ruby>以内<rt>いない</rt></ruby>ごとに1回、<span class=\"term-chip\" data-term=\"月次自主検査\"><ruby>月次自主検査<rt>げつじじしゅこけんさ</rt></ruby></span>を行わなければならない。\n1<ruby>年以内<rt>ねんいない</rt></ruby>ごとに1回なのは<ruby>年次<rt>ねんじ</rt></ruby><ruby>自主検査<rt>じしゅこけんさ</rt></ruby>。<ruby>月次<rt>げつじ</rt></ruby>では、<ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby>などの<ruby>安全装置<rt>あんぜんそうち</rt></ruby>、ブレーキ・クラッチ、ワイヤロープ・つりチェーン、フックなどのつり具、<ruby>配線<rt>はいせん</rt></ruby>・<ruby>集電装置<rt>しゅうでんそうち</rt></ruby>・コントローラの<ruby>異常<rt>いじょう</rt></ruby>を見る。",
+"why": "クレーン<ruby>等安全規則<rt>とうあんぜんきそく</rt></ruby>では、<ruby>事業者<rt>じぎょうしゃ</rt></ruby>はクレーンについて1か月<ruby>以内<rt>いない</rt></ruby>ごとに1回、<span class=\"term-chip\" data-term=\"月次自主検査\"><ruby>月次自主検査<rt>げつじじしゅけんさ</rt></ruby></span>を行わなければならない。\n1<ruby>年以内<rt>ねんいない</rt></ruby>ごとに1回なのは<ruby>年次<rt>ねんじ</rt></ruby><ruby>自主検査<rt>じしゅけんさ</rt></ruby>。<ruby>月次<rt>げつじ</rt></ruby>では、<ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby>などの<ruby>安全装置<rt>あんぜんそうち</rt></ruby>、ブレーキ・クラッチ、ワイヤロープ・つりチェーン、フックなどのつり具、<ruby>配線<rt>はいせん</rt></ruby>・<ruby>集電装置<rt>しゅうでんそうち</rt></ruby>・コントローラの<ruby>異常<rt>いじょう</rt></ruby>を見る。",
 "merit": "<ruby>月次<rt>げつじ</rt></ruby>で日常使う部分を<ruby>点検<rt>てんけん</rt></ruby>すれば、<ruby>摩耗<rt>まもう</rt></ruby>や<ruby>異常<rt>いじょう</rt></ruby>を早く見つけられる。<ruby>記録<rt>きろく</rt></ruby>を残せば、<ruby>故障<rt>こしょう</rt></ruby>の<ruby>傾向<rt>けいこう</rt></ruby>も分かる。",
 "demerit": "<ruby>項目<rt>こうもく</rt></ruby>が多く、忙しいと形だけの<ruby>点検<rt>てんけん</rt></ruby>になりやすい。実際に<ruby>作動<rt>さどう</rt></ruby>させて確かめることが大切。",
 "field": "① まず<ruby>月次<rt>げつじ</rt></ruby><ruby>検査<rt>けんさ</rt></ruby>表に沿って、ブレーキの効き、ワイヤの<ruby>傷<rt>きず</rt></ruby>、フックの<ruby>外れ止め<rt>はずれどめ</rt></ruby>を確認しよう！\n② <ruby>異常<rt>いじょう</rt></ruby>は直ちに<ruby>補修<rt>ほしゅう</rt></ruby>しよう！",
@@ -7381,7 +7381,7 @@
 "course": "exam",
 "difficulty": "学科",
 "subject": "関係法令",
-"q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>文中<rt>ぶんちゅう</rt></ruby>の［A］［B］<ruby>内<rt>ない</rt></ruby>に<ruby>入れる<rt>いれる</rt></ruby><ruby>語句<rt>ごく</rt></ruby>の<ruby>組合せ<rt>くみあわせ</rt></ruby>として、<ruby>法令<rt>ほうれい</rt></ruby><ruby>上<rt>うえ</rt></ruby>、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。<ruby>事業者<rt>じぎょうしゃ</rt></ruby>は、クレーンを<ruby>設置<rt>せっち</rt></ruby>した<ruby>後<rt>のち</rt></ruby>、［A］に1<ruby>回<rt>かい</rt></ruby>、<ruby>定期<rt>ていき</rt></ruby>に、<ruby>当該<rt>とうがい</rt></ruby>クレーンについて［B］<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>を<ruby>行わ<rt>おこなわ</rt></ruby>なければならない。\nこの<ruby>検査<rt>けんさ</rt></ruby>では、<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷<rt>に</rt></ruby>による<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>を<ruby>行う<rt>おこなう</rt></ruby>。",
+"q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>文中<rt>ぶんちゅう</rt></ruby>の［A］［B］<ruby>内<rt>ない</rt></ruby>に<ruby>入れる<rt>いれる</rt></ruby><ruby>語句<rt>ごく</rt></ruby>の<ruby>組合せ<rt>くみあわせ</rt></ruby>として、<ruby>法令<rt>ほうれい</rt></ruby><ruby>上<rt>うえ</rt></ruby>、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。<ruby>事業者<rt>じぎょうしゃ</rt></ruby>は、クレーンを<ruby>設置<rt>せっち</rt></ruby>した<ruby>後<rt>のち</rt></ruby>、［A］に1<ruby>回<rt>かい</rt></ruby>、<ruby>定期<rt>ていき</rt></ruby>に、<ruby>当該<rt>とうがい</rt></ruby>クレーンについて［B］<ruby>自主検査<rt>じしゅけんさ</rt></ruby>を<ruby>行わ<rt>おこなわ</rt></ruby>なければならない。\nこの<ruby>検査<rt>けんさ</rt></ruby>では、<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷<rt>に</rt></ruby>による<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>を<ruby>行う<rt>おこなう</rt></ruby>。",
 "c": [
 "A：1か月<ruby>以内<rt>いない</rt></ruby>ごと　B：<ruby>年次<rt>ねんじ</rt></ruby>",
 "A：6か月<ruby>以内<rt>いない</rt></ruby>ごと　B：<ruby>年次<rt>ねんじ</rt></ruby>",
@@ -7390,7 +7390,7 @@
 "A：3<ruby>年以内<rt>ねんいない</rt></ruby>ごと　B：<ruby>年次<rt>ねんじ</rt></ruby>"
 ],
 "a": 3,
-"why": "<span class=\"term-chip\" data-term=\"年次自主検査\"><ruby>年次自主検査<rt>ねんじじしゅこけんさ</rt></ruby></span>は、クレーンを<ruby>設置<rt>せっち</rt></ruby>した後、1<ruby>年以内<rt>ねんいない</rt></ruby>ごとに1回行う。\n<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷<rt>に</rt></ruby>をつって、つり上げ・<ruby>走行<rt>そうこう</rt></ruby>・<ruby>旋回<rt>せんかい</rt></ruby>・<ruby>横行<rt>おうこう</rt></ruby>などの<ruby>作動<rt>さどう</rt></ruby>を<ruby>定格速度<rt>ていかくそくど</rt></ruby>で行う<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>を含む。1か月<ruby>以内<rt>いない</rt></ruby>ごとは<ruby>月次<rt>げつじ</rt></ruby><ruby>自主検査<rt>じしゅこけんさ</rt></ruby>で、<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>は行わない。",
+"why": "<span class=\"term-chip\" data-term=\"年次自主検査\"><ruby>年次自主検査<rt>ねんじじしゅけんさ</rt></ruby></span>は、クレーンを<ruby>設置<rt>せっち</rt></ruby>した後、1<ruby>年以内<rt>ねんいない</rt></ruby>ごとに1回行う。\n<ruby>定格荷重<rt>ていかくかじゅう</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>する<ruby>荷<rt>に</rt></ruby>をつって、つり上げ・<ruby>走行<rt>そうこう</rt></ruby>・<ruby>旋回<rt>せんかい</rt></ruby>・<ruby>横行<rt>おうこう</rt></ruby>などの<ruby>作動<rt>さどう</rt></ruby>を<ruby>定格速度<rt>ていかくそくど</rt></ruby>で行う<span class=\"term-chip\" data-term=\"荷重試験\"><ruby>荷重試験<rt>かじゅうしけん</rt></ruby></span>を含む。1か月<ruby>以内<rt>いない</rt></ruby>ごとは<ruby>月次<rt>げつじ</rt></ruby><ruby>自主検査<rt>じしゅけんさ</rt></ruby>で、<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>は行わない。",
 "merit": "<ruby>年次<rt>ねんじ</rt></ruby>で<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>を行うと、普段の<ruby>使用<rt>しよう</rt></ruby>では見つからない<ruby>構造<rt>こうぞう</rt></ruby>や機構の<ruby>異常<rt>いじょう</rt></ruby>を確かめられる。\n1年に一度、総<ruby>点検<rt>てんけん</rt></ruby>する<ruby>位置<rt>いち</rt></ruby>づけ。",
 "demerit": "<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>には<ruby>手間<rt>てま</rt></ruby>と時間がかかり、<ruby>実施<rt>じっし</rt></ruby>中はクレーンを使えない。<ruby>記録<rt>きろく</rt></ruby>の整理も必要。",
 "field": "① まず<ruby>年次<rt>ねんじ</rt></ruby><ruby>検査<rt>けんさ</rt></ruby>の日を決め、<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>の予定を立てる！\n② 前回の<ruby>記録<rt>きろく</rt></ruby>と比べ、<ruby>構造<rt>こうぞう</rt></ruby>部分の<ruby>変形<rt>へんけい</rt></ruby>や<ruby>亀裂<rt>きれつ</rt></ruby>がないかを見てみよう！",
@@ -7407,12 +7407,12 @@
 "c": [
 "A：<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前　B：<ruby>点検<rt>てんけん</rt></ruby>",
 "A：<ruby>作業<rt>さぎょう</rt></ruby>終了後　B：<ruby>点検<rt>てんけん</rt></ruby>",
-"A：<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前　B：<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>",
+"A：<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前　B：<ruby>自主検査<rt>じしゅけんさ</rt></ruby>",
 "A：<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前　B：<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>",
 "A：1か月<ruby>以内<rt>いない</rt></ruby>ごと　B：<ruby>点検<rt>てんけん</rt></ruby>"
 ],
 "a": 0,
-"why": "<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>は、その日の<ruby>作業<rt>さぎょう</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby>する前に、<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>・ブレーキ・クラッチ・コントローラの<ruby>機能<rt>きのう</rt></ruby>、ランウェイの上とトロリが<ruby>横行<rt>おうこう</rt></ruby>するレールの<ruby>状態<rt>じょうたい</rt></ruby>、ワイヤロープが通っている<ruby>箇所<rt>かしょ</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>を見る。\n実際に<ruby>作動<rt>さどう</rt></ruby>させて確かめる<ruby>点検<rt>てんけん</rt></ruby>で、<ruby>月次<rt>げつじ</rt></ruby>・<ruby>年次<rt>ねんじ</rt></ruby>の<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>とは別もの。",
+"why": "<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>は、その日の<ruby>作業<rt>さぎょう</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby>する前に、<span class=\"term-chip\" data-term=\"巻過防止装置\"><ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby></span>・ブレーキ・クラッチ・コントローラの<ruby>機能<rt>きのう</rt></ruby>、ランウェイの上とトロリが<ruby>横行<rt>おうこう</rt></ruby>するレールの<ruby>状態<rt>じょうたい</rt></ruby>、ワイヤロープが通っている<ruby>箇所<rt>かしょ</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>を見る。\n実際に<ruby>作動<rt>さどう</rt></ruby>させて確かめる<ruby>点検<rt>てんけん</rt></ruby>で、<ruby>月次<rt>げつじ</rt></ruby>・<ruby>年次<rt>ねんじ</rt></ruby>の<ruby>自主検査<rt>じしゅけんさ</rt></ruby>とは別もの。",
 "merit": "毎日、使い始める前に確認すれば、その日の<ruby>異常<rt>いじょう</rt></ruby>を早く見つけられる。<ruby>作業者<rt>さぎょうしゃ</rt></ruby>自身が行える<ruby>点検<rt>てんけん</rt></ruby>として効果が大きい。",
 "demerit": "毎日のことなので、慣れて省略しやすい。忙しい朝ほど、つい<ruby>目視<rt>もくし</rt></ruby>だけで済ませてしまう。",
 "field": "① まず<ruby>始業前<rt>しぎょうまえ</rt></ruby>に実際に<ruby>巻<rt>まき</rt></ruby>き上げ、ブレーキと<ruby>巻過防止装置<rt>まきすぎぼうしそうち</rt></ruby>が働くことを確かめる！\n② レールの上とワイヤの通る場所も見てみよう！",
@@ -7425,21 +7425,21 @@
 "course": "exam",
 "difficulty": "学科",
 "subject": "関係法令",
-"q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>文中<rt>ぶんちゅう</rt></ruby>の［A］［B］<ruby>内<rt>ない</rt></ruby>に<ruby>入れる<rt>いれる</rt></ruby><ruby>語句<rt>ごく</rt></ruby>の<ruby>組合せ<rt>くみあわせ</rt></ruby>として、<ruby>法令<rt>ほうれい</rt></ruby><ruby>上<rt>うえ</rt></ruby>、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。<ruby>事業者<rt>じぎょうしゃ</rt></ruby>は、クレーンの<ruby>自主検査<rt>じしゅこけんさ</rt></ruby><ruby>及び<rt>および</rt></ruby><ruby>点検<rt>てんけん</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>し、［A］<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>しなければならない。\nただし、［B］の<ruby>記録<rt>きろく</rt></ruby>は、この<ruby>保存義務<rt>ほぞんぎむ</rt></ruby>の<ruby>対象<rt>たいしょう</rt></ruby>から<ruby>除か<rt>のぞか</rt></ruby>れている。",
+"q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>文中<rt>ぶんちゅう</rt></ruby>の［A］［B］<ruby>内<rt>ない</rt></ruby>に<ruby>入れる<rt>いれる</rt></ruby><ruby>語句<rt>ごく</rt></ruby>の<ruby>組合せ<rt>くみあわせ</rt></ruby>として、<ruby>法令<rt>ほうれい</rt></ruby><ruby>上<rt>うえ</rt></ruby>、<ruby>正しい<rt>ただしい</rt></ruby>ものは<ruby>次<rt>つぎ</rt></ruby>のうちどれか。<ruby>事業者<rt>じぎょうしゃ</rt></ruby>は、クレーンの<ruby>自主検査<rt>じしゅけんさ</rt></ruby><ruby>及び<rt>および</rt></ruby><ruby>点検<rt>てんけん</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>し、［A］<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>しなければならない。\nただし、［B］の<ruby>記録<rt>きろく</rt></ruby>は、この<ruby>保存義務<rt>ほぞんぎむ</rt></ruby>の<ruby>対象<rt>たいしょう</rt></ruby>から<ruby>除か<rt>のぞか</rt></ruby>れている。",
 "c": [
-"A：1　B：<ruby>月次<rt>げつじ</rt></ruby><ruby>自主検査<rt>じしゅこけんさ</rt></ruby>",
-"A：3　B：<ruby>年次<rt>ねんじ</rt></ruby><ruby>自主検査<rt>じしゅこけんさ</rt></ruby>",
+"A：1　B：<ruby>月次<rt>げつじ</rt></ruby><ruby>自主検査<rt>じしゅけんさ</rt></ruby>",
+"A：3　B：<ruby>年次<rt>ねんじ</rt></ruby><ruby>自主検査<rt>じしゅけんさ</rt></ruby>",
 "A：5　B：<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前<ruby>点検<rt>てんけん</rt></ruby>",
 "A：3　B：<ruby>荷重試験<rt>かじゅうしけん</rt></ruby>",
 "A：3　B：<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前<ruby>点検<rt>てんけん</rt></ruby>"
 ],
 "a": 4,
-"why": "クレーン<ruby>等安全規則<rt>とうあんぜんきそく</rt></ruby>では、<span class=\"term-chip\" data-term=\"定期自主検査\"><ruby>定期自主検査<rt>ていきじしゅこけんさ</rt></ruby></span>などの結果を<ruby>記録<rt>きろく</rt></ruby>し、3<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>しなければならない。\nただし、<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>の<ruby>記録<rt>きろく</rt></ruby>は<ruby>保存義務<rt>ほぞんぎむ</rt></ruby>の<ruby>対象<rt>たいしょう</rt></ruby>から除かれている。<ruby>検査<rt>けんさ</rt></ruby><ruby>年月日<rt>ねんがっぴ</rt></ruby>、<ruby>方法<rt>ほうほう</rt></ruby>、<ruby>箇所<rt>かしょ</rt></ruby>、結果、<ruby>実施者<rt>じっししゃ</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>する。",
+"why": "クレーン<ruby>等安全規則<rt>とうあんぜんきそく</rt></ruby>では、<span class=\"term-chip\" data-term=\"定期自主検査\"><ruby>定期自主検査<rt>ていきじしゅけんさ</rt></ruby></span>などの結果を<ruby>記録<rt>きろく</rt></ruby>し、3<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>しなければならない。\nただし、<span class=\"term-chip\" data-term=\"作業開始前点検\"><ruby>作業開始前点検<rt>さぎょうかいしまえてんけん</rt></ruby></span>の<ruby>記録<rt>きろく</rt></ruby>は<ruby>保存義務<rt>ほぞんぎむ</rt></ruby>の<ruby>対象<rt>たいしょう</rt></ruby>から除かれている。<ruby>検査<rt>けんさ</rt></ruby><ruby>年月日<rt>ねんがっぴ</rt></ruby>、<ruby>方法<rt>ほうほう</rt></ruby>、<ruby>箇所<rt>かしょ</rt></ruby>、結果、<ruby>実施者<rt>じっししゃ</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>する。",
 "merit": "<ruby>記録<rt>きろく</rt></ruby>を残せば、<ruby>点検<rt>てんけん</rt></ruby>の<ruby>履歴<rt>りれき</rt></ruby>が分かり、<ruby>異常<rt>いじょう</rt></ruby>の<ruby>傾向<rt>けいこう</rt></ruby>や<ruby>交換<rt>こうかん</rt></ruby>の<ruby>時期<rt>じき</rt></ruby>を判断できる。<ruby>監督署<rt>かんとくしょ</rt></ruby>の確認にも説明できる。",
 "demerit": "3年分の<ruby>記録<rt>きろく</rt></ruby>は場所を取り、整理が大変。<ruby>電子<rt>でんし</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>のルールも決めておく必要がある。",
 "field": "① まずファイルを<ruby>機械<rt>きかい</rt></ruby>ごとに分けて<ruby>保管<rt>ほかん</rt></ruby>しよう！\n② <ruby>月次<rt>げつじ</rt></ruby>・<ruby>年次<rt>ねんじ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>と、<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前<ruby>点検<rt>てんけん</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を混ぜない！",
-"ng": "<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前<ruby>点検<rt>てんけん</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>まで3<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>すると決め、<ruby>現場<rt>げんば</rt></ruby>の<ruby>書類<rt>しょるい</rt></ruby>だけが増えて肝心の<ruby>自主検査<rt>じしゅこけんさ</rt></ruby><ruby>記録<rt>きろく</rt></ruby>が埋もれるのでNG。",
-"hint": "<ruby>自主検査<rt>じしゅこけんさ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>は3年。<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前<ruby>点検<rt>てんけん</rt></ruby>は<ruby>保存義務<rt>ほぞんぎむ</rt></ruby>の外。",
+"ng": "<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前<ruby>点検<rt>てんけん</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>まで3<ruby>年間<rt>ねんかん</rt></ruby><ruby>保存<rt>ほぞん</rt></ruby>すると決め、<ruby>現場<rt>げんば</rt></ruby>の<ruby>書類<rt>しょるい</rt></ruby>だけが増えて肝心の<ruby>自主検査<rt>じしゅけんさ</rt></ruby><ruby>記録<rt>きろく</rt></ruby>が埋もれるのでNG。",
+"hint": "<ruby>自主検査<rt>じしゅけんさ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>は3年。<ruby>作業<rt>さぎょう</rt></ruby><ruby>開始<rt>かいし</rt></ruby>前<ruby>点検<rt>てんけん</rt></ruby>は<ruby>保存義務<rt>ほぞんぎむ</rt></ruby>の外。",
 "hot": true
 },
 {
