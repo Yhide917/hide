@@ -1400,6 +1400,25 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
 .ver-row ul{margin:3px 0 0;padding-left:16px}
 .fb-box{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:12.5px;font-weight:800;line-height:1.7}
 .fb-box b{color:var(--brand)}
+.abs-toggle{border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900;white-space:nowrap;line-height:1.4}
+.abs-toggle.on{background:#dcfce7;border-color:#16a34a;color:#166534}
+html.dark .abs-toggle.on{background:#123524;border-color:#22c55e;color:#86efac}
+.abs-box{position:sticky;top:8px;z-index:6;margin:12px 0;padding:14px;border:1.5px solid #16a34a;border-radius:14px;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.abs-box h4{margin:0 0 6px;font-size:14px}
+.abs-answer{font-weight:900;line-height:1.6;margin:0 0 8px}
+.abs-input{width:100%;box-sizing:border-box;min-height:58px;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.6;resize:vertical}
+.abs-status{font-size:13px;font-weight:900;color:var(--muted);margin-top:6px}.abs-next{width:100%;margin-top:10px}.abs-next:disabled{opacity:.45}
+.abs-status.ok{color:var(--ok)}
+.mode-intro-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:260;padding:12px}
+.mode-intro-card{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px;padding:18px;box-sizing:border-box}
+.mode-intro-card h2{margin:0 0 6px;font-size:20px}
+.mode-intro-row{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.mode-intro-row h3{margin:0 0 4px;font-size:16px}
+.mode-intro-row p{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700}
+.mode-intro-btns{display:flex;gap:8px}
+.mode-intro-btns button{flex:1;min-height:42px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-weight:900;cursor:pointer}
+.mode-intro-btns button.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+#gSpecial{width:100%;margin:8px 0;background:linear-gradient(180deg,#fef3c7,#fde68a);border:1.5px solid #d97706;color:#92400e}
 </style>
 </head>
 <body>
@@ -1412,6 +1431,7 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
         <button class="battle-toggle" id="battleToggle" type="button" aria-pressed="true">⚔️ バトル＆ガチャ：ON</button>
         <button class="sound-toggle" id="soundToggle" type="button">🔊 音：ON</button>
         <button class="chimp-toggle" id="chimpToggle" type="button" aria-pressed="false" title="🍌たとえ解説を表示（タップでON）">🐒 チンパンジーモード：OFF</button>
+        <button class="abs-toggle" id="absToggle" type="button" aria-pressed="false">✍️ 絶対覚えるモード：OFF</button>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダークモード：ON</button>
         <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな：ON</button>
         <button class="fs-toggle" id="fsToggle" type="button">🔠 文字サイズ：標準</button>
@@ -1421,6 +1441,8 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
         ⚔️ バトル＆ガチャ：ONは敵と戦うゲームモード。OFFは問題だけのシンプル学習。<br>
         🔊 音：正解・撃破の効果音。<br>
         🐒 チンパンジーモード：たとえ話と🍌バナナアイテムが増える、やさしい表示。<br>
+        ✍️ 絶対覚えるモード：正解を見ながら入力しないと次へ進めない。<br>
+        🎫 シンプル学習中も、正解や報酬のガチャチケットは表示なしで裏にたまります。バトル＆ガチャをONにすると使えます。<br>
         🌙 ダークモード：画面の明るさ。<br>
         ふりがな：漢字の上に読みがな。<br>
         🔠 文字サイズ：小・標準・大。<br>
@@ -1453,7 +1475,7 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
     <button id="updOpen" type="button"><span>🆕 更新情報</span><b id="updNew" hidden>NEW</b></button>
     <a id="fbOpen" class="wide fb-link" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer"><span>💬 ご意見・ご要望</span><b>匿名・30秒</b></a>
   </div>
-  <p class="gacha-off-note" id="gachaOffNote" hidden>※シンプル学習中はガチャチケットは獲得・利用できません（上の「⚔️ バトル＆ガチャ ON」で戻せるよ）</p>
+  <p class="gacha-off-note" id="gachaOffNote" hidden>※シンプル学習中もガチャチケットは表示なしで裏にたまります</p>
   </div>
   <button class="top-toggle" id="topToggle" type="button" aria-expanded="true">▲ 閉じる</button>
 
@@ -1504,6 +1526,16 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
 </div>
 <div class="toast" id="toast"></div>
 <div class="nextbar" id="nextBar" hidden><button class="btn" id="nextBtn" type="button">次の問題へ</button></div>
+<div class="mode-intro-modal" id="modeIntroModal" hidden>
+  <div class="mode-intro-card" role="dialog" aria-modal="true" aria-labelledby="modeIntroTitle">
+    <h2 id="modeIntroTitle">モード紹介</h2>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700">使いたいものだけ選んでください。🆘 不良ヘルプ！と📚 用語辞典は、シンプル学習中もいつでも使えます。シンプル学習中の正解や報酬で得たガチャチケットは、表示なしで裏にたまります。</p>
+    <div class="mode-intro-row"><h3>⚔️ バトル＆ガチャ</h3><p>ふざけた名前の敵を倒して学ぶゲームモードです。オンにしますか？</p><div class="mode-intro-btns"><button type="button" data-intro-mode="battle" data-on="1">ON</button><button type="button" data-intro-mode="battle" data-on="0">OFF</button></div></div>
+    <div class="mode-intro-row"><h3>🐒 チンパンジーモード</h3><p>疲れた頭でも分かる説明を表示します。オンにしますか？</p><div class="mode-intro-btns"><button type="button" data-intro-mode="chimp" data-on="1">ON</button><button type="button" data-intro-mode="chimp" data-on="0">OFF</button></div></div>
+    <div class="mode-intro-row"><h3>✍️ 絶対覚えるモード</h3><p>正解・不正解どちらでも、正解を見ながら入力しないと次へ進めません。オンにしますか？</p><div class="mode-intro-btns"><button type="button" data-intro-mode="abs" data-on="1">ON</button><button type="button" data-intro-mode="abs" data-on="0">OFF</button></div></div>
+    <button class="btn" id="modeIntroDone" type="button" style="width:100%">この設定で始める</button>
+  </div>
+</div>
 <div class="term-modal" id="termModal" hidden>
   <div class="term-card">
     <div class="nm"><span id="termName"></span><a class="term-g" id="termGoogle" href="#" target="_blank" rel="noopener">🔍 Google</a></div>
@@ -1540,6 +1572,7 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
       <button id="gTenAgain" type="button" hidden>🎫 もう10連</button>
       <button id="gDexJump" type="button">📖 カード図鑑を見る</button>
     </div>
+    <button class="btn" id="gSpecial" type="button" hidden>🌅 復帰特別ガチャ（1回・レア率アップ）</button>
     <div class="gacha-btns">
       <button class="btn" id="gPull">🎫 1枚で回す</button>
       <button class="btn ten" id="gPull10">🎫 10枚で10連</button>
@@ -1685,7 +1718,7 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
         <li>「ステージ」タブは各段階5問。バトルONでは敵HPを0にすると撃破で、クリアはこの段階の通算5問以上・正答率90%以上だよ</li>
         <li>正解すると敵にダメージ。間違えると自分がダメージ。HPが0になると敗北で、また挑戦できる</li>
         <li>右上のボタンで、モードが切り替わるよ。<b>ラベルが今のモード</b>を表している</li>
-        <li><span class="kbd">⚔️ バトル＆ガチャ ON</span> を押す → <b>📖 シンプル学習</b>（バトルなし・ガチャなしで、クイズと解説だけ。チケットもたまらない）</li>
+        <li><span class="kbd">⚔️ バトル＆ガチャ ON</span> を押す → <b>📖 シンプル学習</b>（バトルなしで、クイズと解説だけ。チケットは表示なしで裏にたまる）</li>
         <li><span class="kbd">📖 シンプル学習</span> を押す → <b>⚔️ バトル＆ガチャ ON</b>（もう一度ゲームモードに戻る。仕事中でなければOKの確認が出るよ）</li>
       </ul>
     </div>
@@ -1694,7 +1727,7 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
       <ul>
         <li><b>⚔️ 自動強化カード</b>：持ってるだけで攻撃力が上がる（消費なし）。ダブるとLvアップでさらに強くなる</li>
         <li><b>🎒 バトルアイテム</b>：ステージ中に投げて使う使い捨て。ダメージ・HP回復・ヒントなどがある（1ステージ1個まで）</li>
-        <li>チケットは今日の5問・ステージ撃破・ガチャ結果で増えるよ。1枚で単発、10枚で10連が回せる</li>
+        <li>チケットは今日の5問・ステージ撃破などで増えるよ。シンプル学習中も表示なしで裏にたまるよ。1枚で単発、10枚で10連が回せる</li>
         <li>ガチャは <b>カプセルの色でレア度予告</b>。色より上が出ると「昇格」演出になるよ</li>
         <li>演出は <span class="kbd">⏩ スキップ</span> で飛ばせる。結果画面からは <span class="kbd">もう一度回す</span> で連続で回せる</li>
         <li>音と振動は、画面上の <span class="kbd">🔊 音</span> / <span class="kbd">📳 振動</span> ボタンでいつでも切替できる</li>
@@ -1836,8 +1869,22 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   const KEYS = ["A","B","C","D","E"];
   const LSKEY = "molding_quiz_v1";
   const XP_PER_OK = 10;
-  let battleOn = true;
-  try { battleOn = localStorage.getItem("mq_battle_on") !== "0"; } catch(e){}
+  const MQ_EXISTING_KEYS=["molding_quiz_v1","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_gacha_v1","mq_postpone","mq_exam_stats_v1","mq_wrong_v1","mq_exam_wrong_v1","mq_recent_ids","mq_seen_ver","mq_push_cfg","mq_pwa_bonus"];
+  let mqHasExistingSave=false;
+  try { mqHasExistingSave=MQ_EXISTING_KEYS.some(function(k){ return localStorage.getItem(k)!==null; }); } catch(e){}
+  let battleOn = mqHasExistingSave;
+  try { const bv=localStorage.getItem("mq_battle_on"); if(bv==="1") battleOn=true; else if(bv==="0") battleOn=false; } catch(e){}
+  let absOn=false;
+  try { absOn=localStorage.getItem("mq_abs_memorize_on")==="1"; } catch(e){}
+  let modeIntroState=null;
+  try { modeIntroState=JSON.parse(localStorage.getItem("mq_mode_intro_v1")||"null"); } catch(e){ modeIntroState={done:1,migrated:1}; }
+  if(!modeIntroState || typeof modeIntroState!=="object"){
+    modeIntroState=mqHasExistingSave ? {done:1,migrated:1} : {done:0};
+    try { localStorage.setItem("mq_mode_intro_v1",JSON.stringify(modeIntroState)); if(!mqHasExistingSave){ localStorage.setItem("mq_battle_on","0"); localStorage.setItem("mq_gacha_on","0"); } } catch(e){}
+  }
+  function saveModeIntro(){ try{ localStorage.setItem("mq_mode_intro_v1",JSON.stringify(modeIntroState)); }catch(e){} }
+  function renderAbsUI(){ const b=document.getElementById("absToggle"); if(!b) return; b.textContent="✍️ 絶対覚えるモード："+(absOn?"ON":"OFF"); b.classList.toggle("on",absOn); b.setAttribute("aria-pressed",absOn?"true":"false"); }
+  function setAbsOn(v){ absOn=!!v; try{ localStorage.setItem("mq_abs_memorize_on",absOn?"1":"0"); }catch(e){} renderAbsUI(); if(typeof syncModeIntroButtons==="function") syncModeIntroButtons(); }
 
   const BADGES = [
     {id:"first", icon:"🐣", name:"はじめの一歩", desc:"初めて正解"},
@@ -1845,7 +1892,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     {id:"s2", icon:"🎯", name:"不良デストロイヤー", desc:"Stage2 90%達成"},
     {id:"s3", icon:"👑", name:"成形マイスター", desc:"Stage3 90%達成"},
     {id:"lv5", icon:"⭐️", name:"クイズ常連", desc:"Lv.5到達"},
-    {id:"lv10", icon:"🔥", name:"成形の達人", desc:"Lv.10到達"}
+    {id:"lv10", icon:"🔥", name:"成形の達人", desc:"Lv.10到達"},
+    {id:"comeback", icon:"🌅", name:"復帰の達人", desc:"後回しレベルを下げて復帰した"}
   ];
 
   /* ---------- 記録（localStorage） ---------- */
@@ -2106,6 +2154,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     STAGES.forEach(function(st){ if(isClear(st)) got["s" + st.id] = 1; });
     if(lv >= 5) got.lv5 = 1;
     if(lv >= 10) got.lv10 = 1;
+    if(typeof comebackState!=="undefined" && (comebackState.titleLv||0)>=1) got.comeback = 1;
     return got;
   }
   function totalAnswered(){ let a=0,c=0; STAGES.forEach(function(st){ (st.subs||[]).forEach(function(sb){ const r=S.stages[sb.id]; a+=r.a; c+=r.c; }); }); return {a:a,c:c}; }
@@ -2135,6 +2184,28 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function postponeAnswered(){
     PL.last = Date.now(); PL.base = PL.last; PL.lv = 0; savePostpone(PL);
   }
+  let comebackState={special:0,titleLv:0,weakBoostUntil:0,todayBoostDate:"",lastClaimKey:""};
+  try{ const c=JSON.parse(localStorage.getItem("mq_comeback_v1")||"null"); if(c&&typeof c==="object") comebackState=Object.assign(comebackState,c); }catch(e){}
+  function saveComeback(){ try{ localStorage.setItem("mq_comeback_v1",JSON.stringify(comebackState)); }catch(e){} }
+  function weakBoostActive(){ return Date.now() < (comebackState.weakBoostUntil||0); }
+  function claimComeback(quiet){
+    const lv=postponeTick();
+    if(lv<1) return;
+    const claimKey=String(PL.base||"")+"_"+lv;
+    if(comebackState.lastClaimKey===claimKey) return;
+    comebackState.lastClaimKey=claimKey;
+    const xpBonus=Math.min(50,lv*5);
+    const ticketBonus=Math.min(5,Math.ceil(lv/2));
+    S.xp=(S.xp||0)+xpBonus;
+    if(typeof G!=="undefined" && G){ G.tickets=(G.tickets||0)+ticketBonus; if(typeof saveG==="function") saveG(); }
+    comebackState.special=1;
+    comebackState.weakBoostUntil=Date.now()+24*60*60*1000;
+    comebackState.todayBoostDate=todayIdString();
+    comebackState.titleLv=Math.max(comebackState.titleLv||0,lv);
+    saveComeback(); save();
+    if(typeof renderGachaUI==="function") renderGachaUI();
+    if(!quiet) setTimeout(function(){ toast("🌅 おかえり！復帰ボーナス XP +"+xpBonus+"（苦手問題が出やすくなったよ）"); },1000);
+  }
 
   function record(q, correct, sid, quiet){
     const isExam = q.course === "exam";
@@ -2151,8 +2222,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       saveWeak();
     }
     if(correct){ S.xp += XP_PER_OK; }
+    claimComeback(quiet);
     save();
     postponeAnswered();
+    if(correct && !battleOn && !quiet && typeof G!=="undefined" && G){ G.tickets=(G.tickets||0)+1; saveG(); renderGachaUI(); }
     const afterLv = levelInfo(S.xp).lv;
     if(correct && !quiet) toast("+" + XP_PER_OK + " XP");
     if(afterLv > beforeLv && !quiet) setTimeout(function(){ toast("🎉 レベルアップ！ Lv." + afterLv, {lvup:true, ms:2600}); }, 700);
@@ -2274,6 +2347,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       badges += '<span class="badge' + (got[b.id] ? "" : " off") + '" title="' + b.desc + '">' + b.icon + " " + b.name + '</span>';
     });
     const plv = postponeTick();
+    if((comebackState.titleLv||0)>=1){
+      badges = '<span class="badge" title="後回しレベル' + comebackState.titleLv + 'から復帰">🌅 復帰の達人 Lv.' + comebackState.titleLv + '</span>' + badges;
+    }
     if(plv >= 1){
       badges = '<span class="badge turtle" title="クイズを' + plv + '日後回し中">🐢 後回しポンコツ Lv.' + plv + '</span>' + badges;
     }
@@ -2356,6 +2432,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     document.getElementById("tcCrane").className = isMold ? "" : "on";
     const list = isMold ? MOLD_TITLES : CRANE_TITLES;
     let html = "";
+    if(isMold && (comebackState.titleLv||0)>=1){
+      html += '<div class="title-row"><span class="ic">🌅</span><span class="n">復帰の達人 Lv.' + comebackState.titleLv + '<div class="d">後回しレベルを下げて復帰した称号</div></span><span class="st">解放済</span></div>';
+    }
     list.forEach(function(t){
       const got = r.now >= t.min;
       const isCur = r.cur === t;
@@ -2445,6 +2524,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       for(let k = 1; k < ids.length; k++){
         if(!qNear(lastQ, byId[ids[k]])){ const t = ids[0]; ids[0] = ids[k]; ids[k] = t; break; }
       }
+    }
+    if(typeof weakBoostActive==="function" && weakBoostActive() && !(S.today && S.today.date===todayIdString() && S.today.done) && !(S.todayP && S.todayP.date===todayIdString() && (+S.todayP.n||0)>0)){
+      const weak=wrongIds().filter(function(id){ return byId[id] && byId[id].course!=="exam" && ids.indexOf(id)<0; }).slice(0,2);
+      weak.forEach(function(id,idx){ if(ids.length) ids[ids.length-1-idx]=id; });
     }
     return ids;
   }
@@ -2682,9 +2765,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     tState.done = true;
     if(!tState.reviewOnly){
       S.today = {date: todayIdString(), done: true, score: tState.score}; save();
-      addTicket(1);
+      addTicket(comebackState.todayBoostDate===todayIdString() ? 2 : 1);
     }
     renderTodayResult();
+    if(!tState.reviewOnly && modeIntroState && !modeIntroState.done && typeof showModeIntro==="function") setTimeout(showModeIntro,350);
   }
   function renderTodayResult(){
     hideNextBar();
@@ -2694,7 +2778,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<p class="res-title">🎉 今日の5問はここまで！</p>' +
       '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題はステージで復習できるよ") + '</p>' +
       (chimpOn ? '<p class="chimp-note" style="display:block">🍌 ' + (sc === n ? "5問ぜんぶ正解！バナナあげたいくらい完璧ウホ！" : (sc >= 3 ? "いい感じ！あと少しでバナナ神様ウホ。" : "今日は のんびり。まちがえて覚えるのが いちばん強いウホ！")) + '</p>' : '') + '</div>' +
-      (gachaOn ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '<p class="gacha-off-note">※バトル＆ガチャOFF中はガチャチケットは獲得・利用できません</p>') +
+      (gachaOn ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
       '<button class="btn ghost" id="again">もう一度見る</button></div>';
     const gfr = document.getElementById("gachaFromResult");
@@ -2988,6 +3072,47 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!law) return "";
     return '<div class="src-note">📚 出典：クレーン等安全規則・クレーン構造規格・労働安全衛生法／2026年12月確認 ／ <a href="https://laws.e-gov.go.jp/law/347M50002000034" target="_blank" rel="noopener">e-Gov クレーン等安全規則</a></div>';
   }
+  let absPending=false;
+  function absAnswerText(q){
+    return plainNoRuby(q && q.c ? q.c[q.a] : "")
+      .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&");
+  }
+  function absNormalize(v){
+    return String(v==null?"":v).normalize("NFKC").trim().toLowerCase();
+  }
+  function absBoxHTML(q){
+    if(!absOn) return "";
+    const ans=absAnswerText(q);
+    const rows=Math.min(6,Math.max(2,Math.ceil(ans.length/28)));
+    return '<div class="abs-box" id="absBox"><h4>✍️ 絶対覚えるモード</h4>' +
+      '<p style="margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:700">正解と同じ文章を、そのまま入力してください。</p>' +
+      '<p class="abs-answer" id="absAnswer">' + escHTML(ans) + '</p>' +
+      '<textarea class="abs-input" id="absInput" rows="' + rows + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに正解を入力"></textarea>' +
+      '<div class="abs-status" id="absStatus">入力できたら次へ進めます。</div>' +
+      '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
+  }
+  function bindAbsBox(){
+    absPending=!!absOn;
+    if(!absOn) return;
+    const input=document.getElementById("absInput"), status=document.getElementById("absStatus"), next=document.getElementById("absNext"), ansEl=document.getElementById("absAnswer");
+    if(!input || !ansEl) { absPending=false; return; }
+    const target=absNormalize(ansEl.textContent);
+    function check(){
+      const ok=absNormalize(input.value)===target;
+      absPending=!ok;
+      if(next) next.disabled=!ok;
+      const nb=document.getElementById("nextBtn"); if(nb) nb.disabled=!ok;
+      if(status){ status.textContent=ok ? "できました。Enterでも次へ進めます。" : "正解と同じ文章を、そのまま入力してください。"; status.classList.toggle("ok",ok); }
+      return ok;
+    }
+    input.addEventListener("input",check);
+    input.addEventListener("keydown",function(e){
+      if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); if(check()) goNextQuestion(); }
+    });
+    if(next) next.onclick=function(){ if(check()) goNextQuestion(); };
+    check();
+    setTimeout(function(){ try{ input.focus({preventScroll:false}); }catch(e){ input.focus(); } },80);
+  }
   function paintAnswer(q, correct){
     if(correct) sfxHit(); else sfxWrong();
     const card = document.getElementById("qcard");
@@ -3001,6 +3126,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const sp = splitSafetyText(q.why);
     exp.innerHTML =
       '<div class="verdict ' + (correct ? "ok" : "ng") + '">' + chimpPraise(correct, KEYS[pos]) + '</div>' +
+      absBoxHTML(q) +
       chimpBoxHTML(q) +
       '<div class="sec-legend"><span class="lg-safe">⚠️ 安全手順・作業ルール（停止・電源遮断・残圧解放・保護具・安全扉確認）</span><span class="lg-cond">🔧 条件・設定調整（温度・圧力・速度・時間など）</span></div>' +
       (sp.safe ? '<div class="sec safe"><h4>⚠️ 安全手順・作業ルール（停止・電源遮断・残圧解放・保護具・安全扉確認）</h4><p>' + nl2br(sp.safe) + '</p></div>' : '') +
@@ -3013,8 +3139,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       examSourceHTML(q) +
       '<div class="exp-end-pad" style="height:6px"></div>';
     exp.hidden = false;
+    bindAbsBox();
     /* v32: 「次の問題へ」は画面下部に固定。解説が長くてもスクロールせずに押せる */
     showNextBar(nextLabel());
+    if(absOn){ const nb=document.getElementById("nextBtn"); if(nb) nb.disabled=absPending; }
     /* 解説の頭が見える位置までスクロール（固定ボタンに隠れない） */
     try { exp.scrollIntoView({behavior:"smooth", block:"start"}); } catch(e){}
   }
@@ -3033,6 +3161,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(typeof toastPosition === "function") toastPosition();   /* v41: トーストを「次の問題へ」に重ねない */
   }
   function goNextQuestion(){
+    if(absOn && absPending) return;
     hideNextBar();
     if(tMode === "stage" && sState && (sState.ko || sState.defeated)){
       renderStageResult();
@@ -3172,7 +3301,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      ホーム画面追加ボーナス(mq_pwa_bonus)も、消すと「＋5枚」が再付与されてチケットが0枚に戻らないので残す。 */
-  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_mode_intro_v1","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
@@ -3335,6 +3464,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const chosen = [], used = {};
     function take(list){
       list.forEach(function(q){ if(chosen.length < 5 && !used[q.id]){ used[q.id] = 1; chosen.push(q); } });
+    }
+    if(typeof weakBoostActive==="function" && weakBoostActive()){
+      take(shuffled.filter(function(q){ return WRONG[q.id]; }).slice(0,2));
     }
     /* 未出題の問題を、段階の難易度順に優先する */
     order.forEach(function(d){
@@ -3928,7 +4060,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       (gachaOn && killed ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="again-stage">' + (!battleOn ? "もう一度挑戦する" : (killed ? "もう一度たたかう" : "リベンジする")) + '</button>' +
       '<button class="btn ghost" id="to-list">← 段階一覧へ戻る</button>' +
-      (!battleOn ? '<p class="gacha-off-note">※バトル＆ガチャOFF中はガチャチケットは獲得・利用できません</p>' : '') + '</div>';
+      '</div>';
     const gfr2 = document.getElementById("gachaFromResult");
     if(gfr2) gfr2.onclick = openGacha;
     const nx = document.getElementById("next-stage");
@@ -3980,6 +4112,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function startExamMode(mode){
     examMode = mode;
     let qs = EXAM.slice();
+    if(mode === "all" && typeof weakBoostActive==="function" && weakBoostActive()) qs.sort(function(a,b){ return (WEAK[b.id]?1:0)-(WEAK[a.id]?1:0); });
     if(mode === "weak") qs = EXAM.filter(function(q){ return WEAK[q.id]; });
     else if(mode === "mock") qs = pickMock();
     else if(mode === "daily") qs = examTodayIds().map(function(id){ return byId[id]; }).filter(Boolean);
@@ -5179,10 +5312,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const o = JSON.parse(localStorage.getItem(GKEY) || "null");
       if(o && typeof o === "object"){
-        return {tickets:+o.tickets || 0, owned:o.owned || {}, pulls:+o.pulls || 0, starter:o.starter || 0, since4:+o.since4 || 0, cheat200:o.cheat200 ? 1 : 0};
+        return {tickets:+o.tickets || 0, owned:o.owned || {}, seen:o.seen || {}, pulls:+o.pulls || 0, starter:o.starter || 0, since4:+o.since4 || 0, cheat200:o.cheat200 ? 1 : 0};
       }
     }catch(e){}
-    return {tickets:1, owned:{}, pulls:0, starter:0, since4:0, cheat200:0};
+    return {tickets:1, owned:{}, seen:{}, pulls:0, starter:0, since4:0, cheat200:0};
   })();
   const PITY_MAX = 30; /* 天井：★4カードが出ないまま30回で確定 */
   /* v24: ガチャのON/OFFはバトルと同一（mq_gacha_on は互換のため保存だけ続ける） */
@@ -5218,9 +5351,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function pityLeft(){ return Math.max(0, PITY_MAX - (G.since4 || 0)); }
   function addTicket(n){
     if(n <= 0) return;
-    if(!gachaOn) return; /* v24: OFF中はチケットを加算しない */
     G.tickets += n; saveG(); renderGachaUI();
-    toast("🎫 ガチャチケット +" + n + "枚！（合計 " + G.tickets + "枚）");
+    if(gachaOn) toast("🎫 ガチャチケット +" + n + "枚！（合計 " + G.tickets + "枚）");
   }
   function renderGachaUI(){
     const t = G.tickets, own = ownedCount();
@@ -5265,6 +5397,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const note = document.getElementById("gachaOffNote"); if(note) note.hidden = true;
     const gfr = document.getElementById("gachaFromResult");
     if(gfr) gfr.textContent = "🎰 そのままガチャを回す（チケット " + t + "枚）";
+    const sp = document.getElementById("gSpecial");
+    if(sp){ sp.hidden = !(gachaOn && comebackState.special); sp.disabled = gPulling || gTenBusy; }
     renderDex();
   }
   function stars(r){ return "★".repeat(r); }
@@ -5388,7 +5522,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     cap.className = "capsule"; cap.style.opacity = "1"; cap.style.transform = "translateY(0)";
     gClearTimers(); gPulling = false; gTenBusy = false; gRevealDone = false; gCur = null; gTenGot = null;
     gSetBtns("idle");
-    document.getElementById("gMsg").textContent = "チケットを使って、奥義カードを引こう！";
+    document.getElementById("gMsg").textContent = comebackState.special ? "🌅 復帰特別ガチャが1回使えるよ！" : "チケットを使って、奥義カードを引こう！";
     renderGachaUI();
   }
   function closeGacha(){ gClearTimers(); gPulling = false; gTenBusy = false; document.getElementById("gachaModal").hidden = true; }
@@ -5464,6 +5598,26 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     x.lvAfter = x.c.use ? 0 : cardLv(x.c.id);
     x.ownedAfter = G.owned[x.c.id] || 0;
     return x;
+  }
+  function pickSpecialOne(){
+    if((G.since4||0) >= PITY_MAX - 1) return {c:pickCardOfR(4), r:4, pity:true};
+    const x=Math.random()*100;
+    if(x<10) return {c:pickCardOfR(4), r:4};
+    if(x<40) return {c:pickCardOfR(3), r:3};
+    if(x<75) return {c:pickCardOfR(2), r:2};
+    if(x<90) return {c:pickCardOfR(1), r:1};
+    const c=pickItemCard(false); return {c:c, r:c.r, item:true};
+  }
+  function pullSpecialGacha(){
+    if(gPulling || gTenBusy || !comebackState.special) return;
+    gPulling=true; gClearTimers();
+    comebackState.special=0; saveComeback();
+    const got=pickSpecialOne();
+    got.isNew=recordCard(got.c);
+    got.lvAfter=got.c.use ? 0 : cardLv(got.c.id);
+    got.ownedAfter=G.owned[got.c.id] || 0;
+    saveG(); renderGachaUI();
+    playSingle(got);
   }
   function pullGacha(){
     if(gPulling) return;
@@ -6223,8 +6377,41 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 
   /* ---------- v39: 🐒 チンパンジーモード切替 ---------- */
   const chimpBtn = document.getElementById("chimpToggle");
-  if(chimpBtn) chimpBtn.onclick = toggleChimp;
+  if(chimpBtn) chimpBtn.onclick = function(){ toggleChimp(); setTimeout(syncModeIntroButtons,0); };
   renderChimpUI();
+  const absBtn = document.getElementById("absToggle");
+  if(absBtn) absBtn.onclick = function(){ setAbsOn(!absOn); toast(absOn ? "✍️ 絶対覚えるモード：ON" : "✍️ 絶対覚えるモード：OFF"); };
+  renderAbsUI();
+  const gSpecialBtn = document.getElementById("gSpecial");
+  if(gSpecialBtn) gSpecialBtn.onclick = pullSpecialGacha;
+  function syncModeIntroButtons(){
+    document.querySelectorAll("[data-intro-mode]").forEach(function(b){
+      const mode=b.dataset.introMode, want=b.dataset.on==="1";
+      const cur=mode==="battle" ? battleOn : mode==="chimp" ? chimpOn : absOn;
+      b.classList.toggle("on",cur===want);
+      b.setAttribute("aria-pressed",cur===want ? "true" : "false");
+    });
+  }
+  function showModeIntro(){
+    if(!modeIntroState || modeIntroState.done) return;
+    const m=document.getElementById("modeIntroModal"); if(!m) return;
+    syncModeIntroButtons(); m.hidden=false;
+  }
+  document.querySelectorAll("[data-intro-mode]").forEach(function(b){
+    b.onclick=function(){
+      const mode=b.dataset.introMode, on=b.dataset.on==="1";
+      if(mode==="battle"){ if(battleOn!==on) setBattleOn(on); }
+      else if(mode==="chimp"){
+        if(chimpOn!==on){ chimpOn=on; saveChimp(); renderChimpUI(); if(on) grantBananas(); }
+      }else if(mode==="abs"){ setAbsOn(on); }
+      syncModeIntroButtons();
+    };
+  });
+  const modeIntroDone=document.getElementById("modeIntroDone");
+  if(modeIntroDone) modeIntroDone.onclick=function(){
+    modeIntroState.done=1; saveModeIntro();
+    document.getElementById("modeIntroModal").hidden=true;
+  };
 
   /* ---------- v39: 🎰 ガチャの追加ボタン（スキップ・もう一度・図鑑・音・振動） ---------- */
   const gSkipBtn = document.getElementById("gSkip");
@@ -6297,8 +6484,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let seen = "";
     try { seen = localStorage.getItem("mq_seen_ver") || ""; } catch(e){}
     const banner = document.getElementById("verBanner");
-    if(banner && seen !== "v42") banner.hidden = false;
-    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v42");
+    const introPending = modeIntroState && !modeIntroState.done;
+    if(banner && seen !== "v42" && !introPending) banner.hidden = false;
+    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v42" || introPending);
     document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeHow(); closeUpd(); } });
   })();
   const btl = document.getElementById("battleToggle");
@@ -6316,7 +6504,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gachaOn = battleOn; saveGachaOn();
     renderBattleUI(); renderGachaUI();
     if(!gachaOn) closeGacha();
-    toast(battleOn ? "⚔️ バトル＆ガチャ ON（RPGモード）" : "📖 シンプル学習に切り替えたよ（バトルなし・チケットもたまらない）");
+    toast(battleOn ? "⚔️ バトル＆ガチャ ON（RPGモード）" : "📖 シンプル学習に切り替えたよ");
+    if(typeof syncModeIntroButtons==="function") syncModeIntroButtons();
     const bar = document.querySelector(".battle"); if(bar) bar.hidden = !battleOn;
     const ib = document.getElementById("itembar"); if(ib) ib.hidden = !battleOn;
     const pb = document.getElementById("playerHpBar"); if(pb) pb.hidden = !battleOn;
@@ -6363,9 +6552,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!standalone || pwaBonusGot()) return;
     try { localStorage.setItem("mq_pwa_bonus", "1"); } catch(e){}
     G.tickets += 5; saveG(); renderGachaUI();
-    setTimeout(function(){ toast("📱 ホーム画面追加ボーナス！チケット＋5枚GET！"); }, 900);
+    if(gachaOn) setTimeout(function(){ toast("📱 ホーム画面追加ボーナス！チケット＋5枚GET！"); }, 900);
   })();
-  if(starterJustGranted){
+  if(starterJustGranted && battleOn){
     setTimeout(function(){ toast("🎒 体験用アイテムを4個プレゼント！ステージ中に敵へ投げてみて"); }, 1400);
   }
   document.getElementById("tab-today").onclick = startToday;
