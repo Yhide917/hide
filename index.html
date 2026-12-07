@@ -1165,6 +1165,11 @@ html.dark .foe-id{background:#3b1414;border-color:#7f1d1d;color:#fecaca}
 body.simple-mode .quickbar{display:flex}
 .quickbar button{flex:1;min-height:46px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,#fff);font-size:13px;font-weight:900;color:var(--brand);cursor:pointer}
 .quickbar button:active{transform:scale(.98)}
+/* 不良ヘルプは急いで押すボタンなので大きくする */
+#tab-help{flex:1.25;min-height:52px;font-size:13.5px}
+.quickbar #quickHelp{flex:1.2;min-height:54px;font-size:15px}
+@media (max-width:430px){#tab-help{font-size:12.5px;min-height:50px}}
+@media (max-width:365px){#tab-help{font-size:11.5px}}
 body.simple-mode .sec.merit,body.simple-mode .sec.demerit,body.simple-mode .sec.field,body.simple-mode .sec.ng2,body.simple-mode .sec-legend{display:none!important}
 body.simple-mode .nextbar{padding:10px 12px}
 body.simple-mode .nextbar .btn{font-size:18px;font-weight:900;padding:16px 20px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
@@ -1958,9 +1963,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function totalAnswered(){ let a=0,c=0; STAGES.forEach(function(st){ (st.subs||[]).forEach(function(sb){ const r=S.stages[sb.id]; a+=r.a; c+=r.c; }); }); return {a:a,c:c}; }
 
-  /* ---------- 後回しレベル（クイズに答えず24時間経つごとに+1） ---------- */
+  /* ---------- 後回しレベル（クイズに答えず12時間経つごとに+1） ---------- */
   const POSTPONE_KEY = "mq_postpone";
-  const DAY_MS = 86400000;
+  const POSTPONE_STEP_MS = 43200000;
   function savePostpone(o){ try { localStorage.setItem(POSTPONE_KEY, JSON.stringify(o)); } catch(e){} }
   let PL = (function(){
     const now = Date.now();
@@ -1973,10 +1978,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     o.lv = Math.max(0, Math.floor(+o.lv || 0));
     return o;
   })();
-  /* 判定基準時刻から24時間×経過分だけレベルを上げ、基準もその分進める（二重加算しない） */
+  /* 判定基準時刻から12時間×経過分だけレベルを上げ、基準もその分進める（二重加算しない） */
   function postponeTick(){
-    const steps = Math.floor((Date.now() - PL.base) / DAY_MS);
-    if(steps > 0){ PL.lv += steps; PL.base += steps * DAY_MS; savePostpone(PL); }
+    const steps = Math.floor((Date.now() - PL.base) / POSTPONE_STEP_MS);
+    if(steps > 0){ PL.lv += steps; PL.base += steps * POSTPONE_STEP_MS; savePostpone(PL); }
     return PL.lv;
   }
   /* 1問でも答えたら「最終回答日時」を更新して後回しレベルをリセット */
