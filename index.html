@@ -2819,7 +2819,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const t = [q.why, q.merit, q.demerit, q.field, q.ng].join(" ");
     const law = q.subject === "関係法令" || /クレーン等安全規則|クレーン構造規格|労働安全衛生法|第\d+条|就業制限|免許|技能講習/.test(t);
     if(!law) return "";
-    return '<div class="src-note">📚 出典：クレーン等安全規則・クレーン構造規格・労働安全衛生法（該当条文は解説内に記載）／2026年12月確認</div>';
+    return '<div class="src-note">📚 出典：クレーン等安全規則・クレーン構造規格・労働安全衛生法（条文番号は解説内）／2026年12月確認 ／ <a href="https://laws.e-gov.go.jp/law/347M50002000034" target="_blank" rel="noopener">e-Gov クレーン等安全規則</a></div>';
   }
   function paintAnswer(q, correct){
     if(correct) sfxHit(); else sfxWrong();
