@@ -1414,10 +1414,10 @@ html.dark .abs-verdict.ng{background:#3b1111;border-color:#ef4444;color:#fecaca}
 .abs-guide{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700}
 .abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
 .abs-answer{font-size:18px;font-weight:900;line-height:1.65;margin:0;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;max-height:30dvh;overflow-y:auto}
-.abs-box.ng .abs-label{font-size:18px;color:#b91c1c}
-.abs-box.ng .abs-answer{font-size:30px;line-height:1.65;padding:16px 17px;background:#fff1f2;border:2px solid #dc2626;color:#7f1d1d;max-height:38dvh}
-html.dark .abs-box.ng .abs-label{color:#fca5a5}
-html.dark .abs-box.ng .abs-answer{background:#3b1111;border-color:#ef4444;color:#fee2e2}
+.abs-box.ng .abs-label{font-size:18px;color:#166534}
+.abs-box.ng .abs-answer{font-size:30px;line-height:1.65;padding:16px 17px;background:#f0fdf4;border:2px solid #16a34a;color:#14532d;max-height:38dvh}
+html.dark .abs-box.ng .abs-label{color:#86efac}
+html.dark .abs-box.ng .abs-answer{background:#123524;border-color:#22c55e;color:#dcfce7}
 body:not(.nofuri) .abs-answer{line-height:2.05;padding-top:14px}
 body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
 .abs-answer .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
@@ -1477,7 +1477,7 @@ body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
     <div class="ver-banner" id="verBanner" hidden>
-      <span class="vb-t">🎉 v42に更新されました！<br>トースト非重複・図鑑の閉じる・メニュー折りたたみ・不良ヘルプ折りたたみ・英数辞典・模擬40問の本番化・ガチャ確率100%・安全と条件調整の区別</span>
+      <span class="vb-t">🎉 v43に更新されました！<br>✍️ 絶対覚えるモードを追加</span>
       <button type="button" id="verBannerSee">🆕 更新内容</button>
       <button type="button" id="verBannerOk">OK</button>
     </div>
@@ -1546,7 +1546,7 @@ body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v42</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v43</span></p>
   <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1806,8 +1806,9 @@ body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
 <div class="gacha-modal" id="updModal" hidden>
   <div class="gacha-card info-card">
     <div class="gacha-head">🆕 アップデート情報<button class="x" id="updClose" aria-label="とじる">✕</button></div>
-    <p class="info-lead">いまの版：<b>v42</b>（2026-12-07）</p>
-    <div class="ver-row new"><span class="v">v42</span><div class="vb"><b>12項目の修正＋AIレビュー5項目（トースト・図鑑・メニュー・ヘルプ・辞典・模擬40問・確率・ルビ・安全・公式・一意性）</b>
+    <p class="info-lead">いまの版：<b>v43</b>（2026-12-08）</p>
+    <div class="ver-row new"><span class="v">v43</span><div class="vb"><b>✍️ 絶対覚えるモードを追加</b><ul><li>正解を見ながら入力しないと次へ進めないモードです</li></ul></div></div>
+    <div class="ver-row"><span class="v">v42</span><div class="vb"><b>12項目の修正＋AIレビュー5項目（トースト・図鑑・メニュー・ヘルプ・辞典・模擬40問・確率・ルビ・安全・公式・一意性）</b>
       <ul>
         <li>🔔 トーストをタブ帯の上に表示（解説・結果の文字やボタンに被らない）・タップで即消し</li>
         <li>📖 カード図鑑・各モーダルに「✕ 閉じる」を上下に設置</li>
@@ -6519,7 +6520,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v39: ❓使い方 / 🆕更新情報 / 💬ご意見 ---------- */
   function openHow(){ document.getElementById("howModal").hidden = false; }
   function closeHow(){ document.getElementById("howModal").hidden = true; }
-  function markVerSeen(){ try { localStorage.setItem("mq_seen_ver", "v42"); } catch(e){} }
+  function markVerSeen(){ try { localStorage.setItem("mq_seen_ver", "v43"); } catch(e){} }
   function openUpd(){
     document.getElementById("updModal").hidden = false;
     markVerSeen();
@@ -6555,8 +6556,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try { seen = localStorage.getItem("mq_seen_ver") || ""; } catch(e){}
     const banner = document.getElementById("verBanner");
     const introPending = modeIntroState && !modeIntroState.done;
-    if(banner && seen !== "v42" && !introPending) banner.hidden = false;
-    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v42" || introPending);
+    if(banner && seen !== "v43" && !introPending) banner.hidden = false;
+    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v43" || introPending);
     document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeHow(); closeUpd(); } });
   })();
   const btl = document.getElementById("battleToggle");
