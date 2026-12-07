@@ -1,4 +1,4 @@
-const CACHE = "pakuri-daisensen-v2";
+const CACHE = "pakuri-daisensen-v3";
 const ASSETS = ["./", "./index.html", "./art-data.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
