@@ -12,8 +12,8 @@
 </style>
 </head><body>
 <div class="row">
-  <div class="ph"><div class="lab">390px</div><iframe id="f390" src="./index.html"></iframe></div>
-  <div class="ph ph360"><div class="lab">360px</div><iframe id="f360" src="./index.html"></iframe></div>
+  <div class="ph"><div class="lab">390px</div><iframe id="f390"></iframe></div>
+  <div class="ph ph360"><div class="lab">360px</div><iframe id="f360"></iframe></div>
 </div>
 <script>
 (function(){
@@ -22,38 +22,50 @@
   var mode = q.get("mode") || "";
   try { localStorage.setItem("mq_furi","1"); localStorage.setItem("mq_chimp_on","1"); } catch(e){}
 
+  function fire(w, el, type){ el.dispatchEvent(new w.Event(type, {bubbles:true})); }
+
+  function termStep(w, d){
+    var i = d.getElementById("termSearch");
+    if(!i){ document.title = "ERR no search"; return; }
+    i.value = term; fire(w, i, "input");
+    setTimeout(function(){
+      var chip = d.createElement("span");
+      chip.className = "term-chip"; chip.setAttribute("data-term", term);
+      chip.style.position = "fixed"; chip.style.left = "-9999px";
+      d.body.appendChild(chip); chip.click();
+    }, 250);
+  }
+
   function drive(fr){
     var w = fr.contentWindow, d = fr.contentDocument;
     if(!w || !d) return;
     try {
       if(mode === "term" && term){
-        w.openTermDex();
-        var i = d.getElementById("termSearch");
-        i.value = term; i.dispatchEvent(new w.Event("input", {bubbles:true}));
-        var chip = d.createElement("span");
-        chip.className = "term-chip"; chip.setAttribute("data-term", term);
-        chip.style.position="fixed"; chip.style.left="-9999px";
-        d.body.appendChild(chip); chip.click();
-      } else if(mode === "help"){
-        w.setTab("help"); w.renderHelp();
-        var card = d.querySelector('.hcard[data-tag="sink"]');
-        if(card){ card.open = true; setTimeout(function(){ card.scrollIntoView({block:"center"}); }, 120); }
+        var open = d.getElementById("termOpen");
+        if(open) open.click();
+        setTimeout(function(){ termStep(w, d); }, 300);
+      } else if(mode === "helpopen"){
+        var t = d.getElementById("tab-help"); if(t) t.click();
+        setTimeout(function(){
+          var card = d.querySelector('.hcard[data-tag="sink"]');
+          if(card){ card.open = true; setTimeout(function(){ card.scrollIntoView({block:"center"}); }, 150); }
+        }, 300);
       } else if(mode === "formula"){
-        w.setTab("exam");
+        var e = d.getElementById("tab-exam"); if(e) e.click();
         setTimeout(function(){
           var f = d.getElementById("formulaRef");
-          if(f){ f.open = true; setTimeout(function(){ f.scrollIntoView({block:"start"}); }, 120); }
-        }, 200);
+          if(f){ f.open = true; setTimeout(function(){ f.scrollIntoView({block:"start"}); }, 150); }
+        }, 300);
       } else if(mode === "footer"){
-        setTimeout(function(){ window.scrollTo(0, document.body.scrollHeight); }, 200);
+        setTimeout(function(){ w.scrollTo(0, d.body.scrollHeight); }, 300);
       }
-    } catch(e) { document.title = "ERR " + e.message; }
+    } catch(err) { document.title = "ERR " + err.message; }
   }
 
   ["f390","f360"].forEach(function(id){
     var fr = document.getElementById(id);
-    fr.addEventListener("load", function(){ setTimeout(function(){ drive(fr); }, 350); });
-    fr.src = "./index.html?t=" + Date.now();
+    fr.addEventListener("load", function(){ setTimeout(function(){ drive(fr); }, 500); });
+    fr.src = "./index.html?t=" + Date.now() + "-" + id;
   });
 })();
 </script>
