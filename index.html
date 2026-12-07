@@ -1403,12 +1403,28 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
 .abs-toggle{border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900;white-space:nowrap;line-height:1.4}
 .abs-toggle.on{background:#dcfce7;border-color:#16a34a;color:#166534}
 html.dark .abs-toggle.on{background:#123524;border-color:#22c55e;color:#86efac}
-.abs-box{position:sticky;top:8px;z-index:6;margin:12px 0;padding:14px;border:1.5px solid #16a34a;border-radius:14px;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.abs-box{position:sticky;top:8px;z-index:6;margin:12px 0;padding:14px;border:1.5px solid #16a34a;border-radius:14px;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.12);max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior:contain;scroll-margin-top:8px;scroll-margin-bottom:124px}
 .abs-box h4{margin:0 0 6px;font-size:14px}
-.abs-answer{font-weight:900;line-height:1.6;margin:0 0 8px}
-.abs-input{width:100%;box-sizing:border-box;min-height:58px;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.6;resize:vertical}
-.abs-status{font-size:13px;font-weight:900;color:var(--muted);margin-top:6px}.abs-next{width:100%;margin-top:10px}.abs-next:disabled{opacity:.45}
+.abs-verdict{display:flex;align-items:center;gap:10px;margin:-2px 0 12px;padding:14px 16px;border-radius:14px;font-size:26px;font-weight:900;line-height:1.25;letter-spacing:.02em}
+.abs-verdict.ok{background:#dcfce7;border:2px solid #16a34a;color:#14532d}
+.abs-verdict.ng{background:#fee2e2;border:2px solid #dc2626;color:#7f1d1d}
+html.dark .abs-verdict.ok{background:#123524;border-color:#22c55e;color:#bbf7d0}
+html.dark .abs-verdict.ng{background:#3b1111;border-color:#ef4444;color:#fecaca}
+.verdict.abs-big{font-size:22px;line-height:1.45;margin-bottom:12px}
+.abs-guide{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700}
+.abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.abs-answer{font-size:17px;font-weight:900;line-height:1.65;margin:0;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;max-height:30dvh;overflow-y:auto}
+.abs-input{display:block;width:100%;box-sizing:border-box;min-height:72px;max-height:36dvh;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.65;resize:vertical;overflow-y:auto}
+.abs-input:focus{outline:3px solid rgba(22,163,74,.22);border-color:#16a34a}
+.abs-status{font-size:13px;font-weight:900;color:var(--muted);margin-top:8px;line-height:1.5}
+.abs-next{width:100%;margin-top:10px;position:sticky;bottom:0}
+.abs-next:disabled,.nextbar .btn:disabled{background:#9ca3af!important;color:#f3f4f6!important;border-color:#9ca3af!important;box-shadow:none!important;opacity:1;cursor:not-allowed;filter:grayscale(1)}
 .abs-status.ok{color:var(--ok)}
+@media (max-width:600px){
+  .abs-box{top:6px;padding:12px;max-height:calc(100dvh - 96px)}
+  .abs-answer{font-size:16px;max-height:26dvh}
+  .abs-input{font-size:17px;min-height:78px;max-height:32dvh}
+}
 .mode-intro-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:260;padding:12px}
 .mode-intro-card{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px;padding:18px;box-sizing:border-box}
 .mode-intro-card h2{margin:0 0 6px;font-size:20px}
@@ -3078,15 +3094,48 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&");
   }
   function absNormalize(v){
-    return String(v==null?"":v).normalize("NFKC").trim().toLowerCase();
+    return String(v==null?"":v).normalize("NFKC").toLowerCase()
+      .replace(/[。、,.]/g,"")
+      .replace(/\s+/g," ")
+      .trim();
   }
-  function absBoxHTML(q){
+  function absAnswerVariants(text){
+    const s=String(text==null?"":text).normalize("NFKC");
+    const open=s.indexOf("(");
+    if(open<0) return [s];
+    let depth=0, close=-1;
+    for(let i=open;i<s.length;i++){
+      if(s[i]==="(") depth++;
+      else if(s[i]===")"){
+        depth--;
+        if(depth===0){ close=i; break; }
+      }
+    }
+    if(close<0) return [s];
+    const prefix=s.slice(0,open), inside=s.slice(open+1,close), suffix=s.slice(close+1);
+    const insideVariants=absAnswerVariants(inside);
+    const suffixVariants=absAnswerVariants(suffix);
+    const out=[];
+    suffixVariants.forEach(function(suffixVariant){
+      out.push(prefix+suffixVariant);
+      insideVariants.forEach(function(insideVariant){
+        out.push(prefix+"("+insideVariant+")"+suffixVariant);
+        out.push(prefix+insideVariant+suffixVariant);
+      });
+    });
+    return out.length>256 ? [s,prefix+suffix] : out;
+  }
+  function absBoxHTML(q, correct){
     if(!absOn) return "";
     const ans=absAnswerText(q);
-    const rows=Math.min(6,Math.max(2,Math.ceil(ans.length/28)));
-    return '<div class="abs-box" id="absBox"><h4>✍️ 絶対覚えるモード</h4>' +
-      '<p style="margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:700">正解と同じ文章を、そのまま入力してください。</p>' +
+    const rows=Math.min(7,Math.max(3,Math.ceil(ans.length/24)));
+    return '<div class="abs-box" id="absBox">' +
+      '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解" : "❌ 不正解") + '</div>' +
+      '<h4>✍️ 絶対覚えるモード</h4>' +
+      '<p class="abs-guide">正解と同じ文章を入力してください。（）の中と句読点は、省略しても入力しても大丈夫です。</p>' +
+      '<span class="abs-label">正解</span>' +
       '<p class="abs-answer" id="absAnswer">' + escHTML(ans) + '</p>' +
+      '<label class="abs-label" for="absInput">入力欄</label>' +
       '<textarea class="abs-input" id="absInput" rows="' + rows + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに正解を入力"></textarea>' +
       '<div class="abs-status" id="absStatus">入力できたら次へ進めます。</div>' +
       '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
@@ -3094,24 +3143,34 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function bindAbsBox(){
     absPending=!!absOn;
     if(!absOn) return;
-    const input=document.getElementById("absInput"), status=document.getElementById("absStatus"), next=document.getElementById("absNext"), ansEl=document.getElementById("absAnswer");
+    const box=document.getElementById("absBox"), input=document.getElementById("absInput"), status=document.getElementById("absStatus"), next=document.getElementById("absNext"), ansEl=document.getElementById("absAnswer");
     if(!input || !ansEl) { absPending=false; return; }
-    const target=absNormalize(ansEl.textContent);
+    const targets={};
+    absAnswerVariants(ansEl.textContent).forEach(function(v){ targets[absNormalize(v)]=true; });
+    function resizeInput(){
+      input.style.height="auto";
+      input.style.height=Math.min(input.scrollHeight,Math.round(window.innerHeight*0.36))+"px";
+    }
     function check(){
-      const ok=absNormalize(input.value)===target;
+      const ok=!!targets[absNormalize(input.value)];
       absPending=!ok;
-      if(next) next.disabled=!ok;
-      const nb=document.getElementById("nextBtn"); if(nb) nb.disabled=!ok;
-      if(status){ status.textContent=ok ? "できました。Enterでも次へ進めます。" : "正解と同じ文章を、そのまま入力してください。"; status.classList.toggle("ok",ok); }
+      if(next){ next.disabled=!ok; next.setAttribute("aria-disabled",ok?"false":"true"); }
+      const nb=document.getElementById("nextBtn");
+      if(nb){ nb.disabled=!ok; nb.setAttribute("aria-disabled",ok?"false":"true"); }
+      if(status){ status.textContent=ok ? "できました。Enterでも次へ進めます。" : "正解と同じ文章を入力してください。（）の中と句読点は省略できます。"; status.classList.toggle("ok",ok); }
       return ok;
     }
-    input.addEventListener("input",check);
+    input.addEventListener("input",function(){ resizeInput(); check(); });
+    input.addEventListener("focus",function(){
+      setTimeout(function(){ try{ (box||input).scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} },120);
+    });
     input.addEventListener("keydown",function(e){
       if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); if(check()) goNextQuestion(); }
     });
     if(next) next.onclick=function(){ if(check()) goNextQuestion(); };
+    resizeInput();
     check();
-    setTimeout(function(){ try{ input.focus({preventScroll:false}); }catch(e){ input.focus(); } },80);
+    setTimeout(function(){ try{ input.focus({preventScroll:false}); }catch(e){ input.focus(); } },900);
   }
   function paintAnswer(q, correct){
     if(correct) sfxHit(); else sfxWrong();
@@ -3125,8 +3184,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const exp = document.getElementById("exp");
     const sp = splitSafetyText(q.why);
     exp.innerHTML =
-      '<div class="verdict ' + (correct ? "ok" : "ng") + '">' + chimpPraise(correct, KEYS[pos]) + '</div>' +
-      absBoxHTML(q) +
+      '<div class="verdict ' + (correct ? "ok" : "ng") + (absOn ? " abs-big" : "") + '">' + chimpPraise(correct, KEYS[pos]) + '</div>' +
+      absBoxHTML(q, correct) +
       chimpBoxHTML(q) +
       '<div class="sec-legend"><span class="lg-safe">⚠️ 安全手順・作業ルール（停止・電源遮断・残圧解放・保護具・安全扉確認）</span><span class="lg-cond">🔧 条件・設定調整（温度・圧力・速度・時間など）</span></div>' +
       (sp.safe ? '<div class="sec safe"><h4>⚠️ 安全手順・作業ルール（停止・電源遮断・残圧解放・保護具・安全扉確認）</h4><p>' + nl2br(sp.safe) + '</p></div>' : '') +
@@ -3142,7 +3201,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     bindAbsBox();
     /* v32: 「次の問題へ」は画面下部に固定。解説が長くてもスクロールせずに押せる */
     showNextBar(nextLabel());
-    if(absOn){ const nb=document.getElementById("nextBtn"); if(nb) nb.disabled=absPending; }
+    if(absOn){ const nb=document.getElementById("nextBtn"); if(nb){ nb.disabled=absPending; nb.setAttribute("aria-disabled",absPending?"true":"false"); } }
     /* 解説の頭が見える位置までスクロール（固定ボタンに隠れない） */
     try { exp.scrollIntoView({behavior:"smooth", block:"start"}); } catch(e){}
   }
@@ -3156,6 +3215,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const bar = document.getElementById("nextBar"), b = document.getElementById("nextBtn");
     if(!bar || !b) return;
     b.textContent = label;
+    b.disabled = false;
+    b.setAttribute("aria-disabled","false");
     bar.hidden = false;
     document.body.classList.add("has-nextbar");
     if(typeof toastPosition === "function") toastPosition();   /* v41: トーストを「次の問題へ」に重ねない */
