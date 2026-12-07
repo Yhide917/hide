@@ -1841,7 +1841,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     if(modalOpen){
       top = Math.round(Math.min(window.innerHeight * 0.18, 96));
     }else{
-      const ta = document.getElementById("topArea");
+      /* ヘッダーの「タイトル＋トグル＋更新バナー」の下端を見る（ガチャのボタン群は含めない） */
+      const ta = document.querySelector(".top");
       if(ta){
         const r = ta.getBoundingClientRect();
         if(r.height > 0 && r.bottom > 8) top = Math.round(r.bottom) + 8;
