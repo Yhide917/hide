@@ -51,6 +51,29 @@ function toggleTheme() {
   toast(next === 'dark' ? 'ダークモードにしました' : 'ライトモードにしました');
 }
 
+/* ---------- 新人向け・確認必須ロック（初期値OFF） ---------- */
+const LOCK_KEY = 'katagae.lock';
+function strictLockOn() {
+  try { return localStorage.getItem(LOCK_KEY) === 'on'; } catch (e) { return false; }
+}
+function syncLockToggle() {
+  const on = strictLockOn();
+  const b = $('#lockToggle');
+  if (b) {
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+  const s = $('#lockState');
+  if (s) s.textContent = on ? 'ON' : 'OFF';
+}
+function toggleStrictLock() {
+  const next = !strictLockOn();
+  try { localStorage.setItem(LOCK_KEY, next ? 'on' : 'off'); } catch (e) { /* noop */ }
+  syncLockToggle();
+  updateNextLock();
+  toast(next ? '確認必須ロック ON：全部チェックするまで進みません' : '確認必須ロック OFF：チェックなしでも進めます');
+}
+
 /* ---------- トースト ---------- */
 let toastTimer = null;
 function toast(msg, actionLabel, actionFn) {
@@ -482,7 +505,7 @@ function renderHome() {
     const t = $('#emptyHome');
     if (state.manuals.length === 0) {
       t.innerHTML = `<p class="empty-title">まだ手順がありません</p>
-        <p class="empty-text">「＋ 新しい手順を作る」から、<br>写真つきの型替え手順を登録できます。</p>`;
+        <p class="empty-text">「新しい手順を作る」から、<br>写真つきの型替え手順を登録できます。</p>`;
     } else {
       t.innerHTML = `<p class="empty-title">見つかりませんでした</p>
         <p class="empty-text">「${esc(state.search)}」に一致する手順はありません。</p>`;
@@ -511,15 +534,13 @@ function manualCard(m, q) {
       ${pid ? '<span class="thumb"></span>' : ''}
       <span class="card-body">
         <span class="card-title">${esc(m.title) || '（無題の手順）'}</span>
-        <span class="card-meta">${m.steps.length}ステップ ・ Rev.${m.rev} ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ 📋 ${m.quality.length}件` : ''}</span>
+        <span class="card-meta">${m.steps.length}ステップ ・ Rev.${m.rev} ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}</span>
         ${m.target && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
       </span>
     </button>
+    <button class="card-menu" type="button" data-act="menu" aria-label="この手順のメニュー">⋯</button>
     <div class="card-actions">
-      <button type="button" class="mini-btn go" data-act="guide">ガイド</button>
-      <button type="button" class="mini-btn" data-act="edit">編集</button>
-      <button type="button" class="mini-btn" data-act="copy">${m.sample ? 'コピー' : '複製'}</button>
-      <button type="button" class="mini-btn danger" data-act="del">削除</button>
+      <button type="button" class="mini-btn go" data-act="guide">ガイドを開く</button>
     </div>`;
   if (pid) {
     const holder = card.querySelector('.thumb');
@@ -531,6 +552,19 @@ function manualCard(m, q) {
     holder.appendChild(img);
   }
   return card;
+}
+
+/* カード右上の「⋯」：編集・コピー・削除をまとめる */
+function openCardMenu(id) {
+  const m = manualById(id);
+  if (!m) return;
+  const box = $('#sheetItems');
+  box.innerHTML = '';
+  box.appendChild(sheetItem('ガイドを開く', () => openGuide(id)));
+  box.appendChild(sheetItem('編集', () => openEditor(id)));
+  box.appendChild(sheetItem(m.sample ? 'コピーして編集' : '複製', () => duplicateManual(id, !!m.sample)));
+  box.appendChild(sheetItem('削除', () => deleteManual(id), true));
+  $('#sheetModal').hidden = false;
 }
 
 /* =========================================================================
@@ -727,7 +761,7 @@ function stepCard(s, i, total) {
          </div>
        </div>`
     : `<div class="photo-add">
-         <button class="btn photo-btn" type="button" data-act="quick-photo">📷 写真を追加（任意）</button>
+         <button class="btn photo-btn" type="button" data-act="quick-photo">写真を追加（任意）</button>
          <p class="photo-hint">手書きメモや文章だけでも使えます</p>
        </div>`;
 
@@ -796,7 +830,7 @@ function stepCard(s, i, total) {
   if (!(s.checks || []).length) {
     const p = document.createElement('p');
     p.className = 'checks-empty';
-    p.textContent = '「🔧 ボルト4本外した」など、指差し確認したい項目を入れておくと新人さんが迷いません。';
+    p.textContent = '「ボルト4本外した」など、指差し確認したい項目を入れておくと新人さんが迷いません。';
     cl.appendChild(p);
   }
   return card;
@@ -875,7 +909,7 @@ function qualityCard(q) {
     </label>
     ${photoBlock}
     <div class="q-photo-add">
-      <button class="btn tiny soft" type="button" data-act="q-photo-add">📷 写真を追加（カメラ／アルバム）</button>
+      <button class="btn tiny soft" type="button" data-act="q-photo-add">写真を追加（カメラ／アルバム）</button>
       <span class="q-photo-count">${photos.length ? photos.length + '枚' : '写真なしでもOK'}</span>
     </div>
     <label class="fl">判定基準・確認ポイント
@@ -1665,9 +1699,9 @@ function firstArticleBlock(m, s) {
   if (!s.first) return '';
   const rec = (m.progress && m.progress[s.id]) || {};
   return `<div class="g-first">
-    <b>📋 初品確認の判定基準</b>
+    <b>初品確認の判定基準</b>
     <p>${nl2br(s.standard || DEFAULT_FIRST_STANDARD)}</p>
-    ${(m.quality || []).length ? `<button class="q-inline" type="button" data-quality-open>📋 品質基準・不良サンプルを見る（${m.quality.length}件）</button>` : ''}
+    ${(m.quality || []).length ? `<button class="q-inline" type="button" data-quality-open>品質基準・不良サンプルを見る（${m.quality.length}件）</button>` : ''}
     <label class="fl">検査記録（外観・寸法・ゲート処理・重量）
       <textarea class="inp" rows="3" maxlength="600" data-first-record="${s.id}" placeholder="例：外観OK／寸法 12.34mm／ゲート処理OK／重量 8.2g">${esc(rec.record || '')}</textarea>
     </label>
@@ -1682,7 +1716,6 @@ function qualityBarHTML(m) {
   const n = (m.quality || []).length;
   if (!n) return '';
   return `<button class="q-bar" type="button" data-quality-open>
-    <span class="q-bar-ico" aria-hidden="true">📋</span>
     <span class="q-bar-body"><b>品質基準・不良サンプル</b><span>${n}件 ・ 写真をタップで拡大</span></span>
     <span class="q-bar-arrow" aria-hidden="true">›</span>
   </button>`;
@@ -1702,7 +1735,7 @@ function renderQualityView(m) {
   $('#qualityTitle').textContent = '品質基準・不良サンプル';
   $('#qualitySub').textContent = `${(m && m.title) || ''}${list.length ? ' ・ ' + list.length + '件' : ''}`;
   if (!list.length) {
-    body.innerHTML = '<p class="q-empty">この手順にはまだ登録されていません。編集画面の「📋 品質基準・不良サンプル」から追加できます。</p>';
+    body.innerHTML = '<p class="q-empty">この手順にはまだ登録されていません。編集画面の「品質基準・不良サンプル」から追加できます。</p>';
     return;
   }
   body.innerHTML = list.map((q) => {
@@ -1730,7 +1763,7 @@ function updateNextLock() {
   const st = stepCheckState(m, s);
   const isLast = state.guideIndex >= m.steps.length - 1;
   const rest = st.total - st.done;
-  if (st.total > 0 && rest > 0) {
+  if (strictLockOn() && st.total > 0 && rest > 0) {
     btn.disabled = true;
     btn.textContent = `🔒 未チェック ${rest}件`;
     if (msg) {
@@ -1748,6 +1781,7 @@ function renderGuide() {
   const m = manualById(state.guideId);
   if (!m) return goHome();
   $$('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === state.guideMode));
+  syncLockToggle();
 
   const total = m.steps.length;
   const done = completedCount(m);
@@ -1779,8 +1813,8 @@ function renderGuide() {
       <p class="done-hint">チェックは次回も残ります。次の型替えに備えるときは「チェックをリセットして最初から」を押してください。</p>
       <div class="done-btns">
         <button class="btn ghost" type="button" id="gRestart">最初から見る</button>
-        <button class="btn ghost" type="button" id="gResetChecks">🔄 チェックをリセット</button>
-        ${(m.quality || []).length ? '<button class="btn ghost" type="button" data-quality-open>📋 品質基準を見る</button>' : ''}
+        <button class="btn ghost" type="button" id="gResetChecks">チェックをリセット</button>
+        ${(m.quality || []).length ? '<button class="btn ghost" type="button" data-quality-open>品質基準を見る</button>' : ''}
       </div>
     </div>`;
     nav.innerHTML = `<button class="btn ghost" type="button" id="gToList">一覧へ</button>
@@ -2227,6 +2261,33 @@ function openDataNote() {
   $('#dataModal').hidden = false;
 }
 
+/* ---------- 使い方・共有の手順 ---------- */
+const SHARE_GUIDE_TEXT =
+  '【型替え手順ノートの受け取り方】\n\n' +
+  '① 下のURLを開いてください（スマホ・タブレット・PCどれでもOK）\n' +
+  'https://yhide917.github.io/hide/katagae/\n\n' +
+  '② 画面右上の「⋯」を押して、「ファイルから読み込む」を選びます\n\n' +
+  '③ 送ってもらったJSONファイル（katagae-all-〇〇.json）を選ぶと、手順が入ります\n\n' +
+  '写真・赤丸・不良サンプルも、このファイルの中に全部入っています。\n' +
+  '読み込んだ手順はその端末のブラウザの中に保存されます。ホーム画面に追加しておくと、電波がなくても開けます。';
+
+let shareCopyTimer = null;
+function openShareGuide() {
+  $('#shareModal').hidden = false;
+}
+async function copyShareGuide() {
+  const ok = await copyText(SHARE_GUIDE_TEXT);
+  if (!ok) { toast('コピーできませんでした'); return; }
+  const b = $('#shareCopy');
+  if (b) {
+    if (!b.dataset.label) b.dataset.label = b.textContent;
+    b.textContent = 'コピーしました';
+    clearTimeout(shareCopyTimer);
+    shareCopyTimer = setTimeout(() => { b.textContent = b.dataset.label; }, 2000);
+  }
+  toast('受け取り方の案内文をコピーしました');
+}
+
 async function resetManualChecks(id) {
   const m = manualById(id);
   if (!m) return;
@@ -2247,6 +2308,10 @@ function openMenu() {
   const box = $('#sheetItems');
   box.innerHTML = '';
   const help = () => { $('#helpModal').hidden = false; };
+  const lockItem = () => sheetItem(
+    `🔒 新人向け・確認必須ロック：${strictLockOn() ? 'ON' : 'OFF'}`,
+    toggleStrictLock
+  );
   const themeItem = () => sheetItem(
     currentTheme() === 'dark' ? '☀️ ライトモードにする' : '🌙 ダークモードにする',
     toggleTheme
@@ -2254,11 +2319,13 @@ function openMenu() {
 
   if (state.screen === 'home') {
     box.appendChild(sheetItem('見本テンプレートを追加', addTemplates));
-    box.appendChild(sheetItem('🔧 複合仕様ビルダーへ', () => {
+    box.appendChild(sheetItem('複合仕様ビルダーへ', () => {
       $('#builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
     box.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
     box.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click()));
+    box.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
+    box.appendChild(lockItem());
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
     box.appendChild(themeItem());
@@ -2266,19 +2333,23 @@ function openMenu() {
   } else if (state.screen === 'editor') {
     box.appendChild(sheetItem('保存して戻る', () => commitEdit()));
     box.appendChild(sheetItem('変更を破棄して戻る', cancelEdit));
-    box.appendChild(sheetItem('🔄 チェックをリセット', () => resetManualChecks(state.editingId)));
+    box.appendChild(sheetItem('チェックをリセット', () => resetManualChecks(state.editingId)));
     box.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
     box.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
     box.appendChild(sheetItem('ガイドで見る', () => openGuide(state.editingId)));
+    box.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
+    box.appendChild(lockItem());
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
     box.appendChild(themeItem());
     box.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
   } else {
-    box.appendChild(sheetItem('🔄 チェックをリセットして最初から', resetGuideChecks));
+    box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
     box.appendChild(sheetItem('この手順を編集する', () => openEditor(state.guideId)));
     box.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
     box.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
+    box.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
+    box.appendChild(lockItem());
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
     box.appendChild(themeItem());
@@ -2300,197 +2371,196 @@ const ON_ALL = { power: 'on', heater: 'on', hydraulic: 'on', air: 'on' };
  * ill: ガイド用の図を付ける工程（視覚図が役立つ工程だけ） */
 const BASE_STEPS = [
   {
-    title: '保護具を着け、周囲の安全と非常停止の位置を確認する',
-    desc: '作業に入る前に、ヘルメット・保護メガネ・保護手袋・安全靴を着ける。周囲に人がいないこと、足元・整理整頓、立入禁止範囲の表示を確認する。非常停止スイッチの位置と、安全ドア・インターロックが正常に作動することを確認する。',
-    warn: '保護具なしで作業を始めない。非常停止と安全ドアの作動確認は、作業開始前と試打ち・生産開始前の両方で行う。',
-    checks: ['保護具（ヘルメット・保護メガネ・手袋・安全靴）を着けた', '周囲の安全・立入禁止範囲を確認', '非常停止スイッチの位置を確認', '安全ドア・インターロックの正常作動を確認'],
+    title: '保護具を着けて安全を確認する',
+    desc: '保護具を着け、周囲と非常停止の位置を確認する。',
+    warn: '非常停止・安全ドアの作動確認は、作業前と試打ち前に必ず行う。',
+    checks: ['保護具を着けた', '周囲の安全・立入禁止を確認', '非常停止の位置を確認', '安全ドア・インターロック作動OK'],
     kind: 'prep', power: { power: 'on' }, ill: true, tag: '保護具・非常停止'
   },
   {
-    title: '次の金型・材料・クランプ・ホース・工具を準備し、原料を照合する',
-    desc: '次の金型、材料、クランプ、ホース、工具を揃えて置き場を確認する。原料袋のグレード・色番・ロット番号を、指示書と現品で照合する。',
-    warn: '原料のグレード・色番・ロットが違うと不良・異材混入になる。声出しで照合する。',
-    checks: ['金型・材料・クランプ・ホース・工具が揃っている', '工具の置き場を確認', '原料グレードを現品と照合', '色番を照合', 'ロット番号を照合'],
+    title: '次の金型・材料・工具を準備し、原料を照合する',
+    desc: '金型・材料・工具を揃え、原料のグレード・色番・ロットを照合する。',
+    warn: '原料の違いは不良・異材混入になる。声出しで照合する。',
+    checks: ['金型・材料・工具が揃った', '置き場を確認', 'グレード・色番・ロットを照合'],
     kind: 'prep', power: { power: 'on' }
   },
   {
     title: '次の原料を乾燥し、完了を判定する',
-    desc: '材料ごとの指定温度・時間で乾燥機をセットし、タイマーを開始する。設定乾燥温度・乾燥時間のタイマー完了と、露点／水分状態が基準内であることを確認して完了とする。',
-    warn: '温度・時間のどちらか一方だけで完了にしない。露点／水分が基準外なら乾燥を延長する。',
-    checks: ['設定乾燥温度を確認', '乾燥時間をタイマーにセット', 'タイマー完了を確認', '露点／水分が基準内', '原料ロットを現品と照合'],
+    desc: '指定の温度・時間で乾燥し、露点／水分が基準内か確認する。',
+    warn: '温度・時間の片方だけで完了にしない。基準外なら延長する。',
+    checks: ['乾燥温度・時間をセット', 'タイマー完了を確認', '露点／水分が基準内'],
     kind: 'prep', power: { power: 'on', heater: 'on' }
   },
   {
     title: '生産を止め、型を開いて可動部を止める',
-    desc: '最終ショットを確認してから停止し、生産数を記録する。型を開いて最終ショットを取り出し、可動部が完全に止まったことを確認する。安全カバー・安全ドアを閉じた状態にする。',
+    desc: '生産を止め、最終ショットを取り出して可動部を止める。',
     warn: '',
-    checks: ['最終ショットを確認', '生産数を記録した', '型を開いて最終ショットを取り出した', '可動部が止まったことを確認', '安全カバー・安全ドアを閉じた'],
+    checks: ['最終ショットを確認', '生産数を記録', '可動部が止まった', '安全カバー・安全ドアを閉じた'],
     kind: 'stop', power: { power: 'on' }
   },
   {
-    title: '前の原料を止め、ホッパー内の原料を抜く',
-    desc: '原料バルブを閉めて、ホッパーとフィーダーを空にする。残り原料のロットを記録する。',
+    title: '前の原料を止め、ホッパーを抜く',
+    desc: '原料バルブを閉め、ホッパーとフィーダーを空にする。',
     warn: '',
-    checks: ['原料バルブを閉めた', 'ホッパー・フィーダーを空にした', '残り原料のロットを記録'],
+    checks: ['原料バルブを閉めた', 'ホッパー・フィーダーを空にした', '残りロットを記録'],
     kind: 'stop', power: { power: 'on' }
   },
   {
     title: 'パージしてシリンダー内を空にする',
-    desc: '次の材料に合わせてパージし、筒内の樹脂を入れ替えて空にする。パージ材は高温なので、保護メガネ・手袋を着けて片付ける。',
-    warn: '出てくる樹脂は高温。手や顔を近づけない。パージ中は保護メガネ・保護手袋を着ける。',
-    checks: ['パージ材を片付けた', 'シリンダー内を空にした', '保護メガネ・手袋を着けた'],
+    desc: '次の材料に合わせてパージし、筒内の樹脂を入れ替える。',
+    warn: '出てくる樹脂は高温。メガネ・手袋を着けて片付ける。',
+    checks: ['パージ材を片付けた', 'シリンダー内を空にした', 'メガネ・手袋を着けた'],
     kind: 'stop', power: { power: 'on', heater: 'on' }, hazards: [HZ_HOT], ill: true, tag: 'パージ'
   },
   {
-    title: '次の金型の条件を呼び出す（型名・製品名の一致確認）',
-    desc: '条件番号だけでなく、型名・製品名・金型Revが現品と一致することを確認してから呼び出す。型締め前に、条件Revと金型Revを照合する。',
-    warn: '型名・製品名が一致しない条件は呼び出さない。不明ならリーダーに確認する。違う条件で型締めすると金型破損・過負荷になる。',
-    checks: ['条件番号を確認', '型名が現品と一致', '製品名が一致', '金型Rev・条件Revが一致', '一致しなければ呼び出さない'],
+    title: '次の金型の条件を呼び出す',
+    desc: '型名・製品名・金型Revが現品と一致することを確認して呼び出す。',
+    warn: '一致しない条件は呼び出さない。不明ならリーダーに確認。',
+    checks: ['条件番号・型名・製品名を照合', '金型Rev・条件Revが一致', '一致しなければ呼び出さない'],
     kind: 'mold', power: { power: 'on' }
   },
   {
-    title: 'ロックアウト：元電源OFF・モーター／ヒーター／油圧／エアを遮断する',
-    desc: 'パージと型開閉が終わったことを確認してから、元電源をOFFし、主電源ブレーカー・モーター・ヒーター・油圧ポンプ・エア元バルブを遮断する。ロックアウト（施錠）し、作業者名と日時を書いた表示札を付ける。',
-    warn: '型開閉・可動部が完全に止まってから行う。遮断は1人で完結させ、鍵は作業者本人が持つ。ここから先は、決められた手順でしか動力を使わない。',
-    checks: ['パージと型開閉が終わった', '元電源OFF', 'モーター・ヒーター・油圧・エアを遮断', 'ロックアウト施錠と表示札', '鍵は作業者本人が持つ'],
+    title: 'ロックアウト：元電源OFF・動力を遮断',
+    desc: '元電源をOFFし、モーター・ヒーター・油圧・エアを遮断して施錠する。',
+    warn: '可動部が完全に止まってから。鍵は作業者本人が持つ。',
+    checks: ['元電源OFF', 'モーター・ヒーター・油圧・エアを遮断', 'ロックアウト施錠と表示札', '鍵は本人が持つ'],
     kind: 'lockout', power: OFF_ALL, hazards: ['通電したまま配線・ヒーターに触れない（感電・火傷）'], ill: true, tag: 'ロックアウト（動力遮断）'
   },
   {
-    title: 'ゼロエネルギー確認（圧力計0・起動操作で動かない）',
-    desc: '油圧・エアの圧力計が0を指していること、残圧を抜いたことを確認する。起動操作をしても機械が動かないこと（ゼロエネルギー）を確認してから、配管・配線を外す。',
-    warn: '圧力計が0でも、蓄圧器・配管内に残圧が残ることがある。指定の残圧抜き手順を行い、0を指してから触る。',
-    checks: ['油圧の圧力計が0', 'エアの圧力計が0', '残圧抜き完了', '起動操作をしても動かない', 'ロックアウト表示を確認'],
+    title: 'ゼロエネルギー確認',
+    desc: '圧力計0と、起動操作で動かないことを確認する。',
+    warn: '圧力計0でも残圧が残ることがある。指定の残圧抜きを行う。',
+    checks: ['油圧・エアの圧力計が0', '残圧抜き完了', '起動操作で動かない', 'ロックアウト表示を確認'],
     kind: 'check', power: OFF_ALL, hazards: ['ゼロエネルギー確認前に配管・配線・クランプを外さない']
   },
   {
     title: '冷却水を止め、ホース内の水を抜く',
-    desc: '元バルブを閉めてから、ホースを外して水を抜く。水が飛ばないよう、周りを確認する。',
-    warn: '水が飛ぶので周りを確認する。熱い水が出ることがあるので手袋を着ける。',
+    desc: '元バルブを閉め、ホースを外して水を抜く。',
+    warn: '水が飛ぶので周囲を確認。熱い水に注意する。',
     checks: ['元バルブを閉じた', 'ホース内の水を抜いた'],
     kind: 'water', power: OFF_ALL
   },
   {
-    title: '冷却水配管・電気・油圧・エアの接続を外す',
-    desc: 'ゼロエネルギー確認後に、冷却水ホース・電気コネクタ・油圧・エアのカプラーを外す。外した口はキャップ・ビニールで養生し、垂れないように固定する。',
-    warn: '通電・残圧が残ったまま外さない。外したホース・配線は、吊り荷に引っかからない位置に養生する。',
-    checks: ['ゼロエネルギー確認済み', '冷却水ホースを外した', '電気コネクタを外した', '油圧・エアのカプラーを外した', '外した口を養生した', '配線・ホースを吊り荷から離した'],
+    title: '冷却水配管・電気・油圧・エアを外す',
+    desc: 'ゼロエネルギー確認後に配管・配線を外し、口を養生する。',
+    warn: '通電・残圧が残ったまま外さない。吊り荷に引っかからない位置へ。',
+    checks: ['ゼロエネルギー確認済み', '配管・配線を外した', '外した口を養生した'],
     kind: 'water', power: OFF_ALL, hazards: ['吊った状態で通電・配管外しをしない（必ず外してから吊る）']
   },
   {
-    title: 'クレーンで金型を玉掛けし、軽く張って支持する',
-    desc: '金型重量・重心位置を確認し、定格内の吊り具（アイボルト・シャックル・ワイヤー）で4点玉掛けする。指名合図者の合図で、金型が動かない程度に軽く吊って張り、支持する。',
-    warn: '運転資格（5t以上：クレーン・デリック運転士免許／床上5t以上：技能講習／5t未満：特別教育）と玉掛け資格（1t以上：技能講習等）を持つ人が行う。合図は指名された1人だけ。立入禁止範囲を設定し、吊荷の下に人は入れない。',
-    checks: ['金型重量を確認', '重心位置を確認', 'クレーン定格荷重内', '吊り具（アイボルト・シャックル・ワイヤー）の定格内', '運転資格者・玉掛け資格者を確認', '指名合図者を確認', '立入禁止範囲を設定', '吊り具の外れ止めを点検', '軽く吊ってバランスを確認', '配管・配線を外してから吊った'],
+    title: 'クレーンで玉掛けし、軽く張って支持する',
+    desc: '重量・重心を確認し、定格内の吊り具で4点玉掛けして張る。',
+    warn: '有資格者が行い、合図は指名1人だけ。吊荷の下に入らない。',
+    checks: ['重量・重心・定格を確認', '運転・玉掛け資格者を確認', '指名合図者・立入禁止を確認', '外れ止め点検・軽く張った'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER], ill: true, tag: 'クレーン玉掛け'
   },
   {
-    title: '金型を吊った状態で、クランプを外す',
-    desc: '玉掛けで軽く張って支持したことを確認してから、クランプ（ボルト）を対角に少しずつ緩めて外す。',
-    warn: '吊っていない・支持していない状態でクランプを外さない。安全ブロックを所定位置に設置してから、プラテン間・金型の下に手を入れる。',
-    checks: ['玉掛けで支持した', '安全ブロックを所定位置に設置（型締・型重に耐える定格）', 'クランプ4か所を対角に外した', '外したボルトを置き場に置いた'],
+    title: '吊った状態でクランプを外す',
+    desc: '玉掛けで支持したことを確認し、クランプを対角に外す。',
+    warn: '安全ブロックを所定位置に設置してから手を入れる。',
+    checks: ['玉掛けで支持した', '安全ブロックを設置', 'クランプ4か所を対角に外した'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: 'クランプ外し'
   },
   {
     title: '古い金型を吊り出し、置き場へ下ろす',
-    desc: 'まっすぐ引き出し、決められた置き場へ静かに下ろす。移動中は合図者1人の合図で動かす。',
-    warn: '吊荷の下に人は入らない。下ろす時は足元と周りを確認する。',
-    checks: ['進路に人がいない', '置き場を確認した', '安全ブロックを外した（作業後）'],
+    desc: 'まっすぐ引き出し、決められた置き場へ静かに下ろす。',
+    warn: '吊荷の下に人は入れない。足元と周囲を確認する。',
+    checks: ['進路に人がいない', '置き場を確認', '安全ブロックを外した'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER], ill: true, tag: '金型の吊り出し'
   },
   {
-    title: '次の金型を吊り込み、位置を決めて仮止めする',
-    desc: '重量・重心・吊り具定格を確認して吊り込み、位置決めしてボルトで仮止めする。配管・配線はまだ接続しない。',
-    warn: '吊り込み中は金型の下・プラテン間に手や体を入れない。安全ブロックは所定の場所・タイミングで設置する。',
-    checks: ['重量・重心・吊り具定格を確認', '位置決めをした', 'ボルトで仮止め', '配管・配線はまだ接続しない'],
+    title: '次の金型を吊り込み、仮止めする',
+    desc: '吊り込み、位置決めしてボルトで仮止めする。配管はまだしない。',
+    warn: '金型の下・プラテン間に手や体を入れない。',
+    checks: ['重量・重心・定格を確認', '位置決めして仮止め', '配管・配線はまだしない'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: '金型の吊り込み'
   },
   {
     title: 'クランプで金型を固定する',
-    desc: 'クランプ4か所を対角に、指定トルクで均等に締め付ける。締め忘れを声出しで確認する。',
-    warn: '指定トルクで締める。締め忘れがないか声出し確認。締め付け前に手を出さない。',
-    checks: ['4か所とも指定トルクで締めた', '締め忘れを声出し確認', '安全ブロックを所定位置から撤去した'],
+    desc: 'クランプ4か所を対角に、指定トルクで均等に締める。',
+    warn: '締め忘れを声出し確認。締める前に手を出さない。',
+    checks: ['4か所を指定トルクで締めた', '締め忘れを声出し確認', '安全ブロックを撤去した'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_PLATEN], ill: true, tag: 'クランプ固定'
   },
   {
-    title: '金型が固定されたことを確認して、クレーンの玉掛けを外す',
-    desc: 'クランプ4か所の締め付けと安全ブロックの撤去を確認してから、吊り具を外して片付ける。',
-    warn: '金型が落下しないことを確認してから外す。吊り具は所定の場所に片付ける。',
-    checks: ['クランプ4か所を確認', '安全ブロックを撤去した', '玉掛けを外した', '吊り具を片付けた'],
+    title: '金型固定を確認して玉掛けを外す',
+    desc: 'クランプの締め付けと安全ブロックの撤去を確認して外す。',
+    warn: '金型が落下しないことを確認してから外す。',
+    checks: ['クランプ4か所を確認', '安全ブロックを撤去した', '玉掛けを外して片付けた'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER]
   },
   {
     title: '冷却水・電気・油圧・エアを接続する',
-    desc: 'IN / OUT を間違えずに冷却水ホースを接続し、電気コネクタ・油圧・エアのカプラーを接続する。配線・ホースが可動部に干渉しないことを確認する。',
-    warn: '接続前に配管内・コネクタに異物がないか確認。動力はまだ遮断したまま行う。',
-    checks: ['IN / OUTを確認', '冷却水ホースを接続', '電気コネクタを接続', '油圧・エアを接続', '配線・ホースが可動部に干渉しない'],
+    desc: 'IN/OUTを間違えずに接続し、可動部との干渉を確認する。',
+    warn: '接続前に異物を確認。動力は遮断したまま行う。',
+    checks: ['IN/OUTを確認', '配管・配線を接続', '可動部に干渉しない'],
     kind: 'water', power: OFF_ALL, ill: true, tag: '配管・配線の接続'
   },
   {
-    title: '通水して水漏れを確認する（昇温の前）',
-    desc: '冷却水をゆっくり通水し、ホース接続部・金型の水穴・マニホールドに水漏れがないか確認する。漏れがなければ水を止めずにそのまま循環させる。',
-    warn: '昇温してからでは漏れの発見が遅れる。必ず昇温前に確認する。水漏れは電気の上に落ちる前に止める。',
-    checks: ['通水した', '接続部の水漏れなし', '金型・マニホールドの水漏れなし', '漏れがあれば止めて増し締め'],
+    title: '昇温の前に通水し、水漏れを確認する',
+    desc: '通水し、接続部・金型・マニホールドの水漏れを確認する。',
+    warn: '昇温後の漏れは見つけにくい。必ず昇温前に確認する。',
+    checks: ['通水した', '接続部・金型の水漏れなし', '漏れは止めて増し締め'],
     kind: 'water', power: OFF_ALL, hazards: ['水漏れを電気部品の上に落とさない']
   },
   {
     title: 'ロックアウトを解除し、動力を復帰する',
-    desc: '周囲に人がいないこと、安全カバーと安全ドアが閉じていること、金型が確実に固定されていることを確認してから、表示札とロックを外して動力を復帰する。',
-    warn: '復帰はロックアウトした本人が行う。復帰前に「動かすよ」と声出しする。',
-    checks: ['周囲に人がいない', '安全カバー・安全ドアを閉じた', '金型固定を確認', '表示札・ロックを外した', '復帰を声出しした'],
+    desc: '周囲と安全カバーを確認してから、ロックを外し動力を戻す。',
+    warn: '復帰は本人が行い、必ず「動かすよ」と声出しする。',
+    checks: ['周囲に人がいない', '安全カバー・安全ドアを閉じた', '表示札・ロックを外した'],
     kind: 'check', power: { power: 'on', heater: 'off', hydraulic: 'on', air: 'on' }, hazards: ['動力復帰前に可動部へ手を入れない']
   },
   {
-    title: '型厚調整をする（タッチ位置・型締力の確認）',
-    desc: '金型がタッチする位置まで型厚を調整し、型締力が基準内であることを確認する。型締め電流・ゲージで過負荷がないか見る。',
-    warn: '型を閉じる前に必ず手を出す。過負荷（型締め電流の異常上昇・異音）があれば止めて報告する。',
-    checks: ['金型タッチ位置を確認', '型締力が基準内', '型締め電流・ゲージに異常なし', '閉じる前に手を出した'],
+    title: '型厚を調整し、型締力を確認する',
+    desc: 'タッチ位置まで型厚を調整し、型締力が基準内か確認する。',
+    warn: '型を閉じる前に手を出す。過負荷なら止めて報告する。',
+    checks: ['タッチ位置を確認', '型締力が基準内', '過負荷・異音なし'],
     kind: 'mold', power: { power: 'on', hydraulic: 'on' }
   },
   {
-    title: '型開閉・エジェクタ・インターロックを低速で確認する',
-    desc: '安全カバーと安全ドアを閉め、低速で型開閉・エジェクタを作動させ、異音・ガタつきとインターロックの作動を確認する。',
-    warn: '可動部に手を出さない。安全ドアを開けると動きが止まる（インターロック）ことを確認する。',
-    checks: ['安全カバー・安全ドアを閉じた', '低速で型開閉した', 'エジェクタ作動OK', '異音・ガタつきなし', '安全ドアを開けると停止する', '非常停止で停止する'],
+    title: '型開閉・エジェクタ・インターロックを確認する',
+    desc: '低速で型開閉・エジェクタを作動し、異音と停止を確認する。',
+    warn: '可動部に手を出さない。安全ドアで停止することを確認する。',
+    checks: ['低速で型開閉した', 'エジェクタ作動・異音なし', '安全ドア・非常停止で停止'],
     kind: 'check', power: { power: 'on', hydraulic: 'on' }, hazards: ['可動部（プラテン間）に手を入れない']
   },
   {
-    title: '金型温度を上げる（設定温度で安定させる）',
-    desc: '設定温度まで昇温し、温度が安定するのを待つ。水漏れがないことを確認してから昇温する。',
-    warn: '高温の金型に素手で触らない。昇温中はマニホールドやノズルに触らない。',
+    title: '金型温度を上げる',
+    desc: '設定温度まで昇温し、温度が安定するのを待つ。',
+    warn: '高温の金型に素手で触らない。',
     checks: ['水漏れ確認済み', '設定温度に到達', '温度が安定'],
     kind: 'water', power: { power: 'on', heater: 'on', hydraulic: 'on' }, hazards: [HZ_HOT]
   },
   {
-    title: '次の原料を投入し、グレード・色番・ロットを照合する',
-    desc: '原料袋のグレード・色番・ロット番号を、指示書・現品・乾燥機の表示で照合してからホッパーへ投入する。',
-    warn: '違うグレード・色・ロットを入れると不良・異材混入になる。投入前に声出し照合する。',
-    checks: ['原料グレードを照合', '色番を照合', 'ロット番号を照合', '乾燥状態・残量を確認', '清掃済みのホッパーに投入'],
+    title: '原料を投入し、グレード・色番・ロットを照合する',
+    desc: 'グレード・色番・ロットを照合してからホッパーへ投入する。',
+    warn: '違う原料は不良・異材混入になる。声出しで照合する。',
+    checks: ['グレード・色番・ロットを照合', '乾燥状態・残量を確認', '清掃済みのホッパーへ投入'],
     kind: 'prep', power: { power: 'on', heater: 'on' }
   },
   {
-    title: '試し成形をする（安全確認のうえ）',
-    desc: '条件を出して数ショット成形し、型開閉・エジェクタ・離型の状態を見る。',
-    warn: '安全カバーを閉めてから動かす。非常停止・安全ドア・インターロックが正常に作動することを確認してから試打ちする。',
-    checks: ['安全カバーを閉じた', '非常停止・安全ドア・インターロックの作動確認', '数ショット成形した', '離型・エジェクタOK'],
+    title: '試し成形をする',
+    desc: '数ショット成形し、離型・エジェクタの状態を見る。',
+    warn: '安全カバーを閉め、非常停止・インターロックを確認してから。',
+    checks: ['安全カバーを閉じた', '数ショット成形した', '離型・エジェクタOK'],
     kind: 'check', power: ON_ALL, ill: true, tag: '試運転・試打ち'
   },
   {
     title: '初品を確認し、記録と承認をもらう',
-    desc: '外観・寸法・ゲート処理・重量を判定基準に照らして確認し、検査記録を残す。責任者・承認者の確認を得てから生産を開始する。',
-    warn: '異常があれば止めて報告する。承認前に生産を始めない。',
-    checks: ['外観OK（キズ・バリ・ヒケ・色ムラ）', '寸法OK（基準内）', 'ゲート処理OK', '重量OK（基準内）', '検査記録を記入した', '責任者・承認者が確認した'],
+    desc: '外観・寸法・ゲート・重量を確認し、記録して承認をもらう。',
+    warn: '異常は止めて報告する。承認前に生産を始めない。',
+    checks: ['外観・寸法・ゲート・重量OK', '検査記録を記入', '責任者・承認者が確認'],
     kind: 'check', power: ON_ALL, first: true,
-    standard: '【判定基準の例】\n・外観：キズ・バリ・ヒケ・色ムラ・異物がない\n・寸法：図面・検査基準の公差内\n・ゲート処理：糸引き・突起なし\n・重量：標準重量の許容範囲内\n※自社の基準に書き換えて使ってください。'
+    standard: '【判定基準の例】\n・外観：キズ・バリ・ヒケ・色ムラ・異物なし\n・寸法：図面・検査基準の公差内\n・ゲート処理：糸引き・突起なし\n・重量：許容範囲内'
   },
   {
     title: '生産開始',
-    desc: '初品OKと承認を確認してから、本生産に入る。生産数を記録し始める。',
-    warn: '生産開始前にも、非常停止・安全ドア・インターロックの作動を確認する。',
-    checks: ['初品OKを確認', '承認者を確認', '非常停止・安全ドア・インターロックの作動確認', '生産数を記録し始めた'],
+    desc: '初品OKと承認を確認してから本生産に入る。',
+    warn: '生産開始前にも非常停止・インターロックを作動確認する。',
+    checks: ['初品OKと承認を確認', '非常停止・インターロック作動確認', '生産数記録開始'],
     kind: 'check', power: ON_ALL
   }
 ];
-
 function r1(v) { return Math.round(v * 10) / 10; }
 
 function svgArrow(x1, y1, x2, y2, color = '#ef4444', width = 12) {
@@ -2700,19 +2770,18 @@ async function svgToImage(svg, w = 1280, h = 800) {
 }
 
 const BASE_SAFETY =
-  '① 保護具（ヘルメット・保護メガネ・保護手袋・安全靴）を着ける\n' +
-  '② 周囲の安全確認（人がいない・足元・整理整頓）と立入禁止範囲の表示\n' +
-  '③ 非常停止スイッチの位置を確認し、安全ドア・インターロックが正常に作動することを確認する\n' +
-  '④ 作業の段取り・指名合図者・連絡方法を確認する\n' +
-  '※ 元電源OFF・ロックアウト（電源・モーター・ヒーター・油圧・エアの遮断）は、パージ後の「金型着脱前」の工程で行います（ゼロエネルギー確認まで）。';
+  '・保護具を着ける（ヘルメット・メガネ・手袋・安全靴）\n' +
+  '・周囲の安全・立入禁止を確認\n' +
+  '・非常停止・安全ドア・インターロックを作動確認\n' +
+  '・ロックアウト（動力遮断）は金型着脱前に行う';
 
-const SAMPLE_TARGET = '一般向けの見本です（会社・機械・製品の固有情報は入っていません）。「コピーして編集」で自分の現場用に変えられます。';
+const SAMPLE_TARGET = '見本です。コピーして自分の現場用に編集してください。';
 
-const SPEC_LABEL = { core: '🔩 中子有り', valve: '🎯 バルブゲート', hot: '🔥 ホットランナー' };
+const SPEC_LABEL = { core: '中子有り', valve: 'バルブゲート', hot: 'ホットランナー' };
 const SPEC_SAFETY = {
-  core: '⑤ 中子（スライドコア）の配管・リミットスイッチ・信号線を接続し、原点とインターロックを確認する',
-  valve: '⑤ バルブゲートのエア・油圧の残圧を抜き、マニホールドの昇温・温度安定を確認する',
-  hot: '⑤ ホットランナーの電源を切り、メーカー指定の温度手順でパージする（冷ましてから外すと固化する）'
+  core: '・中子の配管・信号線を接続し、原点とインターロックを確認する',
+  valve: '・バルブゲートの残圧を抜き、マニホールドの昇温・温度安定を確認する',
+  hot: '・ホットランナーは指定温度でパージしてから外す（冷やすと固化する）'
 };
 function safetyFor(specs) {
   const s = specs || {};
@@ -2735,27 +2804,27 @@ function insertSpecStep(out, anchor, step) {
 
 function coreDisconnectStep() {
   return {
-    title: '中子（スライドコア）の油圧・エア配管、リミットスイッチ・信号線を外す',
-    desc: 'ゼロエネルギー確認後、中子の油圧・エア配管を外し、リミットスイッチと信号線を番号を控えて外して養生する。',
-    warn: '中子が動かないよう、ゼロエネルギー確認をしてから外す。信号線は番号を控えて養生する。',
-    checks: ['ゼロエネルギー確認済み', '中子の油圧・エア配管を外した', 'リミットスイッチを外した', '信号線の番号を控えて養生した'],
+    title: '中子（スライドコア）の配管・信号線を外す',
+    desc: '中子の油圧・エア配管と信号線を、番号を控えて外して養生する。',
+    warn: '中子が動かないよう、ゼロエネルギー確認をしてから外す。',
+    checks: ['ゼロエネルギー確認済み', '油圧・エア配管を外した', '信号線の番号を控えて養生'],
     kind: 'water', power: OFF_ALL, hazards: ['ゼロエネルギー確認前に配管・配線を外さない'], ill: true, tag: '中子の配管外し'
   };
 }
 function coreConnectStep() {
   return {
-    title: '中子の油圧・エア配管と信号線を接続する',
-    desc: '控えた番号どおりに、中子の配管・信号線・リミットスイッチを接続する。',
-    warn: '接続違いは中子の誤動作につながる。番号を声出し確認。動力はまだ遮断したまま。',
+    title: '中子の配管・信号線を接続する',
+    desc: '控えた番号どおりに、配管・信号線・リミットスイッチを接続する。',
+    warn: '接続違いは誤動作の原因。番号を声出し確認する。',
     checks: ['油圧・エア配管を接続', '信号線を番号どおり接続', 'リミットスイッチを接続'],
     kind: 'water', power: OFF_ALL, ill: true, tag: '中子の配線接続'
   };
 }
 function coreInterlockStep() {
   return {
-    title: '中子の原点・インターロックを確認する（型開閉テストの前）',
-    desc: '動力復帰後、低速で中子を原点復帰させ、型開閉・安全ドアとのインターロックが正常に作動することを確認する。この確認が終わるまで型開閉テストをしない。',
-    warn: 'インターロックを外したまま運転しない。冷間で無理に中子を動かさない。',
+    title: '中子の原点とインターロックを確認する',
+    desc: '低速で中子を原点復帰し、型開閉・安全ドアとの連動を確認する。',
+    warn: 'インターロックを外したまま運転しない。',
     checks: ['ロックアウト解除・動力復帰済み', '中子の原点復帰OK', '型開閉とのインターロックOK', '安全ドアとのインターロックOK'],
     kind: 'check', power: { power: 'on', hydraulic: 'on', air: 'on' },
     hazards: ['中子・可動部に手を入れない'], ill: true, tag: '中子の動作確認'
@@ -2763,27 +2832,27 @@ function coreInterlockStep() {
 }
 function valveDisconnectStep() {
   return {
-    title: 'バルブゲートのエア・油圧ホースと配線を外す',
-    desc: 'ゼロエネルギー確認後、バルブゲートのエア・油圧ホースと配線を、番号を控えて外して養生する。',
-    warn: '残圧が抜けるまでホースを外さない。配線を外す時は電源遮断・検電を行う。',
+    title: 'バルブゲートのホース・配線を外す',
+    desc: 'エア・油圧ホースと配線を、番号を控えて外して養生する。',
+    warn: '残圧が抜けるまでホースを外さない。電源遮断・検電を行う。',
     checks: ['ゼロエネルギー確認済み', 'エア・油圧ホースを外した', '配線の番号を控えて養生した'],
     kind: 'water', power: OFF_ALL, hazards: [HZ_ELEC], ill: true, tag: 'バルブゲート配管'
   };
 }
 function valveConnectStep() {
   return {
-    title: 'バルブゲートのエア・油圧ホースと配線を接続する',
+    title: 'バルブゲートのホース・配線を接続する',
     desc: 'ホースと配線を、控えた番号どおりに接続する。',
-    warn: '接続違いはピン動作の不具合につながる。番号を声出し確認。',
+    warn: '接続違いはピン動作の不具合につながる。',
     checks: ['エア・油圧ホースを接続', '配線を番号どおり接続'],
     kind: 'water', power: OFF_ALL, ill: true, tag: 'バルブゲート配線'
   };
 }
 function valveHeatStep() {
   return {
-    title: 'バルブゲート／マニホールドを昇温し、温度安定を確認する',
-    desc: 'ホットランナー／マニホールドを設定温度まで昇温し、各ゾーンの温度が安定するのを待つ。冷間で樹脂が固化したまま、無理にピンを作動させない。',
-    warn: '冷間固化状態での無理なピン作動は破損の原因。昇温・温度安定後にピン動作を確認する。',
+    title: 'マニホールドを昇温し、温度安定を確認する',
+    desc: '設定温度まで昇温し、各ゾーンの温度が安定するのを待つ。',
+    warn: '冷間で無理にピンを作動させない。昇温後に確認する。',
     checks: ['設定温度に到達', '各ゾーンの温度が安定', '冷間での無理なピン作動なし'],
     kind: 'check', power: { power: 'on', heater: 'on', hydraulic: 'on' }, hazards: [HZ_HOT], ill: true, tag: 'マニホールド昇温'
   };
@@ -2808,36 +2877,36 @@ function valveGateStep() {
 }
 function hotDisconnectStep() {
   return {
-    title: 'ホットランナーのヒーター・熱電対（TC）配線を外す',
-    desc: 'メーカー／金型指定の温度手順でパージしてから、温調コントローラーの電源を切り、TC番号を控えて配線を外す。',
-    warn: '完全に冷ましてから外すと樹脂が固化して破損・詰まりを招く。指定温度手順でパージし、熱膨張に注意する。配線の脱着時は、必ず電源遮断（ロックアウト）・検電・火傷対策を行う。',
+    title: 'ホットランナーのヒーター・TC配線を外す',
+    desc: '指定温度でパージし、電源を切ってTC番号を控えて外す。',
+    warn: '冷ましてから外すと固化する。電源遮断・検電・火傷対策を。',
     checks: ['指定温度手順でパージした', '温調の電源OFF・検電', 'TC番号を控えた', '火傷対策（手袋）をした'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_HOT, HZ_ELEC], ill: true, tag: 'ヒーター・TC配線'
   };
 }
 function hotConnectStep() {
   return {
-    title: 'ホットランナーの温調コントローラー・ヒーター・TC配線を接続する',
+    title: 'ホットランナーのヒーター・TC配線を接続する',
     desc: '配線を控えた番号どおりに接続し、温調の表示を確認する。',
-    warn: 'TCの番号違いは温度制御の異常につながる。配線は電源遮断のまま接続する。',
+    warn: 'TCの番号違いは温度制御の異常になる。電源遮断のまま接続。',
     checks: ['ヒーター配線を接続', 'TCを番号どおり接続', '温調表示を確認'],
     kind: 'mold', power: OFF_ALL, ill: true, tag: 'ヒーター・TC配線'
   };
 }
 function hotHeatStep() {
   return {
-    title: 'ホットランナー／マニホールドを昇温し、温度安定を確認する',
-    desc: '設定温度まで上げ、各ゾーンの温度が安定するのを待つ。冷間固化状態では無理にピンを作動させない。',
-    warn: '昇温中はマニホールドやノズルに触らない。冷間での無理なピン作動は破損の原因。',
+    title: 'ホットランナーを昇温し、温度安定を確認する',
+    desc: '設定温度まで上げ、各ゾーンの温度が安定するのを待つ。',
+    warn: '昇温中はマニホールド・ノズルに触らない。',
     checks: ['設定温度に到達', '各ゾーンの温度が安定', '冷間での無理なピン作動なし'],
     kind: 'check', power: { power: 'on', heater: 'on', hydraulic: 'on' }, hazards: [HZ_HOT], ill: true, tag: 'ホットランナー昇温'
   };
 }
 function hotPurgeStep() {
   return {
-    title: 'ノズル・マニホールドの樹脂漏れを確認し、パージする',
-    desc: '昇温・温度安定後に、ノズル・マニホールドの漏れを確認し、必要ならパージして樹脂を入れ替える。',
-    warn: '高温の樹脂が飛ぶことがある。保護メガネ・手袋を着ける。',
+    title: 'ノズル・マニホールドの漏れを確認し、パージする',
+    desc: 'ノズル・マニホールドの漏れを確認し、必要ならパージする。',
+    warn: '高温の樹脂が飛ぶことがある。メガネ・手袋を着ける。',
     checks: ['漏れなし', 'パージした', '樹脂の色・状態OK'],
     kind: 'stop', power: ON_ALL, hazards: [HZ_HOT], ill: true, tag: '漏れ確認・パージ'
   };
@@ -2847,8 +2916,7 @@ function hotGateStep() {
     title: 'ゲート部の樹脂状態を確認する',
     desc: 'ゲート部の糸引き・漏れ・色ムラを初品で確認する。',
     warn: '',
-    checks: ['ゲート部OK', '糸引きなし'],
-    kind: 'check', power: ON_ALL
+    checks: ['ゲート部OK', '糸引きなし'],    kind: 'check', power: ON_ALL
   };
 }
 
@@ -2895,10 +2963,10 @@ function templateList() {
   const valve = buildSteps({ valve: true });
   const hot = buildSteps({ hot: true });
   return [
-    { key: 'basic', specs: {}, title: `📖 基本の型替え手順（標準・${basic.length}ステップ）`, safety: safetyFor({}), steps: basic, quality: qualitySamplesFor('basic') },
-    { key: 'core', specs: { core: true }, title: `🔩 中子（スライドコア）有りバージョン（${core.length}ステップ）`, safety: safetyFor({ core: true }), steps: core, quality: qualitySamplesFor('core') },
-    { key: 'valve', specs: { valve: true }, title: `🎯 バルブゲート仕様バージョン（${valve.length}ステップ）`, safety: safetyFor({ valve: true }), steps: valve, quality: qualitySamplesFor('valve') },
-    { key: 'hot', specs: { hot: true }, title: `🔥 ホットランナー仕様バージョン（${hot.length}ステップ）`, safety: safetyFor({ hot: true }), steps: hot, quality: qualitySamplesFor('hot') }
+    { key: 'basic', specs: {}, title: '基本の型替え手順', safety: safetyFor({}), steps: basic, quality: qualitySamplesFor('basic') },
+    { key: 'core', specs: { core: true }, title: '中子（スライドコア）有り', safety: safetyFor({ core: true }), steps: core, quality: qualitySamplesFor('core') },
+    { key: 'valve', specs: { valve: true }, title: 'バルブゲート仕様', safety: safetyFor({ valve: true }), steps: valve, quality: qualitySamplesFor('valve') },
+    { key: 'hot', specs: { hot: true }, title: 'ホットランナー仕様', safety: safetyFor({ hot: true }), steps: hot, quality: qualitySamplesFor('hot') }
   ];
 }
 
@@ -2906,33 +2974,33 @@ function templateList() {
 function qualitySamplesFor(key) {
   const appearance = {
     type: 'standard',
-    title: '外観・ゲート処理の確認基準（例）',
-    criteria: '【OK】\n・面が均一で、キズ・バリ・ヒケ・色ムラ・異物がない\n・ゲート処理：突起・糸引きがなく、指で引っかからない\n・合わせ面に段差・バリがない\n【NG】\n・欠け・ショート・バリ・ヒケ・色ムラ・異物がある\n・ゲート残りが残っている\n※自社の基準に書き換えて使ってください。',
+    title: '外観・ゲート処理の基準（例）',
+    criteria: '【OK】面が均一で、キズ・バリ・ヒケ・色ムラ・異物なし。ゲート処理に突起・糸引きなし。\n【NG】欠け・ショート・バリ・ヒケ・色ムラ・異物あり。',
     ill: ''
   };
   const ng = {
     basic: {
       type: 'ng',
-      title: 'ショートショット（充填不足）の不良サンプル',
-      criteria: '・製品の先端・末端が欠けている／角の丸みが足りない\n・面に光沢がなく、白っぽい・ざらつく\n・ゲートから遠いところほど欠けやすい\n→ 1つでもあれば不良。射出速度・保圧・樹脂温度・金型温度を見直し、リーダーに報告する。\n※写真の赤丸・矢印が「欠け・未充填」の例（模式図）。',
+      title: 'ショートショット（充填不足）',
+      criteria: '先端・末端の欠け、光沢なし、面のざらつき。\n→ 1つでもあれば不良。条件を見直してリーダーに報告。',
       ill: 'short'
     },
     core: {
       type: 'ng',
-      title: '中子（スライドコア）部のバリ・かじりの不良サンプル',
-      criteria: '・スライダー部の合わせ面にバリが出ている\n・中子の角が欠ける・かじる（白く削れている）\n・中子の動きが重い／戻り切っていない\n→ バリ・かじりは金型の破損につながる。止めてリーダーに報告し、清掃・再確認する。\n※写真の赤丸がバリ・かじりの位置の例（模式図）。',
+      title: '中子部のバリ・かじり',
+      criteria: 'スライダー合わせ面のバリ、中子の角の欠け・かじり。\n→ 金型破損につながる。止めて報告し、清掃・再確認。',
       ill: 'core'
     },
     valve: {
       type: 'ng',
-      title: 'ゲート残り（バリ）・糸引きの不良サンプル',
-      criteria: '・ゲート部に樹脂の突起（ゲート残り）が残っている\n・糸引き・垂れがある\n・ゲート部の色が違う・焼けている\n→ 1つでもあれば不良。ピンの開閉タイミングと温度を確認し、リーダーに報告する。\n※写真の赤丸がゲート残り・バリの例（模式図）。',
+      title: 'ゲート残り・糸引き',
+      criteria: 'ゲート部の樹脂の突起、糸引き・垂れ、焼け。\n→ 1つでもあれば不良。ピン開閉と温度を確認。',
       ill: 'gate'
     },
     hot: {
       type: 'ng',
-      title: 'ゲート部の糸引き・色ムラの不良サンプル',
-      criteria: '・ゲート部から糸を引く／垂れる\n・ゲート周りの色が違う・焼け・変色がある\n・ノズル・マニホールドから樹脂漏れがある\n→ 温度とパージ状態を確認する。漏れ・焼けが続くときは止めて報告する。\n※写真の赤丸が糸引き・色ムラの例（模式図）。',
+      title: 'ゲート部の糸引き・色ムラ',
+      criteria: 'ゲート部の糸引き・垂れ、色ムラ・焼け、樹脂漏れ。\n→ 温度とパージ状態を確認し、続くなら止めて報告。',
       ill: 'gate'
     }
   }[key] || null;
@@ -2968,7 +3036,7 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 2;
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
@@ -3114,6 +3182,7 @@ function bindEvents() {
     const act = btn.dataset.act;
     const sample = (manualById(id) || {}).sample;
     if (act === 'guide') openGuide(id);
+    else if (act === 'menu') openCardMenu(id);
     else if (act === 'edit') openEditor(id);
     else if (act === 'copy') duplicateManual(id, !!sample);
     else if (act === 'del') deleteManual(id);
@@ -3306,6 +3375,15 @@ function bindEvents() {
   $('#helpClose').addEventListener('click', () => { $('#helpModal').hidden = true; });
   $('#helpModal').addEventListener('click', (e) => { if (e.target.id === 'helpModal') $('#helpModal').hidden = true; });
 
+  // 新人向け・確認必須ロック
+  $('#lockToggle').addEventListener('click', toggleStrictLock);
+
+  // 使い方・共有の手順
+  $('#shareClose').addEventListener('click', () => { $('#shareModal').hidden = true; });
+  $('#shareDone').addEventListener('click', () => { $('#shareModal').hidden = true; });
+  $('#shareModal').addEventListener('click', (e) => { if (e.target.id === 'shareModal') $('#shareModal').hidden = true; });
+  $('#shareCopy').addEventListener('click', copyShareGuide);
+
   // 読み込み
   $('#inpImport').addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0];
@@ -3322,7 +3400,7 @@ function bindEvents() {
   // Escでモーダルを閉じる
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    ['#annModal', '#zoomModal', '#helpModal', '#bulkModal', '#dataModal', '#qualityModal'].forEach((sel) => { $(sel).hidden = true; });
+    ['#annModal', '#zoomModal', '#helpModal', '#shareModal', '#bulkModal', '#dataModal', '#qualityModal'].forEach((sel) => { $(sel).hidden = true; });
     $('#sheetModal').hidden = true;
     if (!$('#confirmModal').hidden) closeConfirm(false);
   });

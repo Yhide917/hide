@@ -211,16 +211,17 @@ h1, h2, h3 { letter-spacing: .01em; }
 .hint { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
 
 /* ---------- ホーム ---------- */
-.privacy {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  margin: 0 0 18px;
+.scope-note {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--chip-on-line);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
   font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--muted);
+  font-weight: 700;
+  line-height: 1.5;
 }
-.privacy .lock { font-size: 12px; opacity: .8; }
 
 .search-row { position: relative; display: flex; align-items: center; margin-bottom: 18px; }
 .search-ico {
@@ -278,6 +279,22 @@ h1, h2, h3 { letter-spacing: .01em; }
   align-items: flex-start;
 }
 .card-main:active { background: var(--fill-2); }
+.card { position: relative; }
+.card-main { padding-right: 58px; }
+.card-menu {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 20px;
+  line-height: 1;
+}
+.card-menu:active { background: var(--fill); }
 .thumb {
   flex: none;
   width: 76px;
@@ -318,6 +335,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   padding: 10px 14px 14px;
   border-top: 1px solid var(--line);
 }
+.card-actions .mini-btn { flex: 1; }
 .mini-btn {
   flex: 1 1 0;
   min-width: 0;
@@ -384,10 +402,8 @@ h1, h2, h3 { letter-spacing: .01em; }
   font-size: 13px;
   line-height: 1.7;
 }
-.data-note b { display: block; margin-bottom: 3px; font-size: 13.5px; }
-.data-note .data-loss-list { margin: 6px 0 0; padding-left: 19px; }
-.data-note .data-loss-list li { margin-bottom: 4px; }
-.data-note .data-loss-list strong { font-weight: 800; }
+.data-note b { font-weight: 800; }
+.data-note .data-note-line { margin: 0; font-size: 12.5px; line-height: 1.7; }
 .data-note .data-save { margin: 10px 0 0; font-weight: 700; }
 .data-note button {
   margin-top: 8px;
@@ -671,6 +687,56 @@ h1, h2, h3 { letter-spacing: .01em; }
   color: var(--muted);
 }
 .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(28,25,23,.08); }
+
+/* 確認必須ロックの切り替え */
+.lock-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin: -6px 0 14px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  text-align: left;
+}
+.lock-toggle:active { background: var(--fill); }
+.lock-track {
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--line-2);
+  position: relative;
+  transition: background .16s ease;
+}
+.lock-track i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, .2);
+  transition: transform .16s ease;
+}
+.lock-toggle.on .lock-track { background: var(--accent); }
+.lock-toggle.on .lock-track i { transform: translateX(16px); }
+.lock-label { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.lock-state {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.lock-toggle.on .lock-state { background: var(--chip-on-bg); color: var(--chip-on-ink); }
 
 .guide-body { padding-bottom: 4px; }
 
@@ -960,6 +1026,47 @@ h1, h2, h3 { letter-spacing: .01em; }
   line-height: 1.65;
   font-weight: 600;
 }
+
+/* 使い方・共有の手順 */
+.dialog.share { padding: 16px 18px 14px; }
+.share-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
+.share-head h2 { margin: 4px 0 0; font-size: 17px; font-weight: 700; }
+.share-step { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.share-step:last-of-type { border-bottom: 0; padding-bottom: 6px; }
+.share-num { flex: none; font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--accent-ink); }
+.share-body h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+.share-tag {
+  display: inline-block;
+  vertical-align: 2px;
+  margin-left: 2px;
+  padding: 1px 7px;
+  border: 1px solid var(--chip-on-line);
+  border-radius: 999px;
+  background: var(--chip-on-bg);
+  color: var(--chip-on-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.share-body p { margin: 0; font-size: 13.2px; line-height: 1.7; color: var(--ink-2); }
+.share-url {
+  display: block;
+  margin-top: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  word-break: break-all;
+}
+.share-url:active { background: var(--surface-2); }
+.share-copy { margin-top: 12px; }
+.dialog.share .hint { margin-top: 5px; font-size: 12.5px; line-height: 1.6; }
+.dialog.share .dialog-btns { margin-top: 12px; }
 
 .modal.sheet { display: flex; align-items: flex-end; background: var(--overlay); }
 .sheet-panel {
