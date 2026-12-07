@@ -5713,7 +5713,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return '<div class="td-item"><div class="td-h"><b>' + t.k + '</b><span>' + (t.r || "") + '</span>' +
       '<a class="td-g" href="' + escHTML(termGoogleURL(t.k)) + '" target="_blank" rel="noopener" aria-label="「' + escHTML(t.k) + '」をGoogleで調べる">🔍 Google</a></div>' +
       '<div class="td-d">' + t.d + '</div>' +
-      (t.c ? '<div class="td-chimp">' + t.c + '</div>' : '') + '</div>';
+      '<div class="td-chimp">🍌 ' + (t.c || ('ひとことで言うと、' + String(t.d || '').replace(/【[^】]*】/g, '').split('。')[0] + '。')) + '</div>' + '</div>';
   }
   function qPreviewText(q){
     const t = plainNoRuby(q.q).replace(/\n/g, " ");
