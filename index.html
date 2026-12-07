@@ -1414,6 +1414,8 @@ html.dark .abs-verdict.ng{background:#3b1111;border-color:#ef4444;color:#fecaca}
 .abs-guide{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700}
 .abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
 .abs-answer{font-size:17px;font-weight:900;line-height:1.65;margin:0;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;max-height:30dvh;overflow-y:auto}
+body:not(.nofuri) .abs-answer{line-height:2.05;padding-top:14px}
+.abs-answer .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
 .abs-input{display:block;width:100%;box-sizing:border-box;min-height:72px;max-height:36dvh;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.65;resize:vertical;overflow-y:auto}
 .abs-input:focus{outline:3px solid rgba(22,163,74,.22);border-color:#16a34a}
 .abs-status{font-size:13px;font-weight:900;color:var(--muted);margin-top:8px;line-height:1.5}
@@ -3134,7 +3136,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<p class="abs-guide">正解と同じ文章を入力してください。（）の中と句読点は、省略しても入力しても大丈夫です。</p>' +
       '<span class="abs-label">正解</span>' +
-      '<p class="abs-answer" id="absAnswer">' + escHTML(ans) + '</p>' +
+      '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + nl2br(q && q.c ? q.c[q.a] : "") + '</p>' +
       '<label class="abs-label" for="absInput">入力欄</label>' +
       '<textarea class="abs-input" id="absInput" rows="' + rows + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに正解を入力"></textarea>' +
       '<div class="abs-status" id="absStatus">入力できたら次へ進めます。</div>' +
@@ -3146,7 +3148,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const box=document.getElementById("absBox"), input=document.getElementById("absInput"), status=document.getElementById("absStatus"), next=document.getElementById("absNext"), ansEl=document.getElementById("absAnswer");
     if(!input || !ansEl) { absPending=false; return; }
     const targets={};
-    absAnswerVariants(ansEl.textContent).forEach(function(v){ targets[absNormalize(v)]=true; });
+    absAnswerVariants(ansEl.dataset.answer || ansEl.textContent).forEach(function(v){ targets[absNormalize(v)]=true; });
     function resizeInput(){
       input.style.height="auto";
       input.style.height=Math.min(input.scrollHeight,Math.round(window.innerHeight*0.36))+"px";
