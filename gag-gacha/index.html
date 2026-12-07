@@ -113,6 +113,7 @@ button{font-family:inherit;cursor:pointer}
 .cutin p{font-size:20px;font-weight:1000;color:#fef3c7}
 .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:100;background:#fff;color:#312e81;border-radius:999px;padding:11px 18px;font-weight:1000;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 14px 35px rgba(0,0,0,.4);max-width:92%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
+.fav-art svg{width:170px;height:170px}.card .art svg{width:72px;height:72px}.fighter .art svg{width:150px;height:150px}.cutin .art svg{width:190px;height:190px}.fighter .art{display:flex;justify-content:center;align-items:center;gap:4px}.cutin .art{display:flex;justify-content:center;align-items:center;gap:6px}
 @media(max-width:560px){.cards{grid-template-columns:repeat(2,1fr)}.collection{grid-template-columns:repeat(3,1fr)}.fav-art{font-size:112px}.arena{min-height:500px}.fighter.art{font-size:92px}.player.art{font-size:104px}.logo{font-size:17px}.res{font-size:11px;padding:5px 7px}}
 </style>
 </head>
@@ -120,7 +121,7 @@ button{font-family:inherit;cursor:pointer}
 <section class="title-screen" id="titleScreen">
 <div class="title-sub">ほぼなんでもありのやばいゲーム</div>
 <h1 class="game-title">ほぼパクリ<br>大戦線！</h1>
-<div class="title-chars">🐭🤖🦸💩👑</div>
+<div class="title-chars">★★★★★</div>
 <p style="font-weight:1000;color:#fef3c7">毛・耳クソ・土下座・合体・パチンコ演出</p>
 <button class="start-btn" id="startBtn" type="button">▶ ゲームスタート</button>
 <div class="title-bottom">
@@ -269,6 +270,52 @@ RAW.forEach(([rarity,list]) => list.forEach(([name,art],i) => {
 const id = CHARS.length;
 CHARS.push({id,name,art,rarity,hp:BASE[rarity][0]+i*37,atk:BASE[rarity][1]+i*13,skill:SKILLS[id%SKILLS.length]});
 }));
+
+function svgWrap(inner){ return `<svg viewBox="0 0 200 200" role="img" aria-label="キャラクターイラスト">${inner}</svg>`; }
+function face(x=100,y=92,eye="#111827",mouth="#7f1d1d"){
+  return `<circle cx="${x-24}" cy="${y}" r="7" fill="${eye}"/><circle cx="${x+24}" cy="${y}" r="7" fill="${eye}"/><path d="M${x-16} ${y+28} Q${x} ${y+42} ${x+16} ${y+28}" fill="none" stroke="${mouth}" stroke-width="6" stroke-linecap="round"/>`;
+}
+function charArt(c){
+  const n=c.name;
+  if(n.includes("電気ネズミ")) return svgWrap(`<path d="M142 128 L178 92 L158 88 L188 48 L132 104 L150 108 Z" fill="#facc15" stroke="#92400e" stroke-width="5"/><path d="M48 58 L28 8 L72 38 M152 58 L172 8 L128 38" fill="#fde047" stroke="#111827" stroke-width="7" stroke-linejoin="round"/><ellipse cx="100" cy="116" rx="62" ry="58" fill="#fde047" stroke="#92400e" stroke-width="5"/><circle cx="48" cy="122" r="17" fill="#ef4444"/><circle cx="152" cy="122" r="17" fill="#ef4444"/>${face(100,104)}<path d="M72 166 h56" stroke="#92400e" stroke-width="7" stroke-linecap="round"/>`);
+  if(n.includes("青猫ロボ")) return svgWrap(`<circle cx="100" cy="78" r="58" fill="#2563eb" stroke="#172554" stroke-width="5"/><ellipse cx="100" cy="92" rx="45" ry="38" fill="#fff"/><circle cx="82" cy="72" r="9" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="118" cy="72" r="9" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="82" cy="74" r="3" fill="#111"/><circle cx="118" cy="74" r="3" fill="#111"/><circle cx="100" cy="88" r="8" fill="#ef4444"/><path d="M58 112 Q100 138 142 112 M35 96 h38 M127 96 h38" stroke="#111" stroke-width="4" fill="none"/><ellipse cx="100" cy="160" rx="48" ry="34" fill="#2563eb" stroke="#172554" stroke-width="5"/><ellipse cx="100" cy="162" rx="34" ry="25" fill="#fff"/><path d="M76 158 h48 v20 h-48z" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="100" cy="132" r="11" fill="#facc15" stroke="#92400e" stroke-width="4"/>`);
+  if(n.includes("配管工")){
+    const cap=n.includes("緑")?"#16a34a":"#dc2626";
+    return svgWrap(`<circle cx="100" cy="88" r="52" fill="#f8c9a3" stroke="#7c2d12" stroke-width="5"/><path d="M45 72 Q100 18 155 72 L168 72 Q168 88 148 88 L52 88 Q32 88 32 72Z" fill="${cap}" stroke="#7f1d1d" stroke-width="4"/><circle cx="100" cy="55" r="17" fill="#fff"/><text x="100" y="64" text-anchor="middle" font-size="24" font-weight="900" fill="${cap}">${n.includes("緑")?"L":"M"}</text>${face(100,94)}<path d="M62 124 Q100 142 138 124 L132 140 Q100 154 68 140Z" fill="#3f2a1d"/><path d="M58 150 h84 v42 h-84z" fill="#2563eb"/><path d="M58 150 L38 132 M142 150 L162 132" stroke="#dc2626" stroke-width="18" stroke-linecap="round"/><circle cx="78" cy="164" r="6" fill="#facc15"/><circle cx="122" cy="164" r="6" fill="#facc15"/>`);
+  }
+  if(n.includes("金髪逆立ち")) return svgWrap(`<path d="M55 72 L38 18 L72 48 L82 4 L104 42 L126 6 L132 48 L164 22 L146 76 Q100 48 55 72Z" fill="#fde047" stroke="#a16207" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="96" r="46" fill="#f8c9a3" stroke="#7c2d12" stroke-width="5"/>${face(100,92)}<path d="M48 150 L100 132 L152 150 L164 194 H36Z" fill="#f97316" stroke="#7c2d12" stroke-width="5"/><path d="M48 168 h104" stroke="#2563eb" stroke-width="13"/>`);
+  if(n.includes("麦わら")) return svgWrap(`<ellipse cx="100" cy="62" rx="78" ry="22" fill="#fde68a" stroke="#a16207" stroke-width="5"/><path d="M62 58 Q100 12 138 58Z" fill="#fde68a" stroke="#a16207" stroke-width="5"/><path d="M62 56 h76" stroke="#dc2626" stroke-width="11"/><circle cx="100" cy="104" r="46" fill="#f8c9a3" stroke="#7c2d12" stroke-width="5"/><path d="M68 96 l14 12 M82 96 L68 108" stroke="#991b1b" stroke-width="4"/>${face(100,102)}<path d="M52 152 L100 138 L148 152 L158 194 H42Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="5"/>`);
+  if(n.includes("黒マント")) return svgWrap(`<path d="M42 196 L58 74 Q100 28 142 74 L158 196Z" fill="#111827"/><path d="M58 78 Q100 24 142 78 L136 126 Q100 146 64 126Z" fill="#1f2937" stroke="#000" stroke-width="5"/><path d="M66 92 h68 M76 112 h48" stroke="#e5e7eb" stroke-width="7" stroke-linecap="round"/><rect x="74" y="142" width="52" height="38" rx="6" fill="#374151"/><circle cx="88" cy="154" r="6" fill="#ef4444"/><circle cx="112" cy="154" r="6" fill="#22c55e"/><path d="M158 196 L176 92" stroke="#ef4444" stroke-width="9" stroke-linecap="round"/>`);
+  if(n.includes("白巨大ロボ")) return svgWrap(`<path d="M58 58 L100 28 L142 58 L154 128 L126 196 H74 L46 128Z" fill="#f8fafc" stroke="#334155" stroke-width="6" stroke-linejoin="round"/><path d="M62 66 h76 l-10 34 H72Z" fill="#1e3a8a"/><path d="M76 82 h48" stroke="#fde047" stroke-width="8" stroke-linecap="round"/><path d="M100 28 L100 6 M72 42 L42 18 M128 42 L158 18" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/><rect x="78" y="122" width="44" height="34" fill="#dc2626"/><path d="M46 96 L14 150 M154 96 L186 150" stroke="#cbd5e1" stroke-width="20" stroke-linecap="round"/>`);
+  if(n.includes("魔法少女")) return svgWrap(`<path d="M52 62 Q18 120 38 178 M148 62 Q182 120 162 178" stroke="#f472b6" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="100" cy="92" r="48" fill="#ffe4e6" stroke="#9d174d" stroke-width="5"/><path d="M52 82 Q100 28 148 82 L138 58 Q100 42 62 58Z" fill="#f472b6"/>${face(100,94)}<path d="M58 150 L100 136 L142 150 L160 194 H40Z" fill="#ec4899"/><path d="M100 142 l-24-16 v32z M100 142 l24-16 v32z" fill="#dc2626"/><path d="M158 194 L176 92" stroke="#facc15" stroke-width="7"/><path d="M176 62 l8 20 20 2 -16 13 5 20 -17-12 -17 12 5-20 -16-13 20-2z" fill="#fde047" stroke="#a16207" stroke-width="3"/>`);
+  if(n.includes("探偵少年")) return svgWrap(`<path d="M52 70 Q100 18 148 70 L140 48 Q100 34 60 48Z" fill="#3f2a1d"/><circle cx="100" cy="98" r="48" fill="#f8c9a3" stroke="#7c2d12" stroke-width="5"/><circle cx="78" cy="96" r="19" fill="rgba(255,255,255,.25)" stroke="#111" stroke-width="5"/><circle cx="122" cy="96" r="19" fill="rgba(255,255,255,.25)" stroke="#111" stroke-width="5"/><path d="M97 96 h6" stroke="#111" stroke-width="5"/>${face(100,100)}<path d="M54 154 L100 140 L146 154 L156 194 H44Z" fill="#1d4ed8"/><path d="M100 146 l-28-14 v28z M100 146 l28-14 v28z" fill="#dc2626"/>`);
+  if(n.includes("忍者（分身")) return svgWrap(`<path d="M54 66 L42 24 L72 48 L88 12 L104 46 L128 14 L132 50 L160 28 L146 70Z" fill="#fde047" stroke="#a16207" stroke-width="4" stroke-linejoin="round"/><rect x="48" y="62" width="104" height="24" rx="8" fill="#2563eb"/><rect x="82" y="64" width="36" height="20" fill="#cbd5e1"/><path d="M100 68 a7 7 0 1 1 -7 7 a5 5 0 1 0 5-5" fill="none" stroke="#334155" stroke-width="3"/><circle cx="100" cy="112" r="44" fill="#f8c9a3" stroke="#7c2d12" stroke-width="5"/>${face(100,108)}<path d="M56 162 h88 v32 h-88z" fill="#f97316"/><path d="M56 162 L100 146 L144 162" fill="none" stroke="#2563eb" stroke-width="10"/>`);
+  if(n.includes("刀3本")) return svgWrap(`<path d="M54 72 Q100 24 146 72 L136 48 Q100 36 64 48Z" fill="#16a34a"/><circle cx="100" cy="100" r="47" fill="#f8c9a3" stroke="#7c2d12" stroke-width="5"/>${face(100,98)}<path d="M58 128 h84" stroke="#111" stroke-width="8"/><path d="M18 178 L82 132 M182 178 L118 132 M100 196 L100 140" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round"/><path d="M52 158 h96 v36 h-96z" fill="#14532d"/>`);
+  if(n==="毛") return svgWrap(`<path d="M100 184 C40 130 160 104 92 62 C48 36 92 12 132 34" fill="none" stroke="#111827" stroke-width="13" stroke-linecap="round"/><circle cx="88" cy="92" r="7" fill="#111"/><circle cx="116" cy="92" r="7" fill="#111"/><path d="M88 116 Q102 128 116 116" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/>`);
+  if(n==="耳クソ") return svgWrap(`<path d="M58 28 Q142 20 148 92 Q152 150 104 178 Q66 198 54 158 Q44 124 76 112 Q104 102 96 76 Q90 54 66 62" fill="#f8c9a3" stroke="#9a3412" stroke-width="7"/><circle cx="104" cy="104" r="24" fill="#a16207"/><circle cx="92" cy="98" r="5" fill="#111"/><circle cx="116" cy="98" r="5" fill="#111"/><path d="M92 118 Q104 128 116 118" stroke="#422006" stroke-width="5" fill="none" stroke-linecap="round"/>`);
+  const palettes=[["#f472b6","#831843"],["#38bdf8","#0c4a6e"],["#a3e635","#365314"],["#facc15","#713f12"],["#c084fc","#581c87"],["#fb923c","#7c2d12"],["#94a3b8","#1e293b"],["#f87171","#7f1d1d"]];
+  const [main,dark]=palettes[c.id%palettes.length];
+  const accessory=[
+    `<path d="M58 48 L74 18 L94 42 L108 14 L124 42 L144 20 L142 54Z" fill="#facc15" stroke="#92400e" stroke-width="4"/>`,
+    `<path d="M48 58 Q100 10 152 58 L140 72 Q100 48 60 72Z" fill="${dark}"/>`,
+    `<circle cx="58" cy="52" r="20" fill="${main}" stroke="${dark}" stroke-width="5"/><circle cx="142" cy="52" r="20" fill="${main}" stroke="${dark}" stroke-width="5"/>`,
+    `<path d="M62 52 L44 14 L86 38 M138 52 L156 14 L114 38" fill="${dark}"/>`,
+    `<rect x="58" y="28" width="84" height="28" rx="12" fill="${dark}"/><circle cx="100" cy="42" r="10" fill="#fde047"/>`,
+    `<path d="M100 8 L116 42 L152 44 L124 66 L134 100 L100 78 L66 100 L76 66 L48 44 L84 42Z" fill="#fde047" stroke="#a16207" stroke-width="3"/>`
+  ][c.id%6];
+  const body=c.id%3===0
+    ? `<rect x="48" y="58" width="104" height="112" rx="28" fill="${main}" stroke="${dark}" stroke-width="6"/>`
+    : c.id%3===1
+    ? `<path d="M100 48 C150 48 164 104 150 150 C138 188 62 188 50 150 C36 104 50 48 100 48Z" fill="${main}" stroke="${dark}" stroke-width="6"/>`
+    : `<ellipse cx="100" cy="116" rx="64" ry="66" fill="${main}" stroke="${dark}" stroke-width="6"/>`;
+  return svgWrap(`${accessory}${body}${face(100,104)}<circle cx="62" cy="128" r="11" fill="rgba(244,114,182,.75)"/><circle cx="138" cy="128" r="11" fill="rgba(244,114,182,.75)"/><path d="M70 168 Q100 184 130 168" fill="none" stroke="${dark}" stroke-width="7" stroke-linecap="round"/>`);
+}
+function enemyArtSvg(){
+  const stage=save.stage;
+  const colors=["#65a30d","#dc2626","#7c3aed","#334155","#b45309"];
+  const main=colors[(stage-1)%colors.length];
+  return svgWrap(`<path d="M52 62 L30 12 L78 42 M148 62 L170 12 L122 42" fill="#111827"/><ellipse cx="100" cy="116" rx="68" ry="70" fill="${main}" stroke="#111827" stroke-width="7"/><circle cx="74" cy="96" r="11" fill="#fde047"/><circle cx="126" cy="96" r="11" fill="#fde047"/><circle cx="74" cy="98" r="4" fill="#111"/><circle cx="126" cy="98" r="4" fill="#111"/><path d="M58 140 Q100 166 142 140 L132 158 L116 146 L100 162 L84 146 L68 158Z" fill="#fff" stroke="#111" stroke-width="4"/><path d="M38 126 L8 164 M162 126 L192 164" stroke="${main}" stroke-width="20" stroke-linecap="round"/>`);
+}
 const ENEMIES = [["借金取りゴブリン","👺"],["課金圧モンスター","💸"],["寝不足ドラゴン","🐉"],["上司っぽい魔王","👔"],["税金スライム","🧾"],["花粉症タイタン","🤧"],["月曜日の化身","📅"],["Wi-Fi切断神","📶"],["冷蔵庫の奥の何か","🍱"],["最終面接官","🕴️"]];
 const UNIQUE = [
 {label:"🙇 土下座して帰ってもらう",rate:.55,text:"渾身の土下座！敵は気まずくなって帰った！"},
@@ -318,7 +365,7 @@ function vibrate(ms){ if(save.vibration && navigator.vibrate) navigator.vibrate(
 function renderResources(){
 $("tickets").textContent=save.tickets; $("gems").textContent=save.gems; $("rank").textContent=save.rank;
 const c=char(save.favorite),st=stats(save.favorite);
-$("homeFavArt").textContent=c.art; $("homeFavName").textContent=c.name;
+$("homeFavArt").innerHTML=charArt(c); $("homeFavName").textContent=c.name;
 $("homeFavMeta").textContent=`${c.rarity} Lv.${st.lv} HP ${st.hp} 攻撃 ${st.atk} 必殺技「${c.skill}」`;
 }
 function go(name){
@@ -435,7 +482,7 @@ fanfare(); vibrate([80,40,160]);
 $("gachaResults").innerHTML=`<div class="panel"><h3>ガチャ結果</h3><p>仲間にするか、倒して「${char(save.favorite).name}」の経験値にするか選べます。</p><div class="grid2"><button class="bigbtn green" id="joinAll" type="button">全部仲間にする</button><button class="bigbtn pink" id="defeatAll" type="button">全部倒す</button></div><div class="cards">${results.map((c,i)=>`
 <div class="card r-${c.rarity}" data-result="${i}">
 ${save.owned[c.id]?"":'<span class="new">NEW</span>'}
-<div class="rarity">${c.rarity}</div><div class="art">${c.art}</div><div class="nm">${c.name}</div>
+<div class="rarity">${c.rarity}</div><div class="art">${charArt(c)}</div><div class="nm">${c.name}</div>
 <small>必殺技「${c.skill}」</small>
 <button class="join" data-join="${i}" type="button">仲間にする</button>
 <button class="defeat" data-defeat="${i}" type="button">倒す EXP+${expValue(c)}</button>
@@ -474,7 +521,7 @@ $("collection").innerHTML=CHARS.map(c=>{
 const owned=save.owned[c.id]||0;
 return `<div class="card r-${c.rarity} ${owned?"":"locked"} ${save.favorite===c.id?"favorite":""}" data-char="${c.id}">
 <div class="rarity">${c.rarity}${save.favorite===c.id?" ★お気に入り":""}</div>
-<div class="art">${owned?c.art:"❓"}</div><div class="nm">${owned?c.name:"？？？"}</div>
+<div class="art">${owned?charArt(c):svgWrap('<text x="100" y="132" text-anchor="middle" font-size="96" font-weight="900" fill="#94a3b8">?</text>')}</div><div class="nm">${owned?c.name:"？？？"}</div>
 <small>${owned?`所持${owned} Lv.${level(c.id)}<br>「${c.skill}」`:"未所持"}</small>
 </div>`;
 }).join("");
@@ -509,10 +556,10 @@ function renderBattle(){
 if(!battle) return;
 const c=char(save.favorite),st=stats(save.favorite);
 $("stageLabel").textContent=`ステージ${save.stage}${save.stage%5===0?" BOSS":""}`;
-$("enemyName").textContent=battle.enemyName; $("enemyArt").textContent=battle.enemyArt;
+$("enemyName").textContent=battle.enemyName; $("enemyArt").innerHTML=enemyArtSvg();
 $("enemyHp").style.width=Math.max(0,battle.enemyHp/battle.enemyMax*100)+"%";
 $("enemyHpText").textContent=`HP ${Math.max(0,battle.enemyHp)} / ${battle.enemyMax}`;
-$("playerArt").textContent=battle.fusionTurns>0?c.art+"🧬"+supportChar().art:c.art;
+$("playerArt").innerHTML=battle.fusionTurns>0?charArt(c)+"<span style=\"font-size:42px\">🧬</span>"+charArt(supportChar()):charArt(c);
 $("playerName").textContent=battle.fusionTurns>0?`${c.name}×${supportChar().name} 合体中！`:`${c.name} Lv.${st.lv}`;
 $("playerHp").style.width=Math.max(0,battle.playerHp/battle.playerMax*100)+"%";
 $("playerHpText").textContent=`HP ${Math.max(0,battle.playerHp)} / ${battle.playerMax}`;
@@ -625,7 +672,7 @@ $("specialBtn").addEventListener("click",()=>{
 if(!battle||battle.gauge<100) return;
 battle.gauge=0;
 const c=char(save.favorite);
-$("cutinArt").textContent=c.art; $("cutinName").textContent=c.name; $("cutinSkill").textContent="「"+c.skill+"」";
+$("cutinArt").innerHTML=charArt(c); $("cutinName").textContent=c.name; $("cutinSkill").textContent="「"+c.skill+"」";
 $("cutin").classList.add("show"); fanfare(); vibrate([100,50,200]);
 setTimeout(()=>{ $("cutin").classList.remove("show"); playerAttack(4.2,"必殺技「"+c.skill+"」");},1450);
 });
@@ -633,7 +680,7 @@ $("fusionBtn").addEventListener("click",()=>{
 if(!battle||battle.gauge<50||battle.fusionTurns>0) return;
 battle.gauge-=50; battle.fusionTurns=3;
 const c=char(save.favorite),s=supportChar();
-$("cutinArt").textContent=c.art+"🧬"+s.art; $("cutinName").textContent=c.name+" × "+s.name; $("cutinSkill").textContent="合体！！";
+$("cutinArt").innerHTML=charArt(c)+"<span style=\"font-size:52px\">🧬</span>"+charArt(s); $("cutinName").textContent=c.name+" × "+s.name; $("cutinSkill").textContent="合体！！";
 $("cutin").classList.add("show"); fanfare(); vibrate([120,60,240]);
 setTimeout(()=>{ $("cutin").classList.remove("show"); log(`合体成功！3ターン攻撃力が大幅アップ！`); renderBattle();},1300);
 });
