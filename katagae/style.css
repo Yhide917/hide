@@ -385,6 +385,10 @@ h1, h2, h3 { letter-spacing: .01em; }
   line-height: 1.7;
 }
 .data-note b { display: block; margin-bottom: 3px; font-size: 13.5px; }
+.data-note .data-loss-list { margin: 6px 0 0; padding-left: 19px; }
+.data-note .data-loss-list li { margin-bottom: 4px; }
+.data-note .data-loss-list strong { font-weight: 800; }
+.data-note .data-save { margin: 10px 0 0; font-weight: 700; }
 .data-note button {
   margin-top: 8px;
   border: 0;
@@ -602,6 +606,53 @@ h1, h2, h3 { letter-spacing: .01em; }
 }
 .insert-step:active { background: var(--fill); border-color: var(--line); }
 
+/* ---------- 品質基準・不良サンプル（編集） ---------- */
+.q-list { display: flex; flex-direction: column; gap: 12px; }
+.q-empty { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+.q-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.q-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: .02em;
+}
+.q-badge.ng { border-color: var(--danger-line); background: var(--danger-soft); color: var(--danger); }
+.q-badge.ok { border-color: var(--chip-on-line); background: var(--accent-soft); color: var(--accent-ink); }
+.q-types { display: flex; gap: 6px; margin-bottom: 16px; }
+.q-types button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.q-types button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.q-photos { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.q-photo { margin: 0; }
+.q-photo .photo-frame { margin-bottom: 0; }
+.q-photo-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.q-photo-add { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; }
+.q-photo-count { font-size: 12px; font-weight: 600; color: var(--muted); }
+
 /* ---------- ガイド ---------- */
 .guide-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .progress { flex: 1; display: flex; align-items: center; gap: 10px; }
@@ -785,6 +836,73 @@ h1, h2, h3 { letter-spacing: .01em; }
 .done-card .done-hint { font-size: 13.5px; line-height: 1.65; margin-bottom: 22px; }
 .done-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
+/* ガイドから開く「品質基準・不良サンプル」 */
+.q-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: left;
+}
+.q-bar:active { background: var(--surface-2); }
+.q-bar-ico {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  font-size: 20px;
+}
+.q-bar-body { flex: 1; min-width: 0; }
+.q-bar-body b { display: block; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.q-bar-body span { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+.q-bar-arrow { flex: none; font-size: 22px; color: var(--muted); line-height: 1; }
+
+.q-inline {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin: 0 0 14px;
+  padding: 0 14px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.q-inline:active { background: var(--fill); }
+
+.q-view { max-width: 560px; }
+.q-view-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+.q-view-head > div { flex: 1; min-width: 0; }
+.q-view-head h2 { margin: 0 0 2px; font-size: 18px; font-weight: 700; line-height: 1.45; }
+.q-view-sub { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-view-body { margin-top: 6px; }
+.qv-item { padding: 18px 0; border-top: 1px solid var(--line); }
+.qv-item:first-child { border-top: 0; padding-top: 8px; }
+.qv-title { margin: 10px 0 12px; font-size: 17px; font-weight: 700; line-height: 1.5; }
+.qv-photos { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.qv-photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--fill);
+}
+.qv-photo img { display: block; width: 100%; max-height: 42vh; object-fit: contain; }
+.qv-nophoto { margin: 10px 0 12px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.qv-criteria { margin: 0; font-size: 15.5px; line-height: 1.85; white-space: normal; }
+
 /* ---------- モーダル ---------- */
 .modal { position: fixed; inset: 0; z-index: 60; }
 .modal.center { display: grid; place-items: center; padding: 20px; background: var(--overlay); }
@@ -830,6 +948,18 @@ h1, h2, h3 { letter-spacing: .01em; }
   font-weight: 600;
 }
 .data-box ul { margin: 6px 0 0; padding-left: 18px; font-weight: 500; }
+.data-box li { margin-bottom: 4px; }
+.data-ok {
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--fill-2);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.65;
+  font-weight: 600;
+}
 
 .modal.sheet { display: flex; align-items: flex-end; background: var(--overlay); }
 .sheet-panel {

@@ -160,6 +160,44 @@ function normalizeStep(s) {
       : []
   };
 }
+/* 品質基準・不良サンプル（手順ごと・写真は何枚でも）
+ *  type: standard = 品質基準書 / ng = 不良サンプル（ショート・バリ等） / ok = OK見本
+ *  photos: [{ id, w, h }]（IndexedDB の写真を複数枚） */
+const QUALITY_TYPES = [
+  { key: 'standard', label: '品質基準書', short: '基準書' },
+  { key: 'ng', label: '不良サンプル（ショート・バリ等）', short: '不良' },
+  { key: 'ok', label: 'OK見本', short: 'OK' }
+];
+function qualityType(key) {
+  return QUALITY_TYPES.find((t) => t.key === key) || QUALITY_TYPES[1];
+}
+function normalizeQualityPhotos(q) {
+  const out = [];
+  const seen = new Set();
+  const src = Array.isArray(q.photos) ? q.photos.slice() : [];
+  if (q.photo && q.photo.id) src.unshift(q.photo);
+  src.forEach((p) => {
+    if (!p || !p.id) return;
+    const id = String(p.id);
+    if (seen.has(id)) return;
+    seen.add(id);
+    out.push({ id, w: +p.w || 0, h: +p.h || 0 });
+  });
+  return out.slice(0, 12);
+}
+function normalizeQuality(q) {
+  q = q || {};
+  const type = QUALITY_TYPES.some((t) => t.key === q.type) ? q.type : 'ng';
+  return {
+    id: q.id || uid('q_'),
+    type,
+    title: String(q.title || ''),
+    criteria: String(q.criteria || ''),
+    photos: normalizeQualityPhotos(q),
+    ill: String(q.ill || '')
+  };
+}
+
 function normalizeChangeLog(log) {
   if (!Array.isArray(log)) return [];
   return log.slice(-30).map((e) => ({
@@ -177,6 +215,8 @@ function normalizeManual(m) {
     target: String(m.target || ''),
     safety: String(m.safety || ''),
     steps: Array.isArray(m.steps) ? m.steps.map(normalizeStep) : [],
+    quality: Array.isArray(m.quality) ? m.quality.map(normalizeQuality) : [],
+    qualitySeeded: !!m.qualitySeeded,
     progress: m.progress && typeof m.progress === 'object' ? m.progress : {},
     created: m.created || nowISO(),
     updated: m.updated || nowISO(),
@@ -417,6 +457,7 @@ function haystack(m) {
     (s.hazards || []).forEach((h) => parts.push(h));
     (s.checks || []).forEach((c) => parts.push(c.label));
   });
+  (m.quality || []).forEach((q) => parts.push(q.title, q.criteria, qualityType(q.type).label));
   return parts.join(' ').toLowerCase();
 }
 
@@ -455,7 +496,9 @@ function renderHome() {
 
 function firstPhotoId(m) {
   const s = (m.steps || []).find((x) => x.photo && x.photo.id);
-  return s ? s.photo.id : '';
+  if (s) return s.photo.id;
+  const q = (m.quality || []).find((x) => (x.photos || []).length);
+  return q ? q.photos[0].id : '';
 }
 
 function manualCard(m, q) {
@@ -468,7 +511,7 @@ function manualCard(m, q) {
       ${pid ? '<span class="thumb"></span>' : ''}
       <span class="card-body">
         <span class="card-title">${esc(m.title) || '（無題の手順）'}</span>
-        <span class="card-meta">${m.steps.length}ステップ ・ Rev.${m.rev} ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}</span>
+        <span class="card-meta">${m.steps.length}ステップ ・ Rev.${m.rev} ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ 📋 ${m.quality.length}件` : ''}</span>
         ${m.target && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
       </span>
     </button>
@@ -514,6 +557,7 @@ function openEditor(id, isNew) {
   showScreen('editor');
   renderMeta();
   renderSteps();
+  renderQuality();
   autoGrow($('#mTarget'));
   autoGrow($('#mSafety'));
 }
@@ -769,6 +813,172 @@ function checkRow(c, ci) {
   return row;
 }
 
+/* ---------- 品質基準・不良サンプル（編集） ---------- */
+function findQuality(id) {
+  const m = editManual();
+  if (!m) return null;
+  return (m.quality || []).find((q) => q.id === id) || null;
+}
+
+function renderQuality() {
+  const m = editManual();
+  const wrap = $('#qualityList');
+  if (!m || !wrap) return;
+  const list = m.quality || [];
+  const count = $('#qualityCount');
+  if (count) count.textContent = list.length ? `${list.length}件` : '';
+  wrap.innerHTML = '';
+  if (!list.length) {
+    const p = document.createElement('p');
+    p.className = 'q-empty';
+    p.textContent = 'まだ登録されていません。「＋ 品質基準・不良サンプルを追加」から、ショートやバリの不良見本・外観の基準を写真つきで残せます（写真なしでもOK）。';
+    wrap.appendChild(p);
+    return;
+  }
+  list.forEach((q) => wrap.appendChild(qualityCard(q)));
+  hydrateImages(wrap);
+  list.forEach((q) => hydrateQualityReset(q));
+  $$('textarea.inp', wrap).forEach(autoGrow);
+}
+
+function qualityCard(q) {
+  const t = qualityType(q.type);
+  const card = document.createElement('section');
+  card.className = 'q-card';
+  card.dataset.quality = q.id;
+  const photos = q.photos || [];
+  const photoBlock = photos.length
+    ? `<div class="q-photos">${photos.map((p) => `
+        <figure class="q-photo">
+          <button class="photo-frame" type="button" data-act="q-zoom" data-photo="${p.id}" aria-label="写真を拡大">
+            <img class="step-img" data-img="${p.id}" data-size="full" alt="不良サンプル・品質基準の写真">
+          </button>
+          <figcaption class="q-photo-tools">
+            <button class="btn tiny" type="button" data-act="q-annotate" data-photo="${p.id}">印をつける</button>
+            <button class="btn tiny danger" type="button" data-act="q-photo-del" data-photo="${p.id}">写真を削除</button>
+            <button class="btn tiny" type="button" data-act="q-reset" data-photo="${p.id}" hidden>印なしに戻す</button>
+          </figcaption>
+        </figure>`).join('')}
+      </div>`
+    : '';
+  card.innerHTML = `
+    <div class="q-head">
+      <span class="q-badge ${t.key}">${esc(t.label)}</span>
+      <span class="spacer"></span>
+      <button class="icon-btn sm danger" type="button" data-act="q-del" aria-label="この項目を削除">✕</button>
+    </div>
+    <div class="q-types" role="group" aria-label="種別">
+      ${QUALITY_TYPES.map((x) => `<button type="button" data-act="q-type" data-type="${x.key}" class="${x.key === q.type ? 'on' : ''}">${esc(x.label)}</button>`).join('')}
+    </div>
+    <label class="fl">タイトル
+      <input class="inp" data-qf="title" type="text" maxlength="60" placeholder="例：ショートショット（充填不足）の不良サンプル">
+    </label>
+    ${photoBlock}
+    <div class="q-photo-add">
+      <button class="btn tiny soft" type="button" data-act="q-photo-add">📷 写真を追加（カメラ／アルバム）</button>
+      <span class="q-photo-count">${photos.length ? photos.length + '枚' : '写真なしでもOK'}</span>
+    </div>
+    <label class="fl">判定基準・確認ポイント
+      <textarea class="inp" data-qf="criteria" rows="3" maxlength="1200" placeholder="例：先端・末端が欠けている／光沢がない／面がざらつく → 不良。良品は面が均一で光沢がある。"></textarea>
+    </label>`;
+  card.querySelector('[data-qf="title"]').value = q.title;
+  card.querySelector('[data-qf="criteria"]').value = q.criteria;
+  return card;
+}
+
+async function hydrateQualityReset(q) {
+  const card = $(`.q-card[data-quality="${q.id}"]`);
+  if (!card) return;
+  for (const btn of $$('[data-act="q-reset"]', card)) {
+    const rec = await photoGet(btn.dataset.photo);
+    btn.hidden = !(rec && rec.orig);
+  }
+}
+
+function addQuality() {
+  const m = editManual();
+  if (!m) return;
+  m.quality = m.quality || [];
+  const q = normalizeQuality({ type: 'ng' });
+  m.quality.push(q);
+  touch(m);
+  saveNow();
+  renderQuality();
+  const card = $(`.q-card[data-quality="${q.id}"]`);
+  if (card) {
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const inp = card.querySelector('[data-qf="title"]');
+    if (inp) setTimeout(() => inp.focus(), 200);
+  }
+}
+
+function qualityInputHandler(e) {
+  const card = e.target.closest('.q-card');
+  if (!card) return;
+  const q = findQuality(card.dataset.quality);
+  if (!q) return;
+  const f = e.target.dataset.qf;
+  if (!f) return;
+  if (f === 'title') q.title = e.target.value;
+  else if (f === 'criteria') { q.criteria = e.target.value; autoGrow(e.target); }
+  touch(editManual());
+  scheduleSave();
+}
+
+async function qualityClickHandler(e) {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const card = btn.closest('.q-card');
+  if (!card) return;
+  const m = editManual();
+  const q = findQuality(card.dataset.quality);
+  if (!m || !q) return;
+  const act = btn.dataset.act;
+
+  if (act === 'q-type') {
+    q.type = btn.dataset.type;
+    touch(m);
+    saveNow();
+    renderQuality();
+    return;
+  }
+  if (act === 'q-photo-add') return openQualityPhotoSheet(q.id);
+  if (act === 'q-zoom') return openZoom(btn.dataset.photo);
+  if (act === 'q-annotate') return openAnnotator(btn.dataset.photo);
+  if (act === 'q-photo-del') {
+    const ok = await ask('この写真を削除しますか？', { ok: '削除', danger: true });
+    if (!ok) return;
+    state.pendingPhotoDel.add(btn.dataset.photo);
+    q.photos = (q.photos || []).filter((p) => p.id !== btn.dataset.photo);
+    touch(m);
+    saveNow();
+    renderQuality();
+    return;
+  }
+  if (act === 'q-reset') {
+    const ok = await ask('写真を、印をつける前の状態に戻しますか？', { ok: '元に戻す' });
+    if (!ok) return;
+    const rec = await photoGet(btn.dataset.photo);
+    if (!rec || !rec.orig) return toast('元の写真が残っていません');
+    await photoPut({ ...rec, full: rec.orig, thumb: rec.origThumb || rec.thumb, orig: null, origThumb: null });
+    bustUrl(rec.id);
+    refreshPhotoEls(rec.id);
+    renderQuality();
+    toast('元の写真に戻しました');
+    return;
+  }
+  if (act === 'q-del') {
+    const ok = await ask(`「${q.title || qualityType(q.type).label}」を削除しますか？（写真も消えます）`, { ok: '削除', danger: true });
+    if (!ok) return;
+    (q.photos || []).forEach((p) => state.pendingPhotoDel.add(p.id));
+    m.quality = (m.quality || []).filter((x) => x.id !== q.id);
+    touch(m);
+    saveNow();
+    renderQuality();
+    return;
+  }
+}
+
 /* ---------- 編集モードのイベント ---------- */
 function stepInputHandler(e) {
   const card = e.target.closest('.step-card');
@@ -943,27 +1153,76 @@ function openPhotoSheet(stepId) {
   $('#sheetModal').hidden = false;
 }
 
-let pendingStepId = null;
-function pickPhoto(stepId, mode) {
-  pendingStepId = stepId;
+function openQualityPhotoSheet(qid) {
+  const box = $('#sheetItems');
+  box.innerHTML = '';
+  box.appendChild(sheetItem('カメラで撮る', () => pickQualityPhoto(qid, 'camera')));
+  box.appendChild(sheetItem('アルバムから選ぶ（複数OK）', () => pickQualityPhoto(qid, 'album')));
+  $('#sheetModal').hidden = false;
+}
+
+/* 写真の追加先（ステップ／不良サンプル）を覚えてからファイル選択を開く */
+let pendingPick = null;
+function pickPhotoFor(kind, id, mode) {
+  pendingPick = { kind, id };
   const input = mode === 'camera' ? $('#inpCamera') : $('#inpAlbum');
-  input.dataset.step = stepId;
+  input.multiple = kind === 'quality' && mode === 'album';
   input.value = '';
   input.click();
 }
+function pickPhoto(stepId, mode) {
+  return pickPhotoFor('step', stepId, mode);
+}
+function pickQualityPhoto(qid, mode) {
+  return pickPhotoFor('quality', qid, mode);
+}
 
 async function onPhotoPicked(input) {
-  const file = input.files && input.files[0];
-  const stepId = input.dataset.step || pendingStepId || (editManual() && editManual().steps[0] && editManual().steps[0].id);
+  const files = Array.from(input.files || []);
+  const pick = pendingPick;
+  pendingPick = null;
   input.value = '';
-  input.dataset.step = '';
-  pendingStepId = null;
-  if (!file || !stepId) return;
-  const s = findStep(stepId);
+  input.multiple = false;
+  if (!files.length || !pick) return;
+
+  if (pick.kind === 'quality') {
+    const q = findQuality(pick.id);
+    if (!q) return;
+    busy(true, '写真を軽くしています…');
+    try {
+      const use = files.slice(0, 8);
+      let added = 0;
+      for (const file of use) {
+        try {
+          const rec = await makePhoto(file);
+          await photoPut(rec);
+          state.pendingPhotoAdd.add(rec.id);
+          q.photos = q.photos || [];
+          q.photos.push({ id: rec.id, w: rec.w, h: rec.h });
+          added++;
+        } catch (err) {
+          console.warn('写真を読み込めませんでした', err);
+        }
+      }
+      if (!added) {
+        toast('この写真は読み込めませんでした（別の写真で試してね）');
+        return;
+      }
+      touch(editManual());
+      saveNow();
+      renderQuality();
+      toast(`写真を${added}枚追加しました。「印をつける」で赤丸・矢印が入ります`);
+    } finally {
+      busy(false);
+    }
+    return;
+  }
+
+  const s = pick.id ? findStep(pick.id) : null;
   if (!s) return;
   busy(true, '写真を軽くしています…');
   try {
-    const rec = await makePhoto(file);
+    const rec = await makePhoto(files[0]);
     if (s.photo && s.photo.id) state.pendingPhotoDel.add(s.photo.id);
     await photoPut(rec);
     if (state.pendingPhotoAdd) state.pendingPhotoAdd.add(rec.id);
@@ -1174,7 +1433,11 @@ async function saveAnnotated() {
     $('#annModal').hidden = true;
     refreshPhotoEls(rec.id);
     // 編集画面のプレビューも作り直す
-    if (state.screen === 'editor') renderSteps();
+    if (state.screen === 'editor') { renderSteps(); renderQuality(); }
+    if (!$('#qualityModal').hidden) {
+      const gm = manualById(state.guideId) || editManual();
+      if (gm) renderQualityView(gm);
+    }
     toast('印をつけて保存しました（ガイドにもこの写真が出ます）');
   } catch (e) {
     console.error(e);
@@ -1404,6 +1667,7 @@ function firstArticleBlock(m, s) {
   return `<div class="g-first">
     <b>📋 初品確認の判定基準</b>
     <p>${nl2br(s.standard || DEFAULT_FIRST_STANDARD)}</p>
+    ${(m.quality || []).length ? `<button class="q-inline" type="button" data-quality-open>📋 品質基準・不良サンプルを見る（${m.quality.length}件）</button>` : ''}
     <label class="fl">検査記録（外観・寸法・ゲート処理・重量）
       <textarea class="inp" rows="3" maxlength="600" data-first-record="${s.id}" placeholder="例：外観OK／寸法 12.34mm／ゲート処理OK／重量 8.2g">${esc(rec.record || '')}</textarea>
     </label>
@@ -1411,6 +1675,50 @@ function firstArticleBlock(m, s) {
       <input class="inp" type="text" maxlength="30" data-first-approver="${s.id}" value="${esc(rec.approver || '')}" placeholder="例：〇〇リーダー">
     </label>
   </div>`;
+}
+
+/* ---------- 品質基準・不良サンプル（ガイドから見る） ---------- */
+function qualityBarHTML(m) {
+  const n = (m.quality || []).length;
+  if (!n) return '';
+  return `<button class="q-bar" type="button" data-quality-open>
+    <span class="q-bar-ico" aria-hidden="true">📋</span>
+    <span class="q-bar-body"><b>品質基準・不良サンプル</b><span>${n}件 ・ 写真をタップで拡大</span></span>
+    <span class="q-bar-arrow" aria-hidden="true">›</span>
+  </button>`;
+}
+
+function openQualityView() {
+  const m = manualById(state.guideId) || editManual();
+  if (!m) return;
+  renderQualityView(m);
+  $('#qualityModal').hidden = false;
+}
+
+function renderQualityView(m) {
+  const body = $('#qualityBody');
+  if (!body) return;
+  const list = (m && m.quality) || [];
+  $('#qualityTitle').textContent = '品質基準・不良サンプル';
+  $('#qualitySub').textContent = `${(m && m.title) || ''}${list.length ? ' ・ ' + list.length + '件' : ''}`;
+  if (!list.length) {
+    body.innerHTML = '<p class="q-empty">この手順にはまだ登録されていません。編集画面の「📋 品質基準・不良サンプル」から追加できます。</p>';
+    return;
+  }
+  body.innerHTML = list.map((q) => {
+    const t = qualityType(q.type);
+    const photos = q.photos || [];
+    return `<article class="qv-item">
+      <span class="q-badge ${t.key}">${esc(t.label)}</span>
+      ${q.title ? `<h3 class="qv-title">${esc(q.title)}</h3>` : ''}
+      ${photos.length
+        ? `<div class="qv-photos">${photos.map((p) => `<button class="qv-photo" type="button" data-zoom="${p.id}" aria-label="写真を拡大">
+            <img data-img="${p.id}" data-size="full" alt="${esc(q.title || t.label)}の写真"></button>`).join('')}</div>`
+        : '<p class="qv-nophoto">写真なし（文章の基準のみ）</p>'}
+      ${q.criteria ? `<p class="qv-criteria">${nl2br(q.criteria)}</p>` : ''}
+    </article>`;
+  }).join('');
+  hydrateImages(body);
 }
 function updateNextLock() {
   const m = manualById(state.guideId);
@@ -1453,13 +1761,13 @@ function renderGuide() {
   nav.innerHTML = '';
 
   if (!total) {
-    body.innerHTML = safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
+    body.innerHTML = qualityBarHTML(m) + safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
       <p class="empty-text">右上の ⋯ から「編集する」で追加できます。</p></div>`;
     return;
   }
 
   if (state.guideMode === 'list') {
-    body.innerHTML = safetyBlock(m) + m.steps.map((s, i) => listStepHTML(m, s, i)).join('');
+    body.innerHTML = qualityBarHTML(m) + safetyBlock(m) + m.steps.map((s, i) => listStepHTML(m, s, i)).join('');
     hydrateImages(body);
     return;
   }
@@ -1472,6 +1780,7 @@ function renderGuide() {
       <div class="done-btns">
         <button class="btn ghost" type="button" id="gRestart">最初から見る</button>
         <button class="btn ghost" type="button" id="gResetChecks">🔄 チェックをリセット</button>
+        ${(m.quality || []).length ? '<button class="btn ghost" type="button" data-quality-open>📋 品質基準を見る</button>' : ''}
       </div>
     </div>`;
     nav.innerHTML = `<button class="btn ghost" type="button" id="gToList">一覧へ</button>
@@ -1481,7 +1790,8 @@ function renderGuide() {
 
   const s = m.steps[state.guideIndex];
   const safetyHtml = state.guideIndex === 0 ? safetyBlock(m) : '';
-  body.innerHTML = safetyHtml + stepHTML(m, s, state.guideIndex);
+  const qbar = (state.guideIndex === 0 || s.first) ? qualityBarHTML(m) : '';
+  body.innerHTML = qbar + safetyHtml + stepHTML(m, s, state.guideIndex);
   hydrateImages(body);
 
   const isLast = state.guideIndex >= total - 1;
@@ -1594,7 +1904,7 @@ function dataUrlToBlob(u) {
 async function exportManuals(list, filename) {
   busy(true, '書き出し中…');
   try {
-    const out = { format: 'katagae-manual-note', version: 2, exportedAt: nowISO(), manuals: [] };
+    const out = { format: 'katagae-manual-note', version: 3, exportedAt: nowISO(), manuals: [] };
     for (const m of list) {
       const dm = {
         title: m.title,
@@ -1605,7 +1915,8 @@ async function exportManuals(list, filename) {
         approver: m.approver,
         changeLog: m.changeLog || [],
         specs: m.specs || null,
-        steps: []
+        steps: [],
+        quality: []
       };
       for (const s of m.steps) {
         let photo = null;
@@ -1635,6 +1946,21 @@ async function exportManuals(list, filename) {
           checks: (s.checks || []).map((c) => c.label).filter((x) => x.trim()),
           photo
         });
+      }
+      for (const q of m.quality || []) {
+        const dq = { type: q.type, title: q.title, criteria: q.criteria, photos: [] };
+        for (const p of q.photos || []) {
+          const rec = await photoGet(p.id);
+          if (!rec || !rec.full) continue;
+          dq.photos.push({
+            mime: 'image/jpeg',
+            w: rec.w || 0,
+            h: rec.h || 0,
+            marked: !!rec.orig,
+            dataUrl: await blobToDataUrl(rec.full)
+          });
+        }
+        dm.quality.push(dq);
       }
       out.manuals.push(dm);
     }
@@ -1724,6 +2050,27 @@ async function importFromFile(file) {
         }
         m.steps.push(st);
       }
+      for (const rq of Array.isArray(raw.quality) ? raw.quality : []) {
+        const q = normalizeQuality({ type: rq.type, title: rq.title, criteria: rq.criteria, ill: rq.ill });
+        const srcs = Array.isArray(rq.photos) ? rq.photos : (rq.photo ? [rq.photo] : []);
+        for (const rp of srcs) {
+          if (!rp || !rp.dataUrl) continue;
+          try {
+            const blob = dataUrlToBlob(rp.dataUrl);
+            const img = await loadImage(blob);
+            const fullC = drawScaled(img, MAX_FULL);
+            const full = await canvasBlob(fullC, 0.88);
+            const thumb = await canvasBlob(drawScaled(fullC, MAX_THUMB), 0.82);
+            const rec = { id: uid('ph_'), full: full || blob, thumb: thumb || blob, orig: null, origThumb: null, w: fullC.width, h: fullC.height, ts: Date.now() };
+            await photoPut(rec);
+            q.photos.push({ id: rec.id, w: rec.w, h: rec.h });
+          } catch (e) {
+            console.warn('不良サンプル写真の読み込みをスキップ', e);
+          }
+        }
+        m.quality.push(q);
+      }
+      m.qualitySeeded = true;
       m.sample = false;
       state.manuals.push(m);
       done++;
@@ -1776,6 +2123,19 @@ async function duplicateManual(id, openAfter) {
       }
       copy.steps.push(st);
     }
+    for (const q of m.quality || []) {
+      const nq = normalizeQuality({ type: q.type, title: q.title, criteria: q.criteria, ill: q.ill });
+      nq.photos = [];
+      for (const p of q.photos || []) {
+        const rec = await photoGet(p.id);
+        if (!rec) continue;
+        const nrec = { ...rec, id: uid('ph_'), ts: Date.now() };
+        await photoPut(nrec);
+        nq.photos.push({ id: nrec.id, w: nrec.w, h: nrec.h });
+      }
+      copy.quality.push(nq);
+    }
+    copy.qualitySeeded = true;
     copy.sample = false;
     copy.imagesSeeded = true;
     state.manuals.push(copy);
@@ -1800,6 +2160,9 @@ async function deleteManual(id) {
     for (const s of m.steps) {
       if (s.photo && s.photo.id) { await photoDel(s.photo.id); bustUrl(s.photo.id); }
     }
+    for (const q of m.quality || []) {
+      for (const p of q.photos || []) { await photoDel(p.id); bustUrl(p.id); }
+    }
     state.manuals = state.manuals.filter((x) => x.id !== id);
     saveNow();
     if (state.screen === 'editor' && state.editingId === id) { goHome(); return; }
@@ -1819,7 +2182,7 @@ async function addTemplates() {
   saveNow();
   goHome();
   toast('見本テンプレートを追加しました');
-  attachSampleImages();
+  attachSampleImages().then(attachSampleQualityImages);
 }
 
 async function deleteAll() {
@@ -1830,6 +2193,7 @@ async function deleteAll() {
   try {
     for (const m of state.manuals) {
       for (const s of m.steps) if (s.photo) bustUrl(s.photo.id);
+      for (const q of m.quality || []) (q.photos || []).forEach((p) => bustUrl(p.id));
     }
     await photoClear();
     urlCache.clear();
@@ -2270,6 +2634,48 @@ function sampleIllustration(n, info) {
   </svg>`;
 }
 
+/* 不良サンプル・品質基準の見本図（模式図・会社情報なし） */
+function sampleQualityIllustration(kind) {
+  const frame = `
+  <rect width="1280" height="800" fill="#f2f5fa"/>
+  <rect x="0" y="628" width="1280" height="172" fill="#e8edf5"/>
+  <ellipse cx="640" cy="634" rx="460" ry="18" fill="#dbe3ee"/>`;
+  let body = '';
+  let mark = '';
+
+  if (kind === 'short') {
+    body = `
+    <rect x="300" y="230" width="680" height="380" rx="26" fill="none" stroke="#c3cedd" stroke-width="8" stroke-dasharray="24 18"/>
+    <path d="M330 230 H946 L916 318 L948 386 L914 460 L944 534 L916 610 H356 Q330 610 330 584 Z" fill="#dce5f1" stroke="#9aa9bd" stroke-width="6" stroke-linejoin="round"/>`;
+    mark = `${svgCircle(930, 420, 112, 172)}${svgArrow(1020, 214, 950, 330)}${svgTag(660, 60, '未充填・欠け')}`;
+  } else if (kind === 'core') {
+    body = `
+    <rect x="290" y="250" width="660" height="340" rx="24" fill="#dce5f1" stroke="#9aa9bd" stroke-width="6"/>
+    <rect x="560" y="300" width="150" height="240" rx="14" fill="#c8d5e6" stroke="#8496ad" stroke-width="5"/>
+    <rect x="710" y="300" width="28" height="240" fill="#b3c2d8"/>
+    <rect x="700" y="300" width="12" height="240" fill="#7f90a8"/>`;
+    mark = `${svgCircle(716, 430, 104, 150)}${svgArrow(900, 250, 790, 352)}${svgTag(600, 60, 'バリ・かじり')}`;
+  } else if (kind === 'gate') {
+    body = `
+    <rect x="300" y="190" width="640" height="330" rx="24" fill="#dce5f1" stroke="#9aa9bd" stroke-width="6"/>
+    <path d="M600 520 h64 v58 q0 18 -20 18 h-24 q-20 0 -20 -18 z" fill="#cdd9e8" stroke="#8496ad" stroke-width="5"/>
+    <circle cx="632" cy="560" r="30" fill="#b7c6da"/>`;
+    mark = `${svgCircle(632, 556, 92, 82)}${svgArrow(830, 400, 700, 516)}${svgTag(600, 60, 'ゲート残り・バリ')}`;
+  } else {
+    body = `
+    <rect x="300" y="230" width="680" height="380" rx="26" fill="#dce5f1" stroke="#9aa9bd" stroke-width="6"/>`;
+    mark = `${svgCircle(640, 420, 160, 120)}${svgArrow(900, 240, 770, 350)}${svgTag(600, 60, '不良の例')}`;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif">
+  ${frame}
+  ${body}
+  ${mark}
+  <rect x="0" y="716" width="1280" height="84" fill="#0f172a"/>
+  <text x="34" y="768" font-size="30" font-weight="700" fill="#ffffff">不良サンプルの例（模式図）・赤丸と矢印のところを見る</text>
+  </svg>`;
+}
+
 async function svgToImage(svg, w = 1280, h = 800) {
   const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -2489,11 +2895,48 @@ function templateList() {
   const valve = buildSteps({ valve: true });
   const hot = buildSteps({ hot: true });
   return [
-    { key: 'basic', specs: {}, title: `📖 基本の型替え手順（標準・${basic.length}ステップ）`, safety: safetyFor({}), steps: basic },
-    { key: 'core', specs: { core: true }, title: `🔩 中子（スライドコア）有りバージョン（${core.length}ステップ）`, safety: safetyFor({ core: true }), steps: core },
-    { key: 'valve', specs: { valve: true }, title: `🎯 バルブゲート仕様バージョン（${valve.length}ステップ）`, safety: safetyFor({ valve: true }), steps: valve },
-    { key: 'hot', specs: { hot: true }, title: `🔥 ホットランナー仕様バージョン（${hot.length}ステップ）`, safety: safetyFor({ hot: true }), steps: hot }
+    { key: 'basic', specs: {}, title: `📖 基本の型替え手順（標準・${basic.length}ステップ）`, safety: safetyFor({}), steps: basic, quality: qualitySamplesFor('basic') },
+    { key: 'core', specs: { core: true }, title: `🔩 中子（スライドコア）有りバージョン（${core.length}ステップ）`, safety: safetyFor({ core: true }), steps: core, quality: qualitySamplesFor('core') },
+    { key: 'valve', specs: { valve: true }, title: `🎯 バルブゲート仕様バージョン（${valve.length}ステップ）`, safety: safetyFor({ valve: true }), steps: valve, quality: qualitySamplesFor('valve') },
+    { key: 'hot', specs: { hot: true }, title: `🔥 ホットランナー仕様バージョン（${hot.length}ステップ）`, safety: safetyFor({ hot: true }), steps: hot, quality: qualitySamplesFor('hot') }
   ];
+}
+
+/* 見本の品質基準・不良サンプル（汎用・会社情報ゼロ） */
+function qualitySamplesFor(key) {
+  const appearance = {
+    type: 'standard',
+    title: '外観・ゲート処理の確認基準（例）',
+    criteria: '【OK】\n・面が均一で、キズ・バリ・ヒケ・色ムラ・異物がない\n・ゲート処理：突起・糸引きがなく、指で引っかからない\n・合わせ面に段差・バリがない\n【NG】\n・欠け・ショート・バリ・ヒケ・色ムラ・異物がある\n・ゲート残りが残っている\n※自社の基準に書き換えて使ってください。',
+    ill: ''
+  };
+  const ng = {
+    basic: {
+      type: 'ng',
+      title: 'ショートショット（充填不足）の不良サンプル',
+      criteria: '・製品の先端・末端が欠けている／角の丸みが足りない\n・面に光沢がなく、白っぽい・ざらつく\n・ゲートから遠いところほど欠けやすい\n→ 1つでもあれば不良。射出速度・保圧・樹脂温度・金型温度を見直し、リーダーに報告する。\n※写真の赤丸・矢印が「欠け・未充填」の例（模式図）。',
+      ill: 'short'
+    },
+    core: {
+      type: 'ng',
+      title: '中子（スライドコア）部のバリ・かじりの不良サンプル',
+      criteria: '・スライダー部の合わせ面にバリが出ている\n・中子の角が欠ける・かじる（白く削れている）\n・中子の動きが重い／戻り切っていない\n→ バリ・かじりは金型の破損につながる。止めてリーダーに報告し、清掃・再確認する。\n※写真の赤丸がバリ・かじりの位置の例（模式図）。',
+      ill: 'core'
+    },
+    valve: {
+      type: 'ng',
+      title: 'ゲート残り（バリ）・糸引きの不良サンプル',
+      criteria: '・ゲート部に樹脂の突起（ゲート残り）が残っている\n・糸引き・垂れがある\n・ゲート部の色が違う・焼けている\n→ 1つでもあれば不良。ピンの開閉タイミングと温度を確認し、リーダーに報告する。\n※写真の赤丸がゲート残り・バリの例（模式図）。',
+      ill: 'gate'
+    },
+    hot: {
+      type: 'ng',
+      title: 'ゲート部の糸引き・色ムラの不良サンプル',
+      criteria: '・ゲート部から糸を引く／垂れる\n・ゲート周りの色が違う・焼け・変色がある\n・ノズル・マニホールドから樹脂漏れがある\n→ 温度とパージ状態を確認する。漏れ・焼けが続くときは止めて報告する。\n※写真の赤丸が糸引き・色ムラの例（模式図）。',
+      ill: 'gate'
+    }
+  }[key] || null;
+  return (ng ? [ng] : []).concat([appearance]);
 }
 
 function seedTemplates() {
@@ -2505,7 +2948,9 @@ function seedTemplates() {
     specs: t.specs,
     rev: 1,
     seedVersion: SEED_VERSION,
-    steps: stepsFromDefs(t.steps)
+    steps: stepsFromDefs(t.steps),
+    quality: (t.quality || []).map((q) => normalizeQuality(q)),
+    qualitySeeded: false
   }));
 }
 
@@ -2523,7 +2968,7 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 2;
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
@@ -2548,6 +2993,8 @@ async function migrateSampleTemplates() {
     m.safety = t.safety;
     m.specs = t.specs;
     m.steps = stepsFromDefs(t.steps);
+    m.quality = (t.quality || []).map((q) => normalizeQuality(q));
+    m.qualitySeeded = false;
     m.imagesSeeded = false;
     m.illVersion = 0;
     m.seedVersion = SEED_VERSION;
@@ -2587,6 +3034,31 @@ async function attachSampleImages() {
   saveNow();
   if (state.screen === 'home') renderHome();
   if (state.screen === 'editor' && targets.some((t) => t.id === state.editingId)) renderSteps();
+}
+
+/* 見本の不良サンプルに、模式図（写真）を1枚ずつ付ける（初回と見本更新時だけ） */
+async function attachSampleQualityImages() {
+  const targets = state.manuals.filter((m) => m.sample && !m.qualitySeeded);
+  if (!targets.length) return;
+  for (const m of targets) {
+    for (const q of m.quality || []) {
+      if (!q.ill || (q.photos || []).length) continue;
+      try {
+        const made = await svgToImage(sampleQualityIllustration(q.ill), 1024, 640);
+        if (!made.full) continue;
+        const rec = { id: uid('ph_'), full: made.full, thumb: made.thumb || made.full, orig: null, origThumb: null, w: made.w, h: made.h, ts: Date.now() };
+        await photoPut(rec);
+        q.photos = q.photos || [];
+        q.photos.push({ id: rec.id, w: made.w, h: made.h });
+      } catch (e) {
+        console.warn('不良サンプルの図を作れませんでした', e);
+      }
+    }
+    m.qualitySeeded = true;
+  }
+  saveNow();
+  if (state.screen === 'home') renderHome();
+  if (state.screen === 'editor' && targets.some((t) => t.id === state.editingId)) renderQuality();
 }
 
 /* =========================================================================
@@ -2720,6 +3192,25 @@ function bindEvents() {
     else toast('ステップを作れませんでした');
   });
 
+  // 品質基準・不良サンプル
+  const qList = $('#qualityList');
+  if (qList) {
+    qList.addEventListener('input', qualityInputHandler);
+    qList.addEventListener('click', qualityClickHandler);
+  }
+  const qAdd = $('#btnAddQuality');
+  if (qAdd) qAdd.addEventListener('click', addQuality);
+  const qClose = $('#qualityClose');
+  if (qClose) qClose.addEventListener('click', () => { $('#qualityModal').hidden = true; });
+  const qModal = $('#qualityModal');
+  if (qModal) {
+    qModal.addEventListener('click', (e) => {
+      if (e.target.id === 'qualityModal') { $('#qualityModal').hidden = true; return; }
+      const z = e.target.closest('[data-zoom]');
+      if (z) openZoom(z.dataset.zoom);
+    });
+  }
+
   // 写真
   $('#inpCamera').addEventListener('change', (e) => onPhotoPicked(e.target));
   $('#inpAlbum').addEventListener('change', (e) => onPhotoPicked(e.target));
@@ -2763,6 +3254,8 @@ function bindEvents() {
     if (id === 'gResetChecks') resetGuideChecks();
   });
   $('#guideBody').addEventListener('click', (e) => {
+    const q = e.target.closest('[data-quality-open]');
+    if (q) return openQualityView();
     const z = e.target.closest('[data-zoom]');
     if (z) return openZoom(z.dataset.zoom);
     const jump = e.target.closest('[data-jump]');
@@ -2829,7 +3322,7 @@ function bindEvents() {
   // Escでモーダルを閉じる
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    ['#annModal', '#zoomModal', '#helpModal', '#bulkModal', '#dataModal'].forEach((sel) => { $(sel).hidden = true; });
+    ['#annModal', '#zoomModal', '#helpModal', '#bulkModal', '#dataModal', '#qualityModal'].forEach((sel) => { $(sel).hidden = true; });
     $('#sheetModal').hidden = true;
     if (!$('#confirmModal').hidden) closeConfirm(false);
   });
@@ -2859,12 +3352,12 @@ function init() {
   }
   // 見本のイラストを用意（視覚図が役立つ工程だけ・初回と旧版の更新時）
   migrateSampleTemplates().then(() => {
-    setTimeout(() => { attachSampleImages(); }, 120);
+    setTimeout(() => { attachSampleImages().then(attachSampleQualityImages); }, 120);
   });
   window.__katagae = {
-    state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration,
+    state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
-    updateNextLock, normalizeStep, normalizeManual
+    updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor
   };
 }
 

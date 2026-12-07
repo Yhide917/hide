@@ -73,8 +73,14 @@
     </section>
 
     <div class="data-note">
-      <b>⚠️ データはこのブラウザの中だけ</b>
-      履歴／サイトデータを削除すると手順も写真も消えます。編集したら「⋯」→「全手順を書き出す（JSON）」でバックアップし、版番号（Rev.）を更新してください。
+      <b>⚠️ ※これをしないと消えます！</b>
+      <ul class="data-loss-list">
+        <li>ブラウザの<strong>「閲覧履歴・サイトデータの削除」</strong>をすると、手順も写真も消えます</li>
+        <li><strong>シークレットモード（プライベート）</strong>で使うと、閉じたときに消えます</li>
+        <li><strong>別のブラウザ</strong>（LINE内ブラウザ／Chrome など）で開くと、保存した内容は引き継がれません</li>
+        <li><strong>機種変更・初期化・アプリの削除</strong>でも消えます（引き継がれません）</li>
+      </ul>
+      <p class="data-save">大事な手順や不良サンプルを作ったら、必ず「⋯ → 全手順を書き出す（JSON）」でスマホや会社のPCにファイル保存してください。</p>
       <button type="button" id="btnDataNote">データ保存と版管理について</button>
     </div>
 
@@ -132,6 +138,14 @@
 
   <button class="btn ghost wide" id="btnAddStep" type="button">ステップを追加</button>
   <button class="btn quiet wide" id="btnBulk" type="button">雑なメモからステップを作る</button>
+
+  <div class="section-head">
+    <h2>📋 品質基準・不良サンプル</h2>
+    <span id="qualityCount" class="badge"></span>
+  </div>
+  <p class="hint">「ショート・バリの不良サンプル」「外観の基準」「OK見本」を、初品確認で見たい写真つきで登録できます。写真はカメラ／アルバムから何枚でも追加でき、赤丸・矢印で「ここが不良」と描き込めます（写真なしでもOK）。</p>
+  <div id="qualityList" class="q-list"></div>
+  <button class="btn ghost wide" id="btnAddQuality" type="button">＋ 品質基準・不良サンプルを追加</button>
 
   <div class="edit-actions">
     <button class="btn primary wide" id="btnSaveBack" type="button">保存して戻る</button>
@@ -221,6 +235,20 @@
   </div>
 </div>
 
+<!-- 品質基準・不良サンプル（ガイドから見る） -->
+<div id="qualityModal" class="modal center" hidden>
+  <div class="dialog q-view" role="dialog" aria-modal="true" aria-labelledby="qualityTitle">
+    <div class="q-view-head">
+      <div>
+        <h2 id="qualityTitle">品質基準・不良サンプル</h2>
+        <p id="qualitySub" class="q-view-sub"></p>
+      </div>
+      <button class="icon-btn sm" id="qualityClose" type="button" aria-label="閉じる">✕</button>
+    </div>
+    <div id="qualityBody" class="q-view-body"></div>
+  </div>
+</div>
+
 <!-- 写真の拡大 -->
 <div id="zoomModal" class="modal zoom" hidden>
   <button class="zoom-close" id="zoomClose" type="button" aria-label="閉じる">✕</button>
@@ -234,6 +262,7 @@
     <ol class="help-list">
       <li>「新しい手順を作る」か、下の「複合仕様ビルダー」で仕様を選んで手順を作ります。</li>
       <li>ステップごとに写真・見出し・説明・⚠️安全メモ・確認チェックを入れます。「動力状態・危険表示」から電源／ヒーター／油圧／エアのON・OFFも書けます。</li>
+      <li>「📋 品質基準・不良サンプル」には、ショート・バリなどの不良サンプル・品質基準書・OK見本を、写真何枚でも登録できます。写真は赤丸・矢印で「ここが不良」と描き込めます。</li>
       <li>写真をタップすると、赤丸・矢印・太線で印をつけられます。</li>
       <li>「ガイド」では、確認チェックを全部入れるまで「確認した →」は押せません（安全確認の必須化）。</li>
       <li>右上の ⋯ から、チェックのリセット・ダークモード・JSON書き出し／読み込みができます。</li>
@@ -247,15 +276,18 @@
 <div id="dataModal" class="modal center" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
     <h2 id="dataTitle">⚠️ データ保存と版管理</h2>
-    <p class="data-text"><strong>データはブラウザの中に保存されます。</strong>履歴／サイトデータ削除、シークレットモードの終了、機種変更で消えます。</p>
+    <p class="data-text"><strong>※これをしないと消えます！</strong>データはこのブラウザの中にだけ保存されます。次のどれかを行うと、保存した手順・写真・品質基準（不良サンプル）は消えます／引き継がれません。</p>
     <div class="data-box">
-      編集したら：
+      消える・引き継がれない例：
       <ul>
-        <li>「⋯」→「全手順を書き出す（JSON）」でバックアップする</li>
-        <li>編集画面で版（Rev.）を更新し、更新メモ・最終更新者・承認者を残す</li>
-        <li>書き出したJSONは、別のスマホの「ファイルから読み込む」で復元できる</li>
+        <li>ブラウザの<strong>「閲覧履歴・サイトデータの削除」</strong>（キャッシュ削除でも消えることがあります）</li>
+        <li><strong>シークレットモード（プライベート）</strong>での利用（閉じると消えます）</li>
+        <li><strong>別のブラウザでの起動</strong>（LINE内ブラウザとChrome など。保存場所が別です）</li>
+        <li><strong>機種変更・端末の初期化・アプリ（ブラウザ）の削除</strong></li>
       </ul>
     </div>
+    <p class="data-text"><strong>対策：</strong>大事な手順や不良サンプルを作ったら、必ず「⋯ → 全手順を書き出す（JSON）」でスマホや会社のPCにファイル保存してください。書き出したJSONは、別のスマホの「ファイルから読み込む」で復元できます（写真・品質基準も入っています）。</p>
+    <p class="data-ok">✅ 入力した内容と写真は、この端末から外部に送信されません（サーバーなし）。</p>
     <p class="data-text">版番号は「保存して戻る」で内容に変更があったときに自動で1つ上がり、変更履歴に残ります。変更を破棄した場合は版は上がりません。</p>
     <div class="dialog-btns"><button class="btn primary" id="dataClose" type="button">閉じる</button></div>
   </div>
