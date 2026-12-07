@@ -72,6 +72,20 @@
         <span class="builder-tag">組み合わせOK</span>
       </div>
       <p class="hint">型の仕様を選ぶと、安全順序を組み込んだ手順を自動で作ります（複数選択できます）。</p>
+      <div class="clamp-pick">
+        <p class="clamp-pick-label">クランプ方式</p>
+        <div class="clamp-row" role="radiogroup" aria-label="クランプ方式">
+          <label class="clamp-opt">
+            <input type="radio" name="clampMode" value="hand" checked>
+            <span class="clamp-opt-body"><b>🔩 手締め</b><small>ボルト・標準</small></span>
+          </label>
+          <label class="clamp-opt">
+            <input type="radio" name="clampMode" value="auto">
+            <span class="clamp-opt-body"><b>⚙️ オートクランプ</b><small>油圧・自動</small></span>
+          </label>
+        </div>
+        <p class="clamp-pick-note">選んだ方式で、クランプ外し・固定のステップとチェック項目が変わります。</p>
+      </div>
       <div class="spec-row">
         <label><input type="checkbox" id="spCore"><span>中子有り<small>スライドコアの配管・信号線・インターロック確認を追加</small></span></label>
         <label><input type="checkbox" id="spValve"><span>バルブゲート<small>ピン作動とマニホールド昇温の確認を追加</small></span></label>
@@ -94,6 +108,7 @@
   <div class="meta-card">
     <div class="meta-top">
       <span class="rev-badge" id="mRev">Rev.1</span>
+      <span class="clamp-chip" id="mClamp" hidden></span>
       <span class="meta-sub" id="mUpdated"></span>
     </div>
     <div class="meta-grid">
@@ -266,7 +281,7 @@
   <div class="dialog help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
-      <li>「新しい手順を作る」か、下の「複合仕様ビルダー」で仕様を選んで手順を作ります。</li>
+      <li>「新しい手順を作る」か、下の「複合仕様ビルダー」で仕様とクランプ方式（手締め／オートクランプ）を選んで手順を作ります。</li>
       <li>ステップごとに写真・見出し・説明・⚠️安全メモ・確認チェックを入れます。「動力状態・危険表示」から電源／ヒーター／油圧／エアのON・OFFも書けます。</li>
       <li>「品質基準・不良サンプル」には、ショート・バリなどの不良サンプル・品質基準書・OK見本を、写真何枚でも登録できます。写真は赤丸・矢印で「ここが不良」と描き込めます。</li>
       <li>写真をタップすると、赤丸・矢印・太線で印をつけられます。</li>

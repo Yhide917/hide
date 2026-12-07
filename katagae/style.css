@@ -435,6 +435,55 @@ h1, h2, h3 { letter-spacing: .01em; }
 .spec-row label:has(input:disabled) { opacity: .55; }
 .spec-row small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.5; }
 
+/* クランプ方式（手締め／オートクランプ）の2択 */
+.clamp-pick { margin-top: 18px; }
+.clamp-pick-label { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-2); letter-spacing: .02em; }
+.clamp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fill);
+}
+.clamp-opt {
+  position: relative;
+  display: block;
+  min-height: 56px;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+}
+.clamp-opt input { position: absolute; top: 8px; left: 8px; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.clamp-opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.clamp-opt:has(input:checked) { border-color: var(--line); background: var(--surface); box-shadow: 0 1px 2px rgba(28, 25, 23, .1); }
+.clamp-opt-body { display: block; }
+.clamp-opt-body b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.45; color: var(--ink-2); }
+.clamp-opt:has(input:checked) .clamp-opt-body b { color: var(--accent-ink); }
+.clamp-opt-body small { display: block; margin-top: 1px; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+.clamp-pick-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* クランプ方式のバッジ（カード・編集画面） */
+.card-chips { display: block; margin: -2px 0 5px; }
+.clamp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid var(--chip-off-line);
+  border-radius: 999px;
+  background: var(--chip-off-bg);
+  color: var(--chip-off-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.7;
+}
+.clamp-chip.auto { border-color: var(--chip-on-line); background: var(--chip-on-bg); color: var(--chip-on-ink); }
+
 /* ---------- データ保存の注意 ---------- */
 .data-note {
   margin-top: 18px;
@@ -508,7 +557,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   border-radius: var(--radius);
   background: var(--surface);
 }
-.meta-top { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.meta-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 16px; }
 .rev-badge {
   flex: none;
   padding: 3px 11px;
@@ -802,6 +851,39 @@ h1, h2, h3 { letter-spacing: .01em; }
   padding: 16px;
 }
 .g-step-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.g-tag {
+  margin-left: auto;
+  max-width: 58%;
+  padding: 2px 9px;
+  border: 1px solid var(--chip-on-line);
+  border-radius: 999px;
+  background: var(--chip-on-bg);
+  color: var(--chip-on-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.65;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ガイド上部：クランプ方式 */
+.g-clamp {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--chip-off-line);
+  border-radius: 12px;
+  background: var(--chip-off-bg);
+}
+.g-clamp.auto { border-color: var(--chip-on-line); background: var(--chip-on-bg); }
+.g-clamp-ico { flex: none; font-size: 19px; line-height: 1.35; }
+.g-clamp-body { min-width: 0; }
+.g-clamp-body b { display: block; font-size: 14.5px; font-weight: 800; line-height: 1.5; color: var(--chip-off-ink); }
+.g-clamp.auto .g-clamp-body b { color: var(--chip-on-ink); }
+.g-clamp-body small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.6; }
 .g-no { font-size: 13px; font-weight: 700; color: var(--accent); }
 .g-of { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .03em; }
 .g-photo {
@@ -1275,6 +1357,13 @@ h1, h2, h3 { letter-spacing: .01em; }
 
 @media (min-width: 640px) {
   .g-title { font-size: 26px; }
+}
+
+/* 狭い画面（〜360px）では、クランプ方式の2択を1行に収める */
+@media (max-width: 360px) {
+  .clamp-opt { padding: 8px 3px; }
+  .clamp-opt-body b { font-size: 12px; letter-spacing: -.02em; }
+  .clamp-opt-body small { font-size: 10.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

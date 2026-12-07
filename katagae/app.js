@@ -297,7 +297,10 @@ function normalizeManual(m) {
     approver: String(m.approver || ''),
     changeLog: normalizeChangeLog(m.changeLog),
     specs: m.specs && typeof m.specs === 'object'
-      ? { core: !!m.specs.core, valve: !!m.specs.valve, hot: !!m.specs.hot }
+      ? {
+        core: !!m.specs.core, valve: !!m.specs.valve, hot: !!m.specs.hot,
+        clamp: m.specs.clamp === 'auto' ? 'auto' : 'hand'
+      }
       : null
   };
 }
@@ -520,6 +523,11 @@ function touch(m) {
    ========================================================================= */
 function haystack(m) {
   const parts = [m.title, m.target, m.safety, m.updatedBy, m.approver];
+  if (m.specs) {
+    const cm = clampMode(m);
+    parts.push(cm.label, cm.short, cm.note);
+    ['core', 'valve', 'hot'].forEach((k) => { if (m.specs[k]) parts.push(SPEC_LABEL[k]); });
+  }
   (m.steps || []).forEach((s) => {
     parts.push(s.title, s.desc, s.warn, s.standard);
     (s.hazards || []).forEach((h) => parts.push(h));
@@ -580,6 +588,7 @@ function manualCard(m, q) {
       ${pid ? '<span class="thumb"></span>' : ''}
       <span class="card-body">
         <span class="card-title">${esc(m.title) || '（無題の手順）'}</span>
+        ${clampChipHTML(m) ? `<span class="card-chips">${clampChipHTML(m)}</span>` : ''}
         <span class="card-meta">${m.steps.length}ステップ ・ Rev.${m.rev} ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}</span>
         ${m.target && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
       </span>
@@ -650,6 +659,15 @@ function renderMeta() {
   const m = editManual();
   if (!m) return;
   $('#mRev').textContent = `Rev.${m.rev}`;
+  const clampEl = $('#mClamp');
+  if (clampEl) {
+    const cm = m.specs ? clampMode(m) : null;
+    clampEl.hidden = !cm;
+    if (cm) {
+      clampEl.className = `clamp-chip ${cm.key}`;
+      clampEl.innerHTML = `<span aria-hidden="true">${cm.icon}</span>${esc(cm.short)}`;
+    }
+  }
   $('#mUpdated').textContent = `最終更新 ${dstr(m.updated)}${m.updatedBy ? ' ・ ' + m.updatedBy : ''}${m.approver ? ' ・ 承認 ' + m.approver : ''}`;
   const log = (m.changeLog || []).slice().reverse();
   $('#mLogCount').textContent = log.length ? `（${log.length}件）` : '';
@@ -1712,7 +1730,7 @@ function openGuide(id) {
   state.guideMode = 'step';
   state.guideIndex = 0;
   $('#topTitle').textContent = m.title || '型替え手順';
-  $('#topSub').textContent = `${m.steps.length}ステップ`;
+  $('#topSub').textContent = `${m.steps.length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
   showScreen('guide');
   renderGuide();
 }
@@ -1728,6 +1746,16 @@ const DEFAULT_FIRST_STANDARD =
 function safetyBlock(m) {
   if (!m.safety) return '';
   return `<div class="g-safety"><b>⚠️ 事前安全確認</b><p>${nl2br(m.safety)}</p></div>`;
+}
+
+/* ガイド上部：クランプ方式（手締め／オートクランプ）を一目でわかるように */
+function clampBarHTML(m) {
+  if (!m || !m.specs) return '';
+  const cm = clampMode(m);
+  return `<div class="g-clamp ${cm.key}">
+    <span class="g-clamp-ico" aria-hidden="true">${cm.icon}</span>
+    <span class="g-clamp-body"><b>クランプ方式：${esc(cm.label)}</b><small>${esc(cm.note)}</small></span>
+  </div>`;
 }
 
 function completedCount(m) {
@@ -1850,7 +1878,7 @@ function renderGuide() {
   }
 
   if (state.guideMode === 'list') {
-    body.innerHTML = qualityBarHTML(m) + safetyBlock(m) + m.steps.map((s, i) => listStepHTML(m, s, i)).join('');
+    body.innerHTML = clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + m.steps.map((s, i) => listStepHTML(m, s, i)).join('');
     hydrateImages(body);
     return;
   }
@@ -1873,8 +1901,9 @@ function renderGuide() {
 
   const s = m.steps[state.guideIndex];
   const safetyHtml = state.guideIndex === 0 ? safetyBlock(m) : '';
+  const clampHtml = state.guideIndex === 0 ? clampBarHTML(m) : '';
   const qbar = (state.guideIndex === 0 || s.first) ? qualityBarHTML(m) : '';
-  body.innerHTML = qbar + safetyHtml + stepHTML(m, s, state.guideIndex);
+  body.innerHTML = clampHtml + qbar + safetyHtml + stepHTML(m, s, state.guideIndex);
   hydrateImages(body);
 
   const isLast = state.guideIndex >= total - 1;
@@ -1887,7 +1916,7 @@ function stepHTML(m, s, i) {
   const rec = (m.progress && m.progress[s.id]) || {};
   const checks = (s.checks || []).filter((c) => c.label.trim());
   return `<article class="g-step">
-    <div class="g-step-head"><span class="g-no">${i + 1}</span><span class="g-of">ステップ ${i + 1} / ${m.steps.length}</span></div>
+    <div class="g-step-head"><span class="g-no">${i + 1}</span><span class="g-of">ステップ ${i + 1} / ${m.steps.length}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
     ${s.photo ? `<button class="g-photo" type="button" data-zoom="${s.photo.id}" aria-label="写真を拡大">
         <img data-img="${s.photo.id}" data-size="full" alt="ステップの写真"></button>` : ''}
     ${s.title ? `<h2 class="g-title">${esc(s.title)}</h2>` : ''}
@@ -2189,6 +2218,7 @@ async function duplicateManual(id, openAfter) {
       updatedBy: m.updatedBy,
       approver: m.approver,
       rev: 1,
+      specs: m.specs,
       steps: []
     });
     for (const s of m.steps) {
@@ -2525,11 +2555,11 @@ const BASE_STEPS = [
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER], ill: true, tag: 'クレーン玉掛け'
   },
   {
-    title: '吊った状態でクランプを外す',
-    desc: '玉掛けで支持したことを確認し、クランプを対角に外す。',
+    title: '手締めクランプ（ボルト）を外す',
+    desc: '玉掛けで支持したことを確認し、手締めクランプ4本のボルトを対角線順に緩めて外す。',
     warn: '安全ブロックを所定位置に設置してから手を入れる。',
-    checks: ['玉掛けで支持した', '安全ブロックを設置', 'クランプ4か所を対角に外した'],
-    kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: 'クランプ外し'
+    checks: ['玉掛けで支持した', '安全ブロックを設置', 'ボルト4本を対角線順に緩めて外した', 'クランプの緩み・落下なし'],
+    kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: '手締めクランプ外し'
   },
   {
     title: '古い金型を吊り出し、置き場へ下ろす',
@@ -2546,17 +2576,17 @@ const BASE_STEPS = [
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: '金型の吊り込み'
   },
   {
-    title: 'クランプで金型を固定する',
-    desc: 'クランプ4か所を対角に、指定トルクで均等に締める。',
+    title: '手締めクランプ（ボルト）で金型を固定する',
+    desc: '手締めクランプ4本を対角線順に、規定トルクで均等に本締めする。',
     warn: '締め忘れを声出し確認。締める前に手を出さない。',
-    checks: ['4か所を指定トルクで締めた', '締め忘れを声出し確認', '安全ブロックを撤去した'],
-    kind: 'mold', power: OFF_ALL, hazards: [HZ_PLATEN], ill: true, tag: 'クランプ固定'
+    checks: ['4本を対角線順に規定トルクで本締め', '緩みなしを確認（増し締め）', '締め忘れを声出し確認', '安全ブロックを撤去した'],
+    kind: 'mold', power: OFF_ALL, hazards: [HZ_PLATEN], ill: true, tag: '手締めクランプ固定'
   },
   {
     title: '金型固定を確認して玉掛けを外す',
     desc: 'クランプの締め付けと安全ブロックの撤去を確認して外す。',
     warn: '金型が落下しないことを確認してから外す。',
-    checks: ['クランプ4か所を確認', '安全ブロックを撤去した', '玉掛けを外して片付けた'],
+    checks: ['クランプ4本の緩みなしを確認', '安全ブロックを撤去した', '玉掛けを外して片付けた'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER]
   },
   {
@@ -2853,9 +2883,40 @@ const SPEC_SAFETY = {
   valve: '・バルブゲートの残圧を抜き、マニホールドの昇温・温度安定を確認する',
   hot: '・ホットランナーは指定温度でパージしてから外す（冷やすと固化する）'
 };
+
+/* クランプ方式：hand = 手締め（ボルト・標準）／auto = オートクランプ（油圧・自動）
+ *  手順（specs）に clamp を持たせ、カード・ガイド・ステップの表示と中身を切り替える。
+ *  古いデータや specs のない手順は手締めとして扱う（既存の手順を壊さない）。 */
+const CLAMP_MODES = {
+  hand: {
+    key: 'hand', icon: '🔩', label: '手締め（ボルト・標準）', short: '手締め',
+    note: 'ボルト4本を対角線順に規定トルクで本締め／緩みなし確認'
+  },
+  auto: {
+    key: 'auto', icon: '⚙️', label: 'オートクランプ（油圧・自動）', short: 'オートクランプ',
+    note: '油圧で自動クランプ・解除／ロックランプ・近接スイッチ・クランプ油圧確認'
+  }
+};
+function clampKey(specs) {
+  return specs && specs.clamp === 'auto' ? 'auto' : 'hand';
+}
+function clampMode(m) {
+  return CLAMP_MODES[clampKey(m && m.specs)];
+}
+function clampChipHTML(m) {
+  if (!m || !m.specs) return '';
+  const cm = clampMode(m);
+  return `<span class="clamp-chip ${cm.key}"><span aria-hidden="true">${cm.icon}</span>${esc(cm.short)}</span>`;
+}
+const CLAMP_SAFETY = {
+  auto: '・オートクランプは油圧で作動する（作動中はプラテン間に手を入れない）'
+};
+
 function safetyFor(specs) {
   const s = specs || {};
-  return BASE_SAFETY + ['core', 'valve', 'hot'].filter((k) => s[k]).map((k) => '\n' + SPEC_SAFETY[k]).join('');
+  const specLines = ['core', 'valve', 'hot'].filter((k) => s[k]).map((k) => '\n' + SPEC_SAFETY[k]).join('');
+  const clampLine = CLAMP_SAFETY[clampKey(s)] ? '\n' + CLAMP_SAFETY[clampKey(s)] : '';
+  return BASE_SAFETY + specLines + clampLine;
 }
 function specParts(specs) {
   const s = specs || {};
@@ -2990,6 +3051,46 @@ function hotGateStep() {
   };
 }
 
+/* ---------- オートクランプ（油圧・自動）版のクランプ工程 ----------
+ * 手締め（ボルト）版と同じ位置のステップを、中身ごと入れ替える。 */
+function autoUnclampStep() {
+  return {
+    title: 'オートクランプを解除する（油圧・自動）',
+    desc: 'ロックランプとクランプ油圧を確認し、オートクランプを解除する。近接スイッチで「開」を確認する。',
+    warn: '残圧が残ったまま解除しない。ロックアウト中は指定の手動解除手順（残圧抜き・解除バルブ）で行い、解除後も玉掛けで支持しておく。',
+    checks: ['玉掛けで支持した', '安全ブロックを設置', 'クランプ油圧が規定内／残圧なし', 'ロックランプの解除を確認', '近接スイッチで「開」を確認'],
+    kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: 'オートクランプ解除'
+  };
+}
+function autoClampStep() {
+  return {
+    title: 'オートクランプで金型を固定する（油圧・自動）',
+    desc: '位置決め・仮止めのあと、クランプ作動のため油圧を復帰し、オートクランプで固定する。ロックランプ・近接スイッチで全数を確認したら、もう一度ロックアウトする。',
+    warn: '作動前に安全ドアとプラテン間に人がいないことを確認する。固定を確認したら必ず動力をもう一度遮断する。',
+    checks: ['位置決め・仮止めOK', '周囲・プラテン間に人がいない', '油圧を復帰してクランプ作動', 'クランプ油圧が規定内', 'ロックランプが全数点灯', '近接スイッチで「閉」を確認', '再度ロックアウトした'],
+    kind: 'mold', power: { power: 'on', hydraulic: 'on' }, hazards: [HZ_PLATEN], ill: true, tag: 'オートクランプ固定'
+  };
+}
+function autoClampCheckStep() {
+  return {
+    title: '金型固定を確認して玉掛けを外す',
+    desc: 'オートクランプの固定（ロックランプ・クランプ油圧）と安全ブロックの撤去を確認して外す。',
+    warn: '金型が落下しないことを確認してから外す。',
+    checks: ['ロックランプ全数点灯を確認', 'クランプ油圧が規定内', '安全ブロックを撤去した', '玉掛けを外して片付けた'],
+    kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER]
+  };
+}
+/* クランプ工程をクランプ方式に合わせて入れ替える（手締めはそのまま） */
+function applyClampMode(out, clamp) {
+  if (clampKey({ clamp }) !== 'auto') return out;
+  return out.map((st) => {
+    if (st.tag === '手締めクランプ外し') return autoUnclampStep();
+    if (st.tag === '手締めクランプ固定') return autoClampStep();
+    if (st.title === '金型固定を確認して玉掛けを外す') return autoClampCheckStep();
+    return st;
+  });
+}
+
 function buildSteps(specs) {
   const sp = specs || {};
   const out = BASE_STEPS.map((st) => Object.assign({}, st, {
@@ -3016,7 +3117,7 @@ function buildSteps(specs) {
     insertSpecStep(out, '次の原料を投入', hotPurgeStep());
     insertSpecStep(out, '初品を確認', hotGateStep());
   }
-  return out;
+  return applyClampMode(out, sp.clamp);
 }
 
 function stepsFromDefs(defs) {
@@ -3028,15 +3129,15 @@ function stepsFromDefs(defs) {
 }
 
 function templateList() {
-  const basic = buildSteps({});
-  const core = buildSteps({ core: true });
-  const valve = buildSteps({ valve: true });
-  const hot = buildSteps({ hot: true });
+  const basic = buildSteps({ clamp: 'hand' });
+  const core = buildSteps({ core: true, clamp: 'hand' });
+  const valve = buildSteps({ valve: true, clamp: 'hand' });
+  const hot = buildSteps({ hot: true, clamp: 'hand' });
   return [
-    { key: 'basic', specs: {}, title: '基本の型替え手順', safety: safetyFor({}), steps: basic, quality: qualitySamplesFor('basic') },
-    { key: 'core', specs: { core: true }, title: '中子（スライドコア）有り', safety: safetyFor({ core: true }), steps: core, quality: qualitySamplesFor('core') },
-    { key: 'valve', specs: { valve: true }, title: 'バルブゲート仕様', safety: safetyFor({ valve: true }), steps: valve, quality: qualitySamplesFor('valve') },
-    { key: 'hot', specs: { hot: true }, title: 'ホットランナー仕様', safety: safetyFor({ hot: true }), steps: hot, quality: qualitySamplesFor('hot') }
+    { key: 'basic', specs: { clamp: 'hand' }, title: '基本の型替え手順', safety: safetyFor({ clamp: 'hand' }), steps: basic, quality: qualitySamplesFor('basic') },
+    { key: 'core', specs: { core: true, clamp: 'hand' }, title: '中子（スライドコア）有り', safety: safetyFor({ core: true, clamp: 'hand' }), steps: core, quality: qualitySamplesFor('core') },
+    { key: 'valve', specs: { valve: true, clamp: 'hand' }, title: 'バルブゲート仕様', safety: safetyFor({ valve: true, clamp: 'hand' }), steps: valve, quality: qualitySamplesFor('valve') },
+    { key: 'hot', specs: { hot: true, clamp: 'hand' }, title: 'ホットランナー仕様', safety: safetyFor({ hot: true, clamp: 'hand' }), steps: hot, quality: qualitySamplesFor('hot') }
   ];
 }
 
@@ -3093,11 +3194,18 @@ function seedTemplates() {
 }
 
 function buildManualFromSpecs(specs) {
-  const sp = { core: !!specs.core, valve: !!specs.valve, hot: !!specs.hot };
+  const sp = { core: !!specs.core, valve: !!specs.valve, hot: !!specs.hot, clamp: clampKey(specs) };
   const parts = specParts(sp);
+  const cm = CLAMP_MODES[sp.clamp];
+  let title;
+  if (sp.clamp === 'auto') {
+    title = parts.length ? `${parts.join('＋')} 型替え手順（オートクランプ）` : '型替え手順（オートクランプ）';
+  } else {
+    title = parts.length ? `${parts.join('＋')} 型替え手順` : '型替え手順（標準）';
+  }
   return normalizeManual({
-    title: parts.length ? `${parts.join('＋')} 型替え手順` : '型替え手順（標準）',
-    target: `仕様：${parts.length ? parts.join('・') : '標準'}。自社の型・機械に合わせて編集してください。`,
+    title,
+    target: `仕様：${parts.length ? parts.join('・') : '標準'}／クランプ：${cm.label}。自社の型・機械に合わせて編集してください。`,
     safety: safetyFor(sp),
     specs: sp,
     rev: 1,
@@ -3106,7 +3214,7 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 2;
-const SEED_VERSION = 5;
+const SEED_VERSION = 6;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
@@ -3231,10 +3339,12 @@ function bindEvents() {
   });
   $('#btnBuild').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
+    const clampEl = $('input[name="clampMode"]:checked');
     const specs = {
       core: $('#spCore').checked,
       valve: $('#spValve').checked,
-      hot: $('#spHot').checked
+      hot: $('#spHot').checked,
+      clamp: clampEl ? clampEl.value : 'hand'
     };
     const m = buildManualFromSpecs(specs);
     state.manuals.push(m);
