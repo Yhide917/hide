@@ -3526,7 +3526,29 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const hp2 = updHpBar();
       hitFx(def.e + " -" + def.dmg);
       enemySay(hp2 <= 0 ? "ぐわああ…やられた…！" : "ぐはっ…" + def.n + "だと…！");
-      if(hp2 <= 0){ showKO("💥 撃破！討伐完了！！", 5000); setTimeout(renderStageResult, 900); }
+      if(hp2 <= 0){
+        if(q && !sState.itemKillCounted){
+          sState.itemKillCounted = true;
+          if(!sState.currentAnswered){
+            sState.answered = (sState.answered || 0) + 1;
+            sState.score++;
+            record(q, true, sState.sb.id, true);
+          }else if(!sState.currentCorrect){
+            sState.score++;
+            const r = recOf(sState.sb.id);
+            r.c = Math.min(r.a, r.c + 1);
+            wrongMark(q, true);
+            S.xp += XP_PER_OK;
+            save();
+            postponeAnswered();
+            setTimeout(renderHero, 50);
+          }
+          sState.currentAnswered = true;
+          sState.currentCorrect = true;
+        }
+        showKO("💥 撃破！討伐完了！！", 5000);
+        setTimeout(renderStageResult, 900);
+      }
       return;
     }
     if(def.boost){
@@ -3609,6 +3631,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setStagePlay(true);
     const q = sState.qs[sState.i];
     if(!q){ renderStageResult(); return; }
+    sState.currentAnswered = false;
+    sState.currentCorrect = false;
     const st = sState.st, sb = sState.sb, pct = lvRate(sb);
     const foe = sState.foe || sb;
     const hp = Math.max(0, sState.maxHp - sState.dmg);
@@ -3631,6 +3655,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="card" id="qcard">' + questionBlock(q, sState.i, sState.qs.length) + '</div>' +
       itemBarHTML(); /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
     bindChoices(q, function(correct){
+      sState.currentAnswered = true;
+      sState.currentCorrect = !!correct;
       sState.answered = (sState.answered || 0) + 1;
       const boost = sState.boost || 0;
       if(!correct){ sState.boost = 0; sState.multi = 1; }
