@@ -12,6 +12,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="型替え手順">
+<script>
+  /* 画面が白く光らないよう、表示前にテーマを決める（保存設定 → OS設定） */
+  (function () {
+    try {
+      var saved = localStorage.getItem('katagae.theme');
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,6 +34,7 @@
     <h1 id="topTitle">型替え手順</h1>
     <p id="topSub" class="top-sub"></p>
   </div>
+  <button class="icon-btn" id="btnTheme" type="button" aria-label="ダークモードに切り替える" title="ライト／ダーク切替">🌙</button>
   <button class="icon-btn" id="btnMenu" type="button" aria-label="メニュー">⋯</button>
 </header>
 
@@ -44,12 +57,56 @@
 
   <div class="home-foot">
     <button class="btn primary wide" id="btnNew" type="button">新しい手順を作る</button>
+
+    <section class="builder" id="builder">
+      <div class="builder-head">
+        <h2>🔧 複合仕様ビルダー</h2>
+        <span class="builder-tag">組み合わせOK</span>
+      </div>
+      <p class="hint">型の仕様を選ぶと、安全順序を組み込んだ手順を自動で作ります（複数選択できます）。</p>
+      <div class="spec-row">
+        <label><input type="checkbox" id="spCore"><span>🔩 中子有り<small>スライドコアの配管・信号線・インターロック確認を追加</small></span></label>
+        <label><input type="checkbox" id="spValve"><span>🎯 バルブゲート<small>ピン作動とマニホールド昇温の確認を追加</small></span></label>
+        <label><input type="checkbox" id="spHot"><span>🔥 ホットランナー<small>固化を防ぐ温度手順・ヒーター/TC配線を追加</small></span></label>
+      </div>
+      <button class="btn ghost wide" id="btnBuild" type="button">この仕様で手順を作る</button>
+    </section>
+
+    <div class="data-note">
+      <b>⚠️ データはこのブラウザの中だけ</b>
+      履歴／サイトデータを削除すると手順も写真も消えます。編集したら「⋯」→「全手順を書き出す（JSON）」でバックアップし、版番号（Rev.）を更新してください。
+      <button type="button" id="btnDataNote">データ保存と版管理について</button>
+    </div>
+
     <p class="foot-note">ホーム画面に追加すると、電波がなくても開けます。</p>
   </div>
 </main>
 
 <!-- 編集モード -->
 <main id="screenEditor" class="screen" hidden>
+  <div class="meta-card">
+    <div class="meta-top">
+      <span class="rev-badge" id="mRev">Rev.1</span>
+      <span class="meta-sub" id="mUpdated"></span>
+    </div>
+    <div class="meta-grid">
+      <label class="fl">最終更新者
+        <input id="mUpdatedBy" class="inp" type="text" maxlength="30" placeholder="例：ひで">
+      </label>
+      <label class="fl">承認者
+        <input id="mApprover" class="inp" type="text" maxlength="30" placeholder="例：〇〇リーダー">
+      </label>
+    </div>
+    <div class="meta-note">
+      <label class="fl" for="mNote">今回の更新メモ（保存すると履歴に残ります）</label>
+      <input id="mNote" class="inp" type="text" maxlength="120" placeholder="例：水漏れ確認を昇温の前に移動">
+    </div>
+    <details class="meta-log">
+      <summary>変更履歴 <span id="mLogCount"></span></summary>
+      <div id="mLogList" class="log-list"></div>
+    </details>
+  </div>
+
   <div class="field">
     <label class="fl" for="mTitle">手順名</label>
     <input id="mTitle" class="inp big" type="text" maxlength="60" placeholder="例：〇〇型 型替え手順">
@@ -62,8 +119,8 @@
 
   <div class="field">
     <label class="fl warn-fl" for="mSafety">⚠️ 事前安全確認</label>
-    <textarea id="mSafety" class="inp" rows="3" maxlength="600" placeholder="元電源OFFとロック／残圧を抜く／クレーンと吊り具の点検"></textarea>
-    <p class="hint">ここに書いた内容は、ガイドの最初に表示されます。</p>
+    <textarea id="mSafety" class="inp" rows="3" maxlength="600" placeholder="保護具（ヘルメット・手袋・安全靴・保護メガネ）／周囲の安全／非常停止の位置"></textarea>
+    <p class="hint">ここは「作業開始前」の確認です。元電源OFF・ロックアウト（電源・モーター・ヒーター・油圧・エアの遮断）は、パージ後の金型着脱前のステップに書きます。</p>
   </div>
 
   <div class="section-head">
@@ -75,6 +132,11 @@
 
   <button class="btn ghost wide" id="btnAddStep" type="button">ステップを追加</button>
   <button class="btn quiet wide" id="btnBulk" type="button">雑なメモからステップを作る</button>
+
+  <div class="edit-actions">
+    <button class="btn primary wide" id="btnSaveBack" type="button">保存して戻る</button>
+    <button class="btn discard wide" id="btnCancelEdit" type="button">変更を破棄して戻る</button>
+  </div>
 
   <div class="save-note">このスマホに自動保存されます <span id="saveState" class="save-state"></span></div>
 </main>
@@ -170,14 +232,32 @@
   <div class="dialog help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
-      <li>「新しい手順を作る」で、型替えの手順を1つ作ります。</li>
-      <li>ステップごとに写真・見出し・説明・⚠️安全メモ・確認チェックを入れます。</li>
+      <li>「新しい手順を作る」か、下の「複合仕様ビルダー」で仕様を選んで手順を作ります。</li>
+      <li>ステップごとに写真・見出し・説明・⚠️安全メモ・確認チェックを入れます。「動力状態・危険表示」から電源／ヒーター／油圧／エアのON・OFFも書けます。</li>
       <li>写真をタップすると、赤丸・矢印・太線で印をつけられます。</li>
-      <li>「ガイド」で、新人さんが1ステップずつ大きく見ながら進められます。</li>
-      <li>右上の ⋯ から、写真込みのJSON書き出し／読み込みができます（別のスマホへ移すとき用）。</li>
+      <li>「ガイド」では、確認チェックを全部入れるまで「確認した →」は押せません（安全確認の必須化）。</li>
+      <li>右上の ⋯ から、チェックのリセット・ダークモード・JSON書き出し／読み込みができます。</li>
     </ol>
     <p class="help-privacy">🔒 入力した内容と写真は、この端末の中（写真はIndexedDB、文章はlocalStorage）にだけ保存されます。サーバーへの送信は一切ありません。</p>
     <div class="dialog-btns"><button class="btn primary" id="helpClose" type="button">閉じる</button></div>
+  </div>
+</div>
+
+<!-- データ保存と版管理 -->
+<div id="dataModal" class="modal center" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
+    <h2 id="dataTitle">⚠️ データ保存と版管理</h2>
+    <p class="data-text"><strong>データはブラウザの中に保存されます。</strong>履歴／サイトデータ削除、シークレットモードの終了、機種変更で消えます。</p>
+    <div class="data-box">
+      編集したら：
+      <ul>
+        <li>「⋯」→「全手順を書き出す（JSON）」でバックアップする</li>
+        <li>編集画面で版（Rev.）を更新し、更新メモ・最終更新者・承認者を残す</li>
+        <li>書き出したJSONは、別のスマホの「ファイルから読み込む」で復元できる</li>
+      </ul>
+    </div>
+    <p class="data-text">版番号は「保存して戻る」で内容に変更があったときに自動で1つ上がり、変更履歴に残ります。変更を破棄した場合は版は上がりません。</p>
+    <div class="dialog-btns"><button class="btn primary" id="dataClose" type="button">閉じる</button></div>
   </div>
 </div>
 
