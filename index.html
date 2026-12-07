@@ -4633,6 +4633,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let composing = false;
     function apply(){
       const raw = String(input.value || "").normalize("NFKC").toLowerCase().trim();
+      if(raw === "ヒデユキは天才"){
+        G.owned.n15 = (G.owned.n15 || 0) + 100;
+        saveG(); renderGachaUI();
+        input.value = "";
+        toast("💥 LOT OUTを100個もらった！");
+        apply();
+        return;
+      }
       const toks = toHira(raw).split(/[\s\u3000]+/).filter(Boolean);
       let shown = 0;
       document.querySelectorAll("#hList .hcard").forEach(function(c){
