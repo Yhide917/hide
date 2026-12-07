@@ -1775,7 +1775,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="fr-row"><span class="fr-k">90°</span><span class="fr-f">k=1.41 ／ m=0.71 → 1本T=0.71W</span></div>' +
       '<div class="fr-row"><span class="fr-k">120°</span><span class="fr-f">k=2.00 ／ m=1.00 → 1本T=1.00W</span></div>' +
       '<p class="fr-note"><b>張力係数k</b>は「荷重÷本数」に掛ける数、<b>1本あたりの倍率m</b>は「荷重」に掛ける数。同じものを基準違いで表しただけで、m=k÷本数。2本吊りなら k=1.15 のとき m=0.58。どちらか一方に決めて使えば混同しない。</p>' +
-      '<div class="fr-sec">公式（10）</div>' + rowsOf(FORMULAS) +
+      '<div class="fr-sec">公式（' + FORMULAS.length + '）</div>' + rowsOf(FORMULAS) +
       '<div class="fr-sec">重要数字・安全ルール（23）</div>' + rowsOf(nums) + rowsOf(rules) +
       '<p class="fr-note" style="margin-top:10px">📚 出典：クレーン等安全規則・クレーン構造規格（該当条文は各解説に記載）／2026年12月確認</p>' +
       '</div></details>';
