@@ -1457,6 +1457,17 @@ async function deleteManual(id) {
   }
 }
 
+async function addTemplates() {
+  const ok = await ask('見本テンプレート4件を写真つきで追加します。今ある手順は残ります。', { ok: '追加する' });
+  if (!ok) return;
+  const fresh = seedTemplates();
+  state.manuals.push(...fresh);
+  saveNow();
+  goHome();
+  toast('見本テンプレートを追加しました');
+  attachSampleImages();
+}
+
 async function deleteAll() {
   if (!state.manuals.length) return toast('手順がありません');
   const ok = await ask('すべての手順と写真をこの端末から削除します。元に戻せません。', { ok: 'すべて削除', danger: true });
@@ -1500,6 +1511,7 @@ function openMenu() {
   const help = () => { $('#helpModal').hidden = false; };
 
   if (state.screen === 'home') {
+    box.appendChild(sheetItem('見本テンプレートを追加', addTemplates));
     box.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
     box.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click()));
     box.appendChild(sheetItem('使い方', help));
