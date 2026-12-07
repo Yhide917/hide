@@ -184,12 +184,17 @@ button{font-family:inherit;cursor:pointer}
 <button class="bigbtn pink" id="pull1" type="button">1回 🎫1</button>
 <button class="bigbtn gold" id="pull10" type="button">10連 🎫10</button>
 </div>
-<p style="font-weight:900">いらないキャラは「倒す」と、お気に入りの経験値になります。</p>
+<p style="font-weight:900">いらないモンスターは「倒す」と、お気に入りの経験値になります。<br><span id="pityText"></span></p>
 </div>
 <div id="gachaResults"></div>
 </section>
 
 <section class="screen" id="screen-battle">
+<div class="panel" style="margin:0 0 9px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+<button class="bigbtn blue" id="prevStageBtn" type="button" style="padding:10px 16px">◀ 前</button>
+<b id="stageSelectText"></b>
+<button class="bigbtn blue" id="nextUnlockedBtn" type="button" style="padding:10px 16px">次 ▶</button>
+</div>
 <div class="arena" id="arena">
 <div class="stage-label" id="stageLabel">ステージ1</div>
 <div class="auto-label" id="autoLabel">AUTO OFF</div>
@@ -319,7 +324,7 @@ save = {tickets:30,gems:3000,rank:1,stage:1,favorite:34,owned:{34:1,44:1,45:1},x
 }
 save.tickets=Math.max(0,Number(save.tickets)||0); save.gems=Math.max(0,Number(save.gems)||0); save.rank=Math.max(1,Number(save.rank)||1); save.stage=Math.max(1,Number(save.stage)||1);
 if(!CHARS[save.favorite]||!save.owned[save.favorite]) save.favorite=34;
-save.xp=save.xp||{}; save.pity=Number(save.pity)||0; save.cleared=save.cleared||{};
+save.xp=save.xp||{}; save.pity=Number(save.pity)||0; save.cleared=save.cleared||{}; save.maxStage=Math.max(save.stage,Number(save.maxStage)||1);
 const todayKey=new Date().toDateString();
 if(save.missionDay!==todayKey){save.missionDay=todayKey;save.missions={gacha:0,battle:0,unique:0};save.missionClaimed=false;}
 let battle = null;
@@ -365,6 +370,7 @@ const c=char(save.favorite),st=stats(save.favorite);
 $("homeFavArt").innerHTML=charArt(c); $("homeFavName").textContent=c.name;
 $("homeFavMeta").textContent=`${c.rarity} ${c.type}属性 Lv.${st.lv} HP ${st.hp} 攻撃 ${st.atk} 必殺技「${c.skill}」`;
 renderMissions();
+$("pityText").textContent=`SSR以上確定まであと${Math.max(0,50-save.pity)}回`;
 }
 function go(name){
 if(name!=="battle") stopAuto();
@@ -596,6 +602,8 @@ function renderBattle(){
   const c=char(save.favorite),st=stats(save.favorite);
   const mult=typeMultiplier(c.type,battle.enemyType);
   $("stageLabel").textContent=`ステージ${save.stage}${save.stage%5===0?" BOSS":""}`;
+  $("stageSelectText").textContent=`ステージ ${save.stage} / 解放 ${save.maxStage}`;
+  $("prevStageBtn").disabled=save.stage<=1; $("nextUnlockedBtn").disabled=save.stage>=save.maxStage;
   $("enemyName").textContent=`${battle.enemyName} ${battle.enemyType}属性`;
   $("enemyArt").innerHTML=charArt(CHARS[[29,55,0,18,28,35,56,42,39,3][(save.stage-1)%10]]);
   $("enemyHp").style.width=Math.max(0,battle.enemyHp/battle.enemyMax*100)+"%";
@@ -771,7 +779,7 @@ function winBattle(mode="normal",prefix=""){
     save.xp[save.favorite]=(save.xp[save.favorite]||0)+70+save.stage*14;
     message=`勝利！${first?" 初クリアボーナス！":""} 🎫${rewardTickets}枚 💎${rewardGems}個を獲得！`;
   }
-  save.rank++;
+  save.rank++; save.maxStage=Math.max(save.maxStage,save.stage+1);
   persist(); renderResources(); fanfare(); confetti($("arena"));
   log((prefix?prefix+" ":"")+message);
   renderBattle();
@@ -829,7 +837,9 @@ $("uniqueBtn").addEventListener("click",()=>{
     setTimeout(enemyTurn,650);
   }
 });
-$("nextStageBtn").addEventListener("click",()=>{save.stage++;persist();startBattle();});
+$("nextStageBtn").addEventListener("click",()=>{save.stage++;save.maxStage=Math.max(save.maxStage,save.stage);persist();startBattle();});
+$("prevStageBtn").addEventListener("click",()=>{if(save.stage>1){save.stage--;persist();startBattle();}});
+$("nextUnlockedBtn").addEventListener("click",()=>{if(save.stage<save.maxStage){save.stage++;persist();startBattle();}else toast("まだ解放されていません");});
 $("retryBtn").addEventListener("click",startBattle);
 function stopAuto(){if(autoTimer){clearInterval(autoTimer);autoTimer=null;}}
 $("autoBtn").addEventListener("click",()=>{
@@ -848,6 +858,10 @@ $("autoBtn").addEventListener("click",()=>{
   renderBattle();
 });
 document.querySelector(".gacha-machine").style.backgroundImage=`linear-gradient(rgba(20,0,45,.08),rgba(20,0,45,.52)),url(${GACHA_BG})`;
+$("titleScreen").style.backgroundImage=`linear-gradient(rgba(20,0,45,.18),rgba(9,0,20,.72)),url(${GACHA_BG})`;
+$("titleScreen").style.backgroundSize="cover"; $("titleScreen").style.backgroundPosition="center";
+$("arena").style.backgroundImage=`linear-gradient(rgba(20,0,45,.28),rgba(69,26,3,.72)),url(${GACHA_BG})`;
+$("arena").style.backgroundSize="cover"; $("arena").style.backgroundPosition="center";
 $("titleChars").innerHTML=[4,5,44].map(id=>charArt(CHARS[id])).join("");
 renderResources();
 renderCollection();
