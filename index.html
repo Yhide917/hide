@@ -343,6 +343,7 @@ html.light .top h1{color:var(--brand)}
 .formula-ref .fr-sec{margin:14px 0 4px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;font-weight:900;color:var(--brand);letter-spacing:.02em}
 @media (max-width:365px){.formula-ref .fr-row{flex-direction:column;gap:2px}.formula-ref .fr-k{flex:none}}
 
+.skillmap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 12px}.skillmap h3{margin:0 0 7px;font-size:13px}.skillrow{display:grid;grid-template-columns:92px 1fr 74px;gap:8px;align-items:center;font-size:11.5px;font-weight:800;margin:5px 0}.skillbar{height:7px;background:var(--line);border-radius:999px;overflow:hidden}.skillbar i{display:block;height:100%;background:var(--brand2)}body.quizplay .skillmap{display:none!important}
 .hero{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hero .title-hint{margin-left:auto;font-size:10.5px;font-weight:900;color:var(--brand);border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--soft);white-space:nowrap}
 .title-modal{position:fixed;inset:0;background:rgba(10,14,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:150;padding:12px}
@@ -1933,6 +1934,7 @@ html.dark .v17boost{color:#fdba74;background:rgba(124,45,18,.35);border-color:#e
   </div>
 
   <section class="hero" id="hero"></section>
+  <section class="skillmap" id="skillMap" aria-label="技能マップ"></section>
   <div class="quickbar" id="quickBar">
     <button type="button" id="quickTerm">📚 用語</button>
     <button type="button" id="quickHelp">🆘 不良ヘルプ！</button>
@@ -2515,6 +2517,38 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     if(el) el.textContent = wrongCount() + "問";
   }
   function weakCount(){ return EXAM.filter(function(q){ return WEAK[q.id]; }).length; }
+  /* 技能マップ：分野ごとの回答記録（既存の点数とは別に、今後の回答から積み上げる） */
+  const SKILL_FIELDS = ["温度設定","不良対策","安全","条件調整","設備・金型・原料","クレーン"];
+  let SKILL = {};
+  try{ const sk = JSON.parse(localStorage.getItem("mq_skill_v1") || "null"); if(sk && typeof sk === "object") SKILL = sk; }catch(e){}
+  function saveSkill(){ try{ localStorage.setItem("mq_skill_v1", JSON.stringify(SKILL)); }catch(e){} }
+  function skillFieldsOf(q){
+    const out = [], text = plainNoRuby([q.q, q.why].join(" "));
+    function add(f){ if(out.indexOf(f) < 0) out.push(f); }
+    if(q.course === "exam") add("クレーン");
+    if(q.category === "gas" || /温度|乾燥|冷却|加熱/.test(text)) add("温度設定");
+    if(q.category === "defect" || q.category === "trouble") add("不良対策");
+    if(q.category === "adjust") add("条件調整");
+    if(q.category === "basic") add("設備・金型・原料");
+    if(/安全|ロックアウト|保護具|立入|非常停止|インターロック|資格|合図/.test(text)) add("安全");
+    if(!out.length) add(q.course === "exam" ? "クレーン" : "不良対策");
+    return out;
+  }
+  function skillMark(q, correct){
+    skillFieldsOf(q).forEach(function(f){
+      if(!SKILL[f]) SKILL[f] = {a:0, c:0};
+      SKILL[f].a += 1; if(correct) SKILL[f].c += 1;
+    });
+    saveSkill(); renderSkillMap();
+  }
+  function renderSkillMap(){
+    const el = document.getElementById("skillMap"); if(!el) return;
+    el.innerHTML = '<h3>🗺️ 技能マップ</h3>' + SKILL_FIELDS.map(function(f){
+      const r = SKILL[f] || {a:0, c:0}, rate = r.a ? Math.round(r.c / r.a * 100) : 0;
+      const label = !r.a ? "これから" : (r.a >= 5 && rate >= 80 ? "得意" : "練習中");
+      return '<div class="skillrow"><span>' + f + '</span><span class="skillbar"><i style="width:' + rate + '%"></i></span><span>' + label + (r.a ? ' ' + rate + '%（' + r.c + '/' + r.a + '）' : '') + '</span></div>';
+    }).join("");
+  }
   let examMode = "all";
   function examRate(o){ return o && o.a ? Math.round(o.c / o.a * 100) : 0; }
   function examModeBar(){
@@ -2953,6 +2987,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const beforeLv = levelInfo(S.xp).lv;
     /* v28: 間違えた問題は苦手リストへ（正解したら自動で外す） */
     wrongMark(q, correct);
+    skillMark(q, correct);
     if(!isExam){
       if(sid){ const r = S.stages[sid]; if(r){ r.a += 1; if(correct) r.c += 1; } }
     }else if(q.subject && ES[q.subject]){
@@ -3139,6 +3174,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return "🎁 ログインボーナスは1日1回";
   }
   function renderHero(){
+    renderSkillMap();
     const li = levelInfo(S.xp), got = earnedBadges(li.lv), tot = totalAnswered();
     let badges = "";
     BADGES.forEach(function(b){
@@ -3315,7 +3351,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return out;
   }
   /* v41: 今日の5問も、直前と同じ問題・同じテーマ・似た症状が続かないようにする */
+  let TODAY_PLAN = null;
+  try{ TODAY_PLAN = JSON.parse(localStorage.getItem("mq_today_plan_v1") || "null"); }catch(e){}
+  function saveTodayPlan(){ try{ localStorage.setItem("mq_today_plan_v1", JSON.stringify(TODAY_PLAN)); }catch(e){} }
+  function todayRetryIds(){ return (TODAY_PLAN && TODAY_PLAN.date === todayIdString() && Array.isArray(TODAY_PLAN.retryIds)) ? TODAY_PLAN.retryIds : []; }
   function todayIds(){
+    const d = todayIdString();
+    if(TODAY_PLAN && TODAY_PLAN.date === d && Array.isArray(TODAY_PLAN.ids) && TODAY_PLAN.ids.length){
+      const saved = TODAY_PLAN.ids.filter(function(id){ return !!byId[id]; });
+      if(saved.length) return saved;
+    }
     let ids = todayIdsRaw();
     const ls = lastShown();
     const lastQ = ls ? byId[ls.id] : null;
@@ -3325,10 +3370,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(!qNear(lastQ, byId[ids[k]])){ const t = ids[0]; ids[0] = ids[k]; ids[k] = t; break; }
       }
     }
-    if(typeof weakBoostActive==="function" && weakBoostActive() && !(S.today && S.today.date===todayIdString() && S.today.done) && !(S.todayP && S.todayP.date===todayIdString() && (+S.todayP.n||0)>0)){
-      const weak=wrongIds().filter(function(id){ return byId[id] && byId[id].course!=="exam" && ids.indexOf(id)<0; }).slice(0,2);
-      weak.forEach(function(id,idx){ if(ids.length) ids[ids.length-1-idx]=id; });
+    /* 苦手の再チャレンジ：前に間違えた問題を次回の5問に最大2問混ぜる（問題数は増やさない）。
+       今日すでに開始・完了している場合は、途中で問題が入れ替わらないよう混ぜない。 */
+    const alreadyToday = (S.today && S.today.date === d) || (S.todayP && S.todayP.date === d && (+S.todayP.n || 0) > 0);
+    const retryIds = [];
+    if(!alreadyToday){
+      const weak = wrongIds().filter(function(id){ return byId[id] && byId[id].course !== "exam" && ids.indexOf(id) < 0; }).slice(0, 2);
+      weak.forEach(function(id, idx){
+        if(ids.length > idx){ ids[ids.length - 1 - idx] = id; retryIds.push(id); }
+      });
     }
+    TODAY_PLAN = {date:d, ids:ids.slice(), retryIds:retryIds};
+    saveTodayPlan();
     return ids;
   }
   function startToday(){
@@ -3350,7 +3403,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       i = Math.min(todayDoneCount(), qs.length);
       sc = (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0;
     }
-    tState = {qs:qs, i:i, score:sc, answered:false, done:false, track:true, wrong:[]};
+    tState = {qs:qs, i:i, score:sc, answered:false, done:false, track:true, wrong:[], retryIds:todayRetryIds(), overcame:0};
     renderToday();
   }
   function renderToday(){
@@ -3364,9 +3417,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setQuizPlay(true);
     let dots = "";
     for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + (k < tState.i ? "done" : "") + '"></i>'; }
-    view.innerHTML = '<div class="dots">' + dots + '</div><div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>' + quizInterruptHTML("todayInterrupt");
+    view.innerHTML = '<div class="dots">' + dots + '</div>' + ((tState.retryIds && tState.retryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">🔁 苦手の再チャレンジ</p>' : '') + '<div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>' + quizInterruptHTML("todayInterrupt");
     bindQuizInterrupt("todayInterrupt", "今日の5問", function(){ setQuizPlay(false); hideNextBar(); startToday(); });
-    bindChoices(q, function(correct, picked){ tState.answered = true; if(correct) tState.score++; else { tState.wrong = tState.wrong || []; tState.wrongPicked = tState.wrongPicked || {}; tState.wrongPicked[q.id] = picked; if(tState.wrong.indexOf(q.id) < 0) tState.wrong.push(q.id); } record(q, correct, null, !!tState.reviewOnly, {noReward:!!tState.reviewOnly}); paintAnswer(q, correct); saveTodayProgress(); });
+    bindChoices(q, function(correct, picked){ const wasRetry = !!(tState.retryIds && tState.retryIds.indexOf(q.id) >= 0); tState.answered = true; if(correct && wasRetry){ tState.overcame = (tState.overcame || 0) + 1; setTimeout(function(){ toast("🎉 苦手克服！"); }, 350); } if(correct) tState.score++; else { tState.wrong = tState.wrong || []; tState.wrongPicked = tState.wrongPicked || {}; tState.wrongPicked[q.id] = picked; if(tState.wrong.indexOf(q.id) < 0) tState.wrong.push(q.id); } record(q, correct, null, !!tState.reviewOnly, {noReward:!!tState.reviewOnly}); paintAnswer(q, correct); saveTodayProgress(); });
     scrollQuizTop();
   }
 
@@ -3580,6 +3633,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
        '<p class="res-title">' + (tState.reviewOnly ? '🔁 今日の5問・再挑戦の結果' : '🎉 今日の5問はここまで！') + '</p>' +
       '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題は苦手復習に入れたよ") + '</p>' +
+      ((tState.overcame) ? '<p class="res-sub" style="font-weight:900">🎉 苦手克服 ' + tState.overcame + '問</p>' : '') +
       (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? S.today.score + ' / ' + n : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
       ((tState.wrong && tState.wrong.length) ? '<div class="mock-wrong" style="text-align:left"><h4>間違えた問題（' + tState.wrong.length + '問）</h4>' + tState.wrong.map(function(id){ const q=byId[id]; return q ? '<div class="mw"><div class="qq">' + escHTML(plainNoRuby(q.q).replace(/\n/g," ").slice(0,90)) + '</div><button type="button" class="today-wrong-review" data-qid="' + escHTML(q.id) + '" data-picked="' + escHTML(tState.wrongPicked && tState.wrongPicked[q.id] != null ? tState.wrongPicked[q.id] : "") + '">📖 解説を見る</button></div>' : ''; }).join("") + '</div>' : '') +
       (gachaOn ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
@@ -4406,6 +4460,35 @@ st="near";
     check();
     setTimeout(function(){ if(!document.contains(input)) return; try{ input.focus({preventScroll:true}); }catch(e){ input.focus(); } },900);
   }
+  /* ハズレ選択肢の理由：既存解説と強く一致し、安全に言える場合だけ出す。断定できない問題では出さない。 */
+  function wrongChoiceReasonsHTML(q){
+    if(!q || !q.c) return "";
+    const sentences = plainNoRuby([q.ng, q.demerit, q.why, q.field].join("。"))
+      .split("。").map(function(x){ return x.trim(); }).filter(function(x){ return x.length >= 12; });
+    const rows = [];
+    q.c.forEach(function(choice, idx){
+      if(idx === q.a) return;
+      const ct = plainNoRuby(choice).replace(/[\s、。・「」『』（）()]/g, "");
+      if(ct.length < 6) return;
+      const grams = {};
+      for(let i = 0; i + 1 < ct.length; i++) grams[ct.slice(i, i + 2)] = 1;
+      let best = "", bestScore = 0;
+      sentences.forEach(function(sent){
+        const st = sent.replace(/[\s、。・「」『』（）()]/g, "");
+        let score = 0;
+        Object.keys(grams).forEach(function(g){ if(st.indexOf(g) >= 0) score++; });
+        if(score > bestScore){ bestScore = score; best = sent; }
+      });
+      const explicit = /絶対|必ず|だけ|不要|しなくてよい|そのまま|手で|無効|外して|入って|禁止/.test(ct);
+      const caution = /NG|危|禁止|ならない|できない|つながる|増える|下がる|不足|過大|逆|合わない|ではない|見落と|劣化|不良|事故|損傷|腐食|焼け|バリ|ショート|ヒケ/.test(best);
+      if(best && caution && (bestScore >= 10 || (explicit && bestScore >= 6))){
+        const reason = best.length > 130 ? best.slice(0, 130) + "…" : best;
+        rows.push('<li><b>' + escHTML(plainNoRuby(choice)) + '</b>：' + escHTML(reason) + '。</li>');
+      }
+    });
+    if(!rows.length) return "";
+    return '<details class="sec"><summary>🧭 ハズレ選択肢の理由（安全に言えるものだけ）</summary><ul>' + rows.join("") + '</ul></details>';
+  }
   function paintAnswer(q, correct){
     if(correct) sfxHit(); else sfxWrong();
     const card = document.getElementById("qcard");
@@ -4432,6 +4515,7 @@ st="near";
       '<div class="sec"><h4>📘 仕組み</h4><p>' + nl2br(sp.rest) + '</p></div>' +
       '<details class="sec field"><summary>' + fieldLabel + '</summary><p>' + nl2br(q.field) + '</p></details>' +
       '<details class="sec ng2"><summary>' + ngLabel + '</summary><p>' + nl2br(q.ng) + '</p></details>' +
+      wrongChoiceReasonsHTML(q) +
       (hasAdjustNumbers(q) ? '<p class="num-note">' + numNote + '</p>' : '') +
       examSourceHTML(q) +
       '<div class="exp-end-pad" style="height:6px"></div>';
@@ -4682,7 +4766,7 @@ st="near";
     ES = blankExamStats();
     WEAK = {}; FOES = {}; G = {tickets:0, owned:{}, pulls:0, starter:1};
     PL = {last: Date.now(), base: Date.now(), lv: 0};
-    WRONG = {}; rState = null;
+    WRONG = {}; SKILL = {}; TODAY_PLAN = null; rState = null;
     sState = null; tState = null; eState = null;
     renderWrongCount();
   }
@@ -5712,7 +5796,7 @@ st="near";
         '<p><b>正解：</b>' + nl2br(q.c[q.a] || "") + '</p>' +
         '<p><b>📘 仕組み</b><br>' + nl2br(splitSafetyText(q.why).rest || q.why) + '</p>' +
         '<p><b>🔧 現場での条件・設定調整</b><br>' + nl2br(q.field) + '</p>' +
-        '<p><b>🚫 NG例</b><br>' + nl2br(q.ng) + '</p></div>';
+        '<p><b>🚫 NG例</b><br>' + nl2br(q.ng) + '</p>' + wrongChoiceReasonsHTML(q) + '</div>';
     });
     return html + '</details>';
   }
