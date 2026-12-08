@@ -2000,7 +2000,7 @@ html.light .koOverlay.bad{background:rgba(70,18,18,.45)}
 .koOverlay .koCard span{position:static;top:auto;font-size:inherit;animation:none}
 body.fs-l .koMain{font-size:21px}
 body.fs-l .koCard .koFoeLine{font-size:15px}
-.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid #16a34a;border-radius:6px;background:#dcfce7;color:#166534;text-align:center;font-weight:900}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:grid;grid-template-columns:2em 1fr;align-items:center;gap:8px}.abs-cloze-row b{text-align:center}.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid rgba(22,163,74,.22);border-color:#16a34a}.abs-cloze-input.ok{border-color:#16a34a;background:#dcfce7;color:#14532d}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
+.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:block}.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
 </style>
 </head>
 <body>
@@ -4449,16 +4449,22 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!absOn) return "";
     const ans=absAnswerText(q);
     const blanks=absClozeParts(ans);
+    const tones=[
+      {name:"緑",tone:"#16a34a",bg:"#dcfce7",ink:"#166534",line:"#86efac"},
+      {name:"青",tone:"#2563eb",bg:"#dbeafe",ink:"#1e40af",line:"#93c5fd"},
+      {name:"紫",tone:"#7c3aed",bg:"#ede9fe",ink:"#5b21b6",line:"#c4b5fd"}
+    ];
+    function toneStyle(i){ const t=tones[i%tones.length]; return "--abs-tone:"+t.tone+";--abs-tone-bg:"+t.bg+";--abs-tone-ink:"+t.ink+";--abs-tone-line:"+t.line; }
     let cloze="", pos=0;
     blanks.forEach(function(b,i){
       cloze+=absAnnotateFurigana(ans.slice(pos,b.start));
-      cloze+='<span class="abs-cloze-blank" aria-label="空欄'+(i+1)+'">＿＿'+(i+1)+'</span>';
+      cloze+='<span class="abs-cloze-blank" style="'+toneStyle(i)+'" aria-label="'+tones[i%tones.length].name+'の空欄">＿＿</span>';
       pos=b.end;
     });
     cloze+=absAnnotateFurigana(ans.slice(pos));
     const isReview=!!(typeof TODAY_PLAN!=="undefined" && TODAY_PLAN && TODAY_PLAN.date===todayIdString() && Array.isArray(TODAY_PLAN.absRetryIds) && TODAY_PLAN.absRetryIds.indexOf(q.id)>=0);
     const inputs=blanks.map(function(b,i){
-      return '<label class="abs-cloze-row"><b>'+(i+1)+'</b><input class="abs-cloze-input" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="空欄'+(i+1)+'の要点を入力"></label>';
+      return '<label class="abs-cloze-row"><input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力"></label>';
     }).join("");
     return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox" data-qid="'+escHTML(q.id||"")+'" data-course="'+escHTML(q.course||"")+'" data-abs-review="'+(isReview?"1":"0")+'">' +
       absFoeSayHTML() +
@@ -4496,14 +4502,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!absOn) return;
     const box=document.getElementById("absBox"), status=document.getElementById("absStatus"), next=document.getElementById("absNext");
     const inputs=box ? Array.from(box.querySelectorAll(".abs-cloze-input")) : [];
+    const blankEls=box ? Array.from(box.querySelectorAll(".abs-cloze-blank")) : [];
     if(!box || !inputs.length){ absPending=false; return; }
     try{ box.scrollTop=0; }catch(e){}
-    const states=inputs.map(function(input){
+    const states=inputs.map(function(input,i){
       try{ input.setAttribute("name",absFieldName()); input.setAttribute("autocomplete","off"); }catch(e){}
       const answer=input.dataset.answer||"";
       const targets={};
       absAnswerVariants(answer).forEach(function(v){ targets[absNormalize(v)]=true; });
-      return {input:input,answer:answer,targets:targets,atoms:absTargetAtoms(answer),done:false};
+      return {input:input,blank:blankEls[i]||null,answer:answer,targets:targets,atoms:absTargetAtoms(answer),done:false};
     });
     function positionAbsBox(){
       const input=document.activeElement;
@@ -4518,12 +4525,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     function check(){
       let done=0; const wrong=[];
-      states.forEach(function(st,i){
+      states.forEach(function(st){
         const normalized=absNormalize(st.input.value);
         const ok=!!st.targets[normalized] || absMatchAtoms(st.atoms,normalized);
-        if(ok && !st.done){ st.done=true; st.input.readOnly=true; st.input.classList.add("ok"); }
+        const isWrong=!st.done && !!normalized && normalized.length>=Math.max(1,absNormalize(st.answer).length);
+        if(ok && !st.done){
+          st.done=true; st.input.readOnly=true; st.input.classList.add("ok");
+          if(st.blank){ st.blank.textContent=st.answer; st.blank.classList.add("ok"); st.blank.classList.remove("active"); }
+        }
+        st.input.classList.toggle("warn",isWrong);
+        if(st.blank) st.blank.classList.toggle("warn",isWrong);
         if(st.done) done++;
-        else if(normalized && normalized.length>=Math.max(1,absNormalize(st.answer).length)) wrong.push(i+1);
+        else if(isWrong) wrong.push(st);
       });
       const all=done===states.length;
       absPending=!all;
@@ -4535,7 +4548,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(nb){ nb.disabled=!all; nb.setAttribute("aria-disabled",all?"false":"true"); }
       if(status){
         status.textContent=all ? "できました。「"+((typeof nextLabel==="function")?nextLabel():"次へ")+"」を押してね。" :
-          (wrong.length ? wrong.join("・")+"番の空欄だけ見直してください。合った空欄は固定されています。" : "あと"+(states.length-done)+"か所です。合った空欄は固定されます。");
+          (wrong.length ? "違う空欄だけ見直してください。合った空欄は固定されています。" : "空欄を入力してください。合った空欄は固定されます。");
         status.dataset.state=all?"ok":(wrong.length?"near":"typing");
         status.classList.toggle("ok",all);
         status.classList.toggle("warn",!!wrong.length);
@@ -4547,10 +4560,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }
       return all;
     }
-    inputs.forEach(function(input){
+    states.forEach(function(st){
+      const input=st.input;
       input.addEventListener("input",check);
-      input.addEventListener("focus",function(){ document.body.classList.add("abs-typing"); setTimeout(positionAbsBox,120); setTimeout(positionAbsBox,380); });
-      input.addEventListener("blur",function(){ setTimeout(function(){ if(inputs.indexOf(document.activeElement)<0) document.body.classList.remove("abs-typing"); },80); });
+      input.addEventListener("focus",function(){
+        document.body.classList.add("abs-typing");
+        states.forEach(function(x){ if(x.blank) x.blank.classList.toggle("active",x===st && !x.done); });
+        setTimeout(positionAbsBox,120); setTimeout(positionAbsBox,380);
+      });
+      input.addEventListener("blur",function(){ setTimeout(function(){ if(inputs.indexOf(document.activeElement)<0){ document.body.classList.remove("abs-typing"); states.forEach(function(x){ if(x.blank) x.blank.classList.remove("active"); }); } },80); });
+      if(st.blank) st.blank.addEventListener("click",function(){ if(!st.done) input.focus(); });
       input.addEventListener("keydown",function(e){
         if(e.key!=="Enter" || e.isComposing) return;
         e.preventDefault();
