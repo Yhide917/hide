@@ -1495,7 +1495,8 @@ html.dark #fbOpen{--mb-ink:#5eead4;--mb-line:#14b8a6;--mb-bg1:#0d2624;--mb-bg2:#
 .abs-toggle{border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900;white-space:nowrap;line-height:1.4}
 .abs-toggle.on{background:#dcfce7;border-color:#16a34a;color:#166534}
 html.dark .abs-toggle.on{background:#123524;border-color:#22c55e;color:#86efac}
-.abs-box{position:sticky;top:8px;z-index:6;margin:12px 0;padding:14px;border:1.5px solid #16a34a;border-radius:14px;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.12);max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior:contain;scroll-margin-top:8px;scroll-margin-bottom:124px}
+.abs-box{position:fixed;top:calc(84px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(612px,calc(100vw - 24px));z-index:65;margin:0;padding:14px 14px 24px;border:1.5px solid #16a34a;border-radius:14px;background:var(--card);box-shadow:0 18px 48px rgba(0,0,0,.28);max-height:calc(100dvh - 188px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+body:has(#absBox){overflow:hidden;overscroll-behavior:none}
 .abs-box h4{margin:0 0 6px;font-size:14px}
 .abs-verdict{display:flex;align-items:center;gap:10px;margin:-2px 0 12px;padding:14px 16px;border-radius:14px;font-size:26px;font-weight:900;line-height:1.25;letter-spacing:.02em}
 .abs-verdict.ok{background:#dcfce7;border:2px solid #16a34a;color:#14532d}
@@ -1505,28 +1506,28 @@ html.dark .abs-verdict.ng{background:#3b1111;border-color:#ef4444;color:#fecaca}
 .verdict.abs-big{font-size:22px;line-height:1.45;margin-bottom:12px}
 .abs-guide{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700}
 .abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
-.abs-question{font-size:17px;font-weight:800;line-height:1.75;margin:0 0 10px;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere;word-break:break-word;max-height:26dvh;overflow-y:auto}
+.abs-question{font-size:17px;font-weight:800;line-height:1.75;margin:0 0 10px;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
 body:not(.nofuri) .abs-question{line-height:2.05;padding-top:14px}
 .abs-question .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
-.abs-answer{font-size:18px;font-weight:900;line-height:1.65;margin:0;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;max-height:30dvh;overflow-y:auto}
+.abs-answer{font-size:18px;font-weight:900;line-height:1.65;margin:0;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word}
 .abs-box.ng .abs-answer-label{font-size:18px;color:#166534}
-.abs-box.ng .abs-answer{font-size:30px;line-height:1.65;padding:16px 17px;background:#f0fdf4;border:2px solid #16a34a;color:#14532d;max-height:38dvh}
+.abs-box.ng .abs-answer{font-size:30px;line-height:1.65;padding:16px 17px;background:#f0fdf4;border:2px solid #16a34a;color:#14532d}
 html.dark .abs-box.ng .abs-answer-label{color:#86efac}
 html.dark .abs-box.ng .abs-answer{background:#123524;border-color:#22c55e;color:#dcfce7}
 body:not(.nofuri) .abs-answer{line-height:2.05;padding-top:14px}
 body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
 .abs-answer .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
-.abs-input{display:block;width:100%;box-sizing:border-box;min-height:96px;max-height:38dvh;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:19px;line-height:1.65;resize:vertical;overflow-y:auto}
+.abs-input{display:block;width:100%;box-sizing:border-box;min-height:96px;max-height:38dvh;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:19px;line-height:1.65;resize:vertical;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .abs-input:focus{outline:3px solid rgba(22,163,74,.22);border-color:#16a34a}
 .abs-status{font-size:13px;font-weight:900;color:var(--muted);margin-top:8px;line-height:1.5}
 .abs-next{width:100%;min-height:60px;margin-top:12px;position:sticky;bottom:0;font-size:18px;font-weight:900;border-radius:14px}
 .abs-next:disabled,.nextbar .btn:disabled{background:#9ca3af!important;color:#f3f4f6!important;border-color:#9ca3af!important;box-shadow:none!important;opacity:1;cursor:not-allowed;filter:grayscale(1)}
 .abs-status.ok{color:var(--ok)}
 @media (max-width:600px){
-  .abs-box{top:6px;padding:12px;max-height:calc(100dvh - 96px)}
-  .abs-answer{font-size:17px;max-height:26dvh}
+  .abs-box{top:calc(84px + env(safe-area-inset-top));padding:12px 12px 22px;max-height:calc(100dvh - 188px)}
+  .abs-answer{font-size:17px}
   .abs-box.ng .abs-answer-label{font-size:17px}
-  .abs-box.ng .abs-answer{font-size:27px;max-height:36dvh}
+  .abs-box.ng .abs-answer{font-size:27px}
   .abs-input{font-size:18px;min-height:92px;max-height:34dvh}
 }
 .mode-intro-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:260;padding:12px}
@@ -3774,6 +3775,38 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     return out;
   }
+  function absAnnotateFurigana(text){
+    const extra={"継続":"けいぞく","中止":"ちゅうし","予想":"よそう","危険":"きけん","平均":"へいきん","風速":"ふうそく","瞬間":"しゅんかん","逸走":"いっそう","防止":"ぼうし","装置":"そうち","作動":"さどう","固定":"こてい","電源":"でんげん","降ろ":"おろ","切る":"きる"};
+    const map=absBuildReadingMap();
+    const chars=Array.from(String(text==null?"":text));
+    let out="";
+    for(let i=0;i<chars.length;){
+      const rest=chars.slice(i).join("");
+      let base=(map.byFirst[chars[i]] || []).find(function(candidate){ return rest.startsWith(candidate); }) || "";
+      if(!base){
+        Object.keys(extra).sort(function(a,b){ return b.length-a.length; }).forEach(function(candidate){
+          if(!base && rest.startsWith(candidate)) base=candidate;
+        });
+      }
+      if(base){
+        const reading=extra[base] || (map.map[base] || [])[0] || "";
+        out+=reading ? "<ruby>"+escHTML(base)+"<rt>"+escHTML(reading)+"</rt></ruby>" : escHTML(base);
+        i+=Array.from(base).length;
+      }else{
+        out+=escHTML(chars[i]);
+        i++;
+      }
+    }
+    return out;
+  }
+  function absAnswerHTML(q){
+    const html=String(q && q.c ? q.c[q.a] : "");
+    return html.split(/(<ruby>[\s\S]*?<\/ruby>|<[^>]+>)/gi).map(function(part){
+      if(!part) return "";
+      if(/^</.test(part)) return part;
+      return absAnnotateFurigana(absDecodeEntities(part));
+    }).join("").replace(/\n/g,"<br>");
+  }
   function absTargetAtoms(html){
     const atoms=[];
     let depth=0;
@@ -3867,7 +3900,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<p class="abs-question">' + questionHTML(q) + '</p>' +
       '<p class="abs-guide">正解と同じ文章を入力してください。読みがな、カタカナ／ひらがな、送りがな、英語のカタカナ読みなどの表記ゆれでも大丈夫です。記号・空白・句読点・括弧は無視します。（）の中は省略しても大丈夫です。</p>' +
       '<span class="abs-label abs-answer-label">正解</span>' +
-      '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '" data-answer-html="' + escHTML(q && q.c ? q.c[q.a] : "") + '">' + nl2br(q && q.c ? q.c[q.a] : "") + '</p>' +
+      '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '" data-answer-html="' + escHTML(q && q.c ? q.c[q.a] : "") + '">' + absAnswerHTML(q) + '</p>' +
       '<label class="abs-label" for="absInput">入力欄</label>' +
       '<textarea class="abs-input" id="absInput" rows="' + rows + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに正解を入力"></textarea>' +
       '<div class="abs-status" id="absStatus">入力できたら次へ進めます。</div>' +
