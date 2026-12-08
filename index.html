@@ -5822,16 +5822,25 @@ st="near";
 
   function stageReviewHTML(){
     if(!sState || !sState.qs) return "";
-    let html = '<details class="sec" open style="text-align:left"><summary>📘 5問の正解・解説（全員見られる）</summary>';
+    let html = '<details class="sec" open style="text-align:left"><summary>📘 5問の正解・解説</summary>';
     sState.qs.forEach(function(q, idx){
       const picked = sState.picks ? sState.picks[idx] : undefined;
-      html += '<div class="sec" style="margin-top:10px"><h4>第' + (idx + 1) + '問</h4>' +
+      const answered = picked !== undefined && picked !== null;
+      const mark = answered ? (picked === q.a ? '○' : '×') : '－';
+      const qShort = plainNoRuby(q.q || "");
+      const sp = splitSafetyText(q.why);
+      html += '<details class="sec" style="margin-top:10px"><summary>第' + (idx + 1) + '問 ' + mark + ' ' +
+        escHTML(qShort.length > 42 ? qShort.slice(0, 42) + '…' : qShort) + '</summary>' +
         '<p>' + nl2br(q.q) + '</p>' +
-        (picked !== undefined && picked !== null ? '<p><b>あなたの回答：</b>' + nl2br(q.c[picked] || "") + (picked === q.a ? '（正解）' : '（不正解）') + '</p>' : '') +
+        (answered && picked !== q.a ? '<p><b>あなたの回答：</b>' + nl2br(q.c[picked] || "") + '（不正解）</p>' : '') +
         '<p><b>正解：</b>' + nl2br(q.c[q.a] || "") + '</p>' +
-        '<p><b>📘 仕組み</b><br>' + nl2br(splitSafetyText(q.why).rest || q.why) + '</p>' +
+        '<p><b>解説：</b>' + escHTML(comboCardText(q)) + '</p>' +
+        '<details class="sec"><summary>詳しく見る</summary>' +
+        (sp.safe ? '<p><b>⚠️ 安全手順</b><br>' + nl2br(sp.safe) + '</p>' : '') +
+        '<p><b>📘 仕組み</b><br>' + nl2br(sp.rest || q.why) + '</p>' +
         '<p><b>🔧 現場での条件・設定調整</b><br>' + nl2br(q.field) + '</p>' +
-        '<p><b>🚫 NG例</b><br>' + nl2br(q.ng) + '</p>' + wrongChoiceReasonsHTML(q) + '</div>';
+        '<p><b>🚫 NG例</b><br>' + nl2br(q.ng) + '</p>' + wrongChoiceReasonsHTML(q) +
+        '</details></details>';
     });
     return html + '</details>';
   }
