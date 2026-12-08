@@ -1695,6 +1695,59 @@ body.quizplay .wrap{padding-top:8px}
 #btn-test:disabled,#btn-push-off:disabled{opacity:.45;cursor:not-allowed}
 .exp details.sec>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:900}
 
+/* ===== 結果画面：📘 5問の正解・解説（問題文の重複をなくし、正解・解説を色分けカードに） ===== */
+.rev5{padding:12px 12px 8px}
+.rev5>summary{font-size:15px;font-weight:900;letter-spacing:.02em;padding:0 2px 4px}
+.rev-q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;margin-top:10px;overflow:hidden}
+.rev-q>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:start;padding:12px;min-height:48px;cursor:pointer;list-style:none}
+.rev-q>summary::-webkit-details-marker{display:none}
+.rev-q[open]{border-color:var(--brand)}
+.rev-q[open]>summary{background:var(--choice);border-bottom:1px solid var(--line)}
+.rq-h{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding-top:2px}
+.rq-no{font-size:12.5px;font-weight:900;color:var(--muted);letter-spacing:.03em}
+.rq-mark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;font-size:12.5px;font-weight:900;line-height:1}
+.rq-mark.ok{background:var(--okbg);color:var(--ok);border:1.5px solid var(--ok)}
+.rq-mark.ng{background:var(--ngbg);color:var(--ng);border:1.5px solid var(--ng)}
+.rq-mark.na{background:var(--secbg);color:var(--muted);border:1.5px solid var(--line)}
+.rq-t{font-size:14px;font-weight:900;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
+.rev-q[open] .rq-t{font-size:14.5px}
+.rq-caret{font-size:11px;line-height:2.1;color:var(--muted);font-weight:900}
+.rq-caret::before{content:"▶"}
+.rev-q[open] .rq-caret::before{content:"▼"}
+.rq-body{padding:10px 12px 12px}
+.rv-card{margin-top:8px;padding:10px 12px;border-radius:12px;border-left:6px solid var(--line);background:var(--secbg)}
+.rq-body>.rv-card:first-child{margin-top:0}
+.rv-card.rv-ok{border-left-color:var(--ok);background:var(--okbg)}
+.rv-card.rv-why{border-left-color:#1d4ed8;background:#e6effb}
+html.dark .rv-card.rv-why{border-left-color:var(--brand);background:var(--soft)}
+.rv-card.rv-mine{border-left-color:var(--ng);background:var(--ngbg)}
+.rv-label{font-size:11.5px;font-weight:900;letter-spacing:.05em;color:var(--muted);margin-bottom:4px;line-height:1.5}
+.rv-ok .rv-label{color:var(--ok)}
+.rv-why .rv-label{color:#1d4ed8}
+html.dark .rv-why .rv-label{color:var(--brand)}
+.rv-mine .rv-label{color:var(--ng)}
+.rv-text{font-size:14.5px;line-height:1.8;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.rev-more{margin-top:10px}
+.rev-more>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:12px;border:1.5px solid var(--brand);border-radius:12px;background:var(--card);color:var(--brand);font-size:14px;font-weight:900;letter-spacing:.02em;cursor:pointer;list-style:none}
+.rev-more>summary::-webkit-details-marker{display:none}
+.rev-more>summary:active{transform:scale(.99)}
+.rev-more[open]>summary{background:var(--soft)}
+.rm-close{display:none}
+.rev-more[open] .rm-open{display:none}
+.rev-more[open] .rm-close{display:inline}
+.rm-body{margin-top:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--secbg)}
+.rv-sub{margin-top:10px;padding:0 2px}
+.rv-sub .rv-text{font-size:14px;font-weight:600}
+.rv-sub.rv-safe{padding:10px 12px;border:1.5px solid var(--ng);border-left-width:6px;border-radius:12px;background:var(--ngbg)}
+.rv-sub.rv-safe .rv-label{color:var(--ng)}
+.rm-body>details.sec{margin-top:10px}
+.rm-body>details.sec>ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.75}
+body.fs-l .rq-t,body.fs-l .rev-q[open] .rq-t{font-size:16.5px}
+body.fs-l .rv-text{font-size:16.5px}
+body.fs-l .rv-label{font-size:13px}
+body.fs-s .rq-t,body.fs-s .rev-q[open] .rq-t{font-size:13px}
+body.fs-s .rv-text{font-size:13.5px}
+
 /* stress fixes: readable, no hidden controls, clear state */
 html{scroll-padding-top:84px} body.has-nextbar .wrap{padding-bottom:150px}
 .abs-box{scroll-margin-top:84px;scroll-margin-bottom:150px;padding-bottom:18px}.abs-input{scroll-margin-bottom:150px}.abs-next{display:none!important}
@@ -1922,6 +1975,31 @@ html.dark .v17boost{color:#fdba74;background:rgba(124,45,18,.35);border-color:#e
 .v17titleSep{margin:14px 0 6px;font-size:12px;font-weight:900;color:var(--brand);border-top:1px dashed var(--line);padding-top:10px}
 .gFoeComment{margin:7px 0 0;display:flex;gap:6px;align-items:flex-start;background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:11.5px;font-weight:900;color:var(--ink);text-align:left;line-height:1.55}
 .gFoeComment .gc-em{font-size:16px;line-height:1.1;flex:0 0 auto}
+
+/* ===== 撃破・敗北オーバーレイ：後ろが透けない不透明カード＋ボタンで閉じる ===== */
+.koOverlay{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;pointer-events:auto;cursor:default;background:rgba(6,9,14,.66);animation:koFadeIn .18s ease-out}
+html.light .koOverlay{background:rgba(20,28,38,.52)}
+.koOverlay.bad{background:rgba(26,6,6,.72)}
+html.light .koOverlay.bad{background:rgba(70,18,18,.45)}
+.koOverlay::before{display:none}
+.koCard{position:relative;z-index:3;width:100%;max-width:358px;max-height:84vh;overflow-y:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:16px 15px 14px;text-align:center;box-shadow:0 24px 54px -18px rgba(0,0,0,.72);animation:koPop .3s cubic-bezier(.2,1.25,.5,1)}
+@keyframes koPop{0%{transform:scale(.86);opacity:0}100%{transform:scale(1);opacity:1}}
+.koCard .koBanner{margin:0 0 12px}
+.koRow{display:flex;align-items:center;justify-content:center;gap:10px;text-align:left}
+.koCard .koEmoji{flex:0 0 auto;font-size:38px;line-height:1;animation:koEmojiPulse .9s ease-out 1}
+@keyframes koEmojiPulse{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.koMain{flex:1 1 auto;min-width:0;font-size:19px;font-weight:900;line-height:1.55;color:var(--ng);letter-spacing:.01em;overflow-wrap:anywhere}
+.koExtra{margin-top:2px;text-align:left}
+.koCard .koFoeLine,html.dark .koCard .koFoeLine{display:block;max-width:none;margin:8px 0 0;padding:9px 12px;font-size:13.5px;font-weight:900;line-height:1.6;color:var(--ng);background:var(--ngbg);border:1px solid var(--ng);border-radius:12px;text-shadow:none;white-space:normal;overflow-wrap:anywhere}
+.koCard .kfl-t{display:block;font-size:11px;font-weight:900;letter-spacing:.04em;opacity:.85;margin-bottom:2px}
+.ko-lines .kfl-row + .kfl-row{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(128,128,128,.38)}
+.koFoeLine .koDogeza{display:block;margin-top:8px;padding-top:6px;border-top:1px dashed rgba(128,128,128,.38);font-size:11.5px;font-weight:800;line-height:1.5;text-align:center;opacity:.92}
+.koBtn{display:block;width:100%;min-height:54px;margin-top:14px;border:none;border-radius:15px;background:var(--brand);color:var(--on-brand);font-family:inherit;font-size:16px;font-weight:900;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.koBtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.koOverlay > span{position:absolute;top:-30px;font-size:22px;z-index:1;animation:confetti 1.05s ease-in forwards}
+.koOverlay .koCard span{position:static;top:auto;font-size:inherit;animation:none}
+body.fs-l .koMain{font-size:21px}
+body.fs-l .koCard .koFoeLine{font-size:15px}
 </style>
 </head>
 <body>
@@ -5037,7 +5115,7 @@ st="near";
     document.body.appendChild(o);
   }
 
-  function showKO(text, ms, bad, onClose){
+  function showKO(text, ms, bad, onClose, extra){
     if(bad) sfxDefeat(); else sfxKO();
     const o = document.createElement("div");
     o.className = "koOverlay" + (bad ? " bad" : "");
@@ -5049,15 +5127,27 @@ st="near";
       }
     }
     const v17fe = (!bad && sState) ? (((sState.foe || sState.sb) || {}).e || "") : "";
-    o.innerHTML = (bad ? '' : '<div class="koBanner">💥 完全撃破！不良を現場から排除！</div>') +
-      (v17fe ? '<div class="v17koFoe">' + v17fe + '</div>' : '') +
-      '<div class="koText">' + text + '</div>' + conf + '<div class="koTap">タップで閉じる</div>';
+    /* 時間指定がなければボタンを押すまで閉じない（読み終えるまで消えない） */
+    const manual = !(ms > 0);
+    o.innerHTML =
+      '<div class="koCard' + (bad ? " bad" : "") + '" role="dialog" aria-modal="true">' +
+        (bad ? '' : '<div class="koBanner">💥 完全撃破！不良を現場から排除！</div>') +
+        '<div class="koRow">' +
+          (v17fe ? '<div class="koEmoji">' + v17fe + '</div>' : '') +
+          '<div class="koMain">' + text + '</div>' +
+        '</div>' +
+        (extra ? '<div class="koExtra">' + extra + '</div>' : '') +
+        '<button type="button" class="koBtn">' + (manual ? (bad ? "💀 結果を見る" : "▶ 続ける") : "タップで閉じる") + '</button>' +
+      '</div>' + conf;
     document.body.appendChild(o);
     let closed = false;
     let tm = null;
     function close(){ if(closed) return; closed = true; if(tm) clearTimeout(tm); o.classList.add("out"); setTimeout(function(){ o.remove(); if(onClose) onClose(); }, 220); }
-    tm = setTimeout(close, ms || 5000);
-    o.onclick = close;
+    if(!manual) tm = setTimeout(close, ms);
+    const btn = o.querySelector(".koBtn");
+    if(btn) btn.onclick = function(ev){ if(ev) ev.stopPropagation(); close(); };
+    /* 読み終えるまで消えないカードでは、背景タップでは閉じない（誤タップ防止） */
+    o.onclick = function(){ if(!manual) close(); };
   }
 
   function enemySay(text, ms){
@@ -5581,8 +5671,7 @@ st="near";
     if(old) old.remove();
     const box = document.createElement("div");
     box.className = "hintbox item-insight";
-    box.innerHTML = '<b>' + def.e + ' ' + itemInsightLabel(def) + '（答えは自分で選ぼう）</b><br>' + body +
-      '<span class="keep">問題はそのまま。5問解き切ろう。</span>';
+    box.innerHTML = '<b>' + def.e + ' ' + itemInsightLabel(def) + '</b><br>' + body;
     const ch = card.querySelector(".choices");
     if(ch) card.insertBefore(box, ch); else card.appendChild(box);
     try { box.scrollIntoView({behavior:"smooth", block:"nearest"}); } catch(e){}
@@ -5680,7 +5769,7 @@ st="near";
     if(!def || itemCount(id) <= 0) return;
     if(!sState) return;
     if(sState.itemUsed){ closeItemModal(); toast(ITEM_USED_MSG); return; }
-    if(def.dmg && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ"); return; }
+    if(def.dmg && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ（攻撃アイテムは使えないよ）"); return; }
     if(def.hint && sState.usedHint){ toast("この問題ではもうヒントを使ってるよ"); return; }
     if(def.heal && playerHpNow() >= PLAYER_MAX_HP){ toast("HPはもう満タンだよ（もったいない）"); return; }
     const left = itemCount(id);
@@ -5829,7 +5918,7 @@ st="near";
         if(sState.playerHp <= 0) sState.defeated = true;
         }
       }
-      if(sState.koJustNow){ sState.koJustNow = false; showKO("💥 撃破！でも残りの問題は解き切ろう<br>" + v17KoHTML(foe), 1600, false, function(){ paintAnswer(q, correct); }); }
+      if(sState.koJustNow){ sState.koJustNow = false; showKO("💥 撃破！でも残りの問題は解き切ろう", 0, false, function(){ paintAnswer(q, correct); }, v17KoHTML(foe, true)); }
       else if(sState.defeated){ showKO("💀 敗北…！", 1400, true, function(){ paintAnswer(q, correct); }); }
       else paintAnswer(q, correct);
       if(!correct && sState.retryReady && !sState.defeated) setTimeout(function(){ showRetryButton(q); }, 120);
@@ -5854,25 +5943,33 @@ st="near";
 
   function stageReviewHTML(){
     if(!sState || !sState.qs) return "";
-    let html = '<details class="sec" open style="text-align:left"><summary>📘 5問の正解・解説</summary>';
+    let html = '<details class="sec rev5" open style="text-align:left"><summary>📘 5問の正解・解説</summary>';
     sState.qs.forEach(function(q, idx){
       const picked = sState.picks ? sState.picks[idx] : undefined;
       const answered = picked !== undefined && picked !== null;
-      const mark = answered ? (picked === q.a ? '○' : '×') : '－';
+      const ok = answered && picked === q.a;
+      const mark = answered ? (ok ? '○' : '×') : '－';
+      const markCls = !answered ? 'na' : (ok ? 'ok' : 'ng');
       const qShort = plainNoRuby(q.q || "");
       const sp = splitSafetyText(q.why);
-      html += '<details class="sec" style="margin-top:10px"><summary>第' + (idx + 1) + '問 ' + mark + ' ' +
-        escHTML(qShort.length > 42 ? qShort.slice(0, 42) + '…' : qShort) + '</summary>' +
-        '<p>' + nl2br(q.q) + '</p>' +
-        (answered && picked !== q.a ? '<p><b>あなたの回答：</b>' + nl2br(q.c[picked] || "") + '（不正解）</p>' : '') +
-        '<p><b>正解：</b>' + nl2br(q.c[q.a] || "") + '</p>' +
-        '<p><b>解説：</b>' + escHTML(comboCardText(q)) + '</p>' +
-        '<details class="sec"><summary>詳しく見る</summary>' +
-        (sp.safe ? '<p><b>⚠️ 安全手順</b><br>' + nl2br(sp.safe) + '</p>' : '') +
-        '<p><b>📘 仕組み</b><br>' + nl2br(sp.rest || q.why) + '</p>' +
-        '<p><b>🔧 現場での条件・設定調整</b><br>' + nl2br(q.field) + '</p>' +
-        '<p><b>🚫 NG例</b><br>' + nl2br(q.ng) + '</p>' + wrongChoiceReasonsHTML(q) +
-        '</details></details>';
+      html += '<details class="sec rev-q"><summary>' +
+        '<span class="rq-h"><span class="rq-no">第' + (idx + 1) + '問</span>' +
+        '<span class="rq-mark ' + markCls + '" aria-label="' + (answered ? (ok ? "正解" : "不正解") : "未回答") + '">' + mark + '</span></span>' +
+        '<span class="rq-t">' + escHTML(qShort) + '</span>' +
+        '<span class="rq-caret" aria-hidden="true"></span>' +
+        '</summary><div class="rq-body">' +
+        (answered && !ok ? '<div class="rv-card rv-mine"><div class="rv-label">✕ あなたの回答</div><div class="rv-text">' + nl2br(q.c[picked] || "") + '</div></div>' : '') +
+        '<div class="rv-card rv-ok"><div class="rv-label">✅ 正解</div><div class="rv-text">' + nl2br(q.c[q.a] || "") + '</div></div>' +
+        '<div class="rv-card rv-why"><div class="rv-label">💡 解説</div><div class="rv-text">' + escHTML(comboCardText(q)) + '</div></div>' +
+        '<details class="rev-more"><summary><span class="rm-open">🔍 詳しく見る（タップ）</span><span class="rm-close">▲ 閉じる</span></summary>' +
+        '<div class="rm-body">' +
+        (sp.safe ? '<div class="rv-sub rv-safe"><div class="rv-label">⚠️ 安全手順</div><div class="rv-text">' + nl2br(sp.safe) + '</div></div>' : '') +
+        '<div class="rv-sub"><div class="rv-label">📘 仕組み</div><div class="rv-text">' + nl2br(sp.rest || q.why) + '</div></div>' +
+        '<div class="rv-sub"><div class="rv-label">🔧 現場での条件・設定調整</div><div class="rv-text">' + nl2br(q.field) + '</div></div>' +
+        '<div class="rv-sub"><div class="rv-label">🚫 NG例</div><div class="rv-text">' + nl2br(q.ng) + '</div></div>' +
+        wrongChoiceReasonsHTML(q) +
+        '</div></details>' +
+        '</div></details>';
     });
     return html + '</details>';
   }
@@ -9768,31 +9865,38 @@ st="near";
     flow:"金型温度が低かっただけだし…！", weld:"合流位置がずれただけだし…！",
     kuroten:"パージが足りなかっただけだし…！", ito:"サックバックが甘かっただけだし…！"
   };
-  function v17KoHTML(foe){
+  function v17KoHTML(foe, labeled){
     if(!foe) return "";
     const fam = foeFamily(foe);
     const excuse = V17_EXCUSE[fam] || "今日は金型が冷えてただけだし…！";
     const prevent = koLineText(foe) || "もう不良は出しません…";
-    return '<div class="koFoeLine">' + (foe.e || "") + "「" + excuse + "」</div>" +
-      '<div class="koFoeLine">' + (foe.e || "") + "「" + prevent + "」</div>" +
-      '<div class="koDogeza">🙇 泣きながら予防方法を言って、土下座して帰っていった…</div>';
+    const e = foe.e || "";
+    const lbl = function(t){ return labeled ? '<span class="kfl-t">' + t + '</span>' : ""; };
+    /* 言い訳と予防方法は1つの枠にまとめ、改行だけで区切る */
+    return '<div class="koFoeLine ko-lines">' +
+      '<div class="kfl-row">' + lbl("😭 言い訳") + e + "「" + excuse + "」</div>" +
+      '<div class="kfl-row">' + lbl("✅ 予防方法") + e + "「" + prevent + "」</div>" +
+      '<div class="koDogeza">🙇 泣きながら予防方法を言って、土下座して帰っていった…</div>' +
+      '</div>';
   }
 
   /* ---------- 特別アイテムの発動（演出とダメージだけ。問題はそのまま解く） ---------- */
   function v17StartSpecialEvent(def){
     if(!sState) return;
-    if(sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ"); return; }
     const ev = V17_EV[def.special || def.id];
     if(!ev) return;
+    /* 敵HP0でも、回復などの補助効果は使える（ダメージだけの特別演出を使えない） */
+    const down = sState.dmg >= sState.maxHp;
+    if(down && !ev.heal){ toast("敵はもう倒れてるよ（攻撃アイテムは使えないよ）"); return; }
     v17EventFx(ev.fx, def, function(){
       if(!sState) return;
       if(ev.heal){ sState.playerHp = PLAYER_MAX_HP; updPlayerHpBar(); }
-      const dealt = ev.ko ? Math.max(45, Math.round(sState.maxHp * 0.6)) : Math.max(20, Math.round(sState.maxHp * (ev.dmgPct || 0.6)));
-      sState.dmg = Math.min(sState.maxHp, sState.dmg + dealt);
+      const dealt = down ? 0 : (ev.ko ? Math.max(45, Math.round(sState.maxHp * 0.6)) : Math.max(20, Math.round(sState.maxHp * (ev.dmgPct || 0.6))));
+      if(dealt) sState.dmg = Math.min(sState.maxHp, sState.dmg + dealt);
       const hp2 = updHpBar();
-      hitFx(ev.hit || ("💥 -" + dealt));
+      if(dealt) hitFx(ev.hit || ("💥 -" + dealt)); else hitFx(ev.heal ? "☕ HP全回復" : "補助効果");
       enemySay(ev.foe || "ぐわあ…！");
-      if(hp2 <= 0){ sState.ko = true; toast("💥 敵HPは0！でも残りの問題は解き切ろう"); }
+      if(hp2 <= 0){ sState.ko = true; toast((ev.heal ? "☕ HP全回復！" : "") + "💥 敵HPは0！でも残りの問題は解き切ろう"); }
       else toast((ev.heal ? "☕ HP全回復！ " : "") + "💥 " + dealt + "ダメージ！問題はそのまま解こう");
     });
   }
@@ -9927,6 +10031,9 @@ st="near";
     v17RenderItemListOrig();
     let extra = "";
     const pct = v17ComboBonusPct();
+    if(sState && sState.dmg >= sState.maxHp){
+      extra += '<p class="v17boost">💥 敵はもう倒れてるよ。ヒント・回復・防御のアイテムはそのまま使えるよ（ダメージ系だけ使えない）</p>';
+    }
     if(pct > 0){
       extra += '<p class="v17boost">🔥 連続正解ボーナス：いまアイテムのダメージ・回復が <b>+' + pct + '%</b> 強くなってるよ</p>';
     }
