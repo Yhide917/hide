@@ -1782,7 +1782,7 @@ html.dark .abs-osnote{background:#3b2a06;border-color:#f59e0b;color:#fde68a}
 .abs-osback{display:inline-flex;align-items:center;min-height:34px;margin-top:7px;padding:6px 12px;border:1.5px solid #16a34a;border-radius:999px;background:var(--card);color:#15803d;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer}
 html.dark .abs-osback{color:#86efac;border-color:#22c55e}
 body.abs-kb-open .abs-box>.abs-osnote{flex:0 0 auto}
-.abs-kb{position:fixed;left:0;right:0;bottom:0;z-index:85;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;font-family:inherit;background:#111;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.abs-kb{position:fixed;left:0;right:0;bottom:0;z-index:85;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;font-family:inherit;background:#111;padding-bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 body.abs-kb-open .abs-kb{display:flex;flex-direction:row;align-items:flex-end}
 .kb-wrap{display:flex;align-items:flex-end;width:100%}
 .abs-kb[data-align="right"] .kb-wrap{justify-content:flex-end}
@@ -1827,6 +1827,7 @@ body.abs-kb-open .abs-kb{display:flex;flex-direction:row;align-items:flex-end}
 .kb-cand.kb-run{color:#15803d;border-color:#16a34a;border-style:dashed;font-weight:900;font-size:15px;padding:8px 10px}
 .kb-cand.kb-plain{border-style:dashed;border-color:var(--line);color:var(--muted);font-weight:800}
 .kb-cand.kb-prev{border-style:dotted;border-color:#2563eb;color:#1d4ed8;font-weight:900}
+.kb-cand.kb-answer{background:#16a34a;border-color:#15803d;color:#fff;box-shadow:0 2px 8px rgba(22,163,74,.28)}
 .kb-cand.kb-cycle{border-style:solid;border-color:#f59e0b;background:#fffbeb;color:#7c2d12;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 html.dark .kb-cand.kb-cycle{background:#3b2a06;color:#fde68a;border-color:#f59e0b}
 .kb-cand.kb-sel{outline:3px solid #f59e0b;outline-offset:1px;background:#fffbeb}
@@ -4280,9 +4281,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 var absKb = {
   on:false, el:null, keysEl:null, candsEl:null, input:null,
   mode:"hybrid", page:"kana", shift:false,
-  romaji:"", dict:null, last:null, cands:[],
+  romaji:"", dict:null, dictMeta:null, last:null, cands:[],
   pop:null, popIdx:0, drag:null, bound:false,
-  hist:[], symBack:"kana", noHist:false
+  hist:[], symBack:"kana", noHist:false,
+  answerKey:"", answerModel:null
 };
 /* 基本語彙（読み:表記）— アプリ内のルビに無いものを補う一般的な語だけ */
 var ABS_KB_WORDS =
@@ -4359,8 +4361,8 @@ function absKbModeSet(m){
 /* ---------- 変換辞書（読み → 表記）。学習なし・毎回同じ ---------- */
 function absKbDict(){
   if(absKb.dict) return absKb.dict;
-  var d={};
-  function add(reading, word){
+  var d={}, meta={};
+  function add(reading, word, priority){
     reading=absKbHira(reading).normalize("NFKC").trim();
     word=String(word==null?"":word).normalize("NFKC").replace(/[\r\n]+/g," ").trim();
     if(!reading||!word) return;
@@ -4369,29 +4371,47 @@ function absKbDict(){
     if(!/[一-龯々]/.test(word)) return;            /* 漢字を含む語だけ（カナは自動で作れる） */
     var a=d[reading]||(d[reading]=[]);
     if(a.indexOf(word)<0) a.push(word);
+    meta[word]=Math.max(meta[word]||0,priority||1);
   }
   try{
     var m=absBuildReadingMap().map;
     Object.keys(m).forEach(function(base){
-      (m[base]||[]).forEach(function(r){ add(r,base); });
+      (m[base]||[]).forEach(function(r){ add(r,base,1); });
     });
   }catch(e){}
   try{
     if(typeof TERMS!=="undefined"&&TERMS){
       Object.keys(TERMS).forEach(function(name){
         var t=TERMS[name];
-        if(t&&t.r) add(t.r,name);
+        if(t&&t.r) add(t.r,name,3);
       });
     }
   }catch(e){}
   try{
     ABS_KB_WORDS.split(",").forEach(function(p){
       var i=p.indexOf(":");
-      if(i>0) add(p.slice(0,i),p.slice(i+1));
+      if(i>0) add(p.slice(0,i),p.slice(i+1),2);
     });
   }catch(e){}
+  Object.keys(d).forEach(function(reading){
+    d[reading].sort(function(a,b){
+      return ((meta[b]||0)-(meta[a]||0)) || (a.length-b.length) || a.localeCompare(b,"ja");
+    });
+  });
   absKb.dict=d;
+  absKb.dictMeta=meta;
   return d;
+}
+function absKbWordScore(word, answerText){
+  var score=(absKb.dictMeta&&absKb.dictMeta[word])||0;
+  if(answerText&&word&&answerText.indexOf(word)>=0) score+=100;
+  return score;
+}
+function absKbSortWords(words, answerText){
+  return (words||[]).slice().sort(function(a,b){
+    return (absKbWordScore(b,answerText)-absKbWordScore(a,answerText)) ||
+      (a.length-b.length) || a.localeCompare(b,"ja");
+  });
 }
 /* ---------- DOM（5列×4行の配列） ---------- */
 /* 1列目=↩ ◀ ?123 あa ／ 5列目=⌫ ▶ ␣ ↵ は、どのページでも同じ位置に置く */
@@ -4801,18 +4821,200 @@ function absKbRunBefore(){
   while(i>0 && /[ぁ-んーゔゝゞ]/.test(v.charAt(i-1))) i--;
   return {start:i, end:pos, run:v.slice(i,pos)};
 }
-function absKbSegmentConvert(run,dict){
-  var out="", i=0, converted=false;
-  while(i<run.length){
-    var hit="", hitLen=0;
-    for(var len=Math.min(run.length-i,12); len>=2; len--){
-      var ws=dict[run.slice(i,i+len)];
-      if(ws&&ws.length){ hit=ws[0]; hitLen=len; break; }
+function absKbSegmentConvert(run,dict,answerText){
+  var best=[{score:0,text:"",converted:0,segments:0,bad:0}];
+  for(var i=0;i<run.length;i++){
+    var cur=best[i];
+    if(!cur) continue;
+    function offer(next,text,score,converted,bad){
+      var cand={score:cur.score+score,text:cur.text+text,converted:cur.converted+converted,segments:cur.segments+1,bad:cur.bad+(bad||0)};
+      var old=best[next];
+      if(!old||cand.score>old.score||(cand.score===old.score&&cand.segments<old.segments)) best[next]=cand;
     }
-    if(hit){ out+=hit; i+=hitLen; converted=true; }
-    else { out+=run.charAt(i); i+=1; }
+    var isParticle=/[はがをにへとのもやかねよ]/.test(run.charAt(i));
+    offer(i+1,run.charAt(i),isParticle?-0.5:-2,0,isParticle?0:1);
+    for(var len=1;len<=Math.min(run.length-i,12);len++){
+      var reading=run.slice(i,i+len);
+      var words=absKbSortWords(dict[reading]||[],answerText);
+      if(!words.length) continue;
+      var word=words[0];
+      if(len===1&&!(answerText&&answerText.indexOf(word)>=0)) continue;
+      offer(i+len,word,len*12+absKbWordScore(word,answerText)-3,len);
+    }
   }
-  return converted?out:"";
+  var result=best[run.length];
+  if(!result||result.converted<2||result.text===run) return "";
+  if(result.converted/run.length<0.6) return "";
+  if(result.bad>Math.max(1,Math.floor(run.length*0.25))) return "";
+  return result.text;
+}
+/* 正解文を、表記と読みの単位に分ける。候補は入力が合った文節だけを出す。 */
+function absKbAnswerModel(){
+  var ansEl=document.getElementById("absAnswer");
+  if(!ansEl) return null;
+  var html=ansEl.dataset.answerHtml||ansEl.dataset.answer||ansEl.textContent||"";
+  var text=ansEl.dataset.answer||ansEl.textContent||"";
+  var key=html+"\n"+text;
+  if(absKb.answerKey===key&&absKb.answerModel) return absKb.answerModel;
+  var units=[];
+  function addUnit(surface,alts,optional){
+    surface=String(surface==null?"":surface);
+    if(!surface) return;
+    var seen={}, clean=[];
+    (alts||[]).forEach(function(alt){
+      alt=absNormalize(alt);
+      if(alt&&!seen[alt]){ seen[alt]=1; clean.push(alt); }
+    });
+    units.push({surface:surface,alts:clean,optional:!!optional||!clean.length});
+  }
+  var depth=0;
+  var tokenRe=/<ruby>([\s\S]*?)<rt[^>]*>([\s\S]*?)<\/rt><\/ruby>|<[^>]+>|[^<]+/gi;
+  var m;
+  while((m=tokenRe.exec(String(html)))!==null){
+    if(m[1]!==undefined){
+      var base=absDecodeEntities(plainNoRuby(m[1]));
+      var reading=absDecodeEntities(plainNoRuby(m[2]));
+      var alts=absRubyAlternatives(base,reading);
+      absKnownAlternatives(base).forEach(function(alt){
+        if(alts.indexOf(alt)<0) alts.push(alt);
+      });
+      addUnit(base,alts,depth>0);
+    }else if(m[0].charAt(0)!=="<"){
+      var plain=absDecodeEntities(m[0]);
+      var chars=Array.from(plain);
+      for(var idx=0;idx<chars.length;idx++){
+        var ch=chars[idx];
+        if(ch==="("||ch==="（"){ addUnit(ch,[],true); depth++; continue; }
+        if(ch===")"||ch==="）"){ depth=Math.max(0,depth-1); addUnit(ch,[],true); continue; }
+        if(/[A-Za-z]/.test(ch)){
+          var seq=ch;
+          while(idx+1<chars.length&&/[A-Za-z]/.test(chars[idx+1])) seq+=chars[++idx];
+          while((chars[idx+1]==="/"||chars[idx+1]==="-")&&/[A-Za-z]/.test(chars[idx+2]||"")){
+            seq+=chars[++idx];
+            while(idx+1<chars.length&&/[A-Za-z]/.test(chars[idx+1])) seq+=chars[++idx];
+          }
+          addUnit(seq,[absNormalize(seq),absEnglishTokenReading(seq,true)],depth>0);
+          continue;
+        }
+        var rest=chars.slice(idx).join("");
+        var known=(absBuildReadingMap().byFirst[ch]||[]).find(function(baseWord){
+          return rest.startsWith(baseWord);
+        });
+        if(known){
+          var knownAlts=absKnownAlternatives(known);
+          var baseAlt=absNormalize(known);
+          if(baseAlt&&knownAlts.indexOf(baseAlt)<0) knownAlts.unshift(baseAlt);
+          addUnit(known,knownAlts,depth>0);
+          idx+=Array.from(known).length-1;
+          continue;
+        }
+        addUnit(ch,[absNormalize(ch)],depth>0);
+      }
+    }
+  }
+  for(var i=0;i<units.length-1;i++){
+    var nextRaw=units[i+1].surface||"";
+    if(Array.from(nextRaw).length!==1||!/[ぁ-ん]/.test(nextRaw)) continue;
+    var trimmed=[];
+    units[i].alts.forEach(function(alt){
+      var altChars=Array.from(alt);
+      if(altChars.length>1&&altChars[altChars.length-1]===nextRaw){
+        var t=altChars.slice(0,-1).join("");
+        if(t&&units[i].alts.indexOf(t)<0&&trimmed.indexOf(t)<0) trimmed.push(t);
+      }
+    });
+    units[i].alts=units[i].alts.concat(trimmed);
+  }
+  var okurigana="りきしみいえれけげびぴ";
+  for(var j=1;j<units.length-1;j++){
+    var prev=Array.from(units[j-1].surface||"").pop()||"";
+    var next=Array.from(units[j+1].surface||"")[0]||"";
+    if(units[j].surface.length===1&&okurigana.indexOf(units[j].surface)>=0&&
+       /[\u3400-\u9fff]/.test(prev)&&/[\u3400-\u9fff]/.test(next)){
+      units[j].optional=true;
+    }
+  }
+  var model={text:text,units:units};
+  absKb.answerKey=key;
+  absKb.answerModel=model;
+  return model;
+}
+function absKbAlignAnswer(model,startUnit,normalized,allowPartial){
+  if(!model) return [];
+  var states=[{unit:startUnit,pos:0,partial:false}], seen={}, results=[];
+  while(states.length){
+    var nextStates=[];
+    states.forEach(function(st){
+      var key=st.unit+":"+st.pos+":"+(st.partial?1:0);
+      if(seen[key]) return;
+      seen[key]=1;
+      if(st.pos>=normalized.length){
+        results.push(st);
+        var endUnit=model.units[st.unit];
+        if(endUnit&&endUnit.optional) nextStates.push({unit:st.unit+1,pos:st.pos,partial:false});
+        return;
+      }
+      var unit=model.units[st.unit];
+      if(!unit) return;
+      if(unit.optional) nextStates.push({unit:st.unit+1,pos:st.pos,partial:false});
+      unit.alts.forEach(function(alt){
+        if(normalized.startsWith(alt,st.pos)){
+          nextStates.push({unit:st.unit+1,pos:st.pos+alt.length,partial:false});
+        }else if(allowPartial&&alt.startsWith(normalized.slice(st.pos))){
+          results.push({unit:st.unit,pos:normalized.length,partial:true});
+        }
+      });
+    });
+    states=nextStates.slice(0,500);
+  }
+  return results;
+}
+function absKbAnswerCandidates(r){
+  var model=absKbAnswerModel();
+  if(!model||!r||!r.run) return [];
+  var t=absKb.input;
+  var prefix=t.value.slice(0,r.start);
+  var normalizedPrefix=absNormalize(prefix);
+  var starts=absKbAlignAnswer(model,0,normalizedPrefix,false);
+  if(!starts.length) return [];
+  starts.sort(function(a,b){ return b.unit-a.unit; });
+  var startUnit=starts[0].unit;
+  var normalizedRun=absNormalize(r.run);
+  if(!normalizedRun) return [];
+  var matched=absKbAlignAnswer(model,startUnit,normalizedRun,true);
+  if(!matched.length) return [];
+  matched.sort(function(a,b){
+    return ((b.unit+(b.partial?0.5:0))-(a.unit+(a.partial?0.5:0)));
+  });
+  var state=matched[0];
+  var remainingUnits=model.units.slice(startUnit);
+  var remainingLength=remainingUnits.reduce(function(sum,unit){
+    if(unit.optional) return sum;
+    var lens=unit.alts.map(function(alt){ return alt.length; });
+    return sum+(lens.length?Math.min.apply(null,lens):0);
+  },0);
+  var required=normalizedPrefix?2:3;
+  required=Math.min(required,Math.max(1,remainingLength));
+  if(normalizedRun.length<required) return [];
+  var matchedEnd=state.partial?state.unit+1:state.unit;
+  var phraseEnd=matchedEnd;
+  var particles="はがをにへとのもやかねよ";
+  while(phraseEnd<model.units.length){
+    var unit=model.units[phraseEnd];
+    phraseEnd++;
+    if(/[、。！？]/.test(unit.surface)) break;
+    if(unit.surface.length===1&&particles.indexOf(unit.surface)>=0) break;
+    if(phraseEnd-startUnit>=14) break;
+  }
+  function surface(from,to){
+    return model.units.slice(from,to).map(function(unit){ return unit.surface; }).join("");
+  }
+  var out=[];
+  var phrase=surface(startUnit,phraseEnd);
+  if(phrase&&phrase!==r.run) out.push(phrase);
+  var full=(startUnit===0)?model.text:surface(startUnit,model.units.length);
+  if(full&&full!==r.run&&out.indexOf(full)<0) out.push(full);
+  return out;
 }
 function absKbRenderCands(){
   var el=absKb.candsEl, t=absKb.input;
@@ -4822,52 +5024,64 @@ function absKbRenderCands(){
   var out=[];
   if(r && r.run){
     var dict=absKbDict(), run=r.run;
+    var answerModel=absKbAnswerModel();
+    var answerText=answerModel?answerModel.text:"";
     var seen={};
     function push(label,st,en,kind){
       if(!label) return;
-      var key=st+":"+label;
-      if(seen[key]) return;
-      seen[key]=1;
+      if(label===run&&kind!=="plain") return;
+      if(seen[label]) return;
+      seen[label]=1;
       out.push({label:label,start:st,end:en,kind:kind||""});
     }
-    /* 0) 長文を文節ごとに一括変換した候補 */
-    if(run.length>=4){
-      var seg=absKbSegmentConvert(run,dict);
-      if(seg&&seg!==run) push(seg,r.start,r.end,"segment");
+    /* 0) ある程度入力して読みが合ったら、正解文の文節／残りを先頭に出す */
+    var answerCands=absKbAnswerCandidates(r);
+    answerCands.forEach(function(label){
+      push(label,r.start,r.end,"answer");
+    });
+    var hasAnswer=answerCands.length>0;
+    /* 1) 長文を文節ごとに一括変換した候補 */
+    var hasSegment=false;
+    if(!hasAnswer&&run.length>=4){
+      var seg=absKbSegmentConvert(run,dict,answerText);
+      if(seg&&seg!==run){ push(seg,r.start,r.end,"segment"); hasSegment=true; }
     }
-    /* 1) 全体の完全一致 */
-    var exact=dict[run]||[];
+    /* 2) 全体の完全一致。正解文・用語・基本語を優先し、関係ない同音語を減らす */
+    var exact=absKbSortWords(dict[run]||[],answerText).filter(function(w){
+      if(hasAnswer) return absKbWordScore(w,answerText)>=100;
+      return run.length>1||absKbWordScore(w,answerText)>=3;
+    });
     var lim=(run.length<=1)?2:Math.min(exact.length,3);
     exact.slice(0,lim).forEach(function(w){ push(w,r.start,r.end,"exact"); });
-    /* 2) 先頭からの最長一致（文節変換） */
-    if(!exact.length){
+    /* 3) 先頭からの文節変換 */
+    if(!hasAnswer&&!hasSegment&&!exact.length){
       var pref=[];
       for(var len=Math.min(run.length-1,12); len>=2; len--){
-        var ws=dict[run.slice(0,len)];
-        if(ws && ws.length) pref.push({len:len,ws:ws});
+        var ws=absKbSortWords(dict[run.slice(0,len)]||[],answerText);
+        if(ws.length) pref.push({len:len,ws:ws});
       }
-      pref.slice(0,2).forEach(function(pf){
+      pref.slice(0,1).forEach(function(pf){
         pf.ws.slice(0,1).forEach(function(w){ push(w,r.start,r.start+pf.len,"prefix"); });
       });
       if(!out.length){
         for(var k=1;k<run.length;k++){
-          var ws2=dict[run.slice(k)];
-          if(ws2 && ws2.length){
+          var ws2=absKbSortWords(dict[run.slice(k)]||[],answerText);
+          if(ws2.length){
             ws2.slice(0,2).forEach(function(w){ push(w,r.start+k,r.end,"suffix"); });
             break;
           }
         }
       }
     }
-    /* 4) カタカナ（必ず出す） */
+    /* 4) カタカナ */
     var kata=absKbKata(run);
     if(kata!==run) push(kata,r.start,r.end,"kata");
-    /* 5) ひらがなのまま（必ず最後に出す＝候補バーが空にならない） */
+    /* 5) ひらがなのまま */
     push(run,r.start,r.end,"plain");
   }
   /* v1.5: 直前の1文字の 濁点→半濁点→小文字 も候補に出す（゛゜小キーを押さずタップで選べる） */
   var caret=(t.selectionStart==null)?t.value.length:t.selectionStart;
-  if(caret===t.selectionEnd && caret>0){
+  if(caret===t.selectionEnd && caret>0 && !(r&&r.run&&r.run.length>3)){
     var pc=t.value.charAt(caret-1), base=pc;
     [ABS_KB_DAKU,ABS_KB_HANDAKU,ABS_KB_SMALL].forEach(function(mm){
       Object.keys(mm).forEach(function(bb){ if(mm[bb]===pc) base=bb; });
@@ -4877,7 +5091,11 @@ function absKbRenderCands(){
     if(ABS_KB_DAKU[base]&&ABS_KB_DAKU[base]!==pc) pv.push(ABS_KB_DAKU[base]);
     if(ABS_KB_HANDAKU[base]&&ABS_KB_HANDAKU[base]!==pc) pv.push(ABS_KB_HANDAKU[base]);
     if(ABS_KB_SMALL[base]&&ABS_KB_SMALL[base]!==pc&&pv.indexOf(ABS_KB_SMALL[base])<0) pv.push(ABS_KB_SMALL[base]);
-    pv.forEach(function(lbl){ out.push({label:lbl,start:caret-1,end:caret,kind:"prev"}); });
+    pv.forEach(function(lbl){
+      if(!out.some(function(c){ return c.label===lbl; })){
+        out.push({label:lbl,start:caret-1,end:caret,kind:"prev"});
+      }
+    });
   }
   if(out.length>6){
     var plain=null;
@@ -4902,6 +5120,7 @@ function absKbRenderCands(){
       var cls="kb-cand";
       if(c.kind==="plain") cls+=" kb-plain";
       if(c.kind==="prev") cls+=" kb-prev";
+      if(c.kind==="answer") cls+=" kb-answer";
       html+='<button type="button" class="'+cls+'" data-candi="'+i+'">'+escHTML(c.label)+'</button>';
     });
   }else if(!(r&&r.run)){
@@ -5425,6 +5644,7 @@ function absKbSyncNextLabel(){
 }
 function absKbReset(){
   absKb.romaji=""; absKb.last=null; absKb.cands=[]; absKb.shift=false;
+  absKb.answerKey=""; absKb.answerModel=null;
   absKb.drag=null; absKbPopHide(); absKb.hist=[]; absKb.symBack="kana";
   absKb.mode=absKbModeGet();
   absKb.page="kana";
