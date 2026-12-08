@@ -574,6 +574,23 @@ body:not(.nofuri) rt{line-height:1;font-size:.38em;letter-spacing:-.04em}
 .battle .bm{min-width:0;flex:1}
 .battle .esay{display:block;margin-top:2px;font-size:10.5px;font-weight:800;color:#b91c1c;opacity:0;transition:opacity .18s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .battle .esay.show{opacity:1}
+.battle .esay.wrap{white-space:normal;line-height:1.3;overflow:visible;text-overflow:clip}
+/* v1.6: ヒント・2択で消した選択肢 */
+.choice.gone{opacity:.42;filter:grayscale(1);text-decoration:line-through;pointer-events:none}
+.choice.gone::after{content:"✕";position:absolute;right:10px;bottom:8px;font-size:11px;font-weight:900;color:#94a3b8;text-decoration:none}
+.choice{position:relative}
+/* v1.6: 弱点ヒットの演出 */
+@keyframes weakHitFlash{0%{filter:none}25%{filter:brightness(1.35) saturate(1.4)}100%{filter:none}}
+body.weakhitFx #view{animation:weakHitFlash .7s ease-out}
+.koFoeLine{display:block;margin-top:12px;font-size:15px;font-weight:900;color:#fde68a;line-height:1.5}
+.koOverlay.bad .koFoeLine{color:#fecaca}
+.koLastWords{text-align:center;font-size:13.5px;font-weight:900;color:#b45309;margin:6px 0 2px;line-height:1.5}
+html.dark .koLastWords{color:#fbbf24}
+/* v1.6: 防御態勢の演出 */
+#playerHpBar.barrier{box-shadow:0 0 0 2px #38bdf8,0 0 18px rgba(56,189,248,.75);border-radius:12px}
+#playerHpBar.barrier-full{box-shadow:0 0 0 3px #facc15,0 0 22px rgba(250,204,21,.85)}
+@keyframes barrierPulse{0%{transform:none}40%{transform:scale(1.02)}100%{transform:none}}
+#playerHpBar.barrier{animation:barrierPulse .7s ease-out}
 html.dark .battle .esay{color:#fca5a5}
 .battle.boss{border-color:var(--gold);background:linear-gradient(90deg,rgba(245,158,11,.20),rgba(239,68,68,.12))}
 
@@ -1770,6 +1787,16 @@ rt{white-space:nowrap}
 /* 絶対覚える画面: ページ全体を上下スライドできるようにする。
    以前は #absBox があるだけで body が固定され、正解・入力欄・たとえ説明・仕組みへ移動できなかった。 */
 body:has(#absBox){overflow-y:auto!important;overscroll-behavior:auto!important;touch-action:pan-y}
+.abs-foe-say{display:flex;gap:6px;align-items:flex-start;margin:8px 0 8px;padding:7px 10px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px;font-weight:800;line-height:1.5}
+.abs-foe-say .afs-em{flex:0 0 auto;font-size:16px;line-height:1.25}
+.abs-foe-say .afs-tx{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.abs-foe-say .afs-tx b{font-weight:900}
+html.dark .abs-foe-say{background:#3a220f;border-color:#a16207;color:#fde68a}
+body.fs-l .abs-foe-say{font-size:15px}
+#absInput{scroll-margin-top:56px}
+body.abs-typing .abs-foe-say{margin:6px 0 4px!important;padding:6px 9px!important;font-size:13.5px!important}
+body.abs-typing .abs-foe-say .afs-em{font-size:15px}
+body.fs-l.abs-typing .abs-foe-say{font-size:15px!important}
 .abs-box,.abs-answer,.abs-input{touch-action:pan-y}
 .abs-answer,.abs-input{overscroll-behavior:auto}
 /* 下部固定の「次の問題へ」で本文末尾が隠れたままにならないよう、スクロール余白を確保する */
@@ -4100,11 +4127,21 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* v47: 入力履歴・予測変換が出ないよう、描画のたびに name を作り直す */
   function absFieldName(){ return "abs_ans_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6); }
+  /* v1.6: 絶対覚えるモードでも敵セリフが読めるよう、パネル内（正解枠の下・入力欄の上）に出す */
+  function absFoeSayHTML(){
+    if(!absOn || !battleOn || tMode !== "stage" || !sState || !lastFoeLine) return "";
+    const f = sState.foe || sState.sb;
+    if(!f) return "";
+    return '<div class="abs-foe-say" id="absFoeSay" role="status">' +
+      '<span class="afs-em">' + (f.e || "👾") + '</span>' +
+      '<span class="afs-tx"><b>' + escHTML(f.n || "") + '</b>「' + escHTML(lastFoeLine) + '」</span></div>';
+  }
   function absBoxHTML(q, correct){
     if(!absOn) return "";
     const ans=absAnswerText(q);
     const rows=Math.min(7,Math.max(3,Math.ceil(ans.length/24)));
     return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox">' +
+      absFoeSayHTML() +
       '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解！ +" + XP_PER_OK + "XP" : "❌ 不正解") + '</div>' +
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<p class="abs-guide">正解と同じ文章を入力してください。読みがなや表記ゆれでも大丈夫です。' + '</p>' +
@@ -4369,6 +4406,16 @@ st="near";
     ["🦖", "グリス補獣", "キュルキュル鳴ってるな…俺の出番か！", "グリス、拭き取ったな…！", "キュルキュル、鳴らしてやる！"],
     ["👑", "レア帝王・おまけ付き", "レア中のレア、相手してやる！", "まさか勝つとは…！", "レアだからって、手加減はせんぞ！"]
   ];
+  /* v1.6: 敵の1問ごとの不良対策セリフ（ok＝正解時 / ng＝不正解時）。敵名（レアは id r0〜r11）で紐づける */
+  const ENEMY_LINES = {"stage": {"ホースつなぎ忘れゴーレム": {"ok": "水、流してたのか…俺の負けだ…","ng": "冷却ホース、ちゃんとつないだか？水は型に届いてるか？"},"グリスまみれ魔導士": {"ok": "拭いたのか…このベタベタを…","ng": "給脂は適量だ。盛ればいいってもんじゃねぇ！"},"ノーメンテ突撃ゴブリン": {"ok": "点検表…ほんとに埋めたのか…","ng": "始業点検、昨日の記憶で済ませてないか？"},"乾燥スキップ忍者": {"ok": "乾燥時間…待ったのか…！","ng": "樹脂は袋を開けた瞬間から吸湿するぞ"},"とりあえず温度上げとけ大魔王": {"ok": "温度を戻した…だと…","ng": "温度は盛るな。まず今の条件を見ろ"},"他責大王": {"ok": "俺の…俺のせいだったのか…","ng": "先輩のせいにする前に、自分の条件見たか？"},"ショートゴースト": {"ok": "ショート…止めたな…","ng": "充填不足とショート、見分けつくか？"},"型締力ケチデーモン": {"ok": "型締め…足りてたな…","ng": "ケチるとバリが出る。型締力のゲージは見たか？"},"とりあえず保圧上げとけ大魔王": {"ok": "保圧を戻す勇気…あったのか","ng": "保圧を上げりゃ直る？その前にゲートだ"},"ウェルド張り巡らせ蜘蛛": {"ok": "糸が…切れた…","ng": "合流部、樹脂温と射出速度は見たか？"},"これ良品でよくない？魔人": {"ok": "この黒点…やっぱり不良だったか…","ng": "小さい不良ほど、あとで返品になるぞ"},"定時5分前ライン停止ドラゴン": {"ok": "定時5分前に…止められた…","ng": "ギリギリの異変ほど、早く呼べ"},"ベント詰まり放置ドラゴン": {"ok": "ベント…掃除したな…","ng": "ベント詰まりは焼けとショートの元だぞ"},"深夜3時の眠気ゾンビ": {"ok": "目…覚めてきたな…","ng": "3時の判断は疑え。メモを見ろ"},"ベタベタ離型剤魔人": {"ok": "離型剤…拭いたのか…","ng": "かけすぎはシルバーと汚れの元だ"},"グリス切れの申し子": {"ok": "音…聞き分けたな…","ng": "異音は動いてる証拠じゃない、異常だ"},"「とりあえずゲート広げとけ」番人": {"ok": "ゲート…戻したのか…","ng": "ゲートを広げる前に、原因を見ろ"},"残業追加トラブル皇帝": {"ok": "今日は…定時で帰れるな…","ng": "小さな異変を放置すると、残業になるぞ"},"梅雨湿気ゴースト": {"ok": "乾燥…してきたな…","ng": "梅雨でも乾燥は必要だ。湿気は敵"},"ガスは逃がすなエイリアン": {"ok": "ガスの匂い…気づいたか…","ng": "ガス漏れはニオイと圧で気づけ"},"滞留マニア": {"ok": "止めた…滞留を…","ng": "樹脂を留めるな。留まれば劣化する"},"結露フェアリー": {"ok": "冷やしすぎ…なかったのね","ng": "冷やしすぎは結露。金型の水温見た？"},"イブツゴーレム": {"ok": "この黒いツブ…見抜いたな…","ng": "異物を見たら、まず原料とホッパーだ"},"表示だけは120℃キング": {"ok": "実際の温度…測ったのか…","ng": "表示を信じるな。測って確かめろ"},"図を読まないフローマスター": {"ok": "最後に届く場所…分かっていたな…","ng": "図を見ろ。最後に届く場所が不良になる"},"合流位置あてずっぽうナビ": {"ok": "合流位置…当てたのか…","ng": "ウェルド位置は勘じゃない。型を見ろ"},"リブ増やしすぎゴーレム": {"ok": "リブ…減らしたのか…","ng": "リブを増やせば強い？樹脂は回らんぞ"},"バリ隠しプレスオーガ": {"ok": "バリ…見つけたな…","ng": "バリを隠すな。型締めと条件を見直せ"},"手で取ればいいフック": {"ok": "ランナー…掴んだのか…","ng": "手で取るな。火傷とムラの元だ"},"図解無視の帝王": {"ok": "図を…読んだな…","ng": "図を読め。読まずに勝てる相手じゃない"},"ランダムスライム": {"ok": "当てやがったな…","ng": "ランダムに見えても、原因は必ずある"},"条件シャッフルジョーカー": {"ok": "条件…元に戻したな…","ng": "一度に一つだけ変えろ。まとめて変えるな"},"即答サンダーボルト": {"ok": "考…えたな…","ng": "即答は危険。1つずつ確認しろ"},"不良ラッシュストーム": {"ok": "嵐…抜けたな…","ng": "不良が連続したら、まず1つに絞れ"},"最終予選ガーディアン": {"ok": "ここを…抜いたか…","ng": "基本を忘れた者に、先はない"},"射出帝王": {"ok": "見事だ…お前が次の帝王だ","ng": "射出の速度と位置、見極められるか"}},"rare": {"r0": {"ok": "再現できない条件…記録しな…","ng": "1回うまくいっただけで、勝ちと思うな"},"r1": {"ok": "盛った型締力…戻したな…","ng": "型締力を盛るな。金型を痛めるぞ"},"r2": {"ok": "条件メモ…読んだな…","ng": "20年前の条件が正しいとは限らん"},"r3": {"ok": "点検表…全部埋めたな…","ng": "油さし忘れ、天使は誤魔化せん"},"r4": {"ok": "ホッパー…閉めたな…","ng": "黒いツブを見たら、まずホッパーを閉めろ"},"r5": {"ok": "ゲート径…測ったな…","ng": "ゲート径は勘で決めるな"},"r6": {"ok": "…シャキッとしたな…","ng": "眠気は不良のもと。声に出して確認しろ"},"r7": {"ok": "速度プロファイル…組んだな…","ng": "速度は一撃で決めるな。段階を踏め"},"r8": {"ok": "1条件ずつ…動かしたな…","ng": "急ぐな。急ぎは不良のもとだ"},"r9": {"ok": "在庫…確認したのか…","ng": "季節外れでも不良は出る。油断するな"},"r10": {"ok": "グリス…拭き取ったな…","ng": "キュル音を放っておくな。給脂しろ"},"r11": {"ok": "まさか…勝つとは…","ng": "レアでも基本は同じ。落ち着け"}}};
+  let lastFoeLine = ""; /* 絶対覚えるモード用：この問いの敵セリフを保持 */
+  function foeLine(foe, kind){
+    if(!foe) return "";
+    const tbl = foe.rare ? ENEMY_LINES.rare : ENEMY_LINES.stage;
+    const rec = foe.rare ? tbl[foe.id] : tbl[foe.n];
+    const line = rec && rec[kind];
+    return line || (kind === "ok" ? foe.hit : foe.attack) || "";
+  }
   /* ---------- ステージ（6ステージ × 6段階） ---------- */
   function subsOf(st){ return st.subs || []; }
   function levelInfoOf(sid){
@@ -4775,16 +4822,20 @@ st="near";
     o.onclick = close;
   }
 
-  function enemySay(text){
+  function enemySay(text, ms){
     if(!battleOn || !text) return;
     const el = document.getElementById("enemySay");
     if(!el) return;
     el.textContent = text;
+    /* v1.6: 1行に収まらない長いセリフは折り返して最後まで読めるようにする（切り詰めない） */
+    el.classList.remove("wrap");
+    if((el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) || (!el.clientWidth && String(text).length > 16)) el.classList.add("wrap");
     el.classList.remove("show");
     void el.offsetWidth;
     el.classList.add("show");
     if(enemySay.tm) clearTimeout(enemySay.tm);
-    enemySay.tm = setTimeout(function(){ el.classList.remove("show"); }, 2800);
+    const dur = ms || (String(text).length > 16 ? 3800 : 2800);
+    enemySay.tm = setTimeout(function(){ el.classList.remove("show"); }, dur);
   }
 
   function itemCount(id){ return (G.owned[id] || 0); }
@@ -4831,15 +4882,15 @@ st="near";
   }
   /* ---------- v21: バトルアイテム（🎒ボタン＋一覧モーダル） ---------- */
   const ITEM_DEFS = [
-    {id:"i01", e:"🧪", n:"パージ弾",       eff:"敵に30ダメージ",      badge:"-30 HP",  dmg:30,  ask:"敵に30ダメージを与えるよ。", d:"シリンダーを洗うノリで敵のHPを30けずる一発。使った瞬間に残りが1個減るので、撃破が近いときに投げるのが正解。"},
+    {id:"i01", e:"🧪", n:"パージ弾",       eff:"敵に30ダメージ",      badge:"-30 HP",  dmg:30, weak:"kuroten", ask:"敵に30ダメージを与えるよ。", d:"シリンダーを洗うノリで敵のHPを30けずる一発。使った瞬間に残りが1個減るので、撃破が近いときに投げるのが正解。"},
     {id:"i02", e:"🔧", n:"型締ブースト",    eff:"次の正解ダメージ +15",  badge:"+15",     boost:15, ask:"次の正解ダメージが+15されるよ。", d:"次の1問を正解したときだけダメージが15増える。使ったことを忘れて次の1問を落とすと、15は黙って消える。"},
     {id:"i03", e:"💡", n:"万能ヒント",      eff:"NG例（ヒント）を開く",   badge:"ヒント",  hint:1,   ask:"この問題のNG例（ヒント）を開くよ。1ステージ1個まで。", d:"その問題のNG例を開いて選択肢を絞る。1ステージ1個まで。開いた瞬間に残りが減る。"},
     {id:"n15", e:"💥", n:"LOT OUT",    eff:"ステージを強制突破",     badge:"強制突破", force:1,  ask:"このステージを強制突破できるよ！", d:"クイズを解かずにステージを突破する最終兵器。確認が3回出るのは、押し間違いで消えると悲しいから。"},
     {id:"n01", e:"⚡", n:"ビリビリバリ",    eff:"敵に25ダメージ",       badge:"-25 HP",  dmg:25,  ask:"敵に25ダメージを与えるよ。", d:"バリの電気をそのまま敵に流し込む一撃。バリは嫌だけど、投げるのは気持ちいい。"},
-    {id:"n05", e:"🛢️", n:"廃棄グリス",     eff:"敵に20ダメージ",       badge:"-20 HP",  dmg:20,  ask:"敵に20ダメージを与えるよ。", d:"古いグリスは捨てる。敵にもべったり投げつけて、動きを鈍らせる。"},
+    {id:"n05", e:"🛢️", n:"廃棄グリス",     eff:"敵に20ダメージ",       badge:"-20 HP",  dmg:20, weak:"glis", ask:"敵に20ダメージを与えるよ。", d:"古いグリスは捨てる。敵にもべったり投げつけて、動きを鈍らせる。"},
     {id:"n08", e:"💦", n:"ホース破裂噴射",  eff:"敵に35ダメージ",       badge:"-35 HP",  dmg:35,  ask:"敵に35ダメージを与えるよ。", d:"劣化ホースは突然噴く。その勢いをそのまま敵に向ける。"},
-    {id:"n10", e:"🌪️", n:"保圧トルネード",   eff:"敵に40ダメージ",       badge:"-40 HP",  dmg:40,  ask:"敵に40ダメージを与えるよ。", d:"ヒケを吹き飛ばす勢いの保圧を、渦にして敵にぶつける。"},
-    {id:"n11", e:"🦵", n:"サックバックキック", eff:"敵に25ダメージ",      badge:"-25 HP",  dmg:25,  ask:"敵に25ダメージを与えるよ。", d:"計量のあと、射出の前のひと引き。その一歩を敵の顔面に入れる。"},
+    {id:"n10", e:"🌪️", n:"保圧トルネード",   eff:"敵に40ダメージ",       badge:"-40 HP",  dmg:40, weak:"hike", ask:"敵に40ダメージを与えるよ。", d:"ヒケを吹き飛ばす勢いの保圧を、渦にして敵にぶつける。"},
+    {id:"n11", e:"🦵", n:"サックバックキック", eff:"敵に25ダメージ",      badge:"-25 HP",  dmg:25, weak:"ito", ask:"敵に25ダメージを与えるよ。", d:"計量のあと、射出の前のひと引き。その一歩を敵の顔面に入れる。"},
     {id:"n12", e:"💨", n:"射出速度残像",    eff:"次の正解ダメージ +25",  badge:"+25",     boost:25, ask:"次の正解ダメージが+25されるよ。", d:"速さで流れを作る。残像が消える前に、次の一撃が決まる。"},
     {id:"n04", e:"🌈", n:"ナイトメアショートインフィニティエメラルドクラッシュ", eff:"敵に70ダメージ！", badge:"-70 HP", dmg:70, ask:"敵に70ダメージを与えるよ！（名前が長いだけある）", d:"名前が長い。長い名前の攻撃ほど、たいてい効かない。でもこれは本当に痛い。"},
     {id:"n09", e:"👊", n:"条件調整パンチ",  eff:"敵に30ダメージ",       badge:"-30 HP",  dmg:30,  ask:"敵に30ダメージを与えるよ。", d:"1個動かして、結果を見る。動かすのは条件だけじゃなく、拳も。"},
@@ -4861,8 +4912,97 @@ st="near";
     {id:"b02", e:"🍌", n:"黄金バナナの一撃",   eff:"敵に50ダメージ",      badge:"-50 HP", dmg:50, chimp:1, ask:"敵に50ダメージを与えるよ。", d:"金色に熟した一本。投げると50ダメージ。もったいないけど、勝ちたい。"},
     {id:"b03", e:"🍌", n:"バナナの皮トラップ", eff:"次の不正解ダメージ半減", badge:"ダメ半減", half:1, chimp:1, ask:"次の不正解ダメージが半分になるよ。", d:"床に置くとすべる。敵の攻撃も、ちょっとすべる。次のミスが半分になる。"},
     {id:"b04", e:"🍌", n:"完熟バナナシールド", eff:"HPを40回復",          badge:"HP+40", heal:40, chimp:1, ask:"HPが40回復するよ。", d:"熟したバナナは甘くて元気が出る。HPが40回復。"},
-    {id:"b05", e:"🍌", n:"バナナノギス",       eff:"次の正解ダメージ +20", badge:"+20", boost:20, chimp:1, ask:"次の正解ダメージが+20されるよ。", d:"バナナで測ると、だいたい0.05mmくらい曲がる。次の正解が+20。"}
+    {id:"b05", e:"🍌", n:"バナナノギス",       eff:"次の正解ダメージ +20", badge:"+20", boost:20, chimp:1, ask:"次の正解ダメージが+20されるよ。", d:"バナナで測ると、だいたい0.05mmくらい曲がる。次の正解が+20。"},
+    {id:"n16", e:"✂️", n:"ニッパー",        eff:"敵に25ダメージ（バリ系に弱点ヒット）", badge:"-25 HP", dmg:25, weak:"bari", ask:"敵に25ダメージを与えるよ。バリ系の敵なら弱点ヒット！", d:"ゲート跡のバリを切る相棒。バリ系の敵には、切れ味がそのまま刺さる。"},
+    {id:"n17", e:"🔥", n:"ヒーター",        eff:"敵に25ダメージ（ショート系に弱点ヒット）", badge:"-25 HP", dmg:25, weak:"short", ask:"敵に25ダメージを与えるよ。ショート系の敵なら弱点ヒット！", d:"ノズルと金型を温めるやつ。冷えで欠ける敵には、とにかく効く。"},
+    {id:"n18", e:"💨", n:"ガス抜きブラシ",   eff:"敵に25ダメージ（焼け系に弱点ヒット）", badge:"-25 HP", dmg:25, weak:"yake", ask:"敵に25ダメージを与えるよ。焼け系の敵なら弱点ヒット！", d:"ベントの溝を磨く真鍮ブラシ。焼けの原因を、根元から落とす。"},
+    {id:"n19", e:"🌀", n:"樹脂乾燥機",       eff:"敵に25ダメージ（シルバー系に弱点ヒット）", badge:"-25 HP", dmg:25, weak:"silver", ask:"敵に25ダメージを与えるよ。シルバー系の敵なら弱点ヒット！", d:"湿気を飛ばす熱風。シルバーを出す敵は、この前では手も足も出ない。"},
+    {id:"n20", e:"🌡️", n:"金型温度コントローラー", eff:"敵に25ダメージ（フローマーク系に弱点ヒット）", badge:"-25 HP", dmg:25, weak:"flow", ask:"敵に25ダメージを与えるよ。フローマーク系の敵なら弱点ヒット！", d:"金型の温度を上げて流れを変える。フローマークの敵は、これで詰む。"},
+    {id:"n21", e:"♨️", n:"樹脂温度ブースター", eff:"敵に25ダメージ（ウェルド系に弱点ヒット）", badge:"-25 HP", dmg:25, weak:"weld", ask:"敵に25ダメージを与えるよ。ウェルド系の敵なら弱点ヒット！", d:"樹脂温度を上げて合流部をなじませる。ウェルドの敵には、これが一番。"},
+    {id:"i16", e:"🩹", n:"ミス帳消しテープ",  eff:"次の不正解を1回だけ正解扱い", badge:"帳消し", rescue:1, ask:"次の1問を間違えても、1回だけ正解扱いになるよ。", d:"貼ればだいたいごまかせる。ただし1回だけ。2回目はちゃんと怒られる。"},
+    {id:"i17", e:"🔎", n:"絞り込みルーペ",    eff:"選択肢を2つ消す（4択→2択）", badge:"2択", narrow:1, ask:"選択肢を2つ消して、4択を2択にするよ。", d:"見れば分かる。分かるやつだけ残して、あとは消す。迷う時間を先に削る。"}
   ];
+  /* v1.6: 敵の系統（弱点アイテム・撃破セリフ用） */
+  const FAMILY_LABEL = {glis:"グリス", bari:"バリ", short:"ショート", hike:"ヒケ", yake:"焼け", silver:"シルバー", flow:"フローマーク", weld:"ウェルド", kuroten:"黒点", ito:"糸引き"};
+  const FOE_FAMILY = {
+    "グリスまみれ魔導士":"glis", "グリス切れの申し子":"glis", "整備の天使メカ":"glis", "グリス補獣":"glis",
+    "型締力ケチデーモン":"bari", "バリ隠しプレスオーガ":"bari", "「とりあえずゲート広げとけ」番人":"bari", "ゴールド型締ドラゴン":"bari", "ゲートサソリ":"bari",
+    "ショートゴースト":"short",
+    "とりあえず保圧上げとけ大魔王":"hike",
+    "とりあえず温度上げとけ大魔王":"yake", "ベント詰まり放置ドラゴン":"yake", "ガスは逃がすなエイリアン":"yake", "表示だけは120℃キング":"yake",
+    "乾燥スキップ忍者":"silver", "梅雨湿気ゴースト":"silver", "結露フェアリー":"silver",
+    "図を読まないフローマスター":"flow", "図解無視の帝王":"flow", "一撃サンダーバード":"flow",
+    "ウェルド張り巡らせ蜘蛛":"weld", "合流位置あてずっぽうナビ":"weld",
+    "これ良品でよくない？魔人":"kuroten", "滞留マニア":"kuroten", "イブツゴーレム":"kuroten", "黒いツブのイカスライム":"kuroten",
+    "ベタベタ離型剤魔人":"ito"
+  };
+  const WEAK_BONUS = 30;
+  const WEAK_LINES = {
+    glis:"そのグリス…俺の体が固まっていく…！",
+    bari:"ニッパーで…バリを切られた…！",
+    short:"ヒーターの熱で…末端まで届いた…！",
+    hike:"保圧で…ヒケを押し込まれた…！",
+    yake:"ガス抜きを掃除された…！",
+    silver:"乾燥機の前では…俺は出られない…！",
+    flow:"金型温度を上げられた…流れが変わった…！",
+    weld:"樹脂温度で…合流部が消えた…！",
+    kuroten:"パージで…黒いツブが流された…！",
+    ito:"サックバックで…糸が切れた…！"
+  };
+  const KO_LINES = {
+    glis:"グリスは定期的に少量ずつ塗るんだぞ…",
+    bari:"バリは型締力が足りないと出るんだ…",
+    short:"ショートは樹脂温度と金型温度を上げるんだ…",
+    hike:"ヒケは保圧を少し上げるんだ…",
+    yake:"焼けはガス抜きを掃除するんだ…",
+    silver:"シルバーは材料をしっかり乾燥するんだ…",
+    flow:"フローマークは金型温度を上げるんだ…",
+    weld:"ウェルドは樹脂温度を上げるんだ…",
+    kuroten:"黒点はパージをしっかりするんだ…",
+    ito:"糸引きはサックバックを少し増やすんだ…"
+  };
+  /* アイテム使用時の敵の反応（アイテムごとに変える） */
+  const ITEM_REACT = {
+    i01:"そのパージ弾…目にしみる…！", i02:"型締ブースト…反則だろ…！", i03:"ヒントなんて、やめておけよ！",
+    n15:"んな、バカな…！", n01:"ビリビリする…！", n05:"古いグリスが…ベタベタする…！",
+    n08:"ホースの水が…！", n10:"保圧の渦に…飲まれる…！", n11:"サックバック…効いたな…！",
+    n12:"残像が…見える…！", n04:"長い名前のわりに…痛い…！", n09:"条件だけ…動かすな…！",
+    n07:"型を…壊す気か…！", n14:"分身…！ずるいぞ！",
+    i04:"そのコーヒー…甘いな…", i05:"おにぎり…誰の…？", i06:"軍手二枚…だと…！",
+    i07:"そのヘルメット…どこで買った…！", i08:"ウェスで…拭かれた…", i09:"スポドリ…ずるい…",
+    i10:"その光…まぶしい…！", i11:"タッパーの中身…見るな…", i12:"片耳…ずるい…",
+    i13:"消火器…まさか…", i14:"ノギスを…投げるな…", i15:"カップ麺…いい匂いだ…",
+    b01:"バナナ…だと…", b02:"黄金の…バナナ…", b03:"バナナの皮…すべる…", b04:"完熟の…匂い…", b05:"バナナで…測るな…",
+    n16:"ニッパーで…バリを…！", n17:"その熱は…反則だ…！", n18:"ガス抜きを…磨くな…！",
+    n19:"乾燥機…ずるい…", n20:"金型温度を…上げるな…！", n21:"樹脂温度が…上がる…！",
+    i16:"その帳消し…認めんぞ…", i17:"選択肢が…消えていく…！"
+  };
+  function foeFamily(foe){
+    if(!foe) return "";
+    const nm = String(foe.n || "");
+    if(FOE_FAMILY[nm]) return FOE_FAMILY[nm];
+    const tag = foeDefectTag(nm);
+    if(tag === "バリ") return "bari";
+    if(tag === "ショート") return "short";
+    if(tag === "ヒケ") return "hike";
+    if(tag === "焼け" || tag === "ヤケ") return "yake";
+    if(tag === "シルバー") return "silver";
+    if(tag === "フローマーク") return "flow";
+    if(tag === "ウェルド") return "weld";
+    return "";
+  }
+  function koLineText(foe){
+    const fam = foeFamily(foe);
+    return fam && KO_LINES[fam] ? KO_LINES[fam] : "";
+  }
+  function koLineHTML(foe){
+    const t = koLineText(foe);
+    return t ? '<span class="koFoeLine">' + (foe.e || "") + "「" + t + "」</span>" : "";
+  }
+  function itemReact(def, foe){
+    if(def && ITEM_REACT[def.id]) return ITEM_REACT[def.id];
+    return (def ? "ぐはっ…" + def.n + "だと…！" : "");
+  }
   function itemDef(id){ for(let i=0;i<ITEM_DEFS.length;i++){ if(ITEM_DEFS[i].id === id) return ITEM_DEFS[i]; } return null; }
   function itemTotal(){ let t = 0; ITEM_DEFS.forEach(function(it){ t += itemCount(it.id); }); return t; }
   /* v24: 1ステージ（1回の挑戦）につきアイテムは1個まで */
@@ -4973,27 +5113,78 @@ st="near";
       m.hidden = false;
     });
   }
+  /* v1.6: 誤答の選択肢を消す（ヒント・2択アイテム用） */
+  function hideChoices(q, n, note){
+    const card = document.getElementById("qcard");
+    if(!card || !q) return 0;
+    const btns = [].slice.call(card.querySelectorAll(".choice"));
+    const wrong = btns.filter(function(b){ return (+b.dataset.k) !== q.a && !b.classList.contains("gone"); });
+    let done = 0;
+    for(let i = wrong.length - 1; i >= 0 && done < n; i--){
+      const b = wrong[i];
+      b.classList.add("gone");
+      b.disabled = true;
+      b.setAttribute("aria-disabled", "true");
+      done++;
+    }
+    return done;
+  }
+  /* v1.6: 弱点ヒット・防御の演出 */
+  function weakHitFx(def, total, fam){
+    hitFx("💥 弱点ヒット！ -" + total);
+    const fd = document.getElementById("floatDmg");
+    if(fd){ fd.textContent = "💥 -" + total; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
+    document.body.classList.remove("weakhitFx"); void document.body.offsetWidth; document.body.classList.add("weakhitFx");
+    setTimeout(function(){ document.body.classList.remove("weakhitFx"); }, 700);
+    toast("💥 弱点ヒット！ " + (FAMILY_LABEL[fam] || "") + "の敵に大ダメージ！");
+  }
+  function barrierFx(full){
+    const bar = document.getElementById("playerHpBar");
+    if(bar){
+      bar.classList.remove("barrier"); void bar.offsetWidth; bar.classList.add("barrier");
+      if(full) bar.classList.add("barrier-full");
+      setTimeout(function(){ bar.classList.remove("barrier", "barrier-full"); }, 1400);
+    }
+    hitFx(full ? "🛡️ 防御態勢（完全）" : "🧤 防御態勢（半減）");
+  }
   function applyItemFx(def, q){
     if(!sState) return;
+    const fam = foeFamily(sState.foe || sState.sb);
+    if(def.rescue){
+      sState.rescue = 1;
+      hitFx(def.e + " ミス帳消し");
+      enemySay(itemReact(def));
+      toast("🩹 次の1問は、間違えても正解扱いになるよ");
+      return;
+    }
+    if(def.narrow){
+      const hidden = (q && !sState.currentAnswered) ? hideChoices(q, 2, "2択") : 0;
+      if(hidden) { hitFx(def.e + " 4択→2択"); sState.narrowNext = 0; }
+      else { sState.narrowNext = 1; hitFx(def.e + " 次の問題で2択"); }
+      enemySay(itemReact(def));
+      return;
+    }
     if(def.heal){
       sState.playerHp = Math.min(PLAYER_MAX_HP, playerHpNow() + def.heal);
       updPlayerHpBar();
       hitFx(def.e + " HP+" + def.heal);
-      enemySay("休憩か…！？ずるいぞ、こっちは休憩なしだ！");
+      enemySay(itemReact(def));
       if(def.boost){ sState.boost = (sState.boost || 0) + def.boost; }
       return;
     }
     if(def.half || def.full){
       sState.barrier = def.full ? "full" : "half";
-      hitFx(def.e + (def.full ? " 次の失敗を無効" : " 次の失敗を半減"));
-      enemySay(def.full ? "その装備、反則だろ…！" : "軍手二枚…だと…！");
+      barrierFx(!!def.full);
+      enemySay(itemReact(def));
       return;
     }
     if(def.dmg){
-      sState.dmg = Math.min(sState.maxHp, sState.dmg + def.dmg);
+      const isWeak = !!(def.weak && fam && def.weak === fam);
+      const dealt = def.dmg + (isWeak ? WEAK_BONUS : 0);
+      sState.dmg = Math.min(sState.maxHp, sState.dmg + dealt);
       const hp2 = updHpBar();
-      hitFx(def.e + " -" + def.dmg);
-      enemySay(hp2 <= 0 ? "ぐわああ…やられた…！" : "ぐはっ…" + def.n + "だと…！");
+      if(isWeak) weakHitFx(def, dealt, fam); else hitFx(def.e + " -" + dealt);
+      enemySay(isWeak ? (WEAK_LINES[fam] || itemReact(def)) : (hp2 <= 0 ? "ぐわああ…やられた…！" : itemReact(def)));
       if(hp2 <= 0){
         if(q && !sState.itemKillCounted){
           sState.itemKillCounted = true;
@@ -5020,20 +5211,20 @@ st="near";
           sState.currentCorrect = true;
         }
         sState.ko = true;
-        showKO("💥 撃破！討伐完了！！", 1600, false, renderStageResult);
+        showKO("💥 撃破！討伐完了！！" + koLineHTML(sState.foe || sState.sb), 1600, false, renderStageResult);
       }
       return;
     }
     if(def.boost){
       sState.boost = (sState.boost || 0) + def.boost;
       hitFx(def.e + " 次の正解+" + def.boost);
-      enemySay(def.n + "…だが、まだだ！");
+      enemySay(itemReact(def));
       return;
     }
     if(def.multi){
       sState.multi = Math.max(sState.multi || 1, def.multi);
       hitFx(def.e + " 次の正解×" + def.multi);
-      enemySay("分身…！ずるいぞ！");
+      enemySay(itemReact(def));
       return;
     }
     if(def.hint){
@@ -5046,8 +5237,11 @@ st="near";
         const ch = card.querySelector(".choices");
         if(ch) card.insertBefore(box, ch); else card.appendChild(box);
       }
+      /* v1.6: NG例に加えて、誤答の選択肢を1つ消す */
+      const removed = hideChoices(q, 1, "ヒントで消去");
+      if(removed) toast("💡 誤答を1つ消したよ（4択→3択）");
       sfxHit();
-      enemySay("ヒントなんて、やめておけよ！");
+      enemySay(itemReact(def));
       return;
     }
     if(def.force){
@@ -5074,6 +5268,7 @@ st="near";
     if(sState.itemUsed){ closeItemModal(); toast(ITEM_USED_MSG); return; }
     if(def.dmg && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ"); return; }
     if(def.hint && sState.usedHint){ toast("この問題ではもうヒントを使ってるよ"); return; }
+    if(def.rescue && sState.rescue){ toast("もうミス帳消しを待ってるよ（1回だけ）"); return; }
     if(def.heal && playerHpNow() >= PLAYER_MAX_HP){ toast("HPはもう満タンだよ（もったいない）"); return; }
     const left = itemCount(id);
     askConfirm({title: def.e + " " + def.n + " を使う？", msg: (def.ask || def.eff) + "\n（残り" + left + "個）", ok: "使う", danger: true})
@@ -5128,7 +5323,11 @@ st="near";
       battleBar + playerHpBarHTML() +
       '<div class="card" id="qcard">' + questionBlock(q, sState.i, sState.qs.length) + '</div>' +
       itemBarHTML() + quizInterruptHTML("stageInterrupt"); /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
+    if(sState.narrowNext){ sState.narrowNext = 0; hideChoices(q, 2, "2択"); }
     bindChoices(q, function(correct){
+      /* v1.6: 🩹ミス帳消し（この1問を1回だけ正解扱いにする） */
+      let rescued = false;
+      if(!correct && battleOn && sState.rescue){ sState.rescue = 0; correct = true; rescued = true; }
       sState.currentAnswered = true;
       sState.currentCorrect = !!correct;
       sState.answered = (sState.answered || 0) + 1;
@@ -5154,7 +5353,15 @@ st="near";
           if(battle){ battle.classList.remove("hit"); void battle.offsetWidth; battle.classList.add("hit"); setTimeout(function(){ battle.classList.remove("hit"); }, 520); }
           const fd = document.getElementById("floatDmg");
           if(fd){ fd.textContent = "⚔️ -" + per; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
-          enemySay(hp2 <= 0 ? (chimpOn ? "🍌 ぐわっ！" : "ぐわあ…！") : (chimpOn ? (String(foe.hit || "").slice(0, 16) + (String(foe.hit || "").length > 16 ? "…" : "")) : foe.hit));
+          const okLine = foeLine(foe, "ok");
+          lastFoeLine = okLine;
+          if(rescued){
+            toast("🩹 ミス帳消し！正解扱いになったよ");
+            hitFx("🩹 ミス帳消し！");
+            enemySay("その帳消し…ずるいぞ…！");
+          }else{
+            enemySay(hp2 <= 0 ? (chimpOn ? "🍌 ぐわっ！" : "ぐわあ…！") : (chimpOn ? (String(okLine || "").slice(0, 16) + (String(okLine || "").length > 16 ? "…" : "")) : okLine));
+          }
           /* v38: 最終問でも解説を読めるよう、自動で結果画面へ移らない（「結果を見る」を押してから） */
           if(hp2 <= 0){ sState.ko = true; }
         }
@@ -5165,11 +5372,12 @@ st="near";
         else if(sState.barrier === "half"){ hitDmg = Math.round(PLAYER_HIT_DMG / 2); sState.barrier = null; toast("🧤 軍手二枚でダメージ半減！"); }
         sState.playerHp = Math.max(0, playerHpNow() - hitDmg);
         playerHitFx();
-        enemySay(foe.attack);
+        lastFoeLine = foeLine(foe, "ng");
+        enemySay(lastFoeLine);
         updPlayerHpBar();
         if(sState.playerHp <= 0) sState.defeated = true;
       }
-      if(sState.ko){ showKO("💥 撃破！討伐完了！！", 1600, false, function(){ paintAnswer(q, correct); }); }
+      if(sState.ko){ showKO("💥 撃破！討伐完了！！" + koLineHTML(foe), 1600, false, function(){ paintAnswer(q, correct); }); }
       else if(sState.defeated){ showKO("💀 敗北…！", 1400, true, function(){ paintAnswer(q, correct); }); }
       else paintAnswer(q, correct);
     });
@@ -5251,6 +5459,7 @@ st="near";
       (battleOn && chimpOn && foe.n ? '<p class="chimp-note" style="display:block">🍌 敵の正体：' + (foeChimpLine(foe.n) || (foe.n + "（" + (foe.d || "現場の困りごと") + "）")) + '</p>' : '') + '</div>' +
       (killedEarly ? '<p style="text-align:center;font-weight:900;color:var(--ok)">💥 ' + answeredN + '問目でボス撃破！ 5問そろう前に終了したよ</p>' : '') +
       (battleOn ? '<p style="text-align:center;font-weight:900;color:' + (killed ? "var(--ok)" : "var(--brand)") + '">' + (killed ? (foe.rare ? "✨ レア乱入ボス撃破！チケット +2！" : "💥 撃破！討伐完了！") : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう") + '</p>' : '') +
+      (killed ? '<p class="koLastWords">' + (koLineText(foe) ? foe.e + "「" + koLineText(foe) + "」" : "") + '</p>' : '') +
       (dropIt ? '<p style="text-align:center;font-size:12.5px;color:var(--gold);font-weight:900">🎒 ' + dropIt.e + '「' + dropIt.n + '」をドロップ！（残り' + itemCount(dropIt.id) + '個）</p>' : '') +
       (!sState.forced && gachaBonus() > 0 ? '<p style="text-align:center;font-size:11.5px;color:var(--muted)">（奥義ボーナス +' + gachaBonus() + '）</p>' : '') +
       '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（累計 ' + recOf(sb.id).c + '/' + recOf(sb.id).a + '問正解）</p>' +
@@ -6622,6 +6831,14 @@ st="near";
     {id:"i13", r:3, e:"🧯", n:"消火器ドカン", l:"敵に45ダメージ。", d:"初期消火の基本は、火の根元。敵の根元にも、たぶん効く。", b:0, w:4, use:"消費アイテム：敵に45ダメージ"},
     {id:"i14", r:2, e:"📏", n:"ノギス投げ", l:"敵に25ダメージ。", d:"0.05mmまで測れる精密機器。投げると、だいたい0.05mmくらい曲がる。", b:0, w:9, use:"消費アイテム：敵に25ダメージ"},
     {id:"i15", r:2, e:"🍜", n:"夜勤のカップ麺", l:"HPを40回復。", d:"3分待てない夜は、2分で食べる。それでも生き返るから、夜勤は不思議。", b:0, w:10, use:"消費アイテム：HP+40"},
+    {id:"n16", r:2, e:"✂️", n:"ニッパー", l:"敵に25ダメージ（バリ系は弱点）。", d:"ゲート跡のバリを切る相棒。バリ系の敵には、切れ味がそのまま刺さる。", b:0, w:10, use:"消費アイテム：敵に25ダメージ（バリ系に弱点ヒット）"},
+    {id:"n17", r:2, e:"🔥", n:"ヒーター", l:"敵に25ダメージ（ショート系は弱点）。", d:"ノズルと金型を温めるやつ。冷えで欠ける敵には、とにかく効く。", b:0, w:10, use:"消費アイテム：敵に25ダメージ（ショート系に弱点ヒット）"},
+    {id:"n18", r:3, e:"💨", n:"ガス抜きブラシ", l:"敵に25ダメージ（焼け系は弱点）。", d:"ベントの溝を磨く真鍮ブラシ。焼けの原因を、根元から落とす。", b:0, w:8, use:"消費アイテム：敵に25ダメージ（焼け系に弱点ヒット）"},
+    {id:"n19", r:3, e:"🌀", n:"樹脂乾燥機", l:"敵に25ダメージ（シルバー系は弱点）。", d:"湿気を飛ばす熱風。シルバーを出す敵は、この前では手も足も出ない。", b:0, w:8, use:"消費アイテム：敵に25ダメージ（シルバー系に弱点ヒット）"},
+    {id:"n20", r:3, e:"🌡️", n:"金型温度コントローラー", l:"敵に25ダメージ（フローマーク系は弱点）。", d:"金型の温度を上げて流れを変える。フローマークの敵は、これで詰む。", b:0, w:8, use:"消費アイテム：敵に25ダメージ（フローマーク系に弱点ヒット）"},
+    {id:"n21", r:3, e:"♨️", n:"樹脂温度ブースター", l:"敵に25ダメージ（ウェルド系は弱点）。", d:"樹脂温度を上げて合流部をなじませる。ウェルドの敵には、これが一番。", b:0, w:8, use:"消費アイテム：敵に25ダメージ（ウェルド系に弱点ヒット）"},
+    {id:"i16", r:3, e:"🩹", n:"ミス帳消しテープ", l:"次の不正解を1回だけ正解扱い。", d:"貼ればだいたいごまかせる。ただし1回だけ。2回目はちゃんと怒られる。", b:0, w:6, use:"消費アイテム：次の不正解を1回だけ正解扱い"},
+    {id:"i17", r:3, e:"🔎", n:"絞り込みルーペ", l:"選択肢を2つ消す（4択→2択）。", d:"見れば分かる。分かるやつだけ残して、あとは消す。迷う時間を先に削る。", b:0, w:6, use:"消費アイテム：選択肢を2つ消す（4択→2択）"},
     {id:"b91", r:2, e:"🍌", n:"バナナの剣", l:"持っているだけで攻撃+3。", d:"皮をむいて握る。切れ味はないが、なぜか攻撃+3。", b:3, w:8, chimp:1},
     {id:"b92", r:3, e:"🍌", n:"黄金バナナ", l:"持っているだけで攻撃+5。", d:"熟しすぎて金色。もったいなくて食べられないので、飾って攻撃+5。", b:5, w:5, chimp:1},
     {id:"b93", r:4, e:"🍌", n:"完熟バナナの王冠", l:"持っているだけで攻撃+7。", d:"バナナの王さま。冠をかぶると攻撃+7。チンパンジーモード限定。", b:7, w:2, chimp:1},
