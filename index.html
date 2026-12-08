@@ -9326,7 +9326,7 @@ st="near";
     if(!el) return;
     el.innerHTML = escHTML(String(text)) + (hint ? '<span class="whisper">（…' + escHTML(hint) + '）</span>' : "");
     el.classList.remove("wrap");
-    if(String(text).length > 16) el.classList.add("wrap");
+    if(hint || String(text).length > 16) el.classList.add("wrap");
     el.classList.remove("show");
     void el.offsetWidth;
     el.classList.add("show");
