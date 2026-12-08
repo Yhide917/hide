@@ -3491,6 +3491,48 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     return out;
   }
+  let absReadingMap=null;
+  function absBuildReadingMap(){
+    if(absReadingMap) return absReadingMap;
+    const map={}, byFirst={};
+    function add(base, reading){
+      base=absDecodeEntities(plainNoRuby(String(base||""))).normalize("NFKC").trim();
+      reading=absDecodeEntities(plainNoRuby(String(reading||""))).normalize("NFKC").trim();
+      if(!base || !reading || base===reading || base.length>12) return;
+      if(!/[\u3400-\u9fff]/.test(base)) return;
+      if(!map[base]) map[base]=[];
+      if(map[base].indexOf(reading)<0) map[base].push(reading);
+    }
+    try{
+      const source=JSON.stringify([typeof ALL!=="undefined"?ALL:[], typeof TERMS!=="undefined"?TERMS:{}, (typeof DATA!=="undefined"&&DATA.help)||[]]);
+      const re=/<ruby>([\s\S]*?)<rt[^>]*>([\s\S]*?)<\/rt><\/ruby>/gi;
+      let m;
+      while((m=re.exec(source))!==null) add(m[1],m[2]);
+      if(typeof TERMS!=="undefined"){
+        Object.keys(TERMS).forEach(function(name){ add(name, TERMS[name] && TERMS[name].r); });
+      }
+    }catch(e){}
+    Object.keys(map).forEach(function(base){
+      const first=Array.from(base)[0];
+      if(!byFirst[first]) byFirst[first]=[];
+      byFirst[first].push(base);
+    });
+    Object.keys(byFirst).forEach(function(first){
+      byFirst[first].sort(function(a,b){ return b.length-a.length; });
+    });
+    absReadingMap={map:map, byFirst:byFirst};
+    return absReadingMap;
+  }
+  function absKnownAlternatives(base){
+    const readings=absBuildReadingMap().map[base] || [];
+    const seen={}, out=[];
+    readings.forEach(function(reading){
+      absRubyAlternatives(base,reading).forEach(function(alt){
+        if(!seen[alt]){ seen[alt]=true; out.push(alt); }
+      });
+    });
+    return out;
+  }
   function absTargetAtoms(html){
     const atoms=[];
     let depth=0;
@@ -3501,6 +3543,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const base=absDecodeEntities(plainNoRuby(m[1]));
         const reading=absDecodeEntities(plainNoRuby(m[2]));
         const alts=absRubyAlternatives(base,reading);
+        absKnownAlternatives(base).forEach(function(alt){
+          if(alts.indexOf(alt)<0) alts.push(alt);
+        });
         if(alts.length) atoms.push({alts:alts, optional:depth>0, raw:base});
       }else if(m[0].charAt(0)!=="<"){
         const text=absDecodeEntities(m[0]).normalize("NFKC");
@@ -3521,6 +3566,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
               if(alt && alts.indexOf(alt)<0) alts.push(alt);
             });
             if(alts.length) atoms.push({alts:alts, optional:depth>0, raw:seq});
+            continue;
+          }
+          /* ふりがなが付いていない漢字も、既存のふりがな情報にある読みで入力できる。
+             例: 後→ご、方→かた。漢字と読みがなが混ざってもよい。 */
+          const rest=chars.slice(idx).join("");
+          const known=(absBuildReadingMap().byFirst[ch] || []).find(function(base){
+            return rest.startsWith(base);
+          });
+          if(known){
+            const alts=absKnownAlternatives(known);
+            const baseAlt=absNormalize(known);
+            if(baseAlt && alts.indexOf(baseAlt)<0) alts.unshift(baseAlt);
+            if(alts.length) atoms.push({alts:alts, optional:depth>0, raw:known});
+            idx+=Array.from(known).length-1;
             continue;
           }
           const n=absNormalize(ch);
