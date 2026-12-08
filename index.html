@@ -69,7 +69,7 @@ body{
   padding-bottom:calc(28px + env(safe-area-inset-bottom));
 }
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
-ruby rt{font-size:.38em;color:var(--muted);letter-spacing:-.04em}
+ruby rt{font-size:.4em;color:var(--muted);letter-spacing:0}
 body.nofuri ruby rt{display:none}
 .term-chip{
   border-bottom:1.5px dotted var(--brand); color:var(--brand); font-weight:800;
@@ -1189,8 +1189,9 @@ html.dark .fi-say{color:#fca5a5}
   background:linear-gradient(180deg,rgba(0,0,0,0) 0%,var(--bg) 38%,var(--bg) 100%)}
 html.dark .nextbar{background:linear-gradient(180deg,rgba(9,13,20,0) 0%,var(--bg) 38%,var(--bg) 100%)}
 .nextbar[hidden]{display:none}
-.nextbar .btn{pointer-events:auto;margin:0;width:100%;max-width:612px;min-height:54px;font-size:17px;
+.nextbar .btn{pointer-events:auto;margin:0;width:100%;max-width:612px;min-height:64px;font-size:18px;font-weight:900;padding:16px 20px;border-radius:16px;
   box-shadow:0 10px 26px -10px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.25)}
+.quiz-interrupt{display:block;width:100%;min-height:50px;margin:12px 0 0;font-size:15px;font-weight:900}
 body.has-nextbar .wrap{padding-bottom:104px}
 .choice{scroll-margin-bottom:120px}
 .exp{scroll-margin-top:70px}
@@ -1231,8 +1232,8 @@ body.has-nextbar .wrap{padding-bottom:104px}
 .hbasic li:before{content:"•";position:absolute;left:2px;top:0;color:var(--brand);font-weight:900}
 .hphoto{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 4px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--brand);font-size:12px;font-weight:900;text-decoration:none}
 .hphoto:active{transform:scale(.99)}
-.hnums{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
-.hnum{font-size:11.5px;font-weight:900;background:var(--soft);color:var(--brand);border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:normal;max-width:100%;line-height:1.4}
+.hnums{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.hnum{font-size:13.5px;font-weight:900;background:var(--soft);color:var(--brand);border:1px solid var(--line);border-radius:999px;padding:7px 12px;white-space:normal;max-width:100%;line-height:1.45}
 .hnum-lab{font-size:10.5px;font-weight:900;color:var(--muted);margin:0 0 2px}
 .hsec.hnum-sec{background:var(--soft)}
 .hsec.hnum-sec h4{color:var(--brand)}
@@ -1437,10 +1438,10 @@ html.dark .abs-box.ng .abs-answer{background:#123524;border-color:#22c55e;color:
 body:not(.nofuri) .abs-answer{line-height:2.05;padding-top:14px}
 body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
 .abs-answer .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
-.abs-input{display:block;width:100%;box-sizing:border-box;min-height:72px;max-height:36dvh;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.65;resize:vertical;overflow-y:auto}
+.abs-input{display:block;width:100%;box-sizing:border-box;min-height:96px;max-height:38dvh;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:19px;line-height:1.65;resize:vertical;overflow-y:auto}
 .abs-input:focus{outline:3px solid rgba(22,163,74,.22);border-color:#16a34a}
 .abs-status{font-size:13px;font-weight:900;color:var(--muted);margin-top:8px;line-height:1.5}
-.abs-next{width:100%;margin-top:10px;position:sticky;bottom:0}
+.abs-next{width:100%;min-height:60px;margin-top:12px;position:sticky;bottom:0;font-size:18px;font-weight:900;border-radius:14px}
 .abs-next:disabled,.nextbar .btn:disabled{background:#9ca3af!important;color:#f3f4f6!important;border-color:#9ca3af!important;box-shadow:none!important;opacity:1;cursor:not-allowed;filter:grayscale(1)}
 .abs-status.ok{color:var(--ok)}
 @media (max-width:600px){
@@ -1448,7 +1449,7 @@ body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
   .abs-answer{font-size:17px;max-height:26dvh}
   .abs-box.ng .abs-answer-label{font-size:17px}
   .abs-box.ng .abs-answer{font-size:27px;max-height:36dvh}
-  .abs-input{font-size:17px;min-height:78px;max-height:32dvh}
+  .abs-input{font-size:18px;min-height:92px;max-height:34dvh}
 }
 .mode-intro-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:260;padding:12px}
 .mode-intro-card{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px;padding:18px;box-sizing:border-box}
@@ -2350,6 +2351,51 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const mo = document.querySelector(".motto");
     if(mo && MOTTOS[which]) mo.textContent = MOTTOS[which];
   }
+  function activeQuizInfo(){
+    if(!document.body.classList.contains("quizplay")) return null;
+    if(tMode === "stage" && stageInProgress()){
+      return {name:"ステージ", note:"中断中として残り、ステージ一覧から続きを再開できます。"};
+    }
+    if(tMode === "today" && tState && !tState.done && tState.qs && tState.i < tState.qs.length){
+      return {name:"今日の5問", note:"回答済みの分は記録されます。戻ると、現在の問題は中断されます。"};
+    }
+    if(tMode === "exam" && eState && !eState.done && eState.qs && eState.qs.length && eState.i < eState.qs.length){
+      return eState.mode === "mock"
+        ? {name:"本番模擬40問", note:"採点せずに中断します。クレーン試験タブから続きに戻れます。"}
+        : {name:"クレーン試験", note:"中断します。クレーン試験タブから続きに戻れます。"};
+    }
+    if(tMode === "review" && rState && !rState.done && rState.qs && rState.i < rState.qs.length){
+      return {name:"苦手復習", note:"回答済みの分は記録されます。戻ると、現在の復習は中断されます。"};
+    }
+    return null;
+  }
+  function confirmQuizLeave(destinationKey, destinationLabel){
+    const info = activeQuizInfo();
+    if(!info) return Promise.resolve(true);
+    if(destinationKey === "exam" && tMode === "exam") return Promise.resolve(true);
+    if(destinationKey === "help"){
+      return askConfirm({
+        title:"戻りますか？",
+        msg:info.name + "の途中で不良ヘルプを開きます。\nクイズはそのまま残り、閉じると戻れます。",
+        ok:"開く", cancel:"続ける"
+      });
+    }
+    return askConfirm({
+      title:"戻りますか？",
+      msg:info.name + "を中断して" + (destinationLabel ? destinationLabel + "へ戻ります。" : "戻ります。") + "\n" + info.note,
+      ok:"中断して戻る", cancel:"続ける", danger:true
+    });
+  }
+  function interruptQuiz(destinationLabel, action){
+    confirmQuizLeave("", destinationLabel).then(function(ok){ if(ok) action(); });
+  }
+  function quizInterruptHTML(id){
+    return '<button class="btn ghost small quiz-interrupt" id="' + id + '" type="button">⏸ 中断する</button>';
+  }
+  function bindQuizInterrupt(id, destinationLabel, action){
+    const b = document.getElementById(id);
+    if(b) b.onclick = function(){ interruptQuiz(destinationLabel, action); };
+  }
   /* 問題が切り替わったら、問題文が見えるよう画面の一番上へ戻す */
   function scrollQuizTop(){
     try { window.scrollTo({ top: 0, left: 0, behavior: "auto" }); } catch(e){ try { window.scrollTo(0, 0); } catch(e2){} }
@@ -2663,7 +2709,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setQuizPlay(true);
     let dots = "";
     for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + (k < tState.i ? "done" : "") + '"></i>'; }
-    view.innerHTML = '<div class="dots">' + dots + '</div><div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>';
+    view.innerHTML = '<div class="dots">' + dots + '</div><div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>' + quizInterruptHTML("todayInterrupt");
+    bindQuizInterrupt("todayInterrupt", "ステージ一覧", openStageList);
     bindChoices(q, function(correct){ tState.answered = true; if(correct) tState.score++; if(!tState.reviewOnly) record(q, correct); paintAnswer(q, correct); saveTodayProgress(); });
     scrollQuizTop();
   }
@@ -2922,7 +2969,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="bar"><i style="width:' + Math.round(rState.i / rState.qs.length * 100) + '%"></i></div>' +
         '<div class="exprog-sub"><span>正解すると、このリストから外れるよ</span><span>' + (rState.i + 1) + ' / ' + rState.qs.length + '問</span></div></div>' +
         questionBlock(q, rState.i, rState.qs.length) + '</div>' +
-      '<button class="btn ghost small" id="rev-quit">苦手復習をやめる</button>';
+      '<button class="btn ghost small quiz-interrupt" id="rev-quit" type="button">⏸ 中断する</button>';
     bindChoices(q, function(correct){
       if(correct) rState.score++;
       record(q, correct);
@@ -2930,7 +2977,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(rs) rs.textContent = "正解 " + rState.score + " / " + rState.qs.length;
       paintAnswer(q, correct);
     });
-    document.getElementById("rev-quit").onclick = openStageList;
+    bindQuizInterrupt("rev-quit", "ステージ一覧", openStageList);
     scrollQuizTop();
   }
   function renderReviewResult(){
@@ -3199,8 +3246,29 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&");
   }
   function absNormalize(v){
-    return String(v==null?"":v).normalize("NFKC").toLowerCase()
-      .replace(/[^\p{L}\p{N}]/gu,"");
+    let s=String(v==null?"":v).normalize("NFKC").toLowerCase();
+    /* カタカナ／ひらがな、長音、小さいかな、づ・ぢなどの表記ゆれをそろえる */
+    s=s.replace(/[\u30a1-\u30f6]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0x60); });
+    const small={"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","っ":"つ","ゃ":"や","ゅ":"ゆ","ょ":"よ","ゎ":"わ","ゕ":"か","ゖ":"け"};
+    s=s.replace(/[ぁぃぅぇぉっゃゅょゎゕゖ]/g,function(c){ return small[c] || c; });
+    s=s.replace(/ー/g,"").replace(/づ/g,"ず").replace(/ぢ/g,"じ");
+    s=s.replace(/[^\p{L}\p{N}]/gu,"");
+    /* 送りがなの有無で意味が変わらない代表的な表記をそろえる */
+    const okurigana=[
+      ["取り出","取出"],["突き出","突出"],["押し出","押出"],["引き出","引出"],["差し込","差込"],
+      ["組み付","組付"],["取り付","取付"],["取り外","取外"],["取り替","取替"],["切り替","切替"],
+      ["受け入","受入"],["払い出","払出"],["呼び出","呼出"],["書き込","書込"],["読み取","読取"],
+      ["立ち上","立上"],["締め付","締付"],["繰り返","繰返"],["申し込","申込"],["受け付","受付"],
+      ["売り上","売上"],["振り込","振込"],["割り引","割引"],["組み立","組立"],["取り扱","取扱"],
+      ["申し出","申出"],["差し引","差引"],["引き継","引継"],["取り消","取消"],["取り決","取決"],
+      ["取り締","取締"],["取り除","取除"],["取り戻","取戻"],["取り寄","取寄"],["取り入","取入"],
+      ["取り違","取違"],["取り壊","取壊"],["組み合","組合"],["巻き上","巻上"],["巻き下","巻下"],
+      ["申込み","申込"],["取付け","取付"],["受付け","受付"],["売上げ","売上"],["振込み","振込"],
+      ["割引き","割引"],["組立て","組立"],["取扱い","取扱"],["行な","行"],["表わ","表"],
+      ["現われ","現れ"],["断わ","断"],["終わ","終"],["変わ","変"],["関わ","関"],["交わ","交"]
+    ];
+    okurigana.forEach(function(pair){ s=s.split(pair[0]).join(pair[1]); });
+    return s;
   }
   function absAnswerVariants(text){
     const s=String(text==null?"":text).normalize("NFKC");
@@ -3228,6 +3296,91 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     return out.length>256 ? [s,prefix+suffix] : out;
   }
+  function absDecodeEntities(s){
+    return String(s==null?"":s)
+      .replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">")
+      .replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&");
+  }
+  function absRubyAlternatives(base, reading){
+    const seen={}, out=[];
+    function add(v){
+      const n=absNormalize(v);
+      if(n && !seen[n]){ seen[n]=true; out.push(n); }
+    }
+    add(base); add(reading);
+    const b=Array.from(String(base||"")), r=Array.from(String(reading||""));
+    /* 取出し→取り出し、巻上げ→巻き上げのように、読みの途中のかなを送りがなとして入れた形 */
+    for(let split=1; split<b.length; split++){
+      r.forEach(function(kana){
+        if(/[ぁ-ん]/.test(kana)) add(b.slice(0,split).join("")+kana+b.slice(split).join(""));
+      });
+    }
+    /* 組み合わせ→組合わせのように、漢字の間の送りがなを省いた形 */
+    for(let i=1; i<b.length-1; i++){
+      if(/[ぁ-ん]/.test(b[i])) add(b.slice(0,i).join("")+b.slice(i+1).join(""));
+    }
+    /* 金型温度→かながた温度／金型おんどのように、一部だけ読みがなで入力した形。
+       対応する位置から大きく外れた分割は、本文の省略になるため認めない。 */
+    for(let k=1; k<b.length; k++){
+      const expected=k*r.length/b.length;
+      for(let j=1; j<r.length; j++){
+        if(Math.abs(j-expected)<=1){
+          add(b.slice(0,k).join("")+r.slice(j).join(""));
+          add(r.slice(0,j).join("")+b.slice(k).join(""));
+        }
+      }
+    }
+    return out;
+  }
+  function absTargetAtoms(html){
+    const atoms=[];
+    let depth=0;
+    const tokenRe=/<ruby>([\s\S]*?)<rt[^>]*>([\s\S]*?)<\/rt><\/ruby>|<[^>]+>|[^<]+/gi;
+    let m;
+    while((m=tokenRe.exec(String(html==null?"":html)))!==null){
+      if(m[1]!==undefined){
+        const base=absDecodeEntities(plainNoRuby(m[1]));
+        const reading=absDecodeEntities(plainNoRuby(m[2]));
+        const alts=absRubyAlternatives(base,reading);
+        if(alts.length) atoms.push({alts:alts, optional:depth>0, raw:base});
+      }else if(m[0].charAt(0)!=="<"){
+        const text=absDecodeEntities(m[0]).normalize("NFKC");
+        Array.from(text).forEach(function(ch){
+          if(ch==="("){ depth++; return; }
+          if(ch===")"){ depth=Math.max(0,depth-1); return; }
+          const n=absNormalize(ch);
+          if(n) atoms.push({alts:[n], optional:depth>0, raw:ch});
+        });
+      }
+    }
+    /* 取り出し／取出しのように、漢字の間にある送りがなは省略してもよい。
+       が・を・に等の助詞は対象にしない。 */
+    const okurigana="りきしみいえれけげびぴ";
+    for(let i=1; i<atoms.length-1; i++){
+      const prev=Array.from(atoms[i-1].raw||"").pop()||"";
+      const next=Array.from(atoms[i+1].raw||"")[0]||"";
+      if(atoms[i].raw.length===1 && okurigana.indexOf(atoms[i].raw)>=0 &&
+         /[\u3400-\u9fff]/.test(prev) && /[\u3400-\u9fff]/.test(next)){
+        atoms[i].optional=true;
+      }
+    }
+    return atoms;
+  }
+  function absMatchAtoms(atoms, input){
+    let positions=new Set([0]);
+    for(let i=0; i<atoms.length; i++){
+      const atom=atoms[i], next=new Set();
+      if(atom.optional) positions.forEach(function(p){ next.add(p); });
+      positions.forEach(function(p){
+        atom.alts.forEach(function(alt){
+          if(input.startsWith(alt,p)) next.add(p+alt.length);
+        });
+      });
+      positions=next;
+      if(!positions.size) return false;
+    }
+    return positions.has(input.length);
+  }
   function absBoxHTML(q, correct){
     if(!absOn) return "";
     const ans=absAnswerText(q);
@@ -3237,9 +3390,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<span class="abs-label">問題</span>' +
       '<p class="abs-question">' + questionHTML(q) + '</p>' +
-      '<p class="abs-guide">正解と同じ文章を入力してください。記号・空白・句読点・括弧は無視します。（）の中は省略しても大丈夫です。</p>' +
+      '<p class="abs-guide">正解と同じ文章を入力してください。読みがな、カタカナ／ひらがな、送りがななどの表記ゆれでも大丈夫です。記号・空白・句読点・括弧は無視します。（）の中は省略しても大丈夫です。</p>' +
       '<span class="abs-label abs-answer-label">正解</span>' +
-      '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + nl2br(q && q.c ? q.c[q.a] : "") + '</p>' +
+      '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '" data-answer-html="' + escHTML(q && q.c ? q.c[q.a] : "") + '">' + nl2br(q && q.c ? q.c[q.a] : "") + '</p>' +
       '<label class="abs-label" for="absInput">入力欄</label>' +
       '<textarea class="abs-input" id="absInput" rows="' + rows + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに正解を入力"></textarea>' +
       '<div class="abs-status" id="absStatus">入力できたら次へ進めます。</div>' +
@@ -3252,17 +3405,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!input || !ansEl) { absPending=false; return; }
     const targets={};
     absAnswerVariants(ansEl.dataset.answer || ansEl.textContent).forEach(function(v){ targets[absNormalize(v)]=true; });
+    const targetAtoms=absTargetAtoms(ansEl.dataset.answerHtml || ansEl.dataset.answer || ansEl.textContent);
     function resizeInput(){
       input.style.height="auto";
       input.style.height=Math.min(input.scrollHeight,Math.round(window.innerHeight*0.36))+"px";
     }
     function check(){
-      const ok=!!targets[absNormalize(input.value)];
+      const normalized=absNormalize(input.value);
+      const ok=!!targets[normalized] || absMatchAtoms(targetAtoms,normalized);
       absPending=!ok;
       if(next){ next.disabled=!ok; next.setAttribute("aria-disabled",ok?"false":"true"); }
       const nb=document.getElementById("nextBtn");
       if(nb){ nb.disabled=!ok; nb.setAttribute("aria-disabled",ok?"false":"true"); }
-      if(status){ status.textContent=ok ? "できました。Enterでも次へ進めます。" : "正解と同じ文章を入力してください。記号・空白・句読点・括弧は無視します。"; status.classList.toggle("ok",ok); }
+      if(status){ status.textContent=ok ? "できました。Enterでも次へ進めます。" : "正解と同じ文章を入力してください。読みがなや表記ゆれでも大丈夫です。"; status.classList.toggle("ok",ok); }
       return ok;
     }
     input.addEventListener("input",function(){ resizeInput(); check(); });
@@ -4102,7 +4257,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<span class="spct" style="color:' + (pct >= 90 ? "var(--ok)" : "var(--brand)") + '">' + pct + '%</span></div>' +
       battleBar + playerHpBarHTML() +
       '<div class="card" id="qcard">' + questionBlock(q, sState.i, sState.qs.length) + '</div>' +
-      itemBarHTML(); /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
+      itemBarHTML() + quizInterruptHTML("stageInterrupt"); /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
     bindChoices(q, function(correct){
       sState.currentAnswered = true;
       sState.currentCorrect = !!correct;
@@ -4149,7 +4304,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       else paintAnswer(q, correct);
     });
     const back = document.getElementById("back");
-    if(back) back.onclick = function(){ openLevelList(st.id); };
+    if(back) back.onclick = function(){ interruptQuiz("ステージ一覧", function(){ openLevelList(st.id); }); };
+    bindQuizInterrupt("stageInterrupt", "ステージ一覧", function(){ openLevelList(st.id); });
     const foeTap = document.getElementById("foeTap");
     if(foeTap) foeTap.onclick = openFoeInfo;
     bindItems(q);
@@ -4313,7 +4469,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function bindExamModes(){
     document.querySelectorAll("[data-em]").forEach(function(b){
-      b.onclick = function(){ startExamMode(b.dataset.em); };
+      b.onclick = function(){
+        if(eState && !eState.done && b.dataset.em !== eState.mode){
+          interruptQuiz("別のモード", function(){ startExamMode(b.dataset.em); });
+        }else{
+          startExamMode(b.dataset.em);
+        }
+      };
     });
   }
   function renderExamEmpty(){
@@ -4348,7 +4510,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<span>' + (eState.i + 1) + ' / ' + n + '問</span></div></div>' +
       questionBlock(q, eState.i, eState.qs.length) + '</div>' +
       examStatsHTML() +
-      '<button class="btn ghost" id="exam-restart">このモードの最初から</button>';
+      '<button class="btn ghost" id="exam-restart">このモードの最初から</button>' +
+      quizInterruptHTML("examInterrupt");
     bindChoices(q, function(correct){
       eState.answered = true;
       if(correct) eState.score++;
@@ -4361,7 +4524,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(stEl){ stEl.outerHTML = examStatsHTML(); bindExamStats(); }
     });
     bindExamModes(); bindExamStats(); bindExamTools();
-    document.getElementById("exam-restart").onclick = function(){ startExamMode(eState.mode); };
+    document.getElementById("exam-restart").onclick = function(){ interruptQuiz("最初", function(){ startExamMode(eState.mode); }); };
+    bindQuizInterrupt("examInterrupt", "ステージ一覧", openStageList);
     scrollExamTop();
   }
   /* ---------- v42: 本番模擬40問（4科目×10問・答え合わせは最後・科目別合否） ---------- */
@@ -4405,11 +4569,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="bar"><i style="width:' + Math.round(answered / n * 100) + '%"></i></div>' +
         '<div class="exprog-sub"><span>答え合わせは40問を解き終えてから</span><span>' + (eState.i + 1) + ' / ' + n + '問</span></div></div>' +
         questionBlock(q, eState.i, n) + '</div>' +
+      quizInterruptHTML("mockInterrupt") +
       '<button class="btn ghost small mock-quit" id="mockQuit" type="button">⏹ 途中でやめる（ここまでで採点）</button>' +
       '<p class="mock-note">※途中で選び直せます。次の問題へ進むと、その問題の回答が確定します。</p>';
     /* 本番に近づけるため、模擬ではヒント・電卓・公式表を出さない */
     view.querySelectorAll(".qtools,.hintbox,.calc-body").forEach(function(x){ x.remove(); });
     bindMockChoices(q);
+    bindQuizInterrupt("mockInterrupt", "ステージ一覧", openStageList);
     document.getElementById("mockQuit").onclick = function(){
       askConfirm({title: "⏹ 途中でやめますか？", msg: "ここまでの回答で採点します。未回答の問題は不正解扱いになります。", ok: "やめて採点する", cancel: "続ける", danger: true})
         .then(function(ok){ if(!ok) return; eState.aborted = true; finishMock(); renderExamResult(); });
@@ -5910,11 +6076,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     msg.textContent = "カプセルが落ちてきた…（タップで結果へ）";
     if(stage){ stage.title = "タップで演出を飛ばす"; stage.onclick = function(){ if(gPulling && !gRevealDone) skipGacha(); }; }
     requestAnimationFrame(function(){ cap.classList.add("drop"); });
-    gLater(function(){ cap.classList.add("shake"); vibe(12); }, 380);
+    gLater(function(){ cap.classList.add("shake"); vibe(12); }, 300);
     gLater(function(){
       cap.classList.add("glow" + pred);
       msg.textContent = pred >= 3 ? "おっ、いい色…！" : (pred === 2 ? "青い光…！" : "なにか光った…？");
-    }, 650);
+    }, 520);
     gLater(function(){
       cap.classList.add("crack");
       if(pred < r){ /* 昇格！ */
@@ -5928,8 +6094,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }else if(r >= 3){
         sfxRare(r);
       }
-    }, 1020);
-    gLater(function(){ gReveal(got, pred); }, (pred < r || r >= 3) ? 1420 : 1260);
+    }, 820);
+    gLater(function(){ gReveal(got, pred); }, (pred < r || r >= 3) ? 1080 : 940);
   }
   function gReveal(got, pred){
     if(gRevealDone) return;
@@ -6024,11 +6190,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       d.style.opacity = "0";
       d.onclick = function(){ if(gTenBusy){ skipGacha(); return; } openCardDetail(x.c.id); };
       wrap.appendChild(d);
-      gLater(function(){ d.style.opacity = "1"; d.classList.add("pop"); }, 45 * i + 30);
+      gLater(function(){ d.style.opacity = "1"; d.classList.add("pop"); }, 35 * i + 20);
     });
     document.getElementById("gMsg").textContent = "10連、開封中…（タップで結果へ）";
     if(wrap) wrap.onclick = function(){ if(gTenBusy) skipGacha(); };
-    gLater(function(){ tenReveal(got); }, 820);
+    gLater(function(){ tenReveal(got); }, 650);
   }
   function tenReveal(got){
     gClearTimers();
@@ -7132,10 +7298,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(starterJustGranted && battleOn){
     setTimeout(function(){ toast("🎒 体験用アイテムを4個プレゼント！ステージ中に敵へ投げてみて"); }, 1400);
   }
-  document.getElementById("tab-today").onclick = startToday;
-  document.getElementById("tab-stage").onclick = openStageList;
-  document.getElementById("tab-exam").onclick = startExam;
-  document.getElementById("tab-help").onclick = renderHelp;
+  function tabTap(key, label, action){
+    return function(){ confirmQuizLeave(key, label).then(function(ok){ if(ok) action(); }); };
+  }
+  document.getElementById("tab-today").onclick = tabTap("today", "今日の5問", startToday);
+  document.getElementById("tab-stage").onclick = tabTap("stage", "ステージ一覧", openStageList);
+  document.getElementById("tab-exam").onclick = tabTap("exam", "クレーン試験", startExam);
+  document.getElementById("tab-help").onclick = tabTap("help", "不良ヘルプ", renderHelp);
   document.getElementById("qcount").textContent = Q.length;
   document.getElementById("ecount").textContent = EXAM.length;
   renderWrongCount();
