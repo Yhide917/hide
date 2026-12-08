@@ -2241,7 +2241,7 @@ html.dark .v17boost{color:#fdba74;background:rgba(124,45,18,.35);border-color:#e
       <h4>🎒 3. アイテムとガチャ</h4>
       <ul>
         <li><b>⚔️ 自動強化カード</b>：持ってるだけで攻撃力が上がる（消費なし）。ダブるとLvアップでさらに強くなる</li>
-        <li><b>🎒 バトルアイテム</b>：ステージ中に投げて使う使い捨て。ダメージ・HP回復などに加えて、その問題のヒント・図解・具体例のどれかが出る。選択肢を1つ消すものや、間違えた後に解説付きで再挑戦できるものもある。問題は飛ばない（1ステージ1個まで）</li>
+        <li><b>🎒 バトルアイテム</b>：ステージ中に投げて使う使い捨て。ダメージ・HP回復などに加えて、その問題のヒント・図解・具体例・用語説明・計算式・現場のコツ・安全注意・似た問題のどれかが出る。選択肢を1つ消すものや、間違えた後に解説付きで再挑戦できるものもある。問題は飛ばない（1ステージ1個まで）</li>
         <li>チケットは今日の5問・ステージ撃破などで増えるよ。シンプル学習中も表示なしで裏にたまるよ。1枚で単発、10枚で10連が回せる</li>
         <li>ガチャは <b>カプセルの色でレア度予告</b>。色より上が出ると「昇格」演出になるよ</li>
         <li>演出は <span class="kbd">⏩ スキップ</span> で飛ばせる。結果画面からは <span class="kbd">もう一度回す</span> で連続で回せる</li>
@@ -5042,7 +5042,12 @@ st="near";
     {id:"n20", e:"🌡️", n:"金型温度コントローラー", eff:"敵に25ダメージ（フローマーク系に弱点ヒット）", badge:"-25 HP", dmg:25, weak:"flow", ask:"敵に25ダメージを与えるよ。フローマーク系の敵なら弱点ヒット！", d:"金型の温度を上げて流れを変える。フローマークの敵は、これで詰む。"},
     {id:"n21", e:"♨️", n:"樹脂温度ブースター", eff:"敵に25ダメージ（ウェルド系に弱点ヒット）", badge:"-25 HP", dmg:25, weak:"weld", ask:"敵に25ダメージを与えるよ。ウェルド系の敵なら弱点ヒット！", d:"樹脂温度を上げて合流部をなじませる。ウェルドの敵には、これが一番。"},
     {id:"i16", e:"🩹", n:"ミス帳消しテープ",  eff:"具体例＋間違えたら解説付きで再挑戦", badge:"再挑戦", rescue:1, ask:"この問題の具体例を表示するよ。間違えたら、解説を読んで同じ問題に再挑戦できるよ（記録は最初の回答のまま）。", d:"貼ると現場の具体例が見える。間違えたら解説付きで同じ問題に再挑戦できる。ミスは帳消しにならない。"},
-    {id:"i17", e:"🔎", n:"絞り込みルーペ",    eff:"図解表示＋選択肢を1つ消す", badge:"図解", narrow:1, ask:"この問題の図解を表示して、誤答の選択肢を1つ消すよ。問題はそのまま解くよ。", d:"見れば分かる図解を表示し、誤答を1つ消す。残りは図を見て自分で絞る。"}
+    {id:"i17", e:"🔎", n:"絞り込みルーペ",    eff:"図解表示＋選択肢を1つ消す", badge:"図解", narrow:1, ask:"この問題の図解を表示して、誤答の選択肢を1つ消すよ。問題はそのまま解くよ。", d:"見れば分かる図解を表示し、誤答を1つ消す。残りは図を見て自分で絞る。"},
+    {id:"i18", e:"📚", n:"用語メモ帳",        eff:"用語説明表示", badge:"用語", insight:"term", ask:"この問題に出てくる用語の説明を表示するよ。問題はそのまま解くよ。", d:"問題文の言葉の意味を確認できる。答えそのものは出ないので、意味を見て自分で選ぶ。"},
+    {id:"i19", e:"🧮", n:"公式メモ",          eff:"計算式表示", badge:"計算式", insight:"formula", ask:"この問題に関係する計算式を表示するよ。問題はそのまま解くよ。", d:"使う式と単位のそろえ方を確認できる。計算結果そのものは出ない。"},
+    {id:"i20", e:"🛠️", n:"現場メモ",          eff:"現場のコツ表示", badge:"コツ", insight:"tip", ask:"この問題に関係する現場のコツを表示するよ。問題はそのまま解くよ。", d:"現場で見る順番や切り分け方を確認できる。答えそのものは出ない。"},
+    {id:"i21", e:"⚠️", n:"安全メモ",          eff:"安全注意表示", badge:"安全", insight:"safety", ask:"この問題に関係する安全注意を表示するよ。問題はそのまま解くよ。", d:"作業前に止める・隔離する・確認するポイントを見直せる。答えそのものは出ない。"},
+    {id:"i22", e:"🔁", n:"似た問題メモ",      eff:"似た問題表示", badge:"似た問題", insight:"similar", ask:"似た問題を表示するよ。答えは出ないよ。問題はそのまま解くよ。", d:"同じ分野の似た問題文だけを見て、考え方を思い出す。似た問題の答えは出ない。"}
   ];
   /* v1.6: 敵の系統（弱点アイテム・撃破セリフ用） */
   const FAMILY_LABEL = {glis:"グリス", bari:"バリ", short:"ショート", hike:"ヒケ", yake:"焼け", silver:"シルバー", flow:"フローマーク", weld:"ウェルド", kuroten:"黒点", ito:"糸引き"};
@@ -5097,7 +5102,8 @@ st="near";
     b01:"バナナ…だと…", b02:"黄金の…バナナ…", b03:"バナナの皮…すべる…", b04:"完熟の…匂い…", b05:"バナナで…測るな…",
     n16:"ニッパーで…バリを…！", n17:"その熱は…反則だ…！", n18:"ガス抜きを…磨くな…！",
     n19:"乾燥機…ずるい…", n20:"金型温度を…上げるな…！", n21:"樹脂温度が…上がる…！",
-    i16:"その具体例…分かりやすい…", i17:"図解だと…見えてしまう…"
+    i16:"その具体例…分かりやすい…", i17:"図解だと…見えてしまう…",
+    i18:"用語の意味まで…確認するな…", i19:"公式メモだと…計算される…", i20:"現場のコツを…見るな…", i21:"安全注意…まじめだな…", i22:"似た問題で…思い出すな…"
   };
   function foeFamily(foe){
     if(!foe) return "";
@@ -5209,7 +5215,7 @@ st="near";
     owned.forEach(function(it){
       html += '<button type="button" class="item-row" data-use="' + it.id + '">' +
         '<span class="ie">' + it.e + '</span>' +
-        '<span class="tx"><span class="nm">' + it.n + itemKindBadge(it) + '</span><span class="eff">' + it.eff + ((it.force || it.hint || it.rescue || it.narrow) ? '' : '＋この問題の' + itemInsightLabel(it)) + '</span>' +
+        '<span class="tx"><span class="nm">' + it.n + itemKindBadge(it) + '</span><span class="eff">' + it.eff + ((it.force || it.hint || it.rescue || it.narrow || it.insight) ? '' : '＋この問題の' + itemInsightLabel(it)) + '</span>' +
           (it.chimp ? '<span class="chimp-note" style="font-size:10px;margin:3px 0 0">🍌 ' + it.d + '</span>' : '') + '</span>' +
         '<span class="rt"><span class="badge">' + it.badge + '</span><span class="cnt">残り' + itemCount(it.id) + '個</span></span>' +
         '</button>';
@@ -5311,16 +5317,17 @@ st="near";
     };
     exp.appendChild(b);
   }
-  /* アイテム使用時：問題を消さず、その問題のヒント・図解・具体例のどれかを表示する */
+  /* アイテム使用時：問題を消さず、その問題のヒント・図解・具体例・用語説明・計算式・現場のコツ・安全注意・似た問題のどれかを表示する */
   function itemInsightKind(def){
     if(!def) return "hint";
+    if(def.insight) return def.insight;
     if(def.hint || def.heal || def.half || def.full || def.id === "i03" || def.id === "i10" || def.id === "k02") return "hint";
     if(def.boost || def.multi || def.narrow || def.id === "i17" || def.id === "k01") return "diagram";
     return "example";
   }
   function itemInsightLabel(def){
     const k = itemInsightKind(def);
-    return k === "diagram" ? "図解" : (k === "example" ? "具体例" : "ヒント");
+    return {diagram:"図解", example:"具体例", term:"用語説明", formula:"計算式", tip:"現場のコツ", safety:"安全注意", similar:"似た問題"}[k] || "ヒント";
   }
   function insightSnippet(text, q, max){
     let t = plainNoRuby(text || "");
@@ -5333,6 +5340,61 @@ st="near";
       t = (p >= max * 0.5 ? cut.slice(0, p + 1) : cut) + "…";
     }
     return t;
+  }
+  function questionTerms(q){
+    const out = [], seen = {};
+    String((q && q.q) || "").replace(/data-term="([^"]+)"/g, function(_, k){ if(!seen[k]){ seen[k] = 1; out.push(k); } return _; });
+    if(!out.length && typeof TERMS !== "undefined"){
+      const text = plainNoRuby(q && q.q);
+      Object.keys(TERMS).forEach(function(k){ if(k.length >= 2 && text.indexOf(k) >= 0 && !seen[k]){ seen[k] = 1; out.push(k); } });
+      out.sort(function(a, b){ return b.length - a.length; });
+    }
+    return out;
+  }
+  function termInsightHTML(q){
+    const terms = questionTerms(q).filter(function(k){ return typeof TERMS !== "undefined" && TERMS[k]; }).slice(0, 2);
+    if(!terms.length) return '言葉の意味から考えよう：' + escHTML(insightSnippet(q.hint || q.ng || q.merit, q, 170));
+    return terms.map(function(k){
+      return '<b>' + escHTML(k) + '</b>：' + escHTML(insightSnippet(TERMS[k].d, q, 150));
+    }).join('<br>');
+  }
+  function formulaInsightHTML(q){
+    const text = plainNoRuby([q.q, q.hint].join(" "));
+    const keys = [["張力",0],["係数",1],["倍率",2],["モーメント",3],["重量",5],["速度",6],["仕事率",7],["圧力",8],["円周",9],["周速度",10]];
+    for(let i = 0; i < keys.length; i++){
+      if(text.indexOf(keys[i][0]) >= 0 && FORMULAS[keys[i][1]]){
+        const f = FORMULAS[keys[i][1]];
+        return '<b>' + escHTML(f[0]) + '</b><br><span class="flow">' + escHTML(f[1]) + '</span><br>単位をそろえて、数字を当てはめよう。';
+      }
+    }
+    return '<span class="flow">単位をそろえる → 式に当てはめる → 桁と単位を確認する</span><br>' +
+      escHTML(insightSnippet(q.hint || q.merit || q.field, q, 150));
+  }
+  function safetyInsightHTML(q){
+    const safe = splitSafetyText(q.why).safe;
+    if(safe) return escHTML(insightSnippet(safe, q, 210));
+    const text = [q.field, q.ng, q.why].join(" ");
+    if(/安全|停止|ロックアウト|隔離|保護具|立入|換気|非常停止|インターロック/.test(plainNoRuby(text))){
+      return escHTML(insightSnippet(q.field || q.ng, q, 210));
+    }
+    return '作業前は、機械を止める・エネルギーを隔離する・残圧と高温部を確認する。現場とメーカーの安全手順を優先しよう。';
+  }
+  function similarInsightHTML(q){
+    const terms = questionTerms(q), seen = {};
+    terms.forEach(function(k){ seen[k] = 1; });
+    const inStage = {};
+    if(sState && sState.qs) sState.qs.forEach(function(x){ inStage[x.id] = 1; });
+    let best = null, bestScore = -1;
+    ALL.forEach(function(x){
+      if(!x || x.id === q.id || inStage[x.id]) return;
+      let score = 0;
+      if(x.category && x.category === q.category) score += 2;
+      if(x.subject && x.subject === q.subject) score += 2;
+      questionTerms(x).forEach(function(k){ if(seen[k]) score += 3; });
+      if(score > bestScore){ bestScore = score; best = x; }
+    });
+    if(!best || bestScore <= 0) return '似た考え方の問題を思い出そう：' + escHTML(insightSnippet(q.hint || q.merit, q, 150));
+    return '似た問題：' + escHTML(insightSnippet(best.q, q, 190)) + '<br>この問題も、同じ着眼点で考えよう。';
   }
   function showItemInsight(def, q){
     if(!def || def.force) return;
@@ -5349,6 +5411,16 @@ st="near";
         (merit ? '<br>' + escHTML(merit) : '');
     }else if(kind === "example"){
       body = '現場では：' + escHTML(insightSnippet(qq.field || qq.ng || qq.merit, qq, 190));
+    }else if(kind === "term"){
+      body = termInsightHTML(qq);
+    }else if(kind === "formula"){
+      body = formulaInsightHTML(qq);
+    }else if(kind === "tip"){
+      body = '現場のコツ：' + escHTML(insightSnippet(qq.field || qq.merit || qq.ng, qq, 200));
+    }else if(kind === "safety"){
+      body = safetyInsightHTML(qq);
+    }else if(kind === "similar"){
+      body = similarInsightHTML(qq);
     }else{
       body = qq.hint
         ? '着眼点：' + escHTML(insightSnippet(qq.hint, qq, 170))
@@ -5367,6 +5439,11 @@ st="near";
   function applyItemFx(def, q){
     if(!sState) return;
     const fam = foeFamily(sState.foe || sState.sb);
+    if(def.insight){
+      hitFx(def.e + " " + itemInsightLabel(def));
+      enemySay(itemReact(def));
+      return;
+    }
     if(def.rescue){
       sState.retryReady = 1;
       hitFx(def.e + " 再挑戦");
@@ -7121,6 +7198,11 @@ st="near";
     {id:"n21", r:3, e:"♨️", n:"樹脂温度ブースター", l:"敵に25ダメージ（ウェルド系は弱点）。", d:"樹脂温度を上げて合流部をなじませる。ウェルドの敵には、これが一番。", b:0, w:8, use:"消費アイテム：敵に25ダメージ（ウェルド系に弱点ヒット）"},
     {id:"i16", r:3, e:"🩹", n:"ミス帳消しテープ", l:"具体例＋間違えたら解説付きで再挑戦。", d:"現場の具体例が見える。間違えたら解説付きで再挑戦できる。ミスは帳消しにならない。", b:0, w:6, use:"消費アイテム：具体例＋解説付き再挑戦"},
     {id:"i17", r:3, e:"🔎", n:"絞り込みルーペ", l:"図解表示＋選択肢を1つ消す。", d:"見れば分かる図解を表示し、誤答を1つ消す。", b:0, w:6, use:"消費アイテム：図解表示＋選択肢を1つ消す"},
+    {id:"i18", r:2, e:"📚", n:"用語メモ帳", l:"用語説明表示。", d:"問題文の言葉の意味を確認できる。答えそのものは出ない。", b:0, w:8, insight:"term", use:"消費アイテム：用語説明表示"},
+    {id:"i19", r:2, e:"🧮", n:"公式メモ", l:"計算式表示。", d:"使う式と単位のそろえ方を確認できる。計算結果そのものは出ない。", b:0, w:8, insight:"formula", use:"消費アイテム：計算式表示"},
+    {id:"i20", r:2, e:"🛠️", n:"現場メモ", l:"現場のコツ表示。", d:"現場で見る順番や切り分け方を確認できる。答えそのものは出ない。", b:0, w:8, insight:"tip", use:"消費アイテム：現場のコツ表示"},
+    {id:"i21", r:3, e:"⚠️", n:"安全メモ", l:"安全注意表示。", d:"作業前に止める・隔離する・確認するポイントを見直せる。", b:0, w:6, insight:"safety", use:"消費アイテム：安全注意表示"},
+    {id:"i22", r:3, e:"🔁", n:"似た問題メモ", l:"似た問題表示。", d:"同じ分野の似た問題文だけを見て、考え方を思い出す。答えは出ない。", b:0, w:6, insight:"similar", use:"消費アイテム：似た問題表示"},
     {id:"b91", r:2, e:"🍌", n:"バナナの剣", l:"持っているだけで攻撃+3。", d:"皮をむいて握る。切れ味はないが、なぜか攻撃+3。", b:3, w:8, chimp:1},
     {id:"b92", r:3, e:"🍌", n:"黄金バナナ", l:"持っているだけで攻撃+5。", d:"熟しすぎて金色。もったいなくて食べられないので、飾って攻撃+5。", b:5, w:5, chimp:1},
     {id:"b93", r:4, e:"🍌", n:"完熟バナナの王冠", l:"持っているだけで攻撃+7。", d:"バナナの王さま。冠をかぶると攻撃+7。チンパンジーモード限定。", b:7, w:2, chimp:1},
@@ -7256,7 +7338,7 @@ st="near";
       '<div class="tap">👆 タップで詳細</div></div>';
   }
   const RARNAME = {1:"ノーマル", 2:"レア", 3:"激レア", 4:"伝説"};
-  function cardEffect(c){ if(!c.use) return "バトル攻撃力 +" + cardBonus(c); return (c.id === "n15" || /ヒント|図解|具体例/.test(c.use)) ? c.use : (c.use + "＋この問題の" + itemInsightLabel(c)); }
+  function cardEffect(c){ if(!c.use) return "バトル攻撃力 +" + cardBonus(c); return (c.id === "n15" || /ヒント|図解|具体例|用語説明|計算式|現場のコツ|安全注意|似た問題/.test(c.use)) ? c.use : (c.use + "＋この問題の" + itemInsightLabel(c)); }
   function renderDex(){
     const el = document.getElementById("gDexGrid"); if(!el) return;
     const searchEl = document.getElementById("dexSearch");
