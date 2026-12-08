@@ -4897,12 +4897,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function foeHitLine(foe, hpRatio, combo){
     const fam = foeFamilyLines(foe);
-    const named = foeLine(foe, "ok");
     let pool;
     if(hpRatio <= 0.34) pool = (fam.weak || []).concat(FOE_GENERIC_LINES.panic, FOE_GENERIC_LINES.weak);
     else if(hpRatio <= 0.67) pool = (fam.hit || []).concat(FOE_GENERIC_LINES.weak, FOE_GENERIC_LINES.hit);
     else pool = (fam.hit || []).concat(FOE_GENERIC_LINES.hit);
-    if(named) pool = pool.concat([named]);
+    /* 敵ごとの ok セリフは撃破時用なので、HPが残っている間は出さない */
     if(Math.random() < 0.12) pool = FOE_GENERIC_LINES.ally.concat(pool);
     return maybeGarbledLine(randPickLine(pool));
   }
@@ -4937,8 +4936,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return randPickLine((fam.ko || []).concat(FOE_GENERIC_LINES.ko, named ? [named] : []));
   }
   function foeApplauseLine(foe){
-    const fam = foeFamilyLines(foe);
-    return randPickLine(FOE_GENERIC_LINES.applause.concat(fam.ko || []));
+    /* 撃破用セリフはHP0のときだけ。拍手は全問正解でも出るため分ける */
+    return randPickLine(FOE_GENERIC_LINES.applause);
   }
   function foeBegItemLine(item){
     const n = item && item.n ? item.n : "それ";
@@ -10103,19 +10102,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       .replace(/\s+/g, " ")
       .trim();
     if(!t) return "";
-    let first = t.split(/[。\n]/)[0];
-    if(first.length > 30){
-      const cut = first.slice(0, 30);
-      const p = cut.lastIndexOf("、");
-      first = p >= 12 ? cut.slice(0, p) : cut;
-    }
-    return first;
+    const first = t.split("。")[0].trim();
+    if(!first) return "";
+    /* 括弧内が文の途中から始まらないよう、完結した文だけを出す */
+    if(first.length <= 52) return first + "。";
+    return "原因を確認せずに決めつけるのはNG。";
   }
   function v17EnemySayWhisper(text, hint){
     if(!battleOn || !text) return;
     const el = document.getElementById("enemySay");
     if(!el) return;
-    el.innerHTML = escHTML(String(text)) + (hint ? '<span class="whisper">（…' + escHTML(hint) + '）</span>' : "");
+    el.innerHTML = escHTML(String(text)) + (hint ? '<span class="whisper">（' + escHTML(hint) + '）</span>' : "");
     el.classList.remove("wrap");
     if(hint || String(text).length > 16) el.classList.add("wrap");
     el.classList.remove("show");
