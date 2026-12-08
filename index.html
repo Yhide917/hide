@@ -1780,7 +1780,7 @@ rt{white-space:nowrap}
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
     <div class="ver-banner" id="verBanner" hidden>
-      <span class="vb-t">🎉 v46に更新されました！<br>🎛️ モードを選ぶ画面を追加（ホームの入口もスッキリ）</span>
+      <span class="vb-t">🎉 v47に更新されました！<br>✍️ 絶対覚えるモードの入力で、予測・履歴が出ないようにしました</span>
       <button type="button" id="verBannerSee">🆕 更新内容</button>
       <button type="button" id="verBannerOk">OK</button>
     </div>
@@ -1815,7 +1815,7 @@ rt{white-space:nowrap}
 
   <main id="view"></main>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v46</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v47</span></p>
   <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="pushToggle" class="fl" type="button">🔔 通知設定</button><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -2153,8 +2153,9 @@ rt{white-space:nowrap}
 <div class="gacha-modal" id="updModal" hidden>
   <div class="gacha-card info-card">
     <div class="gacha-head">🆕 アップデート情報<button class="x" id="updClose" aria-label="とじる">✕</button></div>
-    <p class="info-lead">いまの版：<b>v45</b>（2026-12-08）</p>
-    <div class="ver-row new"><span class="v">v46</span><div class="vb"><b>🎛️ モードを選ぶ画面</b><ul><li>初回だけ「モードを選ぶ」シートが出ます（2回目からは前回の設定ですぐ問題へ）</li><li>✍️ 絶対覚えるモードを金色いちばん上に（✨ おすすめ）。⚔️ バトル＆ガチャ／🐒 チンパンジーモードはスイッチ、📝 模擬試験（40問・40分）は押すとそのまま開始</li><li>ホーム上部の3つのスイッチを「🎛️ モード」1個にまとめ、クイズ中も 🎛️ モード から変えられます（メニュー・モード・ホームの3ボタン）</li><li>初回だけ 🎛️ モードの場所を吹き出しで案内（8秒で消える）</li></ul></div></div>
+    <p class="info-lead">いまの版：<b>v47</b>（2026-12-08）</p>
+    <div class="ver-row new"><span class="v">v47</span><div class="vb"><b>✍️ 絶対覚えるモードの入力履歴・予測対策</b><ul><li>絶対覚えるモードで文字を入力しても、次に同じ問題が出たときに予測変換・入力履歴が出ないようにしました（入力欄の name を問題ごとに作り直し・自動補完オフ）</li><li>スマホのキーボードの入力のしやすさはそのまま（readonly などの小細工は使っていません）</li></ul></div></div>
+    <div class="ver-row"><span class="v">v46</span><div class="vb"><b>🎛️ モードを選ぶ画面</b><ul><li>初回だけ「モードを選ぶ」シートが出ます（2回目からは前回の設定ですぐ問題へ）</li><li>✍️ 絶対覚えるモードを金色いちばん上に（✨ おすすめ）。⚔️ バトル＆ガチャ／🐒 チンパンジーモードはスイッチ、📝 模擬試験（40問・40分）は押すとそのまま開始</li><li>ホーム上部の3つのスイッチを「🎛️ モード」1個にまとめ、クイズ中も 🎛️ モード から変えられます（メニュー・モード・ホームの3ボタン）</li><li>初回だけ 🎛️ モードの場所を吹き出しで案内（8秒で消える）</li></ul></div></div>
     <div class="ver-row"><span class="v">v45</span><div class="vb"><b>⚙️ 設定を整理（機能はそのまま）</b><ul><li>ホームのスイッチ・通知設定・使い方・更新情報・セーブを「⚙️ 設定」の中にまとめました（機能はそのまま）</li><li>📖 カード図鑑・👾 敵図鑑・🏆 称号は、🎰 ガチャ画面の中から開けるようにしました（戻るときは「🔼 ガチャに戻る」「✕ 閉じる」）</li>
         <li>⚔️ バトル＆ガチャをOFFにしているときは、ゲーム・コレクションをホームに出しません（カード・図鑑・チケットはそのまま残ります）</li></ul></div></div>
     <div class="ver-row"><span class="v">v44</span><div class="vb"><b>📚 用語辞典を大幅追加・🐒 名前を教えるゲーム</b><ul><li>📚 用語辞典に金型部品・成形機部品・樹脂・不良の別名・クレーン／玉掛け用具・測定器・安全用語を追加</li><li>🐒 チンパンジーモード限定で、クレーン試験でよく出る名前をチンパンジーに教えるゲームを追加</li><li>🆘 不良ヘルプに写真メモと条件変更の記録、用語辞典に自作用語の追加を追加</li><li>💾 セーブデータの書き出し・読み込みと、🎫 ログインボーナスを追加</li><li>✍️ 絶対覚えるモードの入力判定をゆるくし、画面の見やすさ・押しやすさなどストレス軽減の改善を実施</li></ul></div></div>
@@ -2664,7 +2665,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="cng-speech"><div class="cng-face" aria-hidden="true">🐒</div><p>ウホ…名前を忘れたよ。<br>' + q.item[2] + '<br><b>これ、何て名前だっけ？</b></p></div>' +
       (st.inputMode
         ? '<div class="cng-input-wrap"><label class="cng-input-label" for="chimpNameGameInput">名前を入力</label>' +
-          '<input class="cng-input" id="chimpNameGameInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに名前を入力">' +
+          '<input class="cng-input" id="chimpNameGameInput" type="text" name="' + absFieldName() + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-lpignore="true" placeholder="ここに名前を入力">' +
           '<p class="cng-input-note">読みがな、漢字と読みの混ざり、送りがな違いでも大丈夫です。入力できないと次へ進めません。</p>' +
           '<button type="button" class="btn cng-check" id="chimpNameGameCheck">教える</button></div>'
         : '<div class="cng-choices">' + q.choices.map(function(choice){
@@ -4118,6 +4119,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     return positions.has(input.length);
   }
+  /* v47: 入力履歴・予測変換が出ないよう、描画のたびに name を作り直す */
+  function absFieldName(){ return "abs_ans_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6); }
   function absBoxHTML(q, correct){
     if(!absOn) return "";
     const ans=absAnswerText(q);
@@ -4129,7 +4132,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<span class="abs-label abs-answer-label">正解</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '" data-answer-html="' + escHTML(q && q.c ? q.c[q.a] : "") + '">' + absAnswerHTML(q) + '</p>' +
       '<label class="abs-label" for="absInput">入力欄</label>' +
-      '<textarea class="abs-input" id="absInput" rows="' + rows + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに正解を入力"></textarea>' +
+      '<textarea class="abs-input" id="absInput" name="' + absFieldName() + '" rows="' + rows + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-lpignore="true" placeholder="ここに正解を入力"></textarea>' +
       '<div class="abs-progress" aria-hidden="true"><i id="absProgressFill"></i></div>' +
       '<div class="abs-status" id="absStatus">入力できたら次へ進めます。</div>' +
       '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
@@ -4139,6 +4142,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!absOn) return;
     const box=document.getElementById("absBox"), input=document.getElementById("absInput"), status=document.getElementById("absStatus"), next=document.getElementById("absNext"), ansEl=document.getElementById("absAnswer");
     if(!input || !ansEl) { absPending=false; return; }
+    /* v47: 直前に同じ入力欄が残っていても履歴・予測が拾わないよう name を刷新 */
+    try { input.setAttribute("name", absFieldName()); input.setAttribute("autocomplete", "off"); } catch(e){}
     const targets={};
     absAnswerVariants(ansEl.dataset.answer || ansEl.textContent).forEach(function(v){ targets[absNormalize(v)]=true; });
     const targetAtoms=absTargetAtoms(ansEl.dataset.answerHtml || ansEl.dataset.answer || ansEl.textContent);
@@ -8160,7 +8165,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
   }
   function closeHow(){ document.getElementById("howModal").hidden = true; }
-  function markVerSeen(){ try { localStorage.setItem("mq_seen_ver", "v46"); } catch(e){} }
+  function markVerSeen(){ try { localStorage.setItem("mq_seen_ver", "v47"); } catch(e){} }
   function openUpd(){
     setupInfoCollapse();
     document.getElementById("updModal").hidden = false;
@@ -8405,8 +8410,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try { seen = localStorage.getItem("mq_seen_ver") || ""; } catch(e){}
     const banner = document.getElementById("verBanner");
     const introPending = modeIntroState && !modeIntroState.done;
-    if(banner && seen !== "v46" && !introPending) banner.hidden = false;
-    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v46" || introPending);
+    if(banner && seen !== "v47" && !introPending) banner.hidden = false;
+    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v47" || introPending);
     document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeHow(); closeUpd(); } });
   })();
   const btl = document.getElementById("battleToggle");
