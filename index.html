@@ -450,6 +450,8 @@ html.light .top h1{color:var(--brand)}
 
 .sound-toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:900}
 .sound-toggle.off{opacity:.55}
+.kbos-toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:900}
+.kbos-toggle[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff}
 
 /* ===== v19: ふりがなONのとき、漢字の上下が詰まらないよう行間を広げる ===== */
 body:not(.nofuri) .qtext{line-height:2.15}
@@ -1771,26 +1773,34 @@ rt{white-space:nowrap}
 .abs-kbbtn[aria-pressed="true"]{background:#16a34a;border-color:#16a34a;color:#fff}
 html.dark .abs-kbbtn{color:#86efac;border-color:#22c55e}
 .abs-kbhint{font-size:11px;font-weight:800;color:var(--muted)}
+.abs-kb-osbtn{border-color:#2563eb;color:#1d4ed8}
+html.dark .abs-kb-osbtn{color:#93c5fd;border-color:#3b82f6}
+.abs-osnote{margin:0 0 8px;padding:9px 11px;border:1.5px solid #f59e0b;border-radius:10px;background:#fffbeb;color:#7c2d12;font-size:12px;font-weight:800;line-height:1.55}
+html.dark .abs-osnote{background:#3b2a06;border-color:#f59e0b;color:#fde68a}
+.abs-osback{display:inline-flex;align-items:center;min-height:34px;margin-top:7px;padding:6px 12px;border:1.5px solid #16a34a;border-radius:999px;background:var(--card);color:#15803d;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer}
+html.dark .abs-osback{color:#86efac;border-color:#22c55e}
+body.abs-kb-open .abs-box>.abs-osnote{flex:0 0 auto}
 .abs-kb{position:fixed;left:0;right:0;bottom:0;z-index:85;display:none;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--line);box-shadow:0 -10px 26px rgba(0,0,0,.2);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;font-family:inherit}
 body.abs-kb-open .abs-kb{display:block}
 .kb-row{display:flex;gap:4px;align-items:center;margin-bottom:4px}
 .kb-tabs{display:flex;gap:3px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
 .kb-tabs::-webkit-scrollbar{display:none}
-.kb-chip{flex:0 0 auto;min-height:30px;padding:4px 9px;border:1.5px solid var(--line);border-radius:999px;background:var(--secbg);color:var(--ink);font-size:12px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-family:inherit}
+.kb-chip{flex:0 0 auto;min-height:32px;padding:5px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--secbg);color:var(--ink);font-size:12px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-family:inherit}
 .kb-chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .kb-chip.kb-del{padding:4px 12px;font-size:15px}
 .kb-chip.kb-x{padding:4px 10px;font-size:14px;color:var(--muted)}
-.kb-cands{display:flex;gap:4px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:2px 1px 4px;min-height:40px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.kb-cands{display:flex;gap:4px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:2px 1px 4px;min-height:42px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 .kb-cands::-webkit-scrollbar{display:none}
-.kb-cand{flex:0 0 auto;min-height:32px;padding:5px 11px;border:1.5px solid #16a34a;border-radius:9px;background:var(--card);color:var(--ink);font-size:14px;font-weight:900;font-family:inherit;cursor:pointer;white-space:nowrap}
+.kb-cand{flex:0 0 auto;min-height:34px;padding:6px 12px;border:1.5px solid #16a34a;border-radius:9px;background:var(--card);color:var(--ink);font-size:14.5px;font-weight:900;font-family:inherit;cursor:pointer;white-space:nowrap}
 .kb-cand.kb-run{color:var(--muted);border-color:var(--line);border-style:dashed;font-weight:800;font-size:13px}
+.kb-cand.kb-plain{border-style:dashed;border-color:var(--line);color:var(--muted);font-weight:800}
 .kb-cand.kb-none{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:11.5px;padding:2px;white-space:normal;line-height:1.35}
 .kb-keys{display:flex;flex-direction:column;gap:4px}
 .kb-krow{display:flex;gap:4px}
-.kb-key{flex:1 1 0;min-width:0;height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:19px;font-weight:800;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;box-shadow:0 2px 0 rgba(0,0,0,.05);padding:0;line-height:1}
+.kb-key{flex:1 1 0;min-width:0;height:50px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:19px;font-weight:800;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;box-shadow:0 2px 0 rgba(0,0,0,.05);padding:0;line-height:1}
 .kb-key.kb-hit{background:var(--brand);color:#fff;border-color:var(--brand)}
 .kb-key.kb-small{font-size:12px;font-weight:900}
-.kb-key.kb-fn{font-size:14px;font-weight:900;background:var(--secbg)}
+.kb-key.kb-fn{font-size:14.5px;font-weight:900;background:var(--secbg)}
 .kb-key.kb-conv{background:#16a34a;border-color:#16a34a;color:#fff;font-size:14px}
 .kb-key.kb-delk{background:var(--secbg);font-size:18px}
 .kb-pop{position:fixed;z-index:95;width:158px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,48px);gap:2px;padding:5px;background:var(--card);border:2px solid var(--brand);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.3)}
@@ -1837,6 +1847,38 @@ body.abs-kb-open .abs-box.ng .abs-answer{
 body.abs-kb-open .abs-input{flex:0 0 auto!important;min-height:74px!important;max-height:22dvh!important}
 body.abs-kb-open .abs-progress{margin-top:6px}
 body.abs-kb-open .abs-status{margin-top:5px;font-size:12px;line-height:1.45}
+/* --- v1.2: キーボードの大きさ（小・中・大） --- */
+.kb-row{flex-wrap:nowrap}
+.kb-sizes{display:flex;flex-wrap:nowrap;gap:2px;flex:0 0 auto;margin-left:auto}
+.kb-sizes .kb-chip{min-width:26px;padding:4px 5px;font-size:11px;letter-spacing:0}
+.kb-tabs .kb-chip{padding:5px 8px;font-size:11.5px}
+#kbClear{padding:5px 8px;font-size:11.5px}
+#kbOs{padding:5px 8px;font-size:13px}
+body.abs-kb-s .kb-key{height:40px;font-size:17px}
+body.abs-kb-s .kb-key.kb-small{font-size:11px}
+body.abs-kb-s .kb-chip{min-height:26px;padding:3px 8px;font-size:11px}
+body.abs-kb-s .kb-chip.kb-del{font-size:13px;padding:3px 10px}
+body.abs-kb-s .kb-cands{min-height:34px;padding:1px 1px 3px}
+body.abs-kb-s .kb-cand{min-height:28px;padding:3px 9px;font-size:12.5px}
+body.abs-kb-s .kb-cand.kb-run{font-size:12px}
+body.abs-kb-s .kb-row{margin-bottom:3px}
+body.abs-kb-s .kb-keys{gap:3px}
+body.abs-kb-s .kb-krow{gap:3px}
+body.abs-kb-m .kb-key{height:50px;font-size:20px}
+body.abs-kb-l .kb-key{height:58px;font-size:24px}
+body.abs-kb-l .kb-key.kb-small{font-size:13px}
+body.abs-kb-l .kb-chip{min-height:34px;padding:6px 11px;font-size:13px}
+body.abs-kb-l .kb-chip.kb-del{font-size:17px;padding:6px 14px}
+body.abs-kb-l .kb-cands{min-height:48px}
+body.abs-kb-l .kb-cand{min-height:38px;padding:7px 13px;font-size:16px}
+body.abs-kb-l .kb-cand.kb-run{font-size:15px}
+body.abs-kb-l .kb-row{margin-bottom:5px}
+body.abs-kb-l .kb-keys{gap:5px}
+body.abs-kb-l .kb-krow{gap:5px}
+body.abs-kb-l .kb-pop{width:178px;grid-template-rows:repeat(3,54px)}
+body.abs-kb-l .kb-pop i{font-size:24px}
+body.abs-kb-s .kb-pop{width:142px;grid-template-rows:repeat(3,42px)}
+body.abs-kb-s .kb-pop i{font-size:18px}
 </style>
 </head>
 <body>
@@ -2243,6 +2285,7 @@ body.abs-kb-open .abs-status{margin-top:5px;font-size:12px;line-height:1.45}
           <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダークモード：ON</button>
           <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな：ON</button>
           <button class="fs-toggle" id="fsToggle" type="button">🔠 文字サイズ：標準</button>
+          <button class="kbos-toggle" id="kbOsToggle" type="button" aria-pressed="false">⌨️ 絶対覚える入力：専用キーボード</button>
     </div>
     <details class="set-adv">
       <summary>くわしい設定<span class="set-adv-hint"><span class="sa-open">タップで開く ▾</span><span class="sa-close">タップで閉じる ▲</span></span></summary>
@@ -4141,24 +4184,41 @@ var absKb = {
 };
 /* 基本語彙（読み:表記）— アプリ内のルビに無いものを補う一般的な語だけ */
 var ABS_KB_WORDS =
-  "おんど:温度,きおん:気温,すいおん:水温,しつおん:室温,たいおん:体温,でんげん:電源,でんき:電気,でんりゅう:電流,でんあつ:電圧,"+
-  "きかい:機械,せいけい:成形,せいけいき:成形機,きんがた:金型,ざいりょう:材料,かくにん:確認,めいしょう:名称,おもさ:重さ,"+
-  "ながさ:長さ,はば:幅,あつさ:厚さ,おおきさ:大きさ,たかさ:高さ,ふかさ:深さ,おもり:重り,あつりょく:圧力,そくど:速度,"+
-  "ていし:停止,かいふく:回復,とりだし:取出し,とりだしき:取出し機,とりつけ:取付け,とりはずし:取外し,まきあげ:巻上げ,"+
-  "つりあげ:吊上げ,かんそう:乾燥,かんそうき:乾燥機,よねつ:予熱,ふんしゃ:噴射,いた:板,なま:生,きろく:記録,"+
-  "さぎょう:作業,しじ:指示,せつめい:説明,りゆう:理由,げんいん:原因,たいさく:対策,ほうほう:方法,じゅんび:準備,"+
-  "てじゅん:手順,そうさ:操作,けんさ:検査,てんけん:点検,せいび:整備,こうじょう:工場,せいひん:製品,ぶひん:部品,"+
-  "ぶんかい:分解,くみたて:組立,せっけい:設計,ずめん:図面,そくてい:測定,きじゅん:基準,きそく:規則,ほうれい:法令,"+
-  "しかく:資格,けんてい:検定,こうしゅう:講習,きょういく:教育,あんぜん:安全,きけん:危険,ちゅうい:注意,ぼうし:防止,"+
-  "よぼう:予防,かっせい:活性,きょうきゅう:供給,はいき:排気,きゅうき:吸気,れいきゃく:冷却,かねつ:加熱,ようゆう:溶融,"+
-  "りゅうどう:流動,ねんど:粘度,みつど:密度,たいせき:体積,めんせき:面積,ちょっけい:直径,はんけい:半径,えんしゅう:円周,"+
-  "きょり:距離,たかさ:高さ,かたむき:傾き,かくど:角度,つよさ:強さ,ちから:力,しんどう:振動,おと:音,ひかり:光,ねつ:熱,"+
-  "きょう:今日,あした:明日,きのう:昨日,あさ:朝,ひる:昼,よる:夜,いま:今,じぶん:自分,ひと:人,こども:子供,おとな:大人,"+
-  "かぞく:家族,しごと:仕事,かいしゃ:会社,でんわ:電話,じかん:時間,ぶん:分,びょう:秒,ねん:年,つき:月,ひ:日,しゅう:週,"+
-  "くるま:車,いえ:家,みず:水,おちゃ:お茶,ごはん:ご飯,やさい:野菜,さかな:魚,にく:肉,たまご:卵,くだもの:果物,"+
-  "もんだい:問題,こたえ:答え,せいかい:正解,れんしゅう:練習,しけん:試験,べんきょう:勉強,きょうかしょ:教科書,"+
-  "まえ:前,あと:後,うえ:上,した:下,みぎ:右,ひだり:左,なか:中,そと:外,とき:時,ところ:所,もの:物,こと:事,ばあい:場合,"+
-  "かず:数,すうじ:数字,けいさん:計算,へいきん:平均,ごうけい:合計,さいだい:最大,さいしょう:最小,いじょう:以上,いか:以下";
+  /* 職場・生産・仕事でよく打つ熟語 */
+  "せいさん:生産,よてい:予定,かどう:稼働,しじ:指示,しじしょ:指示書,さぎょう:作業,さぎょうしゃ:作業者,"+
+  "かくにん:確認,きじゅん:基準,ひんしつ:品質,けっか:結果,げんいん:原因,たいさく:対策,ちょうせい:調整,"+
+  "ほあつ:保圧,しゃしゅつ:射出,かながた:金型,じゅし:樹脂,ふりょう:不良,せいけい:成形,せいけいき:成形機,"+
+  "きかい:機械,そうち:装置,せつび:設備,きぐ:器具,どうぐ:道具,ぶひん:部品,せいひん:製品,ざいりょう:材料,"+
+  "せいぞう:製造,かこう:加工,くみたて:組立,じっし:実施,かんり:管理,ほかん:保管,ざいこ:在庫,しゅっか:出荷,"+
+  "にゅうか:入荷,はんばい:販売,はっちゅう:発注,ちゅうもん:注文,のうき:納期,ていき:定期,げんば:現場,"+
+  "しゅうり:修理,こうかん:交換,てんけん:点検,せいび:整備,ほぜん:保全,きりかえ:切替,かいへい:開閉,"+
+  "ていし:停止,さいかい:再開,ほせい:補正,すうりょう:数量,たんか:単価,ねだん:値段,ひよう:費用,よさん:予算,"+
+  "けいやく:契約,しりょう:資料,しょるい:書類,かいぎ:会議,れんらく:連絡,ほうこく:報告,そうだん:相談,"+
+  "けんとう:検討,いけん:意見,かだい:課題,もくひょう:目標,けいかく:計画,じっせき:実績,せいか:成果,"+
+  "たいおう:対応,ちゅうい:注意,あんぜん:安全,きけん:危険,ぼうし:防止,よぼう:予防,じゅんび:準備,てじゅん:手順,"+
+  "そうさ:操作,けんさ:検査,こうじょう:工場,こうじ:工事,ずめん:図面,そくてい:測定,ほうれい:法令,"+
+  "しかく:資格,けんてい:検定,こうしゅう:講習,きょういく:教育,せつめい:説明,りゆう:理由,ほうほう:方法,"+
+  /* 物理・条件・数値 */
+  "おんど:温度,きおん:気温,すいおん:水温,しつおん:室温,たいおん:体温,でんげん:電源,でんき:電気,"+
+  "でんりゅう:電流,でんあつ:電圧,あつりょく:圧力,でんたつ:伝達,ふそく:不足,かじょう:過剰,ていか:低下,"+
+  "じょうしょう:上昇,こうか:効果,えいきょう:影響,ちがい:違い,かたむき:傾き,まげ:曲げ,のび:伸び,"+
+  "ちぢみ:縮み,ふくらみ:膨らみ,そくど:速度,じかん:時間,おもさ:重さ,ながさ:長さ,はば:幅,あつさ:厚さ,"+
+  "おおきさ:大きさ,たかさ:高さ,ふかさ:深さ,おもり:重り,かんそう:乾燥,かんそうき:乾燥機,よねつ:予熱,"+
+  "ふんしゃ:噴射,れいきゃく:冷却,かねつ:加熱,ようゆう:溶融,りゅうどう:流動,ねんど:粘度,みつど:密度,"+
+  "たいせき:体積,めんせき:面積,ちょっけい:直径,はんけい:半径,きょり:距離,かくど:角度,つよさ:強さ,"+
+  "ちから:力,しんどう:振動,ねつ:熱,じょうたい:状態,じょうけん:条件,せってい:設定,すうち:数値,たんい:単位,"+
+  "けいじょう:形状,へんか:変化,げんしょう:現象,あんてい:安定,きのう:機能,せいのう:性能,しゅるい:種類,"+
+  /* 不良・トラブル */
+  "そり:反り,ゆがみ:歪み,われ:割れ,きず:傷,よごれ:汚れ,つまり:詰まり,もれ:漏れ,ひけ:ヒケ,しわ:シワ,"+
+  "たいりゅう:滞留,こたい:固形,ふきでもの:吹き出物,ちぢれ:縮れ,やけ:焼け,こげ:焦げ,はなれ:離れ,"+
+  /* 日常 */
+  "きょう:今日,あした:明日,きのう:昨日,あさ:朝,ひる:昼,よる:夜,いま:今,じぶん:自分,ひと:人,"+
+  "こども:子供,おとな:大人,かぞく:家族,しごと:仕事,かいしゃ:会社,でんわ:電話,ぶん:分,びょう:秒,"+
+  "ねん:年,つき:月,ひ:日,しゅう:週,くるま:車,いえ:家,みず:水,おちゃ:お茶,ごはん:ご飯,やさい:野菜,"+
+  "さかな:魚,にく:肉,たまご:卵,くだもの:果物,もんだい:問題,こたえ:答え,せいかい:正解,れんしゅう:練習,"+
+  "しけん:試験,べんきょう:勉強,まえ:前,あと:後,うえ:上,した:下,みぎ:右,ひだり:左,なか:中,そと:外,"+
+  "とき:時,ところ:所,もの:物,こと:事,ばあい:場合,かず:数,すうじ:数字,けいさん:計算,へいきん:平均,"+
+  "ごうけい:合計,さいだい:最大,さいしょう:最小,いじょう:以上,いか:以下,いっぱん:一般,とくべつ:特別";
 /* かな→カナ */
 function absKbKata(s){
   return String(s==null?"":s).replace(/[\u3041-\u3096]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)+0x60); });
@@ -4251,6 +4311,67 @@ var ABS_KB_SYM=[
   ["（","）","「","」","＋","−","＝","×","÷","＊"].map(function(c){ return {t:c}; }),
   [{t:"空白",a:"space",w:"2",k:"fn"},{t:",",a:"ch",c:","},{t:".",a:"ch",c:"."},{t:"-",a:"ch",c:"-"},{t:"%",a:"ch",c:"%"},{t:"(",a:"ch",c:"("},{t:")",a:"ch",c:")"},{t:"⌫",a:"back",k:"del"}]
 ];
+/* ---------- v1.2: キーボードの大きさ（S/M/L） ---------- */
+function absKbSizeGet(){
+  try{
+    var s=localStorage.getItem("mq_kb_size");
+    if(s==="s"||s==="m"||s==="l") return s;
+  }catch(e){}
+  return "m";
+}
+function absKbSizeApply(s){
+  if(s!=="s"&&s!=="m"&&s!=="l") s="m";
+  try{
+    document.body.classList.remove("abs-kb-s","abs-kb-m","abs-kb-l");
+    document.body.classList.add("abs-kb-"+s);
+  }catch(e){}
+}
+function absKbSizeSet(s){
+  if(s!=="s"&&s!=="m"&&s!=="l") return;
+  try{ localStorage.setItem("mq_kb_size",s); }catch(e){}
+  absKbSizeApply(s);
+  absKbRender();
+  requestAnimationFrame(absKbSyncHeight);
+  setTimeout(absKbSyncHeight,260);
+}
+function absKbSyncHeight(){
+  if(!absKb.el) return;
+  var h=absKb.el.offsetHeight||0;
+  document.body.style.setProperty("--abs-kb-h",(h||300)+"px");
+  absKbKeepVisible();
+}
+/* ---------- v1.3: 専用キーボード / スマホのキーボード（OS）切替 ---------- */
+function absKbOsGet(){
+  try{ return localStorage.getItem("mq_kb_use_os")==="1"; }catch(e){ return false; }
+}
+function absKbOsShowNote(on){
+  var n=document.getElementById("absOsNote");
+  if(n) n.hidden=!on;
+  var b=document.getElementById("absOsBtn");
+  if(b) b.setAttribute("aria-pressed", on?"true":"false");
+  var kbBtn=document.getElementById("absKbBtn");
+  if(kbBtn) kbBtn.setAttribute("aria-pressed", (!on&&absKb.on)?"true":"false");
+  var st=document.getElementById("kbOsToggle");
+  if(st){
+    st.setAttribute("aria-pressed", on?"true":"false");
+    st.textContent = on ? "📱 絶対覚える入力：スマホキーボード" : "⌨️ 絶対覚える入力：専用キーボード";
+  }
+}
+function absKbOsSet(on,input){
+  on=!!on;
+  try{ localStorage.setItem("mq_kb_use_os", on?"1":"0"); }catch(e){}
+  var t=input||absKb.input;
+  if(on){
+    absKbClose();
+    if(t){ try{ t.setAttribute("inputmode","text"); t.removeAttribute("readonly"); }catch(e){} }
+    if(t){ try{ t.focus({preventScroll:true}); }catch(e){} }
+    if(t){ try{ t.scrollIntoView({block:"center"}); }catch(e){} }
+  }else{
+    if(t){ try{ t.setAttribute("inputmode","none"); }catch(e){} }
+  }
+  absKbOsShowNote(on);
+  if(!on && t){ try{ t.focus({preventScroll:true}); }catch(e){} absKbOpen(); }
+}
 function absKbBuild(){
   if(absKb.el) return;
   var d=document.createElement("div");
@@ -4263,6 +4384,7 @@ function absKbBuild(){
         '<button type="button" class="kb-chip" data-kbm="romaji">ローマ字</button>'+
       '</div>'+
       '<button type="button" class="kb-chip" id="kbClear">クリア</button>'+
+      '<button type="button" class="kb-chip" id="kbOs" aria-label="スマホのキーボードで打つ">📱</button>'+
       '<button type="button" class="kb-chip kb-x" id="kbClose" aria-label="キーボードを閉じる">✕</button>'+
     '</div>'+
     '<div class="kb-row">'+
@@ -4272,6 +4394,11 @@ function absKbBuild(){
       '<button type="button" class="kb-chip" id="kbShift">⇧</button>'+
       '<button type="button" class="kb-chip" id="kbSpace">空白</button>'+
       '<button type="button" class="kb-chip" id="kbConv">変換</button>'+
+      '<div class="kb-sizes" role="group" aria-label="キーボードの大きさ">'+
+        '<button type="button" class="kb-chip" data-kbs="s" aria-label="小さく">S</button>'+
+        '<button type="button" class="kb-chip" data-kbs="m" aria-label="ふつう">M</button>'+
+        '<button type="button" class="kb-chip" data-kbs="l" aria-label="大きく">L</button>'+
+      '</div>'+
       '<button type="button" class="kb-chip kb-del" id="kbBack" aria-label="1文字消す">⌫</button>'+
     '</div>'+
     '<div class="kb-cands" id="kbCands"></div>'+
@@ -4295,10 +4422,13 @@ function absKbRender(){
   Array.prototype.forEach.call(el.querySelectorAll("[data-kbp]"),function(b){
     b.classList.toggle("on", b.getAttribute("data-kbp")===absKb.page);
   });
+  Array.prototype.forEach.call(el.querySelectorAll("[data-kbs]"),function(b){
+    b.classList.toggle("on", b.getAttribute("data-kbs")===absKbSizeGet());
+  });
   var sh=el.querySelector("#kbShift");
   if(sh){
     sh.classList.toggle("on",!!absKb.shift);
-    sh.style.visibility=(absKb.page==="kana"&&absKb.mode!=="romaji")?"hidden":"visible";
+    sh.style.display=(absKb.page==="kana"&&absKb.mode!=="romaji")?"none":"";
   }
   var cv=el.querySelector("#kbConv");
   if(cv) cv.style.display=(absKb.page==="kana")?"":"none";
@@ -4351,7 +4481,9 @@ function absKbReplace(start,end,str){
   var t=absKb.input;
   if(!t) return;
   var v=t.value;
-  absKbSet(v.slice(0,start)+str+v.slice(end), start+str.length);
+  var nv=v.slice(0,start)+str+v.slice(end);
+  /* 文節変換のあと、残った未確定文字（「よてい」など）の候補がすぐ出るよう末尾へ */
+  absKbSet(nv, nv.length);
 }
 function absKbBack(){
   var t=absKb.input;
@@ -4405,34 +4537,56 @@ function absKbRenderCands(){
   var r=absKbRunBefore();
   var out=[];
   if(r && r.run){
-    var dict=absKbDict(), words=dict[r.run];
-    if(words&&words.length){
-      /* 1文字の読みは漢字候補が多すぎるので3つまで（入力の邪魔をしない） */
-      var lim=(r.run.length<=1)?3:words.length;
-      words.slice(0,lim).forEach(function(w){ out.push({label:w,start:r.start,end:r.end}); });
-    }else{
-      for(var k=1;k<r.run.length;k++){
-        var suf=r.run.slice(k), ws=dict[suf];
-        if(ws&&ws.length){
-          ws.forEach(function(w){ out.push({label:w,start:r.start+k,end:r.end}); });
-          break;
+    var dict=absKbDict(), run=r.run;
+    var seen={};
+    function push(label,st,en,kind){
+      if(!label) return;
+      var key=st+":"+label;
+      if(seen[key]) return;
+      seen[key]=1;
+      out.push({label:label,start:st,end:en,kind:kind||""});
+    }
+    /* 1) 全体の完全一致 */
+    var exact=dict[run]||[];
+    var lim=(run.length<=1)?3:exact.length;
+    exact.slice(0,lim).forEach(function(w){ push(w,r.start,r.end,"exact"); });
+    /* 2) 先頭からの最長一致（文節変換）: 「せいさんよてい」→「生産」＋残り「よてい」→「予定」 */
+    if(!exact.length){
+      var pref=[];
+      for(var len=Math.min(run.length-1,12); len>=2; len--){
+        var ws=dict[run.slice(0,len)];
+        if(ws && ws.length) pref.push({len:len,ws:ws});
+      }
+      pref.slice(0,3).forEach(function(pf){
+        pf.ws.slice(0,2).forEach(function(w){ push(w,r.start,r.start+pf.len,"prefix"); });
+      });
+      /* 3) 末尾からの一致（後ろの単語だけ変換） */
+      if(!out.length){
+        for(var k=1;k<run.length;k++){
+          var ws2=dict[run.slice(k)];
+          if(ws2 && ws2.length){
+            ws2.slice(0,2).forEach(function(w){ push(w,r.start+k,r.end,"suffix"); });
+            break;
+          }
         }
       }
     }
-    out.push({label:absKbKata(r.run),start:r.start,end:r.end,kata:true});
-    /* 重複除去 */
-    var seen={}, uniq=[];
-    out.forEach(function(c){ var key=c.start+":"+c.label; if(!seen[key]){ seen[key]=1; uniq.push(c); } });
-    out=uniq.slice(0,12);
+    /* 4) カタカナ（必ず出す） */
+    var kata=absKbKata(run);
+    if(kata!==run) push(kata,r.start,r.end,"kata");
+    /* 5) ひらがなのまま（必ず最後に出す＝候補バーが空にならない） */
+    push(run,r.start,r.end,"plain");
+    out=out.slice(0,14);
   }
   absKb.cands=out;
   var html="";
   if(r&&r.run){
     html+='<span class="kb-cand kb-run">▽'+escHTML(r.run)+'</span>';
     out.forEach(function(c,i){
-      html+='<button type="button" class="kb-cand" data-candi="'+i+'">'+escHTML(c.label)+'</button>';
+      var cls="kb-cand";
+      if(c.kind==="plain") cls+=" kb-plain";
+      html+='<button type="button" class="'+cls+'" data-candi="'+i+'">'+escHTML(c.label)+'</button>';
     });
-    if(!out.length) html+='<span class="kb-cand kb-none">この読みの漢字はありません（そのまま入れられます）</span>';
   }else{
     html+='<span class="kb-cand kb-none">'+(absKb.page==="kana"?(absKb.mode==="romaji"?"ローマ字で入力 → 変換候補がここに出ます":"キーで入力 → 変換候補がここに出ます"):"英数字・記号をそのまま入力できます")+'</span>';
     if(absKb.romaji) html+='<span class="kb-cand kb-run">▽'+escHTML(absKb.romaji)+'</span>';
@@ -4597,6 +4751,7 @@ function absKbDown(e){
     return;
   }
   if(t.closest&&t.closest("#kbClose")){ e.preventDefault(); absKbClose(); return; }
+  if(t.closest&&t.closest("#kbOs")){ e.preventDefault(); absKbOsSet(true); return; }
   if(t.closest&&t.closest("#kbClear")){ e.preventDefault(); absKb.last=null; absKb.romaji=""; absKbSet("",0); return; }
   if(t.closest&&t.closest("#kbBack")){ e.preventDefault(); absKb.last=null; absKbBack(); return; }
   if(t.closest&&t.closest("#kbSpace")){ e.preventDefault(); absKbRomaFlush(); absKb.last=null; absKbInsert(" "); return; }
@@ -4604,6 +4759,8 @@ function absKbDown(e){
   if(t.closest&&t.closest("#kbConv")){ e.preventDefault(); absKbConv(); return; }
   var m=t.closest?t.closest("[data-kbm]"):null;
   if(m){ e.preventDefault(); absKbModeSet(m.getAttribute("data-kbm")); return; }
+  var sz=t.closest?t.closest("[data-kbs]"):null;
+  if(sz){ e.preventDefault(); absKbSizeSet(sz.getAttribute("data-kbs")); return; }
   var p=t.closest?t.closest("[data-kbp]"):null;
   if(p){ e.preventDefault(); absKb.page=p.getAttribute("data-kbp"); absKb.romaji=""; absKb.last=null; absKb.shift=false; absKbRender(); absKbRenderCands(); return; }
   var key=t.closest?t.closest(".kb-key"):null;
@@ -4678,17 +4835,14 @@ function absKbConv(){
 function absKbOpen(){
   absKbBuild();
   if(!absKb.input) return;
+  if(absKbOsGet()) return;   /* スマホのキーボードを選んでいるときは出さない */
   absKb.on=true;
   document.body.classList.add("abs-kb-open");
   var btn=document.getElementById("absKbBtn");
   if(btn) btn.setAttribute("aria-pressed","true");
   try{ absKb.input.setAttribute("inputmode","none"); }catch(e){}
   absKbRender(); absKbRenderCands();
-  requestAnimationFrame(function(){
-    var h=absKb.el?absKb.el.offsetHeight:0;
-    document.body.style.setProperty("--abs-kb-h",(h||300)+"px");
-    absKbKeepVisible();
-  });
+  requestAnimationFrame(absKbSyncHeight);
   /* v48: レイアウトが落ち着いてからもう一度そろえる（バトルONなど高さが変わる画面用） */
   setTimeout(absKbKeepVisible,320);
   setTimeout(absKbKeepVisible,900);
@@ -4701,6 +4855,7 @@ function absKbClose(){
   document.body.classList.remove("abs-kb-open");
   var btn=document.getElementById("absKbBtn");
   if(btn) btn.setAttribute("aria-pressed","false");
+  absKbOsShowNote(absKbOsGet());
 }
 function absKbReset(){
   absKb.romaji=""; absKb.last=null; absKb.cands=[]; absKb.shift=false;
@@ -4712,6 +4867,7 @@ function absKbReset(){
 function absKbAttach(input){
   absKb.input=input||null;
   absKbBuild();
+  absKbSizeApply(absKbSizeGet());
   if(!absKb.bound && input){
     absKb.bound=true;
     /* 物理キーボードや貼り付けでも状態がずれないように */
@@ -4730,8 +4886,9 @@ function absKbAttach(input){
       '<span class="abs-label abs-answer-label">正解</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '" data-answer-html="' + escHTML(q && q.c ? q.c[q.a] : "") + '">' + absAnswerHTML(q) + '</p>' +
       '<label class="abs-label" for="absInput">入力欄</label>' +
+      '<div class="abs-osnote" id="absOsNote" hidden><b>📱 スマホのキーボードで入力中</b><br>⚠️ スマホのキーボードは予測変換が出るため、勉強になりにくい可能性があります。<button class="abs-osback" id="absOsBack" type="button">⌨️ 専用キーボードに戻す</button></div>' +
       '<textarea class="abs-input" id="absInput" name="' + absFieldName() + '" rows="' + rows + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-lpignore="true" placeholder="ここに正解を入力"></textarea>' +
-      '<div class="abs-kbtools"><button class="abs-kbbtn" id="absKbBtn" type="button" aria-pressed="false">⌨️ 専用キーボード</button><span class="abs-kbhint">スマホ用・予測変換なし</span></div>' +
+      '<div class="abs-kbtools"><button class="abs-kbbtn" id="absKbBtn" type="button" aria-pressed="false">⌨️ 専用キーボード</button><button class="abs-kbbtn abs-kb-osbtn" id="absOsBtn" type="button" aria-pressed="false">📱 スマホで打つ</button><span class="abs-kbhint">スマホ用・予測変換なし</span></div>' +
       '<div class="abs-progress" aria-hidden="true"><i id="absProgressFill"></i></div>' +
       '<div class="abs-status" id="absStatus">入力できたら次へ進めます。</div>' +
       '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
@@ -4746,9 +4903,19 @@ function absKbAttach(input){
       absKbReset();
       absKbAttach(input);
       absKbClose();
-      if(absKbTouch()) input.setAttribute("inputmode","none");
+      if(absKbTouch() && !absKbOsGet()) input.setAttribute("inputmode","none");
+      else input.setAttribute("inputmode","text");
+      absKbOsShowNote(absKbOsGet());
       const kbBtn=document.getElementById("absKbBtn");
-      if(kbBtn) kbBtn.onclick=function(ev){ ev.preventDefault(); if(absKb.on){ absKbClose(); } else { try{ input.focus({preventScroll:true}); }catch(e){} absKbOpen(); } };
+      if(kbBtn) kbBtn.onclick=function(ev){
+        ev.preventDefault();
+        if(absKbOsGet()){ absKbOsSet(false,input); return; }
+        if(absKb.on){ absKbClose(); } else { try{ input.focus({preventScroll:true}); }catch(e){} absKbOpen(); }
+      };
+      const osBtn=document.getElementById("absOsBtn");
+      if(osBtn) osBtn.onclick=function(ev){ ev.preventDefault(); absKbOsSet(!absKbOsGet(),input); };
+      const osBack=document.getElementById("absOsBack");
+      if(osBack) osBack.onclick=function(ev){ ev.preventDefault(); absKbOsSet(false,input); };
       try{ if(box) box.scrollTop=0; ansEl.scrollTop=0; }catch(e){}
     }catch(e){}
     /* v47: 直前に同じ入力欄が残っていても履歴・予測が拾わないよう name を刷新 */
@@ -4816,10 +4983,10 @@ function absKbAttach(input){
     input.addEventListener("input",function(){ resizeInput(); check(); });
     input.addEventListener("focus",function(){
       setTimeout(function(){ try{ input.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} },120);
-      if(absKbTouch()) absKbOpen();
+      if(absKbTouch() && !absKbOsGet()) absKbOpen();
     });
     /* スマホは入力欄をタップしたら専用キーボードを出す（OSキーボードは出さない） */
-    input.addEventListener("pointerdown",function(){ if(absKbTouch()) absKbOpen(); });
+    input.addEventListener("pointerdown",function(){ if(absKbTouch() && !absKbOsGet()) absKbOpen(); });
     input.addEventListener("keydown",function(e){
       if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); if(check()) goNextQuestion(); }
     });
@@ -5069,7 +5236,7 @@ function absKbAttach(input){
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      ホーム画面追加ボーナス(mq_pwa_bonus)も、消すと「＋5枚」が再付与されてチケットが0枚に戻らないので残す。 */
-  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_kb_mode","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_kb_mode","mq_kb_size","mq_kb_use_os","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
@@ -9372,6 +9539,19 @@ function absKbAttach(input){
     closeModeSel(false);
     startExamMode("mock", true);
   };
+  /* v1.3: 設定から「専用キーボード / スマホのキーボード」を切替 */
+  (function(){
+    var btn=document.getElementById("kbOsToggle");
+    if(!btn) return;
+    function sync(){ if(typeof absKbOsShowNote==="function") absKbOsShowNote(absKbOsGet()); }
+    btn.addEventListener("click",function(e){
+      if(e) e.preventDefault();
+      absKbOsSet(!absKbOsGet());
+      sync();
+    });
+    sync();
+  })();
+
   var modeHintBubble = document.getElementById("modeHintBubble");
   if(modeHintBubble) modeHintBubble.onclick = function(){ modeHideHint(); };
   var modeHintCloseBtn = document.getElementById("modeHintClose");
