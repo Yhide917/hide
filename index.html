@@ -1148,6 +1148,11 @@ html.dark .fi-say{color:#fca5a5}
 .fi-desc{margin:10px 0 0;font-size:13px;font-weight:800;line-height:1.75;text-align:left;background:var(--secbg);border-radius:12px;padding:11px 12px;overflow-wrap:anywhere}
 .fi-desc.lock{color:var(--muted);font-weight:800;text-align:center}
 .foeinfo-card .btn{margin-top:14px}
+.foeinfo-card{touch-action:pan-y}
+.fi-nav{display:flex;align-items:center;gap:8px;margin-top:12px}
+.fi-nav[hidden]{display:none}
+.fi-nav button{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);color:var(--brand);font-size:13px;font-weight:900;cursor:pointer}
+.fi-nav span{flex:0 0 auto;font-size:11px;font-weight:900;color:var(--muted);white-space:nowrap}
 /* ===== v23: 記録リセットの3段階確認 ===== */
 .reset-card{max-width:420px}
 .reset-step{display:inline-block;font-size:11px;font-weight:900;color:var(--ng);background:var(--ngbg);border-radius:999px;padding:3px 10px;margin-bottom:10px;letter-spacing:.04em}
@@ -1777,6 +1782,7 @@ body.fs-l:not(.nofuri) .hsec li,body.fs-l:not(.nofuri) .td-d,body.fs-l:not(.nofu
     <div class="fi-hpt" id="fiHpt">HP 100/100</div>
     <div class="fi-say" id="fiSay"></div>
     <div class="fi-desc" id="fiDesc"></div>
+    <div class="fi-nav" id="fiNav" hidden><button type="button" id="fiPrev">← 前</button><span id="fiCount"></span><button type="button" id="fiNext">次 →</button></div>
     <button class="btn small" id="foeInfoOk" type="button">バトルに戻る</button>
   </div>
 </div>
@@ -6536,6 +6542,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function closeFoeDex(){ const m = document.getElementById("foeModal"); if(m) m.hidden = true; }
 
   /* ---------- v22: 敵をタップして大きく情報を見る（バトル中／敵図鑑共通） ---------- */
+  let foeDetailIndex = 0, foeDetailFromDex = false;
+  function encounteredFoes(){ return allFoes().filter(function(x){ const o = FOES[x.id]; return !!(o && o.s); }); }
+  function moveFoeDetail(step){
+    const list = encounteredFoes();
+    if(!foeDetailFromDex || !list.length) return;
+    foeDetailIndex = (foeDetailIndex + step + list.length) % list.length;
+    showFoeCard(list[foeDetailIndex], null, null, true);
+  }
   function showFoeCard(sb, hp, maxHp, fromDex){
     const m = document.getElementById("foeInfoModal");
     if(!sb || !m) return;
@@ -6560,6 +6574,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     else { d.className = "fi-desc lock"; d.textContent = "まだ会っていない。ステージで待っていよう。" }
     const okBtn = document.getElementById("foeInfoOk");
     if(okBtn) okBtn.textContent = fromDex ? "敵図鑑に戻る" : "バトルに戻る";
+    foeDetailFromDex = !!fromDex;
+    const nav = document.getElementById("fiNav"), count = document.getElementById("fiCount");
+    if(nav) nav.hidden = !fromDex;
+    if(fromDex && count){
+      const list = encounteredFoes();
+      const idx = list.findIndex(function(x){ return x.id === sb.id; });
+      if(idx >= 0) foeDetailIndex = idx;
+      count.textContent = (foeDetailIndex + 1) + " / " + list.length + "・左右スライド";
+    }
     m.hidden = false;
   }
   function openFoeInfo(){
@@ -6577,6 +6600,25 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function closeFoeInfo(){ const m = document.getElementById("foeInfoModal"); if(m) m.hidden = true; }
   document.getElementById("foeInfoClose").onclick = closeFoeInfo;
   document.getElementById("foeInfoOk").onclick = closeFoeInfo;
+  document.getElementById("fiPrev").onclick = function(){ moveFoeDetail(-1); };
+  document.getElementById("fiNext").onclick = function(){ moveFoeDetail(1); };
+  (function(){
+    const card = document.querySelector(".foeinfo-card");
+    if(!card || card.dataset.swipeBound === "1") return;
+    card.dataset.swipeBound = "1";
+    let startX = 0, startY = 0;
+    card.addEventListener("touchstart", function(e){
+      const t = e.changedTouches && e.changedTouches[0];
+      if(t){ startX = t.clientX; startY = t.clientY; }
+    }, {passive:true});
+    card.addEventListener("touchend", function(e){
+      const t = e.changedTouches && e.changedTouches[0];
+      if(!t || !foeDetailFromDex) return;
+      const dx = t.clientX - startX, dy = t.clientY - startY;
+      if(Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      moveFoeDetail(dx < 0 ? 1 : -1);
+    }, {passive:true});
+  })();
   document.getElementById("foeInfoModal").addEventListener("click", function(e){ if(e.target === this) closeFoeInfo(); });
   document.getElementById("foeOpen").onclick = function(){ if(!gachaOn){ gachaOffToast(); return; } openFoeDex(); };
   document.getElementById("foeClose").onclick = closeFoeDex;
