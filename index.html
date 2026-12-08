@@ -696,6 +696,9 @@ body:not(.nofuri) .hsec li{line-height:1.95}
 .td-row{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:900}
 .td-row.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .td-list{overflow:auto;flex:1 1 auto;min-height:120px;padding-top:0}
+.help-body{overflow:auto;flex:1 1 auto;min-height:120px;padding-top:2px;overscroll-behavior:contain}
+.help-body .card,.help-body .hcard,.help-body .hbasic{box-shadow:none}
+.help-body .hhead{padding:12px;margin-bottom:10px}
 .td-item{border-bottom:1px solid var(--line);padding:9px 2px}
 .td-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .td-h b{font-size:15.5px;font-weight:900;color:var(--brand)}
@@ -1640,6 +1643,13 @@ body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
     <div class="td-rows" id="termRows"></div>
     <div class="td-list" id="termList"></div>
     <button class="btn ghost small modal-close-bottom" id="termDexCloseBottom" type="button">✕ 閉じる</button>
+  </div>
+</div>
+<div class="termdex-modal help-modal" id="helpModal" hidden>
+  <div class="termdex-card help-card">
+    <div class="gacha-head">🆘 不良ヘルプ<button class="x" id="helpClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="help-body" id="helpBody"></div>
+    <button class="btn ghost small modal-close-bottom" id="helpCloseBottom" type="button">✕ 閉じる</button>
   </div>
 </div>
 <div class="qpeek-modal" id="qPeekModal" hidden>
@@ -4990,11 +5000,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="hsec h2 hcond"><h4>🔧 条件・設定調整：見直す条件</h4><ul>' + li(h.adj) + '</ul></div>' +
       '<div class="hsec h3 hng"><h4>🚫 やりがちな逆効果・注意</h4><ul>' + li(h.ng) + '</ul></div></div></details>';
   }
+  function closeHelp(){ const m = document.getElementById("helpModal"); if(m) m.hidden = true; }
   function renderHelp(){
-    tMode = "help"; setTab("help");
+    const helpModal = document.getElementById("helpModal");
+    const helpBody = document.getElementById("helpBody");
+    if(!helpModal || !helpBody) return;
+    helpModal.hidden = false;
     let chips = '<button class="hchip on" data-f="all">すべて</button>';
     HELP.forEach(function(h){ chips += '<button class="hchip" data-f="' + h.id + '">' + h.name + '</button>'; });
-    view.innerHTML = '<div class="card hhead"><h2 style="margin:0 0 4px;font-size:17px">🆘 不良ヘルプ</h2>' +
+    helpBody.innerHTML = '<div class="card hhead">' +
       '<p style="margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700">20症状はたたんであります。タップで開くよ（検索・症状フィルタで一致したものは自動で開きます）</p>' +
       '<input type="search" id="hSearch" placeholder="症状や条件で検索（例：ヒケ、保圧）" autocomplete="off">' +
       '<div class="hchips" id="hChips">' + chips + '</div>' +
@@ -5093,24 +5107,23 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         apply();
       };
     });
-    scrollQuizTop();
+    helpBody.scrollTop = 0;
   }
 
   /* v36: 初歩ミスチェックはバー（summary）のタップだけで開閉。枠外タップ・スライド・画面スクロールでは閉じない */
   function hbEl(){ return document.getElementById("hbasic"); }
-  function hbScrollTop(){ return window.pageYOffset || (document.scrollingElement && document.scrollingElement.scrollTop) || 0; }
   function hbOpenNow(){
     const h = hbEl();
-    if(!h) return;
-    /* 開いた中身が画面に入るように、必要なら最小限スクロールして見せる（上部のタブ帯の分だけ空ける） */
+    const body = document.getElementById("helpBody");
+    if(!h || !body) return;
+    /* 開いた中身がモーダル内に入るように、必要なら最小限スクロールして見せる */
     requestAnimationFrame(function(){
       try{
         const r = h.getBoundingClientRect();
-        const vh = window.innerHeight || 844;
-        const tabs = document.querySelector(".tabs");
-        const pad = (tabs ? tabs.getBoundingClientRect().height : 0) + 10;
-        if(r.top >= pad - 2 && r.bottom <= vh - 6) return;
-        window.scrollTo({ top: Math.max(0, hbScrollTop() + r.top - pad), behavior: "smooth" });
+        const br = body.getBoundingClientRect();
+        if(r.top >= br.top - 2 && r.bottom <= br.bottom - 6) return;
+        const top = Math.max(0, body.scrollTop + r.top - br.top - 10);
+        try { body.scrollTo({ top: top, behavior: "smooth" }); } catch(e){ body.scrollTop = top; }
       }catch(e){}
     });
   }
@@ -6336,12 +6349,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     card.classList.add("hl-flag");
     setTimeout(function(){
       try {
-        const tabs = document.querySelector(".tabs");
-        const th = tabs ? tabs.offsetHeight : 0;
-        let y = 0, n = card;
-        while(n){ y += n.offsetTop; n = n.offsetParent; }
-        window.scrollTo({ top: Math.max(0, y - th - 10), left: 0, behavior: "smooth" });
-      } catch(e){ try { card.scrollIntoView(); } catch(e2){} }
+        const body = document.getElementById("helpBody");
+        if(!body) return;
+        const top = Math.max(0, body.scrollTop + card.getBoundingClientRect().top - body.getBoundingClientRect().top - 10);
+        try { body.scrollTo({ top: top, behavior: "smooth" }); } catch(e){ body.scrollTop = top; }
+      } catch(e){}
     }, 90);
     setTimeout(function(){ card.classList.remove("hl-flag"); }, 2800);
   }
@@ -6392,6 +6404,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.getElementById("termDexClose").onclick = closeTermDex;
   const tdb = document.getElementById("termDexCloseBottom"); if(tdb) tdb.onclick = closeTermDex;
   document.getElementById("termDexModal").addEventListener("click", function(e){ if(e.target === this) closeTermDex(); });
+  document.getElementById("helpClose").onclick = closeHelp;
+  const hcb = document.getElementById("helpCloseBottom"); if(hcb) hcb.onclick = closeHelp;
+  document.getElementById("helpModal").addEventListener("click", function(e){ if(e.target === this) closeHelp(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeHelp(); });
   document.getElementById("termSearch").addEventListener("input", renderTermList);
   /* v42a: シンプル学習モードのクイック導線 */
   (function(){
@@ -6399,7 +6415,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var bar = document.getElementById("quickBar");
     if(bar) document.body.classList.add("has-quickbar");
     if(qh) qh.onclick = function(){ try{ renderHelp(); }catch(e){} };
-    if(qt) qt.onclick = function(){ try{ openTermDex(); var i=document.getElementById("termSearch"); if(i){ i.value=""; i.focus(); } }catch(e){} };
+    if(qt) qt.onclick = function(){ try{ var i=document.getElementById("termSearch"); if(i) i.value=""; openTermDex(); }catch(e){} };
     function sync(){ document.body.classList.toggle("simple-mode", !battleOn); }
     if(typeof renderBattleUI === "function"){
       var old = renderBattleUI;
