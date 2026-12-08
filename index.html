@@ -1802,8 +1802,11 @@ body.fs-l.abs-typing .abs-foe-say{font-size:15px!important}
 .abs-answer,.abs-input{overscroll-behavior:auto}
 /* 下部固定の「次の問題へ」で本文末尾が隠れたままにならないよう、スクロール余白を確保する */
 html{scroll-padding-bottom:132px}
-body.has-nextbar:has(#absBox) .wrap{padding-bottom:176px}
-body.has-nextbar:has(#absBox) .exp-end-pad{height:28px!important}
+body.has-nextbar:has(#absBox) .wrap{padding-bottom:248px}
+body.has-nextbar:has(#absBox) .exp-end-pad{height:72px!important}
+body.has-nextbar #absBox{margin-bottom:32px!important;padding-bottom:28px}
+#absInput{scroll-margin-bottom:200px}
+.abs-box{scroll-margin-bottom:200px}
 /* スマホキーボード表示中も正解文と入力欄を同時に見られるよう、入力中だけ詰める */
 body.abs-typing .top-menu-row,body.abs-typing .tabs{position:static!important}
 body.abs-typing .abs-box{margin:8px 0!important;padding:10px 10px 12px!important}
@@ -1815,7 +1818,7 @@ body.abs-typing .abs-status{margin-top:5px;font-size:12px}
 body.abs-typing:not(.abs-ready) .nextbar{display:none!important}
 body.abs-typing.abs-ready .nextbar{padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
 body.abs-typing.abs-ready .nextbar .btn{min-height:48px;padding:10px 16px}
-body.abs-typing.has-nextbar .wrap{padding-bottom:96px}
+body.abs-typing.has-nextbar .wrap{padding-bottom:180px}
 
 /* ===== v1.7: バトル演出・レアアイテム第2弾（画面表記はv1のまま） ===== */
 .battle .hp{height:12px;border-radius:999px}
@@ -2423,7 +2426,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   }
   function saveModeIntro(){ try{ localStorage.setItem("mq_mode_intro_v1",JSON.stringify(modeIntroState)); }catch(e){} }
   function renderAbsUI(){ const b=document.getElementById("absToggle"); if(!b) return; b.textContent="✍️ 絶対覚えるモード："+(absOn?"ON":"OFF"); b.classList.toggle("on",absOn); b.setAttribute("aria-pressed",absOn?"true":"false"); }
-  function setAbsOn(v){ absOn=!!v; try{ localStorage.setItem("mq_abs_memorize_on",absOn?"1":"0"); }catch(e){} renderAbsUI(); if(typeof syncModeSelUI==="function") syncModeSelUI(); }
+  function setAbsOn(v){ absOn=!!v; try{ localStorage.setItem("mq_abs_memorize_on",absOn?"1":"0"); }catch(e){} renderAbsUI(); if(typeof applyAbsToggleToCurrent==="function") applyAbsToggleToCurrent(); if(typeof syncModeSelUI==="function") syncModeSelUI(); }
 
   const BADGES = [
     {id:"first", icon:"🐣", name:"はじめの一歩", desc:"初めて正解"},
@@ -4247,6 +4250,23 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="abs-status" id="absStatus">入力できたら次へ進めます。</div>' +
       '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
   }
+  /* 絶対覚えるモードの切替を、いま解いている問題にも即反映する */
+  function applyAbsToggleToCurrent(){
+    const box=document.getElementById("absBox");
+    const input=document.getElementById("absInput");
+    const nb=document.getElementById("nextBtn");
+    const bar=document.getElementById("nextBar");
+    if(!absOn){
+      absPending=false;
+      document.body.classList.remove("abs-typing","abs-ready");
+      if(input && document.activeElement===input) input.blur();
+      if(box) box.hidden=true;
+      if(nb && bar && !bar.hidden){ nb.disabled=false; nb.setAttribute("aria-disabled","false"); }
+    }else if(box){
+      box.hidden=false;
+      if(input) input.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+  }
   function bindAbsBox(){
     document.body.classList.remove("abs-typing","abs-ready");
     absPending=!!absOn;
@@ -5471,13 +5491,15 @@ st="near";
           const fd = document.getElementById("floatDmg");
           if(fd){ fd.textContent = "⚔️ -" + per; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
           const okLine = foeLine(foe, "ok");
-          lastFoeLine = okLine;
+          const hitLines = ["ぐっ…効いた…！", "くっ…まだまだだ…！", "痛い…だが、まだ倒れん…！"];
+          const hitLine = hitLines[((sState.combo || 1) - 1) % hitLines.length];
+          lastFoeLine = hp2 <= 0 ? okLine : hitLine;
           if(rescued){
             toast("🩹 ミス帳消し！正解扱いになったよ");
             hitFx("🩹 ミス帳消し！");
             enemySay("その帳消し…ずるいぞ…！");
           }else{
-            enemySay(hp2 <= 0 ? (chimpOn ? "🍌 ぐわっ！" : "ぐわあ…！") : (chimpOn ? (String(okLine || "").slice(0, 16) + (String(okLine || "").length > 16 ? "…" : "")) : okLine));
+            enemySay(hp2 <= 0 ? (chimpOn ? "🍌 ぐわっ！" : okLine) : hitLine);
           }
           /* v38: 最終問でも解説を読めるよう、自動で結果画面へ移らない（「結果を見る」を押してから） */
           if(hp2 <= 0){ sState.ko = true; }
@@ -5808,7 +5830,7 @@ st="near";
     const mockPrev = document.getElementById("mockPrev");
     if(mockPrev) mockPrev.onclick = function(){ eState.i = Math.max(0, eState.i - 1); renderMockExam(); if(eState.answers[eState.i] != null) showNextBar(eState.i + 1 >= eState.qs.length ? "採点する" : "次の問題へ"); };
     document.getElementById("mockQuit").onclick = function(){
-      askConfirm({title: "⏹ 途中でやめますか？", msg: "ここまでの回答で採点します。未回答の問題は不正解扱いになります。", ok: "やめて採点する", cancel: "続ける", danger: true})
+      askConfirm({title: "⏹ 途中でやめますか？", msg: "ここまでの回答で採点します。未回答の問題は「未回答」として分け、苦手には入れません。", ok: "やめて採点する", cancel: "続ける", danger: true})
         .then(function(ok){ if(!ok) return; eState.aborted = true; finishMock(); renderExamResult(); });
     };
     startMockTimer();
@@ -5819,12 +5841,12 @@ st="near";
     finishMock();
     const n = eState.qs.length, ans = eState.answers || [];
     let correct = 0, unanswered = 0;
-    const wrong = [];
+    const wrong = [], unans = [];
     const subj = {}; SUBJECTS.forEach(function(s){ subj[s] = {a:0, c:0}; });
     eState.qs.forEach(function(q, i){
       const k = ans[i];
       if(subj[q.subject]) subj[q.subject].a++;
-      if(k == null){ unanswered++; wrong.push({q:q, i:i, k:null}); return; }
+      if(k == null){ unanswered++; unans.push({q:q, i:i, k:null}); return; }
       if(k === q.a){ correct++; if(subj[q.subject]) subj[q.subject].c++; }
       else wrong.push({q:q, i:i, k:k});
     });
@@ -5834,7 +5856,7 @@ st="near";
       eState.qs.forEach(function(q, i){
         const k = ans[i];
         if(k != null) record(q, k === q.a, null, true);
-        if(k == null || k !== q.a) WEAK[q.id] = 1; else delete WEAK[q.id];
+        if(k != null && k !== q.a) WEAK[q.id] = 1; else if(k != null) delete WEAK[q.id];
       });
       saveWeak(); renderWrongCount();
     }
@@ -5860,7 +5882,7 @@ st="near";
     const elapsed = fmtClock(mockElapsed());
     let verdict;
     if(eState.aborted){
-      verdict = '<p class="res-title">⏹ 途中でやめました（採点）</p><p class="res-sub">未回答 ' + unanswered + '問は不正解扱い。所要 ' + elapsed + '</p>';
+      verdict = '<p class="res-title">⏹ 途中でやめました（採点）</p><p class="res-sub">未回答 ' + unanswered + '問（苦手には入れていません）。所要 ' + elapsed + '</p>';
     }else if(pass){
       verdict = '<p class="res-title" style="color:var(--ok);font-size:20px">🎉 合格ライン突破！</p><p class="res-sub">全体 ' + correct + '/' + n + '問（' + Math.round(correct / n * 100) + '%）（学科）・4科目すべて40%以上</p>';
     }else{
@@ -5870,17 +5892,23 @@ st="near";
         (allSub ? '' : '／学科の科目ごとの40%以上が必要') + '</p>';
     }
     let wrongHTML = "";
-    if(wrong.length){
-      wrongHTML = '<div class="mock-wrong"><h4>🔁 間違えた問題の復習リスト（' + wrong.length + '問）</h4>' +
-        wrong.map(function(x){
+    const mockListHTML = function(list){
+      return list.map(function(x){
           const q = x.q;
           const your = (x.k != null) ? (KEYS[x.k] || (x.k + 1)) + ' ' + escHTML(plainNoRuby(q.c[x.k]).slice(0, 48)) : '未回答';
           const okA = (KEYS[q.a] || (q.a + 1)) + ' ' + escHTML(plainNoRuby(q.c[q.a]).slice(0, 48));
           return '<div class="mw"><div class="qq">' + (x.i + 1) + '. ' + escHTML(plainNoRuby(q.q).replace(/\n/g, " ").slice(0, 80)) + '…</div>' +
             '<div class="aa">あなた：' + your + '</div><div class="bb">正解：' + okA + '</div>' +
             '<button type="button" class="mw-review" data-qid="' + escHTML(q.id) + '">📖 解説を見る</button></div>';
-        }).join("") + '</div>';
-    }else if(unanswered === 0){
+        }).join("");
+    };
+    if(wrong.length){
+      wrongHTML += '<div class="mock-wrong"><h4>🔁 間違えた問題の復習リスト（' + wrong.length + '問）</h4>' + mockListHTML(wrong) + '</div>';
+    }
+    if(unans.length){
+      wrongHTML += '<div class="mock-wrong"><h4>⬜ 未回答の問題（' + unans.length + '問）</h4><p class="mock-note">未回答は苦手には入れていません。</p>' + mockListHTML(unans) + '</div>';
+    }
+    if(!wrong.length && unanswered === 0){
       wrongHTML = '<div class="mock-wrong"><h4>🎉 全問正解！</h4><p class="mock-note">間違えた問題はありませんでした。</p></div>';
     }
     view.innerHTML = examModeBar() +
