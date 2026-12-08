@@ -344,7 +344,7 @@ html.light .top h1{color:var(--brand)}
 
 .hero{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hero .title-hint{margin-left:auto;font-size:10.5px;font-weight:900;color:var(--brand);border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--soft);white-space:nowrap}
-.title-modal{position:fixed;inset:0;background:rgba(10,14,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:130;padding:12px}
+.title-modal{position:fixed;inset:0;background:rgba(10,14,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:150;padding:12px}
 .title-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;width:100%;max-width:520px;max-height:86vh;overflow:auto;box-shadow:0 20px 50px -20px #000}
 .title-head{display:flex;align-items:flex-start;gap:10px}
 .title-head .big{font-size:44px;line-height:1}
@@ -1654,7 +1654,7 @@ body.quizplay #gachaActions .save-note{display:none}
 .settings-fold>summary{list-style:none;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:900;min-height:38px;box-sizing:border-box;display:flex;align-items:center}
 .settings-fold>summary::-webkit-details-marker{display:none}
 .settings-fold-body{position:absolute;right:0;top:calc(100% + 6px);z-index:95;display:flex;flex-wrap:wrap;gap:6px;width:min(430px,calc(100vw - 28px));padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.22)}
-body:not(.quizplay) #termOpen,body:not(.quizplay) #howOpen{display:none!important}
+body:not(.quizplay) #termOpen{display:none!important}
 body.quizplay .footlinks,body.quizplay .wrap>p.tiny,body.quizplay #pushToggle,body.quizplay #pushCard{display:none!important}
 body.quizplay .playbar .backlink{display:none!important}
 #exam-restart{display:none!important}
@@ -1677,6 +1677,32 @@ rt{white-space:nowrap}
 .abs-progress{height:7px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
 .abs-progress>i{display:block;height:100%;width:0;background:#16a34a;border-radius:999px;transition:width .15s}
 #saveExport{margin-top:6px}
+/* ===== v45: ⚙️ 設定シート（既存のカード・ボタンの見た目をそのまま使う） ===== */
+.settings-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer}
+#settingsModal .info-lead{margin:0 0 2px}
+#settingsModal .set-h{margin:14px 2px 7px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+#settingsModal .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#settingsModal .set-grid button{width:100%;min-height:44px;white-space:normal;line-height:1.35}
+#settingsModal .set-adv{margin:10px 0 0;border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
+#settingsModal .set-adv>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:46px;padding:6px 12px;font-size:13px;font-weight:900;color:var(--ink)}
+#settingsModal .set-adv>summary::-webkit-details-marker{display:none}
+#settingsModal .set-adv-hint{margin-left:auto;font-size:11px;color:var(--muted);font-weight:900;white-space:nowrap}
+#settingsModal .sa-close{display:none}
+#settingsModal .set-adv[open] .sa-close{display:inline}
+#settingsModal .set-adv[open] .sa-open{display:none}
+#settingsModal .set-adv-body{padding:0 10px 10px}
+#settingsModal .set-other{display:flex;flex-direction:column;gap:8px}
+#settingsModal .set-other button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:13px;font-weight:900;text-align:left}
+#settingsModal .set-other button b{flex:0 0 auto;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--brand);font-size:10.5px}
+#settingsModal .set-save-note{margin:2px 2px 0;font-size:11px;line-height:1.5;color:var(--muted);font-weight:700}
+#settingsModal .chimp-settings{display:block;margin:10px 0 0}
+#gameGroup:not([hidden]){display:contents}
+#gachaModal .gacha-collect{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
+#gachaModal .gacha-collect button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 4px;font-size:11px;line-height:1.25}
+#gachaModal .gacha-collect button b{font-size:10.5px;padding:1px 6px;border-radius:999px;background:var(--soft);color:var(--brand);font-weight:900}
+#gachaModal .dex-back-row{display:flex;justify-content:flex-end;margin:2px 0 0}
+#gachaModal .dex-back-row .btn{min-height:38px;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -1686,36 +1712,12 @@ rt{white-space:nowrap}
     <div class="topbar">
       <h1>🧠 成形知識クイズ</h1>
       <div class="topbar-btns">
-        <button class="battle-toggle" id="battleToggle" type="button" aria-pressed="true">⚔️ バトル＆ガチャ：ON</button>
-        <button class="chimp-toggle" id="chimpToggle" type="button" aria-pressed="false" title="🍌たとえ解説を表示（タップでON）">🐒 チンパンジーモード：OFF</button>
-        <button class="abs-toggle" id="absToggle" type="button" aria-pressed="false">✍️ 絶対覚えるモード：OFF</button>
-        <details class="settings-fold"><summary>⚙️ 設定</summary><div class="settings-fold-body">
-          <button class="sound-toggle" id="soundToggle" type="button">🔊 音：ON</button>
-          <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダークモード：ON</button>
-          <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな：ON</button>
-          <button class="fs-toggle" id="fsToggle" type="button">🔠 文字サイズ：標準</button>
-          <button class="unlock-toggle off" id="unlockToggle" type="button" aria-pressed="false">🔓 全開放：OFF</button>
-        </div></details>
+        <button class="settings-btn" id="settingsOpen" type="button" aria-haspopup="dialog" aria-controls="settingsModal">⚙️ 設定</button>
       </div>
-      <details class="chimp-note chimp-settings">
-        <summary>🍌 <b>スイッチの意味</b><span class="cs-hint"><span class="cs-open">タップで開く ▾</span><span class="cs-close">タップで閉じる ▲</span></span></summary>
-        <div class="chimp-settings-body">
-        ⚔️ バトル＆ガチャ：ONは<ruby>敵<rt>てき</rt></ruby>と<ruby>戦<rt>たたか</rt></ruby>うゲームモード。OFFは<ruby>問題<rt>もんだい</rt></ruby>だけのシンプル<ruby>学習<rt>がくしゅう</rt></ruby>。<br>
-        🔊 <ruby>音<rt>おと</rt></ruby>：<ruby>正解<rt>せいかい</rt></ruby>・<ruby>撃破<rt>げきは</rt></ruby>の<ruby>効果音<rt>こうかおん</rt></ruby>。<br>
-        🐒 チンパンジーモード：たとえ<ruby>話<rt>ばなし</rt></ruby>と🍌バナナアイテムが<ruby>増<rt>ふ</rt></ruby>える、やさしい<ruby>表示<rt>ひょうじ</rt></ruby>。<br>
-        ✍️ <ruby>絶対<rt>ぜったい</rt></ruby><ruby>覚<rt>おぼ</rt></ruby>えるモード：<ruby>正解<rt>せいかい</rt></ruby>を<ruby>見<rt>み</rt></ruby>ながら<ruby>入力<rt>にゅうりょく</rt></ruby>しないと<ruby>次<rt>つぎ</rt></ruby>へ<ruby>進<rt>すす</rt></ruby>めない。<br>
-        🎫 シンプル<ruby>学習中<rt>がくしゅうちゅう</rt></ruby>も、<ruby>正解<rt>せいかい</rt></ruby>や<ruby>報酬<rt>ほうしゅう</rt></ruby>のガチャチケットは<ruby>表示<rt>ひょうじ</rt></ruby>なしで<ruby>裏<rt>うら</rt></ruby>にたまります。バトル＆ガチャをONにすると<ruby>使<rt>つか</rt></ruby>えます。<br>
-        🌙 ダークモード：<ruby>画面<rt>がめん</rt></ruby>の<ruby>明<rt>あか</rt></ruby>るさ。<br>
-        ふりがな：<ruby>漢字<rt>かんじ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>に<ruby>読<rt>よ</rt></ruby>みがな。<br>
-        🔠 <ruby>文字<rt>もじ</rt></ruby>サイズ：<ruby>小<rt>しょう</rt></ruby>・<ruby>標準<rt>ひょうじゅん</rt></ruby>・<ruby>大<rt>だい</rt></ruby>。<br>
-        🔓 <ruby>全開放<rt>ぜんかいほう</rt></ruby>：ステージを<ruby>順番待<rt>じゅんばんま</rt></ruby>ちなしで<ruby>開<rt>ひら</rt></ruby>く。<br>
-        🔔 <ruby>通知<rt>つうち</rt></ruby>の「1<ruby>問<rt>もん</rt></ruby>ずつ<ruby>解放<rt>かいほう</rt></ruby>」：<ruby>通知<rt>つうち</rt></ruby>が<ruby>届<rt>とど</rt></ruby>いた<ruby>分<rt>ぶん</rt></ruby>だけ<ruby>問題<rt>もんだい</rt></ruby>を<ruby>出<rt>だ</rt></ruby>す<ruby>設定<rt>せってい</rt></ruby>。
-        </div>
-      </details>
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
     <div class="ver-banner" id="verBanner" hidden>
-      <span class="vb-t">🎉 v44に更新されました！<br>📚 用語辞典を大幅追加・🐒 名前を教えるゲーム</span>
+      <span class="vb-t">🎉 v45に更新されました！<br>⚙️ 設定を整理（機能はそのまま）</span>
       <button type="button" id="verBannerSee">🆕 更新内容</button>
       <button type="button" id="verBannerOk">OK</button>
     </div>
@@ -1731,18 +1733,11 @@ rt{white-space:nowrap}
     <div class="menu-group">学習サポート</div>
     <button id="reviewOpen" type="button" class="wide menu-main"><span>🔁 苦手復習（間違えた問題）</span><b id="wrongCount">0問</b></button>
     <button id="termOpen" type="button" class="wide menu-main"><span>📚 用語辞典</span><b id="termCount">0語</b></button>
-    <div class="menu-group">ゲーム・コレクション</div>
+    <div class="menu-game" id="gameGroup">
+    <div class="menu-group">ガチャ・コレクション</div>
     <button id="gachaOpen" type="button" class="menu-sub"><span>🎰 ガチャ</span><b id="gTicket">0</b></button>
-    <button id="dexOpen" type="button" class="menu-sub"><span>📖 カード図鑑</span><b id="gDex">0/0</b></button>
-    <button id="foeOpen" type="button" class="menu-sub"><span>👾 敵図鑑</span><b id="foeCount">0/48</b></button>
-    <button id="titleOpen" type="button" class="menu-sub"><span>🏆 称号</span></button>
     <button id="chimpNameMenuOpen" type="button" class="menu-sub" hidden><span>🐒 名前わすれた！</span><b>クレーン名</b></button>
-    <div class="menu-group">その他</div>
-    <button id="howOpen" type="button" class="menu-info"><span>❓ 使い方</span></button>
-    <button id="updOpen" type="button" class="menu-info"><span>🆕 更新情報</span><b id="updNew" hidden>NEW</b></button>
-    <button id="saveExport" type="button" class="menu-info"><span>💾 セーブをスマホに保存</span></button>
-    <button id="saveImport" type="button" class="menu-info"><span>📂 セーブ読み込み</span></button>
-    <input id="saveImportFile" type="file" accept=".json,application/json" hidden><p class="save-note">保存すると日時入りのJSONファイルを1つ作ります。保存先は確認画面で案内します。読み込みは、内容を確認してから今のデータを上書きします。</p>
+    </div>
   </div>
   <p class="gacha-off-note" id="gachaOffNote" hidden>※シンプル学習中もガチャチケットは表示なしで裏にたまります</p>
   </div>
@@ -1757,42 +1752,8 @@ rt{white-space:nowrap}
 
   <main id="view"></main>
 
-  <button class="push-toggle" id="pushToggle" type="button">🔔 通知設定はこちらから</button>
-  <section class="sub card" id="pushCard">
-    <h3>🔔 スマホにクイズ通知（登録不要・1タップ）</h3>
-    <p class="hint">時間帯と間隔を選んで「通知をON」を押すだけ。勤務外・おやすみの時間には届きません（1日最大5問）</p>
-    <div class="pstate off" id="pushNow">いま：通知OFF</div>
-    <div class="gate-row notif-off" id="gateRow">
-      <div class="gate-txt"><span id="gateTitle">🔒 通知ON時のオプション：1問ずつ解放</span><small id="gateNote">いまは通知OFF。下の「通知をONにする」を押すと、この設定で届くよ</small></div>
-      <button class="switch" id="gateToggle" type="button" role="switch" aria-checked="true" aria-label="通知が届いたら1問ずつ解放"><span></span></button>
-    </div>
-    <p class="gate-off-note" id="gateOffNote">※通知がOFFのあいだは、この設定は使われないよ</p>
-    <div class="shifts" id="shifts"></div>
-    <p class="tiny" style="margin:14px 0 0">通知するクイズ</p>
-    <div class="shifts" id="courses"></div>
-    <p class="tiny course-note" id="bothNote" hidden>※両方を選ぶと、成形とクレーン合わせて1日5問がランダムで届くよ</p>
-    <div class="opts">
-      <label class="opt">通知間隔<select id="interval"></select></label>
-    </div>
-    <div class="opts">
-      <label class="opt">開始<select id="sh"></select></label>
-      <label class="opt">終了<select id="eh"></select></label>
-    </div>
-    <button class="btn" id="btn-push-on">🔔 通知をONにする（登録不要）</button>
-    <p class="eta-line" id="etaLine" hidden></p>
-    <button class="btn ghost small" id="btn-close-app" hidden>🚪 アプリを閉じて通知を待つ</button>
-    <div class="row">
-      <button class="btn small ghost" id="btn-test">テスト通知</button>
-      <button class="btn small ghost" id="btn-push-off">通知OFF</button>
-    </div>
-    <div class="msg" id="push-msg"></div>
-    <p class="tiny" id="iosHint" hidden>iPhoneの方は 共有ボタン →「ホーム画面に追加」でこのアプリを開いてから、通知ONを押してね</p>
-    <p class="tiny">※通知は自分でOFFにするまで続きます</p>
-    <p class="push-safety-note">通知・音・振動は、上のスイッチとガチャ画面でいつでも止められます。テスト通知は通知ONのときだけ使えます。</p>
-  </section>
-
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v44</span></p>
-  <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v45</span></p>
+  <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="pushToggle" class="fl" type="button">🔔 通知設定</button><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="nextbar" id="nextBar" hidden><button class="btn" id="nextBtn" type="button">次の問題へ</button></div>
@@ -1818,6 +1779,11 @@ rt{white-space:nowrap}
   <div class="gacha-card">
     <div class="gacha-head">🎰 現場の奥義ガチャ<button class="x" id="gachaClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <div class="gacha-ticket">チケット <b id="gTicket2">0</b> 枚 ／ 所持カード <span id="gOwn">0</span>/<span id="gTotal">0</span></div>
+    <div class="gacha-snd gacha-collect">
+      <button id="dexOpen" type="button">📖 カード図鑑<b id="gDex">0/0</b></button>
+      <button id="foeOpen" type="button">👾 敵図鑑<b id="foeCount">0/48</b></button>
+      <button id="titleOpen" type="button">🏆 称号</button>
+    </div>
     <div class="gacha-snd">
       <button id="gSound" type="button">🔊 音：ON</button>
       <button id="gVibe" type="button">📳 振動：ON</button>
@@ -1868,6 +1834,7 @@ rt{white-space:nowrap}
       <p class="gr-total" style="margin:6px 0 0;font-size:11.5px;font-weight:900;text-align:right">合計 100.0%</p>
       <p class="gr-note">★の数が多いほど攻撃力アップが大きい（ノーマル +1〜2／レア +2〜4／激レア +4〜6／伝説 +8〜12）。🎒アイテムは1ステージ1個まで使える使い捨て。<br>※上の合計100.0%は1回ひいたときの基本の排出率。天井・10連保証の分は含みません。<br>🛡 <b>10連は★3以上が1枚確定</b>／🎯 <b>★4が出ないまま30回で★4確定（天井）</b>。天井までのカウントは、カード・アイテムどちらを引いても1回ずつ進むよ（★4カードで0に戻る）。</p>
     </div>
+    <div class="dex-back-row"><button class="btn ghost small" id="dexBackToPull" type="button">🔼 ガチャに戻る</button></div>
     <div class="dex-head">🃏 奥義カード図鑑 <span id="gDexCount"></span></div>
     <div class="dex-tools"><input id="dexSearch" type="search" placeholder="カード名で検索" autocomplete="off"><select id="dexFilter" aria-label="カード図鑑の絞り込み"><option value="all">すべて</option><option value="owned">所持</option><option value="locked">未所持</option><option value="4">★4</option><option value="3">★3</option><option value="2">★2</option><option value="1">★1</option></select></div>
     <div class="dex-grid" id="gDexGrid"></div>
@@ -2006,7 +1973,7 @@ rt{white-space:nowrap}
       <ul>
         <li>「ステージ」タブは各段階5問。バトルONでは敵HPを0にすると撃破で、クリアは1回で5問全問正解、または敵撃破だよ。クリア済みは消えないよ</li>
         <li>正解すると敵にダメージ。間違えると自分がダメージ。HPが0になると敗北で、また挑戦できる</li>
-        <li>画面上部のボタンで、モードが切り替わるよ。<b>ラベルが今のモード</b>を表している</li>
+        <li>画面右上の <span class="kbd">⚙️ 設定</span> →「くわしい設定」で、モードが切り替わるよ。<b>ラベルが今のモード</b>を表している</li>
         <li><span class="kbd">⚔️ バトル＆ガチャ：ON</span> を押す → <b>⚔️ バトル＆ガチャ：OFF（シンプル学習）</b>（バトルなしで、クイズと解説だけ。チケットは表示なしで裏にたまる）</li>
         <li><span class="kbd">⚔️ バトル＆ガチャ：OFF（シンプル学習）</span> を押す → <b>⚔️ バトル＆ガチャ：ON</b>（もう一度ゲームモードに戻る。仕事中でなければOKの確認が出るよ）</li>
       </ul>
@@ -2021,6 +1988,7 @@ rt{white-space:nowrap}
         <li>演出は <span class="kbd">⏩ スキップ</span> で飛ばせる。結果画面からは <span class="kbd">もう一度回す</span> で連続で回せる</li>
         <li>音と振動は、画面上の <span class="kbd">🔊 音</span> / <span class="kbd">📳 振動</span> ボタンでいつでも切替できる</li>
         <li>🛡 10連は★3以上1枚確定／🎯 ★4が出ないまま30回で★4確定（天井）</li>
+        <li>📖 カード図鑑・👾 敵図鑑・🏆 称号は、ガチャ画面の上にあるボタンから開けるよ（戻るときは「🔼 ガチャに戻る」か「✕ 閉じる」）</li>
       </ul>
     </div>
     <div class="info-sec">
@@ -2046,9 +2014,9 @@ rt{white-space:nowrap}
     <div class="info-sec">
       <h4>🐒 6. チンパンジーモード（🍌たとえ解説）</h4>
       <ul>
-        <li>画面上部の <span class="kbd">🐒 チンパンジーモード：OFF/ON</span> をタップでON/OFF。設定は保存されるよ</li>
+        <li><span class="kbd">⚙️ 設定</span> →「くわしい設定」の <span class="kbd">🐒 チンパンジーモード：OFF/ON</span> をタップでON/OFF。設定は保存されるよ</li>
         <li>ONにすると、成形クイズもクレーン試験も、解説に <b>🍌たとえ話</b> が出る</li>
-        <li>たとえ話は<b>漢字かな交じり</b>で、漢字には<b>ふりがな</b>が付くよ（画面上部の「ふりがな：ON/OFF」で、ふりがなだけ隠せる）</li>
+        <li>たとえ話は<b>漢字かな交じり</b>で、漢字には<b>ふりがな</b>が付くよ（<span class="kbd">⚙️ 設定</span> の「ふりがな：ON/OFF」で、ふりがなだけ隠せる）</li>
         <li>計算式や専門用語を、身近なものに置きかえて説明するよ</li>
         <li>OFF→ONにするときに、やさしい説明の確認が出るよ（ONのままなら次回以降も維持）</li>
       </ul>
@@ -2074,8 +2042,10 @@ rt{white-space:nowrap}
 <div class="gacha-modal" id="updModal" hidden>
   <div class="gacha-card info-card">
     <div class="gacha-head">🆕 アップデート情報<button class="x" id="updClose" aria-label="とじる">✕</button></div>
-    <p class="info-lead">いまの版：<b>v44</b>（2026-12-08）</p>
-    <div class="ver-row new"><span class="v">v44</span><div class="vb"><b>📚 用語辞典を大幅追加・🐒 名前を教えるゲーム</b><ul><li>📚 用語辞典に金型部品・成形機部品・樹脂・不良の別名・クレーン／玉掛け用具・測定器・安全用語を追加</li><li>🐒 チンパンジーモード限定で、クレーン試験でよく出る名前をチンパンジーに教えるゲームを追加</li><li>🆘 不良ヘルプに写真メモと条件変更の記録、用語辞典に自作用語の追加を追加</li><li>💾 セーブデータの書き出し・読み込みと、🎫 ログインボーナスを追加</li><li>✍️ 絶対覚えるモードの入力判定をゆるくし、画面の見やすさ・押しやすさなどストレス軽減の改善を実施</li></ul></div></div>
+    <p class="info-lead">いまの版：<b>v45</b>（2026-12-08）</p>
+    <div class="ver-row new"><span class="v">v45</span><div class="vb"><b>⚙️ 設定を整理（機能はそのまま）</b><ul><li>ホームのスイッチ・通知設定・使い方・更新情報・セーブを「⚙️ 設定」の中にまとめました（機能はそのまま）</li><li>📖 カード図鑑・👾 敵図鑑・🏆 称号は、🎰 ガチャ画面の中から開けるようにしました（戻るときは「🔼 ガチャに戻る」「✕ 閉じる」）</li>
+        <li>⚔️ バトル＆ガチャをOFFにしているときは、ゲーム・コレクションをホームに出しません（カード・図鑑・チケットはそのまま残ります）</li></ul></div></div>
+    <div class="ver-row"><span class="v">v44</span><div class="vb"><b>📚 用語辞典を大幅追加・🐒 名前を教えるゲーム</b><ul><li>📚 用語辞典に金型部品・成形機部品・樹脂・不良の別名・クレーン／玉掛け用具・測定器・安全用語を追加</li><li>🐒 チンパンジーモード限定で、クレーン試験でよく出る名前をチンパンジーに教えるゲームを追加</li><li>🆘 不良ヘルプに写真メモと条件変更の記録、用語辞典に自作用語の追加を追加</li><li>💾 セーブデータの書き出し・読み込みと、🎫 ログインボーナスを追加</li><li>✍️ 絶対覚えるモードの入力判定をゆるくし、画面の見やすさ・押しやすさなどストレス軽減の改善を実施</li></ul></div></div>
     <div class="ver-row"><span class="v">v43</span><div class="vb"><b>✍️ 絶対覚えるモードを追加</b><ul><li>正解を見ながら入力しないと次へ進めないモードです</li></ul></div></div>
     <div class="ver-row"><span class="v">v42</span><div class="vb"><b>12項目の修正＋AIレビュー5項目（トースト・図鑑・メニュー・ヘルプ・辞典・模擬40問・確率・ルビ・安全・公式・一意性）</b>
       <ul>
@@ -2141,6 +2111,90 @@ rt{white-space:nowrap}
     <div class="ver-row"><span class="v">v34</span><div class="vb">クレーン試験136問を公式の文体に統一・吊り角度と作業半径を正確化</div></div>
     <div class="ver-row"><span class="v">v33</span><div class="vb">タブ1行化・下部固定の次へ・ガチャ排出率・ステージ4/5に18問追加</div></div>
     <button class="btn ghost" id="updOk" type="button" style="margin-top:14px">とじる</button>
+  </div>
+</div>
+
+<!-- v45: ⚙️ 設定シート（見た目は既存のモーダル・カード・ボタンをそのまま使う） -->
+<div class="gacha-modal" id="settingsModal" hidden>
+  <div class="gacha-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="gacha-head" id="settingsTitle">⚙️ 設定<button class="x" id="settingsClose" type="button" aria-label="とじる">✕ 閉じる</button></div>
+    <p class="info-lead">よく使うものだけホームに出しています。くわしい設定・通知・その他はここにまとめました</p>
+    <div class="set-h">よく使う</div>
+    <div class="set-grid">
+          <button class="sound-toggle" id="soundToggle" type="button">🔊 音：ON</button>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダークモード：ON</button>
+          <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな：ON</button>
+          <button class="fs-toggle" id="fsToggle" type="button">🔠 文字サイズ：標準</button>
+    </div>
+    <details class="set-adv">
+      <summary>くわしい設定<span class="set-adv-hint"><span class="sa-open">タップで開く ▾</span><span class="sa-close">タップで閉じる ▲</span></span></summary>
+      <div class="set-adv-body">
+        <div class="set-grid">
+          <button class="battle-toggle" id="battleToggle" type="button" aria-pressed="true">⚔️ バトル＆ガチャ：ON</button>
+          <button class="chimp-toggle" id="chimpToggle" type="button" aria-pressed="false" title="🍌たとえ解説を表示（タップでON）">🐒 チンパンジーモード：OFF</button>
+          <button class="abs-toggle" id="absToggle" type="button" aria-pressed="false">✍️ 絶対覚えるモード：OFF</button>
+          <button class="unlock-toggle off" id="unlockToggle" type="button" aria-pressed="false">🔓 全開放：OFF</button>
+        </div>
+<details class="chimp-note chimp-settings">
+        <summary>🍌 <b>スイッチの意味</b><span class="cs-hint"><span class="cs-open">タップで開く ▾</span><span class="cs-close">タップで閉じる ▲</span></span></summary>
+        <div class="chimp-settings-body">
+        ⚔️ バトル＆ガチャ：ONは<ruby>敵<rt>てき</rt></ruby>と<ruby>戦<rt>たたか</rt></ruby>うゲームモード。OFFは<ruby>問題<rt>もんだい</rt></ruby>だけのシンプル<ruby>学習<rt>がくしゅう</rt></ruby>。<br>
+        🔊 <ruby>音<rt>おと</rt></ruby>：<ruby>正解<rt>せいかい</rt></ruby>・<ruby>撃破<rt>げきは</rt></ruby>の<ruby>効果音<rt>こうかおん</rt></ruby>。<br>
+        🐒 チンパンジーモード：たとえ<ruby>話<rt>ばなし</rt></ruby>と🍌バナナアイテムが<ruby>増<rt>ふ</rt></ruby>える、やさしい<ruby>表示<rt>ひょうじ</rt></ruby>。<br>
+        ✍️ <ruby>絶対<rt>ぜったい</rt></ruby><ruby>覚<rt>おぼ</rt></ruby>えるモード：<ruby>正解<rt>せいかい</rt></ruby>を<ruby>見<rt>み</rt></ruby>ながら<ruby>入力<rt>にゅうりょく</rt></ruby>しないと<ruby>次<rt>つぎ</rt></ruby>へ<ruby>進<rt>すす</rt></ruby>めない。<br>
+        🎫 シンプル<ruby>学習中<rt>がくしゅうちゅう</rt></ruby>も、<ruby>正解<rt>せいかい</rt></ruby>や<ruby>報酬<rt>ほうしゅう</rt></ruby>のガチャチケットは<ruby>表示<rt>ひょうじ</rt></ruby>なしで<ruby>裏<rt>うら</rt></ruby>にたまります。バトル＆ガチャをONにすると<ruby>使<rt>つか</rt></ruby>えます。<br>
+        🌙 ダークモード：<ruby>画面<rt>がめん</rt></ruby>の<ruby>明<rt>あか</rt></ruby>るさ。<br>
+        ふりがな：<ruby>漢字<rt>かんじ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>に<ruby>読<rt>よ</rt></ruby>みがな。<br>
+        🔠 <ruby>文字<rt>もじ</rt></ruby>サイズ：<ruby>小<rt>しょう</rt></ruby>・<ruby>標準<rt>ひょうじゅん</rt></ruby>・<ruby>大<rt>だい</rt></ruby>。<br>
+        🔓 <ruby>全開放<rt>ぜんかいほう</rt></ruby>：ステージを<ruby>順番待<rt>じゅんばんま</rt></ruby>ちなしで<ruby>開<rt>ひら</rt></ruby>く。<br>
+        🔔 <ruby>通知<rt>つうち</rt></ruby>の「1<ruby>問<rt>もん</rt></ruby>ずつ<ruby>解放<rt>かいほう</rt></ruby>」：<ruby>通知<rt>つうち</rt></ruby>が<ruby>届<rt>とど</rt></ruby>いた<ruby>分<rt>ぶん</rt></ruby>だけ<ruby>問題<rt>もんだい</rt></ruby>を<ruby>出<rt>だ</rt></ruby>す<ruby>設定<rt>せってい</rt></ruby>。
+        </div>
+      </details>
+      </div>
+    </details>
+    <div class="set-h" id="settingsNotif">🔔 通知</div>
+  <section class="sub card" id="pushCard">
+    <h3>🔔 スマホにクイズ通知（登録不要・1タップ）</h3>
+    <p class="hint">時間帯と間隔を選んで「通知をON」を押すだけ。勤務外・おやすみの時間には届きません（1日最大5問）</p>
+    <div class="pstate off" id="pushNow">いま：通知OFF</div>
+    <div class="gate-row notif-off" id="gateRow">
+      <div class="gate-txt"><span id="gateTitle">🔒 通知ON時のオプション：1問ずつ解放</span><small id="gateNote">いまは通知OFF。下の「通知をONにする」を押すと、この設定で届くよ</small></div>
+      <button class="switch" id="gateToggle" type="button" role="switch" aria-checked="true" aria-label="通知が届いたら1問ずつ解放"><span></span></button>
+    </div>
+    <p class="gate-off-note" id="gateOffNote">※通知がOFFのあいだは、この設定は使われないよ</p>
+    <div class="shifts" id="shifts"></div>
+    <p class="tiny" style="margin:14px 0 0">通知するクイズ</p>
+    <div class="shifts" id="courses"></div>
+    <p class="tiny course-note" id="bothNote" hidden>※両方を選ぶと、成形とクレーン合わせて1日5問がランダムで届くよ</p>
+    <div class="opts">
+      <label class="opt">通知間隔<select id="interval"></select></label>
+    </div>
+    <div class="opts">
+      <label class="opt">開始<select id="sh"></select></label>
+      <label class="opt">終了<select id="eh"></select></label>
+    </div>
+    <button class="btn" id="btn-push-on">🔔 通知をONにする（登録不要）</button>
+    <p class="eta-line" id="etaLine" hidden></p>
+    <button class="btn ghost small" id="btn-close-app" hidden>🚪 アプリを閉じて通知を待つ</button>
+    <div class="row">
+      <button class="btn small ghost" id="btn-test">テスト通知</button>
+      <button class="btn small ghost" id="btn-push-off">通知OFF</button>
+    </div>
+    <div class="msg" id="push-msg"></div>
+    <p class="tiny" id="iosHint" hidden>iPhoneの方は 共有ボタン →「ホーム画面に追加」でこのアプリを開いてから、通知ONを押してね</p>
+    <p class="tiny">※通知は自分でOFFにするまで続きます</p>
+    <p class="push-safety-note">通知・音・振動は、⚙️ 設定とガチャ画面でいつでも止められます。テスト通知は通知ONのときだけ使えます。</p>
+  </section>
+    <div class="set-h">その他</div>
+    <div class="set-other">
+      <button id="howOpen" type="button"><span>❓ 使い方</span></button>
+      <button id="updOpen" type="button"><span>🆕 更新情報</span><b id="updNew" hidden>NEW</b></button>
+      <button id="saveExport" type="button"><span>💾 セーブをスマホに保存</span></button>
+      <button id="saveImport" type="button"><span>📂 セーブ読み込み</span></button>
+      <input id="saveImportFile" type="file" accept=".json,application/json" hidden>
+      <p class="set-save-note">保存すると日時入りのJSONファイルを1つ作ります。保存先は確認画面で案内します。読み込みは、内容を確認してから今のデータを上書きします。</p>
+    </div>
+    <button class="btn ghost" id="settingsHome" type="button" style="margin-top:14px">🏠 ホームに戻る</button>
   </div>
 </div>
 
@@ -6511,7 +6565,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const el = document.getElementById(id);
       if(el){ el.hidden = false; el.classList.toggle("off", !gachaOn); el.setAttribute("aria-disabled", gachaOn ? "false" : "true"); }
     });
-    const note = document.getElementById("gachaOffNote"); if(note){ note.hidden = gachaOn; note.textContent = "※バトル＆ガチャOFFでも図鑑の場所はここです。使うときは上の「バトル＆ガチャ」をONにしてください。シンプル学習中のチケットは裏にたまります。"; }
+    /* v45: ゲーム・コレクションは⚔️バトル＆ガチャONのときだけホームに出す（中身・設定は保持） */
+    const gg = document.getElementById("gameGroup"); if(gg) gg.hidden = !gachaOn;
+    const note = document.getElementById("gachaOffNote"); if(note) note.hidden = true;
     const gfr = document.getElementById("gachaFromResult");
     if(gfr) gfr.textContent = "🎰 そのままガチャを回す（チケット " + t + "枚）";
     const sp = document.getElementById("gSpecial");
@@ -7224,26 +7280,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.getElementById("titleOpen").onclick = function(){ openTitleModal(); };
   renderFoeCount();
 
-  /* ---------- 通知設定の折りたたみ ---------- */
+  /* ---------- v45: 通知設定は設定シートの中へ（ホームのリンクから開く） ---------- */
   (function(){
-    const card = document.getElementById("pushCard"), btn = document.getElementById("pushToggle");
-    if(!card || !btn) return;
-    let closed = false;
-    try { closed = localStorage.getItem("mq_push_closed") === "1"; } catch(e){}
-    function apply(){
-      card.hidden = closed;
-      btn.textContent = closed ? "🔔 通知設定はこちらから" : "▲ 通知設定を閉じる";
-      btn.classList.toggle("closed", closed);
-    }
-    btn.onclick = function(){
-      closed = !closed;
-      try { localStorage.setItem("mq_push_closed", closed ? "1" : "0"); } catch(e){}
-      apply();
-      btn.setAttribute("aria-expanded", closed ? "false" : "true"); if(!closed) requestAnimationFrame(function(){ try{ card.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){} });
-    };
-    apply();
-    /* v27: 通知ONの直後に設定パネルを閉じる */
-    if(window.MQ_PUSH) window.MQ_PUSH.closeCard = function(){ closed = true; try { localStorage.setItem("mq_push_closed", "1"); } catch(e){} apply(); };
+    const btn = document.getElementById("pushToggle");
+    if(btn) btn.onclick = function(){ openSettings(true); };
+    /* v27: 通知ONの直後は設定シートを閉じる（カードは常に開いた状態で置いてある） */
+    if(window.MQ_PUSH) window.MQ_PUSH.closeCard = function(){ closeSettings(); };
   })();
 
 
@@ -8032,7 +8074,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
   }
   function closeHow(){ document.getElementById("howModal").hidden = true; }
-  function markVerSeen(){ try { localStorage.setItem("mq_seen_ver", "v44"); } catch(e){} }
+  function markVerSeen(){ try { localStorage.setItem("mq_seen_ver", "v45"); } catch(e){} }
   function openUpd(){
     setupInfoCollapse();
     document.getElementById("updModal").hidden = false;
@@ -8063,6 +8105,52 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(updModalEl) updModalEl.addEventListener("click", function(e){ if(e.target === this) closeUpd(); });
   const gHowBtn = document.getElementById("gHow"); if(gHowBtn) gHowBtn.onclick = function(){ openHow("howGacha"); };
   const footerHowBtn = document.getElementById("footerHow"); if(footerHowBtn) footerHowBtn.onclick = function(){ openHow(); };
+
+  /* ---------- v45: ⚙️ 設定シートの開閉（戻る導線つき） ---------- */
+  function openSettings(toNotif){
+    const m = document.getElementById("settingsModal");
+    if(!m) return;
+    m.hidden = false;
+    const sc = m.querySelector(".gacha-card");
+    if(sc) sc.scrollTop = 0;
+    if(toNotif) requestAnimationFrame(function(){
+      const t = document.getElementById("settingsNotif");
+      if(t && t.scrollIntoView) t.scrollIntoView({block:"start"});
+    });
+  }
+  function closeSettings(){
+    const m = document.getElementById("settingsModal");
+    if(m) m.hidden = true;
+  }
+  const settingsOpenBtn = document.getElementById("settingsOpen");
+  if(settingsOpenBtn) settingsOpenBtn.onclick = function(){ openSettings(false); };
+  const settingsCloseBtn = document.getElementById("settingsClose");
+  if(settingsCloseBtn) settingsCloseBtn.onclick = closeSettings;
+  const settingsHomeBtn = document.getElementById("settingsHome");
+  if(settingsHomeBtn) settingsHomeBtn.onclick = function(){ closeSettings(); try{ window.scrollTo(0, 0); }catch(e){} };
+  const settingsModalEl = document.getElementById("settingsModal");
+  if(settingsModalEl) settingsModalEl.addEventListener("click", function(e){ if(e.target === this) closeSettings(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && settingsModalEl && !settingsModalEl.hidden) closeSettings();
+  });
+  /* 設定シートの中の「使い方」「更新情報」は、いったんシートを閉じてから開く（重なり順のため） */
+  const howBtnInSet = document.getElementById("howOpen");
+  if(howBtnInSet) howBtnInSet.onclick = function(){ closeSettings(); openHow(); };
+  const updBtnInSet = document.getElementById("updOpen");
+  if(updBtnInSet) updBtnInSet.onclick = function(){ closeSettings(); openUpd(); };
+
+  /* ---------- v45: 図鑑・称号はガチャ画面の中から開く（置き場所だけ移した） ---------- */
+  const dexBtnInGacha = document.getElementById("dexOpen");
+  if(dexBtnInGacha) dexBtnInGacha.onclick = function(){
+    if(!gachaOn){ gachaOffToast(); return; }
+    if(document.getElementById("gachaModal").hidden) openGacha(true); else jumpToDex();
+  };
+  const dexBackBtn = document.getElementById("dexBackToPull");
+  if(dexBackBtn) dexBackBtn.onclick = function(){
+    const card = document.querySelector("#gachaModal .gacha-card");
+    if(!card) return;
+    try{ card.scrollTo({top:0, behavior:"smooth"}); }catch(e){ card.scrollTop = 0; }
+  };
   /* ---------- セーブデータ書き出し・読み込み（端末内だけ） ---------- */
   const SAVE_FORMAT = "molding-quiz-save";
   const SAVE_VERSION = 1;
@@ -8231,8 +8319,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try { seen = localStorage.getItem("mq_seen_ver") || ""; } catch(e){}
     const banner = document.getElementById("verBanner");
     const introPending = modeIntroState && !modeIntroState.done;
-    if(banner && seen !== "v44" && !introPending) banner.hidden = false;
-    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v44" || introPending);
+    if(banner && seen !== "v45" && !introPending) banner.hidden = false;
+    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v45" || introPending);
     document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeHow(); closeUpd(); } });
   })();
   const btl = document.getElementById("battleToggle");
