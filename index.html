@@ -1833,12 +1833,12 @@ html.dark .kb-cand.kb-cycle{background:#3b2a06;color:#fde68a;border-color:#f59e0
 .kb-cand.kb-sel{outline:3px solid #f59e0b;outline-offset:1px;background:#fffbeb}
 .kb-cand.kb-tip{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;padding:2px 4px;white-space:nowrap;line-height:1.3;min-height:0}
 .kb-cand.kb-none{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:12.5px;padding:2px;white-space:nowrap;line-height:1.35;flex:1 1 auto;min-width:0;max-width:100%}
-.kb-keys{display:flex;flex-direction:column;gap:4px}
-.kb-krow{display:flex;gap:3px}
+.kb-keys{display:flex;flex-direction:column;gap:6px}
+.kb-krow{display:flex;gap:6px}
 /* ローマ字QWERTYは10列で狭いので、余白を詰めて1キーでも広く（v1.5） */
 #kbKeys.kb-roma .kb-krow{gap:2px}
 #kbKeys.kb-sym .kb-krow{gap:3px}
-.kb-key{position:relative;flex:1 1 0;min-width:0;height:54px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:19px;font-weight:800;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;touch-action:none;box-shadow:0 2px 0 rgba(0,0,0,.05);padding:0;line-height:1.02;white-space:nowrap;overflow:hidden;box-sizing:border-box}
+.kb-key{position:relative;flex:1 1 0;min-width:0;height:64px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:23px;font-weight:800;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;touch-action:none;box-shadow:0 2px 0 rgba(0,0,0,.05);padding:0;line-height:1.02;white-space:nowrap;overflow:hidden;box-sizing:border-box}
 .kb-key .kb-ctr{font-size:inherit;line-height:1}
 .kb-key .kb-ico{font-size:16px;font-weight:900;line-height:1.05}
 .kb-key .kb-lbl{font-size:9.5px;font-weight:900;color:var(--muted);line-height:1.1;margin-top:1px;letter-spacing:.01em}
@@ -1852,7 +1852,7 @@ html.dark .kb-cand.kb-cycle{background:#3b2a06;color:#fde68a;border-color:#f59e0
 .kb-key.kb-conv .kb-lbl{color:#eafff5;opacity:.95}
 .kb-key.kb-delk{background:var(--secbg)}
 /* フリック方向の小さなガイド（v1.5） */
-.kb-gl{position:absolute;font-size:10px;font-weight:900;color:var(--muted);opacity:.68;line-height:1;font-style:normal;pointer-events:none;letter-spacing:0}
+.kb-gl{position:absolute;font-size:12px;font-weight:900;color:var(--muted);opacity:.68;line-height:1;font-style:normal;pointer-events:none;letter-spacing:0}
 .kb-gl-l{left:3px;top:50%;transform:translateY(-50%)}
 .kb-gl-t{top:2px;left:50%;transform:translateX(-50%)}
 .kb-gl-r{right:3px;top:50%;transform:translateY(-50%)}
@@ -1939,7 +1939,7 @@ body.abs-kb-tight .kb-spacer{display:none}
 .abs-kb[data-align="left"] #kbOs,.abs-kb[data-align="right"] #kbOs,
 .abs-kb[data-align="left"] #kbClear,.abs-kb[data-align="right"] #kbClear{padding:4px 7px;font-size:10.5px;min-height:30px}
 /* --- キーボードの大きさ（小・中・大） --- */
-body.abs-kb-s .kb-key{height:48px;font-size:17px}
+body.abs-kb-s .kb-key{height:56px;font-size:20px}
 body.abs-kb-s .kb-key .kb-ico{font-size:14px}
 body.abs-kb-s .kb-key .kb-lbl{font-size:8.5px}
 body.abs-kb-s .kb-gl{font-size:10px;opacity:.85}
@@ -1956,8 +1956,8 @@ body.abs-kb-s .kb-keys{gap:3px}
 body.abs-kb-s .kb-krow{gap:3px}
 body.abs-kb-s .kb-pop{width:142px;grid-template-rows:repeat(3,42px)}
 body.abs-kb-s .kb-pop i{font-size:18px}
-body.abs-kb-m .kb-key{height:54px;font-size:19px}
-body.abs-kb-l .kb-key{height:58px;font-size:22px}
+body.abs-kb-m .kb-key{height:64px;font-size:23px}
+body.abs-kb-l .kb-key{height:72px;font-size:26px}
 body.abs-kb-l .kb-key .kb-ico{font-size:19px}
 body.abs-kb-l .kb-key .kb-lbl{font-size:11px}
 body.abs-kb-l .kb-key.kb-small .kb-ctr{font-size:15px}
