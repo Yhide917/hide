@@ -1440,6 +1440,9 @@ html.dark .ver-banner button{background:#241c0b;color:#f6cf8b;border-color:#a67f
 .footlinks .fl{white-space:nowrap;color:var(--brand);font-weight:900;text-decoration:none;background:none;border:0;font-size:inherit;padding:0}
 .footlinks button.fl{text-decoration:underline;cursor:pointer}
 @media (max-width:365px){.footlinks{gap:1px 7px;font-size:10.5px}}
+.submit-box{margin-top:18px;text-align:center}
+.submit-box a{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--brand);font-size:14px;font-weight:900;text-decoration:none}
+.submit-box p{margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
 .gacha-actions .fb-link:active{transform:scale(.985)}
 /* メニューを見やすく：文字・余白・色のコントラストを少し上げる */
 .topbar-btns{gap:7px}
@@ -1739,7 +1742,7 @@ body.quizplay #gachaActions .save-note{display:none}
 .settings-fold>summary::-webkit-details-marker{display:none}
 .settings-fold-body{position:absolute;right:0;top:calc(100% + 6px);z-index:95;display:flex;flex-wrap:wrap;gap:6px;width:min(430px,calc(100vw - 28px));padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.22)}
 body:not(.quizplay) #termOpen{display:none!important}
-body.quizplay .footlinks,body.quizplay .wrap>p.tiny,body.quizplay #pushToggle,body.quizplay #pushCard{display:none!important}
+body.quizplay .footlinks,body.quizplay .submit-box,body.quizplay .wrap>p.tiny,body.quizplay #pushToggle,body.quizplay #pushCard{display:none!important}
 body.quizplay .playbar .backlink{display:none!important}
 #exam-restart{display:none!important}
 .tabs{box-sizing:border-box;padding-top:10px;scroll-margin-top:0}
@@ -1972,6 +1975,7 @@ html.dark .v17boost{color:#fdba74;background:rgba(124,45,18,.35);border-color:#e
 
   <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v1</span></p>
   <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="pushToggle" class="fl" type="button">🔔 通知設定</button><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
+  <div class="submit-box"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfqWQD38X_cptgfxYL72PrttXQMQFHKb6dkPAd31wgv4jysuQ/viewform" target="_blank" rel="noopener noreferrer">✏️ 問題・解説を送る</a><p>送ってもらった内容は確認して、承認したものだけアプリに追加します</p></div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="nextbar" id="nextBar" hidden><button class="btn" id="nextBtn" type="button">次の問題へ</button></div>
