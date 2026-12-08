@@ -331,10 +331,13 @@ html.light .top h1{color:var(--brand)}
 .formula-ref .fr-fig{margin:6px 0 10px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .formula-ref .fr-fig svg{display:block;width:100%;height:auto}
 .formula-ref .fr-note{margin:8px 0 10px;font-size:11px;font-weight:800;color:var(--muted);line-height:1.6}
-.formula-ref .fr-row{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px;font-weight:800;line-height:1.5}
+.formula-ref .fr-row{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px;font-weight:800;line-height:1.5}
+.formula-ref .fr-chimp{flex:0 0 100%;width:100%;box-sizing:border-box}
 .formula-ref .fr-row:last-child{border-bottom:0}
 .formula-ref .fr-k{flex:0 0 104px;color:var(--muted);font-weight:900}
-.formula-ref .fr-f{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.3px;color:var(--ink);word-break:break-word}
+.formula-ref .fr-f{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.3px;color:var(--ink);word-break:break-word;overflow-wrap:anywhere}
+.formula-ref .fr-num{font-size:1.45em;font-weight:950;line-height:1;letter-spacing:0;color:var(--brand);white-space:nowrap}
+.formula-ref .fr-row.angle .fr-k{flex-basis:64px}
 .formula-ref .op{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:1.35em;font-weight:900;line-height:1;padding:0 2px;color:var(--ink)}
 .formula-ref .fr-sec{margin:14px 0 4px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;font-weight:900;color:var(--brand);letter-spacing:.02em}
 @media (max-width:365px){.formula-ref .fr-row{flex-direction:column;gap:2px}.formula-ref .fr-k{flex:none}}
@@ -2077,65 +2080,74 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   }
   /* v38: クレーン学科試験で使う主な公式（ひで指定の表記そのまま） */
   const FORMULAS = [
-    ["ワイヤ張力（1本）T", "左右対称な2本吊りは T = 荷重W ÷ (本数n × cosα)。αはロープと鉛直線のなす角（＝頂角θの半分 θ/2）"],
-    ["張力係数 k（W÷n に掛ける）", "k = 1 ÷ cos(θ/2)（2本吊り: 60°→1.15 / 90°→1.41 / 120°→2.00）"],
-    ["1本あたりの倍率 m（W に掛ける）", "m = k ÷ n（2本吊り: 60°→0.58 / 90°→0.71 / 120°→1.00）"],
-    ["張力の別式", "T = W ÷ n × k　＝　W × m（同じ式を基準違いで表しただけ）"],
-    ["モーメント", "力 x 回転中心から力の作用線までの垂直距離"],
-    ["荷重モーメント（目安）", "荷重 x 作業半径（実際の転倒判定は転倒支点まわりで考える）"],
-    ["重量", "重量(N) = 質量(kg) x 9.8 ／ 質量(t)なら 重量(kN) = 質量(t) x 9.8"],
+    ["ワイヤ張力（1本）T", "左右対称: T = W ÷ (n × cosα)。α = θ/2"],
+    ["張力係数 k（W÷n に掛ける）", "k = 1 ÷ cos(θ/2)。60°→1.15 / 90°→1.41 / 120°→2.00"],
+    ["1本あたりの倍率 m（W に掛ける）", "m = k ÷ n。2本: 60°→0.58 / 90°→0.71 / 120°→1.00"],
+    ["張力の別式", "T = W ÷ n × k = W × m"],
+    ["モーメント", "力 x 回転中心から作用線までの垂直距離"],
+    ["荷重モーメント（目安）", "荷重 x 作業半径"],
+    ["重量", "kg x 9.8 = N ／ t x 9.8 = kN"],
     ["速度", "距離 / 時間"],
-    ["平均仕事率", "平均仕事率(W) = 仕事(J) ÷ 時間(s)"],
+    ["平均仕事率", "仕事(J) ÷ 時間(s)"],
     ["圧力", "力 / 面積"],
     ["円周", "直径 x 3.14"],
-    ["周速度", "円周 x 1秒あたりの回転数（rpmなら60で割る）"]
+    ["周速度", "円周 x 1秒の回転数。rpmは60で割る"]
   ];
 const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176" role="img" aria-label="2本のワイヤロープがフックの所でつくる頂角が吊り角度の図" font-family="-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif"><circle cx="180" cy="34" r="7" fill="#475569"/><text x="196" y="30" font-size="11" font-weight="700" fill="#334155">フック</text><line x1="180" y1="36" x2="96" y2="128" stroke="#2563eb" stroke-width="3"/><line x1="180" y1="36" x2="264" y2="128" stroke="#2563eb" stroke-width="3"/><path d="M152 64 A38 38 0 0 0 208 64" fill="none" stroke="#dc2626" stroke-width="2.5"/><text x="180" y="104" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b91c1c">吊り角度 θ（頂角）</text><text x="140" y="58" text-anchor="end" font-size="10.5" font-weight="700" fill="#64748b">片側 θ/2</text><rect x="112" y="128" width="136" height="30" rx="4" fill="#f59e0b" stroke="#b45309"/><text x="180" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12">荷重 W</text><line x1="70" y1="160" x2="310" y2="160" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/><text x="312" y="172" text-anchor="end" font-size="10" fill="#64748b">水平線（この水平との角ではない）</text></svg>`;
     function formulaRefHTML(){
     function opsign(s){ return String(s == null ? "" : s).replace(/÷/g, '<span class="op">÷</span>'); }
+    function bigNums(s){
+      return String(s == null ? "" : s).replace(/\d+(?:\.\d+)?(?:N\/mm²|m\/s|mm²|kg|kN|rpm|°|%|t|m|N|s|日|年|か月|分|秒|回|本|倍)?/g, function(m, offset, whole){
+        const before = whole.slice(Math.max(0, offset - 4), offset);
+        const after = whole.slice(offset + m.length, offset + m.length + 1);
+        const value = parseFloat(m);
+        if (/第$/.test(before) || /条の$/.test(before) || /(昭和|平成|令和)$/.test(before) || /^[条号項月]/.test(after) || value >= 1900) return m;
+        return '<span class="fr-num">' + m + '</span>';
+      });
+    }
     function rowsOf(list){
       return list.map(function(f){
-        return '<div class="fr-row"><span class="fr-k">' + f[0] + '</span><span class="fr-f">' + opsign(f[1]) + '</span>' +
+        return '<div class="fr-row"><span class="fr-k">' + f[0] + '</span><span class="fr-f">' + opsign(bigNums(f[1])) + '</span>' +
           (f[2] ? '<div class="fr-chimp">' + f[2] + '</div>' : '') + '</div>';
       }).join('');
     }
     const RULES25 = [
-      ["単位", "力はN、質量はkg、長さはm、時間はsにそろえる。1t＝1000kg", "🍌 1tは1000kg。すうじの たんいを そろえてから けいさんするよ。"],
-      ["ワイヤ張力", "2本で左右対称に吊る場合は T＝W÷(n×cosα)。αはロープと鉛直線のなす角（＝頂角θの半分 θ/2）", "🍌 ロープが ひらくほど、1ほんが <ruby>大変<rt>たいへん</rt></ruby>。T＝<ruby>荷重<rt>かじゅう</rt></ruby>÷<ruby>本数<rt>ほんすう</rt></ruby> ÷cos(ななめの <ruby>角<rt>かく</rt></ruby>)。"],
-      ["モーメント", "力×回転中心から力の作用線までの垂直距離", "🍌 てこの「まわす <ruby>力<rt>ちから</rt></ruby>」。<ruby>力<rt>ちから</rt></ruby>×ちょっかくのきょり。"],
-      ["荷重モーメント（目安）", "荷重×作業半径。実際の転倒判定は転倒支点まわりで考える", "🍌 とおくに つるほど ひっくりかえりやすい、という めやす。<ruby>本気<rt>ほんき</rt></ruby>の <ruby>判定<rt>はんてい</rt></ruby>は <ruby>支点<rt>してん</rt></ruby>のまわり。"],
-      ["重量", "重量(N)＝質量(kg)×9.8。質量がtなら 重量(kN)＝質量(t)×9.8", "🍌 kgなら N、tなら kN。どっちも×9.8。"],
-      ["平均仕事率", "平均仕事率(W)＝仕事(J)÷時間(s)", "🍌 1びょうあたりにした しごとの りょう。しごと÷じかん。"],
-      ["周速度", "周速度＝円周×1秒あたりの回転数。rpmなら60で割る", "🍌 <ruby>円周<rt>えんしゅう</rt></ruby>×1びょうの <ruby>回転<rt>かいてん</rt></ruby>すう。rpmは1ふんだから60で われる。"],
-      ["ワイヤロープ使用禁止", "1よりの間で素線の10%以上が断線／直径が公称径より7%を超えて減少／キンク・著しい形くずれ・腐食（第215条）", "🍌 10ほんに1ほん きれたら おしまい。7% ほそくなったら おしまい。"],
-      ["チェーン使用禁止", "製造時の長さより5%を超えて伸びた／リンク断面の直径が製造時より10%を超えて減少／亀裂（第216条）", "🍌 のび5%、ほそり10%、<ruby>ひび割れ<rt>ひびわれ</rt></ruby>。どれかで <ruby>交換<rt>こうかん</rt></ruby>。"],
-      ["玉掛用具の安全係数", "ワイヤロープ6以上／フック・シャックル等5以上／チェーンは、引張強さ400N/mm²以上・切断荷重の1/2の荷重で引いたときの伸びが0.5%以下・所定の熱処理など第213条の2の基準を満たすものは4以上、それ以外は5以上（第213条・第213条の2・第214条）", "🍌 ロープは6ばい、<ruby>金具<rt>かなぐ</rt></ruby>は5ばい。チェーンは ふつう5ばいで、きめられた つくりかたと ためしに ごうかくした つよい チェーンだけ 4ばい。"],
-      ["強風時の中止", "10分間の平均風速10m/s以上で危険が予想されるときは、クレーン作業を中止する", "🍌 かぜがつよい（10ふん へいきん10m/s<ruby>以上<rt>いじょう</rt></ruby>）なら とめる。"],
-      ["逸走防止", "屋外クレーンは、瞬間風速が30m/sを超えるおそれがあるとき、逸走防止措置を講じる", "🍌 とつぜんの きょうふう（30m/s こえそう）なら、ながされないように とめる。"],
-      ["設置届・設置報告書", "特定機械等（つり上げ荷重3t以上、スタッカー式は1t以上）は工事開始30日前までに設置届。0.5t以上3t未満等は設置報告書をあらかじめ提出（法第88条第1項・令第12条・令第13条第3項第14号・クレーン則第5条・第11条）", "🍌 おおきい クレーン（3t<ruby>以上<rt>いじょう</rt></ruby>）は こうじの30にち まえに <ruby>届け出<rt>とどけで</rt></ruby>。ちいさいの（0.5〜3t）は <ruby>設置<rt>せっち</rt></ruby> まえに<ruby>報告書<rt>ほうこくしょ</rt></ruby>。"],
-      ["定期自主検査", "年次は1年以内ごとに1回、月次は1か月以内ごとに1回（第34条・第35条）", "🍌 1ねんに1かいの おおきい <ruby>点検<rt>てんけん</rt></ruby>と、1かげつに1かいの ふだんの <ruby>点検<rt>てんけん</rt></ruby>。"],
-      ["落成検査・安定度試験", "落成検査の荷重試験は原則として定格荷重×1.25。安定度試験は転倒のおそれがある場合等に定格荷重×1.27（第6条）", "🍌 らくせいは1.25ばい、<ruby>安定度<rt>あんていど</rt></ruby>は1.27ばい。ちょっと おもくして ためす。"],
-      ["学科試験の合格基準", "クレーン・デリック運転士の学科試験は、全科目の合計60%以上、かつ各科目40%以上で合格（実技試験は別基準）", "🍌 <ruby>学科<rt>がっか</rt></ruby>は <ruby>合計<rt>ごうけい</rt></ruby>60<ruby>点<rt>てん</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>、かつ どの <ruby>科目<rt>かもく</rt></ruby>も40<ruby>点<rt>てん</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>。<ruby>実技<rt>じつぎ</rt></ruby>は べつ。"],
-      ["定格荷重", "その作業半径で吊れる荷の最大質量。ジブクレーンでは作業半径により変わる", "🍌 とおくに のばすほど、つれる おもさは ちいさくなる。"],
-      ["斜め吊り・定格超過", "斜め吊りと定格荷重超過は原則禁止。人を吊ること、吊り荷への搭乗も原則禁止", "🍌 ななめ つり・つりすぎ・ひとをのせる。ぜんぶ ダメ。"],
-      ["地切り・合図", "地切りで重心・玉掛け・ブレーキを確認する。運転合図は、指名された合図者だけが行う", "🍌 ちょっと もちあげて かくにん。<ruby>合図<rt>あいず</rt></ruby>は <ruby>指名<rt>しめい</rt></ruby>された ひとだけ。"],
-      ["アイボルト", "座面が密着するまでねじ込み、基本は垂直吊り", "🍌 ねもとまで ねじこむ。まっすぐ つる。"],
-      ["運転の資格", "つり上げ荷重5t以上のクレーン運転は免許、床上操作式5t以上は技能講習、5t未満は特別教育（法第61条・令第20条第6号・クレーン則第21条・第22条）", "🍌 5t<ruby>以上<rt>いじょう</rt></ruby>は <ruby>免許<rt>めんきょ</rt></ruby>。<ruby>床上<rt>ゆかうえ</rt></ruby> <ruby>操作式<rt>そうさしき</rt></ruby>の5t<ruby>以上<rt>いじょう</rt></ruby>は <ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby>でも OK。5t<ruby>未満<rt>みまん</rt></ruby>は <ruby>特別教育<rt>とくべつきょういく</rt></ruby>。"],
-      ["玉掛けの資格", "つり上げ荷重1t以上のクレーン等の玉掛けは技能講習、1t未満は特別教育（令第20条第16号・クレーン則第221条）", "🍌 1t<ruby>以上<rt>いじょう</rt></ruby>は <ruby>玉掛<rt>たまが</rt></ruby>け <ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby>。1t<ruby>未満<rt>みまん</rt></ruby>は <ruby>特別教育<rt>とくべつきょういく</rt></ruby>。"],
-      ["作業を指揮する者", "クレーンの組立て・解体・修理・点検・整備等では、作業を指揮する者を定める（第33条。修理・点検等は第30条など）。※クレーン運転の作業主任者ではない", "🍌 くみたてたり なおしたりするときは、<ruby>指揮<rt>しき</rt></ruby>する ひとを きめる。ふだんの <ruby>運転<rt>うんてん</rt></ruby>の はなしじゃないよ。"],
-      ["記録保存", "年次・月次の自主検査や荷重試験等の記録は3年間保存する（第38条）", "🍌 <ruby>点検<rt>てんけん</rt></ruby>の きろくは 3ねんとっておく。"],
-      ["出典", "クレーン等安全規則（昭和47年労働省令第34号）・労働安全衛生法施行令（昭和47年政令第318号）・労働安全衛生法（昭和47年法律第57号）／2026年12月確認", "🍌 この おはなしは、ほんものの <ruby>法律<rt>ほうりつ</rt></ruby>の ルールブック（e-Gov）を みて かいてあるよ。もっと くわしく しりたい ときは、<ruby>条文<rt>じょうぶん</rt></ruby>の <ruby>番号<rt>ばんごう</rt></ruby>から ひらいてみてね。"]
+      ["単位", "力N・質量kg・長さm・時間s。1t＝1000kg", "🍌 1tは1000kg。単位をそろえて計算。"],
+      ["ワイヤ張力", "左右対称: T＝W÷(n×cosα)。α＝θ/2", "🍌 ロープが開くほど1本が大変。"],
+      ["モーメント", "力×回転中心から作用線までの垂直距離", "🍌 力×直角の距離。"],
+      ["荷重モーメント（目安）", "荷重×作業半径。判定は支点まわり", "🍌 遠くほど倒れやすい目安。"],
+      ["重量", "kg×9.8＝N／t×9.8＝kN", "🍌 kgならN、tならkN。"],
+      ["平均仕事率", "仕事(J)÷時間(s)", "🍌 仕事÷時間。"],
+      ["周速度", "円周×1秒の回転数。rpmは60で割る", "🍌 円周×1秒の回転数。"],
+      ["ワイヤロープ使用禁止", "1より間で素線10%以上断線／公称径より7%超減少／キンク・著しい形くずれ・腐食", "🍌 10%断線、7%細りで禁止。"],
+      ["チェーン使用禁止", "製造時より長さ5%超伸び／リンク径10%超減少／亀裂", "🍌 伸び5%、細り10%、亀裂で禁止。"],
+      ["玉掛用具の安全係数", "ワイヤ6以上／フック等5以上／チェーンは基準適合品4以上、他5以上", "🍌 ロープ6倍、金具5倍。チェーンは基準適合品だけ4倍。"],
+      ["強風時の中止", "10分平均10m/s以上で危険予想時は中止", "🍌 平均10m/s以上なら止める。"],
+      ["逸走防止", "屋外で瞬間30m/s超のおそれなら防止措置", "🍌 瞬間30m/s超えそうなら止める。"],
+      ["設置届・設置報告書", "3t以上（スタッカー1t以上）は30日前までに設置届。0.5t以上3t未満等は事前に設置報告書", "🍌 3t以上は30日前。0.5〜3tは事前に報告書。"],
+      ["定期自主検査", "年次は1年以内ごと／月次は1か月以内ごと", "🍌 年1回と月1回。"],
+      ["落成検査・安定度試験", "荷重試験は原則 定格×1.25。安定度試験は必要な場合等 定格×1.27", "🍌 1.25倍と1.27倍。"],
+      ["学科試験の合格基準", "合計60%以上・各科目40%以上（実技は別）", "🍌 合計60点、各科目40点以上。"],
+      ["定格荷重", "作業半径で吊れる最大質量。半径で変わる", "🍌 遠くほど小さくなる。"],
+      ["斜め吊り・定格超過", "斜め吊り・定格超過・人吊り・搭乗は原則禁止", "🍌 全部ダメ。"],
+      ["地切り・合図", "地切りで重心・玉掛け・ブレーキ確認。合図は指名者のみ", "🍌 少し上げて確認。合図は指名者だけ。"],
+      ["アイボルト", "座面までねじ込み、基本は垂直吊り", "🍌 根元までねじ込む。"],
+      ["運転の資格", "5t以上は免許／床上操作式5t以上は技能講習／5t未満は特別教育", "🍌 5t以上は免許。床上操作式は技能講習でも可。"],
+      ["玉掛けの資格", "1t以上は技能講習／1t未満は特別教育", "🍌 1t以上は技能講習。"],
+      ["作業を指揮する者", "組立て・解体・修理・点検・整備等は指揮者を定める。運転の作業主任者ではない", "🍌 組立て・修理などでは指揮者を決める。"],
+      ["記録保存", "自主検査・荷重試験等の記録は3年間保存", "🍌 記録は3年保存。"],
+      ["出典", "クレーン等安全規則・労働安全衛生法施行令・労働安全衛生法（2026年12月確認）", "🍌 条文番号から原文を開ける。"]
     ];
     return '<details class="formula-ref" id="formulaRef">' +
       '<summary>📐 公式・重要ポイントまとめ<span class="fr-hint"><span class="fr-open">タップで開く ▾</span><span class="fr-close">タップで閉じる ▲</span></span></summary>' +
-      '<div class="fr-body"><p class="fr-note">※単位をそろえてから計算する（力はN、質量はkg、長さはm、時間はs）。1t＝1000kg。質量がkgのときはN（×9.8）、tのときはkN（×9.8）で表す。</p><p class="fr-note">※「荷重×作業半径」は転倒の簡易的な比較の目安であり、実際の転倒安定性評価（支点位置・ジブ自重・風荷重・動荷重など）とは異なる。実際の判定は転倒支点まわりで考える。</p>' +
-      '<p class="fr-note"><b>吊り角度θ＝2本のロープがフックの所でつくる頂角</b>（ロープの間の角度）。片側（ロープが鉛直線となす角）は θ÷2。ロープと水平のなす角ではない。</p>' +
+      '<div class="fr-body"><p class="fr-note">※単位をそろえる。<span class="fr-num">1t</span>＝<span class="fr-num">1000kg</span>。kg×<span class="fr-num">9.8</span>＝N、t×<span class="fr-num">9.8</span>＝kN。</p><p class="fr-note">※荷重×作業半径は目安。転倒判定は支点まわり。</p>' +
+      '<p class="fr-note"><b>吊り角度θ＝ロープ間の頂角</b>。片側はθ÷<span class="fr-num">2</span>。水平との角ではない。</p>' +
       '<figure class="fr-fig">' + ANGLE_SVG + '</figure>' +
       '<div class="fr-sec">吊り角度と張力の基準（2本吊り）</div>' +
-      '<div class="fr-row"><span class="fr-k">60°</span><span class="fr-f">k=1.15（W<span class="op">÷</span>2 に掛ける）／ m=0.58（W に掛ける）→ 1本T=0.58W</span></div>' +
-      '<div class="fr-row"><span class="fr-k">90°</span><span class="fr-f">k=1.41 ／ m=0.71 → 1本T=0.71W</span></div>' +
-      '<div class="fr-row"><span class="fr-k">120°</span><span class="fr-f">k=2.00 ／ m=1.00 → 1本T=1.00W</span></div>' +
-      '<p class="fr-note"><b>張力係数k</b>は「荷重÷本数」に掛ける数、<b>1本あたりの倍率m</b>は「荷重」に掛ける数。同じものを基準違いで表しただけで、m=k÷本数。2本吊りなら k=1.15 のとき m=0.58。どちらか一方に決めて使えば混同しない。</p>' +
+      '<div class="fr-row angle"><span class="fr-k fr-num">60°</span><span class="fr-f">k=<span class="fr-num">1.15</span>（W<span class="op">÷</span><span class="fr-num">2</span>用）／ m=<span class="fr-num">0.58</span>（W用）→ <span class="fr-num">1本</span>T=<span class="fr-num">0.58</span>W</span></div>' +
+      '<div class="fr-row angle"><span class="fr-k fr-num">90°</span><span class="fr-f">k=<span class="fr-num">1.41</span> ／ m=<span class="fr-num">0.71</span> → <span class="fr-num">1本</span>T=<span class="fr-num">0.71</span>W</span></div>' +
+      '<div class="fr-row angle"><span class="fr-k fr-num">120°</span><span class="fr-f">k=<span class="fr-num">2.00</span> ／ m=<span class="fr-num">1.00</span> → <span class="fr-num">1本</span>T=<span class="fr-num">1.00</span>W</span></div>' +
+      '<p class="fr-note">kは荷重÷本数、mは荷重に掛ける。m=k÷本数。</p>' +
       '<div class="fr-sec">公式（' + FORMULAS.length + '）</div>' + rowsOf(FORMULAS) +
       '<div class="fr-sec">重要数字・安全ルール（25）</div>' + rowsOf(RULES25) +
       '<div class="fr-src"><b>📚 出典（2026年12月確認）</b><br>' +
