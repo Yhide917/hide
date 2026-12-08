@@ -933,7 +933,7 @@ body.fs-l .foe-item .fd{font-size:12px}
 body.fs-l .title-row .n{font-size:15px}
 body.fs-l .title-row .d{font-size:12.5px}
 body.fs-l .battle .mn{font-size:13.5px}
-body.fs-l .battle .esay{font-size:12px}
+body.fs-l .battle .esay{font-size:11px}
 body.fs-l .toast .toast-msg{font-size:14.5px}
 body.fs-l .tiny{font-size:13.5px}
 body.fs-s .card p:not(.res-title){font-size:13px!important}
@@ -1894,7 +1894,8 @@ body.abs-typing.has-nextbar .wrap{padding-bottom:180px}
 .battle .hp{height:12px;border-radius:999px}
 .battle .hp i{transition:width .3s}
 .battle .hpt{font-size:12px;font-weight:900;color:var(--ink)}
-.battle .esay{font-size:11px}
+.battle .esay{font-size:10.5px;opacity:1;min-height:1.3em;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip}
+.battle .esay.show{opacity:1}
 .battle .whisper{font-size:9.5px;font-weight:800;color:#6b7280;letter-spacing:.02em}
 html.dark .battle .whisper{color:#cbd5e1}
 .battle .dmg{font-size:19px;text-shadow:0 2px 0 #fff,0 0 10px rgba(239,68,68,.45)}
@@ -4754,6 +4755,246 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const line = rec && rec[kind];
     return line || (kind === "ok" ? foe.hit : foe.attack) || "";
   }
+
+  /* 敵セリフ：敵・不良系統・状況に合わせ、常時小さく表示する。
+     笑える範囲の自虐を少し入れ、不良の原因・対策と矛盾しない内容にする。 */
+  function randPickLine(arr){
+    const a=(arr||[]).filter(Boolean);
+    return a.length ? a[Math.floor(Math.random()*a.length)] : "";
+  }
+  const FOE_GENERIC_LINES={
+    idle:["条件を触る前に、まず今の状態を見ろよ…","俺は不良だ。でも原因はだいたい現場にある…","標準条件と比べられたら、俺は弱い…","記録を残すな…俺の居場所がバレる…","慌てて条件を変えれば、俺は増えるぞ…","小さな異変を見逃してくれ…お願いだ…"],
+    hit:["ぐっ…今のは効いた。だがまだ出せる…！","くっ、原因を絞るな…俺が消える…","痛い…記録まで残されたらもっと痛い…","やるな…だが俺はまだ現場にいる…","ぐぬ…確認されると言い訳が減る…"],
+    weak:["ま、待て…その確認、俺に一番効く…","ひぃ…標準条件と比べるな…","やめろ…メモまで残すな…","くっ…俺の言い訳が減っていく…","その調子だと、俺は不良じゃなくなる…"],
+    panic:["もう許してくれ…原因はだいたいバレてる…","助けて…俺、ただの不良だったのに…","あと少しで反省文を書かされる…","や、やめろ…現場が良くなってしまう…","ひざが笑ってる…確認が正確すぎる…"],
+    ally:["いい確認だ！…ハッ、俺は敵だった！","その見直し、現場では大事だぞ…しまった","うん、それで不良は減る…俺は困るけど","記録しとけよ…あ、応援してしまった","原因を1つずつ見るの、正解だ…くっ"],
+    boast:["ふはは！条件をまとめて触るなよ？","へっ、勘で選ぶと俺が増えるぞ！","その調子だ！俺は現場に居座る！","いいぞ、確認を飛ばせば俺の勝ちだ！","慌てるなと言ったのに…俺は嬉しいけどな！"],
+    leak:["しまった、標準条件と比べられたら俺は弱い…","原因を1つに絞るな…俺の逃げ道が…","記録を見られたら、居場所がバレる…","まず現象を分けて見ろ…あ、言ってしまった","条件を1つだけ変えられると追い詰められる…"],
+    item:["その道具…現場で本当に使うやつだ…","道具を使う前に見る目まで持ってるのか…","ぐっ、準備がいい相手は苦手だ…","それを出されると言い訳が減る…","道具頼みか…でも使いどころは合ってる…"],
+    ko:["原因を1つずつ確認されると、俺は出られない…","標準条件と記録があれば、俺は居座れない…","慌てて条件を触らないことが一番の攻撃だ…","現象・原因・確認場所を分けるんだ…","小さな異変を放置しないでくれ…俺が増える…"],
+    applause:["参った…お前、成形できるな…","拍手するしかない…俺の出番が減った","見事だ…不良の俺が言うのも何だが","その確認、現場でも頼むぞ…","負けたけど、いい仕事だった…"],
+    excuse:["今日は現場が忙しかっただけだし…！","条件を触ったのは俺じゃない…たぶん…！","記録がなかったから、つい居座っただけだし…！","小さな異変を見逃してくれただけだし…！"]
+  };
+  const FOE_COMBO_LINES={
+    2:["ちょ、ちょっと待て…2連続は聞いてない…","やめろ…確認の精度が上がってる…","2回も当てるな…俺の言い訳が…"],
+    3:["3連続だと…俺の居場所がなくなる…","や、やめろ…現場が良くなってしまう…","ひぃ…原因を絞るのが上手すぎる…"],
+    4:["4連続…もう不良の看板を下ろしたい…","助けて…反省文の題名まで決まってる…","その調子だと俺は来月いない…"],
+    5:["5連続…拍手するしかない…","参った…俺は不良、君は成形できる…","全問正解だと…言い訳が全部消えた…"]
+  };
+  const FOE_FAMILY_LINES={
+    glis:{
+      idle:["キュル音を放っておけば、俺は元気だ…","グリスは盛ればいいってもんじゃないぞ…"],
+      hit:["拭き取られた…ベタベタが減っていく…","給脂の量まで見られた…！"],
+      weak:["古いグリスを落とすな…俺の鎧が…","適量を守られると、俺は居座れない…"],
+      boast:["キュルキュル鳴らしてやる！点検を飛ばせ！","盛りすぎグリスで製品を汚してやる！"],
+      leak:["異音がしたら、まず給脂と摩耗を見ろ…しまった","グリスは場所と量が大事だ…言ってしまった"],
+      item:["その道具で拭かれたら、俺は薄くなる…","給脂まわりを確認するな…！"],
+      ko:["グリスは決められた場所へ適量だ…盛りすぎも汚れになる…","異音を放置せず、給脂と摩耗を確認するんだ…","古いグリスや汚れを落としてから給脂するんだ…"]
+    },
+    bari:{
+      idle:["型締力が足りなければ、俺ははみ出す…","パーティング面の汚れは俺の味方だ…"],
+      hit:["型締めを確認された…はみ出せない…","パーティング面を見られた…！"],
+      weak:["型締力が足りてると、俺は出られない…","型の合わせ面を掃除するな…！"],
+      boast:["型締力をケチれば、俺は立派に育つ！","バリを隠せば勝ちだと思ってるのか？"],
+      leak:["バリは型締力が足りないと出る…しまった","型締めとパーティング面を見ろ…言ってしまった"],
+      item:["ニッパーは痛い…でも原因も見てくれ…","その道具、俺の端っこに効く…"],
+      ko:["バリは型締力が足りないと出るんだ…","型締力の設定とパーティング面の汚れ・傷を確認するんだ…","条件を一度に触らず、型締めから切り分けるんだ…"]
+    },
+    short:{
+      idle:["末端まで届かなければ、俺の勝ちだ…","樹脂も金型も冷えれば、俺は増える…"],
+      hit:["末端まで届いた…俺の居場所が…","温度と充填を見られた…！"],
+      weak:["クッション量まで見られたら逃げられない…","ベントが開いてると、俺は出にくい…"],
+      boast:["冷えた樹脂は末端で止まるぞ！","充填不足を見逃せば、俺は残る！"],
+      leak:["標準条件、温度、クッション量を見ろ…しまった","材料供給とベントも確認しろ…言ってしまった"],
+      item:["温められると、俺は溶けてしまう…","その道具で末端まで届いた…"],
+      ko:["ショートは温度・充填・材料供給・ベントを分けて確認するんだ…","まず標準条件とクッション量、計量位置を見るんだ…","樹脂温度と金型温度を一度に盛らず、少しずつ見るんだ…"]
+    },
+    hike:{
+      idle:["厚いところは、冷えると引ける…俺の出番だ…","保圧が足りなければ、表面がへこむ…"],
+      hit:["保圧を見られた…へこみが戻っていく…","ゲートが固まる前に押された…！"],
+      weak:["保圧と時間を守られると、俺は浅くなる…","厚肉部まで見られた…！"],
+      boast:["保圧を上げれば全部直ると思うなよ！","へこみを隠しても、俺はそこにいる！"],
+      leak:["保圧・保圧時間・ゲート凍結を見ろ…しまった","厚い部分と冷却も確認しろ…言ってしまった"],
+      item:["押されると、俺のへこみが埋まる…","その道具、収縮に効く…"],
+      ko:["ヒケは保圧と保圧時間、ゲート凍結を確認するんだ…","保圧を上げすぎるとバリや残留応力にもつながる…少しずつだ…","厚肉部と冷却の偏りも分けて見るんだ…"]
+    },
+    yake:{
+      idle:["ガスが逃げなければ、俺は焦げる…","ベントの汚れは俺の住みかだ…"],
+      hit:["ベントを掃除された…ガスが逃げていく…","射出速度を見直された…！"],
+      weak:["ガスが抜けると、俺は焦げられない…","温度と滞留まで見られた…！"],
+      boast:["ベントを放置すれば、焼けは立派に育つ！","速く流せばガスは逃げ切れないぞ！"],
+      leak:["ベント、射出速度、温度、滞留を見ろ…しまった","清掃は止めて手順どおりだ…言ってしまった"],
+      item:["ガス抜きを磨くな…俺の家が…","その道具でベントが開いた…"],
+      ko:["焼けはベントの詰まり、射出速度、温度、滞留を分けて確認するんだ…","ベント清掃は機械を止め、現場とメーカーの手順どおりにするんだ…","ガスが増える異常時は無理にパージせず、換気と責任者連絡だ…"]
+    },
+    silver:{
+      idle:["湿った材料は、銀色の筋を連れてくる…","乾燥を待てない日は俺の勝ちだ…"],
+      hit:["乾燥された…湿気が逃げていく…","材料の扱いを見られた…！"],
+      weak:["乾燥条件を守られると、俺は出られない…","ホッパーの蓋まで閉められた…！"],
+      boast:["袋を開けっぱなしにすれば、俺は増える！","梅雨だから仕方ないで済ませろ！"],
+      leak:["材料ごとの乾燥条件を守れ…しまった","結露と汚れも分けて見ろ…言ってしまった"],
+      item:["乾燥機の前では、俺はしぼむ…","その道具で湿気が飛んだ…"],
+      ko:["シルバーは材料を仕様どおり乾燥し、開封後の扱いも確認するんだ…","乾燥不足だけでなく、結露や汚れも分けて見るんだ…","乾燥機の設定と実際の状態を確かめるんだ…"]
+    },
+    flow:{
+      idle:["流れの跡は、温度と速度で顔を出す…","冷えた先端は俺のサインだ…"],
+      hit:["流れがそろった…跡が薄くなっていく…","金型温度を見られた…！"],
+      weak:["速度プロファイルまで組まれた…","ゲート付近まで見られた…！"],
+      boast:["冷えた金型に速く流せば、跡は残るぞ！","フローマークを模様だと思え！"],
+      leak:["金型温度、樹脂温度、射出速度を見ろ…しまった","ゲートとコールドスラッグも確認しろ…言ってしまった"],
+      item:["温められると、俺の跡が消える…","その道具で流れが変わった…"],
+      ko:["フローマークは金型温度・樹脂温度・射出速度を分けて確認するんだ…","ゲート位置やコールドスラッグの影響も見るんだ…","条件は一度に触らず、少しずつ変えて比べるんだ…"]
+    },
+    weld:{
+      idle:["樹脂の合流部は、俺の線が残る場所だ…","冷えた樹脂同士は、なじみにくい…"],
+      hit:["合流部がなじんだ…線が薄くなっていく…","樹脂温度を見られた…！"],
+      weak:["ベントまで開けられたら、俺は弱い…","合流位置まで読まれた…！"],
+      boast:["合流部の線を模様だと思えば俺の勝ちだ！","冷えたままぶつければ、線は残るぞ！"],
+      leak:["樹脂温度、金型温度、速度、ベントを見ろ…しまった","ゲート位置も関係する…言ってしまった"],
+      item:["温められると、合流部が消えていく…","その道具で線が薄くなった…"],
+      ko:["ウェルドは樹脂温度・金型温度・射出速度・ベントを分けて確認するんだ…","合流位置は型とゲートの影響も受ける…勘だけで決めるな…","条件を少しずつ変え、線の変化を比べるんだ…"]
+    },
+    kuroten:{
+      idle:["滞留した樹脂は、黒いツブになって帰る…","ホッパーの蓋が開いてれば、俺は入れる…"],
+      hit:["パージされた…黒いツブが流されていく…","滞留を見られた…！"],
+      weak:["材料の扱いまで守られた…","色替え後の残りまで見られた…！"],
+      boast:["黒いツブを良品に混ぜれば俺の勝ちだ！","パージ不足は俺のごちそうだ！"],
+      leak:["滞留、汚れ、材料の混入を分けろ…しまった","ホッパーと原料まわりを見ろ…言ってしまった"],
+      item:["パージ弾は目にしみる…黒点も流れる…","その道具で俺が洗い流された…"],
+      ko:["黒点は滞留・劣化・汚れ・材料混入を分けて確認するんだ…","パージと材料まわりの清掃、ホッパーの蓋を確認するんだ…","色替え後は前の樹脂が残っていないか見るんだ…"]
+    },
+    ito:{
+      idle:["ノズルから糸を引けば、俺の勝ちだ…","熱い樹脂は、離れたがらない…"],
+      hit:["糸が切れた…俺の尾っぽが…","サックバックを見られた…！"],
+      weak:["ノズル温度まで見直された…","少しの引き戻しで、俺は細くなる…"],
+      boast:["糸引きを蜘蛛の巣だと思え！","ノズルを熱くすれば、俺は伸びるぞ！"],
+      leak:["ノズル温度とサックバックを少しずつ見ろ…しまった","材料ごとの条件も確認しろ…言ってしまった"],
+      item:["引き戻された…糸が切れていく…","その道具、俺の尾っぽに効く…"],
+      ko:["糸引きはノズル温度とサックバックを少しずつ確認するんだ…","材料ごとの推奨条件から大きく外れていないか見るんだ…","一度に大きく変えず、糸の変化を比べるんだ…"]
+    }
+  };
+  function foeFamilyLines(foe){
+    try{ return FOE_FAMILY_LINES[foeFamily(foe)] || {}; }catch(e){ return {}; }
+  }
+  const FOE_GARBLED_LINES=[
+    "ywiややまさあ！！（何を言っているのか分からない）",
+    "あばば…条件が…文字化けした…（何を言っているのか分からない）",
+    "ぬわーっ！？（何を言っているのか分からない）"
+  ];
+  function maybeGarbledLine(line){
+    return Math.random() < 0.02 ? randPickLine(FOE_GARBLED_LINES) : line;
+  }
+  function foeIdleLine(foe){
+    if(!foe) return "";
+    const hp = sState ? Math.max(0, sState.maxHp - sState.dmg) : 1;
+    const ratio = sState && sState.maxHp ? hp / sState.maxHp : 1;
+    const fam = foeFamilyLines(foe);
+    if(sState && hp <= 0) return randPickLine(FOE_GENERIC_LINES.applause.concat(["倒れたけど、問題は最後まで解いてくれ…"]));
+    if(sState && (sState.combo || 0) >= 3) return foeComboLine(foe, sState.combo);
+    if(ratio <= 0.34) return maybeGarbledLine(randPickLine((fam.weak || []).concat(FOE_GENERIC_LINES.panic)));
+    if(ratio <= 0.67) return maybeGarbledLine(randPickLine((fam.hit || []).concat(FOE_GENERIC_LINES.weak)));
+    return maybeGarbledLine(randPickLine((fam.idle || []).concat(FOE_GENERIC_LINES.idle)));
+  }
+  function foeHitLine(foe, hpRatio, combo){
+    const fam = foeFamilyLines(foe);
+    const named = foeLine(foe, "ok");
+    let pool;
+    if(hpRatio <= 0.34) pool = (fam.weak || []).concat(FOE_GENERIC_LINES.panic, FOE_GENERIC_LINES.weak);
+    else if(hpRatio <= 0.67) pool = (fam.hit || []).concat(FOE_GENERIC_LINES.weak, FOE_GENERIC_LINES.hit);
+    else pool = (fam.hit || []).concat(FOE_GENERIC_LINES.hit);
+    if(named) pool = pool.concat([named]);
+    if(Math.random() < 0.12) pool = FOE_GENERIC_LINES.ally.concat(pool);
+    return maybeGarbledLine(randPickLine(pool));
+  }
+  function foeComboLine(foe, combo){
+    const n = Math.max(2, Math.min(5, combo || 2));
+    const fam = foeFamilyLines(foe);
+    return randPickLine((FOE_COMBO_LINES[n] || []).concat(fam.weak || [], FOE_GENERIC_LINES.panic));
+  }
+  function foeWrongLine(foe){
+    const fam = foeFamilyLines(foe);
+    const named = foeLine(foe, "ng");
+    const pool = (fam.boast || []).concat(fam.leak || [], FOE_GENERIC_LINES.boast, FOE_GENERIC_LINES.leak);
+    if(named && Math.random() < 0.35) return named;
+    return maybeGarbledLine(randPickLine(pool));
+  }
+  function foeAllyLine(){
+    return randPickLine(FOE_GENERIC_LINES.ally);
+  }
+  function foeItemExtraLine(def, foe){
+    const fam = foeFamilyLines(foe);
+    return randPickLine((fam.item || []).concat(FOE_GENERIC_LINES.item, FOE_GENERIC_LINES.ally));
+  }
+  function foeWeakLine(fam, def){
+    const lines = (FOE_FAMILY_LINES[fam] && FOE_FAMILY_LINES[fam].weak) || [];
+    let base = "";
+    try{ base = WEAK_LINES[fam] || ""; }catch(e){}
+    return randPickLine(lines.concat(base ? [base] : [])) || itemReact(def);
+  }
+  function foeKoSayLine(foe){
+    const fam = foeFamilyLines(foe);
+    const named = foeLine(foe, "ok");
+    return randPickLine((fam.ko || []).concat(FOE_GENERIC_LINES.ko, named ? [named] : []));
+  }
+  function foeApplauseLine(foe){
+    const fam = foeFamilyLines(foe);
+    return randPickLine(FOE_GENERIC_LINES.applause.concat(fam.ko || []));
+  }
+  function foeBegItemLine(item){
+    const n = item && item.n ? item.n : "それ";
+    return randPickLine([
+      "「" + n + "」だけは投げないでくれ〜！",
+      "ま、待て！「" + n + "」だけは投げないでくれ〜！",
+      "お願いだ…「" + n + "」だけは投げないで〜！",
+      "ひぃ…「" + n + "」だけは勘弁してくれ〜！"
+    ]);
+  }
+  function pickFoeBegItem(foe){
+    const pool = ITEM_DEFS.filter(function(it){
+      return it && !it.force && !it.bossOnly && !it.special && (!it.chimp || chimpOn);
+    });
+    if(!pool.length) return null;
+    let weakId = "";
+    try{ weakId = V17_WEAK_ITEM_BY_FAM[foeFamily(foe)] || ""; }catch(e){}
+    const weak = weakId ? pool.filter(function(it){ return it.id === weakId; })[0] : null;
+    if(weak && Math.random() < 0.45) return weak;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function grantPickedItem(item){
+    if(!item || !G || !G.owned) return false;
+    const before = G.owned[item.id] || 0;
+    G.owned[item.id] = before + 1;
+    try{
+      localStorage.setItem(GKEY, JSON.stringify(G));
+      const saved = JSON.parse(localStorage.getItem(GKEY) || "null");
+      if(!saved || !saved.owned || (saved.owned[item.id] || 0) !== before + 1) throw new Error("save check failed");
+    }catch(e){
+      if(before) G.owned[item.id] = before; else delete G.owned[item.id];
+      return false;
+    }
+    try{ renderGachaUI(); }catch(e){}
+    try{ refreshItemBtn(); }catch(e){}
+    return true;
+  }
+  function maybeFoeBegDrop(foe, questionIndex, combo){
+    if(!battleOn || !sState || !sState.foeBegPlanned || sState.foeBegDone) return;
+    const state = sState;
+    const delay = combo >= 2 ? 3600 : 2400;
+    setTimeout(function(){
+      if(sState !== state || !state.active || state.defeated || state.ko || state.forced) return;
+      if(state.i !== questionIndex || !state.currentAnswered || !state.currentCorrect) return;
+      if(state.dmg >= state.maxHp) return;
+      const item = pickFoeBegItem(foe);
+      if(!item) return;
+      state.foeBegDone = true;
+      enemySay(foeBegItemLine(item), 4200);
+      setTimeout(function(){
+        if(grantPickedItem(item)){
+          toast("🎒 " + item.e + "「" + item.n + "」を拾った！（残り" + itemCount(item.id) + "個）");
+        }
+      }, 1400);
+    }, delay);
+  }
   /* ---------- ステージ（6ステージ × 6段階） ---------- */
   function subsOf(st){ return st.subs || []; }
   function levelInfoOf(sid){
@@ -5116,7 +5357,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!isUnlockedId(sid)){ toast("🔒 " + LOCK_HINT); return; }
     const st = lv.st, sb = lv.sb;
     const qs = pickStageQuestions(stagePool(st, sb), sb.id);
-    sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, answered: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true, itemUsed: false, playerHp: PLAYER_MAX_HP, defeated: false, barrier: null, ko: false, combo: 0, maxCombo: 0, picks: [], comboCard: null, comboTitle: false, retryReady: 0, retryPractice: false, stun: 0, bossWeak: 0, bossHalf: 0, bossItemUsed: false, event: null, weakDrop: 0};
+    sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, answered: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true, itemUsed: false, playerHp: PLAYER_MAX_HP, defeated: false, barrier: null, ko: false, combo: 0, maxCombo: 0, picks: [], comboCard: null, comboTitle: false, retryReady: 0, retryPractice: false, stun: 0, bossWeak: 0, bossHalf: 0, bossItemUsed: false, event: null, weakDrop: 0, foeBegPlanned: !!(battleOn && Math.random() < 0.22), foeBegDone: false};
     /* 低確率でレア乱入ボス */
     if(battleOn && Math.random() < 0.18){
       const ri = Math.floor(Math.random() * RARE_FOES.length);
@@ -5190,8 +5431,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     void el.offsetWidth;
     el.classList.add("show");
     if(enemySay.tm) clearTimeout(enemySay.tm);
-    const dur = ms || (String(text).length > 16 ? 3800 : 2800);
-    enemySay.tm = setTimeout(function(){ el.classList.remove("show"); }, dur);
+    /* 小さく常時表示。状況が変わるまで消さず、読める時間を残す。 */
   }
 
   function itemCount(id){ return (G.owned[id] || 0); }
@@ -5355,15 +5595,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function koLineText(foe){
     const fam = foeFamily(foe);
-    return fam && KO_LINES[fam] ? KO_LINES[fam] : "";
+    const lines = (FOE_FAMILY_LINES[fam] && FOE_FAMILY_LINES[fam].ko) || [];
+    const base = fam && KO_LINES[fam] ? [KO_LINES[fam]] : [];
+    return randPickLine(lines.concat(base, FOE_GENERIC_LINES.ko));
   }
   function koLineHTML(foe){
     const t = koLineText(foe);
     return t ? '<div class="koFoeLine">' + (foe.e || "") + "「" + t + "」</div>" : "";
   }
   function itemReact(def, foe){
-    if(def && ITEM_REACT[def.id]) return ITEM_REACT[def.id];
-    return (def ? "ぐはっ…" + def.n + "だと…！" : "");
+    const target = foe || (sState && (sState.foe || sState.sb));
+    const fam = foeFamilyLines(target);
+    const base = def && ITEM_REACT[def.id] ? ITEM_REACT[def.id] : (def ? "ぐはっ…" + def.n + "だと…！" : "");
+    return randPickLine([base, base].concat(fam.item || [], FOE_GENERIC_LINES.item, [foeAllyLine()]));
   }
   function itemDef(id){ for(let i=0;i<ITEM_DEFS.length;i++){ if(ITEM_DEFS[i].id === id) return ITEM_DEFS[i]; } return null; }
   function itemTotal(){ let t = 0; ITEM_DEFS.forEach(function(it){ t += itemCount(it.id); }); return t; }
@@ -5748,7 +5992,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       sState.dmg = Math.min(sState.maxHp, sState.dmg + dealt);
       const hp2 = updHpBar();
       if(isWeak) weakHitFx(def, dealt, fam); else hitFx(def.e + " -" + dealt);
-      enemySay(isWeak ? (WEAK_LINES[fam] || itemReact(def)) : (hp2 <= 0 ? "ぐわああ…やられた…！" : itemReact(def)));
+      enemySay(isWeak ? foeWeakLine(fam, def) : (hp2 <= 0 ? foeKoSayLine(sState.foe || sState.sb) : itemReact(def)));
       if(hp2 <= 0){
         sState.ko = true;
         toast("💥 敵HPは0！でも残りの問題は解き切ろう");
@@ -5846,7 +6090,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       v17WeakChipHTML(foe) +
       chimpNoteHTML(foeChimpLine(foe.n)) +
       '<span class="hp"><i id="hpFill" style="width:' + Math.round(hp / sState.maxHp * 100) + '%"></i></span>' +
-      '<span class="esay" id="enemySay"></span></span></button>' +
+      '<span class="esay show" id="enemySay">' + escHTML(foeIdleLine(foe)) + '</span></span></button>' +
       '<span class="hpt" id="hpText">HP ' + hp + '/' + sState.maxHp + '</span>' +
       '<span class="dmg" id="dmgMsg"></span><span class="flash"></span><span class="floatDmg" id="floatDmg"></span></div>';
     view.innerHTML = '<div class="playbar">' +
@@ -5899,9 +6143,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           }
           const fd = document.getElementById("floatDmg");
           if(fd){ fd.textContent = "⚔️ -" + per; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
-          const okLine = foeLine(foe, "ok");
-          const hitLines = ["ぐっ…効いた…！", "くっ…まだまだだ…！", "痛い…だが、まだ倒れん…！"];
-          const hitLine = hitLines[((sState.combo || 1) - 1) % hitLines.length];
+          const okLine = foeKoSayLine(foe);
+          const hitLine = foeHitLine(foe, sState.maxHp ? hp2 / sState.maxHp : 1, sState.combo);
           lastFoeLine = hp2 <= 0 ? okLine : hitLine;
           enemySay(hp2 <= 0 ? (chimpOn ? "🍌 ぐわっ！" : okLine) : hitLine);
           /* v38: 最終問でも解説を読めるよう、自動で結果画面へ移らない（「結果を見る」を押してから） */
@@ -5918,11 +6161,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             toast("🏆 特別な称号「🔥 5連続の達人」を獲得！");
           }
           if(sState.combo >= 2 && hp2 > 0){
+            const comboNow = sState.combo, qIndexNow = sState.i;
             setTimeout(function(){
-              if(!sState || !sState.active || sState.ko || sState.defeated) return;
-              enemySay(sState.combo >= 3 ? "や、やめろ…！もう許してくれ…！" : "ちょ、ちょっと待て…！", 3200);
+              if(!sState || !sState.active || sState.ko || sState.defeated || sState.i !== qIndexNow) return;
+              enemySay(foeComboLine(foe, comboNow), 4200);
             }, 1900);
           }
+          if(hp2 > 0) maybeFoeBegDrop(foe, sState.i, sState.combo);
         }
       }else if(battleOn){
         sState.combo = 0;
@@ -5931,8 +6176,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         lastFoeLine = foeLine(foe, "ng");
         if(sState.stun && sState.stun > 0){
           sState.stun--;
-          enemySay("う…体が動かん…！", 2800);
-          v17EnemySayWhisper(v17Boast(), v17SmallHint(q));
+          enemySay(randPickLine(["う…体が動かん…！","ぐ…目が回る…反撃できない…","ひるんだ…俺の番なのに…"]), 4200);
+          v17EnemySayWhisper(foeWrongLine(foe), v17SmallHint(q));
           updPlayerHpBar();
           toast("💫 敵がひるんでる！反撃が来なかった（残り" + sState.stun + "回）");
         }else{
@@ -5942,7 +6187,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         else if(sState.barrier === "half"){ hitDmg = Math.round(PLAYER_HIT_DMG / 2); sState.barrier = null; toast("🧤 軍手二枚でダメージ半減！"); }
         sState.playerHp = Math.max(0, playerHpNow() - hitDmg);
         playerHitFx();
-        v17EnemySayWhisper(v17Boast(), v17SmallHint(q));
+        v17EnemySayWhisper(foeWrongLine(foe), v17SmallHint(q));
         updPlayerHpBar();
         if(sState.playerHp <= 0) sState.defeated = true;
         }
@@ -6083,7 +6328,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ((killed && fullRun && !sState.forced) ? '<p style="text-align:center;font-weight:900;color:var(--ok)">💥 敵HP0でも5問解き切ったよ</p>' : '') +
       (battleOn ? '<p style="text-align:center;font-weight:900;color:' + (killed ? "var(--ok)" : "var(--brand)") + '">' + (killed ? (foe.rare ? "✨ レア乱入ボス撃破！チケット +2！" : "💥 撃破！討伐完了！") : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう") + '</p>' : '') +
       (killed ? '<div class="koLastWords">' + v17KoHTML(foe) + '</div>' : '') +
-      (fullRun && sState.score >= totalN ? '<p style="text-align:center;font-weight:900;color:var(--ok)">👏 ' + foe.e + '「参った…お前、成形できるな…」敵も拍手している</p>' : '') +
+      (((killed || (fullRun && sState.score >= totalN)) && !sState.forced) ? '<p style="text-align:center;font-weight:900;color:var(--ok)">👏 ' + foe.e + '「' + escHTML(foeApplauseLine(foe)) + '」敵も拍手している</p>' : '') +
       (dropIt ? '<p style="text-align:center;font-size:12.5px;color:var(--gold);font-weight:900">🎒 ' + dropIt.e + '「' + dropIt.n + '」をドロップ！（残り' + itemCount(dropIt.id) + '個）</p>' : '') +
       (sState.weakDrop ? '<p style="text-align:center;font-size:12.5px;color:var(--ng);font-weight:900">' + foe.e + '「しまった！それは俺の弱点…！」</p>' : '') +
       (!sState.forced && gachaBonus() > 0 ? '<p style="text-align:center;font-size:11.5px;color:var(--muted)">（奥義ボーナス +' + gachaBonus() + '）</p>' : '') +
@@ -9719,7 +9964,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ・特別イベント系レアアイテム6種（e01〜e06）
       ・廃材ひるみ／連続正解でアイテム強化／ボス弱点・弱体化／ボス専用枠
       ・弱点ドロップ／敵の表情・小声ヒント・反省文・土下座・拍手
-      ・図鑑・コレクション称号・ガチャ敵コメント
+      ・図鑑・コレクション称号
       画面表記は v1 のまま。SWキャッシュ名だけ更新する。
      ============================================================ */
 
@@ -9847,7 +10092,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!v17IsBoss(foe)) return;
     if(hp2 <= sState.maxHp / 2 && !sState.bossHalf){
       sState.bossHalf = 1;
-      setTimeout(function(){ enemySay("ひ…ひざが…こんなはずじゃ…", 3600); }, 950);
+      setTimeout(function(){ enemySay(randPickLine(["ひ…ひざが…こんなはずじゃ…","ボスなのに…言い訳が半分になった…","待て…オーラより先に体力が…"]), 4600); }, 950);
     }
   }
   function v17SmallHint(q){
@@ -9877,34 +10122,42 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     void el.offsetWidth;
     el.classList.add("show");
     if(enemySay.tm) clearTimeout(enemySay.tm);
-    enemySay.tm = setTimeout(function(){ el.classList.remove("show"); }, 4600);
+    /* 小さく常時表示。次の状況セリフまで消さない。 */
   }
-  const V17_BOAST = ["ふはは！そんなんじゃ勝てんぞ！", "ざっとこんなもんだ！", "へっ、ひよってるな！", "その程度か…！", "まだまだこれからだ！"];
-  function v17Boast(){
-    return V17_BOAST[Math.floor(Math.random() * V17_BOAST.length)];
+  function v17Boast(foe){
+    return foeWrongLine(foe || v17CurFoe());
   }
   function v17WrongFlash(){
     document.body.classList.remove("v17redFlash"); void document.body.offsetWidth; document.body.classList.add("v17redFlash");
     setTimeout(function(){ document.body.classList.remove("v17redFlash"); }, 700);
   }
   const V17_EXCUSE = {
-    glis:"今日はグリスが固かっただけだし…！", bari:"型締の音が小さかっただけだし…！",
-    short:"今日は樹脂が冷えてただけだし…！", hike:"保圧の機嫌が悪かっただけだし…！",
-    yake:"今日はベントが詰まってただけだし…！", silver:"梅雨だっただけだし…！",
-    flow:"金型温度が低かっただけだし…！", weld:"合流位置がずれただけだし…！",
-    kuroten:"パージが足りなかっただけだし…！", ito:"サックバックが甘かっただけだし…！"
+    glis:["今日はグリスが固かっただけだし…！","キュル音、聞こえなかったことにしただけだし…！"],
+    bari:["型締の音が小さかっただけだし…！","パーティング面、見なかっただけだし…！"],
+    short:["今日は樹脂が冷えてただけだし…！","末端まで届くと思っただけだし…！"],
+    hike:["保圧の機嫌が悪かっただけだし…！","厚いところが引けるなんて…！"],
+    yake:["今日はベントが詰まってただけだし…！","ガスが逃げると思っただけだし…！"],
+    silver:["梅雨だっただけだし…！","乾燥、待てなかっただけだし…！"],
+    flow:["金型温度が低かっただけだし…！","流れの跡、模様だと思っただけだし…！"],
+    weld:["合流位置がずれただけだし…！","線が残ると思わなかっただけだし…！"],
+    kuroten:["パージが足りなかっただけだし…！","黒いツブ、見逃しただけだし…！"],
+    ito:["サックバックが甘かっただけだし…！","糸が伸びると思わなかっただけだし…！"]
   };
   function v17KoHTML(foe, labeled){
     if(!foe) return "";
     const fam = foeFamily(foe);
-    const excuse = V17_EXCUSE[fam] || "今日は金型が冷えてただけだし…！";
-    const prevent = koLineText(foe) || "もう不良は出しません…";
+    if(sState && !sState.koExcuse){
+      sState.koExcuse = randPickLine((V17_EXCUSE[fam] || []).concat(FOE_GENERIC_LINES.excuse));
+      sState.koPrevent = koLineText(foe) || "もう不良は出しません…";
+    }
+    const excuse = (sState && sState.koExcuse) || randPickLine((V17_EXCUSE[fam] || []).concat(FOE_GENERIC_LINES.excuse));
+    const prevent = (sState && sState.koPrevent) || koLineText(foe) || "もう不良は出しません…";
     const e = foe.e || "";
     const lbl = function(t){ return labeled ? '<span class="kfl-t">' + t + '</span>' : ""; };
     /* 言い訳と予防方法は1つの枠にまとめ、改行だけで区切る */
     return '<div class="koFoeLine ko-lines">' +
       '<div class="kfl-row">' + lbl("😭 言い訳") + e + "「" + excuse + "」</div>" +
-      '<div class="kfl-row">' + lbl("✅ 予防方法") + e + "「" + prevent + "」</div>" +
+      '<div class="kfl-row">' + lbl("✅ 本音・予防方法") + e + "「" + prevent + "」</div>" +
       '<div class="koDogeza">🙇 泣きながら予防方法を言って、土下座して帰っていった…</div>' +
       '</div>';
   }
@@ -9969,7 +10222,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       battle.classList.remove("bossAuraHit"); void battle.offsetWidth; battle.classList.add("bossAuraHit");
       setTimeout(function(){ battle.classList.remove("bossAuraHit"); }, 900);
     }
-    enemySay("くっ…オーラが…消えていく…！", 3600);
+    enemySay(randPickLine(["くっ…オーラが…消えていく…！","弱点を突かれた…ボスの威厳が…","班長の一喝、効きすぎだろ…"]), 4600);
     toast("💥 弱点ヒット！ボスのオーラが消えた（以降の正解ダメージがボスに1.5倍）");
     v17UpdBattleUI();
   }
@@ -9999,7 +10252,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(v17IsWasteItem(def) && !def.force && sState && sState.dmg < sState.maxHp){
       sState.stun = (sState.stun || 0) + 1;
       setTimeout(function(){
-        enemySay("💫 ぐ…目が…廻る…", 2600);
+        enemySay(randPickLine(["💫 ぐ…目が…廻る…","廃材でひるんだ…分別しろよ…","ぐ…反撃の順番を忘れた…"]), 4200);
         toast("💫 廃材が効いた！敵がひるみ状態（次の不正解の反撃を1回防ぐ）");
         v17UpdBattleUI();
       }, 760);
@@ -10009,9 +10262,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(!sState || sState.dmg >= sState.maxHp) return;
         if(isWeak) return;
         if(def.weak && fam && def.weak !== fam){
-          enemySay("くっ…俺の弱点は" + (FAMILY_LABEL[def.weak] || "それ") + "なのに…！", 3400);
+          enemySay(randPickLine(["くっ…俺の弱点は" + (FAMILY_LABEL[def.weak] || "それ") + "なのに…！","その道具、別の不良に効くやつだ…","弱点を外してくれて助かる…しまった"]), 4600);
         }else if(v17ItemKind(def) === "good"){
-          enemySay("おっ、いい判断だ！…ハッ、俺は敵だった！", 3400);
+          enemySay(foeItemExtraLine(def, foe), 4600);
         }
       }, 1700);
     }
@@ -10033,7 +10286,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       sState.playerHp = Math.min(PLAYER_MAX_HP, playerHpNow() + 20);
       updPlayerHpBar();
       hitFx("🛡️ ひるみ2回");
-      enemySay("そのOKサイン…反則だろ…！", 3200);
+      enemySay(randPickLine(["そのOKサイン…反則だろ…！","上司の許可には勝てない…","ひるんだ…反撃を忘れた…"]), 4600);
       toast("🛡️ ボスがひるんだ（不正解時の反撃を合計2回まで防ぐ・HP+20）");
       v17UpdBattleUI();
     }
@@ -10178,24 +10431,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return html;
   }
 
-  /* ---------- ガチャ結果の下に敵のツッコミ ---------- */
-  const V17_GACHA_LINES = [
-    "おい、それ俺の弱点じゃねえか…", "そのカード、俺が一番嫌いなやつだ…", "ぐぬぬ…そんなレア、ずるいぞ…",
-    "お前、運だけは一流だな…", "そのアイテム、投げられたらたまらない…", "カプセルの色で一喜一憂するなよ…",
-    "俺もガチャ、引いてみたい…", "当たりを引いた顔、むかつく…"
-  ];
-  function v17SetGachaFoeComment(x){
+  /* ガチャには敵は口出ししない */
+  function v17SetGachaFoeComment(){
     const el = document.getElementById("gFoeComment");
-    if(!el) return;
-    const arr = Array.isArray(x) ? x : [x];
-    const items = arr.filter(function(v){ return v && v.c && v.c.use; });
-    let line = "";
-    if(items.some(function(v){ return v.c.weak; })) line = "おい、それ俺の弱点じゃねえか…";
-    else if(items.some(function(v){ return v.c.special; })) line = "その特別アイテム…使われたら俺、一撃で消えるんだが…";
-    else if(arr.some(function(v){ return v && v.c && !v.c.use && v.r >= 4; })) line = "ぐぬぬ…★4だと…！そんなレア、ずるいぞ…";
-    else line = V17_GACHA_LINES[Math.floor(Math.random() * V17_GACHA_LINES.length)];
-    el.hidden = false;
-    el.innerHTML = '<span class="gc-em">👾</span><span class="gc-tx">敵「' + escHTML(line) + '」</span>';
+    if(el){ el.hidden = true; el.innerHTML = ""; }
   }
   function v17HideGachaFoeComment(){
     const el = document.getElementById("gFoeComment");
