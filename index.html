@@ -9294,9 +9294,20 @@ st="near";
     }
   }
   function v17SmallHint(q){
-    const t = String((q && q.ng) || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    const t = String((q && q.ng) || "")
+      .replace(/<rt>.*?<\/rt>/g, "")
+      .replace(/<rp>.*?<\/rp>/g, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
     if(!t) return "";
-    return t.split(/[。\n]/)[0].slice(0, 26);
+    let first = t.split(/[。\n]/)[0];
+    if(first.length > 30){
+      const cut = first.slice(0, 30);
+      const p = cut.lastIndexOf("、");
+      first = p >= 12 ? cut.slice(0, p) : cut;
+    }
+    return first;
   }
   function v17EnemySayWhisper(text, hint){
     if(!battleOn || !text) return;
