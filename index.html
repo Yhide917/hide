@@ -1528,7 +1528,9 @@ html.dark .abs-verdict.ok{background:#123524;border-color:#22c55e;color:#bbf7d0}
 html.dark .abs-verdict.ng{background:#3b1111;border-color:#ef4444;color:#fecaca}
 .verdict.abs-big{font-size:22px;line-height:1.45;margin-bottom:12px}
 .abs-guide{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700}
-.abs-show-answer{display:block;margin:0 0 8px auto;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.abs-show-answer{display:block;width:100%;min-height:48px;margin:0 0 10px;padding:12px 16px;border:2px solid #16a34a;border-radius:12px;background:#dcfce7;color:#14532d;font-family:inherit;font-size:16px;font-weight:900;line-height:1.3;text-align:center;cursor:pointer;box-shadow:0 2px 0 #16a34a}
+.abs-show-answer:active{transform:translateY(1px);box-shadow:0 1px 0 #16a34a}
+html.dark .abs-show-answer{background:#123524;border-color:#22c55e;color:#bbf7d0;box-shadow:0 2px 0 #22c55e}
 .abs-full-answer{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;font-weight:800;line-height:1.75;overflow-wrap:anywhere;word-break:break-word}
 body:not(.nofuri) .abs-full-answer{line-height:2.05;padding-top:13px}
 .abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
@@ -4473,8 +4475,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       absFoeSayHTML() +
       '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解！ +" + XP_PER_OK + "XP" : "❌ 不正解") + '</div>' +
       '<h4>✍️ 絶対覚えるモード</h4>' +
-      '<p class="abs-guide">正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。合った空欄は固定され、違う空欄だけ直せます。</p>' +
       '<button class="abs-show-answer" id="absShowAnswer" type="button" aria-expanded="false" aria-controls="absFullAnswer">正解文を見る</button>' +
+      '<p class="abs-guide">正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。合った空欄は固定され、違う空欄だけ直せます。</p>' +
       '<div class="abs-full-answer" id="absFullAnswer" hidden>' + absAnnotateFurigana(ans).replace(/\n/g,"<br>") + '</div>' +
       '<span class="abs-label abs-answer-label">穴埋め</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + cloze.replace(/\n/g,"<br>") + '</p>' +
