@@ -4349,7 +4349,21 @@ var ABS_KB_WORDS =
   "さかな:魚,にく:肉,たまご:卵,くだもの:果物,もんだい:問題,こたえ:答え,せいかい:正解,れんしゅう:練習,"+
   "しけん:試験,べんきょう:勉強,まえ:前,あと:後,うえ:上,した:下,みぎ:右,ひだり:左,なか:中,そと:外,"+
   "とき:時,ところ:所,もの:物,こと:事,ばあい:場合,かず:数,すうじ:数字,けいさん:計算,へいきん:平均,"+
-  "ごうけい:合計,さいだい:最大,さいしょう:最小,いじょう:以上,いか:以下,いっぱん:一般,とくべつ:特別";
+  "ごうけい:合計,さいだい:最大,さいしょう:最小,いじょう:以上,いか:以下,いっぱん:一般,とくべつ:特別,"+
+  /* 送りがな付きの動詞・形容詞（助詞＋動詞の文節変換用） */
+  "つかい:使い,つかう:使う,つかって:使って,つかった:使った,つかわない:使わない,"+
+  "とりだす:取り出す,とりだし:取り出し,とりだして:取り出して,とりのぞく:取り除く,とりのぞき:取り除き,"+
+  "かえる:変える,かえて:変えて,かえない:変えない,かわり:変わり,かわる:変わる,"+
+  "なおす:直す,なおし:直し,あける:開ける,あけて:開けて,しめる:閉める,しめて:閉めて,"+
+  "とめる:止める,とめて:止めて,まわす:回す,おす:押す,ひく:引く,いれる:入れる,いれて:入れて,"+
+  "だす:出す,とる:取る,とり:取り,はずす:外す,はずして:外して,つける:付ける,つけて:付けて,"+
+  "あげる:上げる,あげて:上げて,さげる:下げる,さげて:下げて,ふやす:増やす,へらす:減らす,"+
+  "みる:見る,きく:聞く,かく:書く,よむ:読む,はかる:測る,しらべる:調べる,しらべて:調べて,"+
+  "たしかめる:確かめる,まもる:守る,ふせぐ:防ぐ,さける:避ける,えらぶ:選ぶ,きめる:決める,"+
+  "つづける:続ける,はじめる:始める,おわる:終わる,おわって:終わって,できる:出来る,"+
+  "おこなう:行う,おこない:行い,もちいる:用いる,もちいて:用いて,あわせる:合わせる,あわせて:合わせて,"+
+  "そろえる:揃える,そろえて:揃えて,ふくむ:含む,のぞく:除く,のぞいて:除いて,くわえる:加える,"+
+  "へる:減る,ふえる:増える,あがる:上がる,さがる:下がる,ひくい:低い,たかい:高い,おおい:多い,すくない:少ない";
 /* かな→カナ */
 function absKbKata(s){
   return String(s==null?"":s).replace(/[\u3041-\u3096]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)+0x60); });
@@ -5020,14 +5034,31 @@ function absKbAnswerCandidates(r){
   var t=absKb.input;
   var prefix=t.value.slice(0,r.start);
   var normalizedPrefix=absNormalize(prefix);
-  var starts=absKbAlignAnswer(model,0,normalizedPrefix,false);
-  if(!starts.length) return [];
-  starts.sort(function(a,b){ return b.unit-a.unit; });
-  var startUnit=starts[0].unit;
   var normalizedRun=absNormalize(r.run);
   if(!normalizedRun) return [];
-  var matched=absKbAlignAnswer(model,startUnit,normalizedRun,true);
-  if(!matched.length) return [];
+  var starts=absKbAlignAnswer(model,0,normalizedPrefix,false);
+  var startUnit=null, matched=null, fallback=false;
+  if(starts.length){
+    starts.sort(function(a,b){ return b.unit-a.unit; });
+    startUnit=starts[0].unit;
+    matched=absKbAlignAnswer(model,startUnit,normalizedRun,true);
+  }
+  if(!matched||!matched.length){
+    /* 前の文を別の表記で変換済みでも、「をつかい」のような助詞＋動詞の
+       文節が正解文の中にあれば拾う。すぐ出ないよう4文字以上に限る。 */
+    if(normalizedRun.length<4) return [];
+    var best=null;
+    for(var si=0;si<model.units.length;si++){
+      absKbAlignAnswer(model,si,normalizedRun,true).forEach(function(st){
+        var score=(st.unit-si)+(st.partial?0.5:0);
+        if(!best||score>best.score) best={start:si,state:st,score:score};
+      });
+    }
+    if(!best) return [];
+    startUnit=best.start;
+    matched=[best.state];
+    fallback=true;
+  }
   matched.sort(function(a,b){
     return ((b.unit+(b.partial?0.5:0))-(a.unit+(a.partial?0.5:0)));
   });
@@ -5038,13 +5069,14 @@ function absKbAnswerCandidates(r){
     var lens=unit.alts.map(function(alt){ return alt.length; });
     return sum+(lens.length?Math.min.apply(null,lens):0);
   },0);
-  var required=normalizedPrefix?2:3;
+  var required=fallback?4:(normalizedPrefix?2:3);
   required=Math.min(required,Math.max(1,remainingLength));
   if(normalizedRun.length<required) return [];
   var matchedEnd=state.partial?state.unit+1:state.unit;
   var phraseEnd=matchedEnd;
   var particles="はがをにへとのもやかねよ";
-  while(phraseEnd<model.units.length){
+  while(phraseEnd<model.units.length&&
+        !(phraseEnd>startUnit&&/[、。！？]/.test(model.units[phraseEnd-1].surface))){
     var unit=model.units[phraseEnd];
     phraseEnd++;
     if(/[、。！？]/.test(unit.surface)) break;
@@ -5055,10 +5087,14 @@ function absKbAnswerCandidates(r){
     return model.units.slice(from,to).map(function(unit){ return unit.surface; }).join("");
   }
   var out=[];
+  var exactSurface=surface(startUnit,matchedEnd).replace(/[、。！？]+$/,"");
+  if(exactSurface&&exactSurface!==r.run) out.push(exactSurface);
   var phrase=surface(startUnit,phraseEnd);
-  if(phrase&&phrase!==r.run) out.push(phrase);
-  var full=(startUnit===0)?model.text:surface(startUnit,model.units.length);
-  if(full&&full!==r.run&&out.indexOf(full)<0) out.push(full);
+  if(phrase&&phrase!==r.run&&out.indexOf(phrase)<0) out.push(phrase);
+  if(!fallback){
+    var full=(startUnit===0)?model.text:surface(startUnit,model.units.length);
+    if(full&&full!==r.run&&out.indexOf(full)<0) out.push(full);
+  }
   return out;
 }
 function absKbRenderCands(){
@@ -5087,7 +5123,7 @@ function absKbRenderCands(){
     var hasAnswer=answerCands.length>0;
     /* 1) 長文を文節ごとに一括変換した候補 */
     var hasSegment=false;
-    if(!hasAnswer&&run.length>=4){
+    if(run.length>=4){
       var seg=absKbSegmentConvert(run,dict,answerText);
       if(seg&&seg!==run){ push(seg,r.start,r.end,"segment"); hasSegment=true; }
     }
