@@ -1659,7 +1659,7 @@ html{scroll-padding-top:84px} body.has-nextbar .wrap{padding-bottom:150px}
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
     <div class="ver-banner" id="verBanner" hidden>
-      <span class="vb-t">🎉 v43に更新されました！<br>✍️ 絶対覚えるモードを追加</span>
+      <span class="vb-t">🎉 v44に更新されました！<br>📚 用語辞典を大幅追加・🐒 名前を教えるゲーム</span>
       <button type="button" id="verBannerSee">🆕 更新内容</button>
       <button type="button" id="verBannerOk">OK</button>
     </div>
@@ -1735,7 +1735,7 @@ html{scroll-padding-top:84px} body.has-nextbar .wrap{padding-bottom:150px}
     <p class="push-safety-note">通知・音・振動は、上のスイッチとガチャ画面でいつでも止められます。テスト通知は通知ONのときだけ使えます。</p>
   </section>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v43</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v44</span></p>
   <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -2017,8 +2017,9 @@ html{scroll-padding-top:84px} body.has-nextbar .wrap{padding-bottom:150px}
 <div class="gacha-modal" id="updModal" hidden>
   <div class="gacha-card info-card">
     <div class="gacha-head">🆕 アップデート情報<button class="x" id="updClose" aria-label="とじる">✕</button></div>
-    <p class="info-lead">いまの版：<b>v43</b>（2026-12-08）</p>
-    <div class="ver-row new"><span class="v">v43</span><div class="vb"><b>✍️ 絶対覚えるモードを追加</b><ul><li>正解を見ながら入力しないと次へ進めないモードです</li></ul></div></div>
+    <p class="info-lead">いまの版：<b>v44</b>（2026-12-08）</p>
+    <div class="ver-row new"><span class="v">v44</span><div class="vb"><b>📚 用語辞典を大幅追加・🐒 名前を教えるゲーム</b><ul><li>📚 用語辞典に金型部品・成形機部品・樹脂・不良の別名・クレーン／玉掛け用具・測定器・安全用語を追加</li><li>🐒 チンパンジーモード限定で、クレーン試験でよく出る名前をチンパンジーに教えるゲームを追加</li><li>🆘 不良ヘルプに写真メモと条件変更の記録、用語辞典に自作用語の追加を追加</li><li>💾 セーブデータの書き出し・読み込みと、🎫 ログインボーナスを追加</li><li>✍️ 絶対覚えるモードの入力判定をゆるくし、画面の見やすさ・押しやすさなどストレス軽減の改善を実施</li></ul></div></div>
+    <div class="ver-row"><span class="v">v43</span><div class="vb"><b>✍️ 絶対覚えるモードを追加</b><ul><li>正解を見ながら入力しないと次へ進めないモードです</li></ul></div></div>
     <div class="ver-row"><span class="v">v42</span><div class="vb"><b>12項目の修正＋AIレビュー5項目（トースト・図鑑・メニュー・ヘルプ・辞典・模擬40問・確率・ルビ・安全・公式・一意性）</b>
       <ul>
         <li>🔔 トーストをタブ帯の上に表示（解説・結果の文字やボタンに被らない）・タップで即消し</li>
@@ -7789,7 +7790,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
   }
   function closeHow(){ document.getElementById("howModal").hidden = true; }
-  function markVerSeen(){ try { localStorage.setItem("mq_seen_ver", "v43"); } catch(e){} }
+  function markVerSeen(){ try { localStorage.setItem("mq_seen_ver", "v44"); } catch(e){} }
   function openUpd(){
     setupInfoCollapse();
     document.getElementById("updModal").hidden = false;
@@ -7967,8 +7968,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try { seen = localStorage.getItem("mq_seen_ver") || ""; } catch(e){}
     const banner = document.getElementById("verBanner");
     const introPending = modeIntroState && !modeIntroState.done;
-    if(banner && seen !== "v43" && !introPending) banner.hidden = false;
-    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v43" || introPending);
+    if(banner && seen !== "v44" && !introPending) banner.hidden = false;
+    const un = document.getElementById("updNew"); if(un) un.hidden = (seen === "v44" || introPending);
     document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeHow(); closeUpd(); } });
   })();
   const btl = document.getElementById("battleToggle");
