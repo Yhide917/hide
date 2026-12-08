@@ -1465,6 +1465,31 @@ body.fs-l:not(.nofuri) .choice{line-height:1.95}
 body.fs-l:not(.nofuri) .exp .sec p{line-height:2.05}
 body.fs-l:not(.nofuri) .hsec li,body.fs-l:not(.nofuri) .td-d,body.fs-l:not(.nofuri) .term-card .df,body.fs-l:not(.nofuri) .hintbox{line-height:2}
 @media (max-width:430px){.shiftbtn{font-size:12.5px;padding:6px 1px}.shiftbtn small{font-size:8.5px}}
+
+/* 現場メモ（写真・条件変更記録・自作用語） */
+.mq-local-tools{margin-top:10px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--secbg)}
+.mq-local-tools h4{margin:0 0 8px;font-size:13px;color:var(--brand)}
+.mq-local-sub{margin:12px 0 6px;font-size:12.5px;font-weight:900;color:var(--ink)}
+.mq-local-note{margin:0 0 8px;font-size:11.5px;line-height:1.55;color:var(--muted);font-weight:700}
+.mq-local-row{display:flex;gap:7px;flex-wrap:wrap;align-items:stretch}
+.mq-local-input{flex:1 1 150px;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);padding:9px 10px;font-size:16px;font-weight:700;box-sizing:border-box}
+.mq-local-btn{min-height:44px;border:0;border-radius:11px;background:var(--brand);color:var(--on-brand);padding:9px 13px;font-size:13px;font-weight:900;cursor:pointer}
+.mq-local-btn.ghost{background:var(--soft);color:var(--brand);border:1px solid var(--line)}
+.mq-local-btn:active{transform:scale(.98)}
+.mq-photo-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}
+.mq-photo-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.mq-photo-item img{display:block;width:100%;height:92px;object-fit:cover;background:var(--soft)}
+.mq-photo-meta{padding:6px 7px;font-size:11px;line-height:1.45;color:var(--muted);font-weight:700;overflow-wrap:anywhere}
+.mq-mini-del{border:0;background:transparent;color:var(--ng);font-size:11.5px;font-weight:900;padding:2px 0;cursor:pointer}
+.mq-record-list{display:grid;gap:7px;margin-top:8px}
+.mq-record-item{padding:8px 9px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:12.5px;line-height:1.55;font-weight:700;overflow-wrap:anywhere}
+.mq-record-item time{display:block;color:var(--muted);font-size:11px;font-weight:900}
+.mq-empty-local{margin:7px 0 0;color:var(--muted);font-size:12px;font-weight:700}
+.mq-custom-term{margin:8px 0 4px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--secbg)}
+.mq-custom-term summary{cursor:pointer;font-size:13.5px;font-weight:900;color:var(--brand);list-style:none}
+.mq-custom-term summary::-webkit-details-marker{display:none}
+.mq-custom-grid{display:grid;gap:7px;margin-top:9px}
+.mq-custom-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--soft);color:var(--brand);font-size:10.5px;font-weight:900;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -1655,6 +1680,16 @@ body.fs-l:not(.nofuri) .hsec li,body.fs-l:not(.nofuri) .td-d,body.fs-l:not(.nofu
     <div class="gacha-head">📚 用語辞典<span class="td-head-sub">横断検索</span><button class="x" id="termDexClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <p class="td-lead">キーワード1つで、用語辞典・不良ヘルプ・クイズをまとめて検索できるよ</p>
     <input type="search" id="termSearch" placeholder="検索（用語・不良・クイズ）例：チラー、バリ" autocomplete="off">
+    <details class="mq-custom-term" id="customTermBox">
+      <summary>＋ 現場用語を追加</summary>
+      <div class="mq-custom-grid">
+        <input class="mq-local-input" id="customTermName" type="text" maxlength="40" placeholder="用語名（例：うちの呼び方）" autocomplete="off">
+        <input class="mq-local-input" id="customTermReading" type="text" maxlength="40" placeholder="読み（任意・ひらがな）" autocomplete="off">
+        <textarea class="mq-local-input" id="customTermDef" maxlength="500" rows="3" placeholder="説明（例：現場ではこういう意味）"></textarea>
+        <button class="mq-local-btn" id="customTermSave" type="button">用語を追加</button>
+        <p class="mq-local-note" style="margin:0">追加した用語はこの端末だけに保存され、用語辞典で検索できます。</p>
+      </div>
+    </details>
     <div class="td-rows" id="termRows"></div>
     <div class="td-list" id="termList"></div>
     <button class="btn ghost small modal-close-bottom" id="termDexCloseBottom" type="button">✕ 閉じる</button>
@@ -1793,6 +1828,10 @@ body.fs-l:not(.nofuri) .hsec li,body.fs-l:not(.nofuri) .td-d,body.fs-l:not(.nofu
         <li><b>不良ヘルプ</b>：20症状はたたんであります。タップで開き、<b>⚠️安全手順 → ①まず確認 → 🔧条件・設定調整（数値目安）→ 🔧見直す条件 → 🚫逆効果</b> の順で見られる（検索・症状フィルタで一致したものは自動で開く）</li>
         <li><b>用語辞典</b>：305語を検索できる。キーワード1つで不良ヘルプとクイズも一緒に探せるよ</li>
         <li>解説中の <span class="kbd">点線の言葉</span> をタップすると、その場で意味が出る</li>
+        <li><b>写真メモ</b>：不良ヘルプの各症状に、現場写真と短いメモを付けられるよ</li>
+        <li><b>条件変更の記録</b>：変えた条件と結果を残せるよ。日時と症状は自動で入る</li>
+        <li><b>現場用語</b>：用語辞典の「＋ 現場用語を追加」から、自分の言葉と説明を追加して検索できるよ</li>
+        <li>写真・記録・自作用語は、この端末の中だけに保存されるよ</li>
       </ul>
     </div>
     <div class="info-sec">
@@ -5074,7 +5113,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<p class="hnum-note2">※数値は一般的な成形での目安です。金型・樹脂・機種により異なります。</p>' +
         '<div class="hnums">' + HELP_NUMS[h.id].map(function(x){ return '<span class="hnum">' + x + '</span>'; }).join("") + '</div></div>' : '') +
       '<div class="hsec h2 hcond"><h4>🔧 条件・設定調整：見直す条件</h4><ul>' + li(h.adj) + '</ul></div>' +
-      '<div class="hsec h3 hng"><h4>🚫 やりがちな逆効果・注意</h4><ul>' + li(h.ng) + '</ul></div></div></details>';
+      '<div class="hsec h3 hng"><h4>🚫 やりがちな逆効果・注意</h4><ul>' + li(h.ng) + '</ul></div>' + localHelpToolsHTML(h) + '</div></details>';
   }
   function closeHelp(){ const m = document.getElementById("helpModal"); if(m) m.hidden = true; }
   function renderHelp(){
@@ -5183,6 +5222,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         apply();
       };
     });
+    bindHelpLocalTools(helpBody);
     helpBody.scrollTop = 0;
   }
 
@@ -6362,10 +6402,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   })();
   const TD_QMAX = 20;
   function termItemHTML(t){
-    return '<div class="td-item"><div class="td-h"><b>' + t.k + '</b><span>' + (t.r || "") + '</span>' +
+    return '<div class="td-item"><div class="td-h"><b>' + escHTML(t.k) + (t.custom ? '<span class="mq-custom-badge">自作</span>' : '') + '</b><span>' + escHTML(t.r || "") + '</span>' +
       '<a class="td-g" href="' + escHTML(termGoogleURL(t.k)) + '" target="_blank" rel="noopener" aria-label="「' + escHTML(t.k) + '」をGoogleで調べる">🔍 Google</a></div>' +
-      '<div class="td-d">' + t.d + '</div>' +
-      (t.c ? '<div class="td-chimp">🍌 ' + t.c + '</div>' : '') + '</div>';
+      '<div class="td-d">' + (t.custom ? escHTML(t.d) : t.d) + '</div>' +
+      (t.c ? '<div class="td-chimp">🍌 ' + t.c + '</div>' : '') +
+      (t.custom ? '<button type="button" class="mq-mini-del" data-custom-term-del="' + escHTML(t.customId) + '">この自作用語を削除</button>' : '') + '</div>';
   }
   function qPreviewText(q){
     const t = plainNoRuby(q.q).replace(/\n/g, " ");
@@ -6386,6 +6427,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const out = TERM_LIST.filter(function(t){ return tdRow === "all" || t.row === tdRow; });
       if(!out.length){ el.innerHTML = '<div class="td-empty">用語がまだ入っていないよ。</div>'; return; }
       el.innerHTML = out.map(termItemHTML).join("");
+      bindCustomTermButtons(el);
       return;
     }
 
@@ -6422,8 +6464,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(exactHit.length){
       html += '<div class="xs-exact" id="xsExact"><div class="xe-lab">📚 用語辞典・完全一致</div>' +
         exactHit.map(function(t){
-          return '<div class="xe-term">' + t.k + '<span class="xe-read">' + (t.r || "") + '</span></div>' +
-            '<div class="xe-def">' + t.d + '</div>' + (t.c ? '<div class="td-chimp">' + t.c + '</div>' : '') +
+          return '<div class="xe-term">' + escHTML(t.k) + (t.custom ? '<span class="mq-custom-badge">自作</span>' : '') + '<span class="xe-read">' + escHTML(t.r || "") + '</span></div>' +
+            '<div class="xe-def">' + (t.custom ? escHTML(t.d) : t.d) + '</div>' + (t.c ? '<div class="td-chimp">' + t.c + '</div>' : '') +
+            (t.custom ? '<button type="button" class="mq-mini-del" data-custom-term-del="' + escHTML(t.customId) + '">この自作用語を削除</button>' : '') +
             '<a class="btn small ghost xe-open" href="' + escHTML(termGoogleURL(t.k)) + '" target="_blank" rel="noopener">🔍 Googleで調べる</a>';
         }).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">') +
         '</div>';
@@ -6457,6 +6500,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { el.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch(e){ el.scrollTop = Math.max(0, top); }
       };
     });
+    bindCustomTermButtons(el);
     el.querySelectorAll(".xs-help").forEach(function(b){ b.onclick = function(){ openHelpSymptom(b.getAttribute("data-hid")); }; });
     el.querySelectorAll(".xs-q").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid")); }; });
   }
@@ -6549,6 +6593,242 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     sync();
   })();
   (function(){ const c = document.getElementById("termCount"); if(c) c.textContent = TERM_LIST.length + "語"; })();
+
+
+  /* ---------- 現場メモ：写真・条件変更記録・自作用語（端末内保存） ---------- */
+  const MQ_PHOTO_KEY = "mq_help_photo_memos_v1";
+  const MQ_RECORD_KEY = "mq_condition_records_v1";
+  const MQ_CUSTOM_TERM_KEY = "mq_custom_terms_v1";
+  function mqLoadJSON(key, fallback){
+    try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; }
+    catch(e){ return fallback; }
+  }
+  function mqSaveJSON(key, value){
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch(e){ return false; }
+  }
+  function mqId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function mqDateTime(ts){
+    try { return new Date(ts).toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}); }
+    catch(e){ return ""; }
+  }
+  function mqPhotoMemos(){
+    const v = mqLoadJSON(MQ_PHOTO_KEY, {});
+    return (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+  }
+  function mqRecords(){
+    const v = mqLoadJSON(MQ_RECORD_KEY, []);
+    return Array.isArray(v) ? v : [];
+  }
+  function mqCustomTerms(){
+    const v = mqLoadJSON(MQ_CUSTOM_TERM_KEY, []);
+    return Array.isArray(v) ? v : [];
+  }
+  function localHelpToolsInnerHTML(h){
+    const photos = (mqPhotoMemos()[h.id] || []).filter(function(x){ return x && typeof x.img === "string" && x.img.indexOf("data:image/") === 0; });
+    const records = mqRecords().filter(function(x){ return x && x.helpId === h.id; }).slice(0, 20);
+    let html = '<h4>📝 現場メモ</h4>' +
+      '<p class="mq-local-note">写真と記録はこの端末だけに保存されます。写真は小さく圧縮します（この症状に最大3枚）。</p>' +
+      '<div class="mq-local-sub">📷 写真メモ</div>' +
+      '<div class="mq-local-row"><input class="mq-local-input" type="text" maxlength="80" placeholder="写真メモ（任意）" data-photo-note>' +
+      '<label class="mq-local-btn" style="display:inline-flex;align-items:center">写真を選ぶ<input type="file" accept="image/*" hidden data-photo-file></label></div>';
+    if(photos.length){
+      html += '<div class="mq-photo-list">' + photos.map(function(x){
+        return '<div class="mq-photo-item"><img src="' + x.img + '" alt="現場写真メモ"><div class="mq-photo-meta">' +
+          escHTML(mqDateTime(x.ts)) + (x.note ? '<br>' + escHTML(x.note) : '') +
+          '<br><button type="button" class="mq-mini-del" data-photo-del="' + escHTML(x.id) + '">削除</button></div></div>';
+      }).join("") + '</div>';
+    } else {
+      html += '<p class="mq-empty-local">まだ写真メモはありません。</p>';
+    }
+    html += '<div class="mq-local-sub">🔧 条件変更の記録</div>' +
+      '<div class="mq-custom-grid">' +
+      '<input class="mq-local-input" type="text" maxlength="120" placeholder="変えた条件（例：保圧 2MPa上げる）" data-record-condition>' +
+      '<input class="mq-local-input" type="text" maxlength="120" placeholder="結果（例：バリが減った）" data-record-result>' +
+      '<button type="button" class="mq-local-btn" data-record-save>記録を残す</button></div>';
+    if(records.length){
+      html += '<div class="mq-record-list">' + records.map(function(x){
+        return '<div class="mq-record-item"><time>' + escHTML(mqDateTime(x.ts)) + '・' + escHTML(x.symptom || h.name) + '</time>' +
+          '<b>変更：</b>' + escHTML(x.condition || "") + '<br><b>結果：</b>' + escHTML(x.result || "") +
+          '<br><button type="button" class="mq-mini-del" data-record-del="' + escHTML(x.id) + '">削除</button></div>';
+      }).join("") + '</div>';
+    } else {
+      html += '<p class="mq-empty-local">まだ条件変更の記録はありません。</p>';
+    }
+    return html;
+  }
+  function localHelpToolsHTML(h){
+    return '<section class="mq-local-tools" data-local-help="' + escHTML(h.id) + '">' + localHelpToolsInnerHTML(h) + '</section>';
+  }
+  function refreshLocalHelpTools(section){
+    if(!section) return;
+    const id = section.getAttribute("data-local-help");
+    const h = HELP.find(function(x){ return x.id === id; });
+    if(h) section.innerHTML = localHelpToolsInnerHTML(h);
+  }
+  function mqCompressPhoto(file){
+    return new Promise(function(resolve, reject){
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function(){
+        try {
+          let maxSide = 900, quality = 0.72, out = "";
+          for(let attempt = 0; attempt < 3; attempt++){
+            const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+            canvas.height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            out = canvas.toDataURL("image/jpeg", quality);
+            if(out.length <= 360000) break;
+            maxSide = Math.round(maxSide * 0.78);
+            quality = Math.max(0.48, quality - 0.12);
+          }
+          URL.revokeObjectURL(url);
+          resolve(out);
+        } catch(e){ URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("image load failed")); };
+      img.src = url;
+    });
+  }
+  function bindHelpLocalTools(body){
+    if(!body || body.dataset.mqLocalBound === "1") return;
+    body.dataset.mqLocalBound = "1";
+    body.addEventListener("click", function(e){
+      const section = e.target.closest ? e.target.closest("[data-local-help]") : null;
+      if(!section) return;
+      const helpId = section.getAttribute("data-local-help");
+      const h = HELP.find(function(x){ return x.id === helpId; });
+      if(!h) return;
+      const photoDel = e.target.closest ? e.target.closest("[data-photo-del]") : null;
+      if(photoDel){
+        const all = mqPhotoMemos();
+        all[helpId] = (all[helpId] || []).filter(function(x){ return x.id !== photoDel.getAttribute("data-photo-del"); });
+        if(!all[helpId].length) delete all[helpId];
+        if(mqSaveJSON(MQ_PHOTO_KEY, all)){ refreshLocalHelpTools(section); toast("写真メモを削除しました"); }
+        else toast("削除できませんでした");
+        return;
+      }
+      const recordDel = e.target.closest ? e.target.closest("[data-record-del]") : null;
+      if(recordDel){
+        const next = mqRecords().filter(function(x){ return x.id !== recordDel.getAttribute("data-record-del"); });
+        if(mqSaveJSON(MQ_RECORD_KEY, next)){ refreshLocalHelpTools(section); toast("記録を削除しました"); }
+        else toast("削除できませんでした");
+        return;
+      }
+      if(e.target.closest && e.target.closest("[data-record-save]")){
+        const condition = section.querySelector("[data-record-condition]");
+        const result = section.querySelector("[data-record-result]");
+        const cv = condition ? condition.value.trim() : "";
+        const rv = result ? result.value.trim() : "";
+        if(!cv || !rv){ toast("変えた条件と結果を入れてください"); return; }
+        const records = mqRecords();
+        records.unshift({id:mqId(), ts:Date.now(), helpId:helpId, symptom:plainNoRuby(h.name), condition:cv, result:rv});
+        if(mqSaveJSON(MQ_RECORD_KEY, records.slice(0, 200))){ refreshLocalHelpTools(section); toast("条件変更を記録しました"); }
+        else toast("保存容量が足りませんでした");
+      }
+    });
+    body.addEventListener("change", function(e){
+      const input = e.target.closest ? e.target.closest("[data-photo-file]") : null;
+      if(!input || !input.files || !input.files[0]) return;
+      const section = input.closest("[data-local-help]");
+      const helpId = section ? section.getAttribute("data-local-help") : "";
+      const noteEl = section ? section.querySelector("[data-photo-note]") : null;
+      const note = noteEl ? noteEl.value.trim() : "";
+      const all = mqPhotoMemos();
+      const current = all[helpId] || [];
+      const total = Object.keys(all).reduce(function(n, k){ return n + (all[k] || []).length; }, 0);
+      if(current.length >= 3){ toast("この症状の写真は最大3枚です"); input.value = ""; return; }
+      if(total >= 30){ toast("写真メモは全部で最大30枚です"); input.value = ""; return; }
+      toast("写真を小さくしています…");
+      mqCompressPhoto(input.files[0]).then(function(dataUrl){
+        const latest = mqPhotoMemos();
+        latest[helpId] = [{id:mqId(), ts:Date.now(), img:dataUrl, note:note}].concat(latest[helpId] || []).slice(0, 3);
+        if(mqSaveJSON(MQ_PHOTO_KEY, latest)){ refreshLocalHelpTools(section); toast("写真メモを保存しました"); }
+        else toast("保存容量が足りませんでした。古い写真を消してください");
+      }).catch(function(){ toast("この写真は読み込めませんでした"); });
+      input.value = "";
+    });
+  }
+  function customTermListItem(x){
+    const reading = toHira(String(x.reading || ""));
+    const keyText = reading + " " + x.name + " " + x.def;
+    return {k:x.name, base:x.name, alias:"", aliasYomi:"", r:reading, d:x.def, c:"",
+      row:(/^[A-Za-z0-9]/.test(x.name) ? "英数" : termRow(reading || toHira(x.name))),
+      key:toHira(keyText).toLowerCase(), skey:idxKey(keyText), custom:true, customId:x.id};
+  }
+  function syncCustomTerms(){
+    for(let i = TERM_LIST.length - 1; i >= 0; i--){ if(TERM_LIST[i].custom) TERM_LIST.splice(i, 1); }
+    mqCustomTerms().forEach(function(x){
+      if(!x || !x.name || !x.def) return;
+      TERM_LIST.push(customTermListItem(x));
+      if(typeof TERMS !== "undefined" && !TERMS[x.name]) TERMS[x.name] = {r:String(x.reading || ""), d:String(x.def || ""), c:""};
+    });
+    TERM_LIST.sort(function(a, b){
+      if(a.r === b.r) return a.k < b.k ? -1 : 1;
+      return a.r < b.r ? -1 : 1;
+    });
+    const c = document.getElementById("termCount");
+    if(c) c.textContent = TERM_LIST.length + "語";
+  }
+  function bindCustomTermButtons(root){
+    if(!root) return;
+    root.querySelectorAll("[data-custom-term-del]").forEach(function(b){
+      b.onclick = function(){
+        const id = b.getAttribute("data-custom-term-del");
+        const removed = mqCustomTerms().find(function(x){ return x.id === id; });
+        const next = mqCustomTerms().filter(function(x){ return x.id !== id; });
+        if(!mqSaveJSON(MQ_CUSTOM_TERM_KEY, next)){ toast("削除できませんでした"); return; }
+        if(removed && typeof TERMS !== "undefined" && TERMS[removed.name] && !TERM_LIST.some(function(t){ return !t.custom && t.base === removed.name; })) delete TERMS[removed.name];
+        syncCustomTerms();
+        renderTermList();
+        toast("自作用語を削除しました");
+      };
+    });
+  }
+  (function initCustomTerms(){
+    syncCustomTerms();
+    const saveBtn = document.getElementById("customTermSave");
+    if(!saveBtn) return;
+    saveBtn.onclick = function(){
+      const nameEl = document.getElementById("customTermName");
+      const readingEl = document.getElementById("customTermReading");
+      const defEl = document.getElementById("customTermDef");
+      const name = nameEl ? nameEl.value.trim() : "";
+      const reading = readingEl ? readingEl.value.trim() : "";
+      const def = defEl ? defEl.value.trim() : "";
+      if(!name || !def){ toast("用語名と説明を入れてください"); return; }
+      const terms = mqCustomTerms();
+      if(terms.length >= 200){ toast("自作用語は最大200語です"); return; }
+      if(terms.some(function(x){ return x.name === name; }) || TERM_LIST.some(function(t){ return !t.custom && t.base === name; })){
+        toast("同じ用語名がすでにあります"); return;
+      }
+      terms.push({id:mqId(), ts:Date.now(), name:name, reading:reading, def:def});
+      if(!mqSaveJSON(MQ_CUSTOM_TERM_KEY, terms)){ toast("保存容量が足りませんでした"); return; }
+      if(nameEl) nameEl.value = "";
+      if(readingEl) readingEl.value = "";
+      if(defEl) defEl.value = "";
+      syncCustomTerms();
+      const search = document.getElementById("termSearch");
+      if(search) search.value = name;
+      renderTermList();
+      toast("現場用語を追加しました");
+    };
+  })();
+  /* 初めて開く人だけ使い方を表示。既存ユーザーは進行・設定を変えず通常画面のまま。 */
+  (function firstGuide(){
+    const KEY = "mq_first_guide_v1";
+    let seen = "";
+    try { seen = localStorage.getItem(KEY) || ""; } catch(e){}
+    if(seen === "1") return;
+    try { localStorage.setItem(KEY, "1"); } catch(e){}
+    if(mqHasExistingSave) return;
+    setTimeout(function(){ try { openHow(); } catch(e){} }, 350);
+  })();
 
   /* ---------- 起動 ---------- */
   /* ---------- v24: 🔠 文字サイズ切替（小 → 標準 → 大・localStorage保存） ---------- */
