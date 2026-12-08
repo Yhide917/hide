@@ -1528,6 +1528,9 @@ html.dark .abs-verdict.ok{background:#123524;border-color:#22c55e;color:#bbf7d0}
 html.dark .abs-verdict.ng{background:#3b1111;border-color:#ef4444;color:#fecaca}
 .verdict.abs-big{font-size:22px;line-height:1.45;margin-bottom:12px}
 .abs-guide{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700}
+.abs-show-answer{display:block;margin:0 0 8px auto;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.abs-full-answer{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;font-weight:800;line-height:1.75;overflow-wrap:anywhere;word-break:break-word}
+body:not(.nofuri) .abs-full-answer{line-height:2.05;padding-top:13px}
 .abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
 .abs-question{font-size:17px;font-weight:800;line-height:1.75;margin:0 0 10px;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
 body:not(.nofuri) .abs-question{line-height:2.05;padding-top:14px}
@@ -4471,6 +4474,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解！ +" + XP_PER_OK + "XP" : "❌ 不正解") + '</div>' +
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<p class="abs-guide">正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。合った空欄は固定され、違う空欄だけ直せます。</p>' +
+      '<button class="abs-show-answer" id="absShowAnswer" type="button" aria-expanded="false" aria-controls="absFullAnswer">正解文を見る</button>' +
+      '<div class="abs-full-answer" id="absFullAnswer" hidden>' + absAnnotateFurigana(ans).replace(/\n/g,"<br>") + '</div>' +
       '<span class="abs-label abs-answer-label">穴埋め</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + cloze.replace(/\n/g,"<br>") + '</p>' +
       '<div class="abs-cloze-inputs" id="absInputs">' + inputs + '</div>' +
@@ -4501,6 +4506,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     absPending=!!absOn;
     if(!absOn) return;
     const box=document.getElementById("absBox"), status=document.getElementById("absStatus"), next=document.getElementById("absNext");
+    const showAnswer=document.getElementById("absShowAnswer"), fullAnswer=document.getElementById("absFullAnswer");
+    if(showAnswer && fullAnswer) showAnswer.onclick=function(){
+      const show=fullAnswer.hidden;
+      fullAnswer.hidden=!show;
+      showAnswer.textContent=show ? "正解文を隠す" : "正解文を見る";
+      showAnswer.setAttribute("aria-expanded",show ? "true" : "false");
+    };
     const inputs=box ? Array.from(box.querySelectorAll(".abs-cloze-input")) : [];
     const blankEls=box ? Array.from(box.querySelectorAll(".abs-cloze-blank")) : [];
     if(!box || !inputs.length){ absPending=false; return; }
