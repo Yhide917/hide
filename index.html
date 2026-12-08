@@ -5372,13 +5372,48 @@ st="near";
     }
     return done;
   }
+  /* 3コンボカードは正解後に出るため、回答前ヒント用の「○○」置換は使わない。
+     名称問題の定型文（報告書・現場呼称）や汎用文を避け、問題に直結する1文だけ選ぶ。 */
+  function comboCardText(q){
+    if(!q) return "現象・原因・確認する場所を分けて見よう。";
+    const qText = plainNoRuby(q.q || "");
+    const sources = [["field", 30], ["merit", 18], ["ng", 8], ["why", 12]];
+    let best = "", bestScore = -Infinity;
+    sources.forEach(function(src){
+      const raw = String(q[src[0]] || "")
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<rt[^>]*>[\s\S]*?<\/rt>/gi, "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&nbsp;/g, " ");
+      raw.split("\n").forEach(function(line){
+        line.split(/(?<=[。！？])/).forEach(function(part, idx){
+          const t = part.replace(/^[①②③④⑤]\s*/, "").trim();
+          if(t.length < 8 || t.length > 150) return;
+          if(t.indexOf("○○") >= 0) return;
+          if(t.indexOf("報告書") >= 0 && qText.indexOf("報告書") < 0) return;
+          if(t.indexOf("原因を1つに決めつけず") >= 0) return;
+          if(t.indexOf("用語辞典") >= 0 || t.indexOf("条件注意") >= 0 || t.indexOf("安全分離") >= 0) return;
+          if(/^【(正式名称|見分け)】/.test(t) || t.indexOf("⚠️") >= 0 || /^※/.test(t)) return;
+          let score = src[1] - idx * 3;
+          if(/確認|見る|測|記録|比べ|分けて|少しずつ|止め|手順/.test(t)) score += 5;
+          if(src[0] === "why" && /「[^」]+」という|状態|現象|不良|方式|設備|総称/.test(t)) score += 18;
+          if(src[0] === "why" && /名称|略号|何という/.test(qText) && /「[^」]+」という|総称|PAと書く/.test(t)) score += 10;
+          if(src[0] === "why" && /原因が違う|分けて記録/.test(t)) score += 10;
+          if(t.indexOf("報告書") >= 0) score -= 20;
+          if(t.length > 110) score -= 10;
+          if(score > bestScore){ bestScore = score; best = t; }
+        });
+      });
+    });
+    return best || "現象・原因・確認する場所を分けて見よう。";
+  }
   function showComboCard(q){
     const card = document.getElementById("qcard");
     if(!card || !q || card.querySelector(".combo-card")) return;
     const box = document.createElement("div");
     box.className = "hintbox item-insight combo-card";
     box.innerHTML = '<b>🔥 3コンボ報酬：現場のコツカード</b><br>' +
-      escHTML(insightSnippet(q.field || q.merit || q.ng, q, 200)) +
+      escHTML(comboCardText(q)) +
       '<span class="keep">コンボ報酬は追加のごほうび。基本の解説は結果画面で全員読めるよ。</span>';
     const exp = document.getElementById("exp");
     if(exp) card.insertBefore(box, exp); else card.appendChild(box);
@@ -5806,7 +5841,7 @@ st="near";
     if(sState.comboCard){
       const q = sState.comboCard;
       html += '<div class="hintbox item-insight combo-card" style="text-align:left"><b>🔥 3コンボ報酬：現場のコツカード</b><br>' +
-        escHTML(insightSnippet(q.field || q.merit || q.ng, q, 220)) + '</div>';
+        escHTML(comboCardText(q)) + '</div>';
     }
     if(sState.comboTitle || (sState.maxCombo || 0) >= 5){
       html += '<p style="text-align:center;font-weight:900;color:var(--gold)">🏆 特別な称号「🔥 5連続の達人」</p>';
