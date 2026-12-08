@@ -384,13 +384,13 @@ html.light .top h1{color:var(--brand)}
 .gacha-ticket{font-size:12px;font-weight:800;color:var(--muted);margin:6px 0 8px}
 .gacha-ticket b{color:var(--brand);font-size:16px}
 .gwa{margin:0 0 8px;font-size:11.5px;font-weight:800;line-height:1.5;color:var(--brand);background:var(--soft);border:1.5px dashed var(--brand);border-radius:10px;padding:7px 9px}
-.gacha-stage{position:relative;height:230px;border-radius:16px;background:radial-gradient(circle at 50% 40%,var(--soft),var(--bg));border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.gacha-stage{cursor:pointer;position:relative;height:230px;border-radius:16px;background:radial-gradient(circle at 50% 40%,var(--soft),var(--bg));border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
 .capsule{position:absolute;left:50%;top:34px;width:88px;height:88px;margin-left:-44px;opacity:0;transform:translateY(-170px);filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
 .cap-top,.cap-bottom{position:absolute;left:0;width:88px;height:44px;background:linear-gradient(135deg,#f8fafc,#cbd5e1);border:3px solid #64748b}
 .cap-top{top:0;border-radius:44px 44px 6px 6px;transform-origin:bottom center;transition:transform .35s ease,opacity .35s}
 .cap-bottom{bottom:0;border-radius:6px 6px 44px 44px;transform-origin:top center;transition:transform .35s ease,opacity .35s;background:linear-gradient(135deg,#e2e8f0,#94a3b8)}
 .cap-band{position:absolute;left:0;top:39px;width:88px;height:10px;background:#f59e0b;border-top:2px solid #b45309;border-bottom:2px solid #b45309}
-.capsule.drop{animation:capDrop .55s ease-out forwards}
+.capsule.drop{animation:capDrop .38s ease-out forwards}
 .capsule.shake{animation:capShake .45s linear infinite}
 .capsule.glow1{box-shadow:0 0 24px 8px rgba(255,255,255,.8)}
 .capsule.glow2{box-shadow:0 0 28px 10px rgba(56,189,248,.85)}
@@ -1828,8 +1828,8 @@ body.fs-l:not(.nofuri) .hsec li,body.fs-l:not(.nofuri) .td-d,body.fs-l:not(.nofu
       <h4>🆘 4. 不良ヘルプ・📚 用語辞典</h4>
       <ul>
         <li><b>不良ヘルプ</b>：20症状はたたんであります。タップで開き、<b>⚠️安全手順 → ①まず確認 → 🔧条件・設定調整（数値目安）→ 🔧見直す条件 → 🚫逆効果</b> の順で見られる（検索・症状フィルタで一致したものは自動で開く）</li>
-        <li><b>用語辞典</b>：305語を検索できる。キーワード1つで不良ヘルプとクイズも一緒に探せるよ</li>
-        <li>解説中の <span class="kbd">点線の言葉</span> をタップすると、その場で意味が出る</li>
+        <li><b>用語辞典</b>：307語を検索できる。キーワード1つで不良ヘルプとクイズも一緒に探せるよ</li>
+        <li>不良ヘルプ・問題・解説中の <span class="kbd">点線の言葉</span> をタップすると、用語辞典のその言葉へ飛ぶよ。閉じると元の画面に戻る</li>
         <li><b>写真メモ</b>：不良ヘルプの各症状に、現場写真と短いメモを付けられるよ</li>
         <li><b>条件変更の記録</b>：変えた条件と結果を残せるよ。日時と症状は自動で入る</li>
         <li><b>現場用語</b>：用語辞典の「＋ 現場用語を追加」から、自分の言葉と説明を追加して検索できるよ</li>
@@ -5777,7 +5777,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(wrap){ wrap.hidden = true; wrap.innerHTML = ""; }
     const sum = document.getElementById("gTenSum"); if(sum){ sum.hidden = true; sum.innerHTML = ""; }
     const stage = document.getElementById("gStage");
-    if(stage) stage.hidden = false;
+    if(stage){ stage.hidden = false; stage.onclick = null; stage.title = ""; }
     const cap = document.getElementById("capsule");
     cap.className = "capsule"; cap.style.opacity = "1"; cap.style.transform = "translateY(0)";
     gClearTimers(); gPulling = false; gTenBusy = false; gRevealDone = false; gCur = null; gTenGot = null;
@@ -5909,13 +5909,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gRevealDone = false; gCur = got; gTenGot = null;
     gSetBtns("anim");
     sfxGachaSpin();
-    msg.textContent = "カプセルが落ちてきた…";
+    msg.textContent = "カプセルが落ちてきた…（タップで結果へ）";
+    if(stage){ stage.title = "タップで演出を飛ばす"; stage.onclick = function(){ if(gPulling && !gRevealDone) skipGacha(); }; }
     requestAnimationFrame(function(){ cap.classList.add("drop"); });
-    gLater(function(){ cap.classList.add("shake"); vibe(12); }, 560);
+    gLater(function(){ cap.classList.add("shake"); vibe(12); }, 380);
     gLater(function(){
       cap.classList.add("glow" + pred);
       msg.textContent = pred >= 3 ? "おっ、いい色…！" : (pred === 2 ? "青い光…！" : "なにか光った…？");
-    }, 1000);
+    }, 650);
     gLater(function(){
       cap.classList.add("crack");
       if(pred < r){ /* 昇格！ */
@@ -5929,8 +5930,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }else if(r >= 3){
         sfxRare(r);
       }
-    }, 1650);
-    gLater(function(){ gReveal(got, pred); }, 2150);
+    }, 1020);
+    gLater(function(){ gReveal(got, pred); }, (pred < r || r >= 3) ? 1420 : 1260);
   }
   function gReveal(got, pred){
     if(gRevealDone) return;
@@ -5938,6 +5939,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gClearTimers();
     const c = got.c, r = c.r, isNew = !!got.isNew;
     const cap = document.getElementById("capsule"), res = document.getElementById("gResult"), msg = document.getElementById("gMsg");
+    const stage = document.getElementById("gStage");
+    if(stage){ stage.onclick = null; stage.title = ""; }
     cap.style.opacity = "0";
     res.innerHTML = cardHTML(c) + ((pred != null && pred < r) ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
     res.hidden = false; res.className = "gResult show" + (r >= 4 ? " rare4" : (r >= 3 ? " rare3" : ""));
@@ -6021,16 +6024,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="teff">' + eff + '</div>' +
         '<div class="tb">' + (x.isNew ? '<span class="tnew">NEW</span>' : '<span class="tdup">🔁 ダブり</span>') + '</div>';
       d.style.opacity = "0";
-      d.onclick = function(){ openCardDetail(x.c.id); };
+      d.onclick = function(){ if(gTenBusy){ skipGacha(); return; } openCardDetail(x.c.id); };
       wrap.appendChild(d);
-      gLater(function(){ d.style.opacity = "1"; d.classList.add("pop"); }, 80 * i + 60);
+      gLater(function(){ d.style.opacity = "1"; d.classList.add("pop"); }, 45 * i + 30);
     });
-    document.getElementById("gMsg").textContent = "10連、開封中…（⏩ スキップで結果へ）";
-    gLater(function(){ tenReveal(got); }, 1150);
+    document.getElementById("gMsg").textContent = "10連、開封中…（タップで結果へ）";
+    if(wrap) wrap.onclick = function(){ if(gTenBusy) skipGacha(); };
+    gLater(function(){ tenReveal(got); }, 820);
   }
   function tenReveal(got){
     gClearTimers();
     const wrap = document.getElementById("gTenWrap"), msg = document.getElementById("gMsg"), sum = document.getElementById("gTenSum");
+    if(wrap) wrap.onclick = null;
     if(wrap){
       for(let i=0;i<wrap.children.length;i++){ wrap.children[i].style.opacity = "1"; wrap.children[i].classList.add("pop"); }
     }
