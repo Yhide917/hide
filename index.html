@@ -1010,7 +1010,7 @@ html.dark .lvl.boss{background:linear-gradient(90deg,var(--goldbg),#161b27)}
 .lvl:active,.stage:active{transform:scale(.99)}
 
 /* ===== v21: 中断中のステージ再開バナー ===== */
-.resume-banner{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(90deg,var(--goldbg),var(--card));border:2px solid var(--gold);border-radius:16px;padding:11px 12px;margin:0 0 12px;color:var(--ink);cursor:pointer;box-shadow:0 8px 18px -16px rgba(0,0,0,.5)}
+.resume-banner{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(90deg,var(--goldbg),var(--card));border:2px solid var(--gold);border-radius:16px;padding:11px 12px;margin:0 0 12px;color:var(--ink);cursor:pointer;box-shadow:0 8px 18px -16px rgba(0,0,0,.5);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .resume-banner:active{transform:scale(.99)}
 .resume-banner .rb-ic{font-size:22px;line-height:1;flex:0 0 auto}
 .resume-banner .rb-tx{flex:1;min-width:0}
@@ -2487,6 +2487,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     go();
     requestAnimationFrame(go);
   }
+  function restoreScrollY(y){
+    function go(){
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      try { window.scrollTo({top:Math.min(Math.max(0, y || 0), maxY), left:0, behavior:"auto"}); } catch(e){}
+    }
+    go();
+    requestAnimationFrame(go);
+  }
   /* v42: トーストはタブ帯（stickyタブ）の上に重ねる。
      タブの現在位置と高さを測って帯ごと覆うので、解説カード・結果画面の文字やボタンには一切かからない。
      タップで即消し・表示は短め（1.7秒）。連続しても1枚ずつ。 */
@@ -3706,12 +3714,38 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return '<button type="button" class="resume-banner" id="resumeStage">' +
       '<span class="rb-ic">⏸️</span>' +
       '<span class="rb-tx"><b>中断中：STAGE ' + sb.id + (battleOn ? '　' + foe.e : '') + '</b>' +
-      '<span>' + (battleOn ? '敵HP ' + hp + '/' + sState.maxHp + ' ／ ' : '') + doneN + '/' + sState.qs.length + '問回答済み（残り' + rest + '問）</span></span>' +
+      '<span>' + (battleOn ? '敵HP ' + hp + '/' + sState.maxHp + ' ／ ' : '') + doneN + '/' + sState.qs.length + '問回答済み（残り' + rest + '問）・長押しで削除</span></span>' +
       '<span class="rb-go">▶ 続きから再開</span></button>';
   }
   function bindResume(){
     const b = document.getElementById("resumeStage");
-    if(b) b.onclick = function(){
+    if(!b) return;
+    let pressTimer = null, suppressClick = false;
+    function clearPress(){ if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; } }
+    function askDelete(){
+      if(!stageInProgress()) return;
+      const stageId = sState.sb.id;
+      askConfirm({
+        title:"中断中を削除しますか？",
+        msg:"STAGE " + stageId + " の続きは消えます。",
+        ok:"削除する", cancel:"やめる", danger:true
+      }).then(function(ok){
+        if(!ok) return;
+        sState = null;
+        if(curLevelSid) openLevelList(curLevelSid, {preserveScroll:true});
+        else openStageList({preserveScroll:true});
+        toast("中断中を削除しました");
+      });
+    }
+    b.addEventListener("pointerdown", function(){
+      suppressClick = false;
+      clearPress();
+      pressTimer = setTimeout(function(){ suppressClick = true; askDelete(); }, 650);
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(type){ b.addEventListener(type, clearPress); });
+    b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    b.onclick = function(){
+      if(suppressClick){ suppressClick = false; return; }
       tMode = "stage"; setTab("stage");
       if(sState.currentAnswered && !sState.ko && !sState.defeated){
         sState.i++;
@@ -3777,7 +3811,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.getElementById("resetOk").onclick = nextResetStep;
   document.getElementById("resetCancel").onclick = function(){ closeResetAsk(); toast("キャンセルしたよ。記録はそのまま"); };
 
-  function openStageList(){
+  function openStageList(opts){
+    const keepY = opts && opts.preserveScroll ? window.scrollY : null;
     setStagePlay(false);
     setQuizPlay(false);
     tMode = "stage"; setTab("stage"); curLevelSid = null;
@@ -3806,14 +3841,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     view.innerHTML = html;
     view.querySelectorAll(".stage").forEach(function(b){ b.onclick = function(){
       if(b.classList.contains("locked")){ toast("🔒 " + LOCK_HINT); return; }
-      openLevelList(+b.dataset.sid);
+      openLevelList(+b.dataset.sid, {preserveScroll:true});
     }; });
     bindResume();
     document.getElementById("reset").onclick = openResetAsk;
-    scrollQuizTop();
+    if(keepY == null) scrollExamTop(); else restoreScrollY(keepY);
   }
 
-  function openLevelList(sid){
+  function openLevelList(sid, opts){
+    const keepY = opts && opts.preserveScroll ? window.scrollY : null;
     setStagePlay(false);
     setQuizPlay(false);
     const st = STAGES.filter(function(x){ return x.id === sid; })[0];
@@ -3842,8 +3878,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       startStage(b.dataset.lid);
     }; });
     bindResume();
-    document.getElementById("to-stages").onclick = openStageList;
-    scrollQuizTop();
+    document.getElementById("to-stages").onclick = function(){ openStageList({preserveScroll:true}); };
+    if(keepY == null) scrollExamTop(); else restoreScrollY(keepY);
   }
 
   /* ---------- v28: 段階ごとの難易度優先と、未出題優先（かぶり防止） ---------- */
@@ -7478,7 +7514,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return function(){ confirmQuizLeave(key, label).then(function(ok){ if(ok) action(); }); };
   }
   document.getElementById("tab-today").onclick = tabTap("today", "今日の5問", startToday);
-  document.getElementById("tab-stage").onclick = tabTap("stage", "ステージ一覧", openStageList);
+  document.getElementById("tab-stage").onclick = tabTap("stage", "ステージ一覧", function(){ openStageList({preserveScroll:true}); });
   document.getElementById("tab-exam").onclick = tabTap("exam", "クレーン試験", startExam);
   document.getElementById("tab-help").onclick = tabTap("help", "不良ヘルプ", renderHelp);
   document.getElementById("qcount").textContent = Q.length;
