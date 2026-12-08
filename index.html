@@ -1992,6 +1992,27 @@ body.abs-kb-open .abs-answer,body.abs-kb-open .abs-input{overscroll-behavior:aut
 html{scroll-padding-bottom:132px}
 body.has-nextbar:has(#absBox) .wrap{padding-bottom:176px}
 body.has-nextbar:has(#absBox) .exp-end-pad{height:28px!important}
+/* 専用キーボード追加機能: 道具パネル・色・高さ・候補文字・左手配置・先頭固定 */
+.kb-panel{display:none;max-height:168px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:6px 2px;margin-bottom:4px;border:1.5px solid var(--line);border-radius:12px;background:var(--secbg)}
+.kb-panel.on{display:block}
+.kb-panel-head{display:flex;align-items:center;gap:6px;margin:0 2px 6px;font-size:12px;font-weight:900;color:var(--ink)}
+.kb-panel-head span{flex:1}
+.kb-panel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.kb-panel-grid.emoji{grid-template-columns:repeat(8,1fr)}
+.kb-panel button{min-height:40px;padding:6px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:12px;font-weight:900;font-family:inherit;cursor:pointer;white-space:normal;line-height:1.25}
+.kb-panel button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.kb-panel .kb-panel-wide{grid-column:span 2;text-align:left;padding-left:9px}
+.kb-panel .kb-panel-del{grid-column:span 1;color:#b91c1c}
+.kb-panel-empty{padding:10px;font-size:12px;font-weight:800;color:var(--muted)}
+.abs-kb[data-theme="blue"] .kb-body{background:#eff6ff}.abs-kb[data-theme="blue"] .kb-key{background:#fff;border-color:#93c5fd}.abs-kb[data-theme="blue"] .kb-chip.on{background:#2563eb;border-color:#2563eb}
+.abs-kb[data-theme="pink"] .kb-body{background:#fdf2f8}.abs-kb[data-theme="pink"] .kb-key{background:#fff;border-color:#f9a8d4}.abs-kb[data-theme="pink"] .kb-chip.on{background:#db2777;border-color:#db2777}
+.abs-kb[data-theme="dark"] .kb-body{background:#111827}.abs-kb[data-theme="dark"] .kb-key{background:#1f2937;border-color:#4b5563;color:#f9fafb}.abs-kb[data-theme="dark"] .kb-chip{background:#1f2937;border-color:#4b5563;color:#f9fafb}.abs-kb[data-theme="dark"] .kb-cand{background:#1f2937;color:#f9fafb}.abs-kb[data-theme="dark"] .kb-panel{background:#1f2937}.abs-kb[data-theme="dark"] .kb-panel button{background:#111827;color:#f9fafb;border-color:#4b5563}.abs-kb[data-theme="dark"] .kb-panel-head{color:#f9fafb}
+.abs-kb[data-height="low"] .kb-key{height:52px}
+.abs-kb[data-height="high"] .kb-key{height:78px}
+.abs-kb[data-candfont="s"] .kb-cand{font-size:13px;min-height:34px;padding:6px 10px}
+.abs-kb[data-candfont="l"] .kb-cand{font-size:19px;min-height:46px;padding:9px 16px}
+.abs-kb[data-hand="left"] .kb-krow{flex-direction:row-reverse}
+.kb-cand.kb-pinned{position:sticky;left:0;z-index:3;box-shadow:6px 0 10px rgba(0,0,0,.16)}
 
 </style>
 </head>
@@ -4328,7 +4349,8 @@ var absKb = {
   mode:"hybrid", page:"kana", shift:false, caps:false, shiftAt:0,
   romaji:"", dict:null, dictMeta:null, last:null, cands:[],
   pop:null, popIdx:0, drag:null, bound:false,
-   hist:[], symBack:"kana", noHist:false, learn:null, repeat:null, caretTap:null,
+   hist:[], redo:[], symBack:"kana", noHist:false, learn:null, repeat:null, caretTap:null,
+ panel:"", prefs:null, voice:null, voiceOn:false, longTimer:null,
  answerKey:"", answerModel:null
 };
 /* 基本語彙（読み:表記）— アプリ内のルビに無いものを補う一般的な語だけ */
@@ -4567,7 +4589,7 @@ var ABS_KB_L={
 var ABS_KB_R={
   back:{t:"⌫",l:"けす",a:"back",k:"del"},
   right:{t:"▶",l:"右",a:"right",k:"fn"},
-  space:{t:"空白",a:"space",k:"fn"},
+  space:{t:"空白",a:"space",k:"fn",f:" ◀▲▶▼"},
   enter:{t:"↵",l:"決定",a:"enter",k:"conv"}
 };
 var ABS_KB_KANA=[
@@ -4589,14 +4611,14 @@ var ABS_KB_ROMA=[
   "qwertyuiop".split("").map(function(c){ return {t:c}; }),
   "asdfghjkl".split("").map(function(c){ return {t:c}; }),
   [{t:"⇧",l:"大文字",a:"shift",w:"1.3"}].concat("zxcvbnm".split("").map(function(c){ return {t:c}; })).concat([{t:"⌫",l:"けす",a:"back",w:"1.3",k:"del"}]),
-  [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"ん",a:"ch",c:"ん"},{t:"ー",a:"ch",c:"ー"},{t:"、",a:"ch",c:"、"},{t:"123",l:"記号",a:"sym",k:"fn"},{t:"空白",a:"space",w:"1.6",k:"fn"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
+  [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"ん",a:"ch",c:"ん"},{t:"ー",a:"ch",c:"ー"},{t:"、",a:"ch",c:"、"},{t:"123",l:"記号",a:"sym",k:"fn"},{t:"空白",a:"space",w:"1.6",k:"fn",f:" ◀▲▶▼"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
 ];
 /* 英語QWERTY: 大文字を基本にし、⇧で小文字へ切替。ローマ字変換はしない */
 var ABS_KB_ENGLISH=[
   "QWERTYUIOP".split("").map(function(c){ return {t:c}; }),
   "ASDFGHJKL".split("").map(function(c){ return {t:c}; }),
   [{t:"⇧",l:"小文字",a:"shift",w:"1.3"}].concat("ZXCVBNM".split("").map(function(c){ return {t:c}; })).concat([{t:"⌫",l:"けす",a:"back",w:"1.3",k:"del"}]),
-  [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"・",a:"ch",c:"・"},{t:"/",a:"ch",c:"/"},{t:"123",l:"記号",a:"sym",k:"fn"},{t:"空白",a:"space",w:"1.6",k:"fn"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
+  [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"・",a:"ch",c:"・"},{t:"/",a:"ch",c:"/"},{t:"123",l:"記号",a:"sym",k:"fn"},{t:"空白",a:"space",w:"1.6",k:"fn",f:" ◀▲▶▼"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
 ];
 /* 記号・数字パネル: 数字は5列×2行にして1キーを大きく（押し間違い防止） */
 var ABS_KB_SYM=[
@@ -4604,7 +4626,7 @@ var ABS_KB_SYM=[
   ["6","7","8","9","0"].map(function(c){ return {t:c}; }),
   ["％","℃","・","／","：","？","！","、","。","ー"].map(function(c){ return {t:c}; }),
   ["（","）","「","」","＋","−","＝","×","÷","＊"].map(function(c){ return {t:c}; }),
-  [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"あa",l:"かな",a:"kana",k:"fn"},{t:"◀",l:"左",a:"left",k:"fn"},{t:"▶",l:"右",a:"right",k:"fn"},{t:"空白",a:"space",w:"2",k:"fn"},{t:"⌫",l:"けす",a:"back",k:"del"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
+  [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"あa",l:"かな",a:"kana",k:"fn"},{t:"◀",l:"左",a:"left",k:"fn"},{t:"▶",l:"右",a:"right",k:"fn"},{t:"空白",a:"space",w:"2",k:"fn",f:" ◀▲▶▼"},{t:"⌫",l:"けす",a:"back",k:"del"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
 ];
 /* 数字だけの正解用キーボード */
 var ABS_KB_NUMBER=[
@@ -4721,6 +4743,151 @@ function absKbOsSet(on,input){
   absKbOsShowNote(on);
   if(!on && t){ try{ t.focus({preventScroll:true}); }catch(e){} absKbOpen(); }
 }
+
+/* ---------- 専用キーボード追加機能（音声・絵文字・履歴・設定など） ---------- */
+function absKbPrefs(){
+  if(absKb.prefs) return absKb.prefs;
+  var d={theme:"green",height:"normal",candFont:"m",vibrate:1,sound:false,hand:"right",pinFirst:false};
+  try{ var raw=JSON.parse(localStorage.getItem("mq_kb_prefs")||"{}"); Object.keys(d).forEach(function(k){ if(raw[k]!=null) d[k]=raw[k]; }); }catch(e){}
+  absKb.prefs=d; return d;
+}
+function absKbPrefsSave(){ try{ localStorage.setItem("mq_kb_prefs",JSON.stringify(absKbPrefs())); }catch(e){} }
+function absKbPrefsApply(){
+  var p=absKbPrefs();
+  if(absKb.el){ absKb.el.dataset.theme=p.theme; absKb.el.dataset.height=p.height; absKb.el.dataset.candfont=p.candFont; absKb.el.dataset.hand=p.hand; }
+  var b=document.getElementById("kbTools"); if(b) b.classList.toggle("on",!!absKb.panel);
+  if(absKb.panel) absKbPanelRender();
+  requestAnimationFrame(absKbSyncHeight);
+}
+function absKbFeedback(){
+  var p=absKbPrefs();
+  try{ var ms=[0,8,18,35][p.vibrate]||0; if(ms&&navigator.vibrate) navigator.vibrate(ms); }catch(e){}
+  if(p.sound){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      absKb.audio=absKb.audio||new AC(); var o=absKb.audio.createOscillator(), g=absKb.audio.createGain();
+      o.frequency.value=720; g.gain.value=.035; o.connect(g); g.connect(absKb.audio.destination); o.start(); o.stop(absKb.audio.currentTime+.045);
+    }catch(e){}
+  }
+}
+function absKbListGet(key){ try{ var a=JSON.parse(localStorage.getItem(key)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function absKbListSet(key,a){ try{ localStorage.setItem(key,JSON.stringify(a.slice(0,50))); }catch(e){} }
+function absKbHistoryRecord(v){
+  v=String(v||"").trim(); if(!v) return;
+  var a=absKbListGet("mq_kb_history").filter(function(x){ return x!==v; }); a.unshift(v); absKbListSet("mq_kb_history",a);
+}
+function absKbDraftSave(){
+  var t=absKb.input, ans=document.getElementById("absAnswer"); if(!t||!ans) return;
+  try{
+    if(!t.value){ localStorage.removeItem("mq_kb_draft"); return; }
+    localStorage.setItem("mq_kb_draft",JSON.stringify({answer:ans.dataset.answer||ans.textContent,value:t.value,caret:t.selectionStart,at:Date.now()}));
+  }catch(e){}
+}
+function absKbDraftRestore(){
+  var t=absKb.input, ans=document.getElementById("absAnswer"); if(!t||!ans||t.value) return;
+  try{
+    var d=JSON.parse(localStorage.getItem("mq_kb_draft")||"null");
+    if(d&&d.answer===(ans.dataset.answer||ans.textContent)&&d.value&&Date.now()-(d.at||0)<86400000){
+      t.value=d.value; try{ t.setSelectionRange(d.caret||d.value.length,d.caret||d.value.length); }catch(e){}
+    }
+  }catch(e){}
+}
+function absKbSpeak(text){
+  text=String(text||"").trim(); if(!text) return;
+  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang="ja-JP"; speechSynthesis.speak(u); }catch(e){}
+}
+function absKbVoiceToggle(){
+  if(absKb.voiceOn&&absKb.voice){ try{ absKb.voice.stop(); }catch(e){} return; }
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ absKb.panel="tools"; absKbPanelRender(); var h=document.querySelector(".kb-panel-head span"); if(h) h.textContent="音声入力はこの端末で使えません"; return; }
+  var rec=new SR(); absKb.voice=rec; rec.lang="ja-JP"; rec.interimResults=false; rec.continuous=false;
+  rec.onstart=function(){ absKb.voiceOn=true; absKbPanelRender(); };
+  rec.onresult=function(ev){ var txt=""; for(var i=ev.resultIndex;i<ev.results.length;i++) if(ev.results[i].isFinal) txt+=ev.results[i][0].transcript; if(txt){ absKbInsert(txt); absKbHistoryRecord(absKb.input?absKb.input.value:""); } };
+  rec.onerror=function(){ absKb.voiceOn=false; absKbPanelRender(); };
+  rec.onend=function(){ absKb.voiceOn=false; absKb.voice=null; absKbPanelRender(); };
+  try{ rec.start(); }catch(e){ absKb.voiceOn=false; }
+}
+function absKbPanelItems(kind){
+  if(kind==="emoji") return Array.from("😀😊😂🥰😎🤔😅😭👍👏🙏💪🔥⭐🎉❤️⚠️✅❌⭕🆘🔧🏭📦⏰📅💡📌");
+  if(kind==="symbol") return ["％","℃","°","・","／","：","？","！","、","。","ー","（","）","「","」","＋","−","＝","×","÷","＊","〜","→","←","↑","↓","＠","＃","＄","＆","＿","｜","＼","＾","｀","｛","｝","［","］","＜","＞"];
+  if(kind==="unit") return ["℃","％","mm","cm","m","MPa","kPa","kN","N","rpm","秒","分","時間","個","本","枚","kg","g","L","ml","°","倍","円"];
+  return [];
+}
+function absKbPanelRender(){
+  var el=document.getElementById("kbPanel"); if(!el) return;
+  var kind=absKb.panel;
+  el.classList.toggle("on",!!kind);
+  if(!kind){ el.innerHTML=""; return; }
+  var p=absKbPrefs(), title={tools:"道具・設定",emoji:"絵文字",clip:"クリップボード履歴",phrase:"よく使う文",history:"入力履歴",symbol:"記号一覧",unit:"数字と単位"}[kind]||"道具";
+  var html='<div class="kb-panel-head"><span>'+escHTML(title)+'</span><button type="button" data-panel="close">閉じる</button></div>';
+  function btn(action,label,val,cls){ return '<button type="button" class="'+(cls||"")+'" data-panel="'+action+'"'+(val!=null?' data-val="'+encodeURIComponent(val)+'"':"")+'>'+escHTML(label)+'</button>'; }
+  if(kind==="tools"){
+    html+='<div class="kb-panel-grid">'+
+      btn("voice",absKb.voiceOn?"🎤 停止":"🎤 音声入力")+btn("open-emoji","😀 絵文字")+btn("open-clip","📋 履歴コピー")+btn("cand-speak","🔊 候補読み上げ")+
+      btn("open-symbol","記号一覧")+btn("open-phrase","よく使う文")+btn("open-history","入力履歴検索")+btn("theme","色: "+p.theme)+
+      btn("align","片手: "+absKbAlignGet())+btn("pin","候補先頭固定: "+(p.pinFirst?"ON":"OFF"))+btn("undo","↩ 誤タップ取消")+btn("redo","↪ やり直し")+
+      btn("height","高さ: "+p.height)+btn("candfont","候補文字: "+p.candFont.toUpperCase())+btn("vibrate","振動: "+["OFF","弱","中","強"][p.vibrate])+btn("sound","音: "+(p.sound?"ON":"OFF"))+
+      btn("hand","配置: "+(p.hand==="left"?"左手":"右手"))+btn("open-unit","数字と単位")+btn("answer-speak","正解文読み上げ")+btn("draft","入力途中を保存")+
+      '</div><div class="kb-panel-empty">空白キーを左右フリックでカーソル移動／キー長押しで記号一覧</div>';
+  }else if(kind==="emoji"||kind==="symbol"||kind==="unit"){
+    html+='<div class="kb-panel-grid'+(kind==="emoji"?" emoji":"")+'">'+absKbPanelItems(kind).map(function(x){ return btn("insert",x,x); }).join("")+'</div>';
+  }else{
+    var key=kind==="clip"?"mq_kb_clip":(kind==="phrase"?"mq_kb_phrases":"mq_kb_history");
+    var list=absKbListGet(key);
+    if(kind==="history"&&absKb.historyQuery) list=list.filter(function(x){ return x.indexOf(absKb.historyQuery)>=0; });
+    html+='<div class="kb-panel-grid">';
+    if(kind==="clip") html+=btn("clip-copy","今の入力をコピー",null,"kb-panel-wide")+btn("clip-read","端末から読む",null,"kb-panel-wide");
+    if(kind==="phrase") html+=btn("phrase-add","今の入力を登録",null,"kb-panel-wide")+btn("phrase-new","文を入力して登録",null,"kb-panel-wide");
+    if(kind==="history") html+=btn("history-search","検索: "+(absKb.historyQuery||"すべて"),null,"kb-panel-wide")+btn("history-clear","検索を消す",null,"kb-panel-wide");
+    if(!list.length) html+='<div class="kb-panel-empty">まだありません</div>';
+    list.slice(0,30).forEach(function(x){ html+=btn("insert",x,x,"kb-panel-wide"); if(kind!=="history") html+=btn("delete", "削除",x,"kb-panel-del"); });
+    html+='</div>';
+  }
+  el.innerHTML=html;
+  requestAnimationFrame(absKbSyncHeight);
+}
+function absKbPanelOpen(kind){ absKb.panel=(absKb.panel===kind)?"":kind; absKbPanelRender(); absKbPrefsApply(); }
+function absKbPanelAction(action,val){
+  var p=absKbPrefs();
+  if(action==="close"){ absKb.panel=""; }
+  else if(action.indexOf("open-")===0){ absKb.panel=action.slice(5); }
+  else if(action==="insert"){ absKbInsert(val); }
+  else if(action==="voice"){ absKbVoiceToggle(); return; }
+  else if(action==="cand-speak"){ absKbSpeak(absKb.cands&&absKb.cands[0]?absKb.cands[0].label:""); }
+  else if(action==="answer-speak"){ var a=document.getElementById("absAnswer"); absKbSpeak(a?(a.dataset.answer||a.textContent):""); }
+  else if(action==="theme"){ var themes=["green","blue","pink","dark"]; p.theme=themes[(themes.indexOf(p.theme)+1)%themes.length]; }
+  else if(action==="align"){ absKbAlignCycle(); }
+  else if(action==="pin"){ p.pinFirst=!p.pinFirst; absKbRenderCands(); }
+  else if(action==="undo"){ absKbUndo(); }
+  else if(action==="redo"){ absKbRedo(); }
+  else if(action==="height"){ var hs=["low","normal","high"]; p.height=hs[(hs.indexOf(p.height)+1)%hs.length]; }
+  else if(action==="candfont"){ var fs=["s","m","l"]; p.candFont=fs[(fs.indexOf(p.candFont)+1)%fs.length]; }
+  else if(action==="vibrate"){ p.vibrate=(p.vibrate+1)%4; }
+  else if(action==="sound"){ p.sound=!p.sound; }
+  else if(action==="hand"){ p.hand=(p.hand==="left")?"right":"left"; }
+  else if(action==="draft"){ absKbDraftSave(); }
+  else if(action==="clip-copy"||action==="clip-read"){
+    var cur=absKb.input?absKb.input.value:"";
+    if(action==="clip-copy"&&cur){ var a=absKbListGet("mq_kb_clip").filter(function(x){return x!==cur;}); a.unshift(cur); absKbListSet("mq_kb_clip",a); try{ navigator.clipboard.writeText(cur); }catch(e){} }
+    if(action==="clip-read"&&navigator.clipboard&&navigator.clipboard.readText){ navigator.clipboard.readText().then(function(txt){ if(txt){ var a=absKbListGet("mq_kb_clip").filter(function(x){return x!==txt;}); a.unshift(txt); absKbListSet("mq_kb_clip",a); absKbPanelRender(); } }).catch(function(){}); }
+  }
+  else if(action==="phrase-add"||action==="phrase-new"){
+    var txt=action==="phrase-add"?(absKb.input?absKb.input.value:""):prompt("よく使う文を入力してください","");
+    if(txt){ var a=absKbListGet("mq_kb_phrases").filter(function(x){return x!==txt;}); a.unshift(txt); absKbListSet("mq_kb_phrases",a); }
+  }
+  else if(action==="history-search"){ absKb.historyQuery=prompt("入力履歴を検索","")||""; }
+  else if(action==="history-clear"){ absKb.historyQuery=""; }
+  else if(action==="delete"){
+    var key=absKb.panel==="clip"?"mq_kb_clip":"mq_kb_phrases";
+    absKbListSet(key,absKbListGet(key).filter(function(x){return x!==val;}));
+  }
+  absKbPrefsSave(); absKbPrefsApply(); absKbPanelRender();
+}
+function absKbRedo(){
+  var t=absKb.input; if(!t||!absKb.redo.length) return;
+  absKb.hist.push({v:t.value,s:t.selectionStart});
+  var h=absKb.redo.pop(); absKb.noHist=true; absKbSet(h.v,Math.min(h.s||h.v.length,h.v.length)); absKb.noHist=false;
+}
 function absKbBuild(){
   if(absKb.el) return;
   var d=document.createElement("div");
@@ -4744,7 +4911,9 @@ function absKbBuild(){
           '<button type="button" class="kb-chip" id="kbCycle" aria-pressed="true" aria-label="連打で文字を切り替える（オン／オフ）">連打</button>'+
           '<button type="button" class="kb-chip" id="kbSizeCycle" aria-label="キーボードの大きさを切り替える">大きさ M</button>'+
           '<button type="button" class="kb-chip" id="kbClear">クリア</button>'+
+          '<button type="button" class="kb-chip" id="kbTools">道具</button>'+
         '</div>'+
+        '<div class="kb-panel" id="kbPanel"></div>'+
         '<div class="kb-cands" id="kbCands"></div>'+
         '<div class="kb-keys" id="kbKeys"></div>'+
       '</div>'+
@@ -4765,6 +4934,7 @@ function absKbBuild(){
   document.addEventListener("touchcancel",absKbCancel,{passive:false,capture:true});
   d.addEventListener("click",function(e){ e.preventDefault(); },true);
   absKbAlignApply(absKbAlignGet());
+  absKbPrefsApply();
 }
 function absKbRender(){
   if(!absKb.el) return;
@@ -4867,6 +5037,7 @@ function absKbSnapshot(){
   try{
     absKb.hist.push({v:t.value,s:t.selectionStart});
     if(absKb.hist.length>50) absKb.hist.shift();
+    if(!absKb.noHist) absKb.redo=[];
   }catch(e){}
 }
 function absKbSet(nv,caret){
@@ -4877,6 +5048,7 @@ function absKbSet(nv,caret){
   t.value=nv;
   try{ t.setSelectionRange(caret,caret); }catch(e){}
   try{ t.dispatchEvent(new Event("input",{bubbles:true})); }catch(e){}
+  absKbDraftSave();
   absKbRenderCands();
   absKbKeepVisible();
   var nb=document.getElementById("absNext");
@@ -4920,6 +5092,7 @@ function absKbUndo(){
     if(t.value){ absKbSet("",0); }
     return;
   }
+  absKb.redo.push({v:t.value,s:t.selectionStart});
   var h=absKb.hist.pop();
   var v=(h&&h.v!=null)?h.v:"";
   var c=(h&&h.s!=null)?h.s:v.length;
@@ -5400,6 +5573,12 @@ out.push({label:word,start:caret,end:caret,kind:"frequent",reading:""});
 });
 }
 }
+/* 数字の直後は単位候補を出す */
+if(caret>0&&/[0-9０-９]$/.test(t.value.slice(0,caret))){
+["℃","％","mm","MPa","kN","rpm","秒","分","個","kg","°"].forEach(function(u){
+if(!out.some(function(c){return c.label===u;})) out.push({label:u,start:caret,end:caret,kind:"unit",reading:""});
+});
+}
 if(out.length>12){
 var plain=null;
 out.forEach(function(c){ if(c.kind==="plain") plain=c;});
@@ -5425,7 +5604,8 @@ if(plain&&out.indexOf(plain)<0) out[11]=plain;
       if(c.kind==="prev") cls+=" kb-prev";
       if(c.kind==="answer") cls+=" kb-answer";
 if(c.kind==="frequent") cls+=" kb-frequent";
-if(c.kind==="symbol") cls+=" kb-symbol";
+if(c.kind==="symbol"||c.kind==="unit") cls+=" kb-symbol";
+if(i===0&&absKbPrefs().pinFirst) cls+=" kb-pinned";
       html+='<button type="button" class="'+cls+'" data-candi="'+i+'">'+escHTML(c.label)+'</button>';
     });
   }else if(!(r&&r.run)){
@@ -5700,6 +5880,7 @@ function absKbPopCell(n,i){
 function absKbDragTo(x,y){
   var d=absKb.drag;
   if(!d) return;
+  if((Math.abs(x-d.x)>13||Math.abs(y-d.y)>13)&&absKb.longTimer){ clearTimeout(absKb.longTimer); absKb.longTimer=null; }
   var dx=x-d.x, dy=y-d.y, TH=13, idx=0;
   if(Math.abs(dx)>TH||Math.abs(dy)>TH){
     var dir=(Math.abs(dx)>=Math.abs(dy)) ? (dx>0?3:1) : (dy>0?4:2);
@@ -5724,8 +5905,18 @@ function absKbFinish(cancel){
   if(d.popTimer){ clearTimeout(d.popTimer); d.popTimer=null; }
   absKbPopHide();
   absKbPressed(d.key,false);
+  if(absKb.longTimer){ clearTimeout(absKb.longTimer); absKb.longTimer=null; }
   if(cancel) return;
   var idx=(d.idx==null)?0:d.idx;
+  if(d.key.getAttribute("data-act")==="space"){
+    absKb.last=null;
+    if(idx===1) absKbCaret(-1,false);
+    else if(idx===3) absKbCaret(1,false);
+    else if(idx===2) absKbCaret(-1,true);
+    else if(idx===4) absKbCaret(1,true);
+    else { absKbRomaFlush(); absKbInsert(" "); }
+    absKb.popIdx=0; return;
+  }
   if(idx<0||idx>=d.chars.length) idx=0;
   absKbRomaFlush();
   if(idx===0){
@@ -5776,6 +5967,7 @@ absKbCandMark();
 if(!scrolling&&c){
 absKbLearnRecord(c.reading,c.label);
 absKbReplace(c.start,c.end,c.label);
+absKbHistoryRecord(absKb.input?absKb.input.value:"");
 }
 absKb.last=null;
 return true;
@@ -5811,6 +6003,10 @@ function absKbDown(e){
   var el=absKb.el;
   if(!el) return;
   var t=e.target;
+  absKbFeedback();
+  var pa=t.closest?t.closest("[data-panel]"):null;
+  if(pa){ absKb.panelDown={action:pa.getAttribute("data-panel"),val:pa.dataset.val?decodeURIComponent(pa.dataset.val):null,x:e.clientX,y:e.clientY}; return; }
+  if(t.closest&&t.closest("#kbTools")){ e.preventDefault(); absKbPanelOpen("tools"); return; }
   /* 候補 */
   var cd=t.closest?t.closest("[data-candi]"):null;
   if(cd){
@@ -5843,6 +6039,7 @@ function absKbDown(e){
   var flick=key.getAttribute("data-flick")||"";
   if(act==="shift"){ absKbShiftPress(); return; }
    if(act==="back"){ absKb.last=null; absKbBack(); absKbRepeatStart("back"); return;}
+  if(act==="space"&&flick){ absKbStartDrag(key,e.clientX,e.clientY,flick,e.pointerId,0,flick); try{ key.setPointerCapture(e.pointerId); }catch(err){} return; }
   if(act==="space"){ absKbRomaFlush(); absKb.last=null; absKbInsert(" "); return; }
   if(act==="conv"){ absKbConv(); return; }
   if(act==="enter"){ absKbEnter(); return; }
@@ -5868,6 +6065,10 @@ return;
     absKb.romaji=""; absKb.last=null; absKbRender(); absKbRenderCands(); return;
   }
   if(flick && flick.length>1){
+    if(absKb.longTimer) clearTimeout(absKb.longTimer);
+    absKb.longTimer=setTimeout(function(){
+      if(absKb.drag&&absKb.drag.key===key&&!absKb.drag.idx){ absKb.drag.done=true; absKb.drag=null; absKbPopHide(); absKbPressed(key,false); absKb.panel="symbol"; absKbPanelRender(); absKbPrefsApply(); }
+    },650);
     var cycChars=key.getAttribute("data-cycle")||flick;
     var ci=absKbCycleIdx(cycChars);
     absKbStartDrag(key,e.clientX,e.clientY,flick,e.pointerId,(ci>=0)?(ci%flick.length):0,cycChars);
@@ -5900,7 +6101,9 @@ function absKbMove(e){
   absKbDragTo(e.clientX,e.clientY);
 }
 function absKbUp(e){
+if(absKb.longTimer){ clearTimeout(absKb.longTimer); absKb.longTimer=null; }
 absKbRepeatStop();
+if(absKb.panelDown){ var pd=absKb.panelDown; absKb.panelDown=null; if(!e||Math.hypot(e.clientX-pd.x,e.clientY-pd.y)<14) absKbPanelAction(pd.action,pd.val); return; }
 if(absKb.candDrag){ if(e&&e.cancelable) e.preventDefault(); if(e) absKbCandPick(e.clientX,e.clientY); absKbCandFinish(); return; }
   var d=absKb.drag;
   if(!d||d.done) return;
@@ -5910,6 +6113,7 @@ if(absKb.candDrag){ if(e&&e.cancelable) e.preventDefault(); if(e) absKbCandPick(
 }
 /* ブラウザがジェスチャを奪った（pointercancel）: すぐには何も入れず、touchend を待つ */
 function absKbCancel(e){
+if(absKb.longTimer){ clearTimeout(absKb.longTimer); absKb.longTimer=null; }
 absKbRepeatStop();
 var d=absKb.drag;
   if(!d||d.done) return;
@@ -5958,6 +6162,7 @@ function absKbEnter(){
   var t=absKb.input;
   if(!t) return;
   /* 決定では予測変換に勝手に変えない。打った文字のまま改行する */
+  absKbHistoryRecord(t.value);
   absKbRomaFlush();
   absKb.last=null;
   absKbInsert("\n");
@@ -5986,6 +6191,7 @@ function absKbOpen(){
   setTimeout(absKbKeepVisible,900);
 }
 function absKbClose(){
+if(absKb.voiceOn&&absKb.voice){ try{ absKb.voice.stop(); }catch(e){} }
 absKbRepeatStop();
 var was=absKb.on;
   absKb.on=false;
@@ -6032,7 +6238,7 @@ return /^[0-9]+(?:[.,][0-9]+)?$/.test(answer);
 function absKbReset(){
   absKb.romaji=""; absKb.last=null; absKb.cands=[];
   absKb.answerKey=""; absKb.answerModel=null;
-  absKb.drag=null; absKbPopHide(); absKb.hist=[];
+  absKb.drag=null; absKbPopHide(); absKb.hist=[]; absKb.redo=[]; absKb.panel=""; absKb.historyQuery="";
    /* 数字だけ／英語だけの正解は、それぞれ専用キーボードを最初から出す */
 if(absKbAnswerIsNumberOnly()){
 absKb.mode=absKbModeGet();
@@ -6059,11 +6265,13 @@ absKb.shiftAt=0;
 function absKbAttach(input){
   absKb.input=input||null;
   absKbBuild();
+  absKbDraftRestore();
+  absKbPrefsApply();
   absKbSizeApply(absKbSizeGet());
   if(!absKb.bound && input){
     absKb.bound=true;
     /* 物理キーボードや貼り付けでも状態がずれないように */
-    input.addEventListener("input",function(){ if(!absKb.el) return; absKbRenderCands(); });
+    input.addEventListener("input",function(){ absKbDraftSave(); if(!absKb.el) return; absKbRenderCands(); });
   }
 }
 
