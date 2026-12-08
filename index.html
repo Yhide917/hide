@@ -1801,7 +1801,7 @@ body.abs-kb-open .abs-kb{display:flex;flex-direction:row;align-items:flex-end}
 .kb-tabs{display:flex;gap:6px;flex:0 0 auto;min-width:0;overflow:visible;scrollbar-width:none}
 .kb-tabs::-webkit-scrollbar{display:none}
 /* 12キー / ローマ字 は大きく・押しやすく（v1.5） */
-.kb-tabs .kb-chip{min-height:38px;padding:8px 13px;font-size:14px;font-weight:900;gap:4px}
+.kb-tabs .kb-chip{min-height:38px;padding:8px 10px;font-size:13.5px;font-weight:900;gap:4px}
 .kb-tabs .kb-chip.on{box-shadow:0 0 0 2px rgba(22,163,74,.25) inset}
 .kb-chip{flex:0 0 auto;min-height:32px;padding:5px 9px;border:1.5px solid var(--line);border-radius:999px;background:var(--secbg);color:var(--ink);font-size:12px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-family:inherit;white-space:nowrap}
 .kb-chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -1849,6 +1849,8 @@ html.dark .kb-cand.kb-cycle{background:#3b2a06;color:#fde68a;border-color:#f59e0
 .kb-key.kb-fn{background:var(--secbg)}
 .kb-key.kb-fn .kb-lbl{color:var(--ink);opacity:.72;font-weight:900}
 .kb-key.kb-conv{background:#0e9f6e;border-color:#0b7a4b;color:#fff}
+.kb-key.kb-shift-on{background:var(--brand);border-color:var(--brand);color:#fff}
+.kb-key.kb-shift-on .kb-lbl{color:#fff;opacity:.95}
 .kb-key.kb-conv .kb-lbl{color:#eafff5;opacity:.95}
 .kb-key.kb-delk{background:var(--secbg)}
 /* フリック方向の小さなガイド（v1.5） */
@@ -4319,7 +4321,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
    ===================================================================== */
 var absKb = {
   on:false, el:null, keysEl:null, candsEl:null, input:null,
-  mode:"hybrid", page:"kana", shift:false,
+  mode:"hybrid", page:"kana", shift:false, caps:false, shiftAt:0,
   romaji:"", dict:null, dictMeta:null, last:null, cands:[],
   pop:null, popIdx:0, drag:null, bound:false,
   hist:[], symBack:"kana", noHist:false,
@@ -4406,9 +4408,22 @@ function absKbModeGet(){
 }
 function absKbModeSet(m){
   if(m==="flick"||m==="ketai") m="hybrid";      /* 旧名も受け付ける */
-  if(m!=="hybrid"&&m!=="romaji") return;
+  if(m!=="hybrid"&&m!=="romaji"&&m!=="english") return;
   absKb.mode=m;
-  try{ localStorage.setItem("mq_kb_mode",m); }catch(e){}
+  if(m==="english"){
+    /* 英語はローマ字変換とは別。日本語側の前回モードは上書きしない */
+    absKb.page="english";
+    absKb.shift=true;
+    absKb.caps=true;
+    absKb.shiftAt=0;
+  }else{
+    absKb.page="kana";
+    absKb.shift=false;
+    absKb.caps=false;
+    absKb.shiftAt=0;
+    try{ localStorage.setItem("mq_kb_mode",m); }catch(e){}
+  }
+  absKb.symBack=absKb.page;
   absKb.romaji=""; absKb.last=null;
   absKbRender(); absKbRenderCands(); absKbKeepVisible();
 }
@@ -4509,6 +4524,13 @@ var ABS_KB_ROMA=[
   "asdfghjkl".split("").map(function(c){ return {t:c}; }),
   [{t:"⇧",l:"大文字",a:"shift",w:"1.3"}].concat("zxcvbnm".split("").map(function(c){ return {t:c}; })).concat([{t:"⌫",l:"けす",a:"back",w:"1.3",k:"del"}]),
   [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"ん",a:"ch",c:"ん"},{t:"ー",a:"ch",c:"ー"},{t:"、",a:"ch",c:"、"},{t:"123",l:"記号",a:"sym",k:"fn"},{t:"空白",a:"space",w:"1.6",k:"fn"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
+];
+/* 英語QWERTY: 大文字を基本にし、⇧で小文字へ切替。ローマ字変換はしない */
+var ABS_KB_ENGLISH=[
+  "QWERTYUIOP".split("").map(function(c){ return {t:c}; }),
+  "ASDFGHJKL".split("").map(function(c){ return {t:c}; }),
+  [{t:"⇧",l:"小文字",a:"shift",w:"1.3"}].concat("ZXCVBNM".split("").map(function(c){ return {t:c}; })).concat([{t:"⌫",l:"けす",a:"back",w:"1.3",k:"del"}]),
+  [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"・",a:"ch",c:"・"},{t:"/",a:"ch",c:"/"},{t:"123",l:"記号",a:"sym",k:"fn"},{t:"空白",a:"space",w:"1.6",k:"fn"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
 ];
 /* 記号・数字パネル: 数字は5列×2行にして1キーを大きく（押し間違い防止） */
 var ABS_KB_SYM=[
@@ -4637,6 +4659,7 @@ function absKbBuild(){
           '<div class="kb-tabs" id="kbTypes">'+
             '<button type="button" class="kb-chip" data-kbm="hybrid" aria-label="12キー（フリックと連打）">12キー</button>'+
             '<button type="button" class="kb-chip" data-kbm="romaji" aria-label="ローマ字入力">ローマ字</button>'+
+            '<button type="button" class="kb-chip" data-kbm="english" aria-label="英語入力">英語</button>'+
           '</div>'+
           '<div class="kb-spacer"></div>'+
           '<button type="button" class="kb-chip kb-al" id="kbAlign" aria-label="片手モード：全幅" aria-pressed="false">片手</button>'+
@@ -4699,9 +4722,10 @@ function absKbRender(){
   if(cv) cv.style.display=(absKb.page==="kana")?"":"none";
   /* キー配列 */
   var isRoma=(absKb.page==="kana"&&absKb.mode==="romaji");
-  var rows = (absKb.page==="sym")?ABS_KB_SYM:(absKb.page==="eigo"?ABS_KB_EIGO:(isRoma?ABS_KB_ROMA:ABS_KB_KANA));
+  var isEnglish=(absKb.page==="english");
+  var rows = (absKb.page==="sym")?ABS_KB_SYM:(isEnglish?ABS_KB_ENGLISH:(absKb.page==="eigo"?ABS_KB_EIGO:(isRoma?ABS_KB_ROMA:ABS_KB_KANA)));
   var cols = rows.cols || null;
-  if(absKb.keysEl) absKb.keysEl.className = "kb-keys"+(absKb.page==="sym"?" kb-sym":(isRoma?" kb-roma":""));
+  if(absKb.keysEl) absKb.keysEl.className = "kb-keys"+(absKb.page==="sym"?" kb-sym":((isRoma||isEnglish)?" kb-roma":""));
   var html="";
   rows.forEach(function(row){
     html+='<div class="kb-krow">';
@@ -4711,11 +4735,19 @@ function absKbRender(){
       if(k.k==="del") cls+=" kb-delk";
       if(k.k==="small") cls+=" kb-small";
       if(k.a==="conv"||k.k==="conv") cls+=" kb-conv";
+      if(k.a==="shift"&&(absKb.shift||absKb.caps)) cls+=" kb-shift-on";
       var label=k.t;
       if(/^[a-z]$/.test(label)&&absKb.shift) label=label.toUpperCase();
+      if(isEnglish&&/^[A-Z]$/.test(label)&&!absKb.shift) label=label.toLowerCase();
+      var subLabel=k.l;
+      if(k.a==="shift"){
+        subLabel=(absKb.page==="english"&&absKb.caps)?"固定中":(absKb.shift?"小文字":"大文字");
+        if(absKb.page==="english"&&absKb.caps) label="⇪";
+      }
+      if(absKb.page==="sym"&&k.a==="kana"&&absKb.symBack==="english"){ label="ABC"; subLabel="英語"; }
       var inner="";
-      if(k.l){
-        inner='<span class="kb-ico">'+escHTML(label)+'</span><span class="kb-lbl">'+escHTML(k.l)+'</span>';
+      if(subLabel){
+        inner='<span class="kb-ico">'+escHTML(label)+'</span><span class="kb-lbl">'+escHTML(subLabel)+'</span>';
       }else{
         inner='<span class="kb-ctr">'+escHTML(label)+'</span>';
         if(k.t.length>1&&k.a!=="space"&&k.k!=="small") cls+=" kb-small";
@@ -5222,7 +5254,7 @@ function absKbRenderCands(){
       html+='<button type="button" class="'+cls+'" data-candi="'+i+'">'+escHTML(c.label)+'</button>';
     });
   }else if(!(r&&r.run)){
-    html+='<span class="kb-cand kb-none">'+(absKb.page==="kana"?(absKb.mode==="romaji"?"ローマ字で入力 → 変換候補がここに出ます":(absKbCycleGet()?"タップで連打／スライドでフリック":"タップで入力／スライドでフリック（連打OFF）")):"英数字・記号をそのまま入力できます")+'</span>';
+    html+='<span class="kb-cand kb-none">'+(absKb.page==="english"?"英語をそのまま入力できます":(absKb.page==="kana"?(absKb.mode==="romaji"?"ローマ字で入力 → 変換候補がここに出ます":(absKbCycleGet()?"タップで連打／スライドでフリック":"タップで入力／スライドでフリック（連打OFF）")):"英数字・記号をそのまま入力できます"))+'</span>';
     if(absKb.romaji) html+='<span class="kb-cand kb-run">▽'+escHTML(absKb.romaji)+'</span>';
   }
   el.innerHTML=html;
@@ -5554,6 +5586,33 @@ function absKbCandFinish(){
   absKb.last=null;
   return true;
 }
+function absKbShiftPress(){
+  if(absKb.page!=="english"){
+    absKb.shift=!absKb.shift;
+    absKb.caps=false;
+    absKb.shiftAt=0;
+    absKbRender();
+    return;
+  }
+  var now=Date.now();
+  if(absKb.caps){
+    absKb.caps=false;
+    absKb.shift=false;
+    absKb.shiftAt=0;
+  }else if(absKb.shift&&now-(absKb.shiftAt||0)<=450){
+    /* 大文字キーを2回押すと大文字固定 */
+    absKb.caps=true;
+    absKb.shift=true;
+    absKb.shiftAt=0;
+  }else if(absKb.shift){
+    absKb.shift=false;
+    absKb.shiftAt=0;
+  }else{
+    absKb.shift=true;
+    absKb.shiftAt=now;
+  }
+  absKbRender();
+}
 function absKbDown(e){
   var el=absKb.el;
   if(!el) return;
@@ -5575,7 +5634,7 @@ function absKbDown(e){
   if(al){ e.preventDefault(); absKbAlignSet(al.getAttribute("data-al")); return; }
   if(t.closest&&t.closest("#kbBack")){ e.preventDefault(); absKb.last=null; absKbBack(); return; }
   if(t.closest&&t.closest("#kbSpace")){ e.preventDefault(); absKbRomaFlush(); absKb.last=null; absKbInsert(" "); return; }
-  if(t.closest&&t.closest("#kbShift")){ e.preventDefault(); absKb.shift=!absKb.shift; absKbRender(); return; }
+  if(t.closest&&t.closest("#kbShift")){ e.preventDefault(); absKbShiftPress(); return; }
   if(t.closest&&t.closest("#kbConv")){ e.preventDefault(); absKbConv(); return; }
   var m=t.closest?t.closest("[data-kbm]"):null;
   if(m){ e.preventDefault(); absKbModeSet(m.getAttribute("data-kbm")); return; }
@@ -5588,7 +5647,7 @@ function absKbDown(e){
   var act=key.getAttribute("data-act")||"char";
   var ch=key.getAttribute("data-ch")||"";
   var flick=key.getAttribute("data-flick")||"";
-  if(act==="shift"){ absKb.shift=!absKb.shift; absKbRender(); return; }
+  if(act==="shift"){ absKbShiftPress(); return; }
   if(act==="back"){ absKb.last=null; absKbBack(); return; }
   if(act==="space"){ absKbRomaFlush(); absKb.last=null; absKbInsert(" "); return; }
   if(act==="conv"){ absKbConv(); return; }
@@ -5598,9 +5657,14 @@ function absKbDown(e){
   if(act==="right"){ if(absKbCommitToggle()) return; absKb.last=null; absKbCaret(1); return; }
   if(act==="daku"){ absKb.last=null; absKbVariantCycle(); return; }
   if(act==="small"){ absKb.last=null; absKbVariantCycle(); return; }
-  if(act==="sym"){ absKb.symBack=(absKb.page==="sym")?"kana":absKb.page; absKb.page="sym"; absKb.romaji=""; absKb.last=null; absKb.shift=false; absKbRender(); absKbRenderCands(); return; }
-  if(act==="eigo"){ absKb.page="eigo"; absKb.romaji=""; absKb.last=null; absKb.shift=false; absKbRender(); absKbRenderCands(); return; }
-  if(act==="kana"){ absKb.page=(absKb.page==="sym"&&(absKb.symBack==="eigo"||absKb.symBack==="kana"))?absKb.symBack:"kana"; absKb.romaji=""; absKb.last=null; absKb.shift=false; absKbRender(); absKbRenderCands(); return; }
+  if(act==="sym"){ absKb.symBack=(absKb.page==="sym")?"kana":absKb.page; absKb.page="sym"; absKb.romaji=""; absKb.last=null; absKbRender(); absKbRenderCands(); return; }
+  if(act==="eigo"){ absKb.page="eigo"; absKb.romaji=""; absKb.last=null; absKb.shift=false; absKb.caps=false; absKb.shiftAt=0; absKbRender(); absKbRenderCands(); return; }
+  if(act==="kana"){
+    absKb.page=(absKb.page==="sym"&&(absKb.symBack==="eigo"||absKb.symBack==="kana"||absKb.symBack==="english"))?absKb.symBack:"kana";
+    if(absKb.page==="english"){ absKb.mode="english"; }
+    else if(absKb.mode==="english"){ absKb.mode=absKbModeGet(); absKb.shift=false; absKb.caps=false; absKb.shiftAt=0; }
+    absKb.romaji=""; absKb.last=null; absKbRender(); absKbRenderCands(); return;
+  }
   if(flick && flick.length>1){
     var cycChars=key.getAttribute("data-cycle")||flick;
     var ci=absKbCycleIdx(cycChars);
@@ -5616,8 +5680,14 @@ function absKbDown(e){
   }
   var out=ch;
   if(/^[a-z]$/.test(ch) && absKb.shift) out=ch.toUpperCase();
+  if(absKb.page==="english" && /^[A-Z]$/.test(ch) && !absKb.shift) out=ch.toLowerCase();
   absKbRomaFlush();
   absKbInsert(out);
+  if(absKb.page==="english"&&/^[A-Z]$/.test(ch)&&absKb.shift&&!absKb.caps){
+    absKb.shift=false;
+    absKb.shiftAt=0;
+    absKbRender();
+  }
 }
 function absKbMove(e){
   if(absKb.candDrag){ if(e.cancelable) e.preventDefault(); absKbCandPick(e.clientX,e.clientY); return; }
@@ -5744,15 +5814,26 @@ function absKbAnswerIsEnglishOnly(){
   var ansEl=document.getElementById("absAnswer");
   if(!ansEl) return false;
   var answer=String(ansEl.dataset.answer||ansEl.textContent||"").normalize("NFKC").trim();
-  return /^[A-Za-z]+(?:[ \/\-.,()&+]*[A-Za-z]+)*$/.test(answer);
+  return /[A-Za-z]/.test(answer) && /^[A-Za-z0-9]+(?:[ \/\-.,()&+・·]*[A-Za-z0-9]+)*$/.test(answer);
 }
 function absKbReset(){
-  absKb.romaji=""; absKb.last=null; absKb.cands=[]; absKb.shift=false;
+  absKb.romaji=""; absKb.last=null; absKb.cands=[];
   absKb.answerKey=""; absKb.answerModel=null;
   absKb.drag=null; absKbPopHide(); absKb.hist=[];
-  absKb.mode=absKbModeGet();
-  /* 正解が英語だけのときは、最初から英数キーボードを出す */
-  absKb.page=absKbAnswerIsEnglishOnly()?"eigo":"kana";
+  /* 正解が英語だけのときは、最初から英語キーボードを出す */
+  if(absKbAnswerIsEnglishOnly()){
+    absKb.mode="english";
+    absKb.page="english";
+    absKb.shift=true;
+    absKb.caps=true;
+    absKb.shiftAt=0;
+  }else{
+    absKb.mode=absKbModeGet();
+    absKb.page="kana";
+    absKb.shift=false;
+    absKb.caps=false;
+    absKb.shiftAt=0;
+  }
   absKb.symBack=absKb.page;
   if(absKb.el){ absKbRender(); }
 }
