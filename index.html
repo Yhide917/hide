@@ -3245,6 +3245,36 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return plainNoRuby(q && q.c ? q.c[q.a] : "")
       .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&");
   }
+  function absEnglishTokenReading(token, forceLetters){
+    const words={
+      "in":"いん","out":"あうと","inout":"いんあうと","on":"おん","off":"おふ","onoff":"おんおふ",
+      "ok":"おけ","ng":"えぬじ","up":"あつぷ","down":"だうん","open":"おぷん","close":"くろず",
+      "start":"すたと","stop":"すとつぷ","auto":"おと","manual":"まにゆある","gate":"げと",
+      "runner":"らんな","sprue":"すぷる","nozzle":"のずる","heater":"ひた","sensor":"せんさ",
+      "alarm":"あらむ","error":"えら","check":"ちえつく","point":"ぽいんと","hot":"ほつと",
+      "cold":"こるど","high":"はい","low":"ろ","full":"ふる","empty":"えんぷてい","left":"れふと",
+      "right":"らいと","front":"ふろんと","back":"ばつく","top":"とつぷ","bottom":"ぼとむ",
+      "side":"さいど","center":"せんた","centre":"せんた","line":"らいん","mode":"もど",
+      "type":"たいぷ","level":"れべる","speed":"すぴど","pressure":"ぷれつしや",
+      "temperature":"てんぱらちや","time":"たいむ","water":"うおた","oil":"おいる","air":"えあ",
+      "gas":"がす","metal":"めたる","mold":"もるど","mould":"もるど","plastic":"ぷらすちつく",
+      "resin":"れじん","product":"ぷろだくと","quality":"くおりてい","safety":"せふてい",
+      "lock":"ろつく","unlock":"あんろつく","clamp":"くらんぷ","ejector":"えじえくた",
+      "core":"こあ","cavity":"きやびてい","vent":"べんと","filter":"ふいるた","pump":"ぽんぷ",
+      "motor":"もた","switch":"すいつち","button":"ぼたん","reset":"りせつと","set":"せつと",
+      "setting":"せつていんぐ","control":"こんとろる","display":"でいすぷれい","number":"なんば",
+      "lot":"ろつと","shot":"しよつと","cycle":"さいくる","cool":"くる","heat":"ひと","dry":"どらい",
+      "wet":"うえつと","clean":"くりん","dirty":"だてい","bad":"ばつど","good":"ぐつど","new":"にゆ",
+      "old":"おるど","first":"ふあすと","last":"らすと","next":"ねくすと",
+      "mpa":"えむぴえ","kn":"きろにゆとん","kw":"きろわつと","kg":"きろぐらむ","mm":"みり",
+      "cm":"せんち","rpm":"あるぴえむ","hz":"へるつ","m":"めとる","n":"にゆとん","t":"とん"
+    };
+    const letters={"a":"え","b":"び","c":"し","d":"でい","e":"い","f":"えふ","g":"じ","h":"えいち","i":"あい","j":"じえ","k":"け","l":"える","m":"えむ","n":"えぬ","o":"お","p":"ぴ","q":"きゆ","r":"ある","s":"えす","t":"てい","u":"ゆ","v":"ぶい","w":"だぶりゆ","x":"えつくす","y":"わい","z":"ぜつと"};
+    return String(token||"").toLowerCase().split(/[/-]/).map(function(part){
+      if(!forceLetters && words[part]) return words[part];
+      return Array.from(part).map(function(ch){ return letters[ch] || ch; }).join("");
+    }).join("");
+  }
   function absNormalize(v){
     let s=String(v==null?"":v).normalize("NFKC").toLowerCase();
     /* カタカナ／ひらがな、長音、小さいかな、づ・ぢなどの表記ゆれをそろえる */
@@ -3252,6 +3282,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const small={"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","っ":"つ","ゃ":"や","ゅ":"ゆ","ょ":"よ","ゎ":"わ","ゕ":"か","ゖ":"け"};
     s=s.replace(/[ぁぃぅぇぉっゃゅょゎゕゖ]/g,function(c){ return small[c] || c; });
     s=s.replace(/ー/g,"").replace(/づ/g,"ず").replace(/ぢ/g,"じ");
+    /* 英語・略語はカタカナ読みでも通るよう、読みへそろえる（例: IN/OUT→インアウト） */
+    s=s.replace(/[a-z]+(?:[/-][a-z]+)*/g,function(token){ return absEnglishTokenReading(token,false); });
+    const unitReadings=[
+      ["にゆとんまいみりめとる","にゆとんぱみり"],["にゆとんぱみりめとる","にゆとんぱみり"],
+      ["にゆとんまいみり","にゆとんぱみり"],["めがぱすかる","えむぴえ"],["けえぬ","きろにゆとん"],
+      ["けだぶりゆ","きろわつと"],["けじ","きろぐらむ"],["みりめとる","みり"],["せんちめとる","せんち"]
+    ];
+    unitReadings.forEach(function(pair){ s=s.split(pair[0]).join(pair[1]); });
     s=s.replace(/[^\p{L}\p{N}]/gu,"");
     /* 送りがなの有無で意味が変わらない代表的な表記をそろえる */
     const okurigana=[
@@ -3345,12 +3383,28 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(alts.length) atoms.push({alts:alts, optional:depth>0, raw:base});
       }else if(m[0].charAt(0)!=="<"){
         const text=absDecodeEntities(m[0]).normalize("NFKC");
-        Array.from(text).forEach(function(ch){
-          if(ch==="("){ depth++; return; }
-          if(ch===")"){ depth=Math.max(0,depth-1); return; }
+        const chars=Array.from(text);
+        for(let idx=0; idx<chars.length; idx++){
+          const ch=chars[idx];
+          if(ch==="("){ depth++; continue; }
+          if(ch===")"){ depth=Math.max(0,depth-1); continue; }
+          if(/[A-Za-z]/.test(ch)){
+            let seq=ch;
+            while(idx+1<chars.length && /[A-Za-z]/.test(chars[idx+1])) seq+=chars[++idx];
+            while((chars[idx+1]==="/" || chars[idx+1]==="-") && /[A-Za-z]/.test(chars[idx+2]||"")){
+              seq+=chars[++idx];
+              while(idx+1<chars.length && /[A-Za-z]/.test(chars[idx+1])) seq+=chars[++idx];
+            }
+            const alts=[];
+            [absNormalize(seq), absEnglishTokenReading(seq,true)].forEach(function(alt){
+              if(alt && alts.indexOf(alt)<0) alts.push(alt);
+            });
+            if(alts.length) atoms.push({alts:alts, optional:depth>0, raw:seq});
+            continue;
+          }
           const n=absNormalize(ch);
           if(n) atoms.push({alts:[n], optional:depth>0, raw:ch});
-        });
+        }
       }
     }
     /* 取り出し／取出しのように、漢字の間にある送りがなは省略してもよい。
@@ -3390,7 +3444,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<span class="abs-label">問題</span>' +
       '<p class="abs-question">' + questionHTML(q) + '</p>' +
-      '<p class="abs-guide">正解と同じ文章を入力してください。読みがな、カタカナ／ひらがな、送りがななどの表記ゆれでも大丈夫です。記号・空白・句読点・括弧は無視します。（）の中は省略しても大丈夫です。</p>' +
+      '<p class="abs-guide">正解と同じ文章を入力してください。読みがな、カタカナ／ひらがな、送りがな、英語のカタカナ読みなどの表記ゆれでも大丈夫です。記号・空白・句読点・括弧は無視します。（）の中は省略しても大丈夫です。</p>' +
       '<span class="abs-label abs-answer-label">正解</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '" data-answer-html="' + escHTML(q && q.c ? q.c[q.a] : "") + '">' + nl2br(q && q.c ? q.c[q.a] : "") + '</p>' +
       '<label class="abs-label" for="absInput">入力欄</label>' +
