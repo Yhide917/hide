@@ -1974,6 +1974,18 @@ body.abs-kb-l .kb-keys{gap:5px}
 body.abs-kb-l .kb-krow{gap:4px}
 body.abs-kb-l .kb-pop{width:178px;grid-template-rows:repeat(3,54px)}
 body.abs-kb-l .kb-pop i{font-size:24px}
+/* 絶対覚える画面: キーボードを閉じている間はページ全体を上下スライドできるようにする。
+   以前は #absBox があるだけで body が固定され、正解・入力欄・たとえ説明・仕組みへ移動できなかった。 */
+body:has(#absBox){overflow-y:auto!important;overscroll-behavior:auto!important;touch-action:pan-y}
+body.abs-kb-open:has(#absBox){overflow:hidden!important;overscroll-behavior:none!important}
+.abs-box,.abs-answer,.abs-input{touch-action:pan-y}
+.abs-answer,.abs-input{overscroll-behavior:auto}
+body.abs-kb-open .abs-box{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+body.abs-kb-open .abs-answer,body.abs-kb-open .abs-input{overscroll-behavior:auto}
+/* 下部固定の「次の問題へ」で本文末尾が隠れたままにならないよう、スクロール余白を確保する */
+html{scroll-padding-bottom:132px}
+body.has-nextbar:has(#absBox) .wrap{padding-bottom:176px}
+body.has-nextbar:has(#absBox) .exp-end-pad{height:28px!important}
 
 </style>
 </head>
