@@ -1936,7 +1936,7 @@ html.dark .v17boost{color:#fdba74;background:rgba(124,45,18,.35);border-color:#e
   </div>
 
   <section class="hero" id="hero"></section>
-  <section class="skillmap" id="skillMap" aria-label="技能マップ"></section>
+  <section class="skillmap" id="skillMap" aria-label="技能マップ" hidden></section>
   <div class="quickbar" id="quickBar">
     <button type="button" id="quickTerm">📚 用語</button>
     <button type="button" id="quickHelp">🆘 不良ヘルプ！</button>
@@ -2543,13 +2543,32 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     });
     saveSkill(); renderSkillMap();
   }
-  function renderSkillMap(){
-    const el = document.getElementById("skillMap"); if(!el) return;
-    el.innerHTML = '<h3>🗺️ 技能マップ</h3>' + SKILL_FIELDS.map(function(f){
+  function skillMapRowsHTML(){
+    return SKILL_FIELDS.map(function(f){
       const r = SKILL[f] || {a:0, c:0}, rate = r.a ? Math.round(r.c / r.a * 100) : 0;
       const label = !r.a ? "これから" : (r.a >= 5 && rate >= 80 ? "得意" : "練習中");
       return '<div class="skillrow"><span>' + f + '</span><span class="skillbar"><i style="width:' + rate + '%"></i></span><span>' + label + (r.a ? ' ' + rate + '%（' + r.c + '/' + r.a + '）' : '') + '</span></div>';
     }).join("");
+  }
+  function renderSkillMap(){
+    const el = document.getElementById("skillMap"); if(!el) return;
+    el.innerHTML = '<h3>🗺️ 技能マップ</h3>' + skillMapRowsHTML();
+  }
+  /* 技能マップは最初は閉じておき、5問後の結果画面のボタンで開く */
+  function skillMapToggleHTML(idPrefix){
+    return '<button class="btn ghost" id="' + idPrefix + 'SkillOpen" type="button" aria-expanded="false" aria-controls="' + idPrefix + 'SkillPanel">🗺️ 技能マップを見る</button>' +
+      '<section class="skillmap" id="' + idPrefix + 'SkillPanel" aria-label="技能マップ" hidden style="text-align:left;margin-top:10px"><h3>🗺️ 技能マップ</h3>' + skillMapRowsHTML() + '</section>';
+  }
+  function bindSkillMapToggle(idPrefix){
+    const btn = document.getElementById(idPrefix + "SkillOpen");
+    const panel = document.getElementById(idPrefix + "SkillPanel");
+    if(!btn || !panel) return;
+    btn.onclick = function(){
+      const open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "🗺️ 技能マップを閉じる" : "🗺️ 技能マップを見る";
+    };
   }
   let examMode = "all";
   function examRate(o){ return o && o.a ? Math.round(o.c / o.a * 100) : 0; }
@@ -3638,9 +3657,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ((tState.overcame) ? '<p class="res-sub" style="font-weight:900">🎉 苦手克服 ' + tState.overcame + '問</p>' : '') +
       (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? S.today.score + ' / ' + n : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
       ((tState.wrong && tState.wrong.length) ? '<div class="mock-wrong" style="text-align:left"><h4>間違えた問題（' + tState.wrong.length + '問）</h4>' + tState.wrong.map(function(id){ const q=byId[id]; return q ? '<div class="mw"><div class="qq">' + escHTML(plainNoRuby(q.q).replace(/\n/g," ").slice(0,90)) + '</div><button type="button" class="today-wrong-review" data-qid="' + escHTML(q.id) + '" data-picked="' + escHTML(tState.wrongPicked && tState.wrongPicked[q.id] != null ? tState.wrongPicked[q.id] : "") + '">📖 解説を見る</button></div>' : ''; }).join("") + '</div>' : '') +
+      skillMapToggleHTML("today") +
       (gachaOn ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
       '<button class="btn ghost" id="again">もう一度見る</button></div>';
+    bindSkillMapToggle("today");
     const gfr = document.getElementById("gachaFromResult");
     if(gfr) gfr.onclick = openGacha;
     document.getElementById("go-stage").onclick = openStageList;
@@ -5935,12 +5956,13 @@ st="near";
       '<div class="rulebox" style="margin:10px 0 8px">' +
         '<div class="rt-row"><span class="rt-e">' + (lvClear(sb) ? "✅" : "📘") + '</span><span>クリア条件：5問全問正解、または敵撃破 → ' + (lvClear(sb) ? "<b>達成！</b>" : "まだ未達") + '</span></div>' +
       '</div>' +
-      comboRewardHTML() + stageReviewHTML() +
+      comboRewardHTML() + skillMapToggleHTML("stage") + stageReviewHTML() +
       nextBtn +
       (gachaOn && killed ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="again-stage">' + (!battleOn ? "もう一度挑戦する" : (killed ? "もう一度たたかう" : "リベンジする")) + '</button>' +
       '<button class="btn ghost" id="to-list">← 段階一覧へ戻る</button>' +
       '</div>';
+    bindSkillMapToggle("stage");
     const gfr2 = document.getElementById("gachaFromResult");
     if(gfr2) gfr2.onclick = openGacha;
     const nx = document.getElementById("next-stage");
