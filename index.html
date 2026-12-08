@@ -3779,7 +3779,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      ホーム画面追加ボーナス(mq_pwa_bonus)も、消すと「＋5枚」が再付与されてチケットが0枚に戻らないので残す。 */
-  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_mode_intro_v1","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_mode_intro_v1","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
@@ -7650,6 +7650,38 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(starterJustGranted && battleOn){
     setTimeout(function(){ toast("🎒 体験用アイテムを4個プレゼント！ステージ中に敵へ投げてみて"); }, 1400);
   }
+  /* ---------- ログインボーナス（1日1回・連続日数で少し増える） ---------- */
+  const LOGIN_BONUS_KEY = "mq_login_bonus_v1";
+  const LOGIN_BONUS_REWARDS = [1, 1, 2, 2, 3, 3, 5];
+  function loginBonusDateKey(date){
+    return date.getFullYear() + "-" + (date.getMonth() + 1) + "-" + date.getDate();
+  }
+  function claimLoginBonus(){
+    const now = new Date();
+    const today = loginBonusDateKey(now);
+    let prev = null;
+    try { prev = JSON.parse(localStorage.getItem(LOGIN_BONUS_KEY) || "null"); } catch(e){}
+    if(prev && prev.date === today) return;
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const streak = prev && prev.date === loginBonusDateKey(yesterday)
+      ? Math.max(1, Math.floor(+prev.streak || 0) + 1)
+      : 1;
+    const reward = LOGIN_BONUS_REWARDS[(streak - 1) % LOGIN_BONUS_REWARDS.length];
+    try {
+      localStorage.setItem(LOGIN_BONUS_KEY, JSON.stringify({date:today, streak:streak, reward:reward}));
+    } catch(e){ return; }
+    G.tickets = (+G.tickets || 0) + reward;
+    saveG(); renderGachaUI();
+    const streakText = streak > 1 ? "（" + streak + "日連続）" : "";
+    const simpleText = battleOn ? "" : "（裏にたまるよ）";
+    setTimeout(function(){
+      toast("🎁 ログインボーナス！チケット＋" + reward + "枚" + streakText + simpleText, {ms:2600});
+    }, 1800);
+  }
+  claimLoginBonus();
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") claimLoginBonus();
+  });
   function tabTap(key, label, action){
     return function(){ confirmQuizLeave(key, label).then(function(ok){ if(ok) action(); }); };
   }
