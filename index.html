@@ -792,14 +792,15 @@ body:not(.nofuri) .qp-sec p{line-height:1.95}
 
 /* ===== v21: 🎒 アイテムボタン＆一覧モーダル ===== */
 .itembar{display:block;margin:0 0 8px;overflow:visible}
-.itemOpen{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;min-height:48px;font-size:14px;font-weight:900;cursor:pointer}
-.itemOpen .ie{font-size:20px;line-height:1}
-.itemOpen b{color:var(--brand);font-size:14px}
+.itemOpen{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--goldbg),var(--card));color:var(--ink);border-radius:16px;min-height:64px;padding:10px 16px;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px -14px var(--gold)}
+.itemOpen .ie{font-size:28px;line-height:1}
+.itemOpen .in{line-height:1.25}
+.itemOpen b{color:var(--gold);background:var(--card);border:1.5px solid var(--gold);border-radius:999px;padding:3px 10px;font-size:15px;line-height:1.3;white-space:nowrap}
 .itemOpen:active{transform:scale(.98)}
 /* v24: 問題カードの下に置く・1ステージ1個の使用済み表示 */
 .itembar.below{margin:10px 0 0}
-.itemOpen.used{border-style:dashed;background:var(--soft);color:var(--muted);cursor:default}
-.itemOpen.used b{color:var(--muted)}
+.itemOpen.used{border-style:dashed;border-color:var(--line);background:var(--soft);color:var(--muted);cursor:default;box-shadow:none}
+.itemOpen.used b{color:var(--muted);border-color:var(--line);background:transparent}
 .itemOpen.used .ie{opacity:.55;filter:grayscale(1)}
 /* ===== v24: 🛡️ あなたHP＆被弾フラッシュ（ハラハラ） ===== */
 .playerhp{position:relative;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(59,130,246,.13),rgba(34,211,238,.10));border:1px solid var(--line);border-radius:14px;padding:7px 10px;margin:8px 0 0}
@@ -1008,6 +1009,7 @@ html.dark .lvl.boss{background:linear-gradient(90deg,var(--goldbg),#161b27)}
 /* ===== v21: ステージプレイ中はヘッダー・タブ・説明を畳む ===== */
 body.stageplay #topArea,body.stageplay .top-toggle{display:none}
 body.stageplay .wrap{padding-top:8px}
+body.quizplay #pushToggle,body.quizplay #pushCard{display:none!important}
 .playbar{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .playbar .backlink{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:11.5px;font-weight:900;min-height:0;margin:0;cursor:pointer;white-space:nowrap}
 .playbar .backlink:active{transform:scale(.97)}
@@ -2600,6 +2602,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     waitingShown = false;
     const q = tState.qs[tState.i];
     if(!q){ finishToday(); return; }
+    setQuizPlay(true);
     let dots = "";
     for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + (k < tState.i ? "done" : "") + '"></i>'; }
     view.innerHTML = '<div class="dots">' + dots + '</div><div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>';
@@ -2732,6 +2735,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     mqPushStateWrite({ day: todayIdString(), count: gate.count, qids: gate.qids, tap: 1, lastAt: gate.lastAt });
   }
   function renderWaitCard(lim){
+    setQuizPlay(false);
     hideNextBar();
     waitingShown = true;
     const total = tState.qs.length;
@@ -2810,6 +2814,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!tState.reviewOnly && modeIntroState && !modeIntroState.done && typeof showModeIntro==="function") setTimeout(showModeIntro,350);
   }
   function renderTodayResult(){
+    setQuizPlay(false);
     hideNextBar();
     const n = tState.qs.length, sc = tState.score;
     view.innerHTML =
@@ -2839,6 +2844,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     renderReview();
   }
   function renderReviewEmpty(){
+    setQuizPlay(false);
     view.innerHTML = '<div class="card"><div class="score"><div class="big">0問</div>' +
       '<p class="res-title">いまは、ありません</p>' +
       '<p class="res-sub">間違えた問題ができると、ここにたまって復習できるよ。</p></div>' +
@@ -2850,6 +2856,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!rState){ startReview(); return; }
     if(rState.done || rState.i >= rState.qs.length){ renderReviewResult(); return; }
     const q = rState.qs[rState.i];
+    setQuizPlay(true);
     view.innerHTML =
       '<div class="card" id="qcard">' +
         '<div class="exprog"><div class="exprog-top"><span class="exprog-name">🔁 苦手復習</span>' +
@@ -2869,6 +2876,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     scrollQuizTop();
   }
   function renderReviewResult(){
+    setQuizPlay(false);
     hideNextBar();
     if(!rState) { startReview(); return; }
     rState.done = true;
@@ -3424,6 +3432,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 
   function openStageList(){
     setStagePlay(false);
+    setQuizPlay(false);
     tMode = "stage"; setTab("stage"); curLevelSid = null;
     const unlocked = unlockedMap();
     let html = resumeBannerHTML() + '<div class="card"><h2 style="margin:0 0 4px;font-size:17px">ステージで学ぶ</h2>' +
@@ -3459,6 +3468,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 
   function openLevelList(sid){
     setStagePlay(false);
+    setQuizPlay(false);
     const st = STAGES.filter(function(x){ return x.id === sid; })[0];
     if(!st) return;
     tMode = "stage"; setTab("stage"); curLevelSid = sid;
@@ -3988,8 +3998,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       .catch(function(){});
   }
   function setStagePlay(on){ document.body.classList.toggle("stageplay", !!on); }
+  function setQuizPlay(on){ document.body.classList.toggle("quizplay", !!on); }
   function renderStage(){
     setStagePlay(true);
+    setQuizPlay(true);
     const q = sState.qs[sState.i];
     if(!q){ renderStageResult(); return; }
     sState.currentAnswered = false;
@@ -4077,6 +4089,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function renderStageResult(){
     hideNextBar();
     setStagePlay(false);
+    setQuizPlay(false);
     if(sState) sState.active = false;
     const st = sState.st, sb = sState.sb, foe = sState.foe || sb;
     const pct = lvRate(sb), killed = !sState.defeated && sState.dmg >= sState.maxHp;
@@ -4189,6 +4202,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setStagePlay(false);
     tMode = "exam"; setTab("exam");
     if(!EXAM.length){
+      setQuizPlay(false);
       view.innerHTML = '<div class="card"><p style="font-weight:800">試験向けの問題は準備中です。</p></div>';
       return;
     }
@@ -4215,6 +4229,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
   }
   function renderExamEmpty(){
+    setQuizPlay(false);
     view.innerHTML = examModeBar() + formulaRefHTML() +
       '<div class="card"><p style="font-weight:800;margin:0 0 10px">苦手な問題はまだありません。</p>' +
       '<p style="font-size:13px;color:var(--muted);font-weight:700">全問モードで間違えた問題が、ここに集まります。正解すると自動で外れます。</p>' +
@@ -4230,6 +4245,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!eState.qs.length){ renderExamEmpty(); return; }
     const q = eState.qs[eState.i];
     if(!q){ renderExamResult(); return; }
+    setQuizPlay(true);
     const n = eState.qs.length, done = eState.i;
     const badge = eState.mode === "mock" ? "📝 本番模擬40問"
       : (eState.mode === "weak" ? "🔁 苦手だけ"
@@ -4289,6 +4305,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(eState.done){ renderExamResult(); return; }
     const q = eState.qs[eState.i];
     if(!q){ eState.done = true; renderExamResult(); return; }
+    setQuizPlay(true);
     const n = eState.qs.length;
     const answered = (eState.answers || []).filter(function(x){ return x != null; }).length;
     view.innerHTML = mockBarHTML() +
@@ -4311,6 +4328,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     scrollExamTop();
   }
   function renderMockResult(){
+    setQuizPlay(false);
     stopMockTimer();
     const n = eState.qs.length, ans = eState.answers || [];
     let correct = 0, unanswered = 0;
@@ -4389,6 +4407,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
 
   function renderExamResult(){
+    setQuizPlay(false);
     hideNextBar();
     stopMockTimer();
     if(eState.mode === "mock"){ renderMockResult(); return; }
