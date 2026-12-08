@@ -1802,10 +1802,15 @@ body.abs-typing .abs-foe-say .afs-em{font-size:15px}
 body.fs-l.abs-typing .abs-foe-say{font-size:15px!important}
 .abs-box,.abs-answer,.abs-input{touch-action:pan-y}
 .abs-answer,.abs-input{overscroll-behavior:auto}
-/* 下部固定の「次の問題へ」で本文末尾が隠れたままにならないよう、スクロール余白を確保する */
-html{scroll-padding-bottom:calc(190px + env(safe-area-inset-bottom))}
-body.has-nextbar .wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
-.choice,.mock-note,.mock-quit,.mock-prev,.quiz-interrupt{scroll-margin-bottom:calc(190px + env(safe-area-inset-bottom))}
+/* 下部固定の「次の問題へ」で選択肢が隠れたままにならないよう、スクロール余白を確保する。
+   上へスクロールし直しても下部の選択肢をバーの上まで送れるよう、本文末尾と選択肢の下に余白を置く */
+html{scroll-padding-bottom:calc(220px + env(safe-area-inset-bottom))}
+body.has-nextbar .wrap{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
+body.has-nextbar #view::after{content:"";display:block;height:80px}
+body.has-nextbar .choices{margin-bottom:96px}
+.choice,.mock-note,.mock-quit,.mock-prev,.quiz-interrupt{scroll-margin-bottom:calc(220px + env(safe-area-inset-bottom))}
+.nextbar{background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 55%,var(--bg) 100%)}
+html.dark .nextbar{background:linear-gradient(180deg,rgba(9,13,20,0) 0%,rgba(9,13,20,0) 55%,var(--bg) 100%)}
 body.has-nextbar:has(#absBox) .wrap{padding-bottom:248px}
 body.has-nextbar:has(#absBox) .exp-end-pad{height:72px!important}
 body.has-nextbar #absBox{margin-bottom:32px!important;padding-bottom:28px}
@@ -2258,7 +2263,7 @@ html.dark .v17boost{color:#fdba74;background:rgba(124,45,18,.35);border-color:#e
       <h4>🆘 4. 不良ヘルプ・📚 用語辞典</h4>
       <ul>
         <li><b>不良ヘルプ</b>：20症状はたたんであります。タップで開き、<b>⚠️安全手順 → ①まず確認 → 🔧条件・設定調整（数値目安）→ 🔧見直す条件 → 🚫逆効果</b> の順で見られる（検索・症状フィルタで一致したものは自動で開く）</li>
-        <li><b>用語辞典</b>：669語を検索できる。キーワード1つで不良ヘルプとクイズも一緒に探せるよ</li>
+        <li><b>用語辞典</b>：667項目（別名を含め669語）を検索できる。キーワード1つで不良ヘルプとクイズも一緒に探せるよ</li>
         <li>不良ヘルプ・問題・解説中の <span class="kbd">点線の言葉</span> をタップすると、用語辞典のその言葉へ飛ぶよ。閉じると元の画面に戻る</li>
         <li><b>写真メモ</b>：不良ヘルプの各症状に、現場写真と短いメモを付けられるよ</li>
         <li><b>条件変更の記録</b>：変えた条件と結果を残せるよ。日時と症状は自動で入る</li>
@@ -4815,7 +4820,7 @@ st="near";
       (battleOn ? '（1段階5問・敵HP100）' : '（1段階5問のクイズ）') + '</p></div>';
     html += '<div class="rulebox">' +
       '<div class="rt-row"><span class="rt-e">✅</span><span><b>ステージクリア</b>＝1回の挑戦で5問中5問正解、または敵を撃破すること。クリア済みは後から間違えても消えないよ。</span></div>' +
-      (battleOn ? '<div class="rt-row"><span class="rt-e">💥</span><span><b>撃破</b>＝敵のHPを0にすること。途中の正解でもHPは減り、0になった時点で討伐（チケット＋ドロップ）。5問完走しなくてもOK。</span></div>'
+      (battleOn ? '<div class="rt-row"><span class="rt-e">💥</span><span><b>撃破</b>＝敵のHPを0にすること。途中の正解でもHPは減り、0になった時点で討伐（チケット＋ドロップ）。敵HPが0になっても、問題は5問解き切るよ。</span></div>'
                 : '<div class="rt-row"><span class="rt-e">📖</span><span>いまはバトルOFF。敵HP・撃破・ドロップはなしで、5問全問正解でクリアだよ。</span></div>') +
       '</div>';
     STAGES.forEach(function(st){
