@@ -1776,6 +1776,18 @@ body:has(#absBox){overflow-y:auto!important;overscroll-behavior:auto!important;t
 html{scroll-padding-bottom:132px}
 body.has-nextbar:has(#absBox) .wrap{padding-bottom:176px}
 body.has-nextbar:has(#absBox) .exp-end-pad{height:28px!important}
+/* スマホキーボード表示中も正解文と入力欄を同時に見られるよう、入力中だけ詰める */
+body.abs-typing .top-menu-row,body.abs-typing .tabs{position:static!important}
+body.abs-typing .abs-box{margin:8px 0!important;padding:10px 10px 12px!important}
+body.abs-typing .abs-verdict,body.abs-typing .abs-box h4,body.abs-typing .abs-guide,body.abs-typing .abs-label{display:none!important}
+body.abs-typing .abs-answer,body.abs-typing .abs-box.ng .abs-answer{font-size:20px!important;line-height:1.75!important;padding:10px 12px!important}
+body.abs-typing .abs-input{min-height:54px!important;max-height:24dvh!important;padding:12px!important;font-size:17px!important;line-height:1.5!important}
+body.abs-typing .abs-progress{margin-top:6px}
+body.abs-typing .abs-status{margin-top:5px;font-size:12px}
+body.abs-typing:not(.abs-ready) .nextbar{display:none!important}
+body.abs-typing.abs-ready .nextbar{padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+body.abs-typing.abs-ready .nextbar .btn{min-height:48px;padding:10px 16px}
+body.abs-typing.has-nextbar .wrap{padding-bottom:96px}
 </style>
 </head>
 <body>
@@ -4105,6 +4117,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
   }
   function bindAbsBox(){
+    document.body.classList.remove("abs-typing","abs-ready");
     absPending=!!absOn;
     if(!absOn) return;
     const box=document.getElementById("absBox"), input=document.getElementById("absInput"), status=document.getElementById("absStatus"), next=document.getElementById("absNext"), ansEl=document.getElementById("absAnswer");
@@ -4116,8 +4129,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     absAnswerVariants(ansEl.dataset.answer || ansEl.textContent).forEach(function(v){ targets[absNormalize(v)]=true; });
     const targetAtoms=absTargetAtoms(ansEl.dataset.answerHtml || ansEl.dataset.answer || ansEl.textContent);
     function resizeInput(){
+      const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
       input.style.height="auto";
-      input.style.height=Math.min(input.scrollHeight,Math.round(window.innerHeight*0.36))+"px";
+      input.style.height=Math.max(54,Math.min(input.scrollHeight,Math.round(vh*0.24)))+"px";
+    }
+    function positionAbsBox(){
+      if(!document.contains(input) || document.activeElement!==input) return;
+      try{
+        const vv=window.visualViewport;
+        const topOffset=vv?vv.offsetTop:0;
+        const rect=(box||ansEl).getBoundingClientRect();
+        const target=Math.max(0,window.scrollY+rect.top-topOffset-8);
+        if(Math.abs(window.scrollY-target)>4) window.scrollTo({top:target,behavior:"smooth"});
+      }catch(e){}
     }
     function absFeedback(normalized){
       const candidates=Object.keys(targets);
@@ -4160,6 +4184,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const fill=document.getElementById("absProgressFill");
       if(fill) fill.style.width=(ok?100:Math.min(96,Math.round(fb.prefix/Math.max(1,fb.total)*100)))+"%";
       absPending=!ok;
+      document.body.classList.toggle("abs-ready",ok);
       if(next){ next.disabled=!ok; next.setAttribute("aria-disabled",ok?"false":"true"); }
       const nb=document.getElementById("nextBtn");
       if(nb){ nb.disabled=!ok; nb.setAttribute("aria-disabled",ok?"false":"true"); }
@@ -4202,17 +4227,31 @@ st="near";
     }
     input.addEventListener("input",function(){ resizeInput(); check(); });
     input.addEventListener("focus",function(){
-      setTimeout(function(){
-        try{ input.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){}
-      },120);
+      document.body.classList.add("abs-typing");
+      resizeInput();
+      setTimeout(positionAbsBox,120);
+      setTimeout(positionAbsBox,380);
     });
+    input.addEventListener("blur",function(){
+      setTimeout(function(){
+        if(document.activeElement!==input){
+          document.body.classList.remove("abs-typing");
+          resizeInput();
+        }
+      },80);
+    });
+    if(window.visualViewport){
+      window.visualViewport.addEventListener("resize",function(){
+        if(document.activeElement===input){ resizeInput(); setTimeout(positionAbsBox,60); }
+      });
+    }
     input.addEventListener("keydown",function(e){
       if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); if(check()) goNextQuestion(); }
     });
     if(next) next.onclick=function(){ if(check()) goNextQuestion(); };
     resizeInput();
     check();
-    setTimeout(function(){ if(!document.contains(input)) return; try{ input.focus({preventScroll:false}); }catch(e){ input.focus(); } },900);
+    setTimeout(function(){ if(!document.contains(input)) return; try{ input.focus({preventScroll:true}); }catch(e){ input.focus(); } },900);
   }
   function paintAnswer(q, correct){
     if(correct) sfxHit(); else sfxWrong();
@@ -4255,6 +4294,7 @@ st="near";
     } catch(e){}
   }
   function hideNextBar(){
+    document.body.classList.remove("abs-typing","abs-ready");
     const bar = document.getElementById("nextBar");
     if(bar) bar.hidden = true;
     document.body.classList.remove("has-nextbar");
