@@ -2363,7 +2363,7 @@ body.fs-l .koCard .koFoeLine{font-size:15px}
     <div class="info-sec">
       <h4>📜 5. クレーン試験</h4>
       <ul>
-        <li>4科目136問。科目別の正答率と、学科試験の合格ライン（全体60%・各科目40%）の目安が見られる</li>
+        <li>4科目・全136問から1回5問。科目別の正答率と、学科試験の合格ライン（全体60%・各科目40%）の目安が見られる</li>
         <li><b>📝 本番模擬40問</b>：4科目×10問・目安40分のタイマー付き。40問を解き終えてからまとめて採点し、科目別正答率・合否・間違えた問題の復習リストが出るよ（途中でやめることもできる）</li>
         <li>計算問題は <b>電卓</b> と <b>ヒント</b> が使える。試験本番は40問だよ</li>
       </ul>
@@ -2671,7 +2671,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
       const dis = (m === "weak" && weakCount() === 0) ? " disabled aria-disabled=\"true\"" : "";
       return '<button type="button" class="em' + (examMode === m ? " on" : "") + '" data-em="' + m + '"' + dis + '>' + label + '</button>';
     }
-    return '<div class="exmodes">' + b("all", "全問") + b("daily", "📅 今日の5問") + b("weak", "🔁 苦手だけ (" + weakCount() + "問)") + b("mock", "📝 本番模擬40問") + '</div>';
+    return '<div class="exmodes">' + b("all", "全136問から5問") + b("daily", "📅 今日の5問") + b("weak", "🔁 苦手だけ (" + weakCount() + "問)") + b("mock", "📝 本番模擬40問") + '</div>';
   }
   /* v38: クレーン学科試験で使う主な公式（ひで指定の表記そのまま） */
   const FORMULAS = [
@@ -6421,7 +6421,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       view.innerHTML = '<div class="card"><p style="font-weight:800">試験向けの問題は準備中です。</p></div>';
       return;
     }
-    if(eState && !eState.done && eState.mode === examMode && !(examMode === "daily" && eState.day !== todayIdString())) renderExam();
+    if(eState && !eState.done && eState.mode === examMode && !(examMode === "daily" && eState.day !== todayIdString()) && !(examMode === "all" && eState.qs.length > 5)) renderExam();
     else startExamMode(examMode);
   }
   function startExamMode(mode, confirmed){
@@ -6434,6 +6434,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let qs = EXAM.slice();
     if(mode === "all") qs.sort(function(){ return Math.random() - 0.5; });
     if(mode === "all" && typeof weakBoostActive==="function" && weakBoostActive()) qs.sort(function(a,b){ return (WEAK[b.id]?1:0)-(WEAK[a.id]?1:0); });
+    if(mode === "all") qs = qs.slice(0, 5);
     if(mode === "weak") qs = EXAM.filter(function(q){ return WEAK[q.id]; });
     else if(mode === "mock") qs = pickMock();
     else if(mode === "daily") qs = examTodayIds().map(function(id){ return byId[id]; }).filter(Boolean);
@@ -6463,8 +6464,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setQuizPlay(false);
     view.innerHTML = examModeBar() + formulaRefHTML() +
       '<div class="card"><p style="font-weight:800;margin:0 0 10px">苦手な問題はまだありません。</p>' +
-      '<p style="font-size:13px;color:var(--muted);font-weight:700">全問モードで間違えた問題が、ここに集まります。正解すると自動で外れます。</p>' +
-      '<button class="btn" id="exam-all">全問を解く</button></div>' +
+      '<p style="font-size:13px;color:var(--muted);font-weight:700">全136問から5問モードで間違えた問題が、ここに集まります。正解すると自動で外れます。</p>' +
+      '<button class="btn" id="exam-all">全136問から5問を解く</button></div>' +
       chimpNameGameEntryHTML() + examStatsHTML();
     bindExamModes(); bindExamStats(); bindChimpNameGameEntry();
     document.getElementById("exam-all").onclick = function(){ startExamMode("all"); };
@@ -6480,7 +6481,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const n = eState.qs.length, done = eState.i;
     const badge = eState.mode === "mock" ? "📝 本番模擬40問"
       : (eState.mode === "weak" ? "🔁 苦手だけ"
-      : (eState.mode === "daily" ? "📅 クレーン試験・今日の5問" : "📜 クレーン・デリック運転士（クレーン限定）"));
+      : (eState.mode === "daily" ? "📅 クレーン試験・今日の5問" : "📜 全136問から5問"));
     view.innerHTML = examModeBar() + formulaRefHTML() +
       '<div class="card" id="qcard">' +
       '<div class="exprog">' +
@@ -6658,7 +6659,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div style="margin-top:12px;font-size:12.5px;font-weight:900">学科の科目別（各40%以上・全体60%以上）</div>' + subjRows +
       wrongHTML +
       '<button class="btn" id="mockAgain" type="button" style="margin-top:14px">📝 もう一回40問やる</button>' +
-      '<button class="btn ghost" id="mockToAll" type="button">全問モードへ</button></div>';
+      '<button class="btn ghost" id="mockToAll" type="button">全136問から5問へ</button></div>';
     document.getElementById("mockAgain").onclick = function(){ startExamMode("mock"); };
     document.getElementById("mockToAll").onclick = function(){ startExamMode("all"); };
     view.querySelectorAll(".mw-review").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid")); }; });
