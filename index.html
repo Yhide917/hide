@@ -1803,7 +1803,9 @@ body.fs-l.abs-typing .abs-foe-say{font-size:15px!important}
 .abs-box,.abs-answer,.abs-input{touch-action:pan-y}
 .abs-answer,.abs-input{overscroll-behavior:auto}
 /* 下部固定の「次の問題へ」で本文末尾が隠れたままにならないよう、スクロール余白を確保する */
-html{scroll-padding-bottom:132px}
+html{scroll-padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+body.has-nextbar .wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+.choice,.mock-note,.mock-quit,.mock-prev,.quiz-interrupt{scroll-margin-bottom:calc(190px + env(safe-area-inset-bottom))}
 body.has-nextbar:has(#absBox) .wrap{padding-bottom:248px}
 body.has-nextbar:has(#absBox) .exp-end-pad{height:72px!important}
 body.has-nextbar #absBox{margin-bottom:32px!important;padding-bottom:28px}
@@ -2256,7 +2258,7 @@ html.dark .v17boost{color:#fdba74;background:rgba(124,45,18,.35);border-color:#e
       <h4>🆘 4. 不良ヘルプ・📚 用語辞典</h4>
       <ul>
         <li><b>不良ヘルプ</b>：20症状はたたんであります。タップで開き、<b>⚠️安全手順 → ①まず確認 → 🔧条件・設定調整（数値目安）→ 🔧見直す条件 → 🚫逆効果</b> の順で見られる（検索・症状フィルタで一致したものは自動で開く）</li>
-        <li><b>用語辞典</b>：667語を検索できる。キーワード1つで不良ヘルプとクイズも一緒に探せるよ</li>
+        <li><b>用語辞典</b>：669語を検索できる。キーワード1つで不良ヘルプとクイズも一緒に探せるよ</li>
         <li>不良ヘルプ・問題・解説中の <span class="kbd">点線の言葉</span> をタップすると、用語辞典のその言葉へ飛ぶよ。閉じると元の画面に戻る</li>
         <li><b>写真メモ</b>：不良ヘルプの各症状に、現場写真と短いメモを付けられるよ</li>
         <li><b>条件変更の記録</b>：変えた条件と結果を残せるよ。日時と症状は自動で入る</li>
@@ -3022,7 +3024,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function setTab(which){
     if(setTabSeen && closeTopMenu) closeTopMenu();
     setTabSeen = true;
-    if(typeof stopMockTimer === "function") stopMockTimer();
+    if(typeof pauseMockTimer === "function") pauseMockTimer();
     hideNextBar();
     ["today", "stage", "exam", "help", "review"].forEach(function(k){
       const el = document.getElementById("tab-" + k);
@@ -4655,7 +4657,7 @@ st="near";
     return o;
   }
   function isUnlockedId(sid){ return !!unlockedMap()[sid]; }
-  const LOCK_HINT = "前の段階をクリアするか、メニューの「🔓 全開放」をONにすると挑戦できるよ！";
+  const LOCK_HINT = "前の段階をクリアするか、「⚙️ 設定」→「くわしい設定」の「🔓 全開放」をONにすると挑戦できるよ！";
 
   /* v38: 撃破・敗北した回は「中断中」にしない（結果画面へ進む前に一覧へ戻っても再開バナーを出さない） */
   function stageInProgress(){ return !!(sState && sState.active && !sState.defeated && sState.qs && sState.i < sState.qs.length); }
@@ -5960,11 +5962,20 @@ st="near";
   }
   function mockElapsed(){
     if(!eState || !eState.startAt) return 0;
+    if(eState.paused) return eState.pausedElapsed || 0;
     return (typeof eState.elapsedMs === "number") ? eState.elapsedMs : (Date.now() - eState.startAt);
+  }
+  function pauseMockTimer(){
+    if(eState && eState.mode === "mock" && !eState.done && !eState.paused && typeof eState.elapsedMs !== "number"){
+      eState.pausedElapsed = eState.startAt ? (Date.now() - eState.startAt) : 0;
+      eState.paused = true;
+    }
+    stopMockTimer();
   }
   function finishMock(){
     if(eState && eState.mode === "mock" && typeof eState.elapsedMs !== "number"){
-      eState.elapsedMs = eState.startAt ? (Date.now() - eState.startAt) : 0;
+      eState.elapsedMs = mockElapsed();
+      eState.paused = false;
       eState.finishedAt = Date.now();
       eState.done = true;
     }
@@ -5972,6 +5983,10 @@ st="near";
   }
   function startMockTimer(){
     stopMockTimer();
+    if(eState && eState.mode === "mock" && eState.paused){
+      eState.startAt = Date.now() - (eState.pausedElapsed || 0);
+      eState.paused = false;
+    }
     function paint(){
       const el = document.getElementById("mockClock");
       if(!el) return;
@@ -5987,6 +6002,26 @@ st="near";
     }
     paint();
     mockTimerId = setInterval(paint, 500);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden"){ pauseMockTimer(); return; }
+    if(document.visibilityState === "visible" && eState && eState.mode === "mock" && !eState.done && eState.paused && document.getElementById("mockClock")) startMockTimer();
+  });
+  function renderExamTop(){
+    pauseMockTimer();
+    setStagePlay(false); setQuizPlay(false); hideNextBar();
+    tMode = "exam"; setTab("exam");
+    const answered = eState && eState.answers ? eState.answers.filter(function(x){ return x != null; }).length : 0;
+    const resume = (eState && eState.mode === "mock" && !eState.done)
+      ? '<div class="card"><p style="font-weight:900;margin:0 0 6px">⏸ 本番模擬40問を中断中</p>' +
+        '<p style="font-size:13px;color:var(--muted);font-weight:700;margin:0 0 10px">回答 ' + answered + ' / ' + eState.qs.length + '問・所要 ' + fmtClock(mockElapsed()) + '（タイマーは止まっています）</p>' +
+        '<button class="btn" id="mockResume" type="button">▶ 続きから再開する</button></div>'
+      : '';
+    view.innerHTML = examModeBar() + resume + formulaRefHTML() + chimpNameGameEntryHTML() + examStatsHTML();
+    bindExamModes(); bindExamStats(); bindChimpNameGameEntry();
+    const rb = document.getElementById("mockResume");
+    if(rb) rb.onclick = function(){ renderMockExam(); };
+    scrollExamTop();
   }
   function startExam(){
     setStagePlay(false);
@@ -6142,7 +6177,7 @@ st="near";
     /* 本番に近づけるため、模擬ではヒント・電卓・公式表を出さない */
     view.querySelectorAll(".qtools,.hintbox,.calc-body").forEach(function(x){ x.remove(); });
     bindMockChoices(q);
-    bindQuizInterrupt("mockInterrupt", "クレーン試験", function(){ setQuizPlay(false); hideNextBar(); startExam(); });
+    bindQuizInterrupt("mockInterrupt", "クレーン試験", function(){ renderExamTop(); });
     const mockPrev = document.getElementById("mockPrev");
     if(mockPrev) mockPrev.onclick = function(){ eState.i = Math.max(0, eState.i - 1); renderMockExam(); if(eState.answers[eState.i] != null) showNextBar(eState.i + 1 >= eState.qs.length ? "採点する" : "次の問題へ"); };
     document.getElementById("mockQuit").onclick = function(){
@@ -6198,7 +6233,7 @@ st="near";
     const elapsed = fmtClock(mockElapsed());
     let verdict;
     if(eState.aborted){
-      verdict = '<p class="res-title">⏹ 途中でやめました（採点）</p><p class="res-sub">未回答 ' + unanswered + '問（苦手には入れていません）。所要 ' + elapsed + '</p>';
+      verdict = '<p class="res-title">⏹ 途中でやめました（採点）</p><p class="res-sub">未回答は苦手には入れていません。</p>';
     }else if(pass){
       verdict = '<p class="res-title" style="color:var(--ok);font-size:20px">🎉 合格ライン突破！</p><p class="res-sub">全体 ' + correct + '/' + n + '問（' + Math.round(correct / n * 100) + '%）（学科）・4科目すべて40%以上</p>';
     }else{
@@ -9275,7 +9310,7 @@ st="near";
       let snap = null;
       if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score};
-      else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answers:eState.answers || null, subj:eState.subj || null};
+      else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
       else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, playerHp:playerHpNow()};
       if(snap){ snap.ts = Date.now(); sessionStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap)); }
     }catch(e){}
@@ -9300,7 +9335,7 @@ st="near";
       if(snap.mode === "exam"){
         tMode = "exam"; setTab("exam"); examMode = snap.examMode || "all";
         const subj = snap.subj || {}; SUBJECTS.forEach(function(x){ if(!subj[x]) subj[x] = {a:0,c:0}; });
-        eState = {qs:qs, i:Math.min(snap.i || 0, qs.length - 1), score:snap.score || 0, answered:false, done:false, mode:examMode, subj:subj, answers:snap.answers || (examMode === "mock" ? qs.map(function(){return null;}) : null), startAt:examMode === "mock" ? Date.now() : 0, finishedAt:0, elapsedMs:null, aborted:false, recorded:false};
+        eState = {qs:qs, i:Math.min(snap.i || 0, qs.length - 1), score:snap.score || 0, answered:false, done:false, mode:examMode, subj:subj, answers:snap.answers || (examMode === "mock" ? qs.map(function(){return null;}) : null), startAt:examMode === "mock" ? Date.now() - (snap.mockElapsed || 0) : 0, finishedAt:0, elapsedMs:null, aborted:false, recorded:false, paused:false, pausedElapsed:snap.mockElapsed || 0};
         renderExam(); return true;
       }
       if(snap.mode === "stage" && snap.sid){
@@ -9324,7 +9359,7 @@ st="near";
     confirmQuizLeave("", destinationLabel).then(function(ok){
       if(!ok) return;
       if(typeof saveQuizSnapshot === "function") saveQuizSnapshot();
-      if(typeof stopMockTimer === "function") stopMockTimer();
+      if(typeof pauseMockTimer === "function") pauseMockTimer();
       hideNextBar(); setStagePlay(false); setQuizPlay(false);
       if(closeTopMenu) closeTopMenu();
       action();
