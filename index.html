@@ -3087,6 +3087,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let closeTopMenu = null;
   let setTabSeen = false;
   function setTab(which){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     if(setTabSeen && closeTopMenu) closeTopMenu();
     setTabSeen = true;
     if(typeof stopMockTimer === "function") stopMockTimer();
@@ -3455,6 +3456,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     renderToday();
   }
   function renderToday(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     if(!tState) return;
     if(tState.done){ renderTodayResult(); return; }
     const lim = gateUnlocked();
@@ -3596,6 +3598,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     mqPushStateWrite({ day: todayIdString(), count: gate.count, qids: gate.qids, tap: 1, lastAt: gate.lastAt });
   }
   function renderWaitCard(lim){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     setQuizPlay(false);
     hideNextBar();
     waitingShown = true;
@@ -3674,6 +3677,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     renderTodayResult();
   }
   function renderTodayResult(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     setQuizPlay(false);
     hideNextBar();
     const n = tState.qs.length, sc = tState.score;
@@ -3706,6 +3710,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     renderReview();
   }
   function renderReviewEmpty(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     setQuizPlay(false);
     view.innerHTML = '<div class="card"><div class="score"><div class="big">0問</div>' +
       '<p class="res-title">いまは、ありません</p>' +
@@ -3715,6 +3720,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     scrollQuizTop();
   }
   function renderReview(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     if(!rState){ startReview(); return; }
     if(rState.done || rState.i >= rState.qs.length){ renderReviewResult(); return; }
     const q = rState.qs[rState.i];
@@ -3738,6 +3744,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     scrollQuizTop();
   }
   function renderReviewResult(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     setQuizPlay(false);
     hideNextBar();
     if(!rState) { startReview(); return; }
@@ -6170,7 +6177,7 @@ function absKbEnter(){
 /* ---------- 開閉・組み込み ---------- */
 function absKbOpen(){
   absKbBuild();
-  if(!absKb.input) return;
+  if(!absKb.input || !document.contains(absKb.input)) return;
   if(absKbOsGet()) return;   /* スマホのキーボードを選んでいるときは出さない */
   /* 開く前のスクロール位置を覚えておく（閉じたら同じ位置へ戻す＝画面が跳ばない） */
   if(!absKb.on){
@@ -6190,7 +6197,7 @@ function absKbOpen(){
   setTimeout(absKbKeepVisible,320);
   setTimeout(absKbKeepVisible,900);
 }
-function absKbClose(){
+function absKbClose(opts){
 if(absKb.voiceOn&&absKb.voice){ try{ absKb.voice.stop(); }catch(e){} }
 absKbRepeatStop();
 var was=absKb.on;
@@ -6204,7 +6211,7 @@ var was=absKb.on;
   if(btn) btn.setAttribute("aria-pressed","false");
   absKbOsShowNote(absKbOsGet());
   /* 閉じる時は開く前と同じスクロール位置に戻す（背景を勝手に動かさない） */
-  if(was && absKb.savedScroll!=null){
+  if(was && !(opts && opts.noRestore) && absKb.savedScroll!=null){
     var y=absKb.savedScroll, bx=document.getElementById("absBox");
     requestAnimationFrame(function(){
       try{ window.scrollTo(0,y); }catch(e){}
@@ -6212,6 +6219,27 @@ var was=absKb.on;
     });
   }
 }
+function absKbCloseForNavigation(){
+  if(typeof absKb === "undefined" || !absKb){
+    document.body.classList.remove("abs-kb-open");
+    document.body.classList.remove("abs-kb-tight");
+    return;
+  }
+  absKb.savedScroll=null;
+  absKb.savedBox=null;
+  absKb.panel="";
+  absKbClose({noRestore:true});
+  absKb.input=null;
+}
+/* 入力欄が画面から消えたら、片手モードの黒い部分ごと必ず閉じる */
+try{
+  var absKbView=document.getElementById("view");
+  if(absKbView && window.MutationObserver){
+    new MutationObserver(function(){
+      if(absKb.on && (!absKb.input || !document.contains(absKb.input))) absKbCloseForNavigation();
+    }).observe(absKbView,{childList:true,subtree:true});
+  }
+}catch(e){}
 function absKbNextText(){
   var lbl="次へ";
   try{ if(typeof nextLabel==="function") lbl=nextLabel(); }catch(e){}
@@ -6425,7 +6453,7 @@ st="near";
     if(next) next.onclick=function(){ if(check()) goNextQuestion(); };
     resizeInput();
     check();
-    setTimeout(function(){ try{ input.focus({preventScroll:false}); }catch(e){ input.focus(); } },900);
+    setTimeout(function(){ if(!document.contains(input) || absKb.input!==input) return; try{ input.focus({preventScroll:false}); }catch(e){ input.focus(); } },900);
   }
   function paintAnswer(q, correct){
     if(correct) sfxHit(); else sfxWrong();
@@ -6485,8 +6513,8 @@ st="near";
   }
   function goNextQuestion(){
     if(absOn && absPending) return;
-    /* 次の問題へ移るときは、キーボードを閉じた時のスクロール復元をしない（問題の頭を見せる） */
-    try{ absKb.savedScroll=null; absKb.savedBox=null; }catch(e){}
+    /* 次の問題・結果・敗北へ移るときは専用キーボードを必ず閉じる（スクロール復元もしない） */
+    absKbCloseForNavigation();
     hideNextBar();
     if(tMode === "stage" && sState && (sState.ko || sState.defeated)){
       renderStageResult();
@@ -7276,6 +7304,7 @@ st="near";
   function setStagePlay(on){ document.body.classList.toggle("stageplay", !!on); }
   function setQuizPlay(on){ document.body.classList.toggle("quizplay", !!on); if(on && closeTopMenu) closeTopMenu(); }
   function renderStage(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     setStagePlay(true);
     setQuizPlay(true);
     const q = sState.qs[sState.i];
@@ -7364,6 +7393,7 @@ st="near";
   }
 
   function renderStageResult(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     hideNextBar();
     setStagePlay(false);
     setQuizPlay(false);
@@ -7533,6 +7563,7 @@ st="near";
     });
   }
   function renderExamEmpty(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     setQuizPlay(false);
     view.innerHTML = examModeBar() + formulaRefHTML() +
       '<div class="card"><p style="font-weight:800;margin:0 0 10px">苦手な問題はまだありません。</p>' +
@@ -7543,6 +7574,7 @@ st="near";
     document.getElementById("exam-all").onclick = function(){ startExamMode("all"); };
   }
   function renderExam(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     if(!eState){ startExamMode(examMode); return; }
     if(eState.done){ renderExamResult(); return; }
     if(eState.mode === "mock"){ renderMockExam(); return; }
@@ -7607,6 +7639,7 @@ st="near";
     });
   }
   function renderMockExam(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     if(!eState){ startExamMode("mock"); return; }
     if(eState.done){ renderExamResult(); return; }
     const q = eState.qs[eState.i];
@@ -7638,6 +7671,7 @@ st="near";
     scrollExamTop();
   }
   function renderMockResult(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     setQuizPlay(false);
     finishMock();
     const n = eState.qs.length, ans = eState.answers || [];
@@ -7721,6 +7755,7 @@ st="near";
   }
 
   function renderExamResult(){
+    if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
     setQuizPlay(false);
     hideNextBar();
     if(eState.mode === "mock") finishMock(); else stopMockTimer();
@@ -10788,6 +10823,7 @@ st="near";
       if(!ok) return;
       if(typeof saveQuizSnapshot === "function") saveQuizSnapshot();
       if(typeof stopMockTimer === "function") stopMockTimer();
+      if(typeof absKbCloseForNavigation === "function") absKbCloseForNavigation();
       hideNextBar(); setStagePlay(false); setQuizPlay(false);
       if(closeTopMenu) closeTopMenu();
       action();
