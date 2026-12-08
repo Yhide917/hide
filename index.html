@@ -1980,6 +1980,13 @@ body.abs-kb-l .kb-keys{gap:5px}
 body.abs-kb-l .kb-krow{gap:4px}
 body.abs-kb-l .kb-pop{width:178px;grid-template-rows:repeat(3,54px)}
 body.abs-kb-l .kb-pop i{font-size:24px}
+/* 英語QWERTY（数字行つき）は5行なので、1キーを少し低くして全体の高さを抑える */
+#kbKeys.kb-qwerty .kb-key{height:56px;font-size:21px}
+body.abs-kb-s #kbKeys.kb-qwerty .kb-key{height:48px;font-size:18px}
+body.abs-kb-l #kbKeys.kb-qwerty .kb-key{height:64px;font-size:24px}
+.abs-kb[data-height="low"] #kbKeys.kb-qwerty .kb-key{height:46px}
+.abs-kb[data-height="high"] #kbKeys.kb-qwerty .kb-key{height:68px}
+#kbKeys.kb-qwerty .kb-key.kb-xs .kb-ctr{font-size:14px;letter-spacing:0}
 /* 絶対覚える画面: キーボードを閉じている間はページ全体を上下スライドできるようにする。
    以前は #absBox があるだけで body が固定され、正解・入力欄・たとえ説明・仕組みへ移動できなかった。 */
 body:has(#absBox){overflow-y:auto!important;overscroll-behavior:auto!important;touch-action:pan-y}
@@ -4606,27 +4613,23 @@ var ABS_KB_KANA=[
   [ABS_KB_L.eigo,{t:"",l:"大⇔小",g:"゛゜",a:"daku",k:"fn"},{t:"わ",f:"わをんー〜",cyc:"わをんー〜"},{t:"、",f:"、。？！…"},ABS_KB_R.enter]
 ];
 ABS_KB_KANA.cols=ABS_KB_COLS;
-/* 英字ABCの12キー（T9風）: 左右の列は5列配列と同じ位置の機能キー */
-var ABS_KB_EIGO=[
-  [ABS_KB_L.undo,{t:"ABC",f:"abc"},{t:"DEF",f:"def"},{t:"GHI",f:"ghi"},ABS_KB_R.back],
-  [ABS_KB_L.left,{t:"JKL",f:"jkl"},{t:"MNO",f:"mno"},{t:"PQRS",f:"pqrs"},ABS_KB_R.right],
-  [ABS_KB_L.sym,{t:"TUV",f:"tuv"},{t:"WXYZ",f:"wxyz"},{t:"@",f:"@_-:/"},ABS_KB_R.space],
-  [ABS_KB_L.kana,{t:"⇧",l:"大文字",a:"shift",k:"fn"},{t:".",f:".,?!"},{t:"'",f:"'\"-"},ABS_KB_R.enter]
+/* 英語QWERTY: スマホ標準キーボードと同じ数字行つき配置 */
+var ABS_KB_QWERTY=[
+  "1234567890".split("").map(function(c){ return {t:c}; }),
+  "QWERTYUIOP".split("").map(function(c){ return {t:c}; }),
+  "ASDFGHJKL".split("").map(function(c){ return {t:c}; }),
+  [{t:"⇧",l:"大文字",a:"shift",w:"1.3"}].concat("ZXCVBNM".split("").map(function(c){ return {t:c}; })).concat([{t:"⌫",l:"けす",a:"back",w:"1.3",k:"del"}]),
+  [{t:"あa",l:"かな",a:"kana",w:"1.2",k:"fn"},{t:"?123",a:"sym",w:"1.2",k:"fn"},{t:"、",a:"ch",c:"、"},{t:"空白",a:"space",w:"2.2",k:"fn",f:" ◀▲▶▼"},{t:"・",a:"ch",c:"・"},{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"↵",l:"決定",a:"enter",w:"1.3",k:"conv"}]
 ];
-ABS_KB_EIGO.cols=ABS_KB_COLS;
+var ABS_KB_EIGO=ABS_KB_QWERTY;
 var ABS_KB_ROMA=[
   "qwertyuiop".split("").map(function(c){ return {t:c}; }),
   "asdfghjkl".split("").map(function(c){ return {t:c}; }),
   [{t:"⇧",l:"大文字",a:"shift",w:"1.3"}].concat("zxcvbnm".split("").map(function(c){ return {t:c}; })).concat([{t:"⌫",l:"けす",a:"back",w:"1.3",k:"del"}]),
   [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"ん",a:"ch",c:"ん"},{t:"ー",a:"ch",c:"ー"},{t:"、",a:"ch",c:"、"},{t:"123",l:"記号",a:"sym",k:"fn"},{t:"空白",a:"space",w:"1.6",k:"fn",f:" ◀▲▶▼"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
 ];
-/* 英語QWERTY: 大文字を基本にし、⇧で小文字へ切替。ローマ字変換はしない */
-var ABS_KB_ENGLISH=[
-  "QWERTYUIOP".split("").map(function(c){ return {t:c}; }),
-  "ASDFGHJKL".split("").map(function(c){ return {t:c}; }),
-  [{t:"⇧",l:"小文字",a:"shift",w:"1.3"}].concat("ZXCVBNM".split("").map(function(c){ return {t:c}; })).concat([{t:"⌫",l:"けす",a:"back",w:"1.3",k:"del"}]),
-  [{t:"↩",l:"戻す",a:"undo",k:"fn"},{t:"・",a:"ch",c:"・"},{t:"/",a:"ch",c:"/"},{t:"123",l:"記号",a:"sym",k:"fn"},{t:"空白",a:"space",w:"1.6",k:"fn",f:" ◀▲▶▼"},{t:"↵",l:"決定",a:"enter",k:"conv"}]
-];
+/* 英語だけの正解用も同じQWERTY（開始時は大文字固定）。ローマ字変換はしない */
+var ABS_KB_ENGLISH=ABS_KB_QWERTY;
 /* 記号・数字パネル: 数字は5列×2行にして1キーを大きく（押し間違い防止） */
 var ABS_KB_SYM=[
   ["1","2","3","4","5"].map(function(c){ return {t:c}; }),
@@ -4974,9 +4977,10 @@ function absKbRender(){
   /* キー配列 */
   var isRoma=(absKb.page==="kana"&&absKb.mode==="romaji");
   var isEnglish=(absKb.page==="english");
+  var isQwerty=(isEnglish||absKb.page==="eigo");
   var rows = (absKb.page==="sym")?ABS_KB_SYM:(absKb.page==="number"?ABS_KB_NUMBER:(isEnglish?ABS_KB_ENGLISH:(absKb.page==="eigo"?ABS_KB_EIGO:(isRoma?ABS_KB_ROMA:ABS_KB_KANA))));
   var cols = rows.cols || null;
-  if(absKb.keysEl) absKb.keysEl.className = "kb-keys"+(absKb.page==="sym"?" kb-sym":((isRoma||isEnglish)?" kb-roma":""));
+  if(absKb.keysEl) absKb.keysEl.className = "kb-keys"+(absKb.page==="sym"?" kb-sym":(isQwerty?" kb-roma kb-qwerty":(isRoma?" kb-roma":"")));
   var html="";
   rows.forEach(function(row){
     html+='<div class="kb-krow">';
@@ -4989,13 +4993,13 @@ function absKbRender(){
       if(k.a==="shift"&&(absKb.shift||absKb.caps)) cls+=" kb-shift-on";
       var label=k.t;
       if(/^[a-z]$/.test(label)&&absKb.shift) label=label.toUpperCase();
-      if(isEnglish&&/^[A-Z]$/.test(label)&&!absKb.shift) label=label.toLowerCase();
+      if(isQwerty&&/^[A-Z]$/.test(label)&&!absKb.shift) label=label.toLowerCase();
       var subLabel=k.l;
       if(k.a==="shift"){
-        subLabel=(absKb.page==="english"&&absKb.caps)?"固定中":(absKb.shift?"小文字":"大文字");
-        if(absKb.page==="english"&&absKb.caps) label="⇪";
+        subLabel=((absKb.page==="english"||absKb.page==="eigo")&&absKb.caps)?"固定中":(absKb.shift?"小文字":"大文字");
+        if((absKb.page==="english"||absKb.page==="eigo")&&absKb.caps) label="⇪";
       }
-       if(absKb.page==="sym"&&k.a==="kana"&&absKb.symBack==="english"){ label="ABC"; subLabel="英語";}
+       if(absKb.page==="sym"&&k.a==="kana"&&(absKb.symBack==="english"||absKb.symBack==="eigo")){ label="ABC"; subLabel="英語";}
 if(absKb.page==="sym"&&k.a==="kana"&&absKb.symBack==="number"){ label="123"; subLabel="数字";}
       var inner="";
       if(subLabel){
@@ -5980,7 +5984,7 @@ absKb.last=null;
 return true;
 }
 function absKbShiftPress(){
-  if(absKb.page!=="english"){
+  if(absKb.page!=="english"&&absKb.page!=="eigo"){
     absKb.shift=!absKb.shift;
     absKb.caps=false;
     absKb.shiftAt=0;
@@ -6090,10 +6094,10 @@ return;
   }
   var out=ch;
   if(/^[a-z]$/.test(ch) && absKb.shift) out=ch.toUpperCase();
-  if(absKb.page==="english" && /^[A-Z]$/.test(ch) && !absKb.shift) out=ch.toLowerCase();
+  if((absKb.page==="english"||absKb.page==="eigo") && /^[A-Z]$/.test(ch) && !absKb.shift) out=ch.toLowerCase();
   absKbRomaFlush();
   absKbInsert(out);
-  if(absKb.page==="english"&&/^[A-Z]$/.test(ch)&&absKb.shift&&!absKb.caps){
+  if((absKb.page==="english"||absKb.page==="eigo")&&/^[A-Z]$/.test(ch)&&absKb.shift&&!absKb.caps){
     absKb.shift=false;
     absKb.shiftAt=0;
     absKbRender();
