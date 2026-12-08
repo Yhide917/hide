@@ -3993,8 +3993,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       return Array.from(part).map(function(ch){ return letters[ch] || ch; }).join("");
     }).join("");
   }
+  const ABS_SYMBOL_READINGS={"°":["ど"],"℃":["ど","しー"],"%":["ぱーせんと","ぱー"],"/":["すらっしゅ"],"×":["かける"],"−":["まいなす"],"-":["まいなす"],"+":["ぷらす"],"=":["いこーる"],"(":["かっこ"],")":["かっことじ"],"・":["てん"],"、":["てん"],"。":["まる"],"?":["はてな"],"!":["びっくり"],"~":["から"],"〜":["から"],"→":["やじるし"]};
+  function absSymbolReadings(ch){
+    if(ch==="℃") return ABS_SYMBOL_READINGS["℃"];
+    const key=String(ch||"").normalize("NFKC");
+    return ABS_SYMBOL_READINGS[key]||ABS_SYMBOL_READINGS[ch]||null;
+  }
   function absNormalize(v){
-    let s=String(v==null?"":v).normalize("NFKC").toLowerCase();
+    let s=String(v==null?"":v).replace(/℃/g,"ど").normalize("NFKC").toLowerCase();
+    /* 記号は読みでも入力できるよう、代表的な読みへそろえる（句読点・括弧・スラッシュは従来どおり省略可） */
+    [["°","ど"],["%","ぱせんと"],["×","かける"],["−","まいなす"],["+","ぷらす"],["=","いこる"],["→","やじるし"]].forEach(function(pair){ s=s.split(pair[0]).join(pair[1]); });
     /* カタカナ／ひらがな、長音、小さいかな、づ・ぢなどの表記ゆれをそろえる */
     s=s.replace(/[\u30a1-\u30f6]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0x60); });
     const small={"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","っ":"つ","ゃ":"や","ゅ":"ゆ","ょ":"よ","ゎ":"わ","ゕ":"か","ゖ":"け"};
@@ -4185,8 +4193,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const chars=Array.from(text);
         for(let idx=0; idx<chars.length; idx++){
           const ch=chars[idx];
-          if(ch==="("){ depth++; continue; }
-          if(ch===")"){ depth=Math.max(0,depth-1); continue; }
+          if(ch==="("){ atoms.push({alts:[absNormalize("かっこ")], optional:true, raw:ch}); depth++; continue; }
+          if(ch===")"){ depth=Math.max(0,depth-1); atoms.push({alts:[absNormalize("かっことじ")], optional:true, raw:ch}); continue; }
           if(/[A-Za-z]/.test(ch)){
             let seq=ch;
             while(idx+1<chars.length && /[A-Za-z]/.test(chars[idx+1])) seq+=chars[++idx];
@@ -4199,6 +4207,21 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
               if(alt && alts.indexOf(alt)<0) alts.push(alt);
             });
             if(alts.length) atoms.push({alts:alts, optional:depth>0, raw:seq});
+            continue;
+          }
+          /* 記号は読みでも入力できる（例: °=ど、％=ぱー、×=かける）。記号自体の省略も従来どおり可。 */
+          if(ch==="°" && chars[idx+1]==="C"){
+            atoms.push({alts:["ど","し"], optional:true, raw:"℃"});
+            idx++;
+            continue;
+          }
+          const symReadings=absSymbolReadings(ch);
+          if(symReadings){
+            const symAlts=[];
+            symReadings.forEach(function(r){ const n=absNormalize(r); if(n&&symAlts.indexOf(n)<0) symAlts.push(n); });
+            const symNorm=absNormalize(ch);
+            if(symNorm&&symAlts.indexOf(symNorm)<0) symAlts.push(symNorm);
+            atoms.push({alts:symAlts, optional:true, raw:ch});
             continue;
           }
           /* ふりがなが付いていない漢字も、既存のふりがな情報にある読みで入力できる。
@@ -4397,6 +4420,12 @@ function absKbDict(){
       if(i>0) add(p.slice(0,i),p.slice(i+1),2);
     });
   }catch(e){}
+  /* 記号も読みで変換できる（例: ど→°／℃、ぱー→％、かける→×） */
+  [["ど","°"],["ど","℃"],["しー","℃"],["ぱーせんと","％"],["ぱー","％"],["すらっしゅ","／"],["かける","×"],["まいなす","−"],["ぷらす","＋"],["いこーる","＝"],["かっこ","（"],["かっことじ","）"],["てん","・"],["てん","、"],["まる","。"],["はてな","？"],["びっくり","！"],["から","〜"],["やじるし","→"]].forEach(function(pair){
+    var a=d[pair[0]]||(d[pair[0]]=[]);
+    if(a.indexOf(pair[1])<0) a.unshift(pair[1]);
+    meta[pair[1]]=Math.max(meta[pair[1]]||0,5);
+  });
   Object.keys(d).forEach(function(reading){
     d[reading].sort(function(a,b){
       return ((meta[b]||0)-(meta[a]||0)) || (a.length-b.length) || a.localeCompare(b,"ja");
@@ -4893,8 +4922,8 @@ function absKbAnswerModel(){
       var chars=Array.from(plain);
       for(var idx=0;idx<chars.length;idx++){
         var ch=chars[idx];
-        if(ch==="("||ch==="（"){ addUnit(ch,[],true); depth++; continue; }
-        if(ch===")"||ch==="）"){ depth=Math.max(0,depth-1); addUnit(ch,[],true); continue; }
+        if(ch==="("||ch==="（"){ addUnit(ch,["かっこ"],true); depth++; continue; }
+        if(ch===")"||ch==="）"){ depth=Math.max(0,depth-1); addUnit(ch,["かっことじ"],true); continue; }
         if(/[A-Za-z]/.test(ch)){
           var seq=ch;
           while(idx+1<chars.length&&/[A-Za-z]/.test(chars[idx+1])) seq+=chars[++idx];
@@ -4903,6 +4932,13 @@ function absKbAnswerModel(){
             while(idx+1<chars.length&&/[A-Za-z]/.test(chars[idx+1])) seq+=chars[++idx];
           }
           addUnit(seq,[absNormalize(seq),absEnglishTokenReading(seq,true)],depth>0);
+          continue;
+        }
+        var symReadings2=absSymbolReadings(ch);
+        if(symReadings2){
+          var symAlts2=symReadings2.slice();
+          symAlts2.push(absNormalize(ch));
+          addUnit(ch,symAlts2,true);
           continue;
         }
         var rest=chars.slice(idx).join("");
