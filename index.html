@@ -5728,12 +5728,20 @@ function absKbSyncNextLabel(){
   var lbl=absKbNextText();
   if(nb.textContent!==lbl) nb.textContent=lbl;
 }
+function absKbAnswerIsEnglishOnly(){
+  var ansEl=document.getElementById("absAnswer");
+  if(!ansEl) return false;
+  var answer=String(ansEl.dataset.answer||ansEl.textContent||"").normalize("NFKC").trim();
+  return /^[A-Za-z]+(?:[ \/\-.,()&+]*[A-Za-z]+)*$/.test(answer);
+}
 function absKbReset(){
   absKb.romaji=""; absKb.last=null; absKb.cands=[]; absKb.shift=false;
   absKb.answerKey=""; absKb.answerModel=null;
-  absKb.drag=null; absKbPopHide(); absKb.hist=[]; absKb.symBack="kana";
+  absKb.drag=null; absKbPopHide(); absKb.hist=[];
   absKb.mode=absKbModeGet();
-  absKb.page="kana";
+  /* 正解が英語だけのときは、最初から英数キーボードを出す */
+  absKb.page=absKbAnswerIsEnglishOnly()?"eigo":"kana";
+  absKb.symBack=absKb.page;
   if(absKb.el){ absKbRender(); }
 }
 function absKbAttach(input){
