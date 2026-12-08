@@ -4351,7 +4351,7 @@ var ABS_KB_WORDS =
   "とき:時,ところ:所,もの:物,こと:事,ばあい:場合,かず:数,すうじ:数字,けいさん:計算,へいきん:平均,"+
   "ごうけい:合計,さいだい:最大,さいしょう:最小,いじょう:以上,いか:以下,いっぱん:一般,とくべつ:特別,"+
   /* 送りがな付きの動詞・形容詞（助詞＋動詞の文節変換用） */
-  "つかい:使い,つかう:使う,つかって:使って,つかった:使った,つかわない:使わない,"+
+  "つかい:使い,つかう:使う,つかって:使って,つかった:使った,つかわない:使わない,つかえる:使える,つかえない:使えない,"+
   "とりだす:取り出す,とりだし:取り出し,とりだして:取り出して,とりのぞく:取り除く,とりのぞき:取り除き,"+
   "かえる:変える,かえて:変えて,かえない:変えない,かわり:変わり,かわる:変わる,"+
   "なおす:直す,なおし:直し,あける:開ける,あけて:開けて,しめる:閉める,しめて:閉めて,"+
@@ -4363,7 +4363,8 @@ var ABS_KB_WORDS =
   "つづける:続ける,はじめる:始める,おわる:終わる,おわって:終わって,できる:出来る,"+
   "おこなう:行う,おこない:行い,もちいる:用いる,もちいて:用いて,あわせる:合わせる,あわせて:合わせて,"+
   "そろえる:揃える,そろえて:揃えて,ふくむ:含む,のぞく:除く,のぞいて:除いて,くわえる:加える,"+
-  "へる:減る,ふえる:増える,あがる:上がる,さがる:下がる,ひくい:低い,たかい:高い,おおい:多い,すくない:少ない";
+  "へる:減る,ふえる:増える,あがる:上がる,さがる:下がる,ひくい:低い,たかい:高い,おおい:多い,すくない:少ない,"+
+  "のこる:残る,のこって:残って,のこらない:残らない,でる:出る,でて:出て,でない:出ない";
 /* かな→カナ */
 function absKbKata(s){
   return String(s==null?"":s).replace(/[\u3041-\u3096]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)+0x60); });
@@ -4885,6 +4886,10 @@ function absKbSegmentConvert(run,dict,answerText){
     }
     var isParticle=/[はがをにへとのもやかねよ]/.test(run.charAt(i));
     offer(i+1,run.charAt(i),isParticle?-0.5:-2,0,isParticle?0:1);
+    var particle2=run.slice(i,i+2);
+    if(["から","まで","より","ほど","だけ","しか","など","では","には","とは","にも","でも"].indexOf(particle2)>=0){
+      offer(i+2,particle2,30,2,0);
+    }
     for(var len=1;len<=Math.min(run.length-i,12);len++){
       var reading=run.slice(i,i+len);
       var words=absKbSortWords(dict[reading]||[],answerText);
@@ -5123,7 +5128,7 @@ function absKbRenderCands(){
     var hasAnswer=answerCands.length>0;
     /* 1) 長文を文節ごとに一括変換した候補 */
     var hasSegment=false;
-    if(run.length>=4){
+    if(run.length>=4||(run.length===3&&/[はがをにへとのもやかねよ]/.test(run.charAt(0)))){
       var seg=absKbSegmentConvert(run,dict,answerText);
       if(seg&&seg!==run){ push(seg,r.start,r.end,"segment"); hasSegment=true; }
     }
