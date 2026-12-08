@@ -582,8 +582,9 @@ body:not(.nofuri) rt{line-height:1;font-size:.38em;letter-spacing:-.04em}
 /* v1.6: 弱点ヒットの演出 */
 @keyframes weakHitFlash{0%{filter:none}25%{filter:brightness(1.35) saturate(1.4)}100%{filter:none}}
 body.weakhitFx #view{animation:weakHitFlash .7s ease-out}
-.koFoeLine{display:block;margin-top:12px;font-size:15px;font-weight:900;color:#fde68a;line-height:1.5}
-.koOverlay.bad .koFoeLine{color:#fecaca}
+.koFoeLine{display:block;position:relative;z-index:2;white-space:normal;max-width:330px;margin:14px auto 0;font-size:15px;font-weight:900;line-height:1.5;color:#7f1d1d;background:rgba(255,255,255,.92);border:1px solid #fecaca;border-radius:12px;padding:8px 12px;text-shadow:none}
+html.dark .koFoeLine{color:#fff7ed;background:rgba(124,29,29,.88);border-color:#fca5a5}
+.koOverlay.bad .koFoeLine{color:#7f1d1d;background:rgba(255,255,255,.92)}
 .koLastWords{text-align:center;font-size:13.5px;font-weight:900;color:#b45309;margin:6px 0 2px;line-height:1.5}
 html.dark .koLastWords{color:#fbbf24}
 /* v1.6: 防御態勢の演出 */
@@ -4997,7 +4998,7 @@ st="near";
   }
   function koLineHTML(foe){
     const t = koLineText(foe);
-    return t ? '<span class="koFoeLine">' + (foe.e || "") + "「" + t + "」</span>" : "";
+    return t ? '<div class="koFoeLine">' + (foe.e || "") + "「" + t + "」</div>" : "";
   }
   function itemReact(def, foe){
     if(def && ITEM_REACT[def.id]) return ITEM_REACT[def.id];
