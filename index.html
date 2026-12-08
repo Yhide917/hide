@@ -1288,9 +1288,16 @@ html.dark .fr-src a{color:#93c5fd}
 /* v42a: チンパンジーON時の補足（設定・不良ヘルプ・敵・アイテム・図鑑） */
 .chimp-note{display:none;margin:5px 0 0;padding:6px 8px;border:1px dashed #d9a63c;border-radius:10px;background:rgba(255,251,223,.8);font-size:11.5px;font-weight:800;line-height:1.65;color:#5a4200;text-align:left;white-space:normal}
 body.chimp-on .chimp-note{display:block}
-.chimp-settings{margin:8px 0 0;font-size:11.5px;line-height:1.9;padding-top:8px}
+.chimp-settings{margin:8px 0 0;font-size:11.5px;line-height:1.75}
+.chimp-settings>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:44px;font-weight:900}
+.chimp-settings>summary::-webkit-details-marker{display:none}
+.chimp-settings>summary .cs-hint{margin-left:auto;font-size:11px;white-space:nowrap}
+.chimp-settings .cs-close{display:none}
+.chimp-settings[open] .cs-close{display:inline}
+.chimp-settings[open] .cs-open{display:none}
+.chimp-settings-body{margin-top:4px}
 .chimp-settings ruby rt{font-size:.42em;letter-spacing:0}
-body.fs-l .chimp-settings{line-height:1.9!important}
+body.fs-l .chimp-settings{line-height:1.8!important}
 .kind.chimpkind{background:#f7c948;border-color:#b8860b;color:#3a2600}
 html.dark .chimp-note{background:rgba(0,0,0,.24);border-color:#a67f2c;color:#f3e6c6}
 /* v42a: バトルONの見やすさ（敵の正体・アイテムの区分・NEW・撃破バナー） */
@@ -1514,7 +1521,9 @@ body.fs-l:not(.nofuri) .hsec li,body.fs-l:not(.nofuri) .td-d,body.fs-l:not(.nofu
         <button class="fs-toggle" id="fsToggle" type="button">🔠 文字サイズ：標準</button>
         <button class="unlock-toggle off" id="unlockToggle" type="button" aria-pressed="false">🔓 全開放：OFF</button>
       </div>
-      <div class="chimp-note chimp-settings">🍌 <b>スイッチの<ruby>意味<rt>いみ</rt></ruby></b><br>
+      <details class="chimp-note chimp-settings">
+        <summary>🍌 <b>スイッチの意味</b><span class="cs-hint"><span class="cs-open">タップで開く ▾</span><span class="cs-close">タップで閉じる ▲</span></span></summary>
+        <div class="chimp-settings-body">
         ⚔️ バトル＆ガチャ：ONは<ruby>敵<rt>てき</rt></ruby>と<ruby>戦<rt>たたか</rt></ruby>うゲームモード。OFFは<ruby>問題<rt>もんだい</rt></ruby>だけのシンプル<ruby>学習<rt>がくしゅう</rt></ruby>。<br>
         🔊 <ruby>音<rt>おと</rt></ruby>：<ruby>正解<rt>せいかい</rt></ruby>・<ruby>撃破<rt>げきは</rt></ruby>の<ruby>効果音<rt>こうかおん</rt></ruby>。<br>
         🐒 チンパンジーモード：たとえ<ruby>話<rt>ばなし</rt></ruby>と🍌バナナアイテムが<ruby>増<rt>ふ</rt></ruby>える、やさしい<ruby>表示<rt>ひょうじ</rt></ruby>。<br>
@@ -1525,7 +1534,8 @@ body.fs-l:not(.nofuri) .hsec li,body.fs-l:not(.nofuri) .td-d,body.fs-l:not(.nofu
         🔠 <ruby>文字<rt>もじ</rt></ruby>サイズ：<ruby>小<rt>しょう</rt></ruby>・<ruby>標準<rt>ひょうじゅん</rt></ruby>・<ruby>大<rt>だい</rt></ruby>。<br>
         🔓 <ruby>全開放<rt>ぜんかいほう</rt></ruby>：ステージを<ruby>順番待<rt>じゅんばんま</rt></ruby>ちなしで<ruby>開<rt>ひら</rt></ruby>く。<br>
         🔔 <ruby>通知<rt>つうち</rt></ruby>の「1<ruby>問<rt>もん</rt></ruby>ずつ<ruby>解放<rt>かいほう</rt></ruby>」：<ruby>通知<rt>つうち</rt></ruby>が<ruby>届<rt>とど</rt></ruby>いた<ruby>分<rt>ぶん</rt></ruby>だけ<ruby>問題<rt>もんだい</rt></ruby>を<ruby>出<rt>だ</rt></ruby>す<ruby>設定<rt>せってい</rt></ruby>。
-      </div>
+        </div>
+      </details>
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
     <div class="ver-banner" id="verBanner" hidden>
