@@ -1573,6 +1573,24 @@ body.quizplay .wrap{padding-top:8px}
 .push-safety-note{margin:8px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--secbg);font-size:12px;line-height:1.6;font-weight:800;color:var(--muted)}
 #btn-test:disabled,#btn-push-off:disabled{opacity:.45;cursor:not-allowed}
 .exp details.sec>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:900}
+
+/* stress fixes: readable, no hidden controls, clear state */
+html{scroll-padding-top:84px} body.has-nextbar .wrap{padding-bottom:150px}
+.abs-box{scroll-margin-top:84px;scroll-margin-bottom:150px;padding-bottom:18px}.abs-input{scroll-margin-bottom:150px}.abs-next{display:none!important}
+.choice{position:relative;line-height:1.75}.choice.correct::after,.choice.wrong::after{position:absolute;right:10px;top:8px;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.choice.correct::after{content:"正解"}.choice.wrong::after{content:"あなたの答え"}.choice.picked{outline:3px solid var(--brand);outline-offset:1px}
+.exp{scroll-margin-top:84px}.qtext{line-height:1.8;overflow-wrap:anywhere}ruby{ruby-align:center}rt{font-size:.52em;line-height:1;letter-spacing:0}
+.qfig{margin:12px 0}.qfig svg{width:100%;height:auto;display:block}.qfig figcaption{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin-top:6px;line-height:1.5}
+.chimpbox,.chimp-note{line-height:1.9;letter-spacing:.01em;overflow-wrap:anywhere}.cb-line{line-height:1.9}
+.mock-choice .choice.picked{border-color:#2563eb!important;background:rgba(37,99,235,.14)!important;box-shadow:inset 0 0 0 2px #2563eb!important}.mock-choice .choice.picked .k{background:#2563eb!important;color:#fff!important}
+.gacha-actions button.off{opacity:.72;filter:grayscale(.25)}
+.hchips,.td-rows{display:flex;flex-wrap:wrap;overflow:visible;gap:6px}.hchip,.td-row{min-height:42px}
+.termdex-modal.term-jump .td-lead,.termdex-modal.term-jump .mq-custom-term,.termdex-modal.term-jump .td-rows,.termdex-modal.term-jump .xs-nav,.termdex-modal.term-jump #xsHelp,.termdex-modal.term-jump #xsQuiz{display:none!important}
+.td-rows::before{content:"読みの行で絞り込み";flex:0 0 100%;font-size:11px;font-weight:900;color:var(--muted)}
+#pushCard{scroll-margin-top:84px}.switch::after{content:"OFF";position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:900;color:var(--muted)}
+.switch[aria-checked="true"]::after{content:"ON";left:8px;right:auto;color:#fff}.gate-row.notif-off .switch::after{content:"OFF";left:auto;right:7px;color:var(--muted)}
+.menu-sub,.menu-info{min-height:46px}.info-sec.closed{display:block}.mock-prev{width:100%;min-height:48px;margin-top:10px}
+.save-note{grid-column:1/-1;margin:0;font-size:11.5px;line-height:1.6;color:var(--muted);font-weight:800}
 </style>
 </head>
 <body>
@@ -1635,7 +1653,7 @@ body.quizplay .wrap{padding-top:8px}
     <button id="updOpen" type="button" class="menu-info"><span>🆕 更新情報</span><b id="updNew" hidden>NEW</b></button>
     <button id="saveExport" type="button" class="menu-info"><span>💾 セーブ書き出し</span></button>
     <button id="saveImport" type="button" class="menu-info"><span>📂 セーブ読み込み</span></button>
-    <input id="saveImportFile" type="file" accept=".json,application/json" hidden>
+    <input id="saveImportFile" type="file" accept=".json,application/json" hidden><p class="save-note">書き出し：molding-quiz-save-日時.json を保存します。読み込み：選んだファイルの内容を確認してから、今のデータを上書きします。</p>
     <a id="fbOpen" class="wide fb-link menu-info" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer"><span>💬 ご意見・ご要望</span><b>匿名・30秒</b></a>
   </div>
   <p class="gacha-off-note" id="gachaOffNote" hidden>※シンプル学習中もガチャチケットは表示なしで裏にたまります</p>
@@ -2810,8 +2828,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let dots = "";
     for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + (k < tState.i ? "done" : "") + '"></i>'; }
     view.innerHTML = '<div class="dots">' + dots + '</div><div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>' + quizInterruptHTML("todayInterrupt");
-    bindQuizInterrupt("todayInterrupt", "ステージ一覧", openStageList);
-    bindChoices(q, function(correct){ tState.answered = true; if(correct) tState.score++; else { tState.wrong = tState.wrong || []; if(tState.wrong.indexOf(q.id) < 0) tState.wrong.push(q.id); } record(q, correct, null, !!tState.reviewOnly, {noReward:!!tState.reviewOnly}); paintAnswer(q, correct); saveTodayProgress(); });
+    bindQuizInterrupt("todayInterrupt", "今日の5問", function(){ setQuizPlay(false); hideNextBar(); startToday(); });
+    bindChoices(q, function(correct, picked){ tState.answered = true; if(correct) tState.score++; else { tState.wrong = tState.wrong || []; tState.wrongPicked = tState.wrongPicked || {}; tState.wrongPicked[q.id] = picked; if(tState.wrong.indexOf(q.id) < 0) tState.wrong.push(q.id); } record(q, correct, null, !!tState.reviewOnly, {noReward:!!tState.reviewOnly}); paintAnswer(q, correct); saveTodayProgress(); });
     scrollQuizTop();
   }
 
@@ -3024,10 +3042,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const n = tState.qs.length, sc = tState.score;
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
-      '<p class="res-title">🎉 今日の5問はここまで！</p>' +
+       '<p class="res-title">' + (tState.reviewOnly ? '🔁 今日の5問・再挑戦の結果' : '🎉 今日の5問はここまで！') + '</p>' +
       '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題は苦手復習に入れたよ") + '</p>' +
-      (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは上書きしません。間違いは苦手復習に反映します。</p>' : '') +
-      ((tState.wrong && tState.wrong.length) ? '<div class="mock-wrong" style="text-align:left"><h4>間違えた問題（' + tState.wrong.length + '問）</h4>' + tState.wrong.map(function(id){ const q=byId[id]; return q ? '<div class="mw"><div class="qq">' + escHTML(plainNoRuby(q.q).replace(/\n/g," ").slice(0,90)) + '</div><button type="button" class="today-wrong-review" data-qid="' + escHTML(q.id) + '">📖 解説を見る</button></div>' : ''; }).join("") + '</div>' : '') +
+      (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? S.today.score + ' / ' + n : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
+      ((tState.wrong && tState.wrong.length) ? '<div class="mock-wrong" style="text-align:left"><h4>間違えた問題（' + tState.wrong.length + '問）</h4>' + tState.wrong.map(function(id){ const q=byId[id]; return q ? '<div class="mw"><div class="qq">' + escHTML(plainNoRuby(q.q).replace(/\n/g," ").slice(0,90)) + '</div><button type="button" class="today-wrong-review" data-qid="' + escHTML(q.id) + '" data-picked="' + escHTML(tState.wrongPicked && tState.wrongPicked[q.id] != null ? tState.wrongPicked[q.id] : "") + '">📖 解説を見る</button></div>' : ''; }).join("") + '</div>' : '') +
       (chimpOn ? '<p class="chimp-note" style="display:block">🍌 ' + (sc === n ? "5問ぜんぶ正解！バナナあげたいくらい完璧ウホ！" : (sc >= 3 ? "いい感じ！あと少しでバナナ神様ウホ。" : "今日は のんびり。まちがえて覚えるのが いちばん強いウホ！")) + '</p>' : '') + '</div>' +
       (gachaOn ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
@@ -3036,7 +3054,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(gfr) gfr.onclick = openGacha;
     document.getElementById("go-stage").onclick = openStageList;
     document.getElementById("again").onclick = function(){ tState = {qs:tState.qs, i:0, score:0, answered:false, done:false, track:false, reviewOnly:true, wrong:[]}; renderToday(); };
-    view.querySelectorAll(".today-wrong-review").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid")); }; });
+    view.querySelectorAll(".today-wrong-review").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid"), b.getAttribute("data-picked")); }; });
     scrollQuizTop();
   }
 
@@ -3080,7 +3098,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(rs) rs.textContent = "正解 " + rState.score + " / " + rState.qs.length;
       paintAnswer(q, correct);
     });
-    bindQuizInterrupt("rev-quit", "ステージ一覧", openStageList);
+    bindQuizInterrupt("rev-quit", "苦手復習", function(){ setQuizPlay(false); hideNextBar(); startReview(); });
     scrollQuizTop();
   }
   function renderReviewResult(){
@@ -3303,7 +3321,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       (q.hot ? '<span class="chip" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:900">⚠️ よく出る！</span>' : '') +
       (total ? '<span style="margin-left:auto">' + (i+1) + ' / ' + total + '</span>' : '') + '</div>' +
       '<div class="qtext">' + questionHTML(q) + '</div>' +
-      (q.diagram ? '<figure class="qfig">' + q.diagram + '</figure>' : '') +
+      (q.diagram ? '<figure class="qfig">' + q.diagram + ((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1] ? '<figcaption>' + escHTML((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1]) + '</figcaption>' : '') + '</figure>' : '') +
       '<div class="choices">' + ch + '</div>' +
       (q.course === "exam" ? examToolsHTML(q) : '') +
       '<div class="exp" id="exp" hidden></div>';
@@ -3317,7 +3335,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         card.dataset.answered = "1";
         card.dataset.picked = b.dataset.k;
         btns.forEach(function(x){ x.disabled = true; });
-        onAnswer(+b.dataset.k === q.a);
+        onAnswer(+b.dataset.k === q.a, +b.dataset.k);
       };
     });
   }
@@ -3574,12 +3592,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(next){ next.disabled=!ok; next.setAttribute("aria-disabled",ok?"false":"true"); }
       const nb=document.getElementById("nextBtn");
       if(nb){ nb.disabled=!ok; nb.setAttribute("aria-disabled",ok?"false":"true"); }
-      if(status){ status.textContent=ok ? "できました。Enterでも次へ進めます。" : "正解と同じ文章を入力してください。読みがなや表記ゆれでも大丈夫です。"; status.classList.toggle("ok",ok); }
+      if(status){ status.textContent=ok ? "できました。下の「次の問題へ」を押してください。" : "入力できたら、下の「次の問題へ」が押せるようになります。"; status.classList.toggle("ok",ok); }
       return ok;
     }
     input.addEventListener("input",function(){ resizeInput(); check(); });
     input.addEventListener("focus",function(){
-      setTimeout(function(){ try{ (box||input).scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} },120);
+      setTimeout(function(){ try{ input.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} },120);
     });
     input.addEventListener("keydown",function(e){
       if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); if(check()) goNextQuestion(); }
@@ -3594,6 +3612,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const card = document.getElementById("qcard");
     card.querySelectorAll(".choice").forEach(function(x){
       const k = +x.dataset.k;
+      x.classList.toggle("picked", k === +card.dataset.picked);
       if(k === q.a) x.classList.add("correct");
       else if(k === +card.dataset.picked) x.classList.add("wrong");
     });
@@ -3623,8 +3642,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* v32: 「次の問題へ」は画面下部に固定。解説が長くてもスクロールせずに押せる */
     showNextBar(nextLabel());
     if(absOn){ const nb=document.getElementById("nextBtn"); if(nb){ nb.disabled=absPending; nb.setAttribute("aria-disabled",absPending?"true":"false"); } }
-    /* 解説の頭が見える位置までスクロール（固定ボタンに隠れない） */
-    try { exp.scrollIntoView({behavior:"smooth", block:"start"}); } catch(e){}
+    /* 回答位置を保ち、選択肢と解説を見比べられるようにする */
+    try {
+      const r = exp.getBoundingClientRect();
+      if(r.top > window.innerHeight - 120) exp.scrollIntoView({behavior:"smooth", block:"nearest"});
+    } catch(e){}
   }
   function hideNextBar(){
     const bar = document.getElementById("nextBar");
@@ -3885,7 +3907,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       html += '<button class="' + cls + '" data-sid="' + st.id + '">' +
         '<span class="ic">' + (battleOn ? st.icon : "📘") + '</span>' +
         '<span><span class="nm">STAGE ' + st.id + '　' + st.name + '</span><br><span class="sb">' + st.sub + ' ／ 全6段階</span></span>' +
-        '<span class="rt">' + (openCnt ? '<span class="pct">' + pct + '%</span><br>' + done + '/6段階' + (cleared ? "<br>👑 クリア" : "") : '<span class="lk">🔒</span><br>未解放') + '</span></button>';
+         '<span class="rt">' + (openCnt ? '<span class="pct">クリア ' + done + '/6段階</span><br>累計正答率 ' + pct + '%' + (cleared ? "<br>👑 クリア" : "") : '<span class="lk">🔒</span><br>未解放') + '</span></button>';
     });
     html += '<div class="card"><p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);font-weight:800">Lv.' + levelInfo(S.xp).lv + ' ／ XP ' + S.xp + '</p>' +
       '<button class="btn ghost small" id="reset">記録をリセット</button></div>';
@@ -3920,7 +3942,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<span class="le">' + (battleOn ? sb.e : "📖") + '</span>' +
         '<span class="ln"><b>STAGE ' + sb.id + '</b>　' + sb.name + ((battleOn && sb.boss) ? ' <span class="bossTag">👑 BOSS</span>' : '') +
         '<br><span class="ls">' + (battleOn ? sb.n + ' ／ 5問' : '5問') + '</span>' + ((stageInProgress() && sState.sb.id === sb.id) ? ' <span class="pauseTag">⏸️ 中断中</span>' : '') + '</span>' +
-        '<span class="lr">' + (open ? '<b>' + pct + '%</b><br>' + (done ? "👑 クリア" : r.c + '/' + r.a + '問') : '<span class="lk">🔒</span><br>未解放') + '</span></button>';
+         '<span class="lr">' + (open ? '<b>' + (done ? '👑 クリア済み' : '未クリア') + '</b><br>累計 ' + r.c + '/' + r.a + '問正解（' + pct + '%）' : '<span class="lk">🔒</span><br>未解放') + '</span></button>';
     });
     html += '<button class="btn ghost" id="to-stages" style="margin-top:4px">ステージ一覧へ</button>';
     view.innerHTML = html;
@@ -4456,7 +4478,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     view.innerHTML = '<div class="playbar">' +
       '<button type="button" class="backlink" id="back">← ステージ一覧</button>' +
       '<span class="slabel">STAGE ' + sb.id + '・' + (sState.i + 1) + '/' + sState.qs.length + '問</span>' +
-      '<span class="spct" style="color:' + (pct >= 90 ? "var(--ok)" : "var(--brand)") + '">' + pct + '%</span></div>' +
+       '<span class="spct">' + (lvClear(sb) ? '👑 クリア済み' : '未クリア') + '・累計正答率 ' + pct + '%</span></div>' +
       battleBar + playerHpBarHTML() +
       '<div class="card" id="qcard">' + questionBlock(q, sState.i, sState.qs.length) + '</div>' +
       itemBarHTML() + quizInterruptHTML("stageInterrupt"); /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
@@ -4736,7 +4758,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     bindExamModes(); bindExamStats(); bindExamTools();
     document.getElementById("exam-restart").onclick = function(){ interruptQuiz("最初", function(){ startExamMode(eState.mode); }); };
-    bindQuizInterrupt("examInterrupt", "ステージ一覧", openStageList);
+    bindQuizInterrupt("examInterrupt", "クレーン試験", function(){ setQuizPlay(false); hideNextBar(); startExam(); });
     scrollExamTop();
   }
   /* ---------- v42: 本番模擬40問（4科目×10問・答え合わせは最後・科目別合否） ---------- */
@@ -4749,6 +4771,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function bindMockChoices(q){
     const card = document.getElementById("qcard");
+    if(card) card.classList.add("mock-choice");
     const btns = card.querySelectorAll(".choice");
     btns.forEach(function(b){
       b.onclick = function(){
@@ -4780,13 +4803,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="bar"><i style="width:' + Math.round(answered / n * 100) + '%"></i></div>' +
         '<div class="exprog-sub"><span>答え合わせは40問を解き終えてから</span><span>' + (eState.i + 1) + ' / ' + n + '問</span></div></div>' +
         questionBlock(q, eState.i, n) + '</div>' +
-      quizInterruptHTML("mockInterrupt") +
+      quizInterruptHTML("mockInterrupt") + (eState.i > 0 ? '<button class="btn ghost small mock-prev" id="mockPrev" type="button">← 前の問題へ</button>' : '') +
       '<button class="btn ghost small mock-quit" id="mockQuit" type="button">⏹ 途中でやめる（ここまでで採点）</button>' +
       '<p class="mock-note">※青い枠が選択中です（正解表示ではありません）。選び直せます。次へ進むと回答が確定します。</p>';
     /* 本番に近づけるため、模擬ではヒント・電卓・公式表を出さない */
     view.querySelectorAll(".qtools,.hintbox,.calc-body").forEach(function(x){ x.remove(); });
     bindMockChoices(q);
-    bindQuizInterrupt("mockInterrupt", "ステージ一覧", openStageList);
+    bindQuizInterrupt("mockInterrupt", "クレーン試験", function(){ setQuizPlay(false); hideNextBar(); startExam(); });
+    const mockPrev = document.getElementById("mockPrev");
+    if(mockPrev) mockPrev.onclick = function(){ eState.i = Math.max(0, eState.i - 1); renderMockExam(); if(eState.answers[eState.i] != null) showNextBar(eState.i + 1 >= eState.qs.length ? "採点する" : "次の問題へ"); };
     document.getElementById("mockQuit").onclick = function(){
       askConfirm({title: "⏹ 途中でやめますか？", msg: "ここまでの回答で採点します。未回答の問題は不正解扱いになります。", ok: "やめて採点する", cancel: "続ける", danger: true})
         .then(function(ok){ if(!ok) return; eState.aborted = true; finishMock(); renderExamResult(); });
@@ -4811,7 +4836,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 成績（科目別の通算）にも静かに反映する */
     if(!eState.recorded){
       eState.recorded = true;
-      eState.qs.forEach(function(q, i){ const k = ans[i]; if(k != null) record(q, k === q.a, null, true); });
+      eState.qs.forEach(function(q, i){
+        const k = ans[i];
+        if(k != null) record(q, k === q.a, null, true);
+        if(k == null || k !== q.a) WEAK[q.id] = 1; else delete WEAK[q.id];
+      });
+      saveWeak(); renderWrongCount();
     }
     const need = Math.ceil(n * 0.6);
     let allSub = true, subjRows = "";
@@ -5523,7 +5553,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<p style="margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700">20症状はたたんであります。タップで開くよ（検索・症状フィルタで一致したものは自動で開きます）</p>' +
       '<input type="search" id="hSearch" placeholder="症状や条件で検索（例：ヒケ、保圧）" autocomplete="off">' +
       '<div class="hchips" id="hChips">' + chips + '</div>' +
-      '<p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p></div>' +
+       '<p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand);font-weight:900"></p></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
       '<details class="card hbasic" id="hbasic">' +
       '<summary><span class="hbt">⚡ まず初歩ミスチェック！</span>' +
       '<span class="hbn"><span class="hbn-off">' + HBASIC.length + '項目・タップで開く ▾</span><span class="hbn-on">タップで閉じる ▲</span></span></summary>' +
@@ -5531,7 +5561,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       HBASIC.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul>' +
       '<span class="hbwarn">⚠️ <ruby>安全扉<rt>あんぜんとびら</rt></ruby>・インターロック・<ruby>金型<rt>かながた</rt></ruby><ruby>取付<rt>とりつけ</rt></ruby>けボルトの<ruby>緩<rt>ゆる</rt></ruby>み・ブレーカー<ruby>落<rt>お</rt></ruby>ち・<ruby>欠相<rt>けっそう</rt></ruby>など、<ruby>設備<rt>せつび</rt></ruby>・<ruby>安全<rt>あんぜん</rt></ruby>に関わる<ruby>異常<rt>いじょう</rt></ruby>は、自分で<ruby>無理<rt>むり</rt></ruby>に<ruby>操作<rt>そうさ</rt></ruby>せず、必ず<ruby>班長<rt>はんちょう</rt></ruby>・<ruby>保全<rt>ほぜん</rt></ruby><ruby>部門<rt>ぶもん</rt></ruby>へ<ruby>連絡<rt>れんらく</rt></ruby>すること。</span>' +
       '<button class="hclose" id="hbClose" type="button">▲ 閉じる</button></div></details>' +
-      '<div class="td-empty" id="hNone" hidden></div>' +
       '<div id="hList">' + HELP.map(helpCardHTML).join("") + '</div>' +
       '<p class="tiny" style="text-align:left">※樹脂・グレード・金型形状で傾向が逆になる場合があります。1条件ずつ動かして、結果を見ながら確認してね。</p>';
     /* v36: 開いた中身の一番下の「▲ 閉じる」ボタン */
@@ -5577,6 +5606,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           c.open = false;
         }
       });
+      const resultNote = document.getElementById("hResultNote");
+      if(resultNote) resultNote.textContent = shown ? ("検索結果：" + shown + "件") : "検索結果：0件";
       if(filterNote){
         if(filter !== "all"){
           const chipName2 = (chipsEl.querySelector(".hchip.on") || {}).textContent || "";
@@ -5760,9 +5791,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     ansHtml = ansHtml.replace(/<span class="term-chip"[^>]*>([\s\S]*?)<\/span>/g, "$1");
     if(plainA.length > 74) ansHtml = escHTML(plainA.slice(0, 72) + "…");
     var h = '<div class="chimpbox"' + (chimpOn ? '' : ' hidden') + '>' +
-      '<div class="cb-head">🐒 チンパンジーでも わかる🍌たとえ</div>' +
-      '<p class="cb-line"><b>🍌 きかれてるのは</b>「' + cat.a + '」だよ。</p>' +
-      '<p class="cb-line cb-cat">' + cat.t + '</p>';
+      '<div class="cb-head">🍌 たとえで説明</div>' + (hits.length ? '' : '<p class="cb-line"><b>🍌 きかれてるのは</b>「' + cat.a + '」だよ。</p><p class="cb-line cb-cat">' + cat.t + '</p>');
     hits.forEach(function(e){ h += '<p class="cb-line">' + e.t + '</p>'; });
     if(!hits.length){
       h += (q.course === "exam" || q.item === 21)
@@ -6024,9 +6053,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* v32: バトル＆ガチャOFFのときは、ガチャ・カード図鑑・敵図鑑を画面から完全に消す */
     ["gachaOpen","dexOpen","foeOpen"].forEach(function(id){
       const el = document.getElementById(id);
-      if(el){ el.hidden = !gachaOn; el.classList.toggle("off", !gachaOn); }
+      if(el){ el.hidden = false; el.classList.toggle("off", !gachaOn); el.setAttribute("aria-disabled", gachaOn ? "false" : "true"); }
     });
-    const note = document.getElementById("gachaOffNote"); if(note) note.hidden = true;
+    const note = document.getElementById("gachaOffNote"); if(note){ note.hidden = gachaOn; note.textContent = "※バトル＆ガチャOFFでも図鑑の場所はここです。使うときは上の「バトル＆ガチャ」をONにしてください。シンプル学習中のチケットは裏にたまります。"; }
     const gfr = document.getElementById("gachaFromResult");
     if(gfr) gfr.textContent = "🎰 そのままガチャを回す（チケット " + t + "枚）";
     const sp = document.getElementById("gSpecial");
@@ -6754,7 +6783,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       closed = !closed;
       try { localStorage.setItem("mq_push_closed", closed ? "1" : "0"); } catch(e){}
       apply();
-      if(!closed) requestAnimationFrame(function(){ try{ card.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} });
+      btn.setAttribute("aria-expanded", closed ? "false" : "true"); if(!closed) requestAnimationFrame(function(){ try{ card.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){} });
     };
     apply();
     /* v27: 通知ONの直後に設定パネルを閉じる */
@@ -7010,11 +7039,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     modal.hidden = true;
     modal.style.zIndex = "";
   }
-  function qPeekHTML(q){
+  function qPeekHTML(q, picked){
     let ch = "";
     (q.c || []).forEach(function(c, k){
       const ok = k === q.a;
-      ch += '<div class="qp-ch' + (ok ? " ok" : "") + '"><span class="kk">' + (KEYS[k] || (k + 1)) + '</span><span class="ct">' + nl2br(c) + '</span>' + (ok ? '<b class="qq-ok">正解</b>' : '') + '</div>';
+      ch += '<div class="qp-ch' + (ok ? " ok" : "") + '"><span class="kk">' + (KEYS[k] || (k + 1)) + '</span><span class="ct">' + nl2br(c) + '</span>' + (ok ? '<b class="qq-ok">正解</b>' : '') + (picked != null && picked !== "" && +picked === k ? '<b class="qq-ok">あなたの答え</b>' : '') + '</div>';
     });
     function sec(cls, head, body){
       if(!body) return "";
@@ -7022,7 +7051,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     return '<div class="qp-meta"><span class="chip">' + escHTML(qCategoryLabel(q)) + '</span><span class="chip diff">' + escHTML(q.difficulty || "") + '</span></div>' +
       '<div class="qp-q">' + questionHTML(q) + '</div>' +
-      (q.diagram ? '<figure class="qfig">' + q.diagram + '</figure>' : '') +
+      (q.diagram ? '<figure class="qfig">' + q.diagram + ((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1] ? '<figcaption>' + escHTML((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1]) + '</figcaption>' : '') + '</figure>' : '') +
       '<div class="qp-chs">' + ch + '</div>' +
       sec("", "🔧 仕組み", q.why) +
       sec("good", "👍 メリット", q.merit) +
@@ -7030,11 +7059,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       sec("field", "🏭 現場での活かし方", q.field) +
       sec("bad", "⚠️ NG例", q.ng);
   }
-  function openQPeek(id){
+  function openQPeek(id, picked){
     const q = byId[id];
     if(!q) return;
     const body = document.getElementById("qPeekBody");
-    body.innerHTML = qPeekHTML(q);
+    body.innerHTML = qPeekHTML(q, picked);
     const modal = document.getElementById("qPeekModal");
     const termDex = document.getElementById("termDexModal");
     modal.style.zIndex = termDex && !termDex.hidden ? "197" : "";
@@ -7145,16 +7174,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return Array.isArray(v) ? v : [];
   }
   function localHelpToolsInnerHTML(h){
-    const photos = (mqPhotoMemos()[h.id] || []).filter(function(x){ return x && typeof x.img === "string" && x.img.indexOf("data:image/") === 0; });
+    const photos = (mqPhotoMemos()[h.id] || []).filter(function(x){ return x && (typeof x.img === "string" && x.img.indexOf("data:image/") === 0 || x.note); });
     const records = mqRecords().filter(function(x){ return x && x.helpId === h.id; }).slice(0, 20);
     let html = '<h4>📝 現場メモ</h4>' +
       '<p class="mq-local-note">写真と記録はこの端末だけに保存されます。写真は小さく圧縮します（この症状に最大3枚）。</p>' +
       '<div class="mq-local-sub">📷 写真メモ</div>' +
-      '<div class="mq-local-row"><input class="mq-local-input" type="text" maxlength="80" placeholder="写真メモ（任意）" data-photo-note>' +
+       '<div class="mq-local-row"><input class="mq-local-input" type="text" maxlength="80" placeholder="メモだけでも保存できます" data-photo-note><button type="button" class="mq-local-btn" data-photo-note-save>メモを保存</button>' +
       '<label class="mq-local-btn" style="display:inline-flex;align-items:center">写真を選ぶ<input type="file" accept="image/*" hidden data-photo-file></label></div>';
     if(photos.length){
       html += '<div class="mq-photo-list">' + photos.map(function(x){
-        return '<div class="mq-photo-item"><img src="' + x.img + '" alt="現場写真メモ"><div class="mq-photo-meta">' +
+        return '<div class="mq-photo-item">' + (x.img ? '<img src="' + x.img + '" alt="現場写真メモ">' : '<div class="mq-empty-local">📝 メモのみ</div>') + '<div class="mq-photo-meta">' +
           escHTML(mqDateTime(x.ts)) + (x.note ? '<br>' + escHTML(x.note) : '') +
           '<br><button type="button" class="mq-mini-del" data-photo-del="' + escHTML(x.id) + '">削除</button></div></div>';
       }).join("") + '</div>';
@@ -7224,20 +7253,37 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const helpId = section.getAttribute("data-local-help");
       const h = HELP.find(function(x){ return x.id === helpId; });
       if(!h) return;
+      const noteSave = e.target.closest ? e.target.closest("[data-photo-note-save]") : null;
+      if(noteSave){
+        const noteEl2 = section.querySelector("[data-photo-note]");
+        const note2 = noteEl2 ? noteEl2.value.trim() : "";
+        if(!note2){ toast("メモを入れてください"); if(noteEl2) noteEl2.focus(); return; }
+        const all2 = mqPhotoMemos();
+        all2[helpId] = [{id:mqId(), ts:Date.now(), img:"", note:note2}].concat(all2[helpId] || []).slice(0, 3);
+        if(mqSaveJSON(MQ_PHOTO_KEY, all2)){ refreshLocalHelpTools(section); toast("メモを保存しました"); }
+        else toast("保存容量が足りませんでした");
+        return;
+      }
       const photoDel = e.target.closest ? e.target.closest("[data-photo-del]") : null;
       if(photoDel){
+        askConfirm({title:"写真メモを削除しますか？", msg:"この写真メモを削除します。元に戻せません。", ok:"削除する", cancel:"キャンセル", danger:true}).then(function(ok){
+        if(!ok) return;
         const all = mqPhotoMemos();
         all[helpId] = (all[helpId] || []).filter(function(x){ return x.id !== photoDel.getAttribute("data-photo-del"); });
         if(!all[helpId].length) delete all[helpId];
         if(mqSaveJSON(MQ_PHOTO_KEY, all)){ refreshLocalHelpTools(section); toast("写真メモを削除しました"); }
         else toast("削除できませんでした");
+        });
         return;
       }
       const recordDel = e.target.closest ? e.target.closest("[data-record-del]") : null;
       if(recordDel){
-        const next = mqRecords().filter(function(x){ return x.id !== recordDel.getAttribute("data-record-del"); });
-        if(mqSaveJSON(MQ_RECORD_KEY, next)){ refreshLocalHelpTools(section); toast("記録を削除しました"); }
-        else toast("削除できませんでした");
+        askConfirm({title:"条件変更記録を削除しますか？", msg:"この記録を削除します。元に戻せません。", ok:"削除する", cancel:"キャンセル", danger:true}).then(function(ok){
+          if(!ok) return;
+          const next = mqRecords().filter(function(x){ return x.id !== recordDel.getAttribute("data-record-del"); });
+          if(mqSaveJSON(MQ_RECORD_KEY, next)){ refreshLocalHelpTools(section); toast("記録を削除しました"); }
+          else toast("削除できませんでした");
+        });
         return;
       }
       if(e.target.closest && e.target.closest("[data-record-save]")){
@@ -7306,6 +7352,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     root.querySelectorAll("[data-custom-term-del]").forEach(function(b){
       b.onclick = function(){
         const id = b.getAttribute("data-custom-term-del");
+        askConfirm({title:"自作用語を削除しますか？", msg:"この自作用語を削除します。元に戻せません。", ok:"削除する", cancel:"キャンセル", danger:true}).then(function(ok){
+        if(!ok) return;
         const removed = mqCustomTerms().find(function(x){ return x.id === id; });
         const next = mqCustomTerms().filter(function(x){ return x.id !== id; });
         if(!mqSaveJSON(MQ_CUSTOM_TERM_KEY, next)){ toast("削除できませんでした"); return; }
@@ -7313,6 +7361,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         syncCustomTerms();
         renderTermList();
         toast("自作用語を削除しました");
+        });
       };
     });
   }
@@ -7499,14 +7548,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(updCard && !updCard.dataset.collapseReady){
       updCard.dataset.collapseReady = "1";
       const rows = Array.prototype.slice.call(updCard.querySelectorAll(".ver-row"));
-      rows.slice(2).forEach(function(r){ r.classList.add("old-ver"); });
-      if(rows.length > 2){
+      rows.slice(1).forEach(function(r){ r.classList.add("old-ver"); });
+      if(rows.length > 1){
         const b = document.createElement("button"); b.type = "button"; b.className = "ver-old-toggle"; b.textContent = "古い更新情報を表示";
         b.onclick = function(){
           const on = updCard.classList.toggle("show-old");
           b.textContent = on ? "古い更新情報を隠す" : "古い更新情報を表示";
         };
-        rows[2].parentNode.insertBefore(b, rows[2]);
+        rows[1].parentNode.insertBefore(b, rows[1]);
       }
     }
   }
@@ -7583,6 +7632,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
   }
   function exportSaveData(){
+    const filename = "molding-quiz-save-" + saveExportStamp(new Date()) + ".json";
+    askConfirm({title:"💾 セーブデータを書き出す？", msg:"ファイル名：" + filename + "\n進行・設定・写真メモ・記録・自作用語を保存します。通知設定は含みません。", ok:"書き出す", cancel:"キャンセル"}).then(function(ok){
+    if(!ok) return;
     try{
       const payload = {
         format: SAVE_FORMAT,
@@ -7594,15 +7646,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "molding-quiz-save-" + saveExportStamp(new Date()) + ".json";
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-      toast("💾 セーブデータを書き出したよ");
+      toast("💾 " + filename + " を書き出したよ");
     }catch(e){
       toast("セーブデータを書き出せませんでした");
     }
+    });
   }
   function parseSaveData(text){
     const payload = JSON.parse(text);
@@ -7808,6 +7861,55 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.addEventListener("visibilitychange", function(){
     if(document.visibilityState === "visible") claimLoginBonus();
   });
+
+  /* 再読み込みしても、進行中のクイズへ戻れるよう同一タブ内だけに控える */
+  function saveQuizSnapshot(){
+    try{
+      if(!document.body.classList.contains("quizplay")) return;
+      let snap = null;
+      if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
+      else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score};
+      else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answers:eState.answers || null, subj:eState.subj || null};
+      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, playerHp:playerHpNow()};
+      if(snap){ snap.ts = Date.now(); sessionStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap)); }
+    }catch(e){}
+  }
+  function restoreQuizSnapshot(){
+    try{
+      const snap = JSON.parse(sessionStorage.getItem("mq_quiz_snapshot") || "null");
+      if(!snap || !Array.isArray(snap.ids) || !snap.ids.length || !snap.ts || Date.now() - snap.ts > 12 * 60 * 60 * 1000) return false;
+      sessionStorage.removeItem("mq_quiz_snapshot");
+      const qs = snap.ids.map(function(id){ return byId[id]; }).filter(Boolean);
+      if(qs.length !== snap.ids.length) return false;
+      if(snap.mode === "today"){
+        tMode = "today"; setTab("today");
+        tState = {qs:qs, i:Math.min(snap.i || 0, qs.length - 1), score:snap.score || 0, answered:false, done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
+        renderToday(); return true;
+      }
+      if(snap.mode === "review"){
+        tMode = "review"; setTab("review");
+        rState = {qs:qs, i:Math.min(snap.i || 0, qs.length - 1), score:snap.score || 0, done:false};
+        renderReview(); return true;
+      }
+      if(snap.mode === "exam"){
+        tMode = "exam"; setTab("exam"); examMode = snap.examMode || "all";
+        const subj = snap.subj || {}; SUBJECTS.forEach(function(x){ if(!subj[x]) subj[x] = {a:0,c:0}; });
+        eState = {qs:qs, i:Math.min(snap.i || 0, qs.length - 1), score:snap.score || 0, answered:false, done:false, mode:examMode, subj:subj, answers:snap.answers || (examMode === "mock" ? qs.map(function(){return null;}) : null), startAt:examMode === "mock" ? Date.now() : 0, finishedAt:0, elapsedMs:null, aborted:false, recorded:false};
+        renderExam(); return true;
+      }
+      if(snap.mode === "stage" && snap.sid){
+        startStage(snap.sid);
+        if(sState){
+          sState.qs = qs; sState.i = Math.min(snap.i || 0, qs.length - 1); sState.score = snap.score || 0;
+          sState.answered = snap.answered || 0; sState.dmg = snap.dmg || 0; sState.playerHp = snap.playerHp;
+          renderStage(); return true;
+        }
+      }
+    }catch(e){}
+    return false;
+  }
+  window.addEventListener("beforeunload", saveQuizSnapshot);
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") saveQuizSnapshot(); });
   function tabTap(key, label, action){
     return function(){ confirmQuizLeave(key, label).then(function(ok){ if(ok) action(); }); };
   }
@@ -7854,7 +7956,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         renderToday();
         return;
       }
-      startToday();
+      if(!restoreQuizSnapshot()) startToday();
     });
   })();
 })();
