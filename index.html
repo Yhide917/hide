@@ -4722,7 +4722,7 @@ st="near";
     return pool;
   }
 
-  function startStage(sid){
+  function startStage(sid, opts){
     const lv = levelInfoOf(sid);
     if(!lv) return;
     if(!isUnlockedId(sid)){ toast("🔒 " + LOCK_HINT); return; }
@@ -4738,7 +4738,7 @@ st="near";
     const foe = sState.foe || sb;
     if(battleOn){ markFoe(sb.id); markFoe(foe.id); }
     tMode = "stage"; setTab("stage");
-    if(battleOn && qs.length) showEnemyIntro(foe, renderStage); else renderStage();
+    if(battleOn && qs.length && !(opts && opts.resume)) showEnemyIntro(foe, renderStage); else renderStage();
   }
 
   function showEnemyIntro(sb, done){
@@ -8592,7 +8592,7 @@ st="near";
         renderExam(); return true;
       }
       if(snap.mode === "stage" && snap.sid){
-        startStage(snap.sid);
+        startStage(snap.sid, {resume:true});
         if(sState){
           sState.qs = qs; sState.i = Math.min(snap.i || 0, qs.length - 1); sState.score = snap.score || 0;
           sState.answered = snap.answered || 0; sState.dmg = snap.dmg || 0; sState.playerHp = snap.playerHp;
