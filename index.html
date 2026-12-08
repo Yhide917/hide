@@ -1798,6 +1798,45 @@ body.abs-kb-open .abs-kb{display:block}
 .kb-pop i.kb-ph{visibility:hidden}
 .kb-pop i.sel{background:var(--brand);color:#fff}
 .kb-note{font-size:10.5px;font-weight:800;color:var(--muted);margin-left:auto;white-space:nowrap}
+
+/* --- v1.1: キーボード表示中は「お手本（正解）＋入力欄」をキーボードの上に必ず収める --- */
+body.abs-kb-open .abs-box{
+  position:fixed!important;
+  top:calc(6px + env(safe-area-inset-top,0px))!important;
+  left:0!important;right:0!important;
+  bottom:calc(var(--abs-kb-h,300px) + 6px)!important;
+  width:min(612px,calc(100vw - 12px))!important;
+  margin:0 auto!important;transform:none!important;
+  max-height:none!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  display:flex!important;flex-direction:column!important;
+  z-index:96!important;
+  padding:10px 12px 10px!important;
+  border-radius:14px!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.22)!important;
+}
+body.abs-kb-open .abs-box>h4,
+body.abs-kb-open .abs-box>.abs-guide,
+body.abs-kb-open .abs-box>.abs-kbtools{display:none!important}
+body.abs-kb-open .abs-box>.abs-verdict,
+body.abs-kb-open .abs-box>.abs-answer-label,
+body.abs-kb-open .abs-box>label.abs-label,
+body.abs-kb-open .abs-box>.abs-progress,
+body.abs-kb-open .abs-box>.abs-status{flex:0 0 auto}
+body.abs-kb-open .abs-verdict{font-size:19px;padding:9px 12px;margin:0 0 6px;gap:8px}
+body.abs-kb-open .abs-box>.abs-verdict{display:none!important}
+body.abs-kb-open .abs-answer-label{margin:6px 0 4px!important;font-size:11px!important}
+body.abs-kb-open .abs-box.ng .abs-answer-label{font-size:13px!important}
+body.abs-kb-open .abs-answer,
+body.abs-kb-open .abs-box.ng .abs-answer{
+  flex:1 1 auto;min-height:68px;max-height:none!important;
+  font-size:clamp(19px,5.2vw,26px)!important;line-height:1.9;
+  padding:22px 12px 10px!important;overflow-y:auto;overscroll-behavior:contain;
+}
+body.abs-kb-open .abs-input{flex:0 0 auto!important;min-height:74px!important;max-height:22dvh!important}
+body.abs-kb-open .abs-progress{margin-top:6px}
+body.abs-kb-open .abs-status{margin-top:5px;font-size:12px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -4326,18 +4365,27 @@ function absKbBack(){
 function absKbKeepVisible(){
   var box=document.getElementById("absBox"), t=absKb.input, kb=absKb.el;
   if(!box||!t||!absKb.on||!kb) return;
-  var anchor=document.getElementById("absStatus")||t;
-  var limit=kb.getBoundingClientRect().top-8;
-  var ar=anchor.getBoundingClientRect(), tr=t.getBoundingClientRect();
+  var ans=document.getElementById("absAnswer");
   var fixed=false;
   try{ fixed=(getComputedStyle(box).position==="fixed"); }catch(e){}
+  /* お手本（正解）は必ず先頭から読めるようにしておく */
+  if(ans && ans.scrollTop) ans.scrollTop=0;
+  var limit=kb.getBoundingClientRect().top-6;
+  var tr=t.getBoundingClientRect();
   if(fixed){
-    var br=box.getBoundingClientRect();
-    var bottom=Math.min(br.bottom,limit);
-    if(ar.bottom>bottom) box.scrollTop+=(ar.bottom-bottom);
-    else if(tr.top<br.top+8) box.scrollTop-=(br.top+8-tr.top);
-  }else if(ar.bottom>limit){
-    window.scrollBy(0,ar.bottom-limit);
+    /* 固定パネル: 入力欄がキーボードに掛かる分だけパネル内を送る。
+       ただしお手本の先頭が上に消えない範囲まで。 */
+    var over=tr.bottom-limit;
+    if(over>2){
+      var br=box.getBoundingClientRect(), ar=ans?ans.getBoundingClientRect():tr;
+      var room=ar.top-br.top-10;              /* お手本の先頭を残せる余地 */
+      var move=Math.max(0,Math.min(over,room));
+      if(move>0) box.scrollTop+=move;
+    }
+  }else{
+    var anchor=document.getElementById("absStatus")||t;
+    var ar2=anchor.getBoundingClientRect();
+    if(ar2.bottom>limit) window.scrollBy(0,ar2.bottom-limit);
   }
 }
 /* ---------- 変換候補 ---------- */
@@ -4701,6 +4749,7 @@ function absKbAttach(input){
       if(absKbTouch()) input.setAttribute("inputmode","none");
       const kbBtn=document.getElementById("absKbBtn");
       if(kbBtn) kbBtn.onclick=function(ev){ ev.preventDefault(); if(absKb.on){ absKbClose(); } else { try{ input.focus({preventScroll:true}); }catch(e){} absKbOpen(); } };
+      try{ if(box) box.scrollTop=0; ansEl.scrollTop=0; }catch(e){}
     }catch(e){}
     /* v47: 直前に同じ入力欄が残っていても履歴・予測が拾わないよう name を刷新 */
     try { input.setAttribute("name", absFieldName()); input.setAttribute("autocomplete", "off"); } catch(e){}
