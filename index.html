@@ -1782,7 +1782,7 @@ html.dark .abs-osnote{background:#3b2a06;border-color:#f59e0b;color:#fde68a}
 .abs-osback{display:inline-flex;align-items:center;min-height:34px;margin-top:7px;padding:6px 12px;border:1.5px solid #16a34a;border-radius:999px;background:var(--card);color:#15803d;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer}
 html.dark .abs-osback{color:#86efac;border-color:#22c55e}
 body.abs-kb-open .abs-box>.abs-osnote{flex:0 0 auto}
-.abs-kb{position:fixed;left:0;right:0;bottom:0;z-index:85;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;font-family:inherit;background:#111;padding-bottom:calc(54px + env(safe-area-inset-bottom,0px))}
+.abs-kb{position:fixed;left:0;right:0;bottom:0;z-index:85;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;font-family:inherit;background:#000;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 body.abs-kb-open .abs-kb{display:flex;flex-direction:row;align-items:flex-end}
 .kb-wrap{display:flex;align-items:flex-end;width:100%}
 .abs-kb[data-align="right"] .kb-wrap{justify-content:flex-end}
@@ -1857,6 +1857,10 @@ html.dark .kb-cand.kb-cycle{background:#3b2a06;color:#fde68a;border-color:#f59e0
 .kb-gl-t{top:2px;left:50%;transform:translateX(-50%)}
 .kb-gl-r{right:3px;top:50%;transform:translateY(-50%)}
 .kb-gl-b{bottom:2px;left:50%;transform:translateX(-50%)}
+.kb-gl-tl{top:3px;left:8px}
+.kb-gl-tr{top:3px;right:8px}
+.kb-key[data-act="daku"] .kb-ico{display:none}
+.kb-key[data-act="daku"] .kb-lbl{margin-top:20px;font-size:11px}
 .kb-key.kb-hasgl .kb-ctr{transform:translateY(-1px)}
 .kb-pop{position:fixed;z-index:120;width:158px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,48px);gap:2px;padding:5px;background:var(--card);border:2px solid var(--brand);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.3);pointer-events:none;-webkit-user-select:none;user-select:none}
 .kb-pop i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:21px;font-weight:900;border-radius:8px;color:var(--ink);background:var(--secbg)}
@@ -4432,8 +4436,8 @@ var ABS_KB_R={
 var ABS_KB_KANA=[
   [ABS_KB_L.undo,{t:"あ",f:"あいうえお"},{t:"か",f:"かきくけこ"},{t:"さ",f:"さしすせそ"},ABS_KB_R.back],
   [ABS_KB_L.left,{t:"た",f:"たちつてと"},{t:"な",f:"なにぬねの"},{t:"は",f:"はひふへほ"},ABS_KB_R.right],
-  [ABS_KB_L.sym,{t:"ま",f:"まみむめも"},{t:"や",f:"やゆよやや",cyc:"やゆよ"},{t:"ら",f:"らりるれろ"},ABS_KB_R.space],
-  [ABS_KB_L.eigo,{t:"゛゜",l:"小文字",a:"daku",k:"fn"},{t:"わ",f:"わをんーわ",cyc:"わをんー"},{t:"、",f:"、。？！ー"},ABS_KB_R.enter]
+  [ABS_KB_L.sym,{t:"ま",f:"まみむめも"},{t:"や",f:"や（ゆ）よ",cyc:"やゆよ"},{t:"ら",f:"らりるれろ"},ABS_KB_R.space],
+  [ABS_KB_L.eigo,{t:"",l:"大⇔小",g:"゛゜",a:"daku",k:"fn"},{t:"わ",f:"わをんー〜",cyc:"わをんー〜"},{t:"、",f:"、。？！…"},ABS_KB_R.enter]
 ];
 ABS_KB_KANA.cols=ABS_KB_COLS;
 /* 英字ABCの12キー（T9風）: 左右の列は5列配列と同じ位置の機能キー */
@@ -4664,6 +4668,11 @@ function absKbRender(){
       }
       /* フリック方向のガイド（上=2／右=3／下=4／左=1 の並びにそろえる） */
       var guides="";
+      if(k.g&&k.g.length>=2){
+        guides+='<i class="kb-gl kb-gl-tl">'+escHTML(k.g.charAt(0))+'</i>';
+        guides+='<i class="kb-gl kb-gl-tr">'+escHTML(k.g.charAt(1))+'</i>';
+        cls+=" kb-hasgl";
+      }
       if(k.f&&k.f.length>1){
         var fm=absKbFlickMap(k.f.length), fstr=k.f;
         Object.keys(fm).forEach(function(n){
