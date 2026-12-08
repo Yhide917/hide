@@ -4202,13 +4202,23 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 /* =====================================================================
    v48: 絶対覚えるモード用「スマホ専用キーボード」
    ・タッチ端末（スマホ・タブレット）のときだけ自動で出る（PCは今までどおり）
-   ・フリック／ケータイ打ち／ローマ字 を上部バーでワンタップ切替
+   ・12キー（フリック＋連打のハイブリッド）／ローマ字 を上部バーでワンタップ切替
    ・学習なし・予測なし・入力履歴なし（毎問リセット）の純粋な変換だけ
    ・辞書はアプリ内の全問題・用語辞典の読み＋一般的な基本語彙のみ（不適切な語は入れない）
    ===================================================================== */
+/* =====================================================================
+   v1.4: 12キーを「フリック＋ケータイ連打」のハイブリッドに
+   ・スライド（フリック）＝その方向の字をすぐ確定して入力。連打の待機は解除
+   ・その場タップ（連打）＝直前が同じキーの行で待機中なら次の字へ巡回
+       例）あ→い→う→え→お→あ／ABC→DEF…は A→B→C→a→b→c
+       同じ字を2回続けたいときは ▶ で確定してから、もう一度タップ
+   ・▶＝文末で連打の待機中なら「確定して次へ」（カーソルは動かさない）
+   ・別のキーをタップ／フリックしたら、前の字はそのまま確定
+   ・保存値が旧 flick／ketai でも、読み込み時に自動で12キーへ移行
+   ===================================================================== */
 var absKb = {
   on:false, el:null, keysEl:null, candsEl:null, input:null,
-  mode:"flick", page:"kana", shift:false,
+  mode:"hybrid", page:"kana", shift:false,
   romaji:"", dict:null, last:null, cands:[],
   pop:null, popIdx:0, drag:null, bound:false,
   hist:[], symBack:"kana", noHist:false
@@ -4268,15 +4278,21 @@ function absKbTouch(){
 function absKbModeGet(){
   try{
     var m=localStorage.getItem("mq_kb_mode");
-    if(m==="flick"||m==="ketai"||m==="romaji") return m;
+    if(m==="romaji") return "romaji";
+    if(m==="flick"||m==="ketai"){
+      /* v1.4: 旧「フリック」「ケータイ」は新しい12キー（フリック＋連打）へ自動移行 */
+      try{ localStorage.setItem("mq_kb_mode","hybrid"); }catch(e){}
+      return "hybrid";
+    }
   }catch(e){}
-  return "flick";
+  return "hybrid";
 }
 function absKbModeSet(m){
-  if(m!=="flick"&&m!=="ketai"&&m!=="romaji") return;
+  if(m==="flick"||m==="ketai") m="hybrid";      /* 旧名も受け付ける */
+  if(m!=="hybrid"&&m!=="romaji") return;
   absKb.mode=m;
   try{ localStorage.setItem("mq_kb_mode",m); }catch(e){}
-  absKb.romaji="";
+  absKb.romaji=""; absKb.last=null;
   absKbRender(); absKbRenderCands(); absKbKeepVisible();
 }
 /* ---------- 変換辞書（読み → 表記）。学習なし・毎回同じ ---------- */
@@ -4458,8 +4474,7 @@ function absKbBuild(){
       '<div class="kb-body">'+
         '<div class="kb-row">'+
           '<div class="kb-tabs" id="kbTypes">'+
-            '<button type="button" class="kb-chip" data-kbm="flick">フリック</button>'+
-            '<button type="button" class="kb-chip" data-kbm="ketai">ケータイ</button>'+
+            '<button type="button" class="kb-chip" data-kbm="hybrid" aria-label="12キー（フリックと連打）">12キー</button>'+
             '<button type="button" class="kb-chip" data-kbm="romaji">ローマ字</button>'+
           '</div>'+
           '<div class="kb-spacer"></div>'+
@@ -4733,7 +4748,7 @@ function absKbRenderCands(){
       html+='<button type="button" class="'+cls+'" data-candi="'+i+'">'+escHTML(c.label)+'</button>';
     });
   }else{
-    html+='<span class="kb-cand kb-none">'+(absKb.page==="kana"?(absKb.mode==="romaji"?"ローマ字で入力 → 変換候補がここに出ます":"キーで入力 → 変換候補がここに出ます"):"英数字・記号をそのまま入力できます")+'</span>';
+    html+='<span class="kb-cand kb-none">'+(absKb.page==="kana"?(absKb.mode==="romaji"?"ローマ字で入力 → 変換候補がここに出ます":"タップで連打・スライドでフリック → 変換候補がここに出ます"):"英数字・記号をそのまま入力できます")+'</span>';
     if(absKb.romaji) html+='<span class="kb-cand kb-run">▽'+escHTML(absKb.romaji)+'</span>';
   }
   el.innerHTML=html;
@@ -4828,23 +4843,57 @@ function absKbRomaKey(ch){
   if(r.out){ absKbInsert(r.out); }
   else { absKbRenderCands(); }
 }
-/* ---------- フリック・ケータイ ---------- */
-function absKbCycle(key,chars){
+/* ---------- 12キー: フリック＋連打（ケータイ打ち）のハイブリッド ---------- */
+var ABS_KB_CYCLE_MS=1200;      /* 連打で次の字へ進める猶予時間（これ以内にタップすると次の字へ） */
+/* 連打で巡回する字の並び。英字は A→B→C→a→b→c、かなは あ→い→う→え→お→あ */
+function absKbCycleList(chars){
+  if(/^[a-z]+$/.test(chars)) return chars.toUpperCase()+chars;
+  return chars;
+}
+/* 直前のタップがこのキーの連打待機中なら、いま何番目の字かを返す（待機してないなら -1） */
+function absKbCycleIdx(chars){
+  var lst=absKb.last;
+  if(!lst||lst.key!==chars||!lst.at) return -1;
+  if((Date.now()-lst.at)>=ABS_KB_CYCLE_MS) return -1;
+  var t=absKb.input;
+  if(!t) return -1;
+  var s=t.selectionStart, e=t.selectionEnd;
+  if(s==null||s!==e||s!==lst.pos) return -1;
+  if(t.value.charAt(lst.pos-1)!==lst.ch) return -1;
+  return lst.idx;
+}
+function absKbTapCycle(key,chars){
   var t=absKb.input;
   if(!t) return;
   var now=Date.now();
   var lst=absKb.last;
-  var v=t.value, s=t.selectionStart;
-  if(s==null) s=v.length;
-  if(lst && lst.key===chars && lst.at && (now-lst.at)<1100 && s===lst.pos && v.slice(lst.pos-1,lst.pos)===lst.ch){
-    var idx=(lst.idx+1)%chars.length;
-    var ch=chars.charAt(idx);
+  var list=absKbCycleList(chars);
+  var v=t.value, s=t.selectionStart, e=t.selectionEnd;
+  if(s==null){ s=v.length; e=s; }
+  /* 同じキーの行を続けてタップ → 直前の字を次の字へ差し替え */
+  if(lst && lst.key===chars && lst.at && (now-lst.at)<ABS_KB_CYCLE_MS &&
+     s===e && s===lst.pos && v.charAt(lst.pos-1)===lst.ch){
+    var idx=(lst.idx+1)%list.length;
+    var ch=list.charAt(idx);
     absKbSet(v.slice(0,s-1)+ch+v.slice(s), s);
     absKb.last={key:chars,ch:ch,idx:idx,pos:s,at:now};
     return;
   }
-  absKbInsert(chars.charAt(0));
-  absKb.last={key:chars,ch:chars.charAt(0),idx:0,pos:s+1,at:now};
+  /* 別のキーだった・間があいた → 新しい字を入れて、そこから連打開始 */
+  var ch0=list.charAt(0);
+  absKbInsert(ch0);
+  var p=(t.selectionStart==null)?t.value.length:t.selectionStart;
+  absKb.last={key:chars,ch:ch0,idx:0,pos:p,at:now};
+}
+/* ▶: 文末で連打待機中なら「確定して次へ」（カーソルは動かさない） */
+function absKbCommitToggle(){
+  var t=absKb.input;
+  if(!t||!absKb.last) return false;
+  var s=t.selectionStart, e=t.selectionEnd;
+  if(s==null||s!==e) return false;
+  if(s!==absKb.last.pos||s!==t.value.length) return false;
+  absKb.last=null;
+  return true;
 }
 function absKbPopShow(key,chars,idx){
   if(!absKb.pop){
@@ -4853,10 +4902,9 @@ function absKbPopShow(key,chars,idx){
     document.body.appendChild(absKb.pop);
   }
   var cells=[];
-  var pos={0:5,1:4,2:2,3:6,4:8};
   for(var p=1;p<=9;p++) cells.push('<i class="kb-ph"></i>');
   for(var i=0;i<chars.length && i<5;i++){
-    cells[pos[i]-1]='<i data-pi="'+i+'"'+(i===idx?' class="sel"':'')+'>'+escHTML(chars.charAt(i))+'</i>';
+    cells[absKbPopCell(chars.length,i)-1]='<i data-pi="'+i+'"'+(i===idx?' class="sel"':'')+'>'+escHTML(chars.charAt(i))+'</i>';
   }
   absKb.pop.innerHTML=cells.join("");
   var r=key.getBoundingClientRect();
@@ -4888,23 +4936,54 @@ function absKbPressed(el,on){
   el.classList.toggle("kb-hit",!!on);
 }
 /* ---------- イベント ---------- */
-function absKbStartDrag(key,x,y,chars,pointerId){
+function absKbStartDrag(key,x,y,chars,pointerId,showIdx){
   if(absKb.drag) return;
-  absKb.drag={key:key,x:x,y:y,chars:chars,id:(pointerId==null?null:pointerId),done:false,idx:0,lost:false};
-  absKb.popIdx=0;
+  var si=(showIdx==null)?0:showIdx;
+  if(si<0||si>=chars.length) si=0;
+  /* idx=実際にずらした方向（タップは0のまま）／showIdx=吹き出しで光らせる字
+     吹き出しは少し押しっぱなしにしたか、指が動いたときだけ出す（連打のタップでちらつかない） */
+  var d={key:key,x:x,y:y,chars:chars,id:(pointerId==null?null:pointerId),done:false,idx:0,lost:false,pop:false,popTimer:null};
+  absKb.drag=d;
+  absKb.popIdx=si;
   absKbPressed(key,true);
-  absKbPopShow(key,chars,0);
+  d.popTimer=setTimeout(function(){
+    if(absKb.drag!==d||d.done||d.pop) return;
+    d.pop=true; absKbPopShow(d.key,d.chars,absKb.popIdx);
+  },150);
+}
+/* ---------- フリックの向き → 何番目の字か ----------
+   5文字＝あ行の標準（左=2/上=3/右=4/下=5）
+   4文字＝上=2/右=3/下=4、3文字＝上=2/右=3（や行・ABCなど短い行の標準）
+   短い行で「右にスライドしたら先頭の字」にならないようにする */
+function absKbDirToIdx(n,dir){
+  if(n>=5) return ({1:1,2:2,3:3,4:4})[dir]||0;
+  if(n===4) return ({2:1,3:2,4:3})[dir]||0;
+  if(n===3) return ({2:1,3:2})[dir]||0;
+  if(n===2) return ({2:1})[dir]||0;
+  return 0;
+}
+/* 吹き出しのマス位置（3×3グリッドの1〜9）も同じ向きにそろえる */
+function absKbPopCell(n,i){
+  var arr=(n>=5)?[5,4,2,6,8]:(n===4?[5,2,6,8]:(n===3?[5,2,6]:[5,2]));
+  return arr[i]||5;
 }
 function absKbDragTo(x,y){
   var d=absKb.drag;
   if(!d) return;
   var dx=x-d.x, dy=y-d.y, TH=13, idx=0;
   if(Math.abs(dx)>TH||Math.abs(dy)>TH){
-    /* あ行の標準配列: 左=い / 上=う / 右=え / 下=お */
-    idx = (Math.abs(dx)>=Math.abs(dy)) ? (dx>0?3:1) : (dy>0?4:2);
+    var dir=(Math.abs(dx)>=Math.abs(dy)) ? (dx>0?3:1) : (dy>0?4:2);
+    idx=absKbDirToIdx(d.chars.length,dir);
   }
   if(idx>=d.chars.length) idx=0;
   d.idx=idx;
+  if(!d.pop){
+    if(idx===0) return;
+    d.pop=true;
+    if(d.popTimer){ clearTimeout(d.popTimer); d.popTimer=null; }
+    absKb.popIdx=idx; absKbPopShow(d.key,d.chars,idx);
+    return;
+  }
   if(idx!==absKb.popIdx){ absKb.popIdx=idx; absKbPopSel(idx); }
 }
 function absKbFinish(cancel){
@@ -4912,16 +4991,23 @@ function absKbFinish(cancel){
   if(!d||d.done) return;
   d.done=true;
   absKb.drag=null;
+  if(d.popTimer){ clearTimeout(d.popTimer); d.popTimer=null; }
   absKbPopHide();
   absKbPressed(d.key,false);
   if(cancel) return;
   var idx=(d.idx==null)?0:d.idx;
   if(idx<0||idx>=d.chars.length) idx=0;
-  var ch=d.chars.charAt(idx);
-  if(absKb.shift && /^[a-z]$/.test(ch)) ch=ch.toUpperCase();
-  absKb.last=null;
   absKbRomaFlush();
-  absKbInsert(ch);
+  if(idx===0){
+    /* その場タップ＝ケータイ打ち（同じ行を巡回） */
+    absKbTapCycle(d.key,d.chars);
+  }else{
+    /* スライド＝フリックした字をすぐ確定して入力（連打の待機は解除） */
+    var ch=d.chars.charAt(idx);
+    if(absKb.shift && /^[a-z]$/.test(ch)) ch=ch.toUpperCase();
+    absKb.last=null;
+    absKbInsert(ch);
+  }
   absKb.popIdx=0;
 }
 function absKbDown(e){
@@ -4964,18 +5050,15 @@ function absKbDown(e){
   if(act==="enter"){ absKbEnter(); return; }
   if(act==="undo"){ absKb.last=null; absKbUndo(); return; }
   if(act==="left"){ absKb.last=null; absKbCaret(-1); return; }
-  if(act==="right"){ absKb.last=null; absKbCaret(1); return; }
+  if(act==="right"){ if(absKbCommitToggle()) return; absKb.last=null; absKbCaret(1); return; }
   if(act==="daku"){ absKb.last=null; absKbVariantCycle(); return; }
   if(act==="small"){ absKb.last=null; absKbVariantCycle(); return; }
   if(act==="sym"){ absKb.symBack=(absKb.page==="sym")?"kana":absKb.page; absKb.page="sym"; absKb.romaji=""; absKb.last=null; absKb.shift=false; absKbRender(); absKbRenderCands(); return; }
   if(act==="eigo"){ absKb.page="eigo"; absKb.romaji=""; absKb.last=null; absKb.shift=false; absKbRender(); absKbRenderCands(); return; }
   if(act==="kana"){ absKb.page=(absKb.page==="sym"&&(absKb.symBack==="eigo"||absKb.symBack==="kana"))?absKb.symBack:"kana"; absKb.romaji=""; absKb.last=null; absKb.shift=false; absKbRender(); absKbRenderCands(); return; }
-  if(flick && absKb.mode==="ketai"){
-    absKbCycle(key,flick);
-    return;
-  }
   if(flick && flick.length>1){
-    absKbStartDrag(key,e.clientX,e.clientY,flick,e.pointerId);
+    var ci=absKbCycleIdx(flick);
+    absKbStartDrag(key,e.clientX,e.clientY,flick,e.pointerId,(ci>=0)?(ci%flick.length):0);
     try{ key.setPointerCapture(e.pointerId); }catch(err){}
     return;
   }
@@ -5016,7 +5099,7 @@ function absKbTouchStart(e){
   var key=t&&t.closest?t.closest(".kb-key"):null;
   if(!key) return;
   var flick=key.getAttribute("data-flick")||"";
-  if(!flick||flick.length<2||absKb.mode==="ketai") return;
+  if(!flick||flick.length<2) return;
   if(e.cancelable) e.preventDefault();      /* スクロール・長押しメニューを止める */
   if(!absKb.drag){
     var tc=e.changedTouches&&e.changedTouches[0];
