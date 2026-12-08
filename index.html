@@ -628,9 +628,15 @@ html.dark .hchip.on{background:var(--brand);border-color:var(--brand);color:var(
 .hsec.h2{background:var(--okbg)} .hsec.h2 h4{color:var(--ok)}
 .hsec.h3{background:var(--goldbg)} .hsec.h3 h4{color:var(--gold)}
 /* v40: 不良ヘルプの一番上に「安全の前提」を出す */
-.hsec.hsafe{background:var(--ngbg);border:1.5px solid var(--ng)}
-.hsec.hsafe h4{color:var(--ng);font-weight:900}
-.hsec.hsafe li{font-weight:800}
+.hsec.hsafe{background:var(--secbg);border:1px solid var(--line);padding:0;overflow:hidden}
+.hsec.hsafe>summary{list-style:none;cursor:pointer;padding:7px 10px;font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.4;-webkit-tap-highlight-color:transparent}
+.hsec.hsafe>summary::-webkit-details-marker{display:none}
+.hsec.hsafe>summary::marker{content:""}
+.hsec.hsafe>summary:active{background:var(--soft)}
+.hsec.hsafe .hsafe-chev{float:right;color:var(--brand);font-weight:900;transition:transform .18s}
+.hsec.hsafe[open] .hsafe-chev{transform:rotate(180deg)}
+.hsec.hsafe ul{margin:0;padding:0 10px 8px 2em}
+.hsec.hsafe li{font-size:12.5px;line-height:1.55;font-weight:700;color:var(--muted)}
 body:not(.nofuri) .hsec li{line-height:1.95}
 
 /* ===== v19: ヘッダーの折りたたみ ===== */
@@ -5062,7 +5068,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<span class="hopen-tip">タップで開く</span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
       '<a class="hphoto" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(HELP_PHOTO[h.id] || ('射出成形 ' + h.name.replace(/<[^>]+>/g, ''))) + '" target="_blank" rel="noopener noreferrer">🔍 Googleで実物写真を見る</a>' +
-      (h.safety ? '<div class="hsec hsafe"><h4>⚠️ 安全手順・作業ルール（停止・電源遮断・残圧解放・保護具・安全扉確認）</h4><ul>' + li(h.safety) + '</ul></div>' : '') +
+      (h.safety ? '<details class="hsec hsafe"><summary>⚠️ 安全手順（タップで確認）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
       '<span class="hhelp-note">※この下は条件（温度・圧力・速度・時間など）の調整。安全手順を確認してから、1条件ずつ動かす。</span>' +
       '<div class="hsec h1"><h4>① まず確認すること</h4><ul>' + li(h.check) + '</ul></div>' +
       (HELP_NUMS[h.id] ? '<div class="hsec hnum-sec hcond"><h4>🔧 条件・設定調整：数値目安（1条件ずつ動かす）</h4>' +
