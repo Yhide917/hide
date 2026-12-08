@@ -5139,7 +5139,18 @@ st="near";
     const fill = document.getElementById("phFill"), txt = document.getElementById("phText"), bar = document.getElementById("playerHpBar");
     if(fill) fill.style.width = pct + "%";
     if(txt) txt.textContent = "HP " + hp + "/" + PLAYER_MAX_HP;
-    if(bar) bar.classList.toggle("low", pct <= 35);
+    if(bar){
+      bar.classList.toggle("low", pct <= 35);
+      let dg = bar.querySelector(".ph-danger");
+      if(pct <= 35 && !dg){
+        dg = document.createElement("span");
+        dg.className = "ph-danger";
+        dg.textContent = "⚠ 危険";
+        bar.appendChild(dg);
+      }else if(pct > 35 && dg){
+        dg.remove();
+      }
+    }
     return hp;
   }
   function playerHitFx(){
