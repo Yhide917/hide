@@ -1683,9 +1683,9 @@ html{scroll-padding-top:84px} body.has-nextbar .wrap{padding-bottom:150px}
     <div class="menu-group">その他</div>
     <button id="howOpen" type="button" class="menu-info"><span>❓ 使い方</span></button>
     <button id="updOpen" type="button" class="menu-info"><span>🆕 更新情報</span><b id="updNew" hidden>NEW</b></button>
-    <button id="saveExport" type="button" class="menu-info"><span>💾 セーブ書き出し</span></button>
+    <button id="saveExport" type="button" class="menu-info"><span>💾 セーブをスマホに保存</span></button>
     <button id="saveImport" type="button" class="menu-info"><span>📂 セーブ読み込み</span></button>
-    <input id="saveImportFile" type="file" accept=".json,application/json" hidden><p class="save-note">書き出し：molding-quiz-save-日時.json を保存します。読み込み：選んだファイルの内容を確認してから、今のデータを上書きします。</p>
+    <input id="saveImportFile" type="file" accept=".json,application/json" hidden><p class="save-note">保存：molding-quiz-save-日時.json というファイルをスマホに保存します。保存先は共有画面で「ファイルに保存」などを選ぶか、ダウンロードフォルダに入ります。読み込み：保存したファイルを選ぶと、内容を確認してから今のデータを上書きします。</p>
     <a id="fbOpen" class="wide fb-link menu-info" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer"><span>💬 ご意見・ご要望</span><b>匿名・30秒</b></a>
   </div>
   <p class="gacha-off-note" id="gachaOffNote" hidden>※シンプル学習中もガチャチケットは表示なしで裏にたまります</p>
@@ -7844,16 +7844,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function exportSaveData(){
     const filename = "molding-quiz-save-" + saveExportStamp(new Date()) + ".json";
-    askConfirm({title:"💾 セーブデータを書き出す？", msg:"ファイル名：" + filename + "\n進行・設定・写真メモ・記録・自作用語を保存します。通知設定は含みません。", ok:"書き出す", cancel:"キャンセル"}).then(function(ok){
+    askConfirm({title:"💾 セーブをスマホに保存する？", msg:"ファイル名：" + filename + "\nこのファイルをスマホに保存します。\n保存先は、次の共有画面で「ファイルに保存」などを選んでください。共有画面が出ない場合は、ダウンロードフォルダに入ります。\n進行・設定・写真メモ・記録・自作用語を保存します。通知設定は含みません。", ok:"スマホに保存", cancel:"キャンセル"}).then(function(ok){
     if(!ok) return;
-    try{
-      const payload = {
-        format: SAVE_FORMAT,
-        version: SAVE_VERSION,
-        exportedAt: new Date().toISOString(),
-        data: collectSaveData()
-      };
-      const blob = new Blob([JSON.stringify(payload)], {type:"application/json"});
+    const payload = {
+      format: SAVE_FORMAT,
+      version: SAVE_VERSION,
+      exportedAt: new Date().toISOString(),
+      data: collectSaveData()
+    };
+    const blob = new Blob([JSON.stringify(payload)], {type:"application/json"});
+    function downloadSaveFile(){
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -7862,9 +7862,22 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       a.click();
       a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-      toast("💾 " + filename + " を書き出したよ");
+      toast("💾 " + filename + " を保存したよ。ダウンロードフォルダを確認してね");
+    }
+    try{
+      const file = (typeof File !== "undefined") ? new File([blob], filename, {type:"application/json"}) : null;
+      if(file && navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+        navigator.share({files:[file], title:"成形クイズのセーブデータ", text:filename}).then(function(){
+          toast("💾 " + filename + " を保存したよ");
+        }).catch(function(e){
+          if(e && e.name === "AbortError"){ toast("保存をキャンセルしたよ"); return; }
+          downloadSaveFile();
+        });
+      }else{
+        downloadSaveFile();
+      }
     }catch(e){
-      toast("セーブデータを書き出せませんでした");
+      try{ downloadSaveFile(); }catch(e2){ toast("セーブデータを保存できませんでした"); }
     }
     });
   }
