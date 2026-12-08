@@ -1861,7 +1861,7 @@ html.dark .weakChip{color:#fde68a;background:rgba(146,64,14,.35);border-color:#b
 .playerhp .ph-danger{display:none;font-size:9.5px;font-weight:900;color:#fff;background:#ef4444;border-radius:999px;padding:2px 7px}
 .playerhp.low .ph-danger{display:inline-block;animation:v17Danger .9s steps(2,end) infinite}
 @keyframes v17Danger{0%,100%{opacity:1}50%{opacity:.3}}
-.v17koFoe{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-size:64px;pointer-events:none;animation:v17KoGone 1.25s ease-out forwards}
+.v17koFoe{position:absolute;left:50%;top:19%;transform:translate(-50%,-50%);font-size:64px;pointer-events:none;animation:v17KoGone 1.25s ease-out forwards}
 @keyframes v17KoGone{
   0%{transform:translate(-50%,-50%) scale(1);opacity:1}
   32%{transform:translate(-50%,-50%) scale(1.9) rotate(-12deg);opacity:1}
@@ -1896,6 +1896,8 @@ html.dark .weakChip{color:#fde68a;background:rgba(146,64,14,.35);border-color:#b
 .v17boss{margin:0 0 10px;padding:8px 10px;border:1.5px dashed var(--gold);border-radius:14px;background:var(--goldbg)}
 .v17boss-t{font-size:11px;font-weight:900;color:var(--gold);margin-bottom:6px}
 .item-row.bossrow{border-color:var(--gold)}
+.ikind.ev{background:#ffedd5;color:#c2410c;border:1px solid #fb923c}
+html.dark .ikind.ev{background:rgba(124,45,18,.4);color:#fdba74;border-color:#ea580c}
 .ikind.boss{background:var(--goldbg);color:var(--gold);border:1px solid var(--gold)}
 .v17boost{margin:0 0 8px;font-size:11.5px;font-weight:900;color:#c2410c;background:#fff7ed;border:1px dashed #fb923c;border-radius:12px;padding:6px 10px}
 html.dark .v17boost{color:#fdba74;background:rgba(124,45,18,.35);border-color:#ea580c}
@@ -9214,6 +9216,13 @@ st="near";
   ];
   /* 系統ごとの弱点アイテム */
   const V17_WEAK_ITEM_BY_FAM = {glis:"n05", bari:"n16", short:"n17", hike:"n10", yake:"n18", silver:"n19", flow:"n20", weld:"n21", kuroten:"i01", ito:"n11"};
+  /* 系統が未設定だったボス・レアボスにも弱点を持たせる */
+  Object.assign(FOE_FAMILY, {
+    "他責大王":"kuroten", "定時5分前ライン停止ドラゴン":"glis", "残業追加トラブル皇帝":"yake",
+    "表示だけは120℃キング":"short", "図解無視の帝王":"flow", "射出帝王":"hike",
+    "「幻の1ショット」ユニコーン":"kuroten", "20年前の条件で動かすバグ":"yake", "深夜の眠気ウルフ":"short",
+    "急がば回れタートル":"hike", "季節外れの不良パンプキン":"silver", "レア帝王・おまけ付き":"bari"
+  });
   ITEM_DEFS.push.apply(ITEM_DEFS, V17_SPECIAL_ITEMS);
   ITEM_DEFS.push.apply(ITEM_DEFS, V17_BOSS_ITEMS);
   V17_SPECIAL_ITEMS.forEach(function(it){
@@ -9553,6 +9562,11 @@ st="near";
     if(sState.dmg >= sState.maxHp) return false;
     return true;
   }
+  const v17ItemKindBadgeOrig = itemKindBadge;
+  itemKindBadge = function(it){
+    if(it && it.special) return '<span class="ikind ev">✨ 特別イベント</span>';
+    return v17ItemKindBadgeOrig(it);
+  };
   const v17RenderItemListOrig = renderItemList;
   renderItemList = function(){
     const box = document.getElementById("itemList");
@@ -9573,6 +9587,10 @@ st="near";
           '<span class="rt"><span class="badge">' + it.badge + '</span><span class="cnt">1回</span></span></button>';
       });
       extra += '</div>';
+    }
+    if(itemUsedThisStage()){
+      box.querySelectorAll(".item-row").forEach(function(b){ if(!b.classList.contains("bossrow")) b.remove(); });
+      extra += '<p class="v17boost">🎒 このステージの通常アイテムは使用済み。下のボス専用枠だけ使えるよ</p>';
     }
     box.innerHTML = extra + box.innerHTML;
   };
