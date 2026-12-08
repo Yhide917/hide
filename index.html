@@ -3200,9 +3200,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function absNormalize(v){
     return String(v==null?"":v).normalize("NFKC").toLowerCase()
-      .replace(/[。、,.]/g,"")
-      .replace(/\s+/g," ")
-      .trim();
+      .replace(/[^\p{L}\p{N}]/gu,"");
   }
   function absAnswerVariants(text){
     const s=String(text==null?"":text).normalize("NFKC");
@@ -3239,7 +3237,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<span class="abs-label">問題</span>' +
       '<p class="abs-question">' + questionHTML(q) + '</p>' +
-      '<p class="abs-guide">正解と同じ文章を入力してください。（）の中と句読点は、省略しても入力しても大丈夫です。</p>' +
+      '<p class="abs-guide">正解と同じ文章を入力してください。記号・空白・句読点・括弧は無視します。（）の中は省略しても大丈夫です。</p>' +
       '<span class="abs-label abs-answer-label">正解</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + nl2br(q && q.c ? q.c[q.a] : "") + '</p>' +
       '<label class="abs-label" for="absInput">入力欄</label>' +
@@ -3264,7 +3262,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(next){ next.disabled=!ok; next.setAttribute("aria-disabled",ok?"false":"true"); }
       const nb=document.getElementById("nextBtn");
       if(nb){ nb.disabled=!ok; nb.setAttribute("aria-disabled",ok?"false":"true"); }
-      if(status){ status.textContent=ok ? "できました。Enterでも次へ進めます。" : "正解と同じ文章を入力してください。（）の中と句読点は省略できます。"; status.classList.toggle("ok",ok); }
+      if(status){ status.textContent=ok ? "できました。Enterでも次へ進めます。" : "正解と同じ文章を入力してください。記号・空白・句読点・括弧は無視します。"; status.classList.toggle("ok",ok); }
       return ok;
     }
     input.addEventListener("input",function(){ resizeInput(); check(); });
