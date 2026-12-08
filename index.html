@@ -1816,6 +1816,94 @@ body.abs-typing:not(.abs-ready) .nextbar{display:none!important}
 body.abs-typing.abs-ready .nextbar{padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
 body.abs-typing.abs-ready .nextbar .btn{min-height:48px;padding:10px 16px}
 body.abs-typing.has-nextbar .wrap{padding-bottom:96px}
+
+/* ===== v1.7: バトル演出・レアアイテム第2弾（画面表記はv1のまま） ===== */
+.battle .hp{height:12px;border-radius:999px}
+.battle .hp i{transition:width .3s}
+.battle .hpt{font-size:12px;font-weight:900;color:var(--ink)}
+.battle .esay{font-size:11px}
+.battle .whisper{font-size:9.5px;font-weight:800;color:#6b7280;letter-spacing:.02em}
+html.dark .battle .whisper{color:#cbd5e1}
+.battle .dmg{font-size:19px;text-shadow:0 2px 0 #fff,0 0 10px rgba(239,68,68,.45)}
+.battle .floatDmg{font-size:32px;top:0;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 0 #fff,0 0 14px #fbbf24,0 0 4px #ef4444}
+.battle .me{transition:filter .2s}
+.battle .me.moodPop{animation:v17MoodPop .42s ease-out}
+@keyframes v17MoodPop{0%{transform:scale(.7)}55%{transform:scale(1.22)}100%{transform:scale(1)}}
+.battle.bigHit .me{animation:v17BigHit .62s cubic-bezier(.2,.8,.3,1)}
+@keyframes v17BigHit{
+  0%{transform:none}
+  12%{transform:translate(-10px,4px) rotate(-12deg) scale(1.35)}
+  28%{transform:translate(9px,-3px) rotate(10deg) scale(1.2)}
+  44%{transform:translate(-7px,2px) rotate(-7deg) scale(1.1)}
+  62%{transform:translate(5px,0) rotate(4deg) scale(1.04)}
+  100%{transform:none}
+}
+body.v17redFlash::after{content:"";position:fixed;inset:0;z-index:180;pointer-events:none;background:radial-gradient(circle at 50% 30%,rgba(239,68,68,.55),rgba(127,29,29,.28) 60%,rgba(127,29,29,0) 78%);animation:v17RedFlash .68s ease-out forwards}
+@keyframes v17RedFlash{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+.comboBadge{display:none;margin-left:6px;font-size:10px;font-weight:900;color:#fff;background:linear-gradient(90deg,#f97316,#ef4444);border-radius:999px;padding:2px 8px;vertical-align:middle}
+.comboBadge.on{display:inline-block;animation:v17ComboPop .5s ease-out}
+@keyframes v17ComboPop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.weakChip{display:block;margin-top:3px;font-size:9.5px;font-weight:900;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;border-radius:999px;padding:1px 7px;width:max-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.dark .weakChip{color:#fde68a;background:rgba(146,64,14,.35);border-color:#b45309}
+.battle.boss{border-width:2px;animation:v17BossAura 2.6s ease-in-out infinite}
+@keyframes v17BossAura{
+  0%,100%{box-shadow:inset 0 0 0 1px rgba(245,158,11,.35),0 0 12px rgba(245,158,11,.25)}
+  50%{box-shadow:inset 0 0 0 1px rgba(245,158,11,.65),0 0 24px rgba(245,158,11,.6)}
+}
+.battle.boss .foeTap{position:relative}
+.battle.boss .me{filter:drop-shadow(0 0 8px rgba(245,158,11,.85))}
+.battle.weakBoss{border-color:#ef4444;background:linear-gradient(90deg,rgba(239,68,68,.22),rgba(239,68,68,.06));animation:none}
+.battle.weakBoss .me{filter:grayscale(.35) drop-shadow(0 0 6px rgba(239,68,68,.6))}
+.battle.bossAuraHit{animation:v17AuraBreak .85s ease-out}
+@keyframes v17AuraBreak{0%{filter:brightness(1)}25%{filter:brightness(1.7) saturate(.4)}100%{filter:brightness(1)}}
+.playerhp.low{animation:v17LowPulse 1.1s ease-in-out infinite;border-color:#ef4444}
+@keyframes v17LowPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 0 3px rgba(239,68,68,.55)}}
+.playerhp .ph-danger{display:none;font-size:9.5px;font-weight:900;color:#fff;background:#ef4444;border-radius:999px;padding:2px 7px}
+.playerhp.low .ph-danger{display:inline-block;animation:v17Danger .9s steps(2,end) infinite}
+@keyframes v17Danger{0%,100%{opacity:1}50%{opacity:.3}}
+.v17koFoe{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-size:64px;pointer-events:none;animation:v17KoGone 1.25s ease-out forwards}
+@keyframes v17KoGone{
+  0%{transform:translate(-50%,-50%) scale(1);opacity:1}
+  32%{transform:translate(-50%,-50%) scale(1.9) rotate(-12deg);opacity:1}
+  100%{transform:translate(-50%,-140%) scale(2.9) rotate(18deg);opacity:0}
+}
+.koDogeza{font-size:12.5px;font-weight:900;margin-top:6px}
+.v17burst{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:200;pointer-events:none;text-align:center;animation:v17Burst .9s ease-out forwards}
+.v17burst .b-e{display:block;font-size:54px;filter:drop-shadow(0 0 14px rgba(251,191,36,.95))}
+.v17burst .b-t{display:block;font-size:12px;font-weight:900;color:#fff;background:rgba(180,83,9,.92);border-radius:999px;padding:2px 10px;margin-top:2px;white-space:nowrap}
+@keyframes v17Burst{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-62%) scale(1.5);opacity:0}}
+.v17evfx{position:fixed;inset:0;z-index:205;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;animation:v17EvFade 1.05s ease-out forwards;background:radial-gradient(circle,rgba(255,247,237,.35),rgba(255,247,237,0) 70%)}
+.v17evfx.fx-black{animation:v17Blackout 1.15s ease-out forwards}
+.v17evfx .v17evemoji{position:relative;font-size:64px;filter:drop-shadow(0 0 18px #fbbf24);animation:v17EvPop .95s ease-out}
+.v17evfx .v17evtext{position:relative;font-size:14px;font-weight:900;color:#fff;background:rgba(17,24,39,.78);border-radius:999px;padding:4px 14px}
+.v17evray{position:absolute;width:260px;height:260px;border-radius:50%;background:conic-gradient(from 0deg,rgba(251,191,36,.8),rgba(251,191,36,0) 28%,rgba(251,191,36,.8) 55%,rgba(251,191,36,0) 82%);filter:blur(6px);animation:v17Ray 1.1s linear infinite;opacity:.85}
+@keyframes v17Ray{to{transform:rotate(360deg)}}
+@keyframes v17EvPop{0%{transform:scale(.3) rotate(-20deg);opacity:0}32%{transform:scale(1.35) rotate(6deg);opacity:1}100%{transform:scale(1.05) rotate(0)}}
+@keyframes v17EvFade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes v17Blackout{
+  0%{opacity:0;background:rgba(2,2,4,.0)}
+  16%{opacity:1;background:rgba(2,2,4,.97)}
+  52%{opacity:1;background:rgba(2,2,4,.95)}
+  72%{background:rgba(255,250,232,.94)}
+  100%{opacity:0;background:rgba(255,250,232,.0)}
+}
+.v17evfx.out{opacity:0;transition:opacity .22s}
+.v17evchip{background:linear-gradient(90deg,#f97316,#ef4444);color:#fff;border:0;font-weight:900}
+.v17evq{font-size:15px;font-weight:900;line-height:1.7}
+.v17evchoices .choice{background:linear-gradient(90deg,rgba(251,191,36,.2),rgba(239,68,68,.12));border-color:#f59e0b}
+.v17evfire{background:linear-gradient(90deg,#f97316,#ef4444);color:#fff}
+.v17evnote{font-size:10.5px;font-weight:800;color:var(--muted);margin:7px 0 0;text-align:center}
+.v17boss{margin:0 0 10px;padding:8px 10px;border:1.5px dashed var(--gold);border-radius:14px;background:var(--goldbg)}
+.v17boss-t{font-size:11px;font-weight:900;color:var(--gold);margin-bottom:6px}
+.item-row.bossrow{border-color:var(--gold)}
+.ikind.boss{background:var(--goldbg);color:var(--gold);border:1px solid var(--gold)}
+.v17boost{margin:0 0 8px;font-size:11.5px;font-weight:900;color:#c2410c;background:#fff7ed;border:1px dashed #fb923c;border-radius:12px;padding:6px 10px}
+html.dark .v17boost{color:#fdba74;background:rgba(124,45,18,.35);border-color:#ea580c}
+.itemOpen.boosted{border-color:#f97316;box-shadow:0 0 0 2px rgba(249,115,22,.35)}
+.v17dex{margin-top:6px;font-size:11.5px;font-weight:800;color:var(--ink);background:var(--secbg);border-radius:10px;padding:7px 9px;text-align:left;line-height:1.6;overflow-wrap:anywhere}
+.v17titleSep{margin:14px 0 6px;font-size:12px;font-weight:900;color:var(--brand);border-top:1px dashed var(--line);padding-top:10px}
+.gFoeComment{margin:7px 0 0;display:flex;gap:6px;align-items:flex-start;background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:11.5px;font-weight:900;color:var(--ink);text-align:left;line-height:1.55}
+.gFoeComment .gc-em{font-size:16px;line-height:1.1;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -1976,6 +2064,7 @@ body.abs-typing.has-nextbar .wrap{padding-bottom:96px}
     </div>
     <p class="btn-shortage" id="gShortage" hidden></p>
     <div class="gMsg" id="gMsg">今日の5問やステージ撃破でチケットがたまるよ！</div>
+    <div class="gFoeComment" id="gFoeComment" hidden></div>
     <div class="kind-explain">
       <p><b>⚔️ 自動強化カード</b>＝持ってるだけで攻撃力UP（消費なし）。ダブると <b>Lvが上がって攻撃力もUP</b></p>
       <p><span class="bi">🎒 バトルアイテム</span>＝ステージ中に敵へ投げて使う使い捨て（1ステージ1個まで）</p>
@@ -3148,6 +3237,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           : '<span class="n">？？？<div class="d">' + (isMold ? "Lv." + t.min + "で解放" : t.min + "問で解放") + '</div></span>') +
         '<span class="st">' + (isCur ? "いまここ" : (got ? "解放済" : "🔒 未獲得")) + '</span></div>';
     });
+    if(isMold) html += v17CollectionTitlesHTML();
     document.getElementById("titleList").innerHTML = html;
   }
   function openTitleModal(course){
@@ -4776,7 +4866,7 @@ st="near";
     if(!isUnlockedId(sid)){ toast("🔒 " + LOCK_HINT); return; }
     const st = lv.st, sb = lv.sb;
     const qs = pickStageQuestions(stagePool(st, sb), sb.id);
-    sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, answered: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true, itemUsed: false, playerHp: PLAYER_MAX_HP, defeated: false, barrier: null, ko: false};
+    sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, answered: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true, itemUsed: false, playerHp: PLAYER_MAX_HP, defeated: false, barrier: null, ko: false, combo: 0, maxCombo: 0, stun: 0, bossWeak: 0, bossHalf: 0, bossItemUsed: false, event: null, weakDrop: 0};
     /* 低確率でレア乱入ボス */
     if(battleOn && Math.random() < 0.18){
       const ri = Math.floor(Math.random() * RARE_FOES.length);
@@ -4814,7 +4904,10 @@ st="near";
         conf += '<span style="left:' + Math.round(Math.random()*96) + '%;animation-delay:' + (Math.random()*0.25).toFixed(2) + 's">' + emo[i % emo.length] + '</span>';
       }
     }
-    o.innerHTML = (bad ? '' : '<div class="koBanner">💥 完全撃破！不良を現場から排除！</div>') + '<div class="koText">' + text + '</div>' + conf + '<div class="koTap">タップで閉じる</div>';
+    const v17fe = (!bad && sState) ? (((sState.foe || sState.sb) || {}).e || "") : "";
+    o.innerHTML = (bad ? '' : '<div class="koBanner">💥 完全撃破！不良を現場から排除！</div>') +
+      (v17fe ? '<div class="v17koFoe">' + v17fe + '</div>' : '') +
+      '<div class="koText">' + text + '</div>' + conf + '<div class="koTap">タップで閉じる</div>';
     document.body.appendChild(o);
     let closed = false;
     let tm = null;
@@ -5036,6 +5129,7 @@ st="near";
       '<span class="ph-ic">🛡️</span><span class="ph-tx">あなた</span>' +
       '<span class="ph-bar"><i id="phFill" style="width:' + pct + '%"></i></span>' +
       '<span class="ph-num" id="phText">HP ' + hp + '/' + PLAYER_MAX_HP + '</span>' +
+      (pct <= 35 ? '<span class="ph-danger">⚠ 危険</span>' : '') +
       '<span class="ph-float" id="phFloat"></span></div>';
   }
   function updPlayerHpBar(){
@@ -5309,9 +5403,11 @@ st="near";
     const battleBar = !battleOn ? "" :
       '<div class="battle' + (foe.boss ? " boss" : "") + '">' +
       '<button type="button" class="foeTap" id="foeTap" aria-label="敵の情報を大きく見る">' +
-      '<span class="me">' + foe.e + '</span>' +
+      '<span class="me" id="foeFace">' + foe.e + '</span>' +
       '<span class="bm"><span class="mn">' + (foe.rare ? "✨ " : (foe.boss ? "👑 " : "")) + foe.n + '</span>' +
+      '<span class="comboBadge" id="comboBadge"></span>' +
       (foeDefectTag(foe.n) ? '<span class="foe-id">【成形不良】' + foeDefectTag(foe.n) + '</span>' : '') +
+      v17WeakChipHTML(foe) +
       chimpNoteHTML(foeChimpLine(foe.n)) +
       '<span class="hp"><i id="hpFill" style="width:' + Math.round(hp / sState.maxHp * 100) + '%"></i></span>' +
       '<span class="esay" id="enemySay"></span></span></button>' +
@@ -5337,8 +5433,10 @@ st="near";
       record(q, correct, sb.id);
       if(correct){
         sState.score++;
+        sState.combo = (sState.combo || 0) + 1;
+        if(sState.combo > (sState.maxCombo || 0)) sState.maxCombo = sState.combo;
         if(battleOn){
-          const per = Math.round((20 + gachaBonus() + boost) * (sState.multi || 1));
+          const per = Math.round((20 + gachaBonus() + boost) * (sState.multi || 1) * (sState.bossWeak ? 1.5 : 1));
           sState.boost = 0;
           sState.multi = 1;
           sState.dmg = Math.min(sState.maxHp, sState.dmg + per);
@@ -5351,7 +5449,11 @@ st="near";
             dmg.classList.remove("show"); void dmg.offsetWidth; dmg.classList.add("show");
           }
           const battle = document.querySelector(".battle");
-          if(battle){ battle.classList.remove("hit"); void battle.offsetWidth; battle.classList.add("hit"); setTimeout(function(){ battle.classList.remove("hit"); }, 520); }
+          if(battle){
+            battle.classList.remove("hit", "bigHit"); void battle.offsetWidth;
+            battle.classList.add("hit", "bigHit");
+            setTimeout(function(){ battle.classList.remove("hit", "bigHit"); }, 640);
+          }
           const fd = document.getElementById("floatDmg");
           if(fd){ fd.textContent = "⚔️ -" + per; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
           const okLine = foeLine(foe, "ok");
@@ -5365,20 +5467,39 @@ st="near";
           }
           /* v38: 最終問でも解説を読めるよう、自動で結果画面へ移らない（「結果を見る」を押してから） */
           if(hp2 <= 0){ sState.ko = true; }
+          v17UpdBattleUI();
+          v17BossHalfCheck(hp2);
+          if(sState.combo >= 2 && hp2 > 0){
+            setTimeout(function(){
+              if(!sState || !sState.active || sState.ko || sState.defeated) return;
+              enemySay(sState.combo >= 3 ? "や、やめろ…！もう許してくれ…！" : "ちょ、ちょっと待て…！", 3200);
+            }, 1900);
+          }
         }
       }else if(battleOn){
+        sState.combo = 0;
+        v17UpdBattleUI();
+        v17WrongFlash();
+        lastFoeLine = foeLine(foe, "ng");
+        if(sState.stun && sState.stun > 0){
+          sState.stun--;
+          enemySay("う…体が動かん…！", 2800);
+          v17EnemySayWhisper(v17Boast(), v17SmallHint(q));
+          updPlayerHpBar();
+          toast("💫 敵がひるんでる！反撃が来なかった（残り" + sState.stun + "回）");
+        }else{
         /* v24: 不正解で敵の反撃 → あなたHP -35。0になったらその場で敗北 */
         let hitDmg = PLAYER_HIT_DMG;
         if(sState.barrier === "full"){ hitDmg = 0; sState.barrier = null; toast("⛑️ ヘルメットが守ってくれた！ダメージ0"); }
         else if(sState.barrier === "half"){ hitDmg = Math.round(PLAYER_HIT_DMG / 2); sState.barrier = null; toast("🧤 軍手二枚でダメージ半減！"); }
         sState.playerHp = Math.max(0, playerHpNow() - hitDmg);
         playerHitFx();
-        lastFoeLine = foeLine(foe, "ng");
-        enemySay(lastFoeLine);
+        v17EnemySayWhisper(v17Boast(), v17SmallHint(q));
         updPlayerHpBar();
         if(sState.playerHp <= 0) sState.defeated = true;
+        }
       }
-      if(sState.ko){ showKO("💥 撃破！討伐完了！！" + koLineHTML(foe), 1600, false, function(){ paintAnswer(q, correct); }); }
+      if(sState.ko){ showKO("💥 撃破！討伐完了！！" + v17KoHTML(foe), 1600, false, function(){ paintAnswer(q, correct); }); }
       else if(sState.defeated){ showKO("💀 敗北…！", 1400, true, function(){ paintAnswer(q, correct); }); }
       else paintAnswer(q, correct);
     });
@@ -5388,6 +5509,8 @@ st="near";
     const foeTap = document.getElementById("foeTap");
     if(foeTap) foeTap.onclick = openFoeInfo;
     bindItems(q);
+    v17UpdBattleUI();
+    try { refreshItemBtn(); } catch(e){}
     scrollQuizTop();
   }
 
@@ -5430,8 +5553,11 @@ st="near";
         addTicket(foe.rare ? 2 : 1);
         /* v23: 撃破で🎒アイテムがドロップ（65%・LOT OUTは除く） */
         if(Math.random() < 0.65){
-          dropIt = pickItemCard(true);
+          let v17w = null;
+          if(Math.random() < 0.35){ const wi = v17WeakItemOf(foe); if(wi) v17w = wi; }
+          dropIt = v17w || pickItemCard(true);
           G.owned[dropIt.id] = (G.owned[dropIt.id] || 0) + 1;
+          if(v17w) sState.weakDrop = 1;
           saveG(); renderGachaUI();
         }
       }
@@ -5460,8 +5586,10 @@ st="near";
       (battleOn && chimpOn && foe.n ? '<p class="chimp-note" style="display:block">🍌 敵の正体：' + (foeChimpLine(foe.n) || (foe.n + "（" + (foe.d || "現場の困りごと") + "）")) + '</p>' : '') + '</div>' +
       (killedEarly ? '<p style="text-align:center;font-weight:900;color:var(--ok)">💥 ' + answeredN + '問目でボス撃破！ 5問そろう前に終了したよ</p>' : '') +
       (battleOn ? '<p style="text-align:center;font-weight:900;color:' + (killed ? "var(--ok)" : "var(--brand)") + '">' + (killed ? (foe.rare ? "✨ レア乱入ボス撃破！チケット +2！" : "💥 撃破！討伐完了！") : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう") + '</p>' : '') +
-      (killed ? '<p class="koLastWords">' + (koLineText(foe) ? foe.e + "「" + koLineText(foe) + "」" : "") + '</p>' : '') +
+      (killed ? '<div class="koLastWords">' + v17KoHTML(foe) + '</div>' : '') +
+      (fullRun && sState.score >= totalN ? '<p style="text-align:center;font-weight:900;color:var(--ok)">👏 ' + foe.e + '「参った…お前、成形できるな…」敵も拍手している</p>' : '') +
       (dropIt ? '<p style="text-align:center;font-size:12.5px;color:var(--gold);font-weight:900">🎒 ' + dropIt.e + '「' + dropIt.n + '」をドロップ！（残り' + itemCount(dropIt.id) + '個）</p>' : '') +
+      (sState.weakDrop ? '<p style="text-align:center;font-size:12.5px;color:var(--ng);font-weight:900">' + foe.e + '「しまった！それは俺の弱点…！」</p>' : '') +
       (!sState.forced && gachaBonus() > 0 ? '<p style="text-align:center;font-size:11.5px;color:var(--muted)">（奥義ボーナス +' + gachaBonus() + '）</p>' : '') +
       '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（累計 ' + recOf(sb.id).c + '/' + recOf(sb.id).a + '問正解）</p>' +
       '<div class="rulebox" style="margin:10px 0 8px">' +
@@ -7112,6 +7240,7 @@ st="near";
     cap.className = "capsule"; cap.style.opacity = "1"; cap.style.transform = "translateY(0)";
     gClearTimers(); gPulling = false; gTenBusy = false; gRevealDone = false; gCur = null; gTenGot = null;
     gSetBtns("idle");
+    v17HideGachaFoeComment();
     document.getElementById("gMsg").textContent = comebackState.special ? "🌅 復帰特別ガチャが1回使えるよ！" : "チケットを使って、奥義カードを引こう！";
     renderGachaUI();
     const card = document.querySelector("#gachaModal .gacha-card");
@@ -7285,6 +7414,7 @@ st="near";
       ? ("🎁 " + c.n + " ×1（所持 " + G.owned[c.id] + "個）")
       : ((isNew ? "<b class=\"newbadge\">🆕 NEW!</b>" : "🔁 ダブり強化！") + "　" + stars(c.r) + "「" + c.n + "」" + lvTxt);
     gPulling = false;
+    v17SetGachaFoeComment(got);
     gSetBtns("single");
     const sk = document.getElementById("gSkip"); if(sk) sk.hidden = true;
     renderGachaUI();
@@ -7389,6 +7519,7 @@ st="near";
     }
     if(msg) msg.innerHTML = 'チケット残り ' + G.tickets + '枚 ／ もう一度回すなら下のボタンから🍌';
     gTenBusy = false; gPulling = false; gTenGot = got;
+    v17SetGachaFoeComment(got);
     gSetBtns("ten");
     const sk = document.getElementById("gSkip"); if(sk) sk.hidden = true;
     renderGachaUI();
@@ -7529,7 +7660,7 @@ st="near";
   function markFoe(id, ko){
     if(!id) return;
     const o = FOES[id] || (FOES[id] = {s:0, k:0});
-    o.s = 1; if(ko) o.k = 1;
+    o.s = 1; if(ko){ o.k = 1; o.kc = (o.kc || 0) + 1; }
     saveFoes(); renderFoeCount();
   }
   function foeStats(){
@@ -7554,7 +7685,7 @@ st="near";
         '<div class="frow"><span class="fe">' + (got ? x.e : "❓") + '</span>' +
         '<div><div class="fn">' + (got ? x.n : "？？？") + '</div>' +
         '<div class="fid">' + (x.rare ? "✨ レア乱入" : "STAGE " + x.id) + (ko ? " ・ 👑 撃破" : "") + '</div></div></div>' +
-        (got ? '<div class="ft">「' + x.taunt + '」</div><div class="fd">' + x.d + '</div>'
+        (got ? '<div class="ft">「' + x.taunt + '」</div><div class="fd">' + x.d + '</div>' + v17FoeDexExtraHTML(x.id)
              : '<div class="fd">まだ会っていない。ステージで待っていよう。</div>') +
         '</div>';
     });
@@ -7595,7 +7726,7 @@ st="near";
     document.getElementById("fiSay").textContent = "「" + (sb.taunt || "ふふん") + "」";
     const d = document.getElementById("fiDesc");
     const desc = meta.d || sb.d || "";
-    if(rec.k && desc){ d.className = "fi-desc"; d.textContent = desc; }
+    if(rec.k && desc){ d.className = "fi-desc"; d.textContent = desc + "\n\n" + v17FoeDexExtraText(sb, rec); }
     else if(rec.s){ d.className = "fi-desc lock"; d.textContent = "倒すと敵図鑑に解説が解放されるよ！（未撃破）"; }
     else { d.className = "fi-desc lock"; d.textContent = "まだ会っていない。ステージで待っていよう。" }
     const okBtn = document.getElementById("foeInfoOk");
@@ -9027,6 +9158,542 @@ st="near";
     if(dq.get("p") || dq.get("qid")) return;
     if(modeIsFirstRun()) setTimeout(openModeSel, 420);
   })();
+
+  /* ============================================================
+     v1.7（サイレント更新）: バトル演出・レアアイテム第2弾
+      ・特別イベント系レアアイテム6種（e01〜e06）
+      ・廃材ひるみ／連続正解でアイテム強化／ボス弱点・弱体化／ボス専用枠
+      ・弱点ドロップ／敵の表情・小声ヒント・反省文・土下座・拍手
+      ・図鑑・コレクション称号・ガチャ敵コメント
+      画面表記は v1 のまま。SWキャッシュ名だけ更新する。
+     ============================================================ */
+
+  /* ---------- 特別イベント（使うと問題がイベント問題に切り替わる） ---------- */
+  const V17_EV = {
+    e01: {t:"停電ナイト", ans:"ブレーカーを上げる", prompt:"「ブレーカーが消えた！」\n工場が真っ暗になった…！", ko:1, fx:"black",
+      scene:"🕯️ カチッ… 照明が戻った！", foe:"停電…だと…！俺の不良ごと暗闇に消えた…！", hit:"⚡ 暗転復旧！"},
+    e02: {t:"定時チャイム", ans:"帰る", prompt:"「終業のチャイムが鳴った！」\n17:00、工場中の心が帰宅モードに…！", ko:1, fx:"bell",
+      scene:"🔔 ピンポンパンポーン… 定時！", foe:"俺も帰りたい…", hit:"🔔 定時の鐘！"},
+    e03: {t:"班長召喚", ans:"班長を呼ぶ", prompt:"「謎のアラームが止まらない！」\n現場がざわついている…！", ko:1, fx:"call",
+      scene:"🫡 班長「あー、それリセットすれば直るよ」", foe:"班長はずるいだろ！", hit:"🫡 即解決！"},
+    e04: {t:"深夜の缶コーヒー", ans:"一気に飲み干す", prompt:"「深夜3時、まぶたが限界…！」\nここで眠ったら不良まみれだ…！", ko:0, heal:1, dmgPct:0.75, fx:"coffee",
+      scene:"☕ ゴクッ…目が覚めた！", foe:"その目…さっきまで死んでたのに…！", hit:"☕ 目覚めの一撃！"},
+    e05: {t:"きれいな金型へ載せ替え", ans:"別の金型に変える", prompt:"「今日の型、機嫌が悪すぎる！」\n不良が止まらない…！", ko:0, dmgPct:0.75, fx:"mold",
+      scene:"🔄 型を載せ替え！", foe:"俺の不良ごと…リセットされた…！", hit:"🔄 リセットの一撃！"},
+    e06: {t:"ピンクのスクラブ石鹸", ans:"ピンクの石鹸でゴシゴシ洗う", prompt:"「手がグリスと油でベトベトだ！」\n製品に触る前に、これはまずい…！", ko:1, fx:"soap",
+      scene:"🧼 ゴシゴシ…ピカピカ！", foe:"手洗い場まで連れていくな〜！", hit:"🧼 スッキリ！"}
+  };
+  const V17_SPECIAL_ITEMS = [
+    {id:"e01", e:"⚡", n:"停電ナイト", eff:"特別イベント：暗転復旧で一撃KO", badge:"一撃KO", special:"e01", sp:1,
+      ask:"特別イベント「停電ナイト」を発生させるよ。その問題がイベント問題になって、どの選択肢でも一撃KO！",
+      d:"ブレーカーが落ちた夜の緊急アイテム。使うとその問題が特別イベントに切り替わり、A〜Dすべて「ブレーカーを上げる」になる。選べば暗転復旧して一撃KO。"},
+    {id:"e02", e:"🔔", n:"定時チャイム", eff:"特別イベント：定時で一撃KO", badge:"一撃KO", special:"e02", sp:1,
+      ask:"特別イベント「定時チャイム」を発生させるよ。どの選択肢でも「帰る」で一撃KO！",
+      d:"鳴った瞬間、全員の心が帰るやつ。使うとその問題が特別イベントになり、A〜Dすべて「帰る」になる。敵も「俺も帰りたい…」と言いながら消える。"},
+    {id:"e03", e:"🫡", n:"班長召喚", eff:"特別イベント：班長で即解決＆一撃KO", badge:"一撃KO", special:"e03", sp:1,
+      ask:"特別イベント「班長召喚」を発生させるよ。どの選択肢でも「班長を呼ぶ」で一撃KO！",
+      d:"謎のアラームも、班長が来れば3秒で解決する。使うとその問題が特別イベントになり、A〜Dすべて「班長を呼ぶ」になる。敵「班長はずるいだろ！」。"},
+    {id:"e04", e:"☕", n:"深夜の缶コーヒー", eff:"特別イベント：HP全回復＆大ダメージ", badge:"全回復", special:"e04", sp:1,
+      ask:"特別イベント「深夜の缶コーヒー」を発生させるよ。HPが全回復して、目覚めの一撃（大ダメージ）！",
+      d:"深夜3時、まぶたが限界のときに一気飲み。使うとその問題が特別イベントになり、A〜Dすべて「一気に飲み干す」になる。自分のHPが全回復して大ダメージ。"},
+    {id:"e05", e:"🔄", n:"きれいな金型へ載せ替え", eff:"特別イベント：不良ごとリセット＆大ダメージ", badge:"リセット", special:"e05", sp:1,
+      ask:"特別イベント「きれいな金型へ載せ替え」を発生させるよ。不良ごとリセットして大ダメージ！",
+      d:"機嫌の悪い型は、載せ替えるのが一番早い。使うとその問題が特別イベントになり、A〜Dすべて「別の金型に変える」になる。不良ごとリセットして大ダメージ。"},
+    {id:"e06", e:"🧼", n:"ピンクのスクラブ石鹸", eff:"特別イベント：スッキリ一撃KO", badge:"一撃KO", special:"e06", sp:1,
+      ask:"特別イベント「ピンクのスクラブ石鹸」を発生させるよ。どの選択肢でも「ピンクの石鹸でゴシゴシ洗う」で一撃KO！",
+      d:"手がグリスと油でベトベトのまま製品に触ると、あとで大変なことになる。使うとその問題が特別イベントになり、A〜Dすべて「ピンクの石鹸でゴシゴシ洗う」になる。"}
+  ];
+  /* ボス戦だけ使える特別アイテム枠（G.ownedは消費しない） */
+  const V17_BOSS_ITEMS = [
+    {id:"k01", e:"📣", n:"班長の一喝", eff:"ボスに45ダメージ＋オーラ解除（被ダメ1.5倍）", badge:"弱体化", bossOnly:1,
+      ask:"ボス専用アイテム「班長の一喝」を使うよ。45ダメージ＋ボスのオーラを解除するよ。",
+      d:"ボス戦だけ使える特別枠。班長の一喝でボスのオーラが消え、以降のダメージが1.5倍になる。"},
+    {id:"k02", e:"🛡️", n:"上司のOKサイン", eff:"ボスがひるむ（反撃2回ぶん防ぐ）＋HP+20", badge:"ひるみ2", bossOnly:1,
+      ask:"ボス専用アイテム「上司のOKサイン」を使うよ。ボスがひるんで、反撃を2回防ぐよ。",
+      d:"ボス戦だけ使える特別枠。上司のOKサインでボスが「む…それは通せない…」とひるみ、次の不正解の反撃を2回ぶん防ぐ。HPも20回復。"}
+  ];
+  /* 系統ごとの弱点アイテム */
+  const V17_WEAK_ITEM_BY_FAM = {glis:"n05", bari:"n16", short:"n17", hike:"n10", yake:"n18", silver:"n19", flow:"n20", weld:"n21", kuroten:"i01", ito:"n11"};
+  ITEM_DEFS.push.apply(ITEM_DEFS, V17_SPECIAL_ITEMS);
+  ITEM_DEFS.push.apply(ITEM_DEFS, V17_BOSS_ITEMS);
+  V17_SPECIAL_ITEMS.forEach(function(it){
+    CARDS.push({id:it.id, r:3, e:it.e, n:it.n, l:it.eff, d:it.d, b:0, w:3, use:"消費アイテム：" + it.eff, special:it.special});
+  });
+
+  function v17CurFoe(){ return (sState && (sState.foe || sState.sb)) || null; }
+  function v17IsBoss(foe){ return !!(foe && foe.boss); }
+  function v17ComboBonusPct(){
+    if(!sState || !sState.combo) return 0;
+    return Math.min(60, Math.floor(sState.combo / 2) * 20);
+  }
+  function v17WeakItemOf(foe){
+    const fam = foeFamily(foe);
+    if(!fam) return null;
+    const id = V17_WEAK_ITEM_BY_FAM[fam];
+    return id ? itemDef(id) : null;
+  }
+  function v17WeakChipHTML(foe){
+    try{
+      if(!v17IsBoss(foe)) return "";
+      const w = v17WeakItemOf(foe);
+      if(!w) return "";
+      return '<span class="weakChip">弱点: ' + w.e + " " + w.n + '</span>';
+    }catch(e){ return ""; }
+  }
+  function v17FoeMood(combo){
+    const el = document.getElementById("foeFace");
+    const foe = v17CurFoe();
+    if(!el || !foe) return;
+    let mood = foe.e || "👾";
+    if(sState && sState.bossWeak) mood = "😱";
+    else if(combo >= 3) mood = "😭";
+    else if(combo >= 2) mood = "😨";
+    else if(combo >= 1) mood = "😰";
+    if(el.textContent !== mood){
+      el.textContent = mood;
+      el.classList.remove("moodPop"); void el.offsetWidth; el.classList.add("moodPop");
+    }
+  }
+  function v17UpdBattleUI(){
+    try{ v17UpdBattleUIInner(); }catch(e){}
+  }
+  function v17UpdBattleUIInner(){
+    const cb = document.getElementById("comboBadge");
+    if(cb){
+      const n = (sState && sState.combo) || 0;
+      cb.textContent = n >= 2 ? ("🔥 " + n + "コンボ！") : "";
+      cb.classList.toggle("on", n >= 2);
+    }
+    v17FoeMood((sState && sState.combo) || 0);
+    const battle = document.querySelector(".battle");
+    if(battle && sState){
+      battle.classList.toggle("weakBoss", !!sState.bossWeak);
+      const used = sState.itemUsed || false;
+      const bossSlot = !!(v17CurFoe() && v17CurFoe().boss) && !sState.bossItemUsed;
+      battle.classList.toggle("hasBossSlot", !!bossSlot && used);
+    }
+    const ob = document.getElementById("itemOpen");
+    if(ob) ob.classList.toggle("boosted", v17ComboBonusPct() > 0);
+  }
+  function v17BossHalfCheck(hp2){
+    if(!sState) return;
+    const foe = v17CurFoe();
+    if(!v17IsBoss(foe)) return;
+    if(hp2 <= sState.maxHp / 2 && !sState.bossHalf){
+      sState.bossHalf = 1;
+      setTimeout(function(){ enemySay("ひ…ひざが…こんなはずじゃ…", 3600); }, 950);
+    }
+  }
+  function v17SmallHint(q){
+    const t = String((q && q.ng) || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    if(!t) return "";
+    return t.split(/[。\n]/)[0].slice(0, 26);
+  }
+  function v17EnemySayWhisper(text, hint){
+    if(!battleOn || !text) return;
+    const el = document.getElementById("enemySay");
+    if(!el) return;
+    el.innerHTML = escHTML(String(text)) + (hint ? '<span class="whisper">（…' + escHTML(hint) + '）</span>' : "");
+    el.classList.remove("wrap");
+    if(String(text).length > 16) el.classList.add("wrap");
+    el.classList.remove("show");
+    void el.offsetWidth;
+    el.classList.add("show");
+    if(enemySay.tm) clearTimeout(enemySay.tm);
+    enemySay.tm = setTimeout(function(){ el.classList.remove("show"); }, 4600);
+  }
+  const V17_BOAST = ["ふはは！そんなんじゃ勝てんぞ！", "ざっとこんなもんだ！", "へっ、ひよってるな！", "その程度か…！", "俺の勝ちだな！"];
+  function v17Boast(){
+    return V17_BOAST[Math.floor(Math.random() * V17_BOAST.length)];
+  }
+  function v17WrongFlash(){
+    document.body.classList.remove("v17redFlash"); void document.body.offsetWidth; document.body.classList.add("v17redFlash");
+    setTimeout(function(){ document.body.classList.remove("v17redFlash"); }, 700);
+  }
+  const V17_EXCUSE = {
+    glis:"今日はグリスが固かっただけだし…！", bari:"型締の音が小さかっただけだし…！",
+    short:"今日は樹脂が冷えてただけだし…！", hike:"保圧の機嫌が悪かっただけだし…！",
+    yake:"今日はベントが詰まってただけだし…！", silver:"梅雨だっただけだし…！",
+    flow:"金型温度が低かっただけだし…！", weld:"合流位置がずれただけだし…！",
+    kuroten:"パージが足りなかっただけだし…！", ito:"サックバックが甘かっただけだし…！"
+  };
+  function v17KoHTML(foe){
+    if(!foe) return "";
+    const fam = foeFamily(foe);
+    const excuse = V17_EXCUSE[fam] || "今日は金型が冷えてただけだし…！";
+    const prevent = koLineText(foe) || "もう不良は出しません…";
+    return '<div class="koFoeLine">' + (foe.e || "") + "「" + excuse + "」</div>" +
+      '<div class="koFoeLine">' + (foe.e || "") + "「" + prevent + "」</div>" +
+      '<div class="koDogeza">🙇 泣きながら予防方法を言って、土下座して帰っていった…</div>';
+  }
+
+  /* ---------- 特別イベントの発動 ---------- */
+  function v17StartSpecialEvent(def){
+    if(!sState) return;
+    if(sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ"); return; }
+    const ev = V17_EV[def.special || def.id];
+    if(!ev) return;
+    sState.event = {def:def, ev:ev, fired:false};
+    v17RenderEventQuestion();
+    toast("✨ 特別イベント発生！どの選択肢でも「" + ev.ans + "」になるよ");
+  }
+  function v17RenderEventQuestion(){
+    const card = document.getElementById("qcard");
+    if(!card || !sState || !sState.event) return;
+    const ev = sState.event.ev;
+    let ch = "";
+    for(let i=0;i<4;i++){
+      ch += '<button class="choice v17evc" type="button"><span class="k">' + KEYS[i] + '</span><span>' + escHTML(ev.ans) + '</span></button>';
+    }
+    card.innerHTML =
+      '<div class="meta"><span class="chip v17evchip">✨ 特別イベント</span><span class="chip diff">' + escHTML(ev.t) + '</span></div>' +
+      '<div class="qtext v17evq">' + nl2br(escHTML(ev.prompt)) + '</div>' +
+      (absOn
+        ? '<button class="btn v17evfire" id="v17evfire" type="button">▶ ' + escHTML(ev.ans) + '（1タップ発動）</button>'
+        : '<div class="choices v17evchoices">' + ch + '</div>') +
+      '<p class="v17evnote">※ どの選択肢を選んでも「' + escHTML(ev.ans) + '」で発動するよ</p>' +
+      '<div class="exp" id="exp" hidden></div>';
+    const fire = function(){ v17FireEvent(); };
+    if(absOn){ const b = document.getElementById("v17evfire"); if(b) b.onclick = fire; }
+    else card.querySelectorAll(".v17evc").forEach(function(b){ b.onclick = fire; });
+    hideNextBar();
+    scrollQuizTop();
+  }
+  function v17FireEvent(){
+    if(!sState || !sState.event || sState.event.fired) return;
+    sState.event.fired = true;
+    const ev = sState.event.ev, def = sState.event.def;
+    const card = document.getElementById("qcard");
+    if(card){ card.querySelectorAll(".choice,.v17evfire").forEach(function(b){ b.disabled = true; }); }
+    v17EventFx(ev.fx, def, function(){
+      if(ev.heal){ sState.playerHp = PLAYER_MAX_HP; updPlayerHpBar(); }
+      if(ev.ko){ v17EventKO(ev); return; }
+      const dealt = Math.max(20, Math.round(sState.maxHp * (ev.dmgPct || 0.6)));
+      sState.dmg = Math.min(sState.maxHp, sState.dmg + dealt);
+      const hp2 = updHpBar();
+      hitFx(ev.hit || ("💥 -" + dealt));
+      enemySay(ev.foe || "ぐわあ…！");
+      if(hp2 <= 0){ v17EventKO(ev); return; }
+      toast((ev.heal ? "☕ HP全回復！ " : "") + "💥 " + dealt + "ダメージ！");
+      sState.event = null;
+      setTimeout(function(){ if(sState && sState.active) renderStage(); }, 1150);
+    });
+  }
+  function v17EventKO(ev){
+    if(!sState) return;
+    const q = sState.qs[sState.i];
+    if(!sState.currentAnswered){
+      sState.currentAnswered = true; sState.currentCorrect = true;
+      sState.answered = (sState.answered || 0) + 1;
+      sState.score++;
+      record(q, true, sState.sb.id, true);
+    }
+    for(let j = sState.i + 1; j < sState.qs.length; j++){
+      sState.answered = (sState.answered || 0) + 1;
+      sState.score++;
+      record(sState.qs[j], true, sState.sb.id, true);
+    }
+    sState.dmg = sState.maxHp;
+    sState.ko = true;
+    sState.event = null;
+    save();
+    const foe = sState.foe || sState.sb;
+    showKO("💥 " + ev.scene + "<br>" + (foe.e || "") + "「" + ev.foe + "」", 2000, false, renderStageResult);
+  }
+  function v17EventFx(kind, def, cb){
+    let done = false;
+    function fin(){ if(done) return; done = true; if(cb) cb(); }
+    const o = document.createElement("div");
+    o.className = "v17evfx fx-" + (kind || "flash");
+    o.innerHTML = '<div class="v17evray"></div><div class="v17evemoji">' + (def && def.e ? def.e : "✨") + '</div>' +
+      '<div class="v17evtext">' + escHTML(def ? def.n : "") + '</div>';
+    document.body.appendChild(o);
+    sfxKO();
+    try{ if(navigator.vibrate) navigator.vibrate([0, 40, 30, 90]); }catch(e){}
+    setTimeout(function(){ o.classList.add("out"); }, 950);
+    setTimeout(function(){ if(o.parentNode) o.remove(); fin(); }, 1200);
+    setTimeout(fin, 1500);
+  }
+
+  /* ---------- アイテム使用の拡張（ひるみ・強化・反応・弱点） ---------- */
+  function v17IsWasteItem(def){
+    if(!def) return false;
+    return /廃棄|くず|カス|LOT OUT|残り物|古い|破裂|まみれ/.test(String(def.n || ""));
+  }
+  function v17ItemKind(def){
+    if(!def) return "";
+    if(def.chimp) return "banana";
+    if(v17IsWasteItem(def)) return "waste";
+    return "good";
+  }
+  function v17ItemBurst(def){
+    const o = document.createElement("div");
+    o.className = "v17burst";
+    o.innerHTML = '<span class="b-e">' + (def.e || "🎒") + '</span><span class="b-t">' + escHTML(def.n || "") + '</span>';
+    document.body.appendChild(o);
+    setTimeout(function(){ if(o.parentNode) o.remove(); }, 950);
+  }
+  function v17WeakenBossFx(){
+    const battle = document.querySelector(".battle");
+    if(battle){
+      battle.classList.add("weakBoss");
+      battle.classList.remove("bossAuraHit"); void battle.offsetWidth; battle.classList.add("bossAuraHit");
+      setTimeout(function(){ battle.classList.remove("bossAuraHit"); }, 900);
+    }
+    enemySay("くっ…オーラが…消えていく…！", 3600);
+    toast("💥 弱点ヒット！ボスのオーラが消えた（受けるダメージ1.5倍）");
+    v17UpdBattleUI();
+  }
+  const v17ApplyItemFxOrig = applyItemFx;
+  applyItemFx = function(def, q){
+    if(!def) return;
+    if(def.special){ v17StartSpecialEvent(def); return; }
+    if(def.bossOnly){ v17BossItemFx(def, q); return; }
+    const pct = v17ComboBonusPct();
+    let d = def;
+    if(pct > 0 && (def.dmg || def.heal)){
+      d = {};
+      for(const k in def){ if(Object.prototype.hasOwnProperty.call(def, k)) d[k] = def[k]; }
+      if(def.dmg) d.dmg = Math.round(def.dmg * (1 + pct / 100));
+      if(def.heal) d.heal = Math.round(def.heal * (1 + pct / 100));
+    }
+    v17ItemBurst(def);
+    v17ApplyItemFxOrig(d, q);
+    const foe = v17CurFoe();
+    const fam = foeFamily(foe);
+    const isWeak = !!(def.weak && fam && def.weak === fam);
+    if(isWeak && v17IsBoss(foe) && sState && !sState.bossWeak){
+      sState.bossWeak = 1;
+      if(sState.st !== undefined) save();
+      setTimeout(v17WeakenBossFx, 420);
+    }
+    if(v17IsWasteItem(def) && !def.force && sState && sState.dmg < sState.maxHp){
+      sState.stun = (sState.stun || 0) + 1;
+      setTimeout(function(){
+        enemySay("💫 ぐ…目が…廻る…", 2600);
+        toast("💫 廃材が効いた！敵がひるみ状態（次の不正解の反撃を1回防ぐ）");
+        v17UpdBattleUI();
+      }, 760);
+    }
+    if(!def.hint && !def.rescue && !def.narrow && !def.force && Math.random() < 0.55){
+      setTimeout(function(){
+        if(!sState || sState.dmg >= sState.maxHp) return;
+        if(isWeak) return;
+        if(def.weak && fam && def.weak !== fam){
+          enemySay("くっ…俺の弱点は" + (FAMILY_LABEL[def.weak] || "それ") + "なのに…！", 3400);
+        }else if(v17ItemKind(def) === "good"){
+          enemySay("おっ、いい判断だ！…ハッ、俺は敵だった！", 3400);
+        }
+      }, 1700);
+    }
+    if(pct > 0) setTimeout(function(){ toast("🔥 連続正解ボーナス！アイテム効果 +" + pct + "%"); }, 900);
+  };
+  function v17KoByItem(q){
+    if(!sState) return;
+    if(q && !sState.itemKillCounted){
+      sState.itemKillCounted = true;
+      let startIdx = sState.i;
+      if(sState.currentAnswered){
+        if(!sState.currentCorrect){
+          sState.score++;
+          const r = recOf(sState.sb.id);
+          r.c = Math.min(r.a, r.c + 1);
+          wrongMark(q, true);
+          S.xp += XP_PER_OK;
+          save();
+          postponeAnswered();
+          setTimeout(renderHero, 50);
+        }
+        startIdx = sState.i + 1;
+      }else{
+        sState.answered = (sState.answered || 0) + 1;
+        sState.score++;
+        record(q, true, sState.sb.id, true);
+        startIdx = sState.i + 1;
+      }
+      for(let j = startIdx; j < sState.qs.length; j++){
+        sState.answered = (sState.answered || 0) + 1;
+        sState.score++;
+        record(sState.qs[j], true, sState.sb.id, true);
+      }
+      sState.currentAnswered = true;
+      sState.currentCorrect = true;
+    }
+    sState.ko = true;
+    showKO("💥 撃破！討伐完了！！" + v17KoHTML(sState.foe || sState.sb), 1600, false, renderStageResult);
+  }
+  function v17BossItemFx(def, q){
+    if(!sState) return;
+    v17ItemBurst(def);
+    if(def.id === "k01"){
+      const dealt = 45;
+      sState.dmg = Math.min(sState.maxHp, sState.dmg + dealt);
+      const hp2 = updHpBar();
+      if(!sState.bossWeak) sState.bossWeak = 1;
+      v17WeakenBossFx();
+      hitFx("📣 -" + dealt);
+      if(hp2 <= 0){ v17KoByItem(q); }
+    }else{
+      sState.stun = Math.max(sState.stun || 0, 2);
+      sState.playerHp = Math.min(PLAYER_MAX_HP, playerHpNow() + 20);
+      updPlayerHpBar();
+      hitFx("🛡️ ひるみ2回");
+      enemySay("そのOKサイン…反則だろ…！", 3200);
+      toast("🛡️ ボスがひるんだ（次の不正解の反撃を2回防ぐ）");
+      v17UpdBattleUI();
+    }
+  }
+
+  /* ---------- アイテム一覧の拡張（ボス専用枠・連続正解ボーナス） ---------- */
+  function v17BossSlotOpen(){
+    if(!sState) return false;
+    const foe = sState.foe || sState.sb;
+    if(!(foe && foe.boss)) return false;
+    if(sState.bossItemUsed) return false;
+    if(sState.dmg >= sState.maxHp) return false;
+    return true;
+  }
+  const v17RenderItemListOrig = renderItemList;
+  renderItemList = function(){
+    const box = document.getElementById("itemList");
+    if(!box) return;
+    v17RenderItemListOrig();
+    let extra = "";
+    const pct = v17ComboBonusPct();
+    if(pct > 0){
+      extra += '<p class="v17boost">🔥 連続正解ボーナス：いまアイテムのダメージ・回復が <b>+' + pct + '%</b> 強くなってるよ</p>';
+    }
+    if(v17BossSlotOpen()){
+      extra += '<div class="v17boss"><div class="v17boss-t">👑 ボス専用アイテム枠（ボス戦だけ・このステージで1個）</div>';
+      V17_BOSS_ITEMS.forEach(function(it){
+        extra += '<button type="button" class="item-row bossrow" data-bossitem="' + it.id + '">' +
+          '<span class="ie">' + it.e + '</span>' +
+          '<span class="tx"><span class="nm">' + it.n + '<span class="ikind boss">👑 ボス専用</span></span>' +
+          '<span class="eff">' + it.eff + '</span></span>' +
+          '<span class="rt"><span class="badge">' + it.badge + '</span><span class="cnt">1回</span></span></button>';
+      });
+      extra += '</div>';
+    }
+    box.innerHTML = extra + box.innerHTML;
+  };
+  const v17OpenItemModalOrig = openItemModal;
+  openItemModal = function(){
+    if(!battleOn) return;
+    if(itemUsedThisStage() && !v17BossSlotOpen()){ toast(ITEM_USED_MSG); return; }
+    renderItemList();
+    const box = document.getElementById("itemList");
+    if(box) box.querySelectorAll(".item-row").forEach(function(b){
+      if(b.getAttribute("data-bossitem")) b.onclick = function(){ v17UseBossItem(b.getAttribute("data-bossitem")); };
+      else if(b.getAttribute("data-use")) b.onclick = function(){ useItem(b.getAttribute("data-use"), itemQ); };
+    });
+    const m = document.getElementById("itemModal");
+    if(m) m.hidden = false;
+  };
+  function v17UseBossItem(id){
+    const def = V17_BOSS_ITEMS.filter(function(x){ return x.id === id; })[0];
+    if(!def || !sState) return;
+    if(sState.bossItemUsed){ toast("ボス専用アイテムはこのステージでもう使ったよ"); return; }
+    askConfirm({title: def.e + " " + def.n + " を使う？", msg: (def.ask || def.eff) + "\n（ボス戦だけ・このステージで1個）", ok: "使う", danger: true})
+      .then(function(ok){
+        if(!ok) return;
+        sState.bossItemUsed = true;
+        closeItemModal();
+        const from = document.getElementById("itemOpen");
+        flyItem(def.e, from, function(){ v17BossItemFx(def, itemQ); });
+        refreshItemBtn();
+      }).catch(function(){});
+  }
+  const v17RefreshItemBtnOrig = refreshItemBtn;
+  refreshItemBtn = function(){
+    v17RefreshItemBtnOrig();
+    const b = document.getElementById("itemOpen");
+    if(!b || !sState) return;
+    if(itemUsedThisStage() && v17BossSlotOpen()){
+      b.classList.remove("used");
+      b.removeAttribute("aria-disabled");
+      const bb = b.querySelector("b");
+      if(bb) bb.textContent = "👑 ボス枠あり";
+    }
+  };
+
+  /* ---------- 図鑑の反省文・弱点 ---------- */
+  function v17ReflectText(foe, n){
+    const list = [
+      "もう不良を隠しません…", "もう「とりあえず」で条件を触りません…", "もう点検表を空欄にしません…",
+      "もうベントを放置しません…", "もう人のせいにしません…", "もう定時5分前に止めません…",
+      "もう同じ不良を2回出しません…", "もう樹脂を乾燥させ忘れません…"
+    ];
+    const k = Math.min(list.length, Math.max(1, n));
+    return list.slice(0, k).join(" ");
+  }
+  function v17FoeDexExtraText(x, rec){
+    const n = (rec && rec.kc) || 0;
+    const w = v17WeakItemOf(x);
+    let t = "【弱点】" + (w ? (w.e + " " + w.n + "（" + (w.eff || "") + "）") : "不明");
+    if(n > 0){
+      t += "\n【撃破 " + n + "回】予防方法：" + (koLineText(x) || "まず原因を1つに絞ること。");
+      t += "\n【反省文】" + v17ReflectText(x, n);
+    }else{
+      t += "\n【反省文】倒すと、反省文が増えていくよ。";
+    }
+    return t;
+  }
+  function v17FoeDexExtraHTML(id){
+    const x = allFoes().filter(function(f){ return f.id === id; })[0];
+    if(!x) return "";
+    const rec = FOES[id] || {};
+    return '<div class="v17dex">' + nl2br(escHTML(v17FoeDexExtraText(x, rec))) + '</div>';
+  }
+
+  /* ---------- コレクション称号（アイテム・ガチャ） ---------- */
+  function v17CollectionTitlesHTML(){
+    const kinds = ITEM_DEFS.filter(function(it){ return itemCount(it.id) > 0; }).length;
+    const pulls = G.pulls || 0;
+    const bananas = ["b01","b02","b03","b04","b05"].filter(function(id){ return itemCount(id) > 0; }).length;
+    const rare4 = CARDS.filter(function(c){ return !c.use && c.r === 4 && G.owned[c.id]; }).length;
+    const rows = [
+      {ic:"🗑", n:"廃材コレクター", d:"アイテムを8種類あつめた", ok:kinds>=8, cond:"アイテム8種類"},
+      {ic:"🧰", n:"現場の道具係", d:"アイテムを16種類あつめた", ok:kinds>=16, cond:"アイテム16種類"},
+      {ic:"🏭", n:"倉庫の主", d:"アイテムを24種類あつめた", ok:kinds>=24, cond:"アイテム24種類"},
+      {ic:"👑", n:"資材の神様", d:"アイテムを32種類あつめた", ok:kinds>=32, cond:"アイテム32種類"},
+      {ic:"🎰", n:"ガチャの常連", d:"ガチャを50回ひいた", ok:pulls>=50, cond:"ガチャ50回"},
+      {ic:"🔁", n:"ダブりの達人", d:"ガチャを200回ひいた", ok:pulls>=200, cond:"ガチャ200回"},
+      {ic:"🍌", n:"バナナの申し子", d:"バナナアイテムを5種類あつめた", ok:bananas>=5, cond:"バナナ5種類"},
+      {ic:"🌈", n:"★4の引き主", d:"★4カードを1枚ひいた", ok:rare4>=1, cond:"★4カード1枚"}
+    ];
+    let html = '<div class="v17titleSep">🎁 コレクション称号（アイテム・ガチャ）</div>';
+    rows.forEach(function(t){
+      html += '<div class="title-row' + (t.ok ? "" : " locked") + '">' +
+        '<span class="ic">' + (t.ok ? t.ic : "🔒") + '</span>' +
+        '<span class="n">' + (t.ok ? t.n : "？？？") + '<div class="d">' + (t.ok ? t.d : (t.cond + "で解放")) + '</div></span>' +
+        '<span class="st">' + (t.ok ? "解放済" : "🔒 未獲得") + '</span></div>';
+    });
+    return html;
+  }
+
+  /* ---------- ガチャ結果の下に敵のツッコミ ---------- */
+  const V17_GACHA_LINES = [
+    "おい、それ俺の弱点じゃねえか…", "そのカード、俺が一番嫌いなやつだ…", "ぐぬぬ…そんなレア、ずるいぞ…",
+    "お前、運だけは一流だな…", "そのアイテム、投げられたらたまらない…", "カプセルの色で一喜一憂するなよ…",
+    "俺もガチャ、引いてみたい…", "当たりを引いた顔、むかつく…"
+  ];
+  function v17SetGachaFoeComment(x){
+    const el = document.getElementById("gFoeComment");
+    if(!el) return;
+    const arr = Array.isArray(x) ? x : [x];
+    const items = arr.filter(function(v){ return v && v.c && v.c.use; });
+    let line = "";
+    if(items.some(function(v){ return v.c.weak; })) line = "おい、それ俺の弱点じゃねえか…";
+    else if(items.some(function(v){ return v.c.special; })) line = "その特別アイテム…使われたら俺、一撃で消えるんだが…";
+    else if(arr.some(function(v){ return v && v.c && !v.c.use && v.r >= 4; })) line = "ぐぬぬ…★4だと…！そんなレア、ずるいぞ…";
+    else line = V17_GACHA_LINES[Math.floor(Math.random() * V17_GACHA_LINES.length)];
+    el.hidden = false;
+    el.innerHTML = '<span class="gc-em">👾</span><span class="gc-tx">敵「' + escHTML(line) + '」</span>';
+  }
+  function v17HideGachaFoeComment(){
+    const el = document.getElementById("gFoeComment");
+    if(el){ el.hidden = true; el.innerHTML = ""; }
+  }
 
   (function(){
     const params = new URLSearchParams(location.search);
