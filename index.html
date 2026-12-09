@@ -1190,6 +1190,7 @@ html.dark .fi-say{color:#fca5a5}
 .kind{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:900;border-radius:999px;padding:2px 7px;line-height:1.4;white-space:nowrap}
 .kind.card{background:var(--soft);color:var(--brand);border:1px solid var(--line)}
 .kind.item{background:var(--goldbg);color:var(--gold);border:1px dashed var(--gold)}
+.gacha-detail{margin:0 0 10px}.gacha-detail>summary{justify-content:center;min-height:36px;padding:6px 10px;font-size:12px;color:var(--muted)}
 .kind-explain{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px dashed var(--line);font-size:11.5px;font-weight:800;line-height:1.75;color:var(--ink);text-align:left}
 .kind-explain p{margin:0}
 .kind-explain b{color:var(--brand)}
@@ -2208,7 +2209,7 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
       <div class="capsule" id="capsule"><div class="cap-top"></div><div class="cap-bottom"></div><div class="cap-band"></div></div>
       <div class="gResult" id="gResult"></div>
     </div>
-    <div class="cap-legend" id="gLegend"><span class="l1">★1</span><span class="l2">★2</span><span class="l3">★3</span><span class="l4">★4</span><span>カプセルの色でレア度予告</span></div>
+    <div class="cap-legend" id="gLegend"><span class="l1">★1</span><span class="l2">★2</span><span class="l3">★3</span><span class="l4">★4</span></div>
     <div class="ten-sum" id="gTenSum" hidden></div>
     <div class="ten-wrap" id="gTenWrap" hidden></div>
     <div class="gacha-sub" id="gachaSub">
@@ -2224,15 +2225,10 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
     <p class="btn-shortage" id="gShortage" hidden></p>
     <div class="gMsg" id="gMsg">今日の5問やステージ撃破でチケットがたまるよ！</div>
     <div class="gFoeComment" id="gFoeComment" hidden></div>
+    <details class="gacha-detail"><summary>詳細</summary>
     <div class="kind-explain">
-      <p><b>⚔️ 自動強化カード</b>＝持ってるだけで攻撃力UP（消費なし）。ダブると <b>Lvが上がって攻撃力もUP</b></p>
-      <p><span class="bi">🎒 バトルアイテム</span>＝ステージ中に敵へ投げて使う使い捨て（1ステージ1個まで）</p>
-      <ul class="kind-list">
-        <li>⚔️ カードの攻撃UPは <b>合計 +5 まで</b>（バトルの正解ダメージに足される）</li>
-        <li>🎒 アイテムはその問題のヒント・具体例などを出す助け。ダメージ・回復は演出</li>
-        <li>🎒 選択肢を1つ消すものや、間違えた後に解説付きで再挑戦できるものもある。通常のアイテムでは問題は飛ばない</li>
-      </ul>
-      <p style="margin-top:4px;font-size:11px;color:var(--muted)">ガチャでは およそ3回に1回、🎒アイテム が出るよ。</p>
+      <p><b>⚔️ カード</b>＝持つだけで攻撃UP（合計+5まで）。ダブるとLvUP</p>
+      <p><span class="bi">🎒 アイテム</span>＝答える助け（ヒント等）。使い捨て、1ステージ1個</p>
     </div>
     <div class="gacha-rates">
       <h4>📊 排出率（1回ひいたとき）</h4>
@@ -2242,8 +2238,9 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
       <div class="gr-row r4"><span class="gr-name">★★★★ 伝説</span><span class="gr-bar"><i style="width:2.5%"></i></span><span class="gr-pct">2.5%</span></div>
       <div class="gr-row"><span class="gr-name">🎒 アイテム</span><span class="gr-bar"><i style="width:32%;background:#2f9e6f"></i></span><span class="gr-pct">32.0%</span></div>
       <p class="gr-total" style="margin:6px 0 0;font-size:11.5px;font-weight:900;text-align:right">合計 100.0%</p>
-      <p class="gr-note">★の数が多いほど攻撃力アップが大きい（ノーマル +1〜2／レア +2〜4／激レア +4〜6／伝説 +8〜12）。🎒アイテムは1ステージ1個まで使える使い捨て。<br>※上の合計100.0%は1回ひいたときの基本の排出率。天井・10連保証の分は含みません。<br>🛡 <b>10連は★3以上が1枚確定</b>／🎯 <b>★4が出ないまま30回で★4確定（天井）</b>。天井までのカウントは、カード・アイテムどちらを引いても1回ずつ進むよ（★4カードで0に戻る）。</p>
+      <p class="gr-note">★が多いほど攻撃UP大（+1〜12）。※天井・10連保証は含まない</p>
     </div>
+    </details>
     <div class="dex-back-row"><button class="btn ghost small" id="dexBackToPull" type="button">🔼 ガチャに戻る</button></div>
     <div class="dex-head">🃏 奥義カード図鑑 <span id="gDexCount"></span></div>
     <div class="dex-tools"><input id="dexSearch" type="search" placeholder="カード名で検索" autocomplete="off"><select id="dexFilter" aria-label="カード図鑑の絞り込み"><option value="all">すべて</option><option value="owned">所持</option><option value="locked">未所持</option><option value="4">★4</option><option value="3">★3</option><option value="2">★2</option><option value="1">★1</option></select></div>
@@ -2391,14 +2388,10 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
     <div class="info-sec" id="howGacha">
       <h4>🎒 3. アイテムとガチャ</h4>
       <ul>
-        <li><b>⚔️ 自動強化カード</b>：持ってるだけで攻撃力が上がる（消費なし）。ダブるとLvアップでさらに強くなる</li>
-        <li><b>🎒 バトルアイテム</b>：ステージ中に使う使い捨て。その問題のヒント・具体例・用語説明・計算式・現場のコツ・安全注意・似た問題のどれかが出て、自分で答える助けになる。ダメージ・HP回復などは演出として付く。選択肢を1つ消すものや、間違えた後に解説付きで再挑戦できるものもある。通常のアイテムでは問題は飛ばない（1ステージ1個まで）</li>
-        <li>チケットは今日の5問・ステージ撃破などで増えるよ。シンプル学習中も表示なしで裏にたまるよ。1枚で単発、10枚で10連が回せる</li>
-        <li>ガチャは <b>カプセルの色でレア度予告</b>。色より上が出ると「昇格」演出になるよ</li>
-        <li>演出は <span class="kbd">⏩ スキップ</span> で飛ばせる。結果画面からは <span class="kbd">もう一度回す</span> で連続で回せる</li>
-        <li>音と振動は、画面上の <span class="kbd">🔊 音</span> / <span class="kbd">📳 振動</span> ボタンでいつでも切替できる</li>
-        <li>🛡 10連は★3以上1枚確定／🎯 ★4が出ないまま30回で★4確定（天井）</li>
-        <li>📖 カード図鑑・👾 敵図鑑・🏆 称号は、ガチャ画面の上にあるボタンから開けるよ（戻るときは「🔼 ガチャに戻る」か「✕ 閉じる」）</li>
+        <li><b>⚔️ カード</b>：持つだけで攻撃UP。ダブるとLvUP</li>
+        <li><b>🎒 アイテム</b>：答える助け。使い捨て、1ステージ1個</li>
+        <li>チケットは今日の5問・ステージ撃破など。1枚で単発、10枚で10連</li>
+        <li>🛡 10連は★3以上確定／🎯 30回で★4確定（天井）</li>
       </ul>
     </div>
     <div class="info-sec">
