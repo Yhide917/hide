@@ -3063,7 +3063,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     st.phase = "retry";
     input.classList.add("wrong");
-    feedback.innerHTML = '<p>🐒 思い出した！「<b>' + escHTML(q.item[0]) + '</b>」（' + escHTML(q.item[1]) + '）だ！' +
+    feedback.innerHTML = '<p>🐒 思い出した！<br>「<b>' + escHTML(q.item[0]) + '</b>」（' + escHTML(q.item[1]) + '）だ！' +
       '<br>覚えるために、正解の名前を入力してね。' +
       '<br>🍌 覚え方：' + q.item[3] + '</p>';
     feedback.hidden = false;
@@ -3089,7 +3089,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const feedback = document.getElementById("chimpNameGameFeedback");
     feedback.innerHTML = '<p>' + (correct
       ? '🐒 そう、それは「<b>' + escHTML(q.item[0]) + '</b>」。'
-      : '🐒 思い出した！「<b>' + escHTML(q.item[0]) + '</b>」だ！') +
+      : '🐒 思い出した！<br>「<b>' + escHTML(q.item[0]) + '</b>」だ！') +
       '<br>🍌 覚え方：' + q.item[3] + '</p>';
     feedback.hidden = false;
     const next = document.getElementById("chimpNameGameNext");
