@@ -1962,6 +1962,7 @@ html.dark .weakChip{color:#fde68a;background:rgba(146,64,14,.35);border-color:#b
 .battle.weakBoss .me{filter:grayscale(.35) drop-shadow(0 0 6px rgba(239,68,68,.6))}
 .battle.bossAuraHit{animation:v17AuraBreak .85s ease-out}
 /* 試作: ステージ6-6のみ対面バトル（モック＋機械モンスター絵柄に画面全体を統一） */
+body:has(.battle.trial66)::before{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(180deg,rgba(10,25,90,.42) 0%,rgba(20,10,60,.08) 34%,rgba(18,8,38,.38) 72%,rgba(10,4,28,.82) 100%),var(--trial66-img);background-size:cover,cover;background-position:50% 50%,50% 24%;background-repeat:no-repeat}
 body:has(.battle.trial66){background:radial-gradient(ellipse 90% 42% at 50% 0%,rgba(249,115,22,.38),rgba(249,115,22,0) 60%),radial-gradient(ellipse 80% 50% at 85% 30%,rgba(147,51,234,.45),rgba(147,51,234,0) 65%),linear-gradient(180deg,#123a9e 0%,#1d2a7a 34%,#24104d 68%,#120826 100%);background-attachment:fixed;color:#fff}
 body:has(.battle.trial66) .top-menu-row{background:rgba(10,18,60,.88)!important;backdrop-filter:blur(6px)}
 body:has(.battle.trial66) .tabs{background:rgba(10,18,60,.88);border-bottom-color:rgba(147,197,253,.35)}
@@ -1969,10 +1970,10 @@ body:has(.battle.trial66) .tab{background:rgba(15,35,90,.85);border-color:rgba(1
 body:has(.battle.trial66) .playbar .slabel{color:#bfdbfe}
 body:has(.battle.trial66) .playbar .spct{color:#fbbf24}
 body:has(.battle.trial66) .playbar .backlink{background:rgba(15,35,90,.9);border-color:rgba(147,197,253,.55);color:#fff}
-.battle.trial66{display:block;padding:12px 12px 10px;border:2px solid rgba(147,197,253,.65);border-radius:22px;background:linear-gradient(180deg,rgba(37,99,235,.55),rgba(76,29,149,.55) 55%,rgba(20,8,45,.72));box-shadow:0 18px 44px -16px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -28px 44px -24px rgba(249,115,22,.75);text-align:center;color:#fff;overflow:hidden}
-.battle.trial66 .foeTap{flex-direction:column;align-items:center;gap:2px;width:100%;text-align:center}
+.battle.trial66{display:flex;flex-direction:column;min-height:min(400px,54dvh);padding:12px 12px 10px;border:2px solid rgba(147,197,253,.45);border-radius:22px;background:linear-gradient(180deg,rgba(8,15,50,.78) 0%,rgba(8,15,50,.18) 30%,rgba(20,8,45,0) 58%,rgba(20,8,45,.62) 100%);box-shadow:0 18px 44px -16px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -28px 44px -24px rgba(249,115,22,.75);text-align:center;color:#fff;overflow:hidden}
+.battle.trial66 .foeTap{flex:1;flex-direction:column;align-items:center;gap:2px;width:100%;text-align:center}
 .battle.trial66 .foeTap::after{position:absolute;right:2px;top:0;color:#bfdbfe}
-.battle.trial66 .me{display:block;width:min(430px,100%);height:min(360px,68vw);min-height:250px;object-fit:cover;object-position:50% 23%;border-radius:18px;border:2px solid rgba(251,191,36,.75);box-shadow:0 14px 34px -10px rgba(0,0,0,.85),0 0 26px rgba(249,115,22,.45);filter:saturate(1.08)}
+.battle.trial66 .me{display:none}
 .battle.trial66 .bm{display:contents}
 .battle.trial66 .mn{order:1}.battle.trial66 .comboBadge{order:1}.battle.trial66 .foe-id{order:2}.battle.trial66 .weakChip{order:3}.battle.trial66 .hp{order:4}.battle.trial66 .me{order:5;margin-top:9px}.battle.trial66 .esay{order:6}
 .battle.trial66 .mn{font-size:17px;max-width:none;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px rgba(168,85,247,.8)}
@@ -1982,21 +1983,21 @@ body:has(.battle.trial66) .playbar .backlink{background:rgba(15,35,90,.9);border
 .battle.trial66 .weakChip{margin:5px auto 0;font-size:9.5px;padding:1px 8px;opacity:.95;color:#451a03;background:#fde68a;border-color:#f59e0b}
 .battle.trial66 .foe-id{font-size:9px;color:#e9d5ff}
 .battle.trial66 .chimp-note{display:none!important}
-.battle.trial66 .esay{font-size:11px;min-height:0;margin-top:5px;text-align:center;color:#fed7aa;text-shadow:0 1px 0 #000}
+.battle.trial66 .esay{font-size:12px;min-height:0;margin-top:auto;padding:3px 12px;border-radius:999px;background:rgba(8,10,30,.62);text-align:center;color:#fed7aa;text-shadow:0 1px 0 #000}
 .battle.trial66 .floatDmg{top:8px;right:12px;left:auto;transform:none;font-size:38px;color:#ff3b30;text-shadow:0 2px 0 #fff,0 0 18px #fbbf24,0 4px 10px rgba(0,0,0,.6)}
 .battle.trial66 .dmg{top:auto;bottom:8px;transform:none;color:#fde68a;text-shadow:0 2px 0 #7c2d12,0 0 14px rgba(249,115,22,.9)}
 .battle.trial66.recoil .me{animation:trialRecoil .55s cubic-bezier(.2,.8,.3,1)}
 @keyframes trialRecoil{0%{transform:none}25%{transform:translate(-12px,-8px) rotate(-3deg) scale(1.04)}55%{transform:translate(8px,2px) rotate(2deg) scale(1.02)}100%{transform:none}}
-body:has(.battle.trial66) .playerhp{background:linear-gradient(90deg,rgba(8,20,60,.92),rgba(49,16,101,.92));border:1.5px solid rgba(147,197,253,.6);color:#fff;box-shadow:0 10px 26px -14px rgba(0,0,0,.8)}
+body:has(.battle.trial66) .playerhp{background:linear-gradient(90deg,rgba(8,20,60,.82),rgba(49,16,101,.82));backdrop-filter:blur(3px);border:1.5px solid rgba(147,197,253,.6);color:#fff;box-shadow:0 10px 26px -14px rgba(0,0,0,.8)}
 body:has(.battle.trial66) .playerhp .ph-tx{color:#dbeafe}
 body:has(.battle.trial66) .playerhp .ph-num{color:#fbbf24}
-body:has(.battle.trial66) #qcard{background:linear-gradient(180deg,#ffffff 0%,#eef4ff 58%,#dbeafe 100%);border:2px solid rgba(191,219,254,.95);border-radius:24px;box-shadow:0 20px 44px -16px rgba(0,0,0,.75),inset 0 1px 0 #fff;color:#12245e;padding:16px 14px 18px}
+body:has(.battle.trial66) #qcard{background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(238,244,255,.93) 58%,rgba(219,234,254,.94) 100%);backdrop-filter:blur(3px);border:2px solid rgba(191,219,254,.95);border-radius:24px;box-shadow:0 20px 44px -16px rgba(0,0,0,.75),inset 0 1px 0 #fff;color:#12245e;padding:16px 14px 18px}
 body:has(.battle.trial66) #qcard .meta{color:#35508f}
 body:has(.battle.trial66) #qcard .chip{background:#1d4ed8;color:#fff;box-shadow:0 3px 0 #172554}
 body:has(.battle.trial66) #qcard .chip.diff{background:#fff;color:#35508f;border-color:#93c5fd;box-shadow:none}
 body:has(.battle.trial66) #qcard .qtext{color:#102a6b;font-size:21px}
 body:has(.battle.trial66) #qcard .choices{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-body:has(.battle.trial66) #qcard .choice{min-height:78px;height:100%;align-items:center;justify-content:center;text-align:center;padding:14px 10px;border-radius:16px;border:2px solid rgba(147,197,253,.65);background:linear-gradient(180deg,#3b4a63,#1e293b);color:#fff;font-size:16px;font-weight:900;box-shadow:0 5px 0 rgba(2,6,23,.65),inset 0 1px 0 rgba(255,255,255,.28)}
+body:has(.battle.trial66) #qcard .choice{min-height:78px;height:100%;align-items:center;justify-content:center;text-align:center;padding:14px 10px;border-radius:16px;border:2px solid rgba(147,197,253,.65);background:linear-gradient(180deg,rgba(59,74,99,.96),rgba(30,41,59,.96));color:#fff;font-size:16px;font-weight:900;box-shadow:0 5px 0 rgba(2,6,23,.65),inset 0 1px 0 rgba(255,255,255,.28)}
 body:has(.battle.trial66) #qcard .choice:hover,body:has(.battle.trial66) #qcard .choice:active{background:linear-gradient(180deg,#475569,#263449)}
 body:has(.battle.trial66) #qcard .choice .k{flex:0 0 28px;height:28px;border-radius:999px;background:#f59e0b;color:#451a03;box-shadow:0 2px 0 rgba(0,0,0,.4)}
 body:has(.battle.trial66) #qcard .choice.correct{border-color:#fbbf24;background:linear-gradient(180deg,#fde047,#f59e0b);color:#451a03;box-shadow:0 5px 0 #92400e,0 0 22px rgba(251,191,36,.85)}
@@ -4654,7 +4655,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!plain) return;
     const a=fromEl.getBoundingClientRect(), b=enemy.getBoundingClientRect();
     const x0=a.left+a.width/2, y0=a.top+a.height/2;
-    const x1=b.left+b.width/2, y1=b.top+b.height/2;
+    const x1=b.width ? b.left+b.width/2 : window.innerWidth/2, y1=b.height ? b.top+b.height/2 : Math.min(240, window.innerHeight*.3);
     const dx=x1-x0, dy=y1-y0;
     const el=document.createElement("div");
     el.className="flyChoice"+(mode==="ng"?" ng":"");
@@ -7338,6 +7339,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     sState.currentAnswered = false;
     sState.currentCorrect = false;
     const st = sState.st, sb = sState.sb, pct = lvRate(sb);
+    if(sb.id === "6-6" && battleOn){ try{ document.body.style.setProperty("--trial66-img", 'url("' + TRIAL66_IMG + '")'); }catch(e){} }
     const foe = sState.foe || sb;
     const hp = Math.max(0, sState.maxHp - sState.dmg);
     const battleBar = !battleOn ? "" :
