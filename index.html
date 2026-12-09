@@ -3525,10 +3525,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       renderTodayResult(); return;
     }
     /* モード変更後も今日の進捗を引き継ぐ（通知ロックの有無にかかわらず、解き終わった分は再表示しない） */
-    const i = Math.min(todayDoneCount(), qs.length);
+    const i = todayFirstUnanswered(qs);
     const sc = (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0;
     tState = {qs:qs, i:i, score:sc, answered:false, done:false, track:true, wrong:[], retryIds:todayRetryIds(), absRetryIds:todayAbsRetryIds(), overcame:0};
-    if(i >= qs.length){ finishToday(); return; }
+    if(i < 0){ finishToday(); return; }
     renderToday();
   }
   function renderToday(){
@@ -3541,7 +3541,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!q){ finishToday(); return; }
     setQuizPlay(true);
     let dots = "";
-    for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + (k < tState.i ? "done" : "") + '"></i>'; }
+    const answeredIds = tState.track ? todayAnsweredIds(tState.qs) : [];
+    for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + ((tState.track ? answeredIds.indexOf(tState.qs[k].id) >= 0 : k < tState.i) ? "done" : "") + '"></i>'; }
     view.innerHTML = '<div class="dots">' + dots + '</div>' + ((tState.absRetryIds && tState.absRetryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">✍️ 昨日の絶対覚える・再チャレンジ</p>' : ((tState.retryIds && tState.retryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">🔁 苦手の再チャレンジ</p>' : '')) + '<div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>' + quizInterruptHTML("todayInterrupt");
     bindQuizInterrupt("todayInterrupt", "今日の5問", function(){ setQuizPlay(false); hideNextBar(); startToday(); });
     bindChoices(q, function(correct, picked){ const wasRetry = !!(tState.retryIds && tState.retryIds.indexOf(q.id) >= 0); const wasAbsRetry = !!(tState.absRetryIds && tState.absRetryIds.indexOf(q.id) >= 0); if(wasAbsRetry && !correct) absReviewSchedule(q.id); if(wasAbsRetry && correct && !absOn) absReviewClear(q.id); tState.answered = true; if(correct && wasRetry){ tState.overcame = (tState.overcame || 0) + 1; setTimeout(function(){ toast("🎉 苦手克服！"); }, 350); } if(correct) tState.score++; else { tState.wrong = tState.wrong || []; tState.wrongPicked = tState.wrongPicked || {}; tState.wrongPicked[q.id] = picked; if(tState.wrong.indexOf(q.id) < 0) tState.wrong.push(q.id); } record(q, correct, null, !!tState.reviewOnly, {noReward:!!tState.reviewOnly}); paintAnswer(q, correct); saveTodayProgress(); });
@@ -3648,15 +3649,44 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     return Math.min(total, gate.count);
   }
-  function todayDoneCount(){
+  function todayAnsweredIds(qs){
     const d = todayIdString();
-    return (S.todayP && S.todayP.date === d) ? Math.max(0, Math.min(5, +S.todayP.n || 0)) : 0;
+    if(!S.todayP || S.todayP.date !== d) return [];
+    const list = qs || todayIds().map(function(id){ return byId[id]; }).filter(Boolean);
+    const valid = {};
+    list.forEach(function(q){ valid[q.id] = 1; });
+    if(Array.isArray(S.todayP.ids)){
+      return S.todayP.ids.filter(function(id, pos, arr){ return valid[id] && arr.indexOf(id) === pos; });
+    }
+    /* 旧形式は先頭から n 問が回答済みという意味だった */
+    return list.slice(0, Math.max(0, Math.min(list.length, +S.todayP.n || 0))).map(function(q){ return q.id; });
+  }
+  function todayDoneCount(){
+    return todayAnsweredIds().length;
+  }
+  function todayFirstUnanswered(qs){
+    const answered = todayAnsweredIds(qs);
+    for(let k = 0; k < qs.length; k++){ if(answered.indexOf(qs[k].id) < 0) return k; }
+    return -1;
+  }
+  function todayNextUnanswered(){
+    if(!tState || !tState.qs) return -1;
+    const answered = tState.track ? todayAnsweredIds(tState.qs) : [];
+    for(let step = 1; step <= tState.qs.length; step++){
+      const k = (tState.i + step) % tState.qs.length;
+      if(k === tState.i) continue;
+      if(!tState.track) return k > tState.i ? k : -1;
+      if(answered.indexOf(tState.qs[k].id) < 0) return k;
+    }
+    return -1;
   }
   function saveTodayProgress(){
     if(tMode !== "today" || !tState || !tState.track) return;
     const d = todayIdString();
-    const prev = (S.todayP && S.todayP.date === d) ? (+S.todayP.n || 0) : 0;
-    S.todayP = { date: d, n: Math.max(prev, Math.min(tState.qs.length, tState.i + 1)), score: tState.score };
+    const ids = todayAnsweredIds(tState.qs);
+    const q = tState.qs[tState.i];
+    if(q && ids.indexOf(q.id) < 0) ids.push(q.id);
+    S.todayP = { date: d, n: ids.length, ids: ids, score: tState.score };
     save();
   }
   /* 通知タップ（?p=）で開いた問題ぶんは必ず解放しておく
@@ -3678,9 +3708,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     waitingShown = true;
     const total = tState.qs.length;
     const un = Math.max(0, Math.min(total, lim));
-    const doneN = Math.min(total, todayDoneCount());
+    const answeredIds = todayAnsweredIds(tState.qs);
+    const doneN = Math.min(total, answeredIds.length);
     let dots = "";
-    for(let k=0;k<total;k++){ dots += '<i class="' + (k < doneN ? "done" : (k < un ? "open" : "")) + '"></i>'; }
+    for(let k=0;k<total;k++){ dots += '<i class="' + (answeredIds.indexOf(tState.qs[k].id) >= 0 ? "done" : (k < un ? "open" : "")) + '"></i>'; }
     const eta = (window.MQ_PUSH && window.MQ_PUSH.eta) ? window.MQ_PUSH.eta() : "";
     view.innerHTML =
       '<div class="dots">' + dots + '</div>' +
@@ -3744,7 +3775,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   })();
   function finishToday(){
     tState.done = true;
-    if(!tState.reviewOnly){
+    if(!tState.reviewOnly && !tState.oneOff){
       S.today = {date: todayIdString(), done: true, score: tState.score}; save();
       addTicket(comebackState.todayBoostDate===todayIdString() ? 2 : 1);
     }
@@ -4907,10 +4938,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(absOn && absPending) return;
     hideNextBar();
     if(tMode === "today"){
-      tState.i++;
-      if(tState.i >= tState.qs.length) finishToday();
-      else if(tState.i >= gateUnlocked()) renderWaitCard(gateUnlocked());
-      else renderToday();
+      if(tState.track){
+        const nextI = todayNextUnanswered();
+        if(nextI < 0) finishToday();
+        else if(nextI >= gateUnlocked()){ tState.i = nextI; renderWaitCard(gateUnlocked()); }
+        else { tState.i = nextI; tState.answered = false; renderToday(); }
+      }else{
+        tState.i++;
+        if(tState.i >= tState.qs.length) finishToday();
+        else if(tState.i >= gateUnlocked()) renderWaitCard(gateUnlocked());
+        else renderToday();
+      }
     }else if(tMode === "exam"){
       if(eState && eState.mode === "mock" && eState.i + 1 >= eState.qs.length && typeof finishMock === "function") finishMock();
       eState.i++;
@@ -4925,7 +4963,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function nl2br(s){ return String(s == null ? "" : s).replace(/\n/g, "<br>"); }
   function isLast(){
-    if(tMode === "today") return tState && tState.i >= tState.qs.length - 1;
+    if(tMode === "today") return tState && (tState.track ? todayNextUnanswered() < 0 : tState.i >= tState.qs.length - 1);
     if(tMode === "exam") return eState && eState.i >= eState.qs.length - 1;
     if(tMode === "review") return rState && rState.i >= rState.qs.length - 1;
     return sState && sState.i >= sState.qs.length - 1;
@@ -4935,6 +4973,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 撃破・敗北しても、ステージは5問目まで進む */
     if(tMode === "exam" && eState && eState.mode === "mock" && eState.i + 1 >= eState.qs.length) return "採点する";
     if(tMode === "today"){
+      if(tState && tState.track){
+        const nextI = todayNextUnanswered();
+        if(nextI < 0) return "結果を見る";
+        if(nextI >= gateUnlocked()) return "🔔 次の通知を待つ";
+        return "次の問題へ";
+      }
       if(tState && tState.i + 1 >= tState.qs.length) return "結果を見る";
       if(tState && tState.i + 1 >= gateUnlocked()) return "🔔 次の通知を待つ";
       return "次の問題へ";
@@ -9992,9 +10036,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(qs.length !== snap.ids.length) return false;
       if(snap.mode === "today"){
         tMode = "today"; setTab("today");
-        const resumeI = snap.reviewOnly ? Math.min(snap.i || 0, qs.length - 1) : Math.max(snap.i || 0, todayDoneCount());
-        tState = {qs:qs, i:Math.min(resumeI, qs.length), score:snap.score || 0, answered:false, done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
-        if(!snap.reviewOnly && tState.i >= qs.length){ finishToday(); return true; }
+        const answeredIds = snap.reviewOnly ? [] : todayAnsweredIds(qs);
+        let resumeI = Math.min(Math.max(snap.i || 0, 0), qs.length - 1);
+        if(!snap.reviewOnly && answeredIds.indexOf(qs[resumeI].id) >= 0) resumeI = todayFirstUnanswered(qs);
+        const savedScore = (S.todayP && S.todayP.date === todayIdString()) ? (+S.todayP.score || 0) : 0;
+        tState = {qs:qs, i:resumeI, score:Math.max(snap.score || 0, savedScore), answered:false, done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
+        if(!snap.reviewOnly && resumeI < 0){ finishToday(); return true; }
         renderToday(); return true;
       }
       if(snap.mode === "review"){
@@ -10728,20 +10775,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         }
         const ids = todayIds();
         const idx = ids.indexOf(p);
-        if(idx >= 0 && !(S.today && S.today.date === todayIdString() && S.today.done)){
+        if(idx >= 0){
           gateTapUnlock(p, idx);           /* 通知タップした問題は必ず解けるように */
           startToday();
-          if(tState && !tState.done){
-            /* v29: 通知は「解禁」だけ。回答していない問題を飛ばさず、未回答の先頭を出す
-               （通知を消しただけ・タップしただけで出題位置や回答済みが進まないように） */
-            const j = Math.min(idx, todayDoneCount());
-            tState.i = Math.max(0, Math.min(j, gateUnlocked() - 1));
+          if(tState && !tState.done && todayAnsweredIds(tState.qs).indexOf(p) < 0){
+            /* 通知の問題そのものを直接出す。前の未回答は回答済みにせず残す */
+            tState.i = idx;
+            tState.answered = false;
             renderToday();
           }
           return;
         }
+        /* 今日の5問に入っていない古い通知などは、今日の進捗に混ぜず復習として出す */
         tMode = "today"; setTab("today");
-        tState = {qs:[byId[p]], i:0, score:0, answered:false, done:false, track:false, oneOff:true};
+        tState = {qs:[byId[p]], i:0, score:0, answered:false, done:false, track:false, oneOff:true, reviewOnly:true, wrong:[]};
         renderToday();
         return;
       }
