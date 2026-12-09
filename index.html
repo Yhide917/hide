@@ -2040,6 +2040,20 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .abs-tap-tools button{flex:1;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
 .abs-tap-tools button:disabled{opacity:.4;cursor:default}
 .abs-tap-hint{margin-top:8px;font-size:12px;font-weight:800;line-height:1.5;color:var(--muted)}
+
+/* キラカード演出（ガチャ・アイテム使用時） */
+.kira-fx{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,20,60,.55),rgba(5,5,20,.88) 75%);cursor:pointer;overflow:hidden}
+.kira-fx .kira-rays{position:absolute;width:150vmax;height:150vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,215,120,.20) 0 6deg,transparent 6deg 14deg);animation:kiraSpin 7s linear infinite}
+.kira-fx.r1 .kira-rays{opacity:.35}.kira-fx.r2 .kira-rays{opacity:.6}.kira-fx.r3 .kira-rays{opacity:.9}.kira-fx.r4 .kira-rays{opacity:1;background:repeating-conic-gradient(from 0deg,rgba(255,120,200,.22) 0 6deg,rgba(120,200,255,.18) 6deg 10deg,transparent 10deg 16deg)}
+.kira-fx img{position:relative;height:min(72vh,560px);max-width:88vw;border-radius:18px;box-shadow:0 0 45px 12px rgba(255,210,90,.75),0 24px 60px rgba(0,0,0,.6);animation:kiraIn .55s cubic-bezier(.2,1.4,.4,1) both}
+.kira-fx.r1 img{box-shadow:0 0 22px 6px rgba(200,215,235,.6),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx.r2 img{box-shadow:0 0 32px 9px rgba(90,180,255,.7),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx.r4 img{box-shadow:0 0 60px 18px rgba(255,170,240,.85),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx .kira-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0,rgba(255,240,190,.85) 35%,transparent 72%);opacity:0;pointer-events:none;animation:kiraFlash .5s ease-out .45s both}
+.kira-fx .kira-skip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#fff;font-size:12px;font-weight:900;text-shadow:0 1px 6px #000;opacity:.9}
+@keyframes kiraSpin{to{transform:rotate(360deg)}}
+@keyframes kiraIn{0%{opacity:0;transform:scale(.55) rotate(-7deg)}60%{opacity:1;transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes kiraFlash{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -6298,6 +6312,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return '<span class="ikind good">🧰 お役立ち</span>';
   }
   function renderItemList(){
+    if(typeof loadKiraImg === "function") loadKiraImg();
     const box = document.getElementById("itemList");
     if(!box) return;
     const owned = ITEM_DEFS.filter(function(it){ return itemCount(it.id) > 0; });
@@ -6695,7 +6710,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         sState.itemUsed = true; /* v24: このステージはもう使えない（使い放題チート時は無制限） */
         closeItemModal();
         const from = document.getElementById("itemOpen");
-        flyItem(def.e, from, function(){ applyItemFx(def, q); if(!def.force) showItemInsight(def, q); });
+        let kiraDone = false;
+        const kiraGo = function(){ if(kiraDone) return; kiraDone = true; hideKiraFx(); flyItem(def.e, from, function(){ applyItemFx(def, q); if(!def.force) showItemInsight(def, q); }); };
+        showKiraFx(def.force ? 4 : 3, 560, kiraGo);
+        setTimeout(kiraGo, 560);
         refreshItemBtn();
       })
       .catch(function(){});
@@ -8619,7 +8637,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     G.starter = 1; saveG(); starterJustGranted = true;
   }
   function saveGachaOn(){ try{ localStorage.setItem("mq_battle_on", battleOn ? "1" : "0"); localStorage.setItem("mq_gacha_on", gachaOn ? "1" : "0"); }catch(e){} }
-  function ownedCount(){ return CARDS.filter(function(c){ return c.id in G.owned; }).length; }
+  const HIDDEN_ITEM_DISPLAY = {i08:1, i10:1, i11:1, i12:1, i14:1, i17:1}; /* 表示だけ消すアイテム（所持・効果はそのまま） */
+  function visibleCards(){ return CARDS.filter(function(c){ return !HIDDEN_ITEM_DISPLAY[c.id]; }); }
+  function ownedCount(){ return visibleCards().filter(function(c){ return c.id in G.owned; }).length; }
   /* v39: 自動強化カードはダブりでLvが上がり、攻撃力も上がる（合計+5の上限はそのまま） */
   function cardLv(id){
     const c = CARDS.filter(function(x){ return x.id === id; })[0];
@@ -8648,10 +8668,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     ["gTicket","gTicket2"].forEach(function(id){ const el=document.getElementById(id); if(el) el.textContent = t; });
     const ghot = document.getElementById("gachaOpen");
     if(ghot){ if(t > 0) ghot.classList.add("hot"); else ghot.classList.remove("hot"); }
-    const gd = document.getElementById("gDex"); if(gd) gd.textContent = own + "/" + CARDS.length;
+    const gd = document.getElementById("gDex"); if(gd) gd.textContent = own + "/" + visibleCards().length;
     const go = document.getElementById("gOwn"); if(go) go.textContent = own;
-    const gt = document.getElementById("gTotal"); if(gt) gt.textContent = CARDS.length;
-    const d = document.getElementById("gDexCount"); if(d) d.textContent = "（" + own + "/" + CARDS.length + "）";
+    const gt = document.getElementById("gTotal"); if(gt) gt.textContent = visibleCards().length;
+    const d = document.getElementById("gDexCount"); if(d) d.textContent = "（" + own + "/" + visibleCards().length + "）";
     /* v39: 天井・チケット不足・ボタンの有効/無効 */
     const pl = document.getElementById("gPityLeft");
     if(pl){
@@ -8728,7 +8748,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const kw = searchEl ? searchEl.value.trim().toLowerCase() : "";
     const filt = filterEl ? filterEl.value : "all";
     let html = "";
-    CARDS.filter(function(c){
+    visibleCards().filter(function(c){
       const got = (c.id in G.owned);
       if(kw && String(c.n).toLowerCase().indexOf(kw) < 0) return false;
       if(filt === "owned" && !got) return false;
@@ -8749,8 +8769,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   let cardDetailIndex = 0;
   function openCardDetail(id){
-    const idx = CARDS.findIndex(function(x){ return x.id === id; });
-    const c = CARDS[idx];
+    const vlist = visibleCards();
+    const idx = vlist.findIndex(function(x){ return x.id === id; });
+    const c = CARDS.filter(function(x){ return x.id === id; })[0];
     if(!c) return;
     cardDetailIndex = idx;
     const got = (c.id in G.owned);
@@ -8779,12 +8800,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<p class="cd-desc" style="color:var(--muted);font-size:11.5px">' + kindNote(c) + '</p>' +
         '</div>';
     }
-    box.innerHTML += '<div class="cd-nav"><button type="button" id="cdPrev">← 前</button><span>' + (idx + 1) + ' / ' + CARDS.length + '・左右スライド</span><button type="button" id="cdNext">次 →</button></div>';
+    box.innerHTML += '<div class="cd-nav"><button type="button" id="cdPrev">← 前</button><span>' + (idx + 1) + ' / ' + vlist.length + '・左右スライド</span><button type="button" id="cdNext">次 →</button></div>';
     /* v39: 詳細から図鑑へすぐ行ける導線 */
-    box.innerHTML += '<button class="btn small" id="cdDexJump" type="button" style="width:100%;margin-top:10px">📖 カード図鑑で見る（' + ownedCount() + '/' + CARDS.length + '）</button>';
+    box.innerHTML += '<button class="btn small" id="cdDexJump" type="button" style="width:100%;margin-top:10px">📖 カード図鑑で見る（' + ownedCount() + '/' + visibleCards().length + '）</button>';
     const prevBtn = document.getElementById("cdPrev"), nextBtn = document.getElementById("cdNext");
-    if(prevBtn) prevBtn.onclick = function(){ openCardDetail(CARDS[(cardDetailIndex - 1 + CARDS.length) % CARDS.length].id); };
-    if(nextBtn) nextBtn.onclick = function(){ openCardDetail(CARDS[(cardDetailIndex + 1) % CARDS.length].id); };
+    if(prevBtn) prevBtn.onclick = function(){ openCardDetail(visibleCards()[(cardDetailIndex - 1 + visibleCards().length) % visibleCards().length].id); };
+    if(nextBtn) nextBtn.onclick = function(){ openCardDetail(visibleCards()[(cardDetailIndex + 1) % visibleCards().length].id); };
     const jb = document.getElementById("cdDexJump");
     if(jb) jb.onclick = function(){
       closeCardDetail();
@@ -8809,8 +8830,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(!t) return;
       const dx = t.clientX - startX, dy = t.clientY - startY;
       if(Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-      const next = dx < 0 ? (cardDetailIndex + 1) % CARDS.length : (cardDetailIndex - 1 + CARDS.length) % CARDS.length;
-      openCardDetail(CARDS[next].id);
+      const vc = visibleCards(); const next = dx < 0 ? (cardDetailIndex + 1) % vc.length : (cardDetailIndex - 1 + vc.length) % vc.length;
+      openCardDetail(visibleCards()[next].id);
     }, {passive:true});
   })();
   function jumpToDex(){
@@ -8840,8 +8861,40 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* v30: OFF中のガチャ関連ボタンは無反応にせず、ONにする場所を案内する */
   function gachaOffToast(){ toast("⚔️ いまはバトル＆ガチャがOFFだよ！上のボタンからONにできるよ"); }
+
+  /* キラカード演出：画像はガチャ・アイテムを開いたときだけ遅延読み込み */
+  let kiraLoading = false, kiraTimer = null;
+  function loadKiraImg(){
+    if(window.MQ_KIRA_IMG || kiraLoading) return;
+    kiraLoading = true;
+    const sc = document.createElement("script");
+    sc.src = "gacha-kira.js?v=1";
+    sc.onload = function(){
+      const img = document.querySelector(".kira-fx img");
+      if(img && window.MQ_KIRA_IMG) img.src = window.MQ_KIRA_IMG;
+    };
+    document.head.appendChild(sc);
+  }
+  function hideKiraFx(){
+    if(kiraTimer){ clearTimeout(kiraTimer); kiraTimer = null; }
+    const el = document.querySelector(".kira-fx");
+    if(el) el.remove();
+  }
+  function showKiraFx(r, dur, onSkip){
+    loadKiraImg();
+    hideKiraFx();
+    const el = document.createElement("div");
+    el.className = "kira-fx r" + (r || 1);
+    el.innerHTML = '<div class="kira-rays"></div><img alt="">' + '<div class="kira-flash"></div><div class="kira-skip">タップでスキップ</div>';
+    const img = el.querySelector("img");
+    if(window.MQ_KIRA_IMG) img.src = window.MQ_KIRA_IMG;
+    el.onclick = function(){ hideKiraFx(); if(onSkip) onSkip(); };
+    document.body.appendChild(el);
+    kiraTimer = setTimeout(hideKiraFx, dur);
+  }
   function openGacha(toDex){
     if(!gachaOn){ gachaOffToast(); return; }
+    loadKiraImg();
     document.getElementById("gachaModal").hidden = false;
     /* v22: ホーム画面追加ボーナスの案内は未受取のときだけ */
     const pwaHint = document.getElementById("gPwaHint");
@@ -8864,7 +8917,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(toDex === true) requestAnimationFrame(jumpToDex);
     else if(card) card.scrollTop = 0;
   }
-  function closeGacha(){ gClearTimers(); gPulling = false; gTenBusy = false; document.getElementById("gachaModal").hidden = true; }
+  function closeGacha(){ hideKiraFx(); gClearTimers(); gPulling = false; gTenBusy = false; document.getElementById("gachaModal").hidden = true; }
   /* v42: 表示と抽選を完全一致（合計100.0%）。
      🎒アイテム32.0% ／ ★1 33.0% ／ ★2 23.0% ／ ★3 9.5% ／ ★4 2.5% */
   const RATE_ITEM = 32.0, RATE4 = 2.5, RATE3 = 9.5, RATE2 = 23.0, RATE1 = 33.0;
@@ -8985,6 +9038,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gRevealDone = false; gCur = got; gTenGot = null;
     gSetBtns("anim");
     sfxGachaSpin();
+    const kiraDur = r >= 4 ? 1350 : (r === 3 ? 1100 : (r === 2 ? 900 : 750));
+    showKiraFx(r, kiraDur, function(){ skipGacha(); });
     msg.textContent = "カプセルが落ちてきた…（タップで結果へ）";
     if(stage){ stage.title = "タップで演出を飛ばす"; stage.onclick = function(){ if(gPulling && !gRevealDone) skipGacha(); }; }
     requestAnimationFrame(function(){ cap.classList.add("drop"); });
@@ -9007,10 +9062,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         sfxRare(r);
       }
     }, 820);
-    gLater(function(){ gReveal(got, pred); }, (pred < r || r >= 3) ? 1080 : 940);
+    gLater(function(){ gReveal(got, pred); }, kiraDur);
   }
   function gReveal(got, pred){
     if(gRevealDone) return;
+    hideKiraFx();
     gRevealDone = true;
     gClearTimers();
     const c = got.c, r = c.r, isNew = !!got.isNew;
@@ -9089,6 +9145,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gTenGot = got; gCur = null;
     gSetBtns("anim");
     sfxGachaSpin();
+    const kiraBest = Math.max.apply(null, got.map(function(x){ return x.r; }));
+    const kiraDur10 = kiraBest >= 4 ? 1400 : (kiraBest === 3 ? 1150 : 900);
+    showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); });
     got.forEach(function(x, i){
       const d = document.createElement("div");
       d.className = "ten-card rar" + x.r + (x.r === 4 ? " rainbow" : "");
@@ -9107,9 +9166,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     document.getElementById("gMsg").textContent = "10連、開封中…（タップで結果へ）";
     if(wrap) wrap.onclick = function(){ if(gTenBusy) skipGacha(); };
-    gLater(function(){ tenReveal(got); }, 650);
+    gLater(function(){ tenReveal(got); }, kiraDur10);
   }
   function tenReveal(got){
+    hideKiraFx();
     gClearTimers();
     const wrap = document.getElementById("gTenWrap"), msg = document.getElementById("gMsg"), sum = document.getElementById("gTenSum");
     if(wrap) wrap.onclick = null;
@@ -11214,7 +11274,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         sState.bossItemUsed = true;
         closeItemModal();
         const from = document.getElementById("itemOpen");
-        flyItem(def.e, from, function(){ v17BossItemFx(def, itemQ); showItemInsight(def, itemQ); });
+        let kiraDoneB = false;
+        const kiraGoB = function(){ if(kiraDoneB) return; kiraDoneB = true; hideKiraFx(); flyItem(def.e, from, function(){ v17BossItemFx(def, itemQ); showItemInsight(def, itemQ); }); };
+        showKiraFx(4, 560, kiraGoB);
+        setTimeout(kiraGoB, 560);
         refreshItemBtn();
       }).catch(function(){});
   }
