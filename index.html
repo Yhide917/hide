@@ -2032,6 +2032,7 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .abs-tap-tools{display:flex;gap:8px;margin-top:10px}
 .abs-tap-tools button{flex:1;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
 .abs-tap-tools button:disabled{opacity:.4;cursor:default}
+.abs-tap-hint{margin-top:8px;font-size:12px;font-weight:800;line-height:1.5;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -2564,10 +2565,11 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   let absRevealMode="3";
   try { const rv=localStorage.getItem("mq_abs_reveal_mode"); if(ABS_REVEAL_MODES.indexOf(rv)>=0) absRevealMode=rv; } catch(e){}
   const ABS_INPUT_MODES=["word","full","tap"];
-  let absInputMode="word";
+  /* デフォルトは単語タップ。保存済みの入力方法がある人は上書きしない */
+  let absInputMode="tap";
   try { const iv=localStorage.getItem("mq_abs_input_mode"); if(ABS_INPUT_MODES.indexOf(iv)>=0) absInputMode=iv; } catch(e){}
   function setAbsInputMode(v){
-    absInputMode=ABS_INPUT_MODES.indexOf(v)>=0 ? v : "word";
+    absInputMode=ABS_INPUT_MODES.indexOf(v)>=0 ? v : "tap";
     try{ localStorage.setItem("mq_abs_input_mode",absInputMode); }catch(e){}
   }
   function setAbsRevealMode(v){
@@ -4858,6 +4860,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         box.dataset.absScheduled="1";
         if(box.dataset.absReview==="1") absReviewClear(box.dataset.qid);
         else absReviewSchedule(box.dataset.qid);
+        /* 単語タップを3回使ったら、設定で選べることを一度だけ小さく知らせる */
+        try{
+          const tapUses=(parseInt(localStorage.getItem("mq_abs_tap_use_count")||"0",10)||0)+1;
+          localStorage.setItem("mq_abs_tap_use_count",String(tapUses));
+          if(tapUses>=3 && localStorage.getItem("mq_abs_tap_hint_seen")!=="1"){
+            localStorage.setItem("mq_abs_tap_hint_seen","1");
+            const hint=document.createElement("div");
+            hint.className="abs-tap-hint";
+            hint.textContent="「モード」から、入力方法や正解文の表示も選べます。";
+            if(status && status.parentNode) status.parentNode.insertBefore(hint,status.nextSibling);
+          }
+        }catch(e){}
       }
       return correct;
     }
@@ -5639,7 +5653,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      ホーム画面追加ボーナス(mq_pwa_bonus)も、消すと「＋5枚」が再付与されてチケットが0枚に戻らないので残す。 */
-  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
