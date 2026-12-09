@@ -7198,8 +7198,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const curFoeW = sState.foe || sState.sb;
         const isWeakW = !!(def.weak && curFoeW && def.weak === foeFamily(curFoeW));
         if(isWeakW){
-          /* 弱点アイテムは元のエフェクトを出さず、専用動画だけに置き換える */
-          showWeakItemVideo(function(){ applyItemFx(def, q); if(!def.force) showItemInsight(def, q); });
+          /* 弱点アイテムは専用動画のあと、アイテム絵文字・名前のカードを約2秒しっかり見せる（タップで閉じられる） */
+          showWeakItemVideo(function(){
+            let cardDone = false;
+            const cardGo = function(){ if(cardDone) return; cardDone = true; hideKiraFx(); applyItemFx(def, q); if(!def.force) showItemInsight(def, q); };
+            showKiraFx(def.r || 3, 2000, cardGo, {e:def.e, n:def.n});
+            setTimeout(cardGo, 2000);
+          });
         }else{
           let kiraDone = false;
           const kiraGo = function(){ if(kiraDone) return; kiraDone = true; hideKiraFx(); flyItem(def.e, from, function(){ applyItemFx(def, q); if(!def.force) showItemInsight(def, q); }); };
