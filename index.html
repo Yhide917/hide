@@ -4430,13 +4430,35 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function absReviewClear(id){ absReviewSave(absReviewLoad().filter(function(x){ return x.id!==id; })); }
   function absClozeParts(ans){
     const text=String(ans||"");
-    const re=/\d+(?:\.\d+)?(?:℃|°C|%|MPa|kN|mm\/s|mm|cm|kg|rpm|Hz|秒|分|倍|回|個|本|t|N|m)?|[A-Za-z][A-Za-z0-9]*(?:[/-][A-Za-z0-9]+)*|[ァ-ヶー]{2,}|[一-龯々]{2,}/g;
+    const re=/\d+(?:\.\d+)?(?:℃|°C|°|%|MPa|kN|mm\/s|mm|cm|kg|rpm|Hz|秒|分|倍|回|個|本|つ|t|N|m)?|[A-Za-z][A-Za-z0-9]*(?:[/-][A-Za-z0-9]+)*|[ァ-ヶー]{2,}|[一-龯々]{2,}/g;
+    /* 送り仮名が空欄の外に残らないよう、名詞の語尾だけを取り込む（活用は含めない） */
+    function expandEnd(start,end){
+      const t=text.slice(start,end), rest=text.slice(end);
+      if(/^[一-龯々]{2,}$/.test(t)){
+        let mm=rest.match(/^([ぁ-ん]{1,3})([者口等後面])(?=[のをはがにでとやもへ、。（）\s]|$)/);
+        if(mm && "のをはがにでとやもへ".indexOf(mm[1][0])<0) return end+mm[0].length;
+        mm=rest.match(/^[きしりみけげ]込み(?=[のをはがにでとやもへ、。（）\s]|$)/);
+        if(mm) return end+mm[0].length;
+        const h=rest[0]||"", nxt=rest[1]||"";
+        if("きしりみけげえくぐつづぬぶむるういび".indexOf(h)>=0){
+          if(h==="し" && (nxt==="、" || nxt==="。" || /^(やす|にく|がち)/.test(rest.slice(1)) || (nxt && /[ぁ-ん]/.test(nxt) && "のをはがにでとやもへ".indexOf(nxt)<0))) return end;
+          if(h==="し" && nxt==="に" && /[ぁ-ん]/.test(rest[2]||"")) return end;
+          if(!nxt || "のをはがにでとやもへ、。（） 　…・→".indexOf(nxt)>=0 || /[ァ-ヶ一-龯]/.test(nxt) || /^(まで|から|より)/.test(rest.slice(1))) return end+1;
+        }
+      }
+      if(/^[ァ-ヶー]{2,}$/.test(t)){
+        const mm=rest.match(/^([ぁ-ん]{2,}?)(?=[のをはがにでとやもへ、。（）\s]|$)/);
+        if(mm && "のをはがにでとやもへ".indexOf(mm[1][0])<0 && !/^(する|して|した|しな|せず|る|ない|から|まで|より)/.test(mm[1])) return end+mm[1].length;
+      }
+      return end;
+    }
     const cand=[], seen={}; let m;
     while((m=re.exec(text))!==null){
-      const t=m[0];
+      const end=expandEnd(m.index,m.index+m[0].length);
+      const t=text.slice(m.index,end);
       if(t.length>14 || seen[t]) continue;
       seen[t]=1;
-      cand.push({start:m.index,end:m.index+t.length,text:t,score:t.length+( /\d/.test(t)?5:(/[A-Za-zァ-ヶ]/.test(t)?3:0))});
+      cand.push({start:m.index,end:end,text:t,score:t.length+( /\d/.test(t)?5:(/[A-Za-zァ-ヶ]/.test(t)?3:0))});
     }
     cand.sort(function(a,b){ return b.score-a.score || a.start-b.start; });
     const sel=[]; let total=0; const cap=Math.max(4,Math.floor(text.length*0.45));
