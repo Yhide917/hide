@@ -4588,17 +4588,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       });
       input.addEventListener("blur",function(){ setTimeout(function(){ if(inputs.indexOf(document.activeElement)<0){ document.body.classList.remove("abs-typing"); states.forEach(function(x){ if(x.blank) x.blank.classList.remove("active"); }); } },80); });
       if(st.blank) st.blank.addEventListener("click",function(){ if(!st.done) input.focus(); });
-      let composing=false;
-      input.addEventListener("compositionstart",function(){ composing=true; });
-      input.addEventListener("compositionend",function(){ composing=false; });
       input.addEventListener("keydown",function(e){
-        if(e.key!=="Enter" || e.isComposing || composing || e.keyCode===229) return;
-        e.preventDefault();
+        if(e.key!=="Enter" && e.keyCode!==13) return;
         const all=check();
-        /* エンターを押した時点で、合った空欄を固定する */
-        states.forEach(function(st){ if(st.done) st.input.readOnly=true; });
+        /* 合っていない欄では、IMEの変換確定を邪魔せずその欄に留まる */
+        if(!st.done) return;
+        e.preventDefault();
+        /* IME変換中でも合っていれば、エンターを押した時点で固定して次へ進む */
+        states.forEach(function(x){ if(x.done) x.input.readOnly=true; });
         if(all){ goNextQuestion(); return; }
-        const nextInput=states.find(function(st){ return !st.done; });
+        const nextInput=states.find(function(x){ return !x.done; });
         if(nextInput && nextInput.input!==input) nextInput.input.focus();
       });
     });
