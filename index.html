@@ -2358,6 +2358,10 @@ button,h1,h2,h3,h4{word-break:keep-all;overflow-wrap:normal}
 .gate-row.notif-off .switch[aria-checked="true"]{background:var(--brand);border-color:var(--brand)}
 .gate-row.notif-off .switch[aria-checked="true"]>span{left:29px}
 .gate-row.notif-off .switch[aria-checked="true"]::after{content:"ON";left:8px;right:auto;color:#fff}
+/* ガチャ演出表示修正: カード装飾（水玉・虹）がアイテムに被らないようにし、動画中・？段階ではアイテムを出さない */
+.kira-fx[data-cleanpop="1"] .kira-card::before,.kira-fx[data-cleanpop="1"] .kira-card::after,.kira-fx .kira-card.ten-list::before,.kira-fx .kira-card.ten-list::after{display:none!important}
+.kira-card.qphase .kira-ten,.kira-card.qphase .kira-face-wrap{opacity:0}
+.kira-fx .kira-card.ten-list{background:linear-gradient(160deg,#fff,#eef2f7)}
 </style>
 </head>
 <body>
@@ -9156,21 +9160,34 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       return url;
     }catch(e){ return data; }
   }
+  let gachaVideoLoadPromise = null;
   function loadGachaVideo(){
-    if(gachaVideoLoading) return;
+    if(gachaVideoLoadPromise) return gachaVideoLoadPromise;
     const files = [];
     if(!window.GACHA_VIDEO_DATA) files.push("gacha-video.js?v=20261209-mold4");
     if(!window.GACHA_VIDEO4_DATA) files.push("gacha-video4.js?v=20261209-flashy5");
     if(!window.GACHA_VIDEO10_DATA || !window.GACHA_VIDEO10N_DATA) files.push("gacha-video10.js?v=20261209-ten10");
-    if(!files.length) return;
+    if(!files.length){ gachaVideoLoadPromise = Promise.resolve(); return gachaVideoLoadPromise; }
     gachaVideoLoading = true;
-    let left = files.length;
-    files.forEach(function(src){
-      const sc = document.createElement("script");
-      sc.src = src;
-      sc.onload = sc.onerror = function(){ if(--left <= 0) gachaVideoLoading = false; };
-      document.head.appendChild(sc);
+    gachaVideoLoadPromise = new Promise(function(resolve){
+      let left = files.length;
+      const done = function(){ if(--left <= 0){ gachaVideoLoading = false; resolve(); } };
+      files.forEach(function(src){
+        const sc = document.createElement("script");
+        sc.src = src;
+        sc.onload = sc.onerror = done;
+        document.head.appendChild(sc);
+      });
     });
+    return gachaVideoLoadPromise;
+  }
+  /* 動画データが揃う前に引くと、動画なしの変なカード演出になるため、揃うまで待つ（最大4秒） */
+  function whenGachaVideoReady(cb){
+    if(window.GACHA_VIDEO_DATA && window.GACHA_VIDEO4_DATA && window.GACHA_VIDEO10_DATA && window.GACHA_VIDEO10N_DATA){ cb(); return; }
+    let called = false;
+    const go = function(){ if(!called){ called = true; cb(); } };
+    loadGachaVideo().then(go);
+    setTimeout(go, 4000);
   }
   function hideKiraFx(){
     gachaVideoPlaying = false;
@@ -9594,7 +9611,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     got.lvAfter=got.c.use ? 0 : cardLv(got.c.id);
     got.ownedAfter=G.owned[got.c.id] || 0;
     saveG(); renderGachaUI();
-    playSingle(got);
+    whenGachaVideoReady(function(){ playSingle(got); });
   }
   function pullGacha(){
     if(gPulling) return;
@@ -9605,7 +9622,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     G.tickets -= 1;
     const got = rollOne();
     saveG(); renderGachaUI();
-    playSingle(got);
+    whenGachaVideoReady(function(){ playSingle(got); });
   }
   /* v39: 単発の演出（昇格演出あり） */
   function playSingle(got){
@@ -9726,6 +9743,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         lvAfter:(x.c.use ? 0 : cardLv(x.c.id)), ownedAfter:(G.owned[x.c.id] || 0)};
     });
     saveG(); renderGachaUI();
+    whenGachaVideoReady(function(){ startTenFx(got); });
+  }
+  function startTenFx(got){
     const wrap = document.getElementById("gTenWrap"), stage = document.getElementById("gStage");
     const sum = document.getElementById("gTenSum");
     const res = document.getElementById("gResult");
