@@ -7742,7 +7742,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-noget-long").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-gashan10").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8010,7 +8010,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-noget-long").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-gashan10").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9301,7 +9301,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const playPopSound = function(){
       if(popSoundDone || !(face && face.gacha)) return;
       popSoundDone = true;
-      try{ if(typeof sfxGashan === "function") sfxGashan(face.list ? 3 : 1); }catch(e){}
+      try{ if(typeof sfxGashan === "function") sfxGashan(face.list ? 10 : 1); }catch(e){}
     };
     if(hasVideo) gachaVideoPlaying = true;
     if(hasVideo){
@@ -9823,7 +9823,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     notes.forEach(function(f,i){ tone(f, 0.13, "triangle", 0.055, i * 0.075); });
     if(r >= 3) noiseBoom();
   }
-  /* アイテムが出る時の「ガシャン！」：金属のぶつかる音。単発1回、10連3回。
+  /* アイテムが出る時の「ガシャン！」：金属のぶつかる音。単発1回、10連は10個連続。
      音声が止まっている状態で予約すると無音になることがあるため、
      再開できてから予約する（再開できなくても少し待って予約する） */
   function sfxGashan(count){
@@ -9834,7 +9834,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const schedule = function(){
       if(scheduled) return; scheduled = true;
       for(let i = 0; i < n; i++){
-        const when = i * 0.34;
+        const when = n > 1 ? i * 0.17 : 0;
         /* 最初の衝突のあと、金属が跳ねてぶつかる音を何度か重ねて長く響かせる。
            短い「カッ」で終わらせず、約1秒の「ガシャーン」にする */
         [[0, 1], [0.09, 0.55], [0.19, 0.38], [0.34, 0.22]].forEach(function(hit){
