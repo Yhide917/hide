@@ -2093,14 +2093,9 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 @keyframes kiraIn{0%{opacity:0;transform:scale(.35) rotate(-8deg)}35%{opacity:1;transform:scale(1.07) rotate(2deg)}62%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes kiraFlash{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
 .kira-face-wrap{position:relative;width:min(74vw,430px);aspect-ratio:1;margin:0 auto}
-.kira-illust{position:absolute;inset:0;border-radius:22px;background-size:400% 400%;background-repeat:no-repeat;box-shadow:inset 0 0 0 3px rgba(255,255,255,.65),0 18px 34px rgba(0,0,0,.28)}
 .kira-pop-emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(30vw,150px);line-height:1.12;opacity:0;transform:scale(.25);filter:drop-shadow(0 16px 18px rgba(0,0,0,.3))}
-.kira-face-wrap.no-illust .kira-illust{display:none}
-.kira-face-wrap.no-illust .kira-pop-emoji{opacity:1;transform:none}
-.kira-fx.popped .kira-illust{animation:kiraPopOut .18s ease-in both}
 .kira-fx.popped .kira-pop-emoji{animation:kiraPopIn .3s cubic-bezier(.2,1.6,.35,1) both}
 .kira-ten .kira-cell{position:relative;aspect-ratio:1}
-.kira-ten .kira-cell .kira-illust{border-radius:12px}
 .kira-ten .kira-cell .kira-pop-emoji{font-size:min(8vw,40px)}
 @keyframes kiraPopOut{0%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.14)}100%{opacity:0;transform:scale(1.28)}}
 @keyframes kiraPopIn{0%{opacity:0;transform:scale(.25) rotate(-10deg)}55%{opacity:1;transform:scale(1.28) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
@@ -2129,10 +2124,6 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-fx.r4 .kira-card::before{opacity:1;background:linear-gradient(115deg,transparent 38%,rgba(255,120,120,.35) 45%,rgba(255,230,120,.55) 50%,rgba(120,255,190,.4) 55%,rgba(140,170,255,.45) 60%,transparent 68%);animation:kiraSheen 1.45s ease-in-out .2s infinite}
 .kira-fx.r4 .kira-card::after{opacity:.42;mix-blend-mode:overlay;background-image:radial-gradient(circle,rgba(255,255,255,.95) 1.6px,transparent 2.6px),linear-gradient(120deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc,#f87171);background-size:20px 20px,300% 300%;animation:kiraRainbow 1.3s linear infinite}
 @keyframes kiraSheen{0%{transform:translateX(-72%)}55%,100%{transform:translateX(72%)}}
-.kira-fx.r1 .kira-illust{box-shadow:inset 0 0 0 4px rgba(174,191,210,.8),0 18px 34px rgba(0,0,0,.28)}
-.kira-fx.r2 .kira-illust{box-shadow:inset 0 0 0 4px rgba(56,189,248,.85),0 18px 34px rgba(0,0,0,.28)}
-.kira-fx.r3 .kira-illust{box-shadow:inset 0 0 0 5px rgba(245,179,1,.9),inset 0 0 30px rgba(245,179,1,.45),0 18px 34px rgba(0,0,0,.28)}
-.kira-fx.r4 .kira-illust{box-shadow:inset 0 0 0 5px rgba(232,121,249,.9),inset 0 0 34px rgba(255,170,240,.55),0 18px 34px rgba(0,0,0,.28)}
 /* 結果カードもレアカードらしく */
 .gResult .card-big,.ten-card{position:relative;overflow:hidden}
 .gResult .card-big::before,.ten-card::before{content:"";position:absolute;inset:-45%;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);transform:translateX(-72%);animation:kiraSheen 1.4s ease-in-out .2s both}
@@ -2241,12 +2232,6 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
   .kira-cutin .kc-name{font-size:min(7.5vw,34px)}
 }
 
-/* 高レアのイラスト背景をキラキラに：星粒と光の帯をイラストの上に重ねる。
-   アニメーション指定は全レア度でそろえ、濃さだけで差をつける（昇格で再起動しない） */
-.kira-illust::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;mix-blend-mode:screen;background-image:radial-gradient(circle,rgba(255,255,255,.98) 1.8px,transparent 3px),radial-gradient(circle,rgba(255,215,94,.95) 1.4px,transparent 2.6px),linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);background-size:26px 26px,38px 38px,220% 100%;background-position:0 0,13px 19px,120% 0;animation:kiraIllustSparkle 1.15s linear infinite}
-.kira-fx.r3 .kira-illust::after{opacity:.55}
-.kira-fx.r4 .kira-illust::after{opacity:.85;background-image:radial-gradient(circle,rgba(255,255,255,1) 2px,transparent 3.4px),radial-gradient(circle,rgba(255,170,240,.98) 1.6px,transparent 3px),linear-gradient(115deg,transparent 34%,rgba(255,120,120,.4) 43%,rgba(255,230,120,.6) 50%,rgba(120,255,190,.45) 57%,rgba(140,170,255,.5) 64%,transparent 72%)}
-@keyframes kiraIllustSparkle{0%{background-position:0 0,13px 19px,120% 0}100%{background-position:26px 26px,51px 57px,-120% 0}}
 /* 見本動画の雰囲気に寄せる：高レアほど暗い背景に光線と発光が映える（CSSのみ・粒は増やさない） */
 .kira-fx.r3{background:radial-gradient(circle at 50% 42%,rgba(120,72,10,.78),rgba(10,5,2,.97) 74%)}
 .kira-fx.r4{background:radial-gradient(circle at 50% 42%,rgba(88,28,135,.82),rgba(5,2,24,.98) 74%)}
@@ -9085,20 +9070,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* v30: OFF中のガチャ関連ボタンは無反応にせず、ONにする場所を案内する */
   function gachaOffToast(){ toast("⚔️ いまはバトル＆ガチャがOFFだよ！上のボタンからONにできるよ"); }
 
-  /* キラ演出：絵文字に合ったイラストがドンと出て、ポンッと弾けて絵文字になる */
-  const KIRA_ILLUST_MAP = {"🧪":[0,0],"🔧":[0,1],"💡":[0,2],"💥":[0,3],"⚡":[0,4],"🛢️":[0,5],"💦":[0,6],"🌪️":[0,7],"🦵":[0,8],"💨":[0,9],"🌈":[0,10],"👊":[0,11],"🔨":[0,12],"👥":[0,13],"☕":[0,14],"🍙":[0,15],"🧤":[1,0],"⛑️":[1,1],"🧻":[1,2],"🥤":[1,3],"🔦":[1,4],"🧊":[1,5],"🎧":[1,6],"🧯":[1,7],"📏":[1,8],"🍜":[1,9],"🍌":[1,10],"✂️":[1,11],"🔥":[1,12],"🌀":[1,13],"🌡️":[1,14],"♨️":[1,15],"🩹":[2,0],"🔎":[2,1],"📚":[2,2],"🧮":[2,3],"🛠️":[2,4],"⚠️":[2,5],"🔁":[2,6],"🧹":[2,7],"🧴":[2,8],"🗒️":[2,9],"🪝":[2,10],"🧼":[2,11],"🎯":[2,12],"🕸️":[2,13],"🧽":[2,14],"⚙️":[2,15],"🛑":[3,0],"📐":[3,1],"🥽":[3,2],"🕒":[3,3],"📋":[3,4],"🔩":[3,5],"🎛️":[3,6],"🚪":[3,7],"🫧":[3,8],"🌠":[3,9],"🛡️":[3,10],"🔔":[3,11],"🫡":[3,12],"🔄":[3,13],"📣":[3,14]};
-  const kiraSheetLoading = {};
-  function loadKiraSheet(n, cb){
-    window.GACHA_ILLUST_SHEETS = window.GACHA_ILLUST_SHEETS || {};
-    if(window.GACHA_ILLUST_SHEETS[n]){ cb(window.GACHA_ILLUST_SHEETS[n]); return; }
-    if(kiraSheetLoading[n]){ kiraSheetLoading[n].push(cb); return; }
-    kiraSheetLoading[n] = [cb];
-    const sc = document.createElement("script");
-    sc.src = "gacha-illust" + (n + 1) + ".js?v=20261209a";
-    sc.onload = function(){ const q = kiraSheetLoading[n] || []; delete kiraSheetLoading[n]; q.forEach(function(f){ f(window.GACHA_ILLUST_SHEETS[n] || null); }); };
-    sc.onerror = function(){ const q = kiraSheetLoading[n] || []; delete kiraSheetLoading[n]; q.forEach(function(f){ f(null); }); };
-    document.head.appendChild(sc);
-  }
+  /* キラ演出：動画＋真ん中「？」から、ポンッと絵文字に切り替わる */
   let gachaVideoLoading = null;
   function loadGachaVideo(cb){
     if(window.GACHA_VIDEO){ cb(window.GACHA_VIDEO); return; }
@@ -9110,21 +9082,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     sc.onerror = function(){ const q = gachaVideoLoading || []; gachaVideoLoading = null; q.forEach(function(f){ f(null); }); };
     document.head.appendChild(sc);
   }
-  function kiraIllustEl(e){
+  function kiraEmojiEl(e){
     const wrap = document.createElement("div"); wrap.className = "kira-face-wrap";
-    const il = document.createElement("div"); il.className = "kira-illust";
-    const pos = KIRA_ILLUST_MAP[e];
-    if(pos){
-      il.style.backgroundPosition = ((pos[1] % 4) * 100 / 3) + "% " + (Math.floor(pos[1] / 4) * 100 / 3) + "%";
-      loadKiraSheet(pos[0], function(data){
-        if(data) il.style.backgroundImage = "url(" + data + ")";
-        else wrap.classList.add("no-illust"); /* 読み込み失敗時は絵文字をそのまま出す（空白にしない） */
-      });
-    }else{
-      wrap.classList.add("no-illust");
-    }
     const em = document.createElement("div"); em.className = "kira-pop-emoji"; em.textContent = e || "✨";
-    wrap.appendChild(il); wrap.appendChild(em);
+    wrap.appendChild(em);
     return wrap;
   }
   function gachaGetBig(text){
@@ -9167,14 +9128,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
        早すぎてあっという間に終わらないよう、全体を少し長めにする（タップスキップ可） */
     const stepAt = function(si){ return 950 + 850 * (si - 1); };
     /* 真ん中「？」段階（ガチャのみ）：？のまま背景が派手になっていき、
-       昇格ありなら最終段階のあと、なしなら途中でイラストがドンと出る。
+       昇格ありなら最終段階のあと、なしなら途中で絵文字に切り替わる。
        アイテム使用は今のまま短めにする */
     const useQ = !!(face && face.gacha);
-    const qRevealAt = useQ ? (steps > 0 ? stepAt(steps) + 450 : Math.round(dur * 0.45)) : 0;
+    const qRevealAt = useQ ? (steps > 0 ? stepAt(steps) + 450 : Math.round(dur * 0.55)) : 0;
     let popAt;
     if(useQ){
-      popAt = qRevealAt + (steps > 0 ? 900 : [0, 500, 550, 650, 750][rr]);
-      dur = popAt + (steps > 0 ? 800 : [0, 600, 600, 700, 800][rr]);
+      /* イラスト段階はなし。「？」から直接絵文字に切り替わる */
+      popAt = qRevealAt;
+      dur = popAt + (steps > 0 ? 1100 : [0, 900, 950, 1050, 1200][rr]);
     }else{
       popAt = steps > 0 ? stepAt(steps) + 1150 : Math.round(dur * 0.62);
       if(steps > 0) dur = popAt + 800;
@@ -9205,7 +9167,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     const rays = document.createElement("div"); rays.className = "kira-rays"; el.appendChild(rays);
     const card = document.createElement("div"); card.className = "kira-card";
-    /* 登場アニメは演出全体の長さに引き伸ばさない（昇格中もイラストが薄く小さくならないように） */
+    /* 登場アニメは演出全体の長さに引き伸ばさない（昇格中も表示が薄く小さくならないように） */
     card.style.animationDuration = "1s";
     const st = document.createElement("div"); st.className = "kira-stars"; st.textContent = "★".repeat(curR); card.appendChild(st);
     const banner = document.createElement("div"); banner.className = "kira-banner" + (rr >= 4 ? " rainbow" : "");
@@ -9215,12 +9177,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const grid = document.createElement("div"); grid.className = "kira-ten";
       face.list.forEach(function(e){
         const cell = document.createElement("div"); cell.className = "kira-cell";
-        const w = kiraIllustEl(e); w.className = ""; w.style.position = "absolute"; w.style.inset = "0"; w.style.width = "auto";
+        const w = kiraEmojiEl(e); w.className = ""; w.style.position = "absolute"; w.style.inset = "0"; w.style.width = "auto";
         cell.appendChild(w); grid.appendChild(cell);
       });
       card.appendChild(grid);
     }else{
-      card.appendChild(kiraIllustEl((face && face.e) || "✨"));
+      card.appendChild(kiraEmojiEl((face && face.e) || "✨"));
     }
     if(face && face.n){
       const nm = document.createElement("div"); nm.className = "kira-name"; nm.textContent = face.n;
@@ -9263,6 +9225,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       kiraStepTimers.push(setTimeout(function(){ if(el.isConnected) el.appendChild(cut); }, qRevealAt + 60));
     }
     if(useQ){ try{ if(typeof startMechaSfx === "function") startMechaSfx(dur); }catch(e){} }
+    if(!useQ) el.classList.add("popped"); /* アイテム使用は絵文字を最初から出す */
     const skip = document.createElement("div"); skip.className = "kira-skip"; skip.textContent = "タップでスキップ"; el.appendChild(skip);
     el.onclick = function(){ hideKiraFx(); if(onSkip) onSkip(); };
     document.body.appendChild(el);
@@ -9311,7 +9274,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function openGacha(toDex){
     if(!gachaOn){ gachaOffToast(); return; }
-    [0,1,2,3].forEach(function(n){ loadKiraSheet(n, function(){}); });
     loadGachaVideo(function(){});
     document.getElementById("gachaModal").hidden = false;
     /* v22: ホーム画面追加ボーナスの案内は未受取のときだけ */
