@@ -1001,7 +1001,11 @@ body.fs-s .tiny{font-size:10.5px}
 .item-list{display:flex;flex-direction:column;gap:8px}
 .item-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 12px;cursor:pointer;min-width:0}
 .item-row:active{transform:scale(.98)}
-  .item-row.weak-row{background:linear-gradient(135deg,#fff3c4,#ffe08a);border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.35)}
+  .item-row.weak-row{background:linear-gradient(135deg,#fff3c4,#ffe08a);border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.35);color:#3a2a05}
+  .item-row.weak-row .nm{color:#3a2a05}
+  .item-row.weak-row .eff{color:#6d28d9}
+  .item-row.weak-row .cnt{color:#7c5a10}
+  .item-row.weak-row .badge{background:rgba(255,255,255,.65);color:#6d28d9}
   .weak-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#f59e0b;color:#fff;font-size:11px;font-weight:900;vertical-align:middle}
 .item-row .ie{font-size:28px;line-height:1;flex:0 0 auto}
 .item-row .tx{flex:1;min-width:0}
@@ -6780,9 +6784,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       no.textContent = opt.cancel || "キャンセル";
       yes.classList.toggle("go", !!opt.danger);
       let settled = false;
-      function finish(v){ if(settled) return; settled = true; yes.onclick = null; no.onclick = null; m.hidden = true; resolve(v); }
+      function finish(v){ if(settled) return; settled = true; yes.onclick = null; no.onclick = null; m.onclick = null; m.hidden = true; resolve(v); }
       yes.onclick = function(){ finish(true); };
       no.onclick = function(){ finish(false); };
+      m.onclick = opt.outsideClose ? function(e){ if(e.target === m) finish(false); } : null;
       m.hidden = false;
     });
   }
@@ -7113,14 +7118,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(def.hint && sState.usedHint){ toast("この問題ではもうヒントを使ってるよ"); return; }
     if(def.heal && playerHpNow() >= PLAYER_MAX_HP){ toast("HPはもう満タンだよ（もったいない）"); return; }
     const left = itemCount(id);
-    askConfirm({title: def.force ? "💥 LOT OUT（確認 1 / 3）" : (def.e + " " + def.n + " を使う？"), msg: (def.ask || def.eff) + "\n（残り" + left + "個）", ok: "使う", danger: true})
+    askConfirm({title: def.force ? "💥 LOT OUT（確認 1 / 3）" : (def.e + " " + def.n + " を使う？"), msg: (def.ask || def.eff) + "\n（残り" + left + "個）", ok: "使う", danger: true, outsideClose: true})
       .then(function(ok){
         if(!ok) return false;
         if(!def.force) return true;
-        return askConfirm({title: "💥 LOT OUT（確認 2 / 3）", msg: "本当に使う？\nクイズを解かずにステージを突破するよ？", ok: "使う", danger: true})
+        return askConfirm({title: "💥 LOT OUT（確認 2 / 3）", msg: "本当に使う？\nクイズを解かずにステージを突破するよ？", ok: "使う", danger: true, outsideClose: true})
           .then(function(ok2){
             if(!ok2) return false;
-            return askConfirm({title: "💥 LOT OUT（確認 3 / 3・最終）", msg: "マジで？\nこれが最後の確認だよ。", ok: "強制突破する", danger: true});
+            return askConfirm({title: "💥 LOT OUT（確認 3 / 3・最終）", msg: "マジで？\nこれが最後の確認だよ。", ok: "強制突破する", danger: true, outsideClose: true});
           });
       })
       .then(function(ok){
@@ -12305,7 +12310,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const def = V17_BOSS_ITEMS.filter(function(x){ return x.id === id; })[0];
     if(!def || !sState) return;
     if(sState.bossItemUsed){ toast("ボス専用アイテムはこのステージでもう使ったよ"); return; }
-    askConfirm({title: def.e + " " + def.n + " を使う？", msg: (def.ask || def.eff) + "\n（ボス戦だけ・このステージで1個）", ok: "使う", danger: true})
+    askConfirm({title: def.e + " " + def.n + " を使う？", msg: (def.ask || def.eff) + "\n（ボス戦だけ・このステージで1個）", ok: "使う", danger: true, outsideClose: true})
       .then(function(ok){
         if(!ok) return;
         sState.bossItemUsed = true;
