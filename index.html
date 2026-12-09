@@ -2341,6 +2341,14 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-fx[data-cleanpop="1"]{background:#000}
 .kira-fx[data-cleanpop="1"] .kira-rays,.kira-fx[data-cleanpop="1"] .kira-spark,.kira-fx[data-cleanpop="1"] .kira-flash,.kira-fx[data-cleanpop="1"] .kira-banner{display:none!important}
 .kira-fx[data-cleanpop="1"] .kira-card{transition:none}
+/* アイテム発動エフェクト表示崩れ修正（弱点・班長含む全アイテム共通）:
+   ガチャ用の暗転(z4)と閃光・キラ粒(z3)がカード(z2)の上に被り、
+   1.1秒のうちカードが見えるのが最後だけになっていた。
+   アイテム発動では暗転・閃光を出さず、キラ粒はカードの後ろにする */
+.kira-fx.itemfx .kira-darken,.kira-fx.itemfx .kira-flash{display:none!important}
+.kira-fx.itemfx .kira-spark{z-index:1}
+.kira-fx.itemfx .kira-card::before{opacity:.25}
+.kira-fx.itemfx .kira-card::after{opacity:.18}
 /* 10連結果はコンパクトに：5列×2段、絵文字＋星だけ。レア度は星と枠の色で分かる。絵文字タップで詳細 */
 .ten-wrap{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:none;overflow:visible}
 .ten-card{padding:6px 2px 5px;border-radius:12px;cursor:pointer}
@@ -9405,7 +9413,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     let curR = Math.max(1, rr - steps); /* フェイク昇格(★1)でも負にしない。負だと"★".repeatが例外で演出ごと止まる */
     const el = document.createElement("div");
-    el.className = "kira-fx r" + curR;
+    el.className = "kira-fx r" + curR + (useQ0 ? "" : " itemfx"); /* アイテム発動はガチャ用の暗転・閃光を被せない */
     /* 演出中にふりがなが後付けされると、確定表示や名前の高さが変わって表示がずれる。
        演出の間だけふりがなを付けない（結果カードでは付く） */
     el.setAttribute("data-no-furi","1");
@@ -9413,7 +9421,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const rays = document.createElement("div"); rays.className = "kira-rays"; el.appendChild(rays);
     const card = document.createElement("div"); card.className = "kira-card";
     /* 登場アニメは演出全体の長さに引き伸ばさない（昇格中も表示が薄く小さくならないように） */
-    card.style.animationDuration = "1s";
+    card.style.animationDuration = useQ0 ? "1s" : ".45s";
     const st = document.createElement("div"); st.className = "kira-stars"; st.textContent = "★".repeat(curR); if(hideFxText) st.style.visibility = "hidden"; card.appendChild(st);
     const banner = document.createElement("div"); banner.className = "kira-banner" + (rr >= 4 ? " rainbow" : "");
     if(face && face.confirmed && !hideFxText){ banner.textContent = face.confirmed; banner.classList.add("pop"); }
@@ -9448,7 +9456,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       card.appendChild(qEl);
     }
     el.appendChild(card);
-    const sparkN = [0, 6, 26, 80, 130][rr]; /* ★1は控えめ、レア度が上がるほどキラ粒が増える */
+    const sparkN = useQ0 ? [0, 6, 26, 80, 130][rr] : Math.min(26, [0, 6, 26, 80, 130][rr]); /* ★1は控えめ、レア度が上がるほどキラ粒が増える */
     const sparkColors = ["#fff", "#ffd75e", "#ffb3f2", "#9be7ff", "#b6ffc8"];
     for(let i = 0; i < sparkN; i++){
       const sp = document.createElement("span"); sp.className = "kira-spark"; sp.textContent = Math.random() < 0.3 ? "✧" : "✦";
