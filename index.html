@@ -8966,9 +8966,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const rr = Math.max(1, Math.min(4, r || 1));
     /* 昇格演出：最大3段階。確定演出と併用可。時間は今まで通り */
     let steps = 0;
+    let fake = false;
     if(face && face.gacha && rr >= 2 && Math.random() < 0.55){
       const cand = [1,1,2,3].filter(function(x){ return x <= rr - 1; });
       steps = cand[Math.floor(Math.random() * cand.length)];
+    }else if(face && face.gacha && rr === 1 && Math.random() < 0.18){
+      /* フェイク昇格：派手に光ったあとノーマルが出る。確定表示は出さない */
+      fake = true;
+      steps = Math.random() < 0.5 ? 2 : 3;
     }
     let curR = rr - steps;
     const el = document.createElement("div");
@@ -9011,11 +9016,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     for(let si = 1; si <= steps; si++){
       (function(si){
         kiraStepTimers.push(setTimeout(function(){
-          curR++;
-          el.className = "kira-fx r" + curR;
-          st.textContent = "★".repeat(curR);
+          if(fake){
+            el.className = "kira-fx r" + Math.min(4, 1 + si);
+          }else{
+            curR++;
+            el.className = "kira-fx r" + curR;
+            st.textContent = "★".repeat(curR);
+          }
           banner.textContent = (si >= steps ? "！！？" : (si === steps - 1 ? "！！" : "！"));
-          banner.className = "kira-banner exclaim" + (curR >= 4 ? " rainbow" : "");
+          banner.className = "kira-banner exclaim" + ((curR >= 4 || (fake && si >= steps)) ? " rainbow" : "");
           void banner.offsetWidth; banner.classList.add("pop");
           for(let bi = 0; bi < 26; bi++){
             const bs = document.createElement("span"); bs.className = "kira-spark"; bs.textContent = "✦";
@@ -9029,7 +9038,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         }, Math.round(dur * (0.2 + 0.14 * si))));
       })(si);
     }
-    kiraPopTimer = setTimeout(function(){ el.classList.add("popped"); }, Math.round(dur * 0.62));
+    kiraPopTimer = setTimeout(function(){
+      if(fake){ el.className = "kira-fx r1"; banner.textContent = ""; }
+      el.classList.add("popped");
+    }, Math.round(dur * 0.62));
     kiraTimer = setTimeout(hideKiraFx, dur);
   }
   function openGacha(toDex){
