@@ -2231,6 +2231,27 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
   .kira-banner.exclaim{font-size:54px;bottom:calc(50px + env(safe-area-inset-bottom))}
 }
 
+/* ★4カットイン：斜めの帯が横切って星と名前がドンと出る（★4ガチャのみ） */
+.kira-cutin{position:absolute;left:-15%;width:130%;top:40%;z-index:7;pointer-events:none;text-align:center;padding:14px 0 16px;box-sizing:border-box;background:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc) top/100% 6px no-repeat,linear-gradient(90deg,#c084fc,#60a5fa,#34d399,#fbbf24,#f87171) bottom/100% 6px no-repeat,linear-gradient(90deg,rgba(20,8,50,.94),rgba(88,28,135,.94),rgba(20,8,50,.94));box-shadow:0 18px 44px rgba(0,0,0,.65),0 0 54px rgba(255,170,240,.75);animation:kiraCutin .95s cubic-bezier(.2,.9,.25,1) both}
+.kira-cutin .kc-stars{font-size:min(5vw,24px);font-weight:900;letter-spacing:.35em;line-height:1.2;color:#ffd75e;text-shadow:0 2px 0 rgba(146,64,14,.9),0 0 22px rgba(255,200,60,.95)}
+.kira-cutin .kc-name{font-size:min(8.5vw,42px);font-weight:900;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96vw;margin:0 auto;text-shadow:0 3px 0 rgba(88,28,135,.95),0 6px 20px rgba(0,0,0,.65),0 0 34px rgba(255,170,240,.95)}
+@keyframes kiraCutin{0%{transform:translateX(-115%) rotate(-7deg)}28%{transform:translateX(0) rotate(-7deg)}74%{transform:translateX(0) rotate(-7deg)}100%{transform:translateX(115%) rotate(-7deg)}}
+@media (max-height:560px){
+  .kira-cutin{top:36%;padding:9px 0 11px}
+  .kira-cutin .kc-name{font-size:min(7.5vw,34px)}
+}
+
+/* 高レアのイラスト背景をキラキラに：星粒と光の帯をイラストの上に重ねる。
+   アニメーション指定は全レア度でそろえ、濃さだけで差をつける（昇格で再起動しない） */
+.kira-illust::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;mix-blend-mode:screen;background-image:radial-gradient(circle,rgba(255,255,255,.98) 1.8px,transparent 3px),radial-gradient(circle,rgba(255,215,94,.95) 1.4px,transparent 2.6px),linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);background-size:26px 26px,38px 38px,220% 100%;background-position:0 0,13px 19px,120% 0;animation:kiraIllustSparkle 1.15s linear infinite}
+.kira-fx.r3 .kira-illust::after{opacity:.55}
+.kira-fx.r4 .kira-illust::after{opacity:.85;background-image:radial-gradient(circle,rgba(255,255,255,1) 2px,transparent 3.4px),radial-gradient(circle,rgba(255,170,240,.98) 1.6px,transparent 3px),linear-gradient(115deg,transparent 34%,rgba(255,120,120,.4) 43%,rgba(255,230,120,.6) 50%,rgba(120,255,190,.45) 57%,rgba(140,170,255,.5) 64%,transparent 72%)}
+@keyframes kiraIllustSparkle{0%{background-position:0 0,13px 19px,120% 0}100%{background-position:26px 26px,51px 57px,-120% 0}}
+/* 見本動画の雰囲気に寄せる：高レアほど暗い背景に光線と発光が映える（CSSのみ・粒は増やさない） */
+.kira-fx.r3{background:radial-gradient(circle at 50% 42%,rgba(120,72,10,.78),rgba(10,5,2,.97) 74%)}
+.kira-fx.r4{background:radial-gradient(circle at 50% 42%,rgba(88,28,135,.82),rgba(5,2,24,.98) 74%)}
+.kira-fx.r3 .kira-rays,.kira-fx.r4 .kira-rays{filter:saturate(2.2) brightness(1.35)}
+
 
 
 
@@ -9107,11 +9128,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       fake = true;
       steps = Math.random() < 0.5 ? 2 : 3;
     }
-    /* 昇格あり: ！は0.80秒、以降0.75秒ごと。最後の段階から1.00秒後にポンッ、0.65秒見せて終了。
-       昇格（フェイク含む）は少し長く見せる。通常・低レアのテンポは変えない */
-    const stepAt = function(si){ return 800 + 750 * (si - 1); };
-    const popAt = steps > 0 ? stepAt(steps) + 1000 : Math.round(dur * 0.62);
-    if(steps > 0) dur = popAt + 650;
+    /* 昇格あり: ！は0.95秒、以降0.85秒ごと。最後の段階から1.15秒後にポンッ、0.80秒見せて終了。
+       早すぎてあっという間に終わらないよう、全体を少し長めにする（タップスキップ可） */
+    const stepAt = function(si){ return 950 + 850 * (si - 1); };
+    const popAt = steps > 0 ? stepAt(steps) + 1150 : Math.round(dur * 0.62);
+    if(steps > 0) dur = popAt + 800;
     let curR = Math.max(1, rr - steps); /* フェイク昇格(★1)でも負にしない。負だと"★".repeatが例外で演出ごと止まる */
     const el = document.createElement("div");
     el.className = "kira-fx r" + curR;
@@ -9161,6 +9182,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const darken = document.createElement("div"); darken.className = "kira-darken";
     darken.style.animationDuration = Math.min(700, Math.max(320, Math.round(dur * 0.5))) + "ms";
     el.appendChild(darken);
+    /* ★4カットイン：ガチャで★4が出たときだけ。昇格ありなら最終段階の直後、
+       昇格なしならポンッの直前に斜めの帯が横切る。アイテム使用では出さない */
+    if(face && face.gacha && rr >= 4){
+      const cut = document.createElement("div"); cut.className = "kira-cutin"; cut.setAttribute("data-no-furi","1");
+      const cs = document.createElement("div"); cs.className = "kc-stars"; cs.textContent = "★★★★"; cut.appendChild(cs);
+      const cn = document.createElement("div"); cn.className = "kc-name";
+      cn.textContent = face.list ? "★4 ゲット！" : ((face && face.n) || "★4 ゲット！");
+      cut.appendChild(cn);
+      kiraStepTimers.push(setTimeout(function(){ if(el.isConnected) el.appendChild(cut); }, steps > 0 ? stepAt(steps) + 80 : 520));
+    }
     const skip = document.createElement("div"); skip.className = "kira-skip"; skip.textContent = "タップでスキップ"; el.appendChild(skip);
     el.onclick = function(){ hideKiraFx(); if(onSkip) onSkip(); };
     document.body.appendChild(el);
@@ -9346,8 +9377,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gRevealDone = false; gCur = got; gTenGot = null;
     gSetBtns("anim");
     sfxGachaSpin();
-    /* 高レア（★3・★4）は少し長く。★1・★2は今のテンポのまま */
-    let kiraDur = r >= 4 ? 1700 : (r === 3 ? 1400 : (r === 2 ? 900 : 750));
+    /* 全体を少し長めに。高レア（★3・★4）はさらに余韻を持たせる（★4はカットイン込み） */
+    let kiraDur = r >= 4 ? 2400 : (r === 3 ? 1900 : (r === 2 ? 1350 : 1200));
     kiraDur = showKiraFx(r, kiraDur, function(){ skipGacha(); }, {e:c.e, n:c.n, gacha:true, confirmed:(r >= 4 ? "🌈 ★4確定！" : (r === 3 ? "🌟 ★3以上確定！" : ""))}) || kiraDur;
     msg.textContent = "カプセルが落ちてきた…（タップで結果へ）";
     if(stage){ stage.title = "タップで演出を飛ばす"; stage.onclick = function(){ if(gPulling && !gRevealDone) skipGacha(); }; }
@@ -9455,7 +9486,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gSetBtns("anim");
     sfxGachaSpin();
     const kiraBest = Math.max.apply(null, got.map(function(x){ return x.r; }));
-    let kiraDur10 = kiraBest >= 4 ? 1750 : (kiraBest === 3 ? 1450 : 900);
+    let kiraDur10 = kiraBest >= 4 ? 2450 : (kiraBest === 3 ? 1950 : 1350);
     kiraDur10 = showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); }, {list:got.map(function(x){ return x.c.e; }), n:"10連", gacha:true, confirmed:(kiraBest >= 4 ? "🌈 ★4確定！" : "")}) || kiraDur10;
     got.forEach(function(x, i){
       const d = document.createElement("div");
