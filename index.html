@@ -4759,6 +4759,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(box.dataset.absInput==="tap" && typeof box._absTapRender==="function") box._absTapRender();
       const input=box.querySelector(".abs-cloze-input:not(.ok)");
       if(input) input.dispatchEvent(new Event("input",{bubbles:true}));
+      try{ box.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
     }
   }
   function bindAbsTapBox(box,status,next,showAnswer,fullAnswer){
@@ -5134,10 +5135,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* v32: 「次の問題へ」は画面下部に固定。解説が長くてもスクロールせずに押せる */
     showNextBar(nextLabel());
     if(absOn){ const nb=document.getElementById("nextBtn"); if(nb){ nb.disabled=absPending; nb.setAttribute("aria-disabled",absPending?"true":"false"); } }
-    /* 回答位置を保ち、選択肢と解説を見比べられるようにする */
+    /* 絶対覚えるONでは入力・単語タップ欄が画面下に隠れて詰まらないよう、その欄へ移動する。
+       OFFのときだけ回答位置を保ち、選択肢と解説を見比べられるようにする */
     try {
-      const r = exp.getBoundingClientRect();
-      if(r.top > window.innerHeight - 120) exp.scrollIntoView({behavior:"smooth", block:"nearest"});
+      const absBox = absOn ? document.getElementById("absBox") : null;
+      if(absBox) absBox.scrollIntoView({behavior:"smooth", block:"start"});
+      else {
+        const r = exp.getBoundingClientRect();
+        if(r.top > window.innerHeight - 120) exp.scrollIntoView({behavior:"smooth", block:"nearest"});
+      }
     } catch(e){}
   }
   function hideNextBar(){
