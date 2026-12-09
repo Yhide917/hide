@@ -2325,6 +2325,14 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-ten .kira-cell.seq.rar3{border-color:#f59e0b;box-shadow:0 0 14px 2px rgba(245,179,1,.55)}
 .kira-ten .kira-cell.seq.rar4{border:3px solid transparent;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) padding-box,linear-gradient(120deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc,#f87171) border-box;background-size:auto,300% 300%;box-shadow:0 0 18px 4px rgba(255,170,240,.8)}
 .kira-ten .kira-cell.seq.on{opacity:1;transform:scale(1);transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.6,.35,1)}
+/* ふりがなを読める大きさに（.38emは小さくて見えなかった） */
+body:not(.nofuri) rt,ruby rt,.chimp-settings ruby rt{font-size:.58em;letter-spacing:0;color:inherit;opacity:.78}
+body:not(.nofuri) ruby{line-height:2.1}
+/* ガチャボタンは引く／スキップ／もう一度を画面下部の同じ位置に固定 */
+.gacha-btns,.gacha-sub{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;min-height:68px;align-items:stretch;background:var(--card);padding:6px 0;margin:0}
+.gacha-sub:not(:has(button:not([hidden]))){display:none}
+.gacha-btns .btn,.gacha-sub button{min-height:56px;font-size:15px}
+.gacha-sub #gSkip{grid-column:1 / -1}
 </style>
 </head>
 <body>
