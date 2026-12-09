@@ -2294,6 +2294,13 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
    止まった最終フレームや、暗転が明けて空のカードが見える瞬間を作らない */
 .kira-fx.prepop .kira-video{display:none}
 .kira-fx.prepop .kira-darken,.kira-fx.prepop .kira-darken.pulse{animation:none;opacity:.96}
+.kira-fx.prepop .kira-banner{display:none}
+/* 動画ガチャ（10連★4確定含む）は、動画終了後に光線・キラ粒・閃光を
+   一斉に再表示しない。再表示でアニメが再起動して背景が崩れて見えるため、
+   アイテムが出る前後は黒背景＋カードだけにする */
+.kira-fx[data-cleanpop="1"]{background:#000}
+.kira-fx[data-cleanpop="1"] .kira-rays,.kira-fx[data-cleanpop="1"] .kira-spark,.kira-fx[data-cleanpop="1"] .kira-flash,.kira-fx[data-cleanpop="1"] .kira-banner{display:none!important}
+.kira-fx[data-cleanpop="1"] .kira-card{transition:none}
 .kira-ten{min-height:calc(min(8vw,40px)*2 + 6px)}
 </style>
 </head>
@@ -7735,7 +7742,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-gashan2").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-noget-long").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8003,7 +8010,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-gashan2").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-noget-long").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9219,6 +9226,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 演出中にふりがなが後付けされると、確定表示や名前の高さが変わって表示がずれる。
        演出の間だけふりがなを付けない（結果カードでは付く） */
     el.setAttribute("data-no-furi","1");
+    if(hasVideo && face && face.gacha) el.setAttribute("data-cleanpop","1");
     const rays = document.createElement("div"); rays.className = "kira-rays"; el.appendChild(rays);
     const card = document.createElement("div"); card.className = "kira-card";
     /* 登場アニメは演出全体の長さに引き伸ばさない（昇格中も表示が薄く小さくならないように） */
@@ -9409,8 +9417,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         darken.classList.remove("pulse"); void darken.offsetWidth; darken.classList.add("pulse");
         if(kiraVideo){ try{ kiraVideo.pause(); }catch(e){} }
         card.classList.remove("qphase");
-        qEl.classList.add("qout");
-        setTimeout(function(){ if(qEl.parentNode) qEl.remove(); }, 400);
+        if(qEl.parentNode) qEl.remove(); /* ポンッの直後に残して表示をずらさない */
         if(hasVideo){
           kiraStepTimers.push(setTimeout(function(){
             killDarkenFlash(); /* 暗転・閃光の再起動でアイテムが隠れて崩れて見えないようにする */
@@ -9632,7 +9639,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gSetBtns("single");
     const sk = document.getElementById("gSkip"); if(sk) sk.hidden = true;
     renderGachaUI();
-    if(!c.use && r >= 3) gLater(function(){ gachaGetBig(r === 4 ? "✨ ★4 ゲット！" : "🌟 ★3 ゲット！"); }, 300);
   }
   /* v39: 演出を飛ばして結果へ */
   function skipGacha(){
@@ -9746,7 +9752,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* アイテム出現音はガシャンだけ（ポコンッ音は重ねない） */
     if(best >= 4) vibe([0, 60, 40, 60, 40, 170]);
     else if(best >= 3) vibe([30, 45, 30]);
-    if(four > 0) gachaGetBig("✨ 10連で★4ゲット！");
   }
 
   /* ---------- 効果音（Web Audio・外部ファイルなし） ---------- */
@@ -9829,22 +9834,29 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const schedule = function(){
       if(scheduled) return; scheduled = true;
       for(let i = 0; i < n; i++){
-        const when = i * 0.21;
-        const t0 = c.currentTime + when;
-        const len = Math.floor(c.sampleRate * 0.28);
-        const buf = c.createBuffer(1, len, c.sampleRate);
-        const d = buf.getChannelData(0);
-        for(let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 1.4);
-        const src = c.createBufferSource(); src.buffer = buf;
-        const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1900; f.Q.value = 0.7;
-        const g = c.createGain();
-        g.gain.setValueAtTime(0.95, t0);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.27);
-        src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
-        tone(190, 0.16, "square", 0.24, when, 72);
-        tone(1244, 0.26, "triangle", 0.18, when);
-        tone(1866, 0.18, "triangle", 0.12, when + 0.012);
-        tone(2489, 0.13, "sine", 0.08, when + 0.02);
+        const when = i * 0.34;
+        /* 最初の衝突のあと、金属が跳ねてぶつかる音を何度か重ねて長く響かせる。
+           短い「カッ」で終わらせず、約1秒の「ガシャーン」にする */
+        [[0, 1], [0.09, 0.55], [0.19, 0.38], [0.34, 0.22]].forEach(function(hit){
+          const t0 = c.currentTime + when + hit[0];
+          const len = Math.floor(c.sampleRate * 0.72);
+          const buf = c.createBuffer(1, len, c.sampleRate);
+          const d = buf.getChannelData(0);
+          for(let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 0.85);
+          const src = c.createBufferSource(); src.buffer = buf;
+          const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1750; f.Q.value = 0.55;
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.85 * hit[1], t0);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.70);
+          src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
+        });
+        tone(165, 0.55, "square", 0.22, when, 64);
+        tone(932, 0.85, "triangle", 0.15, when);
+        tone(1244, 0.95, "triangle", 0.17, when);
+        tone(1866, 0.80, "triangle", 0.12, when + 0.012);
+        tone(2489, 0.65, "sine", 0.09, when + 0.02);
+        tone(3118, 0.45, "sine", 0.055, when + 0.09);
+        tone(1568, 0.55, "triangle", 0.07, when + 0.19);
       }
     };
     if(c.state === "running") schedule();
