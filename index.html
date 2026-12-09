@@ -2006,7 +2006,7 @@ html.light .koOverlay.bad{background:rgba(70,18,18,.45)}
 .koOverlay .koCard span{position:static;top:auto;font-size:inherit;animation:none}
 body.fs-l .koMain{font-size:21px}
 body.fs-l .koCard .koFoeLine{font-size:15px}
-.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:block}.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
+.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:flex;gap:8px;align-items:stretch}.abs-cloze-row .abs-cloze-input{flex:1;min-width:0}.abs-mic{flex:0 0 52px;width:52px;min-height:52px;border:2px solid var(--abs-tone-line,var(--line));border-radius:12px;background:var(--card);font-size:22px;line-height:1;cursor:pointer}.abs-mic.listening{border-color:#dc2626;background:#fee2e2;animation:absMicPulse 1s ease-in-out infinite}.abs-mic:disabled{opacity:.35;cursor:default}@keyframes absMicPulse{50%{transform:scale(1.06)}}body.abs-typing .abs-mic{min-height:48px}.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
 </style>
 </head>
 <body>
@@ -4505,7 +4505,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const isReview=!!(typeof TODAY_PLAN!=="undefined" && TODAY_PLAN && TODAY_PLAN.date===todayIdString() && Array.isArray(TODAY_PLAN.absRetryIds) && TODAY_PLAN.absRetryIds.indexOf(q.id)>=0);
     const showFullFirst=absSeenMark(q.id);
     const inputs=blanks.map(function(b,i){
-      return '<label class="abs-cloze-row"><input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力"></label>';
+      return '<div class="abs-cloze-row" style="'+toneStyle(i)+'"><input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力"><button class="abs-mic" type="button" hidden aria-label="音声入力" aria-pressed="false">🎤</button></div>';
     }).join("");
     return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox" data-qid="'+escHTML(q.id||"")+'" data-course="'+escHTML(q.course||"")+'" data-abs-review="'+(isReview?"1":"0")+'">' +
       absFoeSayHTML() +
@@ -4562,6 +4562,42 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       absAnswerVariants(answer).forEach(function(v){ targets[absNormalize(v)]=true; });
       return {input:input,blank:blankEls[i]||null,answer:answer,targets:targets,atoms:absTargetAtoms(answer),done:false};
     });
+    const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+    let absRec=null, absRecState=null;
+    states.forEach(function(st){
+      const row=st.input.closest(".abs-cloze-row");
+      const btn=row ? row.querySelector(".abs-mic") : null;
+      st.mic=btn;
+      if(!btn || !SpeechRec) return;
+      btn.hidden=false;
+      btn.addEventListener("click",function(){
+        if(st.done) return;
+        if(absRec && absRecState===st){ try{ absRec.stop(); }catch(e){} return; }
+        if(absRec){ try{ absRec.stop(); }catch(e){} }
+        let rec;
+        try{ rec=new SpeechRec(); }catch(e){ return; }
+        absRec=rec; absRecState=st;
+        rec.lang="ja-JP"; rec.interimResults=false; rec.continuous=false; rec.maxAlternatives=1;
+        btn.classList.add("listening"); btn.setAttribute("aria-pressed","true");
+        rec.onresult=function(ev){
+          const text=ev && ev.results && ev.results[0] && ev.results[0][0] ? String(ev.results[0][0].transcript||"").trim() : "";
+          if(text && !st.done){
+            st.input.value=text;
+            st.input.dispatchEvent(new Event("input",{bubbles:true}));
+          }
+        };
+        rec.onerror=function(){};
+        rec.onend=function(){
+          btn.classList.remove("listening"); btn.setAttribute("aria-pressed","false");
+          if(absRec===rec){ absRec=null; absRecState=null; }
+          if(!st.done && document.contains(st.input)) st.input.focus();
+        };
+        try{ rec.start(); }catch(e){
+          btn.classList.remove("listening"); btn.setAttribute("aria-pressed","false");
+          if(absRec===rec){ absRec=null; absRecState=null; }
+        }
+      });
+    });
     function positionAbsBox(){
       const input=document.activeElement;
       if(!input || inputs.indexOf(input)<0) return;
@@ -4578,6 +4614,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       let done=0; const wrong=[];
       states.forEach(function(st){
         st.input.classList.toggle("ok",st.done);
+        if(st.mic) st.mic.disabled=st.done;
         if(st.blank){
           st.blank.textContent=st.done ? st.answer : "＿＿";
           st.blank.classList.toggle("ok",st.done);
