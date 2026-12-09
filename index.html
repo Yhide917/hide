@@ -149,9 +149,9 @@ html.light .top h1{color:var(--brand)}
 .exp{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
 .verdict{font-weight:900;font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .verdict.ok{color:var(--ok)} .verdict.ng{color:var(--ng)}
-.sec{margin:0 0 12px;padding:11px 12px;border-radius:14px;background:var(--secbg)}
-.sec h4{margin:0 0 3px;font-size:12px;letter-spacing:.04em;color:var(--muted)}
-.sec p{margin:0;font-size:14.5px;line-height:1.75}
+.sec{margin:0 0 12px;padding:11px 12px;border-radius:14px;background:var(--secbg);box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+.sec h4{margin:0 0 3px;font-size:12px;letter-spacing:.04em;color:var(--muted);overflow-wrap:anywhere}
+.sec p{margin:0;font-size:14.5px;line-height:1.75;overflow-wrap:anywhere}
 .sec.merit{background:var(--okbg)} .sec.merit h4{color:var(--ok)}
 .sec.demerit{background:var(--ngbg)} .sec.demerit h4{color:var(--ng)}
 .sec.field{background:var(--soft)} .sec.field h4{color:var(--brand)}
@@ -323,7 +323,7 @@ html.light .top h1{color:var(--brand)}
 .exprog-sub span:last-child{margin-left:auto;white-space:nowrap}
 /* ===== v38: クレーン試験 📐よく使う公式まとめ（折りたたみ・初期は閉） ===== */
 .formula-ref{margin:0 0 12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
-.formula-ref>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 13px;font-size:13px;font-weight:900;color:var(--ink);min-height:44px}
+.formula-ref>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px;overflow-wrap:anywhere;min-width:0;padding:11px 13px;font-size:13px;font-weight:900;color:var(--ink);min-height:44px}
 .formula-ref>summary::-webkit-details-marker{display:none}
 .formula-ref>summary .fr-hint{margin-left:auto;font-size:11px;font-weight:900;color:var(--brand);white-space:nowrap}
 .formula-ref .fr-close{display:none}
@@ -654,7 +654,7 @@ html.dark .hchip.on{background:var(--brand);border-color:var(--brand);color:var(
 .hsec.h3{background:var(--goldbg)} .hsec.h3 h4{color:var(--gold)}
 /* v40: 不良ヘルプの一番上に「安全の前提」を出す */
 .hsec.hsafe{background:var(--secbg);border:1px solid var(--line);padding:0;overflow:hidden}
-.hsec.hsafe>summary{list-style:none;cursor:pointer;padding:7px 10px;font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.4;-webkit-tap-highlight-color:transparent}
+.hsec.hsafe>summary{list-style:none;cursor:pointer;overflow-wrap:anywhere;padding:7px 10px;font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.4;-webkit-tap-highlight-color:transparent}
 .hsec.hsafe>summary::-webkit-details-marker{display:none}
 .hsec.hsafe>summary::marker{content:""}
 .hsec.hsafe>summary:active{background:var(--soft)}
@@ -1710,7 +1710,7 @@ body.quizplay .wrap{padding-top:8px}
 #updModal .gacha-card.show-old .ver-row.old-ver{display:flex}
 .push-safety-note{margin:8px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--secbg);font-size:12px;line-height:1.6;font-weight:800;color:var(--muted)}
 #btn-test:disabled,#btn-push-off:disabled{opacity:.45;cursor:not-allowed}
-.exp details.sec>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:900}
+.exp details.sec>summary{cursor:pointer;min-height:40px;display:block;padding:8px 0;box-sizing:border-box;max-width:100%;font-weight:900;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
 
 /* ===== 結果画面：📘 5問の正解・解説（問題文の重複をなくし、正解・解説を色分けカードに） ===== */
 .rev5{padding:12px 12px 8px}
