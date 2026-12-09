@@ -1889,6 +1889,7 @@ body.has-nextbar #absBox{margin-bottom:32px!important;padding-bottom:28px}
 body.abs-typing .top-menu-row,body.abs-typing .tabs{position:static!important}
 body.abs-typing .abs-box{margin:8px 0!important;padding:10px 10px 12px!important}
 body.abs-typing .abs-verdict,body.abs-typing .abs-box h4,body.abs-typing .abs-guide,body.abs-typing .abs-label{display:none!important}
+body.abs-typing .abs-question{font-size:16px!important;line-height:1.65!important;padding:9px 11px!important;margin-bottom:8px!important}
 body.abs-typing .abs-answer,body.abs-typing .abs-box.ng .abs-answer{font-size:20px!important;line-height:1.75!important;padding:10px 12px!important}
 body.abs-typing .abs-input{min-height:54px!important;max-height:24dvh!important;padding:12px!important;font-size:17px!important;line-height:1.5!important}
 body.abs-typing .abs-progress{margin-top:6px}
@@ -4763,6 +4764,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       absFoeSayHTML() +
       '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解！ +" + XP_PER_OK + "XP" : "❌ 不正解") + '</div>' +
       '<h4>✍️ 絶対覚えるモード</h4>' +
+      '<span class="abs-label">問題</span><p class="abs-question">' + questionHTML(q) + '</p>' +
       '<button class="abs-show-answer" id="absShowAnswer" type="button" aria-expanded="'+(showFullFirst?"true":"false")+'" aria-controls="absFullAnswer">'+(showFullFirst?"正解文を隠す":"正解文を見る")+'</button>' +
       '<p class="abs-guide">'+(tapInput?'単語をタップして、正解文の順番に並べてください。並べた単語をタップすると戻せます。':fullInput?'正解文の全文を入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定されます。':'正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定され、合った空欄は固定されます。違う空欄だけ直せます。')+'</p>' +
       '<div class="abs-full-answer" id="absFullAnswer"'+(showFullFirst?"":" hidden")+'>' + fullAns.replace(/\n/g,"<br>") + '</div>' +
