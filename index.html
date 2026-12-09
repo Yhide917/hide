@@ -4402,12 +4402,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function absAnnotateFurigana(text){
     const extra={"今日":"きょう","明日":"あした","昨日":"きのう","今年":"ことし","今月":"こんげつ","毎日":"まいにち","毎回":"まいかい","一度":"いちど","一つ":"ひとつ","二つ":"ふたつ","三つ":"みっつ","一人":"ひとり","二人":"ふたり","大人":"おとな","子供":"こども","仕事":"しごと","会社":"かいしゃ","学校":"がっこう","先生":"せんせい","自分":"じぶん","相手":"あいて","全部":"ぜんぶ","全て":"すべて","何故":"なぜ","何時":"いつ","何回":"なんかい","何個":"なんこ","何問":"なんもん","使い方":"つかいかた","選び方":"えらびかた","見方":"みかた","読み方":"よみかた","書き方":"かきかた","仕組み":"しくみ","仕方":"しかた","場所":"ばしょ","時間":"じかん","問題":"もんだい","質問":"しつもん","回答":"かいとう","正解":"せいかい","不正解":"ふせいかい","解説":"かいせつ","具体例":"ぐたいれい","現場":"げんば","敵":"てき","弱点":"じゃくてん","攻撃":"こうげき","防御":"ぼうぎょ","回復":"かいふく","撃破":"げきは","称号":"しょうごう","図鑑":"ずかん","用語":"ようご","辞典":"じてん","検索":"けんさく","設定":"せってい","通知":"つうち","保存":"ほぞん","記録":"きろく","結果":"けっか","段階":"だんかい","基礎":"きそ","応用":"おうよう","実戦":"じっせん","最終":"さいしゅう","予選":"よせん","帝王":"ていおう","大王":"だいおう","魔王":"まおう","魔導士":"まどうし","忍者":"にんじゃ","申し子":"もうしご","番人":"ばんにん","皇帝":"こうてい","残業":"ざんぎょう","定時":"ていじ","深夜":"しんや","眠気":"ねむけ","季節":"きせつ","幻":"まぼろし","一撃":"いちげき","即答":"そくとう","条件":"じょうけん","無視":"むし","合流":"ごうりゅう","位置":"いち","他責":"たせき","突撃":"とつげき","乾燥":"かんそう","温度":"おんど","保圧":"ほあつ","型締":"かたじめ","良品":"りょうひん","湿気":"しっけ","結露":"けつろ","滞留":"たいりゅう","炭化":"たんか","表示":"ひょうじ","法令上":"ほうれいじょう","取付ボルト":"とりつけぼると","継続":"けいぞく","中止":"ちゅうし","予想":"よそう","危険":"きけん","平均":"へいきん","風速":"ふうそく","瞬間":"しゅんかん","逸走":"いっそう","防止":"ぼうし","装置":"そうち","作動":"さどう","固定":"こてい","電源":"でんげん","降ろ":"おろ","切る":"きる"};
     const map=absBuildReadingMap();
+    const extraKeys=Object.keys(extra).sort(function(a,b){ return b.length-a.length; });
     const chars=Array.from(String(text==null?"":text));
     let out="";
     for(let i=0;i<chars.length;){
       const rest=chars.slice(i).join("");
       let base="";
-      Object.keys(extra).sort(function(a,b){ return b.length-a.length; }).forEach(function(candidate){
+      extraKeys.forEach(function(candidate){
         if(!base && rest.startsWith(candidate)) base=candidate;
       });
       if(!base) base=(map.byFirst[chars[i]] || []).find(function(candidate){ return rest.startsWith(candidate); }) || "";
@@ -5305,7 +5306,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(typeof toastPosition === "function") toastPosition();   /* v41: トーストを「次の問題へ」に重ねない */
   }
   function goNextQuestion(){
-    if(absOn && absPending) return;
+    /* 本番模擬など絶対覚える欄がない画面では、前画面の待ち状態で次へを止めない */
+    if(absOn && absPending && document.getElementById("absBox")) return;
+    absPending = false;
+    document.body.classList.remove("abs-typing","abs-ready");
     hideNextBar();
     if(tMode === "today"){
       if(tState.track){
@@ -7054,12 +7058,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const el = document.getElementById("mockClock");
       if(!el) return;
       const ms = mockElapsed();
-      el.textContent = "⏱ " + fmtClock(ms);
+      const clockText = "⏱ " + fmtClock(ms);
+      if(el.textContent !== clockText) el.textContent = clockText;
       el.classList.toggle("late", ms > 40 * 60 * 1000);
       const rem = document.getElementById("mockRemain");
       if(rem){
         const left = 40 * 60 * 1000 - ms;
-        rem.textContent = left > 0 ? ("残り目安 " + fmtClock(left)) : "目安超過（自動終了はしません）";
+        const remText = left > 0 ? ("残り目安 " + fmtClock(left)) : "目安超過（自動終了はしません）";
+        if(rem.textContent !== remText) rem.textContent = remText;
         rem.classList.toggle("late", left <= 0);
       }
     }
@@ -7187,7 +7193,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function mockBarHTML(){
     const n = eState.qs.length;
     const answered = (eState.answers || []).filter(function(x){ return x != null; }).length;
-    return '<div class="mockbar"><span>📝 本番模擬40問</span><span>回答 ' + answered + ' / ' + n + '問</span>' +
+    return '<div class="mockbar"><span>📝 本番模擬40問</span><span id="mockAnswered">回答 ' + answered + ' / ' + n + '問</span>' +
       '<span class="mclock" id="mockClock">⏱ 00:00</span>' +
       '<span id="mockRemain" style="flex-basis:100%;font-size:10.5px;color:var(--muted);font-weight:900">残り目安 40:00（1問1分・自動終了はしません）</span></div>';
   }
@@ -7197,7 +7203,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const btns = card.querySelectorAll(".choice");
     btns.forEach(function(b){
       b.onclick = function(){
+        absPending = false;
+        document.body.classList.remove("abs-typing","abs-ready");
         eState.answers[eState.i] = +b.dataset.k;
+        const answeredNow = eState.answers.filter(function(x){ return x != null; }).length;
+        const ma = document.getElementById("mockAnswered");
+        if(ma) ma.textContent = "回答 " + answeredNow + " / " + eState.qs.length + "問";
+        const ma2 = document.getElementById("mockAnswered2");
+        if(ma2) ma2.textContent = answeredNow + " / " + eState.qs.length + "問 回答";
         card.dataset.answered = "1";
         btns.forEach(function(x){ x.classList.remove("picked"); });
         b.classList.add("picked"); b.setAttribute("aria-pressed","true"); btns.forEach(function(x){ if(x!==b) x.setAttribute("aria-pressed","false"); });
@@ -7224,6 +7237,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
   }
   function renderMockExam(){
+    absPending = false;
+    document.body.classList.remove("abs-typing","abs-ready");
     if(!eState){ startExamMode("mock"); return; }
     if(eState.done){ renderExamResult(); return; }
     const q = eState.qs[eState.i];
@@ -7234,7 +7249,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     view.innerHTML = mockBarHTML() +
       '<div class="card" id="qcard">' +
         '<div class="exprog"><div class="exprog-top"><span class="exprog-name">📝 本番模擬40問（4科目×10問）</span>' +
-        '<span class="exprog-score">' + answered + ' / ' + n + '問 回答</span></div>' +
+        '<span class="exprog-score" id="mockAnswered2">' + answered + ' / ' + n + '問 回答</span></div>' +
         '<div class="bar"><i style="width:' + Math.round(answered / n * 100) + '%"></i></div>' +
         '<div class="exprog-sub"><span>答え合わせは40問を解き終えてから</span><span>' + (eState.i + 1) + ' / ' + n + '問</span></div></div>' +
         questionBlock(q, eState.i, n) + '</div>' +
@@ -7793,7 +7808,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* ふりがなONでは、問題文・選択肢・解説・具体例・敵セリフ・アイテム説明・用語・
        不良ヘルプ・ボタン・見出しなど、表示される漢字すべてにふりがなを付ける。
        既にルビ付きの箇所と、入力欄・絶対覚えるモード（付与済み）は除く。 */
-    let furiObserver = null, furiQueued = false;
+    let furiObserver = null, furiQueued = false, furiPending = [];
     function furiSkip(node){
       const el = node.parentElement;
       return !el || !!el.closest("ruby,rt,script,style,textarea,input,select,option,.abs-box,[data-no-furi]");
@@ -7828,13 +7843,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     function watchFuri(){
       if(furiObserver || typeof MutationObserver === "undefined") return;
       furiObserver = new MutationObserver(function(mutations){
-        if(!on || furiQueued) return;
+        if(!on) return;
+        furiPending = furiPending.concat(mutations);
+        if(furiQueued) return;
         furiQueued = true;
         requestAnimationFrame(function(){
           furiQueued = false;
+          const pending = furiPending; furiPending = [];
           if(!on) return;
           furiObserver.disconnect();
-          mutations.forEach(function(m){
+          pending.forEach(function(m){
             if(m.type === "characterData") annotateTextNode(m.target);
             m.addedNodes.forEach(function(n){ annotateTree(n); });
           });
