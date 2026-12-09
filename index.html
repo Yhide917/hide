@@ -341,6 +341,9 @@ html.light .top h1{color:var(--brand)}
 .formula-ref .fr-num{font-size:1.45em;font-weight:950;line-height:1;letter-spacing:0;color:var(--brand);white-space:nowrap}
 .formula-ref .fr-row.angle .fr-k{flex-basis:64px}
 .formula-ref .op{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:1.35em;font-weight:900;line-height:1;padding:0 2px;color:var(--ink)}
+.formula-ref .fr-toggle{cursor:pointer}
+.formula-ref .fr-toggle:not(.show-num) .fr-num{visibility:hidden}
+.formula-ref .fr-k .fr-num{font-size:1em;color:inherit}
 .formula-ref .fr-sec{margin:14px 0 4px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;font-weight:900;color:var(--brand);letter-spacing:.02em}
 @media (max-width:365px){.formula-ref .fr-row{flex-direction:column;gap:2px}.formula-ref .fr-k{flex:none}}
 
@@ -3131,13 +3134,24 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ["1 直径を出す → 2 3.14をかける", "例：直径10cmなら 10×3.14＝31.4cm。", "丸い物のまわりを、ぐるっと測った長さ"],
       ["1 円周を出す → 2 1秒の回転数をかける。rpmは先に60で割る", "例：60rpmは1秒に1回転。円周×1が周速度。", "大きく回るほど、外側は速く動く"]
     ];
+    function wrapNums(html){
+      var inNum = false;
+      return String(html == null ? "" : html).split(/(<[^>]+>)/g).map(function(part){
+        if(part.charAt(0) === "<"){
+          if(/class="[^"]*fr-num/.test(part)) inNum = true;
+          else if(part === "</span>") inNum = false;
+          return part;
+        }
+        return inNum ? part : part.replace(/\d+(?:\.\d+)?/g, '<span class="fr-num">$&</span>');
+      }).join('');
+    }
     function rowsOf(list, withSteps){
       return list.map(function(f, i){
         var steps = withSteps ? FORMULA_STEPS[i] : null;
-        return '<div class="fr-row"><span class="fr-k">' + f[0] + '</span><span class="fr-f">' + opsign(bigNums(f[1])) + '</span>' +
+        return '<div class="fr-row fr-toggle" title="タップで数字を表示／非表示"><span class="fr-k">' + wrapNums(f[0]) + '</span><span class="fr-f">' + wrapNums(opsign(bigNums(f[1]))) + '</span>' +
           (steps ? '<div class="fr-chimp"><div class="cb-dunno-wrap"><button type="button" class="cb-dunno fr-dunno">分からない</button>' +
             steps.map(function(st){ return '<p class="cb-step" hidden>' + st + '</p>'; }).join('') + '</div></div>' :
-          (f[2] ? '<div class="fr-chimp">' + f[2] + '</div>' : '')) + '</div>';
+          (f[2] ? '<div class="fr-chimp">' + wrapNums(f[2]) + '</div>' : '')) + '</div>';
       }).join('');
     }
     const RULES25 = [
@@ -3168,13 +3182,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     ];
     return '<details class="formula-ref" id="formulaRef">' +
       '<summary>📐 公式・重要ポイントまとめ<span class="fr-hint"><span class="fr-open">タップで開く ▾</span><span class="fr-close">タップで閉じる ▲</span></span></summary>' +
-      '<div class="fr-body"><p class="fr-note">※単位をそろえる。<span class="fr-num">1t</span>＝<span class="fr-num">1000kg</span>。kg×<span class="fr-num">9.8</span>＝N、t×<span class="fr-num">9.8</span>＝kN。</p><p class="fr-note">※荷重×作業半径は目安。転倒判定は支点まわり。</p>' +
-      '<p class="fr-note"><b>吊り角度θ＝ロープ間の頂角</b>。片側はθ÷<span class="fr-num">2</span>。水平との角ではない。</p>' +
+      '<div class="fr-body"><p class="fr-note">数字は隠してあります。項目をタップすると出ます。もう一度タップで隠れます。</p><p class="fr-note fr-toggle" title="タップで数字を表示／非表示">※単位をそろえる。<span class="fr-num">1t</span>＝<span class="fr-num">1000kg</span>。kg×<span class="fr-num">9.8</span>＝N、t×<span class="fr-num">9.8</span>＝kN。</p><p class="fr-note fr-toggle" title="タップで数字を表示／非表示">※荷重×作業半径は目安。転倒判定は支点まわり。</p>' +
+      '<p class="fr-note fr-toggle" title="タップで数字を表示／非表示"><b>吊り角度θ＝ロープ間の頂角</b>。片側はθ÷<span class="fr-num">2</span>。水平との角ではない。</p>' +
       '<figure class="fr-fig">' + ANGLE_SVG + '</figure>' +
       '<div class="fr-sec">吊り角度と張力の基準（2本吊り）</div>' +
-      '<div class="fr-row angle"><span class="fr-k fr-num">60°</span><span class="fr-f">k=<span class="fr-num">1.15</span>（W<span class="op">÷</span><span class="fr-num">2</span>用）／ m=<span class="fr-num">0.58</span>（W用）→ <span class="fr-num">1本</span>T=<span class="fr-num">0.58</span>W</span></div>' +
-      '<div class="fr-row angle"><span class="fr-k fr-num">90°</span><span class="fr-f">k=<span class="fr-num">1.41</span> ／ m=<span class="fr-num">0.71</span> → <span class="fr-num">1本</span>T=<span class="fr-num">0.71</span>W</span></div>' +
-      '<div class="fr-row angle"><span class="fr-k fr-num">120°</span><span class="fr-f">k=<span class="fr-num">2.00</span> ／ m=<span class="fr-num">1.00</span> → <span class="fr-num">1本</span>T=<span class="fr-num">1.00</span>W</span></div>' +
+      '<div class="fr-row angle fr-toggle" title="タップで数字を表示／非表示"><span class="fr-k fr-num">60°</span><span class="fr-f">k=<span class="fr-num">1.15</span>（W<span class="op">÷</span><span class="fr-num">2</span>用）／ m=<span class="fr-num">0.58</span>（W用）→ <span class="fr-num">1本</span>T=<span class="fr-num">0.58</span>W</span></div>' +
+      '<div class="fr-row angle fr-toggle" title="タップで数字を表示／非表示"><span class="fr-k fr-num">90°</span><span class="fr-f">k=<span class="fr-num">1.41</span> ／ m=<span class="fr-num">0.71</span> → <span class="fr-num">1本</span>T=<span class="fr-num">0.71</span>W</span></div>' +
+      '<div class="fr-row angle fr-toggle" title="タップで数字を表示／非表示"><span class="fr-k fr-num">120°</span><span class="fr-f">k=<span class="fr-num">2.00</span> ／ m=<span class="fr-num">1.00</span> → <span class="fr-num">1本</span>T=<span class="fr-num">1.00</span>W</span></div>' +
       '<p class="fr-note">kは荷重÷本数、mは荷重に掛ける。m=k÷本数。</p>' +
       '<div class="fr-sec">公式（' + FORMULAS.length + '）</div>' + rowsOf(FORMULAS, true) +
       '<div class="fr-sec">重要数字・安全ルール（' + RULES25.length + '）</div>' + rowsOf(RULES25) +
@@ -3203,13 +3217,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '</div></details>';
   }
   document.addEventListener("click", function(e){
-    var btn = e.target && e.target.closest ? e.target.closest(".fr-dunno") : null;
-    if(!btn || btn.disabled) return;
-    var wrap = btn.parentElement;
-    var hidden = wrap.querySelector(".cb-step[hidden]");
-    if(hidden) hidden.hidden = false;
-    if(!wrap.querySelector(".cb-step[hidden]")){ btn.textContent = "ここまで"; btn.disabled = true; }
-    else btn.textContent = "まだ分からない";
+    if(!e.target || !e.target.closest) return;
+    var btn = e.target.closest(".fr-dunno");
+    if(btn){
+      if(btn.disabled) return;
+      var wrap = btn.parentElement;
+      var hidden = wrap.querySelector(".cb-step[hidden]");
+      if(hidden) hidden.hidden = false;
+      if(!wrap.querySelector(".cb-step[hidden]")){ btn.textContent = "ここまで"; btn.disabled = true; }
+      else btn.textContent = "まだ分からない";
+      return;
+    }
+    if(e.target.closest("button, a, summary")) return;
+    var row = e.target.closest(".formula-ref .fr-toggle");
+    if(row) row.classList.toggle("show-num");
   });
   function daySeed(){
     const d = new Date();
