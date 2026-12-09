@@ -2216,7 +2216,7 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
       <button id="gAgain" type="button" hidden>🎫 もう一度回す</button>
       <button id="gTenAgain" type="button" hidden>🎫 もう10連</button>
     </div>
-    <button class="btn" id="gSpecial" type="button" hidden>🌅 復帰特別ガチャ（1回・レア率アップ）</button>
+    <button class="btn" id="gSpecial" type="button" hidden>🌅 特別ガチャ（1回・レア率アップ）</button>
     <div class="gacha-btns">
       <button class="btn" id="gPull">🎫 1枚で回す</button>
       <button class="btn ten" id="gPull10">🎫 10枚で10連</button>
@@ -2374,7 +2374,6 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
         <li>解説は <b>仕組み → 現場での活かし方 → NG例</b> の順</li>
         <li>下のボタンは <span class="kbd">次の問題へ</span>。最後まで解くと結果とXPが入るよ</li>
         <li>間違えた問題は自動でたまって、<b>🔁 苦手復習</b> から何度でもやり直せる</li>
-        <li><b>🎁 ログインボーナス</b>：1日1回、開いたときにガチャチケットがもらえるよ。受け取り済みかどうかは上部のLv表示で見られるよ</li>
       </ul>
       <span class="tip">🐒 チンパンジーモードをONにすると、解説の上に🍌たとえ話が出るよ</span>
     </div>
@@ -2618,8 +2617,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     {id:"s2", icon:"🎯", name:"不良デストロイヤー", desc:"Stage2 90%達成"},
     {id:"s3", icon:"👑", name:"成形マイスター", desc:"Stage3 90%達成"},
     {id:"lv5", icon:"⭐️", name:"クイズ常連", desc:"Lv.5到達"},
-    {id:"lv10", icon:"🔥", name:"成形の達人", desc:"Lv.10到達"},
-    {id:"comeback", icon:"🌅", name:"復帰の達人", desc:"後回しレベルを下げて復帰した"}
+    {id:"lv10", icon:"🔥", name:"成形の達人", desc:"Lv.10到達"}
   ];
 
   /* ---------- 記録（localStorage） ---------- */
@@ -3182,7 +3180,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     comebackState.titleLv=Math.max(comebackState.titleLv||0,lv);
     saveComeback(); save();
     if(typeof renderGachaUI==="function") renderGachaUI();
-    if(!quiet) setTimeout(function(){ toast("🌅 おかえり！復帰ボーナス XP +"+xpBonus+"（苦手問題が出やすくなったよ）"); },1000);
   }
 
   function record(q, correct, sid, quiet, opts){
@@ -3367,15 +3364,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!toastOpen || toastRaf) return;
     toastRaf = requestAnimationFrame(function(){ toastRaf = 0; toastPosition(); });
   }, {passive:true});
-  function loginBonusStatusText(){
-    try{
-      const now=new Date();
-      const key=now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();
-      const prev=JSON.parse(localStorage.getItem("mq_login_bonus_v1") || "null");
-      if(prev && prev.date===key) return "🎁 今日のログインボーナス受取済み";
-    }catch(e){}
-    return "🎁 ログインボーナスは1日1回";
-  }
   function renderHero(){
     renderSkillMap();
     const li = levelInfo(S.xp), got = earnedBadges(li.lv), tot = totalAnswered();
@@ -3383,13 +3371,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     BADGES.forEach(function(b){
       badges += '<span class="badge' + (got[b.id] ? "" : " off") + '" title="' + b.desc + '">' + b.icon + " " + b.name + '</span>';
     });
-    const plv = postponeTick();
-    if((comebackState.titleLv||0)>=1){
-      badges = '<span class="badge" title="後回しレベル' + comebackState.titleLv + 'から復帰">🌅 復帰の達人 Lv.' + comebackState.titleLv + '</span>' + badges;
-    }
-    if(plv >= 1){
-      badges = '<span class="badge turtle" title="クイズを' + plv + '日後回し中">🐢 後回しポンコツ Lv.' + plv + '</span>' + badges;
-    }
+    postponeTick();
     const heroEl = document.getElementById("hero");
     heroEl.setAttribute("role", "button");
     heroEl.setAttribute("tabindex", "0");
@@ -3401,7 +3383,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<span class="xpbar"><i style="width:' + Math.round(li.inLv / li.need * 100) + '%"></i></span>' +
       '<span class="xp">あと' + li.rest + '</span>' +
       '<span class="badges">' + badges + '</span>' +
-      '<span class="login-status">' + loginBonusStatusText() + '</span>' +
       '<span class="title-hint">🏆 称号を見る</span>';
   }
 
@@ -3470,9 +3451,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     document.getElementById("tcCrane").className = isMold ? "" : "on";
     const list = isMold ? MOLD_TITLES : CRANE_TITLES;
     let html = "";
-    if(isMold && (comebackState.titleLv||0)>=1){
-      html += '<div class="title-row"><span class="ic">🌅</span><span class="n">復帰の達人 Lv.' + comebackState.titleLv + '<div class="d">後回しレベルを下げて復帰した称号</div></span><span class="st">解放済</span></div>';
-    }
     list.forEach(function(t){
       const got = r.now >= t.min;
       const isCur = r.cur === t;
@@ -8874,7 +8852,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gClearTimers(); gPulling = false; gTenBusy = false; gRevealDone = false; gCur = null; gTenGot = null;
     gSetBtns("idle");
     v17HideGachaFoeComment();
-    document.getElementById("gMsg").textContent = comebackState.special ? "🌅 復帰特別ガチャが1回使えるよ！" : "チケットを使って、奥義カードを引こう！";
+    document.getElementById("gMsg").textContent = comebackState.special ? "🌅 特別ガチャが1回使えるよ！" : "チケットを使って、奥義カードを引こう！";
     renderGachaUI();
     const card = document.querySelector("#gachaModal .gacha-card");
     if(toDex === true) requestAnimationFrame(jumpToDex);
@@ -10526,12 +10504,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     } catch(e){ return; }
     G.tickets = (+G.tickets || 0) + reward;
     saveG(); renderGachaUI();
-    const streakText = streak > 1 ? "（" + streak + "日連続）" : "";
-    const simpleText = battleOn ? "" : "（裏にたまるよ）";
     if(typeof renderHero === "function") renderHero();
-    setTimeout(function(){
-      toast("🎁 ログインボーナス！チケット＋" + reward + "枚" + streakText + simpleText, {ms:2600});
-    }, 1800);
   }
   claimLoginBonus();
   document.addEventListener("visibilitychange", function(){
