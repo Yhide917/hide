@@ -2612,6 +2612,11 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
     <button class="btn ghost small modal-close-bottom" id="cardModalCloseBottom" type="button">✕ 閉じる</button>
   </div>
 </div>
+<div class="carddetail-modal" id="secretQuizModal" hidden>
+  <div class="carddetail-card">
+    <div id="secretQuizBody"></div>
+  </div>
+</div>
 <div class="title-modal" id="titleModal" hidden>
   <div class="title-card">
     <div class="title-head">
@@ -3466,7 +3471,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const xpBonus=Math.min(50,lv*5);
     const ticketBonus=Math.min(5,Math.ceil(lv/2));
     S.xp=(S.xp||0)+xpBonus;
-    if(typeof G!=="undefined" && G){ G.tickets=(G.tickets||0)+ticketBonus; if(typeof saveG==="function") saveG(); }
+    if(typeof G!=="undefined" && G){ G.tickets=Math.min(9999,(G.tickets||0)+ticketBonus); if(typeof saveG==="function") saveG(); }
     comebackState.special=1;
     comebackState.weakBoostUntil=Date.now()+24*60*60*1000;
     comebackState.todayBoostDate=todayIdString();
@@ -3494,7 +3499,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     claimComeback(quiet);
     save();
     postponeAnswered();
-    if(correct && !battleOn && !quiet && !(opts && opts.noReward) && typeof G!=="undefined" && G){ G.tickets=(G.tickets||0)+1; saveG(); renderGachaUI(); }
+    if(correct && !battleOn && !quiet && !(opts && opts.noReward) && typeof G!=="undefined" && G){ G.tickets=Math.min(9999,(G.tickets||0)+1); saveG(); renderGachaUI(); }
     const afterLv = levelInfo(S.xp).lv;
     if(correct && !quiet && !(opts && opts.noReward)) toast("+" + XP_PER_OK + " XP");
     if(afterLv > beforeLv && !quiet && !(opts && opts.noReward)) setTimeout(function(){ toast("🎉 レベルアップ！ Lv." + afterLv, {lvup:true, ms:2600}); }, 700);
@@ -5863,11 +5868,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function grantPickedItem(item){
     if(!item || !G || !G.owned) return false;
     const before = G.owned[item.id] || 0;
-    G.owned[item.id] = before + 1;
+    const after = Math.min(9999, before + 1);
+    G.owned[item.id] = after;
     try{
       localStorage.setItem(GKEY, JSON.stringify(G));
       const saved = JSON.parse(localStorage.getItem(GKEY) || "null");
-      if(!saved || !saved.owned || (saved.owned[item.id] || 0) !== before + 1) throw new Error("save check failed");
+      if(!saved || !saved.owned || (saved.owned[item.id] || 0) !== after) throw new Error("save check failed");
     }catch(e){
       if(before) G.owned[item.id] = before; else delete G.owned[item.id];
       return false;
@@ -7231,7 +7237,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           let v17w = null;
           if(Math.random() < 0.35){ const wi = v17WeakItemOf(foe); if(wi) v17w = wi; }
           dropIt = v17w || pickItemCard(true);
-          G.owned[dropIt.id] = (G.owned[dropIt.id] || 0) + 1;
+          G.owned[dropIt.id] = Math.min(9999, (G.owned[dropIt.id] || 0) + 1);
           if(v17w) sState.weakDrop = 1;
           saveG(); renderGachaUI();
         }
@@ -7765,7 +7771,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-nocheat").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-secretquiz").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8033,7 +8039,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-nocheat").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-secretquiz").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -8832,24 +8838,26 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const o = JSON.parse(localStorage.getItem(GKEY) || "null");
       if(o && typeof o === "object"){
-        return {tickets:+o.tickets || 0, owned:o.owned || {}, seen:o.seen || {}, pulls:+o.pulls || 0, starter:o.starter || 0, since4:+o.since4 || 0};
+        return {tickets:Math.min(9999, Math.max(0, +o.tickets || 0)), owned:o.owned || {}, seen:o.seen || {}, pulls:+o.pulls || 0, starter:o.starter || 0, since4:+o.since4 || 0};
       }
     }catch(e){}
     return {tickets:1, owned:{}, seen:{}, pulls:0, starter:0, since4:0};
   })();
+  if(G.owned) Object.keys(G.owned).forEach(function(k){ if(G.owned[k] > 9999) G.owned[k] = 9999; }); /* 所持上限9999 */
   const PITY_MAX = 30; /* 天井：★4カードが出ないまま30回で確定 */
   /* v24: ガチャのON/OFFはバトルと同一（mq_gacha_on は互換のため保存だけ続ける） */
   let gachaOn = battleOn;
   /* v39: ガチャの状態と演出タイマー（スキップでまとめて止める） */
   let gPulling = false, gTenBusy = false, gTimers = [], gRevealDone = false, gCur = null, gTenGot = null;
   let gRevealAt = 0; /* 結果表示直後の連打で詳細が誤って開かないようにする */
-  let gTenSeqDone = false, gTenSeqStarted = false, gTenSeqAt = 0; /* 10連アイテムの順番表示が演出側で終わったか（動画スキップ時は結果側で順番に出す） */
+  let gTenSeqDone = false, gTenSeqStarted = false, gTenSeqAt = 0;
+  let gTenTapCount = 0; /* 隠しクイズ用：チケット不足時の10連ボタン連打数 */ /* 10連アイテムの順番表示が演出側で終わったか（動画スキップ時は結果側で順番に出す） */
   let gPopSoundDone = false; /* 単発の出現音を鳴らしたか（スキップ経路で二重に鳴らさない／鳴らし忘れない） */
-  function saveG(){ try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
+  function saveG(){ try{ G.tickets = Math.min(9999, Math.max(0, +G.tickets || 0)); if(G.owned) Object.keys(G.owned).forEach(function(k){ if(G.owned[k] > 9999) G.owned[k] = 9999; }); localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
   /* v23: 初回だけ「体験用」の🎒アイテムを配る（0個で使えない、を防ぐ） */
   let starterJustGranted = false;
   if(!G.starter){
-    ["i01","i03","n01","n11"].forEach(function(id){ G.owned[id] = (G.owned[id] || 0) + 1; });
+    ["i01","i03","n01","n11"].forEach(function(id){ G.owned[id] = Math.min(9999, (G.owned[id] || 0) + 1); });
     G.starter = 1; saveG(); starterJustGranted = true;
   }
   function saveGachaOn(){ try{ localStorage.setItem("mq_battle_on", battleOn ? "1" : "0"); localStorage.setItem("mq_gacha_on", gachaOn ? "1" : "0"); }catch(e){} }
@@ -8876,7 +8884,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function pityLeft(){ return Math.max(0, PITY_MAX - (G.since4 || 0)); }
   function addTicket(n){
     if(n <= 0) return;
-    G.tickets += n; saveG(); renderGachaUI();
+    G.tickets = Math.min(9999, (G.tickets || 0) + n); saveG(); renderGachaUI();
     if(gachaOn) toast("🎫 ガチャチケット +" + n + "枚！（合計 " + G.tickets + "枚）");
   }
   function renderGachaUI(){
@@ -8901,7 +8909,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       pull.textContent = t < 1 ? "🎫 1枚で回す" : "🎫 1枚で回す（" + t + "枚）";
     }
     if(pull10){
-      pull10.disabled = t < 10 || gPulling || gTenBusy;
+      pull10.disabled = gPulling || gTenBusy; pull10.style.opacity = t < 10 ? ".55" : "";
       pull10.textContent = t < 10 ? "🎫 10枚で10連（あと" + (10 - t) + "枚）" : "🎫 10枚で10連";
     }
     const sh = document.getElementById("gShortage");
@@ -9494,7 +9502,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function grantBananas(){
     try { if(localStorage.getItem("mq_banana_granted") === "1") return; } catch(e){}
     if(!G || !G.owned) return;
-    BANANA_ITEMS.forEach(function(id){ G.owned[id] = (G.owned[id] || 0) + 1; });
+    BANANA_ITEMS.forEach(function(id){ G.owned[id] = Math.min(9999, (G.owned[id] || 0) + 1); });
     try { localStorage.setItem("mq_banana_granted", "1"); } catch(e){}
     saveG();
     try { renderGachaUI(); } catch(e){}
@@ -9518,7 +9526,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!G.seen) G.seen = {};
     const isNew = !G.seen[c.id] && !G.owned[c.id];
     G.seen[c.id] = 1;
-    G.owned[c.id] = (G.owned[c.id] || 0) + 1; G.pulls++;
+    G.owned[c.id] = Math.min(9999, (G.owned[c.id] || 0) + 1); G.pulls++;
     if(!c.use && c.r === 4) G.since4 = 0;
     else G.since4 = (G.since4 || 0) + 1;
     return isNew;
@@ -9630,11 +9638,37 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(gTenGot) tenReveal(gTenGot);
     else if(gCur && !gRevealDone) gReveal(gCur);
   }
+  /* 隠しクイズ：チケット不足で10連ボタンを15回タップすると出る */
+  function showSecretQuiz(){
+    const m = document.getElementById("secretQuizModal"), body = document.getElementById("secretQuizBody");
+    if(!m || !body) return;
+    const opts = [["A","ない",-50],["B","ごちそうさま",-25],["C","ありがとうございます。",100],["D","早くよこせ",-99]];
+    body.innerHTML = '<p class="qtext">なんか言う事ある？</p><div class="choices">' +
+      opts.map(function(o){ return '<button class="choice" type="button" data-delta="' + o[2] + '"><span class="k">' + o[0] + '</span><span>' + o[1] + '</span></button>'; }).join("") + '</div>';
+    Array.prototype.forEach.call(body.querySelectorAll(".choice"), function(btn){
+      btn.onclick = function(){
+        const delta = +btn.getAttribute("data-delta") || 0;
+        const before = G.tickets || 0;
+        G.tickets = Math.min(9999, Math.max(0, before + delta));
+        const got = G.tickets - before;
+        saveG(); renderGachaUI();
+        body.innerHTML = '<p class="qtext" style="text-align:center">ガチャチケットを' + got + '枚もらった！</p>' +
+          '<button class="btn" id="secretQuizClose" type="button">閉じる</button>';
+        document.getElementById("secretQuizClose").onclick = function(){ m.hidden = true; };
+      };
+    });
+    m.hidden = false;
+  }
   /* v39: 10連（★3以上1枚確定・天井カウント・一覧カード表示） */
   function pullGacha10(){
     if(gPulling || gTenBusy) return;
     try{ unlockAudio(); }catch(e){} /* タップの瞬間に音声を起こしておく */
-    if(G.tickets < 10){ renderGachaUI(); toast("🎫 10連はチケット10枚から。いまは " + G.tickets + "枚（あと" + (10 - G.tickets) + "枚）"); return; }
+    if(G.tickets < 10){
+      gTenTapCount++;
+      if(gTenTapCount >= 15){ gTenTapCount = 0; renderGachaUI(); showSecretQuiz(); return; }
+      renderGachaUI(); toast("🎫 10連はチケット10枚から。いまは " + G.tickets + "枚（あと" + (10 - G.tickets) + "枚）"); return;
+    }
+    gTenTapCount = 0;
     gTenBusy = true; gClearTimers();
     G.tickets -= 10;
     const picks = [];
@@ -11269,7 +11303,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
     if(!standalone || pwaBonusGot()) return;
     try { localStorage.setItem("mq_pwa_bonus", "1"); } catch(e){}
-    G.tickets += 5; saveG(); renderGachaUI();
+    G.tickets = Math.min(9999, (G.tickets || 0) + 5); saveG(); renderGachaUI();
     if(gachaOn) setTimeout(function(){ toast("📱 ホーム画面追加ボーナス！チケット＋5枚GET！"); }, 900);
   })();
   if(starterJustGranted && battleOn){
@@ -11295,7 +11329,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try {
       localStorage.setItem(LOGIN_BONUS_KEY, JSON.stringify({date:today, streak:streak, reward:reward}));
     } catch(e){ return; }
-    G.tickets = (+G.tickets || 0) + reward;
+    G.tickets = Math.min(9999, (+G.tickets || 0) + reward);
     saveG(); renderGachaUI();
     if(typeof renderHero === "function") renderHero();
   }
