@@ -3112,8 +3112,10 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
       const dis = (m === "weak" && weakCount() === 0) ? " disabled aria-disabled=\"true\"" : "";
       return '<button type="button" class="em' + (examMode === m ? " on" : "") + '" data-em="' + m + '"' + dis + '>' + label + '</button>';
     }
-    return '<div class="exmodes">' + b("all", "全136問から5問") + b("daily", "📅 今日の5問") + b("weak", "🔁 苦手だけ (" + weakCount() + "問)") + b("mock", "📝 本番模擬40問") + '</div>' +
-      '<p class="mech-note">⚠️ 力学は本物の試験と内容が違います。数字が変わるので、答えの暗記では突破できません。計算の順番を覚えてください。</p>';
+    return '<div class="exmodes">' + b("all", "全136問から5問") + b("daily", "📅 今日の5問") + b("weak", "🔁 苦手だけ (" + weakCount() + "問)") + b("mock", "📝 本番模擬40問") + '</div>';
+  }
+  function mechNoteHTML(){
+    return '<p class="mech-note">⚠️ 本アプリの問題は、実際の試験問題ではありません。特に力学は数値が変わるため、答えを覚えるだけでは対応できません。計算の手順を身につけてください。</p>';
   }
   /* v38: クレーン学科試験で使う主な公式（ひで指定の表記そのまま） */
   const FORMULAS = [
@@ -7502,7 +7504,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<p style="font-size:13px;color:var(--muted);font-weight:700;margin:0 0 10px">回答 ' + answered + ' / ' + eState.qs.length + '問・所要 ' + fmtClock(mockElapsed()) + '（タイマーは止まっています）</p>' +
         '<button class="btn" id="mockResume" type="button">▶ 続きから再開する</button></div>'
       : '';
-    view.innerHTML = examModeBar() + resume + formulaRefHTML() + chimpNameGameEntryHTML() + examStatsHTML();
+    view.innerHTML = examModeBar() + resume + formulaRefHTML() + chimpNameGameEntryHTML() + examStatsHTML() + mechNoteHTML();
     bindExamModes(); bindExamStats(); bindChimpNameGameEntry();
     const rb = document.getElementById("mockResume");
     if(rb) rb.onclick = function(){ renderMockExam(); };
@@ -7562,7 +7564,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="card"><p style="font-weight:800;margin:0 0 10px">苦手な問題はまだありません。</p>' +
       '<p style="font-size:13px;color:var(--muted);font-weight:700">全136問から5問モードで間違えた問題が、ここに集まります。正解すると自動で外れます。</p>' +
       '<button class="btn" id="exam-all">全136問から5問を解く</button></div>' +
-      chimpNameGameEntryHTML() + examStatsHTML();
+      chimpNameGameEntryHTML() + examStatsHTML() + mechNoteHTML();
     bindExamModes(); bindExamStats(); bindChimpNameGameEntry();
     document.getElementById("exam-all").onclick = function(){ startExamMode("all"); };
   }
@@ -7588,7 +7590,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<span>' + (eState.i + 1) + ' / ' + n + '問</span></div></div>' +
       questionBlock(q, eState.i, eState.qs.length) + '</div>' +
       '<button class="btn ghost" id="exam-restart">このモードの最初から</button>' +
-      quizInterruptHTML("examInterrupt") + chimpNameGameEntryHTML();
+      quizInterruptHTML("examInterrupt") + chimpNameGameEntryHTML() + mechNoteHTML();
     bindChoices(q, function(correct, picked){
       eState.answered = true;
       if(!eState.picks) eState.picks = eState.qs.map(function(){ return null; });
@@ -7780,7 +7782,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       examAnswerListHTML(eState.qs, ans) +
       wrongHTML +
       '<button class="btn" id="mockAgain" type="button" style="margin-top:14px">📝 もう一回40問やる</button>' +
-      '<button class="btn ghost" id="mockToAll" type="button">全136問から5問へ</button></div>';
+      '<button class="btn ghost" id="mockToAll" type="button">全136問から5問へ</button></div>' + mechNoteHTML();
     document.getElementById("mockAgain").onclick = function(){ startExamMode("mock"); };
     document.getElementById("mockToAll").onclick = function(){ startExamMode("all"); };
     view.querySelectorAll(".mw-review").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid")); }; });
@@ -7824,7 +7826,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       examAnswerListHTML(eState.qs, eState.picks) +
       '<button class="btn" id="exam-again">' + (eState.mode === "weak" ? "苦手をもう一周" : (isMock ? "もう一回40問" : "もう一周する")) + '</button>' +
       '<p class="tiny" style="margin-top:10px">※このコースの成績はステージの正解率には入りません</p></div>' +
-      chimpNameGameEntryHTML() + examStatsHTML();
+      chimpNameGameEntryHTML() + examStatsHTML() + mechNoteHTML();
     document.getElementById("exam-again").onclick = function(){ startExamMode(eState.mode); };
     bindExamModes(); bindExamStats(); bindChimpNameGameEntry();
     scrollExamTop();
