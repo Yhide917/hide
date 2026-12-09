@@ -29,7 +29,7 @@
  *        → recordPush で push-state.json に lastAt（受信時刻・エポックms）を保存
  *  - 画面本体は常にネットワークから取り直す（古い画面を掴んだままにしない）
  */
-const CACHE = "molding-quiz-rel-v1g";
+const CACHE = "molding-quiz-rel-v1h";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=2", "./icon-512.png?v=2", "./apple-touch-icon.png?v=2"];
 
 /* 通知の受信記録（アプリと同じオリジンの CacheStorage。消さない） */
@@ -87,13 +87,37 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  /* 画像・アイコンなどは cache-first（速さ優先） */
+  /* JS（ガチャ動画など）はキャッシュを返しつつ裏で取り直す。
+     公開直後に404等を掴んでいた場合も、次回から新しい版に置き換わる */
+  if (/\.js$/.test(url.pathname)) {
+    e.respondWith(
+      caches.match(req).then((hit) => {
+        const net = fetch(req, { cache: "no-store" }).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        });
+        if (hit && hit.ok) {
+          net.catch(() => {});
+          return hit;
+        }
+        return net.catch(() => hit || Response.error());
+      })
+    );
+    return;
+  }
+
+  /* 画像・アイコンなどは cache-first（速さ優先）。失敗した応答は残さない */
   e.respondWith(
     caches.match(req).then((hit) => {
-      if (hit) return hit;
+      if (hit && hit.ok) return hit;
       return fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       });
     })
