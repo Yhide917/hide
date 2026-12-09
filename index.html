@@ -286,13 +286,13 @@ html.light .top h1{color:var(--brand)}
 .exstats .sub{color:var(--muted);font-weight:800}
 
 /* ===== クレーン試験：ヒント・電卓 ===== */
-.qtools{display:flex;gap:8px;margin-top:13px}
+.qtools{display:flex;gap:8px;margin:10px 0 12px}
 .qtools .qtool{flex:1;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:900;cursor:pointer}
 .qtools .qtool[aria-expanded="true"]{background:var(--soft);border-color:var(--brand);color:var(--brand)}
 .item-insight{margin:10px 0}.item-insight .flow{display:block;margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.45);font-weight:900;text-align:center}.item-insight figure{margin:8px 0}.item-insight .keep{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 .hintbox{margin-top:10px;padding:11px 12px;border-radius:14px;background:var(--goldbg);border:1px solid var(--gold);color:var(--ink);font-size:14px;font-weight:700;line-height:1.65}
 .hintbox b{color:var(--gold)}
-.calc-body{margin-top:10px;padding:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--secbg)}
+.calc-body{margin:0 0 12px;scroll-margin-top:96px;scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom));padding:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--secbg)}
 .calc-display{min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:24px;font-weight:900;text-align:right;letter-spacing:.02em;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
 .calc-keys button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:800;cursor:pointer}
@@ -503,6 +503,7 @@ body:not(.nofuri) rt{line-height:1;font-size:.38em;letter-spacing:-.04em}
 .mock-wrong .mw .qq{font-weight:900}
 .mock-wrong .mw .aa{color:var(--ng)} .mock-wrong .mw .bb{color:var(--ok)}
 .mock-wrong .mw button{margin-top:4px;border:1px solid var(--line);background:var(--card);color:var(--brand);border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900}
+.mock-wrong .mw .cc{color:var(--ok)} .exam-list{margin-top:12px;text-align:left}
 .mock-note{margin:8px 0 0;font-size:11px;font-weight:800;color:var(--muted);line-height:1.5}
 
 /* ===== v42: 不良ヘルプ 20症状アコーディオン（初期は閉じる） ===== */
@@ -2123,7 +2124,7 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
             <option value="2">2回間違えたら</option>
             <option value="3" selected>3回間違えたら</option>
             <option value="5">5回間違えたら</option>
-            <option value="never">表示しない</option>
+            <option value="never">自動では表示しない</option>
           </select>
           <label class="abs-input-label" for="modeSelAbsInput">入力</label>
           <select id="modeSelAbsInput" aria-label="絶対覚えるモードの入力方法">
@@ -3087,12 +3088,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let rows = "";
     SUBJECTS.forEach(function(x){
       const o = ES[x], p = examRate(o);
-      rows += '<div class="exrow"><span>' + x + '</span><span class="sub">' + o.c + '/' + o.a + '回 ・ ' + p + '%</span>' +
+      rows += '<div class="exrow"><span>' + x + '</span><span class="sub">' + o.c + '/' + o.a + '回 ・ 正答率 ' + p + '%</span>' +
         '<span class="track"><i style="width:' + p + '%"></i><u style="left:40%"></u></span></div>';
     });
     return '<div class="exstats">' +
       '<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900">' +
-      '<span>📊 科目別の正答率（累計回答）</span><span style="margin-left:auto;color:' + (tp >= 60 ? "var(--ok)" : "var(--brand)") + '">全体 ' + tp + '%</span></div>' +
+      '<span>📊 科目別の正答率（累計回答）</span><span style="margin-left:auto;color:' + (tp >= 60 ? "var(--ok)" : "var(--brand)") + '">全体の正答率 ' + tp + '%</span></div>' +
       '<span class="track tot"><i style="width:' + tp + '%"></i><u style="left:60%"></u></span>' +
       '<div class="sub" style="font-size:11px">累計回答 全体 ' + tc + '/' + ta + '回正解 ・ 学科の合格ライン目安 60%（分母は問題総数136問ではなく、これまでの回答回数）</div>' + rows +
       '<div class="sub" style="font-size:10.5px;margin-top:7px">バーは進捗ではなく正答率。学科の科目ごとの足切り目安 40%（金色の線）</div>' +
@@ -4080,6 +4081,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const open = body.hidden;
       body.hidden = !open;
       cb.setAttribute("aria-expanded", open ? "true" : "false");
+      if(open) setTimeout(function(){ try{ body.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){} }, 30);
     };
     paint();
   }
@@ -4147,8 +4149,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       (total ? '<span style="margin-left:auto">' + (i+1) + ' / ' + total + '</span>' : '') + '</div>' +
       '<div class="qtext">' + questionHTML(q) + '</div>' +
       ((q.diagram && !(opts && opts.hideDiagram)) ? '<figure class="qfig">' + q.diagram + ((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1] ? '<figcaption>' + escHTML((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1]) + '</figcaption>' : '') + '</figure>' : '') +
-      '<div class="choices">' + ch + '</div>' +
       (q.course === "exam" ? examToolsHTML(q) : '') +
+      '<div class="choices">' + ch + '</div>' +
       '<div class="exp" id="exp" hidden></div>';
   }
   function bindChoices(q, onAnswer){
@@ -4755,8 +4757,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 正解時パスONでは、正解した問題の入力欄を出さず次へ進める。不正解は従来どおり入力する */
     if(correct && absSkipCorrect) return "";
     const ans=absAnswerText(q);
-    /* 単語タップは成形問題だけ。クレーン問題は設定がタップでも単語入力にする */
-    const tapInput=absInputMode==="tap" && (!q || q.course!=="exam");
+    /* 成形・クレーンとも、選んだ入力方法どおりにする */
+    const tapInput=absInputMode==="tap";
     const fullInput=absInputMode==="full";
     const tapParts=tapInput ? absTapParts(ans) : [];
     let tapPos=0;
@@ -7107,6 +7109,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     stopMockTimer();
     eState = {qs:qs, i:0, score:0, answered:false, done:false, mode:mode, subj:subj, day:(mode === "daily" ? todayIdString() : null),
       answers:(mode === "mock" ? qs.map(function(){ return null; }) : null),
+      picks:qs.map(function(){ return null; }),
       startAt:(mode === "mock" ? Date.now() : 0), finishedAt:0, elapsedMs:null, aborted:false, recorded:false};
     renderExam();
   }
@@ -7151,15 +7154,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="card" id="qcard">' +
       '<div class="exprog">' +
       '<div class="exprog-top"><span class="exprog-name">' + badge + '</span>' +
-      '<span class="exprog-score">' + (done ? Math.round(eState.score / done * 100) + '%' : '—') + '</span></div>' +
+      '<span class="exprog-score">' + (done ? '正答率 ' + Math.round(eState.score / done * 100) + '%' : '正答率 —') + '</span></div>' +
       '<div class="bar"><i style="width:' + (n ? Math.round(done / n * 100) : 0) + '%"></i></div>' +
       '<div class="exprog-sub"><span>学科4科目（クレーンの知識・原動機と電気・力学・関係法令）</span>' +
       '<span>' + (eState.i + 1) + ' / ' + n + '問</span></div></div>' +
       questionBlock(q, eState.i, eState.qs.length) + '</div>' +
       '<button class="btn ghost" id="exam-restart">このモードの最初から</button>' +
       quizInterruptHTML("examInterrupt") + chimpNameGameEntryHTML();
-    bindChoices(q, function(correct){
+    bindChoices(q, function(correct, picked){
       eState.answered = true;
+      if(!eState.picks) eState.picks = eState.qs.map(function(){ return null; });
+      eState.picks[eState.i] = picked;
       if(correct) eState.score++;
       if(eState.subj && eState.subj[q.subject]){
         eState.subj[q.subject].a++;
@@ -7243,6 +7248,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     startMockTimer();
     scrollExamTop();
   }
+  function examAnswerListHTML(qs, picks){
+    const rows = qs.map(function(q, i){
+      const k = picks ? picks[i] : null;
+      const mark = k == null ? "⬜ 未回答" : (k === q.a ? "⭕ 正解" : "❌ 不正解");
+      const cls = k == null ? "aa" : (k === q.a ? "cc" : "aa");
+      const your = k != null ? (KEYS[k] || (k + 1)) + ' ' + escHTML(plainNoRuby(q.c[k]).slice(0, 48)) : '未回答';
+      const okA = (KEYS[q.a] || (q.a + 1)) + ' ' + escHTML(plainNoRuby(q.c[q.a]).slice(0, 48));
+      return '<div class="mw"><div class="qq">' + (i + 1) + '. <span class="' + cls + '">' + mark + '</span> ' + escHTML(plainNoRuby(q.q).replace(/\n/g, " ").slice(0, 80)) + '…</div>' +
+        '<div class="aa">あなた：' + your + '</div><div class="bb">正解：' + okA + '</div></div>';
+    }).join("");
+    return '<div class="mock-wrong exam-list"><h4>📋 各問の正誤一覧（' + qs.length + '問）</h4>' + rows + '</div>';
+  }
   function renderMockResult(){
     setQuizPlay(false);
     finishMock();
@@ -7273,7 +7290,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const o = subj[s], p = o.a ? Math.round(o.c / o.a * 100) : 0;
       const ok = o.a > 0 && p >= 40;
       if(!ok) allSub = false;
-      subjRows += '<div class="mock-subj"><span>' + s + '</span><span>' + o.c + '/' + o.a + '問・' + p + '% ' + (ok ? "✅" : "⚠️") + '</span></div>';
+      subjRows += '<div class="mock-subj"><span>' + s + '</span><span>' + o.c + '/' + o.a + '問・正答率 ' + p + '% ' + (ok ? "✅" : "⚠️") + '</span></div>';
     });
     let weakest = null;
     SUBJECTS.forEach(function(s){ const o = subj[s]; if(!o.a) return; const p = o.c / o.a * 100; if(!weakest || p < weakest.p) weakest = {s:s, p:p}; });
@@ -7291,7 +7308,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(eState.aborted){
       verdict = '<p class="res-title">⏹ 途中でやめました（採点）</p><p class="res-sub">未回答は苦手には入れていません。</p>';
     }else if(pass){
-      verdict = '<p class="res-title" style="color:var(--ok);font-size:20px">🎉 合格ライン突破！</p><p class="res-sub">全体 ' + correct + '/' + n + '問（' + Math.round(correct / n * 100) + '%）（学科）・4科目すべて40%以上</p>';
+      verdict = '<p class="res-title" style="color:var(--ok);font-size:20px">🎉 合格ライン突破！</p><p class="res-sub">全体 ' + correct + '/' + n + '問（正答率 ' + Math.round(correct / n * 100) + '%）（学科）・4科目すべて40%以上</p>';
     }else{
       const rest = Math.max(0, need - correct);
       verdict = '<p class="res-title" style="color:var(--ng);font-size:19px">不合格ライン…</p><p class="res-sub">' +
@@ -7322,6 +7339,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="card"><div class="score"><div class="big">' + correct + ' / ' + n + '</div>' + verdict + '</div>' +
       '<p style="text-align:center;font-size:11.5px;font-weight:900;color:var(--muted);margin:6px 0 0">所要 ' + elapsed + '（目安 40分）／ 未回答 ' + unanswered + '問</p>' +
       '<div style="margin-top:12px;font-size:12.5px;font-weight:900">学科の科目別（各40%以上・全体60%以上）</div>' + subjRows +
+      '<p class="mock-note">次は、間違えた問題の復習リストを見てから、もう一回40問か5問モードへ進んでください。</p>' +
+      examAnswerListHTML(eState.qs, ans) +
       wrongHTML +
       '<button class="btn" id="mockAgain" type="button" style="margin-top:14px">📝 もう一回40問やる</button>' +
       '<button class="btn ghost" id="mockToAll" type="button">全136問から5問へ</button></div>';
@@ -7347,7 +7366,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const p = o.a ? Math.round(o.c / o.a * 100) : 0;
       const ok = o.a > 0 && p >= 40;
       if(!ok) allSubOk = false;
-      subjHTML += '<div class="exrow"><span>' + x + '</span><span class="sub">' + o.c + '/' + o.a + '問 ・ ' + p + '% ' + (ok ? "✅" : "⚠️") + '</span>' +
+      subjHTML += '<div class="exrow"><span>' + x + '</span><span class="sub">' + o.c + '/' + o.a + '問 ・ 正答率 ' + p + '% ' + (ok ? "✅" : "⚠️") + '</span>' +
         '<span class="track"><i style="width:' + p + '%"></i><u style="left:40%"></u></span></div>';
     });
     const need = Math.ceil(n * 0.6);
@@ -7364,6 +7383,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     view.innerHTML = examModeBar() +
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' + verdict + '</div>' +
       (isMock ? '<div style="font-size:12px;font-weight:900;margin:4px 0 2px">科目別（各40%以上・全体60%以上）</div>' + subjHTML : '') +
+      '<p class="mock-note" style="text-align:left">正答率 ' + (n ? Math.round(sc / n * 100) : 0) + '%。次は各問の正誤を見て、間違えた問題をもう一周で復習してください。</p>' +
+      examAnswerListHTML(eState.qs, eState.picks) +
       '<button class="btn" id="exam-again">' + (eState.mode === "weak" ? "苦手をもう一周" : (isMock ? "もう一回40問" : "もう一周する")) + '</button>' +
       '<p class="tiny" style="margin-top:10px">※このコースの成績はステージの正解率には入りません</p></div>' +
       chimpNameGameEntryHTML() + examStatsHTML();
@@ -10630,7 +10651,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var skipSel = document.getElementById("modeSelAbsSkipCorrect");
     if(skipSel) skipSel.value = modeSelState.absSkipCorrect ? "1" : "0";
     var absDesc = document.getElementById("modeSelAbsDesc");
-    if(absDesc) absDesc.textContent = modeSelState.absInput==="full" ? "全文入力で、読むだけより残る。" : modeSelState.absInput==="tap" ? "単語タップで並べて、読むだけより残る。" : "穴埋め入力で、読むだけより残る。";
+    if(absDesc) absDesc.textContent = (modeSelState.absInput==="full" ? "全文入力で、読むだけより残る。" : modeSelState.absInput==="tap" ? "単語タップで並べて、読むだけより残る。" : "穴埋め入力で、読むだけより残る。") + (modeSelState.absReveal==="never" ? "「自動では表示しない」では、正解表示と解説は暗記が終わるまで出ません。正解文は「正解文を見る」を押したときだけ出ます（選択肢の文は見えます）。" : "");
     var c = document.getElementById("modeSelCount");
     if(c){ var n = modeSelActive(); c.textContent = n ? n + "つ選択中" : "未選択"; }
   }
