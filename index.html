@@ -4685,6 +4685,24 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     return '<details class="sec" open><summary>🧭 あなたの答えについて</summary><p>' + body + '</p></details>';
   }
+  function safeNgHTML(q, picked){
+    if(!q || picked == null || picked === "" || +picked === q.a) return nl2br(q && q.ng);
+    const choice = q.c && q.c[+picked];
+    if(choice == null) return nl2br(q.ng);
+    const ct = plainNoRuby(choice).replace(/[\s、。・「」『』（）()]/g, "");
+    const grams = {};
+    for(let i = 0; i + 1 < ct.length; i++) grams[ct.slice(i, i + 2)] = 1;
+    const need = Math.max(12, Math.ceil(ct.length * 0.45));
+    const kept = plainNoRuby(q.ng || "").split("。").map(function(x){ return x.trim(); }).filter(function(sent){
+      if(sent.length < 12) return false;
+      const st = sent.replace(/[\s、。・「」『』（）()]/g, "");
+      let score = 0;
+      Object.keys(grams).forEach(function(g){ if(st.indexOf(g) >= 0) score++; });
+      return score >= need;
+    });
+    if(kept.length) return escHTML(kept.join("。") + "。");
+    return escHTML("選んだ「" + plainNoRuby(choice) + "」は、正解「" + plainNoRuby(q.c[q.a] || "") + "」とは違う。");
+  }
   function paintAnswer(q, correct){
     if(correct) sfxHit(); else sfxWrong();
     const card = document.getElementById("qcard");
@@ -4710,7 +4728,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       (sp.safe ? '<details class="sec safe"><summary>' + safeLabel + '</summary><p>' + nl2br(sp.safe) + '</p></details>' : '') +
       '<div class="sec"><h4>📘 仕組み</h4><p>' + nl2br(sp.rest) + '</p></div>' +
       '<details class="sec field"><summary>' + fieldLabel + '</summary><p>' + nl2br(q.field) + '</p></details>' +
-      '<details class="sec ng2"><summary>' + ngLabel + '</summary><p>' + nl2br(q.ng) + '</p></details>' +
+      '<details class="sec ng2"><summary>' + ngLabel + '</summary><p>' + safeNgHTML(q, card.dataset.picked) + '</p></details>' +
       wrongChoiceReasonsHTML(q, card.dataset.picked) +
       (hasAdjustNumbers(q) ? '<p class="num-note">' + numNote + '</p>' : '') +
       examSourceHTML(q) +
@@ -5494,7 +5512,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function hitFx(label){
     const battle = document.querySelector(".battle");
-    if(battle){ battle.classList.remove("hit"); void battle.offsetWidth; battle.classList.add("hit"); setTimeout(function(){ battle.classList.remove("hit"); }, 520); }
+    const down = !!(typeof sState !== "undefined" && sState && sState.dmg >= sState.maxHp);
+    if(battle && !down){ battle.classList.remove("hit"); void battle.offsetWidth; battle.classList.add("hit"); setTimeout(function(){ battle.classList.remove("hit"); }, 520); }
     const fd = document.getElementById("floatDmg");
     if(fd){ fd.textContent = label; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
     sfxHit();
@@ -6179,35 +6198,38 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         sState.combo = (sState.combo || 0) + 1;
         if(sState.combo > (sState.maxCombo || 0)) sState.maxCombo = sState.combo;
         if(battleOn){
+          const alreadyDown = sState.dmg >= sState.maxHp;
           const comboBonus = Math.max(0, (sState.combo - 1) * 5);
           const per = Math.round((20 + gachaBonus() + boost + comboBonus) * (sState.multi || 1) * (sState.bossWeak ? 1.5 : 1));
           sState.boost = 0;
           sState.multi = 1;
-          sState.dmg = Math.min(sState.maxHp, sState.dmg + per);
+          if(!alreadyDown) sState.dmg = Math.min(sState.maxHp, sState.dmg + per);
           const hp2 = Math.max(0, sState.maxHp - sState.dmg);
-          const fill = document.getElementById("hpFill"), txt = document.getElementById("hpText"), dmg = document.getElementById("dmgMsg");
-          if(fill) fill.style.width = Math.round(hp2 / sState.maxHp * 100) + "%";
-          if(txt) txt.textContent = "HP " + hp2 + "/" + sState.maxHp;
-          if(dmg){
-            dmg.textContent = hp2 <= 0 ? "💥 撃破！" : ("⚔️ " + per + "ダメージ！" + (comboBonus ? "（🔥コンボ+" + comboBonus + "）" : ""));
-            dmg.classList.remove("show"); void dmg.offsetWidth; dmg.classList.add("show");
+          if(!alreadyDown){
+            const fill = document.getElementById("hpFill"), txt = document.getElementById("hpText"), dmg = document.getElementById("dmgMsg");
+            if(fill) fill.style.width = Math.round(hp2 / sState.maxHp * 100) + "%";
+            if(txt) txt.textContent = "HP " + hp2 + "/" + sState.maxHp;
+            if(dmg){
+              dmg.textContent = hp2 <= 0 ? "💥 撃破！" : ("⚔️ " + per + "ダメージ！" + (comboBonus ? "（🔥コンボ+" + comboBonus + "）" : ""));
+              dmg.classList.remove("show"); void dmg.offsetWidth; dmg.classList.add("show");
+            }
+            const battle = document.querySelector(".battle");
+            if(battle){
+              battle.classList.remove("hit", "bigHit"); void battle.offsetWidth;
+              battle.classList.add("hit", "bigHit");
+              setTimeout(function(){ battle.classList.remove("hit", "bigHit"); }, 640);
+            }
+            const fd = document.getElementById("floatDmg");
+            if(fd){ fd.textContent = "⚔️ -" + per; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
+            const okLine = foeKoSayLine(foe);
+            const hitLine = foeHitLine(foe, sState.maxHp ? hp2 / sState.maxHp : 1, sState.combo);
+            lastFoeLine = hp2 <= 0 ? okLine : hitLine;
+            enemySay(hp2 <= 0 ? (chimpOn ? "🍌 ぐわっ！" : okLine) : hitLine);
           }
-          const battle = document.querySelector(".battle");
-          if(battle){
-            battle.classList.remove("hit", "bigHit"); void battle.offsetWidth;
-            battle.classList.add("hit", "bigHit");
-            setTimeout(function(){ battle.classList.remove("hit", "bigHit"); }, 640);
-          }
-          const fd = document.getElementById("floatDmg");
-          if(fd){ fd.textContent = "⚔️ -" + per; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
-          const okLine = foeKoSayLine(foe);
-          const hitLine = foeHitLine(foe, sState.maxHp ? hp2 / sState.maxHp : 1, sState.combo);
-          lastFoeLine = hp2 <= 0 ? okLine : hitLine;
-          enemySay(hp2 <= 0 ? (chimpOn ? "🍌 ぐわっ！" : okLine) : hitLine);
           /* v38: 最終問でも解説を読めるよう、自動で結果画面へ移らない（「結果を見る」を押してから） */
-          if(hp2 <= 0 && !sState.ko){ sState.ko = true; sState.koJustNow = true; }
+          if(!alreadyDown && hp2 <= 0 && !sState.ko){ sState.ko = true; sState.koJustNow = true; }
           v17UpdBattleUI();
-          v17BossHalfCheck(hp2);
+          if(!alreadyDown) v17BossHalfCheck(hp2);
           if(sState.combo === 3){
             sState.comboCard = q;
             toast("🔥 3コンボ！現場のコツカード解放");
@@ -6223,14 +6245,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             sState.comboTitle = true;
             toast("🏆 特別な称号「🔥 5連続の達人」を獲得！");
           }
-          if(sState.combo >= 2 && hp2 > 0){
+          if(!alreadyDown && sState.combo >= 2 && hp2 > 0){
             const comboNow = sState.combo, qIndexNow = sState.i;
             setTimeout(function(){
               if(!sState || !sState.active || sState.ko || sState.defeated || sState.i !== qIndexNow) return;
               enemySay(foeComboLine(foe, comboNow), 4200);
             }, 1900);
           }
-          if(hp2 > 0) maybeFoeBegDrop(foe, sState.i, sState.combo);
+          if(!alreadyDown && hp2 > 0) maybeFoeBegDrop(foe, sState.i, sState.combo);
         }
       }else if(battleOn){
         sState.combo = 0;
@@ -6303,7 +6325,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         (sp.safe ? '<div class="rv-sub rv-safe"><div class="rv-label">⚠️ 安全手順</div><div class="rv-text">' + nl2br(sp.safe) + '</div></div>' : '') +
         '<div class="rv-sub"><div class="rv-label">📘 仕組み</div><div class="rv-text">' + nl2br(sp.rest || q.why) + '</div></div>' +
         '<div class="rv-sub"><div class="rv-label">🔧 現場での条件・設定調整</div><div class="rv-text">' + nl2br(q.field) + '</div></div>' +
-        '<div class="rv-sub"><div class="rv-label">🚫 NG例</div><div class="rv-text">' + nl2br(q.ng) + '</div></div>' +
+        '<div class="rv-sub"><div class="rv-label">🚫 NG例</div><div class="rv-text">' + safeNgHTML(q, picked) + '</div></div>' +
         wrongChoiceReasonsHTML(q, picked) +
         '</div></details>' +
         '</div></details>';
@@ -7622,6 +7644,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function chimpSpecificAnalogy(q){
     var text = chimpPlain(q.q) + " " + chimpPlain(q.c && q.c[q.a]);
     function hit(t,m){ return {t:t,m:m || "問題の確認ポイントを見る"}; }
+    if(/長期間使わない|保管前|保管で、正しい/.test(text)) return hit("<ruby>長期間<rt>ちょうきかん</rt></ruby>しまっておく<ruby>金型<rt>かながた</rt></ruby>は、<ruby>冬物<rt>ふゆもの</rt></ruby>をしまう<ruby>前<rt>まえ</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じ。<ruby>水<rt>みず</rt></ruby>を<ruby>抜<rt>ぬ</rt></ruby>いてサビ<ruby>止<rt>ど</rt></ruby>めをし、<ruby>勝手<rt>かって</rt></ruby>に<ruby>開<rt>あ</rt></ruby>かないようロックプレートで<ruby>止<rt>と</rt></ruby>めて<ruby>保管<rt>ほかん</rt></ruby>する。", "<ruby>保管前<rt>ほかんまえ</rt></ruby>は<ruby>水抜<rt>みずぬ</rt></ruby>き・<ruby>防錆<rt>ぼうせい</rt></ruby>・ロックプレート");
+    if(/長期保管していた/.test(text) && /生産前/.test(text)) return hit("<ruby>保管中<rt>ほかんちゅう</rt></ruby>のサビ<ruby>止<rt>ど</rt></ruby>めは、<ruby>使う前<rt>つかうまえ</rt></ruby>に<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>る。<ruby>油分<rt>ゆぶん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ると<ruby>製品<rt>せいひん</rt></ruby>のシミやヤケになるので、<ruby>捨<rt>す</rt></ruby>てショットで<ruby>確認<rt>かくにん</rt></ruby>する。", "<ruby>生産前<rt>せいさんまえ</rt></ruby>は<ruby>防錆剤<rt>ぼうせいざい</rt></ruby>を<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>る");
     if(/金型.*(取付|取り付け|付けた後|載せた後)|取付後|取り付け後/.test(text)) return hit("<ruby>金型<rt>かながた</rt></ruby>を<ruby>付け<rt>つ</rt></ruby>た<ruby>後<rt>あと</rt></ruby>は、<ruby>家具<rt>かぐ</rt></ruby>を<ruby>置<rt>お</rt></ruby>いた<ruby>後<rt>あと</rt></ruby>にガタつきを<ruby>見<rt>み</rt></ruby>るのと<ruby>同<rt>おな</rt></ruby>じ。<ruby>固定<rt>こてい</rt></ruby>・<ruby>接続<rt>せつぞく</rt></ruby>・<ruby>動<rt>うご</rt></ruby>きを<ruby>確認<rt>かくにん</rt></ruby>してから<ruby>始<rt>はじ</rt></ruby>める。", "<ruby>固定<rt>こてい</rt></ruby>・<ruby>接続<rt>せつぞく</rt></ruby>・<ruby>動<rt>うご</rt></ruby>きを<ruby>確認<rt>かくにん</rt></ruby>");
     if(text.indexOf("免許証") >= 0) return hit("<ruby>免許証<rt>めんきょしょう</rt></ruby>は<ruby>免許<rt>めんきょ</rt></ruby>を<ruby>受<rt>う</rt></ruby>けたことを<ruby>証明<rt>しょうめい</rt></ruby>する<ruby>証書<rt>しょうしょ</rt></ruby>。<ruby>人<rt>ひと</rt></ruby>に<ruby>貸<rt>か</rt></ruby>したり<ruby>譲<rt>ゆず</rt></ruby>ったりしない。<ruby>作業<rt>さぎょう</rt></ruby><ruby>中<rt>なか</rt></ruby>は<ruby>携帯<rt>けいたい</rt></ruby>する。","<ruby>免許証<rt>めんきょしょう</rt></ruby>は<ruby>貸<rt>か</rt></ruby>さない・<ruby>譲<rt>ゆず</rt></ruby>らない");
     if(/資格|免許|技能講習|特別教育|跨線テルハ|就業制限/.test(text)) return hit("<ruby>つり上げ荷重<rt>つりあげかじゅう</rt></ruby>5t<ruby>以上<rt>いじょう</rt></ruby>は<ruby>免許<rt>めんきょ</rt></ruby>が<ruby>基本<rt>きほん</rt></ruby>。<ruby>床上操作式<rt>ゆかうえそうさしき</rt></ruby>5t<ruby>以上<rt>いじょう</rt></ruby>は<ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby>、5t<ruby>未満<rt>みまん</rt></ruby>と5t<ruby>以上<rt>いじょう</rt></ruby>の<ruby>跨線<rt>こせん</rt></ruby>テルハは<ruby>特別教育<rt>とくべつきょういく</rt></ruby>。<ruby>玉掛け<rt>たまがけ</rt></ruby>は1t<ruby>以上<rt>いじょう</rt></ruby>が<ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby>、1t<ruby>未満<rt>みまん</rt></ruby>が<ruby>特別教育<rt>とくべつきょういく</rt></ruby>。","5t<ruby>以上<rt>いじょう</rt></ruby>は<ruby>免許<rt>めんきょ</rt></ruby>、<ruby>床上操作式<rt>ゆかうえそうさしき</rt></ruby>5t<ruby>以上<rt>いじょう</rt></ruby>は<ruby>技能講習<rt>ぎのうこうしゅう</rt></ruby>、5t<ruby>未満<rt>みまん</rt></ruby>と<ruby>跨線<rt>こせん</rt></ruby>テルハ5t<ruby>以上<rt>いじょう</rt></ruby>は<ruby>特別教育<rt>とくべつきょういく</rt></ruby>");
@@ -10166,7 +10190,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(cb){
       const n = (sState && sState.combo) || 0;
       const isLast = sState && sState.qs && sState.i >= sState.qs.length - 1 && sState.currentAnswered;
-      cb.textContent = n >= 1 ? (isLast ? ("🔥 " + n + "コンボ！報酬 +" + (n * 5) + " XP") : ("🔥 " + n + "コンボ！次の攻撃力+" + (n * 5))) : "";
+      const down = !!(sState && sState.dmg >= sState.maxHp);
+      cb.textContent = n >= 1 ? (isLast ? ("🔥 " + n + "コンボ！報酬 +" + (n * 5) + " XP") : (down ? ("🔥 " + n + "コンボ！") : ("🔥 " + n + "コンボ！次の攻撃力+" + (n * 5)))) : "";
       cb.classList.toggle("on", n >= 1);
     }
     v17FoeMood((sState && sState.combo) || 0);
@@ -10199,8 +10224,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!t) return "";
     const first = t.split("。")[0].trim();
     if(!first) return "";
-    /* 括弧内が文の途中から始まらないよう、完結した文だけを出す */
-    if(first.length <= 52) return first + "。";
+    /* 選んだ答えに書かれていない行動を理由にしないよう、NG文はそのまま出さない */
     return "原因を確認せずに決めつけるのはNG。";
   }
   function v17EnemySayWhisper(text, hint){
@@ -10321,6 +10345,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const v17ApplyItemFxOrig = applyItemFx;
   applyItemFx = function(def, q){
     if(!def) return;
+    if(sState && sState.dmg >= sState.maxHp && (def.dmg || def.id === "k01" || (def.special && !(V17_EV[def.special || def.id] || {}).heal))){
+      toast("敵はもう倒れてるよ（攻撃アイテムは使えないよ）"); return;
+    }
     if(def.special){ v17StartSpecialEvent(def); return; }
     if(def.bossOnly){ v17BossItemFx(def, q); return; }
     const pct = v17ComboBonusPct();
