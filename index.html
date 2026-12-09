@@ -1288,6 +1288,14 @@ html.dark .chimp-toggle.on{background:#f0b45a;border-color:#f7d99b;color:#2a1d05
 .chimpbox .cb-calc{background:rgba(255,255,255,.55);border:1px dashed #d9a63c;border-radius:10px;padding:6px 8px;margin:8px 0}
 .chimpbox .cb-ans{border-top:1px dashed #d9a63c;padding-top:7px;margin-top:8px}
 .chimpbox .cb-memo{display:inline-block;margin-top:4px;font-size:12px;font-weight:900;color:#7a4a00}
+.cb-dunno{margin-top:9px;border:1.5px solid #b8860b;background:#fff8d6;color:#5a4200;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit}
+.cb-dunno:disabled{opacity:.55;cursor:default}
+.cb-step{margin:7px 0 0;padding:7px 9px;border:1px dashed #d9a63c;border-radius:10px;background:rgba(255,255,255,.55);font-size:13px;font-weight:800;line-height:1.75}
+html.dark .cb-dunno{background:#2a2410;color:#f6cf8b}html.dark .cb-step{background:rgba(0,0,0,.22)}
+.mech-note{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--muted);font-size:11.5px;font-weight:800;line-height:1.65}
+.chimp-reco{margin:10px 0;padding:10px 12px;border:2px solid #f2c14e;border-radius:14px;background:#fffbdf;color:#3f3200;font-size:13px;font-weight:800;line-height:1.7}
+html.dark .chimp-reco{background:#2a2410;color:#f7e6bd}
+.chimp-reco button{margin:7px 6px 0 0;border:1.5px solid #b8860b;background:#f7c948;color:#3a2600;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit}
 html.dark .chimpbox{background:linear-gradient(180deg,#2a2410,#231d0c);border-color:#a67f2c;color:#f7e6bd}
 html.dark .chimpbox .cb-head,html.dark .chimpbox .cb-line b,html.dark .chimpbox .cb-memo{color:#f6cf8b}
 html.dark .chimpbox .cb-line{color:#f3e6c6}
@@ -3079,7 +3087,8 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
       const dis = (m === "weak" && weakCount() === 0) ? " disabled aria-disabled=\"true\"" : "";
       return '<button type="button" class="em' + (examMode === m ? " on" : "") + '" data-em="' + m + '"' + dis + '>' + label + '</button>';
     }
-    return '<div class="exmodes">' + b("all", "全136問から5問") + b("daily", "📅 今日の5問") + b("weak", "🔁 苦手だけ (" + weakCount() + "問)") + b("mock", "📝 本番模擬40問") + '</div>';
+    return '<div class="exmodes">' + b("all", "全136問から5問") + b("daily", "📅 今日の5問") + b("weak", "🔁 苦手だけ (" + weakCount() + "問)") + b("mock", "📝 本番模擬40問") + '</div>' +
+      '<p class="mech-note">⚠️ 力学は本物の試験と内容が違います。数字が変わるので、答えの暗記では突破できません。計算の順番を覚えてください。</p>';
   }
   /* v38: クレーン学科試験で使う主な公式（ひで指定の表記そのまま） */
   const FORMULAS = [
@@ -5588,6 +5597,29 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="exp-end-pad" style="height:6px"></div>';
     exp.hidden = false;
     bindAbsBox();
+    exp.querySelectorAll(".cb-dunno").forEach(function(btn){
+      btn.onclick = function(){
+        var wrap = btn.parentElement;
+        var hidden = wrap.querySelector(".cb-step[hidden]");
+        if(hidden) hidden.hidden = false;
+        if(!wrap.querySelector(".cb-step[hidden]")){ btn.textContent = "ここまで"; btn.disabled = true; }
+        else btn.textContent = "まだ分からない";
+      };
+    });
+    /* 力学を累計3問間違えたら、チンパンジーOFFのときだけ1回おすすめ */
+    try{
+      var mech = ES["クレーンに関する力学"];
+      if(!correct && q.subject === "クレーンに関する力学" && !chimpOn && mech && (mech.a - mech.c) >= 3 && localStorage.getItem("mq_chimp_mech_tip") !== "1"){
+        localStorage.setItem("mq_chimp_mech_tip", "1");
+        var reco = document.createElement("div");
+        reco.className = "chimp-reco";
+        reco.innerHTML = "🐒 力学が続けて難しいときは、チンパンジーモードがおすすめです。計算を段階的に、やさしい言葉で説明します。" +
+          '<br><button type="button" class="chimp-reco-on">チンパンジーモードをONにする</button><button type="button" class="chimp-reco-close">閉じる</button>';
+        exp.appendChild(reco);
+        reco.querySelector(".chimp-reco-close").onclick = function(){ reco.remove(); };
+        reco.querySelector(".chimp-reco-on").onclick = function(){ reco.remove(); if(!chimpOn) toggleChimp(); };
+      }
+    }catch(e){}
     /* v32: 「次の問題へ」は画面下部に固定。解説が長くてもスクロールせずに押せる */
     showNextBar(nextLabel());
     if(absOn){ const nb=document.getElementById("nextBtn"); if(nb){ nb.disabled=absPending; nb.setAttribute("aria-disabled",absPending?"true":"false"); } }
@@ -8648,6 +8680,30 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     return null;
   }
+
+  function chimpCalcSteps(q){
+    var text = chimpPlain(q.q) + " " + chimpPlain(q.why);
+    var rows = [
+      [/張力|吊り角度|つり角度/, "1 重さを出す → 2 ロープの本数で割る → 3 角度の倍率をかける（60°は1.15倍、90°は1.41倍、120°は2倍）", "斜めに引っ張るので少し増える"],
+      [/モーメント|はり|支点|重心/, "1 重さを出す → 2 支点からの距離をかける → 3 反対側と比べる", "重い物を遠くで持つと腕がきつい"],
+      [/滑車/, "1 重さを出す → 2 動滑車の数で力を見る → 3 引く長さはその分長くなる", "楽に持てる代わりにロープを長く引く"],
+      [/摩擦/, "1 重さを出す → 2 摩擦係数をかける", "床が滑りにくいほど引く力がいる"],
+      [/応力|断面積|丸棒/, "1 かかる力を出す → 2 断面積で割る", "細い棒ほど同じ重さでもきつい"],
+      [/仕事率|動力|巻き上げるのに/, "1 重さ×高さで仕事を出す → 2 時間で割る", "重い物を速く上げるほど力がいる"],
+      [/安全率|切断荷重/, "1 切れる力を出す → 2 かかる力で割る", "切れる力よりずっと小さい力で使う"],
+      [/合力/, "1 横の力と縦の力を分ける → 2 直角なら三平方で合わせる", "斜めの力は、横と縦に分けて考える"],
+      [/遠心力|旋回/, "1 重さを見る → 2 速さと半径を見る（速いほど・遠いほど大きい）", "回すのが速いほど、外へ引っ張られる"],
+      [/速度|距離|走行|横行/, "1 距離を出す → 2 時間で割る", "遠くまで速く行くほど、速度は大きい"],
+      [/重力/, "1 質量を出す → 2 9.8をかける（kgならN、tならkN）", "重い物ほど、下へ引っ張る力が大きい"]
+    ];
+    for(var i=0;i<rows.length;i++){
+      if(rows[i][0].test(text)) return [rows[i][1], "計算結果が選択肢にない場合は、いちばん近いものを選ぶ。単位も合わせる。", rows[i][2]];
+    }
+    return ["1 問題の数字を出す → 2 公式の順番に数字を入れる → 3 単位を合わせる", "計算結果が選択肢にない場合は、いちばん近いものを選ぶ。単位も合わせる。", "数字が変わっても、入れる順番は同じ"];
+  }
+  function chimpIsMechCalc(q){
+    return q && q.course === "exam" && q.subject === "クレーンに関する力学" && /[0-9０-９]/.test(chimpPlain(q.q));
+  }
   function chimpBoxHTML(q){
     if(!q) return "";
     var cat = CHIMP_CAT[(q.course === "exam" || q.item === 21) ? "exam" : (q.category || "basic")] || CHIMP_CAT.basic;
@@ -8672,6 +8728,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     if(chimpIsCalc(q)){
       h += '<p class="cb-line cb-calc"><ruby>計算<rt>けいさん</rt></ruby>は<ruby>単位<rt>たんい</rt></ruby>をそろえ、<ruby>角度<rt>かくど</rt></ruby>θが<ruby>頂角<rt>ちょうかく</rt></ruby>か<ruby>片側<rt>かたがわ</rt></ruby>θ/2か、<ruby>係数<rt>けいすう</rt></ruby>を<ruby>掛<rt>か</rt></ruby>ける<ruby>向<rt>む</rt></ruby>きを<ruby>確認<rt>かくにん</rt></ruby>する。<ruby>選択<rt>せんたく</rt></ruby><ruby>肢<rt>し</rt></ruby>が<ruby>近<rt>ちか</rt></ruby>くても<ruby>概算<rt>がいさん</rt></ruby>だけで<ruby>決<rt>き</rt></ruby>めない。</p>';
+    }
+    if(chimpIsMechCalc(q)){
+      var steps = chimpCalcSteps(q);
+      h += '<div class="cb-dunno-wrap"><button type="button" class="cb-dunno">分からない</button>' +
+        steps.map(function(st){ return '<p class="cb-step" hidden>' + st + '</p>'; }).join('') + '</div>';
     }
     h += '<p class="cb-line cb-ans"><b>だから答えは</b>「' + ansHtml + '」';
     if(hits.length){
