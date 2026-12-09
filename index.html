@@ -1391,10 +1391,6 @@ body.simple-mode .nextbar{padding:10px 12px}
 body.simple-mode .nextbar .btn{font-size:18px;font-weight:900;padding:16px 20px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 body.simple-mode .toast{animation:none}
 body.simple-mode .battle,body.simple-mode #itembar,body.simple-mode .playerhp{display:none!important}
-/* v42a: ガチャ★3/★4のバナナ演出（上品に少しだけ） */
-.banana-rain{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
-.banana-rain span{position:absolute;top:-32px;font-size:26px;opacity:.9;animation:bananaFall 1.5s ease-in forwards}
-@keyframes bananaFall{0%{transform:translateY(-20px) rotate(-15deg);opacity:0}20%{opacity:.95}100%{transform:translateY(105vh) rotate(25deg);opacity:.2}}
 /* ===== v39: 🎰 ガチャ強化（音・振動・スキップ・天井・カプセル予告） ===== */
 .gacha-snd{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
 .gacha-snd button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900}
@@ -2309,6 +2305,12 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-fx.vphase .kira-rays,.kira-fx.vphase .kira-spark,.kira-fx.vphase .kira-flash{display:none}
 .kira-fx.vphase .kira-darken{animation:none;opacity:0}
 .kira-fx.vphase .kira-darken.pulse{animation:kiraDarkPulse .45s ease both}
+/* 動画終了→ポンッの間：中身が空の白カードと、動画中に溜まったキラ粒・光線を
+   一斉に出さない。暗転の下で隠したまま、アイテムと同時にだけ出す */
+.kira-fx.prepop{background:#000}
+.kira-fx.prepop .kira-card{opacity:0;visibility:hidden;pointer-events:none}
+.kira-fx.prepop .kira-rays,.kira-fx.prepop .kira-spark,.kira-fx.prepop .kira-flash{display:none}
+.kira-fx.popped .kira-video{display:none}
 </style>
 </head>
 <body>
@@ -7749,7 +7751,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-vid2").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-vid3").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8017,7 +8019,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-vid2").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-vid3").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9252,7 +9254,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       sp.style.top = (2 + Math.random() * 92) + "%";
       sp.style.fontSize = (16 + Math.random() * (14 + rr * 10)) + "px";
       sp.style.color = sparkColors[Math.floor(Math.random() * (rr >= 3 ? sparkColors.length : 3))];
-      sp.style.animationDelay = (Math.random() * 0.6) + "s";
+      sp.style.animationDelay = (hasVideo ? (-Math.random() * 0.9) : (Math.random() * 0.6)) + "s"; /* 動画中は非表示のため、表示開始時に一斉に光らないよう位相をずらす */
       el.appendChild(sp);
     }
     const flash = document.createElement("div"); flash.className = "kira-flash"; el.appendChild(flash);
@@ -9302,6 +9304,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         kiraRevealed = true;
         gachaVideoPlaying = false;
         el.classList.remove("vphase");
+        el.classList.remove("prepop");
         if(kiraVideo && kiraVideo.parentNode) kiraVideo.remove();
         kiraVideo = null;
         card.classList.remove("qphase");
@@ -9336,6 +9339,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           darken.classList.remove("pulse"); void darken.offsetWidth; darken.classList.add("pulse");
         }, Math.max(0, stepAt(si) - 200)));
         kiraStepTimers.push(setTimeout(function(){
+          if(hasVideo && kiraRevealed) return; /* 動画終了後の遅い昇格で popped 等を消して崩さない */
           const vcls = (hasVideo && !kiraRevealed) ? " vphase" : "";
           if(fake){
             el.className = "kira-fx r" + Math.min(4, 1 + si) + vcls;
@@ -9347,7 +9351,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           banner.textContent = hideFxText ? "" : (si >= steps ? "！！？" : (si === steps - 1 ? "！！" : "！"));
           banner.className = "kira-banner exclaim" + ((curR >= 4 || (fake && si >= steps)) ? " rainbow" : "");
           void banner.offsetWidth; banner.classList.add("pop");
-          for(let bi = 0; bi < 50; bi++){ /* 昇格の瞬間に粒を増やしすぎるとスマホでカクついて崩れて見える */
+          for(let bi = 0; bi < (hasVideo ? 0 : 50); bi++){ /* 動画中は非表示の粒が終了時に一斉に出て崩れるため増やさない */
             const bs = document.createElement("span"); bs.className = "kira-spark"; bs.textContent = Math.random() < 0.3 ? "✧" : "✦";
             bs.style.left = (1 + Math.random() * 98) + "%";
             bs.style.top = (1 + Math.random() * 94) + "%";
@@ -9376,6 +9380,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         kiraRevealed = true;
         gachaVideoPlaying = false;
         el.classList.remove("vphase");
+        el.classList.add("prepop"); /* 空の白カードを出さず、暗転の下でポンッまで隠す */
+        darken.style.animationDuration = "700ms";
+        darken.classList.remove("pulse"); void darken.offsetWidth; darken.classList.add("pulse");
         if(kiraVideo){ try{ kiraVideo.pause(); }catch(e){} }
         card.classList.remove("qphase");
         qEl.classList.add("qout");
@@ -9383,6 +9390,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(hasVideo){
           kiraStepTimers.push(setTimeout(function(){
             if(fake){ el.className = "kira-fx r1"; banner.textContent = ""; }
+            else el.className = "kira-fx r" + rr; /* 遅い昇格を止めても最終レア度の見た目で出す */
+            el.classList.remove("prepop");
+            if(kiraVideo && kiraVideo.parentNode) kiraVideo.remove(); /* 止まった最終フレームをカードの後ろに残さない */
             el.classList.add("popped");
           }, 380));
         }
@@ -9454,19 +9464,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function pickCardOfR(r){
     const pool = CARDS.filter(function(x){ return !x.use && x.r === r && (!x.chimp || chimpOn); });
     return pool[Math.floor(Math.random() * pool.length)];
-  }
-  function bananaRain(){
-    try{
-      if(document.body.classList.contains("simple-mode")) return;
-      var box = document.createElement("div"); box.className = "banana-rain";
-      for(var i=0;i<6;i++){
-        var s = document.createElement("span"); s.textContent = "🍌";
-        s.style.left = (8 + i * 15) + "%"; s.style.animationDelay = (i * 90) + "ms";
-        box.appendChild(s);
-      }
-      document.body.appendChild(box);
-      setTimeout(function(){ if(box.parentNode) box.parentNode.removeChild(box); }, 1700);
-    }catch(e){}
   }
   /* v39: 抽選だけ（保存はしない）。s4はその時点の天井カウント */
   function pickOne(s4){
@@ -9581,7 +9578,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     res.onclick = function(){ openCardDetail(c.id); };
     sfxGachaOpen(r);
     if(r >= 4) vibe([0, 60, 40, 60, 40, 170]);
-    if(r >= 3) bananaRain();
     else if(r >= 3) vibe([30, 45, 30]);
     let lvTxt = "";
     if(!c.use && (got.lvAfter || cardLv(c.id)) > 1) lvTxt = "　Lv." + (got.lvAfter || cardLv(c.id)) + "（攻+" + cardBonus(c) + "）";
