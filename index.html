@@ -2016,6 +2016,22 @@ body.fs-l .koMain{font-size:21px}
 body.fs-l .koCard .koFoeLine{font-size:15px}
 .abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-full-blank{display:inline-block;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);font-weight:900;transition:outline-color .15s,box-shadow .15s}.abs-full-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-full-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.warn{background:#fee2e2;color:#991b1b;border-bottom-color:#dc2626}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:flex;gap:8px;align-items:stretch}.abs-cloze-row .abs-cloze-input{flex:1;min-width:0}.abs-mic{flex:0 0 52px;width:52px;min-height:52px;display:flex;align-items:center;justify-content:center;border:2px solid var(--abs-tone-line,var(--line));border-radius:12px;background:var(--card);color:var(--muted);line-height:1;cursor:pointer}.abs-mic svg{width:22px;height:22px;display:block}.abs-mic.listening{border-color:#dc2626;background:#fee2e2;color:#dc2626;animation:absMicPulse 1s ease-in-out infinite}.abs-mic:disabled{opacity:.35;cursor:default}@keyframes absMicPulse{50%{transform:scale(1.06)}}body.abs-typing .abs-mic{min-height:48px}textarea.abs-cloze-input{resize:vertical;min-height:96px;line-height:1.55;font-family:inherit}body.abs-typing textarea.abs-cloze-input{min-height:88px}
 .abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
+.abs-tap-selected{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:56px;margin-top:8px;padding:9px;border:2px dashed var(--line);border-radius:12px;background:var(--secbg)}
+.abs-tap-selected.warn{border-color:#dc2626;background:#fee2e2}
+.abs-tap-selected.ok{border-style:solid;border-color:#16a34a;background:#dcfce7}
+html.dark .abs-tap-selected.warn{background:#451a1a}
+html.dark .abs-tap-selected.ok{background:#123524}
+.abs-tap-empty{color:var(--muted);font-size:13px;font-weight:800}
+.abs-tap-chip,.abs-tap-word{min-height:48px;padding:9px 13px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:900;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+.abs-tap-chip{border:2px solid #16a34a;background:#dcfce7;color:#14532d}
+html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
+.abs-tap-words{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.abs-tap-word{border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.abs-tap-word:active,.abs-tap-chip:active{transform:translateY(1px)}
+.abs-tap-word:disabled{opacity:.28;cursor:default;box-shadow:none}
+.abs-tap-tools{display:flex;gap:8px;margin-top:10px}
+.abs-tap-tools button{flex:1;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
+.abs-tap-tools button:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -2105,8 +2121,9 @@ body.fs-l .koCard .koFoeLine{font-size:15px}
           </select>
           <label class="abs-input-label" for="modeSelAbsInput">入力</label>
           <select id="modeSelAbsInput" aria-label="絶対覚えるモードの入力方法">
-            <option value="word" selected>単語</option>
-            <option value="full">全文</option>
+            <option value="word" selected>単語入力</option>
+            <option value="full">全文入力</option>
+            <option value="tap">単語タップ</option>
           </select>
         </div>
       </div>
@@ -2546,7 +2563,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   const ABS_REVEAL_MODES=["always","1","2","3","5","never"];
   let absRevealMode="3";
   try { const rv=localStorage.getItem("mq_abs_reveal_mode"); if(ABS_REVEAL_MODES.indexOf(rv)>=0) absRevealMode=rv; } catch(e){}
-  const ABS_INPUT_MODES=["word","full"];
+  const ABS_INPUT_MODES=["word","full","tap"];
   let absInputMode="word";
   try { const iv=localStorage.getItem("mq_abs_input_mode"); if(ABS_INPUT_MODES.indexOf(iv)>=0) absInputMode=iv; } catch(e){}
   function setAbsInputMode(v){
@@ -4608,11 +4625,75 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!sel.length && text) sel.push({start:0,end:text.length,text:text});
     return sel.sort(function(a,b){ return a.start-b.start; });
   }
+  /* 単語タップ用：正解文を自然な単語・文節単位に分ける。
+     助詞・活用語尾は前の語に付け、複合語は丸ごと残し、長文でもボタンが増えすぎないよう上限を設ける。
+     結合すると必ず元の正解文に戻るため、同じ単語が複数あっても文字の並びで判定できる。 */
+  function absTapParts(ans){
+    const text=String(ans||"");
+    if(!text) return [];
+    let parts;
+    try{
+      if(typeof Intl!=="undefined" && Intl.Segmenter){
+        parts=Array.from(new Intl.Segmenter("ja",{granularity:"word"}).segment(text),function(x){ return x.segment; });
+      }
+    }catch(e){}
+    if(!parts || !parts.length) parts=text.match(/[A-Za-z0-9]+|[ァ-ヶー]+|[一-龯々]+|[ぁ-ん]+|./g)||[text];
+    const out=[];
+    const attachPrev=/^([、。・：；！？）」』\s→]+|は|が|を|に|で|と|や|も|へ|の|から|まで|より|して|した|する|し|て|た|る|ない|です|ます|だ|である|こと|もの|ため|よう|か|ね|よ)$/;
+    parts.forEach(function(p){
+      if(out.length && (attachPrev.test(p) || /^[ぁ-ん]{1,2}[、。]?$/.test(p))) out[out.length-1]+=p;
+      else out.push(p);
+    });
+    const wordChar=/[ァ-ヶー一-龯々A-Za-z0-9]/;
+    let changed=true;
+    while(changed){
+      changed=false;
+      for(let i=0;i<out.length-1;i++){
+        const a=out[i], b=out[i+1];
+        const aCore=a.replace(/[、。・：；！？\s→]+$/,"");
+        const merge=!/^[、。・\s→]$/.test(a.slice(-1)) && (
+          a.length===1 ||
+          (b.length===1 && /^[ぁ-ん、。・]$/.test(b)) ||
+          (wordChar.test(aCore.slice(-1)) && wordChar.test(b[0]) && !/(は|が|を|に|で|と|や|も|へ|の)$/.test(aCore)) ||
+          (/^[一-龯々]$/.test(aCore) && /^[ぁ-ん]/.test(b)) ||
+          (aCore.length<=4 && /[ぁ-ん]$/.test(aCore) && /^[一-龯々ァ-ヶ]/.test(b) && !/(は|が|を|に|で|と|や|も|へ|の|て|た|る|し)$/.test(aCore))
+        );
+        if(merge){ out.splice(i,2,a+b); changed=true; break; }
+      }
+    }
+    while(out.length>18){
+      let bi=0, bl=Infinity;
+      for(let i=0;i<out.length-1;i++){
+        const l=out[i].length+out[i+1].length;
+        if(l<bl){ bl=l; bi=i; }
+      }
+      out.splice(bi,2,out[bi]+out[bi+1]);
+    }
+    return out.filter(Boolean);
+  }
+  function absTapShuffled(parts){
+    const arr=parts.map(function(text,i){ return {id:i,text:text}; });
+    if(arr.length<2) return arr;
+    for(let attempt=0;attempt<12;attempt++){
+      for(let i=arr.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        const t=arr[i]; arr[i]=arr[j]; arr[j]=t;
+      }
+      if(arr.some(function(x,i){ return x.id!==i; })) break;
+    }
+    return arr;
+  }
   function absBoxHTML(q, correct){
     if(!absOn) return "";
     const ans=absAnswerText(q);
+    /* 単語タップは成形問題だけ。クレーン問題は設定がタップでも単語入力にする */
+    const tapInput=absInputMode==="tap" && (!q || q.course!=="exam");
     const fullInput=absInputMode==="full";
-    const blanks=fullInput ? [{start:0,end:ans.length,text:ans}] : absClozeParts(ans);
+    const tapParts=tapInput ? absTapParts(ans) : [];
+    let tapPos=0;
+    const blanks=fullInput ? [{start:0,end:ans.length,text:ans}]
+      : tapInput ? tapParts.map(function(text){ const b={start:tapPos,end:tapPos+text.length,text:text}; tapPos=b.end; return b; })
+      : absClozeParts(ans);
     const tones=[
       {name:"緑",tone:"#16a34a",bg:"#dcfce7",ink:"#166534",line:"#86efac"},
       {name:"青",tone:"#2563eb",bg:"#dbeafe",ink:"#1e40af",line:"#93c5fd"},
@@ -4632,25 +4713,33 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const isReview=!!(typeof TODAY_PLAN!=="undefined" && TODAY_PLAN && TODAY_PLAN.date===todayIdString() && Array.isArray(TODAY_PLAN.absRetryIds) && TODAY_PLAN.absRetryIds.indexOf(q.id)>=0);
     const firstSeen=absSeenMark(q.id);
     const showFullFirst=absRevealMode==="always" || (absRevealMode!=="never" && firstSeen);
-    const inputs=blanks.map(function(b,i){
+    const inputs=tapInput
+      ? '<div class="abs-tap-selected" id="absTapSelected" aria-label="並べた文"><span class="abs-tap-empty">単語をタップして並べてください</span></div>' +
+        '<div class="abs-tap-words" id="absTapWords">' + absTapShuffled(tapParts).map(function(x){
+          return '<button class="abs-tap-word" type="button" data-tap-id="'+x.id+'" data-tap-text="'+escHTML(x.text)+'">'+absAnnotateFurigana(x.text)+'</button>';
+        }).join("") + '</div>' +
+        '<div class="abs-tap-tools"><button id="absTapUndo" type="button" disabled>一つ戻す</button><button id="absTapReset" type="button" disabled>全部戻す</button></div>'
+      : blanks.map(function(b,i){
       const mic='<button class="abs-mic" type="button" hidden aria-label="音声入力" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path><path d="M8.5 21h7"></path></svg></button>';
       const field=fullInput
         ? '<textarea class="abs-cloze-input abs-full-input" style="'+toneStyle(i)+'" rows="3" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="正解文の全文を入力" placeholder="全文を入力"></textarea>'
         : '<input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力">';
       return '<div class="abs-cloze-row" style="'+toneStyle(i)+'">'+field+mic+'</div>';
     }).join("");
-    return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox" data-qid="'+escHTML(q.id||"")+'" data-course="'+escHTML(q.course||"")+'" data-abs-review="'+(isReview?"1":"0")+'" data-abs-input="'+(fullInput?"full":"word")+'">' +
+    return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox" data-qid="'+escHTML(q.id||"")+'" data-course="'+escHTML(q.course||"")+'" data-abs-review="'+(isReview?"1":"0")+'" data-abs-input="'+(tapInput?"tap":fullInput?"full":"word")+'">' +
       absFoeSayHTML() +
       '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解！ +" + XP_PER_OK + "XP" : "❌ 不正解") + '</div>' +
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<button class="abs-show-answer" id="absShowAnswer" type="button" aria-expanded="'+(showFullFirst?"true":"false")+'" aria-controls="absFullAnswer">'+(showFullFirst?"正解文を隠す":"正解文を見る")+'</button>' +
-      '<p class="abs-guide">'+(fullInput?'正解文の全文を入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定されます。':'正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定され、合った空欄は固定されます。違う空欄だけ直せます。')+'</p>' +
+      '<p class="abs-guide">'+(tapInput?'単語をタップして、正解文の順番に並べてください。並べた単語をタップすると戻せます。':fullInput?'正解文の全文を入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定されます。':'正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定され、合った空欄は固定されます。違う空欄だけ直せます。')+'</p>' +
       '<div class="abs-full-answer" id="absFullAnswer"'+(showFullFirst?"":" hidden")+'>' + fullAns.replace(/\n/g,"<br>") + '</div>' +
-      '<span class="abs-label abs-answer-label">'+(fullInput?'全文入力':'穴あき文（正解文と同じ並び・同じ色が対応）')+'</span>' +
-      '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + cloze.replace(/\n/g,"<br>") + '</p>' +
+      (tapInput
+        ? '<span class="abs-label abs-answer-label">並べた文</span><p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '" hidden></p>'
+        : '<span class="abs-label abs-answer-label">'+(fullInput?'全文入力':'穴あき文（正解文と同じ並び・同じ色が対応）')+'</span>' +
+          '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + cloze.replace(/\n/g,"<br>") + '</p>') +
       '<div class="abs-cloze-inputs" id="absInputs">' + inputs + '</div>' +
       '<div class="abs-progress" aria-hidden="true"><i id="absProgressFill"></i></div>' +
-      '<div class="abs-status" id="absStatus">'+(fullInput?'全文を入力できたら次へ進めます。':'空欄を入力できたら次へ進めます。')+'</div>' +
+      '<div class="abs-status" id="absStatus">'+(tapInput?'全部並べたら判定されます。':fullInput?'全文を入力できたら次へ進めます。':'空欄を入力できたら次へ進めます。')+'</div>' +
       '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
   }
   /* 絶対覚えるモードの切替を、いま解いている問題にも即反映する */
@@ -4667,9 +4756,91 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(nb && bar && !bar.hidden){ nb.disabled=false; nb.setAttribute("aria-disabled","false"); }
     }else if(box){
       box.hidden=false;
+      if(box.dataset.absInput==="tap" && typeof box._absTapRender==="function") box._absTapRender();
       const input=box.querySelector(".abs-cloze-input:not(.ok)");
       if(input) input.dispatchEvent(new Event("input",{bubbles:true}));
     }
+  }
+  function bindAbsTapBox(box,status,next,showAnswer,fullAnswer){
+    const selectedEl=document.getElementById("absTapSelected");
+    const wordsEl=document.getElementById("absTapWords");
+    const undoBtn=document.getElementById("absTapUndo");
+    const resetBtn=document.getElementById("absTapReset");
+    const answerEl=document.getElementById("absAnswer");
+    if(!box || !selectedEl || !wordsEl){ absPending=false; return; }
+    const answer=answerEl ? (answerEl.dataset.answer||"") : "";
+    const wordBtns=Array.from(wordsEl.querySelectorAll(".abs-tap-word"));
+    const selected=[];
+    let wrongCount=0, countedWrongSig="";
+    function renderTap(){
+      selectedEl.innerHTML=selected.length
+        ? selected.map(function(x,i){ return '<button class="abs-tap-chip" type="button" data-tap-pos="'+i+'" aria-label="'+escHTML(x.text)+'を戻す">'+absAnnotateFurigana(x.text)+'</button>'; }).join("")
+        : '<span class="abs-tap-empty">単語をタップして並べてください</span>';
+      selectedEl.querySelectorAll(".abs-tap-chip").forEach(function(chip){
+        chip.onclick=function(){
+          selected.splice(Number(chip.dataset.tapPos),1);
+          renderTap();
+        };
+      });
+      const used={};
+      selected.forEach(function(x){ used[x.id]=true; });
+      wordBtns.forEach(function(btn){ btn.disabled=!!used[btn.dataset.tapId]; });
+      if(undoBtn) undoBtn.disabled=!selected.length;
+      if(resetBtn) resetBtn.disabled=!selected.length;
+      const all=selected.length===wordBtns.length && wordBtns.length>0;
+      /* 同じ単語が複数あっても、並べた文字が正解文と一致すれば正解にする */
+      const correct=all && selected.map(function(x){ return x.text; }).join("")===answer;
+      const wrong=all && !correct;
+      if(wrong){
+        const sig=selected.map(function(x){ return x.id; }).join(",");
+        if(sig!==countedWrongSig){
+          countedWrongSig=sig;
+          wrongCount++;
+          const revealAfter=parseInt(absRevealMode,10);
+          if(revealAfter>0 && wrongCount>=revealAfter && fullAnswer && fullAnswer.hidden){
+            fullAnswer.hidden=false;
+            if(showAnswer){ showAnswer.textContent="正解文を隠す"; showAnswer.setAttribute("aria-expanded","true"); }
+          }
+        }
+      }else if(!all){
+        countedWrongSig="";
+      }
+      selectedEl.classList.toggle("ok",correct);
+      selectedEl.classList.toggle("warn",wrong);
+      absPending=!correct;
+      document.body.classList.toggle("abs-ready",correct);
+      const fill=document.getElementById("absProgressFill");
+      if(fill) fill.style.width=(wordBtns.length?Math.round(selected.length/wordBtns.length*100):0)+"%";
+      if(next){ next.disabled=!correct; next.setAttribute("aria-disabled",correct?"false":"true"); }
+      const nb=document.getElementById("nextBtn");
+      if(nb){ nb.disabled=!correct; nb.setAttribute("aria-disabled",correct?"false":"true"); }
+      if(status){
+        status.textContent=correct ? "できました。「"+((typeof nextLabel==="function")?nextLabel():"次へ")+"」を押してね。"
+          : wrong ? "並びが違います。単語をタップして戻し、直してください。"
+          : "単語をタップして並べてください（"+selected.length+" / "+wordBtns.length+"）";
+        status.dataset.state=correct?"ok":wrong?"near":"typing";
+        status.classList.toggle("ok",correct);
+        status.classList.toggle("warn",wrong);
+      }
+      if(correct && box.dataset.absScheduled!=="1"){
+        box.dataset.absScheduled="1";
+        if(box.dataset.absReview==="1") absReviewClear(box.dataset.qid);
+        else absReviewSchedule(box.dataset.qid);
+      }
+      return correct;
+    }
+    wordBtns.forEach(function(btn){
+      btn.onclick=function(){
+        if(btn.disabled) return;
+        selected.push({id:btn.dataset.tapId,text:btn.dataset.tapText||btn.textContent});
+        renderTap();
+      };
+    });
+    if(undoBtn) undoBtn.onclick=function(){ selected.pop(); renderTap(); };
+    if(resetBtn) resetBtn.onclick=function(){ selected.length=0; renderTap(); };
+    if(next) next.onclick=function(){ if(renderTap()) goNextQuestion(); };
+    box._absTapRender=renderTap;
+    renderTap();
   }
   function bindAbsBox(){
     document.body.classList.remove("abs-typing","abs-ready");
@@ -4683,6 +4854,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       showAnswer.textContent=show ? "正解文を隠す" : "正解文を見る";
       showAnswer.setAttribute("aria-expanded",show ? "true" : "false");
     };
+    if(box && box.dataset.absInput==="tap"){ bindAbsTapBox(box,status,next,showAnswer,fullAnswer); return; }
     const inputs=box ? Array.from(box.querySelectorAll(".abs-cloze-input")) : [];
     const blankEls=box ? Array.from(box.querySelectorAll(".abs-cloze-blank")) : [];
     const fullBlankEls=box ? Array.from(box.querySelectorAll(".abs-full-blank")) : [];
@@ -10195,7 +10367,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var inputSel = document.getElementById("modeSelAbsInput");
     if(inputSel) inputSel.value = ABS_INPUT_MODES.indexOf(modeSelState.absInput)>=0 ? modeSelState.absInput : "word";
     var absDesc = document.getElementById("modeSelAbsDesc");
-    if(absDesc) absDesc.textContent = modeSelState.absInput==="full" ? "全文入力で、読むだけより残る。" : "穴埋め入力で、読むだけより残る。";
+    if(absDesc) absDesc.textContent = modeSelState.absInput==="full" ? "全文入力で、読むだけより残る。" : modeSelState.absInput==="tap" ? "単語タップで並べて、読むだけより残る。" : "穴埋め入力で、読むだけより残る。";
     var c = document.getElementById("modeSelCount");
     if(c){ var n = modeSelActive(); c.textContent = n ? n + "つ選択中" : "未選択"; }
   }
