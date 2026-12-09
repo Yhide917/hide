@@ -7771,7 +7771,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-secretquiz").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-furyo0").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8039,7 +8039,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-secretquiz").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-furyo0").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -10345,6 +10345,43 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const rowsEl = document.getElementById("termRows");
     const el = document.getElementById("termList");
     const raw = (input && input.value || "").trim();
+
+    if(raw.normalize("NFKC") === "不良0"){
+      STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){
+        const r = recOf(sb.id);
+        r.a = Math.max(+r.a || 0, 5); r.c = r.a; r.cleared = true; delete r.forced;
+      }); });
+      const li0 = levelInfo(S.xp || 0);
+      if(li0.lv < 10) S.xp = 1949; else S.xp = (S.xp || 0) + Math.max(0, li0.rest - 1);
+      S.today = {date: todayIdString(), done: true, score: 5};
+      try { S.todayP = {date: todayIdString(), n: 5, ids: todayIds().map(function(q){ return q.id; }), score: 5}; } catch(e){}
+      save();
+      SUBJECTS.forEach(function(x){ ES[x].a = Math.max(+ES[x].a || 0, 113); ES[x].c = ES[x].a; });
+      saveExamStats();
+      SKILL_FIELDS.forEach(function(f){ if(!SKILL[f]) SKILL[f] = {a:0, c:0}; SKILL[f].a = Math.max(+SKILL[f].a || 0, 10); SKILL[f].c = SKILL[f].a; });
+      saveSkill();
+      WRONG = {}; saveWrong(); renderWrongCount();
+      WEAK = {}; saveWeak();
+      allFoes().forEach(function(x){ const o = FOES[x.id] || (FOES[x.id] = {s:0, k:0}); o.s = 1; o.k = 1; o.kc = Math.max(+o.kc || 0, 1); });
+      saveFoes(); renderFoeCount();
+      if(!G.owned) G.owned = {};
+      if(!G.seen) G.seen = {};
+      CARDS.forEach(function(c){ G.owned[c.id] = 9999; G.seen[c.id] = 1; });
+      ITEM_DEFS.forEach(function(it){ G.owned[it.id] = 9999; });
+      G.pulls = Math.max(+G.pulls || 0, 200);
+      G.tickets = 9999;
+      G.starter = 1;
+      saveG();
+      comebackState.titleLv = Math.max(+comebackState.titleLv || 0, 1);
+      saveComeback();
+      unlockAll = true; saveUnlockAll();
+      try { renderUnlockUI(); } catch(e){}
+      renderHero(); renderGachaUI(); renderSkillMap();
+      if(input) input.value = "";
+      toast("👑 不良0発動！全クリ・全アイテム×9999・チケット9999", {ms: 4000});
+      renderTermList();
+      return;
+    }
 
     /* 空検索：従来どおり50音順（行フィルタ付き）の全用語 */
     if(!raw){
