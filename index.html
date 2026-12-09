@@ -3117,10 +3117,27 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         return '<span class="fr-num">' + m + '</span>';
       });
     }
-    function rowsOf(list){
-      return list.map(function(f){
+    const FORMULA_STEPS = [
+      ["1 重さを出す → 2 ロープの本数で割る → 3 角度の倍率をかける", "例：2tを2本、60°なら 2÷2×1.15＝約1.15t。計算結果が選択肢にない場合は、いちばん近いものを選ぶ。", "斜めに引っ張るので少し増える"],
+      ["1 重さを本数で割る → 2 その答えにkをかける", "例：2t÷2本＝1t。60°なら 1×1.15＝1.15t。", "ロープが開くほど、1本が大変になる"],
+      ["1 重さに、そのままmをかける", "例：2t、2本、60°なら 2×0.58＝約1.16t。", "先に割る手間を省いた近道"],
+      ["kを使うか、mを使うか、どちらか1つだけ選ぶ", "例：2÷2×1.15 でも、2×0.58 でも、答えは約1.15t。両方かけない。", "近道でも、行き先は同じ"],
+      ["1 重さを出す → 2 支点からの距離をかける", "例：10kgを2m先なら 10×2＝20。", "重い物を遠くで持つと腕がきつい"],
+      ["1 荷重を出す → 2 作業半径をかける", "例：2tを5m先なら 2×5＝10。遠いほど大きくなる。", "遠くで持つほど、倒れやすくなる"],
+      ["1 質量を出す → 2 9.8をかける", "例：100kg×9.8＝980N。2t×9.8＝19.6kN。", "重い物ほど、下へ引っ張る力が大きい"],
+      ["1 距離を出す → 2 時間で割る", "例：100mを20秒なら 100÷20＝5m/s。", "遠くまで速く行くほど、速度は大きい"],
+      ["1 重さ×高さで仕事を出す → 2 時間で割る", "例：同じ仕事を半分の時間でやると、仕事率は2倍。", "重い物を速く上げるほど力がいる"],
+      ["1 力を出す → 2 面積で割る", "例：100の力を10の面積で受けると 100÷10＝10。面積が小さいほど大きい。", "同じ力でも、狭い所に集まると強くなる"],
+      ["1 直径を出す → 2 3.14をかける", "例：直径10cmなら 10×3.14＝31.4cm。", "丸い物のまわりを、ぐるっと測った長さ"],
+      ["1 円周を出す → 2 1秒の回転数をかける。rpmは先に60で割る", "例：60rpmは1秒に1回転。円周×1が周速度。", "大きく回るほど、外側は速く動く"]
+    ];
+    function rowsOf(list, withSteps){
+      return list.map(function(f, i){
+        var steps = withSteps ? FORMULA_STEPS[i] : null;
         return '<div class="fr-row"><span class="fr-k">' + f[0] + '</span><span class="fr-f">' + opsign(bigNums(f[1])) + '</span>' +
-          (f[2] ? '<div class="fr-chimp">' + f[2] + '</div>' : '') + '</div>';
+          (steps ? '<div class="fr-chimp"><div class="cb-dunno-wrap"><button type="button" class="cb-dunno fr-dunno">分からない</button>' +
+            steps.map(function(st){ return '<p class="cb-step" hidden>' + st + '</p>'; }).join('') + '</div></div>' :
+          (f[2] ? '<div class="fr-chimp">' + f[2] + '</div>' : '')) + '</div>';
       }).join('');
     }
     const RULES25 = [
@@ -3139,7 +3156,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ["設置届・設置報告書", "3t以上（スタッカー1t以上）は30日前までに設置届。0.5t以上3t未満等は事前に設置報告書", "3t<ruby>以上<rt>いじょう</rt></ruby>・スタッカー<ruby>式<rt>しき</rt></ruby>1t<ruby>以上<rt>いじょう</rt></ruby>は30<ruby>日<rt>か</rt></ruby><ruby>前<rt>まえ</rt></ruby>の<ruby>設置届<rt>せっちとどけ</rt></ruby>。<ruby>報告<rt>ほうこく</rt></ruby><ruby>書<rt>しょ</rt></ruby>の<ruby>範囲<rt>はんい</rt></ruby>も<ruby>分<rt>わ</rt></ruby>ける。"],
       ["定期自主検査", "年次は1年以内ごと／月次は1か月以内ごと", "<ruby>年<rt>ねん</rt></ruby>1<ruby>回<rt>かい</rt></ruby>と<ruby>月<rt>つき</rt></ruby>1<ruby>回<rt>かい</rt></ruby>。"],
       ["落成検査・安定度試験", "荷重試験は原則 定格×1.25。安定度試験は必要な場合等 定格×1.27", "1.25<ruby>倍<rt>ばい</rt></ruby>と1.27<ruby>倍<rt>ばい</rt></ruby>。"],
-      ["学科試験の合格基準", "合計60%以上・各科目40%以上（実技は別）", "<ruby>合計<rt>ごうけい</rt></ruby>60<ruby>点<rt>てん</rt></ruby>、<ruby>各<rt>かく</rt></ruby><ruby>科目<rt>かもく</rt></ruby>40<ruby>点<rt>てん</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>。"],
       ["定格荷重", "作業半径で吊れる最大質量。半径で変わる", "<ruby>遠<rt>とお</rt></ruby>くほど<ruby>小<rt>ちい</rt></ruby>さくなる。"],
       ["斜め吊り・定格超過", "斜め吊り・定格超過・人吊り・搭乗は原則禁止", "<ruby>全部<rt>ぜんぶ</rt></ruby>ダメ。"],
       ["地切り・合図", "地切りで重心・玉掛け・ブレーキ確認。合図は指名者のみ", "<ruby>少<rt>すこ</rt></ruby>し<ruby>上<rt>あ</rt></ruby>げて<ruby>確認<rt>かくにん</rt></ruby>。<ruby>合図<rt>あいず</rt></ruby>は<ruby>指名<rt>しめい</rt></ruby><ruby>者<rt>しゃ</rt></ruby>だけ。"],
@@ -3160,8 +3176,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="fr-row angle"><span class="fr-k fr-num">90°</span><span class="fr-f">k=<span class="fr-num">1.41</span> ／ m=<span class="fr-num">0.71</span> → <span class="fr-num">1本</span>T=<span class="fr-num">0.71</span>W</span></div>' +
       '<div class="fr-row angle"><span class="fr-k fr-num">120°</span><span class="fr-f">k=<span class="fr-num">2.00</span> ／ m=<span class="fr-num">1.00</span> → <span class="fr-num">1本</span>T=<span class="fr-num">1.00</span>W</span></div>' +
       '<p class="fr-note">kは荷重÷本数、mは荷重に掛ける。m=k÷本数。</p>' +
-      '<div class="fr-sec">公式（' + FORMULAS.length + '）</div>' + rowsOf(FORMULAS) +
-      '<div class="fr-sec">重要数字・安全ルール（25）</div>' + rowsOf(RULES25) +
+      '<div class="fr-sec">公式（' + FORMULAS.length + '）</div>' + rowsOf(FORMULAS, true) +
+      '<div class="fr-sec">重要数字・安全ルール（' + RULES25.length + '）</div>' + rowsOf(RULES25) +
       '<div class="fr-src"><b>📚 出典（2026年12月確認）</b><br>' +
       'クレーン等安全規則（昭和47年労働省令第34号）' +
       ' <a href="https://laws.e-gov.go.jp/law/347M50002000034#Mp-Ch_2-Se_1-At_5" target="_blank" rel="noopener">第5条</a>' +
@@ -3186,6 +3202,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<a href="https://laws.e-gov.go.jp/law/347AC0000000057" target="_blank" rel="noopener">https://laws.e-gov.go.jp/law/347AC0000000057</a></div>' +
       '</div></details>';
   }
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest(".fr-dunno") : null;
+    if(!btn || btn.disabled) return;
+    var wrap = btn.parentElement;
+    var hidden = wrap.querySelector(".cb-step[hidden]");
+    if(hidden) hidden.hidden = false;
+    if(!wrap.querySelector(".cb-step[hidden]")){ btn.textContent = "ここまで"; btn.disabled = true; }
+    else btn.textContent = "まだ分からない";
+  });
   function daySeed(){
     const d = new Date();
     let s = (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) % 2147483647;
