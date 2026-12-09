@@ -4782,14 +4782,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const correctPlain = plainNoRuby(q.c[q.a] || "").trim();
     const pickedTerm = termInChoiceHTML(q.c[+picked]);
     const correctTerm = termInChoiceHTML(q.c[q.a]);
-    const whyFirst = plainNoRuby(q.why || "").split("。").map(function(x){ return x.trim(); }).filter(function(x){ return x.length >= 12; })[0] || "";
+    const whyFirst = plainNoRuby(q.why || "").split("。").map(function(x){ return x.trim(); }).filter(function(x){ return x.length >= 12 && !/安全：|ロックアウト|元電源|残圧|正式名称|保護手袋|インターロック/.test(x); })[0] || "";
     const clip = function(t,n){ return t.length > n ? t.slice(0,n) + "…" : t; };
     let body = "";
+    if(/金型を取り付けた直後|型替えで金型/.test(plainNoRuby(q.q || "")) && /射出速度|初品を打/.test(choicePlain)){
+      body += '取付ボルト・型厚と型締力・エジェクタ位置・温調ホースのIN/OUTを確認する前に射出すると、固定不足や接続違いに気づけないまま初品を打つことになります。先に取付と接続を確認してから初品です。';
+    }
     if(pickedTerm){
       body += '<b>' + escHTML(choicePlain) + '</b>の「' + escHTML(pickedTerm.name) + '」は' + escHTML(clip(pickedTerm.def,90)) + '。';
     }
     if(correctTerm && (!pickedTerm || correctTerm.name !== pickedTerm.name)){
       body += '正解「' + escHTML(correctPlain) + '」の「' + escHTML(correctTerm.name) + '」は' + escHTML(clip(correctTerm.def,90)) + '。';
+      if(whyFirst && body.indexOf(escHTML(clip(whyFirst,40))) < 0) body += escHTML(clip(whyFirst,110)) + '。';
     }else if(whyFirst){
       body += '正解は「' + escHTML(correctPlain) + '」。' + escHTML(clip(whyFirst,110)) + '。';
     }
@@ -6493,8 +6497,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setQuizPlay(false);
     if(sState) sState.active = false;
     const st = sState.st, sb = sState.sb, foe = sState.foe || sb;
-    const pct = lvRate(sb), killed = !sState.defeated && !!(sState.ko || sState.dmg >= sState.maxHp);
+    const pct = lvRate(sb);
     const rest = Math.max(0, sState.maxHp - sState.dmg);
+    const killed = !sState.defeated && rest === 0 && !!(sState.ko || sState.dmg >= sState.maxHp);
     /* v40: 途中で撃破・敗北したときは、出題した5問ではなく実際に回答した問題数を分母にする */
     const ansN = Math.max(1, Math.min(sState.qs.length, sState.answered || 0));
     let dropIt = null;
@@ -6563,7 +6568,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       (!sState.forced && gachaBonus() > 0 ? '<p style="text-align:center;font-size:11.5px;color:var(--muted)">（奥義ボーナス +' + gachaBonus() + '）</p>' : '') +
       '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（累計 ' + recOf(sb.id).c + '/' + recOf(sb.id).a + '問正解）</p>' +
       '<div class="rulebox" style="margin:10px 0 8px">' +
-        '<div class="rt-row"><span class="rt-e">' + (achievedThisRun ? "✅" : "📘") + '</span><span>今回の挑戦：' + (achievedThisRun ? "<b>クリア条件達成！</b>（" + (killed ? "敵撃破" : "5問全問正解") + "）" : "<b>クリア条件は未達成</b>（" + scoreLine + (battleOn ? "・敵HP" + rest + "残り" : "") + "）") + (wasClearedBefore && !achievedThisRun ? "／過去にクリア済みです" : (!achievedThisRun ? "／まだクリア記録はありません" : "")) + '</span></div>' +
+        '<div class="rt-row"><span class="rt-e">' + (achievedThisRun ? "✅" : "📘") + '</span><span>今回の結果：' + (achievedThisRun ? "<b>クリア条件達成！</b>（" + (killed ? "敵撃破" : "5問全問正解") + "・" + scoreLine + "）" : "<b>クリア条件は未達成</b>（" + scoreLine + (battleOn ? "・敵HP" + rest + "残り" : "") + "）") + '</span></div>' +
+        '<div class="rt-row" style="font-size:11.5px;color:var(--muted)"><span class="rt-e">🗂️</span><span>過去の記録：' + (wasClearedBefore ? "この段階は過去にクリア済みです（今回の結果とは別です）" : (achievedThisRun ? "今回が初クリアです" : "まだクリア記録はありません")) + '</span></div>' +
       '</div>' +
       comboRewardHTML() + skillMapToggleHTML("stage") + stageReviewHTML() +
       nextBtn +
