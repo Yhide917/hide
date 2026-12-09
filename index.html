@@ -2181,6 +2181,20 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .gResult .card-big.rar4::before{animation:kiraSheen 1.25s ease-in-out .1s infinite}
 .ten-card.rar3{box-shadow:0 0 22px 4px rgba(245,179,1,.65)}
 .ten-card.rar4{box-shadow:0 0 28px 6px rgba(255,170,240,.8)}
+/* さらに派手に：光線・閃光・発光・キラ粒を増量（CSSのみ、表示経路は変えない） */
+.kira-fx .kira-rays{animation:kiraSpin 2.6s linear infinite;filter:saturate(2) brightness(1.25)}
+.kira-fx .kira-rays::before{animation:kiraSpinRev 3.4s linear infinite}
+.kira-fx.r1 .kira-rays{opacity:.7}
+.kira-fx .kira-flash{animation:kiraFlash .8s ease-out .3s both}
+.kira-spark{animation:kiraSpark 1.25s ease-out both;text-shadow:0 0 18px #ffd75e,0 0 40px #ffd75e,0 0 72px rgba(255,170,240,1)}
+.kira-fx.r2 .kira-card{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),inset 0 0 0 6px rgba(56,189,248,.6),0 0 72px 20px rgba(56,189,248,.9),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx.r3 .kira-card{box-shadow:inset 0 0 0 3px rgba(255,255,255,.95),inset 0 0 0 6px rgba(245,179,1,.8),inset 0 0 80px rgba(245,179,1,.6),0 0 130px 44px rgba(245,179,1,1),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx.r4 .kira-card{box-shadow:inset 0 0 0 3px rgba(255,255,255,.95),inset 0 0 0 6px rgba(192,132,252,.8),inset 0 0 92px rgba(255,170,240,.7),0 0 170px 64px rgba(255,170,240,1),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx.r3 .kira-card::before{animation:kiraSheen .85s ease-in-out .1s infinite}
+.kira-fx.r4 .kira-card::before{animation:kiraSheen .7s ease-in-out .05s infinite}
+.kira-banner{font-size:min(15vw,76px)}
+.kira-banner.exclaim{font-size:min(30vw,160px)}
+.kira-fx.popped .kira-face-wrap::after{border-width:9px;animation:kiraRing .6s ease-out both}
 
 
 
@@ -9087,7 +9101,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const nm = document.createElement("div"); nm.className = "kira-name"; nm.textContent = face.n; card.appendChild(nm);
     }
     el.appendChild(card);
-    const sparkN = [0, 12, 28, 50, 80][rr];
+    const sparkN = [0, 20, 44, 80, 130][rr];
     const sparkColors = ["#fff", "#ffd75e", "#ffb3f2", "#9be7ff", "#b6ffc8"];
     for(let i = 0; i < sparkN; i++){
       const sp = document.createElement("span"); sp.className = "kira-spark"; sp.textContent = Math.random() < 0.3 ? "✧" : "✦";
@@ -9121,7 +9135,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           banner.textContent = (si >= steps ? "！！？" : (si === steps - 1 ? "！！" : "！"));
           banner.className = "kira-banner exclaim" + ((curR >= 4 || (fake && si >= steps)) ? " rainbow" : "");
           void banner.offsetWidth; banner.classList.add("pop");
-          for(let bi = 0; bi < 55; bi++){
+          for(let bi = 0; bi < 90; bi++){
             const bs = document.createElement("span"); bs.className = "kira-spark"; bs.textContent = Math.random() < 0.3 ? "✧" : "✦";
             bs.style.left = (1 + Math.random() * 98) + "%";
             bs.style.top = (1 + Math.random() * 94) + "%";
