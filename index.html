@@ -7749,7 +7749,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-nocg4").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-vid2").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8017,7 +8017,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-nocg4").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-vid2").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9135,14 +9135,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let gachaVideoLoading = false;
   let gachaVideoPlaying = false; /* 動画中は元のガチャ合成音を鳴らさず、動画の音だけにする */
   function loadGachaVideo(){
-    if(!window.GACHA_VIDEO_DATA && !gachaVideoLoading){
-      gachaVideoLoading = true;
+    if(gachaVideoLoading) return;
+    const files = [];
+    if(!window.GACHA_VIDEO_DATA) files.push("gacha-video.js?v=20261209-mold4");
+    if(!window.GACHA_VIDEO4_DATA) files.push("gacha-video4.js?v=20261209-flashy5");
+    if(!files.length) return;
+    gachaVideoLoading = true;
+    let left = files.length;
+    files.forEach(function(src){
       const sc = document.createElement("script");
-      sc.src = "gacha-video.js?v=20261209-mold3";
-      sc.onload = function(){ gachaVideoLoading = false; };
-      sc.onerror = function(){ gachaVideoLoading = false; };
+      sc.src = src;
+      sc.onload = sc.onerror = function(){ if(--left <= 0) gachaVideoLoading = false; };
       document.head.appendChild(sc);
-    }
+    });
   }
   function hideKiraFx(){
     gachaVideoPlaying = false;
@@ -9179,10 +9184,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
        早すぎてあっという間に終わらないよう、全体を少し長めにする（タップスキップ可） */
     const useQ0 = !!(face && face.gacha);
     const hideFxText = useQ0; /* ガチャ演出中の文字は「タップでスキップ」だけ（確定・昇格・カットイン等は一旦出さない） */
-    /* ★1〜★4すべて通常動画 */
-    const videoData = window.GACHA_VIDEO_DATA;
+    /* ★1〜★3は通常動画、★4は派手版5番の動画（読み込めていなければ通常動画） */
+    const useStar4Video = rr >= 4 && !!window.GACHA_VIDEO4_DATA;
+    const videoData = useStar4Video ? window.GACHA_VIDEO4_DATA : window.GACHA_VIDEO_DATA;
     const hasVideo = useQ0 && !!videoData;
-    const VIDEO_MS = 10026; /* 金型動画は等速で約10.0秒。倍速にせず最後まで流す */
+    const VIDEO_MS = useStar4Video ? 10027 : 5167; /* 等速で最後まで流す。倍速にしない */
     const stepAt = function(si){ return hasVideo ? 3000 + 2600 * (si - 1) : ((face && face.gacha) ? 1100 + 900 * (si - 1) : 950 + 850 * (si - 1)); };
     /* 真ん中「？」段階（ガチャのみ）：？のまま背景が派手になっていき、
        昇格ありなら最終段階のあと、なしなら途中で絵文字に切り替わる。
@@ -9280,7 +9286,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       let videoFellBack = false;
       kiraVideo.onerror = function(){
         if(kiraRevealed) return;
-        /* ★4用CG動画が使えないときは通常動画に切り替える */
+        /* ★4用動画が使えないときは通常動画に切り替える */
         if(!videoFellBack && videoData !== window.GACHA_VIDEO_DATA && window.GACHA_VIDEO_DATA){
           videoFellBack = true;
           kiraVideo.src = window.GACHA_VIDEO_DATA;
@@ -9534,7 +9540,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     res.hidden = true; res.className = "gResult"; res.innerHTML = ""; res.onclick = null;
     gRevealDone = false; gCur = got; gTenGot = null;
     gSetBtns("anim");
-    if(!window.GACHA_VIDEO_DATA) sfxGachaSpin();
+    if(!window.GACHA_VIDEO_DATA && !window.GACHA_VIDEO4_DATA) sfxGachaSpin();
     /* 全体を少し長めに。高レア（★3・★4）はさらに余韻を持たせる（★4はカットイン込み） */
     let kiraDur = r >= 4 ? 2400 : (r === 3 ? 1900 : (r === 2 ? 1350 : 1200));
     kiraDur = showKiraFx(r, kiraDur, function(){ skipGacha(); }, {e:c.e, n:c.n, gacha:true, confirmed:(r >= 4 ? "🌈 ★4確定！" : (r === 3 ? "🌟 ★3以上確定！" : ""))}) || kiraDur;
@@ -9640,7 +9646,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(wrap){ wrap.hidden = false; wrap.innerHTML = ""; }
     gTenGot = got; gCur = null;
     gSetBtns("anim");
-    if(!window.GACHA_VIDEO_DATA) sfxGachaSpin();
+    if(!window.GACHA_VIDEO_DATA && !window.GACHA_VIDEO4_DATA) sfxGachaSpin();
     const kiraBest = Math.max.apply(null, got.map(function(x){ return x.r; }));
     let kiraDur10 = kiraBest >= 4 ? 2450 : (kiraBest === 3 ? 1950 : 1350);
     kiraDur10 = showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); }, {list:got.map(function(x){ return x.c.e; }), n:"10連", gacha:true, confirmed:(kiraBest >= 4 ? "🌈 ★4確定！" : "")}) || kiraDur10;
