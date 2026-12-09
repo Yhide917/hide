@@ -209,10 +209,10 @@ html.light .top h1{color:var(--brand)}
    タップで即消し・表示は短め。 */
 .toast{position:fixed;left:0;right:0;top:var(--toast-top,0px);bottom:auto;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:600;pointer-events:none;
-  height:var(--toast-band,52px);min-height:0;padding:0 10px;overflow:hidden;
-  background:var(--bg);border-bottom:1px solid var(--line)}
+  height:var(--toast-band,52px);min-height:0;padding:0 10px;overflow:visible;
+  background:transparent;border-bottom:none}
 .toast:empty{display:none}
-.toast .toast-msg{background:var(--toast-bg);color:var(--toast-ink);padding:7px 14px;border-radius:13px;font-weight:900;font-size:12.5px;line-height:1.35;
+.toast .toast-msg{background:var(--toast-bg);color:var(--toast-ink);padding:11px 20px;border-radius:16px;font-weight:900;font-size:17px;line-height:1.4;
   box-shadow:0 16px 32px -18px #000;width:auto;max-width:min(92vw,560px);text-align:center;white-space:normal;word-break:break-word;
   pointer-events:auto;cursor:pointer;
   opacity:0;transform:translateY(-10px);transition:opacity .24s,transform .24s}
@@ -936,7 +936,7 @@ body.fs-l .title-row .n{font-size:15px}
 body.fs-l .title-row .d{font-size:12.5px}
 body.fs-l .battle .mn{font-size:13.5px}
 body.fs-l .battle .esay{font-size:11px}
-body.fs-l .toast .toast-msg{font-size:14.5px}
+body.fs-l .toast .toast-msg{font-size:19px}
 body.fs-l .tiny{font-size:13.5px}
 body.fs-s .card p:not(.res-title){font-size:13px!important}
 body.fs-s .exp .sec p{font-size:13.5px!important}
