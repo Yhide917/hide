@@ -6742,6 +6742,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let html = "";
     const curFoe = (typeof sState !== "undefined" && sState) ? (sState.foe || sState.sb) : null;
     const curFam = curFoe ? foeFamily(curFoe) : "";
+    /* 弱点アイテムを一覧の一番上へ（他は元の順序のまま） */
+    owned.sort(function(a,b){ return ((curFam && b.weak === curFam) ? 1 : 0) - ((curFam && a.weak === curFam) ? 1 : 0); });
     owned.forEach(function(it){
       const isWeak = !!(curFam && it.weak && it.weak === curFam);
       html += '<button type="button" class="item-row' + (isWeak ? ' weak-row' : '') + '" data-use="' + it.id + '">' +
@@ -7130,8 +7132,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const from = document.getElementById("itemOpen");
         let kiraDone = false;
         const kiraGo = function(){ if(kiraDone) return; kiraDone = true; hideKiraFx(); flyItem(def.e, from, function(){ applyItemFx(def, q); if(!def.force) showItemInsight(def, q); }); };
-        showKiraFx(def.force ? 4 : (def.r || 3), 560, kiraGo, {e:def.e, n:def.n});
-        setTimeout(kiraGo, 560);
+        showKiraFx(def.force ? 4 : (def.r || 3), 1100, kiraGo, {e:def.e, n:def.n});
+        setTimeout(kiraGo, 1100);
         refreshItemBtn();
       })
       .catch(function(){});
@@ -12283,6 +12285,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       extra += '<p class="v17boost">🎒 このステージの通常アイテムは使用済み。下のボス専用枠だけ使えるよ</p>';
     }
     box.innerHTML = extra + box.innerHTML;
+    const weakRow = box.querySelector(".item-row.weak-row");
+    if(weakRow) box.insertBefore(weakRow, box.firstChild);
   };
   const v17OpenItemModalOrig = openItemModal;
   openItemModal = function(){
@@ -12309,8 +12313,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const from = document.getElementById("itemOpen");
         let kiraDoneB = false;
         const kiraGoB = function(){ if(kiraDoneB) return; kiraDoneB = true; hideKiraFx(); flyItem(def.e, from, function(){ v17BossItemFx(def, itemQ); showItemInsight(def, itemQ); }); };
-        showKiraFx(4, 560, kiraGoB, {e:def.e, n:def.n});
-        setTimeout(kiraGoB, 560);
+        showKiraFx(4, 1100, kiraGoB, {e:def.e, n:def.n});
+        setTimeout(kiraGoB, 1100);
         refreshItemBtn();
       }).catch(function(){});
   }
