@@ -1959,6 +1959,16 @@ html.dark .weakChip{color:#fde68a;background:rgba(146,64,14,.35);border-color:#b
 .battle.weakBoss{border-color:#ef4444;background:linear-gradient(90deg,rgba(239,68,68,.22),rgba(239,68,68,.06));animation:none}
 .battle.weakBoss .me{filter:grayscale(.35) drop-shadow(0 0 6px rgba(239,68,68,.6))}
 .battle.bossAuraHit{animation:v17AuraBreak .85s ease-out}
+/* 試作: ステージ6-6のみ対面バトル */
+.battle.trial66{padding:12px 12px 10px;border-width:2px;background:linear-gradient(180deg,rgba(245,158,11,.28),rgba(239,68,68,.14))}
+.battle.trial66 .me{font-size:46px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.battle.trial66 .mn{font-size:14px}
+.battle.trial66 .hp{height:14px}
+.battle.trial66.recoil .me{animation:trialRecoil .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes trialRecoil{0%{transform:none}25%{transform:translate(-12px,-8px) rotate(-14deg) scale(1.18)}55%{transform:translate(8px,2px) rotate(8deg) scale(1.05)}100%{transform:none}}
+.flyChoice{position:fixed;z-index:260;max-width:min(74vw,340px);padding:8px 14px;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:900;font-size:16px;line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.4);will-change:transform,opacity}
+.flyChoice.ng{background:linear-gradient(90deg,#64748b,#334155)}
+@media (prefers-reduced-motion:reduce){.battle.trial66.recoil .me{animation:none}}
 @keyframes v17AuraBreak{0%{filter:brightness(1)}25%{filter:brightness(1.7) saturate(.4)}100%{filter:brightness(1)}}
 .playerhp.low{animation:v17LowPulse 1.1s ease-in-out infinite;border-color:#ef4444}
 @keyframes v17LowPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 0 3px rgba(239,68,68,.55)}}
@@ -4582,6 +4592,57 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="choices">' + ch + '</div>' +
       '<div class="exp" id="exp" hidden></div>';
   }
+  /* 試作: ステージ6-6のみ、答えた文字が敵へ飛ぶ */
+  function isTrial66(){ return !!(typeof battleOn!=="undefined" && battleOn && typeof tMode!=="undefined" && tMode==="stage" && typeof sState!=="undefined" && sState && sState.sb && sState.sb.id==="6-6"); }
+  function flyTrialText(text, fromEl, mode){
+    if(!isTrial66() || !fromEl) return;
+    const enemy=document.querySelector(".battle.trial66 .me") || document.querySelector(".battle .me");
+    if(!enemy || typeof fromEl.getBoundingClientRect!=="function") return;
+    try{ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+    const plain=String(text==null?"":text).replace(/<rt>[\s\S]*?<\/rt>/g,"").replace(/<[^>]+>/g,"").trim();
+    if(!plain) return;
+    const a=fromEl.getBoundingClientRect(), b=enemy.getBoundingClientRect();
+    const x0=a.left+a.width/2, y0=a.top+a.height/2;
+    const x1=b.left+b.width/2, y1=b.top+b.height/2;
+    const dx=x1-x0, dy=y1-y0;
+    const el=document.createElement("div");
+    el.className="flyChoice"+(mode==="ng"?" ng":"");
+    el.textContent=plain.length>26 ? plain.slice(0,26)+"…" : plain;
+    el.style.left=x0+"px"; el.style.top=y0+"px";
+    document.body.appendChild(el);
+    let done=false;
+    function finish(){ if(done) return; done=true; el.remove(); }
+    function recoil(){
+      const battle=document.querySelector(".battle.trial66");
+      if(!battle) return;
+      battle.classList.remove("recoil"); void battle.offsetWidth; battle.classList.add("recoil");
+      setTimeout(function(){ battle.classList.remove("recoil"); },600);
+    }
+    try{
+      let frames, dur;
+      if(mode==="ng"){
+        dur=720;
+        frames=[
+          {transform:"translate(-50%,-50%) scale(.9)",opacity:1},
+          {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(1.05) rotate(-6deg)",offset:.52,opacity:1},
+          {transform:"translate(calc(-50% + "+(dx*.55+70)+"px),calc(-50% + "+(dy*.35+90)+"px)) scale(.85) rotate(24deg)",offset:.78,opacity:.95},
+          {transform:"translate(calc(-50% + "+(dx*.3+110)+"px),calc(-50% + "+(dy*.1+170)+"px)) scale(.7) rotate(48deg)",opacity:0}
+        ];
+      }else{
+        dur=520;
+        frames=[
+          {transform:"translate(-50%,-50%) scale(.9)",opacity:1},
+          {transform:"translate(calc(-50% + "+(dx*.55)+"px),calc(-50% + "+(dy*.55-46)+"px)) scale(1.12)",offset:.55,opacity:1},
+          {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(1.35)",offset:.88,opacity:1},
+          {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(1.7)",opacity:0}
+        ];
+        setTimeout(recoil,430);
+      }
+      const anim=el.animate(frames,{duration:dur,easing:"cubic-bezier(.3,.1,.45,1)",fill:"forwards"});
+      anim.onfinish=finish;
+      setTimeout(finish,dur+300);
+    }catch(e){ finish(); }
+  }
   function bindChoices(q, onAnswer){
     const card = document.getElementById("qcard");
     const btns = card.querySelectorAll(".choice");
@@ -4591,6 +4652,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         card.dataset.answered = "1";
         card.dataset.picked = b.dataset.k;
         btns.forEach(function(x){ x.disabled = true; });
+        if(isTrial66()) flyTrialText(q.c[+b.dataset.k], b, +b.dataset.k === q.a ? "hit" : "ng");
         onAnswer(+b.dataset.k === q.a, +b.dataset.k);
       };
     });
@@ -5376,7 +5438,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       btn.onclick=function(){
         if(btn.disabled) return;
         selected.push({id:btn.dataset.tapId,text:btn.dataset.tapText||btn.textContent});
-        renderTap();
+        const tapDone=renderTap();
+        if(isTrial66()) flyTrialText(btn.dataset.tapText||btn.textContent, btn, tapDone ? "hit" : "neutral");
       };
     });
     if(undoBtn) undoBtn.onclick=function(){ selected.pop(); renderTap(); };
@@ -5528,6 +5591,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           if(!ok){
             /* 合っていない欄では、IMEの変換確定を邪魔せずその欄に留まる */
             st.warn=!!normalized;
+            if(st.warn && isTrial66()) flyTrialText(input.value, input, "ng");
             input.classList.toggle("warn",st.warn);
             if(st.blank) st.blank.classList.toggle("warn",st.warn);
             if(st.fullBlank) st.fullBlank.classList.toggle("warn",st.warn);
@@ -5544,6 +5608,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             return;
           }
           st.done=true; st.warn=false;
+          if(isTrial66()) flyTrialText(input.value || st.answer, input, "hit");
           input.classList.remove("warn");
           if(st.blank) st.blank.classList.remove("warn");
           if(st.fullBlank) st.fullBlank.classList.remove("warn");
@@ -7225,7 +7290,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const foe = sState.foe || sb;
     const hp = Math.max(0, sState.maxHp - sState.dmg);
     const battleBar = !battleOn ? "" :
-      '<div class="battle' + (foe.boss ? " boss" : "") + '">' +
+      '<div class="battle' + (foe.boss ? " boss" : "") + (sb.id === "6-6" ? " trial66" : "") + '">' +
       '<button type="button" class="foeTap" id="foeTap" aria-label="敵の情報を大きく見る">' +
       '<span class="me" id="foeFace">' + foe.e + '</span>' +
       '<span class="bm"><span class="mn">' + (foe.rare ? "✨ " : (foe.boss ? "👑 " : "")) + foe.n + '</span>' +
