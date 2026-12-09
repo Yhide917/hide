@@ -4475,7 +4475,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解！ +" + XP_PER_OK + "XP" : "❌ 不正解") + '</div>' +
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<button class="abs-show-answer" id="absShowAnswer" type="button" aria-expanded="false" aria-controls="absFullAnswer">正解文を見る</button>' +
-      '<p class="abs-guide">正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。合った空欄は固定され、違う空欄だけ直せます。</p>' +
+      '<p class="abs-guide">正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定され、合った空欄は固定されます。違う空欄だけ直せます。</p>' +
       '<div class="abs-full-answer" id="absFullAnswer" hidden>' + absAnnotateFurigana(ans).replace(/\n/g,"<br>") + '</div>' +
       '<span class="abs-label abs-answer-label">穴埋め</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + cloze.replace(/\n/g,"<br>") + '</p>' +
@@ -4536,24 +4536,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(Math.abs(window.scrollY-target)>4) window.scrollTo({top:target,behavior:"smooth"});
       }catch(e){}
     }
-    function check(){
+    /* 入力中は判定しない。done はエンターで合った欄だけに付く */
+    function render(){
       let done=0; const wrong=[];
       states.forEach(function(st){
-        const normalized=absNormalize(st.input.value);
-        const ok=!!st.targets[normalized] || absMatchAtoms(st.atoms,normalized);
-        const isWrong=!ok && !!normalized && normalized.length>=Math.max(1,absNormalize(st.answer).length);
-        if(ok){
-          /* 入力した瞬間に次へ移らないよう、ここでは readOnly にしない（固定はエンター時） */
-          st.done=true; st.input.classList.add("ok");
-          if(st.blank){ st.blank.textContent=st.answer; st.blank.classList.add("ok"); st.blank.classList.remove("active"); }
-        }else if(st.done){
-          st.done=false; st.input.readOnly=false; st.input.classList.remove("ok");
-          if(st.blank){ st.blank.textContent="＿＿"; st.blank.classList.remove("ok"); }
+        st.input.classList.toggle("ok",st.done);
+        if(st.blank){
+          st.blank.textContent=st.done ? st.answer : "＿＿";
+          st.blank.classList.toggle("ok",st.done);
+          if(st.done) st.blank.classList.remove("active");
         }
-        st.input.classList.toggle("warn",isWrong);
-        if(st.blank) st.blank.classList.toggle("warn",isWrong);
         if(st.done) done++;
-        else if(isWrong) wrong.push(st);
+        else if(st.warn) wrong.push(st);
       });
       const all=done===states.length;
       states.forEach(function(st){ try{ st.input.setAttribute("enterkeyhint",all?"done":"next"); }catch(e){} });
@@ -4566,7 +4560,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(nb){ nb.disabled=!all; nb.setAttribute("aria-disabled",all?"false":"true"); }
       if(status){
         status.textContent=all ? "できました。「"+((typeof nextLabel==="function")?nextLabel():"次へ")+"」を押してね。" :
-          (wrong.length ? "違う空欄だけ見直してください。合った空欄は固定されています。" : "空欄を入力してください。合った空欄は固定されます。");
+          (wrong.length ? "違う空欄だけ見直してください。合った空欄は固定されています。" : "空欄を入力して、エンターを押してください。");
         status.dataset.state=all?"ok":(wrong.length?"near":"typing");
         status.classList.toggle("ok",all);
         status.classList.toggle("warn",!!wrong.length);
@@ -4580,7 +4574,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     states.forEach(function(st){
       const input=st.input;
-      input.addEventListener("input",check);
+      input.addEventListener("input",function(){
+        /* 入力した瞬間には判定・固定・正解表示をしない */
+        if(st.warn){ st.warn=false; input.classList.remove("warn"); if(st.blank) st.blank.classList.remove("warn"); }
+        render();
+      });
       input.addEventListener("focus",function(){
         document.body.classList.add("abs-typing");
         states.forEach(function(x){ if(x.blank) x.blank.classList.toggle("active",x===st && !x.done); });
@@ -4590,12 +4588,25 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(st.blank) st.blank.addEventListener("click",function(){ if(!st.done) input.focus(); });
       input.addEventListener("keydown",function(e){
         if(e.key!=="Enter" && e.keyCode!==13) return;
-        const all=check();
-        /* 合っていない欄では、IMEの変換確定を邪魔せずその欄に留まる */
-        if(!st.done) return;
+        /* 判定はエンターを押したときだけ、この欄について行う */
+        if(!st.done){
+          const normalized=absNormalize(input.value);
+          const ok=!!st.targets[normalized] || absMatchAtoms(st.atoms,normalized);
+          if(!ok){
+            /* 合っていない欄では、IMEの変換確定を邪魔せずその欄に留まる */
+            st.warn=!!normalized;
+            input.classList.toggle("warn",st.warn);
+            if(st.blank) st.blank.classList.toggle("warn",st.warn);
+            render();
+            return;
+          }
+          st.done=true; st.warn=false;
+          input.classList.remove("warn");
+          if(st.blank) st.blank.classList.remove("warn");
+        }
         e.preventDefault();
-        /* IME変換中でも合っていれば、エンターを押した時点で固定して次へ進む */
-        states.forEach(function(x){ if(x.done) x.input.readOnly=true; });
+        input.readOnly=true;
+        const all=render();
         if(all){ goNextQuestion(); return; }
         const nextInput=states.find(function(x){ return !x.done; });
         if(nextInput && nextInput.input!==input) nextInput.input.focus();
@@ -4604,8 +4615,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(window.visualViewport){
       window.visualViewport.addEventListener("resize",function(){ if(inputs.indexOf(document.activeElement)>=0) setTimeout(positionAbsBox,60); });
     }
-    if(next) next.onclick=function(){ if(check()) goNextQuestion(); };
-    check();
+    if(next) next.onclick=function(){ if(states.every(function(x){ return x.done; })) goNextQuestion(); };
+    render();
     setTimeout(function(){ const input=states.find(function(st){ return !st.done; }); if(input && document.contains(input.input)){ try{ input.input.focus({preventScroll:true}); }catch(e){ input.input.focus(); } } },900);
   }
   function wrongChoiceReasonsHTML(q){
