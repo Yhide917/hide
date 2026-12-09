@@ -3520,13 +3520,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       tState = {qs:qs, i:0, score:S.today.score, done:true, track:false};
       renderTodayResult(); return;
     }
-    /* v27: 通知ロック中は「今日解いたところまで」から続ける */
-    let i = 0, sc = 0;
-    if(gateActive()){
-      i = Math.min(todayDoneCount(), qs.length);
-      sc = (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0;
-    }
+    /* モード変更後も今日の進捗を引き継ぐ（通知ロックの有無にかかわらず、解き終わった分は再表示しない） */
+    const i = Math.min(todayDoneCount(), qs.length);
+    const sc = (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0;
     tState = {qs:qs, i:i, score:sc, answered:false, done:false, track:true, wrong:[], retryIds:todayRetryIds(), absRetryIds:todayAbsRetryIds(), overcame:0};
+    if(i >= qs.length){ finishToday(); return; }
     renderToday();
   }
   function renderToday(){
@@ -4470,7 +4468,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     cloze+=absAnnotateFurigana(ans.slice(pos));
     const isReview=!!(typeof TODAY_PLAN!=="undefined" && TODAY_PLAN && TODAY_PLAN.date===todayIdString() && Array.isArray(TODAY_PLAN.absRetryIds) && TODAY_PLAN.absRetryIds.indexOf(q.id)>=0);
     const inputs=blanks.map(function(b,i){
-      return '<label class="abs-cloze-row"><input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力"></label>';
+      return '<label class="abs-cloze-row"><input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力"></label>';
     }).join("");
     return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox" data-qid="'+escHTML(q.id||"")+'" data-course="'+escHTML(q.course||"")+'" data-abs-review="'+(isReview?"1":"0")+'">' +
       absFoeSayHTML() +
@@ -4543,10 +4541,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       states.forEach(function(st){
         const normalized=absNormalize(st.input.value);
         const ok=!!st.targets[normalized] || absMatchAtoms(st.atoms,normalized);
-        const isWrong=!st.done && !!normalized && normalized.length>=Math.max(1,absNormalize(st.answer).length);
-        if(ok && !st.done){
-          st.done=true; st.input.readOnly=true; st.input.classList.add("ok");
+        const isWrong=!ok && !!normalized && normalized.length>=Math.max(1,absNormalize(st.answer).length);
+        if(ok){
+          /* 入力した瞬間に次へ移らないよう、ここでは readOnly にしない（固定はエンター時） */
+          st.done=true; st.input.classList.add("ok");
           if(st.blank){ st.blank.textContent=st.answer; st.blank.classList.add("ok"); st.blank.classList.remove("active"); }
+        }else if(st.done){
+          st.done=false; st.input.readOnly=false; st.input.classList.remove("ok");
+          if(st.blank){ st.blank.textContent="＿＿"; st.blank.classList.remove("ok"); }
         }
         st.input.classList.toggle("warn",isWrong);
         if(st.blank) st.blank.classList.toggle("warn",isWrong);
@@ -4554,6 +4556,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         else if(isWrong) wrong.push(st);
       });
       const all=done===states.length;
+      states.forEach(function(st){ try{ st.input.setAttribute("enterkeyhint",all?"done":"next"); }catch(e){} });
       absPending=!all;
       document.body.classList.toggle("abs-ready",all);
       const fill=document.getElementById("absProgressFill");
@@ -4585,12 +4588,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       });
       input.addEventListener("blur",function(){ setTimeout(function(){ if(inputs.indexOf(document.activeElement)<0){ document.body.classList.remove("abs-typing"); states.forEach(function(x){ if(x.blank) x.blank.classList.remove("active"); }); } },80); });
       if(st.blank) st.blank.addEventListener("click",function(){ if(!st.done) input.focus(); });
+      let composing=false;
+      input.addEventListener("compositionstart",function(){ composing=true; });
+      input.addEventListener("compositionend",function(){ composing=false; });
       input.addEventListener("keydown",function(e){
-        if(e.key!=="Enter" || e.isComposing) return;
+        if(e.key!=="Enter" || e.isComposing || composing || e.keyCode===229) return;
         e.preventDefault();
-        if(check()){ goNextQuestion(); return; }
+        const all=check();
+        /* エンターを押した時点で、合った空欄を固定する */
+        states.forEach(function(st){ if(st.done) st.input.readOnly=true; });
+        if(all){ goNextQuestion(); return; }
         const nextInput=states.find(function(st){ return !st.done; });
-        if(nextInput) nextInput.input.focus();
+        if(nextInput && nextInput.input!==input) nextInput.input.focus();
       });
     });
     if(window.visualViewport){
@@ -9741,7 +9750,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(qs.length !== snap.ids.length) return false;
       if(snap.mode === "today"){
         tMode = "today"; setTab("today");
-        tState = {qs:qs, i:Math.min(snap.i || 0, qs.length - 1), score:snap.score || 0, answered:false, done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
+        const resumeI = snap.reviewOnly ? Math.min(snap.i || 0, qs.length - 1) : Math.max(snap.i || 0, todayDoneCount());
+        tState = {qs:qs, i:Math.min(resumeI, qs.length), score:snap.score || 0, answered:false, done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
+        if(!snap.reviewOnly && tState.i >= qs.length){ finishToday(); return true; }
         renderToday(); return true;
       }
       if(snap.mode === "review"){
@@ -10477,7 +10488,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           if(tState && !tState.done){
             /* v29: 通知は「解禁」だけ。回答していない問題を飛ばさず、未回答の先頭を出す
                （通知を消しただけ・タップしただけで出題位置や回答済みが進まないように） */
-            const j = gateActive() ? Math.min(idx, todayDoneCount()) : idx;
+            const j = Math.min(idx, todayDoneCount());
             tState.i = Math.max(0, Math.min(j, gateUnlocked() - 1));
             renderToday();
           }
