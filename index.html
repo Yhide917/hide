@@ -2128,6 +2128,11 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
             <option value="full">全文入力</option>
             <option value="tap">単語タップ</option>
           </select>
+          <label class="abs-input-label" for="modeSelAbsSkipCorrect">正解したとき</label>
+          <select id="modeSelAbsSkipCorrect" aria-label="正解したときの絶対覚える入力">
+            <option value="0" selected>入力する</option>
+            <option value="1">パスする</option>
+          </select>
         </div>
       </div>
       <p class="rev-desc" id="modeSelAbsDesc">穴埋め入力で、読むだけより残る。</p>
@@ -2570,6 +2575,12 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   /* デフォルトは単語タップ。保存済みの入力方法がある人は上書きしない */
   let absInputMode="tap";
   try { const iv=localStorage.getItem("mq_abs_input_mode"); if(ABS_INPUT_MODES.indexOf(iv)>=0) absInputMode=iv; } catch(e){}
+  let absSkipCorrect=false;
+  try { absSkipCorrect=localStorage.getItem("mq_abs_skip_correct")==="1"; } catch(e){}
+  function setAbsSkipCorrect(v){
+    absSkipCorrect=!!v;
+    try{ localStorage.setItem("mq_abs_skip_correct",absSkipCorrect?"1":"0"); }catch(e){}
+  }
   function setAbsInputMode(v){
     absInputMode=ABS_INPUT_MODES.indexOf(v)>=0 ? v : "tap";
     try{ localStorage.setItem("mq_abs_input_mode",absInputMode); }catch(e){}
@@ -4720,6 +4731,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function absBoxHTML(q, correct){
     if(!absOn) return "";
+    /* 正解時パスONでは、正解した問題の入力欄を出さず次へ進める。不正解は従来どおり入力する */
+    if(correct && absSkipCorrect) return "";
     const ans=absAnswerText(q);
     /* 単語タップは成形問題だけ。クレーン問題は設定がタップでも単語入力にする */
     const tapInput=absInputMode==="tap" && (!q || q.course!=="exam");
@@ -5683,7 +5696,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      ホーム画面追加ボーナス(mq_pwa_bonus)も、消すと「＋5枚」が再付与されてチケットが0枚に戻らないので残す。 */
-  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
@@ -10421,7 +10434,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v46: 🎛️ モード選択シート（初回だけ自動表示・保存で即反映） ---------- */
   var MODE_HINT_KEY = "mq_mode_hint_seen";
   var modeSheet = document.getElementById("modeSelectModal");
-  var modeSelState = {abs:false, battle:false, chimp:false, absReveal:absRevealMode, absInput:absInputMode};
+  var modeSelState = {abs:false, battle:false, chimp:false, absReveal:absRevealMode, absInput:absInputMode, absSkipCorrect:absSkipCorrect};
   var modeHintTimer = 0;
   var modeHintWait = 0;
   var modeHintGen = 0;
@@ -10447,6 +10460,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(revealSel) revealSel.value = ABS_REVEAL_MODES.indexOf(modeSelState.absReveal)>=0 ? modeSelState.absReveal : "3";
     var inputSel = document.getElementById("modeSelAbsInput");
     if(inputSel) inputSel.value = ABS_INPUT_MODES.indexOf(modeSelState.absInput)>=0 ? modeSelState.absInput : "word";
+    var skipSel = document.getElementById("modeSelAbsSkipCorrect");
+    if(skipSel) skipSel.value = modeSelState.absSkipCorrect ? "1" : "0";
     var absDesc = document.getElementById("modeSelAbsDesc");
     if(absDesc) absDesc.textContent = modeSelState.absInput==="full" ? "全文入力で、読むだけより残る。" : modeSelState.absInput==="tap" ? "単語タップで並べて、読むだけより残る。" : "穴埋め入力で、読むだけより残る。";
     var c = document.getElementById("modeSelCount");
@@ -10464,6 +10479,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(absOn !== !!modeSelState.abs) setAbsOn(!!modeSelState.abs);
     if(absRevealMode !== modeSelState.absReveal) setAbsRevealMode(modeSelState.absReveal);
     if(absInputMode !== modeSelState.absInput) setAbsInputMode(modeSelState.absInput);
+    if(absSkipCorrect !== !!modeSelState.absSkipCorrect) setAbsSkipCorrect(!!modeSelState.absSkipCorrect);
     if(chimpOn !== !!modeSelState.chimp){
       chimpOn = !!modeSelState.chimp; saveChimp(); renderChimpUI();
       if(chimpOn) grantBananas();
@@ -10531,6 +10547,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     modeSelState.absReveal = absRevealMode;
     modeSelState.absInput = absInputMode;
+    modeSelState.absSkipCorrect = absSkipCorrect;
     paintModeSel();
     modeHideHint();
     modeSheet.hidden = false;
@@ -10560,6 +10577,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(inputSel) inputSel.onchange = function(){
       modeSelState.absInput = ABS_INPUT_MODES.indexOf(inputSel.value)>=0 ? inputSel.value : "word";
       paintModeSel();
+      try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
+    };
+    var skipSel = document.getElementById("modeSelAbsSkipCorrect");
+    if(skipSel) skipSel.onchange = function(){
+      modeSelState.absSkipCorrect = skipSel.value === "1";
       try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
     };
     modeSheet.addEventListener("click", function(e){ if(e.target === modeSheet) closeModeSel(true); });
