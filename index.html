@@ -347,13 +347,21 @@ html.light .top h1{color:var(--brand)}
 .formula-ref .fr-toggle.open .fr-k::after{content:" ▾"}
 .formula-ref .fr-sec{margin:14px 0 4px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;font-weight:900;color:var(--brand);letter-spacing:.02em}
 @media (max-width:365px){.formula-ref .fr-row{flex-direction:column;gap:2px}.formula-ref .fr-k{flex:none}}
-/* 公式まとめ: 名前は1行・内容は名前の下、数字はダークで白 */
-.formula-ref .fr-row{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:8px 2px}
-.formula-ref .fr-k{flex:none;display:block;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 2px;min-height:32px;line-height:1.6;color:var(--ink)}
+/* 公式まとめ: 名前は1行・内容は名前の下。名前は黄色、下の文字・数字は白系で大きく */
+.formula-ref>summary{font-size:15px}
+.formula-ref .fr-note{font-size:13.5px;color:var(--ink)}
+.formula-ref .fr-sec{font-size:15px;padding:7px 10px;color:var(--gold);background:var(--goldbg)}
+.formula-ref .fr-row{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:10px 2px;font-size:16px;line-height:1.65}
+.formula-ref .fr-k,.formula-ref .fr-k.fr-num{flex:none;display:block;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 2px;min-height:36px;line-height:1.6;font-size:17px;font-weight:950;color:#b7791f}
 .formula-ref .fr-row.angle .fr-k{flex:none}
-.formula-ref .fr-f{flex:none;display:block;width:100%;box-sizing:border-box;padding:2px 2px 6px;text-align:left}
-.formula-ref .fr-toggle .fr-k::after{color:var(--muted)}
-html.dark .formula-ref .fr-num{color:#fff}
+.formula-ref .fr-f{flex:none;display:block;width:100%;box-sizing:border-box;padding:8px 10px;text-align:left;font-size:16.5px;line-height:1.7;color:var(--ink);background:var(--choice);border-radius:10px}
+.formula-ref .fr-f .fr-num,.formula-ref .fr-note .fr-num{font-size:1.3em;color:var(--ink)}
+.formula-ref .fr-toggle .fr-k::after{color:var(--gold)}
+html.dark .formula-ref .fr-k,html.dark .formula-ref .fr-k.fr-num{color:#ffd60a}
+html.dark .formula-ref .fr-f,html.dark .formula-ref .fr-f .fr-num,html.dark .formula-ref .fr-note,html.dark .formula-ref .fr-note .fr-num{color:#fff}
+.formula-ref .fr-chimp{font-size:14.5px;line-height:1.75}
+.formula-ref .cb-step{font-size:15px}
+.formula-ref .cb-dunno{font-size:14px;padding:9px 16px}
 
 
 .skillmap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 12px}.skillmap h3{margin:0 0 7px;font-size:13px}.skillrow{display:grid;grid-template-columns:92px 1fr 74px;gap:8px;align-items:center;font-size:11.5px;font-weight:800;margin:5px 0}.skillbar{height:7px;background:var(--line);border-radius:999px;overflow:hidden}.skillbar i{display:block;height:100%;background:var(--brand2)}body.quizplay .skillmap{display:none!important}
@@ -908,10 +916,12 @@ body.fs-l .exprog-top{font-size:14.5px}
 body.fs-l .exprog-sub{font-size:13px}
 body.fs-l .exmodes .em{font-size:14px;min-height:50px}
 body.fs-l .hintbox{font-size:16.5px;line-height:1.8}
-body.fs-l .formula-ref>summary{font-size:15px}
-body.fs-l .formula-ref .fr-row{font-size:14px}
-body.fs-l .formula-ref .fr-f{font-size:14.5px}
-body.fs-l .formula-ref .fr-note{font-size:13px}
+body.fs-l .formula-ref>summary{font-size:17px}
+body.fs-l .formula-ref .fr-row{font-size:18px}
+body.fs-l .formula-ref .fr-k,body.fs-l .formula-ref .fr-k.fr-num{font-size:19px}
+body.fs-l .formula-ref .fr-f{font-size:18.5px}
+body.fs-l .formula-ref .fr-note{font-size:15px}
+body.fs-l .formula-ref .fr-sec{font-size:17px}
 body.fs-l .calc-memo{font-size:13px}
 body.fs-l .mockbar{font-size:14px}
 body.fs-l .mock-note{font-size:13px}
@@ -975,9 +985,12 @@ body.fs-s .exprog-top{font-size:11.5px}
 body.fs-s .exprog-sub{font-size:10px}
 body.fs-s .exmodes .em{font-size:11px;min-height:40px}
 body.fs-s .hintbox{font-size:12.5px}
-body.fs-s .formula-ref>summary{font-size:12px}
-body.fs-s .formula-ref .fr-row{font-size:11px}
-body.fs-s .formula-ref .fr-f{font-size:11.5px}
+body.fs-s .formula-ref>summary{font-size:14px}
+body.fs-s .formula-ref .fr-row{font-size:14.5px}
+body.fs-s .formula-ref .fr-k,body.fs-s .formula-ref .fr-k.fr-num{font-size:15px}
+body.fs-s .formula-ref .fr-f{font-size:14.5px}
+body.fs-s .formula-ref .fr-note{font-size:12.5px}
+body.fs-s .formula-ref .fr-sec{font-size:14px}
 body.fs-s .mockbar{font-size:11px}
 body.fs-s .item-row .nm{font-size:13px}
 body.fs-s .item-row .eff{font-size:10.5px}
