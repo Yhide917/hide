@@ -2289,6 +2289,11 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-fx.prepop .kira-card{opacity:0;visibility:hidden;pointer-events:none}
 .kira-fx.prepop .kira-rays,.kira-fx.prepop .kira-spark,.kira-fx.prepop .kira-flash{display:none}
 .kira-fx.popped .kira-video{display:none}
+/* 10連の表示崩れ修正：動画終了→アイテム表示の間は真っ黒で保持する。
+   止まった最終フレームや、暗転が明けて空のカードが見える瞬間を作らない */
+.kira-fx.prepop .kira-video{display:none}
+.kira-fx.prepop .kira-darken,.kira-fx.prepop .kira-darken.pulse{animation:none;opacity:.96}
+.kira-ten{min-height:calc(min(8vw,40px)*2 + 6px)}
 </style>
 </head>
 <body>
@@ -7729,7 +7734,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-result-close").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-gashan").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -7997,7 +8002,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-result-close").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-gashan").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9257,6 +9262,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     let kiraVideo = null;
     let kiraRevealed = false;
+    let popSoundDone = false;
+    const playPopSound = function(){
+      if(popSoundDone || !(face && face.gacha)) return;
+      popSoundDone = true;
+      try{ if(typeof sfxGashan === "function") sfxGashan(face.list ? 3 : 1); }catch(e){}
+    };
     if(hasVideo) gachaVideoPlaying = true;
     if(hasVideo){
       kiraVideo = document.createElement("video");
@@ -9295,6 +9306,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(qEl && qEl.parentNode) qEl.remove();
         if(fake){ el.className = "kira-fx r1"; banner.textContent = ""; }
         el.classList.add("popped");
+        playPopSound();
         try{ if(typeof startMechaSfx === "function") startMechaSfx(900); }catch(e){}
         /* 動画が使えないときは軽い演出を短く見せて結果へ（空白で長く待たせない） */
         kiraStepTimers.push(setTimeout(function(){ hideKiraFx(); if(onSkip) onSkip(); }, 900));
@@ -9307,7 +9319,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     if(!useQ) el.classList.add("popped"); /* アイテム使用は絵文字を最初から出す */
     const skip = document.createElement("div"); skip.className = "kira-skip"; skip.textContent = "タップでスキップ"; el.appendChild(skip);
-    el.onclick = function(){ hideKiraFx(); if(onSkip) onSkip(); };
+    el.onclick = function(){ playPopSound(); hideKiraFx(); if(onSkip) onSkip(); };
     document.body.appendChild(el);
     if(kiraVideo){
       const vp = kiraVideo.play();
@@ -9378,6 +9390,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             el.classList.remove("prepop");
             if(kiraVideo && kiraVideo.parentNode) kiraVideo.remove(); /* 止まった最終フレームをカードの後ろに残さない */
             el.classList.add("popped");
+            playPopSound();
           }, 380));
         }
       };
@@ -9386,6 +9399,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!hasVideo) kiraPopTimer = setTimeout(function(){
       if(fake){ el.className = "kira-fx r1"; banner.textContent = ""; }
       el.classList.add("popped");
+      playPopSound();
     }, popAt);
     kiraTimer = setTimeout(hideKiraFx, dur);
     return dur;
@@ -9636,7 +9650,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(res){ res.hidden = true; res.className = "gResult"; res.innerHTML = ""; res.onclick = null; }
     if(stage) stage.hidden = true;
     if(sum){ sum.hidden = true; sum.innerHTML = ""; }
-    if(wrap){ wrap.hidden = false; wrap.innerHTML = ""; }
+    if(wrap){ wrap.hidden = true; wrap.innerHTML = ""; } /* 結果カードは演出終了まで出さない */
     gTenGot = got; gCur = null;
     gSetBtns("anim");
     if(!window.GACHA_VIDEO_DATA && !window.GACHA_VIDEO4_DATA && !window.GACHA_VIDEO10_DATA && !window.GACHA_VIDEO10N_DATA) sfxGachaSpin();
@@ -9668,6 +9682,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gClearTimers();
     const wrap = document.getElementById("gTenWrap"), msg = document.getElementById("gMsg"), sum = document.getElementById("gTenSum");
     if(wrap) wrap.onclick = null;
+    if(wrap) wrap.hidden = false;
     if(wrap){
       for(let i=0;i<wrap.children.length;i++){ wrap.children[i].style.opacity = "1"; wrap.children[i].classList.add("pop"); }
     }
@@ -9759,6 +9774,30 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const notes = r >= 4 ? [523,659,784,1047,1319,1568] : (r === 3 ? [523,659,784,1047] : (r === 2 ? [523,659,784] : [523]));
     notes.forEach(function(f,i){ tone(f, 0.13, "triangle", 0.055, i * 0.075); });
     if(r >= 3) noiseBoom();
+  }
+  /* アイテムが出る時の「ガシャン！」：金属のぶつかる音。単発1回、10連3回 */
+  function sfxGashan(count){
+    if(!soundOn) return;
+    const c = ac(); if(!c) return;
+    const n = Math.max(1, count || 1);
+    for(let i = 0; i < n; i++){
+      const when = i * 0.19;
+      const t0 = c.currentTime + when;
+      const len = Math.floor(c.sampleRate * 0.2);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for(let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 1.6);
+      const src = c.createBufferSource(); src.buffer = buf;
+      const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1900; f.Q.value = 0.9;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.2, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.19);
+      src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
+      tone(190, 0.13, "square", 0.075, when, 72);
+      tone(1244, 0.2, "triangle", 0.05, when);
+      tone(1866, 0.14, "triangle", 0.032, when + 0.012);
+      tone(2489, 0.1, "sine", 0.02, when + 0.02);
+    }
   }
   /* v39: ★3・★4の特別なファンファーレ（8bit風） */
   function sfxRare(r){
