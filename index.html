@@ -2547,7 +2547,11 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
       if(o.stages){
         STAGES.forEach(function(st){
           (st.subs || []).forEach(function(sb){
-            if(o.stages[sb.id]) b.stages[sb.id] = {a:+o.stages[sb.id].a || 0, c:+o.stages[sb.id].c || 0};
+            if(o.stages[sb.id]){
+              b.stages[sb.id] = {a:+o.stages[sb.id].a || 0, c:+o.stages[sb.id].c || 0};
+              if(o.stages[sb.id].cleared) b.stages[sb.id].cleared = true;
+              if(o.stages[sb.id].forced) b.stages[sb.id].forced = 1;
+            }
           });
           /* 旧版（ステージ番号だけ）の記録は、そのステージの1-1へ引き継ぐ */
           const old = o.stages[st.id];
