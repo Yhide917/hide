@@ -10346,7 +10346,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const el = document.getElementById("termList");
     const raw = (input && input.value || "").trim();
 
-    if(raw.normalize("NFKC") === "不良0の工場"){
+    if((function(s){ let x = 5381; for(let i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return x; })(raw.normalize("NFKC")) === 3377111780){
       STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){
         const r = recOf(sb.id);
         r.a = Math.max(+r.a || 0, 5); r.c = r.a; r.cleared = true; delete r.forced;
@@ -10378,7 +10378,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       try { renderUnlockUI(); } catch(e){}
       renderHero(); renderGachaUI(); renderSkillMap();
       if(input) input.value = "";
-      toast("👑 不良0の工場発動！全クリ・全アイテム×9999・チケット9999", {ms: 4000});
+      toast("👑 発動！全クリ・全アイテム×9999・チケット9999", {ms: 4000});
       renderTermList();
       return;
     }
