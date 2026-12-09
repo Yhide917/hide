@@ -7749,7 +7749,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-video3").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-notext").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8017,7 +8017,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-video3").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-notext").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9177,6 +9177,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 昇格あり: ！は0.95秒、以降0.85秒ごと。最後の段階から1.15秒後にポンッ、0.80秒見せて終了。
        早すぎてあっという間に終わらないよう、全体を少し長めにする（タップスキップ可） */
     const useQ0 = !!(face && face.gacha);
+    const hideFxText = useQ0; /* ガチャ演出中の文字は「タップでスキップ」だけ（確定・昇格・カットイン等は一旦出さない） */
     const hasVideo = useQ0 && !!window.GACHA_VIDEO_DATA;
     const VIDEO_MS = 10026; /* 金型動画は等速で約10.0秒。倍速にせず最後まで流す */
     const stepAt = function(si){ return hasVideo ? 3000 + 2600 * (si - 1) : ((face && face.gacha) ? 1100 + 900 * (si - 1) : 950 + 850 * (si - 1)); };
@@ -9204,9 +9205,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const card = document.createElement("div"); card.className = "kira-card";
     /* 登場アニメは演出全体の長さに引き伸ばさない（昇格中も表示が薄く小さくならないように） */
     card.style.animationDuration = "1s";
-    const st = document.createElement("div"); st.className = "kira-stars"; st.textContent = "★".repeat(curR); card.appendChild(st);
+    const st = document.createElement("div"); st.className = "kira-stars"; st.textContent = "★".repeat(curR); if(hideFxText) st.style.visibility = "hidden"; card.appendChild(st);
     const banner = document.createElement("div"); banner.className = "kira-banner" + (rr >= 4 ? " rainbow" : "");
-    if(face && face.confirmed){ banner.textContent = face.confirmed; banner.classList.add("pop"); }
+    if(face && face.confirmed && !hideFxText){ banner.textContent = face.confirmed; banner.classList.add("pop"); }
     el.appendChild(banner);
     if(face && face.list){
       const grid = document.createElement("div"); grid.className = "kira-ten";
@@ -9220,7 +9221,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       card.appendChild(kiraEmojiEl((face && face.e) || "✨"));
     }
     if(face && face.n){
-      const nm = document.createElement("div"); nm.className = "kira-name"; nm.textContent = face.n;
+      const nm = document.createElement("div"); nm.className = "kira-name"; nm.textContent = face.n; if(hideFxText) nm.style.visibility = "hidden";
       /* 長い名前でカードが縦に伸びて「！！？」と重ならないよう、文字を小さくする */
       if(face.n.length > 20) nm.style.fontSize = "17px";
       else if(face.n.length > 13) nm.style.fontSize = "21px";
@@ -9230,7 +9231,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let qEl = null;
     if(useQ){
       card.classList.add("qphase");
-      qEl = document.createElement("div"); qEl.className = "kira-q"; qEl.textContent = "？";
+      qEl = document.createElement("div"); qEl.className = "kira-q"; qEl.textContent = "？"; if(hideFxText) qEl.style.visibility = "hidden";
       card.appendChild(qEl);
     }
     el.appendChild(card);
@@ -9251,7 +9252,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     el.appendChild(darken);
     /* ★4カットイン：ガチャで★4が出たときだけ。昇格ありなら最終段階の直後、
        昇格なしならポンッの直前に斜めの帯が横切る。アイテム使用では出さない */
-    if(face && face.gacha && rr >= 4){
+    if(face && face.gacha && rr >= 4 && !hideFxText){
       const cut = document.createElement("div"); cut.className = "kira-cutin"; cut.setAttribute("data-no-furi","1");
       const cs = document.createElement("div"); cs.className = "kc-stars"; cs.textContent = "★★★★"; cut.appendChild(cs);
       const cn = document.createElement("div"); cn.className = "kc-name";
@@ -9320,7 +9321,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             el.className = "kira-fx r" + curR + vcls;
             st.textContent = "★".repeat(curR);
           }
-          banner.textContent = (si >= steps ? "！！？" : (si === steps - 1 ? "！！" : "！"));
+          banner.textContent = hideFxText ? "" : (si >= steps ? "！！？" : (si === steps - 1 ? "！！" : "！"));
           banner.className = "kira-banner exclaim" + ((curR >= 4 || (fake && si >= steps)) ? " rainbow" : "");
           void banner.offsetWidth; banner.classList.add("pop");
           for(let bi = 0; bi < 50; bi++){ /* 昇格の瞬間に粒を増やしすぎるとスマホでカクついて崩れて見える */
@@ -9499,7 +9500,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     G.tickets -= 1;
     const got = rollOne();
     saveG(); renderGachaUI();
-    if(got.pity) toast("🎯 天井！ ★4確定だよ");
     playSingle(got);
   }
   /* v39: 単発の演出（カプセルの色でレア度予告 → 低い色なら昇格演出） */
@@ -9521,13 +9521,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 全体を少し長めに。高レア（★3・★4）はさらに余韻を持たせる（★4はカットイン込み） */
     let kiraDur = r >= 4 ? 2400 : (r === 3 ? 1900 : (r === 2 ? 1350 : 1200));
     kiraDur = showKiraFx(r, kiraDur, function(){ skipGacha(); }, {e:c.e, n:c.n, gacha:true, confirmed:(r >= 4 ? "🌈 ★4確定！" : (r === 3 ? "🌟 ★3以上確定！" : ""))}) || kiraDur;
-    msg.textContent = "カプセルが落ちてきた…（タップで結果へ）";
+    msg.textContent = "";
     if(stage){ stage.title = "タップで演出を飛ばす"; stage.onclick = function(){ if(gPulling && !gRevealDone) skipGacha(); }; }
     requestAnimationFrame(function(){ cap.classList.add("drop"); });
     gLater(function(){ cap.classList.add("shake"); vibe(12); }, 300);
     gLater(function(){
       cap.classList.add("glow" + pred);
-      msg.textContent = pred >= 3 ? "おっ、いい色…！" : (pred === 2 ? "青い光…！" : "なにか光った…？");
     }, 520);
     gLater(function(){
       cap.classList.add("crack");
@@ -9538,7 +9537,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         cap.classList.remove("p" + pred);
         cap.classList.add("p" + r, "promote");
         vibe([0, 45, 35, 110]);
-        msg.innerHTML = '<span class="rainbow-text">✨ パリン！昇格！★' + r + '！</span>';
       }else if(r >= 3){
         sfxRare(r);
       }
@@ -9645,7 +9643,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       wrap.appendChild(d);
       gLater(function(){ d.style.opacity = "1"; d.classList.add("pop"); }, 35 * i + 20);
     });
-    document.getElementById("gMsg").textContent = "10連、開封中…（タップで結果へ）";
+    document.getElementById("gMsg").textContent = "";
     if(wrap) wrap.onclick = function(){ if(gTenBusy) skipGacha(); };
     gLater(function(){ tenReveal(got); }, kiraDur10);
   }
