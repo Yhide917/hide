@@ -4428,6 +4428,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     a.push({id:id,due:absTomorrowId()}); absReviewSave(a);
   }
   function absReviewClear(id){ absReviewSave(absReviewLoad().filter(function(x){ return x.id!==id; })); }
+  /* 絶対覚えるモードの既出記録：初回だけ正解文を表示し、2回目からは伏せる。
+     既存の履歴（直近出題・間違いリスト）は今回の出題分も含むため初回判定には使えない */
+  function absSeenLoad(){ try{ const a=JSON.parse(localStorage.getItem("mq_abs_seen_v1")||"[]"); return Array.isArray(a)?a.filter(function(x){ return typeof x==="string"; }):[]; }catch(e){ return []; } }
+  function absSeenMark(id){
+    if(!id) return true;
+    const seen=absSeenLoad();
+    const first=seen.indexOf(id)<0 && !absReviewLoad().some(function(x){ return x.id===id; });
+    if(seen.indexOf(id)<0){ seen.push(id); try{ localStorage.setItem("mq_abs_seen_v1",JSON.stringify(seen.slice(-500))); }catch(e){} }
+    return first;
+  }
   function absClozeParts(ans){
     const text=String(ans||"");
     const re=/\d+(?:\.\d+)?(?:℃|°C|°|%|MPa|kN|mm\/s|mm|cm|kg|rpm|Hz|秒|分|倍|回|個|本|つ|t|N|m)?|[A-Za-z][A-Za-z0-9]*(?:[/-][A-Za-z0-9]+)*|[ァ-ヶー]{2,}|[一-龯々]{2,}/g;
@@ -4489,6 +4499,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     cloze+=absAnnotateFurigana(ans.slice(pos));
     const isReview=!!(typeof TODAY_PLAN!=="undefined" && TODAY_PLAN && TODAY_PLAN.date===todayIdString() && Array.isArray(TODAY_PLAN.absRetryIds) && TODAY_PLAN.absRetryIds.indexOf(q.id)>=0);
+    const showFullFirst=absSeenMark(q.id);
     const inputs=blanks.map(function(b,i){
       return '<label class="abs-cloze-row"><input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力"></label>';
     }).join("");
@@ -4496,9 +4507,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       absFoeSayHTML() +
       '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解！ +" + XP_PER_OK + "XP" : "❌ 不正解") + '</div>' +
       '<h4>✍️ 絶対覚えるモード</h4>' +
-      '<button class="abs-show-answer" id="absShowAnswer" type="button" aria-expanded="false" aria-controls="absFullAnswer">正解文を見る</button>' +
+      '<button class="abs-show-answer" id="absShowAnswer" type="button" aria-expanded="'+(showFullFirst?"true":"false")+'" aria-controls="absFullAnswer">'+(showFullFirst?"正解文を隠す":"正解文を見る")+'</button>' +
       '<p class="abs-guide">正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定され、合った空欄は固定されます。違う空欄だけ直せます。</p>' +
-      '<div class="abs-full-answer" id="absFullAnswer" hidden>' + absAnnotateFurigana(ans).replace(/\n/g,"<br>") + '</div>' +
+      '<div class="abs-full-answer" id="absFullAnswer"'+(showFullFirst?"":" hidden")+'>' + absAnnotateFurigana(ans).replace(/\n/g,"<br>") + '</div>' +
       '<span class="abs-label abs-answer-label">穴埋め</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + cloze.replace(/\n/g,"<br>") + '</p>' +
       '<div class="abs-cloze-inputs" id="absInputs">' + inputs + '</div>' +
@@ -4594,6 +4605,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }
       return all;
     }
+    let absWrongCount=0;
     states.forEach(function(st){
       const input=st.input;
       input.addEventListener("input",function(){
@@ -4619,8 +4631,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             st.warn=!!normalized;
             input.classList.toggle("warn",st.warn);
             if(st.blank) st.blank.classList.toggle("warn",st.warn);
-            /* 間違えたら、その時点で正解文を自動表示する */
-            if(st.warn && fullAnswer && fullAnswer.hidden){
+            /* 入力を3回間違えたら、確認なしで正解文を自動表示する */
+            if(st.warn) absWrongCount++;
+            if(absWrongCount>=3 && fullAnswer && fullAnswer.hidden){
               fullAnswer.hidden=false;
               if(showAnswer){ showAnswer.textContent="正解文を隠す"; showAnswer.setAttribute("aria-expanded","true"); }
             }
