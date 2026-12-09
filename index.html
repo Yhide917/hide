@@ -4661,6 +4661,37 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(merge){ out.splice(i,2,a+b); changed=true; break; }
       }
     }
+    /* 全394問の区切り確認で見つけた分割ミスの補正：
+       「滞留／による」「流れ／にくい」「調整／できる」「つり／荷」「60／°」などは前の語に付ける。
+       ただし「IN/」「OUT」の分け方はそのままにする。 */
+    const attachSuffix=/^(による|によって|とともに|どおり|にくい|やすい|すぎ|させる|しない|られる|続ける|合わせ[、た]|として|応じて|に従|係る|始める|いるか|者が|すると|限り、|面の|機構[、。]?$|面積|後の|形に|以外は|止め装置)/;
+    for(let i=out.length-2;i>=0;i--){
+      const a=out[i], b=out[i+1];
+      const merge=attachSuffix.test(b) ||
+        (/^できる/.test(b) && !/に$/.test(a)) ||
+        (/^または/.test(b) && !/、$/.test(a)) ||
+        (/^荷/.test(b) && /(つり|つりたい|られている)$/.test(a)) ||
+        /^[°℃%²]/.test(b) ||
+        (/^\d+$/.test(a) && /^\/\d/.test(b)) ||
+        (/^\/mm/.test(b)) ||
+        (/〜$/.test(a) && /^\d/.test(b)) ||
+        (/^[A-Za-z]：$/.test(a) || /^／[A-Za-z]：$/.test(a)) ||
+        (/^[A-Za-z]-$/.test(a) && /^[A-Za-z]/.test(b)) ||
+        /^…/.test(b) ||
+        (/^（[^）]*）$/.test(a) && /^[一-龯々]/.test(b));
+      if(merge) out.splice(i,2,a+b);
+    }
+    /* 長すぎる塊だけ、意味の切れ目で分ける（公式名称などの複合語は割らない） */
+    const longSplits={
+      "つり上げ荷重3t以上で、":["つり上げ荷重","3t以上で、"],
+      "（約9.8kN）のままで、":["（約9.8kN）","のままで、"],
+      "乾燥不足になっていないか、":["乾燥不足に","なっていないか、"],
+      "合図させなければならない":["合図させなければ","ならない"],
+      "遅滞なく返還しなければならない":["遅滞なく","返還しなければ","ならない"]
+    };
+    for(let i=out.length-1;i>=0;i--){
+      if(longSplits[out[i]]) out.splice.apply(out,[i,1].concat(longSplits[out[i]]));
+    }
     while(out.length>18){
       let bi=0, bl=Infinity;
       for(let i=0;i<out.length-1;i++){
