@@ -7766,7 +7766,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-quick-gacha").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-pikiin").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8034,7 +8034,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-quick-gacha").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-pikiin").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -8902,6 +8902,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let gPulling = false, gTenBusy = false, gTimers = [], gRevealDone = false, gCur = null, gTenGot = null, gCheatPresses = 0;
   let gRevealAt = 0; /* 結果表示直後の連打で詳細が誤って開かないようにする */
   let gTenSeqDone = false, gTenSeqStarted = false, gTenSeqAt = 0; /* 10連アイテムの順番表示が演出側で終わったか（動画スキップ時は結果側で順番に出す） */
+  let gPopSoundDone = false; /* 単発の出現音を鳴らしたか（スキップ経路で二重に鳴らさない／鳴らし忘れない） */
   function saveG(){ try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
   /* v23: 初回だけ「体験用」の🎒アイテムを配る（0個で使えない、を防ぐ） */
   let starterJustGranted = false;
@@ -9331,7 +9332,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const playPopSound = function(){
       if(popSoundDone || !(face && face.gacha)) return;
       popSoundDone = true;
-      try{ if(typeof sfxGashan === "function") sfxGashan(face.list ? 10 : 1); }catch(e){}
+      gPopSoundDone = true;
+      try{ if(typeof sfxGashan === "function") sfxGashan(face.list ? 10 : 1, face.list ? face.listRar : rr); }catch(e){}
       /* 10連はガシャン音と同じ0.17秒間隔で、アイテムを1個ずつ順番に出す */
       if(tenCells){
         gTenSeqStarted = true; gTenSeqAt = Date.now();
@@ -9631,7 +9633,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(r >= 2 && Math.random() < 0.4) pred = r - 1;
     if(mold) mold.style.opacity = "1";
     res.hidden = true; res.className = "gResult"; res.innerHTML = ""; res.onclick = null;
-    gRevealDone = false; gCur = got; gTenGot = null;
+    gRevealDone = false; gCur = got; gTenGot = null; gPopSoundDone = false;
     gSetBtns("anim");
     if(!window.GACHA_VIDEO_DATA && !window.GACHA_VIDEO4_DATA) sfxGachaSpin();
     /* 全体を少し長めに。高レア（★3・★4）はさらに余韻を持たせる（★4はカットイン込み） */
@@ -9666,7 +9668,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     res.hidden = false; res.className = "gResult show" + (r >= 4 ? " rare4" : (r >= 3 ? " rare3" : ""));
     gRevealAt = Date.now();
     res.onclick = function(e){ if(Date.now() - gRevealAt < 400) return; if(e.target.closest && e.target.closest(".card-big")) openCardDetail(c.id); };
-    /* アイテム出現音はガシャンだけ（ポコンッ音は重ねない） */
+    /* アイテム出現音：★4はピキーン、それ以外はガシャン（ポコンッ音は重ねない）。
+       演出タップ以外のスキップ（ボタン等）でも鳴るよう、未再生ならここで鳴らす */
+    if(!gPopSoundDone){ gPopSoundDone = true; try{ if(typeof sfxGashan === "function") sfxGashan(1, r); }catch(e){} }
     if(r >= 4) vibe([0, 60, 40, 60, 40, 170]);
     else if(r >= 3) vibe([30, 45, 30]);
     let lvTxt = "";
@@ -9770,7 +9774,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
            音が始まってからの経過分だけ前倒しして、音と表示のずれをなくす */
         if(!gTenSeqStarted){
           gTenSeqStarted = true; gTenSeqAt = Date.now();
-          try{ if(typeof sfxGashan === "function") sfxGashan(10); }catch(e){}
+          try{ if(typeof sfxGashan === "function") sfxGashan(10, got.map(function(x){ return x.r; })); }catch(e){}
         }
         const seqElapsed = Math.max(0, Date.now() - (gTenSeqAt || Date.now()));
         for(let i=0;i<wrap.children.length;i++){
@@ -9882,10 +9886,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     notes.forEach(function(f,i){ tone(f, 0.13, "triangle", 0.055, i * 0.075); });
     if(r >= 3) noiseBoom();
   }
-  /* アイテムが出る時の「ガシャン！」：金属のぶつかる音。単発1回、10連は10個連続。
+  /* アイテムが出る時の音：★4だけ「ピキーン」、それ以外は金属の「ガシャン！」。
+     単発1回、10連は10個連続（rar は単発ならレア度、10連ならレア度の配列）。
      音声が止まっている状態で予約すると無音になることがあるため、
      再開できてから予約する（再開できなくても少し待って予約する） */
-  function sfxGashan(count){
+  function sfxGashan(count, rar){
     if(!soundOn) return;
     const c = ac(); if(!c) return;
     const n = Math.max(1, count || 1);
@@ -9894,6 +9899,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(scheduled) return; scheduled = true;
       for(let i = 0; i < n; i++){
         const when = n > 1 ? i * 0.17 : 0;
+        const ri = Array.isArray(rar) ? (rar[i] || 1) : (rar || 1);
+        if(ri >= 4){
+          /* ★4だけピキーン：高く跳ね上がって長く響く光の音（ガシャンは重ねない） */
+          tone(1760, 0.55, "sine", 0.16, when, 3520);
+          tone(3520, 0.45, "sine", 0.07, when, 7040);
+          tone(2637, 0.85, "triangle", 0.10, when + 0.03);
+          tone(4699, 0.70, "sine", 0.07, when + 0.08);
+          tone(6272, 0.55, "sine", 0.045, when + 0.16);
+          continue;
+        }
         /* 最初の衝突のあと、金属が跳ねてぶつかる音を何度か重ねて長く響かせる。
            短い「カッ」で終わらせず、約1秒の「ガシャーン」にする */
         [[0, 1], [0.09, 0.55], [0.19, 0.38], [0.34, 0.22]].forEach(function(hit){
