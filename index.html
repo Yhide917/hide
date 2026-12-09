@@ -7771,7 +7771,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-furyo0").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-furyo0koujou").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8039,7 +8039,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-furyo0").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-furyo0koujou").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -10346,7 +10346,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const el = document.getElementById("termList");
     const raw = (input && input.value || "").trim();
 
-    if(raw.normalize("NFKC") === "不良0"){
+    if(raw.normalize("NFKC") === "不良0の工場"){
       STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){
         const r = recOf(sb.id);
         r.a = Math.max(+r.a || 0, 5); r.c = r.a; r.cleared = true; delete r.forced;
@@ -10378,7 +10378,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       try { renderUnlockUI(); } catch(e){}
       renderHero(); renderGachaUI(); renderSkillMap();
       if(input) input.value = "";
-      toast("👑 不良0発動！全クリ・全アイテム×9999・チケット9999", {ms: 4000});
+      toast("👑 不良0の工場発動！全クリ・全アイテム×9999・チケット9999", {ms: 4000});
       renderTermList();
       return;
     }
