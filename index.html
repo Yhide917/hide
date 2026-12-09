@@ -1531,8 +1531,8 @@ html.dark .abs-verdict.ng{background:#3b1111;border-color:#ef4444;color:#fecaca}
 .abs-show-answer{display:block;width:100%;min-height:48px;margin:0 0 10px;padding:12px 16px;border:2px solid #16a34a;border-radius:12px;background:#dcfce7;color:#14532d;font-family:inherit;font-size:16px;font-weight:900;line-height:1.3;text-align:center;cursor:pointer;box-shadow:0 2px 0 #16a34a}
 .abs-show-answer:active{transform:translateY(1px);box-shadow:0 1px 0 #16a34a}
 html.dark .abs-show-answer{background:#123524;border-color:#22c55e;color:#bbf7d0;box-shadow:0 2px 0 #22c55e}
-.abs-full-answer{margin:0 0 10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-size:18px;font-weight:900;line-height:1.65;overflow-wrap:anywhere;word-break:break-word}
-body:not(.nofuri) .abs-full-answer{line-height:2.05;padding-top:13px}
+.abs-full-answer{margin:0 0 10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-size:16.5px;font-weight:900;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}
+body:not(.nofuri) .abs-full-answer{line-height:1.9;padding-top:11px}
 .abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
 .abs-question{font-size:17px;font-weight:800;line-height:1.75;margin:0 0 10px;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
 body:not(.nofuri) .abs-question{line-height:2.05;padding-top:14px}
@@ -1880,7 +1880,8 @@ body.has-nextbar .choices{margin-bottom:96px}
 .choice,.mock-note,.mock-quit,.mock-prev,.quiz-interrupt{scroll-margin-bottom:calc(220px + env(safe-area-inset-bottom))}
 .nextbar{background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 55%,var(--bg) 100%)}
 html.dark .nextbar{background:linear-gradient(180deg,rgba(9,13,20,0) 0%,rgba(9,13,20,0) 55%,var(--bg) 100%)}
-body.has-nextbar:has(#absBox) .wrap{padding-bottom:248px}
+body.has-nextbar:has(#absBox) .wrap{padding-bottom:calc(300px + env(safe-area-inset-bottom))}
+.abs-tap-words,.abs-tap-selected,.abs-cloze-inputs,.abs-cloze-input{scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom));scroll-margin-top:96px}
 body.has-nextbar:has(#absBox) .exp-end-pad{height:72px!important}
 body.has-nextbar #absBox{margin-bottom:32px!important;padding-bottom:28px}
 #absInput{scroll-margin-bottom:200px}
@@ -2578,7 +2579,7 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     try{ localStorage.setItem("mq_abs_reveal_mode",absRevealMode); }catch(e){}
     if(absRevealMode==="always"){
       const fullAnswer=document.getElementById("absFullAnswer"), showAnswer=document.getElementById("absShowAnswer");
-      if(fullAnswer && fullAnswer.hidden){ fullAnswer.hidden=false; if(showAnswer){ showAnswer.textContent="正解文を隠す"; showAnswer.setAttribute("aria-expanded","true"); } }
+      if(fullAnswer && fullAnswer.hidden){ fullAnswer.hidden=false; if(showAnswer){ showAnswer.textContent="正解文を隠す"; showAnswer.setAttribute("aria-expanded","true"); } if(typeof scrollAbsWorkIntoView==="function") scrollAbsWorkIntoView(); }
     }
   }
   let modeIntroState=null;
@@ -4777,6 +4778,30 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="abs-status" id="absStatus">'+(tapInput?'全部並べたら判定されます。':fullInput?'全文を入力できたら次へ進めます。':'空欄を入力できたら次へ進めます。')+'</div>' +
       '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
   }
+  /* 正解文を出して高さが増えても、単語ボタン／入力欄が下部固定バーの下に隠れないよう最小限スクロールする */
+  function scrollAbsWorkIntoView(box){
+    try{
+      box=box||document.getElementById("absBox");
+      if(!box || box.hidden) return;
+      const target=box.querySelector("#absTapWords")||box.querySelector("#absInputs")||box.querySelector(".abs-cloze-input");
+      if(!target) return;
+      requestAnimationFrame(function(){
+        try{
+          const bar=document.getElementById("nextBar");
+          const barH=(bar && !bar.hidden) ? bar.getBoundingClientRect().height : 0;
+          const vv=window.visualViewport;
+          const viewH=vv ? vv.height : window.innerHeight;
+          const limit=viewH-barH-14;
+          const r=target.getBoundingClientRect();
+          let dy=0;
+          if(r.bottom>limit) dy=r.bottom-limit;
+          /* 作業欄が画面より高い場合は上端を優先し、正解文の下から見える位置に置く */
+          if(r.height>limit-96 && r.top>96) dy=Math.min(dy,r.top-96);
+          if(dy>4) window.scrollBy({top:dy,behavior:"smooth"});
+        }catch(e){}
+      });
+    }catch(e){}
+  }
   /* 絶対覚えるモードの切替を、いま解いている問題にも即反映する */
   function applyAbsToggleToCurrent(){
     const box=document.getElementById("absBox");
@@ -4794,7 +4819,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(box.dataset.absInput==="tap" && typeof box._absTapRender==="function") box._absTapRender();
       const input=box.querySelector(".abs-cloze-input:not(.ok)");
       if(input) input.dispatchEvent(new Event("input",{bubbles:true}));
-      try{ box.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
+      scrollAbsWorkIntoView(box);
     }
   }
   function bindAbsTapBox(box,status,next,showAnswer,fullAnswer){
@@ -4836,6 +4861,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           if(revealAfter>0 && wrongCount>=revealAfter && fullAnswer && fullAnswer.hidden){
             fullAnswer.hidden=false;
             if(showAnswer){ showAnswer.textContent="正解文を隠す"; showAnswer.setAttribute("aria-expanded","true"); }
+            scrollAbsWorkIntoView(box);
           }
         }
       }else if(!all){
@@ -4901,6 +4927,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       fullAnswer.hidden=!show;
       showAnswer.textContent=show ? "正解文を隠す" : "正解文を見る";
       showAnswer.setAttribute("aria-expanded",show ? "true" : "false");
+      if(show) scrollAbsWorkIntoView(box);
     };
     if(box && box.dataset.absInput==="tap"){ bindAbsTapBox(box,status,next,showAnswer,fullAnswer); return; }
     const inputs=box ? Array.from(box.querySelectorAll(".abs-cloze-input")) : [];
@@ -5040,6 +5067,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             if(revealAfter>0 && absWrongCount>=revealAfter && fullAnswer && fullAnswer.hidden){
               fullAnswer.hidden=false;
               if(showAnswer){ showAnswer.textContent="正解文を隠す"; showAnswer.setAttribute("aria-expanded","true"); }
+              scrollAbsWorkIntoView(box);
             }
             if(input.tagName==="TEXTAREA" && !e.isComposing) e.preventDefault();
             render();
@@ -5186,7 +5214,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
        OFFのときだけ回答位置を保ち、選択肢と解説を見比べられるようにする */
     try {
       const absBox = absOn ? document.getElementById("absBox") : null;
-      if(absBox) absBox.scrollIntoView({behavior:"smooth", block:"start"});
+      if(absBox) scrollAbsWorkIntoView(absBox);
       else {
         const r = exp.getBoundingClientRect();
         if(r.top > window.innerHeight - 120) exp.scrollIntoView({behavior:"smooth", block:"nearest"});
