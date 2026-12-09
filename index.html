@@ -6493,8 +6493,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const st = lv.st, sb = lv.sb;
     const qs = pickStageQuestions(stagePool(st, sb), sb.id);
     sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, answered: 0, dmg: 0, maxHp: qs.length * 20, rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true, itemUsed: false, playerHp: PLAYER_MAX_HP, defeated: false, barrier: null, ko: false, combo: 0, maxCombo: 0, picks: [], comboCard: null, comboTitle: false, retryReady: 0, retryPractice: false, stun: 0, bossWeak: 0, bossHalf: 0, bossItemUsed: false, event: null, weakDrop: 0, foeBegPlanned: !!(battleOn && Math.random() < 0.22), foeBegDone: false};
-    /* 低確率でレア乱入ボス */
-    if(battleOn && Math.random() < 0.18){
+    /* 低確率でレア乱入ボス（全ステージ共通。復元時は再抽選せず、保存した敵に戻す） */
+    if(opts && opts.resume){
+      const fid = String(opts.foeId || "");
+      const ri = /^r\d+$/.test(fid) ? Number(fid.slice(1)) : -1;
+      if(ri >= 0 && RARE_FOES[ri]){
+        const rr = RARE_FOES[ri];
+        sState.foe = {id:"r" + ri, e: rr[0], n: rr[1], taunt: rr[2], hit: rr[3], attack: rr[4], rare: true, boss: true};
+      }
+      if(typeof opts.foeBegPlanned === "boolean") sState.foeBegPlanned = opts.foeBegPlanned;
+      if(typeof opts.foeBegDone === "boolean") sState.foeBegDone = opts.foeBegDone;
+    }else if(battleOn && Math.random() < 0.18){
       const ri = Math.floor(Math.random() * RARE_FOES.length);
       const rr = RARE_FOES[ri];
       sState.foe = {id:"r" + ri, e: rr[0], n: rr[1], taunt: rr[2], hit: rr[3], attack: rr[4], rare: true, boss: true};
@@ -6502,6 +6511,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const foe = sState.foe || sb;
     if(battleOn){ markFoe(sb.id); markFoe(foe.id); }
     tMode = "stage"; setTab("stage");
+    /* 敵が決まった時点で保存し、登場画面や途中でリロードしても同じ敵・HPで戻る */
+    if(typeof saveQuizSnapshot === "function") saveQuizSnapshot();
     if(battleOn && qs.length && !(opts && opts.resume)) showEnemyIntro(foe, renderStage); else renderStage();
   }
 
@@ -11704,12 +11715,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* 再読み込みしても、進行中のクイズへ戻れるよう同一タブ内だけに控える */
   function saveQuizSnapshot(){
     try{
-      if(!document.body.classList.contains("quizplay")) return;
+      if(!document.body.classList.contains("quizplay") && !(tMode === "stage" && sState && sState.active)) return;
       let snap = null;
       if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score};
       else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
-      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null};
+      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null};
       if(snap){ snap.ts = Date.now(); sessionStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap)); }
     }catch(e){}
   }
@@ -11742,17 +11753,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         renderExam(); return true;
       }
       if(snap.mode === "stage" && snap.sid){
-        startStage(snap.sid, {resume:true});
+        startStage(snap.sid, {resume:true, foeId:snap.foeId || "", foeBegPlanned:!!snap.foeBegPlanned, foeBegDone:!!snap.foeBegDone});
         if(sState){
           sState.qs = qs; sState.i = Math.min(snap.i || 0, qs.length - 1); sState.score = snap.score || 0;
-          sState.answered = snap.answered || 0; sState.dmg = snap.dmg || 0; sState.ko = !!snap.ko; if(sState.ko) sState.dmg = sState.maxHp; sState.playerHp = snap.playerHp;
+          if(snap.maxHp > 0) sState.maxHp = snap.maxHp;
+          sState.answered = snap.answered || 0; sState.dmg = Math.min(Math.max(snap.dmg || 0, 0), sState.maxHp); sState.ko = !!snap.ko; if(sState.ko) sState.dmg = sState.maxHp; sState.playerHp = snap.playerHp;
           /* 再読み込み前（1〜3問など）の回答も結果表示に残す。回答済みの問題は解き直させない */
           sState.picks = Array.isArray(snap.picks) ? snap.picks.slice(0, qs.length) : [];
           sState.combo = snap.combo || 0; sState.maxCombo = snap.maxCombo || 0;
           sState.defeated = !!snap.defeated; sState.barrier = snap.barrier || null;
           while(sState.i < qs.length && sState.picks[sState.i] != null) sState.i++;
           if(sState.i >= qs.length){ renderStageResult(); return true; }
-          renderStage(); return true;
+          renderStage(); saveQuizSnapshot(); return true;
         }
       }
     }catch(e){}
