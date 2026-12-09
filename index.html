@@ -2041,18 +2041,56 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .abs-tap-tools button:disabled{opacity:.4;cursor:default}
 .abs-tap-hint{margin-top:8px;font-size:12px;font-weight:800;line-height:1.5;color:var(--muted)}
 
-/* キラカード演出（ガチャ・アイテム使用時） */
-.kira-fx{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,20,60,.55),rgba(5,5,20,.88) 75%);cursor:pointer;overflow:hidden}
-.kira-fx .kira-rays{position:absolute;width:150vmax;height:150vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,215,120,.20) 0 6deg,transparent 6deg 14deg);animation:kiraSpin 7s linear infinite}
-.kira-fx.r1 .kira-rays{opacity:.35}.kira-fx.r2 .kira-rays{opacity:.6}.kira-fx.r3 .kira-rays{opacity:.9}.kira-fx.r4 .kira-rays{opacity:1;background:repeating-conic-gradient(from 0deg,rgba(255,120,200,.22) 0 6deg,rgba(120,200,255,.18) 6deg 10deg,transparent 10deg 16deg)}
-.kira-fx img{position:relative;height:min(72vh,560px);max-width:88vw;border-radius:18px;box-shadow:0 0 45px 12px rgba(255,210,90,.75),0 24px 60px rgba(0,0,0,.6);animation:kiraIn .55s cubic-bezier(.2,1.4,.4,1) both}
-.kira-fx.r1 img{box-shadow:0 0 22px 6px rgba(200,215,235,.6),0 24px 60px rgba(0,0,0,.6)}
-.kira-fx.r2 img{box-shadow:0 0 32px 9px rgba(90,180,255,.7),0 24px 60px rgba(0,0,0,.6)}
-.kira-fx.r4 img{box-shadow:0 0 60px 18px rgba(255,170,240,.85),0 24px 60px rgba(0,0,0,.6)}
+/* ガチャは全面画面でドンと大きく：結果カードを画面幅いっぱい近くまで */
+.gacha-modal{padding:0;align-items:stretch}
+.gacha-card{width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}
+.gacha-stage{height:min(62vh,520px);min-height:380px}
+.gResult{inset:6px}
+.gResult .card-big{width:min(96%,460px);box-sizing:border-box;border-width:4px;border-radius:22px;padding:18px 14px 16px}
+.gResult .card-big .st{font-size:20px;letter-spacing:3px}
+.gResult .card-big .em{font-size:min(34vw,132px);line-height:1.15;margin:4px 0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+.gResult .card-big .nm{font-size:27px;line-height:1.3}
+.gResult .card-big .ln{font-size:14.5px;margin-top:7px}
+.gResult .card-big .lv{font-size:15px;margin-top:5px}
+.gResult .card-big .bo{font-size:16px;margin-top:8px}
+.gResult .card-big .kind{font-size:12px}
+.gResult .card-big .tap{font-size:12px;margin-top:7px}
+.ten-wrap{max-height:min(62vh,560px);gap:8px}
+.ten-card{border-width:3px;border-radius:16px;padding:12px 7px}
+.ten-card .ts{font-size:13px}
+.ten-card .te{font-size:52px;line-height:1.2}
+.ten-card .tn{font-size:14px;min-height:36px}
+.ten-card .tlv{font-size:12.5px}
+.ten-card .teff{font-size:12px}
+.ten-card .tb{font-size:11.5px}
+
+/* キラ演出（ガチャ・アイテム使用時）：出た絵文字そのものを大きくイラスト風に→縮んでデフォルメ化 */
+.kira-fx{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,20,60,.55),rgba(5,5,20,.9) 75%);cursor:pointer;overflow:hidden}
+.kira-fx .kira-rays{position:absolute;width:160vmax;height:160vmax;border-radius:50%;animation:kiraSpin 7s linear infinite}
+.kira-fx.r1 .kira-rays{opacity:.22;background:repeating-conic-gradient(from 0deg,rgba(190,205,225,.35) 0 5deg,transparent 5deg 18deg)}
+.kira-fx.r2 .kira-rays{opacity:.55;background:repeating-conic-gradient(from 0deg,rgba(80,180,255,.4) 0 6deg,transparent 6deg 15deg)}
+.kira-fx.r3 .kira-rays{opacity:.9;background:repeating-conic-gradient(from 0deg,rgba(255,200,60,.45) 0 7deg,transparent 7deg 14deg)}
+.kira-fx.r4 .kira-rays{opacity:1;background:repeating-conic-gradient(from 0deg,rgba(255,90,90,.4) 0 5deg,rgba(255,205,60,.4) 5deg 9deg,rgba(90,220,140,.35) 9deg 13deg,rgba(90,160,255,.4) 13deg 17deg,rgba(200,110,255,.4) 17deg 21deg,transparent 21deg 28deg)}
+.kira-card{position:relative;width:min(94vw,480px);box-sizing:border-box;text-align:center;border-radius:26px;padding:26px 12px 20px;background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,244,214,.92));animation:kiraIn 1s cubic-bezier(.2,1.3,.35,1) both}
+.kira-fx.r1 .kira-card{border:5px solid #aebfd2;box-shadow:0 0 24px 6px rgba(190,205,225,.55),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx.r2 .kira-card{border:6px solid #38bdf8;box-shadow:0 0 42px 12px rgba(56,189,248,.75),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx.r3 .kira-card{border:7px solid #f5b301;background:linear-gradient(160deg,#fffdf2,#ffe9a8);box-shadow:0 0 60px 18px rgba(245,179,1,.85),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx.r4 .kira-card{border:8px solid transparent;background:linear-gradient(160deg,#fff,#fff4fd) padding-box,linear-gradient(120deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc,#f87171) border-box;background-size:auto,300% 300%;animation:kiraIn 1s cubic-bezier(.2,1.3,.35,1) both,kiraRainbow 1.1s linear infinite;box-shadow:0 0 80px 26px rgba(255,170,240,.9),0 24px 60px rgba(0,0,0,.6)}
+.kira-emoji{font-size:min(58vw,280px);line-height:1.12;filter:drop-shadow(0 16px 18px rgba(0,0,0,.3))}
+.kira-fx.r3 .kira-emoji,.kira-fx.r4 .kira-emoji{filter:drop-shadow(0 0 26px rgba(255,200,60,.95)) drop-shadow(0 16px 18px rgba(0,0,0,.3))}
+.kira-name{font-size:30px;font-weight:900;line-height:1.3;color:#1f2937;word-break:break-word}
+.kira-stars{font-size:24px;font-weight:900;letter-spacing:4px}
+.kira-fx.r1 .kira-stars{color:#7d8ea3}.kira-fx.r2 .kira-stars{color:#0284c7}.kira-fx.r3 .kira-stars{color:#d97706}.kira-fx.r4 .kira-stars{color:#a855f7}
+.kira-ten{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 2px}
+.kira-ten span{font-size:min(15vw,72px);line-height:1.2;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28))}
+.kira-spark{position:absolute;color:#fff;text-shadow:0 0 12px #ffd75e,0 0 24px #ffd75e;pointer-events:none;animation:kiraSpark .8s ease-out both}
 .kira-fx .kira-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0,rgba(255,240,190,.85) 35%,transparent 72%);opacity:0;pointer-events:none;animation:kiraFlash .5s ease-out .45s both}
-.kira-fx .kira-skip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#fff;font-size:12px;font-weight:900;text-shadow:0 1px 6px #000;opacity:.9}
+.kira-fx.r1 .kira-flash{opacity:0;animation:none}
+.kira-fx .kira-skip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;font-weight:900;text-shadow:0 1px 6px #000;opacity:.9;white-space:nowrap}
 @keyframes kiraSpin{to{transform:rotate(360deg)}}
-@keyframes kiraIn{0%{opacity:0;transform:scale(.55) rotate(-7deg)}60%{opacity:1;transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes kiraRainbow{to{background-position:0 0,300% 0}}
+@keyframes kiraSpark{0%{opacity:0;transform:scale(.4) rotate(0)}40%{opacity:1}100%{opacity:0;transform:scale(1.5) rotate(70deg)}}
+@keyframes kiraIn{0%{opacity:0;transform:scale(.35) rotate(-8deg)}35%{opacity:1;transform:scale(1.07) rotate(2deg)}62%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:.96;transform:scale(.68) rotate(0)}}
 @keyframes kiraFlash{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
 </style>
 </head>
@@ -6312,7 +6350,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return '<span class="ikind good">🧰 お役立ち</span>';
   }
   function renderItemList(){
-    if(typeof loadKiraImg === "function") loadKiraImg();
     const box = document.getElementById("itemList");
     if(!box) return;
     const owned = ITEM_DEFS.filter(function(it){ return itemCount(it.id) > 0; });
@@ -6712,7 +6749,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const from = document.getElementById("itemOpen");
         let kiraDone = false;
         const kiraGo = function(){ if(kiraDone) return; kiraDone = true; hideKiraFx(); flyItem(def.e, from, function(){ applyItemFx(def, q); if(!def.force) showItemInsight(def, q); }); };
-        showKiraFx(def.force ? 4 : 3, 560, kiraGo);
+        showKiraFx(def.force ? 4 : (def.r || 3), 560, kiraGo, {e:def.e, n:def.n});
         setTimeout(kiraGo, 560);
         refreshItemBtn();
       })
@@ -8862,39 +8899,51 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* v30: OFF中のガチャ関連ボタンは無反応にせず、ONにする場所を案内する */
   function gachaOffToast(){ toast("⚔️ いまはバトル＆ガチャがOFFだよ！上のボタンからONにできるよ"); }
 
-  /* キラカード演出：画像はガチャ・アイテムを開いたときだけ遅延読み込み */
-  let kiraLoading = false, kiraTimer = null;
-  function loadKiraImg(){
-    if(window.MQ_KIRA_IMG || kiraLoading) return;
-    kiraLoading = true;
-    const sc = document.createElement("script");
-    sc.src = "gacha-kira.js?v=1";
-    sc.onload = function(){
-      const img = document.querySelector(".kira-fx img");
-      if(img && window.MQ_KIRA_IMG) img.src = window.MQ_KIRA_IMG;
-    };
-    document.head.appendChild(sc);
-  }
+  /* キラ演出：出た絵文字そのものを大きくイラスト風に見せ、縮んでデフォルメ化（通常の絵文字結果）へ */
+  let kiraTimer = null;
   function hideKiraFx(){
     if(kiraTimer){ clearTimeout(kiraTimer); kiraTimer = null; }
     const el = document.querySelector(".kira-fx");
     if(el) el.remove();
   }
-  function showKiraFx(r, dur, onSkip){
-    loadKiraImg();
+  function showKiraFx(r, dur, onSkip, face){
     hideKiraFx();
+    const rr = Math.max(1, Math.min(4, r || 1));
     const el = document.createElement("div");
-    el.className = "kira-fx r" + (r || 1);
-    el.innerHTML = '<div class="kira-rays"></div><img alt="">' + '<div class="kira-flash"></div><div class="kira-skip">タップでスキップ</div>';
-    const img = el.querySelector("img");
-    if(window.MQ_KIRA_IMG) img.src = window.MQ_KIRA_IMG;
+    el.className = "kira-fx r" + rr;
+    const rays = document.createElement("div"); rays.className = "kira-rays"; el.appendChild(rays);
+    const card = document.createElement("div"); card.className = "kira-card";
+    card.style.animationDuration = dur + "ms" + (rr >= 4 ? ",1.1s" : "");
+    const st = document.createElement("div"); st.className = "kira-stars"; st.textContent = "★".repeat(rr); card.appendChild(st);
+    if(face && face.list){
+      const grid = document.createElement("div"); grid.className = "kira-ten";
+      face.list.forEach(function(e){ const s = document.createElement("span"); s.textContent = e; grid.appendChild(s); });
+      card.appendChild(grid);
+    }else{
+      const em = document.createElement("div"); em.className = "kira-emoji";
+      em.textContent = (face && face.e) || "✨"; card.appendChild(em);
+    }
+    if(face && face.n){
+      const nm = document.createElement("div"); nm.className = "kira-name"; nm.textContent = face.n; card.appendChild(nm);
+    }
+    el.appendChild(card);
+    const sparkN = [0, 4, 10, 18, 30][rr];
+    for(let i = 0; i < sparkN; i++){
+      const sp = document.createElement("span"); sp.className = "kira-spark"; sp.textContent = "✦";
+      sp.style.left = (4 + Math.random() * 92) + "%";
+      sp.style.top = (4 + Math.random() * 88) + "%";
+      sp.style.fontSize = (14 + Math.random() * (10 + rr * 7)) + "px";
+      sp.style.animationDelay = (Math.random() * 0.45) + "s";
+      el.appendChild(sp);
+    }
+    const flash = document.createElement("div"); flash.className = "kira-flash"; el.appendChild(flash);
+    const skip = document.createElement("div"); skip.className = "kira-skip"; skip.textContent = "タップでスキップ"; el.appendChild(skip);
     el.onclick = function(){ hideKiraFx(); if(onSkip) onSkip(); };
     document.body.appendChild(el);
     kiraTimer = setTimeout(hideKiraFx, dur);
   }
   function openGacha(toDex){
     if(!gachaOn){ gachaOffToast(); return; }
-    loadKiraImg();
     document.getElementById("gachaModal").hidden = false;
     /* v22: ホーム画面追加ボーナスの案内は未受取のときだけ */
     const pwaHint = document.getElementById("gPwaHint");
@@ -9039,7 +9088,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gSetBtns("anim");
     sfxGachaSpin();
     const kiraDur = r >= 4 ? 1350 : (r === 3 ? 1100 : (r === 2 ? 900 : 750));
-    showKiraFx(r, kiraDur, function(){ skipGacha(); });
+    showKiraFx(r, kiraDur, function(){ skipGacha(); }, {e:c.e, n:c.n});
     msg.textContent = "カプセルが落ちてきた…（タップで結果へ）";
     if(stage){ stage.title = "タップで演出を飛ばす"; stage.onclick = function(){ if(gPulling && !gRevealDone) skipGacha(); }; }
     requestAnimationFrame(function(){ cap.classList.add("drop"); });
@@ -9147,7 +9196,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     sfxGachaSpin();
     const kiraBest = Math.max.apply(null, got.map(function(x){ return x.r; }));
     const kiraDur10 = kiraBest >= 4 ? 1400 : (kiraBest === 3 ? 1150 : 900);
-    showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); });
+    showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); }, {list:got.map(function(x){ return x.c.e; }), n:"10連"});
     got.forEach(function(x, i){
       const d = document.createElement("div");
       d.className = "ten-card rar" + x.r + (x.r === 4 ? " rainbow" : "");
@@ -11276,7 +11325,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const from = document.getElementById("itemOpen");
         let kiraDoneB = false;
         const kiraGoB = function(){ if(kiraDoneB) return; kiraDoneB = true; hideKiraFx(); flyItem(def.e, from, function(){ v17BossItemFx(def, itemQ); showItemInsight(def, itemQ); }); };
-        showKiraFx(4, 560, kiraGoB);
+        showKiraFx(4, 560, kiraGoB, {e:def.e, n:def.n});
         setTimeout(kiraGoB, 560);
         refreshItemBtn();
       }).catch(function(){});
