@@ -2334,6 +2334,30 @@ body:not(.nofuri) ruby{line-height:2.1}
 .gacha-sub:not(:has(button:not([hidden]))){display:none}
 .gacha-btns .btn,.gacha-sub button{min-height:56px;font-size:15px}
 .gacha-sub #gSkip{grid-column:1 / -1}
+
+/* 不具合まとめ修正: ボタン同位置・重なり・ふりがな・表示 */
+.gacha-stage{height:min(54vh,470px);min-height:330px}
+.gacha-sub{grid-template-columns:1fr 1fr}
+.gacha-sub #gAgain,.gacha-sub #gTenAgain{grid-column:auto}
+.gacha-sub button{border-radius:14px;font-weight:900}
+#gachaModal:has(#gAgain:not([hidden])) .dex-head,#gachaModal:has(#gAgain:not([hidden])) .dex-tools,#gachaModal:has(#gAgain:not([hidden])) .dex-grid,#gachaModal:has(#gAgain:not([hidden])) .modal-close-bottom,#gachaModal:has(#gTenAgain:not([hidden])) .dex-head,#gachaModal:has(#gTenAgain:not([hidden])) .dex-tools,#gachaModal:has(#gTenAgain:not([hidden])) .dex-grid,#gachaModal:has(#gTenAgain:not([hidden])) .modal-close-bottom{display:none}
+.gacha-detail>summary{font-size:14px;min-height:44px}
+.dex-back-row .btn{min-height:44px!important;font-size:14px!important}
+body:not(.nofuri) button rt,body:not(.nofuri) .gacha-detail rt,body:not(.nofuri) .dex-grid rt,body:not(.nofuri) .carddetail-card rt{font-size:.66em;opacity:.9}
+.dex-item .n{font-size:13.5px;line-height:1.9}
+ruby{ruby-overhang:none}
+body:not(.nofuri) rt{letter-spacing:-.02em}
+button,h1,h2,h3,h4{word-break:keep-all;overflow-wrap:normal}
+.quickbar #quickHelp{flex:1.45;white-space:nowrap;padding:6px 4px;font-size:clamp(14px,4.2vw,17px)}
+.quickbar button{white-space:nowrap;padding:6px 4px}
+.stage{gap:8px;padding:13px 12px}
+.stage .stage-main{min-width:0}
+.stage .nm{display:block;overflow:hidden;text-overflow:ellipsis}
+.stage .rt{font-size:12.5px;line-height:1.6}
+.stage .pct{font-size:15.5px;white-space:nowrap}
+.gate-row.notif-off .switch[aria-checked="true"]{background:var(--brand);border-color:var(--brand)}
+.gate-row.notif-off .switch[aria-checked="true"]>span{left:29px}
+.gate-row.notif-off .switch[aria-checked="true"]::after{content:"ON";left:8px;right:auto;color:#fff}
 </style>
 </head>
 <body>
@@ -3428,7 +3452,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* レベル：Lv1→2 は60XP、以降 30XPずつ増える */
   function levelInfo(xp){
     let lv = 1, need = 60, acc = 0;
-    while(xp >= acc + need){ acc += need; lv++; need = 60 + (lv - 1) * 30; }
+    while(lv < 99 && xp >= acc + need){ acc += need; lv++; need = 60 + (lv - 1) * 30; }
+    if(lv >= 99) return {lv: 99, inLv: need, need: need, rest: 0};
     return {lv: lv, inLv: xp - acc, need: need, rest: acc + need - xp};
   }
   function earnedBadges(lv){
@@ -3688,7 +3713,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     heroEl.innerHTML =
       '<span class="lv">Lv.' + li.lv + '</span>' +
       '<span class="xpbar"><i style="width:' + Math.round(li.inLv / li.need * 100) + '%"></i></span>' +
-      '<span class="xp">あと' + li.rest + '</span>' +
+      '<span class="xp">' + (li.lv >= 99 ? 'MAX' : 'あと' + li.rest) + '</span>' +
       '<span class="badges">' + badges + '</span>' +
       '<span class="title-hint">🏆 称号を見る</span>';
   }
@@ -4685,7 +4710,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return out;
   }
   function absAnnotateFurigana(text){
-    const extra={"今日":"きょう","明日":"あした","昨日":"きのう","今年":"ことし","今月":"こんげつ","毎日":"まいにち","毎回":"まいかい","一度":"いちど","一つ":"ひとつ","二つ":"ふたつ","三つ":"みっつ","一人":"ひとり","二人":"ふたり","大人":"おとな","子供":"こども","仕事":"しごと","会社":"かいしゃ","学校":"がっこう","先生":"せんせい","自分":"じぶん","相手":"あいて","全部":"ぜんぶ","全て":"すべて","何故":"なぜ","何時":"いつ","何回":"なんかい","何個":"なんこ","何問":"なんもん","使い方":"つかいかた","選び方":"えらびかた","見方":"みかた","読み方":"よみかた","書き方":"かきかた","仕組み":"しくみ","仕方":"しかた","場所":"ばしょ","時間":"じかん","問題":"もんだい","質問":"しつもん","回答":"かいとう","正解":"せいかい","不正解":"ふせいかい","解説":"かいせつ","具体例":"ぐたいれい","現場":"げんば","敵":"てき","弱点":"じゃくてん","攻撃":"こうげき","防御":"ぼうぎょ","回復":"かいふく","撃破":"げきは","称号":"しょうごう","図鑑":"ずかん","用語":"ようご","辞典":"じてん","検索":"けんさく","設定":"せってい","通知":"つうち","保存":"ほぞん","記録":"きろく","結果":"けっか","段階":"だんかい","基礎":"きそ","応用":"おうよう","実戦":"じっせん","最終":"さいしゅう","予選":"よせん","帝王":"ていおう","大王":"だいおう","魔王":"まおう","魔導士":"まどうし","忍者":"にんじゃ","申し子":"もうしご","番人":"ばんにん","皇帝":"こうてい","残業":"ざんぎょう","定時":"ていじ","深夜":"しんや","眠気":"ねむけ","季節":"きせつ","幻":"まぼろし","一撃":"いちげき","即答":"そくとう","条件":"じょうけん","無視":"むし","合流":"ごうりゅう","位置":"いち","他責":"たせき","突撃":"とつげき","乾燥":"かんそう","温度":"おんど","保圧":"ほあつ","型締":"かたじめ","良品":"りょうひん","湿気":"しっけ","結露":"けつろ","滞留":"たいりゅう","炭化":"たんか","表示":"ひょうじ","法令上":"ほうれいじょう","取付ボルト":"とりつけぼると","継続":"けいぞく","中止":"ちゅうし","予想":"よそう","危険":"きけん","平均":"へいきん","風速":"ふうそく","瞬間":"しゅんかん","逸走":"いっそう","防止":"ぼうし","装置":"そうち","作動":"さどう","固定":"こてい","電源":"でんげん","降ろ":"おろ","切る":"きる"};
+    const extra={"苦手復習":"にがてふくしゅう","苦手":"にがて","基礎知識編":"きそちしきへん","知識編":"ちしきへん","編":"へん","累計正答率":"るいけいせいとうりつ","正答率":"せいとうりつ","累計":"るいけい","総合":"そうごう","分野":"ぶんや","用語辞典":"ようごじてん","横断検索":"おうだんけんさく","横断":"おうだん","検索":"けんさく","不良":"ふりょう","段階":"だんかい","今日":"きょう","明日":"あした","昨日":"きのう","今年":"ことし","今月":"こんげつ","毎日":"まいにち","毎回":"まいかい","一度":"いちど","一つ":"ひとつ","二つ":"ふたつ","三つ":"みっつ","一人":"ひとり","二人":"ふたり","大人":"おとな","子供":"こども","仕事":"しごと","会社":"かいしゃ","学校":"がっこう","先生":"せんせい","自分":"じぶん","相手":"あいて","全部":"ぜんぶ","全て":"すべて","何故":"なぜ","何時":"いつ","何回":"なんかい","何個":"なんこ","何問":"なんもん","使い方":"つかいかた","選び方":"えらびかた","見方":"みかた","読み方":"よみかた","書き方":"かきかた","仕組み":"しくみ","仕方":"しかた","場所":"ばしょ","時間":"じかん","問題":"もんだい","質問":"しつもん","回答":"かいとう","正解":"せいかい","不正解":"ふせいかい","解説":"かいせつ","具体例":"ぐたいれい","現場":"げんば","敵":"てき","弱点":"じゃくてん","攻撃":"こうげき","防御":"ぼうぎょ","回復":"かいふく","撃破":"げきは","称号":"しょうごう","図鑑":"ずかん","用語":"ようご","辞典":"じてん","検索":"けんさく","設定":"せってい","通知":"つうち","保存":"ほぞん","記録":"きろく","結果":"けっか","段階":"だんかい","基礎":"きそ","応用":"おうよう","実戦":"じっせん","最終":"さいしゅう","予選":"よせん","帝王":"ていおう","大王":"だいおう","魔王":"まおう","魔導士":"まどうし","忍者":"にんじゃ","申し子":"もうしご","番人":"ばんにん","皇帝":"こうてい","残業":"ざんぎょう","定時":"ていじ","深夜":"しんや","眠気":"ねむけ","季節":"きせつ","幻":"まぼろし","一撃":"いちげき","即答":"そくとう","条件":"じょうけん","無視":"むし","合流":"ごうりゅう","位置":"いち","他責":"たせき","突撃":"とつげき","乾燥":"かんそう","温度":"おんど","保圧":"ほあつ","型締":"かたじめ","良品":"りょうひん","湿気":"しっけ","結露":"けつろ","滞留":"たいりゅう","炭化":"たんか","表示":"ひょうじ","法令上":"ほうれいじょう","取付ボルト":"とりつけぼると","継続":"けいぞく","中止":"ちゅうし","予想":"よそう","危険":"きけん","平均":"へいきん","風速":"ふうそく","瞬間":"しゅんかん","逸走":"いっそう","防止":"ぼうし","装置":"そうち","作動":"さどう","固定":"こてい","電源":"でんげん","降ろ":"おろ","切る":"きる"};
     const map=absBuildReadingMap();
     const extraKeys=Object.keys(extra).sort(function(a,b){ return b.length-a.length; });
     const chars=Array.from(String(text==null?"":text));
@@ -8975,6 +9000,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function cardEffect(c){ if(!c.use) return "バトル攻撃力 +" + cardBonus(c); return (c.id === "n15" || /ヒント|具体例|用語説明|計算式|現場のコツ|安全注意|似た問題/.test(c.use)) ? c.use : (c.use + "＋この問題の" + itemInsightLabel(c)); }
   function renderDex(){
     const el = document.getElementById("gDexGrid"); if(!el) return;
+    const _card = document.querySelector("#gachaModal .gacha-card");
+    const _st = _card ? _card.scrollTop : 0;
     const searchEl = document.getElementById("dexSearch");
     const filterEl = document.getElementById("dexFilter");
     const kw = searchEl ? searchEl.value.trim().toLowerCase() : "";
@@ -8998,6 +9025,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     el.innerHTML = html || '<div class="dex-empty">合うカードがありません</div>';
     el.querySelectorAll(".dex-item").forEach(function(b){ b.onclick = function(){ openCardDetail(b.dataset.cid); }; });
+    if(_card && _card.scrollTop !== _st) _card.scrollTop = _st;
   }
   let cardDetailIndex = 0;
   function openCardDetail(id){
@@ -9085,8 +9113,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function gSetBtns(mode){
     const sk = document.getElementById("gSkip"), ag = document.getElementById("gAgain"), t10 = document.getElementById("gTenAgain");
     if(sk) sk.hidden = (mode !== "anim");
-    if(ag) ag.hidden = (mode !== "single");
-    if(t10) t10.hidden = (mode !== "ten");
+    if(ag) ag.hidden = !(mode === "single" || mode === "ten");
+    if(t10) t10.hidden = !(mode === "single" || mode === "ten");
     const pullBox = document.querySelector(".gacha-btns");
     if(pullBox) pullBox.hidden = (mode === "single" || mode === "ten" || mode === "anim");
     renderGachaUI();
@@ -9625,7 +9653,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     res.innerHTML = cardHTML(c) + ((pred != null && pred < r) ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
     res.hidden = false; res.className = "gResult show" + (r >= 4 ? " rare4" : (r >= 3 ? " rare3" : ""));
     gRevealAt = Date.now();
-    res.onclick = function(e){ if(Date.now() - gRevealAt < 400) return; if(e.target.closest && e.target.closest(".card-big")) openCardDetail(c.id); };
+    res.onclick = function(e){ if(Date.now() - gRevealAt < 900) return; if(e.target.closest && e.target.closest(".card-big")) openCardDetail(c.id); };
     /* アイテム出現音：★4はピキーン、それ以外はガシャン（ポコンッ音は重ねない）。
        演出タップ以外のスキップ（ボタン等）でも鳴るよう、未再生ならここで鳴らす */
     if(!gPopSoundDone){ gPopSoundDone = true; try{ if(typeof sfxGashan === "function") sfxGashan(1, r); }catch(e){} }
@@ -9722,7 +9750,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="te">' + x.c.e + '</div>' +
         (x.isNew ? '<div class="tb"><span class="tnew">NEW</span></div>' : '');
       d.style.opacity = "0";
-      d.onclick = function(){ if(gTenBusy){ skipGacha(); return; } if(Date.now() - gRevealAt < 400) return; openCardDetail(x.c.id); };
+      d.onclick = function(){ if(gTenBusy){ skipGacha(); return; } if(Date.now() - gRevealAt < 900) return; openCardDetail(x.c.id); };
       wrap.appendChild(d);
       /* 表示はtenRevealで（演出側で順番表示済みなら一斉、スキップ時は音に合わせて順番に） */
     });
@@ -9777,7 +9805,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         (pity ? '<br>🎯 天井で ★4 確定！' : '') +
         '<br><span style="color:var(--muted);font-weight:800">絵文字をタップすると詳細が見られるよ</span>';
     }
-    if(msg) msg.innerHTML = 'チケット残り ' + G.tickets + '枚 ／ もう一度回すなら下のボタンから🍌';
+    if(msg) msg.innerHTML = 'チケット残り ' + G.tickets + '枚 ／ もう一度回すなら下の固定ボタンから🍌';
     gTenBusy = false; gPulling = false; gTenGot = got; gRevealAt = Date.now();
     v17SetGachaFoeComment(got);
     gSetBtns("ten");
@@ -10905,6 +10933,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.getElementById("gachaModal").addEventListener("click", function(e){
     /* 結果カードの周りをタップしたら結果を閉じる（カード自体・ボタン類は今まで通り） */
     if(gachaResultShown()){
+      if(Date.now() - gRevealAt < 900) return;
       if(e.target.closest && e.target.closest(".card-big,.ten-card,button,a,input,select,textarea,summary")) return;
       closeGachaResult();
       return;
