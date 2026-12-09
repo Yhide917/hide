@@ -71,6 +71,7 @@ body{
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
 ruby rt{font-size:.4em;color:var(--muted);letter-spacing:0}
 body.nofuri ruby rt{display:none}
+body:not(.nofuri) button,body:not(.nofuri) h1,body:not(.nofuri) h2,body:not(.nofuri) h3,body:not(.nofuri) h4{line-height:1.95}
 .term-chip{
   border-bottom:1.5px dotted var(--brand); color:var(--brand); font-weight:800;
   cursor:pointer; padding:0 1px; border-radius:3px; background:var(--soft); -webkit-box-decoration-break:clone; box-decoration-break:clone;
@@ -4392,18 +4393,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return out;
   }
   function absAnnotateFurigana(text){
-    const extra={"法令上":"ほうれいじょう","取付ボルト":"とりつけぼると","継続":"けいぞく","中止":"ちゅうし","予想":"よそう","危険":"きけん","平均":"へいきん","風速":"ふうそく","瞬間":"しゅんかん","逸走":"いっそう","防止":"ぼうし","装置":"そうち","作動":"さどう","固定":"こてい","電源":"でんげん","降ろ":"おろ","切る":"きる"};
+    const extra={"今日":"きょう","明日":"あした","昨日":"きのう","今年":"ことし","今月":"こんげつ","毎日":"まいにち","毎回":"まいかい","一度":"いちど","一つ":"ひとつ","二つ":"ふたつ","三つ":"みっつ","一人":"ひとり","二人":"ふたり","大人":"おとな","子供":"こども","仕事":"しごと","会社":"かいしゃ","学校":"がっこう","先生":"せんせい","自分":"じぶん","相手":"あいて","全部":"ぜんぶ","全て":"すべて","何故":"なぜ","何時":"いつ","何回":"なんかい","何個":"なんこ","何問":"なんもん","使い方":"つかいかた","選び方":"えらびかた","見方":"みかた","読み方":"よみかた","書き方":"かきかた","仕組み":"しくみ","仕方":"しかた","場所":"ばしょ","時間":"じかん","問題":"もんだい","質問":"しつもん","回答":"かいとう","正解":"せいかい","不正解":"ふせいかい","解説":"かいせつ","具体例":"ぐたいれい","現場":"げんば","敵":"てき","弱点":"じゃくてん","攻撃":"こうげき","防御":"ぼうぎょ","回復":"かいふく","撃破":"げきは","称号":"しょうごう","図鑑":"ずかん","用語":"ようご","辞典":"じてん","検索":"けんさく","設定":"せってい","通知":"つうち","保存":"ほぞん","記録":"きろく","結果":"けっか","段階":"だんかい","基礎":"きそ","応用":"おうよう","実戦":"じっせん","最終":"さいしゅう","予選":"よせん","帝王":"ていおう","大王":"だいおう","魔王":"まおう","魔導士":"まどうし","忍者":"にんじゃ","申し子":"もうしご","番人":"ばんにん","皇帝":"こうてい","残業":"ざんぎょう","定時":"ていじ","深夜":"しんや","眠気":"ねむけ","季節":"きせつ","幻":"まぼろし","一撃":"いちげき","即答":"そくとう","条件":"じょうけん","無視":"むし","合流":"ごうりゅう","位置":"いち","他責":"たせき","突撃":"とつげき","乾燥":"かんそう","温度":"おんど","保圧":"ほあつ","型締":"かたじめ","良品":"りょうひん","湿気":"しっけ","結露":"けつろ","滞留":"たいりゅう","炭化":"たんか","表示":"ひょうじ","法令上":"ほうれいじょう","取付ボルト":"とりつけぼると","継続":"けいぞく","中止":"ちゅうし","予想":"よそう","危険":"きけん","平均":"へいきん","風速":"ふうそく","瞬間":"しゅんかん","逸走":"いっそう","防止":"ぼうし","装置":"そうち","作動":"さどう","固定":"こてい","電源":"でんげん","降ろ":"おろ","切る":"きる"};
     const map=absBuildReadingMap();
     const chars=Array.from(String(text==null?"":text));
     let out="";
     for(let i=0;i<chars.length;){
       const rest=chars.slice(i).join("");
-      let base=(map.byFirst[chars[i]] || []).find(function(candidate){ return rest.startsWith(candidate); }) || "";
-      if(!base){
-        Object.keys(extra).sort(function(a,b){ return b.length-a.length; }).forEach(function(candidate){
-          if(!base && rest.startsWith(candidate)) base=candidate;
-        });
-      }
+      let base="";
+      Object.keys(extra).sort(function(a,b){ return b.length-a.length; }).forEach(function(candidate){
+        if(!base && rest.startsWith(candidate)) base=candidate;
+      });
+      if(!base) base=(map.byFirst[chars[i]] || []).find(function(candidate){ return rest.startsWith(candidate); }) || "";
       if(base){
         let reading=extra[base] || (map.map[base] || [])[0] || "";
         const nextCh=chars[i+Array.from(base).length] || "";
@@ -7763,11 +7763,66 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const btn = document.getElementById("furiToggle");
     let on = true;
     try { on = localStorage.getItem("mq_furi") !== "0"; } catch(e){}
+    /* ふりがなONでは、問題文・選択肢・解説・具体例・敵セリフ・アイテム説明・用語・
+       不良ヘルプ・ボタン・見出しなど、表示される漢字すべてにふりがなを付ける。
+       既にルビ付きの箇所と、入力欄・絶対覚えるモード（付与済み）は除く。 */
+    let furiObserver = null, furiQueued = false;
+    function furiSkip(node){
+      const el = node.parentElement;
+      return !el || !!el.closest("ruby,rt,script,style,textarea,input,select,option,.abs-box,[data-no-furi]");
+    }
+    function annotateTextNode(node){
+      if(!on || !node || node.nodeType !== 3 || furiSkip(node)) return;
+      const text = node.nodeValue || "";
+      if(!/[\u3400-\u9fff]/.test(text)) return;
+      const html = absAnnotateFurigana(text);
+      if(html === escHTML(text) || html.indexOf("<ruby>") < 0) return;
+      const tpl = document.createElement("template");
+      tpl.innerHTML = html;
+      tpl.content.querySelectorAll("ruby").forEach(function(r){ r.setAttribute("data-auto-furi","1"); });
+      node.parentNode.replaceChild(tpl.content, node);
+    }
+    function annotateTree(root){
+      if(!on || !root) return;
+      if(root.nodeType === 3){ annotateTextNode(root); return; }
+      if(root.nodeType !== 1 && root !== document.body) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while(walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(annotateTextNode);
+    }
+    function unwrapAutoFuri(){
+      document.querySelectorAll('ruby[data-auto-furi="1"]').forEach(function(r){
+        const base = Array.from(r.childNodes).filter(function(n){ return n.nodeName !== "RT"; })
+          .map(function(n){ return n.textContent; }).join("");
+        r.replaceWith(document.createTextNode(base));
+      });
+    }
+    function watchFuri(){
+      if(furiObserver || typeof MutationObserver === "undefined") return;
+      furiObserver = new MutationObserver(function(mutations){
+        if(!on || furiQueued) return;
+        furiQueued = true;
+        requestAnimationFrame(function(){
+          furiQueued = false;
+          if(!on) return;
+          furiObserver.disconnect();
+          mutations.forEach(function(m){
+            if(m.type === "characterData") annotateTextNode(m.target);
+            m.addedNodes.forEach(function(n){ annotateTree(n); });
+          });
+          furiObserver.observe(document.body, {childList:true, subtree:true, characterData:true});
+        });
+      });
+      furiObserver.observe(document.body, {childList:true, subtree:true, characterData:true});
+    }
     function apply(){
       document.body.classList.toggle("nofuri", !on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       btn.textContent = on ? "ふりがな：ON" : "ふりがな：OFF";
       try { localStorage.setItem("mq_furi", on ? "1" : "0"); } catch(e){}
+      if(on){ annotateTree(document.body); watchFuri(); }
+      else unwrapAutoFuri();
     }
     btn.onclick = function(){ on = !on; apply(); };
     apply();
