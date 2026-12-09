@@ -2104,6 +2104,13 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 @keyframes kiraPopIn{0%{opacity:0;transform:scale(.25) rotate(-10deg)}55%{opacity:1;transform:scale(1.28) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 .gacha-get{position:fixed;left:0;right:0;top:12%;z-index:650;text-align:center;pointer-events:none;font-size:min(13vw,64px);font-weight:900;color:#fff;letter-spacing:.02em;text-shadow:0 3px 0 #d97706,0 6px 18px rgba(0,0,0,.55),0 0 34px rgba(255,200,60,.95);animation:gachaGetPop .45s cubic-bezier(.2,1.6,.35,1) both}
 @keyframes gachaGetPop{0%{opacity:0;transform:scale(.4)}55%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
+.kira-banner{position:absolute;top:6%;left:0;right:0;text-align:center;font-size:min(11vw,54px);font-weight:900;color:#fff;letter-spacing:.03em;text-shadow:0 3px 0 rgba(146,64,14,.9),0 6px 20px rgba(0,0,0,.6),0 0 36px rgba(255,200,60,.95);pointer-events:none;z-index:5}
+.kira-banner.pop{animation:gachaGetPop .35s cubic-bezier(.2,1.6,.35,1) both}
+.kira-banner.rainbow{background:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.65))}
+.kira-banner.exclaim{top:3%;font-size:min(22vw,120px);letter-spacing:.06em;color:#fff;text-shadow:0 4px 0 #d97706,0 8px 26px rgba(0,0,0,.65),0 0 44px rgba(255,215,94,1),0 0 90px rgba(255,170,240,.95)}
+.kira-banner.exclaim.rainbow{background:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7)) drop-shadow(0 0 26px rgba(255,200,60,.95))}
+
+
 
 </style>
 </head>
@@ -8946,21 +8953,33 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   let kiraTimer = null;
   let kiraPopTimer = null;
+  let kiraStepTimers = [];
   function hideKiraFx(){
     if(kiraTimer){ clearTimeout(kiraTimer); kiraTimer = null; }
     if(kiraPopTimer){ clearTimeout(kiraPopTimer); kiraPopTimer = null; }
+    kiraStepTimers.forEach(function(t){ clearTimeout(t); }); kiraStepTimers = [];
     const el = document.querySelector(".kira-fx");
     if(el) el.remove();
   }
   function showKiraFx(r, dur, onSkip, face){
     hideKiraFx();
     const rr = Math.max(1, Math.min(4, r || 1));
+    /* 昇格演出：最大3段階。確定演出と併用可。時間は今まで通り */
+    let steps = 0;
+    if(face && face.gacha && rr >= 2 && Math.random() < 0.55){
+      const cand = [1,1,2,3].filter(function(x){ return x <= rr - 1; });
+      steps = cand[Math.floor(Math.random() * cand.length)];
+    }
+    let curR = rr - steps;
     const el = document.createElement("div");
-    el.className = "kira-fx r" + rr;
+    el.className = "kira-fx r" + curR;
     const rays = document.createElement("div"); rays.className = "kira-rays"; el.appendChild(rays);
     const card = document.createElement("div"); card.className = "kira-card";
     card.style.animationDuration = dur + "ms" + (rr >= 4 ? ",1.1s" : "");
-    const st = document.createElement("div"); st.className = "kira-stars"; st.textContent = "★".repeat(rr); card.appendChild(st);
+    const st = document.createElement("div"); st.className = "kira-stars"; st.textContent = "★".repeat(curR); card.appendChild(st);
+    const banner = document.createElement("div"); banner.className = "kira-banner" + (rr >= 4 ? " rainbow" : "");
+    if(face && face.confirmed){ banner.textContent = face.confirmed; banner.classList.add("pop"); }
+    el.appendChild(banner);
     if(face && face.list){
       const grid = document.createElement("div"); grid.className = "kira-ten";
       face.list.forEach(function(e){
@@ -8989,6 +9008,27 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const skip = document.createElement("div"); skip.className = "kira-skip"; skip.textContent = "タップでスキップ"; el.appendChild(skip);
     el.onclick = function(){ hideKiraFx(); if(onSkip) onSkip(); };
     document.body.appendChild(el);
+    for(let si = 1; si <= steps; si++){
+      (function(si){
+        kiraStepTimers.push(setTimeout(function(){
+          curR++;
+          el.className = "kira-fx r" + curR;
+          st.textContent = "★".repeat(curR);
+          banner.textContent = (si >= steps ? "！！？" : (si === steps - 1 ? "！！" : "！"));
+          banner.className = "kira-banner exclaim" + (curR >= 4 ? " rainbow" : "");
+          void banner.offsetWidth; banner.classList.add("pop");
+          for(let bi = 0; bi < 26; bi++){
+            const bs = document.createElement("span"); bs.className = "kira-spark"; bs.textContent = "✦";
+            bs.style.left = (2 + Math.random() * 96) + "%";
+            bs.style.top = (2 + Math.random() * 92) + "%";
+            bs.style.fontSize = (18 + Math.random() * 34) + "px";
+            el.appendChild(bs);
+          }
+          try{ if(typeof sfxPromote === "function") sfxPromote(); }catch(e){}
+          try{ if(typeof vibe === "function") vibe([0, 40, 30, 80]); }catch(e){}
+        }, Math.round(dur * (0.2 + 0.14 * si))));
+      })(si);
+    }
     kiraPopTimer = setTimeout(function(){ el.classList.add("popped"); }, Math.round(dur * 0.62));
     kiraTimer = setTimeout(hideKiraFx, dur);
   }
@@ -9139,7 +9179,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gSetBtns("anim");
     sfxGachaSpin();
     const kiraDur = r >= 4 ? 1350 : (r === 3 ? 1100 : (r === 2 ? 900 : 750));
-    showKiraFx(r, kiraDur, function(){ skipGacha(); }, {e:c.e, n:c.n});
+    showKiraFx(r, kiraDur, function(){ skipGacha(); }, {e:c.e, n:c.n, gacha:true, confirmed:(r >= 4 ? "🌈 ★4確定！" : (r === 3 ? "🌟 ★3以上確定！" : ""))});
     msg.textContent = "カプセルが落ちてきた…（タップで結果へ）";
     if(stage){ stage.title = "タップで演出を飛ばす"; stage.onclick = function(){ if(gPulling && !gRevealDone) skipGacha(); }; }
     requestAnimationFrame(function(){ cap.classList.add("drop"); });
@@ -9247,7 +9287,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     sfxGachaSpin();
     const kiraBest = Math.max.apply(null, got.map(function(x){ return x.r; }));
     const kiraDur10 = kiraBest >= 4 ? 1400 : (kiraBest === 3 ? 1150 : 900);
-    showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); }, {list:got.map(function(x){ return x.c.e; }), n:"10連"});
+    showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); }, {list:got.map(function(x){ return x.c.e; }), n:"10連", gacha:true, confirmed:(kiraBest >= 4 ? "🌈 ★4確定！" : "")});
     got.forEach(function(x, i){
       const d = document.createElement("div");
       d.className = "ten-card rar" + x.r + (x.r === 4 ? " rainbow" : "");
