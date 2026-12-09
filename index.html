@@ -2589,6 +2589,11 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
     absInputMode=ABS_INPUT_MODES.indexOf(v)>=0 ? v : "tap";
     try{ localStorage.setItem("mq_abs_input_mode",absInputMode); }catch(e){}
   }
+  /* 設定画面で変えた直後・別タブで変えた場合も、成形／クレーン共通で保存値を読み直す */
+  function getAbsInputMode(){
+    try { const iv=localStorage.getItem("mq_abs_input_mode"); if(ABS_INPUT_MODES.indexOf(iv)>=0) absInputMode=iv; } catch(e){}
+    return absInputMode;
+  }
   function setAbsRevealMode(v){
     absRevealMode=ABS_REVEAL_MODES.indexOf(v)>=0 ? v : "3";
     try{ localStorage.setItem("mq_abs_reveal_mode",absRevealMode); }catch(e){}
@@ -2903,7 +2908,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!chimpOn || (eState && eState.mode === "mock")) return "";
     return '<button type="button" class="chimp-name-entry" id="chimpNameGameOpen">' +
       '<span class="cne-icon" aria-hidden="true">🐒</span><span><b>名前わすれた！チンパンジーに教える</b>' +
-      '<span>任意・5問・' + (absOn ? '絶対覚える入力式' : '4択') + '・クレーン試験でよく出る名前／成績には入りません</span></span></button>';
+      '<span>任意・5問・' + (absOn && getAbsInputMode()!=="tap" ? '絶対覚える入力式' : '4択') + '・クレーン試験でよく出る名前／成績には入りません</span></span></button>';
   }
   function bindChimpNameGameEntry(){
     const b = document.getElementById("chimpNameGameOpen");
@@ -2922,7 +2927,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const others = chimpNameShuffle(CHIMP_NAME_POOL.filter(function(x){ return x !== item; })).slice(0, 3);
       return {item:item, choices:chimpNameShuffle(others.concat([item]))};
     });
-    return {qs:qs, i:0, score:0, answered:false, inputMode:!!absOn, phase:"answer"};
+    return {qs:qs, i:0, score:0, answered:false, inputMode:!!absOn && getAbsInputMode()!=="tap", phase:"answer"};
   }
   function chimpNameGameKeydown(e){
     if(e.key === "Escape") closeChimpNameGame();
@@ -4757,9 +4762,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 正解時パスONでは、正解した問題の入力欄を出さず次へ進める。不正解は従来どおり入力する */
     if(correct && absSkipCorrect) return "";
     const ans=absAnswerText(q);
-    /* 成形・クレーンとも、選んだ入力方法どおりにする */
-    const tapInput=absInputMode==="tap";
-    const fullInput=absInputMode==="full";
+    /* 成形・クレーンとも、選んだ入力方法どおりにする（科目別・全136問から5問・苦手だけ・今日の5問・復習すべて共通） */
+    const inputModeNow=getAbsInputMode();
+    const tapInput=inputModeNow==="tap";
+    const fullInput=inputModeNow==="full";
     const tapParts=tapInput ? absTapParts(ans) : [];
     let tapPos=0;
     const blanks=fullInput ? [{start:0,end:ans.length,text:ans}]
@@ -7472,7 +7478,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-crane-tap").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -7740,7 +7746,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-crane-tap").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -10647,7 +10653,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var revealSel = document.getElementById("modeSelAbsReveal");
     if(revealSel) revealSel.value = ABS_REVEAL_MODES.indexOf(modeSelState.absReveal)>=0 ? modeSelState.absReveal : "3";
     var inputSel = document.getElementById("modeSelAbsInput");
-    if(inputSel) inputSel.value = ABS_INPUT_MODES.indexOf(modeSelState.absInput)>=0 ? modeSelState.absInput : "word";
+    if(inputSel) inputSel.value = ABS_INPUT_MODES.indexOf(modeSelState.absInput)>=0 ? modeSelState.absInput : "tap";
     var skipSel = document.getElementById("modeSelAbsSkipCorrect");
     if(skipSel) skipSel.value = modeSelState.absSkipCorrect ? "1" : "0";
     var absDesc = document.getElementById("modeSelAbsDesc");
@@ -10734,7 +10740,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       modeSelState.abs = !!absOn; modeSelState.battle = !!battleOn; modeSelState.chimp = !!chimpOn;
     }
     modeSelState.absReveal = absRevealMode;
-    modeSelState.absInput = absInputMode;
+    modeSelState.absInput = getAbsInputMode();
     modeSelState.absSkipCorrect = absSkipCorrect;
     paintModeSel();
     modeHideHint();
@@ -10763,7 +10769,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     };
     var inputSel = document.getElementById("modeSelAbsInput");
     if(inputSel) inputSel.onchange = function(){
-      modeSelState.absInput = ABS_INPUT_MODES.indexOf(inputSel.value)>=0 ? inputSel.value : "word";
+      modeSelState.absInput = ABS_INPUT_MODES.indexOf(inputSel.value)>=0 ? inputSel.value : "tap";
       paintModeSel();
       try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
     };
