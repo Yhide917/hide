@@ -2006,7 +2006,7 @@ html.light .koOverlay.bad{background:rgba(70,18,18,.45)}
 .koOverlay .koCard span{position:static;top:auto;font-size:inherit;animation:none}
 body.fs-l .koMain{font-size:21px}
 body.fs-l .koCard .koFoeLine{font-size:15px}
-.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:flex;gap:8px;align-items:stretch}.abs-cloze-row .abs-cloze-input{flex:1;min-width:0}.abs-mic{flex:0 0 52px;width:52px;min-height:52px;border:2px solid var(--abs-tone-line,var(--line));border-radius:12px;background:var(--card);font-size:22px;line-height:1;cursor:pointer}.abs-mic.listening{border-color:#dc2626;background:#fee2e2;animation:absMicPulse 1s ease-in-out infinite}.abs-mic:disabled{opacity:.35;cursor:default}@keyframes absMicPulse{50%{transform:scale(1.06)}}body.abs-typing .abs-mic{min-height:48px}.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
+.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:flex;gap:8px;align-items:stretch}.abs-cloze-row .abs-cloze-input{flex:1;min-width:0}.abs-mic{flex:0 0 52px;width:52px;min-height:52px;display:flex;align-items:center;justify-content:center;border:2px solid var(--abs-tone-line,var(--line));border-radius:12px;background:var(--card);color:var(--muted);line-height:1;cursor:pointer}.abs-mic svg{width:22px;height:22px;display:block}.abs-mic.listening{border-color:#dc2626;background:#fee2e2;color:#dc2626;animation:absMicPulse 1s ease-in-out infinite}.abs-mic:disabled{opacity:.35;cursor:default}@keyframes absMicPulse{50%{transform:scale(1.06)}}body.abs-typing .abs-mic{min-height:48px}.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
 </style>
 </head>
 <body>
@@ -4123,6 +4123,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 記号は読みでも入力できるよう、代表的な読みへそろえる（句読点・括弧・スラッシュは従来どおり省略可） */
     [["°","ど"],["%","ぱせんと"],["×","かける"],["−","まいなす"],["+","ぷらす"],["=","いこる"],["→","やじるし"]].forEach(function(pair){ s=s.split(pair[0]).join(pair[1]); });
     /* カタカナ／ひらがな、長音、小さいかな、づ・ぢなどの表記ゆれをそろえる */
+    /* 長音の有無をそろえる（例: エジェクタ／エジェクター、センサ／センサー）。
+       音声認識で「エジェクタア」のように母音かなで伸びた形も同じに扱う。 */
+    s=s.replace(/ー+/g,"");
+    const absVowelRow={"ア":"アカサタナハマヤラワガザダバパャァ","イ":"イキシチニヒミリギジヂビピィ","ウ":"ウクスツヌフムルグズヅブプュゥヴ","エ":"エケセテネヘメレゲゼデベペェ","オ":"オコソトノホモヨロヲゴゾドボポョォ"};
+    s=s.replace(/([ァ-ヶ])([アイウエオ])/g,function(m,prev,vowel){
+      return absVowelRow[vowel].indexOf(prev)>=0 ? prev : m;
+    });
     s=s.replace(/[\u30a1-\u30f6]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0x60); });
     const small={"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","っ":"つ","ゃ":"や","ゅ":"ゆ","ょ":"よ","ゎ":"わ","ゕ":"か","ゖ":"け"};
     s=s.replace(/[ぁぃぅぇぉっゃゅょゎゕゖ]/g,function(c){ return small[c] || c; });
@@ -4466,13 +4473,55 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }
       return end;
     }
+    /* 単語の途中だけを空欄にしないよう、複合語は丸ごと取り込む
+       （例: エジェクタ速度、ゲート位置、天井クレーン、スプルー引き抜き機構） */
+    function expandWord(start,end){
+      const wordChar=/[ァ-ヶー一-龯々A-Za-z0-9]/;
+      const stopHira=/^(の|を|は|が|に|で|と|や|も|へ|から|まで|より|する|して|した|し|される|できる|ない|ている|て|た|る|す|ます|です|だ|である|なる|ある|いる|こと|もの|ため|よう|とき|あと|まえ|うち|ほか|だけ|ほど|くらい|ぐらい|など|か|ね|よ|わ)$/;
+      let changed=true;
+      while(changed){
+        changed=false;
+        while(start>0 && wordChar.test(text[start-1])){ start--; changed=true; }
+        while(end<text.length && wordChar.test(text[end])){ end++; changed=true; }
+        /* 送りがなでつながる複合語（合わせ面・引き抜き機構など）を橋渡しする */
+        let mm=text.slice(end).match(/^[ぁ-ん]+/);
+        if(mm){
+          const after=text[end+mm[0].length]||"";
+          if(mm[0].length<=3 && !stopHira.test(mm[0]) && !/[はがをにへとやも]/.test(mm[0]) && !/^(し|して|した|する|による|について|として|ために|ように)/.test(mm[0]) && wordChar.test(after)){
+            end+=mm[0].length; changed=true; continue;
+          }
+          /* 名詞の語尾（水抜き・詰まり・近くなど）は単語の一部として含める */
+          let okuri=0;
+          [2,1].forEach(function(len){
+            if(okuri || mm[0].length<len) return;
+            const prefix=mm[0].slice(0,len), rest=mm[0].slice(len);
+            const restOk=rest ? /^[はがをにへとやもで]/.test(rest) || /^(から|まで|より)/.test(rest)
+                               : (!after || "のをはがにでとやもへ、。（） 　…・→".indexOf(after)>=0);
+            if(!restOk) return;
+            if(/^(まり|がり|かり|き|り|み|え|げ|く|さ|び|ち|い)$/.test(prefix)) okuri=len;
+            else if(prefix==="し" && /[ぁ-ん]/.test(text.slice(start,end))) okuri=len;
+          });
+          if(okuri){ end+=okuri; changed=true; continue; }
+        }
+        let ls=start;
+        while(ls>0 && /[ぁ-ん]/.test(text[ls-1])) ls--;
+        if(ls<start){
+          const seg=text.slice(ls,start);
+          if(seg.length<=3 && (!stopHira.test(seg) || seg==="し") && !/[はがをにへとやも]/.test(seg) && ls>0 && wordChar.test(text[ls-1])){
+            start=ls; changed=true; continue;
+          }
+        }
+      }
+      return [start,end];
+    }
     const cand=[], seen={}; let m;
     while((m=re.exec(text))!==null){
-      const end=expandEnd(m.index,m.index+m[0].length);
-      const t=text.slice(m.index,end);
+      const expanded=expandWord(m.index,expandEnd(m.index,m.index+m[0].length));
+      const start=expanded[0], end=expanded[1];
+      const t=text.slice(start,end);
       if(t.length>14 || seen[t]) continue;
       seen[t]=1;
-      cand.push({start:m.index,end:end,text:t,score:t.length+( /\d/.test(t)?5:(/[A-Za-zァ-ヶ]/.test(t)?3:0))});
+      cand.push({start:start,end:end,text:t,score:t.length+( /\d/.test(t)?5:(/[A-Za-zァ-ヶ]/.test(t)?3:0))});
     }
     cand.sort(function(a,b){ return b.score-a.score || a.start-b.start; });
     const sel=[]; let total=0; const cap=Math.max(4,Math.floor(text.length*0.45));
@@ -4505,7 +4554,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const isReview=!!(typeof TODAY_PLAN!=="undefined" && TODAY_PLAN && TODAY_PLAN.date===todayIdString() && Array.isArray(TODAY_PLAN.absRetryIds) && TODAY_PLAN.absRetryIds.indexOf(q.id)>=0);
     const showFullFirst=absSeenMark(q.id);
     const inputs=blanks.map(function(b,i){
-      return '<div class="abs-cloze-row" style="'+toneStyle(i)+'"><input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力"><button class="abs-mic" type="button" hidden aria-label="音声入力" aria-pressed="false">🎤</button></div>';
+      return '<div class="abs-cloze-row" style="'+toneStyle(i)+'"><input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力"><button class="abs-mic" type="button" hidden aria-label="音声入力" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path><path d="M8.5 21h7"></path></svg></button></div>';
     }).join("");
     return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox" data-qid="'+escHTML(q.id||"")+'" data-course="'+escHTML(q.course||"")+'" data-abs-review="'+(isReview?"1":"0")+'">' +
       absFoeSayHTML() +
