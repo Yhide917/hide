@@ -2149,6 +2149,36 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 @keyframes kiraDarkIn{0%{opacity:1}45%{opacity:.96}100%{opacity:0}}
 @keyframes kiraDarkPulse{0%{opacity:0}35%{opacity:.92}100%{opacity:0}}
 .kira-fx .kira-skip{z-index:6}
+/* もっと派手に：光線・キラ粒・閃光・ホログラム増量。レア度が高いほど派手 */
+.kira-fx{background:radial-gradient(circle at 50% 42%,rgba(88,48,180,.72),rgba(8,4,32,.96) 72%)}
+.kira-fx .kira-rays{width:190vmax;height:190vmax;animation:kiraSpin 4.2s linear infinite;filter:saturate(1.5)}
+.kira-fx .kira-rays::before{content:"";position:absolute;inset:12%;border-radius:50%;background:repeating-conic-gradient(from 12deg,rgba(255,255,255,.5) 0 3deg,transparent 3deg 11deg);animation:kiraSpinRev 6s linear infinite}
+.kira-fx.r1 .kira-rays{opacity:.45}
+.kira-fx.r2 .kira-rays{opacity:.85;background:repeating-conic-gradient(from 0deg,rgba(80,200,255,.65) 0 6deg,transparent 6deg 12deg)}
+.kira-fx.r3 .kira-rays{opacity:1;background:repeating-conic-gradient(from 0deg,rgba(255,205,50,.7) 0 7deg,rgba(255,140,0,.35) 7deg 10deg,transparent 10deg 14deg)}
+.kira-fx.r4 .kira-rays{opacity:1;background:repeating-conic-gradient(from 0deg,rgba(255,80,80,.65) 0 5deg,rgba(255,210,50,.65) 5deg 9deg,rgba(80,230,140,.55) 9deg 13deg,rgba(80,160,255,.65) 13deg 17deg,rgba(210,110,255,.65) 17deg 21deg,transparent 21deg 26deg)}
+@keyframes kiraSpinRev{to{transform:rotate(-360deg)}}
+.kira-spark{text-shadow:0 0 14px #ffd75e,0 0 30px #ffd75e,0 0 52px rgba(255,170,240,.95);animation:kiraSpark 1.05s ease-out both}
+.kira-fx .kira-flash{background:radial-gradient(circle at 50% 50%,#fff 0,rgba(255,246,200,.98) 30%,rgba(255,210,90,.55) 55%,transparent 78%);animation:kiraFlash .65s ease-out .4s both}
+.kira-fx.r1 .kira-flash{opacity:0;animation:kiraFlash .5s ease-out .4s both}
+.kira-fx.r3 .kira-card{box-shadow:inset 0 0 0 3px rgba(255,255,255,.95),inset 0 0 0 6px rgba(245,179,1,.75),inset 0 0 64px rgba(245,179,1,.5),0 0 90px 30px rgba(245,179,1,.95),0 24px 60px rgba(0,0,0,.6)}
+.kira-fx.r4 .kira-card{box-shadow:inset 0 0 0 3px rgba(255,255,255,.95),inset 0 0 0 6px rgba(192,132,252,.7),inset 0 0 72px rgba(255,170,240,.55),0 0 120px 42px rgba(255,170,240,1),0 24px 60px rgba(0,0,0,.6)}
+.kira-card::before{background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.9) 50%,transparent 64%)}
+.kira-fx.r2 .kira-card::before{animation:kiraSheen 1.25s ease-in-out .2s infinite}
+.kira-fx.r3 .kira-card::before{animation:kiraSheen 1.15s ease-in-out .15s infinite}
+.kira-fx.r3 .kira-card::after{opacity:.55;background-size:16px 16px,auto}
+.kira-fx.r4 .kira-card::before{animation:kiraSheen .95s ease-in-out .1s infinite}
+.kira-fx.r4 .kira-card::after{opacity:.6;background-size:14px 14px,300% 300%}
+.kira-banner{font-size:min(13vw,64px);text-shadow:0 3px 0 rgba(146,64,14,.95),0 6px 22px rgba(0,0,0,.65),0 0 44px rgba(255,200,60,1),0 0 90px rgba(255,170,240,.9)}
+.kira-banner.exclaim{font-size:min(26vw,140px);text-shadow:0 4px 0 #d97706,0 8px 28px rgba(0,0,0,.7),0 0 54px rgba(255,215,94,1),0 0 110px rgba(255,170,240,1)}
+.kira-fx.popped .kira-face-wrap::after{content:"";position:absolute;inset:6%;border-radius:50%;border:6px solid rgba(255,225,130,.95);box-shadow:0 0 34px rgba(255,200,60,.95),inset 0 0 34px rgba(255,200,60,.8);pointer-events:none;animation:kiraRing .45s ease-out both}
+@keyframes kiraRing{0%{opacity:1;transform:scale(.45)}100%{opacity:0;transform:scale(1.45)}}
+.gResult .card-big.rar3{box-shadow:0 0 44px 10px rgba(245,179,1,.8)}
+.gResult .card-big.rar3::before{animation:kiraSheen 1.5s ease-in-out .15s infinite}
+.gResult .card-big.rar4{box-shadow:0 0 56px 14px rgba(255,170,240,.9)}
+.gResult .card-big.rar4::before{animation:kiraSheen 1.25s ease-in-out .1s infinite}
+.ten-card.rar3{box-shadow:0 0 22px 4px rgba(245,179,1,.65)}
+.ten-card.rar4{box-shadow:0 0 28px 6px rgba(255,170,240,.8)}
 
 
 
@@ -9045,13 +9075,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const nm = document.createElement("div"); nm.className = "kira-name"; nm.textContent = face.n; card.appendChild(nm);
     }
     el.appendChild(card);
-    const sparkN = [0, 4, 10, 18, 30][rr];
+    const sparkN = [0, 12, 28, 50, 80][rr];
+    const sparkColors = ["#fff", "#ffd75e", "#ffb3f2", "#9be7ff", "#b6ffc8"];
     for(let i = 0; i < sparkN; i++){
-      const sp = document.createElement("span"); sp.className = "kira-spark"; sp.textContent = "✦";
-      sp.style.left = (4 + Math.random() * 92) + "%";
-      sp.style.top = (4 + Math.random() * 88) + "%";
-      sp.style.fontSize = (14 + Math.random() * (10 + rr * 7)) + "px";
-      sp.style.animationDelay = (Math.random() * 0.45) + "s";
+      const sp = document.createElement("span"); sp.className = "kira-spark"; sp.textContent = Math.random() < 0.3 ? "✧" : "✦";
+      sp.style.left = (2 + Math.random() * 96) + "%";
+      sp.style.top = (2 + Math.random() * 92) + "%";
+      sp.style.fontSize = (16 + Math.random() * (14 + rr * 10)) + "px";
+      sp.style.color = sparkColors[Math.floor(Math.random() * (rr >= 3 ? sparkColors.length : 3))];
+      sp.style.animationDelay = (Math.random() * 0.6) + "s";
       el.appendChild(sp);
     }
     const flash = document.createElement("div"); flash.className = "kira-flash"; el.appendChild(flash);
@@ -9077,11 +9109,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           banner.textContent = (si >= steps ? "！！？" : (si === steps - 1 ? "！！" : "！"));
           banner.className = "kira-banner exclaim" + ((curR >= 4 || (fake && si >= steps)) ? " rainbow" : "");
           void banner.offsetWidth; banner.classList.add("pop");
-          for(let bi = 0; bi < 26; bi++){
-            const bs = document.createElement("span"); bs.className = "kira-spark"; bs.textContent = "✦";
-            bs.style.left = (2 + Math.random() * 96) + "%";
-            bs.style.top = (2 + Math.random() * 92) + "%";
-            bs.style.fontSize = (18 + Math.random() * 34) + "px";
+          for(let bi = 0; bi < 55; bi++){
+            const bs = document.createElement("span"); bs.className = "kira-spark"; bs.textContent = Math.random() < 0.3 ? "✧" : "✦";
+            bs.style.left = (1 + Math.random() * 98) + "%";
+            bs.style.top = (1 + Math.random() * 94) + "%";
+            bs.style.fontSize = (20 + Math.random() * 46) + "px";
+            bs.style.color = ["#fff", "#ffd75e", "#ffb3f2", "#9be7ff"][Math.floor(Math.random() * 4)];
             el.appendChild(bs);
           }
           try{ if(typeof sfxPromote === "function") sfxPromote(); }catch(e){}
