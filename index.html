@@ -1587,10 +1587,11 @@ html.dark .rev-catch{color:#f7c948}
 .abs-reveal-setting{margin-left:auto;flex:0 1 140px;min-width:118px;text-align:left}
 .abs-reveal-setting label{display:block;margin:0 0 4px;font-size:11px;font-weight:900;color:#8a5a09}
 html.dark .abs-reveal-setting label{color:#f7c948}
+.abs-reveal-setting label.abs-input-label{margin-top:8px}
 .abs-reveal-setting select{display:block;width:100%;min-height:44px;border:1.5px solid #c9982a;border-radius:12px;background:#fff;color:#3d2a00;padding:8px 30px 8px 10px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
 html.dark .abs-reveal-setting select{background:#1d1710;border-color:#8f6d22;color:#ffeec2}
-@media (max-width:430px){.rev-top{gap:8px}.rev-ico{width:42px;height:42px}.rev-title{font-size:18px;white-space:nowrap}.rev-catch{font-size:12px;white-space:nowrap}.abs-reveal-setting{flex-basis:126px;min-width:112px}.abs-reveal-setting select{font-size:12px;padding-left:8px;padding-right:24px}}
-@media (max-width:380px){.rev-ico{width:38px;height:38px;font-size:22px}.rev-title{font-size:16px}.rev-catch{font-size:11px}.abs-reveal-setting{flex-basis:112px;min-width:104px}.abs-reveal-setting select{font-size:11.5px}}
+@media (max-width:430px){.rev-top{gap:8px}.rev-ico{width:38px;height:38px}.rev-title{font-size:16px;white-space:nowrap}.rev-catch{font-size:11px;white-space:nowrap}.abs-reveal-setting{flex-basis:112px;min-width:104px}.abs-reveal-setting select{font-size:12px;padding-left:8px;padding-right:24px}}
+@media (max-width:380px){.rev-top{gap:6px}.rev-ico{width:34px;height:34px;font-size:20px}.rev-title{font-size:15px}.rev-catch{font-size:10.5px}.abs-reveal-setting{flex-basis:104px;min-width:96px}.abs-reveal-setting select{font-size:11.5px}}
 .rev-desc{margin:10px 0 10px;font-size:13.5px;line-height:1.9;font-weight:800}
 .rev-desc b{background:linear-gradient(transparent 62%,#ffd95e 62%);padding:0 1px}
 html.dark .rev-desc b{background:linear-gradient(transparent 62%,#6b5316 62%);color:#fff6d8}
@@ -2013,7 +2014,8 @@ html.light .koOverlay.bad{background:rgba(70,18,18,.45)}
 .koOverlay .koCard span{position:static;top:auto;font-size:inherit;animation:none}
 body.fs-l .koMain{font-size:21px}
 body.fs-l .koCard .koFoeLine{font-size:15px}
-.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-full-blank{display:inline-block;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);font-weight:900;transition:outline-color .15s,box-shadow .15s}.abs-full-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-full-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.warn{background:#fee2e2;color:#991b1b;border-bottom-color:#dc2626}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:flex;gap:8px;align-items:stretch}.abs-cloze-row .abs-cloze-input{flex:1;min-width:0}.abs-mic{flex:0 0 52px;width:52px;min-height:52px;display:flex;align-items:center;justify-content:center;border:2px solid var(--abs-tone-line,var(--line));border-radius:12px;background:var(--card);color:var(--muted);line-height:1;cursor:pointer}.abs-mic svg{width:22px;height:22px;display:block}.abs-mic.listening{border-color:#dc2626;background:#fee2e2;color:#dc2626;animation:absMicPulse 1s ease-in-out infinite}.abs-mic:disabled{opacity:.35;cursor:default}@keyframes absMicPulse{50%{transform:scale(1.06)}}body.abs-typing .abs-mic{min-height:48px}.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
+.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-full-blank{display:inline-block;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);font-weight:900;transition:outline-color .15s,box-shadow .15s}.abs-full-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-full-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.warn{background:#fee2e2;color:#991b1b;border-bottom-color:#dc2626}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:flex;gap:8px;align-items:stretch}.abs-cloze-row .abs-cloze-input{flex:1;min-width:0}.abs-mic{flex:0 0 52px;width:52px;min-height:52px;display:flex;align-items:center;justify-content:center;border:2px solid var(--abs-tone-line,var(--line));border-radius:12px;background:var(--card);color:var(--muted);line-height:1;cursor:pointer}.abs-mic svg{width:22px;height:22px;display:block}.abs-mic.listening{border-color:#dc2626;background:#fee2e2;color:#dc2626;animation:absMicPulse 1s ease-in-out infinite}.abs-mic:disabled{opacity:.35;cursor:default}@keyframes absMicPulse{50%{transform:scale(1.06)}}body.abs-typing .abs-mic{min-height:48px}textarea.abs-cloze-input{resize:vertical;min-height:96px;line-height:1.55;font-family:inherit}body.abs-typing textarea.abs-cloze-input{min-height:88px}
+.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
 </style>
 </head>
 <body>
@@ -2101,9 +2103,14 @@ body.fs-l .koCard .koFoeLine{font-size:15px}
             <option value="5">5回間違えたら</option>
             <option value="never">表示しない</option>
           </select>
+          <label class="abs-input-label" for="modeSelAbsInput">入力</label>
+          <select id="modeSelAbsInput" aria-label="絶対覚えるモードの入力方法">
+            <option value="word" selected>単語</option>
+            <option value="full">全文</option>
+          </select>
         </div>
       </div>
-      <p class="rev-desc">穴埋め入力で、読むだけより残る。</p>
+      <p class="rev-desc" id="modeSelAbsDesc">穴埋め入力で、読むだけより残る。</p>
       <div class="rev-foot">
         <div class="rev-tags"><span class="rev-tag">🧠 覚えるまで離さない</span><span class="rev-tag">📈 試験前はこれ</span></div>
         <button class="mode-sw" type="button" id="modeSelAbsBtn" data-ms="abs" aria-pressed="true"><span class="swdot"></span><span class="lbl">ON</span></button>
@@ -2539,6 +2546,13 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   const ABS_REVEAL_MODES=["always","1","2","3","5","never"];
   let absRevealMode="3";
   try { const rv=localStorage.getItem("mq_abs_reveal_mode"); if(ABS_REVEAL_MODES.indexOf(rv)>=0) absRevealMode=rv; } catch(e){}
+  const ABS_INPUT_MODES=["word","full"];
+  let absInputMode="word";
+  try { const iv=localStorage.getItem("mq_abs_input_mode"); if(ABS_INPUT_MODES.indexOf(iv)>=0) absInputMode=iv; } catch(e){}
+  function setAbsInputMode(v){
+    absInputMode=ABS_INPUT_MODES.indexOf(v)>=0 ? v : "word";
+    try{ localStorage.setItem("mq_abs_input_mode",absInputMode); }catch(e){}
+  }
   function setAbsRevealMode(v){
     absRevealMode=ABS_REVEAL_MODES.indexOf(v)>=0 ? v : "3";
     try{ localStorage.setItem("mq_abs_reveal_mode",absRevealMode); }catch(e){}
@@ -4597,7 +4611,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function absBoxHTML(q, correct){
     if(!absOn) return "";
     const ans=absAnswerText(q);
-    const blanks=absClozeParts(ans);
+    const fullInput=absInputMode==="full";
+    const blanks=fullInput ? [{start:0,end:ans.length,text:ans}] : absClozeParts(ans);
     const tones=[
       {name:"緑",tone:"#16a34a",bg:"#dcfce7",ink:"#166534",line:"#86efac"},
       {name:"青",tone:"#2563eb",bg:"#dbeafe",ink:"#1e40af",line:"#93c5fd"},
@@ -4608,7 +4623,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     blanks.forEach(function(b,i){
       cloze+=absAnnotateFurigana(ans.slice(pos,b.start));
       fullAns+=absAnnotateFurigana(ans.slice(pos,b.start));
-      cloze+='<span class="abs-cloze-blank" style="'+toneStyle(i)+'" aria-label="'+tones[i%tones.length].name+'の空欄">＿＿</span>';
+      cloze+='<span class="abs-cloze-blank" style="'+toneStyle(i)+'" aria-label="'+(fullInput?'全文':tones[i%tones.length].name+'の空欄')+'">'+(fullInput?'＿＿＿＿':'＿＿')+'</span>';
       fullAns+='<span class="abs-full-blank" style="'+toneStyle(i)+'">'+absAnnotateFurigana(ans.slice(b.start,b.end))+'</span>';
       pos=b.end;
     });
@@ -4618,20 +4633,24 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const firstSeen=absSeenMark(q.id);
     const showFullFirst=absRevealMode==="always" || (absRevealMode!=="never" && firstSeen);
     const inputs=blanks.map(function(b,i){
-      return '<div class="abs-cloze-row" style="'+toneStyle(i)+'"><input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力"><button class="abs-mic" type="button" hidden aria-label="音声入力" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path><path d="M8.5 21h7"></path></svg></button></div>';
+      const mic='<button class="abs-mic" type="button" hidden aria-label="音声入力" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path><path d="M8.5 21h7"></path></svg></button>';
+      const field=fullInput
+        ? '<textarea class="abs-cloze-input abs-full-input" style="'+toneStyle(i)+'" rows="3" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="正解文の全文を入力" placeholder="全文を入力"></textarea>'
+        : '<input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力">';
+      return '<div class="abs-cloze-row" style="'+toneStyle(i)+'">'+field+mic+'</div>';
     }).join("");
-    return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox" data-qid="'+escHTML(q.id||"")+'" data-course="'+escHTML(q.course||"")+'" data-abs-review="'+(isReview?"1":"0")+'">' +
+    return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox" data-qid="'+escHTML(q.id||"")+'" data-course="'+escHTML(q.course||"")+'" data-abs-review="'+(isReview?"1":"0")+'" data-abs-input="'+(fullInput?"full":"word")+'">' +
       absFoeSayHTML() +
       '<div class="abs-verdict ' + (correct ? "ok" : "ng") + '" role="status">' + (correct ? "⭕ 正解！ +" + XP_PER_OK + "XP" : "❌ 不正解") + '</div>' +
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<button class="abs-show-answer" id="absShowAnswer" type="button" aria-expanded="'+(showFullFirst?"true":"false")+'" aria-controls="absFullAnswer">'+(showFullFirst?"正解文を隠す":"正解文を見る")+'</button>' +
-      '<p class="abs-guide">正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定され、合った空欄は固定されます。違う空欄だけ直せます。</p>' +
+      '<p class="abs-guide">'+(fullInput?'正解文の全文を入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定されます。':'正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定され、合った空欄は固定されます。違う空欄だけ直せます。')+'</p>' +
       '<div class="abs-full-answer" id="absFullAnswer"'+(showFullFirst?"":" hidden")+'>' + fullAns.replace(/\n/g,"<br>") + '</div>' +
-      '<span class="abs-label abs-answer-label">穴あき文（正解文と同じ並び・同じ色が対応）</span>' +
+      '<span class="abs-label abs-answer-label">'+(fullInput?'全文入力':'穴あき文（正解文と同じ並び・同じ色が対応）')+'</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + cloze.replace(/\n/g,"<br>") + '</p>' +
       '<div class="abs-cloze-inputs" id="absInputs">' + inputs + '</div>' +
       '<div class="abs-progress" aria-hidden="true"><i id="absProgressFill"></i></div>' +
-      '<div class="abs-status" id="absStatus">空欄を入力できたら次へ進めます。</div>' +
+      '<div class="abs-status" id="absStatus">'+(fullInput?'全文を入力できたら次へ進めます。':'空欄を入力できたら次へ進めます。')+'</div>' +
       '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
   }
   /* 絶対覚えるモードの切替を、いま解いている問題にも即反映する */
@@ -4756,7 +4775,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(nb){ nb.disabled=!all; nb.setAttribute("aria-disabled",all?"false":"true"); }
       if(status){
         status.textContent=all ? "できました。「"+((typeof nextLabel==="function")?nextLabel():"次へ")+"」を押してね。" :
-          (wrong.length ? "赤枠の空欄が違います。同じ色の入力欄だけ直してください。合った空欄は固定されています。" : "空欄を入力して、エンターを押してください。");
+          (wrong.length ? (box.dataset.absInput==="full" ? "赤枠の全文が違います。直して、エンターを押してください。" : "赤枠の空欄が違います。同じ色の入力欄だけ直してください。合った空欄は固定されています。") : (box.dataset.absInput==="full" ? "全文を入力して、エンターを押してください。" : "空欄を入力して、エンターを押してください。"));
         status.dataset.state=all?"ok":(wrong.length?"near":"typing");
         status.classList.toggle("ok",all);
         status.classList.toggle("warn",!!wrong.length);
@@ -4802,6 +4821,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
               fullAnswer.hidden=false;
               if(showAnswer){ showAnswer.textContent="正解文を隠す"; showAnswer.setAttribute("aria-expanded","true"); }
             }
+            if(input.tagName==="TEXTAREA" && !e.isComposing) e.preventDefault();
             render();
             return;
           }
@@ -5410,7 +5430,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      ホーム画面追加ボーナス(mq_pwa_bonus)も、消すと「＋5枚」が再付与されてチケットが0枚に戻らないので残す。 */
-  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
@@ -10148,7 +10168,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v46: 🎛️ モード選択シート（初回だけ自動表示・保存で即反映） ---------- */
   var MODE_HINT_KEY = "mq_mode_hint_seen";
   var modeSheet = document.getElementById("modeSelectModal");
-  var modeSelState = {abs:false, battle:false, chimp:false, absReveal:absRevealMode};
+  var modeSelState = {abs:false, battle:false, chimp:false, absReveal:absRevealMode, absInput:absInputMode};
   var modeHintTimer = 0;
   var modeHintWait = 0;
   var modeHintGen = 0;
@@ -10172,6 +10192,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     var revealSel = document.getElementById("modeSelAbsReveal");
     if(revealSel) revealSel.value = ABS_REVEAL_MODES.indexOf(modeSelState.absReveal)>=0 ? modeSelState.absReveal : "3";
+    var inputSel = document.getElementById("modeSelAbsInput");
+    if(inputSel) inputSel.value = ABS_INPUT_MODES.indexOf(modeSelState.absInput)>=0 ? modeSelState.absInput : "word";
+    var absDesc = document.getElementById("modeSelAbsDesc");
+    if(absDesc) absDesc.textContent = modeSelState.absInput==="full" ? "全文入力で、読むだけより残る。" : "穴埋め入力で、読むだけより残る。";
     var c = document.getElementById("modeSelCount");
     if(c){ var n = modeSelActive(); c.textContent = n ? n + "つ選択中" : "未選択"; }
   }
@@ -10186,6 +10210,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 保存して即反映（setAbsOn / setBattleOn / chimp 反映はすべて本体スクリプト内の関数） */
     if(absOn !== !!modeSelState.abs) setAbsOn(!!modeSelState.abs);
     if(absRevealMode !== modeSelState.absReveal) setAbsRevealMode(modeSelState.absReveal);
+    if(absInputMode !== modeSelState.absInput) setAbsInputMode(modeSelState.absInput);
     if(chimpOn !== !!modeSelState.chimp){
       chimpOn = !!modeSelState.chimp; saveChimp(); renderChimpUI();
       if(chimpOn) grantBananas();
@@ -10252,6 +10277,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       modeSelState.abs = !!absOn; modeSelState.battle = !!battleOn; modeSelState.chimp = !!chimpOn;
     }
     modeSelState.absReveal = absRevealMode;
+    modeSelState.absInput = absInputMode;
     paintModeSel();
     modeHideHint();
     modeSheet.hidden = false;
@@ -10275,6 +10301,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var revealSel = document.getElementById("modeSelAbsReveal");
     if(revealSel) revealSel.onchange = function(){
       modeSelState.absReveal = ABS_REVEAL_MODES.indexOf(revealSel.value)>=0 ? revealSel.value : "3";
+      try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
+    };
+    var inputSel = document.getElementById("modeSelAbsInput");
+    if(inputSel) inputSel.onchange = function(){
+      modeSelState.absInput = ABS_INPUT_MODES.indexOf(inputSel.value)>=0 ? inputSel.value : "word";
+      paintModeSel();
       try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
     };
     modeSheet.addEventListener("click", function(e){ if(e.target === modeSheet) closeModeSel(true); });
