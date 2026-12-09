@@ -3651,9 +3651,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     return null;
   }
+  /* 1問目でまだ答えていないときは、探すためにタップしているかもしれないので中断確認を出さない */
+  function quizAtFirstUnanswered(){
+    if(tMode === "stage") return !!(sState && sState.i === 0 && !(sState.answered > 0));
+    if(tMode === "today") return !!(tState && tState.i === 0 && !tState.answered && !(tState.track && todayAnsweredIds(tState.qs).length));
+    if(tMode === "exam") return !!(eState && eState.i === 0 && !eState.answered && !(eState.answers && eState.answers.some(function(x){ return x != null; })));
+    if(tMode === "review") return !!(rState && rState.i === 0 && !rState.answered);
+    return false;
+  }
   function confirmQuizLeave(destinationKey, destinationLabel){
     const info = activeQuizInfo();
     if(!info) return Promise.resolve(true);
+    if(quizAtFirstUnanswered()) return Promise.resolve(true);
     if(destinationKey === "exam" && tMode === "exam") return Promise.resolve(true);
     if(destinationKey === "help"){
       return askConfirm({
@@ -4302,7 +4311,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="exprog-sub"><span>正解すると、このリストから外れるよ</span><span>' + (rState.i + 1) + ' / ' + rState.qs.length + '問</span></div></div>' +
         questionBlock(q, rState.i, rState.qs.length) + '</div>' +
       '<button class="btn ghost small quiz-interrupt" id="rev-quit" type="button">⏸ 中断する</button>';
+    rState.answered = false;
     bindChoices(q, function(correct){
+      rState.answered = true;
       if(correct) rState.score++;
       record(q, correct);
       const rs = document.getElementById("revScore");
