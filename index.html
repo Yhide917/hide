@@ -2401,6 +2401,19 @@ button,h1,h2,h3,h4{word-break:keep-all;overflow-wrap:normal}
 .kira-fx[data-cleanpop="1"] .kira-card::before,.kira-fx[data-cleanpop="1"] .kira-card::after,.kira-fx .kira-card.ten-list::before,.kira-fx .kira-card.ten-list::after{display:none!important}
 .kira-card.qphase .kira-ten,.kira-card.qphase .kira-face-wrap{opacity:0}
 .kira-fx .kira-card.ten-list{background:linear-gradient(160deg,#fff,#eef2f7)}
+
+/* 下固定バー: 中断は左、アイテムは右。スクロールしてもついてくる */
+.quiz-bottombar{position:fixed;left:0;right:0;bottom:0;z-index:65;display:flex;gap:10px;align-items:stretch;justify-content:space-between;padding:8px 12px calc(8px + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,var(--bg) 45%,var(--bg) 100%)}
+html.dark .quiz-bottombar{background:linear-gradient(180deg,rgba(9,13,20,0) 0%,var(--bg) 45%,var(--bg) 100%)}
+.quiz-bottombar>*{pointer-events:auto}
+.quiz-bottombar .quiz-interrupt{flex:0 1 36%;width:auto;min-height:54px;margin:0}
+.quiz-bottombar .itembar{flex:1 1 60%;margin:0}
+.quiz-bottombar .itemOpen{min-height:54px;padding:7px 10px;font-size:15px;gap:6px}
+.quiz-bottombar .itemOpen .ie{font-size:22px}
+.quiz-bottombar .itemOpen .in-note{display:none}
+body:has(.quiz-bottombar) .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-inset-bottom))}
+body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -7174,7 +7187,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
        '<span class="spct">' + (lvClear(sb) ? '👑 クリア済み' : '未クリア') + '・累計正答率 ' + pct + '%</span></div>' +
       battleBar + playerHpBarHTML() +
       '<div class="card" id="qcard">' + questionBlock(q, sState.i, sState.qs.length, {hideDiagram: !!(st && st.id === 5)}) + '</div>' +
-      itemBarHTML() + quizInterruptHTML("stageInterrupt"); /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
+      '<div class="quiz-bottombar">' + quizInterruptHTML("stageInterrupt") + itemBarHTML() + '</div>'; /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
     bindChoices(q, function(correct, picked){
       if(sState.retryPractice){
         sState.retryPractice = false;
