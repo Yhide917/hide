@@ -2256,6 +2256,24 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-fx.r1 .kira-rays{opacity:.16;filter:saturate(.6) brightness(.8)}
 .kira-fx.r2{background:radial-gradient(circle at 50% 42%,rgba(12,74,110,.76),rgba(4,12,28,.97) 74%)}
 .kira-fx.r2 .kira-rays{opacity:.55;filter:saturate(1.3) brightness(1)}
+/* 真ん中「？」段階：同じ背景演出の真ん中に？カード。背景の派手さでレア度が分かる。
+   アニメーション指定は全レア度でそろえ、見た目だけで差をつける（昇格で再起動しない） */
+.kira-card .kira-stars,.kira-card .kira-name{transition:opacity .3s ease}
+.kira-card.qphase .kira-stars,.kira-card.qphase .kira-name{opacity:0}
+.kira-q{position:absolute;inset:7% 5%;z-index:2;display:flex;align-items:center;justify-content:center;border-radius:24px;font-size:min(36vw,170px,30dvh);font-weight:900;line-height:1;pointer-events:none;animation:kiraQIn .55s cubic-bezier(.2,1.4,.35,1) both,kiraQPulse 1s ease-in-out .55s infinite}
+@keyframes kiraQIn{0%{opacity:0;transform:scale(.5) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes kiraQPulse{0%,100%{transform:scale(1);background-position:0 0}50%{transform:scale(1.045);background-position:100% 0}}
+.kira-q.qout{animation:kiraQOut .35s ease-in both}
+@keyframes kiraQOut{0%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.16) rotate(3deg)}100%{opacity:0;transform:scale(1.35) rotate(6deg)}}
+.kira-fx.r1 .kira-q{background:linear-gradient(160deg,#eef2f7,#c3cedd);color:#64748b;box-shadow:inset 0 0 0 4px rgba(255,255,255,.8),inset 0 0 0 7px rgba(100,116,139,.35),0 16px 34px rgba(0,0,0,.35)}
+.kira-fx.r2 .kira-q{background:linear-gradient(160deg,#7dd3fc,#0369a1);color:#f0f9ff;text-shadow:0 4px 0 rgba(3,105,161,.8),0 0 30px rgba(125,211,252,.95);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),inset 0 0 34px rgba(56,189,248,.65),0 0 44px 10px rgba(56,189,248,.7),0 16px 34px rgba(0,0,0,.4)}
+.kira-fx.r3 .kira-q{background-image:radial-gradient(circle,rgba(255,255,255,.98) 2px,transparent 3.4px),radial-gradient(circle,rgba(255,215,94,.95) 1.6px,transparent 3px),linear-gradient(150deg,#fde68a,#f59e0b 45%,#b45309 80%,#fbbf24);background-size:24px 24px,36px 36px,220% 220%;color:#fffbe8;text-shadow:0 4px 0 rgba(146,64,14,.9),0 0 36px rgba(255,215,94,1),0 0 70px rgba(245,179,1,.95);box-shadow:inset 0 0 0 4px rgba(255,255,255,.92),inset 0 0 54px rgba(255,215,94,.75),0 0 80px 24px rgba(245,179,1,.95),0 16px 34px rgba(0,0,0,.45)}
+.kira-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .6s ease,filter .6s ease}
+.kira-fx.r1 .kira-video{opacity:.22;filter:saturate(.3) brightness(.7)}
+.kira-fx.r2 .kira-video{opacity:.45;filter:saturate(.85) brightness(.9)}
+.kira-fx.r3 .kira-video{opacity:.78;filter:sepia(.45) saturate(1.7) hue-rotate(-12deg) brightness(1.12)}
+.kira-fx.r4 .kira-video{opacity:.96;filter:saturate(1.65) brightness(1.22)}
+.kira-fx.r4 .kira-q{background-image:radial-gradient(circle,rgba(255,255,255,1) 2.2px,transparent 3.8px),radial-gradient(circle,rgba(255,170,240,.98) 1.8px,transparent 3.4px),linear-gradient(120deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc,#f87171);background-size:20px 20px,32px 32px,300% 300%;color:#fff;text-shadow:0 4px 0 rgba(88,28,135,.9),0 0 40px rgba(255,255,255,1),0 0 84px rgba(255,170,240,1);box-shadow:inset 0 0 0 4px rgba(255,255,255,.95),inset 0 0 64px rgba(255,170,240,.8),0 0 120px 40px rgba(255,170,240,1),0 16px 34px rgba(0,0,0,.5)}
 
 
 
@@ -9081,6 +9099,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     sc.onerror = function(){ const q = kiraSheetLoading[n] || []; delete kiraSheetLoading[n]; q.forEach(function(f){ f(null); }); };
     document.head.appendChild(sc);
   }
+  let gachaVideoLoading = null;
+  function loadGachaVideo(cb){
+    if(window.GACHA_VIDEO){ cb(window.GACHA_VIDEO); return; }
+    if(gachaVideoLoading){ gachaVideoLoading.push(cb); return; }
+    gachaVideoLoading = [cb];
+    const sc = document.createElement("script");
+    sc.src = "gacha-video.js?v=20261209a";
+    sc.onload = function(){ const q = gachaVideoLoading || []; gachaVideoLoading = null; q.forEach(function(f){ f(window.GACHA_VIDEO || null); }); };
+    sc.onerror = function(){ const q = gachaVideoLoading || []; gachaVideoLoading = null; q.forEach(function(f){ f(null); }); };
+    document.head.appendChild(sc);
+  }
   function kiraIllustEl(e){
     const wrap = document.createElement("div"); wrap.className = "kira-face-wrap";
     const il = document.createElement("div"); il.className = "kira-illust";
@@ -9108,11 +9137,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let kiraPopTimer = null;
   let kiraStepTimers = [];
   function hideKiraFx(){
+    try{ if(typeof stopMechaSfx === "function") stopMechaSfx(); }catch(e){}
     if(kiraTimer){ clearTimeout(kiraTimer); kiraTimer = null; }
     if(kiraPopTimer){ clearTimeout(kiraPopTimer); kiraPopTimer = null; }
     kiraStepTimers.forEach(function(t){ clearTimeout(t); }); kiraStepTimers = [];
     const el = document.querySelector(".kira-fx");
-    if(el) el.remove();
+    if(el){ const v = el.querySelector(".kira-video"); if(v){ try{ v.pause(); }catch(e){} } el.remove(); }
   }
   function showKiraFx(r, dur, onSkip, face){
     /* 演出で例外が出ても空白で止まらず、呼び出し側の結果表示タイマーへ進める */
@@ -9136,14 +9166,43 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 昇格あり: ！は0.95秒、以降0.85秒ごと。最後の段階から1.15秒後にポンッ、0.80秒見せて終了。
        早すぎてあっという間に終わらないよう、全体を少し長めにする（タップスキップ可） */
     const stepAt = function(si){ return 950 + 850 * (si - 1); };
-    const popAt = steps > 0 ? stepAt(steps) + 1150 : Math.round(dur * 0.62);
-    if(steps > 0) dur = popAt + 800;
+    /* 真ん中「？」段階（ガチャのみ）：？のまま背景が派手になっていき、
+       昇格ありなら最終段階のあと、なしなら途中でイラストがドンと出る。
+       アイテム使用は今のまま短めにする */
+    const useQ = !!(face && face.gacha);
+    const qRevealAt = useQ ? (steps > 0 ? stepAt(steps) + 450 : Math.round(dur * 0.45)) : 0;
+    let popAt;
+    if(useQ){
+      popAt = qRevealAt + (steps > 0 ? 900 : [0, 500, 550, 650, 750][rr]);
+      dur = popAt + (steps > 0 ? 800 : [0, 600, 600, 700, 800][rr]);
+    }else{
+      popAt = steps > 0 ? stepAt(steps) + 1150 : Math.round(dur * 0.62);
+      if(steps > 0) dur = popAt + 800;
+    }
     let curR = Math.max(1, rr - steps); /* フェイク昇格(★1)でも負にしない。負だと"★".repeatが例外で演出ごと止まる */
     const el = document.createElement("div");
     el.className = "kira-fx r" + curR;
     /* 演出中にふりがなが後付けされると、確定表示や名前の高さが変わって表示がずれる。
        演出の間だけふりがなを付けない（結果カードでは付く） */
     el.setAttribute("data-no-furi","1");
+    if(useQ){
+      /* 背景動画（共通1本・約10秒）：レア度で濃さ・色を変える。
+         読み込み・再生に失敗したら動画を外して今の軽い演出のままにする */
+      const vid = document.createElement("video");
+      vid.className = "kira-video";
+      vid.muted = true; vid.loop = true; vid.autoplay = true;
+      vid.setAttribute("playsinline",""); vid.setAttribute("muted","");
+      el.appendChild(vid);
+      loadGachaVideo(function(data){
+        if(!data || !el.isConnected){ if(vid.parentNode) vid.remove(); return; }
+        vid.onerror = function(){ if(vid.parentNode) vid.remove(); };
+        vid.src = data;
+        /* 金型が開いて「？」が出る場面が演出中に来るよう、少し進めて速めに流す */
+        try{ vid.playbackRate = 1.8; }catch(e){}
+        vid.addEventListener("loadedmetadata", function(){ try{ vid.currentTime = 2.0; }catch(e){} });
+        try{ const pr = vid.play(); if(pr && pr.catch) pr.catch(function(){ if(vid.parentNode) vid.remove(); }); }catch(e){ if(vid.parentNode) vid.remove(); }
+      });
+    }
     const rays = document.createElement("div"); rays.className = "kira-rays"; el.appendChild(rays);
     const card = document.createElement("div"); card.className = "kira-card";
     /* 登場アニメは演出全体の長さに引き伸ばさない（昇格中もイラストが薄く小さくならないように） */
@@ -9171,6 +9230,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       else if(face.n.length > 10) nm.style.fontSize = "25px";
       card.appendChild(nm);
     }
+    let qEl = null;
+    if(useQ){
+      card.classList.add("qphase");
+      qEl = document.createElement("div"); qEl.className = "kira-q"; qEl.textContent = "？";
+      card.appendChild(qEl);
+    }
     el.appendChild(card);
     const sparkN = [0, 6, 26, 80, 130][rr]; /* ★1は控えめ、レア度が上がるほどキラ粒が増える */
     const sparkColors = ["#fff", "#ffd75e", "#ffb3f2", "#9be7ff", "#b6ffc8"];
@@ -9195,8 +9260,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const cn = document.createElement("div"); cn.className = "kc-name";
       cn.textContent = face.list ? "★4 ゲット！" : ((face && face.n) || "★4 ゲット！");
       cut.appendChild(cn);
-      kiraStepTimers.push(setTimeout(function(){ if(el.isConnected) el.appendChild(cut); }, steps > 0 ? stepAt(steps) + 80 : 520));
+      kiraStepTimers.push(setTimeout(function(){ if(el.isConnected) el.appendChild(cut); }, qRevealAt + 60));
     }
+    if(useQ){ try{ if(typeof startMechaSfx === "function") startMechaSfx(dur); }catch(e){} }
     const skip = document.createElement("div"); skip.className = "kira-skip"; skip.textContent = "タップでスキップ"; el.appendChild(skip);
     el.onclick = function(){ hideKiraFx(); if(onSkip) onSkip(); };
     document.body.appendChild(el);
@@ -9229,6 +9295,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         }, stepAt(si)));
       })(si);
     }
+    if(useQ && qEl){
+      kiraStepTimers.push(setTimeout(function(){
+        card.classList.remove("qphase");
+        qEl.classList.add("qout");
+        setTimeout(function(){ if(qEl.parentNode) qEl.remove(); }, 400);
+      }, qRevealAt));
+    }
     kiraPopTimer = setTimeout(function(){
       if(fake){ el.className = "kira-fx r1"; banner.textContent = ""; }
       el.classList.add("popped");
@@ -9239,6 +9312,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function openGacha(toDex){
     if(!gachaOn){ gachaOffToast(); return; }
     [0,1,2,3].forEach(function(n){ loadKiraSheet(n, function(){}); });
+    loadGachaVideo(function(){});
     document.getElementById("gachaModal").hidden = false;
     /* v22: ホーム画面追加ボーナスの案内は未受取のときだけ */
     const pwaHint = document.getElementById("gPwaHint");
@@ -9638,6 +9712,99 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     noiseCrack();
     [1047,1319,1568,2093].forEach(function(f,i){ tone(f, 0.10, "square", 0.04, 0.02 + i * 0.055); });
     tone(2637, 0.3, "triangle", 0.028, 0.26);
+  }
+  /* ガチャ背景のメカ音：金型が壊れる音ではなく、周りから聞こえる工場の環境音。
+     低い唸り・左右から聞こえる柔らかい金属音・サーボの唸り・油圧の息を小さめに重ねる。
+     音設定OFFや音が出せない環境では無音で進む。スキップで止まる */
+  let mechaGain = null, mechaNodes = [], mechaTimers = [];
+  function stopMechaSfx(){
+    mechaTimers.forEach(function(t){ clearTimeout(t); clearInterval(t); }); mechaTimers = [];
+    if(mechaGain){
+      const c = ac();
+      try{ if(c) mechaGain.gain.setTargetAtTime(0.0001, c.currentTime, 0.05); }catch(e){}
+      const g = mechaGain, nodes = mechaNodes;
+      setTimeout(function(){ nodes.forEach(function(n){ try{ n.stop(); }catch(e){} }); try{ g.disconnect(); }catch(e){} }, 220);
+      mechaGain = null; mechaNodes = [];
+    }
+  }
+  function startMechaSfx(durMs){
+    if(!soundOn) return;
+    const c = ac(); if(!c) return;
+    stopMechaSfx();
+    try{
+      mechaGain = c.createGain();
+      mechaGain.gain.setValueAtTime(0.0001, c.currentTime);
+      mechaGain.gain.exponentialRampToValueAtTime(0.9, c.currentTime + 0.35);
+      mechaGain.connect(c.destination);
+      const pan = function(v){
+        if(c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = v; p.connect(mechaGain); return p; }
+        return mechaGain;
+      };
+      /* 低い唸り（周囲の機械） */
+      [55, 110].forEach(function(fr, i){
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "triangle"; o.frequency.value = fr;
+        g.gain.value = i === 0 ? 0.014 : 0.007;
+        o.connect(g); g.connect(mechaGain); o.start();
+        mechaNodes.push(o);
+      });
+      /* サーボの唸り（ゆっくり上下） */
+      const servo = c.createOscillator(), sg = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      servo.type = "sawtooth"; servo.frequency.value = 210;
+      const sf = c.createBiquadFilter(); sf.type = "bandpass"; sf.frequency.value = 640; sf.Q.value = 6;
+      sg.gain.value = 0.006;
+      lfo.frequency.value = 0.45; lg.gain.value = 55;
+      lfo.connect(lg); lg.connect(servo.frequency);
+      servo.connect(sf); sf.connect(sg); sg.connect(pan(-0.35));
+      servo.start(); lfo.start(); mechaNodes.push(servo, lfo);
+      const noiseBuf = function(sec){
+        const len = Math.floor(c.sampleRate * sec);
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const d = buf.getChannelData(0);
+        for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        return buf;
+      };
+      let side = 1;
+      /* ガシガシ：左右から柔らかく聞こえる金属の擦れ */
+      const clank = function(){
+        if(!mechaGain) return;
+        side = -side;
+        const src = c.createBufferSource(); src.buffer = noiseBuf(0.14);
+        const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = side > 0 ? 880 : 660; f.Q.value = 2.5;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.028, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.13);
+        src.connect(f); f.connect(g); g.connect(pan(0.65 * side)); src.start();
+      };
+      /* ギシン：低い軋み */
+      const creak = function(){
+        if(!mechaGain) return;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(96, c.currentTime);
+        o.frequency.exponentialRampToValueAtTime(64, c.currentTime + 0.38);
+        const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 340;
+        g.gain.setValueAtTime(0.0001, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.016, c.currentTime + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.4);
+        o.connect(f); f.connect(g); g.connect(pan(0.3)); o.start(); o.stop(c.currentTime + 0.45);
+      };
+      /* 油圧の息 */
+      const hiss = function(){
+        if(!mechaGain) return;
+        const src = c.createBufferSource(); src.buffer = noiseBuf(0.5);
+        const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 3200;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.007, c.currentTime + 0.16);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.48);
+        src.connect(f); f.connect(g); g.connect(pan(-0.5)); src.start();
+      };
+      clank(); mechaTimers.push(setInterval(clank, 430));
+      mechaTimers.push(setTimeout(creak, 650)); mechaTimers.push(setInterval(creak, 1450));
+      mechaTimers.push(setTimeout(hiss, 350)); mechaTimers.push(setInterval(hiss, 1900));
+      mechaTimers.push(setTimeout(stopMechaSfx, Math.max(400, durMs || 1600)));
+    }catch(e){ stopMechaSfx(); }
   }
   /* v39: 振動（navigator.vibrate・ON/OFF保存） */
   let vibeOn = true;
