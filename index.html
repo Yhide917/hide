@@ -1531,7 +1531,7 @@ html.dark .abs-verdict.ng{background:#3b1111;border-color:#ef4444;color:#fecaca}
 .abs-show-answer{display:block;width:100%;min-height:48px;margin:0 0 10px;padding:12px 16px;border:2px solid #16a34a;border-radius:12px;background:#dcfce7;color:#14532d;font-family:inherit;font-size:16px;font-weight:900;line-height:1.3;text-align:center;cursor:pointer;box-shadow:0 2px 0 #16a34a}
 .abs-show-answer:active{transform:translateY(1px);box-shadow:0 1px 0 #16a34a}
 html.dark .abs-show-answer{background:#123524;border-color:#22c55e;color:#bbf7d0;box-shadow:0 2px 0 #22c55e}
-.abs-full-answer{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;font-weight:800;line-height:1.75;overflow-wrap:anywhere;word-break:break-word}
+.abs-full-answer{margin:0 0 10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-size:18px;font-weight:900;line-height:1.65;overflow-wrap:anywhere;word-break:break-word}
 body:not(.nofuri) .abs-full-answer{line-height:2.05;padding-top:13px}
 .abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
 .abs-question{font-size:17px;font-weight:800;line-height:1.75;margin:0 0 10px;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
@@ -1539,11 +1539,11 @@ body:not(.nofuri) .abs-question{line-height:2.05;padding-top:14px}
 .abs-question .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
 .abs-answer{font-size:18px;font-weight:900;line-height:1.65;margin:0;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word}
 .abs-box.ng .abs-answer-label{font-size:18px;color:#166534}
-.abs-box.ng .abs-answer{font-size:30px;line-height:1.65;padding:16px 17px;background:#f0fdf4;border:2px solid #16a34a;color:#14532d}
+.abs-box.ng .abs-answer{background:#f0fdf4;border:2px solid #16a34a;color:#14532d}
 html.dark .abs-box.ng .abs-answer-label{color:#86efac}
 html.dark .abs-box.ng .abs-answer{background:#123524;border-color:#22c55e;color:#dcfce7}
 body:not(.nofuri) .abs-answer{line-height:2.05;padding-top:14px}
-body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.15;padding-top:20px}
+body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.05}
 .abs-answer .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
 .abs-input{display:block;width:100%;box-sizing:border-box;min-height:96px;max-height:38dvh;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:19px;line-height:1.65;resize:vertical;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .abs-input:focus{outline:3px solid rgba(22,163,74,.22);border-color:#16a34a}
@@ -2006,7 +2006,7 @@ html.light .koOverlay.bad{background:rgba(70,18,18,.45)}
 .koOverlay .koCard span{position:static;top:auto;font-size:inherit;animation:none}
 body.fs-l .koMain{font-size:21px}
 body.fs-l .koCard .koFoeLine{font-size:15px}
-.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:flex;gap:8px;align-items:stretch}.abs-cloze-row .abs-cloze-input{flex:1;min-width:0}.abs-mic{flex:0 0 52px;width:52px;min-height:52px;display:flex;align-items:center;justify-content:center;border:2px solid var(--abs-tone-line,var(--line));border-radius:12px;background:var(--card);color:var(--muted);line-height:1;cursor:pointer}.abs-mic svg{width:22px;height:22px;display:block}.abs-mic.listening{border-color:#dc2626;background:#fee2e2;color:#dc2626;animation:absMicPulse 1s ease-in-out infinite}.abs-mic:disabled{opacity:.35;cursor:default}@keyframes absMicPulse{50%{transform:scale(1.06)}}body.abs-typing .abs-mic{min-height:48px}.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
+.abs-cloze-blank{display:inline-block;min-width:3.2em;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);text-align:center;font-weight:900;cursor:pointer;transition:outline-color .15s,box-shadow .15s}.abs-cloze-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-cloze-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.ok{cursor:default}.abs-full-blank{display:inline-block;margin:0 .12em;padding:0 .35em;border-bottom:3px solid var(--abs-tone,#16a34a);border-radius:6px;background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#166534);font-weight:900;transition:outline-color .15s,box-shadow .15s}.abs-full-blank.active{outline:3px solid var(--abs-tone,#16a34a);outline-offset:2px}.abs-full-blank.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-blank.warn{background:#fee2e2;color:#991b1b;border-bottom-color:#dc2626}.abs-cloze-inputs{display:grid;gap:8px;margin-top:8px}.abs-cloze-row{display:flex;gap:8px;align-items:stretch}.abs-cloze-row .abs-cloze-input{flex:1;min-width:0}.abs-mic{flex:0 0 52px;width:52px;min-height:52px;display:flex;align-items:center;justify-content:center;border:2px solid var(--abs-tone-line,var(--line));border-radius:12px;background:var(--card);color:var(--muted);line-height:1;cursor:pointer}.abs-mic svg{width:22px;height:22px;display:block}.abs-mic.listening{border-color:#dc2626;background:#fee2e2;color:#dc2626;animation:absMicPulse 1s ease-in-out infinite}.abs-mic:disabled{opacity:.35;cursor:default}@keyframes absMicPulse{50%{transform:scale(1.06)}}body.abs-typing .abs-mic{min-height:48px}.abs-cloze-input{box-sizing:border-box;width:100%;min-height:52px;padding:11px 12px;border:2px solid var(--abs-tone-line,var(--line));border-left:8px solid var(--abs-tone,#16a34a);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;font-weight:800}.abs-cloze-input:focus{outline:3px solid color-mix(in srgb,var(--abs-tone,#16a34a) 28%,transparent);border-color:var(--abs-tone,#16a34a)}.abs-cloze-input.warn{box-shadow:inset 0 0 0 2px #dc2626}.abs-cloze-input.ok{border-color:var(--abs-tone,#16a34a);background:var(--abs-tone-bg,#dcfce7);color:var(--abs-tone-ink,#14532d)}body.abs-typing .abs-cloze-input{min-height:48px;padding:9px 11px;font-size:17px}
 </style>
 </head>
 <body>
@@ -4544,13 +4544,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       {name:"紫",tone:"#7c3aed",bg:"#ede9fe",ink:"#5b21b6",line:"#c4b5fd"}
     ];
     function toneStyle(i){ const t=tones[i%tones.length]; return "--abs-tone:"+t.tone+";--abs-tone-bg:"+t.bg+";--abs-tone-ink:"+t.ink+";--abs-tone-line:"+t.line; }
-    let cloze="", pos=0;
+    let cloze="", fullAns="", pos=0;
     blanks.forEach(function(b,i){
       cloze+=absAnnotateFurigana(ans.slice(pos,b.start));
+      fullAns+=absAnnotateFurigana(ans.slice(pos,b.start));
       cloze+='<span class="abs-cloze-blank" style="'+toneStyle(i)+'" aria-label="'+tones[i%tones.length].name+'の空欄">＿＿</span>';
+      fullAns+='<span class="abs-full-blank" style="'+toneStyle(i)+'">'+absAnnotateFurigana(ans.slice(b.start,b.end))+'</span>';
       pos=b.end;
     });
     cloze+=absAnnotateFurigana(ans.slice(pos));
+    fullAns+=absAnnotateFurigana(ans.slice(pos));
     const isReview=!!(typeof TODAY_PLAN!=="undefined" && TODAY_PLAN && TODAY_PLAN.date===todayIdString() && Array.isArray(TODAY_PLAN.absRetryIds) && TODAY_PLAN.absRetryIds.indexOf(q.id)>=0);
     const showFullFirst=absSeenMark(q.id);
     const inputs=blanks.map(function(b,i){
@@ -4562,8 +4565,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<h4>✍️ 絶対覚えるモード</h4>' +
       '<button class="abs-show-answer" id="absShowAnswer" type="button" aria-expanded="'+(showFullFirst?"true":"false")+'" aria-controls="absFullAnswer">'+(showFullFirst?"正解文を隠す":"正解文を見る")+'</button>' +
       '<p class="abs-guide">正解の要点が空欄になっています。空欄だけ入力してください。読みがなや表記ゆれでも大丈夫です。エンターを押したときに判定され、合った空欄は固定されます。違う空欄だけ直せます。</p>' +
-      '<div class="abs-full-answer" id="absFullAnswer"'+(showFullFirst?"":" hidden")+'>' + absAnnotateFurigana(ans).replace(/\n/g,"<br>") + '</div>' +
-      '<span class="abs-label abs-answer-label">穴埋め</span>' +
+      '<div class="abs-full-answer" id="absFullAnswer"'+(showFullFirst?"":" hidden")+'>' + fullAns.replace(/\n/g,"<br>") + '</div>' +
+      '<span class="abs-label abs-answer-label">穴あき文（正解文と同じ並び・同じ色が対応）</span>' +
       '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + cloze.replace(/\n/g,"<br>") + '</p>' +
       '<div class="abs-cloze-inputs" id="absInputs">' + inputs + '</div>' +
       '<div class="abs-progress" aria-hidden="true"><i id="absProgressFill"></i></div>' +
@@ -4602,6 +4605,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     };
     const inputs=box ? Array.from(box.querySelectorAll(".abs-cloze-input")) : [];
     const blankEls=box ? Array.from(box.querySelectorAll(".abs-cloze-blank")) : [];
+    const fullBlankEls=box ? Array.from(box.querySelectorAll(".abs-full-blank")) : [];
     if(!box || !inputs.length){ absPending=false; return; }
     try{ box.scrollTop=0; }catch(e){}
     const states=inputs.map(function(input,i){
@@ -4609,7 +4613,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const answer=input.dataset.answer||"";
       const targets={};
       absAnswerVariants(answer).forEach(function(v){ targets[absNormalize(v)]=true; });
-      return {input:input,blank:blankEls[i]||null,answer:answer,targets:targets,atoms:absTargetAtoms(answer),done:false};
+      return {input:input,blank:blankEls[i]||null,fullBlank:fullBlankEls[i]||null,answer:answer,targets:targets,atoms:absTargetAtoms(answer),done:false};
     });
     const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
     let absRec=null, absRecState=null;
@@ -4665,10 +4669,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         st.input.classList.toggle("ok",st.done);
         if(st.mic) st.mic.disabled=st.done;
         if(st.blank){
-          st.blank.textContent=st.done ? st.answer : "＿＿";
+          /* 入力した文字を空欄そのものにも出し、どこを入力・間違えたか分かるようにする（判定はエンター時だけ） */
+          st.blank.textContent=st.done ? st.answer : (st.input.value.trim() ? st.input.value.trim() : "＿＿");
           st.blank.classList.toggle("ok",st.done);
+          st.blank.classList.toggle("warn",!!st.warn && !st.done);
           if(st.done) st.blank.classList.remove("active");
         }
+        if(st.fullBlank){
+          st.fullBlank.classList.toggle("ok",st.done);
+          st.fullBlank.classList.toggle("warn",!!st.warn && !st.done);
+          if(st.done) st.fullBlank.classList.remove("active");
+        }
+        st.input.classList.toggle("warn",!!st.warn && !st.done);
         if(st.done) done++;
         else if(st.warn) wrong.push(st);
       });
@@ -4683,7 +4695,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(nb){ nb.disabled=!all; nb.setAttribute("aria-disabled",all?"false":"true"); }
       if(status){
         status.textContent=all ? "できました。「"+((typeof nextLabel==="function")?nextLabel():"次へ")+"」を押してね。" :
-          (wrong.length ? "違う空欄だけ見直してください。合った空欄は固定されています。" : "空欄を入力して、エンターを押してください。");
+          (wrong.length ? "赤枠の空欄が違います。同じ色の入力欄だけ直してください。合った空欄は固定されています。" : "空欄を入力して、エンターを押してください。");
         status.dataset.state=all?"ok":(wrong.length?"near":"typing");
         status.classList.toggle("ok",all);
         status.classList.toggle("warn",!!wrong.length);
@@ -4700,15 +4712,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const input=st.input;
       input.addEventListener("input",function(){
         /* 入力した瞬間には判定・固定・正解表示をしない */
-        if(st.warn){ st.warn=false; input.classList.remove("warn"); if(st.blank) st.blank.classList.remove("warn"); }
+        if(st.warn){ st.warn=false; input.classList.remove("warn"); if(st.blank) st.blank.classList.remove("warn"); if(st.fullBlank) st.fullBlank.classList.remove("warn"); }
         render();
       });
       input.addEventListener("focus",function(){
         document.body.classList.add("abs-typing");
-        states.forEach(function(x){ if(x.blank) x.blank.classList.toggle("active",x===st && !x.done); });
+        states.forEach(function(x){ if(x.blank) x.blank.classList.toggle("active",x===st && !x.done); if(x.fullBlank) x.fullBlank.classList.toggle("active",x===st && !x.done); });
         setTimeout(positionAbsBox,120); setTimeout(positionAbsBox,380);
       });
-      input.addEventListener("blur",function(){ setTimeout(function(){ if(inputs.indexOf(document.activeElement)<0){ document.body.classList.remove("abs-typing"); states.forEach(function(x){ if(x.blank) x.blank.classList.remove("active"); }); } },80); });
+      input.addEventListener("blur",function(){ setTimeout(function(){ if(inputs.indexOf(document.activeElement)<0){ document.body.classList.remove("abs-typing"); states.forEach(function(x){ if(x.blank) x.blank.classList.remove("active"); if(x.fullBlank) x.fullBlank.classList.remove("active"); }); } },80); });
       if(st.blank) st.blank.addEventListener("click",function(){ if(!st.done) input.focus(); });
       input.addEventListener("keydown",function(e){
         if(e.key!=="Enter" && e.keyCode!==13) return;
@@ -4721,6 +4733,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             st.warn=!!normalized;
             input.classList.toggle("warn",st.warn);
             if(st.blank) st.blank.classList.toggle("warn",st.warn);
+            if(st.fullBlank) st.fullBlank.classList.toggle("warn",st.warn);
             /* 入力を3回間違えたら、確認なしで正解文を自動表示する */
             if(st.warn) absWrongCount++;
             if(absWrongCount>=3 && fullAnswer && fullAnswer.hidden){
@@ -4733,6 +4746,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           st.done=true; st.warn=false;
           input.classList.remove("warn");
           if(st.blank) st.blank.classList.remove("warn");
+          if(st.fullBlank) st.fullBlank.classList.remove("warn");
         }
         e.preventDefault();
         input.readOnly=true;
@@ -4748,6 +4762,40 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(next) next.onclick=function(){ if(states.every(function(x){ return x.done; })) goNextQuestion(); };
     render();
     setTimeout(function(){ const input=states.find(function(st){ return !st.done; }); if(input && document.contains(input.input)){ try{ input.input.focus({preventScroll:true}); }catch(e){ input.input.focus(); } } },900);
+  }
+  /* 選んだ選択肢に含まれる用語の定義で、具体的に説明する（安全な範囲） */
+  function termInChoiceHTML(html){
+    if(typeof TERMS === "undefined") return null;
+    const plain = plainNoRuby(html || "");
+    const chip = String(html || "").match(/data-term="([^"]+)"/);
+    if(chip && TERMS[chip[1]]) return {name:chip[1], def:plainNoRuby(TERMS[chip[1]].d || "").split("。")[0].trim()};
+    let best = null;
+    Object.keys(TERMS).forEach(function(name){
+      if(name.length >= 2 && plain.indexOf(name) >= 0 && (!best || name.length > best.name.length)){
+        best = {name:name, def:plainNoRuby(TERMS[name].d || "").split("。")[0].trim()};
+      }
+    });
+    return best && best.def ? best : null;
+  }
+  function wrongChoiceFallbackBody(q, picked){
+    const choicePlain = plainNoRuby(q.c[+picked] || "").trim();
+    const correctPlain = plainNoRuby(q.c[q.a] || "").trim();
+    const pickedTerm = termInChoiceHTML(q.c[+picked]);
+    const correctTerm = termInChoiceHTML(q.c[q.a]);
+    const whyFirst = plainNoRuby(q.why || "").split("。").map(function(x){ return x.trim(); }).filter(function(x){ return x.length >= 12; })[0] || "";
+    const clip = function(t,n){ return t.length > n ? t.slice(0,n) + "…" : t; };
+    let body = "";
+    if(pickedTerm){
+      body += '<b>' + escHTML(choicePlain) + '</b>の「' + escHTML(pickedTerm.name) + '」は' + escHTML(clip(pickedTerm.def,90)) + '。';
+    }
+    if(correctTerm && (!pickedTerm || correctTerm.name !== pickedTerm.name)){
+      body += '正解「' + escHTML(correctPlain) + '」の「' + escHTML(correctTerm.name) + '」は' + escHTML(clip(correctTerm.def,90)) + '。';
+    }else if(whyFirst){
+      body += '正解は「' + escHTML(correctPlain) + '」。' + escHTML(clip(whyFirst,110)) + '。';
+    }
+    if(!body) body = '選んだ「' + escHTML(choicePlain) + '」は、正解「' + escHTML(correctPlain) + '」とは違う。';
+    else body += 'この問題で問われているのは正解のほうです。';
+    return body;
   }
   function wrongChoiceReasonsHTML(q, picked){
     if(!q || !q.c || picked == null || picked === "" || +picked === q.a) return "";
@@ -4771,14 +4819,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(best && caution && bestScore >= need){
       body = '<b>' + escHTML(plainNoRuby(choice)) + '</b>：' + escHTML(best.length > 130 ? best.slice(0, 130) + "…" : best) + '。';
     }else{
-      const termName = plainNoRuby(choice).trim();
-      const term = (typeof TERMS !== "undefined" && TERMS[termName]) ? TERMS[termName] : null;
-      const termDef = term ? plainNoRuby(term.d || "").split("。")[0].trim() : "";
-      if(termDef){
-        body = '<b>' + escHTML(termName) + '</b>は' + escHTML(termDef.length > 90 ? termDef.slice(0, 90) + "…" : termDef) + '。正解「' + escHTML(plainNoRuby(q.c[q.a] || "")) + '」とは役割が違う。';
-      }else{
-        body = '選んだ「' + escHTML(plainNoRuby(choice)) + '」は、正解「' + escHTML(plainNoRuby(q.c[q.a] || "")) + '」とは違う。';
-      }
+      body = wrongChoiceFallbackBody(q, picked);
     }
     return '<details class="sec" open><summary>🧭 あなたの答えについて</summary><p>' + body + '</p></details>';
   }
@@ -4798,7 +4839,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       return score >= need;
     });
     if(kept.length) return escHTML(kept.join("。") + "。");
-    return escHTML("選んだ「" + plainNoRuby(choice) + "」は、正解「" + plainNoRuby(q.c[q.a] || "") + "」とは違う。");
+    return wrongChoiceFallbackBody(q, picked);
   }
   function paintAnswer(q, correct){
     if(correct) sfxHit(); else sfxWrong();
@@ -6167,7 +6208,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(isWeak) weakHitFx(def, dealt, fam); else hitFx(def.e + " -" + dealt);
       enemySay(isWeak ? foeWeakLine(fam, def) : (hp2 <= 0 ? foeKoSayLine(sState.foe || sState.sb) : itemReact(def)));
       if(hp2 <= 0){
-        sState.ko = true;
+        sState.ko = true; sState.dmg = sState.maxHp;
         toast("💥 敵HPは0！でも残りの問題は解き切ろう");
       }
       return;
@@ -6295,7 +6336,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         sState.combo = (sState.combo || 0) + 1;
         if(sState.combo > (sState.maxCombo || 0)) sState.maxCombo = sState.combo;
         if(battleOn){
-          const alreadyDown = sState.dmg >= sState.maxHp;
+          const alreadyDown = !!(sState.ko || sState.dmg >= sState.maxHp);
           const comboBonus = Math.max(0, (sState.combo - 1) * 5);
           const per = Math.round((20 + gachaBonus() + boost + comboBonus) * (sState.multi || 1) * (sState.bossWeak ? 1.5 : 1));
           sState.boost = 0;
@@ -6356,8 +6397,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         v17UpdBattleUI();
         v17WrongFlash();
         lastFoeLine = foeLine(foe, "ng");
-        if(sState.dmg >= sState.maxHp){
+        if(sState.ko || sState.dmg >= sState.maxHp){
           /* 敵HP0後は反撃なし。プレイヤーHPもバリアも減らさない */
+          sState.ko = true; sState.dmg = sState.maxHp;
           updPlayerHpBar();
         }else if(sState.stun && sState.stun > 0){
           sState.stun--;
@@ -6451,7 +6493,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setQuizPlay(false);
     if(sState) sState.active = false;
     const st = sState.st, sb = sState.sb, foe = sState.foe || sb;
-    const pct = lvRate(sb), killed = !sState.defeated && sState.dmg >= sState.maxHp;
+    const pct = lvRate(sb), killed = !sState.defeated && !!(sState.ko || sState.dmg >= sState.maxHp);
     const rest = Math.max(0, sState.maxHp - sState.dmg);
     /* v40: 途中で撃破・敗北したときは、出題した5問ではなく実際に回答した問題数を分母にする */
     const ansN = Math.max(1, Math.min(sState.qs.length, sState.answered || 0));
@@ -6495,7 +6537,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const killedEarly = !!killed && !fullRun;
     const scoreLine = sState.score + " / " + ansN + "問正解";
     /* v22: クリアしたら次の段階へ（-6 クリアなら次のステージの1段目、6-6なら全制覇） */
-    if(killed || (fullRun && sState.score >= totalN)){
+    const wasClearedBefore = lvClear(sb);
+    const achievedThisRun = !!(killed || (fullRun && sState.score >= totalN));
+    if(achievedThisRun){
       const rr = recOf(sb.id);
       if(!rr.cleared){ rr.cleared = true; save(); }
     }
@@ -6519,7 +6563,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       (!sState.forced && gachaBonus() > 0 ? '<p style="text-align:center;font-size:11.5px;color:var(--muted)">（奥義ボーナス +' + gachaBonus() + '）</p>' : '') +
       '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（累計 ' + recOf(sb.id).c + '/' + recOf(sb.id).a + '問正解）</p>' +
       '<div class="rulebox" style="margin:10px 0 8px">' +
-        '<div class="rt-row"><span class="rt-e">' + (lvClear(sb) ? "✅" : "📘") + '</span><span>クリア条件：5問全問正解、または敵撃破 → ' + (lvClear(sb) ? "<b>達成！</b>" : "まだ未達") + '</span></div>' +
+        '<div class="rt-row"><span class="rt-e">' + (achievedThisRun ? "✅" : "📘") + '</span><span>今回の挑戦：' + (achievedThisRun ? "<b>クリア条件達成！</b>（" + (killed ? "敵撃破" : "5問全問正解") + "）" : "<b>クリア条件は未達成</b>（" + scoreLine + (battleOn ? "・敵HP" + rest + "残り" : "") + "）") + (wasClearedBefore && !achievedThisRun ? "／過去にクリア済みです" : (!achievedThisRun ? "／まだクリア記録はありません" : "")) + '</span></div>' +
       '</div>' +
       comboRewardHTML() + skillMapToggleHTML("stage") + stageReviewHTML() +
       nextBtn +
@@ -9929,7 +9973,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score};
       else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
-      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, playerHp:playerHpNow()};
+      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow()};
       if(snap){ snap.ts = Date.now(); sessionStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap)); }
     }catch(e){}
   }
@@ -9962,7 +10006,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         startStage(snap.sid, {resume:true});
         if(sState){
           sState.qs = qs; sState.i = Math.min(snap.i || 0, qs.length - 1); sState.score = snap.score || 0;
-          sState.answered = snap.answered || 0; sState.dmg = snap.dmg || 0; sState.playerHp = snap.playerHp;
+          sState.answered = snap.answered || 0; sState.dmg = snap.dmg || 0; sState.ko = !!snap.ko; if(sState.ko) sState.dmg = sState.maxHp; sState.playerHp = snap.playerHp;
           renderStage(); return true;
         }
       }
@@ -10395,7 +10439,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const hp2 = updHpBar();
       if(dealt) hitFx(ev.hit || ("💥 -" + dealt)); else hitFx(ev.heal ? "☕ HP全回復" : "補助効果");
       enemySay(ev.foe || "ぐわあ…！");
-      if(hp2 <= 0){ sState.ko = true; toast((ev.heal ? "☕ HP全回復！" : "") + "💥 敵HPは0！でも残りの問題は解き切ろう"); }
+      if(hp2 <= 0){ sState.ko = true; sState.dmg = sState.maxHp; toast((ev.heal ? "☕ HP全回復！" : "") + "💥 敵HPは0！でも残りの問題は解き切ろう"); }
       else toast((ev.heal ? "☕ HP全回復！ " : "") + "💥 " + dealt + "ダメージ！問題はそのまま解こう");
     });
   }
@@ -10500,7 +10544,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(!sState.bossWeak) sState.bossWeak = 1;
       v17WeakenBossFx();
       hitFx("📣 -" + dealt);
-      if(hp2 <= 0){ sState.ko = true; toast("💥 敵HPは0！でも残りの問題は解き切ろう"); }
+      if(hp2 <= 0){ sState.ko = true; sState.dmg = sState.maxHp; toast("💥 敵HPは0！でも残りの問題は解き切ろう"); }
     }else{
       sState.stun = Math.max(sState.stun || 0, 2);
       sState.playerHp = Math.min(PLAYER_MAX_HP, playerHpNow() + 20);
