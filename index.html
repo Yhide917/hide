@@ -7729,7 +7729,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-mold").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-result-close").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -7997,7 +7997,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-mold").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-result-close").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9119,6 +9119,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const files = [];
     if(!window.GACHA_VIDEO_DATA) files.push("gacha-video.js?v=20261209-mold4");
     if(!window.GACHA_VIDEO4_DATA) files.push("gacha-video4.js?v=20261209-flashy5");
+    if(!window.GACHA_VIDEO10_DATA || !window.GACHA_VIDEO10N_DATA) files.push("gacha-video10.js?v=20261209-ten10");
     if(!files.length) return;
     gachaVideoLoading = true;
     let left = files.length;
@@ -9164,11 +9165,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
        早すぎてあっという間に終わらないよう、全体を少し長めにする（タップスキップ可） */
     const useQ0 = !!(face && face.gacha);
     const hideFxText = useQ0; /* ガチャ演出中の文字は「タップでスキップ」だけ（確定・昇格・カットイン等は一旦出さない） */
-    /* ★1〜★3は通常動画、★4は派手版5番の動画（読み込めていなければ通常動画） */
-    const useStar4Video = rr >= 4 && !!window.GACHA_VIDEO4_DATA;
-    const videoData = useStar4Video ? window.GACHA_VIDEO4_DATA : window.GACHA_VIDEO_DATA;
+    /* 単発★1〜★3は通常動画、単発★4は派手版5番。
+       10連★4ありは確定演出（長い版）、10連★4なしは観客なし版（読み込めていなければ通常動画） */
+    const useTen4Video = !!(face && face.ten4) && !!window.GACHA_VIDEO10_DATA;
+    const useTenVideo = !!(face && face.ten) && !(face && face.ten4) && !!window.GACHA_VIDEO10N_DATA;
+    const useStar4Video = !(face && face.ten) && rr >= 4 && !!window.GACHA_VIDEO4_DATA;
+    const videoData = useTen4Video ? window.GACHA_VIDEO10_DATA
+      : (useTenVideo ? window.GACHA_VIDEO10N_DATA
+      : (useStar4Video ? window.GACHA_VIDEO4_DATA : window.GACHA_VIDEO_DATA));
     const hasVideo = useQ0 && !!videoData;
-    const VIDEO_MS = useStar4Video ? 10027 : 5167; /* 等速で最後まで流す。倍速にしない */
+    const VIDEO_MS = (useTen4Video || useTenVideo || useStar4Video) ? 10027 : 5167; /* 等速で最後まで流す。倍速にしない */
     const stepAt = function(si){ return hasVideo ? 3000 + 2600 * (si - 1) : ((face && face.gacha) ? 1100 + 900 * (si - 1) : 950 + 850 * (si - 1)); };
     /* 真ん中「？」段階（ガチャのみ）：？のまま背景が派手になっていき、
        昇格ありなら最終段階のあと、なしなら途中で絵文字に切り替わる。
@@ -9410,6 +9416,27 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     else if(card) card.scrollTop = 0;
   }
   function closeGacha(){ hideKiraFx(); gClearTimers(); gPulling = false; gTenBusy = false; document.getElementById("gachaModal").hidden = true; }
+  /* 結果カード表示中か（演出中は含めない。タップスキップを邪魔しない） */
+  function gachaResultShown(){
+    if(gPulling || gTenBusy) return false;
+    const res = document.getElementById("gResult"), wrap = document.getElementById("gTenWrap");
+    return !!((res && !res.hidden && res.classList.contains("show")) || (wrap && !wrap.hidden && gTenGot));
+  }
+  /* 結果だけ閉じて、回す前の画面に戻す（モーダル自体は閉じない） */
+  function closeGachaResult(){
+    if(!gachaResultShown()) return;
+    const res = document.getElementById("gResult"), wrap = document.getElementById("gTenWrap"), sum = document.getElementById("gTenSum");
+    const stage = document.getElementById("gStage"), mold = document.getElementById("gMold");
+    if(res){ res.hidden = true; res.className = "gResult"; res.innerHTML = ""; res.onclick = null; }
+    if(wrap){ wrap.hidden = true; wrap.innerHTML = ""; wrap.onclick = null; }
+    if(sum){ sum.hidden = true; sum.innerHTML = ""; }
+    if(stage){ stage.hidden = false; stage.onclick = null; stage.title = ""; }
+    if(mold) mold.style.opacity = "1";
+    gCur = null; gTenGot = null; gRevealDone = false;
+    v17HideGachaFoeComment();
+    document.getElementById("gMsg").textContent = comebackState.special ? "🌅 特別ガチャが1回使えるよ！" : "チケットを使って、奥義カードを引こう！";
+    gSetBtns("idle");
+  }
   /* v42: 表示と抽選を完全一致（合計100.0%）。
      🎒アイテム32.0% ／ ★1 33.0% ／ ★2 23.0% ／ ★3 9.5% ／ ★4 2.5% */
   const RATE_ITEM = 32.0, RATE4 = 2.5, RATE3 = 9.5, RATE2 = 23.0, RATE1 = 33.0;
@@ -9545,7 +9572,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(mold) mold.style.opacity = ".35";
     res.innerHTML = cardHTML(c) + ((pred != null && pred < r) ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
     res.hidden = false; res.className = "gResult show" + (r >= 4 ? " rare4" : (r >= 3 ? " rare3" : ""));
-    res.onclick = function(){ openCardDetail(c.id); };
+    res.onclick = function(e){ if(e.target.closest && e.target.closest(".card-big")) openCardDetail(c.id); };
     sfxGachaOpen(r);
     if(r >= 4) vibe([0, 60, 40, 60, 40, 170]);
     else if(r >= 3) vibe([30, 45, 30]);
@@ -9612,10 +9639,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(wrap){ wrap.hidden = false; wrap.innerHTML = ""; }
     gTenGot = got; gCur = null;
     gSetBtns("anim");
-    if(!window.GACHA_VIDEO_DATA && !window.GACHA_VIDEO4_DATA) sfxGachaSpin();
+    if(!window.GACHA_VIDEO_DATA && !window.GACHA_VIDEO4_DATA && !window.GACHA_VIDEO10_DATA && !window.GACHA_VIDEO10N_DATA) sfxGachaSpin();
     const kiraBest = Math.max.apply(null, got.map(function(x){ return x.r; }));
     let kiraDur10 = kiraBest >= 4 ? 2450 : (kiraBest === 3 ? 1950 : 1350);
-    kiraDur10 = showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); }, {list:got.map(function(x){ return x.c.e; }), n:"10連", gacha:true, confirmed:(kiraBest >= 4 ? "🌈 ★4確定！" : "")}) || kiraDur10;
+    kiraDur10 = showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); }, {list:got.map(function(x){ return x.c.e; }), n:"10連", gacha:true, ten:true, ten4:got.some(function(x){ return !x.c.use && x.r >= 4; }), confirmed:(kiraBest >= 4 ? "🌈 ★4確定！" : "")}) || kiraDur10;
     got.forEach(function(x, i){
       const d = document.createElement("div");
       d.className = "ten-card rar" + x.r + (x.r === 4 ? " rainbow" : "");
@@ -10675,7 +10702,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.getElementById("dexOpen").onclick = function(){ if(!gachaOn){ gachaOffToast(); return; } openGacha(true); };
   document.getElementById("gachaClose").onclick = closeGacha;
   const gcb = document.getElementById("gachaCloseBottom"); if(gcb) gcb.onclick = closeGacha;
-  document.getElementById("gachaModal").addEventListener("click", function(e){ if(e.target === this) closeGacha(); });
+  document.getElementById("gachaModal").addEventListener("click", function(e){
+    /* 結果カードの周りをタップしたら結果を閉じる（カード自体・ボタン類は今まで通り） */
+    if(gachaResultShown()){
+      if(e.target.closest && e.target.closest(".card-big,.ten-card,button,a,input,select,textarea,summary")) return;
+      closeGachaResult();
+      return;
+    }
+    if(e.target === this) closeGacha();
+  });
   document.getElementById("gPull").onclick = pullGacha;
   const dexSearchEl = document.getElementById("dexSearch"); if(dexSearchEl) dexSearchEl.addEventListener("input", renderDex);
   const dexFilterEl = document.getElementById("dexFilter"); if(dexFilterEl) dexFilterEl.addEventListener("change", renderDex);
@@ -10863,9 +10898,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   };
   const dexBackBtn = document.getElementById("dexBackToPull");
   if(dexBackBtn) dexBackBtn.onclick = function(){
+    /* 結果表示中は既に最上部のことが多く、スクロールだけだと無反応に見える。結果も閉じる */
+    closeGachaResult();
     const card = document.querySelector("#gachaModal .gacha-card");
-    if(!card) return;
-    try{ card.scrollTo({top:0, behavior:"smooth"}); }catch(e){ card.scrollTop = 0; }
+    if(card) card.scrollTop = 0;
+    const modal = document.getElementById("gachaModal");
+    if(modal) modal.scrollTop = 0;
   };
   /* ---------- セーブデータ書き出し・読み込み（端末内だけ） ---------- */
   const SAVE_FORMAT = "molding-quiz-save";
