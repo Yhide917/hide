@@ -2251,6 +2251,11 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-fx.r3{background:radial-gradient(circle at 50% 42%,rgba(120,72,10,.78),rgba(10,5,2,.97) 74%)}
 .kira-fx.r4{background:radial-gradient(circle at 50% 42%,rgba(88,28,135,.82),rgba(5,2,24,.98) 74%)}
 .kira-fx.r3 .kira-rays,.kira-fx.r4 .kira-rays{filter:saturate(2.2) brightness(1.35)}
+/* 雰囲気の強さをレア度で段階付け：★1は普通に出るだけ、★2少し、★3派手、★4一番派手 */
+.kira-fx.r1{background:radial-gradient(circle at 50% 42%,rgba(51,65,85,.72),rgba(10,12,20,.96) 74%)}
+.kira-fx.r1 .kira-rays{opacity:.16;filter:saturate(.6) brightness(.8)}
+.kira-fx.r2{background:radial-gradient(circle at 50% 42%,rgba(12,74,110,.76),rgba(4,12,28,.97) 74%)}
+.kira-fx.r2 .kira-rays{opacity:.55;filter:saturate(1.3) brightness(1)}
 
 
 
@@ -9167,7 +9172,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       card.appendChild(nm);
     }
     el.appendChild(card);
-    const sparkN = [0, 20, 44, 80, 130][rr];
+    const sparkN = [0, 6, 26, 80, 130][rr]; /* ★1は控えめ、レア度が上がるほどキラ粒が増える */
     const sparkColors = ["#fff", "#ffd75e", "#ffb3f2", "#9be7ff", "#b6ffc8"];
     for(let i = 0; i < sparkN; i++){
       const sp = document.createElement("span"); sp.className = "kira-spark"; sp.textContent = Math.random() < 0.3 ? "✧" : "✦";
