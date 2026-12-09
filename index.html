@@ -7953,6 +7953,43 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let composing = false;
     function apply(){
       const raw = String(input.value || "").normalize("NFKC").toLowerCase().trim();
+      if(raw === "全クリモード"){
+        /* 全クリチート：すべて100%・称号コンプ・アイテム×99 */
+        STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){
+          const r = recOf(sb.id);
+          r.a = Math.max(+r.a || 0, 5); r.c = r.a; r.cleared = true; delete r.forced;
+        }); });
+        const li0 = levelInfo(S.xp || 0);
+        if(li0.lv < 10) S.xp = 1949; else S.xp = (S.xp || 0) + Math.max(0, li0.rest - 1);
+        S.today = {date: todayIdString(), done: true, score: 5};
+        try { S.todayP = {date: todayIdString(), n: 5, ids: todayIds().map(function(q){ return q.id; }), score: 5}; } catch(e){}
+        save();
+        SUBJECTS.forEach(function(x){ ES[x].a = Math.max(+ES[x].a || 0, 113); ES[x].c = ES[x].a; });
+        saveExamStats();
+        SKILL_FIELDS.forEach(function(f){ if(!SKILL[f]) SKILL[f] = {a:0, c:0}; SKILL[f].a = Math.max(+SKILL[f].a || 0, 10); SKILL[f].c = SKILL[f].a; });
+        saveSkill();
+        WRONG = {}; saveWrong(); renderWrongCount();
+        WEAK = {}; saveWeak();
+        allFoes().forEach(function(x){ const o = FOES[x.id] || (FOES[x.id] = {s:0, k:0}); o.s = 1; o.k = 1; o.kc = Math.max(+o.kc || 0, 1); });
+        saveFoes(); renderFoeCount();
+        if(!G.owned) G.owned = {};
+        if(!G.seen) G.seen = {};
+        CARDS.forEach(function(c){ G.owned[c.id] = 99; G.seen[c.id] = 1; });
+        ITEM_DEFS.forEach(function(it){ G.owned[it.id] = 99; });
+        G.pulls = Math.max(+G.pulls || 0, 200);
+        G.tickets = Math.max(+G.tickets || 0, 99);
+        G.starter = 1;
+        saveG();
+        comebackState.titleLv = Math.max(+comebackState.titleLv || 0, 1);
+        saveComeback();
+        unlockAll = true; saveUnlockAll();
+        try { renderUnlockUI(); } catch(e){}
+        renderHero(); renderGachaUI(); renderSkillMap();
+        input.value = "";
+        toast("👑 全クリモード発動！すべて100%・称号コンプ・アイテム×99", {ms: 4000});
+        apply();
+        return;
+      }
       if(raw === "ヒデユキは天才"){
         G.owned.n15 = (G.owned.n15 || 0) + 100;
         saveG(); renderGachaUI();
