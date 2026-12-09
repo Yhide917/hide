@@ -2328,8 +2328,9 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 /* ふりがなを読める大きさに（.38emは小さくて見えなかった） */
 body:not(.nofuri) rt,ruby rt,.chimp-settings ruby rt{font-size:.58em;letter-spacing:0;color:inherit;opacity:.78}
 body:not(.nofuri) ruby{line-height:2.1}
-/* ガチャボタンは引く／スキップ／もう一度を画面下部の同じ位置に固定 */
-.gacha-btns,.gacha-sub{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;min-height:68px;align-items:stretch;background:var(--card);padding:6px 0;margin:0}
+/* ガチャボタンは引く／スキップ／もう一度を画面下部の同じ位置に固定（stickyだと結果後にスクロールで流れるためfixed） */
+.gacha-btns,.gacha-sub{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;min-height:68px;align-items:stretch;background:var(--card);padding:6px 0;margin:0}
+#gachaModal .gacha-card{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .gacha-sub:not(:has(button:not([hidden]))){display:none}
 .gacha-btns .btn,.gacha-sub button{min-height:56px;font-size:15px}
 .gacha-sub #gSkip{grid-column:1 / -1}
