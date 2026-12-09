@@ -2298,6 +2298,12 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
   .gacha-get{top:56px}
 }
 
+
+/* ガチャ動画：全画面で流し、暗転してアイテムがポンッと出る */
+.kira-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#000;pointer-events:none}
+.kira-fx .kira-card{transition:opacity .25s ease}
+.kira-fx.vphase .kira-card{opacity:0;pointer-events:none}
+.kira-fx.vphase .kira-rays{opacity:.22}
 </style>
 </head>
 <body>
@@ -7738,7 +7744,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-novideo").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-video2").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8006,7 +8012,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-novideo").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-video2").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9121,8 +9127,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let kiraTimer = null;
   let kiraPopTimer = null;
   let kiraStepTimers = [];
+  let gachaVideoLoading = false;
+  function loadGachaVideo(){
+    if(window.GACHA_VIDEO_DATA || gachaVideoLoading) return;
+    gachaVideoLoading = true;
+    const sc = document.createElement("script");
+    sc.src = "gacha-video.js?v=20261209-mold2";
+    sc.onload = function(){ gachaVideoLoading = false; };
+    sc.onerror = function(){ gachaVideoLoading = false; };
+    document.head.appendChild(sc);
+  }
   function hideKiraFx(){
     try{ if(typeof stopMechaSfx === "function") stopMechaSfx(); }catch(e){}
+    document.querySelectorAll(".kira-video").forEach(function(v){ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} });
     if(kiraTimer){ clearTimeout(kiraTimer); kiraTimer = null; }
     if(kiraPopTimer){ clearTimeout(kiraPopTimer); kiraPopTimer = null; }
     kiraStepTimers.forEach(function(t){ clearTimeout(t); }); kiraStepTimers = [];
@@ -9152,17 +9169,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     /* 昇格あり: ！は0.95秒、以降0.85秒ごと。最後の段階から1.15秒後にポンッ、0.80秒見せて終了。
        早すぎてあっという間に終わらないよう、全体を少し長めにする（タップスキップ可） */
-    const stepAt = function(si){ return 950 + 850 * (si - 1); };
+    const stepAt = function(si){ return (face && face.gacha) ? 1100 + 900 * (si - 1) : 950 + 850 * (si - 1); };
     /* 真ん中「？」段階（ガチャのみ）：？のまま背景が派手になっていき、
        昇格ありなら最終段階のあと、なしなら途中で絵文字に切り替わる。
        アイテム使用は今のまま短めにする */
     const useQ = !!(face && face.gacha);
-    const qRevealAt = useQ ? (steps > 0 ? stepAt(steps) + 450 : Math.round(dur * 0.55)) : 0;
+    const qRevealAt = useQ ? (steps > 0 ? stepAt(steps) + 700 : [0, 2000, 2200, 2500, 2800][rr]) : 0;
     let popAt;
     if(useQ){
       /* イラスト段階はなし。「？」から直接絵文字に切り替わる */
       popAt = qRevealAt;
-      dur = popAt + (steps > 0 ? 1100 : [0, 900, 950, 1050, 1200][rr]);
+      dur = popAt + (steps > 0 ? 1100 : [0, 1000, 1050, 1150, 1300][rr]);
     }else{
       popAt = steps > 0 ? stepAt(steps) + 1150 : Math.round(dur * 0.62);
       if(steps > 0) dur = popAt + 800;
@@ -9232,11 +9249,42 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       cut.appendChild(cn);
       kiraStepTimers.push(setTimeout(function(){ if(el.isConnected) el.appendChild(cut); }, qRevealAt + 60));
     }
-    if(useQ){ try{ if(typeof startMechaSfx === "function") startMechaSfx(dur); }catch(e){} }
+    let kiraVideo = null;
+    if(useQ && window.GACHA_VIDEO_DATA){
+      kiraVideo = document.createElement("video");
+      kiraVideo.className = "kira-video";
+      kiraVideo.playsInline = true;
+      kiraVideo.setAttribute("playsinline","");
+      kiraVideo.preload = "auto";
+      kiraVideo.muted = !soundOn;
+      kiraVideo.src = window.GACHA_VIDEO_DATA;
+      /* 動画は約5秒（2倍速で圧縮済み）。演出の長さに合わせて再生速度を調整する */
+      kiraVideo.playbackRate = Math.max(0.8, Math.min(3, 5.02 / (qRevealAt / 1000)));
+      try{ kiraVideo.preservesPitch = true; }catch(e){}
+      kiraVideo.onerror = function(){
+        el.classList.remove("vphase");
+        if(kiraVideo.parentNode) kiraVideo.remove();
+        kiraVideo = null;
+        try{ if(typeof startMechaSfx === "function") startMechaSfx(dur); }catch(e){}
+      };
+      el.insertBefore(kiraVideo, el.firstChild);
+      el.classList.add("vphase");
+    }else if(useQ){
+      loadGachaVideo();
+      try{ if(typeof startMechaSfx === "function") startMechaSfx(dur); }catch(e){}
+    }
     if(!useQ) el.classList.add("popped"); /* アイテム使用は絵文字を最初から出す */
     const skip = document.createElement("div"); skip.className = "kira-skip"; skip.textContent = "タップでスキップ"; el.appendChild(skip);
     el.onclick = function(){ hideKiraFx(); if(onSkip) onSkip(); };
     document.body.appendChild(el);
+    if(kiraVideo){
+      const vp = kiraVideo.play();
+      if(vp && vp.catch) vp.catch(function(){
+        kiraVideo.muted = true;
+        const vp2 = kiraVideo.play();
+        if(vp2 && vp2.catch) vp2.catch(function(){ if(kiraVideo.onerror) kiraVideo.onerror(); });
+      });
+    }
     for(let si = 1; si <= steps; si++){
       (function(si){
         kiraStepTimers.push(setTimeout(function(){
@@ -9266,8 +9314,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         }, stepAt(si)));
       })(si);
     }
+    if(useQ){
+      kiraStepTimers.push(setTimeout(function(){
+        darken.classList.remove("pulse"); void darken.offsetWidth; darken.classList.add("pulse");
+      }, Math.max(0, qRevealAt - 280)));
+    }
     if(useQ && qEl){
       kiraStepTimers.push(setTimeout(function(){
+        el.classList.remove("vphase");
+        if(kiraVideo){ try{ kiraVideo.pause(); }catch(e){} }
         card.classList.remove("qphase");
         qEl.classList.add("qout");
         setTimeout(function(){ if(qEl.parentNode) qEl.remove(); }, 400);
@@ -9282,6 +9337,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function openGacha(toDex){
     if(!gachaOn){ gachaOffToast(); return; }
+    loadGachaVideo();
     document.getElementById("gachaModal").hidden = false;
     /* v22: ホーム画面追加ボーナスの案内は未受取のときだけ */
     const pwaHint = document.getElementById("gPwaHint");
@@ -9776,8 +9832,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }catch(e){ stopMechaSfx(); }
   }
   /* v39: 振動（navigator.vibrate・ON/OFF保存） */
-  let vibeOn = true;
-  try { vibeOn = localStorage.getItem("mq_vibe_on") !== "0"; } catch(e){}
+  let vibeOn = false;
+  try { vibeOn = localStorage.getItem("mq_vibe_on") === "1"; } catch(e){}
   function vibe(p){
     if(!vibeOn) return;
     try { if(window.navigator && navigator.vibrate) navigator.vibrate(p); } catch(e){}
@@ -11297,24 +11353,24 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(!k || !(k in modeSelState)) return;
         modeSelState[k] = !modeSelState[k];
         paintModeSel();
-        try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
+        try { vibe(8); } catch(e){}
       };
     });
     var revealSel = document.getElementById("modeSelAbsReveal");
     if(revealSel) revealSel.onchange = function(){
       modeSelState.absReveal = ABS_REVEAL_MODES.indexOf(revealSel.value)>=0 ? revealSel.value : "3";
-      try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
+      try { vibe(8); } catch(e){}
     };
     var inputSel = document.getElementById("modeSelAbsInput");
     if(inputSel) inputSel.onchange = function(){
       modeSelState.absInput = ABS_INPUT_MODES.indexOf(inputSel.value)>=0 ? inputSel.value : "tap";
       paintModeSel();
-      try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
+      try { vibe(8); } catch(e){}
     };
     var skipSel = document.getElementById("modeSelAbsSkipCorrect");
     if(skipSel) skipSel.onchange = function(){
       modeSelState.absSkipCorrect = skipSel.value === "1";
-      try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
+      try { vibe(8); } catch(e){}
     };
     modeSheet.addEventListener("click", function(e){ if(e.target === modeSheet) closeModeSel(true); });
   }
@@ -11584,7 +11640,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="v17evtext">' + escHTML(def ? def.n : "") + '</div>';
     document.body.appendChild(o);
     sfxKO();
-    try{ if(navigator.vibrate) navigator.vibrate([0, 40, 30, 90]); }catch(e){}
+    try{ vibe([0, 40, 30, 90]); }catch(e){}
     setTimeout(function(){ o.classList.add("out"); }, 950);
     setTimeout(function(){ if(o.parentNode) o.remove(); fin(); }, 1200);
     setTimeout(fin, 1500);
