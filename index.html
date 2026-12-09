@@ -2349,9 +2349,10 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-fx.itemfx .kira-spark{z-index:1}
 .kira-fx.itemfx .kira-card::before{opacity:.25}
 .kira-fx.itemfx .kira-card::after{opacity:.18}
-.weak-video-fx{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.weak-video-fx video{width:100%;max-height:100%;aspect-ratio:16/9;object-fit:contain;background:#000;pointer-events:none}
-.weak-video-skip{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:14px;font-weight:900;text-shadow:0 1px 6px #000;pointer-events:none}
+.weak-video-fx{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.weak-video-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(28px) brightness(.72);transform:scale(1.08);pointer-events:none}
+.weak-video-fx .weak-video-main{position:relative;z-index:1;width:100%;max-height:100%;aspect-ratio:16/9;object-fit:contain;background:transparent;pointer-events:none}
+.weak-video-skip{position:absolute;z-index:2;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:14px;font-weight:900;text-shadow:0 1px 6px #000,0 0 12px #000;pointer-events:none}
 /* 10連結果はコンパクトに：5列×2段、絵文字＋星だけ。レア度は星と枠の色で分かる。絵文字タップで詳細 */
 .ten-wrap{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:none;overflow:visible}
 .ten-card{padding:6px 2px 5px;border-radius:12px;cursor:pointer}
@@ -7141,24 +7142,30 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const finish = function(){
       if(finished) return; finished = true;
       try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){}
+      try{ bg.pause(); bg.removeAttribute("src"); bg.load(); }catch(e){}
       if(o.parentNode) o.remove();
       if(done) done();
     };
     const o = document.createElement("div");
     o.className = "weak-video-fx"; o.setAttribute("data-no-furi","1");
+    const bg = document.createElement("video");
+    bg.className = "weak-video-bg"; bg.muted = true; bg.playsInline = true; bg.setAttribute("playsinline",""); bg.setAttribute("aria-hidden","true");
     const v = document.createElement("video");
+    v.className = "weak-video-main";
     v.playsInline = true; v.setAttribute("playsinline","");
     try{ v.muted = (typeof soundOn !== "undefined" && !soundOn); v.volume = (typeof videoVol === "function" ? videoVol() : 0.65); }catch(e){}
     const skip = document.createElement("div");
     skip.className = "weak-video-skip"; skip.textContent = "タップで演出をスキップ";
-    o.appendChild(v); o.appendChild(skip);
+    o.appendChild(bg); o.appendChild(v); o.appendChild(skip);
     o.onclick = finish;
     v.onended = finish; v.onerror = finish;
     document.body.appendChild(o);
     try{
       if(!weakItemVideoUrl && typeof gachaVideoSrc === "function") weakItemVideoUrl = gachaVideoSrc(WEAK_ITEM_VIDEO_DATA);
       v.src = weakItemVideoUrl || WEAK_ITEM_VIDEO_DATA;
+      bg.src = v.src;
       const pr = v.play(); if(pr && pr.catch) pr.catch(function(){});
+      const bpr = bg.play(); if(bpr && bpr.catch) bpr.catch(function(){});
     }catch(e){ finish(); return; }
     setTimeout(finish, 8000);
   }
