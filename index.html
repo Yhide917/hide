@@ -2301,6 +2301,15 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-fx[data-cleanpop="1"]{background:#000}
 .kira-fx[data-cleanpop="1"] .kira-rays,.kira-fx[data-cleanpop="1"] .kira-spark,.kira-fx[data-cleanpop="1"] .kira-flash,.kira-fx[data-cleanpop="1"] .kira-banner{display:none!important}
 .kira-fx[data-cleanpop="1"] .kira-card{transition:none}
+/* 10連結果はコンパクトに：5列×2段、絵文字＋星だけ。レア度は星と枠の色で分かる。絵文字タップで詳細 */
+.ten-wrap{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:none;overflow:visible}
+.ten-card{padding:6px 2px 5px;border-radius:12px;cursor:pointer}
+.ten-card .ts{font-size:10px;letter-spacing:0;line-height:1.2}
+.ten-card .te{font-size:30px;line-height:1.25}
+.ten-card .tb{position:absolute;top:2px;right:2px;z-index:3}
+.ten-card .tnew{margin-top:0;font-size:8px;padding:0 4px}
+.ten-card.rar1{background:linear-gradient(180deg,rgba(148,163,184,.16),var(--card))}
+.ten-card.rar2{background:linear-gradient(180deg,rgba(14,165,233,.20),var(--card))}
 .kira-ten{min-height:calc(min(8vw,40px)*2 + 6px)}
 </style>
 </head>
@@ -7742,7 +7751,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-gashan10").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-ten-compact").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8010,7 +8019,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-gashan10").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-ten-compact").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9701,12 +9710,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       d.className = "ten-card rar" + x.r + (x.r === 4 ? " rainbow" : "");
       const eff = x.c.use ? x.c.use.replace("消費アイテム：", "") : ("攻撃 +" + cardBonus(x.c));
       const lv = x.c.use ? ("🎒 所持 " + (x.ownedAfter || G.owned[x.c.id] || 0) + "個") : ("Lv." + (x.lvAfter || cardLv(x.c.id)) + "　攻+" + cardBonus(x.c));
+      d.title = x.c.n;
       d.innerHTML = '<div class="ts">' + stars(x.r) + '</div>' +
         '<div class="te">' + x.c.e + '</div>' +
-        '<div class="tn">' + x.c.n + '</div>' +
-        '<div class="tlv">' + lv + '</div>' +
-        '<div class="teff">' + eff + '</div>' +
-        '<div class="tb">' + (x.isNew ? '<span class="tnew">NEW</span>' : '<span class="tdup">🔁 ダブり</span>') + '</div>';
+        (x.isNew ? '<div class="tb"><span class="tnew">NEW</span></div>' : '');
       d.style.opacity = "0";
       d.onclick = function(){ if(gTenBusy){ skipGacha(); return; } if(Date.now() - gRevealAt < 400) return; openCardDetail(x.c.id); };
       wrap.appendChild(d);
@@ -9741,7 +9748,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       sum.innerHTML = '<b>NEW ' + news + '枚</b> ／ ⚔️ カード ' + cards + '枚（<span class="rainbow-text">★4 ' + four + '</span>・★3 ' + three + '） ／ 🎒 ' + items + '個' +
         (forced ? '<br>🛡 10連保証で ★3以上 1枚 確定！' : '') +
         (pity ? '<br>🎯 天井で ★4 確定！' : '') +
-        '<br><span style="color:var(--muted);font-weight:800">カードをタップすると詳細が見られるよ（一覧はスクロールできるよ）</span>';
+        '<br><span style="color:var(--muted);font-weight:800">絵文字をタップすると詳細が見られるよ</span>';
     }
     if(msg) msg.innerHTML = 'チケット残り ' + G.tickets + '枚 ／ もう一度回すなら下のボタンから🍌';
     gTenBusy = false; gPulling = false; gTenGot = got; gRevealAt = Date.now();
