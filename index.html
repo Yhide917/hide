@@ -2310,7 +2310,18 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .ten-card .tnew{margin-top:0;font-size:8px;padding:0 4px}
 .ten-card.rar1{background:linear-gradient(180deg,rgba(148,163,184,.16),var(--card))}
 .ten-card.rar2{background:linear-gradient(180deg,rgba(14,165,233,.20),var(--card))}
+/* 周りが虹色なのは★4だけ（★3は金、★2は青、★1は灰） */
+.ten-card.rar3{border:3px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(140deg,#f59e0b,#fde68a,#d97706) border-box}
+.ten-card.rar4{border:3px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(120deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc,#f87171) border-box;background-size:auto,300% 300%}
 .kira-ten{min-height:calc(min(8vw,40px)*2 + 6px)}
+/* 10連はガシャン音（0.17秒間隔）に合わせてアイテムが1個ずつ順番に出る。
+   枠の虹色は★4のアイテムだけ。全体のカード枠は虹色にしない */
+.kira-fx .kira-card.ten-list{border:6px solid #94a3b8;background:linear-gradient(160deg,#fff,#eef2f7);animation:kiraIn 1s cubic-bezier(.2,1.3,.35,1) both;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.kira-ten .kira-cell.seq{opacity:0;transform:scale(.35);border:3px solid #94a3b8;border-radius:14px;background:rgba(255,255,255,.75)}
+.kira-ten .kira-cell.seq.rar2{border-color:#0ea5e9}
+.kira-ten .kira-cell.seq.rar3{border-color:#f59e0b;box-shadow:0 0 14px 2px rgba(245,179,1,.55)}
+.kira-ten .kira-cell.seq.rar4{border:3px solid transparent;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) padding-box,linear-gradient(120deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc,#f87171) border-box;background-size:auto,300% 300%;box-shadow:0 0 18px 4px rgba(255,170,240,.8)}
+.kira-ten .kira-cell.seq.on{opacity:1;transform:scale(1);transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.6,.35,1)}
 </style>
 </head>
 <body>
@@ -7751,7 +7762,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-ten-compact").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-gacha-ten-seq").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8019,7 +8030,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-gacha-ten-compact").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-gacha-ten-seq").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -8886,6 +8897,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* v39: ガチャの状態と演出タイマー（スキップでまとめて止める） */
   let gPulling = false, gTenBusy = false, gTimers = [], gRevealDone = false, gCur = null, gTenGot = null, gCheatPresses = 0;
   let gRevealAt = 0; /* 結果表示直後の連打で詳細が誤って開かないようにする */
+  let gTenSeqDone = false, gTenSeqStarted = false; /* 10連アイテムの順番表示が演出側で終わったか（動画スキップ時は結果側で順番に出す） */
   function saveG(){ try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
   /* v23: 初回だけ「体験用」の🎒アイテムを配る（0個で使えない、を防ぐ） */
   let starterJustGranted = false;
@@ -9224,7 +9236,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(useQ){
       /* 動画→暗転→アイテムがポンッ。動画なしのときは「？」から直接絵文字に切り替わる */
       popAt = hasVideo ? qRevealAt + 380 : qRevealAt;
-      dur = popAt + (steps > 0 ? 1100 : [0, 1000, 1050, 1150, 1300][rr]);
+      /* 10連はガシャン10個（0.17秒間隔）に合わせて1個ずつ出す分、長く見せる */
+      dur = popAt + ((face && face.list) ? (170 * 9 + 750) : (steps > 0 ? 1100 : [0, 1000, 1050, 1150, 1300][rr]));
     }else{
       popAt = steps > 0 ? stepAt(steps) + 1150 : Math.round(dur * 0.62);
       if(steps > 0) dur = popAt + 800;
@@ -9244,12 +9257,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const banner = document.createElement("div"); banner.className = "kira-banner" + (rr >= 4 ? " rainbow" : "");
     if(face && face.confirmed && !hideFxText){ banner.textContent = face.confirmed; banner.classList.add("pop"); }
     el.appendChild(banner);
+    let tenCells = null;
     if(face && face.list){
+      card.classList.add("ten-list"); /* 全体の枠は虹色にしない。虹色は★4アイテムの枠だけ */
       const grid = document.createElement("div"); grid.className = "kira-ten";
-      face.list.forEach(function(e){
-        const cell = document.createElement("div"); cell.className = "kira-cell";
+      tenCells = [];
+      face.list.forEach(function(e, i){
+        const rar = (face.listRar && face.listRar[i]) || 1;
+        const cell = document.createElement("div"); cell.className = "kira-cell seq rar" + rar;
         const w = kiraEmojiEl(e); w.className = ""; w.style.position = "absolute"; w.style.inset = "0"; w.style.width = "auto";
-        cell.appendChild(w); grid.appendChild(cell);
+        cell.appendChild(w); grid.appendChild(cell); tenCells.push(cell);
       });
       card.appendChild(grid);
     }else{
@@ -9311,6 +9328,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(popSoundDone || !(face && face.gacha)) return;
       popSoundDone = true;
       try{ if(typeof sfxGashan === "function") sfxGashan(face.list ? 10 : 1); }catch(e){}
+      /* 10連はガシャン音と同じ0.17秒間隔で、アイテムを1個ずつ順番に出す */
+      if(tenCells){
+        gTenSeqStarted = true;
+        tenCells.forEach(function(cell, i){
+          kiraStepTimers.push(setTimeout(function(){
+            cell.classList.add("on");
+            if(i === tenCells.length - 1) gTenSeqDone = true;
+          }, i * 170));
+        });
+      }
     };
     if(hasVideo) gachaVideoPlaying = true;
     if(hasVideo){
@@ -9704,7 +9731,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!window.GACHA_VIDEO_DATA && !window.GACHA_VIDEO4_DATA && !window.GACHA_VIDEO10_DATA && !window.GACHA_VIDEO10N_DATA) sfxGachaSpin();
     const kiraBest = Math.max.apply(null, got.map(function(x){ return x.r; }));
     let kiraDur10 = kiraBest >= 4 ? 2450 : (kiraBest === 3 ? 1950 : 1350);
-    kiraDur10 = showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); }, {list:got.map(function(x){ return x.c.e; }), n:"10連", gacha:true, ten:true, ten4:got.some(function(x){ return !x.c.use && x.r >= 4; }), confirmed:(kiraBest >= 4 ? "🌈 ★4確定！" : "")}) || kiraDur10;
+    gTenSeqDone = false; gTenSeqStarted = false;
+    kiraDur10 = showKiraFx(kiraBest, kiraDur10, function(){ skipGacha(); }, {list:got.map(function(x){ return x.c.e; }), listRar:got.map(function(x){ return x.r; }), n:"10連", gacha:true, ten:true, ten4:got.some(function(x){ return !x.c.use && x.r >= 4; }), confirmed:(kiraBest >= 4 ? "🌈 ★4確定！" : "")}) || kiraDur10;
     got.forEach(function(x, i){
       const d = document.createElement("div");
       d.className = "ten-card rar" + x.r + (x.r === 4 ? " rainbow" : "");
@@ -9717,7 +9745,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       d.style.opacity = "0";
       d.onclick = function(){ if(gTenBusy){ skipGacha(); return; } if(Date.now() - gRevealAt < 400) return; openCardDetail(x.c.id); };
       wrap.appendChild(d);
-      gLater(function(){ d.style.opacity = "1"; d.classList.add("pop"); }, 35 * i + 20);
+      /* 表示はtenRevealで（演出側で順番表示済みなら一斉、スキップ時は音に合わせて順番に） */
     });
     document.getElementById("gMsg").textContent = "";
     if(wrap) wrap.onclick = function(){ if(gTenBusy) skipGacha(); };
@@ -9730,7 +9758,22 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(wrap) wrap.onclick = null;
     if(wrap) wrap.hidden = false;
     if(wrap){
-      for(let i=0;i<wrap.children.length;i++){ wrap.children[i].style.opacity = "1"; wrap.children[i].classList.add("pop"); }
+      if(gTenSeqDone || gTenSeqStarted){
+        /* 演出側で順番表示済み／途中でタップされたので、結果は一斉にそろえる */
+        for(let i=0;i<wrap.children.length;i++){ wrap.children[i].style.opacity = "1"; wrap.children[i].style.pointerEvents = ""; wrap.children[i].classList.add("pop"); }
+      }else{
+        /* スキップ等で演出側の順番表示が終わっていないときは、
+           ガシャン音と同じ0.17秒間隔で結果アイテムを1個ずつ順番に出す */
+        for(let i=0;i<wrap.children.length;i++){
+          (function(child, i){
+            child.style.opacity = "0"; child.style.pointerEvents = "none"; child.classList.remove("pop");
+            gLater(function(){
+              child.style.opacity = "1"; child.style.pointerEvents = ""; child.classList.add("pop");
+              if(i === wrap.children.length - 1) gTenSeqDone = true;
+            }, i * 170);
+          })(wrap.children[i], i);
+        }
+      }
     }
     let best = 0, news = 0, four = 0, three = 0, items = 0, cards = 0, forced = false, pity = false;
     got.forEach(function(x){
