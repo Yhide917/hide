@@ -2908,7 +2908,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!chimpOn || (eState && eState.mode === "mock")) return "";
     return '<button type="button" class="chimp-name-entry" id="chimpNameGameOpen">' +
       '<span class="cne-icon" aria-hidden="true">🐒</span><span><b>名前わすれた！チンパンジーに教える</b>' +
-      '<span>任意・5問・入力式・クレーン／成形を選べる／成績には入りません</span></span></button>';
+      '<span>任意・5問・' + (absOn ? '入力式' : '4択式') + '・クレーン／成形を選べる／成績には入りません</span></span></button>';
   }
   function bindChimpNameGameEntry(){
     const b = document.getElementById("chimpNameGameOpen");
@@ -2928,7 +2928,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const others = chimpNameShuffle(pool.filter(function(x){ return x !== item; })).slice(0, 3);
       return {item:item, choices:chimpNameShuffle(others.concat([item]))};
     });
-    return {cat:cat === "molding" ? "molding" : "crane", qs:qs, i:0, score:0, answered:false, inputMode:true, phase:"answer"};
+    return {cat:cat === "molding" ? "molding" : "crane", qs:qs, i:0, score:0, answered:false, inputMode:!!absOn, phase:"answer"};
   }
   function chimpNameGameKeydown(e){
     if(e.key === "Escape") closeChimpNameGame();
@@ -2942,7 +2942,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function openChimpNameGame(){
     if(!chimpOn || (eState && eState.mode === "mock")) return;
     if(document.getElementById("chimpNameGameModal")) return;
-    chimpNameGameState = {cat:null, qs:[], i:0, score:0, answered:false, inputMode:true, phase:"choose"};
+    chimpNameGameState = {cat:null, qs:[], i:0, score:0, answered:false, inputMode:!!absOn, phase:"choose"};
     const modal = document.createElement("div");
     modal.id = "chimpNameGameModal";
     modal.className = "chimp-name-modal";
@@ -2967,7 +2967,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
         '<button type="button" class="btn" id="chimpNameCatCrane">クレーン</button>' +
         '<button type="button" class="btn" id="chimpNameCatMolding">成形</button></div>' +
-        '<p style="font-size:12px;color:var(--muted);margin-top:10px">成形は金型部品が中心です。5問・入力式／成績には入りません。</p>';
+        '<p style="font-size:12px;color:var(--muted);margin-top:10px">成形は金型部品が中心です。5問・' + (absOn ? '入力式' : '4択式') + '／成績には入りません。</p>';
       document.getElementById("chimpNameCatCrane").onclick = function(){ chimpNameGameState = newChimpNameGameState("crane"); renderChimpNameGame(); };
       document.getElementById("chimpNameCatMolding").onclick = function(){ chimpNameGameState = newChimpNameGameState("molding"); renderChimpNameGame(); };
       return;
