@@ -2482,6 +2482,7 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
     </div>
     <div class="gacha-snd">
       <button id="gSound" type="button">🔊 音：ON</button>
+      <button id="gVol" type="button">🔊 音量：中</button>
       <button id="gVibe" type="button">📳 振動：ON</button>
       <button id="gHow" type="button">❓ 遊び方</button>
     </div>
@@ -6023,7 +6024,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      ホーム画面追加ボーナス(mq_pwa_bonus)も、消すと「＋5枚」が再付与されてチケットが0枚に戻らないので残す。 */
-  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_sound_vol","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
@@ -7766,7 +7767,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-pikiin").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-kiraan-vol").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8034,7 +8035,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-pikiin").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-kiraan-vol").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -9352,7 +9353,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       kiraVideo.playsInline = true;
       kiraVideo.setAttribute("playsinline","");
       kiraVideo.preload = "auto";
-      kiraVideo.muted = !soundOn;
+      kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol();
       kiraVideo.src = gachaVideoSrc(videoData);
       /* 等速で最後まで流す。倍速にはしない */
       kiraVideo.playbackRate = 1;
@@ -9364,7 +9365,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(!videoFellBack && videoData !== window.GACHA_VIDEO_DATA && window.GACHA_VIDEO_DATA){
           videoFellBack = true;
           kiraVideo.src = gachaVideoSrc(window.GACHA_VIDEO_DATA);
-          kiraVideo.muted = !soundOn;
+          kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol();
           const fvp = kiraVideo.play();
           if(fvp && fvp.catch) fvp.catch(function(){
             kiraVideo.muted = true;
@@ -9820,6 +9821,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- 効果音（Web Audio・外部ファイルなし） ---------- */
   let soundOn = true;
   try { soundOn = localStorage.getItem("mq_sound_on") !== "0"; } catch(e){}
+  /* 音量：大・中・小（保存される。音OFFのときは鳴らない） */
+  let soundVol = "m";
+  try { const sv = localStorage.getItem("mq_sound_vol"); if(sv === "s" || sv === "m" || sv === "l") soundVol = sv; } catch(e){}
+  const SOUND_VOL_LABEL = {s:"小", m:"中", l:"大"};
+  function volMul(){ return soundVol === "l" ? 1.7 : (soundVol === "s" ? 0.4 : 1); }
+  function videoVol(){ return soundVol === "l" ? 1 : (soundVol === "s" ? 0.3 : 0.65); }
   let AC = null;
   function ac(){
     if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } }
@@ -9845,7 +9852,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     o.frequency.setValueAtTime(freq, t0);
     if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(Math.min(0.9, (vol || 0.06) * volMul()), t0 + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g); g.connect(c.destination);
     o.start(t0); o.stop(t0 + dur + 0.02);
@@ -9859,7 +9866,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     for(let i=0;i<len;i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     const src = c.createBufferSource(); src.buffer = buf;
     const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420;
-    const g = c.createGain(); g.gain.setValueAtTime(0.16, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.34);
+    const g = c.createGain(); g.gain.setValueAtTime(Math.min(0.9, 0.16 * volMul()), c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.34);
     src.connect(f); f.connect(g); g.connect(c.destination); src.start();
   }
   function sfxHit(){
@@ -9886,7 +9893,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     notes.forEach(function(f,i){ tone(f, 0.13, "triangle", 0.055, i * 0.075); });
     if(r >= 3) noiseBoom();
   }
-  /* アイテムが出る時の音：★4だけ「ピキーン」、それ以外は金属の「ガシャン！」。
+  /* アイテムが出る時の音：★4だけ「キラーン！」、それ以外は金属の「ガシャン！」。
      単発1回、10連は10個連続（rar は単発ならレア度、10連ならレア度の配列）。
      音声が止まっている状態で予約すると無音になることがあるため、
      再開できてから予約する（再開できなくても少し待って予約する） */
@@ -9901,12 +9908,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const when = n > 1 ? i * 0.17 : 0;
         const ri = Array.isArray(rar) ? (rar[i] || 1) : (rar || 1);
         if(ri >= 4){
-          /* ★4だけピキーン：高く跳ね上がって長く響く光の音（ガシャンは重ねない） */
-          tone(1760, 0.55, "sine", 0.16, when, 3520);
-          tone(3520, 0.45, "sine", 0.07, when, 7040);
-          tone(2637, 0.85, "triangle", 0.10, when + 0.03);
-          tone(4699, 0.70, "sine", 0.07, when + 0.08);
-          tone(6272, 0.55, "sine", 0.045, when + 0.16);
+          /* ★4だけキラーン！：大きめに、音が駆け上がって長くきらめく（ガシャンは重ねない） */
+          [1568, 2093, 2637, 3136, 4186].forEach(function(f, i){
+            tone(f, 0.85, "triangle", 0.24, when + i * 0.055);
+            tone(f * 2, 0.55, "sine", 0.10, when + i * 0.055 + 0.02);
+          });
+          tone(2093, 1.15, "sine", 0.20, when, 6272);
+          tone(4186, 1.05, "sine", 0.13, when + 0.10, 8372);
+          tone(5274, 0.95, "triangle", 0.16, when + 0.28);
+          tone(7040, 0.85, "sine", 0.10, when + 0.42);
+          tone(3136, 1.20, "triangle", 0.14, when + 0.18);
           continue;
         }
         /* 最初の衝突のあと、金属が跳ねてぶつかる音を何度か重ねて長く響かせる。
@@ -9920,7 +9931,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           const src = c.createBufferSource(); src.buffer = buf;
           const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1750; f.Q.value = 0.55;
           const g = c.createGain();
-          g.gain.setValueAtTime(0.85 * hit[1], t0);
+          g.gain.setValueAtTime(Math.min(0.95, 0.85 * hit[1] * volMul()), t0);
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.70);
           src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
         });
@@ -9962,7 +9973,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     for(let i=0;i<len;i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
     const src = c.createBufferSource(); src.buffer = buf;
     const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1400;
-    const g = c.createGain(); g.gain.setValueAtTime(0.13, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.2);
+    const g = c.createGain(); g.gain.setValueAtTime(Math.min(0.9, 0.13 * volMul()), c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.2);
     src.connect(f); f.connect(g); g.connect(c.destination); src.start();
   }
   /* v39: 昇格「パリン！」音 */
@@ -9993,7 +10004,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       mechaGain = c.createGain();
       mechaGain.gain.setValueAtTime(0.0001, c.currentTime);
-      mechaGain.gain.exponentialRampToValueAtTime(0.9, c.currentTime + 0.35);
+      mechaGain.gain.exponentialRampToValueAtTime(0.9 * volMul(), c.currentTime + 0.35);
       mechaGain.connect(c.destination);
       const pan = function(v){
         if(c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = v; p.connect(mechaGain); return p; }
@@ -10086,6 +10097,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     b.className = "sound-toggle" + (soundOn ? "" : " off");
     const g = document.getElementById("gSound");
     if(g){ g.textContent = soundOn ? "🔊 音：ON" : "🔇 音：OFF"; g.className = soundOn ? "on" : "off"; }
+    const v = document.getElementById("gVol");
+    if(v){ v.textContent = "🔊 音量：" + SOUND_VOL_LABEL[soundVol]; v.className = soundOn ? "on" : "off"; }
   }
 
 
@@ -10938,6 +10951,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try { localStorage.setItem("mq_sound_on", soundOn ? "1" : "0"); }catch(e){}
     renderSoundUI();
     toast(soundOn ? "🔊 音 ON" : "🔇 音 OFF");
+    if(soundOn) sfxHit();
+  };
+  const gVolBtn = document.getElementById("gVol");
+  if(gVolBtn) gVolBtn.onclick = function(){
+    soundVol = soundVol === "m" ? "l" : (soundVol === "l" ? "s" : "m");
+    try { localStorage.setItem("mq_sound_vol", soundVol); }catch(e){}
+    renderSoundUI();
+    toast("🔊 音量：" + SOUND_VOL_LABEL[soundVol]);
     if(soundOn) sfxHit();
   };
   const gVibeBtn = document.getElementById("gVibe");
