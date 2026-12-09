@@ -7767,7 +7767,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function ensureSW(){
     if(!("serviceWorker" in navigator)) return Promise.reject(new Error("このブラウザは通知に対応していません"));
     if(reg) return Promise.resolve(reg);
-    return navigator.serviceWorker.register("sw.js?v=20261209-kiraan1").then(function(r){
+    return navigator.serviceWorker.register("sw.js?v=20261209-reload-restore").then(function(r){
       return navigator.serviceWorker.ready.then(function(){ reg = r; return r; });
     });
   }
@@ -8035,7 +8035,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { sessionStorage.setItem(RELOAD_KEY, String(n + 1)); } catch(e){}
         location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261209-kiraan1").then(function(r){
+      navigator.serviceWorker.register("sw.js?v=20261209-reload-restore").then(function(r){
         // 開くたび・1時間おきに更新を確認して、新しい版があればすぐ入れる
         try { r.update(); } catch(e){}
         setInterval(function(){ try { r.update(); } catch(e){} }, 60 * 60 * 1000);
@@ -11434,8 +11434,52 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }catch(e){}
     return false;
   }
+  /* リロードしてもホームに戻らず、今いた画面へ戻る（同一タブ内だけに控える）。
+     クイズ途中の復元は上のスナップショットが担当し、ここは画面の場所だけを戻す */
+  let screenRestoreDone = false;
+  const SCREEN_MODALS = ["gachaModal", "helpModal", "termDexModal", "settingsModal", "howModal", "updModal", "foeModal", "titleModal"];
+  function saveScreenState(){
+    if(!screenRestoreDone) return;
+    try{
+      let modal = "";
+      for(let i = 0; i < SCREEN_MODALS.length; i++){
+        const el = document.getElementById(SCREEN_MODALS[i]);
+        if(el && !el.hidden){ modal = SCREEN_MODALS[i]; break; }
+      }
+      sessionStorage.setItem("mq_screen_state", JSON.stringify({
+        tMode:tMode, sid:curLevelSid, modal:modal, y:Math.round(window.scrollY || 0), ts:Date.now()
+      }));
+    }catch(e){}
+  }
+  function restoreScreenState(){
+    try{
+      const st = JSON.parse(sessionStorage.getItem("mq_screen_state") || "null");
+      if(!st || !st.ts || Date.now() - st.ts > 12 * 60 * 60 * 1000) return false;
+      if(st.tMode === "stage"){
+        if(st.sid) openLevelList(st.sid, {preserveScroll:true}); else openStageList({preserveScroll:true});
+      }else if(st.tMode === "exam"){
+        renderExamTop();
+      }else if(st.tMode === "review"){
+        startReview();
+      }else{
+        startToday();
+      }
+      if(st.modal === "gachaModal") openGacha();
+      else if(st.modal === "helpModal") renderHelp();
+      else if(st.modal === "termDexModal") openTermDex();
+      else if(st.modal === "settingsModal") openSettings(false);
+      else if(st.modal === "howModal") openHow();
+      else if(st.modal === "updModal") openUpd();
+      else if(st.modal === "foeModal") openFoeDex();
+      else if(st.modal === "titleModal") openTitleModal();
+      if(st.y) setTimeout(function(){ window.scrollTo(0, st.y); }, 60);
+      return true;
+    }catch(e){ return false; }
+  }
+  setInterval(saveScreenState, 1500);
   window.addEventListener("beforeunload", saveQuizSnapshot);
-  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") saveQuizSnapshot(); });
+  window.addEventListener("beforeunload", saveScreenState);
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden"){ saveQuizSnapshot(); saveScreenState(); } });
   function tabTap(key, label, action){
     return function(){ confirmQuizLeave(key, label).then(function(ok){ if(ok) action(); }); };
   }
@@ -12164,6 +12208,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const p = params.get("p") || params.get("qid");
     /* v27: 通知の受信記録を読んでから最初の画面を出す */
     gateInit().then(function(){
+      screenRestoreDone = true;
       if(p && byId[p]){
         try { history.replaceState(null, "", location.pathname); } catch(e){}
         const q = byId[p];
@@ -12193,7 +12238,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         renderToday();
         return;
       }
-      if(!restoreQuizSnapshot()) startToday();
+      if(!restoreQuizSnapshot() && !restoreScreenState()) startToday();
     });
   })();
 })();
