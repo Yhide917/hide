@@ -4685,7 +4685,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(best && caution && bestScore >= need){
       body = '<b>' + escHTML(plainNoRuby(choice)) + '</b>：' + escHTML(best.length > 130 ? best.slice(0, 130) + "…" : best) + '。';
     }else{
-      body = '選んだ「' + escHTML(plainNoRuby(choice)) + '」は、正解「' + escHTML(plainNoRuby(q.c[q.a] || "")) + '」とは違う。';
+      const termName = plainNoRuby(choice).trim();
+      const term = (typeof TERMS !== "undefined" && TERMS[termName]) ? TERMS[termName] : null;
+      const termDef = term ? plainNoRuby(term.d || "").split("。")[0].trim() : "";
+      if(termDef){
+        body = '<b>' + escHTML(termName) + '</b>は' + escHTML(termDef.length > 90 ? termDef.slice(0, 90) + "…" : termDef) + '。正解「' + escHTML(plainNoRuby(q.c[q.a] || "")) + '」とは役割が違う。';
+      }else{
+        body = '選んだ「' + escHTML(plainNoRuby(choice)) + '」は、正解「' + escHTML(plainNoRuby(q.c[q.a] || "")) + '」とは違う。';
+      }
     }
     return '<details class="sec" open><summary>🧭 あなたの答えについて</summary><p>' + body + '</p></details>';
   }
@@ -6263,7 +6270,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         v17UpdBattleUI();
         v17WrongFlash();
         lastFoeLine = foeLine(foe, "ng");
-        if(sState.stun && sState.stun > 0){
+        if(sState.dmg >= sState.maxHp){
+          /* 敵HP0後は反撃なし。プレイヤーHPもバリアも減らさない */
+          updPlayerHpBar();
+        }else if(sState.stun && sState.stun > 0){
           sState.stun--;
           enemySay(randPickLine(["う…体が動かん…！","ぐ…目が回る…反撃できない…","ひるんだ…俺の番なのに…"]), 4200);
           v17EnemySayWhisper(foeWrongLine(foe), v17SmallHint(q));
@@ -7648,6 +7658,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function chimpSpecificAnalogy(q){
     var text = chimpPlain(q.q) + " " + chimpPlain(q.c && q.c[q.a]);
     function hit(t,m){ return {t:t,m:m || "問題の確認ポイントを見る"}; }
+    if(/建屋のレールに沿って走り/.test(text)) return hit("<ruby>天井<rt>てんじょう</rt></ruby>クレーンは、<ruby>天井<rt>てんじょう</rt></ruby>のレールを<ruby>走<rt>はし</rt></ruby>る<ruby>電車<rt>でんしゃ</rt></ruby>みたいな<ruby>設備<rt>せつび</rt></ruby>。<ruby>玉掛<rt>たまが</rt></ruby>けは<ruby>荷<rt>に</rt></ruby>をワイヤなどでつなぐ<ruby>作業<rt>さぎょう</rt></ruby>で、チラーと<ruby>温調機<rt>おんちょうき</rt></ruby>は<ruby>水<rt>みず</rt></ruby>や<ruby>温度<rt>おんど</rt></ruby>の<ruby>設備<rt>せつび</rt></ruby>。", "<ruby>建屋<rt>たてや</rt></ruby>のレール＝<ruby>天井<rt>てんじょう</rt></ruby>クレーン");
     if(/長期間使わない|保管前|保管で、正しい/.test(text)) return hit("<ruby>長期間<rt>ちょうきかん</rt></ruby>しまっておく<ruby>金型<rt>かながた</rt></ruby>は、<ruby>冬物<rt>ふゆもの</rt></ruby>をしまう<ruby>前<rt>まえ</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じ。<ruby>水<rt>みず</rt></ruby>を<ruby>抜<rt>ぬ</rt></ruby>いてサビ<ruby>止<rt>ど</rt></ruby>めをし、<ruby>勝手<rt>かって</rt></ruby>に<ruby>開<rt>あ</rt></ruby>かないようロックプレートで<ruby>止<rt>と</rt></ruby>めて<ruby>保管<rt>ほかん</rt></ruby>する。", "<ruby>保管前<rt>ほかんまえ</rt></ruby>は<ruby>水抜<rt>みずぬ</rt></ruby>き・<ruby>防錆<rt>ぼうせい</rt></ruby>・ロックプレート");
     if(/長期保管していた/.test(text) && /生産前/.test(text)) return hit("<ruby>保管中<rt>ほかんちゅう</rt></ruby>のサビ<ruby>止<rt>ど</rt></ruby>めは、<ruby>使う前<rt>つかうまえ</rt></ruby>に<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>る。<ruby>油分<rt>ゆぶん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ると<ruby>製品<rt>せいひん</rt></ruby>のシミやヤケになるので、<ruby>捨<rt>す</rt></ruby>てショットで<ruby>確認<rt>かくにん</rt></ruby>する。", "<ruby>生産前<rt>せいさんまえ</rt></ruby>は<ruby>防錆剤<rt>ぼうせいざい</rt></ruby>を<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>る");
     if(/金型.*(取付|取り付け|付けた後|載せた後)|取付後|取り付け後/.test(text)) return hit("<ruby>金型<rt>かながた</rt></ruby>を<ruby>付け<rt>つ</rt></ruby>た<ruby>後<rt>あと</rt></ruby>は、<ruby>家具<rt>かぐ</rt></ruby>を<ruby>置<rt>お</rt></ruby>いた<ruby>後<rt>あと</rt></ruby>にガタつきを<ruby>見<rt>み</rt></ruby>るのと<ruby>同<rt>おな</rt></ruby>じ。<ruby>固定<rt>こてい</rt></ruby>・<ruby>接続<rt>せつぞく</rt></ruby>・<ruby>動<rt>うご</rt></ruby>きを<ruby>確認<rt>かくにん</rt></ruby>してから<ruby>始<rt>はじ</rt></ruby>める。", "<ruby>固定<rt>こてい</rt></ruby>・<ruby>接続<rt>せつぞく</rt></ruby>・<ruby>動<rt>うご</rt></ruby>きを<ruby>確認<rt>かくにん</rt></ruby>");
