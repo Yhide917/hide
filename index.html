@@ -2783,13 +2783,23 @@ body.simple-mode.abs-typing .nextbar{bottom:0}
 body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 64px)}
 body.simple-mode.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 64px)}
 body.abs-ready.has-nextbar:has(.quiz-bottombar):has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 64px)}
-/* 最後の選択肢を「次の問題へ」の真上に寄せる。カードを下部固定バーの上まで伸ばし、
-   選択肢を下端へ寄せることで、短い問題でも下に大きな空白を作らない。
-   長い問題・解説ではカード自体が伸びてスクロールするので、選択肢や解説には被らない。
+/* 問題文→A→B→C→D→（回答後）次の問題へ を一つの塊として下部固定バーの直上へ寄せる。
+   以前は選択肢だけ margin-top:auto で下寄せしていたため、問題文が上に残り、
+   問題文とAの間に大きな空白ができた。下寄せは塊の先頭（図・試験ツール・
+   アイテムのヒントがあればそれ、なければ問題文）にだけ付け、塊の中は詰める。
+   長い問題・解説ではカード自体が伸びてスクロールするので、互いに被らない。
    高さはドック／アイテム欄の実測値（--dock-h／--quizbar-h）から引く。 */
 body.quizplay:not(.abs-typing) #view{display:flex;flex-direction:column;min-height:calc(100dvh - var(--dock-h) - 16px)}
 body.quizplay:not(.abs-typing) #view>#qcard{flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:0}
-body.quizplay:not(.abs-typing) #qcard>.choices{margin-top:auto!important}
+body.quizplay:not(.abs-typing) #qcard>.choices{margin-top:0!important}
+body.quizplay #qcard>.qtext{margin-bottom:8px}
+body.quizplay:not(.abs-typing) #qcard>.qtext{margin-top:auto}
+body.quizplay:not(.abs-typing) #qcard:has(>.qfig)>.qfig{margin-top:auto}
+body.quizplay:not(.abs-typing) #qcard:has(>.qtools):not(:has(>.qfig))>.qtools{margin-top:auto}
+body.quizplay:not(.abs-typing) #qcard:has(>.item-insight):not(:has(>.qfig)):not(:has(>.qtools))>.item-insight{margin-top:auto}
+body.quizplay:not(.abs-typing) #qcard:has(>.qfig)>.qtext,
+body.quizplay:not(.abs-typing) #qcard:has(>.qtools)>.qtext,
+body.quizplay:not(.abs-typing) #qcard:has(>.item-insight)>.qtext{margin-top:0}
 body.quizplay:has(.quiz-bottombar):not(.simple-mode):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - var(--quizbar-h,48px) - 16px)}
 body.quizplay.has-nextbar:not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - 72px)}
 body.quizplay.has-nextbar:has(.quiz-bottombar):not(.simple-mode):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - var(--quizbar-h,48px) - 72px)}
@@ -5118,9 +5128,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<span class="chip diff">' + q.difficulty + '</span>' +
       (q.hot ? '<span class="chip" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:900">⚠️ よく出る！</span>' : '') +
       (total ? '<span style="margin-left:auto">' + (i+1) + ' / ' + total + '</span>' : '') + '</div>' +
-      '<div class="qtext">' + questionHTML(q) + '</div>' +
       ((q.diagram && !(opts && opts.hideDiagram)) ? '<figure class="qfig">' + q.diagram + ((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1] ? '<figcaption>' + escHTML((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1]) + '</figcaption>' : '') + '</figure>' : '') +
       (q.course === "exam" ? examToolsHTML(q) : '') +
+      '<div class="qtext">' + questionHTML(q) + '</div>' +
       '<div class="choices">' + ch + '</div>' +
       '<div class="exp" id="exp" hidden></div>';
   }
@@ -7915,8 +7925,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         return document.body.classList.contains("nofuri") ? part : absAnnotateFurigana(part);
       }).join("");
     box.innerHTML = insightHTML;
-    const ch = card.querySelector(".choices");
-    if(ch) card.insertBefore(box, ch); else card.appendChild(box);
+    const qt = card.querySelector(".qtext");
+    if(qt) card.insertBefore(box, qt); else card.appendChild(box);
     try { box.scrollIntoView({behavior:"smooth", block:"nearest"}); } catch(e){}
   }
   function applyItemFx(def, q){
