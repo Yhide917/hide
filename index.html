@@ -7314,10 +7314,46 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     skip.className = "weak-video-skip"; skip.textContent = "タップで演出をスキップ";
     o.appendChild(bg); o.appendChild(v); o.appendChild(skip);
     o.onclick = finish;
-    v.onended = finish; v.onerror = finish;
+    v.onended = finish;
+    v.preload = "auto"; bg.preload = "auto";
+    v.setAttribute("webkit-playsinline",""); bg.setAttribute("webkit-playsinline","");
+    try{ v.disableRemotePlayback = true; bg.disableRemotePlayback = true; }catch(e){}
     document.body.appendChild(o);
+    const data = videoData || WEAK_ITEM_VIDEO_DATA;
+    let retriedMuted = false, retriedData = false;
+    const playBoth = function(){
+      if(finished) return;
+      try{
+        const pr = v.play();
+        if(pr && pr.catch) pr.catch(function(){
+          /* 音声付き再生が止められたら、映像を優先して無音で再試行する */
+          if(!retriedMuted && !finished){
+            retriedMuted = true;
+            try{ v.muted = true; v.setAttribute("muted",""); }catch(e){}
+            const pr2 = v.play(); if(pr2 && pr2.catch) pr2.catch(function(){});
+          }
+        });
+      }catch(e){
+        if(!retriedMuted){ retriedMuted = true; try{ v.muted = true; const pr2 = v.play(); if(pr2 && pr2.catch) pr2.catch(function(){}); }catch(e2){} }
+      }
+      try{ const bpr = bg.play(); if(bpr && bpr.catch) bpr.catch(function(){}); }catch(e){}
+    };
+    v.onerror = function(){
+      if(finished) return;
+      /* Blob URLで読めない環境では元のdata URIで一度だけ読み直す。即終了しない */
+      if(!retriedData && v.src !== data){
+        retriedData = true;
+        try{ v.src = data; bg.src = data; v.load(); bg.load(); playBoth(); return; }catch(e){}
+      }
+      if(!retriedMuted){
+        retriedMuted = true;
+        try{ v.muted = true; v.load(); playBoth(); return; }catch(e){}
+      }
+      finish();
+    };
+    v.onloadeddata = playBoth;
+    v.oncanplay = playBoth;
     try{
-      const data = videoData || WEAK_ITEM_VIDEO_DATA;
       if(urlHolder){
         if(!urlHolder.url && typeof gachaVideoSrc === "function") urlHolder.url = gachaVideoSrc(data);
         v.src = urlHolder.url || data;
@@ -7326,9 +7362,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         v.src = weakItemVideoUrl || data;
       }
       bg.src = v.src;
-      const pr = v.play(); if(pr && pr.catch) pr.catch(function(){});
-      const bpr = bg.play(); if(bpr && bpr.catch) bpr.catch(function(){});
-    }catch(e){ finish(); return; }
+      playBoth();
+    }catch(e){
+      try{ v.muted = true; v.src = data; bg.src = data; playBoth(); }catch(e2){ finish(); return; }
+    }
+    /* 再生が始まっていない場合は無音で起こし直す（黒画面のまま終わらせない） */
+    setTimeout(function(){
+      if(finished || v.ended) return;
+      if(v.paused || v.currentTime < 0.05){
+        retriedMuted = true;
+        try{ v.muted = true; v.setAttribute("muted",""); }catch(e){}
+        playBoth();
+      }
+    }, 900);
     setTimeout(finish, 8000);
   }
   function useItem(id, q){
@@ -12503,7 +12549,56 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(pct > 0) setTimeout(function(){ toast("🔥 連続正解ボーナス！アイテム効果 +" + pct + "%"); }, 900);
   };
 
+  function sfxBossBoom(){
+    if(typeof soundOn !== "undefined" && !soundOn) return;
+    const c = (typeof ac === "function") ? ac() : null; if(!c) return;
+    try{
+      const t0 = c.currentTime;
+      /* 重い低音のうねり */
+      [[118,32,1.15,0.34],[74,27,1.35,0.28],[196,54,0.72,0.16]].forEach(function(x){
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(x[0], t0);
+        o.frequency.exponentialRampToValueAtTime(x[1], t0 + x[2]);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(Math.min(0.9, x[3] * volMul()), t0 + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + x[2]);
+        o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + x[2] + 0.05);
+      });
+      /* 爆発の芯と残響ノイズ（低域中心で安っぽい破裂音にしない） */
+      [[1.25,260,0.52,0],[0.85,720,0.20,0.012],[1.6,150,0.30,0.07]].forEach(function(x){
+        const len = Math.floor(c.sampleRate * x[0]);
+        const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+        let last = 0;
+        for(let i=0;i<len;i++){ const w = Math.random()*2-1; last = (last + 0.18*w) / 1.18; d[i] = last * 3.2 * Math.pow(1 - i/len, 1.35); }
+        const src = c.createBufferSource(); src.buffer = buf;
+        const f = c.createBiquadFilter(); f.type = "lowpass";
+        f.frequency.setValueAtTime(x[1]*2.4, t0 + x[3]);
+        f.frequency.exponentialRampToValueAtTime(Math.max(60,x[1]*0.45), t0 + x[3] + x[0]);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t0 + x[3]);
+        g.gain.exponentialRampToValueAtTime(Math.min(0.92, x[2] * volMul()), t0 + x[3] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + x[3] + x[0]);
+        src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0 + x[3]);
+      });
+    }catch(e){}
+  }
+  function sfxBossGlow(){
+    if(typeof soundOn !== "undefined" && !soundOn) return;
+    const c = (typeof ac === "function") ? ac() : null; if(!c) return;
+    try{
+      /* キラァーーン：上昇する倍音と長く残るきらめき */
+      [1046.5,1318.5,1568,2093,2637,3136].forEach(function(f,i){
+        tone(f, 2.4 - i*0.16, "sine", 0.11 - i*0.008, i*0.085);
+        tone(f*2, 1.9 - i*0.12, "sine", 0.045 - i*0.004, i*0.085 + 0.012);
+        tone(f*3, 1.35 - i*0.08, "sine", 0.018, i*0.085 + 0.024);
+      });
+      [5232,6272,7840].forEach(function(f,i){ tone(f, 1.5, "sine", 0.020, 0.42 + i*0.16); });
+      tone(523.25, 2.8, "triangle", 0.035, 0);
+      tone(784, 2.8, "triangle", 0.028, 0.08);
+    }catch(e){}
+  }
   function bossHanchoBoomFx(){
+    sfxBossBoom();
     const battle = document.querySelector(".battle");
     const enemy = document.querySelector(".battle .me");
     if(battle){ battle.classList.remove("hanchoBoom"); void battle.offsetWidth; battle.classList.add("hanchoBoom"); setTimeout(function(){ battle.classList.remove("hanchoBoom"); }, 1000); }
@@ -12547,6 +12642,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setTimeout(function(){ if(o.parentNode) o.remove(); }, 1650);
   }
   function bossJoshiGlowFx(){
+    sfxBossGlow();
     document.querySelectorAll(".boss-after-fx.joshi").forEach(function(el){ el.remove(); });
     const o = document.createElement("div");
     o.className = "boss-after-fx joshi"; o.setAttribute("data-no-furi","1"); o.setAttribute("aria-hidden","true");
@@ -12671,9 +12767,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const def = V17_BOSS_ITEMS.filter(function(x){ return x.id === id; })[0];
     if(!def || !sState) return;
     if(sState.bossItemUsed){ toast("ボス専用アイテムはこのステージでもう使ったよ"); return; }
+    /* 確認中に対象動画を読み込んでおき、決定直後に再生できるようにする */
+    try{
+      const preloadData = def.id === "k01" ? window.BOSS_HANCHO_VIDEO_DATA : window.BOSS_JOSHI_VIDEO_DATA;
+      if(!preloadData && !document.querySelector('script[data-boss-video="' + def.id + '"]')){
+        const psc = document.createElement("script");
+        psc.src = def.id === "k01" ? "boss-hancho-video.js?v=20261210-hancho1" : "boss-joshi-video.js?v=20261210-joshi1";
+        psc.setAttribute("data-boss-video", def.id);
+        document.head.appendChild(psc);
+      }
+    }catch(e){}
     askConfirm({title: def.e + " " + def.n + " を使う？", msg: (def.ask || def.eff) + "\n（ボス戦だけ・このステージで1個）", ok: "使う", danger: true, outsideClose: true})
       .then(function(ok){
         if(!ok) return;
+        try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
         sState.bossItemUsed = true;
         closeItemModal();
         const from = document.getElementById("itemOpen");
