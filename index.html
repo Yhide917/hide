@@ -2610,7 +2610,8 @@ ruby{white-space:nowrap} rt{font-size:.52em}
 .qtext,.q-body{line-height:1.45!important}
 .bottom-dock,.tabs,.quickbar{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
 .bottom-dock::-webkit-scrollbar,.tabs::-webkit-scrollbar,.quickbar::-webkit-scrollbar{display:none}
-.toast{top:10px!important;bottom:auto!important;max-width:92vw}
+.toast{top:10px!important;bottom:auto!important;max-width:92vw;margin:0 auto}
+.toast .toast-msg.notice{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#3a2600;border:3px solid #fff;box-shadow:0 0 0 3px #b45309,0 18px 36px -16px #000;font-size:19px;padding:14px 18px;width:100%;box-sizing:border-box}
 .mode-row{position:relative} .mode-sw{flex:0 0 auto;margin-left:8px}
 select{max-width:100%;text-overflow:ellipsis}
 .stage-name,.sub-name,.nm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word}
@@ -4051,7 +4052,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     toastPosition();
     box.innerHTML = "";
     const el = document.createElement("div");
-    el.className = "toast-msg" + (item.opt && item.opt.lvup ? " lvup" : "");
+    el.className = "toast-msg" + (item.opt && item.opt.lvup ? " lvup" : "") + (item.opt && item.opt.notice ? " notice" : "");
     el.textContent = item.text;
     el.setAttribute("role", "status"); el.setAttribute("data-no-furi","1");
     el.onclick = function(){ toastClose(el, box); };
@@ -10062,7 +10063,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     const sh = document.getElementById("gShortage");
     if(sh){
-      if(mqFirstGachaTrial && mqFirstGachaTrialUsed){ sh.hidden = false; sh.textContent = "🎁 初回体験は1回まで。閉じてモードを選ぶと、残りのチケットで続けられるよ"; }
+      if(mqFirstGachaTrial && mqFirstGachaTrialUsed){ sh.hidden = false; sh.textContent = "🎁 初回体験は1回まで。閉じてバトルモードを選ぶと、残りのチケットで続けられるよ"; }
       else if(t < 1){ sh.hidden = false; sh.textContent = "😢 チケットが足りないよ（1枚必要）。今日の5問・ステージ撃破・ガチャでたまるよ"; }
       else if(t < 10){ sh.hidden = false; sh.textContent = "10連にはあと " + (10 - t) + "枚。いまは単発なら回せるよ"; }
       else { sh.hidden = true; }
@@ -10738,7 +10739,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function pullGacha(){
     if(gPulling || gTenBusy) return;
-    if(mqFirstGachaTrial && mqFirstGachaTrialUsed){ toast("🎁 体験は1回まで。モードを選ぶと続けられるよ"); return; }
+    if(mqFirstGachaTrial && mqFirstGachaTrialUsed){ toast("🎁 体験は1回まで。バトルモードを選ぶと続けられるよ", {notice:true, ms:4000}); return; }
     try{ unlockAudio(); }catch(e){} /* タップの瞬間に音声を起こしておく（アイテム出現時に作ると無音になる） */
     if(G.tickets < 1){ renderGachaUI(); toast("🎫 チケットが足りないよ（1枚必要）。今日の5問やステージ撃破でたまるよ"); return; }
     gPulling = true;
