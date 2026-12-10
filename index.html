@@ -9288,7 +9288,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   let mqHelpState = {q:"", filter:"all", open:{}, scroll:0};
   let mqHelpReturnTerm = null;
-  function closeHelp(){ const m = document.getElementById("helpModal"); const b = document.getElementById("helpBody"); if(b) mqHelpState.scroll = b.scrollTop; if(m) m.hidden = true; }
+  function closeHelp(){ const m = document.getElementById("helpModal"); if(m) m.hidden = true; /* 次に開く時は、症状ページが開いたままにならないよう初期状態に戻す */ mqHelpState = {q:"", filter:"all", open:{}, scroll:0}; }
   function renderHelp(){
     const helpModal = document.getElementById("helpModal");
     const helpBody = document.getElementById("helpBody");
