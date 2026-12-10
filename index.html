@@ -2809,6 +2809,23 @@ body.quizplay.has-nextbar:has(.quiz-bottombar):not(.simple-mode):not(.abs-typing
 .nextbar.inline-next .btn{max-width:none}
 body.quizplay.has-nextbar:has(.nextbar.inline-next):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - 16px)}
 body.quizplay.has-nextbar:has(.nextbar.inline-next):has(.quiz-bottombar):not(.simple-mode):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - var(--quizbar-h,48px) - 16px)}
+/* 下部の重さ対策: クイズ中だけドック／アイテム欄の余白を詰める（タップ高さは大きく落とさない）。
+   実寸は measureDockHeight が --dock-h／--quizbar-h に測り直すので、配置計算は追従する */
+body.quizplay .bottom-dock{padding:2px 10px calc(2px + env(safe-area-inset-bottom))}
+body.quizplay .bottom-dock .tab,body.quizplay .bottom-dock #gachaOpen{min-height:32px}
+body.quizplay .bottom-dock .top-menu-row{margin-top:2px}
+body.quizplay .bottom-dock .top-menu-row>*,body.quizplay .bottom-dock .top-toggle{min-height:36px;padding:2px}
+body.fs-l.quizplay .bottom-dock .tab,body.fs-l.quizplay .bottom-dock #gachaOpen{min-height:34px}
+body.fs-l.quizplay .bottom-dock .top-menu-row>*,body.fs-l.quizplay .bottom-dock .top-toggle{min-height:38px}
+body.quizplay .quiz-bottombar{padding:1px 10px calc(1px + env(safe-area-inset-bottom))}
+body.quizplay .quiz-bottombar .itemOpen,body.quizplay .quiz-bottombar .quiz-interrupt{min-height:42px}
+/* 「次の問題へ」が本文内（inline-next）のときは固定バー分の余白が要らない。
+   以前の +64px は固定配置前提で、スクロール後に固定メニューの上に大きな空白が残っていた。
+   固定要素（ドック＋アイテム欄）の実測高さ＋16pxだけ確保する */
+body.has-nextbar:has(.nextbar.inline-next) .wrap{padding-bottom:calc(var(--dock-h) + 16px)}
+body.has-nextbar:has(.nextbar.inline-next):has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,44px) + 16px)}
+/* 回答直後に解説の先頭がアイテム欄へ潜らないよう、「次の問題へ」と解説の間を詰める */
+.nextbar.inline-next + .exp{margin-top:8px;padding-top:10px}
 </style>
 </head>
 <body class="nofuri">
@@ -6451,16 +6468,22 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         requestAnimationFrame(function(){
           const bar = document.getElementById("nextBar");
           if(bar && bar.classList.contains("inline-next")){
-            /* 最後の選択肢と直後の「次の問題へ」が見えている場合は動かさない。
-               見えていない場合だけ、下部メニュー／アイテム欄に被らない位置まで送る。 */
+            /* 「次の問題へ」だけでなく、直後の解説の先頭（正誤＋仕組みの見出し付近）まで
+               下部メニュー／アイテム欄に被らず見える位置へ送る。
+               ただし送りすぎて「次の問題へ」が画面上へ消えない範囲に留める。 */
             const dock = document.querySelector(".bottom-dock");
             const qb = document.querySelector(".quiz-bottombar");
             let limit = window.innerHeight - 8;
             if(dock) limit = Math.min(limit, dock.getBoundingClientRect().top - 8);
             if(qb && getComputedStyle(qb).display !== "none") limit = Math.min(limit, qb.getBoundingClientRect().top - 8);
             const r = bar.getBoundingClientRect();
-            if(r.bottom > limit || r.top < 0){
-              window.scrollTo({top: Math.max(0, window.scrollY + r.bottom - limit), left: 0, behavior: "auto"});
+            const er = exp.getBoundingClientRect();
+            const expHead = er.top + Math.min(150, er.height);
+            let delta = Math.max(r.bottom - limit, expHead - limit, 0);
+            delta = Math.min(delta, Math.max(0, r.top - 8));
+            if(r.top < 0) delta = r.top - 8;
+            if(Math.abs(delta) > 4){
+              window.scrollTo({top: Math.max(0, window.scrollY + delta), left: 0, behavior: "auto"});
             }
           }else{
             const y = exp.getBoundingClientRect().top + window.scrollY;
