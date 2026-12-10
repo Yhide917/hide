@@ -29,7 +29,7 @@
  *        → recordPush で push-state.json に lastAt（受信時刻・エポックms）を保存
  *  - 画面本体は常にネットワークから取り直す（古い画面を掴んだままにしない）
  */
-const CACHE = "molding-quiz-rel-v5w";
+const CACHE = "molding-quiz-rel-v5x";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=2", "./icon-512.png?v=2", "./apple-touch-icon.png?v=2"];
 
 /* 通知の受信記録（アプリと同じオリジンの CacheStorage。消さない） */
@@ -194,7 +194,7 @@ async function recordPush(qid) {
 }
 
 self.addEventListener("push", (e) => {
-  let d = { title: "🧠 成形知識クイズ", body: "今日のクイズが届いたよ！", url: "./", tag: "molding-quiz" };
+  let d = { title: "🧠 成形知識クイズ", body: "今日の不良対策クイズが届いたよ！", url: "./", tag: "molding-quiz" };
   try {
     if (e.data) d = Object.assign(d, e.data.json());
   } catch (err) {

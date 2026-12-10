@@ -3065,7 +3065,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
       <summary>🔔 通知<span class="set-adv-hint"><span class="sa-open">タップで開く ▾</span><span class="sa-close">タップで閉じる ▲</span></span></summary>
       <div class="set-adv-body">
   <section class="sub card" id="pushCard">
-    <h3>🔔 スマホにクイズ通知（登録不要・1タップ）</h3>
+    <h3>🔔 スマホに不良対策クイズ通知（登録不要・1タップ）</h3>
     <p class="hint">時間帯と間隔を選んで「通知をON」を押すだけ。勤務外・おやすみの時間には届きません（1日最大5問）</p>
     <div class="pstate off" id="pushNow">いま：通知OFF</div>
     <div class="gate-row notif-off" id="gateRow">
@@ -3076,7 +3076,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
     <div class="shifts" id="shifts"></div>
     <p class="tiny" style="margin:14px 0 0">通知するクイズ</p>
     <div class="shifts" id="courses"></div>
-    <p class="tiny course-note" id="bothNote" hidden>※両方を選ぶと、成形とクレーン合わせて1日5問がランダムで届くよ</p>
+    <p class="tiny course-note" id="bothNote" hidden>※両方を選ぶと、不良対策クイズとクレーン（おまけ）合わせて1日5問がランダムで届くよ</p>
     <div class="opts">
       <label class="opt">通知間隔<select id="interval"></select></label>
     </div>
@@ -4313,9 +4313,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!gateActive() || gateEscape()) return total;
     if(gate.qids.length){
       const ids = (tState && tState.qs) ? tState.qs.map(function(q){ return q.id; }) : todayIds();
-      let n = 0;
-      ids.forEach(function(id){ if(gate.qids.indexOf(id) >= 0) n++; });
-      return Math.min(total, n);
+      /* 通知で届いた問題そのものが解けるよう、届いた一番後ろの問題まで解放する
+         （通知の問題と今日の5問の位置がずれても、届いた問題がロックされない） */
+      let last = -1;
+      ids.forEach(function(id, idx){ if(gate.qids.indexOf(id) >= 0) last = idx; });
+      if(last >= 0) return Math.min(total, last + 1);
+      return Math.min(total, gate.count);
     }
     return Math.min(total, gate.count);
   }
@@ -6214,7 +6217,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
   };
   /* 弱点アイテム用に系統を割り当てた敵は、その系統のセリフを言わせない（不良と合わないため） */
-  const FOE_LINE_EXCLUDE = {"他責大王":1,"定時前だいたいトラブルドラゴン":1,"まあええやろで残業増えた皇帝":1,"見た時の表示は120℃だったぜキング":1,"とりあえず条件全部いじりあくま":1,"知らんけど射出しまくり帝王":1,"幻の1ショットユニコーン":1,"20年前の条件で動かすバグ":1,"深夜4時ウルフ":1,"急いで金型落下タートル":1,"季節外れパンプキン":1,"おまけ付き帝王":1,"ホースつなぎ忘れゴーレム":1,"たぶんメンテ飛ばしたゴブリン":1,"初夜勤ネムゾンビ":1,"たぶん大丈夫リブ増やしゴーレム":1,"素手フック":1,"ランダムスライム":1,"ロットアウトジョーカー":1,"即答ミスボルト":1,"Wチェックいらないぜ不良ラッシュストーム":1,"最終予選ガーディアン":1,"とりまゲート広げた番人":1,"ゲートサソリ":1};
+  const FOE_LINE_EXCLUDE = {"他責大王":1,"定時前だいたいトラブルドラゴン":1,"まあええやろで残業増えた皇帝":1,"見た時の表示は120℃だったぜキング":1,"とりあえず条件全部いじりあくま":1,"知らんけど射出しまくり帝王":1,"幻の1ショットユニコーン":1,"20年前の条件で動かすバグ":1,"深夜4時ウルフ":1,"急いで金型落下タートル":1,"季節外れパンプキン":1,"おまけ付き帝王":1,"ホースつなぎ忘れゴーレム":1,"たぶんメンテ飛ばしたゴブリン":1,"初夜勤ネムゾンビ":1,"たぶん大丈夫リブ増やしゴーレム":1,"素手フック":1,"ランダムスライム":1,"ロットアウトジョーカー":1,"即答ミスボルト":1,"Wチェックいらないぜ不良ラッシュストーム":1,"最終予選ガーディアン":1,"とりまゲート広げた番人":1,"ゲートサソリ":1,"とりあえず離型剤吹いた番人":1,"バリ隠しオーガ":1};
   function foeFamilyLines(foe){
     if(foe && FOE_LINE_EXCLUDE[foe.n]) return {};
     try{ return FOE_FAMILY_LINES[foeFamily(foe)] || {}; }catch(e){ return {}; }
@@ -8430,9 +8433,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 
   let preset = "shift1";
   const COURSES = [
-    {k:"molding", label:"🏭 成形クイズ", sub:"5問"},
-    {k:"exam", label:"📜 クレーン試験", sub:"5問"},
-    {k:"both", label:"🔥 両方", sub:"成形＋クレーン"}
+    {k:"molding", label:"🏭 不良対策クイズ", sub:"5問"},
+    {k:"exam", label:"📜 クレーン試験（おまけ）", sub:"5問"},
+    {k:"both", label:"🔥 両方", sub:"不良対策＋クレーンおまけ"}
   ];
   let course = "molding";
   function courseInfo(){ return COURSES.filter(function(x){ return x.k === course; })[0] || COURSES[0]; }
@@ -8637,8 +8640,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const info = course === "exam"
       ? {title:"📜 クレーン試験（テスト）", body:"クレーンの知識・原動機・力学・法令から、毎日5問届くよ。"}
       : (course === "both"
-      ? {title:"🧠📜 クイズ（テスト）", body:"成形クイズとクレーン試験が、交代で毎日届くよ。"}
-      : {title:"🧠 成形知識クイズ（テスト）", body:"こんなふうに1問ずつ届くよ。「目指せ！不良デストロイヤー！」"});
+      ? {title:"🧠📜 クイズ（テスト）", body:"不良対策クイズとクレーン試験（おまけ）が、交代で毎日届くよ。"}
+      : {title:"🧠 成形知識クイズ（テスト）", body:"成形現場で不良を出さない・減らすための対策クイズが、こんなふうに1問ずつ届くよ。"});
     ensureSW().then(function(r){
       return r.showNotification(info.title, {
         body: info.body,
