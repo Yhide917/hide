@@ -4851,6 +4851,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function bindChoices(q, onAnswer){
     const card = document.getElementById("qcard");
     const btns = card.querySelectorAll(".choice");
+    if(q._ticketK != null) preloadTicketVideo();
     btns.forEach(function(b){
       b.onclick = function(){
         if(card.dataset.answered) return;
@@ -4862,7 +4863,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(q._ticketK != null && +b.dataset.k === q._ticketK){
           const ticketBefore = G.tickets || 0;
           addTicket(10);
-          if(!gachaOn) toast("🎫 ガチャチケット +" + ((G.tickets || 0) - ticketBefore) + "枚！（合計 " + G.tickets + "枚）");
+          const ticketGained = (G.tickets || 0) - ticketBefore;
+          const ticketTotal = G.tickets;
+          showTicketVideo(function(){
+            if(!gachaOn) toast("🎫 ガチャチケット +" + ticketGained + "枚！（合計 " + ticketTotal + "枚）");
+            onAnswer(+b.dataset.k === q.a, +b.dataset.k);
+          });
+          return;
         }
         onAnswer(+b.dataset.k === q.a, +b.dataset.k);
       };
@@ -7534,6 +7541,57 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let weakItemVideoUrl = "";
   const bossHanchoVideoUrlHolder = {url:""};
   const bossJoshiVideoUrlHolder = {url:""};
+  const ticketVideoUrlHolder = {url:""};
+  let ticketVideoLoadTry = 0;
+  function preloadTicketVideo(force){
+    try{
+      if(window.TICKET_VIDEO_DATA) return;
+      const old = document.querySelector('script[data-ticket-video="1"]');
+      if(old && !force) return;
+      if(old) old.remove();
+      ticketVideoLoadTry += 1;
+      const sc = document.createElement("script");
+      sc.src = "ticket-video.js?v=20261210-ticket1" +
+        (ticketVideoLoadTry > 1 ? "&r=" + ticketVideoLoadTry + "-" + Date.now() : "");
+      sc.setAttribute("data-ticket-video", "1");
+      sc.onload = function(){ if(!window.TICKET_VIDEO_DATA){ try{ sc.remove(); }catch(e){} } };
+      sc.onerror = function(){ try{ sc.remove(); }catch(e){} };
+      document.head.appendChild(sc);
+    }catch(e){}
+  }
+  function showTicketVideo(done){
+    let finished = false;
+    const finish = function(){
+      if(finished) return;
+      finished = true;
+      hideWait();
+      if(done) done();
+    };
+    let waitOverlay = null;
+    const showWait = function(){
+      if(waitOverlay) return;
+      waitOverlay = document.createElement("div");
+      waitOverlay.className = "weak-video-fx"; waitOverlay.setAttribute("data-no-furi","1");
+      waitOverlay.innerHTML = '<div class="weak-video-loading">演出準備中…</div><div class="weak-video-skip">タップで演出をスキップ</div>';
+      waitOverlay.onclick = finish;
+      document.body.appendChild(waitOverlay);
+    };
+    const hideWait = function(){ if(waitOverlay && waitOverlay.parentNode) waitOverlay.remove(); waitOverlay = null; };
+    const waitTicketVideo = function(tries){
+      if(finished){ hideWait(); return; }
+      if(window.TICKET_VIDEO_DATA){
+        hideWait();
+        showWeakItemVideo(finish, window.TICKET_VIDEO_DATA, ticketVideoUrlHolder, 0.5);
+        return;
+      }
+      if(tries <= 0){ finish(); return; }
+      showWait();
+      preloadTicketVideo(tries < 48 && tries % 32 === 0);
+      setTimeout(function(){ waitTicketVideo(tries - 1); }, 250);
+    };
+    preloadTicketVideo();
+    waitTicketVideo(80);
+  }
   function showWeakItemVideo(done, videoData, urlHolder, volScale){
     let finished = false, started = false;
     const finish = function(force){
