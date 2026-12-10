@@ -1695,8 +1695,12 @@ body.fs-l:not(.nofuri) .hsec li,body.fs-l:not(.nofuri) .td-d,body.fs-l:not(.nofu
 @media (max-width:430px){.shiftbtn{font-size:12.5px;padding:6px 1px}.shiftbtn small{font-size:8.5px}}
 
 /* 現場メモ（写真・条件変更記録・自作用語） */
-.mq-local-tools{margin-top:10px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--secbg)}
-.mq-local-tools h4{margin:0 0 8px;font-size:13px;color:var(--brand-text)}
+.mq-local-tools{margin-top:10px;padding:8px 11px;border:1px solid var(--line);border-radius:14px;background:var(--secbg)}
+.mq-local-tools summary{cursor:pointer;font-size:13px;font-weight:900;color:var(--brand-text);list-style:none;padding:4px 0}
+.mq-local-tools summary::-webkit-details-marker{display:none}
+.mq-local-tools summary::after{content:" ▸";color:var(--muted)}
+.mq-local-tools[open] summary::after{content:" ▾"}
+.mq-local-body{margin-top:8px}
 .mq-local-sub{margin:12px 0 6px;font-size:12.5px;font-weight:900;color:var(--ink)}
 .mq-local-note{margin:0 0 8px;font-size:11.5px;line-height:1.55;color:var(--muted);font-weight:700}
 .mq-local-row{display:flex;gap:7px;flex-wrap:wrap;align-items:stretch}
@@ -11746,8 +11750,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function localHelpToolsInnerHTML(h){
     const photos = (mqPhotoMemos()[h.id] || []).filter(function(x){ return x && (typeof x.img === "string" && x.img.indexOf("data:image/") === 0 || x.note); });
     const records = mqRecords().filter(function(x){ return x && x.helpId === h.id; }).slice(0, 20);
-    let html = '<h4>📝 現場メモ</h4>' +
-      '<p class="mq-local-note">写真と記録はこの端末だけに保存されます。写真は小さく圧縮します（この症状に最大3枚）。</p>' +
+    let html = '<p class="mq-local-note">写真と記録はこの端末だけに保存されます。写真は小さく圧縮します（この症状に最大3枚）。</p>' +
       '<div class="mq-local-sub">📷 写真メモ</div>' +
        '<div class="mq-local-row"><input class="mq-local-input" type="text" maxlength="80" placeholder="メモだけでも保存できます" data-photo-note><button type="button" class="mq-local-btn" data-photo-note-save>メモを保存</button>' +
       '<label class="mq-local-btn" style="display:inline-flex;align-items:center">写真を選ぶ<input type="file" accept="image/*" hidden data-photo-file></label></div>';
@@ -11777,13 +11780,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return html;
   }
   function localHelpToolsHTML(h){
-    return '<section class="mq-local-tools" data-local-help="' + escHTML(h.id) + '">' + localHelpToolsInnerHTML(h) + '</section>';
+    return '<details class="mq-local-tools" data-local-help="' + escHTML(h.id) + '"><summary>📝 現場メモ</summary><div class="mq-local-body">' + localHelpToolsInnerHTML(h) + '</div></details>';
   }
   function refreshLocalHelpTools(section){
     if(!section) return;
     const id = section.getAttribute("data-local-help");
     const h = HELP.find(function(x){ return x.id === id; });
-    if(h) section.innerHTML = localHelpToolsInnerHTML(h);
+    const body = section.querySelector(".mq-local-body");
+    if(h && body) body.innerHTML = localHelpToolsInnerHTML(h);
   }
   function mqCompressPhoto(file){
     return new Promise(function(resolve, reject){
