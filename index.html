@@ -2586,7 +2586,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
     <div class="topbar">
       <h1>🧠 成形知識クイズ</h1>
     </div>
-    <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
+    <p class="lead">成形現場で不良を出さない・減らすための対策クイズ｜1日5問</p>
     <div class="ver-banner" id="verBanner" hidden>
       <span class="vb-t">🎉 v1.0 公開！<br>予測変換という名のカンニングを封印しました</span>
       <button type="button" id="verBannerSee">🆕 更新内容</button>
@@ -2605,10 +2605,11 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
   <div class="gacha-actions" id="gachaActions">
     <div class="menu-sheet-head"><span>メニュー</span><button id="menuClose" type="button">× 閉じる</button></div>
     <div id="menuNav"></div>
-    <div class="menu-group">学習サポート</div>
+    <div class="menu-group">現場の不良対策サポート</div>
     <button id="reviewOpen" type="button" class="wide menu-main"><span>🔁 苦手復習（間違えた問題）</span><b id="wrongCount">0問</b></button>
     <button id="termOpen" type="button" class="wide menu-main"><span>📚 用語辞典</span><b id="termCount">0語</b></button>
-    <button id="tab-exam" type="button" class="wide menu-main" aria-selected="false"><span>📜 クレーン試験</span><b>試験対策</b></button>
+    <div class="menu-group">おまけ</div>
+    <button id="tab-exam" type="button" class="wide menu-sub" aria-selected="false"><span>📜 クレーン試験（おまけ）</span><b>任意</b></button>
     <div class="menu-game" id="gameGroup">
     <div class="menu-group">ガチャ・コレクション</div>
     <button id="chimpNameMenuOpen" type="button" class="menu-sub" hidden><span>🐒 名前わすれた！</span><b>成形・クレーン名</b></button>
@@ -2618,7 +2619,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
   </div>
   <main id="view"></main>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ ステージ1〜3×6段階（4以降は準備中）・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v1</span></p>
+  <p class="tiny">不良対策クイズ<span id="qcount">0</span>問 ／ おまけ：クレーン<span id="ecount">0</span>問 ／ ステージ1〜3×6段階（4以降は準備中）・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v1</span></p>
   <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="pushToggle" class="fl" type="button">🔔 通知設定</button><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
   <div class="submit-box"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfqWQD38X_cptgfxYL72PrttXQMQFHKb6dkPAd31wgv4jysuQ/viewform" target="_blank" rel="noopener noreferrer">✏️ 問題・解説を送る</a><p>送ってもらった内容は確認して、承認したものだけアプリに追加します</p></div>
 </div>
@@ -2715,7 +2716,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
 
     <button class="mode-exam" type="button" id="modeSelExam">
       <span class="mode-ico">📝</span>
-      <span class="mode-txt"><span class="mode-title">模擬試験を受ける（40問・40分）</span><span class="mode-desc">本番と同じ形式で力だめし。ON/OFFではなく、押すとそのまま開始</span></span>
+      <span class="mode-txt"><span class="mode-title">模擬試験を受ける（おまけ・クレーン40問・40分）</span><span class="mode-desc">おまけの力だめし。ON/OFFではなく、押すとそのまま開始</span></span>
       <span class="mode-arrow">▶ 開始</span>
     </button>
 
@@ -2923,7 +2924,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
 <div class="gacha-modal" id="howModal" hidden>
   <div class="gacha-card info-card">
     <div class="gacha-head">❓ アプリの使い方<button class="x" id="howClose" aria-label="とじる">✕</button></div>
-    <p class="info-lead">仕事の休憩中に10秒で1問。下から順に覚えればOKだよ</p>
+    <p class="info-lead">成形現場で不良を出さない・減らすための対策クイズ。仕事の休憩中に10秒で1問。下から順に覚えればOKだよ</p>
     <div class="info-sec">
       <h4>📅 1. クイズを解く（今日の5問）</h4>
       <ul>
@@ -2967,7 +2968,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
       </ul>
     </div>
     <div class="info-sec">
-      <h4>📜 5. クレーン試験</h4>
+      <h4>📜 5. クレーン試験（おまけ）</h4>
       <ul>
         <li>4科目・全136問から1回5問。科目別の正答率と、学科試験の合格ライン（全体60%・各科目40%）の目安が見られる</li>
         <li><b>📝 本番模擬40問</b>：4科目×10問・目安40分のタイマー付き。40問を解き終えてからまとめて採点し、科目別正答率・合否・間違えた問題の復習リストが出るよ（途中でやめることもできる）</li>
@@ -3122,6 +3123,9 @@ const DATA = {"questions":[{"id":"m01-01","category":"defect","difficulty":"応�
   const ALL = DATA.questions || [];
   const EXAM = ALL.filter(function(q){ return q.course === "exam"; });
   const Q = ALL.filter(function(q){ return q.course !== "exam"; });
+   /* 現場で不良を出さない・減らす対策を主役に：場面で確認・調整する問題が主役（210問）。新人が置いていかれないよう不良名などの基礎用語（defect/troubleの名称問題23問）は少し前に残し、それ以外の名称問題とクレーン系（item21・試験136問）は後ろ（削除せず通常出題では後回し） */
+   function mqTierQ(q){ if(!q || q.course === "exam" || q.item === 21) return 2; if(q.pattern !== 2) return 0; return (q.category === "defect" || q.category === "trouble") ? 1 : 2; }
+   function mqFrontQ(q){ return mqTierQ(q) === 0; }
   const STAGES = DATA.stages || [];
   const byId = {};
   ALL.forEach(function(q){ byId[q.id] = q; });
@@ -4060,8 +4064,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const d = new Date();
     let s = (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) % 2147483647;
     if(!s) s = 7;
-    const p1 = Q.filter(function(q){ return q.pattern !== 2; });
-    const p2 = Q.filter(function(q){ return q.pattern === 2; });
+    const p1 = Q.filter(mqFrontQ);
+    const p2 = Q.filter(function(q){ return mqTierQ(q) === 1; });
     if(p1.length >= 4 && p2.length >= 1){
       function pick(arr, k, seed){
         const used = {}, out = [];
@@ -4079,7 +4083,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ids.forEach(function(id){ usedNow[id] = 1; });
       for(let i = 1; i < ids.length; i++){
         if(!qNear(byId[ids[i-1]], byId[ids[i]])) continue;
-        const grp = (byId[ids[i]] && byId[ids[i]].pattern === 2) ? p2 : p1;
+        const grp = (mqTierQ(byId[ids[i]]) === 1) ? p2 : p1;
         for(let n = 0; n < grp.length; n++){
           const cand = grp[(n + i * 7 + 3) % grp.length];
           if(!cand || usedNow[cand.id]) continue;
@@ -6629,8 +6633,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const recent = recentIds(), seen = {};
     recent.forEach(function(id){ seen[id] = 1; });
     const chosen = [], used = {};
+    let mqMaxTier = 0;
     function take(list){
-      list.forEach(function(q){ if(chosen.length < 5 && !used[q.id]){ used[q.id] = 1; chosen.push(q); } });
+      list.forEach(function(q){ if(chosen.length < 5 && !used[q.id] && mqTierQ(q) <= mqMaxTier){ used[q.id] = 1; chosen.push(q); } });
     }
     if(typeof weakBoostActive==="function" && weakBoostActive()){
       take(shuffled.filter(function(q){ return WRONG[q.id]; }).slice(0,2));
@@ -6640,6 +6645,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       take(shuffled.filter(function(q){ return !seen[q.id] && (q.difficulty || "基礎") === d; }));
     });
     take(shuffled.filter(function(q){ return !seen[q.id]; }));
+    /* 主役で足りなければ基礎用語を少し混ぜる */
+    if(chosen.length < Math.min(5, pool.length)){ mqMaxTier = 1; take(shuffled.filter(function(q){ return !seen[q.id]; })); }
     /* 足りないときは出題済みから選び直す（直近履歴は消さず、今回分を先頭へ移す） */
     let lap = false;
     if(chosen.length < Math.min(5, pool.length)){
@@ -6649,6 +6656,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         take(again.filter(function(q){ return (q.difficulty || "基礎") === d; }));
       });
       take(again);
+      if(chosen.length < Math.min(5, pool.length)){ mqMaxTier = 2; take(shuffled); }
     }
     /* v41: 直前と同じ問題・同じテーマ・似た症状が続かないよう、テーマとキーワードで分散する */
     const last = lastShown();
