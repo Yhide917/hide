@@ -219,6 +219,13 @@ html.light .top h1{color:var(--brand-text)}
 .toast .toast-msg.show{opacity:1;transform:translateY(0)}
 /* v41: レベルアップは金色で、少し長く出す（他のトーストと重ならず縦に並ぶ） */
 .toast .toast-msg.lvup{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#3a2600;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 16px 32px -18px #000}
+.ticket-gain-fx{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:20px;box-sizing:border-box}
+.ticket-gain-card{background:linear-gradient(135deg,#fff7d6,#ffe28a);color:#3a2600;border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 24px 60px -20px #000;max-width:min(92vw,420px);width:100%;animation:ticketGainPop .35s cubic-bezier(.2,1.4,.4,1)}
+.ticket-gain-card .tg-icon{font-size:54px;line-height:1}
+.ticket-gain-card .tg-main{font-size:34px;font-weight:900;line-height:1.3;margin-top:10px}
+.ticket-gain-card .tg-sub{font-size:19px;font-weight:800;margin-top:8px}
+.ticket-gain-card .tg-tap{font-size:13px;font-weight:700;opacity:.65;margin-top:14px}
+@keyframes ticketGainPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 
 /* ===== PWA版：問題と4択を主役に、Lvは控えめ ===== */
 .top{padding:10px 0 2px}
@@ -3979,6 +3986,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!toastOpen || toastRaf) return;
     toastRaf = requestAnimationFrame(function(){ toastRaf = 0; toastPosition(); });
   }, {passive:true});
+  function showTicketGain(gained,total,done){
+    let finished=false;
+    const ov=document.createElement("div");
+    ov.className="ticket-gain-fx"; ov.setAttribute("data-no-furi","1"); ov.setAttribute("role","status");
+    ov.innerHTML='<div class="ticket-gain-card"><div class="tg-icon">🎫</div><div class="tg-main">ガチャチケット +' + gained + '枚！</div><div class="tg-sub">合計 ' + total + '枚</div><div class="tg-tap">タップで解説へ</div></div>';
+    const finish=function(){ if(finished) return; finished=true; ov.remove(); if(done) done(); };
+    ov.onclick=finish;
+    document.body.appendChild(ov);
+    setTimeout(finish,2200);
+  }
   function renderHero(){
     const li = levelInfo(S.xp), got = earnedBadges(li.lv), tot = totalAnswered();
     let badges = "";
@@ -4907,8 +4924,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           const ticketGained = (G.tickets || 0) - ticketBefore;
           const ticketTotal = G.tickets;
           showTicketVideo(function(){
-            if(!gachaOn) toast("🎫 ガチャチケット +" + ticketGained + "枚！（合計 " + ticketTotal + "枚）");
-            onAnswer(+b.dataset.k === q.a, +b.dataset.k);
+            showTicketGain(ticketGained, ticketTotal, function(){ onAnswer(+b.dataset.k === q.a, +b.dataset.k); });
           });
           return;
         }
