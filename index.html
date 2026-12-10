@@ -7426,6 +7426,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(itemCount(id) <= 0){ closeItemModal(); return; }
         /* 確認タップの瞬間に音声を起こす（動画後のドカーン音が無音にならないように） */
         try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
+        try{ if(typeof primeDokaan === "function") primeDokaan(); }catch(e){}
         G.owned[id] = Math.max(0, itemCount(id) - 1); saveG(); renderGachaUI();
         sState.itemUsed = true; /* v24: このステージはもう使えない */
         if(typeof saveQuizSnapshot === "function") saveQuizSnapshot(); /* リロードしても使用済みのままにする */
@@ -12709,9 +12710,70 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{ vibe([0,70,35,110]); }catch(e){}
     setTimeout(function(){ if(o.parentNode) o.remove(); }, 1650);
   }
+  /* 弱点アイテム専用ドカーン音。
+     Web Audio の AudioContext が動画再生後・スキップ後に止まったままだと、
+     再開待ちの間に予約した音が無音になる実機があったため、
+     生成したWAVを通常のメディア再生（Audio要素）で鳴らす。
+     これなら音声コンテキストの状態に左右されず、動画音声と同じ経路で聞こえる。 */
+  let dokaanUrl = "";
+  function dokaanWavUrl(){
+    if(dokaanUrl) return dokaanUrl;
+    const rate = 22050, dur = 1.45, n = Math.floor(rate * dur);
+    const data = new Int16Array(n);
+    let lp = 0, lp2 = 0, phase = 0, peak = 0.0001;
+    const raw = new Float32Array(n);
+    for(let i=0;i<n;i++){
+      const t = i / rate;
+      const env = Math.exp(-t * 3.1);
+      const env2 = Math.exp(-t * 7.5);
+      const w = Math.random() * 2 - 1;
+      lp += 0.16 * (w - lp);
+      lp2 += 0.045 * (w - lp2);
+      const freq = 165 * Math.exp(-t * 2.6) + 36;
+      phase += 2 * Math.PI * freq / rate;
+      const sub = Math.sin(phase) * env;
+      const mid = Math.sin(2 * Math.PI * (330 * Math.exp(-t * 3.2) + 70) * t) * env2;
+      let v = sub * 0.95 + lp * 1.55 * env + lp2 * 2.4 * env + w * 0.42 * env2 + mid * 0.5;
+      v = Math.tanh(v * 1.35);
+      raw[i] = v;
+      if(Math.abs(v) > peak) peak = Math.abs(v);
+    }
+    for(let i=0;i<n;i++) data[i] = Math.max(-32767, Math.min(32767, Math.round(raw[i] / peak * 0.97 * 32767)));
+    const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    const wstr = function(off, str){ for(let i=0;i<str.length;i++) dv.setUint8(off + i, str.charCodeAt(i)); };
+    wstr(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    wstr(36, "data"); dv.setUint32(40, n * 2, true);
+    for(let i=0;i<n;i++) dv.setInt16(44 + i * 2, data[i], true);
+    dokaanUrl = URL.createObjectURL(new Blob([buf], {type: "audio/wav"}));
+    return dokaanUrl;
+  }
+  function primeDokaan(){
+    /* 確認タップの瞬間にWAVを用意し、無音で一度だけ再生してメディア再生を許可状態にする */
+    try{
+      if(typeof soundOn !== "undefined" && !soundOn) return;
+      const a = new Audio(dokaanWavUrl());
+      a.muted = true; a.volume = 0;
+      const pr = a.play();
+      if(pr && pr.then) pr.then(function(){ try{ a.pause(); a.currentTime = 0; }catch(e){} }).catch(function(){});
+    }catch(e){}
+  }
+  function sfxDokaan(){
+    if(typeof soundOn !== "undefined" && !soundOn) return;
+    try{
+      const a = new Audio(dokaanWavUrl());
+      a.preload = "auto";
+      /* 音量「小」でもドカーンだけは確実に聞こえる下限を付ける */
+      a.volume = soundVol === "l" ? 1 : (soundVol === "s" ? 0.62 : 0.92);
+      const pr = a.play();
+      if(pr && pr.catch) pr.catch(function(){ sfxBossBoom(); });
+    }catch(e){ sfxBossBoom(); }
+  }
   function weakAfterBoomFx(){
     window.__mqWeakBoomAt = Date.now();
-    sfxBossBoom();
+    sfxDokaan();
     document.body.classList.remove("weakBoomShake"); void document.body.offsetWidth;
     document.body.classList.add("weakBoomShake");
     setTimeout(function(){ document.body.classList.remove("weakBoomShake"); }, 950);
