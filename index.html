@@ -2813,10 +2813,6 @@ select{max-width:100%;text-overflow:ellipsis}
       <p class="gr-note">★が多いほど攻撃UP大（+1〜12）。※天井・10連保証は含まない</p>
     </div>
     </details>
-    <div class="dex-head">🃏 奥義カード図鑑 <span id="gDexCount"></span></div>
-    <div class="dex-tools"><input id="dexSearch" type="search" placeholder="カード名で検索" autocomplete="off"><select id="dexFilter" aria-label="カード図鑑の絞り込み"><option value="all">すべて</option><option value="owned">所持</option><option value="locked">未所持</option><option value="4">★4</option><option value="3">★3</option><option value="2">★2</option><option value="1">★1</option></select></div>
-    <div class="dex-grid" id="gDexGrid"></div>
-    <button class="btn ghost small modal-close-bottom" id="gachaCloseBottom" type="button">✕ 閉じる（カード図鑑）</button>
   </div>
 </div>
 <div class="termdex-modal" id="termDexModal" hidden>
@@ -2851,6 +2847,16 @@ select{max-width:100%;text-overflow:ellipsis}
     <div class="gacha-head">🧠 関連クイズ<button class="x" id="qPeekClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <div class="qpeek-body" id="qPeekBody"></div>
     <button class="btn ghost small modal-close-bottom" id="qPeekCloseBottom" type="button">✕ 閉じる</button>
+  </div>
+</div>
+<div class="foe-modal" id="dexModal" hidden>
+  <div class="foe-card">
+    <div class="gacha-head">🃏 奥義カード図鑑<button class="x" id="dexClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="gacha-ticket" id="dexSub"></div>
+    <div class="dex-tools"><input id="dexSearch" type="search" placeholder="カード名で検索" autocomplete="off"><select id="dexFilter" aria-label="カード図鑑の絞り込み"><option value="all">すべて</option><option value="owned">所持</option><option value="locked">未所持</option><option value="4">★4</option><option value="3">★3</option><option value="2">★2</option><option value="1">★1</option></select></div>
+    <div class="dex-grid" id="gDexGrid"></div>
+    <p class="tiny" style="text-align:left">※カードをタップすると詳細が見られるよ。</p>
+    <button class="btn ghost small modal-close-bottom" id="dexCloseBottom" type="button">✕ 閉じる</button>
   </div>
 </div>
 <div class="foe-modal" id="foeModal" hidden>
@@ -9791,7 +9797,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function cardEffect(c){ if(!c.use) return "バトル攻撃力 +" + cardBonus(c); return (c.id === "n15" || /ヒント|具体例|用語説明|計算式|現場のコツ|安全注意|似た問題/.test(c.use)) ? c.use : (c.use + "＋この問題の" + itemInsightLabel(c)); }
   function renderDex(){
     const el = document.getElementById("gDexGrid"); if(!el) return;
-    const _card = document.querySelector("#gachaModal .gacha-card");
+    const _card = document.querySelector("#dexModal .foe-card");
     const _st = _card ? _card.scrollTop : 0;
     const searchEl = document.getElementById("dexSearch");
     const filterEl = document.getElementById("dexFilter");
@@ -9860,9 +9866,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const jb = document.getElementById("cdDexJump");
     if(jb) jb.onclick = function(){
       closeCardDetail();
-      const m = document.getElementById("gachaModal");
-      if(m) m.hidden = false;
-      requestAnimationFrame(jumpToDex);
+      openCardDex();
     };
     document.getElementById("cardModal").hidden = false;
   }
@@ -9885,20 +9889,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       openCardDetail(visibleCards()[next].id);
     }, {passive:true});
   })();
-  function jumpToDex(){
-    if(typeof closeGachaResult === "function") closeGachaResult();
-    const card = document.querySelector("#gachaModal .gacha-card");
-    const el = document.getElementById("gDexGrid"), head = document.querySelector("#gachaModal .dex-head");
-    const target = head || el;
-    if(!target) return;
-    if(card){
-      const top = Math.max(0, card.scrollTop + target.getBoundingClientRect().top - card.getBoundingClientRect().top - 8);
-      try{ card.scrollTo({top:top, behavior:"smooth"}); }catch(e){ card.scrollTop = top; }
-    }else{
-      try{ target.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){}
-    }
-    if(head){ head.classList.add("dex-flash"); setTimeout(function(){ head.classList.remove("dex-flash"); }, 1200); }
+  function openCardDex(){
+    const m = document.getElementById("dexModal");
+    if(!m) return;
+    const sub = document.getElementById("dexSub");
+    if(sub) sub.textContent = "所持 " + ownedCount() + " / " + visibleCards().length + " 枚";
+    renderDex();
+    m.hidden = false;
+    const card = m.querySelector(".foe-card");
+    if(card) card.scrollTop = 0;
   }
+  function closeCardDex(){ const m = document.getElementById("dexModal"); if(m) m.hidden = true; }
+  function jumpToDex(){ openCardDex(); }
   function gClearTimers(){ gTimers.forEach(function(t){ clearTimeout(t); }); gTimers = []; }
   function gLater(fn, ms){ gTimers.push(setTimeout(fn, ms)); }
   /* v39: 結果の下のボタン（スキップ/もう一度/もう10連）の表示切替 */
@@ -11856,9 +11858,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     openGacha(); /* クイズ中でも中断せず、閉じればそのまま戻る */
   };
   document.getElementById("reviewOpen").onclick = startReview;
-  document.getElementById("dexOpen").onclick = function(){ if(!gachaOn){ gachaOffToast(); return; } openGacha(true); };
+  document.getElementById("dexOpen").onclick = function(){ if(!gachaOn){ gachaOffToast(); return; } openCardDex(); };
   document.getElementById("gachaClose").onclick = closeGacha;
-  const gcb = document.getElementById("gachaCloseBottom"); if(gcb) gcb.onclick = closeGacha;
+  document.getElementById("dexClose").onclick = closeCardDex;
+  const dcb = document.getElementById("dexCloseBottom"); if(dcb) dcb.onclick = closeCardDex;
+  document.getElementById("dexModal").addEventListener("click", function(e){ if(e.target === this) closeCardDex(); });
   document.getElementById("gachaModal").addEventListener("click", function(e){
     /* 結果カードの周りをタップしたら結果を閉じる（カード自体・ボタン類は今まで通り） */
     if(gachaResultShown()){
@@ -12066,11 +12070,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const dexBtnInGacha = document.getElementById("dexOpen");
   if(dexBtnInGacha) dexBtnInGacha.onclick = function(){
     if(!gachaOn){ gachaOffToast(); return; }
-    if(document.getElementById("gachaModal").hidden){ openGacha(true); return; }
-    /* 結果表示中は図鑑部分が非表示（CSS :has）で、スクロール先が無く無反応に見える。
-       先に結果を閉じて図鑑を表示してから移動する */
+    /* 敵図鑑と同じく、独立したモーダルで開く */
     closeGachaResult();
-    requestAnimationFrame(jumpToDex);
+    openCardDex();
   };
   /* ---------- セーブデータ書き出し・読み込み（端末内だけ） ---------- */
   const SAVE_FORMAT = "molding-quiz-save";
