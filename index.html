@@ -5634,7 +5634,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     fullAns+=absAnnotateFurigana(ans.slice(pos));
     const isReview=!!(typeof TODAY_PLAN!=="undefined" && TODAY_PLAN && TODAY_PLAN.date===todayIdString() && Array.isArray(TODAY_PLAN.absRetryIds) && TODAY_PLAN.absRetryIds.indexOf(q.id)>=0);
     const firstSeen=absSeenMark(q.id);
-    const showFullFirst=absRevealMode==="always" && !tapInput;
+    const showFullFirst=absRevealMode==="always";
     const inputs=tapInput
       ? '<div class="abs-tap-selected" id="absTapSelected" aria-label="並べた文"><span class="abs-tap-empty">単語をタップして並べてください</span></div>' +
         '<div class="abs-tap-words" id="absTapWords">' + absTapShuffled(tapParts).map(function(x){
