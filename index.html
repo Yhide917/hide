@@ -2646,6 +2646,7 @@ select{max-width:100%;text-overflow:ellipsis}
     <div class="menu-group">現場の不良対策サポート</div>
     <button id="reviewOpen" type="button" class="wide menu-main"><span>🔁 苦手復習（間違えた問題）</span><b id="wrongCount">0問</b></button>
     <button id="termOpen" type="button" class="wide menu-main"><span>📚 用語辞典</span><b id="termCount">0語</b></button>
+    <button id="memoOpen" type="button" class="wide menu-main"><span>📝 現場メモ</span><b>写真・記録</b></button>
     <div class="menu-group">おまけ</div>
     <button id="tab-exam" type="button" class="wide menu-sub" aria-selected="false"><span>📜 クレーン試験</span><b>任意</b></button>
     <div class="menu-game" id="gameGroup">
@@ -2866,6 +2867,17 @@ select{max-width:100%;text-overflow:ellipsis}
     <div class="gacha-head">🆘 不良ヘルプ<button class="x" id="helpClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <div class="help-body" id="helpBody"></div>
     <button class="btn ghost small modal-close-bottom" id="helpCloseBottom" type="button">✕ 閉じる</button>
+  </div>
+</div>
+<div class="termdex-modal help-modal" id="memoModal" hidden>
+  <div class="termdex-card help-card">
+    <div class="gacha-head">📝 現場メモ<button class="x" id="memoClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="help-body" id="memoBody">
+      <div class="mq-local-sub">症状を選ぶ</div>
+      <select class="mq-local-input" id="memoSymptom" style="width:100%" aria-label="症状を選ぶ"></select>
+      <div id="memoTools"></div>
+    </div>
+    <button class="btn ghost small modal-close-bottom" id="memoCloseBottom" type="button">✕ 閉じる</button>
   </div>
 </div>
 <div class="qpeek-modal" id="qPeekModal" hidden>
@@ -11909,6 +11921,50 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       input.value = "";
     });
   }
+  /* メニューからも現場メモを追加できるようにする（不良ヘルプと同じ保存先） */
+  function renderMemoTools(){
+    const sel = document.getElementById("memoSymptom");
+    const box = document.getElementById("memoTools");
+    if(!sel || !box) return;
+    const h = HELP.find(function(x){ return x.id === sel.value; }) || HELP[0];
+    if(!h) return;
+    box.innerHTML = '<div class="mq-local-tools" data-local-help="' + escHTML(h.id) + '"><div class="mq-local-body">' + localHelpToolsInnerHTML(h) + '</div></div>';
+  }
+  function openMemo(){
+    const modal = document.getElementById("memoModal");
+    const sel = document.getElementById("memoSymptom");
+    if(!modal || !sel) return;
+    if(!sel.options.length){
+      HELP.forEach(function(h){
+        const o = document.createElement("option");
+        o.value = h.id;
+        o.textContent = plainNoRuby(h.name);
+        sel.appendChild(o);
+      });
+    }
+    renderMemoTools();
+    modal.hidden = false;
+    const body = document.getElementById("memoBody");
+    if(body) body.scrollTop = 0;
+  }
+  function closeMemo(){
+    const modal = document.getElementById("memoModal");
+    if(modal) modal.hidden = true;
+  }
+  (function initMemoMenu(){
+    const openBtn = document.getElementById("memoOpen");
+    if(openBtn) openBtn.onclick = openMemo;
+    const closeBtn = document.getElementById("memoClose");
+    if(closeBtn) closeBtn.onclick = closeMemo;
+    const closeBottom = document.getElementById("memoCloseBottom");
+    if(closeBottom) closeBottom.onclick = closeMemo;
+    const modal = document.getElementById("memoModal");
+    if(modal) modal.addEventListener("click", function(e){ if(e.target === this) closeMemo(); });
+    const sel = document.getElementById("memoSymptom");
+    if(sel) sel.addEventListener("change", renderMemoTools);
+    bindHelpLocalTools(document.getElementById("memoBody"));
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeMemo(); });
+  })();
   function customTermListItem(x){
     const reading = toHira(String(x.reading || ""));
     const keyText = reading + " " + x.name + " " + x.def;
@@ -12700,7 +12756,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const el = e.target.closest ? e.target.closest("button,a") : null;
     if(!el || el.id === "saveImportFile" || el.id === "menuClose" || el.id === "gachaOpen") return;
     e.preventDefault(); e.stopPropagation();
-    const labels = {reviewOpen:"苦手復習",termOpen:"用語辞典",gachaOpen:"ガチャ",dexOpen:"カード図鑑",foeOpen:"敵図鑑",titleOpen:"称号",chimpNameMenuOpen:"名前わすれた！","tab-exam":"クレーン試験",howOpen:"使い方",updOpen:"更新情報",saveExport:"セーブ保存",saveImport:"セーブ読み込み"};
+    const labels = {reviewOpen:"苦手復習",termOpen:"用語辞典",memoOpen:"現場メモ",gachaOpen:"ガチャ",dexOpen:"カード図鑑",foeOpen:"敵図鑑",titleOpen:"称号",chimpNameMenuOpen:"名前わすれた！","tab-exam":"クレーン試験",howOpen:"使い方",updOpen:"更新情報",saveExport:"セーブ保存",saveImport:"セーブ読み込み"};
     leaveQuizForMenu(labels[el.id] || "メニュー", function(){
       goQuizHome();
       menuDestinationBypass = true;
