@@ -2003,7 +2003,7 @@ html.dark .weakChip{color:#fde68a;background:rgba(146,64,14,.35);border-color:#b
 .boss-after-fx.joshi .fx-mote{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(240,253,244,.95),rgba(134,239,172,.55) 42%,rgba(34,197,94,0) 72%);filter:blur(1px);mix-blend-mode:screen;will-change:transform,opacity}
 @keyframes bossJoshiGlow{0%{opacity:0}12%{opacity:1}68%{opacity:.92}100%{opacity:0}}
 /* 弱点アイテム動画後の画面全体エフェクト（光・ぼかし・衝撃波・粒子） */
-body.weakBoomShake{animation:weakScreenShake .9s cubic-bezier(.2,.8,.3,1)}
+body.weakBoomShake #view{animation:weakScreenShake .9s cubic-bezier(.2,.8,.3,1)}
 @keyframes weakScreenShake{0%,100%{transform:none}10%{transform:translate(-9px,5px) rotate(-.35deg)}24%{transform:translate(8px,-5px) rotate(.3deg)}40%{transform:translate(-6px,3px)}58%{transform:translate(5px,-2px)}76%{transform:translate(-3px,1px)}90%{transform:translate(1px,0)}}
 .weak-after-fx{position:fixed;inset:0;z-index:245;pointer-events:none;overflow:hidden}
 .weak-after-fx .fx-flash{position:absolute;inset:0;background:radial-gradient(circle at var(--fx-x,50%) var(--fx-y,38%),rgba(255,255,255,.96) 0%,rgba(255,236,170,.72) 16%,rgba(251,191,36,.38) 34%,rgba(249,115,22,.16) 52%,rgba(249,115,22,0) 72%);mix-blend-mode:screen;filter:blur(2px);opacity:0;animation:weakBoomFlash 1.15s cubic-bezier(.16,.84,.3,1) forwards}
@@ -6988,6 +6988,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* v1.6: 弱点ヒット・防御の演出 */
   function weakHitFx(def, total, fam){
+    if(window.__mqWeakBoomAt && Date.now() - window.__mqWeakBoomAt < 2000){
+      const fd0 = document.getElementById("floatDmg");
+      if(fd0){ fd0.textContent = "💥 -" + total; fd0.classList.remove("show"); void fd0.offsetWidth; fd0.classList.add("show"); }
+      return;
+    }
     hitFx("💥 弱点ヒット！ -" + total);
     const fd = document.getElementById("floatDmg");
     if(fd){ fd.textContent = "💥 -" + total; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
@@ -7426,9 +7431,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const isWeakW = !!(def.weak && curFoeW && def.weak === foeFamily(curFoeW));
         if(isWeakW){
           /* 弱点アイテムは専用動画のあと星・名前カードは出さず、絵文字が敵へ飛ぶ演出を長めに見せる */
+          const weakState = sState, weakQi = sState.i;
           showWeakItemVideo(function(){
             weakAfterBoomFx();
-            flyItem(def.e, from, function(){ applyItemFx(def, q); if(!def.force) showItemInsight(def, q); }, 1600);
+            applyItemFx(def, q);
+            if(typeof saveQuizSnapshot === "function") saveQuizSnapshot();
+            /* 具体例は揺れが収まってから出す（スクロールと重ねない）。問題が変わっていたら出さない */
+            setTimeout(function(){ if(sState === weakState && sState.i === weakQi) showItemInsight(def, q); }, 950);
           });
         }else{
           let kiraDone = false;
@@ -12503,6 +12512,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return "good";
   }
   function v17ItemBurst(def){
+    if(window.__mqWeakBoomAt && Date.now() - window.__mqWeakBoomAt < 2000) return;
     const o = document.createElement("div");
     o.className = "v17burst";
     o.innerHTML = '<span class="b-e">' + (def.e || "🎒") + '</span><span class="b-t">' + escHTML(def.n || "") + '</span>';
@@ -12544,7 +12554,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(isWeak && v17IsBoss(foe) && sState && !sState.bossWeak){
       sState.bossWeak = 1;
       if(sState.st !== undefined) save();
-      setTimeout(v17WeakenBossFx, 420);
+      setTimeout(v17WeakenBossFx, (window.__mqWeakBoomAt && Date.now() - window.__mqWeakBoomAt < 2000) ? 1150 : 420);
     }
     if(v17IsWasteItem(def) && !def.force && sState && sState.dmg < sState.maxHp){
       sState.stun = (sState.stun || 0) + 1;
@@ -12661,6 +12671,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setTimeout(function(){ if(o.parentNode) o.remove(); }, 1650);
   }
   function weakAfterBoomFx(){
+    window.__mqWeakBoomAt = Date.now();
     sfxBossBoom();
     document.body.classList.remove("weakBoomShake"); void document.body.offsetWidth;
     document.body.classList.add("weakBoomShake");
