@@ -4462,8 +4462,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題は苦手復習に入れたよ") + '</p>' +
       ((tState.overcame) ? '<p class="res-sub" style="font-weight:900">🎉 苦手克服 ' + tState.overcame + '問</p>' : '') +
       (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? S.today.score + ' / ' + n : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
-      (firstTrial ? '<p class="res-sub" id="firstTrialNote" style="font-weight:900">🎁 初回ごほうびでチケット' + G.tickets + '枚！まずは1回回してみよう</p>' : '') +
-      ((gachaOn || firstTrial) ? '<button class="btn gacha-cta" id="gachaFromResult">' + (firstTrial ? '🎁 ごほうびガチャを1回回す' : '🎰 そのままガチャを回す') + '（チケット ' + G.tickets + '枚）</button>' : '') +
+      ((firstTrial && G.tickets >= 1) ? '<p class="res-sub" id="firstTrialNote" style="font-weight:900">🎁 初回ごほうびでチケット' + G.tickets + '枚！まずは1回回してみよう</p>' : '') +
+      (((gachaOn || firstTrial) && G.tickets >= 1) ? '<button class="btn gacha-cta" id="gachaFromResult">' + (firstTrial ? '🎁 ごほうびガチャを1回回す' : '🎰 そのままガチャを回す') + '（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
       '<button class="btn ghost" id="again">もう一度見る</button>' +
       ((tState.wrong && tState.wrong.length) ? '<details class="mock-wrong" style="text-align:left"><summary style="font-weight:900;cursor:pointer">間違えた問題（' + tState.wrong.length + '問）を見る</summary>' + tState.wrong.map(function(id){ const q=byId[id]; return q ? '<div class="mw"><div class="qq">' + escHTML(plainNoRuby(q.q).replace(/\n/g," ").slice(0,90)) + '</div><button type="button" class="today-wrong-review" data-qid="' + escHTML(q.id) + '" data-picked="' + escHTML(tState.wrongPicked && tState.wrongPicked[q.id] != null ? tState.wrongPicked[q.id] : "") + '">📖 解説を見る</button></div>' : ''; }).join("") + '</details>' : '') + '</div>';
@@ -7888,7 +7888,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="rt-row" style="font-size:11.5px;color:var(--muted)"><span class="rt-e">🗂️</span><span>過去の記録：' + (wasClearedBefore ? "この段階は過去にクリア済みです（今回の結果とは別です）" : (achievedThisRun ? "今回が初クリアです" : "まだクリア記録はありません")) + '</span></div>' +
       '</div>' +
       nextBtn +
-      (gachaOn && killed ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
+      (gachaOn && killed && G.tickets >= 1 ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="again-stage">' + (!battleOn ? "もう一度挑戦する" : (killed ? "もう一度たたかう" : "リベンジする")) + '</button>' +
       '<button class="btn ghost" id="to-list">← 段階一覧へ戻る</button>' +
       stageReviewHTML() +
@@ -9589,6 +9589,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const note = document.getElementById("gachaOffNote"); if(note) note.hidden = true;
     const gfr = document.getElementById("gachaFromResult");
     if(gfr && modeIntroState && !modeIntroState.done && modeIntroState.gachaUsed){ gfr.remove(); const ftn = document.getElementById("firstTrialNote"); if(ftn) ftn.remove(); }
+    else if(gfr && t < 1) gfr.remove();
     else if(gfr) gfr.textContent = ((modeIntroState && !modeIntroState.done) ? "🎁 ごほうびガチャを1回回す" : "🎰 そのままガチャを回す") + "（チケット " + t + "枚）";
     const sp = document.getElementById("gSpecial");
     if(sp){ sp.hidden = !(gachaOn && comebackState.special); sp.disabled = gPulling || gTenBusy; }
