@@ -1856,6 +1856,12 @@ rt{white-space:nowrap}
 #settingsModal .set-h{margin:14px 2px 7px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
 #settingsModal .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #settingsModal .set-grid button{width:100%;min-height:44px;white-space:normal;line-height:1.35}
+#settingsModal .vol-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+#settingsModal .vol-row[hidden]{display:none}
+#settingsModal .vol-label{font-size:12px;font-weight:900;color:var(--muted);white-space:nowrap}
+#settingsModal .vol-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1}
+#settingsModal .vol-opts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;font-weight:900}
+#settingsModal .vol-opts button.on{border-color:var(--gold);color:var(--gold);background:var(--goldbg)}
 #settingsModal .set-adv{margin:10px 0 0;border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
 #settingsModal .set-adv>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:46px;padding:6px 12px;font-size:13px;font-weight:900;color:var(--ink)}
 #settingsModal .set-adv>summary::-webkit-details-marker{display:none}
@@ -2940,6 +2946,14 @@ body.quizplay #menuNav .quiz-home{display:block}
           <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダークモード：ON</button>
           <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな：ON</button>
           <button class="fs-toggle" id="fsToggle" type="button">🔠 文字サイズ：標準</button>
+    </div>
+    <div class="vol-row" id="volRow">
+      <span class="vol-label">🔊 音量</span>
+      <div class="vol-opts" role="group" aria-label="音量">
+        <button type="button" data-vol="s" aria-pressed="false">小</button>
+        <button type="button" data-vol="m" aria-pressed="true">中</button>
+        <button type="button" data-vol="l" aria-pressed="false">大</button>
+      </div>
     </div>
     <details class="set-adv">
       <summary>くわしい設定<span class="set-adv-hint"><span class="sa-open">タップで開く ▾</span><span class="sa-close">タップで閉じる ▲</span></span></summary>
@@ -10682,6 +10696,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(g){ g.textContent = soundOn ? "🔊 音：ON" : "🔇 音：OFF"; g.className = soundOn ? "on" : "off"; }
     const v = document.getElementById("gVol");
     if(v){ v.textContent = "🔊 音量：" + SOUND_VOL_LABEL[soundVol]; v.className = soundOn ? "on" : "off"; }
+    const vr = document.getElementById("volRow");
+    if(vr){ vr.hidden = !soundOn; vr.querySelectorAll("[data-vol]").forEach(function(btn){ const on = btn.getAttribute("data-vol") === soundVol; btn.className = on ? "on" : ""; btn.setAttribute("aria-pressed", on ? "true" : "false"); }); }
   }
 
 
@@ -11515,6 +11531,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     renderSoundUI();
     if(soundOn) sfxHit();
   };
+  document.querySelectorAll("#volRow [data-vol]").forEach(function(btn){
+    btn.onclick = function(){
+      soundVol = btn.getAttribute("data-vol");
+      try { localStorage.setItem("mq_sound_vol", soundVol); }catch(e){}
+      renderSoundUI();
+      if(soundOn) sfxTapSelect();
+    };
+  });
   renderSoundUI();
   document.getElementById("gachaOpen").onclick = function(){ openGacha(); };
   document.getElementById("reviewOpen").onclick = startReview;
