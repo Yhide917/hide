@@ -7357,7 +7357,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const v = document.createElement("video");
     v.className = "weak-video-main";
     v.playsInline = true; v.setAttribute("playsinline","");
-    try{ v.muted = (typeof soundOn !== "undefined" && !soundOn); v.volume = (typeof videoVol === "function" ? videoVol(volScale || 0.75) : 0.5); }catch(e){}
+    try{ v.muted = (typeof soundOn !== "undefined" && !soundOn); v.volume = (typeof videoVol === "function" ? videoVol(volScale || 0.34) : 0.5); }catch(e){}
     const skip = document.createElement("div");
     skip.className = "weak-video-skip"; skip.textContent = "タップで演出をスキップ";
     const loading = document.createElement("div");
@@ -9883,7 +9883,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       kiraVideo.playsInline = true;
       kiraVideo.setAttribute("playsinline","");
       kiraVideo.preload = "auto";
-      kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol((useTen4Video || useTenVideo) ? 0.5 : (useStar4Video ? 0.8 : 1.3));
+      kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol(useTen4Video ? 0.12 : (useTenVideo ? 0.13 : (useStar4Video ? 0.23 : 0.72)));
       kiraVideo.src = gachaVideoSrc(videoData);
       /* 等速で最後まで流す。倍速にはしない */
       kiraVideo.playbackRate = 1;
@@ -9895,7 +9895,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(!videoFellBack && videoData !== window.GACHA_VIDEO_DATA && window.GACHA_VIDEO_DATA){
           videoFellBack = true;
           kiraVideo.src = gachaVideoSrc(window.GACHA_VIDEO_DATA);
-          kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol(1.3);
+          kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol(0.72);
           const fvp = kiraVideo.play();
           if(fvp && fvp.catch) fvp.catch(function(){
             kiraVideo.muted = true;
@@ -10372,8 +10372,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   try { const sv = localStorage.getItem("mq_sound_vol"); if(sv === "s" || sv === "m" || sv === "l") soundVol = sv; } catch(e){}
   const SOUND_VOL_LABEL = {s:"小", m:"中", l:"大"};
   function volMul(){ return soundVol === "l" ? 1.35 : (soundVol === "s" ? 0.4 : 1); }
-  /* 動画ごとに元の音量が大きく違うため、素材ごとの倍率でそろえる（scale省略時は1） */
-  function videoVol(scale){ const base = soundVol === "l" ? 0.85 : (soundVol === "s" ? 0.25 : 0.55); return Math.min(1, base * (scale || 1)); }
+  /* 動画ごとに元の音量が大きく違うため、実測した平均音量をもとに素材ごとの倍率で
+     全動画の聞こえ方をそろえる。scaleは中音量時の倍率で、小は半分、大は約1.38倍。
+     最も静かな素材（上司・通常ガチャ）でも大で1を超えない範囲に収める。 */
+  function videoVol(scale){ const base = soundVol === "l" ? 1.38 : (soundVol === "s" ? 0.5 : 1); return Math.min(1, base * (scale || 0.72)); }
   let AC = null;
   function ac(){
     if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } }
@@ -12777,13 +12779,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       /* キラァーーン：上昇する倍音と長く残るきらめき */
       [1046.5,1318.5,1568,2093,2637,3136].forEach(function(f,i){
-        tone(f, 1.7 - i*0.11, "sine", 0.06 - i*0.005, i*0.085);
-        tone(f*2, 1.3 - i*0.08, "sine", 0.025 - i*0.002, i*0.085 + 0.012);
-        tone(f*3, 0.9 - i*0.05, "sine", 0.01, i*0.085 + 0.024);
+        tone(f, 1.7 - i*0.11, "sine", 0.038 - i*0.003, i*0.085);
+        tone(f*2, 1.3 - i*0.08, "sine", 0.016 - i*0.0015, i*0.085 + 0.012);
+        tone(f*3, 0.9 - i*0.05, "sine", 0.007, i*0.085 + 0.024);
       });
-      [5232,6272].forEach(function(f,i){ tone(f, 1.0, "sine", 0.01, 0.42 + i*0.16); });
-      tone(523.25, 1.9, "triangle", 0.025, 0);
-      tone(784, 1.9, "triangle", 0.02, 0.08);
+      [5232,6272].forEach(function(f,i){ tone(f, 1.0, "sine", 0.006, 0.42 + i*0.16); });
+      tone(523.25, 1.9, "triangle", 0.016, 0);
+      tone(784, 1.9, "triangle", 0.013, 0.08);
     }catch(e){}
   }
   function bossHanchoBoomFx(){
@@ -13176,7 +13178,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             if(kiraDoneB){ hideWait(); return; }
             if(videoData()){
               hideWait();
-              showWeakItemVideo(kiraGoB, videoData(), isHancho ? bossHanchoVideoUrlHolder : bossJoshiVideoUrlHolder, isHancho ? 0.45 : 1.3);
+              showWeakItemVideo(kiraGoB, videoData(), isHancho ? bossHanchoVideoUrlHolder : bossJoshiVideoUrlHolder, isHancho ? 0.18 : 0.72);
               return;
             }
             if(tries <= 0){
