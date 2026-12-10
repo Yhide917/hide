@@ -2634,6 +2634,32 @@ body.simple-mode:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 
 body.simple-mode.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 190px)}
 body.simple-mode:has(.quiz-bottombar) .nextbar{bottom:var(--dock-h)}
 body.simple-mode.abs-typing .nextbar{bottom:0}
+/* 絶対覚える入力: 必要な情報がスワイプなしで見えるよう詰める */
+.abs-box{padding:10px 10px 12px!important;margin:8px 0!important}
+.abs-verdict{padding:7px 10px;margin:0 0 6px;font-size:19px}
+.abs-box h4{margin:0 0 2px;font-size:13px}
+.abs-foe-say{margin:4px 0;padding:5px 8px;font-size:12px}
+.abs-label{margin:5px 0 3px}
+.abs-question{font-size:15px;line-height:1.5;padding:8px 10px;margin:0 0 6px}
+body:not(.nofuri) .abs-question{line-height:1.75;padding-top:10px}
+.abs-show-answer{min-height:38px;padding:7px 10px;margin:0 0 6px;font-size:15px}
+.abs-guide{font-size:11.5px;line-height:1.4;margin:0 0 6px}
+.abs-full-answer{font-size:15px;line-height:1.45;padding:7px 9px;margin:0 0 6px}
+body:not(.nofuri) .abs-full-answer{line-height:1.7;padding-top:9px}
+.abs-answer,.abs-box.ng .abs-answer{font-size:16px;line-height:1.5;padding:8px 10px}
+body:not(.nofuri) .abs-answer,body:not(.nofuri) .abs-box.ng .abs-answer{line-height:1.75;padding-top:10px}
+.abs-box.ng .abs-answer-label{font-size:14px}
+.abs-tap-selected{min-height:42px;padding:6px;margin-top:4px}
+.abs-tap-chip,.abs-tap-word{min-height:38px;padding:6px 10px;font-size:15px}
+.abs-tap-words{gap:6px;margin-top:7px}
+.abs-tap-tools{gap:6px;margin-top:7px}
+.abs-tap-tools button{min-height:38px}
+.abs-cloze-inputs{gap:6px;margin-top:6px}
+.abs-cloze-input{min-height:44px;padding:8px 10px;font-size:16px}
+textarea.abs-cloze-input{min-height:72px}
+.abs-mic{flex-basis:44px;width:44px;min-height:44px}
+.abs-progress{margin-top:5px}
+.abs-status{margin-top:5px;font-size:12px}
 </style>
 </head>
 <body>
