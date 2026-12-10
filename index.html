@@ -2626,7 +2626,7 @@ select{max-width:100%;text-overflow:ellipsis}
     <button id="reviewOpen" type="button" class="wide menu-main"><span>🔁 苦手復習（間違えた問題）</span><b id="wrongCount">0問</b></button>
     <button id="termOpen" type="button" class="wide menu-main"><span>📚 用語辞典</span><b id="termCount">0語</b></button>
     <div class="menu-group">おまけ</div>
-    <button id="tab-exam" type="button" class="wide menu-sub" aria-selected="false"><span>📜 クレーン試験（おまけ）</span><b>任意</b></button>
+    <button id="tab-exam" type="button" class="wide menu-sub" aria-selected="false"><span>📜 クレーン試験</span><b>任意</b></button>
     <div class="menu-game" id="gameGroup">
     <div class="menu-group">ガチャ・コレクション</div>
     <button id="chimpNameMenuOpen" type="button" class="menu-sub" hidden><span>🐒 名前わすれた！</span><b>成形・クレーン名</b></button>
@@ -2984,7 +2984,7 @@ select{max-width:100%;text-overflow:ellipsis}
       </ul>
     </div>
     <div class="info-sec">
-      <h4>📜 5. クレーン試験（おまけ）</h4>
+      <h4>📜 5. クレーン試験</h4>
       <ul>
         <li>4科目・全136問から1回5問。科目別の正答率と、学科試験の合格ライン（全体60%・各科目40%）の目安が見られる</li>
         <li><b>📝 本番模擬40問</b>：4科目×10問・目安40分のタイマー付き。40問を解き終えてからまとめて採点し、科目別正答率・合否・間違えた問題の復習リストが出るよ（途中でやめることもできる）</li>
@@ -8543,7 +8543,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let preset = "shift1";
   const COURSES = [
     {k:"molding", label:"🏭 不良対策クイズ", sub:"5問"},
-    {k:"exam", label:"📜 クレーン試験（おまけ）", sub:"5問"},
+    {k:"exam", label:"📜 クレーン試験", sub:"5問"},
     {k:"both", label:"🔥 両方", sub:"不良対策＋クレーンおまけ"}
   ];
   let course = "molding";
@@ -8749,7 +8749,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const info = course === "exam"
       ? {title:"📜 クレーン試験（テスト）", body:"クレーンの知識・原動機・力学・法令から、毎日5問届くよ。"}
       : (course === "both"
-      ? {title:"🧠📜 クイズ（テスト）", body:"不良対策クイズとクレーン試験（おまけ）が、交代で毎日届くよ。"}
+      ? {title:"🧠📜 クイズ（テスト）", body:"不良対策クイズとクレーン試験が、交代で毎日届くよ。"}
       : {title:"🧠 成形知識クイズ（テスト）", body:"成形現場で不良を出さない・減らすための対策クイズが、こんなふうに1問ずつ届くよ。"});
     ensureSW().then(function(r){
       return r.showNotification(info.title, {
