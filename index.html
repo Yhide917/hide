@@ -2793,6 +2793,12 @@ body.quizplay:not(.abs-typing) #qcard>.choices{margin-top:auto!important}
 body.quizplay:has(.quiz-bottombar):not(.simple-mode):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - var(--quizbar-h,48px) - 16px)}
 body.quizplay.has-nextbar:not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - 72px)}
 body.quizplay.has-nextbar:has(.quiz-bottombar):not(.simple-mode):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - var(--quizbar-h,48px) - 72px)}
+/* 回答後は「次の問題へ」を最後の選択肢の直後（解説の前）に通常配置する。
+   固定配置のまま下へ寄せると解説に被るため、本文の流れに入れて重なりをなくす。 */
+.nextbar.inline-next{position:static;bottom:auto;padding:8px 0 2px;background:transparent!important}
+.nextbar.inline-next .btn{max-width:none}
+body.quizplay.has-nextbar:has(.nextbar.inline-next):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - 16px)}
+body.quizplay.has-nextbar:has(.nextbar.inline-next):has(.quiz-bottombar):not(.simple-mode):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - var(--quizbar-h,48px) - 16px)}
 </style>
 </head>
 <body class="nofuri">
@@ -6431,10 +6437,24 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const absBox = absOn ? document.getElementById("absBox") : null;
       if(absBox) scrollAbsWorkIntoView(absBox);
       else if(!(opts && opts.silent)) {
-        /* 回答後は毎回同じ位置（判定・解説の先頭）へ。条件で動いたり止まったりしない */
         requestAnimationFrame(function(){
-          const y = exp.getBoundingClientRect().top + window.scrollY;
-          window.scrollTo({top: Math.max(0, y - 8), left: 0, behavior: "auto"});
+          const bar = document.getElementById("nextBar");
+          if(bar && bar.classList.contains("inline-next")){
+            /* 最後の選択肢と直後の「次の問題へ」が見えている場合は動かさない。
+               見えていない場合だけ、下部メニュー／アイテム欄に被らない位置まで送る。 */
+            const dock = document.querySelector(".bottom-dock");
+            const qb = document.querySelector(".quiz-bottombar");
+            let limit = window.innerHeight - 8;
+            if(dock) limit = Math.min(limit, dock.getBoundingClientRect().top - 8);
+            if(qb && getComputedStyle(qb).display !== "none") limit = Math.min(limit, qb.getBoundingClientRect().top - 8);
+            const r = bar.getBoundingClientRect();
+            if(r.bottom > limit || r.top < 0){
+              window.scrollTo({top: Math.max(0, window.scrollY + r.bottom - limit), left: 0, behavior: "auto"});
+            }
+          }else{
+            const y = exp.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({top: Math.max(0, y - 8), left: 0, behavior: "auto"});
+          }
         });
       }
     } catch(e){}
@@ -6450,7 +6470,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function hideNextBar(){
     document.body.classList.remove("abs-typing","abs-ready");
     const bar = document.getElementById("nextBar");
-    if(bar) bar.hidden = true;
+    if(bar){
+      bar.hidden = true;
+      /* 選択肢直後へ移していた場合は、固定配置の元の場所（body直下）へ戻す */
+      bar.classList.remove("inline-next");
+      if(bar.parentNode !== document.body) document.body.appendChild(bar);
+    }
     document.body.classList.remove("has-nextbar");
     if(typeof toastPosition === "function") toastPosition();   /* v41: トーストの位置を戻す */
   }
@@ -6460,6 +6485,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     b.textContent = label;
     b.disabled = false;
     b.setAttribute("aria-disabled","false");
+    /* 最後の選択肢の真上に「次の問題へ」が来るよう、選択肢の直後へ置く。
+       絶対覚える入力中は入力カードとの位置関係を保つため固定配置のままにする。 */
+    const choices = document.querySelector("#view #qcard > .choices") || document.querySelector("#view .choices");
+    if(choices && !document.getElementById("absBox")){
+      choices.insertAdjacentElement("afterend", bar);
+      bar.classList.add("inline-next");
+    }else{
+      bar.classList.remove("inline-next");
+      if(bar.parentNode !== document.body) document.body.appendChild(bar);
+    }
     bar.hidden = false;
     document.body.classList.add("has-nextbar");
     if(typeof measureAbsCardBottom === "function"){ measureAbsCardBottom(); requestAnimationFrame(measureAbsCardBottom); }
