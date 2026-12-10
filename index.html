@@ -2826,6 +2826,13 @@ body.has-nextbar:has(.nextbar.inline-next) .wrap{padding-bottom:calc(var(--dock-
 body.has-nextbar:has(.nextbar.inline-next):has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,44px) + 16px)}
 /* 回答直後に解説の先頭がアイテム欄へ潜らないよう、「次の問題へ」と解説の間を詰める */
 .nextbar.inline-next + .exp{margin-top:8px;padding-top:10px}
+/* 優先修正: 不正解時の敵カード膨張・問題文と選択肢の空白・解説末尾の次へ */
+.battle,.battle .foeTap{align-items:flex-start}
+.battle .esay{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.6em;overflow:hidden}
+body.quizplay #qcard>.qtext{margin-bottom:8px!important}
+body.quizplay #qcard>.choices{margin-top:0!important}
+body.quizplay #qcard>.qfig,body.quizplay #qcard>.qtools,body.quizplay #qcard>.item-insight{margin-bottom:8px}
+.exp-next-btn{display:block;width:100%;min-height:48px;margin:12px 0 4px}
 </style>
 </head>
 <body class="nofuri">
@@ -5249,14 +5256,35 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* v42: 解説の先頭にある「⚠️ 安全：…」を安全手順として切り出し、
      条件・設定調整（🔧）と見出し・色・文章で分ける。 */
+  /* 解説冒頭の「【正式名称】〇〇（一般的な技術用語。別名△△）」定型を、
+     用語・別名は残したまま自然な見出し／文に直す（辞典項目自体は消さない） */
+  function cleanWhyDisplay(t){
+    const rubyWord = function(w){ return "(?:<ruby>" + w + "<rt>.*?</rt></ruby>|" + w + ")"; };
+    const labelRe = new RegExp("^【(?:" + rubyWord("正式") + rubyWord("名称") + "|正式名称)】");
+    const generalRe = new RegExp("(?:" + rubyWord("一般的") + "|" + rubyWord("一般") + rubyWord("的") + ")な(?:" + rubyWord("技術用語") + "|" + rubyWord("技術") + rubyWord("用語") + ")", "g");
+    const aliasRe = new RegExp("(" + rubyWord("別名") + ")(?!：|:)", "g");
+    return String(t == null ? "" : t).split("\n").map(function(line, idx, arr){
+      const linePlain = line.replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "").trim();
+      const isGeneralStandalone = idx + 1 < arr.length && linePlain.length <= 70 && /（一般的な技術用語/.test(linePlain);
+      if(!labelRe.test(line) && !isGeneralStandalone) return line;
+      let out = line.replace(labelRe, "");
+      out = out.replace(new RegExp("（" + generalRe.source + "）", "g"), "");
+      out = out.replace(new RegExp("（" + generalRe.source + "。", "g"), "（");
+      out = out.replace(aliasRe, "$1：");
+      const plain = out.replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "").trim();
+      /* 用語だけの行は見出しとして太字にし、説明文と区別する */
+      if(idx + 1 < arr.length && plain.length <= 70 && !/。$/.test(plain)) out = "<b>" + out + "</b>";
+      return out;
+    }).join("\n");
+  }
   function splitSafetyText(t){
     const s = String(t == null ? "" : t);
     const m = s.match(/^⚠️\s*安全[：:]\s*/);
-    if(!m) return {safe: "", rest: s};
+    if(!m) return {safe: "", rest: cleanWhyDisplay(s)};
     const body = s.slice(m[0].length);
     const i = body.indexOf("\n");
     if(i < 0) return {safe: body.trim(), rest: ""};
-    return {safe: body.slice(0, i).trim(), rest: body.slice(i + 1).replace(/^\n+/, "")};
+    return {safe: body.slice(0, i).trim(), rest: cleanWhyDisplay(body.slice(i + 1).replace(/^\n+/, ""))};
   }
   function hasAdjustNumbers(q){
     const t = [q.why, q.merit, q.demerit, q.field, q.ng].join(" ");
@@ -6432,6 +6460,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="exp-end-pad" style="height:6px"></div>';
     if(noXpText) exp.innerHTML = exp.innerHTML.replace(/\s*\+\d+XP/g, "");
     exp.hidden = false;
+    /* 「次の問題へ」は最後の選択肢直後（解説の上）のままにし、解説を読み終えた位置にも同じボタンを置く */
+    if(!document.getElementById("absBox")){
+      const endNext = document.createElement("button");
+      endNext.type = "button";
+      endNext.className = "btn exp-next-btn";
+      endNext.textContent = nextLabel();
+      endNext.onclick = function(){ goNextQuestion(); };
+      exp.appendChild(endNext);
+    }
     bindAbsBox();
     exp.querySelectorAll(".cb-dunno").forEach(function(btn){
       btn.onclick = function(){
@@ -7819,7 +7856,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       renderStage();
       toast("🩹 再挑戦！今度は自分で選んでみよう");
     };
-    exp.appendChild(b);
+    const endNext = exp.querySelector(".exp-next-btn");
+    if(endNext) exp.insertBefore(b, endNext); else exp.appendChild(b);
   }
   /* アイテム使用時：問題を消さず、その問題のヒント・具体例・用語説明・計算式・現場のコツ・安全注意・似た問題のどれかを表示する */
   function itemInsightKind(def){
@@ -8562,10 +8600,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(sState.defeated){
       /* v24: 敗北画面（クリア・チケット・ドロップなし） */
       view.innerHTML =
-        '<div class="card"><div class="score"><div class="big">💀</div>' +
-        '<p class="res-title">敗北…！敵の攻撃にやられた！</p></div>' +
-        '<p style="text-align:center;font-weight:900;color:var(--ng)">' + foe.e + ' ' + foe.n + '　あなた HP 0/' + PLAYER_MAX_HP + '</p>' +
-        '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（' + ansN + '問中' + sState.score + '問正解・あと' + rest + 'ダメージで撃破だった）</p>' +
+        '<div class="card"><div class="score"><div class="big">💀 敗北</div>' +
+        '<p class="res-title">' + ansN + '問中' + sState.score + '問正解</p></div>' +
+        '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">' + foe.e + ' ' + foe.n + '　あなた HP 0/' + PLAYER_MAX_HP + '（あと' + rest + 'ダメージで撃破だった）</p>' +
+        '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '</p>' +
         '<button class="btn" id="again-stage">' + (battleOn ? "🔄 リベンジする" : "もう一度挑戦する") + '</button>' +
         '<button class="btn ghost big-back" id="to-list">← ステージ一覧へ戻る</button>' + stageReviewHTML() + '</div>';
       document.getElementById("again-stage").onclick = function(){ startStage(sb.id); };
@@ -8614,8 +8652,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ? '<button class="btn next-cta" id="next-stage">➡️ 次のステージ（STAGE ' + nextSb.id + '　' + nextSb.name + '）へ</button>'
       : '<p class="allclear">🎉 全制覇！全36段階クリア！おつかれさま！</p>'));
     view.innerHTML =
-      '<div class="card"><div class="score"><div class="big">' + (battleOn ? (killed ? "💥" : rest + " HP") : ansN + "問中" + sState.score + "問正解") + '</div>' +
-      '<p class="res-title">' + (battleOn ? (sState.forced ? "💥 LOT OUTで強制突破！" : foe.e + ' ' + foe.n) : (achievedThisRun ? "🎉 クリア！" : "もう少し！")) + '</p>' +
+      '<div class="card"><div class="score"><div class="big">' + (battleOn ? (sState.forced ? "💥 強制突破！" : killed ? "💥 撃破！" : achievedThisRun ? "✅ クリア！" : "もう少し！") : (achievedThisRun ? "🎉 クリア！" : "もう少し！")) + '</div>' +
+      '<p class="res-title">' + ansN + '問中' + sState.score + '問正解</p>' +
+      (battleOn ? '<p class="res-sub">' + foe.e + ' ' + foe.n + (killed ? '　敵HP 0/' + sState.maxHp : '　敵HP ' + rest + '/' + sState.maxHp + ' 残り') + '</p>' : '') +
       (chimpOn && battleOn ? '<p class="chimp-note" style="display:block">称号：' + (killed ? "成形マスター。敵を倒した。" : "見習い。もう一回で進む。") + '</p>' : '') +
       (battleOn && chimpOn && foe.n ? '<p class="chimp-note" style="display:block">🍌 敵の正体：' + (foeChimpLine(foe.n) || (foe.n + "（" + (foe.d || "現場の困りごと") + "）")) + '</p>' : '') + '</div>' +
       (battleOn ? '<p style="text-align:center;font-weight:900;color:' + (killed || achievedThisRun ? "var(--ok)" : "var(--brand)") + '">' + (killed ? (foe.rare ? "✨ レア乱入ボス撃破！チケット +1！" : "💥 撃破！討伐完了！") : (achievedThisRun ? "✅ クリア！敵は残ったけど次へ進めるよ" : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう")) + '</p>' : '') +
@@ -12081,7 +12120,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="qp-q">' + questionHTML(q) + '</div>' +
       (q.diagram ? '<figure class="qfig">' + q.diagram + ((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1] ? '<figcaption>' + escHTML((String(q.diagram).match(/aria-label="([^"]+)"/) || [])[1]) + '</figcaption>' : '') + '</figure>' : '') +
       '<div class="qp-chs">' + ch + '</div>' +
-      sec("", "🔧 仕組み", q.why) +
+      sec("", "🔧 仕組み", cleanWhyDisplay(q.why)) +
 
       sec("field", "🏭 現場での活かし方", q.field) +
       sec("bad", "⚠️ NG例", q.ng);
@@ -13578,9 +13617,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!battleOn || !text) return;
     const el = document.getElementById("enemySay");
     if(!el) return;
-    el.innerHTML = escHTML(String(text)) + (hint ? '<span class="whisper">（' + escHTML(hint) + '）</span>' : "");
+    /* 不正解時だけ汎用ヒントを足して強制折り返しすると敵カードが膨らむため、セリフだけ出す（解説は下にある） */
+    el.textContent = String(text);
     el.classList.remove("wrap");
-    if(hint || String(text).length > 16) el.classList.add("wrap");
+    if(el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) el.classList.add("wrap");
     el.classList.remove("show");
     void el.offsetWidth;
     el.classList.add("show");
