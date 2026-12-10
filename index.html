@@ -2687,6 +2687,41 @@ body.simple-mode.quizplay.has-nextbar:not(.abs-typing) #view>#qcard{flex:0 0 aut
 /* 絶対覚える入力中（クレーン試験含む）は背後の選択肢・解説が透けて重ならないよう不透明な背景を敷く。
    入力カード(66)・次の問題へ(70)・下部ドック(95)より下に置く */
 body:has(#absBox):not(.abs-ready)::before{content:"";position:fixed;inset:0;z-index:65;background:var(--bg)}
+
+/* 改善5点: 下部固定縮小・スクロール統一・ふりがな・横はみ出し・モード反映 */
+html,body{overflow-x:clip;max-width:100%}
+:root{--dock-h:calc(92px + env(safe-area-inset-bottom))}
+.bottom-dock{overflow:hidden!important;padding:4px 10px calc(4px + env(safe-area-inset-bottom))}
+.bottom-dock .tabs{display:flex;width:100%;gap:6px}
+.bottom-dock .tabs>*{flex:1 1 0;min-width:0}
+.bottom-dock .tab,.bottom-dock #gachaOpen{min-height:38px;font-size:12px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottom-dock .top-menu-row{gap:6px;margin-top:4px}
+.bottom-dock .top-menu-row>*,body.quizplay .bottom-dock .top-toggle{min-height:42px;font-size:13px;padding:4px 2px;overflow:hidden;text-overflow:ellipsis}
+.nextbar{padding-top:6px;padding-bottom:6px}
+.nextbar .btn,body.simple-mode .nextbar .btn{min-height:52px;padding:10px 16px}
+.quiz-bottombar{padding-top:6px;padding-bottom:6px}
+.quiz-bottombar .itemOpen,.quiz-bottombar .quiz-interrupt{min-height:44px}
+body:has(.quiz-bottombar) .nextbar{bottom:calc(var(--dock-h) + 56px)}
+body.has-nextbar .wrap,body.simple-mode.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 76px)}
+body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 132px)}
+body.simple-mode:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 28px)}
+body.simple-mode.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 76px)}
+body.abs-ready.has-nextbar:has(#absBox) .wrap,body.simple-mode.abs-ready.has-nextbar:has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + 76px)}
+body.abs-ready.has-nextbar:has(.quiz-bottombar):has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + 132px)}
+/* ふりがな: 薄く小さくしない・行間を確保して視線が散らないように */
+body:not(.nofuri) ruby rt{font-size:.5em;letter-spacing:-.02em;color:inherit;opacity:.92;font-weight:700}
+body:not(.nofuri) .qtext,body:not(.nofuri) .q-body{line-height:1.95!important}
+body:not(.nofuri) .choice,body:not(.nofuri) .choices button{line-height:1.85!important}
+body:not(.nofuri) .exp .sec p,body:not(.nofuri) .card p{line-height:1.9}
+/* 文字サイズ大でも横にはみ出さない（下部・シート・選択欄は文字を抑える） */
+body.fs-l .bottom-dock .tab,body.fs-l .bottom-dock #gachaOpen{font-size:12.5px}
+body.fs-l .bottom-dock .top-menu-row>*{font-size:13px}
+body.fs-l .nextbar .btn{min-height:56px;font-size:20px}
+.mode-card,.settings-card,.item-card,.carddetail-card,.termdex-card{max-width:min(560px,calc(100vw - 16px));box-sizing:border-box;overflow-x:hidden}
+select,input,textarea{max-width:100%;box-sizing:border-box}
+.mode-row select{flex:1 1 auto;min-width:0;width:100%}
+.meta,.cat-chip,.qcat{overflow-wrap:anywhere}
+@media (max-width:380px){.bottom-dock .tab,.bottom-dock #gachaOpen{font-size:11px}.bottom-dock .top-menu-row>*{font-size:12px}}
 </style>
 </head>
 <body class="nofuri">
@@ -2833,7 +2868,7 @@ body:has(#absBox):not(.abs-ready)::before{content:"";position:fixed;inset:0;z-in
 
     <div class="mode-foot">
       <button class="mode-start" type="button" id="modeSelSave">この設定を保存する</button>
-      <p class="mode-note">モードはいつでも 🎛️ から変えられます</p>
+      <p class="mode-note">モードはいつでも 🎛️ から変えられます<br>クイズ中は、OFFはすぐ反映／ONは次の問題から反映します（チンパンジー解説はすぐ反映）</p>
     </div>
   </div>
 </div>
@@ -4005,14 +4040,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const tabs = document.querySelector(".tabs");
         const v = document.getElementById("view");
         if(!v){ window.scrollTo(0, 0); return; }
-        let y = 0, el = v;
-        while(el){ y += el.offsetTop; el = el.offsetParent; }
-        const th = 0; /* タブは下固定なので上は空いている */
-        window.scrollTo({ top: Math.max(0, y - th), left: 0, behavior: "auto" });
+        const y = v.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.max(0, y - 8), left: 0, behavior: "auto" });
       }catch(e){ try{ window.scrollTo(0, 0); }catch(e2){} }
     }
     go();
     requestAnimationFrame(go);
+    setTimeout(go, 80);
   }
   function restoreScrollY(y){
     function go(){
@@ -5773,6 +5807,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(box) box.hidden=true;
       revealAbsHiddenExplain();
       if(nb && bar && !bar.hidden){ nb.disabled=false; nb.setAttribute("aria-disabled","false"); }
+      const exp=document.getElementById("exp");
+      if(exp && !exp.hidden) requestAnimationFrame(function(){ window.scrollTo({top:Math.max(0,exp.getBoundingClientRect().top+window.scrollY-8),left:0,behavior:"auto"}); });
+    }else if(!box){
+      if(document.body.classList.contains("quizplay")) toast("✍️ 絶対覚えるモードは次の問題から反映します");
     }else if(box){
       box.hidden=false;
       if(box.dataset.absInput==="tap" && typeof box._absTapRender==="function") box._absTapRender();
@@ -6254,9 +6292,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try {
       const absBox = absOn ? document.getElementById("absBox") : null;
       if(absBox) scrollAbsWorkIntoView(absBox);
-      else {
-        const r = exp.getBoundingClientRect();
-        if(r.top > window.innerHeight - 120) exp.scrollIntoView({behavior:"smooth", block:"nearest"});
+      else if(!(opts && opts.silent)) {
+        /* 回答後は毎回同じ位置（判定・解説の先頭）へ。条件で動いたり止まったりしない */
+        requestAnimationFrame(function(){
+          const y = exp.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({top: Math.max(0, y - 8), left: 0, behavior: "auto"});
+        });
       }
     } catch(e){}
   }
@@ -12660,7 +12701,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     toast(battleOn ? "⚔️ バトル＆ガチャ ON（RPGモード）" : "📖 シンプル学習に切り替えたよ");
     if(typeof syncModeSelUI==="function") syncModeSelUI();
     const bar = document.querySelector(".battle"); if(bar) bar.hidden = !battleOn;
+    const qb = document.querySelector(".quiz-bottombar"); if(qb) qb.hidden = !battleOn;
     const ib = document.getElementById("itembar"); if(ib) ib.hidden = !battleOn;
+    if(battleOn && document.body.classList.contains("quizplay") && !bar) toast("⚔️ バトルは次の問題から反映します");
     const pb = document.getElementById("playerHpBar"); if(pb) pb.hidden = !battleOn;
     /* ステージ一覧の敵情報は表示切替が必要なので描き直す */
     if(tMode === "stage" && !document.body.classList.contains("stageplay")){
