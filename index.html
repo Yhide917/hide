@@ -10373,7 +10373,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const SOUND_VOL_LABEL = {s:"小", m:"中", l:"大"};
   function volMul(){ return soundVol === "l" ? 1.35 : (soundVol === "s" ? 0.4 : 1); }
   /* 動画ごとに元の音量が大きく違うため、素材ごとの倍率でそろえる（scale省略時は1） */
-  function videoVol(scale){ const base = soundVol === "l" ? 1 : (soundVol === "s" ? 0.3 : 0.65); return Math.min(1, base * (scale || 1)); }
+  function videoVol(scale){ const base = soundVol === "l" ? 0.85 : (soundVol === "s" ? 0.25 : 0.55); return Math.min(1, base * (scale || 1)); }
   let AC = null;
   function ac(){
     if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } }
@@ -10457,8 +10457,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!bgmMode){ bgmTimer = null; return; }
     const pat = bgmMode === "boss" ? BGM_BOSS : BGM_NORMAL;
     const i = bgmStep % pat.bass.length;
-    if(pat.bass[i]) tone(pat.bass[i], bgmMode === "boss" ? 0.20 : 0.42, "triangle", bgmMode === "boss" ? 0.012 : 0.008, 0);
-    if(pat.mel[i]) tone(pat.mel[i], bgmMode === "boss" ? 0.20 : 0.38, "triangle", bgmMode === "boss" ? 0.007 : 0.009, 0);
+    if(pat.bass[i]) tone(pat.bass[i], bgmMode === "boss" ? 0.20 : 0.42, "triangle", bgmMode === "boss" ? 0.040 : 0.028, 0);
+    if(pat.mel[i]) tone(pat.mel[i], bgmMode === "boss" ? 0.20 : 0.38, "triangle", bgmMode === "boss" ? 0.026 : 0.032, 0);
     bgmStep++;
     bgmTimer = setTimeout(bgmTick, pat.stepMs);
   }
@@ -12723,7 +12723,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const t0 = c.currentTime;
       /* 重い低音のうねり */
-      [[118,32,1.15,0.22],[74,27,1.35,0.18],[196,54,0.72,0.12]].forEach(function(x){
+      [[118,32,1.15,0.11],[74,27,1.35,0.09],[196,54,0.72,0.06]].forEach(function(x){
         const o = c.createOscillator(), g = c.createGain();
         o.type = "sine"; o.frequency.setValueAtTime(x[0], t0);
         o.frequency.exponentialRampToValueAtTime(x[1], t0 + x[2]);
@@ -12733,7 +12733,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + x[2] + 0.05);
       });
       /* 爆発の芯と残響ノイズ（低域中心で安っぽい破裂音にしない） */
-      [[1.25,260,0.32,0],[0.85,720,0.16,0.012],[1.6,150,0.18,0.07]].forEach(function(x){
+      [[1.25,260,0.16,0],[0.85,720,0.08,0.012],[1.6,150,0.09,0.07]].forEach(function(x){
         const len = Math.floor(c.sampleRate * x[0]);
         const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
         let last = 0;
@@ -12757,7 +12757,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 780; f.Q.value = 0.55;
         const g = c.createGain();
         g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(Math.min(0.95, 0.42 * volMul()), t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(Math.min(0.95, 0.20 * volMul()), t0 + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
         src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
         const o = c.createOscillator(), og = c.createGain();
@@ -12765,7 +12765,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         o.frequency.setValueAtTime(320, t0);
         o.frequency.exponentialRampToValueAtTime(64, t0 + 0.5);
         og.gain.setValueAtTime(0.0001, t0);
-        og.gain.exponentialRampToValueAtTime(Math.min(0.9, 0.28 * volMul()), t0 + 0.01);
+        og.gain.exponentialRampToValueAtTime(Math.min(0.9, 0.14 * volMul()), t0 + 0.01);
         og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
         o.connect(og); og.connect(c.destination); o.start(t0); o.stop(t0 + 0.6);
       })();
@@ -12887,7 +12887,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const a = new Audio(dokaanWavUrl());
       a.preload = "auto";
-      a.volume = soundVol === "l" ? 0.85 : (soundVol === "s" ? 0.34 : 0.62);
+      a.volume = soundVol === "l" ? 0.42 : (soundVol === "s" ? 0.17 : 0.30);
       const pr = a.play();
       if(pr && pr.catch) pr.catch(function(){ sfxBossBoom(); });
     }catch(e){ sfxBossBoom(); }
@@ -12945,7 +12945,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const a = new Audio(pikiinWavUrl());
       a.preload = "auto";
-      a.volume = soundVol === "l" ? 0.6 : (soundVol === "s" ? 0.24 : 0.42);
+      a.volume = soundVol === "l" ? 0.40 : (soundVol === "s" ? 0.16 : 0.28);
       const pr = a.play();
       if(pr && pr.catch) pr.catch(function(){ try{ [1568,2093,2637,3136].forEach(function(f,i){ tone(f, 0.7, "sine", 0.07, i*0.07); }); }catch(e){} });
     }catch(e){}
