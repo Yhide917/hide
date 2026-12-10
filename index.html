@@ -212,8 +212,8 @@ html.light .top h1{color:var(--brand-text)}
   height:auto;min-height:var(--toast-band,52px);padding:6px 10px;box-sizing:border-box;overflow:visible;
   background:transparent;border-bottom:none}
 .toast:empty{display:none}
-.toast .toast-msg{background:var(--toast-bg);color:var(--toast-ink);padding:11px 20px;border-radius:16px;font-weight:900;font-size:17px;line-height:1.4;
-  box-shadow:0 16px 32px -18px #000;width:auto;max-width:min(92vw,560px);text-align:center;white-space:normal;word-break:break-word;
+.toast .toast-msg{background:var(--toast-bg);color:var(--toast-ink);padding:16px 22px;border-radius:20px;font-weight:900;font-size:20px;line-height:1.45;
+  box-shadow:0 16px 32px -18px #000;width:100%;box-sizing:border-box;max-width:min(94vw,620px);text-align:center;white-space:normal;word-break:break-word;
   pointer-events:auto;cursor:pointer;
   opacity:0;transform:translateY(-10px);transition:opacity .24s,transform .24s}
 .toast .toast-msg.show{opacity:1;transform:translateY(0)}
@@ -960,7 +960,7 @@ body.fs-l .title-row .n{font-size:17.5px}
 body.fs-l .title-row .d{font-size:15px}
 body.fs-l .battle .mn{font-size:16px}
 body.fs-l .battle .esay{font-size:13px}
-body.fs-l .toast .toast-msg{font-size:22.5px}
+body.fs-l .toast .toast-msg{font-size:25px}
 body.fs-l .tiny{font-size:16px}
 body.fs-s .card p:not(.res-title){font-size:13px!important}
 body.fs-s .exp .sec p{font-size:13.5px!important}
@@ -2617,7 +2617,7 @@ body.has-nextbar .toast{bottom:calc(var(--dock-h) + 76px)!important}
 body.has-nextbar:has(.quiz-bottombar) .toast{bottom:calc(var(--dock-h) + 146px)!important}
 body.abs-typing .toast{bottom:calc(78px + env(safe-area-inset-bottom))!important}
 body.abs-typing.has-nextbar:has(.quiz-bottombar) .toast{bottom:calc(148px + env(safe-area-inset-bottom))!important}
-.toast .toast-msg.notice{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#3a2600;border:3px solid #fff;box-shadow:0 0 0 3px #b45309,0 18px 36px -16px #000;font-size:19px;padding:14px 18px;width:100%;box-sizing:border-box}
+.toast .toast-msg.notice{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#3a2600;border:3px solid #fff;box-shadow:0 0 0 3px #b45309,0 18px 36px -16px #000;font-size:22px;padding:18px 20px;width:100%;box-sizing:border-box}
 .mode-row{position:relative} .mode-sw{flex:0 0 auto;margin-left:8px}
 select{max-width:100%;text-overflow:ellipsis}
 .stage-name,.sub-name,.nm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word}
