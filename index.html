@@ -4022,7 +4022,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* v42: トーストはタブ帯（stickyタブ）の上に重ねる。
      タブの現在位置と高さを測って帯ごと覆うので、解説カード・結果画面の文字やボタンには一切かからない。
-     タップで即消し・表示は短め（1.7秒）。連続しても1枚ずつ。 */
+     タップで即消し・表示は5秒。連続しても1枚ずつ。 */
   let toastTimer = null;
   let toastOpen = false;
   function toastPosition(){
@@ -4058,7 +4058,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     el.onclick = function(){ toastClose(el, box); };
     box.appendChild(el);
     requestAnimationFrame(function(){ el.classList.add("show"); });
-    const ms = (item.opt && item.opt.ms) || (item.opt && item.opt.lvup ? 2400 : 1700);
+    const ms = 5000; /* 一時表示は全部5秒 */
     toastTimer = setTimeout(function(){ toastClose(el, box); }, ms);
   }
   function toast(text, opt){
