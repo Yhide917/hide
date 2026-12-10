@@ -6685,7 +6685,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const ordered = disperse(chosen.slice()).sort(function(a, b){ return (mqRank[a.difficulty] || 0) - (mqRank[b.difficulty] || 0); });
     if(ordered.length > 1 && lastQ && qNear(lastQ, ordered[0])){
       for(let k = 1; k < ordered.length; k++){
-        if(!qNear(lastQ, ordered[k])){ const t = ordered[0]; ordered[0] = ordered[k]; ordered[k] = t; break; }
+        if(!qNear(lastQ, ordered[k]) && (mqRank[ordered[k].difficulty] || 0) === (mqRank[ordered[0].difficulty] || 0)){ const t = ordered[0]; ordered[0] = ordered[k]; ordered[k] = t; break; }
       }
     }
     chosen.length = 0;
