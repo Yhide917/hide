@@ -2826,13 +2826,12 @@ body.has-nextbar:has(.nextbar.inline-next) .wrap{padding-bottom:calc(var(--dock-
 body.has-nextbar:has(.nextbar.inline-next):has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,44px) + 16px)}
 /* 回答直後に解説の先頭がアイテム欄へ潜らないよう、「次の問題へ」と解説の間を詰める */
 .nextbar.inline-next + .exp{margin-top:8px;padding-top:10px}
-/* 優先修正: 不正解時の敵カード膨張・問題文と選択肢の空白・解説末尾の次へ */
+/* 優先修正: 不正解時の敵カード膨張・問題文と選択肢の空白 */
 .battle,.battle .foeTap{align-items:flex-start}
 .battle .esay{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.6em;overflow:hidden}
 body.quizplay #qcard>.qtext{margin-bottom:8px!important}
 body.quizplay #qcard>.choices{margin-top:0!important}
 body.quizplay #qcard>.qfig,body.quizplay #qcard>.qtools,body.quizplay #qcard>.item-insight{margin-bottom:8px}
-.exp-next-btn{display:block;width:100%;min-height:48px;margin:12px 0 4px}
 /* ===== iPhone基準＋Z Fold7対応 =====
    基本はiPhoneの小さい画面。ノッチ／ホームバー（safe-area）とSafariの
    表示領域変化（dvh）で崩れないようにし、Fold閉（細長い）〜開（広い）でも
@@ -2900,7 +2899,6 @@ ruby{max-width:100%}
   .choices{gap:6px}
   .choice,.choices button{min-height:42px}
   .nextbar.inline-next{padding-top:6px}
-  .exp-next-btn{min-height:44px}
 }
 </style>
 </head>
@@ -6529,15 +6527,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="exp-end-pad" style="height:6px"></div>';
     if(noXpText) exp.innerHTML = exp.innerHTML.replace(/\s*\+\d+XP/g, "");
     exp.hidden = false;
-    /* 「次の問題へ」は最後の選択肢直後（解説の上）のままにし、解説を読み終えた位置にも同じボタンを置く */
-    if(!document.getElementById("absBox")){
-      const endNext = document.createElement("button");
-      endNext.type = "button";
-      endNext.className = "btn exp-next-btn";
-      endNext.textContent = nextLabel();
-      endNext.onclick = function(){ goNextQuestion(); };
-      exp.appendChild(endNext);
-    }
+    /* 「次の問題へ」は最後の選択肢直後の1か所だけ（解説末尾に重複させない） */
     bindAbsBox();
     exp.querySelectorAll(".cb-dunno").forEach(function(btn){
       btn.onclick = function(){
@@ -7925,8 +7915,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       renderStage();
       toast("🩹 再挑戦！今度は自分で選んでみよう");
     };
-    const endNext = exp.querySelector(".exp-next-btn");
-    if(endNext) exp.insertBefore(b, endNext); else exp.appendChild(b);
+    exp.appendChild(b);
   }
   /* アイテム使用時：問題を消さず、その問題のヒント・具体例・用語説明・計算式・現場のコツ・安全注意・似た問題のどれかを表示する */
   function itemInsightKind(def){
