@@ -4730,10 +4730,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function questionBlock(q, i, total, opts){
     hideNextBar();
-    if(q && q.fc && q.course !== "exam"){
+    if(q){
       if(Array.isArray(q._funnyKs)) q._funnyKs.forEach(function(k, idx){ if(q._seriousCs && q._seriousCs[idx] != null) q.c[k] = q._seriousCs[idx]; });
       if(q._funnyK != null && q._seriousC != null) q.c[q._funnyK] = q._seriousC;
-      q._funnyK = null; q._seriousC = null; q._funnyKs = []; q._seriousCs = [];
+      q._funnyK = null; q._seriousC = null; q._funnyKs = []; q._seriousCs = []; q._ticketK = null;
     }
     const order = orderFor(q);
     if(q && q.fc && q.course !== "exam"){
@@ -4757,6 +4757,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           const funnyText = funnyPool.splice(Math.floor(Math.random() * funnyPool.length), 1)[0];
           q._seriousCs.push(q.c[fk]); q._funnyKs.push(fk); q.c[fk] = funnyText;
         });
+      }
+    }
+    /* めったに出ないおふざけ: 成形問題の表示ごとに1%。正解は置き換えない */
+    if(q && q.course !== "exam" && Math.random() < 0.01){
+      const ticketPos = order.map(function(k, pos){ return pos; }).filter(function(pos){ return order[pos] !== q.a && q._funnyKs.indexOf(order[pos]) < 0; });
+      if(ticketPos.length){
+        const fk = order[ticketPos[Math.floor(Math.random() * ticketPos.length)]];
+        q._seriousCs.push(q.c[fk]); q._funnyKs.push(fk); q.c[fk] = "ガチャチケットくれ"; q._ticketK = fk;
       }
     }
     lastOrder = {id:q.id, order:order};
@@ -4851,6 +4859,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         card.dataset.picked = b.dataset.k;
         btns.forEach(function(x){ x.disabled = true; });
         if(isTrial66()) flyTrialText(q.c[+b.dataset.k], b, +b.dataset.k === q.a ? "hit" : "ng");
+        if(q._ticketK != null && +b.dataset.k === q._ticketK){
+          const ticketBefore = G.tickets || 0;
+          addTicket(10);
+          if(!gachaOn) toast("🎫 ガチャチケット +" + ((G.tickets || 0) - ticketBefore) + "枚！（合計 " + G.tickets + "枚）");
+        }
         onAnswer(+b.dataset.k === q.a, +b.dataset.k);
       };
     });
