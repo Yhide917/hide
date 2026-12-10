@@ -4497,8 +4497,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let dots = "";
     const answeredIds = tState.track ? todayAnsweredIds(tState.qs) : [];
     for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + ((tState.track ? answeredIds.indexOf(tState.qs[k].id) >= 0 : k < tState.i) ? "done" : "") + '"></i>'; }
-    view.innerHTML = '<div class="dots">' + dots + '</div>' + ((tState.absRetryIds && tState.absRetryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">✍️ 昨日の絶対覚える・再チャレンジ</p>' : ((tState.retryIds && tState.retryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">🔁 苦手の再チャレンジ</p>' : '')) + '<div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>' + '<button class="btn ghost big-back" id="todayInterrupt" type="button">← ホームへ戻る</button>';
-    bindQuizInterrupt("todayInterrupt", "ホーム", function(){ setQuizPlay(false); hideNextBar(); openStageList(); });
+    view.innerHTML = '<div class="dots">' + dots + '</div>' + ((tState.absRetryIds && tState.absRetryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">✍️ 昨日の絶対覚える・再チャレンジ</p>' : ((tState.retryIds && tState.retryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">🔁 苦手の再チャレンジ</p>' : '')) + '<div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>';
     bindChoices(q, function(correct, picked){ const wasRetry = !!(tState.retryIds && tState.retryIds.indexOf(q.id) >= 0); const wasAbsRetry = !!(tState.absRetryIds && tState.absRetryIds.indexOf(q.id) >= 0); if(wasAbsRetry && !correct) absReviewSchedule(q.id); if(wasAbsRetry && correct && !absOn) absReviewClear(q.id); tState.answered = true; tState.picked = picked; if(correct && wasRetry){ tState.overcame = (tState.overcame || 0) + 1; setTimeout(function(){ toast("🎉 苦手克服！"); }, 350); } if(correct) tState.score++; else { tState.wrong = tState.wrong || []; tState.wrongPicked = tState.wrongPicked || {}; tState.wrongPicked[q.id] = picked; if(tState.wrong.indexOf(q.id) < 0) tState.wrong.push(q.id); } record(q, correct, null, !!tState.reviewOnly, {noReward:!!tState.reviewOnly}); paintAnswer(q, correct); saveTodayProgress(); });
     scrollQuizTop();
   }
@@ -4797,8 +4796,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<span class="exprog-score" id="revScore">正解 ' + rState.score + ' / ' + rState.qs.length + '</span></div>' +
         '<div class="bar"><i style="width:' + Math.round(rState.i / rState.qs.length * 100) + '%"></i></div>' +
         '<div class="exprog-sub"><span>正解すると、このリストから外れるよ</span><span>' + (rState.i + 1) + ' / ' + rState.qs.length + '問</span></div></div>' +
-        questionBlock(q, rState.i, rState.qs.length) + '</div>' +
-      '<button class="btn ghost big-back" id="rev-quit" type="button">← ホームへ戻る</button>';
+        questionBlock(q, rState.i, rState.qs.length) + '</div>';
     rState.answered = false;
     bindChoices(q, function(correct, picked){
       rState.answered = true; rState.picked = picked;
@@ -4808,7 +4806,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(rs) rs.textContent = "正解 " + rState.score + " / " + rState.qs.length;
       paintAnswer(q, correct);
     });
-    bindQuizInterrupt("rev-quit", "ホーム", function(){ setQuizPlay(false); hideNextBar(); openStageList(); });
     scrollQuizTop();
   }
   function renderReviewResult(){
