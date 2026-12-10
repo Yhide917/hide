@@ -12825,11 +12825,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       var l = el.querySelector(".lbl"); if(l) l.textContent = on ? "ON" : "OFF";
     });
     var revealSel = document.getElementById("modeSelAbsReveal");
-    if(revealSel){ revealSel.disabled = !modeSelState.abs; revealSel.value = ABS_REVEAL_MODES.indexOf(modeSelState.absReveal)>=0 ? modeSelState.absReveal : "3"; }
+    if(revealSel){ revealSel.disabled = false; revealSel.value = ABS_REVEAL_MODES.indexOf(modeSelState.absReveal)>=0 ? modeSelState.absReveal : "3"; }
     var inputSel = document.getElementById("modeSelAbsInput");
-    if(inputSel){ inputSel.disabled = !modeSelState.abs; inputSel.value = ABS_INPUT_MODES.indexOf(modeSelState.absInput)>=0 ? modeSelState.absInput : "tap"; }
+    if(inputSel){ inputSel.disabled = false; inputSel.value = ABS_INPUT_MODES.indexOf(modeSelState.absInput)>=0 ? modeSelState.absInput : "tap"; }
     var skipSel = document.getElementById("modeSelAbsSkipCorrect");
-    if(skipSel){ skipSel.disabled = !modeSelState.abs; skipSel.value = modeSelState.absSkipCorrect ? "1" : "0"; }
+    if(skipSel){ skipSel.disabled = false; skipSel.value = modeSelState.absSkipCorrect ? "1" : "0"; }
     var absDesc = document.getElementById("modeSelAbsDesc");
     if(absDesc) absDesc.textContent = (modeSelState.absInput==="full" ? "全文入力で、読むだけより残る。" : modeSelState.absInput==="tap" ? "単語タップで並べて、読むだけより残る。" : "穴埋め入力で、読むだけより残る。") + (modeSelState.absReveal==="never" ? "「自動では表示しない」では、正解表示と解説は暗記が終わるまで出ません。正解文は「正解文を見る」を押したときだけ出ます（選択肢の文は見えます）。" : "");
     var c = document.getElementById("modeSelCount");
@@ -12915,6 +12915,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     modeSheet.hidden = true;
     if(withHint) modeShowHint();
   }
+  function modeSelDirty(){
+    return !!modeSelState.abs !== !!absOn || !!modeSelState.battle !== !!battleOn || !!modeSelState.chimp !== !!chimpOn ||
+      modeSelState.absReveal !== absRevealMode || modeSelState.absInput !== getAbsInputMode() || !!modeSelState.absSkipCorrect !== !!absSkipCorrect;
+  }
+  function requestCloseModeSel(){
+    if(!modeSelDirty()){ modeIntroState.done = 1; saveModeIntro(); closeModeSel(true); return; }
+    askConfirm({title:"モード設定", msg:"変更した設定を保存しますか？", ok:"保存する", cancel:"保存しない"}).then(function(save){
+      if(save){ applyModeSel(); toast("🎛️ モードを保存したよ（" + modeSelActive() + "つON）"); }
+      modeIntroState.done = 1; saveModeIntro();
+      closeModeSel(true);
+    });
+  }
   if(modeSheet){
     modeSheet.querySelectorAll("[data-ms]").forEach(function(el){
       el.onclick = function(){
@@ -12954,17 +12966,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         try { vibe(8); } catch(e){}
       };
     });
-    modeSheet.addEventListener("click", function(e){ if(e.target === modeSheet) closeModeSel(true); });
+    modeSheet.addEventListener("click", function(e){ if(e.target === modeSheet) requestCloseModeSel(); });
   }
   document.querySelectorAll(".js-mode-open").forEach(function(b){ b.onclick = function(){ openModeSel(); }; });
   var modeOpenTopBtn = document.getElementById("modeOpenTop");
   if(modeOpenTopBtn) modeOpenTopBtn.onclick = function(){ openModeSel(); };
   var modeSelCloseBtn = document.getElementById("modeSelClose");
-  if(modeSelCloseBtn) modeSelCloseBtn.onclick = function(){
-    /* ×：いまの設定（初回なら初期設定）のまま閉じる。次回からは出さない */
-    modeIntroState.done = 1; saveModeIntro();
-    closeModeSel(true);
-  };
+  if(modeSelCloseBtn) modeSelCloseBtn.onclick = function(){ requestCloseModeSel(); };
   var modeSelSaveBtn = document.getElementById("modeSelSave");
   if(modeSelSaveBtn) modeSelSaveBtn.onclick = function(){
     applyModeSel();
