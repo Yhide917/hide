@@ -3141,6 +3141,24 @@ html{scroll-padding-bottom:calc(var(--fixed-stack-h,calc(var(--dock-h) + var(--q
 .exp{scroll-margin-bottom:calc(var(--fixed-stack-h,calc(var(--dock-h) + var(--quizbar-h,0px) + var(--nextbar-h,0px))) + 40px)}
 .mode-card{scroll-padding-bottom:210px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .mode-card .mode-row,.mode-card .mode-exam,.mode-card .mode-rev{scroll-margin-bottom:210px}
+
+/* ===== メニューシート根本修正 =====
+   #gachaActions{display:block!important} が .collapsed{display:none} を
+   上書きして閉じても表示され続けていたため、閉じた状態を最優先にする。
+   あわせて hidden 属性でも確実に消えるようにする。 */
+#gachaActions.collapsed,#gachaActions[hidden]{display:none!important}
+/* 開いたシートは下部固定要素の上に置き、シート自体をスクロール容器にする。
+   下端は固定スタックの上端に合わせ、背後が下端から覗かないようにする */
+#gachaActions{bottom:calc(var(--fixed-stack-h,var(--dock-h)) + 8px)!important;
+  max-height:calc(100dvh - var(--fixed-stack-h,var(--dock-h)) - 16px - env(safe-area-inset-top))!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y!important;box-sizing:border-box}
+#menuBackdrop[hidden]{display:none!important}
+/* 用語辞典はクイズ中だけの項目にせず、メニュー内では常に表示する */
+body:not(.quizplay) #gachaActions #termOpen{display:flex!important}
+/* 敵情報モーダルの閉じるボタン: 固定幅34pxに「✕ 閉じる」が収まらず切れていた */
+.foeinfo-card{padding-top:60px}
+.foeinfo-card .x{width:auto;min-width:88px;height:40px;padding:0 14px;right:12px;top:12px;white-space:nowrap}
 </style>
 </head>
 <body class="nofuri">
@@ -3166,7 +3184,7 @@ html{scroll-padding-bottom:calc(var(--fixed-stack-h,calc(var(--dock-h) + var(--q
   </div>
 
   <div id="menuBackdrop" hidden></div>
-  <div class="gacha-actions" id="gachaActions" tabindex="-1" role="dialog" aria-label="メニュー">
+  <div class="gacha-actions collapsed" id="gachaActions" tabindex="-1" role="dialog" aria-label="メニュー" hidden>
     <div class="menu-sheet-head"><span>メニュー</span><button id="menuClose" type="button">× 閉じる</button></div><div class="menu-scroll-hint" hidden>下へスクロールできます ↓</div>
     <div id="menuNav"></div>
     <div class="menu-group">現場の不良対策サポート</div>
@@ -6459,7 +6477,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
          メニューシートや本文余白はドック単体ではなくこの高さに合わせる
          （クイズ中はアイテム欄／次の問題へがドックの上に積み重なるため） */
       let stackTop=window.innerHeight;
-      [dock,qb,nb].forEach(function(el){
+      const stackEls=[dock,nb].concat(Array.prototype.slice.call(document.querySelectorAll(".quiz-bottombar")));
+      stackEls.forEach(function(el){
         if(!el || el.hidden) return;
         if(el===qb && document.body.classList.contains("simple-mode")) return;
         const cs=getComputedStyle(el);
@@ -9779,6 +9798,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try { localStorage.setItem("mq_bottom_menu_closed", "1"); } catch(e){}
     function apply(){
       area.classList.toggle("collapsed", closed);
+      area.hidden = closed;
       if(note) note.classList.toggle("collapsed", closed);
       if(backdrop) backdrop.hidden = closed;
       btn.classList.toggle("is-open", !closed);
@@ -9802,6 +9822,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       try { localStorage.setItem("mq_bottom_menu_closed", closed ? "1" : "0"); } catch(e){}
       if(!closed && typeof measureDockHeight === "function") measureDockHeight();
       apply();
+      if(!closed && typeof measureDockHeight === "function"){
+        requestAnimationFrame(measureDockHeight);
+        setTimeout(measureDockHeight, 60);
+      }
       if(!closed){ try { area.focus({preventScroll:true}); } catch(e){} }
     };
     apply();
