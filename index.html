@@ -1980,6 +1980,29 @@ html.dark .weakChip{color:#fde68a;background:rgba(146,64,14,.35);border-color:#b
 .v17burst .b-e{display:block;font-size:54px;filter:drop-shadow(0 0 14px rgba(251,191,36,.95))}
 .v17burst .b-t{display:block;font-size:12px;font-weight:900;color:#fff;background:rgba(180,83,9,.92);border-radius:999px;padding:2px 10px;margin-top:2px;white-space:nowrap}
 @keyframes v17Burst{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-62%) scale(1.5);opacity:0}}
+/* ボス専用アイテム動画後のエフェクト（光・ぼかし・衝撃波・粒子） */
+.boss-after-fx{position:fixed;z-index:240;pointer-events:none}
+.boss-after-fx.hancho{width:340px;height:340px;transform:translate(-50%,-50%)}
+.boss-after-fx .fx-core,.boss-after-fx .fx-ring,.boss-after-fx .fx-smoke,.boss-after-fx .fx-particle{position:absolute;left:50%;top:50%;pointer-events:none}
+.boss-after-fx .fx-core{width:190px;height:190px;border-radius:50%;transform:translate(-50%,-50%) scale(.25);background:radial-gradient(circle,rgba(255,255,255,.98) 0%,rgba(255,236,170,.95) 18%,rgba(251,191,36,.82) 38%,rgba(249,115,22,.48) 58%,rgba(220,38,38,.18) 74%,rgba(220,38,38,0) 100%);filter:blur(7px);mix-blend-mode:screen;animation:bossBoomCore 1.25s cubic-bezier(.16,.84,.3,1) forwards}
+.boss-after-fx .fx-core2{width:120px;height:120px;filter:blur(3px);animation-delay:.05s}
+.boss-after-fx .fx-ring{width:210px;height:210px;border-radius:50%;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(circle,transparent 52%,rgba(255,255,255,.9) 60%,rgba(251,191,36,.55) 67%,rgba(249,115,22,.18) 76%,transparent 86%);filter:blur(5px);mix-blend-mode:screen;animation:bossBoomRing 1.05s cubic-bezier(.12,.75,.25,1) forwards}
+.boss-after-fx .fx-ring2{animation-delay:.13s;filter:blur(9px);opacity:.75}
+.boss-after-fx .fx-smoke{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(71,60,55,.5),rgba(71,60,55,.22) 48%,rgba(71,60,55,0) 72%);filter:blur(16px);opacity:0;animation:bossBoomSmoke 1.5s ease-out forwards}
+.boss-after-fx .fx-particle{border-radius:999px;mix-blend-mode:screen;will-change:transform,opacity}
+@keyframes bossBoomCore{0%{transform:translate(-50%,-50%) scale(.22);opacity:0}10%{opacity:1}38%{transform:translate(-50%,-50%) scale(1.25);opacity:.95}100%{transform:translate(-50%,-54%) scale(1.85);opacity:0}}
+@keyframes bossBoomRing{0%{transform:translate(-50%,-50%) scale(.18);opacity:0}14%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.75);opacity:0}}
+@keyframes bossBoomSmoke{0%{transform:translate(-50%,-42%) scale(.45);opacity:0}28%{opacity:.85}100%{transform:translate(-50%,-105%) scale(1.7);opacity:0}}
+.battle.hanchoBoom{animation:bossBattleShake .85s cubic-bezier(.2,.8,.3,1)}
+.battle.hanchoBoom .me{animation:bossEnemyBoom .95s cubic-bezier(.2,.8,.3,1)}
+@keyframes bossBattleShake{0%,100%{transform:none}12%{transform:translate(-5px,2px)}28%{transform:translate(5px,-2px)}46%{transform:translate(-4px,1px)}66%{transform:translate(3px,0)}84%{transform:translate(-1px,0)}}
+@keyframes bossEnemyBoom{0%{transform:none;filter:brightness(1)}10%{transform:translate(-13px,5px) rotate(-13deg) scale(1.28);filter:brightness(2.1) saturate(.45)}28%{transform:translate(11px,-4px) rotate(10deg) scale(1.16);filter:brightness(1.45)}48%{transform:translate(-8px,3px) rotate(-7deg) scale(1.08)}70%{transform:translate(5px,0) rotate(4deg) scale(1.03)}100%{transform:none;filter:brightness(1)}}
+.boss-after-fx.joshi{border-radius:26px;opacity:0;animation:bossJoshiGlow 5s ease-in-out forwards}
+.boss-after-fx.joshi .fx-glow{position:absolute;inset:-14px;border-radius:32px;background:radial-gradient(ellipse at 18% 0%,rgba(187,247,208,.55),transparent 46%),radial-gradient(ellipse at 86% 8%,rgba(74,222,128,.42),transparent 48%),radial-gradient(ellipse at 50% 108%,rgba(34,197,94,.48),transparent 55%),linear-gradient(180deg,rgba(74,222,128,.10),rgba(34,197,94,.04) 45%,rgba(74,222,128,.12));box-shadow:inset 0 0 42px rgba(74,222,128,.5),inset 0 0 110px rgba(34,197,94,.28),0 0 34px rgba(74,222,128,.55),0 0 90px rgba(34,197,94,.38);filter:blur(1px)}
+.boss-after-fx.joshi .fx-glow2{inset:-30px;border-radius:42px;filter:blur(22px);opacity:.75;background:radial-gradient(ellipse at 50% 0%,rgba(134,239,172,.5),transparent 58%),radial-gradient(ellipse at 50% 100%,rgba(34,197,94,.45),transparent 60%)}
+.boss-after-fx.joshi .fx-mote{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(240,253,244,.95),rgba(134,239,172,.55) 42%,rgba(34,197,94,0) 72%);filter:blur(1px);mix-blend-mode:screen;will-change:transform,opacity}
+@keyframes bossJoshiGlow{0%{opacity:0}12%{opacity:1}68%{opacity:.92}100%{opacity:0}}
+
 .v17evfx{position:fixed;inset:0;z-index:205;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;animation:v17EvFade 1.05s ease-out forwards;background:radial-gradient(circle,rgba(255,247,237,.35),rgba(255,247,237,0) 70%)}
 .v17evfx.fx-black{animation:v17Blackout 1.15s ease-out forwards}
 .v17evfx .v17evemoji{position:relative;font-size:64px;filter:drop-shadow(0 0 18px #fbbf24);animation:v17EvPop .95s ease-out}
@@ -12479,21 +12502,105 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     if(pct > 0) setTimeout(function(){ toast("🔥 連続正解ボーナス！アイテム効果 +" + pct + "%"); }, 900);
   };
+
+  function bossHanchoBoomFx(){
+    const battle = document.querySelector(".battle");
+    const enemy = document.querySelector(".battle .me");
+    if(battle){ battle.classList.remove("hanchoBoom"); void battle.offsetWidth; battle.classList.add("hanchoBoom"); setTimeout(function(){ battle.classList.remove("hanchoBoom"); }, 1000); }
+    const o = document.createElement("div");
+    o.className = "boss-after-fx hancho"; o.setAttribute("data-no-furi","1"); o.setAttribute("aria-hidden","true");
+    o.innerHTML = '<span class="fx-smoke"></span><span class="fx-ring"></span><span class="fx-ring fx-ring2"></span><span class="fx-core"></span><span class="fx-core fx-core2"></span>';
+    const colors = ["255,255,255","254,240,138","251,191,36","249,115,22","239,68,68"];
+    for(let i=0;i<46;i++){
+      const pt = document.createElement("span"); pt.className = "fx-particle";
+      const spark = i < 26;
+      const size = spark ? (2 + Math.random()*3) : (4 + Math.random()*9);
+      pt.style.width = (spark ? size*4.5 : size) + "px";
+      pt.style.height = size + "px";
+      const c = colors[Math.floor(Math.random()*colors.length)];
+      pt.style.background = "radial-gradient(ellipse,rgba(" + c + ",.98),rgba(" + c + ",.55) 45%,rgba(" + c + ",0) 78%)";
+      pt.style.filter = "blur(" + (spark ? .4 : 1.4) + "px)";
+      o.appendChild(pt);
+      const ang = Math.random()*Math.PI*2;
+      const dist = 70 + Math.random()*145;
+      const dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist*.78 - 18;
+      try{
+        pt.animate([
+          {transform:"translate(-50%,-50%) rotate(" + (ang*180/Math.PI) + "deg) scale(.5)",opacity:0},
+          {transform:"translate(calc(-50% + " + (dx*.35) + "px),calc(-50% + " + (dy*.35) + "px)) rotate(" + (ang*180/Math.PI) + "deg) scale(1)",opacity:1,offset:.18},
+          {transform:"translate(calc(-50% + " + dx + "px),calc(-50% + " + (dy+34) + "px)) rotate(" + (ang*180/Math.PI) + "deg) scale(.55)",opacity:0}
+        ],{duration:850+Math.random()*650,delay:Math.random()*90,easing:"cubic-bezier(.12,.75,.25,1)",fill:"forwards"});
+      }catch(e){}
+    }
+    document.body.appendChild(o);
+    const place = function(){
+      const t = enemy || battle; if(!t) return;
+      const r = t.getBoundingClientRect();
+      o.style.left = (r.left + r.width/2) + "px";
+      o.style.top = (r.top + r.height/2) + "px";
+    };
+    place();
+    const started = Date.now();
+    const track = function(){ place(); if(Date.now()-started < 1550 && o.parentNode) requestAnimationFrame(track); };
+    requestAnimationFrame(track);
+    try{ vibe([0,70,35,110]); }catch(e){}
+    setTimeout(function(){ if(o.parentNode) o.remove(); }, 1650);
+  }
+  function bossJoshiGlowFx(){
+    document.querySelectorAll(".boss-after-fx.joshi").forEach(function(el){ el.remove(); });
+    const o = document.createElement("div");
+    o.className = "boss-after-fx joshi"; o.setAttribute("data-no-furi","1"); o.setAttribute("aria-hidden","true");
+    o.innerHTML = '<span class="fx-glow fx-glow2"></span><span class="fx-glow"></span>';
+    for(let i=0;i<30;i++){
+      const m = document.createElement("span"); m.className = "fx-mote";
+      const size = 7 + Math.random()*26;
+      m.style.width = size + "px"; m.style.height = size + "px";
+      m.style.left = (Math.random()*96) + "%";
+      m.style.top = (58 + Math.random()*40) + "%";
+      o.appendChild(m);
+      const dx = (Math.random()-.5)*54, dy = -(70 + Math.random()*190);
+      try{
+        m.animate([
+          {transform:"translate(-50%,-50%) scale(.55)",opacity:0},
+          {transform:"translate(calc(-50% + " + (dx*.4) + "px),calc(-50% + " + (dy*.45) + "px)) scale(1)",opacity:.9,offset:.3},
+          {transform:"translate(calc(-50% + " + dx + "px),calc(-50% + " + dy + "px)) scale(1.25)",opacity:0}
+        ],{duration:3000+Math.random()*1900,delay:Math.random()*650,easing:"ease-out",fill:"forwards"});
+      }catch(e){}
+    }
+    document.body.appendChild(o);
+    const place = function(){
+      const card = document.getElementById("qcard");
+      const battle = document.querySelector(".battle");
+      const a = battle ? battle.getBoundingClientRect() : null;
+      const b = card ? card.getBoundingClientRect() : a;
+      if(!b) return;
+      const left = Math.min(a ? a.left : b.left, b.left), right = Math.max(a ? a.right : b.right, b.right);
+      const top = Math.min(a ? a.top : b.top, b.top), bottom = Math.max(a ? a.bottom : b.bottom, b.bottom);
+      o.style.left = (left-7) + "px"; o.style.top = (top-7) + "px";
+      o.style.width = (right-left+14) + "px"; o.style.height = (bottom-top+14) + "px";
+    };
+    place();
+    const started = Date.now();
+    const track = function(){ place(); if(Date.now()-started < 5050 && o.parentNode) requestAnimationFrame(track); };
+    requestAnimationFrame(track);
+    setTimeout(function(){ if(o.parentNode) o.remove(); }, 5150);
+  }
   function v17BossItemFx(def, q){
     if(!sState) return;
-    v17ItemBurst(def);
     if(def.id === "k01"){
       const dealt = 45;
       sState.dmg = Math.min(sState.maxHp, sState.dmg + dealt);
       const hp2 = updHpBar();
       if(!sState.bossWeak) sState.bossWeak = 1;
       v17WeakenBossFx();
+      bossHanchoBoomFx();
       hitFx("📣 -" + dealt);
       if(hp2 <= 0){ sState.ko = true; sState.dmg = sState.maxHp; toast("💥 敵HPは0！でも残りの問題は解き切ろう"); }
     }else{
       sState.stun = Math.max(sState.stun || 0, 2);
       sState.playerHp = Math.min(PLAYER_MAX_HP, playerHpNow() + 20);
       updPlayerHpBar();
+      bossJoshiGlowFx();
       hitFx("🛡️ ひるみ2回");
       enemySay(randPickLine(["そのOKサイン…反則だろ…！","上司の許可には勝てない…","ひるんだ…反撃を忘れた…"]), 4600);
       toast("🛡️ ボスがひるんだ（不正解時の反撃を合計2回まで防ぐ・HP+20）");
@@ -12571,7 +12678,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         closeItemModal();
         const from = document.getElementById("itemOpen");
         let kiraDoneB = false;
-        const kiraGoB = function(){ if(kiraDoneB) return; kiraDoneB = true; hideKiraFx(); flyItem(def.e, from, function(){ v17BossItemFx(def, itemQ); showItemInsight(def, itemQ); }, (def.id === "k01" || def.id === "k02") ? 1600 : undefined); };
+        const kiraGoB = function(){ if(kiraDoneB) return; kiraDoneB = true; hideKiraFx(); v17BossItemFx(def, itemQ); showItemInsight(def, itemQ); };
         if(def.id === "k01" || def.id === "k02"){
           const isHancho = def.id === "k01";
           const videoData = function(){ return isHancho ? window.BOSS_HANCHO_VIDEO_DATA : window.BOSS_JOSHI_VIDEO_DATA; };
