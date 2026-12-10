@@ -2938,6 +2938,42 @@ body.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 72px)}
 body.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 72px)}
 body.fs-l.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 80px)}
 body.fs-l.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 80px)}
+/* 文字サイズ大では下部ボタンも大きくする。
+   以前は横はみ出し防止のためドックだけ12.5〜13pxに抑えていたため、
+   大きくなった問題文・選択肢に対して下部だけ小さく見えた。
+   狭い画面では画面幅に合わせて文字を少し抑え、タブのアイコンを省いて
+   文字切れを防ぐ。高さが変わっても実測値（--dock-h／--quizbar-h）で
+   本文余白と「次の問題へ」の位置が追従する。 */
+body.fs-l .bottom-dock{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+body.fs-l .bottom-dock .tabs{gap:5px}
+body.fs-l .bottom-dock .tab,body.fs-l .bottom-dock #gachaOpen,
+body.fs-l.quizplay .bottom-dock .tab,body.fs-l.quizplay .bottom-dock #gachaOpen{
+  min-height:48px;padding:4px 2px;font-size:clamp(13.5px,4.3vw,16px);line-height:1.25}
+body.fs-l .bottom-dock #gachaOpen{gap:4px}
+body.fs-l .bottom-dock #gachaOpen b{font-size:13px;padding:2px 8px}
+body.fs-l .bottom-dock .top-menu-row{gap:5px;margin-top:5px}
+body.fs-l .bottom-dock .top-menu-row>*,body.fs-l.quizplay .bottom-dock .top-toggle{
+  min-height:50px;padding:5px 2px;font-size:clamp(13px,4.1vw,16px);line-height:1.25}
+body.fs-l .quiz-bottombar{padding-top:4px;padding-bottom:4px}
+body.fs-l .quiz-bottombar .itemOpen,body.fs-l .quiz-bottombar .quiz-interrupt,
+body.fs-l.quizplay .quiz-bottombar .itemOpen,body.fs-l.quizplay .quiz-bottombar .quiz-interrupt{
+  min-height:54px;font-size:17px}
+body.fs-l .quiz-bottombar .itemOpen{padding:7px 10px;gap:7px}
+body.fs-l .quiz-bottombar .itemOpen .ie{font-size:24px}
+body.fs-l .quiz-bottombar .itemOpen b{font-size:15px;padding:3px 9px}
+body.fs-l .quiz-interrupt{font-size:17px}
+body.fs-l .nextbar .btn,body.fs-l.simple-mode .nextbar .btn{
+  min-height:60px;padding:12px 18px;font-size:22px}
+body.fs-l.abs-typing.abs-ready .nextbar .btn{min-height:56px;padding:11px 16px;font-size:21px}
+body.fs-l.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 84px)}
+body.fs-l.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{
+  padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 84px)}
+@media (max-width:380px){
+  body.fs-l .bottom-dock .tic{display:none}
+  body.fs-l .bottom-dock .tab,body.fs-l .bottom-dock #gachaOpen,
+  body.fs-l.quizplay .bottom-dock .tab,body.fs-l.quizplay .bottom-dock #gachaOpen{min-height:46px}
+  body.fs-l .bottom-dock .top-menu-row>*,body.fs-l.quizplay .bottom-dock .top-toggle{min-height:48px}
+}
 </style>
 </head>
 <body class="nofuri">
