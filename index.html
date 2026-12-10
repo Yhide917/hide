@@ -207,9 +207,9 @@ html.light .top h1{color:var(--brand)}
 /* v42: トーストは「タブ帯」の上に重ねる。位置と高さはJSがタブの現在位置に合わせるので、
    解説カードや結果画面の文字・ボタンにはかからない（タブは一時的に隠れるだけ）。
    タップで即消し・表示は短め。 */
-.toast{position:fixed;left:0;right:0;top:var(--toast-top,0px);bottom:auto;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:600;pointer-events:none;
-  height:var(--toast-band,52px);min-height:0;padding:0 10px;overflow:visible;
+.toast{position:fixed;left:0;right:0;top:max(var(--toast-top,0px),calc(env(safe-area-inset-top) + 8px));bottom:auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;z-index:600;pointer-events:none;
+  height:auto;min-height:var(--toast-band,52px);padding:6px 10px;box-sizing:border-box;overflow:visible;
   background:transparent;border-bottom:none}
 .toast:empty{display:none}
 .toast .toast-msg{background:var(--toast-bg);color:var(--toast-ink);padding:11px 20px;border-radius:16px;font-weight:900;font-size:17px;line-height:1.4;
