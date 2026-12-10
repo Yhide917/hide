@@ -2392,12 +2392,13 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-fx.itemfx .kira-spark{z-index:1}
 .kira-fx.itemfx .kira-card::before{opacity:.25}
 .kira-fx.itemfx .kira-card::after{opacity:.18}
-.weak-video-fx{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.weak-video-fx{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.30);-webkit-backdrop-filter:blur(7px) brightness(.72);backdrop-filter:blur(7px) brightness(.72);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
 .weak-video-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(28px) brightness(.72);transform:scale(1.08);pointer-events:none}
 .weak-video-fx .weak-video-main{position:relative;z-index:1;width:100%;max-height:100%;aspect-ratio:16/9;object-fit:contain;background:transparent;pointer-events:none}
 .weak-video-loading{position:absolute;z-index:3;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font-size:18px;font-weight:900;letter-spacing:.08em;text-shadow:0 1px 8px #000;pointer-events:none}
 .weak-video-fx .weak-video-main,.weak-video-bg{opacity:0;transition:opacity .18s ease}
-.weak-video-fx.started .weak-video-main,.weak-video-fx.started .weak-video-bg{opacity:1}
+.weak-video-fx.started .weak-video-main{opacity:1}
+.weak-video-fx.started .weak-video-bg{opacity:.16}
 .weak-video-fx.started .weak-video-loading{display:none}
 .weak-video-skip{position:absolute;z-index:2;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:14px;font-weight:900;text-shadow:0 1px 6px #000,0 0 12px #000;pointer-events:none}
 /* 10連結果はコンパクトに：5列×2段、絵文字＋星だけ。レア度は星と枠の色で分かる。絵文字タップで詳細 */
