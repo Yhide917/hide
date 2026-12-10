@@ -2615,11 +2615,10 @@ select{max-width:100%;text-overflow:ellipsis}
 .help-chips,.chips{max-height:32vh;overflow-y:auto}
 .battle-bar,.battle-info,.fi-hp{padding:4px 8px!important;margin:4px 0!important}
 .item-bar{max-height:18vh;overflow-y:auto}
-/* シンプルモード: クイズカードと選択肢を縦に伸ばし、下の大きな空白をなくす（解説表示後は通常配置に戻る） */
+/* シンプルモード: クイズカードを縦に伸ばし、下の大きな空白をなくす。選択肢自体は伸ばさず、間隔だけを広げる（解説表示後は通常配置に戻る） */
 body.simple-mode.quizplay:not(.abs-typing) #view{display:flex;flex-direction:column;min-height:calc(100dvh - var(--dock-h) - 36px)}
 body.simple-mode.quizplay:not(.abs-typing) #view>#qcard{flex:1 1 auto;display:flex;flex-direction:column}
 body.simple-mode.quizplay:not(.abs-typing) #qcard:has(>#exp[hidden])>.choices{flex:1 1 auto;justify-content:space-evenly;gap:14px}
-body.simple-mode.quizplay:not(.abs-typing) #qcard:has(>#exp[hidden])>.choices>.choice{flex:1 1 0}
 /* 正解／あなたの答えバッジが選択肢の文字に重ならないよう右側に余白を確保 */
 .choice.correct{padding-right:64px!important}
 .choice.wrong{padding-right:108px!important}
