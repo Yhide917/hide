@@ -6665,6 +6665,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     take(shuffled.filter(function(q){ return !seen[q.id]; }));
     /* 主役で足りなければ基礎用語を少し混ぜる */
     if(chosen.length < Math.min(5, pool.length)){ mqMaxTier = 1; take(shuffled.filter(function(q){ return !seen[q.id]; })); }
+    /* 繰り返しより未出題を優先：後ろの問題でも、直近と同じ問題を出すより先に使う */
+    if(chosen.length < Math.min(5, pool.length)){ mqMaxTier = 2; take(shuffled.filter(function(q){ return !seen[q.id]; })); }
     /* 足りないときは出題済みから選び直す（直近履歴は消さず、今回分を先頭へ移す） */
     let lap = false;
     if(chosen.length < Math.min(5, pool.length)){
