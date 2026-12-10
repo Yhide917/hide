@@ -10406,6 +10406,47 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function sfxTapSelect(){
     tone(660, 0.055, "sine", 0.016, 0, 880);
   }
+  /* BGM：クイズ中だけ小さく流す。通常は草原っぽく眠くならない明るい曲、
+     ボス戦は速めの短調でかっこよく。tone()経由なので音OFF・音量設定に従う。
+     ホーム等では鳴らさず、画面が隠れたら止める。 */
+  let bgmMode = null, bgmTimer = null, bgmStep = 0, bgmUnlocked = false;
+  const BGM_NORMAL = {
+    stepMs: 268, /* 約112BPMの8分音符 */
+    bass: [130.81,0,196,0, 87.31,0,130.81,0, 98,0,146.83,0, 110,0,164.81,0,
+           130.81,0,196,0, 87.31,0,130.81,0, 98,0,146.83,0, 110,0,164.81,0],
+    mel: [523.25,0,659.25,783.99, 659.25,0,523.25,440, 493.88,0,587.33,739.99, 587.33,0,493.88,392,
+          440,0,523.25,659.25, 523.25,0,440,349.23, 493.88,0,587.33,493.88, 659.25,0,523.25,0]
+  };
+  const BGM_BOSS = {
+    stepMs: 227, /* 約132BPMの8分音符 */
+    bass: [110,110,0,110, 130.81,0,110,0, 98,98,0,98, 146.83,0,123.47,0,
+           110,110,0,110, 164.81,0,146.83,0, 98,98,0,98, 123.47,0,110,0],
+    mel: [440,0,523.25,0, 659.25,0,587.33,523.25, 493.88,0,587.33,0, 739.99,0,587.33,0,
+          440,0,523.25,0, 880,0,739.99,659.25, 587.33,0,493.88,0, 440,0,0,0]
+  };
+  function bgmDesired(){
+    if(!soundOn || !bgmUnlocked || document.hidden) return null;
+    if(!document.body.classList.contains("quizplay")) return null;
+    const foe = (typeof sState !== "undefined" && sState && sState.active) ? (sState.foe || sState.sb) : null;
+    return (foe && foe.boss) ? "boss" : "normal";
+  }
+  function bgmTick(){
+    const want = bgmDesired();
+    if(want !== bgmMode){ bgmMode = want; bgmStep = 0; }
+    if(!bgmMode){ bgmTimer = null; return; }
+    const pat = bgmMode === "boss" ? BGM_BOSS : BGM_NORMAL;
+    const i = bgmStep % pat.bass.length;
+    if(pat.bass[i]) tone(pat.bass[i], bgmMode === "boss" ? 0.20 : 0.42, "triangle", bgmMode === "boss" ? 0.020 : 0.013, 0);
+    if(pat.mel[i]) tone(pat.mel[i], bgmMode === "boss" ? 0.20 : 0.38, bgmMode === "boss" ? "square" : "sine", bgmMode === "boss" ? 0.010 : 0.016, 0);
+    bgmStep++;
+    bgmTimer = setTimeout(bgmTick, pat.stepMs);
+  }
+  function bgmKick(){
+    if(!bgmTimer) bgmTick();
+  }
+  document.addEventListener("pointerdown", function(){ bgmUnlocked = true; bgmKick(); }, true);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) bgmKick(); });
+  setInterval(bgmKick, 700);
   function sfxHit(){
     tone(880, 0.07, "triangle", 0.06, 0);
     tone(1320, 0.09, "triangle", 0.045, 0.045);
