@@ -12552,14 +12552,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
   }
   if(btl) btl.onclick = function(){
-    /* v30: ON→OFFはそのままOFF。OFF→ONだけ「仕事中にプレイしてない？」の確認を出す */
-    if(battleOn){ setBattleOn(false); return; }
-    askConfirm({
-      title: "⚠️ 仕事中にプレイしてない？",
-      msg: "休憩時間やプライベートならOK！バトル＆ガチャをONにする？",
-      ok: "ONにする",
-      cancel: "キャンセル"
-    }).then(function(ok){ if(ok) setBattleOn(true); });
+    setBattleOn(!battleOn);
   };
   renderBattleUI();
   { const nb = document.getElementById("nextBtn"); if(nb) nb.onclick = goNextQuestion; }
