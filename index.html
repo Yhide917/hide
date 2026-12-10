@@ -671,6 +671,14 @@ body:not(.nofuri) .hsec li{line-height:1.95}
 /* ===== v19: ヘッダーの折りたたみ ===== */
 #topArea.collapsed{display:none}
 #gachaActions.collapsed{display:none}
+/* メニューが開いていることを一目で分かるように：背景を暗く＋見出し＋閉じるボタン */
+#menuBackdrop{position:fixed;inset:0;z-index:89;background:rgba(0,0,0,.55)}
+#menuBackdrop[hidden]{display:none}
+#gachaActions:not(.collapsed){border:2px solid var(--brand);box-shadow:0 22px 48px -18px rgba(0,0,0,.75)}
+.menu-sheet-head{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:0 2px 8px;border-bottom:1.5px solid var(--line)}
+.menu-sheet-head span{font-size:16px;font-weight:900;color:var(--ink)}
+#gachaActions .menu-sheet-head button{min-height:40px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:13.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.bottom-dock .top-toggle.is-open{background:var(--brand);border-color:var(--brand);color:#ffffff}
 #gachaOffNote.collapsed{display:none}
 .top-toggle{display:block;width:100%;min-height:34px;margin:0 0 2px;border:1px dashed var(--line);background:var(--card);color:var(--muted);border-radius:10px;font-size:11.5px;font-weight:900;cursor:pointer}
 .top-toggle:active{transform:scale(.99)}
@@ -2528,7 +2536,7 @@ html.dark .cap-legend .l3{color:#ffffff}
 
 /* ===== 下画面固定（iPhone基準）：タブ・メニュー・モード・設定を親指の届く下に固定 ===== */
 :root{--dock-h:calc(112px + env(safe-area-inset-bottom))}
-body{padding-bottom:calc(var(--dock-h) + 28px)}
+/* 下余白は .wrap 側だけ（二重に付けると閉じたとき下に大きな空白ができる） */
 .wrap{padding-bottom:calc(var(--dock-h) + 28px)}
 html{scroll-padding-top:12px;scroll-padding-bottom:calc(var(--dock-h) + 90px)}
 .bottom-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:95;width:min(100%,668px);box-sizing:border-box;padding:6px 14px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 28px -18px rgba(0,0,0,.55)}
@@ -2588,7 +2596,9 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
     <button type="button" id="quickHelp">🆘 不良ヘルプ！</button>
   </div>
 
+  <div id="menuBackdrop" hidden></div>
   <div class="gacha-actions" id="gachaActions">
+    <div class="menu-sheet-head"><span>メニュー</span><button id="menuClose" type="button">× 閉じる</button></div>
     <div id="menuNav"></div>
     <div class="menu-group">学習サポート</div>
     <button id="reviewOpen" type="button" class="wide menu-main"><span>🔁 苦手復習（間違えた問題）</span><b id="wrongCount">0問</b></button>
@@ -8627,13 +8637,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
        タイトル・モード切替・基本バー・バージョン表示は残す。 */
     const btn = document.getElementById("topToggle"), area = document.getElementById("gachaActions");
     const note = document.getElementById("gachaOffNote");
+    const backdrop = document.getElementById("menuBackdrop");
+    const closeBtn = document.getElementById("menuClose");
     if(!btn || !area) return;
+    btn.setAttribute("aria-controls", "gachaActions");
     let closed = true;
     try { closed = localStorage.getItem("mq_bottom_menu_closed") !== "0"; } catch(e){}
     function apply(){
       area.classList.toggle("collapsed", closed);
       if(note) note.classList.toggle("collapsed", closed);
-      btn.textContent = closed ? "▲ メニュー" : "▼ メニュー";
+      if(backdrop) backdrop.hidden = closed;
+      btn.classList.toggle("is-open", !closed);
+      btn.textContent = closed ? "▲ メニュー" : "✕ 閉じる";
       btn.setAttribute("aria-expanded", closed ? "false" : "true");
     }
     closeTopMenu = function(){
@@ -8642,6 +8657,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       try { localStorage.setItem("mq_bottom_menu_closed", "1"); } catch(e){}
       apply();
     };
+    if(backdrop) backdrop.onclick = closeTopMenu;
+    if(closeBtn) closeBtn.onclick = closeTopMenu;
     btn.onclick = function(){
       closed = !closed;
       try { localStorage.setItem("mq_bottom_menu_closed", closed ? "1" : "0"); } catch(e){}
@@ -12300,7 +12317,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(menuArea) menuArea.addEventListener("click", function(e){
     if(menuDestinationBypass || !document.body.classList.contains("quizplay")) return;
     const el = e.target.closest ? e.target.closest("button,a") : null;
-    if(!el || el.id === "saveImportFile") return;
+    if(!el || el.id === "saveImportFile" || el.id === "menuClose") return;
     e.preventDefault(); e.stopPropagation();
     const labels = {reviewOpen:"苦手復習",termOpen:"用語辞典",gachaOpen:"ガチャ",dexOpen:"カード図鑑",foeOpen:"敵図鑑",titleOpen:"称号",chimpNameMenuOpen:"名前わすれた！","tab-exam":"クレーン試験",howOpen:"使い方",updOpen:"更新情報",saveExport:"セーブ保存",saveImport:"セーブ読み込み"};
     leaveQuizForMenu(labels[el.id] || "メニュー", function(){
