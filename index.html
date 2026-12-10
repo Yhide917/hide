@@ -2722,6 +2722,32 @@ select,input,textarea{max-width:100%;box-sizing:border-box}
 .mode-row select{flex:1 1 auto;min-width:0;width:100%}
 .meta,.cat-chip,.qcat{overflow-wrap:anywhere}
 @media (max-width:380px){.bottom-dock .tab,.bottom-dock #gachaOpen{font-size:11px}.bottom-dock .top-menu-row>*{font-size:12px}}
+/* 下部固定・選択肢の無駄な余白を詰める（選択肢は文の長さに合わせた自然な高さ） */
+:root{--dock-h:calc(81px + env(safe-area-inset-bottom))}
+.bottom-dock{padding:3px 10px calc(3px + env(safe-area-inset-bottom))}
+.bottom-dock .tab,.bottom-dock #gachaOpen{min-height:34px}
+.bottom-dock .top-menu-row{margin-top:3px}
+.bottom-dock .top-menu-row>*,body.quizplay .bottom-dock .top-toggle{min-height:38px;padding:3px 2px}
+.quiz-bottombar{padding:4px 10px calc(4px + env(safe-area-inset-bottom))}
+.quiz-bottombar .itemOpen,.quiz-bottombar .quiz-interrupt{min-height:40px}
+.quiz-bottombar .itemOpen{padding:5px 10px;font-size:14px}
+.quiz-bottombar .itemOpen .ie{font-size:20px}
+.nextbar{padding-top:4px;padding-bottom:4px}
+.nextbar .btn,body.simple-mode .nextbar .btn{min-height:48px;padding:8px 16px}
+body.fs-l .nextbar .btn{min-height:52px}
+body:has(.quiz-bottombar) .nextbar{bottom:calc(var(--dock-h) + 48px)}
+body:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 60px)}
+body.has-nextbar .wrap,body.simple-mode.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 64px)}
+body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 112px)}
+body.simple-mode:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 28px)}
+body.simple-mode.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 64px)}
+body.abs-ready.has-nextbar:has(#absBox) .wrap,body.simple-mode.abs-ready.has-nextbar:has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + 64px)}
+body.abs-ready.has-nextbar:has(.quiz-bottombar):has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + 112px)}
+.choices{gap:8px}
+.choice,.choices button{margin:0!important;padding:8px 10px!important;min-height:44px}
+.choice.correct{padding-right:64px!important}
+.choice.wrong{padding-right:108px!important}
+body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(48px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body class="nofuri">
@@ -5031,11 +5057,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let ch = "";
     const mqChoiceLens = q.c.map(function(c){ return String(c || "").replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "").length; });
     const mqChoiceMax = Math.max.apply(null, mqChoiceLens.concat([1]));
-    const mqChoiceMinH = Math.min(96, 44 + Math.ceil(mqChoiceMax / 24) * 16);
     for(let p=0;p<order.length;p++){
       const k = order[p];
       const mqFs = Math.max(0.84, Math.min(1.06, Math.sqrt(mqChoiceMax / Math.max(1, mqChoiceLens[k]))));
-      ch += '<button class="choice" data-k="' + k + '" style="min-height:' + mqChoiceMinH + 'px"><span class="k">' + KEYS[p] + '</span><span style="font-size:' + mqFs.toFixed(2) + 'em">' + nl2br(String(q.c[k] || "").replace(/<span class="term-chip"[^>]*>([\s\S]*?)<\/span>/g, "$1")) + '</span></button>';
+      ch += '<button class="choice" data-k="' + k + '"><span class="k">' + KEYS[p] + '</span><span style="font-size:' + mqFs.toFixed(2) + 'em">' + nl2br(String(q.c[k] || "").replace(/<span class="term-chip"[^>]*>([\s\S]*?)<\/span>/g, "$1")) + '</span></button>';
     }
     return '<div class="meta"><span class="chip">' + qCategoryLabel(q) + '</span>' +
       '<span class="chip diff">' + q.difficulty + '</span>' +
