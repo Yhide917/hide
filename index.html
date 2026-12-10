@@ -7318,6 +7318,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let finished = false;
     const finish = function(){
       if(finished) return; finished = true;
+      /* スキップのタップ／動画終了のどちらでも、直後の爆発音のために音声を起こしておく */
+      try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
       try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){}
       try{ bg.pause(); bg.removeAttribute("src"); bg.load(); }catch(e){}
       if(o.parentNode) o.remove();
@@ -7422,6 +7424,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       .then(function(ok){
         if(!ok) return;
         if(itemCount(id) <= 0){ closeItemModal(); return; }
+        /* 確認タップの瞬間に音声を起こす（動画後のドカーン音が無音にならないように） */
+        try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
         G.owned[id] = Math.max(0, itemCount(id) - 1); saveG(); renderGachaUI();
         sState.itemUsed = true; /* v24: このステージはもう使えない */
         if(typeof saveQuizSnapshot === "function") saveQuizSnapshot(); /* リロードしても使用済みのままにする */
@@ -12585,10 +12589,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function sfxBossBoom(){
     if(typeof soundOn !== "undefined" && !soundOn) return;
     const c = (typeof ac === "function") ? ac() : null; if(!c) return;
+    /* 音声が止まった状態で予約すると無音になることがあるため、再開できてから鳴らす */
+    if(c.state !== "running"){
+      try{
+        const p = c.resume();
+        if(p && p.then){ p.then(function(){ sfxBossBoomPlay(c); }).catch(function(){ sfxBossBoomPlay(c); }); return; }
+      }catch(e){}
+    }
+    sfxBossBoomPlay(c);
+  }
+  function sfxBossBoomPlay(c){
     try{
       const t0 = c.currentTime;
       /* 重い低音のうねり */
-      [[118,32,1.15,0.34],[74,27,1.35,0.28],[196,54,0.72,0.16]].forEach(function(x){
+      [[118,32,1.15,0.42],[74,27,1.35,0.34],[196,54,0.72,0.22]].forEach(function(x){
         const o = c.createOscillator(), g = c.createGain();
         o.type = "sine"; o.frequency.setValueAtTime(x[0], t0);
         o.frequency.exponentialRampToValueAtTime(x[1], t0 + x[2]);
@@ -12598,7 +12612,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + x[2] + 0.05);
       });
       /* 爆発の芯と残響ノイズ（低域中心で安っぽい破裂音にしない） */
-      [[1.25,260,0.52,0],[0.85,720,0.20,0.012],[1.6,150,0.30,0.07]].forEach(function(x){
+      [[1.25,260,0.62,0],[0.85,720,0.30,0.012],[1.6,150,0.36,0.07]].forEach(function(x){
         const len = Math.floor(c.sampleRate * x[0]);
         const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
         let last = 0;
@@ -12613,6 +12627,27 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + x[3] + x[0]);
         src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0 + x[3]);
       });
+      /* スマホのスピーカーでも聞こえる中域の衝撃（ドカーンの芯） */
+      (function(){
+        const len = Math.floor(c.sampleRate * 0.42);
+        const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+        for(let i=0;i<len;i++){ d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.1); }
+        const src = c.createBufferSource(); src.buffer = buf;
+        const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 780; f.Q.value = 0.55;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(Math.min(0.95, 0.85 * volMul()), t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+        src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
+        const o = c.createOscillator(), og = c.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(320, t0);
+        o.frequency.exponentialRampToValueAtTime(64, t0 + 0.5);
+        og.gain.setValueAtTime(0.0001, t0);
+        og.gain.exponentialRampToValueAtTime(Math.min(0.9, 0.55 * volMul()), t0 + 0.01);
+        og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+        o.connect(og); og.connect(c.destination); o.start(t0); o.stop(t0 + 0.6);
+      })();
     }catch(e){}
   }
   function sfxBossGlow(){
