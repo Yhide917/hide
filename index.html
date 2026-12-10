@@ -74,7 +74,7 @@ body.nofuri ruby rt{display:none}
 body:not(.nofuri) button,body:not(.nofuri) h1,body:not(.nofuri) h2,body:not(.nofuri) h3,body:not(.nofuri) h4{line-height:1.95}
 .term-chip{
   border-bottom:1.5px dotted var(--brand); color:var(--brand-text); font-weight:800;
-  cursor:pointer; padding:0 1px; border-radius:3px; background:var(--soft); -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  cursor:pointer; padding:0; border-radius:3px; background:var(--soft); -webkit-box-decoration-break:clone; box-decoration-break:clone;
 }
 .term-chip:active{background:var(--edge,#d9d3fb)}
 .choice .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
@@ -1678,7 +1678,7 @@ html.dark .mode-rev.on .mode-sw .swdot{background:#3a2700}
 .mode-hint-x{flex:0 0 auto;width:26px;height:26px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);font-weight:900;font-size:14px;line-height:1;font-family:inherit;cursor:pointer}
 @media (max-width:380px){.mode-open{flex:0 0 84px;font-size:11px}.mode-title{font-size:13.5px}.rev-title{font-size:18px}}
 #gSpecial{width:100%;margin:8px 0;background:linear-gradient(180deg,#fef3c7,#fde68a);border:1.5px solid #d97706;color:#92400e}
-.q-topic{display:inline-block;background:var(--soft);color:var(--brand-text);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:.82em;font-weight:900;line-height:1.5;margin-bottom:4px}
+.q-topic{display:inline-block;background:var(--soft);color:var(--brand-text);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:1em;font-weight:900;line-height:1.6;margin-bottom:6px}
 .mock-quit,.mock-note{scroll-margin-bottom:124px}
 body.fs-l:not(.nofuri) .qtext{line-height:2.15}
 body.fs-l:not(.nofuri) .choice{line-height:1.95}
@@ -2450,7 +2450,7 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .kira-ten .kira-cell.seq.rar4{border:3px solid transparent;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) padding-box,linear-gradient(120deg,#f87171,#fbbf24,#34d399,#60a5fa,#c084fc,#f87171) border-box;background-size:auto,300% 300%;box-shadow:0 0 18px 4px rgba(255,170,240,.8)}
 .kira-ten .kira-cell.seq.on{opacity:1;transform:scale(1);transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.6,.35,1)}
 /* ふりがなを読める大きさに（.38emは小さくて見えなかった） */
-body:not(.nofuri) rt,ruby rt,.chimp-settings ruby rt{font-size:.58em;letter-spacing:0;color:inherit;opacity:.78}
+body:not(.nofuri) rt,ruby rt,.chimp-settings ruby rt{font-size:.5em;letter-spacing:-.06em;color:inherit;opacity:.78}
 body:not(.nofuri) ruby{line-height:2.1}
 /* ガチャボタンは引く／スキップ／もう一度を画面下部の同じ位置に固定（stickyだと結果後にスクロールで流れるためfixed） */
 .gacha-btns,.gacha-sub{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;min-height:68px;align-items:stretch;background:var(--card);padding:6px 0;margin:0}
@@ -2467,12 +2467,12 @@ body:not(.nofuri) ruby{line-height:2.1}
 #gachaModal:has(#gAgain:not([hidden])) .dex-head,#gachaModal:has(#gAgain:not([hidden])) .dex-tools,#gachaModal:has(#gAgain:not([hidden])) .dex-grid,#gachaModal:has(#gAgain:not([hidden])) .modal-close-bottom,#gachaModal:has(#gTenAgain:not([hidden])) .dex-head,#gachaModal:has(#gTenAgain:not([hidden])) .dex-tools,#gachaModal:has(#gTenAgain:not([hidden])) .dex-grid,#gachaModal:has(#gTenAgain:not([hidden])) .modal-close-bottom{display:none}
 .gacha-detail>summary{font-size:14px;min-height:44px}
 .dex-back-row .btn{min-height:44px!important;font-size:14px!important}
-body:not(.nofuri) button rt,body:not(.nofuri) .gacha-detail rt,body:not(.nofuri) .dex-grid rt,body:not(.nofuri) .carddetail-card rt{font-size:.66em;opacity:.9}
+body:not(.nofuri) button rt,body:not(.nofuri) .gacha-detail rt,body:not(.nofuri) .dex-grid rt,body:not(.nofuri) .carddetail-card rt{font-size:.55em;opacity:.9}
 .dex-item .n{font-size:13.5px;line-height:1.9}
 ruby{ruby-overhang:auto}
 html.dark .qtext,html.dark .abs-question,html.dark .abs-answer,html.dark .abs-full-answer,html.dark .abs-tap-word,html.dark .abs-tap-chip{color:#fff}html.dark .qtext .term-chip,html.dark .abs-question .term-chip,html.dark .abs-answer .term-chip,html.dark .abs-full-answer .term-chip,html.dark .abs-tap-word .term-chip,html.dark .abs-tap-chip .term-chip{color:#fff}
 
-body:not(.nofuri) rt{letter-spacing:-.02em}
+body:not(.nofuri) rt{letter-spacing:-.06em}
 button,h1,h2,h3,h4{word-break:keep-all;overflow-wrap:normal}
 .quickbar #quickHelp{flex:1.45;white-space:nowrap;padding:6px 4px;font-size:clamp(14px,4.2vw,17px)}
 .quickbar button{white-space:nowrap;padding:6px 4px}
@@ -3103,6 +3103,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
       <button id="updOpen" type="button"><span>🆕 更新情報</span><b id="updNew" hidden>NEW</b></button>
       <button id="saveExport" type="button"><span>💾 セーブをスマホに保存</span></button>
       <button id="saveImport" type="button"><span>📂 セーブ読み込み</span></button>
+      <button id="dataReset" type="button"><span>🗑️ データを初期化</span></button>
       <input id="saveImportFile" type="file" accept=".json,application/json" hidden>
       <p class="set-save-note">保存すると日時入りのJSONファイルを1つ作ります。保存先は確認画面で案内します。読み込みは、内容を確認してから今のデータを上書きします。</p>
     </div>
@@ -4461,7 +4462,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題は苦手復習に入れたよ") + '</p>' +
       ((tState.overcame) ? '<p class="res-sub" style="font-weight:900">🎉 苦手克服 ' + tState.overcame + '問</p>' : '') +
       (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? S.today.score + ' / ' + n : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
-      (firstTrial ? '<p class="res-sub" id="firstTrialNote" style="font-weight:900">🎁 初回クリアのごほうび：ガチャを1回だけ体験できるよ</p>' : '') +
+      (firstTrial ? '<p class="res-sub" id="firstTrialNote" style="font-weight:900">🎁 初回ごほうびでチケット' + G.tickets + '枚！まずは1回回してみよう</p>' : '') +
       ((gachaOn || firstTrial) ? '<button class="btn gacha-cta" id="gachaFromResult">' + (firstTrial ? '🎁 ごほうびガチャを1回回す' : '🎰 そのままガチャを回す') + '（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
       '<button class="btn ghost" id="again">もう一度見る</button>' +
@@ -11882,6 +11883,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(howBtnInSet) howBtnInSet.onclick = function(){ closeSettings(); openHow(); };
   const updBtnInSet = document.getElementById("updOpen");
   if(updBtnInSet) updBtnInSet.onclick = function(){ closeSettings(); openUpd(); };
+  const dataResetBtn = document.getElementById("dataReset");
+  if(dataResetBtn) dataResetBtn.onclick = function(){ closeSettings(); openResetAsk(); };
 
   /* ---------- v45: 図鑑・称号はガチャ画面の中から開く（置き場所だけ移した） ---------- */
   const dexBtnInGacha = document.getElementById("dexOpen");
