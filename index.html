@@ -2395,6 +2395,10 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .weak-video-fx{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
 .weak-video-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(28px) brightness(.72);transform:scale(1.08);pointer-events:none}
 .weak-video-fx .weak-video-main{position:relative;z-index:1;width:100%;max-height:100%;aspect-ratio:16/9;object-fit:contain;background:transparent;pointer-events:none}
+.weak-video-loading{position:absolute;z-index:3;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font-size:18px;font-weight:900;letter-spacing:.08em;text-shadow:0 1px 8px #000;pointer-events:none}
+.weak-video-fx .weak-video-main,.weak-video-bg{opacity:0;transition:opacity .18s ease}
+.weak-video-fx.started .weak-video-main,.weak-video-fx.started .weak-video-bg{opacity:1}
+.weak-video-fx.started .weak-video-loading{display:none}
 .weak-video-skip{position:absolute;z-index:2;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:14px;font-weight:900;text-shadow:0 1px 6px #000,0 0 12px #000;pointer-events:none}
 /* 10連結果はコンパクトに：5列×2段、絵文字＋星だけ。レア度は星と枠の色で分かる。絵文字タップで詳細 */
 .ten-wrap{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:none;overflow:visible}
@@ -7315,9 +7319,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const bossHanchoVideoUrlHolder = {url:""};
   const bossJoshiVideoUrlHolder = {url:""};
   function showWeakItemVideo(done, videoData, urlHolder){
-    let finished = false;
-    const finish = function(){
-      if(finished) return; finished = true;
+    let finished = false, started = false;
+    const finish = function(force){
+      if(finished) return;
+      /* 最初の映像が出る前のタップではスキップ扱いにしない（動画なしで後段演出へ進むのを防ぐ） */
+      if(!started && !force) return;
+      finished = true;
       /* スキップのタップ／動画終了のどちらでも、直後の爆発音のために音声を起こしておく */
       try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
       try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){}
@@ -7335,9 +7342,22 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{ v.muted = (typeof soundOn !== "undefined" && !soundOn); v.volume = (typeof videoVol === "function" ? videoVol() : 0.65); }catch(e){}
     const skip = document.createElement("div");
     skip.className = "weak-video-skip"; skip.textContent = "タップで演出をスキップ";
-    o.appendChild(bg); o.appendChild(v); o.appendChild(skip);
-    o.onclick = finish;
-    v.onended = finish;
+    const loading = document.createElement("div");
+    loading.className = "weak-video-loading"; loading.textContent = "演出準備中…";
+    o.appendChild(bg); o.appendChild(v); o.appendChild(loading); o.appendChild(skip);
+    o.onclick = function(){ finish(false); };
+    v.onended = function(){ finish(true); };
+    const markStarted = function(){
+      if(started || finished) return;
+      if(v.currentTime < 0.03 && v.readyState < 3) return;
+      started = true;
+      o.classList.add("started");
+      /* 再生開始後は動画の長さ＋余裕で必ず後段へ進む */
+      const capMs = Math.min(12000, Math.max(3500, ((v.duration && isFinite(v.duration)) ? v.duration * 1000 : 4000) + 1800));
+      setTimeout(function(){ finish(true); }, capMs);
+    };
+    v.addEventListener("playing", markStarted);
+    v.addEventListener("timeupdate", markStarted);
     v.preload = "auto"; bg.preload = "auto";
     v.setAttribute("webkit-playsinline",""); bg.setAttribute("webkit-playsinline","");
     try{ v.disableRemotePlayback = true; bg.disableRemotePlayback = true; }catch(e){}
@@ -7372,7 +7392,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         retriedMuted = true;
         try{ v.muted = true; v.load(); playBoth(); return; }catch(e){}
       }
-      finish();
+      finish(true);
     };
     v.onloadeddata = playBoth;
     v.oncanplay = playBoth;
@@ -7387,7 +7407,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       bg.src = v.src;
       playBoth();
     }catch(e){
-      try{ v.muted = true; v.src = data; bg.src = data; playBoth(); }catch(e2){ finish(); return; }
+      try{ v.muted = true; v.src = data; bg.src = data; playBoth(); }catch(e2){ finish(true); return; }
     }
     /* 再生が始まっていない場合は無音で起こし直す（黒画面のまま終わらせない） */
     setTimeout(function(){
@@ -7398,7 +7418,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         playBoth();
       }
     }, 900);
-    setTimeout(finish, 8000);
+    /* それでも始まらなければ、data URIで読み直して映像表示を優先する */
+    setTimeout(function(){
+      if(finished || started || v.ended) return;
+      if(!retriedData && v.src !== data){
+        retriedData = true;
+        try{ v.muted = true; v.src = data; bg.src = data; v.load(); bg.load(); playBoth(); return; }catch(e){}
+      }
+      try{ v.muted = true; v.load(); bg.load(); playBoth(); }catch(e){}
+    }, 3500);
+    /* 読み込み・デコードが遅い実機でも、映像が出る前に後段へ進まないよう長めに待つ */
+    setTimeout(function(){ finish(true); }, 15000);
   }
   function useItem(id, q){
     const def = itemDef(id);
@@ -12666,8 +12696,85 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       tone(784, 2.8, "triangle", 0.028, 0.08);
     }catch(e){}
   }
+  /* 班長専用メガホン音「ギーーン！！」
+     拡声器のハウリング（周波数がせり上がるフィードバック）＋こもった歪み＋反響＋低音の迫力を
+     WAVとして生成し、通常のメディア再生で鳴らす（AudioContext停止で無音になる経路を避ける）。 */
+  let megaphoneUrl = "";
+  function megaphoneWavUrl(){
+    if(megaphoneUrl) return megaphoneUrl;
+    const rate = 22050, dur = 1.95, n = Math.floor(rate * dur);
+    const raw = new Float32Array(n);
+    let phase = 0, lp = 0, nlp = 0, peak = 0.0001;
+    for(let i=0;i<n;i++){
+      const t = i / rate;
+      /* ハウリングの周波数：低く入ってギーーンとせり上がり、うねって落ちる */
+      let freq;
+      if(t < 0.14) freq = 620 * Math.exp(t / 0.14 * Math.log(1500/620));
+      else if(t < 0.62) freq = 1500 * Math.exp((t-0.14) / 0.48 * Math.log(2650/1500));
+      else freq = 2650 * Math.exp(-(t-0.62) * 0.55);
+      freq *= 1 + 0.045 * Math.sin(2 * Math.PI * 11 * t) + 0.02 * Math.sin(2 * Math.PI * 23 * t);
+      phase += 2 * Math.PI * freq / rate;
+      const harm = Math.sin(phase) + 0.55 * Math.sin(phase*2) + 0.30 * Math.sin(phase*3) + 0.16 * Math.sin(phase*4);
+      /* 拡声器らしい歪みとこもり（高域を少し丸める） */
+      const dist = Math.tanh(harm * 2.1);
+      lp += 0.52 * (dist - lp);
+      const attack = Math.min(1, t / 0.025);
+      const env = attack * (t < 1.05 ? 1 : Math.exp(-(t-1.05) * 2.6));
+      const trem = 0.88 + 0.12 * Math.sin(2 * Math.PI * 13 * t);
+      /* 迫力の低音（声圧の芯）と息のノイズ */
+      const thump = Math.sin(2 * Math.PI * (150 * Math.exp(-t*3.4) + 42) * t) * Math.exp(-t * 3.6);
+      const w = Math.random() * 2 - 1;
+      nlp += 0.22 * (w - nlp);
+      let v = lp * 0.95 * env * trem + thump * 0.85 + nlp * 0.5 * env;
+      raw[i] = v;
+      if(Math.abs(v) > peak) peak = Math.abs(v);
+    }
+    /* 工場内の反響（遅延タップ） */
+    const taps = [[0.09,0.34],[0.17,0.22],[0.29,0.13],[0.44,0.07]];
+    const wet = new Float32Array(n);
+    for(let i=0;i<n;i++){
+      let v = raw[i];
+      for(let k=0;k<taps.length;k++){
+        const d = Math.floor(rate * taps[k][0]);
+        if(i >= d) v += raw[i-d] * taps[k][1];
+      }
+      wet[i] = Math.tanh(v * 1.15);
+      if(Math.abs(wet[i]) > peak) peak = Math.abs(wet[i]);
+    }
+    const data = new Int16Array(n);
+    for(let i=0;i<n;i++) data[i] = Math.max(-32767, Math.min(32767, Math.round(wet[i] / peak * 0.98 * 32767)));
+    const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    const wstr = function(off, str){ for(let j=0;j<str.length;j++) dv.setUint8(off + j, str.charCodeAt(j)); };
+    wstr(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    wstr(36, "data"); dv.setUint32(40, n * 2, true);
+    for(let i=0;i<n;i++) dv.setInt16(44 + i * 2, data[i], true);
+    megaphoneUrl = URL.createObjectURL(new Blob([buf], {type: "audio/wav"}));
+    return megaphoneUrl;
+  }
+  function primeMegaphone(){
+    try{
+      if(typeof soundOn !== "undefined" && !soundOn) return;
+      const a = new Audio(megaphoneWavUrl());
+      a.muted = true; a.volume = 0;
+      const pr = a.play();
+      if(pr && pr.then) pr.then(function(){ try{ a.pause(); a.currentTime = 0; }catch(e){} }).catch(function(){});
+    }catch(e){}
+  }
+  function sfxMegaphone(){
+    if(typeof soundOn !== "undefined" && !soundOn) return;
+    try{
+      const a = new Audio(megaphoneWavUrl());
+      a.preload = "auto";
+      a.volume = soundVol === "l" ? 1 : (soundVol === "s" ? 0.72 : 0.96);
+      const pr = a.play();
+      if(pr && pr.catch) pr.catch(function(){ sfxBossBoom(); });
+    }catch(e){ sfxBossBoom(); }
+  }
   function bossHanchoBoomFx(){
-    sfxBossBoom();
+    sfxMegaphone();
     const battle = document.querySelector(".battle");
     const enemy = document.querySelector(".battle .me");
     if(battle){ battle.classList.remove("hanchoBoom"); void battle.offsetWidth; battle.classList.add("hanchoBoom"); setTimeout(function(){ battle.classList.remove("hanchoBoom"); }, 1000); }
@@ -12926,6 +13033,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const v17OpenItemModalOrig = openItemModal;
   openItemModal = function(){
     if(!battleOn) return;
+    if(v17BossSlotOpen()){ preloadBossVideo("k01"); preloadBossVideo("k02"); }
     if(itemUsedThisStage() && !v17BossSlotOpen()){ toast(ITEM_USED_MSG); return; }
     renderItemList();
     const box = document.getElementById("itemList");
@@ -12936,24 +13044,29 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const m = document.getElementById("itemModal");
     if(m) m.hidden = false;
   };
+  function preloadBossVideo(id){
+    try{
+      const data = id === "k01" ? window.BOSS_HANCHO_VIDEO_DATA : window.BOSS_JOSHI_VIDEO_DATA;
+      if(data) return;
+      if(document.querySelector('script[data-boss-video="' + id + '"]')) return;
+      const sc = document.createElement("script");
+      sc.src = id === "k01" ? "boss-hancho-video.js?v=20261210-hancho1" : "boss-joshi-video.js?v=20261210-joshi1";
+      sc.setAttribute("data-boss-video", id);
+      sc.onerror = function(){ try{ sc.remove(); }catch(e){} };
+      document.head.appendChild(sc);
+    }catch(e){}
+  }
   function v17UseBossItem(id){
     const def = V17_BOSS_ITEMS.filter(function(x){ return x.id === id; })[0];
     if(!def || !sState) return;
     if(sState.bossItemUsed){ toast("ボス専用アイテムはこのステージでもう使ったよ"); return; }
     /* 確認中に対象動画を読み込んでおき、決定直後に再生できるようにする */
-    try{
-      const preloadData = def.id === "k01" ? window.BOSS_HANCHO_VIDEO_DATA : window.BOSS_JOSHI_VIDEO_DATA;
-      if(!preloadData && !document.querySelector('script[data-boss-video="' + def.id + '"]')){
-        const psc = document.createElement("script");
-        psc.src = def.id === "k01" ? "boss-hancho-video.js?v=20261210-hancho1" : "boss-joshi-video.js?v=20261210-joshi1";
-        psc.setAttribute("data-boss-video", def.id);
-        document.head.appendChild(psc);
-      }
-    }catch(e){}
+    preloadBossVideo(def.id);
     askConfirm({title: def.e + " " + def.n + " を使う？", msg: (def.ask || def.eff) + "\n（ボス戦だけ・このステージで1個）", ok: "使う", danger: true, outsideClose: true})
       .then(function(ok){
         if(!ok) return;
         try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
+        if(def.id === "k01"){ try{ primeMegaphone(); }catch(e){} }
         sState.bossItemUsed = true;
         if(typeof saveQuizSnapshot === "function") saveQuizSnapshot(); /* リロードしても使用済みのままにする */
         closeItemModal();
@@ -12963,18 +13076,37 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(def.id === "k01" || def.id === "k02"){
           const isHancho = def.id === "k01";
           const videoData = function(){ return isHancho ? window.BOSS_HANCHO_VIDEO_DATA : window.BOSS_JOSHI_VIDEO_DATA; };
-          const playBossVideo = function(){
-            if(videoData()) showWeakItemVideo(kiraGoB, videoData(), isHancho ? bossHanchoVideoUrlHolder : bossJoshiVideoUrlHolder);
-            else { showKiraFx(4, 1100, kiraGoB, {e:def.e, n:def.n}); setTimeout(kiraGoB, 1100); }
+          /* 動画データ（約1MB）が届く前に旧演出へ落とさない。
+             読み込み中は黒画面＋「演出準備中…」で待ち、届いてから動画を出す。
+             上司も同じ経路なので同じ待ち方にする。 */
+          let waitOverlay = null;
+          const showWait = function(){
+            if(waitOverlay) return;
+            waitOverlay = document.createElement("div");
+            waitOverlay.className = "weak-video-fx"; waitOverlay.setAttribute("data-no-furi","1");
+            waitOverlay.innerHTML = '<div class="weak-video-loading">演出準備中…</div>';
+            document.body.appendChild(waitOverlay);
           };
-          if(videoData()) playBossVideo();
-          else{
-            const sc = document.createElement("script");
-            sc.src = isHancho ? "boss-hancho-video.js?v=20261210-hancho1" : "boss-joshi-video.js?v=20261210-joshi1";
-            sc.onload = playBossVideo; sc.onerror = playBossVideo;
-            document.head.appendChild(sc);
-            setTimeout(function(){ if(!videoData() && !kiraDoneB) playBossVideo(); }, 5000);
-          }
+          const hideWait = function(){ if(waitOverlay && waitOverlay.parentNode) waitOverlay.remove(); waitOverlay = null; };
+          const waitBossVideo = function(tries){
+            if(kiraDoneB){ hideWait(); return; }
+            if(videoData()){
+              hideWait();
+              showWeakItemVideo(kiraGoB, videoData(), isHancho ? bossHanchoVideoUrlHolder : bossJoshiVideoUrlHolder);
+              return;
+            }
+            if(tries <= 0){
+              /* 本当に届かない場合だけ旧演出へ（固まらせない） */
+              hideWait();
+              showKiraFx(4, 1100, kiraGoB, {e:def.e, n:def.n});
+              setTimeout(kiraGoB, 1100);
+              return;
+            }
+            showWait();
+            preloadBossVideo(def.id); /* 失敗して消えたscriptはここで入れ直す */
+            setTimeout(function(){ waitBossVideo(tries - 1); }, 250);
+          };
+          waitBossVideo(80); /* 最大約20秒待つ */
         }else{
           showKiraFx(4, 1100, kiraGoB, {e:def.e, n:def.n});
           setTimeout(kiraGoB, 1100);
