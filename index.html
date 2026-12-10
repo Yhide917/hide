@@ -3530,7 +3530,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const msg = st.score === st.qs.length ? "全部覚えた。記憶力は十分。"
         : (st.score >= 3 ? "だいぶ思い出した。もう少しで完璧。" : "まだ怪しい。もう一回教えてほしい。");
       body.innerHTML = '<div class="cng-result"><div style="font-size:44px">🐒</div>' +
-        '<div class="cng-big">' + st.score + ' / ' + st.qs.length + '</div><p>' + msg + '</p>' +
+        '<div class="cng-big">' + st.qs.length + '問中' + st.score + '問正解</div><p>' + msg + '</p>' +
         '<p style="font-size:12px;color:var(--muted)">このゲームの結果は成績には入りません。</p></div>' +
         '<button type="button" class="btn cng-retry" id="chimpNameGameRetry">もう一回教える</button>' +
         '<button type="button" class="btn ghost" id="chimpNameGameDone" style="width:100%">戻る</button>';
@@ -4457,15 +4457,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const n = tState.qs.length, sc = tState.score;
     const firstTrial = !tState.reviewOnly && !tState.oneOff && mqFirstHookPending() && !(modeIntroState && modeIntroState.gachaUsed);
     view.innerHTML =
-      '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
-       '<p class="res-title">' + (tState.reviewOnly ? '🔁 今日の5問・再挑戦の結果' : '🎉 今日の5問はここまで！') + '</p>' +
+      '<div class="card"><div class="score"><div class="big">' + n + '問中' + sc + '問正解</div>' + '<p class="res-title">' + (tState.reviewOnly ? '🔁 今日の5問・再挑戦の結果' : '🎉 今日の5問はここまで！') + '</p>' +
       '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題は苦手復習に入れたよ") + '</p>' +
       ((tState.overcame) ? '<p class="res-sub" style="font-weight:900">🎉 苦手克服 ' + tState.overcame + '問</p>' : '') +
-      (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? S.today.score + ' / ' + n : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
+      (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? n + '問中' + S.today.score + '問正解' : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
       ((firstTrial && G.tickets >= 1) ? '<p class="res-sub" id="firstTrialNote" style="font-weight:900">🎁 初回ごほうびでチケット' + G.tickets + '枚！まずは1回回してみよう</p>' : '') +
       (((gachaOn || firstTrial) && G.tickets >= 1) ? '<button class="btn gacha-cta" id="gachaFromResult">' + (firstTrial ? '🎁 ごほうびガチャを1回回す' : '🎰 そのままガチャを回す') + '（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
-      '<button class="btn ghost" id="again">もう一度見る</button>' +
+      '<button class="btn ghost" id="again">もう一度やる</button>' +
       ((tState.wrong && tState.wrong.length) ? '<details class="mock-wrong" style="text-align:left"><summary style="font-weight:900;cursor:pointer">間違えた問題（' + tState.wrong.length + '問）を見る</summary>' + tState.wrong.map(function(id){ const q=byId[id]; return q ? '<div class="mw"><div class="qq">' + escHTML(plainNoRuby(q.q).replace(/\n/g," ").slice(0,90)) + '</div><button type="button" class="today-wrong-review" data-qid="' + escHTML(q.id) + '" data-picked="' + escHTML(tState.wrongPicked && tState.wrongPicked[q.id] != null ? tState.wrongPicked[q.id] : "") + '">📖 解説を見る</button></div>' : ''; }).join("") + '</details>' : '') + '</div>';
     const gfr = document.getElementById("gachaFromResult");
     if(gfr) gfr.onclick = function(){ openGacha(false, firstTrial); };
@@ -4526,8 +4525,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!rState) { startReview(); return; }
     rState.done = true;
     const n = rState.qs.length, sc = rState.score, rest = wrongCount();
-    view.innerHTML = '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
-      '<p class="res-title">🔁 苦手復習 おわり！</p>' +
+    view.innerHTML = '<div class="card"><div class="score"><div class="big">' + n + '問中' + sc + '問正解</div>' + '<p class="res-title">🔁 苦手復習 おわり！</p>' +
       '<p class="res-sub">' + (rest ? '残り ' + rest + '問。続けて復習。' : '全問正解！苦手リストは空🎉') + '</p></div>' +
       (rest ? '<button class="btn" id="rev-more">続けて復習する（' + rest + '問）</button>' : '') +
       '<button class="btn ghost" id="rev-back">ステージへ戻る</button></div>';
@@ -7824,7 +7822,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="card"><div class="score"><div class="big">💀</div>' +
         '<p class="res-title">敗北…！敵の攻撃にやられた！</p></div>' +
         '<p style="text-align:center;font-weight:900;color:var(--ng)">' + foe.e + ' ' + foe.n + '　あなた HP 0/' + PLAYER_MAX_HP + '</p>' +
-        '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（' + sState.score + ' / ' + ansN + '問正解・あと' + rest + 'ダメージで撃破だった）</p>' +
+        '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '（' + ansN + '問中' + sState.score + '問正解・あと' + rest + 'ダメージで撃破だった）</p>' +
         '<button class="btn" id="again-stage">' + (battleOn ? "🔄 リベンジする" : "もう一度挑戦する") + '</button>' +
         '<button class="btn ghost" id="to-list">← ステージ一覧へ</button>' + stageReviewHTML() + '</div>';
       document.getElementById("again-stage").onclick = function(){ startStage(sb.id); };
@@ -7854,7 +7852,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const answeredN = Math.max(0, Math.min(totalN, sState.answered || 0));
     const fullRun = answeredN >= totalN;
     const killedEarly = !!killed && !fullRun;
-    const scoreLine = sState.score + " / " + ansN + "問正解";
+    const scoreLine = ansN + "問中" + sState.score + "問正解";
     /* v22: クリアしたら次の段階へ（-6 クリアなら次のステージの1段目、6-6なら全制覇） */
     const wasClearedBefore = lvClear(sb);
     const achievedThisRun = !!(killed || (fullRun && sState.score >= Math.ceil(totalN * 0.8))); /* 4/5でもクリア（全問正解・撃破は追加の達成） */
@@ -7871,8 +7869,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ? '<button class="btn next-cta" id="next-stage">➡️ 次のステージ（STAGE ' + nextSb.id + '　' + nextSb.name + '）へ</button>'
       : '<p class="allclear">🎉 全制覇！全36段階クリア！おつかれさま！</p>'));
     view.innerHTML =
-      '<div class="card"><div class="score"><div class="big">' + (battleOn ? (killed ? "💥" : rest + " HP") : sState.score + "/" + ansN) + '</div>' +
-      '<p class="res-title">' + (battleOn ? (sState.forced ? "💥 LOT OUTで強制突破！" : foe.e + ' ' + foe.n) : scoreLine) + '</p>' +
+      '<div class="card"><div class="score"><div class="big">' + (battleOn ? (killed ? "💥" : rest + " HP") : ansN + "問中" + sState.score + "問正解") + '</div>' +
+      '<p class="res-title">' + (battleOn ? (sState.forced ? "💥 LOT OUTで強制突破！" : foe.e + ' ' + foe.n) : (achievedThisRun ? "🎉 クリア！" : "もう少し！")) + '</p>' +
       (chimpOn && battleOn ? '<p class="chimp-note" style="display:block">称号：' + (killed ? "成形マスター。敵を倒した。" : "見習い。もう一回で進む。") + '</p>' : '') +
       (battleOn && chimpOn && foe.n ? '<p class="chimp-note" style="display:block">🍌 敵の正体：' + (foeChimpLine(foe.n) || (foe.n + "（" + (foe.d || "現場の困りごと") + "）")) + '</p>' : '') + '</div>' +
       ((killed && fullRun && !sState.forced) ? '<p style="text-align:center;font-weight:900;color:var(--ok)">💥 敵HP0でも5問解き切ったよ</p>' : '') +
