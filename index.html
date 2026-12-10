@@ -1688,6 +1688,8 @@ html.dark .mode-rev.on .mode-sw .swdot{background:#3a2700}
 @media (max-width:380px){.mode-open{flex:0 0 84px;font-size:11px}.mode-title{font-size:13.5px}.rev-title{font-size:18px}}
 #gSpecial{width:100%;margin:8px 0;background:linear-gradient(180deg,#fef3c7,#fde68a);border:1.5px solid #d97706;color:#92400e}
 .q-topic{display:inline-block;background:#5b4bc4;color:#ffffff;border:1px solid #5b4bc4;border-radius:999px;padding:2px 12px;font-size:1em;font-weight:900;line-height:1.6;margin-bottom:6px}
+.q-body{display:block;font-size:.78em;font-weight:600;line-height:1.65;background:var(--secbg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0}
+.q-ask{display:block;margin:6px 0}
 .mock-quit,.mock-note{scroll-margin-bottom:124px}
 body.fs-l:not(.nofuri) .qtext{line-height:2.15}
 body.fs-l:not(.nofuri) .choice{line-height:1.95}
@@ -4852,14 +4854,49 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function questionHTML(q){
     const raw = String(q && q.q ? q.q : "");
-    const parts = raw.split("\n");
-    if(parts.length > 1){
-      const plain = parts[0].replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "").trim();
-      if(plain.length <= 14 && /。$/.test(plain)){
-        return '<span class="q-topic">' + parts[0].replace(/。\s*$/, "") + '</span><br>' + parts.slice(1).map(nl2br).join("<br>");
-      }
+    /* 全問題共通: 「。」のあとは改行し、本文と問いかけ（どれか？等）を分けて表示する */
+    const segs = [];
+    let buf = "", inTag = false;
+    for(let i = 0; i < raw.length; i++){
+      const ch = raw[i];
+      if(ch === "<") inTag = true;
+      if(ch === "\n" && !inTag){ if(buf.trim()) segs.push(buf.trim()); buf = ""; continue; }
+      buf += ch;
+      if(ch === ">") inTag = false;
+      else if(!inTag && (ch === "。" || ch === "？" || ch === "！")){ segs.push(buf.trim()); buf = ""; }
     }
-    return nl2br(raw);
+    if(buf.trim()) segs.push(buf.trim());
+    const plainOf = function(t){ return t.replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "").trim(); };
+    if(segs.length <= 1){
+      /* 1文だけの問題も、末尾の問いかけ（正しいものは次のうちどれか。等）を本文と分ける */
+      let cut = -1; inTag = false;
+      for(let i = 0; i < raw.length; i++){
+        const ch = raw[i];
+        if(ch === "<") inTag = true;
+        else if(ch === ">") inTag = false;
+        else if(!inTag && ch === "、" && plainOf(raw.slice(0, i)).length >= 4 && /(正しいものは|誤っているものは|最も近いものは|最も重要なものは|次のうちどれか|どれか|何か|なにか)。?$/.test(plainOf(raw.slice(i + 1)))) cut = i;
+      }
+      if(cut < 0) return nl2br(raw);
+      segs.length = 0;
+      segs.push(raw.slice(0, cut + 1).trim(), raw.slice(cut + 1).trim());
+    }
+    const isAsk = function(t){ return /(？|\?|(どれか|何か|なにか|いくつか|なぜか|どうするか|でしょうか|ですか|ますか|よいか|いいか|正しいか|誤っているか|当てはまるか|選べ|答えよ|求めよ|述べよ)。?)$/.test(plainOf(t)); };
+    let html = "", body = [];
+    const flushBody = function(){ if(body.length){ html += '<span class="q-body">' + body.join("<br>") + '</span>'; body = []; } };
+    segs.forEach(function(seg, idx){
+      const plain = plainOf(seg);
+      if(idx === 0 && plain.length <= 14 && /[。！]$/.test(plain) && !isAsk(seg)){
+        flushBody();
+        html += '<span class="q-topic">' + seg.replace(/[。！]\s*$/, "") + '</span>';
+      }else if(isAsk(seg)){
+        flushBody();
+        html += '<span class="q-ask">' + seg + '</span>';
+      }else{
+        body.push(seg);
+      }
+    });
+    flushBody();
+    return html;
   }
   function questionBlock(q, i, total, opts){
     hideNextBar();
