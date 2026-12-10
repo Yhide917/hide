@@ -2610,7 +2610,13 @@ ruby{white-space:nowrap} rt{font-size:.52em}
 .qtext,.q-body{line-height:1.45!important}
 .bottom-dock,.tabs,.quickbar{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
 .bottom-dock::-webkit-scrollbar,.tabs::-webkit-scrollbar,.quickbar::-webkit-scrollbar{display:none}
-.toast{top:10px!important;bottom:auto!important;max-width:92vw;margin:0 auto}
+.toast{top:auto!important;bottom:calc(var(--dock-h) + 8px)!important;max-width:92vw;margin:0 auto;justify-content:flex-end}
+.toast .toast-msg{transform:translateY(10px)}
+.toast .toast-msg.show{transform:translateY(0)}
+body.has-nextbar .toast{bottom:calc(var(--dock-h) + 76px)!important}
+body.has-nextbar:has(.quiz-bottombar) .toast{bottom:calc(var(--dock-h) + 146px)!important}
+body.abs-typing .toast{bottom:calc(78px + env(safe-area-inset-bottom))!important}
+body.abs-typing.has-nextbar:has(.quiz-bottombar) .toast{bottom:calc(148px + env(safe-area-inset-bottom))!important}
 .toast .toast-msg.notice{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#3a2600;border:3px solid #fff;box-shadow:0 0 0 3px #b45309,0 18px 36px -16px #000;font-size:19px;padding:14px 18px;width:100%;box-sizing:border-box}
 .mode-row{position:relative} .mode-sw{flex:0 0 auto;margin-left:8px}
 select{max-width:100%;text-overflow:ellipsis}
