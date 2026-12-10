@@ -2748,6 +2748,30 @@ body.abs-ready.has-nextbar:has(.quiz-bottombar):has(#absBox) .wrap{padding-botto
 .choice.correct{padding-right:64px!important}
 .choice.wrong{padding-right:108px!important}
 body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(48px + env(safe-area-inset-bottom))}
+
+/* テストプレイ改善（未公開）: 視認性・重なり・無駄な余白 */
+.abs-next:disabled,.nextbar .btn:disabled{background:#5b6472!important;color:#fff!important;border-color:#5b6472!important}
+html.dark .abs-next:disabled,html.dark .nextbar .btn:disabled{background:#475569!important;color:#f8fafc!important;border-color:#64748b!important}
+.gacha-sub button:disabled,.exmodes .em:disabled,.abs-tap-tools button:disabled{opacity:.68}
+.badge.off{opacity:.72}.gacha-toggle.off,.sound-toggle.off,.battle-toggle.off{opacity:.75}
+.title-row.locked{opacity:.72}.stage.locked,.lvl.locked{opacity:.78}.dex-item.locked{opacity:.58}.foe-item.locked{opacity:.68}
+.tiny{color:var(--ink);opacity:.74}.footlinks{font-size:11.5px;color:var(--ink);opacity:.88}
+@media (max-width:430px){
+  .abs-reveal-setting{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .abs-reveal-setting .abs-set-item:first-child{grid-column:1/-1}
+  .abs-reveal-setting select{font-size:12px;padding-right:20px}
+}
+#helpBody.searching #hbasic{display:none}
+#helpBody.searching .hchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}
+.termdex-card .gacha-head{min-width:0}.td-head-sub{flex:0 1 auto;white-space:nowrap}
+@media (max-width:380px){.termdex-card .gacha-head{font-size:15px}.td-head-sub{display:none}}
+.exmodes .em{min-width:0;overflow-wrap:anywhere}
+@media (max-width:430px){.exmodes{flex-wrap:wrap}.exmodes .em{flex:1 1 42%}}
+.battle{padding:6px 9px;margin-bottom:6px}.battle .me{font-size:22px}
+.playerhp{padding:5px 9px;margin-top:6px}.playerhp .ph-bar{height:10px}
+.sec{margin-bottom:9px;padding:9px 11px}.exp details.sec>summary{min-height:36px;padding:6px 0}
+.abs-judge{display:block;width:100%;min-height:46px;margin-top:9px;border:2px solid var(--brand);border-radius:12px;background:var(--soft);color:var(--brand-text);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.abs-judge:disabled{opacity:.65;cursor:not-allowed}
 </style>
 </head>
 <body class="nofuri">
@@ -3996,6 +4020,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function activeQuizInfo(){
     if(!document.body.classList.contains("quizplay")) return null;
+    if(tMode === "stage" && sState && sState.qs && sState.i >= sState.qs.length - 1 && sState.currentAnswered) return null;
+    if(tMode === "today" && tState && tState.qs && tState.i >= tState.qs.length - 1 && tState.answered) return null;
+    if(tMode === "review" && rState && rState.qs && rState.i >= rState.qs.length - 1 && rState.answered) return null;
     if(tMode === "stage" && stageInProgress()){
       return {name:"ステージ", note:"中断中として残り、ステージ一覧から続きを再開できます。"};
     }
@@ -5802,10 +5829,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         }).join("") + '</div>' +
         '<div class="abs-tap-tools"><button id="absTapUndo" type="button" disabled>一つ戻す</button><button id="absTapReset" type="button" disabled>全部戻す</button></div>'
       : blanks.map(function(b,i){
-      const mic='<button class="abs-mic" type="button" hidden aria-label="音声入力" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path><path d="M8.5 21h7"></path></svg></button>';
+      const mic='<button class="abs-mic" type="button" hidden aria-label="音声入力" title="音声入力" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path><path d="M8.5 21h7"></path></svg></button>';
       const field=fullInput
-        ? '<textarea class="abs-cloze-input abs-full-input" style="'+toneStyle(i)+'" rows="3" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="正解文の全文を入力" placeholder="全文を入力"></textarea>'
-        : '<input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="要点を入力">';
+        ? '<textarea class="abs-cloze-input abs-full-input" style="'+toneStyle(i)+'" rows="3" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="正解文の全文を入力" placeholder="正解文の全文を入力"></textarea>'
+        : '<input class="abs-cloze-input" style="'+toneStyle(i)+'" type="text" name="'+absFieldName()+'" data-answer="'+escHTML(b.text)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="'+tones[i%tones.length].name+'の空欄の要点を入力" placeholder="'+tones[i%tones.length].name+'の空欄：要点を入力">';
       return '<div class="abs-cloze-row" style="'+toneStyle(i)+'">'+field+mic+'</div>';
     }).join("");
     return '<div class="abs-box ' + (correct ? "ok" : "ng") + '" id="absBox" data-qid="'+escHTML(q.id||"")+'" data-course="'+escHTML(q.course||"")+'" data-abs-review="'+(isReview?"1":"0")+'" data-abs-input="'+(tapInput?"tap":fullInput?"full":"word")+'">' +
@@ -5821,6 +5848,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         : '<span class="abs-label abs-answer-label">'+(fullInput?'全文入力':'穴あき文（正解文と同じ並び・同じ色が対応）')+'</span>' +
           '<p class="abs-answer" id="absAnswer" data-answer="' + escHTML(ans) + '">' + cloze.replace(/\n/g,"<br>") + '</p>') +
       '<div class="abs-cloze-inputs" id="absInputs">' + inputs + '</div>' +
+      (tapInput ? '' : '<button class="abs-judge" id="absJudge" type="button">入力を判定する</button>') +
       '<div class="abs-progress" aria-hidden="true"><i id="absProgressFill"></i></div>' +
       '<div class="abs-status" id="absStatus">'+(tapInput?'全部並べたら判定されます。':fullInput?'全文を入力できたら次へ進めます。':'空欄を入力できたら次へ進めます。')+'</div>' +
       '<button class="btn abs-next" id="absNext" type="button" disabled>次へ</button></div>';
@@ -6099,6 +6127,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const fill=document.getElementById("absProgressFill");
       if(fill) fill.style.width=Math.round(done/states.length*100)+"%";
       if(next){ next.disabled=!all; next.setAttribute("aria-disabled",all?"false":"true"); }
+      const judgeBtn=box.querySelector("#absJudge"); if(judgeBtn) judgeBtn.disabled=all;
       const nb=document.getElementById("nextBtn");
       if(nb){ nb.disabled=!all; nb.setAttribute("aria-disabled",all?"false":"true"); }
       if(status){
@@ -6165,11 +6194,25 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         e.preventDefault();
         input.readOnly=true;
         const all=render();
-        if(all){ if(!document.getElementById("absHiddenExplain")) goNextQuestion(); return; }
+        if(all){
+          input.blur();
+          const nb=document.getElementById("nextBtn");
+          if(nb && !nb.disabled){ try{ nb.focus({preventScroll:true}); }catch(e){ nb.focus(); } }
+          return;
+        }
         const nextInput=states.find(function(x){ return !x.done; });
         if(nextInput && nextInput.input!==input) nextInput.input.focus();
       });
     });
+    const judgeBtn=box.querySelector("#absJudge");
+    if(judgeBtn) judgeBtn.onclick=function(){
+      const target=states.find(function(x){ return !x.done && x.input===document.activeElement; })
+        || states.find(function(x){ return !x.done && x.input.value.trim(); })
+        || states.find(function(x){ return !x.done; });
+      if(!target) return;
+      target.input.focus();
+      target.input.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",bubbles:true,cancelable:true}));
+    };
     if(window.visualViewport){
       window.visualViewport.addEventListener("resize",function(){ if(inputs.indexOf(document.activeElement)>=0) setTimeout(positionAbsBox,60); });
     }
@@ -6881,7 +6924,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(resetStep < RESET_STEPS.length - 1){ resetStep++; showResetStep(); return; }
     closeResetAsk();
     wipePlayData();
-    unlockAll=false; try{localStorage.setItem("mq_unlock_all","0");}catch(e){} renderHero(); renderGachaUI(); renderFoeCount(); try{renderUnlockUI();}catch(e){} window.scrollTo(0,0);
+    unlockAll=false; try{localStorage.setItem("mq_unlock_all","0");}catch(e){} renderHero(); renderGachaUI(); renderFoeCount(); try{renderUnlockUI();}catch(e){} hideNextBar(); openStageList(); window.scrollTo(0,0);
     toast("🗑️ データを全部消去したよ。レベルも持ち物も0からスタート！");
   }
   document.getElementById("resetOk").onclick = nextResetStep;
@@ -8658,17 +8701,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const answeredNow = eState.answers.filter(function(x){ return x != null; }).length;
         const ma = document.getElementById("mockAnswered");
         if(ma) ma.textContent = "回答 " + answeredNow + " / " + eState.qs.length + "問";
-        const ma2 = document.getElementById("mockAnswered2");
-        if(ma2) ma2.textContent = answeredNow + " / " + eState.qs.length + "問 回答";
         card.dataset.answered = "1";
         btns.forEach(function(x){ x.classList.remove("picked"); });
         b.classList.add("picked"); b.setAttribute("aria-pressed","true"); btns.forEach(function(x){ if(x!==b) x.setAttribute("aria-pressed","false"); });
         const last = eState.i + 1 >= eState.qs.length;
         showNextBar(last ? "採点する" : "次の問題へ");
-        const quit = document.getElementById("mockQuit");
-        const note = document.querySelector(".mock-note");
-        const target = note || quit || btns[btns.length - 1];
-        if(target) setTimeout(function(){ try{ target.scrollIntoView({behavior:"smooth", block:"end"}); }catch(e){} }, 30);
       };
     });
     /* 前の問題へ戻る／次の問題へ進む再描画でも、回答済みなら選択状態とボタンを復元する */
@@ -8697,8 +8734,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const answered = (eState.answers || []).filter(function(x){ return x != null; }).length;
     view.innerHTML = mockBarHTML() +
       '<div class="card" id="qcard">' +
-        '<div class="exprog"><div class="exprog-top"><span class="exprog-name">📝 本番模擬40問（4科目×10問）</span>' +
-        '<span class="exprog-score" id="mockAnswered2">' + answered + ' / ' + n + '問 回答</span></div>' +
+        '<div class="exprog">' +
         '<div class="bar"><i style="width:' + Math.round(answered / n * 100) + '%"></i></div>' +
         '<div class="exprog-sub"><span>答え合わせは40問を解き終えてから</span><span>' + (eState.i + 1) + ' / ' + n + '問</span></div></div>' +
         questionBlock(q, eState.i, n) + '</div>' +
@@ -9569,7 +9605,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     HELP.forEach(function(h){ chips += '<button class="hchip" data-f="' + h.id + '" data-name="' + escHTML(plainNoRuby(h.name)) + '">' + String(h.name).replace(/<\/?span[^>]*>/gi, "") + '</button>'; });
     helpBody.innerHTML = '<div class="card hhead">' +
       '<p style="margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700">25症状はたたんであります。タップで開くよ（検索・症状フィルタで一致したものは自動で開きます）</p>' +
-      '<input type="search" id="hSearch" placeholder="症状や条件で検索（例：ヒケ、保圧）" autocomplete="off">' +
+      '<input type="search" id="hSearch" placeholder="症状・条件で検索（ヒケ、保圧）" autocomplete="off">' +
       '<div class="hchips" id="hChips">' + chips + '</div>' +
        '<p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand-text);font-weight:900"></p></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
       '<details class="card hbasic" id="hbasic">' +
@@ -9610,6 +9646,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }
       const raw = String(input.value || "").normalize("NFKC").toLowerCase().trim();
       const toks = toHira(raw).split(/[\s\u3000]+/).filter(Boolean);
+      helpBody.classList.toggle("searching", toks.length > 0 || filter !== "all");
       mqHelpState.q = input.value || ""; mqHelpState.filter = filter;
       let shown = 0;
       document.querySelectorAll("#hList .hcard").forEach(function(c){ const okTag0 = filter === "all" || c.dataset.tag === filter; const hay0 = hIndex[c.dataset.tag] || ""; if(okTag0 && (!toks.length || toks.every(function(t){ return hay0.indexOf(t) >= 0; }))) shown++; });
@@ -10175,7 +10212,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       pull.textContent = t < 1 ? "🎫 1枚で回す" : "🎫 1枚で回す（" + t + "枚）";
     }
     if(pull10){
-      pull10.disabled = gPulling || gTenBusy; pull10.style.opacity = t < 10 ? ".55" : "";
+      pull10.disabled = gPulling || gTenBusy; pull10.style.opacity = t < 10 ? ".68" : ""; pull10.title = t < 10 ? "10連にはあと" + (10 - t) + "枚必要です" : "";
       pull10.textContent = t < 10 ? "🎫 10枚で10連（あと" + (10 - t) + "枚）" : "🎫 10枚で10連";
     }
     const sh = document.getElementById("gShortage");
