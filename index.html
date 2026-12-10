@@ -1664,6 +1664,12 @@ html.dark .mode-rev.on .mode-sw .swdot{background:#3a2700}
 .mode-start{display:block;width:100%;min-height:56px;border:none;border-radius:16px;cursor:pointer;background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--on-brand);font-size:16.5px;font-weight:900;letter-spacing:.01em;font-family:inherit;box-shadow:0 12px 24px -14px var(--brand)}
 .mode-start:active{transform:scale(.99)}
 .mode-note{margin:8px 0 0;text-align:center;font-size:11.5px;font-weight:800;color:var(--muted)}
+/* --- 初回だけ：シンプル／バトル／ガチ暗記の1タップ3択 --- */
+.mode-first{display:grid;gap:9px;margin:0 0 12px}
+.mode-first[hidden]{display:none}
+.mode-first .mode-row{margin:0;min-height:66px}
+.mode-first .mode-title{font-size:16px}
+.mode-first .mode-arrow{flex:0 0 auto}
 /* --- 初回の吹き出しヒント --- */
 .mode-hint{position:fixed;z-index:700;top:58px;left:14px;width:calc(100vw - 28px);max-width:330px;display:flex;gap:8px;align-items:flex-start;background:var(--card);color:var(--ink);border:2px solid var(--brand);border-radius:14px;padding:10px 10px 10px 12px;box-shadow:0 16px 34px -18px rgba(0,0,0,.6);font-size:12.5px;font-weight:900;line-height:1.6;box-sizing:border-box}
 .mode-hint-arrow{position:absolute;top:-9px;left:40px;width:15px;height:15px;background:var(--card);border-left:2px solid var(--brand);border-top:2px solid var(--brand);transform:rotate(45deg)}
@@ -2633,12 +2639,30 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
   <div class="mode-card" role="dialog" aria-modal="true" aria-labelledby="modeSelTitle">
     <div class="mode-head">
       <div class="mode-head-txt">
-        <div class="mode-eyebrow">最初はシンプル</div>
+        <div class="mode-eyebrow" id="modeSelEyebrow">最初はシンプル</div>
         <h2 id="modeSelTitle">モードを選ぶ</h2>
       </div>
       <button class="mode-close" id="modeSelClose" type="button" aria-label="閉じる（前回の設定のまま）">×</button>
     </div>
-    <p class="mode-sub">使いたいものだけONにできるよ<span class="mode-pill" id="modeSelCount">未選択</span></p>
+    <p class="mode-sub"><span id="modeSelSubText">使いたいものだけONにできるよ</span><span class="mode-pill" id="modeSelCount">未選択</span></p>
+
+    <div class="mode-first" id="modeFirstChoices" hidden>
+      <button class="mode-row" type="button" data-first-mode="simple">
+        <span class="mode-ico">📖</span>
+        <span class="mode-txt"><span class="mode-title">シンプル</span><span class="mode-desc">クイズだけ。いちばん軽い</span></span>
+        <span class="mode-arrow">▶ これ</span>
+      </button>
+      <button class="mode-row" type="button" data-first-mode="battle">
+        <span class="mode-ico">🎮</span>
+        <span class="mode-txt"><span class="mode-title">バトルで楽しく</span><span class="mode-desc">敵と戦って、ガチャも回せる</span></span>
+        <span class="mode-arrow">▶ これ</span>
+      </button>
+      <button class="mode-row" type="button" data-first-mode="gachi">
+        <span class="mode-ico">✍️</span>
+        <span class="mode-txt"><span class="mode-title">ガチ暗記</span><span class="mode-desc">見て、入力して、覚える</span></span>
+        <span class="mode-arrow">▶ これ</span>
+      </button>
+    </div>
 
     <div class="mode-rev" id="modeSelAbsCard">
       <div class="rev-ribbon">✨ このアプリの革命・おすすめ</div>
@@ -2731,7 +2755,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
       <button id="gVibe" type="button">📳 振動：ON</button>
       <button id="gHow" type="button">❓ 遊び方</button>
     </div>
-    <p class="gwa" id="gPwaHint">📱 ホーム画面に追加してそこから開くと、初回チケット＋5枚もらえるよ！</p>
+    <p class="gwa" id="gPwaHint">📱 ホーム画面に追加してそこから開くと使いやすいよ</p>
     <div class="gacha-pity">
       <span>🎯 ★4天井まで：<b id="gPityLeft">あと30回</b></span>
       <span>🛡 10連は ★3以上 1枚 確定</span>
@@ -4137,11 +4161,32 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function saveTodayPlan(){ try{ localStorage.setItem("mq_today_plan_v1", JSON.stringify(TODAY_PLAN)); }catch(e){} }
   function todayRetryIds(){ return (TODAY_PLAN && TODAY_PLAN.date === todayIdString() && Array.isArray(TODAY_PLAN.retryIds)) ? TODAY_PLAN.retryIds : []; }
   function todayAbsRetryIds(){ return (TODAY_PLAN && TODAY_PLAN.date === todayIdString() && Array.isArray(TODAY_PLAN.absRetryIds)) ? TODAY_PLAN.absRetryIds : []; }
+  /* 最初のつかみ：初回の今日の5問は最初の3問を超基礎（フクレ・バリ・ショートの名称）に固定する */
+  const MQ_FIRST_HOOK_IDS = ["m07-07", "m02-07", "m01-07"];
+  function mqFirstHookPending(){ return !!(modeIntroState && !modeIntroState.done); }
+  function mqApplyFirstHook(ids){
+    const fixed = MQ_FIRST_HOOK_IDS.filter(function(id){ return !!byId[id]; });
+    return fixed.concat(ids.filter(function(id){ return fixed.indexOf(id) < 0; })).slice(0, 5);
+  }
   function todayIds(){
     const d = todayIdString();
     if(TODAY_PLAN && TODAY_PLAN.date === d && Array.isArray(TODAY_PLAN.ids) && TODAY_PLAN.ids.length){
       const saved = TODAY_PLAN.ids.filter(function(id){ return !!byId[id]; });
-      if(saved.length) return saved;
+      if(saved.length){
+        /* 初回でまだ1問も答えていない保存済みプランは、最初の3問だけ基礎固定に差し替える */
+        const answeredYet = (S.today && S.today.date === d) || (S.todayP && S.todayP.date === d && (+S.todayP.n || 0) > 0);
+        if(mqFirstHookPending() && !answeredYet){
+          const hooked = mqApplyFirstHook(saved);
+          if(hooked.join(",") !== saved.join(",")){
+            TODAY_PLAN.ids = hooked.slice();
+            TODAY_PLAN.retryIds = (TODAY_PLAN.retryIds || []).filter(function(id){ return hooked.indexOf(id) >= 0; });
+            TODAY_PLAN.absRetryIds = (TODAY_PLAN.absRetryIds || []).filter(function(id){ return hooked.indexOf(id) >= 0; });
+            saveTodayPlan();
+          }
+          return hooked;
+        }
+        return saved;
+      }
     }
     let ids = todayIdsRaw();
     const ls = lastShown();
@@ -4168,6 +4213,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const pos = ids.length - 1 - retryIds.length - idx;
         if(pos >= 0){ ids[pos] = id; retryIds.push(id); }
       });
+    }
+    if(mqFirstHookPending()){
+      ids = mqApplyFirstHook(ids);
+      for(let ri = retryIds.length - 1; ri >= 0; ri--){ if(ids.indexOf(retryIds[ri]) < 0) retryIds.splice(ri, 1); }
+      for(let ai = absRetryIds.length - 1; ai >= 0; ai--){ if(ids.indexOf(absRetryIds[ai]) < 0) absRetryIds.splice(ai, 1); }
     }
     TODAY_PLAN = {date:d, ids:ids.slice(), retryIds:retryIds, absRetryIds:absRetryIds};
     saveTodayPlan();
@@ -4442,15 +4492,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       addTicket(comebackState.todayBoostDate===todayIdString() ? 2 : 1);
     }
     renderTodayResult();
-    /* 初回はシンプルで今日の5問を終えてから、任意モードを1回だけ案内する */
-    if(!tState.reviewOnly && !tState.oneOff && modeIntroState && !modeIntroState.done){
-      setTimeout(function(){ try { openModeSel(); } catch(e){} }, 600);
-    }
+    /* 初回は結果画面の「ごほうびガチャ1回体験」→ 閉じたらモード3択、の順で案内する */
   }
   function renderTodayResult(){
     setQuizPlay(false);
     hideNextBar();
     const n = tState.qs.length, sc = tState.score;
+    const firstTrial = !tState.reviewOnly && !tState.oneOff && mqFirstHookPending();
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' +
        '<p class="res-title">' + (tState.reviewOnly ? '🔁 今日の5問・再挑戦の結果' : '🎉 今日の5問はここまで！') + '</p>' +
@@ -4458,13 +4506,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ((tState.overcame) ? '<p class="res-sub" style="font-weight:900">🎉 苦手克服 ' + tState.overcame + '問</p>' : '') +
       (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? S.today.score + ' / ' + n : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
       ((tState.wrong && tState.wrong.length) ? '<div class="mock-wrong" style="text-align:left"><h4>間違えた問題（' + tState.wrong.length + '問）</h4>' + tState.wrong.map(function(id){ const q=byId[id]; return q ? '<div class="mw"><div class="qq">' + escHTML(plainNoRuby(q.q).replace(/\n/g," ").slice(0,90)) + '</div><button type="button" class="today-wrong-review" data-qid="' + escHTML(q.id) + '" data-picked="' + escHTML(tState.wrongPicked && tState.wrongPicked[q.id] != null ? tState.wrongPicked[q.id] : "") + '">📖 解説を見る</button></div>' : ''; }).join("") + '</div>' : '') +
+      (firstTrial ? '<p class="res-sub" style="font-weight:900">🎁 初回クリアのごほうび：ガチャを1回だけ体験できるよ</p>' : '') +
       skillMapToggleHTML("today") +
-      (gachaOn ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
+      ((gachaOn || firstTrial) ? '<button class="btn gacha-cta" id="gachaFromResult">' + (firstTrial ? '🎁 ごほうびガチャを1回回す' : '🎰 そのままガチャを回す') + '（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
       '<button class="btn ghost" id="again">もう一度見る</button></div>';
     bindSkillMapToggle("today");
     const gfr = document.getElementById("gachaFromResult");
-    if(gfr) gfr.onclick = openGacha;
+    if(gfr) gfr.onclick = function(){ openGacha(false, firstTrial); };
     document.getElementById("go-stage").onclick = openStageList;
     document.getElementById("again").onclick = function(){ tState = {qs:tState.qs, i:0, score:0, answered:false, done:false, track:false, reviewOnly:true, wrong:[]}; renderToday(); };
     view.querySelectorAll(".today-wrong-review").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid"), b.getAttribute("data-picked")); }; });
@@ -6443,7 +6492,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function closeResetAsk(){ document.getElementById("resetModal").hidden = true; resetStep = 0; }
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
-     ホーム画面追加ボーナス(mq_pwa_bonus)も、消すと「＋5枚」が再付与されてチケットが0枚に戻らないので残す。 */
+     旧ホーム画面追加ボーナスの記録(mq_pwa_bonus)は既存判定のため残す（付与は廃止）。 */
   const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_sound_vol","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_bottom_menu_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
@@ -9473,6 +9522,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const PITY_MAX = 30; /* 天井：★4カードが出ないまま30回で確定 */
   /* v24: ガチャのON/OFFはバトルと同一（mq_gacha_on は互換のため保存だけ続ける） */
   let gachaOn = battleOn;
+  let mqFirstGachaTrial = false, mqFirstGachaTrialUsed = false;
   /* v39: ガチャの状態と演出タイマー（スキップでまとめて止める） */
   let gPulling = false, gTenBusy = false, gTimers = [], gRevealDone = false, gCur = null, gTenGot = null;
   let gRevealAt = 0; /* 結果表示直後の連打で詳細が誤って開かないようにする */
@@ -9559,7 +9609,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const gg = document.getElementById("gameGroup"); if(gg) gg.hidden = !gachaOn;
     const note = document.getElementById("gachaOffNote"); if(note) note.hidden = true;
     const gfr = document.getElementById("gachaFromResult");
-    if(gfr) gfr.textContent = "🎰 そのままガチャを回す（チケット " + t + "枚）";
+    if(gfr) gfr.textContent = ((modeIntroState && !modeIntroState.done) ? "🎁 ごほうびガチャを1回回す" : "🎰 そのままガチャを回す") + "（チケット " + t + "枚）";
     const sp = document.getElementById("gSpecial");
     if(sp){ sp.hidden = !(gachaOn && comebackState.special); sp.disabled = gPulling || gTenBusy; }
     renderDex();
@@ -10078,13 +10128,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     kiraTimer = setTimeout(hideKiraFx, dur);
     return dur;
   }
-  function openGacha(toDex){
-    if(!gachaOn){ gachaOffToast(); return; }
+  function openGacha(toDex, trial){
+    if(!gachaOn && !trial){ gachaOffToast(); return; }
+    mqFirstGachaTrial = !!trial;
+    if(trial) mqFirstGachaTrialUsed = false;
     loadGachaVideo();
     document.getElementById("gachaModal").hidden = false;
-    /* v22: ホーム画面追加ボーナスの案内は未受取のときだけ */
-    const pwaHint = document.getElementById("gPwaHint");
-    if(pwaHint) pwaHint.hidden = pwaBonusGot();
     const res = document.getElementById("gResult");
     res.hidden = true; res.className = "gResult"; res.innerHTML = "";
     const wrap = document.getElementById("gTenWrap");
@@ -10099,11 +10148,21 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     v17HideGachaFoeComment();
     document.getElementById("gMsg").textContent = comebackState.special ? "🌅 特別ガチャが1回使えるよ！" : "チケットを使って、奥義カードを引こう！";
     renderGachaUI();
+    const p10 = document.getElementById("gPull10");
+    if(p10) p10.hidden = !!(trial && !gachaOn);
     const card = document.querySelector("#gachaModal .gacha-card");
     if(toDex === true) requestAnimationFrame(jumpToDex);
     else if(card) card.scrollTop = 0;
   }
-  function closeGacha(){ gachaGen++; hideKiraFx(); gClearTimers(); gPulling = false; gTenBusy = false; document.getElementById("gachaModal").hidden = true; }
+  function closeGacha(){
+    gachaGen++; hideKiraFx(); gClearTimers(); gPulling = false; gTenBusy = false;
+    document.getElementById("gachaModal").hidden = true;
+    /* 初回ごほうびガチャのあとは、モード3択を出す */
+    if(mqFirstGachaTrial){
+      mqFirstGachaTrial = false;
+      if(modeIntroState && !modeIntroState.done) setTimeout(function(){ try { openModeSel(); } catch(e){} }, 350);
+    }
+  }
   /* 結果カード表示中か（演出中は含めない。タップスキップを邪魔しない） */
   function gachaResultShown(){
     if(gPulling || gTenBusy) return false;
@@ -10208,9 +10267,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function pullGacha(){
     if(gPulling || gTenBusy) return;
+    if(mqFirstGachaTrial && mqFirstGachaTrialUsed){ toast("🎁 体験は1回まで。モードを選ぶと続けられるよ"); return; }
     try{ unlockAudio(); }catch(e){} /* タップの瞬間に音声を起こしておく（アイテム出現時に作ると無音になる） */
     if(G.tickets < 1){ renderGachaUI(); toast("🎫 チケットが足りないよ（1枚必要）。今日の5問やステージ撃破でたまるよ"); return; }
     gPulling = true;
+    if(mqFirstGachaTrial) mqFirstGachaTrialUsed = true;
     gClearTimers();
     G.tickets -= 1;
     const got = rollOne();
@@ -10309,6 +10370,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* v39: 10連（★3以上1枚確定・天井カウント・一覧カード表示） */
   function pullGacha10(){
     if(gPulling || gTenBusy) return;
+    if(mqFirstGachaTrial){ toast("🎁 体験は単発1回までだよ"); return; }
     try{ unlockAudio(); }catch(e){} /* タップの瞬間に音声を起こしておく */
     if(G.tickets < 10){
       gTenTapCount++;
@@ -12091,17 +12153,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   };
   renderUnlockUI();
 
-  /* ---------- v22: ホーム画面追加ボーナス（スタンドアロン初回起動でチケット+5） ---------- */
-  function pwaBonusGot(){
-    try { return localStorage.getItem("mq_pwa_bonus") === "1"; } catch(e){ return false; }
-  }
-  (function(){
-    const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
-    if(!standalone || pwaBonusGot()) return;
-    try { localStorage.setItem("mq_pwa_bonus", "1"); } catch(e){}
-    G.tickets = Math.min(9999, (G.tickets || 0) + 5); saveG(); renderGachaUI();
-    if(gachaOn) setTimeout(function(){ toast("📱 ホーム画面追加ボーナス！チケット＋5枚GET！"); }, 900);
-  })();
+  /* ホーム画面追加の案内だけ残す（チケット付与はしない） */
   if(starterJustGranted && battleOn){
     setTimeout(function(){ toast("🎒 体験用アイテムを4個プレゼント！ステージ中に敵へ投げてみて"); }, 1400);
   }
@@ -12347,6 +12399,24 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function modeSelActive(){ return ["abs","battle","chimp"].filter(function(k){ return !!modeSelState[k]; }).length; }
   function paintModeSel(){
     if(!modeSheet) return;
+    /* 初回だけ1タップ3択（細かい設定は隠す）。既存ユーザーは今までの詳細表示のまま */
+    const firstRun = modeIsFirstRun();
+    const firstBox = document.getElementById("modeFirstChoices");
+    if(firstBox) firstBox.hidden = !firstRun;
+    ["modeSelAbsCard", "modeSelExam"].forEach(function(id){
+      const el = document.getElementById(id); if(el) el.hidden = firstRun;
+    });
+    modeSheet.querySelectorAll("[data-ms]").forEach(function(el){
+      if(el.id !== "modeSelAbsBtn") el.hidden = firstRun;
+    });
+    const foot = modeSheet.querySelector(".mode-foot");
+    if(foot) foot.hidden = firstRun;
+    const eyebrow = document.getElementById("modeSelEyebrow");
+    if(eyebrow) eyebrow.textContent = firstRun ? "🎉 初回クリアおめでとう" : "最初はシンプル";
+    const title = document.getElementById("modeSelTitle");
+    if(title) title.textContent = firstRun ? "どう遊ぶ？" : "モードを選ぶ";
+    const subText = document.getElementById("modeSelSubText");
+    if(subText) subText.textContent = firstRun ? "まずは1タップで選んでね。あとからいつでも変えられるよ" : "使いたいものだけONにできるよ";
     var absCard = document.getElementById("modeSelAbsCard");
     if(absCard) absCard.classList.toggle("on", !!modeSelState.abs);
     var absBtn = document.getElementById("modeSelAbsBtn");
@@ -12370,7 +12440,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var absDesc = document.getElementById("modeSelAbsDesc");
     if(absDesc) absDesc.textContent = (modeSelState.absInput==="full" ? "全文入力で、読むだけより残る。" : modeSelState.absInput==="tap" ? "単語タップで並べて、読むだけより残る。" : "穴埋め入力で、読むだけより残る。") + (modeSelState.absReveal==="never" ? "「自動では表示しない」では、正解表示と解説は暗記が終わるまで出ません。正解文は「正解文を見る」を押したときだけ出ます（選択肢の文は見えます）。" : "");
     var c = document.getElementById("modeSelCount");
-    if(c){ var n = modeSelActive(); c.textContent = n ? n + "つ選択中" : "未選択"; }
+    if(c){ c.hidden = firstRun; var n = modeSelActive(); c.textContent = n ? n + "つ選択中" : "未選択"; }
   }
   /* 設定の中のスイッチと、シートの表示をそろえる（値の保存は各setterが行う） */
   function syncModeSelUI(){
@@ -12478,6 +12548,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       modeSelState.absSkipCorrect = skipSel.value === "1";
       try { vibe(8); } catch(e){}
     };
+    modeSheet.querySelectorAll("[data-first-mode]").forEach(function(el){
+      el.onclick = function(){
+        const k = el.getAttribute("data-first-mode");
+        modeSelState.abs = (k === "gachi");
+        modeSelState.battle = (k === "battle");
+        modeSelState.chimp = false;
+        applyModeSel();
+        modeIntroState.done = 1; saveModeIntro();
+        closeModeSel(true);
+        toast(k === "battle" ? "🎮 バトルで楽しく、で始めるよ" : (k === "gachi" ? "✍️ ガチ暗記で始めるよ" : "📖 シンプルで始めるよ"));
+        try { vibe(8); } catch(e){}
+      };
+    });
     modeSheet.addEventListener("click", function(e){ if(e.target === modeSheet) closeModeSel(true); });
   }
   document.querySelectorAll(".js-mode-open").forEach(function(b){ b.onclick = function(){ openModeSel(); }; });
