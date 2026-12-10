@@ -2535,6 +2535,9 @@ html{scroll-padding-top:12px;scroll-padding-bottom:calc(var(--dock-h) + 90px)}
 .bottom-dock .top-menu-row{display:flex;gap:6px;margin-top:6px;align-items:stretch}
 .bottom-dock .top-menu-row>*{flex:1 1 0;min-width:0;width:auto;min-height:50px;margin:0;padding:6px 4px;font-size:13.5px;border-radius:12px;white-space:nowrap}
 .bottom-dock .quiz-home{display:none}
+.bottom-dock #gachaOpen{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 2px;border:1.5px solid var(--mb-line);border-radius:14px;background:linear-gradient(180deg,var(--mb-bg1),var(--mb-bg2));color:var(--mb-ink);font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.bottom-dock #gachaOpen[hidden]{display:none!important}
+.bottom-dock #gachaOpen b{background:var(--mb-badge);color:#ffffff;border-radius:999px;padding:1px 7px;font-size:11px}
 body.quizplay .bottom-dock .quiz-home{display:block;flex:1 1 0}
 body.quizplay .bottom-dock .top-toggle{display:block!important;min-height:50px;font-size:13.5px}
 body.quizplay .top-menu-row{position:static;min-height:0;padding:0;background:none}
@@ -2587,9 +2590,9 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
     <div class="menu-group">学習サポート</div>
     <button id="reviewOpen" type="button" class="wide menu-main"><span>🔁 苦手復習（間違えた問題）</span><b id="wrongCount">0問</b></button>
     <button id="termOpen" type="button" class="wide menu-main"><span>📚 用語辞典</span><b id="termCount">0語</b></button>
+    <button id="tab-exam" type="button" class="wide menu-main" aria-selected="false"><span>📜 クレーン試験</span><b>試験対策</b></button>
     <div class="menu-game" id="gameGroup">
     <div class="menu-group">ガチャ・コレクション</div>
-    <button id="gachaOpen" type="button" class="menu-sub"><span>🎰 ガチャ</span><b id="gTicket">0</b></button>
     <button id="chimpNameMenuOpen" type="button" class="menu-sub" hidden><span>🐒 名前わすれた！</span><b>成形・クレーン名</b></button>
     </div>
   </div>
@@ -2605,7 +2608,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
   <div class="tabs" role="tablist">
     <button class="tab" id="tab-today" role="tab" aria-selected="true"><span class="tic">📅 </span>今日の5問</button>
     <button class="tab" id="tab-stage" role="tab" aria-selected="false"><span class="tic">🎮 </span>ステージ</button>
-    <button class="tab" id="tab-exam" role="tab" aria-selected="false"><span class="tic">📜 </span>クレーン試験</button>
+    <button id="gachaOpen" type="button" hidden><span>🎰 ガチャ</span><b id="gTicket">0</b></button>
     <button class="tab" id="tab-help" role="tab" aria-selected="false"><span class="tic">🆘 </span>不良ヘルプ</button>
   </div>
   <div class="top-menu-row"><button class="top-toggle" id="topToggle" type="button" aria-expanded="false">▲ メニュー</button><button class="mode-btn js-mode-open" id="modeOpenTop" type="button" aria-haspopup="dialog" aria-controls="modeSelectModal">🎛️ モード</button><button class="settings-btn" id="settingsOpen" type="button" aria-haspopup="dialog" aria-controls="settingsModal">⚙️ 設定</button><button class="quiz-home" id="quizHomeBtn" type="button">🏠 ホーム</button></div>
@@ -2617,14 +2620,14 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
   <div class="mode-card" role="dialog" aria-modal="true" aria-labelledby="modeSelTitle">
     <div class="mode-head">
       <div class="mode-head-txt">
-        <div class="mode-eyebrow">スタートの前に</div>
+        <div class="mode-eyebrow">最初はシンプル</div>
         <h2 id="modeSelTitle">モードを選ぶ</h2>
       </div>
       <button class="mode-close" id="modeSelClose" type="button" aria-label="閉じる（前回の設定のまま）">×</button>
     </div>
-    <p class="mode-sub">いくつでもONにできるよ<span class="mode-pill" id="modeSelCount">2つ選択中</span></p>
+    <p class="mode-sub">使いたいものだけONにできるよ<span class="mode-pill" id="modeSelCount">未選択</span></p>
 
-    <div class="mode-rev on" id="modeSelAbsCard">
+    <div class="mode-rev" id="modeSelAbsCard">
       <div class="rev-ribbon">✨ このアプリの革命・おすすめ</div>
       <div class="rev-top">
         <div class="rev-ico">✍️</div>
@@ -2658,14 +2661,14 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
       <p class="rev-desc" id="modeSelAbsDesc">穴埋め入力で、読むだけより残る。</p>
       <div class="rev-foot">
         <div class="rev-tags"><span class="rev-tag">🧠 覚えるまで離さない</span><span class="rev-tag">📈 試験前はこれ</span></div>
-        <button class="mode-sw" type="button" id="modeSelAbsBtn" data-ms="abs" aria-pressed="true"><span class="swdot"></span><span class="lbl">ON</span></button>
+        <button class="mode-sw" type="button" id="modeSelAbsBtn" data-ms="abs" aria-pressed="false"><span class="swdot"></span><span class="lbl">OFF</span></button>
       </div>
     </div>
 
-    <button class="mode-row" type="button" data-ms="battle" aria-pressed="true">
+    <button class="mode-row" type="button" data-ms="battle" aria-pressed="false">
       <span class="mode-ico">⚔️</span>
       <span class="mode-txt"><span class="mode-title">バトル＆ガチャ</span><span class="mode-desc">敵と戦いながら学ぶゲームモード</span></span>
-      <span class="mode-sw"><span class="swdot"></span><span class="lbl">ON</span></span>
+      <span class="mode-sw"><span class="swdot"></span><span class="lbl">OFF</span></span>
     </button>
 
     <button class="mode-row" type="button" data-ms="chimp" aria-pressed="false">
@@ -3813,8 +3816,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     if(tMode === "exam" && eState && !eState.done && eState.qs && eState.qs.length && eState.i < eState.qs.length){
       return eState.mode === "mock"
-        ? {name:"本番模擬40問", note:"採点せずに中断します。クレーン試験タブから続きに戻れます。"}
-        : {name:"クレーン試験", note:"中断します。クレーン試験タブから続きに戻れます。"};
+        ? {name:"本番模擬40問", note:"採点せずに中断します。メニューのクレーン試験から続きに戻れます。"}
+        : {name:"クレーン試験", note:"中断します。メニューのクレーン試験から続きに戻れます。"};
     }
     if(tMode === "review" && rState && !rState.done && rState.qs && rState.i < rState.qs.length){
       return {name:"苦手復習", note:"回答済みの分は記録されます。現在の並びは中断されます。"};
@@ -4422,6 +4425,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       addTicket(comebackState.todayBoostDate===todayIdString() ? 2 : 1);
     }
     renderTodayResult();
+    /* 初回はシンプルで今日の5問を終えてから、任意モードを1回だけ案内する */
+    if(!tState.reviewOnly && !tState.oneOff && modeIntroState && !modeIntroState.done){
+      setTimeout(function(){ try { openModeSel(); } catch(e){} }, 600);
+    }
   }
   function renderTodayResult(){
     setQuizPlay(false);
@@ -9517,10 +9524,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(ag){ ag.textContent = "🎫 もう一度回す（残り" + t + "枚）"; if(!ag.hidden){ ag.disabled = t < 1; ag.classList.toggle("hot", t >= 1); } }
     if(t10){ t10.textContent = "🎫 もう10連（残り" + t + "枚）"; if(!t10.hidden){ t10.disabled = t < 10; t10.classList.toggle("hot", t >= 10); } }
     /* v32: バトル＆ガチャOFFのときは、ガチャ・カード図鑑・敵図鑑を画面から完全に消す */
-    ["gachaOpen","dexOpen","foeOpen"].forEach(function(id){
+    ["dexOpen","foeOpen"].forEach(function(id){
       const el = document.getElementById(id);
       if(el){ el.hidden = false; el.classList.toggle("off", !gachaOn); el.setAttribute("aria-disabled", gachaOn ? "false" : "true"); }
     });
+    /* ガチャは下バーに出す（ONのときだけ）。メニューの中には入れない */
+    const dockGacha = document.getElementById("gachaOpen");
+    if(dockGacha){ dockGacha.hidden = !gachaOn; dockGacha.setAttribute("aria-disabled", gachaOn ? "false" : "true"); }
     /* v45: ゲーム・コレクションは⚔️バトル＆ガチャONのときだけホームに出す（中身・設定は保持） */
     const gg = document.getElementById("gameGroup"); if(gg) gg.hidden = !gachaOn;
     const note = document.getElementById("gachaOffNote"); if(note) note.hidden = true;
@@ -11294,7 +11304,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(qh) qh.onclick = function(){ try{ renderHelp(); }catch(e){} };
     if(qt) qt.onclick = function(){ try{ var i=document.getElementById("termSearch"); if(i) i.value=""; openTermDex(); }catch(e){} };
     if(qg) qg.onclick = function(){ try{ openGacha(); }catch(e){} };
-    function sync(){ document.body.classList.toggle("simple-mode", !battleOn); if(qg) qg.hidden = !battleOn; }
+    function sync(){ document.body.classList.toggle("simple-mode", !battleOn); if(qg) qg.hidden = true; }
     if(typeof renderBattleUI === "function"){
       var old = renderBattleUI;
       renderBattleUI = function(){ old(); sync(); };
@@ -11601,7 +11611,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     };
   });
   renderSoundUI();
-  document.getElementById("gachaOpen").onclick = function(){ openGacha(); };
+  document.getElementById("gachaOpen").onclick = function(){
+    if(document.body.classList.contains("quizplay")) leaveQuizForMenu("ガチャ", function(){ goQuizHome(); openGacha(); });
+    else openGacha();
+  };
   document.getElementById("reviewOpen").onclick = startReview;
   document.getElementById("dexOpen").onclick = function(){ if(!gachaOn){ gachaOffToast(); return; } openGacha(true); };
   document.getElementById("gachaClose").onclick = closeGacha;
@@ -12278,7 +12291,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const el = e.target.closest ? e.target.closest("button,a") : null;
     if(!el || el.id === "saveImportFile") return;
     e.preventDefault(); e.stopPropagation();
-    const labels = {reviewOpen:"苦手復習",termOpen:"用語辞典",gachaOpen:"ガチャ",dexOpen:"カード図鑑",foeOpen:"敵図鑑",titleOpen:"称号",chimpNameMenuOpen:"名前わすれた！",howOpen:"使い方",updOpen:"更新情報",saveExport:"セーブ保存",saveImport:"セーブ読み込み"};
+    const labels = {reviewOpen:"苦手復習",termOpen:"用語辞典",gachaOpen:"ガチャ",dexOpen:"カード図鑑",foeOpen:"敵図鑑",titleOpen:"称号",chimpNameMenuOpen:"名前わすれた！","tab-exam":"クレーン試験",howOpen:"使い方",updOpen:"更新情報",saveExport:"セーブ保存",saveImport:"セーブ読み込み"};
     leaveQuizForMenu(labels[el.id] || "メニュー", function(){
       goQuizHome();
       menuDestinationBypass = true;
@@ -12396,21 +12409,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function openModeSel(){
     if(!modeSheet) return;
-    var first = modeIsFirstRun();
-    if(first){
-      /* 初回の初期設定：絶対覚えるON・バトルON・チンパンジーOFF（×で閉じてもこの設定のまま） */
-      modeSelState.abs = true; modeSelState.battle = true; modeSelState.chimp = false;
-      if(!absOn) setAbsOn(true);
-      if(!battleOn){
-        battleOn = true; gachaOn = true; saveGachaOn(); renderBattleUI(); renderGachaUI();
-        var bar = document.querySelector(".battle"); if(bar) bar.hidden = false;
-        var ib = document.getElementById("itembar"); if(ib) ib.hidden = false;
-        var pb = document.getElementById("playerHpBar"); if(pb) pb.hidden = false;
-      }
-      if(chimpOn){ chimpOn = false; saveChimp(); renderChimpUI(); }
-    } else {
-      modeSelState.abs = !!absOn; modeSelState.battle = !!battleOn; modeSelState.chimp = !!chimpOn;
-    }
+    /* 開くだけでは設定を変えない。新規は全OFF（シンプル）、既存は現在の設定のまま表示する */
+    modeSelState.abs = !!absOn; modeSelState.battle = !!battleOn; modeSelState.chimp = !!chimpOn;
     modeSelState.absReveal = absRevealMode;
     modeSelState.absInput = getAbsInputMode();
     modeSelState.absSkipCorrect = absSkipCorrect;
@@ -12484,7 +12484,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 通知から問題を直接開いたときは、モードのシートで邪魔をしない（次の起動で出す） */
     var dq = new URLSearchParams(location.search);
     if(dq.get("p") || dq.get("qid")) return;
-    if(modeIsFirstRun()) setTimeout(openModeSel, 420);
+    /* 初回もシートは出さずシンプルに開始。案内は今日の5問完了後（finishToday） */
   })();
 
   /* ============================================================
