@@ -2667,6 +2667,15 @@ body.has-nextbar .choices{margin-bottom:0!important}
    完了したら通常配置に戻し、解説を読めるようにする */
 body:not(.abs-ready) .abs-box{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(var(--dock-h) + 88px)!important;transform:translateX(-50%)!important;width:min(612px,calc(100vw - 24px))!important;max-height:calc(100dvh - var(--dock-h) - 104px)!important;overflow-y:auto!important;z-index:66!important;margin:0!important;background:var(--card);box-shadow:0 18px 48px rgba(0,0,0,.35);box-sizing:border-box}
 body.abs-typing:not(.abs-ready) .abs-box{bottom:calc(8px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 24px)!important}
+/* 絶対覚える完了後: 解説カード下の大きな空白をなくし、固定ボタン分だけ余白を確保して本文が覆われないようにする */
+body.abs-ready.has-nextbar:has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + 100px)}
+body.abs-ready.has-nextbar:has(.quiz-bottombar):has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + 170px)}
+body.simple-mode.abs-ready.has-nextbar:has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + 100px)}
+body.abs-ready.has-nextbar #view::after{height:0}
+body.abs-ready.has-nextbar:has(#absBox) .exp-end-pad{height:6px!important}
+body.abs-ready.has-nextbar #absBox{margin-bottom:12px!important}
+body.simple-mode.quizplay.has-nextbar:not(.abs-typing) #view{min-height:0}
+body.simple-mode.quizplay.has-nextbar:not(.abs-typing) #view>#qcard{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -2807,7 +2816,7 @@ body.abs-typing:not(.abs-ready) .abs-box{bottom:calc(8px + env(safe-area-inset-b
 
     <button class="mode-exam" type="button" id="modeSelExam">
       <span class="mode-ico">📝</span>
-      <span class="mode-txt"><span class="mode-title">模擬試験を受ける（クレーン40問・40分）</span><span class="mode-desc">力だめし。ON/OFFではなく、押すとそのまま開始</span></span>
+      <span class="mode-txt"><span class="mode-title">模擬試験を受ける（クレーン40問・40分）</span><span class="mode-desc">押したらそのまま開始！</span></span>
       <span class="mode-arrow">▶ 開始</span>
     </button>
 
