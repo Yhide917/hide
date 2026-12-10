@@ -7929,11 +7929,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="rulebox" style="margin:10px 0 8px">' +
         '<div class="rt-row"><span class="rt-e">' + (achievedThisRun ? "✅" : "📘") + '</span><span>今回の結果：' + (achievedThisRun ? "<b>クリア条件達成！</b>（" + (killed ? "敵撃破" : (sState.score >= totalN ? "5問全問正解" : "4問以上正解")) + "・" + scoreLine + "）" : "<b>クリア条件は未達成</b>（" + scoreLine + (battleOn ? "・敵HP" + rest + "残り" : "") + "）") + '</span></div>' +
       '</div>' +
-      ((killed || wasClearedBefore || achievedThisRun) ? '<details class="sec" style="text-align:left"><summary>😭 敵の言い訳・記録を見る</summary>' +
-        (killed ? '<div class="koLastWords">' + v17KoHTML(foe) + '</div>' : '') +
-        ((battleOn && killed && !sState.forced) ? '<p style="text-align:center;font-weight:900;color:var(--ok)">👏 ' + foe.e + '「' + escHTML(foeApplauseLine(foe)) + '」敵も拍手している</p>' : '') +
-        (sState.weakDrop ? '<p style="text-align:center;font-size:12.5px;color:var(--ng);font-weight:900">' + foe.e + '「しまった！それは俺の弱点…！」</p>' : '') +
-        '<p style="text-align:center;font-size:11.5px;color:var(--muted)">🗂️ 過去の記録：' + (wasClearedBefore ? "この段階は過去にクリア済みです（今回の結果とは別です）" : (achievedThisRun ? "今回が初クリアです" : "まだクリア記録はありません")) + '</p></details>' : '') +
       nextBtn +
       (gachaOn && killed && G.tickets >= 1 ? '<button class="btn gacha-cta" id="gachaFromResult">🎰 そのままガチャを回す（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="again-stage">' + (!battleOn ? "もう一度挑戦する" : ((killed || achievedThisRun) ? "もう一度たたかう" : "リベンジする")) + '</button>' +
