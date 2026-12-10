@@ -5580,6 +5580,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(longSplits[out[i]]) out.splice.apply(out,[i,1].concat(longSplits[out[i]]));
     }
     for(let i=out.length-2;i>=0;i--){ if(/^(IN|OUT)$/.test(out[i]) && /^[／\/]/.test(out[i+1])) out.splice(i,2,out[i]+out[i+1]); if(/^[／\/]$/.test(out[i]) && /^(IN|OUT)/.test(out[i+1]||"")) out.splice(i,2,out[i]+out[i+1]);}
+    /* 「IN/OUT」「離型・距離」のような2語セットは1つの単語として扱う。
+       3つ以上の列挙（原料・シリンダー・金型・…）は分けたままにする */
+    for(let i=out.length-2;i>=0;i--){
+      if(/[・\/／]$/.test(out[i]) && !/[・\/／]$/.test(out[i+1]) && !(i>0 && /[・\/／]$/.test(out[i-1]))) out.splice(i,2,out[i]+out[i+1]);
+    }
  while(out.length>10){
       let bi=0, bl=Infinity;
       for(let i=0;i<out.length-1;i++){
