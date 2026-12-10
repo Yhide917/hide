@@ -7235,7 +7235,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         .replace(/&nbsp;/g, " ");
       raw.split("\n").forEach(function(line){
         line.split(/(?<=[。！？])/).forEach(function(part, idx){
-          const t = part.replace(/^[①②③④⑤]\s*/, "").trim();
+          const t = part.replace(/\s*[①②③④⑤]\s*/g, " ").trim();
           if(t.length < 8 || t.length > 150) return;
           if(t.indexOf("\u25cb\u25cb") >= 0) return;
           if(t.indexOf("報告書") >= 0 && qText.indexOf("報告書") < 0) return;
@@ -7290,7 +7290,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let t = plainNoRuby(text || "");
     const ans = q && q.c ? plainNoRuby(q.c[q.a] || "") : "";
     if(ans && ans.length >= 4) t = t.split(ans).join("正解の言葉");
-    t = t.replace(/^[①②③④⑤]\s*/, "").trim();
+    t = t.replace(/\s*[①②③④⑤]\s*/g, " ").trim();
     if(t.length > max){
       const cut = t.slice(0, max);
       const p = Math.max(cut.lastIndexOf("。"), cut.lastIndexOf("、"));
