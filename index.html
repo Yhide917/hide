@@ -6640,9 +6640,49 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     return out;
   }
+  /* 敵と問題内容を合わせる：段階の敵・テーマに合う語を含む問題を優先して出す */
+  const FOE_THEME_KW = {
+    "1-1":["ホース","冷却水","水路","取り付け","吊","クレーン","金型","保管","防錆","型替え"],
+    "1-2":["グリス","摺動","メンテナンス","異音","金型","ベント","エジェクタ","シリンダー"],
+    "1-3":["クレーン","吊","ワイヤ","アイボルト"], "1-4":["乾燥","吸湿","原料","樹脂","結晶","非晶"],
+    "1-5":["温度","冷却","チラー","温調"],
+    "2-1":["ショート","欠け","末端"], "2-2":["バリ","型締"], "2-3":["ヒケ","保圧","へこ"],
+    "2-4":["ウェルド","合流"], "2-5":["異物","黒いツブ","模様","銀色","波紋"],
+    "2-6":["ロットアウト","大量不良","落下","破損"],
+    "3-1":["ヤケ","ベント","ガス","焦げ"], "3-2":["変形","反り","曲が","ねじれ"],
+    "3-3":["離型","取られ","抜け","金型に残"], "3-4":["カジリ","グリス","摺動","スライド","こすれ"],
+    "3-5":["ゲート","ランナー","バルブ"],
+    "4-1":["乾燥","露点","吸湿","湿気"], "4-2":["ベント","ガス"], "4-3":["樹脂温度","滞留","温度"],
+    "4-4":["チラー","温調","結露","水温"], "4-5":["炭化","黒点","異物","黒い"], "4-6":["温度","120"],
+    "5-1":["ゲート","充填","流れ","末端"], "5-2":["ショート","バリ","合流","ウェルド"],
+    "5-3":["ヒケ","反り","変形","リブ"], "5-4":["ウェルド","模様","焼け","バリ"],
+    "5-5":["速度","圧力","冷却","条件"], "5-6":["条件"]
+  };
+  function foeThemeScore(q, sid){
+    const kw = FOE_THEME_KW[sid];
+    if(!kw || !kw.length) return 0;
+    const t = qPlain(q);
+    let n = 0;
+    kw.forEach(function(k){ if(t.indexOf(k) >= 0) n++; });
+    return n;
+  }
+  /* レア乱入も段階のテーマに合う敵だけから選ぶ（番号は RARE_FOES の並び） */
+  const RARE_BY_STAGE = {
+    "1-1":[3,8,7], "1-2":[3,10,1], "1-3":[8,7,3], "1-4":[9,0,2], "1-5":[0,2,11],
+    "2-1":[7,0,5], "2-2":[1,5,9], "2-3":[5,0], "2-4":[5,0], "2-5":[4,9],
+    "3-1":[4,0], "3-2":[6,0], "3-3":[10,8], "3-4":[10,3], "3-5":[5,7],
+    "4-1":[9,0], "4-2":[4,0], "4-3":[2,0], "4-4":[9,0], "4-5":[4,3],
+    "5-1":[5,7], "5-2":[1,5], "5-3":[0,2], "5-4":[1,4], "5-5":[0,2,11]
+  };
+  function pickRareFoeIndex(sb){
+    const list = (sb && RARE_BY_STAGE[sb.id]) || null;
+    if(!list || !list.length) return Math.floor(Math.random() * RARE_FOES.length);
+    return list[Math.floor(Math.random() * list.length)];
+  }
   function pickStageQuestions(pool, sid){
     const order = difficultyOrderOf(sid);
-    const shuffled = pool.slice().sort(function(){ return Math.random() - 0.5; });
+    const shuffled = pool.slice().sort(function(){ return Math.random() - 0.5; })
+      .sort(function(a, b){ return foeThemeScore(b, sid) - foeThemeScore(a, sid); });
     const recent = recentIds(), seen = {};
     recent.forEach(function(id){ seen[id] = 1; });
     const chosen = [], used = {};
@@ -6734,7 +6774,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const st = lv.st, sb = lv.sb;
     const qs = pickStageQuestions(stagePool(st, sb), sb.id);
     sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, answered: 0, dmg: 0, maxHp: mqEnemyMaxHp(sb, qs.length), rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true, itemUsed: false, playerHp: PLAYER_MAX_HP, defeated: false, barrier: null, ko: false, combo: 0, maxCombo: 0, picks: [], comboCard: null, comboTitle: false, retryReady: 0, retryPractice: false, stun: 0, bossWeak: 0, bossHalf: 0, bossItemUsed: false, event: null, weakDrop: 0, foeBegPlanned: !!(battleOn && Math.random() < 0.22), foeBegDone: false};
-    /* 低確率でレア乱入ボス（全ステージ共通。復元時は再抽選せず、保存した敵に戻す） */
+    /* 低確率でレア乱入ボス（段階のテーマに合う敵だけ。復元時は再抽選せず、保存した敵に戻す） */
     if(opts && opts.resume){
       const fid = String(opts.foeId || "");
       const ri = /^r\d+$/.test(fid) ? Number(fid.slice(1)) : -1;
@@ -6745,7 +6785,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(typeof opts.foeBegPlanned === "boolean") sState.foeBegPlanned = opts.foeBegPlanned;
       if(typeof opts.foeBegDone === "boolean") sState.foeBegDone = opts.foeBegDone;
     }else if(battleOn && !sb.boss && !/-6$/.test(sb.id) && Math.random() < 0.08){ /* ボス段階はレア乱入で置き換えない */
-      const ri = Math.floor(Math.random() * RARE_FOES.length);
+      const ri = pickRareFoeIndex(sb);
       const rr = RARE_FOES[ri];
       sState.foe = {id:"r" + ri, e: rr[0], n: rr[1], taunt: rr[2], hit: rr[3], attack: rr[4], rare: true, boss: true};
     }
