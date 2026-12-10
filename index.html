@@ -7458,6 +7458,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         /* 確認タップの瞬間に音声を起こす（動画後のドカーン音が無音にならないように） */
         try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
         try{ if(typeof primeDokaan === "function") primeDokaan(); }catch(e){}
+        try{ const pf = sState.foe || sState.sb; const pw = !!(def.weak && pf && def.weak === foeFamily(pf)); if(!pw && typeof primePikiin === "function") primePikiin(); }catch(e){}
         G.owned[id] = Math.max(0, itemCount(id) - 1); saveG(); renderGachaUI();
         sState.itemUsed = true; /* v24: このステージはもう使えない */
         if(typeof saveQuizSnapshot === "function") saveQuizSnapshot(); /* リロードしても使用済みのままにする */
@@ -7476,6 +7477,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             setTimeout(function(){ if(sState === weakState && sState.i === weakQi) showItemInsight(def, q); }, 950);
           });
         }else{
+          try{ if(typeof sfxPikiin === "function") sfxPikiin(); }catch(e){}
           let kiraDone = false;
           const kiraGo = function(){ if(kiraDone) return; kiraDone = true; hideKiraFx(); flyItem(def.e, from, function(){ applyItemFx(def, q); if(!def.force) showItemInsight(def, q); }); };
           showKiraFx(def.force ? 4 : (def.r || 3), 1100, kiraGo, {e:def.e, n:def.n});
@@ -12769,7 +12771,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const a = new Audio(megaphoneWavUrl());
       a.preload = "auto";
-      a.volume = soundVol === "l" ? 1 : (soundVol === "s" ? 0.72 : 0.96);
+      a.volume = soundVol === "l" ? 0.5 : (soundVol === "s" ? 0.36 : 0.48);
       const pr = a.play();
       if(pr && pr.catch) pr.catch(function(){ sfxBossBoom(); });
     }catch(e){ sfxBossBoom(); }
@@ -12878,6 +12880,65 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const pr = a.play();
       if(pr && pr.catch) pr.catch(function(){ sfxBossBoom(); });
     }catch(e){ sfxBossBoom(); }
+  }
+  /* 通常アイテム共通音「ピキーン！」。弱点・班長・上司の専用音とは別。
+     鋭く光る金属／ガラスの閃光音をWAV生成し、通常のメディア再生で鳴らす。 */
+  let pikiinUrl = "";
+  function pikiinWavUrl(){
+    if(pikiinUrl) return pikiinUrl;
+    const rate = 22050, dur = 1.05, n = Math.floor(rate * dur);
+    const raw = new Float32Array(n);
+    let peak = 0.0001, hp = 0;
+    const partials = [[3150,1.0,3.2],[4725,0.72,4.0],[6300,0.52,4.8],[7875,0.34,5.6],[9450,0.20,6.4]];
+    for(let i=0;i<n;i++){
+      const t = i / rate;
+      let v = 0;
+      for(let k=0;k<partials.length;k++){
+        const f0 = partials[k][0];
+        /* わずかにせり上がる閃光感（ピキーンの芯） */
+        const phase = 2 * Math.PI * f0 * (t + 0.045 * t * t);
+        v += Math.sin(phase) * partials[k][1] * Math.exp(-t * partials[k][2]);
+      }
+      /* 立ち上がりの鋭いクリック */
+      const w = Math.random() * 2 - 1;
+      hp += 0.72 * (w - hp);
+      v += (w - hp) * 0.85 * Math.exp(-t * 55);
+      v *= Math.min(1, t / 0.003);
+      raw[i] = Math.tanh(v * 1.25);
+      if(Math.abs(raw[i]) > peak) peak = Math.abs(raw[i]);
+    }
+    const data = new Int16Array(n);
+    for(let i=0;i<n;i++) data[i] = Math.max(-32767, Math.min(32767, Math.round(raw[i] / peak * 0.97 * 32767)));
+    const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    const wstr = function(off, str){ for(let j=0;j<str.length;j++) dv.setUint8(off + j, str.charCodeAt(j)); };
+    wstr(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    wstr(36, "data"); dv.setUint32(40, n * 2, true);
+    for(let i=0;i<n;i++) dv.setInt16(44 + i * 2, data[i], true);
+    pikiinUrl = URL.createObjectURL(new Blob([buf], {type: "audio/wav"}));
+    return pikiinUrl;
+  }
+  function primePikiin(){
+    try{
+      if(typeof soundOn !== "undefined" && !soundOn) return;
+      const a = new Audio(pikiinWavUrl());
+      a.muted = true; a.volume = 0;
+      const pr = a.play();
+      if(pr && pr.then) pr.then(function(){ try{ a.pause(); a.currentTime = 0; }catch(e){} }).catch(function(){});
+    }catch(e){}
+  }
+  function sfxPikiin(){
+    if(typeof soundOn !== "undefined" && !soundOn) return;
+    try{
+      const a = new Audio(pikiinWavUrl());
+      a.preload = "auto";
+      /* 音量「小」でも実機で聞こえる下限を付ける */
+      a.volume = soundVol === "l" ? 1 : (soundVol === "s" ? 0.58 : 0.88);
+      const pr = a.play();
+      if(pr && pr.catch) pr.catch(function(){ try{ tone(3150, 0.55, "sine", 0.16, 0, 3600); tone(6300, 0.4, "sine", 0.09, 0, 7200); }catch(e){} });
+    }catch(e){}
   }
   function weakAfterBoomFx(){
     window.__mqWeakBoomAt = Date.now();
