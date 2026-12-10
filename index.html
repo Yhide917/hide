@@ -2522,6 +2522,41 @@ body.quizplay #menuNav .quiz-home{display:block}
 /* 紫文字は白文字（ダーク） */
 html.dark .rar4{--rc:#ffffff}
 html.dark .cap-legend .l3{color:#ffffff}
+
+/* ===== 下画面固定（iPhone基準）：タブ・メニュー・モード・設定を親指の届く下に固定 ===== */
+:root{--dock-h:calc(112px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(var(--dock-h) + 28px)}
+.wrap{padding-bottom:calc(var(--dock-h) + 28px)}
+html{scroll-padding-top:12px;scroll-padding-bottom:calc(var(--dock-h) + 90px)}
+.bottom-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:95;width:min(100%,668px);box-sizing:border-box;padding:6px 14px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 28px -18px rgba(0,0,0,.55)}
+.bottom-dock .tabs{position:static;margin:0;padding:0;border:0;background:none}
+.bottom-dock button{line-height:1.35!important}
+.bottom-dock .tab{min-height:44px;font-size:12px;padding:0 2px}
+.bottom-dock .top-menu-row{display:flex;gap:6px;margin-top:6px;align-items:stretch}
+.bottom-dock .top-menu-row>*{flex:1 1 0;min-width:0;width:auto;min-height:50px;margin:0;padding:6px 4px;font-size:13.5px;border-radius:12px;white-space:nowrap}
+.bottom-dock .quiz-home{display:none}
+body.quizplay .bottom-dock .quiz-home{display:block;flex:1 1 0}
+body.quizplay .bottom-dock .top-toggle{display:block!important;min-height:50px;font-size:13.5px}
+body.quizplay .top-menu-row{position:static;min-height:0;padding:0;background:none}
+/* メニューは下固定バーの真上にシートとして開く */
+#gachaActions{position:fixed;left:14px;right:14px;top:auto;bottom:calc(var(--dock-h) + 8px);z-index:90;max-width:612px;margin:0 auto;padding:10px;max-height:calc(100dvh - var(--dock-h) - 24px);overflow-y:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 18px 42px -22px rgba(0,0,0,.55);box-sizing:border-box}
+#gachaActions.collapsed{display:none}
+body.quizplay #gachaActions{top:auto;bottom:calc(var(--dock-h) + 8px);z-index:90;max-height:calc(100dvh - var(--dock-h) - 24px)}
+/* 既存の下部バーはドックの上に積む */
+.quiz-bottombar{bottom:var(--dock-h);padding-bottom:8px}
+.nextbar{bottom:var(--dock-h)}
+body:has(.quiz-bottombar) .nextbar{bottom:calc(var(--dock-h) + 70px)}
+body:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 96px)}
+body.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 150px)}
+body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 210px)}
+/* 絶対覚える入力中はキーボードと重ならないようドックを隠す */
+body.abs-typing .bottom-dock{display:none}
+body.abs-typing .quiz-bottombar{bottom:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+body.abs-typing .nextbar{bottom:0}
+body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-inset-bottom))}
+/* モードの吹き出しは下のボタンの上に出す */
+.mode-hint-arrow{top:auto;bottom:-9px;border-left:0;border-top:0;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand)}
+@media (max-width:380px){.bottom-dock{padding-left:10px;padding-right:10px}.bottom-dock .tab{font-size:11px}.bottom-dock .top-menu-row>*{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -2530,10 +2565,6 @@ html.dark .cap-legend .l3{color:#ffffff}
   <div class="top">
     <div class="topbar">
       <h1>🧠 成形知識クイズ</h1>
-      <div class="topbar-btns">
-        <button class="mode-btn" id="modeOpenTop" type="button" aria-haspopup="dialog" aria-controls="modeSelectModal">🎛️ モード</button>
-        <button class="settings-btn" id="settingsOpen" type="button" aria-haspopup="dialog" aria-controls="settingsModal">⚙️ 設定</button>
-      </div>
     </div>
     <p class="lead">1日5問・自然に身につく・不良に強くなる！</p>
     <div class="ver-banner" id="verBanner" hidden>
@@ -2564,21 +2595,21 @@ html.dark .cap-legend .l3{color:#ffffff}
   </div>
   <p class="gacha-off-note" id="gachaOffNote" hidden>※シンプル学習中もガチャチケットは表示なしで裏にたまります</p>
   </div>
-  <div class="top-menu-row"><button class="top-toggle" id="topToggle" type="button" aria-expanded="true">▲ メニュー</button><button class="mode-open js-mode-open" id="modeOpenBar" type="button" aria-haspopup="dialog" aria-controls="modeSelectModal">🎛️ モード</button><button class="quiz-home" id="quizHomeBtn" type="button">🏠 ホーム</button></div>
-
-  <div class="tabs" role="tablist">
-    <button class="tab" id="tab-today" role="tab" aria-selected="true"><span class="tic">📅 </span>今日の5問</button>
-    <button class="tab" id="tab-stage" role="tab" aria-selected="false"><span class="tic">🎮 </span>ステージ</button>
-    <button class="tab" id="tab-exam" role="tab" aria-selected="false"><span class="tic">📜 </span>クレーン試験</button>
-    <button class="tab" id="tab-help" role="tab" aria-selected="false"><span class="tic">🆘 </span>不良ヘルプ</button>
-  </div>
-
   <main id="view"></main>
 
   <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v1</span></p>
   <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="pushToggle" class="fl" type="button">🔔 通知設定</button><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
   <div class="submit-box"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfqWQD38X_cptgfxYL72PrttXQMQFHKb6dkPAd31wgv4jysuQ/viewform" target="_blank" rel="noopener noreferrer">✏️ 問題・解説を送る</a><p>送ってもらった内容は確認して、承認したものだけアプリに追加します</p></div>
 </div>
+<nav class="bottom-dock" aria-label="下部メニュー">
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tab-today" role="tab" aria-selected="true"><span class="tic">📅 </span>今日の5問</button>
+    <button class="tab" id="tab-stage" role="tab" aria-selected="false"><span class="tic">🎮 </span>ステージ</button>
+    <button class="tab" id="tab-exam" role="tab" aria-selected="false"><span class="tic">📜 </span>クレーン試験</button>
+    <button class="tab" id="tab-help" role="tab" aria-selected="false"><span class="tic">🆘 </span>不良ヘルプ</button>
+  </div>
+  <div class="top-menu-row"><button class="top-toggle" id="topToggle" type="button" aria-expanded="false">▲ メニュー</button><button class="mode-btn js-mode-open" id="modeOpenTop" type="button" aria-haspopup="dialog" aria-controls="modeSelectModal">🎛️ モード</button><button class="settings-btn" id="settingsOpen" type="button" aria-haspopup="dialog" aria-controls="settingsModal">⚙️ 設定</button><button class="quiz-home" id="quizHomeBtn" type="button">🏠 ホーム</button></div>
+</nav>
 <div class="toast" id="toast"></div>
 <div class="nextbar" id="nextBar" hidden><button class="btn" id="nextBtn" type="button">次の問題へ</button></div>
 <!-- v46: 🎛️ モード選択シート（初回だけ自動表示） -->
@@ -2870,7 +2901,7 @@ html.dark .cap-legend .l3{color:#ffffff}
         <li>「ステージ」タブは各段階5問。バトルONでは敵HPを0にすると撃破で、クリアは1回で5問全問正解、または敵撃破だよ。敵HPが0になっても、問題は5問解き切るよ。クリア済みは消えないよ</li>
         <li>正解すると敵にダメージ。連続正解で攻撃力が上がり、3コンボで現場のコツカード、5連続で特別な称号が出る。間違えると自分がダメージ。HPが0になると敗北で、また挑戦できる</li>
         <li>5問のあとは、コンボが切れていても全員が5問分の正解・解説を読めるよ</li>
-        <li>画面右上の <span class="kbd">⚙️ 設定</span> →「くわしい設定」で、モードが切り替わるよ。<b>ラベルが今のモード</b>を表している</li>
+        <li>画面下の <span class="kbd">⚙️ 設定</span> →「くわしい設定」で、モードが切り替わるよ。<b>ラベルが今のモード</b>を表している</li>
         <li><span class="kbd">⚔️ バトル＆ガチャ：ON</span> を押す → <b>⚔️ バトル＆ガチャ：OFF（シンプル学習）</b>（バトルなしで、クイズと解説だけ。チケットは表示なしで裏にたまる）</li>
         <li><span class="kbd">⚔️ バトル＆ガチャ：OFF（シンプル学習）</span> を押す → <b>⚔️ バトル＆ガチャ：ON</b>（もう一度ゲームモードに戻る。仕事中でなければOKの確認が出るよ）</li>
       </ul>
@@ -3846,7 +3877,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(!v){ window.scrollTo(0, 0); return; }
         let y = 0, el = v;
         while(el){ y += el.offsetTop; el = el.offsetParent; }
-        const th = (tabs ? tabs.offsetHeight : 0) + (document.body.classList.contains("quizplay") ? 50 : 0);
+        const th = 0; /* タブは下固定なので上は空いている */
         window.scrollTo({ top: Math.max(0, y - th), left: 0, behavior: "auto" });
       }catch(e){ try{ window.scrollTo(0, 0); }catch(e2){} }
     }
@@ -3869,17 +3900,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function toastPosition(){
     const t = document.getElementById("toast");
     if(!t) return;
-    const tabs = document.querySelector(".tabs");
-    let top = 0, band = 52;
-    if(tabs){
-      const r = tabs.getBoundingClientRect();
-      if(r.height > 0 && r.bottom > 0 && r.top < window.innerHeight){
-        top = Math.max(0, Math.round(r.top));
-        band = Math.max(44, Math.round(r.height));
-      }
-    }
-    t.style.setProperty("--toast-top", top + "px");
-    t.style.setProperty("--toast-band", band + "px");
+    t.style.setProperty("--toast-top", "0px");
+    t.style.setProperty("--toast-band", "52px");
   }
   const toastQueue = [];
   let toastBusy = false;
@@ -6398,7 +6420,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      ホーム画面追加ボーナス(mq_pwa_bonus)も、消すと「＋5枚」が再付与されてチケットが0枚に戻らないので残す。 */
-  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_sound_vol","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_top_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_sound_vol","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_unlock_all","mq_bottom_menu_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
@@ -7524,24 +7546,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       .catch(function(){});
   }
   function setStagePlay(on){ document.body.classList.toggle("stageplay", !!on); }
-  let menuNavHome = null;
-  function relocateMenuNav(on){
-    const nav = document.getElementById("menuNav");
-    const mode = document.getElementById("modeOpenBar"), home = document.getElementById("quizHomeBtn");
-    const tabs = document.querySelector(".tabs"), row = document.querySelector(".top-menu-row");
-    if(!nav || !mode || !home || !tabs || !row) return;
-    if(on){
-      if(!menuNavHome) menuNavHome = {row:row, tabsParent:tabs.parentNode, tabsNext:tabs.nextSibling};
-      if(mode.parentNode !== nav){
-        const r = document.createElement("div"); r.className = "menu-nav-row";
-        r.appendChild(mode); r.appendChild(home); nav.appendChild(r); nav.appendChild(tabs);
-      }
-    }else if(menuNavHome && mode.parentNode !== menuNavHome.row){
-      menuNavHome.row.appendChild(mode); menuNavHome.row.appendChild(home);
-      menuNavHome.tabsParent.insertBefore(tabs, menuNavHome.tabsNext);
-      nav.innerHTML = "";
-    }
-  }
+  function relocateMenuNav(on){ /* 下固定バーに常駐するので移動しない */ }
   function setQuizPlay(on){ document.body.classList.toggle("quizplay", !!on); relocateMenuNav(!!on); if(on && closeTopMenu) closeTopMenu(); }
   function renderStage(){
     setStagePlay(true);
@@ -8609,23 +8614,23 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const btn = document.getElementById("topToggle"), area = document.getElementById("gachaActions");
     const note = document.getElementById("gachaOffNote");
     if(!btn || !area) return;
-    let closed = false;
-    try { closed = localStorage.getItem("mq_top_closed") === "1"; } catch(e){}
+    let closed = true;
+    try { closed = localStorage.getItem("mq_bottom_menu_closed") !== "0"; } catch(e){}
     function apply(){
       area.classList.toggle("collapsed", closed);
       if(note) note.classList.toggle("collapsed", closed);
-      btn.textContent = closed ? "▼ メニュー" : "▲ メニュー";
+      btn.textContent = closed ? "▲ メニュー" : "▼ メニュー";
       btn.setAttribute("aria-expanded", closed ? "false" : "true");
     }
     closeTopMenu = function(){
       if(closed) return;
       closed = true;
-      try { localStorage.setItem("mq_top_closed", "1"); } catch(e){}
+      try { localStorage.setItem("mq_bottom_menu_closed", "1"); } catch(e){}
       apply();
     };
     btn.onclick = function(){
       closed = !closed;
-      try { localStorage.setItem("mq_top_closed", closed ? "1" : "0"); } catch(e){}
+      try { localStorage.setItem("mq_bottom_menu_closed", closed ? "1" : "0"); } catch(e){}
       apply();
     };
     apply();
@@ -12369,13 +12374,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function modeHintPaint(h){
     if(!h) return;
     h.hidden = false;
-    /* いま見えている 🎛️ モードボタンの真下に出す（ホーム=上部バー／クイズ中=メニュー行） */
+    /* 下固定バーの 🎛️ モードボタンの真上に出す */
     var tgt = document.getElementById("modeOpenTop");
-    if(!tgt || !tgt.getClientRects().length) tgt = document.getElementById("modeOpenBar");
     if(tgt && tgt.getClientRects().length){
       var r = tgt.getBoundingClientRect(), hr = h.getBoundingClientRect();
       var left = Math.min(Math.max(8, r.left + r.width / 2 - hr.width / 2), Math.max(8, window.innerWidth - hr.width - 8));
-      h.style.top = Math.round(r.bottom + 10) + "px";
+      h.style.top = Math.max(8, Math.round(r.top - hr.height - 12)) + "px";
       h.style.left = Math.round(left) + "px";
       var arrow = h.querySelector(".mode-hint-arrow");
       if(arrow) arrow.style.left = Math.round(r.left + r.width / 2 - left - 7) + "px";
