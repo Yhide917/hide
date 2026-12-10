@@ -9294,7 +9294,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!helpModal || !helpBody) return;
     helpModal.hidden = false;
     let chips = '<button class="hchip on" data-f="all">すべて</button>';
-    HELP.forEach(function(h){ chips += '<button class="hchip" data-f="' + h.id + '">' + h.name + '</button>'; });
+    HELP.forEach(function(h){ chips += '<button class="hchip" data-f="' + h.id + '" data-name="' + escHTML(plainNoRuby(h.name)) + '">' + String(h.name).replace(/<\/?span[^>]*>/gi, "") + '</button>'; });
     helpBody.innerHTML = '<div class="card hhead">' +
       '<p style="margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700">24症状はたたんであります。タップで開くよ（検索・症状フィルタで一致したものは自動で開きます）</p>' +
       '<input type="search" id="hSearch" placeholder="症状や条件で検索（例：ヒケ、保圧）" autocomplete="off">' +
@@ -9362,7 +9362,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(resultNote) resultNote.textContent = shown ? ("検索結果：" + shown + "件") : "検索結果：0件";
       if(filterNote){
         if(filter !== "all"){
-          const chipName2 = (chipsEl.querySelector(".hchip.on") || {}).textContent || "";
+          const chipEl2 = chipsEl.querySelector(".hchip.on");
+          const chipName2 = (chipEl2 && chipEl2.dataset.name) || (chipEl2 || {}).textContent || "";
           filterNote.hidden = false;
           filterNote.textContent = "いまは「" + chipName2 + "」だけを表示中" + (toks.length ? "（検索もこの症状の中だけ）" : "") + "。全部探すときは「すべて」を押してね。";
         }else{
@@ -9373,7 +9374,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(!noneEl) return;
       noneEl.hidden = shown > 0;
       if(shown === 0){
-        const chipName = (chipsEl.querySelector(".hchip.on") || {}).textContent || "";
+        const chipEl = chipsEl.querySelector(".hchip.on");
+        const chipName = (chipEl && chipEl.dataset.name) || (chipEl || {}).textContent || "";
         noneEl.innerHTML = '「' + escHTML(String(input.value || "").trim()) + '」に合う症状は見つからなかった。' +
           '<br><span class="hint">ひらがな・カタカナ・漢字のどれでも探せるよ（例：ひけ／ヒケ／保圧）。</span>' +
           (filter !== "all" ? '<br><span class="hint">いまは「' + escHTML(chipName) + '」だけを表示中。' + (toks.length ? '検索語を消すか、下のボタンで全部に戻してね。' : '') + '</span>' : '') +
