@@ -2586,7 +2586,6 @@ ruby{white-space:nowrap} rt{font-size:.52em}
 .bottom-dock,.tabs,.quickbar{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
 .bottom-dock::-webkit-scrollbar,.tabs::-webkit-scrollbar,.quickbar::-webkit-scrollbar{display:none}
 .toast{top:10px!important;bottom:auto!important;max-width:92vw}
-.nextbar{position:sticky!important;bottom:64px!important}
 .mode-row{position:relative} .mode-sw{flex:0 0 auto;margin-left:8px}
 select{max-width:100%;text-overflow:ellipsis}
 .stage-name,.sub-name,.nm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word}
@@ -6843,7 +6842,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(mqComingSoonSid(sid)){ toast("🚧 STAGE " + sid + " は準備中です"); return; }
     if(!isUnlockedId(sid)){ toast("🔒 " + LOCK_HINT); return; }
     const st = lv.st, sb = lv.sb;
-    const qs = pickStageQuestions(stagePool(st, sb), sb.id);
+    let qs = pickStageQuestions(stagePool(st, sb), sb.id);
     if(st && st.id===1){ const _r={"基礎":0,"応用":1,"実戦":2}; qs=qs.slice().sort(function(a,b){return (_r[a.difficulty]||0)-(_r[b.difficulty]||0);}); } sState = {st: st, sb: sb, qs: qs, i: 0, score: 0, answered: 0, dmg: 0, maxHp: mqEnemyMaxHp(sb, qs.length), rewarded: false, boost: 0, multi: 1, usedHint: false, forced: false, foe: null, active: true, itemUsed: false, playerHp: PLAYER_MAX_HP, defeated: false, barrier: null, ko: false, combo: 0, maxCombo: 0, picks: [], comboCard: null, comboTitle: false, retryReady: 0, retryPractice: false, stun: 0, bossWeak: 0, bossHalf: 0, bossItemUsed: false, event: null, weakDrop: 0, foeBegPlanned: !!(battleOn && Math.random() < 0.22), foeBegDone: false};
     /* 低確率でレア乱入ボス（段階のテーマに合う敵だけ。復元時は再抽選せず、保存した敵に戻す） */
     if(opts && opts.resume){
