@@ -4057,12 +4057,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     requestAnimationFrame(go);
   }
   /* 一時表示は上からスライドして出る（LINEの通知みたいに）。ポンッと音付き。
-     大きめ表示・表示は3秒。表示中のタップは下のボタン等に届かせず、そのタップで表示だけ消す
-     （例：初ガチャ後の案内表示中に「もう一度回す」を押してもガチャは回らない）。
+     大きめ表示・表示は3秒。表示に覆われた場所のタップだけ下に届かせず、そのタップで表示だけ消す。
+     同じ表示は重ねて出さない（ガチャボタンを連打しても押した回数分出て次の画面まで付いてこない）。
      連続しても1枚ずつ。 */
   let toastTimer = null;
   let toastOpen = false;
   let toastCurrentEl = null;
+  let toastCurrentText = "";
   function toastPosition(){
     const t = document.getElementById("toast");
     if(!t) return;
@@ -4085,8 +4086,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const box = document.getElementById("toast");
     if(!box){ toastBusy = false; toastOpen = false; return; }
     const item = toastQueue.shift();
-    if(!item){ toastBusy = false; toastOpen = false; toastCurrentEl = null; box.innerHTML = ""; return; }
-    toastBusy = true; toastOpen = true;
+    if(!item){ toastBusy = false; toastOpen = false; toastCurrentEl = null; toastCurrentText = ""; box.innerHTML = ""; return; }
+    toastBusy = true; toastOpen = true; toastCurrentText = item.text;
     toastPosition();
     box.innerHTML = "";
     const el = document.createElement("div");
@@ -4102,21 +4103,28 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     toastTimer = setTimeout(function(){ toastClose(el, box); }, ms);
   }
   function toast(text, opt){
+    /* 同じ文言が表示中・待ち行列にある間は追加しない（連打分だけ繰り返し出るのを防ぐ）。
+       待ち行列は最新1件だけ残し、古い表示が次の画面まで付いてこないようにする。 */
+    if(text === toastCurrentText) return;
+    if(toastQueue.some(function(q){ return q.text === text; })) return;
+    toastQueue.length = 0;
     toastQueue.push({text: text, opt: opt || {}});
-    while(toastQueue.length > 2) toastQueue.shift();
     if(!toastBusy) toastShowNext();
   }
-  /* 表示中のタップはカウントしない：下のボタン・リンク等へ届く前に止め、表示だけ消す。
-     スクロールは止めない（touch/pointerは伝播だけ止め、clickで確定を止める）。
-     プログラムからの click（isTrustedでないもの）は内部処理なので止めない。 */
+  /* 表示に覆われた場所のタップだけカウントしない（覆われていない下のボタンはそのまま押せる）。
+     以前は表示中どこを押しても止めていたため、上部表示でも下のモード選択等が押せなかった。
+     スクロールは止めない。プログラムからの click（isTrustedでないもの）は止めない。 */
+  function toastHit(e){
+    return !!(toastOpen && toastCurrentEl && e.target && toastCurrentEl.contains(e.target));
+  }
   ["pointerdown", "touchstart", "touchend"].forEach(function(type){
     window.addEventListener(type, function(e){
-      if(!toastOpen || !e.isTrusted) return;
+      if(!e.isTrusted || !toastHit(e)) return;
       e.stopPropagation();
     }, true);
   });
   window.addEventListener("click", function(e){
-    if(!toastOpen || !e.isTrusted) return;
+    if(!e.isTrusted || !toastHit(e)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     toastClose(toastCurrentEl, document.getElementById("toast"));
