@@ -1874,6 +1874,9 @@ rt{white-space:nowrap}
 #settingsModal .set-adv[open] .sa-close{display:inline}
 #settingsModal .set-adv[open] .sa-open{display:none}
 #settingsModal .set-adv-body{padding:0 10px 10px}
+#settingsModal .set-notif{margin-top:14px}
+#settingsModal .set-notif #pushCard{margin:0}
+body.quizplay #settingsNotif{display:none!important}
 #settingsModal .set-other{display:flex;flex-direction:column;gap:8px}
 #settingsModal .set-other button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:13px;font-weight:900;text-align:left}
 #settingsModal .set-other button b{flex:0 0 auto;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--brand-text);font-size:10.5px}
@@ -2996,7 +2999,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
         <button type="button" data-vol="l" aria-pressed="false">大</button>
       </div>
     </div>
-    <details class="set-adv">
+    <details class="set-adv" id="settingsAdv" open>
       <summary>くわしい設定<span class="set-adv-hint"><span class="sa-open">タップで開く ▾</span><span class="sa-close">タップで閉じる ▲</span></span></summary>
       <div class="set-adv-body">
         <div class="set-grid">
@@ -3023,7 +3026,9 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
       </details>
       </div>
     </details>
-    <div class="set-h" id="settingsNotif">🔔 通知</div>
+    <details class="set-adv set-notif" id="settingsNotif">
+      <summary>🔔 通知<span class="set-adv-hint"><span class="sa-open">タップで開く ▾</span><span class="sa-close">タップで閉じる ▲</span></span></summary>
+      <div class="set-adv-body">
   <section class="sub card" id="pushCard">
     <h3>🔔 スマホにクイズ通知（登録不要・1タップ）</h3>
     <p class="hint">時間帯と間隔を選んで「通知をON」を押すだけ。勤務外・おやすみの時間には届きません（1日最大5問）</p>
@@ -3056,6 +3061,8 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
     <p class="tiny">※通知は自分でOFFにするまで続きます</p>
     <p class="push-safety-note">通知・音・振動は、⚙️ 設定とガチャ画面でいつでも止められます。テスト通知は通知ONのときだけ使えます。</p>
   </section>
+      </div>
+    </details>
     <div class="set-h">その他</div>
     <div class="set-other">
       <button id="howOpen" type="button"><span>❓ 使い方</span></button>
@@ -11787,6 +11794,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function openSettings(toNotif){
     const m = document.getElementById("settingsModal");
     if(!m) return;
+    const adv = document.getElementById("settingsAdv");
+    if(adv) adv.open = true;
+    const notif = document.getElementById("settingsNotif");
+    if(notif) notif.open = !!toNotif;
     m.hidden = false;
     const sc = m.querySelector(".gacha-card");
     if(sc) sc.scrollTop = 0;
