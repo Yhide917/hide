@@ -2620,6 +2620,9 @@ body.simple-mode.quizplay:not(.abs-typing) #view{display:flex;flex-direction:col
 body.simple-mode.quizplay:not(.abs-typing) #view>#qcard{flex:1 1 auto;display:flex;flex-direction:column}
 body.simple-mode.quizplay:not(.abs-typing) #qcard:has(>#exp[hidden])>.choices{flex:1 1 auto;justify-content:space-evenly;gap:14px}
 body.simple-mode.quizplay:not(.abs-typing) #qcard:has(>#exp[hidden])>.choices>.choice{flex:1 1 0}
+/* 正解／あなたの答えバッジが選択肢の文字に重ならないよう右側に余白を確保 */
+.choice.correct{padding-right:64px!important}
+.choice.wrong{padding-right:108px!important}
 </style>
 </head>
 <body>
