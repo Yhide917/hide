@@ -5842,7 +5842,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return body;
   }
   function wrongChoiceReasonsHTML(q, picked){
-    if(!q || !q.c || picked == null || picked === "" || +picked === q.a) return "";
+    return ""; /* 「あなたの答えについて」欄は出さない */
     const choice = q.c[+picked];
     if(choice == null) return "";
     const sentences = plainNoRuby([q.ng, q.demerit, q.why, q.field].join("。"))
