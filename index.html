@@ -4731,15 +4731,34 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function questionBlock(q, i, total, opts){
     hideNextBar();
     if(q && q.fc && q.course !== "exam"){
+      if(Array.isArray(q._funnyKs)) q._funnyKs.forEach(function(k, idx){ if(q._seriousCs && q._seriousCs[idx] != null) q.c[k] = q._seriousCs[idx]; });
       if(q._funnyK != null && q._seriousC != null) q.c[q._funnyK] = q._seriousC;
-      q._funnyK = null; q._seriousC = null;
-      if(Math.random() < 0.5){
-        const wrong = q.c.map(function(_, k){ return k; }).filter(function(k){ return k !== q.a; });
-        const fk = wrong[Math.floor(Math.random() * wrong.length)];
-        q._seriousC = q.c[fk]; q._funnyK = fk; q.c[fk] = Array.isArray(q.fc) ? q.fc[Math.floor(Math.random() * q.fc.length)] : q.fc;
-      }
+      q._funnyK = null; q._seriousC = null; q._funnyKs = []; q._seriousCs = [];
     }
     const order = orderFor(q);
+    if(q && q.fc && q.course !== "exam"){
+      const roll = Math.random();
+      if(roll < 0.5){
+        const funnyPool = (Array.isArray(q.fc) ? q.fc.slice() : [q.fc]).filter(function(v, idx, arr){ return arr.indexOf(v) === idx; });
+        /* たまに2つ: 全体の約15%（おふざけが出る中の約3割）。候補が2つ以上ある問題だけ */
+        const want = (roll < 0.15 && funnyPool.length >= 2) ? 2 : 1;
+        const wrongPos = order.map(function(k, pos){ return pos; }).filter(function(pos){ return order[pos] !== q.a; });
+        let pickedPos = [];
+        if(want === 2){
+          /* 縦に並ばないよう、表示位置が隣り合わない組み合わせだけから選ぶ */
+          const pairs = [];
+          wrongPos.forEach(function(p1){ wrongPos.forEach(function(p2){ if(p2 - p1 > 1) pairs.push([p1, p2]); }); });
+          pickedPos = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : [wrongPos[Math.floor(Math.random() * wrongPos.length)]];
+        }else if(wrongPos.length){
+          pickedPos = [wrongPos[Math.floor(Math.random() * wrongPos.length)]];
+        }
+        pickedPos.forEach(function(pos){
+          const fk = order[pos];
+          const funnyText = funnyPool.splice(Math.floor(Math.random() * funnyPool.length), 1)[0];
+          q._seriousCs.push(q.c[fk]); q._funnyKs.push(fk); q.c[fk] = funnyText;
+        });
+      }
+    }
     lastOrder = {id:q.id, order:order};
     let ch = "";
     const mqChoiceLens = q.c.map(function(c){ return String(c || "").replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "").length; });
