@@ -2628,6 +2628,12 @@ body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 
 /* 正解／あなたの答えバッジが選択肢の文字に重ならないよう右側に余白を確保 */
 .choice.correct{padding-right:64px!important}
 .choice.wrong{padding-right:108px!important}
+/* バトルOFF: アイテム欄の枠・余白を残さない（途中で切り替えた場合も含む） */
+body.simple-mode .quiz-bottombar{display:none!important}
+body.simple-mode:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 28px)}
+body.simple-mode.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 190px)}
+body.simple-mode:has(.quiz-bottombar) .nextbar{bottom:var(--dock-h)}
+body.simple-mode.abs-typing .nextbar{bottom:0}
 </style>
 </head>
 <body>
@@ -3111,7 +3117,7 @@ body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 
         <div class="set-grid">
           <button class="battle-toggle" id="battleToggle" type="button" aria-pressed="true">⚔️ バトル＆ガチャ：ON</button>
           <button class="chimp-toggle" id="chimpToggle" type="button" aria-pressed="false" title="🍌たとえ解説を表示（タップでON）">🐒 チンパンジーモード：OFF</button>
-          <button class="abs-toggle" hidden id="absToggle" type="button" aria-pressed="false">✍️ 絶対覚えるモード：OFF</button>
+          <button class="abs-toggle" id="absToggle" type="button" aria-pressed="false">✍️ 絶対覚えるモード：OFF</button>
           <button class="unlock-toggle off" id="unlockToggle" type="button" aria-pressed="false">🔓 全開放：OFF</button>
         </div>
         <p class="set-save-note">モードはいつでも 🎛️ から変えられます</p>
@@ -7977,7 +7983,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
        '<span class="spct">' + (lvClear(sb) ? '👑 クリア済み' : '未クリア') + '・累計正答率 ' + (recOf(sb.id).a ? pct + '%' : '--%') + '</span></div>' +
       battleBar + playerHpBarHTML() + (mqTodome ? '<p style="text-align:center;font-weight:900;color:var(--ok);margin:8px 0">⚔️ とどめ問題！敵は倒したよ。最後の1問で締めよう</p>' : (mqDownRest ? '<p style="text-align:center;font-weight:900;color:var(--ok);margin:8px 0">💥 敵は倒したよ。残りは復習問題</p>' : '')) +
       '<div class="card' + (t66 ? " trial66-card" : "") + '" id="qcard">' + questionBlock(q, sState.i, sState.qs.length, {hideDiagram: !!(st && st.id === 5)}) + '</div>' +
-      '<div class="quiz-bottombar">' + itemBarHTML() + '</div>' + '<button class="btn ghost big-back" id="stageBackBottom" type="button">← STAGE ' + st.id + 'の段階一覧へ戻る</button>'; /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
+      (battleOn ? '<div class="quiz-bottombar">' + itemBarHTML() + '</div>' : '') + '<button class="btn ghost big-back" id="stageBackBottom" type="button">← STAGE ' + st.id + 'の段階一覧へ戻る</button>'; /* v24: 🎒アイテムは問題カードの下（🔔通知設定の上） */
     bindChoices(q, function(correct, picked){
       if(sState.retryPractice){
         sState.retryPractice = false;
