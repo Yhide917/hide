@@ -3001,7 +3001,7 @@ select{max-width:100%;text-overflow:ellipsis}
     <div class="info-sec">
       <h4>🆘 4. 不良ヘルプ・📚 用語辞典</h4>
       <ul>
-        <li><b>不良ヘルプ</b>：24症状はたたんであります。タップで開き、<b>⚠️安全手順 → ①まず確認 → 🔧条件・設定調整（数値目安）→ 🔧見直す条件 → 🚫逆効果</b> の順で見られる（検索・症状フィルタで一致したものは自動で開く）</li>
+        <li><b>不良ヘルプ</b>：24症状はたたんであります。タップで開き、<b>⚠️安全手順 → ①まず確認 → 🔧条件・設定調整 → 🚫逆効果</b> の順で見られる（検索・症状フィルタで一致したものは自動で開く）</li>
         <li><b>用語辞典</b>：667項目（別名を含め669語）を検索できる。キーワード1つで不良ヘルプとクイズも一緒に探せるよ</li>
         <li>不良ヘルプ・問題・解説中の <span class="kbd">点線の言葉</span> をタップすると、用語辞典のその言葉へ飛ぶよ。閉じると元の画面に戻る</li>
         <li><b>写真メモ</b>：不良ヘルプの各症状に、現場写真と短いメモを付けられるよ</li>
@@ -9254,11 +9254,31 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       (h.safety ? '<details class="hsec hsafe"><summary>⚠️ 安全手順（タップで確認）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
       '<span class="hhelp-note">※この下は条件（温度・圧力・速度・時間など）の調整。安全手順を確認してから、1条件ずつ動かす。</span>' +
       '<div class="hsec h1"><h4>① まず確認すること</h4><ul>' + li(h.check) + '</ul></div>' +
-      (HELP_NUMS[h.id] ? '<div class="hsec hnum-sec hcond"><h4>🔧 条件・設定調整：数値目安（1条件ずつ動かす）</h4>' +
-        '<p class="hnum-note">※圧力は樹脂圧（MPa）基準。油圧表示の機械では換算が必要</p>' +
-        '<p class="hnum-note2">※数値は一般的な成形での目安です。金型・樹脂・機種により異なります。</p>' +
-        '<div class="hnums">' + HELP_NUMS[h.id].map(function(x){ return '<span class="hnum">' + linkHelpTerms(x) + '</span>'; }).join("") + '</div></div>' : '') +
-      '<div class="hsec h2 hcond"><h4>🔧 条件・設定調整：見直す条件</h4><ul>' + li(h.adj) + '</ul></div>' +
+      (function(){
+        /* 数値目安と見直す条件は同じ内容が重なるため1つにまとめる。
+           数値目安に出ている条件はチップだけにし、見直す条件からは数値目安にない項目だけを残す。 */
+        var nums = HELP_NUMS[h.id] || [];
+        var alias = {"サックバック量":"サックバック","把持位置":"取出し位置","把持タイミング":"取出しタイミング","スプルーブッシュの温度":"スプルーブッシュ温度","初期の射出速度":"射出速度"};
+        function covered(a){
+          var p = plainNoRuby(a).replace(/^【[^】]*】\s*/, "");
+          Object.keys(alias).forEach(function(k){ p = p.split(k).join(alias[k]); });
+          var head = p.split("→")[0];
+          if(p.indexOf("→") < 0) head = head.split(/[をにはで、]/)[0];
+          var toks = head.split(/[・／、\s（）()]/).filter(function(t){ return t.length >= 2; });
+          for(var i=0;i<toks.length;i++) for(var j=0;j<nums.length;j++) if(nums[j].indexOf(toks[i]) >= 0) return true;
+          for(var j=0;j<nums.length;j++){
+            var nw = nums[j].replace(/^【[^】]*】/, "").split(/[\s0-9０-９]/)[0];
+            if(nw.length >= 2 && head.indexOf(nw) >= 0) return true;
+          }
+          return false;
+        }
+        var extra = (h.adj || []).filter(function(a){ return !covered(a); });
+        return '<div class="hsec hnum-sec hcond"><h4>🔧 条件・設定調整（1条件ずつ動かす）</h4>' +
+          (nums.length ? '<p class="hnum-note">※圧力は樹脂圧（MPa）基準。油圧表示の機械では換算が必要</p>' +
+            '<p class="hnum-note2">※数値は一般的な成形での目安です。金型・樹脂・機種により異なります。</p>' +
+            '<div class="hnums">' + nums.map(function(x){ return '<span class="hnum">' + linkHelpTerms(x) + '</span>'; }).join("") + '</div>' : '') +
+          (extra.length ? '<ul>' + li(extra) + '</ul>' : '') + '</div>';
+      })() +
       '<div class="hsec h3 hng"><h4>🚫 やりがちな逆効果・注意</h4><ul>' + li(h.ng) + '</ul></div>' + localHelpToolsHTML(h) + '</div></details>';
   }
   let mqHelpState = {q:"", filter:"all", open:{}, scroll:0};
