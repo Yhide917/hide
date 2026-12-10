@@ -3522,7 +3522,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }
     }else{
       body.querySelectorAll(".cng-choice").forEach(function(btn){
-        btn.onclick = function(){ answerChimpNameGame(btn); };
+        btn.onclick = function(){ sfxTapSelect(); answerChimpNameGame(btn); };
       });
     }
   }
@@ -4734,6 +4734,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     btns.forEach(function(b){
       b.onclick = function(){
         if(card.dataset.answered) return;
+        sfxTapSelect();
         card.dataset.answered = "1";
         card.dataset.picked = b.dataset.k;
         btns.forEach(function(x){ x.disabled = true; });
@@ -5523,6 +5524,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     wordBtns.forEach(function(btn){
       btn.onclick=function(){
         if(btn.disabled) return;
+        sfxTapSelect();
         selected.push({id:btn.dataset.tapId,text:btn.dataset.tapText||btn.textContent});
         const tapDone=renderTap();
         if(isTrial66()) flyTrialText(btn.dataset.tapText||btn.textContent, btn, tapDone ? "hit" : "neutral");
@@ -7998,6 +8000,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const btns = card.querySelectorAll(".choice");
     btns.forEach(function(b){
       b.onclick = function(){
+        sfxTapSelect();
         absPending = false;
         document.body.classList.remove("abs-typing","abs-ready");
         eState.answers[eState.i] = +b.dataset.k;
@@ -10396,6 +10399,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420;
     const g = c.createGain(); g.gain.setValueAtTime(Math.min(0.9, 0.10 * volMul()), c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.34);
     src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+  }
+  /* タッチして選択したときの音：短く柔らかく小さく。
+     直後に正解・不正解音が鳴る場面でも重なってうるさくならない音量にする。
+     tone() 経由なので音OFF・音量設定に従う。 */
+  function sfxTapSelect(){
+    tone(660, 0.055, "sine", 0.016, 0, 880);
   }
   function sfxHit(){
     tone(880, 0.07, "triangle", 0.06, 0);
