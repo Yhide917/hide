@@ -9,7 +9,7 @@
 "c": [
 "クッション<span class=\"term-chip\" data-term=\"クッション量\"><ruby>量<rt>りょう</rt></ruby></span>と<span class=\"term-chip\" data-term=\"射出量\"><ruby>射出量<rt>しゃしゅつりょう</rt></ruby></span> → <span class=\"term-chip\" data-term=\"射出速度\"><ruby>射出速度<rt>しゃしゅつそくど</rt></ruby></span>・<ruby>圧力<rt>あつりょく</rt></ruby> → <span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>・<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>の<ruby>順<rt>じゅん</rt></ruby>に<ruby>見<rt>み</rt></ruby>る",
 "保圧だけを少し上げて、充填が終わる前に末端まで押し込んでみる",
-"樹脂温度と金型温度を両方下げて、樹脂の流れを安定させて様子を見る",
+"樹脂温度と金型温度を両方下げて、樹脂の流れを安定させて様子を見るようにしてみる",
 "離型剤を金型に吹いて、製品が抜けやすくなれば欠けも減るか試す"
 ],
 "a": 0,
@@ -470,7 +470,7 @@
 "<ruby>合流<rt>ごうりゅう</rt></ruby><ruby>位置<rt>いち</rt></ruby>と<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span><ruby>位置<rt>いち</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>合流部<rt>ごうりゅうぶ</rt></ruby>にエアや<span class=\"term-chip\" data-term=\"異物\"><ruby>異物<rt>いぶつ</rt></ruby></span>が<ruby>巻<rt>ま</rt></ruby>き<ruby>込<rt>こ</rt></ruby>まれていないか<ruby>見<rt>み</rt></ruby>る",
 "製品の色を濃くして、強度が必要な位置のウェルド線を見えなくする",
 "射出圧を下げて樹脂同士の合流を弱め、線の出方を変えてみる",
-"ウェルド部の肉厚を薄くして、線そのものが目立たなくなるようにする"
+"ウェルド部の肉厚を薄くして、線そのものが目立たなくなるようにするようにしてみる"
 ],
 "a": 0,
 "why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<span class=\"term-chip\" data-term=\"ウェルドライン\">ウェルドライン</span>（<ruby>一般<rt>いっぱん</rt></ruby><ruby>的<rt>てき</rt></ruby>な<ruby>技術<rt>ぎじゅつ</rt></ruby><ruby>用語<rt>ようご</rt></ruby>）\n<span class=\"term-chip\" data-term=\"ウェルドライン\">ウェルド</span><ruby>部<rt>ぶ</rt></ruby>は<ruby>分子<rt>ぶんし</rt></ruby>の<ruby>絡<rt>から</rt></ruby>みが<ruby>少<rt>すく</rt></ruby>なく、<ruby>強度<rt>きょうど</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちる。<ruby>合流部<rt>ごうりゅうぶ</rt></ruby>にエアや<span class=\"term-chip\" data-term=\"異物\"><ruby>異物<rt>いぶつ</rt></ruby></span>が<ruby>巻<rt>ま</rt></ruby>き<ruby>込<rt>こ</rt></ruby>まれると、さらに<ruby>弱点<rt>じゃくてん</rt></ruby>になる。<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span><ruby>位置<rt>いち</rt></ruby>を<ruby>変<rt>か</rt></ruby>える、<ruby>合流<rt>ごうりゅう</rt></ruby><ruby>位置<rt>いち</rt></ruby>をずらす、<span class=\"term-chip\" data-term=\"ガスベント\">ベント</span>を<ruby>追加<rt>ついか</rt></ruby>するなどの<ruby>対策<rt>たいさく</rt></ruby>で、<ruby>強度<rt>きょうど</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>場所<rt>ばしょ</rt></ruby>から<ruby>線<rt>せん</rt></ruby>を<ruby>逃<rt>に</rt></ruby>がす。",
@@ -768,7 +768,7 @@
 "q": "<span class=\"term-chip\" data-term=\"模様\"><ruby>模様<rt>もよう</rt></ruby></span>。\n<ruby>製品<rt>せいひん</rt></ruby>に<ruby>銀色<rt>ぎんいろ</rt></ruby>の<ruby>筋<rt>すじ</rt></ruby>が<ruby>出<rt>で</rt></ruby>る。\n<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>疑<rt>うたが</rt></ruby>うことは？",
 "c": [
 "<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>と、<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>の<ruby>高<rt>たか</rt></ruby>すぎによる<span class=\"term-chip\" data-term=\"ガス\">ガス</span>",
-"<span class=\"term-chip\" data-term=\"型締力\"><ruby>型締力<rt>かたしめりょく</rt></ruby></span>が<ruby>強<rt>つよ</rt></ruby>すぎて、<span class=\"term-chip\" data-term=\"樹脂\"><ruby>樹脂<rt>じゅし</rt></ruby></span>が<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby></span>けている",
+"<span class=\"term-chip\" data-term=\"型締力\"><ruby>型締力<rt>かたしめりょく</rt></ruby></span>が<ruby>強<rt>つよ</rt></ruby>すぎて、<span class=\"term-chip\" data-term=\"樹脂\"><ruby>樹脂<rt>じゅし</rt></ruby></span>が<span class=\"term-chip\" data-term=\"焼け\"><ruby>焼<rt>や</rt></ruby></span>けているものと考える",
 "金型温度を上げて、銀色の筋を消す",
 "<span class=\"term-chip\" data-term=\"離型剤\"><ruby>離型剤<rt>りけいざい</rt></ruby></span>が<ruby>足<rt>た</rt></ruby>りず、<ruby>表面<rt>ひょうめん</rt></ruby>が<ruby>荒<rt>あ</rt></ruby>れている"
 ],
@@ -1569,7 +1569,7 @@
 "c": [
 "同じ測定方法で複数個を測り、平均的な変形の向きと個体間のばらつきを分けて見る",
 "製品の色や表面の見た目だけを見て、寸法と反りの良し悪しを決める",
-"金型温度だけを上げて製品の冷え方を変え、全体の形をそろえようとする",
+"金型温度だけを上げて製品の冷え方を変え、全体の形をそろえようとするようにしてみる",
 "寸法を1回だけ測って基準内なら、そのロット全体を良品として扱う"
 ],
 "a": 0,
@@ -1788,7 +1788,7 @@
 "q": "<ruby>取り出<rt>とりだ</rt></ruby>しロボットが<ruby>製品<rt>せいひん</rt></ruby>をつかみ<ruby>損<rt>そこ</rt></ruby>ねて<ruby>落と<rt>おと</rt></ruby>すトラブルの<ruby>名称<rt>めいしょう</rt></ruby>はどれか？",
 "c": [
 "チャック<ruby>不良<rt>ふりょう</rt></ruby>（<ruby>把持<rt>はじ</rt></ruby>ミス・<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>しミス）",
-"ランナー残留（ランナーの取り残し）",
+"ランナー残留（ランナーの取り残し）のこと",
 "離型不良（製品が型に残る状態）",
 "バリ（フラッシュ・はみ出し）"
 ],
@@ -1888,7 +1888,7 @@
 "q": "<span class=\"term-chip\" data-term=\"カジリ\">カジリ</span>。\n<span class=\"term-chip\" data-term=\"スライド\">スライド</span>や<span class=\"term-chip\" data-term=\"エジェクタピン\">エジェクタピン</span>の<ruby>動<rt>うご</rt></ruby>きが<ruby>重<rt>おも</rt></ruby>いので、<span class=\"term-chip\" data-term=\"グリス\">グリス</span>を<ruby>足<rt>た</rt></ruby>そうとしている。\n<ruby>正<rt>ただ</rt></ruby>しい<ruby>進<rt>すす</rt></ruby>め<ruby>方<rt>かた</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
 "c": [
 "<ruby>古<rt>ふる</rt></ruby>い<span class=\"term-chip\" data-term=\"グリス\">グリス</span>とカスを<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>ってから、<ruby>適量<rt>てきりょう</rt></ruby>を<ruby>薄<rt>うす</rt></ruby>く<ruby>塗<rt>ぬ</rt></ruby>る",
-"<ruby>古<rt>ふる</rt></ruby>い<span class=\"term-chip\" data-term=\"グリス\">グリス</span>の<ruby>上<rt>うえ</rt></ruby>からたっぷり<ruby>塗<rt>ぬ</rt></ruby>り<ruby>重<rt>かさ</rt></ruby>ねるようにする",
+"<ruby>古<rt>ふる</rt></ruby>い<span class=\"term-chip\" data-term=\"グリス\">グリス</span>の<ruby>上<rt>うえ</rt></ruby>からたっぷり<ruby>塗<rt>ぬ</rt></ruby>り<ruby>重<rt>かさ</rt></ruby>ねるようにすることにする",
 "グリスを塗らずに、乾いたまま動かす",
 "パーツクリーナーを<ruby>吹<rt>ふ</rt></ruby>いたまま<ruby>動<rt>うご</rt></ruby>かす"
 ],
@@ -2110,7 +2110,7 @@
 "<ruby>速度<rt>そくど</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>し<ruby>戻<rt>もど</rt></ruby>し、<ruby>突<rt>つ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>し<ruby>面積<rt>めんせき</rt></ruby>やタイミングを<ruby>調整<rt>ちょうせい</rt></ruby>する",
 "離型剤を増やして、白化を隠す",
 "突き出し速度を上げて、一気に抜く",
-"<span class=\"term-chip\" data-term=\"冷却時間\"><ruby>冷却時間<rt>れいきゃくじかん</rt></ruby></span>を<ruby>短<rt>みじか</rt></ruby>くして、<ruby>柔<rt>やわ</rt></ruby>らかいうちに<ruby>抜<rt>ぬ</rt></ruby>くようにする"
+"<span class=\"term-chip\" data-term=\"冷却時間\"><ruby>冷却時間<rt>れいきゃくじかん</rt></ruby></span>を<ruby>短<rt>みじか</rt></ruby>くして、<ruby>柔<rt>やわ</rt></ruby>らかいうちに<ruby>抜<rt>ぬ</rt></ruby>くようにすることにする"
 ],
 "a": 0,
 "why": "⚠️ 安全：まず<ruby>機械<rt>きかい</rt></ruby>を<ruby>停止<rt>ていし</rt></ruby>し、<ruby>元電源<rt>もとでんげん</rt></ruby>を<ruby>遮断<rt>しゃだん</rt></ruby>（ロックアウト）して<ruby>残圧<rt>ざんあつ</rt></ruby>を<ruby>解放<rt>かいほう</rt></ruby>する。<ruby>高温部<rt>こうおんぶ</rt></ruby>は<ruby>保護手袋<rt>ほごてぶくろ</rt></ruby>・<ruby>保護<rt>ほご</rt></ruby>メガネで<ruby>扱<rt>あつか</rt></ruby>い、<ruby>安全扉<rt>あんぜんとびら</rt></ruby>・インターロックを<ruby>無効<rt>むこう</rt></ruby>にせず、<ruby>作業標準<rt>さぎょうひょうじゅん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>してから<ruby>行<rt>おこな</rt></ruby>う。\n【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<ruby>製品<rt>せいひん</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>残<rt>のこ</rt></ruby>し（<ruby>一般<rt>いっぱん</rt></ruby><ruby>的<rt>てき</rt></ruby>な<ruby>技術<rt>ぎじゅつ</rt></ruby><ruby>用語<rt>ようご</rt></ruby>。<ruby>別名<rt>べつめい</rt></ruby><ruby>製品<rt>せいひん</rt></ruby><ruby>残留<rt>ざんりゅう</rt></ruby>・<span class=\"term-chip\" data-term=\"離型不良\"><ruby>離型不良<rt>りけいふりょう</rt></ruby></span>）\n<span class=\"term-chip\" data-term=\"エジェクタ\">エジェクタ</span>を<ruby>速<rt>はや</rt></ruby>くすると<span class=\"term-chip\" data-term=\"離型\"><ruby>離型<rt>りけい</rt></ruby></span>は<ruby>良<rt>よ</rt></ruby>くなるが、<ruby>突<rt>つ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>しの<ruby>力<rt>ちから</rt></ruby>が<ruby>集中<rt>しゅうちゅう</rt></ruby>して<span class=\"term-chip\" data-term=\"白化\"><ruby>白化<rt>はっか</rt></ruby></span>や<ruby>割<rt>わ</rt></ruby>れが<ruby>出<rt>で</rt></ruby>やすい。<ruby>速度<rt>そくど</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>し<ruby>戻<rt>もど</rt></ruby>し、<ruby>突<rt>つ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>し<ruby>面積<rt>めんせき</rt></ruby>を<ruby>広<rt>ひろ</rt></ruby>げる、タイミングを<ruby>遅<rt>おく</rt></ruby>らせるなどで、<span class=\"term-chip\" data-term=\"離型\"><ruby>離型<rt>りけい</rt></ruby></span>と<ruby>外観<rt>がいかん</rt></ruby>のバランスを<ruby>取<rt>と</rt></ruby>る。 ※条件注意: 金型・形状・材料・実測温度で変わるため、仕様と実測値を確認。",
@@ -2210,7 +2210,7 @@
 "ピンを<ruby>閉<rt>と</rt></ruby>じるタイミングを<ruby>早<rt>はや</rt></ruby>め、<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>と<span class=\"term-chip\" data-term=\"サックバック\">サックバック</span>を<ruby>見直<rt>みなお</rt></ruby>す",
 "ピンを<ruby>閉<rt>と</rt></ruby>じるタイミングを<ruby>遅<rt>おく</rt></ruby>らせ、<span class=\"term-chip\" data-term=\"樹脂\"><ruby>樹脂<rt>じゅし</rt></ruby></span>を<ruby>押<rt>お</rt></ruby>し<ruby>込<rt>こ</rt></ruby>む",
 "射出速度を上げて、糸を吹き飛ばす",
-"金型温度を下げて、ピン閉鎖タイミングは見直さないことにする"
+"金型温度を下げて、ピン閉鎖タイミングは見直さないことにすることにする"
 ],
 "a": 0,
 "why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】<span class=\"term-chip\" data-term=\"バルブゲート\">バルブゲート</span><ruby>方式<rt>ほうしき</rt></ruby>（<ruby>一般<rt>いっぱん</rt></ruby><ruby>的<rt>てき</rt></ruby>な<ruby>技術<rt>ぎじゅつ</rt></ruby><ruby>用語<rt>ようご</rt></ruby>。<ruby>別名<rt>べつめい</rt></ruby>バルブピン<ruby>開閉<rt>かいへい</rt></ruby><ruby>機構<rt>きこう</rt></ruby>）\n<span class=\"term-chip\" data-term=\"ゲート\">ゲート</span><ruby>跡<rt>あと</rt></ruby>の<span class=\"term-chip\" data-term=\"糸引き\"><ruby>糸引<rt>いとひ</rt></ruby></span>きは、ピンが<ruby>閉<rt>と</rt></ruby>じる<ruby>時点<rt>じてん</rt></ruby>で<span class=\"term-chip\" data-term=\"樹脂\"><ruby>樹脂<rt>じゅし</rt></ruby></span>がまだ<ruby>柔<rt>やわ</rt></ruby>らかいと<ruby>起<rt>お</rt></ruby>きやすい。<ruby>閉<rt>と</rt></ruby>じるタイミングを<ruby>少<rt>すこ</rt></ruby>し<ruby>早<rt>はや</rt></ruby>め、<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>を<ruby>下<rt>さ</rt></ruby>げ、<span class=\"term-chip\" data-term=\"サックバック\">サックバック</span>で<ruby>圧<rt>あつ</rt></ruby>を<ruby>抜<rt>ぬ</rt></ruby>くと<ruby>切<rt>き</rt></ruby>れやすくなる。 ※条件注意: 材料・乾燥・形状で変わるため、メーカー推奨範囲と社内基準を確認。\nピンを閉じるタイミングを早めすぎるとショートやゲート跡不良の原因になる。金型温度低下が効く場合もあるため、条件を見て少しずつ調整する。",
@@ -2369,7 +2369,7 @@
 "c": [
 "ホットランナー<ruby>方式<rt>ほうしき</rt></ruby>（<ruby>加熱<rt>かねつ</rt></ruby>ランナー）",
 "コールドランナー（非加熱）",
-"ダイレクトスプルーゲート方式",
+"ダイレクトスプルーゲート方式（直射方式）",
 "ダイレクトゲート方式（直射）"
 ],
 "a": 0,
@@ -2448,7 +2448,7 @@
 "q": "<span class=\"term-chip\" data-term=\"チラー\">チラー</span>の<ruby>水<rt>みず</rt></ruby>が<ruby>汚<rt>よご</rt></ruby>れていて、<ruby>配管<rt>はいかん</rt></ruby>や<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<span class=\"term-chip\" data-term=\"水路\"><ruby>水路<rt>すいろ</rt></ruby></span>に<ruby>白<rt>しろ</rt></ruby>いカスが<ruby>付<rt>つ</rt></ruby>く。\n<ruby>対応<rt>たいおう</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
 "c": [
 "フィルターと<span class=\"term-chip\" data-term=\"水路\"><ruby>水路<rt>すいろ</rt></ruby></span>を<ruby>清掃<rt>せいそう</rt></ruby>し、<ruby>水質<rt>すいしつ</rt></ruby>と<span class=\"term-chip\" data-term=\"スケール\">スケール</span><ruby>防止<rt>ぼうし</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>する",
-"汚れた水を使い続け、カスが増えてから対応すればよい",
+"汚れた水を使い続け、カスが増えてから対応すればよいことにする",
 "フィルターを外したまま使い、水の流れでカスを流す",
 "水を継ぎ足してそのまま使い、水質は確認しなくてよい"
 ],
@@ -2549,7 +2549,7 @@
 "c": [
 "サーモカップルの<ruby>位置<rt>いち</rt></ruby>・<ruby>抜<rt>ぬ</rt></ruby>け・<ruby>断線<rt>だんせん</rt></ruby>と、<ruby>表示<rt>ひょうじ</rt></ruby>の<ruby>補正<rt>ほせい</rt></ruby>",
 "<ruby>表示<rt>ひょうじ</rt></ruby>を<ruby>信<rt>しん</rt></ruby>じて、<ruby>設定<rt>せってい</rt></ruby><ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる",
-"温度計の方を疑わず、表示に合わせるようにする",
+"温度計の方を疑わず、表示に合わせるようにすることにする",
 "<span class=\"term-chip\" data-term=\"離型剤\"><ruby>離型剤<rt>りけいざい</rt></ruby></span>を<ruby>増<rt>ふ</rt></ruby>やして、<ruby>表面<rt>ひょうめん</rt></ruby>を<ruby>保護<rt>ほご</rt></ruby>する"
 ],
 "a": 0,
@@ -2588,7 +2588,7 @@
 "q": "<span class=\"term-chip\" data-term=\"クレーン\">クレーン</span>。\n<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>を<ruby>吊<rt>つ</rt></ruby>り<ruby>上<rt>あ</rt></ruby>げる<ruby>前<rt>まえ</rt></ruby>に、<ruby>少<rt>すこ</rt></ruby>しだけ<ruby>浮<rt>う</rt></ruby>かせて<ruby>止<rt>と</rt></ruby>める「<span class=\"term-chip\" data-term=\"地切り\"><ruby>地切り<rt>じぎり</rt></ruby></span>」をする。\n<ruby>目的<rt>もくてき</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
 "c": [
 "<ruby>荷<rt>に</rt></ruby>の<span class=\"term-chip\" data-term=\"重心\"><ruby>重心<rt>じゅうしん</rt></ruby></span>・ワイヤ・<ruby>吊<rt>つ</rt></ruby>り<ruby>具<rt>ぐ</rt></ruby>に<ruby>異常<rt>いじょう</rt></ruby>がないか、<ruby>浮<rt>う</rt></ruby>かせた<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>する",
-"荷を高く上げて移動距離を稼ぎ、吊ったまま早く運ぶための確認",
+"荷を高く上げて移動距離を稼ぎ、吊ったまま早く運ぶための確認として行う",
 "ワイヤの本数を増やして荷重を分散し、より早く吊り上げるため",
 "フックを外して荷を床へ置き直し、吊り位置を変えるための作業"
 ],
@@ -2608,7 +2608,7 @@
 "q": "クレーン。\n2<ruby>本<rt>ほん</rt></ruby>のワイヤで<ruby>金型<rt>かながた</rt></ruby>を<ruby>吊<rt>つ</rt></ruby>るとき、<ruby>吊り角度<rt>つりかくど</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>いほど1<ruby>本<rt>ほん</rt></ruby>にかかる<ruby>力<rt>ちから</rt></ruby>はどうなる？\n<ruby>作業<rt>さぎょう</rt></ruby>での<ruby>判断<rt>はんだん</rt></ruby>として<ruby>近<rt>ちか</rt></ruby>いものは？",
 "c": [
 "<ruby>角度<rt>かくど</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>いほど1<ruby>本<rt>ほん</rt></ruby>にかかる<ruby>力<rt>ちから</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えるので、60°<ruby>以内<rt>いない</rt></ruby>を<ruby>目安<rt>めやす</rt></ruby>にする",
-"<ruby>角度<rt>かくど</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>いほど1<ruby>本<rt>ほん</rt></ruby>にかかる<ruby>力<rt>ちから</rt></ruby>は<ruby>減<rt>へ</rt></ruby>るので、できるだけ<ruby>広<rt>ひろ</rt></ruby>げる",
+"<ruby>角度<rt>かくど</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>いほど1<ruby>本<rt>ほん</rt></ruby>にかかる<ruby>力<rt>ちから</rt></ruby>は<ruby>減<rt>へ</rt></ruby>るので、できるだけ<ruby>広<rt>ひろ</rt></ruby>げるようにする",
 "角度を90°まで広げて、安定させる",
 "<ruby>角度<rt>かくど</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>いほどワイヤが<ruby>短<rt>みじか</rt></ruby>くなるので、<ruby>安全<rt>あんぜん</rt></ruby>になる"
 ],
@@ -2708,7 +2708,7 @@
 "q": "<span class=\"term-chip\" data-term=\"型替え\"><ruby>型替え<rt>かたがえ</rt></ruby></span>で<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>を<ruby>取<rt>と</rt></ruby>り<ruby>付<rt>つ</rt></ruby>けた<ruby>直後<rt>ちょくご</rt></ruby>、\n<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>確認<rt>かくにん</rt></ruby>すべきポイントは？",
 "c": [
 "取付ボルト → エジェクタ突出・位置と干渉確認 → 型厚・型締力設定 → 温調ホースのIN/OUT",
-"まずエジェクタを最大ストロークで何度か動かして確認し、干渉がないか動きの様子だけで判断する",
+"まずエジェクタを最大ストロークで何度か動かして確認し、干渉がないか動きの様子だけで判断することにする",
 "まず金型温度を上げて金型を温め始め、温度が上がる様子を見ながら取付状態も確認したことにする",
 "射出速度を上げて初品を打ってみて、製品の出来上がり具合から取付状態に問題がないか判断する"
 ],
@@ -2748,7 +2748,7 @@
 "q": "<span class=\"term-chip\" data-term=\"金型\"><ruby>金型<rt>かながた</rt></ruby></span>の<ruby>摺動<rt>しゅうどう</rt></ruby><ruby>部<rt>ぶ</rt></ruby>から<ruby>異音<rt>いおん</rt></ruby>が<ruby>出<rt>で</rt></ruby>て、<ruby>動<rt>うご</rt></ruby>きが<ruby>重<rt>おも</rt></ruby>い。\nまず<ruby>行<rt>おこな</rt></ruby>うべきメンテナンスは？",
 "c": [
 "<ruby>清掃<rt>せいそう</rt></ruby>と<ruby>給脂<rt>きゅうし</rt></ruby>、<ruby>摩耗<rt>まもう</rt></ruby>・<ruby>傷<rt>きず</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>。<ruby>必要<rt>ひつよう</rt></ruby>なら<ruby>研磨<rt>けんま</rt></ruby>や<ruby>部品<rt>ぶひん</rt></ruby><ruby>交換<rt>こうかん</rt></ruby>",
-"<span class=\"term-chip\" data-term=\"グリス\">グリス</span>を<ruby>差<rt>さ</rt></ruby>さずに、<ruby>動<rt>うご</rt></ruby>かしながら<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>る",
+"<span class=\"term-chip\" data-term=\"グリス\">グリス</span>を<ruby>差<rt>さ</rt></ruby>さずに、<ruby>動<rt>うご</rt></ruby>かしながら<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>るようにしてみる",
 "パーツクリーナーをかけて、そのまま動かす",
 "型締力を上げて、動きを抑える"
 ],
@@ -2830,7 +2830,7 @@
 "<ruby>予備乾燥<rt>よびかんそう</rt></ruby>が<ruby>足<rt>た</rt></ruby>りているか（<ruby>温度<rt>おんど</rt></ruby>・<ruby>時間<rt>じかん</rt></ruby>・<span class=\"term-chip\" data-term=\"露点\"><ruby>露点<rt>ろてん</rt></ruby></span>）",
 "射出速度を上げて、筋を飛ばす",
 "金型温度を下げて、筋を消す",
-"<span class=\"term-chip\" data-term=\"離型剤\"><ruby>離型剤<rt>りけいざい</rt></ruby></span>を<ruby>増<rt>ふ</rt></ruby>やして、<ruby>表面<rt>ひょうめん</rt></ruby>を<ruby>整<rt>ととの</rt></ruby>えるようにする"
+"<span class=\"term-chip\" data-term=\"離型剤\"><ruby>離型剤<rt>りけいざい</rt></ruby></span>を<ruby>増<rt>ふ</rt></ruby>やして、<ruby>表面<rt>ひょうめん</rt></ruby>を<ruby>整<rt>ととの</rt></ruby>えるようにすることにする"
 ],
 "a": 0,
 "why": "PA・PC・PBTは特に吸湿しやすく、乾燥が必須。ABSも乾燥が望ましい材料。乾燥が足りないと、射出の熱で水分が膨張し、銀色の筋やフクレになる。条件を動かす前に、まず予備乾燥を確認する。",
@@ -3208,7 +3208,7 @@
 "q": "<span class=\"term-chip\" data-term=\"ヤケ\">ヤケ</span>。\n<ruby>細長<rt>ほそなが</rt></ruby>い<ruby>板状<rt>いたじょう</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>で、<ruby>右端<rt>みぎはし</rt></ruby>の<ruby>最終充填部<rt>さいしゅうじゅうてんぶ</rt></ruby>に<span class=\"term-chip\" data-term=\"ガスベント\">ベント</span>がある。\n<ruby>右端<rt>みぎはし</rt></ruby>だけ<ruby>黒<rt>くろ</rt></ruby>く<ruby>焦<rt>こ</rt></ruby>げ、<span class=\"term-chip\" data-term=\"ガスベント\">ベント</span>から<ruby>焦<rt>こ</rt></ruby>げたにおいがする。\nまず<ruby>疑<rt>うたが</rt></ruby>うべきは？",
 "c": [
 "<span class=\"term-chip\" data-term=\"ガスベント\">ベント</span>の<ruby>詰まり<rt>つまり</rt></ruby>によるエアだまりと、<span class=\"term-chip\" data-term=\"射出速度\"><ruby>射出速度<rt>しゃしゅつそくど</rt></ruby></span>の<ruby>上<rt>あ</rt></ruby>げすぎ",
-"<ruby>右端<rt>みぎはし</rt></ruby>なので、<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げて<ruby>流<rt>なが</rt></ruby>れを<ruby>良<rt>よ</rt></ruby>くする",
+"<ruby>右端<rt>みぎはし</rt></ruby>なので、<span class=\"term-chip\" data-term=\"樹脂温度\"><ruby>樹脂温度<rt>じゅしおんど</rt></ruby></span>を<ruby>上<rt>あ</rt></ruby>げて<ruby>流<rt>なが</rt></ruby>れを<ruby>良<rt>よ</rt></ruby>くするようにしてみる",
 "射出速度をさらに上げて、エアを押し出す",
 "ベントの溝を浅くして、エアを止める"
 ],
@@ -3290,7 +3290,7 @@
 "めくれ（<ruby>表層<rt>ひょうそう</rt></ruby><ruby>剥離<rt>はくり</rt></ruby>・デラミネーション）",
 "バリ（フラッシュ状のはみ出し）",
 "ひけ（収縮による表面の凹み）",
-"ウェルドライン（合流部にできる線）"
+"ウェルドライン（合流部にできる線）のこと"
 ],
 "a": 0,
 "why": "【<ruby>正式<rt>せいしき</rt></ruby><ruby>名称<rt>めいしょう</rt></ruby>】めくれ（<ruby>表層<rt>ひょうそう</rt></ruby><ruby>剥離<rt>はくり</rt></ruby>・デラミネーション）は、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>表面<rt>ひょうめん</rt></ruby><ruby>層<rt>そう</rt></ruby>が<ruby>浮<rt>う</rt></ruby>いたり、<ruby>層状<rt>そうじょう</rt></ruby>に<ruby>剥<rt>は</rt></ruby>がれたりする<ruby>不良<rt>ふりょう</rt></ruby>。<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>相性<rt>あいしょう</rt></ruby>や<ruby>混入<rt>こんにゅう</rt></ruby>がある、<ruby>樹脂<rt>じゅし</rt></ruby><ruby>温度<rt>おんど</rt></ruby>やせん<ruby>断<rt>だん</rt></ruby>で<ruby>層状<rt>そうじょう</rt></ruby>になっている、などの<ruby>原因<rt>げんいん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る。\n📚<ruby>用語<rt>ようご</rt></ruby><ruby>辞典<rt>じてん</rt></ruby>の「メクレ」に、くわしい<ruby>説明<rt>せつめい</rt></ruby>があるよ。 ※条件注意: 材料・乾燥・形状で変わるため、メーカー推奨範囲と社内基準を確認。",
@@ -3368,7 +3368,7 @@
 "q": "<span class=\"term-chip\" data-term=\"チラー\">チラー</span>。\n<span class=\"term-chip\" data-term=\"チラー\">チラー</span>の<ruby>設定<rt>せってい</rt></ruby><ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げても、<span class=\"term-chip\" data-term=\"金型温度\"><ruby>金型温度<rt>かながたおんど</rt></ruby></span>が<ruby>下<rt>さ</rt></ruby>がりきらない。\nまず<ruby>確認<rt>かくにん</rt></ruby>するのは？",
 "c": [
 "<span class=\"term-chip\" data-term=\"チラー\">チラー</span>の<ruby>流量<rt>りゅうりょう</rt></ruby>とフィルター・<span class=\"term-chip\" data-term=\"水路\"><ruby>水路<rt>すいろ</rt></ruby></span>の<ruby>詰まり<rt>つまり</rt></ruby>、ホースの<ruby>折<rt>お</rt></ruby>れ",
-"射出速度を上げれば、金型も一緒に冷えるはずだと思う",
+"射出速度を上げれば、金型も一緒に冷えるはずだと思うことにする",
 "水路のバルブを絞って流量を減らせばよく冷える",
 "離型剤を増やして表面を冷やせば十分下がるはずだ"
 ],
@@ -3429,7 +3429,7 @@
 "c": [
 "シルバーストリーク（<ruby>銀条<rt>ぎんじょう</rt></ruby>）",
 "<span class=\"term-chip\" data-term=\"ウェルドライン\">ウェルドライン</span>",
-"<span class=\"term-chip\" data-term=\"バリ\">バリ</span>（<span class=\"term-chip\" data-term=\"フラッシュ\">フラッシュ</span>）",
+"<span class=\"term-chip\" data-term=\"バリ\">バリ</span>（<span class=\"term-chip\" data-term=\"フラッシュ\">フラッシュ</span>）のことである",
 "ひけ（<span class=\"term-chip\" data-term=\"収縮\"><ruby>収縮<rt>しゅうしゅく</rt></ruby></span><ruby>凹み<rt>へこみ</rt></ruby>）"
 ],
 "a": 0,
@@ -3449,7 +3449,7 @@
 "c": [
 "ふくれ（ブリスター）",
 "ひけ（<span class=\"term-chip\" data-term=\"収縮\"><ruby>収縮<rt>しゅうしゅく</rt></ruby></span><ruby>凹み<rt>へこみ</rt></ruby>）",
-"<span class=\"term-chip\" data-term=\"バリ\">バリ</span>（<span class=\"term-chip\" data-term=\"フラッシュ\">フラッシュ</span>）",
+"<span class=\"term-chip\" data-term=\"バリ\">バリ</span>（<span class=\"term-chip\" data-term=\"フラッシュ\">フラッシュ</span>）のこと",
 "<span class=\"term-chip\" data-term=\"ウェルドライン\">ウェルドライン</span>"
 ],
 "a": 0,
@@ -3493,7 +3493,7 @@
 "ng": "「ABSは<ruby>乾燥<rt>かんそう</rt></ruby>しなくていい」と<ruby>決<rt>き</rt></ruby>めつけて、<ruby>銀条<rt>ぎんじょう</rt></ruby>が<ruby>出<rt>で</rt></ruby>てから<ruby>慌<rt>あわ</rt></ruby>てるのはNG。",
 "c": [
 "80℃<ruby>前後<rt>ぜんご</rt></ruby>で2〜4<ruby>時間<rt>じかん</rt></ruby>",
-"乾燥は30分でよい",
+"乾燥は30分でよいと考える",
 "120℃で12<ruby>時間<rt>じかん</rt></ruby>",
 "60℃で10<ruby>分<rt>ふん</rt></ruby>"
 ],
@@ -3513,7 +3513,7 @@
 "ng": "<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>のまま<ruby>温度<rt>おんど</rt></ruby>だけ<ruby>上<rt>あ</rt></ruby>げると、<span class=\"term-chip\" data-term=\"加水分解\"><ruby>加水分解<rt>かすいぶんかい</rt></ruby></span>が<ruby>進<rt>すす</rt></ruby>み、かえって<ruby>銀条<rt>ぎんじょう</rt></ruby>や<ruby>強度<rt>きょうど</rt></ruby><ruby>低下<rt>ていか</rt></ruby>が<ruby>悪化<rt>あっか</rt></ruby>する。",
 "c": [
 "120℃<ruby>前後<rt>ぜんご</rt></ruby>で4<ruby>時間<rt>じかん</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>",
-"80℃<ruby>前後<rt>ぜんご</rt></ruby>で30<ruby>分<rt>ふん</rt></ruby>",
+"80℃<ruby>前後<rt>ぜんご</rt></ruby>で30<ruby>分<rt>ふん</rt></ruby>で十分である",
 "乾燥は1時間でよい",
 "<ruby>水<rt>みず</rt></ruby><ruby>洗<rt>あら</rt></ruby>いしてから<ruby>使<rt>つか</rt></ruby>う"
 ],
@@ -3593,7 +3593,7 @@
 "ng": "「ゴムだから」と<ruby>加硫<rt>かりゅう</rt></ruby>ゴムと<ruby>同<rt>おな</rt></ruby>じ<ruby>扱<rt>あつか</rt></ruby>いをするのはNG。TPEは<ruby>熱<rt>ねつ</rt></ruby>で<ruby>溶<rt>と</rt></ruby>ける。",
 "c": [
 "ゴムのように<ruby>伸<rt>の</rt></ruby>び<ruby>縮<rt>ちぢ</rt></ruby>みする",
-"ガラスのように<ruby>硬<rt>かた</rt></ruby>い",
+"ガラスのように<ruby>硬<rt>かた</rt></ruby>いという性質",
 "<ruby>水<rt>みず</rt></ruby>に<ruby>溶<rt>と</rt></ruby>けて<ruby>流<rt>なが</rt></ruby>れる",
 "<ruby>熱<rt>ねつ</rt></ruby>では<ruby>溶<rt>と</rt></ruby>けない"
 ],
@@ -3775,7 +3775,7 @@
 "<ruby>保圧<rt>ほあつ</rt></ruby>・<ruby>保圧時間<rt>ほあつじかん</rt></ruby>",
 "<ruby>型締力<rt>かたしめりょく</rt></ruby>",
 "射出速度",
-"サックバック"
+"サックバック量の設定"
 ],
 "a": 0
 },
@@ -3813,7 +3813,7 @@
 "ng": "<ruby>反<rt>そ</rt></ruby>りを<ruby>保圧<rt>ほあつ</rt></ruby>だけで<ruby>押<rt>お</rt></ruby>さえ<ruby>込<rt>こ</rt></ruby>むのはNG。バリや<ruby>残留応力<rt>ざんりゅうおうりょく</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やす。",
 "c": [
 "<ruby>金型温度<rt>かながたおんど</rt></ruby>のムラ・<ruby>冷却<rt>れいきゃく</rt></ruby>",
-"<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>",
+"<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>の設定値",
 "<ruby>背圧<rt>はいあつ</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さ",
 "サックバック<ruby>量<rt>りょう</rt></ruby>"
 ],
@@ -3913,7 +3913,7 @@
 "ng": "<ruby>糸引<rt>いとひ</rt></ruby>きを<ruby>消<rt>け</rt></ruby>そうと<ruby>温度<rt>おんど</rt></ruby>だけを<ruby>下<rt>さ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。ショートの<ruby>原因<rt>げんいん</rt></ruby>になる。",
 "c": [
 "ノズル<ruby>温度<rt>おんど</rt></ruby>・サックバック",
-"型締力と冷却水温の設定",
+"型締力と冷却水温の設定の組み合わせ",
 "金型温度と離型剤の量",
 "射出速度と保圧の設定"
 ],
@@ -3954,7 +3954,7 @@
 "c": [
 "エアとガスを<ruby>逃<rt>に</rt></ruby>がす",
 "<ruby>金型<rt>かながた</rt></ruby>を<ruby>冷<rt>ひ</rt></ruby>やす",
-"<ruby>製品<rt>せいひん</rt></ruby>を<ruby>突<rt>つ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>す",
+"<ruby>製品<rt>せいひん</rt></ruby>を<ruby>突<rt>つ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>すための部品",
 "<ruby>樹脂<rt>じゅし</rt></ruby>をためる"
 ],
 "a": 0
@@ -3973,7 +3973,7 @@
 "ng": "タレを<ruby>全部<rt>ぜんぶ</rt></ruby>サックバックで<ruby>直<rt>なお</rt></ruby>そうとするのはNG。ノズル<ruby>温度<rt>おんど</rt></ruby>も<ruby>見<rt>み</rt></ruby>る。",
 "c": [
 "ノズルからのタレ・<ruby>糸引<rt>いとひ</rt></ruby>き<ruby>防止<rt>ぼうし</rt></ruby>",
-"製品内部のヒケを防ぐ保圧",
+"製品内部のヒケを防ぐ保圧のこと",
 "合わせ面のバリを防ぐ型締",
 "製品全体の反りを防ぐ冷却"
 ],
@@ -3995,7 +3995,7 @@
 "<ruby>計量<rt>けいりょう</rt></ruby>の<ruby>安定<rt>あんてい</rt></ruby>と<ruby>混練<rt>こんれん</rt></ruby>",
 "<ruby>冷却<rt>れいきゃく</rt></ruby>の<ruby>促進<rt>そくしん</rt></ruby>",
 "<ruby>離型<rt>りけい</rt></ruby>の<ruby>改善<rt>かいぜん</rt></ruby>",
-"サイクルの<ruby>短縮<rt>たんしゅく</rt></ruby>"
+"サイクルの<ruby>短縮<rt>たんしゅく</rt></ruby>のこと"
 ],
 "a": 0
 },
@@ -4014,7 +4014,7 @@
 "c": [
 "<ruby>冷たい水<rt>つめたいみず</rt></ruby>を<ruby>金型<rt>かながた</rt></ruby>へ<ruby>循環<rt>じゅんかん</rt></ruby>",
 "<ruby>樹脂<rt>じゅし</rt></ruby>を<ruby>乾<rt>かわ</rt></ruby>かす",
-"<ruby>油<rt>あぶら</rt></ruby>を<ruby>温<rt>あたた</rt></ruby>めて<ruby>循環<rt>じゅんかん</rt></ruby>",
+"<ruby>油<rt>あぶら</rt></ruby>を<ruby>温<rt>あたた</rt></ruby>めて<ruby>循環<rt>じゅんかん</rt></ruby>させる装置",
 "<ruby>製品<rt>せいひん</rt></ruby>を<ruby>運<rt>はこ</rt></ruby>ぶ"
 ],
 "a": 0
@@ -4053,7 +4053,7 @@
 "ng": "PCをPBTと同じ材料・同じ条件として扱うのはNG。別の材料。",
 "c": [
 "ポリカーボネート",
-"ポリプロピレン",
+"ポリプロピレン（PP）",
 "ポリアミド",
 "ポリスチレン"
 ],
@@ -4073,7 +4073,7 @@
 "ng": "<ruby>片方<rt>かたほう</rt></ruby>の<ruby>機械<rt>きかい</rt></ruby>だけで<ruby>金型<rt>かながた</rt></ruby>を<ruby>削<rt>けず</rt></ruby>るのはNG。<ruby>原因<rt>げんいん</rt></ruby>が<ruby>機械<rt>きかい</rt></ruby>なら<ruby>再発<rt>さいはつ</rt></ruby>する。",
 "c": [
 "<ruby>型締力<rt>かたしめりょく</rt></ruby>と<ruby>型厚<rt>かたあつ</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>",
-"<ruby>材料<rt>ざいりょう</rt></ruby>のロット<ruby>番号<rt>ばんごう</rt></ruby>",
+"<ruby>材料<rt>ざいりょう</rt></ruby>のロット<ruby>番号<rt>ばんごう</rt></ruby>の確認",
 "ノズル径の違い",
 "<ruby>製品<rt>せいひん</rt></ruby>の<ruby>取り出し<rt>とりだし</rt></ruby><ruby>数<rt>すう</rt></ruby>"
 ],
@@ -4115,7 +4115,7 @@
 "<ruby>滞留部<rt>たいりゅうぶ</rt></ruby>と<ruby>逆流防止弁<rt>ぎゃくりゅうぼうしべん</rt></ruby>",
 "ガスベントの<ruby>溝<rt>みぞ</rt></ruby>",
 "<ruby>冷却水路<rt>れいきゃくすいろ</rt></ruby>の<ruby>流量<rt>りゅうりょう</rt></ruby>",
-"エジェクタの<ruby>速度<rt>そくど</rt></ruby>"
+"エジェクタの<ruby>速度<rt>そくど</rt></ruby>の設定"
 ],
 "a": 0
 },
@@ -4153,7 +4153,7 @@
 "ng": "<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>型締力<rt>かたしめりょく</rt></ruby>だけを<ruby>上<rt>あ</rt></ruby>げるのはNG。<ruby>金型<rt>かながた</rt></ruby>を<ruby>傷<rt>いた</rt></ruby>めることがある。",
 "c": [
 "その<ruby>部分<rt>ぶぶん</rt></ruby>の<ruby>当たり面<rt>あたりめん</rt></ruby>",
-"<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>値<rt>あたい</rt></ruby>",
+"<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>型締力<rt>かたしめりょく</rt></ruby>の<ruby>値<rt>あたい</rt></ruby>だけを見る",
 "<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>流動性<rt>りゅうどうせい</rt></ruby>",
 "<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さ"
 ],
@@ -4213,7 +4213,7 @@
 "ng": "<ruby>糸引<rt>いとひ</rt></ruby>きだけを<ruby>見<rt>み</rt></ruby>て<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けるのはNG。ショートと<ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>わる。",
 "c": [
 "ノズル<ruby>温度<rt>おんど</rt></ruby>を<ruby>戻<rt>もど</rt></ruby>し、サックバックで<ruby>調整<rt>ちょうせい</rt></ruby>する",
-"ノズル温度をさらに下げて糸引きを止める",
+"ノズル温度をさらに下げて糸引きを止めるようにする",
 "型締力を上げてショートを埋めようとする",
 "冷却時間を延ばして糸引きも一緒に止める"
 ],
@@ -4253,7 +4253,7 @@
 "ng": "<ruby>模様<rt>もよう</rt></ruby>を<ruby>消<rt>け</rt></ruby>そうと<ruby>離型剤<rt>りけいざい</rt></ruby>を<ruby>吹<rt>ふ</rt></ruby>くのはNG。<ruby>原因<rt>げんいん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ったままになる。",
 "c": [
 "<ruby>磨<rt>みが</rt></ruby>き<ruby>粉<rt>こな</rt></ruby>や<ruby>洗浄液<rt>せんじょうえき</rt></ruby>の<ruby>残<rt>のこ</rt></ruby>り",
-"型締力不足と型開き",
+"型締力不足と型開きによるもの",
 "保圧不足によるヒケ",
 "冷却水の温度変化"
 ],
@@ -4313,7 +4313,7 @@
 "ng": "<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>保圧<rt>ほあつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げてごまかすのはNG。バリを<ruby>増<rt>ふ</rt></ruby>やす。",
 "c": [
 "そのゲートの<ruby>詰<rt>つ</rt></ruby>まり",
-"<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>保圧<rt>ほあつ</rt></ruby>の<ruby>値<rt>あたい</rt></ruby>",
+"<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>保圧<rt>ほあつ</rt></ruby>の<ruby>値<rt>あたい</rt></ruby>だけを見る",
 "<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>",
 "<ruby>離型剤<rt>りけいざい</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>"
 ],
@@ -4353,7 +4353,7 @@
 "ng": "<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>条件<rt>じょうけん</rt></ruby>だけで<ruby>直<rt>なお</rt></ruby>そうとするのはNG。<ruby>金型<rt>かながた</rt></ruby>の<ruby>流<rt>なが</rt></ruby>れが<ruby>原因<rt>げんいん</rt></ruby>。",
 "c": [
 "ランナーの<ruby>流<rt>なが</rt></ruby>れの<ruby>偏<rt>かたよ</rt></ruby>り",
-"<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>",
+"<ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>乾燥不足<rt>かんそうぶそく</rt></ruby>によるもの",
 "<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>",
 "<ruby>離型剤<rt>りけいざい</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>"
 ],
@@ -4373,7 +4373,7 @@
 "ng": "パージを<ruby>金型<rt>かながた</rt></ruby>の<ruby>洗浄<rt>せんじょう</rt></ruby>と<ruby>混同<rt>こんどう</rt></ruby>するのはNG。<ruby>洗<rt>あら</rt></ruby>う<ruby>場所<rt>ばしょ</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>う。",
 "c": [
 "パージ（シリンダー洗浄）",
-"金型キャビティの洗浄",
+"金型キャビティの洗浄作業のこと",
 "ホッパー材料の乾燥",
 "ノズル先端部の清掃"
 ],
@@ -7515,7 +7515,7 @@
 "c": [
 "空気中の水分が水滴になり始める温度",
 "<span class=\"term-chip\" data-term=\"樹脂\">樹脂</span>が溶け始める温度",
-"<span class=\"term-chip\" data-term=\"金型\">金型</span>の表面温度が最も低くなる温度",
+"<span class=\"term-chip\" data-term=\"金型\">金型</span>の表面温度が最も低くなる温度のこと",
 "<span class=\"term-chip\" data-term=\"冷却水\">冷却水</span>が凍り始める温度"
 ],
 "a": 0,
@@ -7554,7 +7554,7 @@
 "q": "<span class=\"term-chip\" data-term=\"チラー\">チラー</span>の管理で、セットで見るべき2つはどれか？",
 "c": [
 "水温と流量（戻り水の温度も見る）",
-"水温と外気温だけを見ればよい",
+"水温と外気温だけを見ればよいことにする",
 "流量と電流値だけを見ればよい",
 "タンクの水位だけを見ればよい"
 ],
@@ -7574,7 +7574,7 @@
 "q": "<span class=\"term-chip\" data-term=\"ガスベント\">ガスベント</span>の役割として正しいものはどれか？",
 "c": [
 "<span class=\"term-chip\" data-term=\"キャビティ\">キャビティ</span>内の空気や分解ガスを外へ逃がす",
-"樹脂をキャビティへ勢いよく送り込む",
+"樹脂をキャビティへ勢いよく送り込むための役割",
 "金型を冷やす冷却水を通すための水路",
 "製品を金型から押し出すための部品"
 ],
@@ -7595,7 +7595,7 @@
 "c": [
 "樹脂がシリンダーやホットランナー内の高温部に長くとどまり、熱にさらされること",
 "金型の中で成形品が冷却され、取り出せる温度まで冷える時間のこと",
-"材料がホッパーの中にたまって、次の成形に使われるのを待つ状態のこと",
+"材料がホッパーの中にたまって、次の成形に使われるのを待つ状態のことのことをいう",
 "ランナーが金型の中で冷えて固まり、製品と一緒に取り出されること"
 ],
 "a": 0,
@@ -7835,7 +7835,7 @@
 "c": [
 "<span class=\"term-chip\" data-term=\"過乾燥\">過乾燥</span>で分子が劣化し、強度低下や変色につながる",
 "乾燥は長いほど良くなる",
-"<span class=\"term-chip\" data-term=\"過乾燥\">過乾燥</span>は外観だけの問題で中身は変わらない",
+"<span class=\"term-chip\" data-term=\"過乾燥\">過乾燥</span>は外観だけの問題で中身は変わらないと考える",
 "過乾燥は<span class=\"term-chip\" data-term=\"金型温度\">金型温度</span>を下げれば元に戻る"
 ],
 "a": 0,
@@ -7876,7 +7876,7 @@
 "保圧は圧力の大きさ、<span class=\"term-chip\" data-term=\"保圧時間\">保圧時間</span>はその圧力をかけ続ける時間",
 "保圧はかける時間、保圧時間は圧力の大きさである",
 "保圧と保圧時間は同じ意味で、呼び方だけが違う設定",
-"保圧は冷却の圧力、保圧時間は計量の時間のことである"
+"保圧は冷却の圧力、保圧時間は計量の時間のことであると考える"
 ],
 "a": 0,
 "why": "保圧は樹脂を押し続ける圧力の大きさ、<span class=\"term-chip\" data-term=\"保圧時間\">保圧時間</span>はその圧力をかけ続ける時間。ヒケは保圧の大きさと時間の両方で変わる。",
@@ -7936,7 +7936,7 @@
 "変形・ヒケ・<span class=\"term-chip\" data-term=\"離型不良\">離型不良</span>",
 "バリが消える",
 "焼けが消える",
-"サイクルが遅くなる"
+"サイクルが遅くなること"
 ],
 "a": 0,
 "why": "<span class=\"term-chip\" data-term=\"冷却時間\">冷却時間</span>を短くすると、製品が固まりきる前に取り出すことになり、変形・ヒケ・離型不良・寸法変化が起きやすい。サイクルは短くなるが、不良でやり直せば結局遅くなる。",
@@ -7954,7 +7954,7 @@
 "q": "<span class=\"term-chip\" data-term=\"背圧\">背圧</span>の説明として正しいものはどれか？",
 "c": [
 "計量のとき、<span class=\"term-chip\" data-term=\"スクリュー\">スクリュー</span>が後ろへ下がるのを押し返す圧力",
-"射出時に樹脂を金型へ押し込む圧力のことである",
+"射出時に樹脂を金型へ押し込む圧力のことであるものと考える",
 "金型を閉じて型締力を保つための力のことである",
 "金型へ冷却水を送るための圧力のことである"
 ],
@@ -7996,7 +7996,7 @@
 "<ruby>型締力<rt>かたしめりょく</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>、<ruby>保圧<rt>ほあつ</rt></ruby>・<ruby>射出圧<rt>しゃしゅつあつ</rt></ruby>の<ruby>過大<rt>かだい</rt></ruby>、<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>の高すぎ",
 "保圧不足と冷却不足で樹脂が固まりきらないこと",
 "射出速度が遅く、樹脂が末端まで届きにくいこと",
-"離型剤の量が多く、製品表面が滑りやすくなること"
+"離型剤の量が多く、製品表面が滑りやすくなることこと"
 ],
 "a": 0,
 "why": "バリは、金型の合わせ目から樹脂がはみ出したもの。型締力が投影面積と内圧に見合っているか、保圧・射出圧が過大でないか、樹脂温度が高すぎないかを見る。現場では「バリ」、正式名称は<span class=\"term-chip\" data-term=\"フラッシュ\">フラッシュ</span>。",
@@ -8034,7 +8034,7 @@
 "q": "<span class=\"term-chip\" data-term=\"ウェルドライン\">ウェルドライン</span>の説明として正しいものはどれか？",
 "c": [
 "2<ruby>方向<rt>ほうこう</rt></ruby>から<ruby>流<rt>なが</rt></ruby>れた<ruby>樹脂<rt>じゅし</rt></ruby>が<ruby>合流<rt>ごうりゅう</rt></ruby>する所にでき、<ruby>速度<rt>そくど</rt></ruby>・<ruby>温度<rt>おんど</rt></ruby>・<ruby>合流<rt>ごうりゅう</rt></ruby><ruby>位置<rt>いち</rt></ruby>で<ruby>変わ<rt>かわ</rt></ruby>る",
-"<ruby>金型<rt>かながた</rt></ruby>を閉じる力が<ruby>弱<rt>よわ</rt></ruby>いときに、<ruby>合わせ面<rt>あわせめん</rt></ruby>から<ruby>樹脂<rt>じゅし</rt></ruby>がはみ出してできる",
+"<ruby>金型<rt>かながた</rt></ruby>を閉じる力が<ruby>弱<rt>よわ</rt></ruby>いときに、<ruby>合わせ面<rt>あわせめん</rt></ruby>から<ruby>樹脂<rt>じゅし</rt></ruby>がはみ出してできるという不良",
 "<ruby>冷却水<rt>れいきゃくすい</rt></ruby>の<ruby>水温<rt>すいおん</rt></ruby>が<ruby>低<rt>ひく</rt></ruby>いときに、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>表面<rt>ひょうめん</rt></ruby>が白く濁ってできる",
 "<ruby>計量位置<rt>けいりょういち</rt></ruby>が<ruby>高<rt>たか</rt></ruby>いときに、ゲート跡の周りがへこんでできる"
 ],
@@ -8056,7 +8056,7 @@
 "<ruby>冷却<rt>れいきゃく</rt></ruby>ムラ・<ruby>金型温度差<rt>かながたおんどさ</rt></ruby>・<ruby>保圧<rt>ほあつ</rt></ruby><ruby>過大<rt>かだい</rt></ruby>・<ruby>取出<rt>とりだ</rt></ruby>し後の<ruby>置<rt>お</rt></ruby>き方",
 "型締力が弱いことだけが反りの主な原因である",
 "射出速度が速いことだけが反りの原因である",
-"材料が新しいことが反りのいちばんの原因である"
+"材料が新しいことが反りのいちばんの原因であると考える"
 ],
 "a": 0,
 "why": "反りは、冷却や収縮のムラで製品が曲がる・ねじれる不良。<span class=\"term-chip\" data-term=\"金型温度差\">金型温度差</span>、冷却時間、保圧、離型、取出し後の置き方が影響する。現場では「反り」、正式名称は成形変形。",
@@ -8074,7 +8074,7 @@
 "q": "<span class=\"term-chip\" data-term=\"焼け\">焼け</span>の原因として、いちばん近いものはどれか？",
 "c": [
 "<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>の高すぎ、<ruby>滞留<rt>たいりゅう</rt></ruby>、ベント<ruby>詰ま<rt>つま</rt></ruby>り、<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>の<ruby>過大<rt>かだい</rt></ruby>",
-"<ruby>金型温度<rt>かながたおんど</rt></ruby>が低すぎて、<ruby>末端<rt>まったん</rt></ruby>まで回らずに<ruby>欠<rt>か</rt></ruby>ける",
+"<ruby>金型温度<rt>かながたおんど</rt></ruby>が低すぎて、<ruby>末端<rt>まったん</rt></ruby>まで回らずに<ruby>欠<rt>か</rt></ruby>けるという状態のこと",
 "<ruby>保圧<rt>ほあつ</rt></ruby>が低すぎて、<ruby>表面<rt>ひょうめん</rt></ruby>が<ruby>波紋<rt>はもん</rt></ruby>状になる",
 "<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>が長すぎて、<ruby>製品<rt>せいひん</rt></ruby>が曲がってしまう"
 ],
@@ -8194,7 +8194,7 @@
 "q": "<span class=\"term-chip\" data-term=\"成形条件\">成形条件</span>を再現できるようにする方法として、いちばん近いものはどれか？",
 "c": [
 "変更前後を記録し、標準条件と実測値をセットで残す",
-"変更した条件は記録せず、その場の判断で調整する",
+"変更した条件は記録せず、その場の判断で調整することにする",
 "うまくいった日だけ記憶し、経緯は残さないでおく",
 "条件は毎回初期化し、その都度条件出しをやり直す"
 ],
