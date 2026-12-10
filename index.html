@@ -5217,7 +5217,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const btns = card.querySelectorAll(".choice");
     if(q._ticketK != null) preloadTicketVideo();
     q._funnyVideoIdx = null;
-    if(q._funnyKs && q._funnyKs.length && Math.random() < 0.05){
+    if(q._funnyKs && q._funnyKs.length && Math.random() < 0.10){
       q._funnyVideoIdx = 1 + Math.floor(Math.random() * 8);
       preloadFunnyVideo(q._funnyVideoIdx);
     }
