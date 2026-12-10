@@ -4212,8 +4212,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let dots = "";
     const answeredIds = tState.track ? todayAnsweredIds(tState.qs) : [];
     for(let k=0;k<tState.qs.length;k++){ dots += '<i class="' + ((tState.track ? answeredIds.indexOf(tState.qs[k].id) >= 0 : k < tState.i) ? "done" : "") + '"></i>'; }
-    view.innerHTML = '<div class="dots">' + dots + '</div>' + ((tState.absRetryIds && tState.absRetryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">✍️ 昨日の絶対覚える・再チャレンジ</p>' : ((tState.retryIds && tState.retryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">🔁 苦手の再チャレンジ</p>' : '')) + '<div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>' + '<button class="btn ghost big-back" id="todayInterrupt" type="button">← ステージ一覧へ戻る</button>';
-    bindQuizInterrupt("todayInterrupt", "ステージ一覧", function(){ setQuizPlay(false); hideNextBar(); openStageList(); });
+    view.innerHTML = '<div class="dots">' + dots + '</div>' + ((tState.absRetryIds && tState.absRetryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">✍️ 昨日の絶対覚える・再チャレンジ</p>' : ((tState.retryIds && tState.retryIds.indexOf(q.id) >= 0) ? '<p class="res-sub" style="text-align:center;font-weight:900">🔁 苦手の再チャレンジ</p>' : '')) + '<div class="card" id="qcard">' + questionBlock(q, tState.i, tState.qs.length) + '</div>' + '<button class="btn ghost big-back" id="todayInterrupt" type="button">← ホームへ戻る</button>';
+    bindQuizInterrupt("todayInterrupt", "ホーム", function(){ setQuizPlay(false); hideNextBar(); openStageList(); });
     bindChoices(q, function(correct, picked){ const wasRetry = !!(tState.retryIds && tState.retryIds.indexOf(q.id) >= 0); const wasAbsRetry = !!(tState.absRetryIds && tState.absRetryIds.indexOf(q.id) >= 0); if(wasAbsRetry && !correct) absReviewSchedule(q.id); if(wasAbsRetry && correct && !absOn) absReviewClear(q.id); tState.answered = true; tState.picked = picked; if(correct && wasRetry){ tState.overcame = (tState.overcame || 0) + 1; setTimeout(function(){ toast("🎉 苦手克服！"); }, 350); } if(correct) tState.score++; else { tState.wrong = tState.wrong || []; tState.wrongPicked = tState.wrongPicked || {}; tState.wrongPicked[q.id] = picked; if(tState.wrong.indexOf(q.id) < 0) tState.wrong.push(q.id); } record(q, correct, null, !!tState.reviewOnly, {noReward:!!tState.reviewOnly}); paintAnswer(q, correct); saveTodayProgress(); });
     scrollQuizTop();
   }
@@ -4449,7 +4449,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     tState.done = true;
     if(!tState.reviewOnly && !tState.oneOff){
       S.today = {date: todayIdString(), done: true, score: tState.score}; save();
-      addTicket(comebackState.todayBoostDate===todayIdString() ? 2 : 1);
+      tState.ticketGain = comebackState.todayBoostDate===todayIdString() ? 2 : 1;
+      addTicket(tState.ticketGain);
     }
     renderTodayResult();
     /* 初回は結果画面の「ごほうびガチャ1回体験」→ 閉じたらモード3択、の順で案内する */
@@ -4464,7 +4465,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題は苦手復習に入れたよ") + '</p>' +
       ((tState.overcame) ? '<p class="res-sub" style="font-weight:900">🎉 苦手克服 ' + tState.overcame + '問</p>' : '') +
       (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? n + '問中' + S.today.score + '問正解' : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
-      ((firstTrial && G.tickets >= 1) ? '<p class="res-sub" id="firstTrialNote" style="font-weight:900">🎁 初回ごほうびでチケット' + G.tickets + '枚！まずは1回回してみよう</p>' : '') +
+      ((firstTrial && G.tickets >= 1) ? '<p class="res-sub" id="firstTrialNote" style="font-weight:900">🎁 初回ごほうびでチケット+' + (tState.ticketGain || 1) + '枚（合計' + G.tickets + '枚）！まずは1回回してみよう</p>' : '') +
       (((gachaOn || firstTrial) && G.tickets >= 1) ? '<button class="btn gacha-cta" id="gachaFromResult">' + (firstTrial ? '🎁 ごほうびガチャを1回回す' : '🎰 そのままガチャを回す') + '（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
       '<button class="btn ghost" id="again">もう一度やる</button>' +
@@ -4495,7 +4496,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     view.innerHTML = '<div class="card"><div class="score"><div class="big">0問</div>' +
       '<p class="res-title">いまは、ありません</p>' +
       '<p class="res-sub">間違えた問題ができると、ここにたまって復習できるよ。</p></div>' +
-      '<button class="btn ghost big-back" id="rev-back">← ステージ一覧へ戻る</button></div>';
+      '<button class="btn ghost big-back" id="rev-back">← ホームへ戻る</button></div>';
     document.getElementById("rev-back").onclick = openStageList;
     scrollQuizTop();
   }
@@ -4511,7 +4512,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="bar"><i style="width:' + Math.round(rState.i / rState.qs.length * 100) + '%"></i></div>' +
         '<div class="exprog-sub"><span>正解すると、このリストから外れるよ</span><span>' + (rState.i + 1) + ' / ' + rState.qs.length + '問</span></div></div>' +
         questionBlock(q, rState.i, rState.qs.length) + '</div>' +
-      '<button class="btn ghost big-back" id="rev-quit" type="button">← ステージ一覧へ戻る</button>';
+      '<button class="btn ghost big-back" id="rev-quit" type="button">← ホームへ戻る</button>';
     rState.answered = false;
     bindChoices(q, function(correct, picked){
       rState.answered = true; rState.picked = picked;
@@ -4521,7 +4522,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(rs) rs.textContent = "正解 " + rState.score + " / " + rState.qs.length;
       paintAnswer(q, correct);
     });
-    bindQuizInterrupt("rev-quit", "ステージ一覧", function(){ setQuizPlay(false); hideNextBar(); openStageList(); });
+    bindQuizInterrupt("rev-quit", "ホーム", function(){ setQuizPlay(false); hideNextBar(); openStageList(); });
     scrollQuizTop();
   }
   function renderReviewResult(){
@@ -4533,7 +4534,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     view.innerHTML = '<div class="card"><div class="score"><div class="big">' + n + '問中' + sc + '問正解</div>' + '<p class="res-title">🔁 苦手復習 おわり！</p>' +
       '<p class="res-sub">' + (rest ? '残り ' + rest + '問。続けて復習。' : '全問正解！苦手リストは空🎉') + '</p></div>' +
       (rest ? '<button class="btn" id="rev-more">続けて復習する（' + rest + '問）</button>' : '') +
-      '<button class="btn ghost big-back" id="rev-back">← ステージ一覧へ戻る</button></div>';
+      '<button class="btn ghost big-back" id="rev-back">← ホームへ戻る</button></div>';
     const more = document.getElementById("rev-more");
     if(more) more.onclick = startReview;
     document.getElementById("rev-back").onclick = openStageList;
@@ -4735,9 +4736,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const order = orderFor(q);
     lastOrder = {id:q.id, order:order};
     let ch = "";
+    const mqChoiceLens = q.c.map(function(c){ return String(c || "").replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "").length; });
+    const mqChoiceMax = Math.max.apply(null, mqChoiceLens.concat([1]));
+    const mqChoiceMinH = Math.min(150, 58 + Math.ceil(mqChoiceMax / 20) * 20);
     for(let p=0;p<order.length;p++){
       const k = order[p];
-      ch += '<button class="choice" data-k="' + k + '"><span class="k">' + KEYS[p] + '</span><span>' + nl2br(q.c[k]) + '</span></button>';
+      const mqFs = Math.max(0.84, Math.min(1.06, Math.sqrt(mqChoiceMax / Math.max(1, mqChoiceLens[k]))));
+      ch += '<button class="choice" data-k="' + k + '" style="min-height:' + mqChoiceMinH + 'px"><span class="k">' + KEYS[p] + '</span><span style="font-size:' + mqFs.toFixed(2) + 'em">' + nl2br(q.c[k]) + '</span></button>';
     }
     return '<div class="meta"><span class="chip">' + qCategoryLabel(q) + '</span>' +
       '<span class="chip diff">' + q.difficulty + '</span>' +
@@ -6074,7 +6079,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     ["👑", "おまけ付き帝王", "レア中のレア、相手してやる！", "まさか勝つとは…！", "レアだからって、手加減はせんぞ！"]
   ];
   /* v1.6: 敵の1問ごとの不良対策セリフ（ok＝正解時 / ng＝不正解時）。敵名（レアは id r0〜r11）で紐づける */
-  const ENEMY_LINES = {"stage": {"ホースつなぎ忘れゴーレム": {"ok": "水、流してたのか…俺の負けだ…","ng": "冷却ホース、ちゃんとつないだか？水は型に届いてるか？"},"なんとなくグリス塗ったマン": {"ok": "拭いたのか…このベタベタを…","ng": "給脂は適量だ。盛ればいいってもんじゃねぇ！"},"たぶんメンテ飛ばしたゴブリン": {"ok": "点検表…ほんとに埋めたのか…","ng": "始業点検、昨日の記憶で済ませてないか？"},"まあええやろ乾燥スキップ忍者": {"ok": "乾燥時間…待ったのか…！","ng": "樹脂は袋を開けた瞬間から吸湿するぞ"},"知らんけど温度上げとけアクマ": {"ok": "温度を戻した…だと…","ng": "温度は盛るな。まず今の条件を見ろ"},"他責大王": {"ok": "俺の…俺のせいだったのか…","ng": "先輩のせいにする前に、自分の条件見たか？"},"ショートゴースト": {"ok": "ショート…止めたな…","ng": "充填不足とショート、見分けつくか？"},"なんとなく型締ケチりデーモン": {"ok": "型締め…足りてたな…","ng": "ケチるとバリが出る。型締力のゲージは見たか？"},"とりあえず保圧上げといたマン": {"ok": "保圧を戻す勇気…あったのか","ng": "保圧を上げりゃ直る？その前にゲートだ"},"たぶん大丈夫やろウェルド出グモ": {"ok": "糸が…切れた…","ng": "合流部、樹脂温と射出速度は見たか？"},"まあええやろ良品で魔人": {"ok": "この黒点…やっぱり不良だったか…","ng": "小さい不良ほど、あとで返品になるぞ"},"定時前だいたいトラブルドラゴン": {"ok": "定時5分前に…止められた…","ng": "ギリギリの異変ほど、早く呼べ"},"知らんけどベント詰まったドラゴン": {"ok": "ベント…掃除したな…","ng": "ベント詰まりは焼けとショートの元だぞ"},"初夜勤ネムゾンビ": {"ok": "目…覚めてきたな…","ng": "3時の判断は疑え。メモを見ろ"},"とりあえず離型剤吹いた番人": {"ok": "離型剤…拭いたのか…","ng": "かけすぎはシルバーと汚れの元だ"},"たぶん大丈夫やろでグリス切れたバグ": {"ok": "音…聞き分けたな…","ng": "異音は動いてる証拠じゃない、異常だ"},"とりまゲート広げた番人": {"ok": "ゲート…戻したのか…","ng": "ゲートを広げる前に、原因を見ろ"},"まあええやろで残業増えた皇帝": {"ok": "今日は…定時で帰れるな…","ng": "小さな異変を放置すると、残業になるぞ"},"梅雨湿気ゴースト": {"ok": "乾燥…してきたな…","ng": "梅雨でも乾燥は必要だ。湿気は敵"},"知らんけどガス逃がさなかったエイリアン": {"ok": "ガスの匂い…気づいたか…","ng": "ガス漏れはニオイと圧で気づけ"},"なんとなく滞留したマン": {"ok": "止めた…滞留を…","ng": "樹脂を留めるな。留まれば劣化する"},"たぶん大丈夫やろで結露したフェアリー": {"ok": "冷やしすぎ…なかったのね","ng": "冷やしすぎは結露。金型の水温見た？"},"まあいいかで異物混ざったゴーレム": {"ok": "この黒いツブ…見抜いたな…","ng": "異物を見たら、まず原料とホッパーだ"},"見た時の表示は120℃だったぜキング": {"ok": "実際の温度…測ったのか…","ng": "表示を信じるな。測って確かめろ"},"フロー見なかったマスター": {"ok": "最後に届く場所…分かっていたな…","ng": "現場を見ろ。最後に届く場所が不良になる"},"合流位置あてずっぽうナビ": {"ok": "合流位置…当てたのか…","ng": "ウェルド位置は勘じゃない。型を見ろ"},"たぶん大丈夫リブ増やしゴーレム": {"ok": "リブ…減らしたのか…","ng": "リブを増やせば強い？樹脂は回らんぞ"},"バリ隠しオーガ": {"ok": "バリ…見つけたな…","ng": "バリを隠すな。型締めと条件を見直せ"},"素手フック": {"ok": "ランナー…掴んだのか…","ng": "手で取るな。火傷とムラの元だ"},"とりあえず条件全部いじりあくま": {"ok": "条件を…読んだな…","ng": "条件を読め。読まずに勝てる相手じゃない"},"ランダムスライム": {"ok": "当てやがったな…","ng": "ランダムに見えても、原因は必ずある"},"ロットアウトジョーカー": {"ok": "条件…元に戻したな…","ng": "一度に一つだけ変えろ。まとめて変えるな"},"即答ミスボルト": {"ok": "考…えたな…","ng": "即答は危険。1つずつ確認しろ"},"Wチェックいらないぜ不良ラッシュストーム": {"ok": "嵐…抜けたな…","ng": "不良が連続したら、まず1つに絞れ"},"最終予選ガーディアン": {"ok": "ここを…抜いたか…","ng": "基本を忘れた者に、先はない"},"知らんけど射出しまくり帝王": {"ok": "見事だ…お前が次の帝王だ","ng": "射出の速度と位置、見極められるか"}},"rare": {"r0": {"ok": "再現できない条件…記録しな…","ng": "1回うまくいっただけで、勝ちと思うな"},"r1": {"ok": "盛った型締力…戻したな…","ng": "型締力を盛るな。金型を痛めるぞ"},"r2": {"ok": "条件メモ…読んだな…","ng": "20年前の条件が正しいとは限らん"},"r3": {"ok": "点検表…全部埋めたな…","ng": "油さし忘れ、天使は誤魔化せん"},"r4": {"ok": "ホッパー…閉めたな…","ng": "黒いツブを見たら、まずホッパーを閉めろ"},"r5": {"ok": "ゲート径…測ったな…","ng": "ゲート径は勘で決めるな"},"r6": {"ok": "…シャキッとしたな…","ng": "眠気は不良のもと。声に出して確認しろ"},"r7": {"ok": "速度プロファイル…組んだな…","ng": "速度は一撃で決めるな。段階を踏め"},"r8": {"ok": "1条件ずつ…動かしたな…","ng": "急ぐな。急ぎは不良のもとだ"},"r9": {"ok": "在庫…確認したのか…","ng": "季節外れでも不良は出る。油断するな"},"r10": {"ok": "グリス…拭き取ったな…","ng": "キュル音を放っておくな。給脂しろ"},"r11": {"ok": "まさか…勝つとは…","ng": "レアでも基本は同じ。落ち着け"}}};
+  const ENEMY_LINES = {"stage": {"ホースつなぎ忘れゴーレム": {"ok": "水、流してたのか…俺の負けだ…","ng": "冷却ホース、ちゃんとつないだか？水は型に届いてるか？"},"なんとなくグリス塗ったマン": {"ok": "拭いたのか…このベタベタを…","ng": "給脂は適量だ。盛ればいいってもんじゃねぇ！"},"たぶんメンテ飛ばしたゴブリン": {"ok": "原料の違い…見てたのか…","ng": "原料は全部同じじゃない。収縮も吸湿も見たか？"},"まあええやろ乾燥スキップ忍者": {"ok": "乾燥時間…待ったのか…！","ng": "樹脂は袋を開けた瞬間から吸湿するぞ"},"知らんけど温度上げとけアクマ": {"ok": "温度を戻した…だと…","ng": "温度は盛るな。まず今の条件を見ろ"},"他責大王": {"ok": "俺の…俺のせいだったのか…","ng": "先輩のせいにする前に、自分の条件見たか？"},"ショートゴースト": {"ok": "ショート…止めたな…","ng": "充填不足とショート、見分けつくか？"},"なんとなく型締ケチりデーモン": {"ok": "型締め…足りてたな…","ng": "ケチるとバリが出る。型締力のゲージは見たか？"},"とりあえず保圧上げといたマン": {"ok": "保圧を戻す勇気…あったのか","ng": "保圧を上げりゃ直る？その前にゲートだ"},"たぶん大丈夫やろウェルド出グモ": {"ok": "糸が…切れた…","ng": "合流部、樹脂温と射出速度は見たか？"},"まあええやろ良品で魔人": {"ok": "この黒点…やっぱり不良だったか…","ng": "小さい不良ほど、あとで返品になるぞ"},"定時前だいたいトラブルドラゴン": {"ok": "定時5分前に…止められた…","ng": "ギリギリの異変ほど、早く呼べ"},"知らんけどベント詰まったドラゴン": {"ok": "ベント…掃除したな…","ng": "ベント詰まりは焼けとショートの元だぞ"},"初夜勤ネムゾンビ": {"ok": "目…覚めてきたな…","ng": "3時の判断は疑え。メモを見ろ"},"とりあえず離型剤吹いた番人": {"ok": "離型剤…拭いたのか…","ng": "かけすぎはシルバーと汚れの元だ"},"たぶん大丈夫やろでグリス切れたバグ": {"ok": "音…聞き分けたな…","ng": "異音は動いてる証拠じゃない、異常だ"},"とりまゲート広げた番人": {"ok": "ゲート…戻したのか…","ng": "ゲートを広げる前に、原因を見ろ"},"まあええやろで残業増えた皇帝": {"ok": "今日は…定時で帰れるな…","ng": "小さな異変を放置すると、残業になるぞ"},"梅雨湿気ゴースト": {"ok": "乾燥…してきたな…","ng": "梅雨でも乾燥は必要だ。湿気は敵"},"知らんけどガス逃がさなかったエイリアン": {"ok": "ガスの匂い…気づいたか…","ng": "ガス漏れはニオイと圧で気づけ"},"なんとなく滞留したマン": {"ok": "止めた…滞留を…","ng": "樹脂を留めるな。留まれば劣化する"},"たぶん大丈夫やろで結露したフェアリー": {"ok": "冷やしすぎ…なかったのね","ng": "冷やしすぎは結露。金型の水温見た？"},"まあいいかで異物混ざったゴーレム": {"ok": "この黒いツブ…見抜いたな…","ng": "異物を見たら、まず原料とホッパーだ"},"見た時の表示は120℃だったぜキング": {"ok": "実際の温度…測ったのか…","ng": "表示を信じるな。測って確かめろ"},"フロー見なかったマスター": {"ok": "最後に届く場所…分かっていたな…","ng": "現場を見ろ。最後に届く場所が不良になる"},"合流位置あてずっぽうナビ": {"ok": "合流位置…当てたのか…","ng": "ウェルド位置は勘じゃない。型を見ろ"},"たぶん大丈夫リブ増やしゴーレム": {"ok": "リブ…減らしたのか…","ng": "リブを増やせば強い？樹脂は回らんぞ"},"バリ隠しオーガ": {"ok": "バリ…見つけたな…","ng": "バリを隠すな。型締めと条件を見直せ"},"素手フック": {"ok": "ランナー…掴んだのか…","ng": "手で取るな。火傷とムラの元だ"},"とりあえず条件全部いじりあくま": {"ok": "条件を…読んだな…","ng": "条件を読め。読まずに勝てる相手じゃない"},"ランダムスライム": {"ok": "当てやがったな…","ng": "ランダムに見えても、原因は必ずある"},"ロットアウトジョーカー": {"ok": "条件…元に戻したな…","ng": "一度に一つだけ変えろ。まとめて変えるな"},"即答ミスボルト": {"ok": "考…えたな…","ng": "即答は危険。1つずつ確認しろ"},"Wチェックいらないぜ不良ラッシュストーム": {"ok": "嵐…抜けたな…","ng": "不良が連続したら、まず1つに絞れ"},"最終予選ガーディアン": {"ok": "ここを…抜いたか…","ng": "基本を忘れた者に、先はない"},"知らんけど射出しまくり帝王": {"ok": "見事だ…お前が次の帝王だ","ng": "射出の速度と位置、見極められるか"}},"rare": {"r0": {"ok": "再現できない条件…記録しな…","ng": "1回うまくいっただけで、勝ちと思うな"},"r1": {"ok": "盛った型締力…戻したな…","ng": "型締力を盛るな。金型を痛めるぞ"},"r2": {"ok": "条件メモ…読んだな…","ng": "20年前の条件が正しいとは限らん"},"r3": {"ok": "点検表…全部埋めたな…","ng": "油さし忘れ、天使は誤魔化せん"},"r4": {"ok": "ホッパー…閉めたな…","ng": "黒いツブを見たら、まずホッパーを閉めろ"},"r5": {"ok": "ゲート径…測ったな…","ng": "ゲート径は勘で決めるな"},"r6": {"ok": "…シャキッとしたな…","ng": "眠気は不良のもと。声に出して確認しろ"},"r7": {"ok": "速度プロファイル…組んだな…","ng": "速度は一撃で決めるな。段階を踏め"},"r8": {"ok": "1条件ずつ…動かしたな…","ng": "急ぐな。急ぎは不良のもとだ"},"r9": {"ok": "在庫…確認したのか…","ng": "季節外れでも不良は出る。油断するな"},"r10": {"ok": "グリス…拭き取ったな…","ng": "キュル音を放っておくな。給脂しろ"},"r11": {"ok": "まさか…勝つとは…","ng": "レアでも基本は同じ。落ち着け"}}};
   let lastFoeLine = ""; /* 絶対覚えるモード用：この問いの敵セリフを保持 */
   function foeLine(foe, kind){
     if(!foe) return "";
@@ -6403,7 +6408,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         askConfirm({title:"中断中を削除しますか？", msg:"中断中のステージを削除します。回答済みの記録は残ります。", ok:"削除する", cancel:"キャンセル", danger:true}).then(function(ok){
           if(!ok) return;
           sState = null;
-          try { sessionStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
+          try { localStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
           toast("中断中を削除しました");
           if(curLevelSid) openLevelList(curLevelSid, {preserveScroll:true}); else openStageList({preserveScroll:true});
         });
@@ -6423,7 +6428,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }).then(function(ok){
         if(!ok) return;
         sState = null;
-        try { sessionStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
+        try { localStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
         if(curLevelSid) openLevelList(curLevelSid, {preserveScroll:true});
         else openStageList({preserveScroll:true});
         toast("中断中を削除しました");
@@ -6485,6 +6490,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 初回体験用アイテムの配布フラグだけは立てたまま、持ち物は0個から（リロードで復活させない） */
     try{ localStorage.setItem(GKEY, JSON.stringify({tickets:0, owned:{}, pulls:0, starter:1})); }catch(e){}
     /* メモリ上の記録も初期状態に戻す（再読み込み直後と同じ状態にする） */
+    try{ localStorage.setItem("mq_battle_on", battleOn ? "1" : "0"); localStorage.setItem("mq_gacha_on", gachaOn ? "1" : "0"); }catch(e){}
     S = blank();
     ES = blankExamStats();
     WEAK = {}; FOES = {}; G = {tickets:0, owned:{}, pulls:0, starter:1};
@@ -6511,7 +6517,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const unlocked = unlockedMap();
     let html = resumeBannerHTML() + '<div class="card"><h2 style="margin:0 0 4px;font-size:17px">ステージで学ぶ</h2>' +
       '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:700">ステージ1〜3公開中（各6段階・1段階5問）。4以降は準備中。' +
-      (battleOn ? '敵HP70〜110。' : '') + '</p></div>';
+      (battleOn ? '敵HP120〜150。' : '') + '</p></div>';
     html += '<div class="rulebox">' +
       '<div class="rt-row"><span class="rt-e">✅</span><span><b>クリア</b>＝4問以上正解' + (battleOn ? '、または敵を撃破（HP0）' : '') + '。</span></div>' +
       '</div>';
@@ -6634,9 +6640,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* 敵と問題内容を合わせる：段階の敵・テーマに合う語を含む問題を優先して出す */
   const FOE_THEME_KW = {
-    "1-1":["ホース","冷却水","水路","取り付け","金型","保管","防錆","型替え"],
-    "1-2":["グリス","摺動","メンテナンス","異音","給脂","金型","エジェクタ"],
-    "1-3":["原料","収縮","吸湿","結晶","粉砕","滞留","樹脂"], "1-4":["乾燥","吸湿","原料","樹脂","結晶","非晶"],
+    "1-1":["ホース","冷却水","冷却","水路","水温","流量","バルブ","IN","OUT","取り付け","保管","防錆","型替え"],
+    "1-2":["グリス","摺動","給脂","ガイドピン","スライド","エジェクタ","型締","離型","異音"],
+    "1-3":["原料","材料","グレード","ロット","収縮","吸湿","結晶","粉砕","再生材","滞留"], "1-4":["乾燥","吸湿","水分","除湿","露点","ホッパー","乾燥機","結晶","非晶"],
     "1-5":["温度","冷却","チラー","温調"],
     "2-1":["ショート","欠け","末端"], "2-2":["バリ","型締"], "2-3":["ヒケ","保圧","へこ"],
     "2-4":["ウェルド","合流"], "2-5":["異物","黒いツブ","黒点","ゴミ","模様","銀色"],
@@ -6653,7 +6659,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function foeThemeScore(q, sid){
     const kw = FOE_THEME_KW[sid];
     if(!kw || !kw.length) return 0;
-    const t = qPlain(q);
+    const t = qPlain(q) + " " + (q.c || []).join(" ").replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "");
     let n = 0;
     kw.forEach(function(k){ if(t.indexOf(k) >= 0) n++; });
     return n;
@@ -6765,7 +6771,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
 
   function mqEnemyMaxHp(sb, n){
-    const table = (sb && sb.boss) ? [90, 100, 110] : [70, 80, 90, 100, 110];
+    const table = (sb && sb.boss) ? [135, 145, 150] : [120, 130, 140];
     const base = table[Math.floor(Math.random() * table.length)];
     return Math.max(20, Math.round(base * (n || 5) / 5));
   }
@@ -7848,7 +7854,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return html + '</details>';
   }
   function renderStageResult(){
-    try { sessionStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
+    try { localStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
     hideNextBar();
     setStagePlay(false);
     setQuizPlay(false);
@@ -9005,7 +9011,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="hsec h2 hcond"><h4>🔧 条件・設定調整：見直す条件</h4><ul>' + li(h.adj) + '</ul></div>' +
       '<div class="hsec h3 hng"><h4>🚫 やりがちな逆効果・注意</h4><ul>' + li(h.ng) + '</ul></div>' + localHelpToolsHTML(h) + '</div></details>';
   }
-  function closeHelp(){ const m = document.getElementById("helpModal"); if(m) m.hidden = true; }
+  let mqHelpState = {q:"", filter:"all", open:{}, scroll:0};
+  let mqHelpReturnTerm = null;
+  function closeHelp(){ const m = document.getElementById("helpModal"); const b = document.getElementById("helpBody"); if(b) mqHelpState.scroll = b.scrollTop; if(m) m.hidden = true; }
   function renderHelp(){
     const helpModal = document.getElementById("helpModal");
     const helpBody = document.getElementById("helpBody");
@@ -9034,13 +9042,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const chipsEl = document.getElementById("hChips");
     const noneEl = document.getElementById("hNone");
     const filterNote = document.getElementById("hFilterNote");
-    let filter = "all";
+    let filter = mqHelpState.filter || "all";
+    input.value = mqHelpState.q || "";
+    chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === filter); });
+    if(mqHelpReturnTerm){ const rb=document.createElement("button"); rb.type="button"; rb.className="btn small ghost"; rb.textContent="← 用語辞典へ戻る"; rb.style.margin="0 0 10px"; rb.onclick=function(){ const ret=mqHelpReturnTerm; mqHelpReturnTerm=null; closeHelp(); openTermDex(ret.q || ""); const l=document.getElementById("termList"); if(l) l.scrollTop=ret.scroll||0; }; helpBody.insertBefore(rb, helpBody.firstChild); }
     /* v41: 検索用の文字列を先に作る（ルビ・タグを外し、全半角とひらがな・カタカナをそろえる）。
        症状名・正式名・キーワード・確認項目・調整・NG・安全の全文から探す。 */
     const hIndex = {};
     HELP.forEach(function(h){
       const parts = [h.name, h.official, h.kw].concat(h.check || [], h.adj || [], h.ng || [], h.safety || []);
-      hIndex[h.id] = toHira(String(parts.map(function(x){ return plainAll(x); }).join(" ")).normalize("NFKC").toLowerCase());
+      hIndex[h.id] = toHira(String(parts.map(function(x){ return plainAll(x) + " " + rubyReadings(x) + " " + plainNoRuby(x) + " " + mqReadingExpansions(x); }).join(" ")).normalize("NFKC").toLowerCase()).replace(/[\s\u3000]+/g, "");
     });
     let composing = false;
     function apply(){
@@ -9053,7 +9064,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }
       const raw = String(input.value || "").normalize("NFKC").toLowerCase().trim();
       const toks = toHira(raw).split(/[\s\u3000]+/).filter(Boolean);
+      mqHelpState.q = input.value || ""; mqHelpState.filter = filter;
       let shown = 0;
+      document.querySelectorAll("#hList .hcard").forEach(function(c){ const okTag0 = filter === "all" || c.dataset.tag === filter; const hay0 = hIndex[c.dataset.tag] || ""; if(okTag0 && (!toks.length || toks.every(function(t){ return hay0.indexOf(t) >= 0; }))) shown++; });
+      const mqShownTotal = shown; shown = 0;
       document.querySelectorAll("#hList .hcard").forEach(function(c){
         const okTag = filter === "all" || c.dataset.tag === filter;
         const hay = hIndex[c.dataset.tag] || "";
@@ -9062,8 +9076,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         c.hidden = !on;
         if(on){
           shown++;
-          /* v42: 検索語や症状フィルタがあるときは、一致したカードを自動で開く */
-          if(toks.length || filter !== "all") c.open = true;
+          /* 結果が多いときは全部開かず、一覧で選べるようにする */
+          if(filter !== "all" || (toks.length && mqShownTotal <= 3)) c.open = true;
+          else if(mqHelpState.open && mqHelpState.open[c.dataset.tag]) c.open = true;
           else c.open = false;
         }else{
           c.open = false;
@@ -9115,7 +9130,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       };
     });
     bindHelpLocalTools(helpBody);
-    helpBody.scrollTop = 0;
+    helpBody.querySelectorAll("#hList .hcard").forEach(function(c){ c.addEventListener("toggle", function(){ mqHelpState.open[c.dataset.tag] = !!c.open; }); });
+    helpBody.scrollTop = mqHelpState.scroll || 0;
   }
 
   /* v36: 初歩ミスチェックはバー（summary）のタップだけで開閉。枠外タップ・スライド・画面スクロールでは閉じない */
@@ -9341,7 +9357,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   var FOE_CHIMP = [
     ["ホースつなぎ忘れゴーレム", "<ruby>冷却<rt>れいきゃく</rt></ruby><ruby>水<rt>みず</rt></ruby>の<ruby>接続<rt>せつぞく</rt></ruby>と<ruby>流量<rt>りゅうりょう</rt></ruby>・<ruby>水温<rt>すいおん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する<ruby>敵<rt>てき</rt></ruby>。ホースが<ruby>抜<rt>ぬ</rt></ruby>けたり<ruby>逆<rt>ぎゃく</rt></ruby>につながったりすると<ruby>金型<rt>かながた</rt></ruby>は<ruby>冷<rt>ひ</rt></ruby>えない。"],
     ["なんとなくグリス塗ったマン", "<ruby>給脂<rt>きゅうし</rt></ruby>は<ruby>古<rt>ふる</rt></ruby>いグリスを<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>り<ruby>適量<rt>てきりょう</rt></ruby>。<ruby>盛<rt>も</rt></ruby>りすぎは<ruby>汚<rt>よご</rt></ruby>れと<ruby>作動<rt>さどう</rt></ruby><ruby>不良<rt>ふりょう</rt></ruby>のもと。"],
-    ["たぶんメンテ飛ばしたゴブリン", "<ruby>点検<rt>てんけん</rt></ruby>と<ruby>地切り<rt>じぎり</rt></ruby>を<ruby>省<rt>はぶ</rt></ruby>く<ruby>敵<rt>てき</rt></ruby>。<ruby>吊<rt>つ</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>に<ruby>玉掛け<rt>たまがけ</rt></ruby>・<ruby>角度<rt>かくど</rt></ruby>・ブレーキを<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["たぶんメンテ飛ばしたゴブリン", "<ruby>原料<rt>げんりょう</rt></ruby>は<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>同<rt>おな</rt></ruby>じだと<ruby>思<rt>おも</rt></ruby>う<ruby>敵<rt>てき</rt></ruby>。<ruby>樹脂<rt>じゅし</rt></ruby>ごとの<ruby>収縮<rt>しゅうしゅく</rt></ruby>・<ruby>吸湿<rt>きゅうしつ</rt></ruby>・<ruby>乾燥<rt>かんそう</rt></ruby><ruby>条件<rt>じょうけん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
     ["まあええやろ乾燥スキップ忍者", "<ruby>乾燥<rt>かんそう</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>はシルバーや<ruby>加<rt>か</rt></ruby><ruby>水分<rt>すいぶん</rt></ruby><ruby>解<rt>かい</rt></ruby>のもと。<ruby>露点<rt>ろてん</rt></ruby>と<ruby>乾燥<rt>かんそう</rt></ruby><ruby>時間<rt>じかん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
     ["知らんけど温度上げとけアクマ", "<ruby>設定<rt>せってい</rt></ruby><ruby>温度<rt>おんど</rt></ruby>と<ruby>実測<rt>じっそく</rt></ruby><ruby>樹脂温度<rt>じゅしおんど</rt></ruby>は<ruby>別<rt>べつ</rt></ruby>。<ruby>上<rt>あ</rt></ruby>げる<ruby>前<rt>まえ</rt></ruby>に<ruby>原因<rt>げんいん</rt></ruby>を<ruby>分<rt>わ</rt></ruby>ける。"],
     ["他責大王", "<ruby>引<rt>ひ</rt></ruby>き<ruby>継<rt>つ</rt></ruby>ぎと<ruby>条件<rt>じょうけん</rt></ruby><ruby>記録<rt>きろく</rt></ruby>がないと<ruby>再現<rt>さいげん</rt></ruby>できない。<ruby>変更<rt>へんこう</rt></ruby><ruby>前後<rt>ぜんご</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>す。"],
@@ -9601,7 +9617,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     const pull = document.getElementById("gPull"), pull10 = document.getElementById("gPull10");
     if(pull){
-      pull.disabled = t < 1 || gPulling || gTenBusy;
+      pull.disabled = t < 1 || gPulling || gTenBusy || (mqFirstGachaTrial && mqFirstGachaTrialUsed);
       pull.textContent = t < 1 ? "🎫 1枚で回す" : "🎫 1枚で回す（" + t + "枚）";
     }
     if(pull10){
@@ -9610,7 +9626,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     const sh = document.getElementById("gShortage");
     if(sh){
-      if(t < 1){ sh.hidden = false; sh.textContent = "😢 チケットが足りないよ（1枚必要）。今日の5問・ステージ撃破・ガチャでたまるよ"; }
+      if(mqFirstGachaTrial && mqFirstGachaTrialUsed){ sh.hidden = false; sh.textContent = "🎁 初回体験は1回まで。閉じてモードを選ぶと、残りのチケットで続けられるよ"; }
+      else if(t < 1){ sh.hidden = false; sh.textContent = "😢 チケットが足りないよ（1枚必要）。今日の5問・ステージ撃破・ガチャでたまるよ"; }
       else if(t < 10){ sh.hidden = false; sh.textContent = "10連にはあと " + (10 - t) + "枚。いまは単発なら回せるよ"; }
       else { sh.hidden = true; }
     }
@@ -10372,6 +10389,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function showSecretQuiz(){
     const m = document.getElementById("secretQuizModal"), body = document.getElementById("secretQuizBody");
     if(!m || !body) return;
+    try{ if(localStorage.getItem("mq_secret_quiz_date") === todayIdString()){ toast("🌅 隠しクイズは今日はもう使ったよ"); return; } }catch(e){}
     const opts = [["A","ない",-50],["B","ごちそうさま",-25],["C","ありがとうございます。",100],["D","早くよこせ",-99]];
     body.innerHTML = '<p class="qtext">なんか言う事ある？</p><div class="choices">' +
       opts.map(function(o){ return '<button class="choice" type="button" data-delta="' + o[2] + '"><span class="k">' + o[0] + '</span><span>' + o[1] + '</span></button>'; }).join("") + '</div>';
@@ -10381,8 +10399,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const before = G.tickets || 0;
         G.tickets = Math.min(9999, Math.max(0, before + delta));
         const got = G.tickets - before;
+        try{ localStorage.setItem("mq_secret_quiz_date", todayIdString()); }catch(e){}
         saveG(); renderGachaUI();
-        body.innerHTML = '<p class="qtext" style="text-align:center">ガチャチケットを' + got + '枚もらった！</p>' +
+        body.innerHTML = '<p class="qtext" style="text-align:center">' + (got > 0 ? 'ガチャチケットを' + got + '枚もらった！' : (got < 0 ? 'ガチャチケットが' + (-got) + '枚減った…' : 'ガチャチケットは増えなかった')) + '</p>' +
           '<button class="btn" id="secretQuizClose" type="button">閉じる</button>';
         document.getElementById("secretQuizClose").onclick = function(){ m.hidden = true; };
       };
@@ -11074,7 +11093,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       .replace(/\s+/g, " ")
       .trim();
   }
-  function idxKey(s){ return toHira(plainAll(s)).toLowerCase().replace(/[\s\u3000]+/g, ""); }
+  function rubyReadings(s){ const out=[]; String(s == null ? "" : s).replace(/<rt[^>]*>([\s\S]*?)<\/rt>/gi, function(_, r){ out.push(r); return ""; }); return out.join(""); }
+  function mqReadingExpansions(s){ const t = plainNoRuby(s); const out = []; try{ Object.keys(TERMS || {}).forEach(function(k){ if(k.length >= 2 && t.indexOf(k) >= 0 && TERMS[k] && TERMS[k].r) out.push(TERMS[k].r); }); }catch(e){} return out.join(" "); }
+  function idxKey(s){ return toHira(plainAll(s) + " " + rubyReadings(s) + " " + plainNoRuby(s) + " " + mqReadingExpansions(s)).toLowerCase().replace(/[\s\u3000]+/g, ""); }
   function escHTML(s){
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -11123,6 +11144,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return out;
   })();
   let tdRow = "all";
+  let mqTermShowN = 80;
   function renderTermRows(){
     const el = document.getElementById("termRows");
     let html = '<button type="button" class="td-row' + (tdRow === "all" ? " on" : "") + '" data-row="all">すべて</button>';
@@ -11132,7 +11154,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     el.innerHTML = html;
     el.querySelectorAll(".td-row").forEach(function(b){
-      b.onclick = function(){ tdRow = b.dataset.row; renderTermRows(); renderTermList(); };
+      b.onclick = function(){ tdRow = b.dataset.row; mqTermShowN = 80; renderTermRows(); renderTermList(); };
     });
   }
   /* v26: 検索インデックス（不良ヘルプ・クイズも同じ正規化で検索） */
@@ -11193,7 +11215,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       try { renderUnlockUI(); } catch(e){}
       renderHero(); renderGachaUI();
       if(input) input.value = "";
-      toast("👑 発動！全クリ・全アイテム×9999・チケット9999", {ms: 4000});
+      toast("👑 発動！全クリ・全アイテム×9999（班長・上司含む）・チケット9999", {ms: 4000});
       return true;
   }
   function renderTermList(){
@@ -11208,8 +11230,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(rowsEl) rowsEl.hidden = false;
       const out = TERM_LIST.filter(function(t){ return tdRow === "all" || t.row === tdRow; });
       if(!out.length){ el.innerHTML = '<div class="td-empty">用語がまだ入っていないよ。</div>'; return; }
-      el.innerHTML = out.map(termItemHTML).join("");
+      el.innerHTML = out.slice(0, mqTermShowN).map(termItemHTML).join("") + (out.length > mqTermShowN ? '<button type="button" class="btn ghost" id="mqTermMore">もっと見る（残り' + (out.length - mqTermShowN) + '語）</button>' : '');
       bindCustomTermButtons(el);
+      const mqMore = document.getElementById("mqTermMore");
+      if(mqMore) mqMore.onclick = function(){ mqTermShowN += 120; renderTermList(); };
       return;
     }
 
@@ -11290,6 +11314,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 
   /* v26: 検索結果から不良ヘルプの症状を直接開く（モーダルを閉じてタブへ） */
   function openHelpSymptom(id){
+    const ti = document.getElementById("termSearch"), tl = document.getElementById("termList");
+    mqHelpReturnTerm = {q: ti ? ti.value : "", scroll: tl ? tl.scrollTop : 0};
+    mqHelpState.q = ""; mqHelpState.scroll = 0;
     closeTermDex();
     if(!id) return;
     renderHelp();
@@ -11359,7 +11386,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     modal.hidden = false;
     const c = document.getElementById("termCount");
     if(c) c.textContent = TERM_LIST.length + "語";
-    tdRow = "all";
+    tdRow = "all"; mqTermShowN = 80;
     const input = document.getElementById("termSearch");
     if(input) input.value = key || "";
     const customBox = document.getElementById("customTermBox");
@@ -11719,8 +11746,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   });
   renderSoundUI();
   document.getElementById("gachaOpen").onclick = function(){
-    if(document.body.classList.contains("quizplay")) leaveQuizForMenu("ガチャ", function(){ goQuizHome(); openGacha(); });
-    else openGacha();
+    openGacha(); /* クイズ中でも中断せず、閉じればそのまま戻る */
   };
   document.getElementById("reviewOpen").onclick = startReview;
   document.getElementById("dexOpen").onclick = function(){ if(!gachaOn){ gachaOffToast(); return; } openGacha(true); };
@@ -12203,28 +12229,29 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* 再読み込みしても、進行中のクイズへ戻れるよう同一タブ内だけに控える */
   function saveQuizSnapshot(){
     try{
-      if(tMode === "stage" && sState && !sState.active){ sessionStorage.removeItem("mq_quiz_snapshot"); return; }
+      if(tMode === "stage" && sState && !sState.active){ localStorage.removeItem("mq_quiz_snapshot"); return; }
       if(!document.body.classList.contains("quizplay") && !(tMode === "stage" && sState && sState.active)) return;
       let snap = null;
       if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, answeredQid:(tState.answered && tState.qs[tState.i]) ? tState.qs[tState.i].id : "", picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score, answered:!!rState.answered, picked:(rState.picked == null ? null : rState.picked)};
       else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answered:!!eState.answered, picks:eState.picks || null, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
       else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null, itemUsed:!!sState.itemUsed, bossItemUsed:!!sState.bossItemUsed, usedHint:!!sState.usedHint, bossWeak:sState.bossWeak||0, stun:sState.stun||0, boost:sState.boost||0, multi:sState.multi||1, retryReady:sState.retryReady||0, rewarded:!!sState.rewarded, answeredQid:(sState.picks && sState.picks[sState.i]!=null && sState.qs[sState.i]) ? sState.qs[sState.i].id : ""};
+      if(!snap && ((tMode === "today" && tState && tState.done) || (tMode === "review" && rState && rState.done) || (tMode === "exam" && eState && eState.done))){ localStorage.removeItem("mq_quiz_snapshot"); return; }
       if(snap){
         /* クイズ画面にいるときだけリロードで自動再開する。
            中断してステージ選択等へ戻った後は autoResume=false で控え、
            リロードしても選択画面のままにして、再開はユーザーが選んだときだけにする */
         snap.autoResume = document.body.classList.contains("quizplay");
-        snap.ts = Date.now(); sessionStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap));
+        snap.ts = Date.now(); localStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap));
       }
     }catch(e){}
   }
   function restoreQuizSnapshot(){
     try{
-      const snap = JSON.parse(sessionStorage.getItem("mq_quiz_snapshot") || "null");
+      const snap = JSON.parse(localStorage.getItem("mq_quiz_snapshot") || "null");
       if(!snap || !Array.isArray(snap.ids) || !snap.ids.length || !snap.ts || Date.now() - snap.ts > 12 * 60 * 60 * 1000) return false;
       if(snap.mode === "stage" && snap.sid && mqComingSoonSid(snap.sid)) return false; /* 準備中：中断スナップショットは消さずに残す */
-      sessionStorage.removeItem("mq_quiz_snapshot");
+      localStorage.removeItem("mq_quiz_snapshot");
       const qs = snap.ids.map(function(id){ return byId[id]; }).filter(Boolean);
       if(qs.length !== snap.ids.length) return false;
       /* 最終問まで回答済みでも捨てない：最終問の解説へ戻し「結果を見る」から結果・報酬経路へ進める */
@@ -12347,7 +12374,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       return true;
     }catch(e){ return false; }
   }
-  setInterval(saveScreenState, 1500);
+  setInterval(function(){ saveQuizSnapshot(); saveScreenState(); }, 1500);
   window.addEventListener("beforeunload", saveQuizSnapshot);
   window.addEventListener("beforeunload", saveScreenState);
   document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden"){ saveQuizSnapshot(); saveScreenState(); } });
@@ -12384,7 +12411,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(menuArea) menuArea.addEventListener("click", function(e){
     if(menuDestinationBypass || !document.body.classList.contains("quizplay")) return;
     const el = e.target.closest ? e.target.closest("button,a") : null;
-    if(!el || el.id === "saveImportFile" || el.id === "menuClose") return;
+    if(!el || el.id === "saveImportFile" || el.id === "menuClose" || el.id === "gachaOpen") return;
     e.preventDefault(); e.stopPropagation();
     const labels = {reviewOpen:"苦手復習",termOpen:"用語辞典",gachaOpen:"ガチャ",dexOpen:"カード図鑑",foeOpen:"敵図鑑",titleOpen:"称号",chimpNameMenuOpen:"名前わすれた！","tab-exam":"クレーン試験",howOpen:"使い方",updOpen:"更新情報",saveExport:"セーブ保存",saveImport:"セーブ読み込み"};
     leaveQuizForMenu(labels[el.id] || "メニュー", function(){
@@ -13313,9 +13340,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           '<span class="ie">' + it.e + '</span>' +
           '<span class="tx"><span class="nm">' + it.n + '<span class="ikind boss">👑 ボス専用</span></span>' +
           '<span class="eff">' + it.eff + '</span></span>' +
-          '<span class="rt"><span class="badge">' + it.badge + '</span><span class="cnt">1回</span></span></button>';
+          '<span class="rt"><span class="badge">' + it.badge + '</span><span class="cnt">' + (itemCount(it.id) > 0 ? '残り' + itemCount(it.id) + '個' : '1回') + '</span></span></button>';
       });
       extra += '</div>';
+    }
+    if(!v17BossSlotOpen()){
+      const bossOwned = V17_BOSS_ITEMS.filter(function(it){ return itemCount(it.id) > 0; });
+      if(bossOwned.length){
+        extra += '<div class="v17boss"><div class="v17boss-t">👑 ボス専用アイテム（所持・ボス戦で使える）</div>' + bossOwned.map(function(it){
+          return '<div class="item-row bossrow mq-boss-owned"><span class="ie">' + it.e + '</span><span class="tx"><span class="nm">' + it.n + '<span class="ikind boss">👑 ボス専用</span></span><span class="eff">' + it.eff + '</span></span><span class="rt"><span class="badge">' + it.badge + '</span><span class="cnt">残り' + itemCount(it.id) + '個</span></span></div>';
+        }).join("") + '</div>';
+      }
     }
     if(itemUsedThisStage()){
       box.querySelectorAll(".item-row").forEach(function(b){ if(!b.classList.contains("bossrow")) b.remove(); });
