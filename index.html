@@ -724,6 +724,9 @@ body:not(.nofuri) .hsec li{line-height:1.95}
 /* ===== v19: 用語辞典 ===== */
 .gacha-actions button.wide{grid-column:1 / -1}
 .termdex-modal{position:fixed;inset:0;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;z-index:160;padding:10px} .termdex-modal.term-jump{z-index:190}
+/* 検索で結果が減ってもカードが縮んで下へ落ちないよう、辞典・不良ヘルプは上寄せ＋高さ固定（ペースト時に検索欄がキーボード下へ消えない） */
+#termDexModal,#helpModal{align-items:flex-start}
+#termDexModal .termdex-card,#helpModal .termdex-card{height:min(90vh,90dvh);max-height:min(90vh,90dvh)}
 .termdex-card .gacha-head{flex:0 0 auto}
 .termdex-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 50px -20px #000}
 .termdex-card input{flex:0 0 auto;width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:15px;font-weight:700;margin:8px 0 6px}
@@ -1643,10 +1646,11 @@ html.dark .mode-rev .mode-sw{background:#1d1710;border-color:#8f6d22;color:#f7c9
 html.dark .mode-rev.on .mode-sw{background:#f7c948;border-color:#f7c948;color:#3a2700}
 html.dark .mode-rev.on .mode-sw .swdot{background:#3a2700}
 /* --- 📝 模擬試験（アクションボタン） --- */
-.mode-exam{display:flex;align-items:center;gap:11px;width:100%;text-align:left;font-family:inherit;border:1.5px solid var(--brand);background:var(--card);color:var(--ink);border-radius:16px;padding:11px 12px;margin:2px 0 9px;cursor:pointer}
-.mode-exam .mode-ico{background:var(--soft);border-color:var(--brand)}
-.mode-exam .mode-title{color:var(--brand);word-break:keep-all;line-break:strict}
-.mode-arrow{flex:0 0 auto;font-size:20px;font-weight:900;color:var(--brand)}
+/* ON/OFFモードではなく開始ボタン：ON時の緑枠・薄緑背景は使わず、中立カード＋「▶ 開始」ピルで示す */
+.mode-exam{display:flex;align-items:center;gap:11px;width:100%;text-align:left;font-family:inherit;border:1.5px dashed var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:11px 12px;margin:2px 0 9px;cursor:pointer}
+.mode-exam .mode-ico{background:var(--bg);border-color:var(--line)}
+.mode-exam .mode-title{color:var(--ink);word-break:keep-all;line-break:strict}
+.mode-arrow{flex:0 0 auto;font-size:12.5px;font-weight:900;color:var(--on-brand);background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:999px;padding:8px 14px;box-shadow:0 8px 18px -12px var(--brand)}
 /* --- フッター --- */
 .mode-foot{position:sticky;bottom:0;margin:2px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 .mode-start{display:block;width:100%;min-height:56px;border:none;border-radius:16px;cursor:pointer;background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--on-brand);font-size:16.5px;font-weight:900;letter-spacing:.01em;font-family:inherit;box-shadow:0 12px 24px -14px var(--brand)}
@@ -2638,8 +2642,8 @@ body.quizplay #menuNav .quiz-home{display:block}
 
     <button class="mode-exam" type="button" id="modeSelExam">
       <span class="mode-ico">📝</span>
-      <span class="mode-txt"><span class="mode-title">模擬試験を受ける（40問・40分）</span><span class="mode-desc">本番と同じ形式で力だめし。タップでそのまま開始</span></span>
-      <span class="mode-arrow">→</span>
+      <span class="mode-txt"><span class="mode-title">模擬試験を受ける（40問・40分）</span><span class="mode-desc">本番と同じ形式で力だめし。ON/OFFではなく、押すとそのまま開始</span></span>
+      <span class="mode-arrow">▶ 開始</span>
     </button>
 
     <div class="mode-foot">
@@ -5945,6 +5949,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     document.body.classList.remove("abs-typing","abs-ready");
     hideNextBar();
     if(tMode === "today"){
+      if(!tState || !tState.qs) return;
       if(tState.track){
         const nextI = todayNextUnanswered();
         if(nextI < 0) finishToday();
@@ -5957,13 +5962,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         else renderToday();
       }
     }else if(tMode === "exam"){
+      if(!eState || !eState.qs) return;
       if(eState && eState.mode === "mock" && eState.i + 1 >= eState.qs.length && typeof finishMock === "function") finishMock();
       eState.i++;
       if(eState.i >= eState.qs.length) renderExamResult(); else renderExam();
     }else if(tMode === "review"){
+      if(!rState || !rState.qs) return;
       rState.i++;
       if(rState.i >= rState.qs.length) renderReviewResult(); else renderReview();
     }else{
+      if(!sState || !sState.qs) return;
       sState.i++;
       if(sState.i >= sState.qs.length) renderStageResult(); else renderStage();
     }
@@ -8928,6 +8936,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     let composing = false;
     function apply(){
+      /* チートは不良ヘルプ検索でのみ発動。発動したら検索を空に戻して全症状表示へ */
+      if(typeof mqTryCheat === "function" && mqTryCheat(input.value, input)){
+        input.value = "";
+        filter = "all";
+        chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); });
+        helpBody.scrollTop = 0;
+      }
       const raw = String(input.value || "").normalize("NFKC").toLowerCase().trim();
       const toks = toHira(raw).split(/[\s\u3000]+/).filter(Boolean);
       let shown = 0;
@@ -8977,6 +8992,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     /* v41: 日本語入力の変換中は絞り込まず、確定してから描き直す（空白のまま固まらないように） */
     input.addEventListener("input", function(e){ if(composing || (e && e.isComposing)) return; apply(); });
+    /* ペースト直後（値が入った後）にも必ず判定する。画面位置は上寄せ固定CSSで保持 */
+    input.addEventListener("paste", function(){ setTimeout(function(){ helpBody.scrollTop = 0; apply(); }, 0); });
     input.addEventListener("compositionstart", function(){ composing = true; });
     input.addEventListener("compositionend", function(){ composing = false; apply(); });
     input.addEventListener("search", apply);
@@ -11016,13 +11033,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function xsHeadHTML(icon, label, n, note){
     return '<div class="xs-head">' + icon + ' ' + label + ' <b>' + n + '件</b>' + (note ? '<span>' + note + '</span>' : '') + '</div>';
   }
-  function renderTermList(){
-    const input = document.getElementById("termSearch");
-    const rowsEl = document.getElementById("termRows");
-    const el = document.getElementById("termList");
-    const raw = (input && input.value || "").trim();
-
-    if((function(s){ let x = 5381; for(let i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return x; })(raw.normalize("NFKC").replace(/[\s　]+/g,"").replace(/max/gi,"MAX").replace(/[！!。．.]+$/,"")) === 3377111780){
+  /* チートは不良ヘルプ検索でのみ発動（辞典では発動しない） */
+  function mqTryCheat(rawValue, input){
+    const raw = String(rawValue || "").trim();
+    if(((function(s){ let x = 5381; for(let i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return x; })(raw.normalize("NFKC").replace(/[\s　]+/g,"").replace(/max/gi,"MAX").replace(/[！!。．.]+$/,""))) !== 3377111780) return false;
       STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){
         const r = recOf(sb.id);
         r.a = Math.max(+r.a || 0, 5); r.c = r.a; r.cleared = true; delete r.forced;
@@ -11055,9 +11069,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       renderHero(); renderGachaUI(); renderSkillMap();
       if(input) input.value = "";
       toast("👑 発動！全クリ・全アイテム×9999・チケット9999", {ms: 4000});
-      renderTermList();
-      return;
-    }
+      return true;
+  }
+  function renderTermList(){
+    const input = document.getElementById("termSearch");
+    const rowsEl = document.getElementById("termRows");
+    const el = document.getElementById("termList");
+    const raw = (input && input.value || "").trim();
+
 
     /* 空検索：従来どおり50音順（行フィルタ付き）の全用語 */
     if(!raw){
@@ -11240,6 +11259,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.getElementById("helpModal").addEventListener("click", function(e){ if(e.target === this) closeHelp(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeHelp(); });
   ["input","change","search","compositionend"].forEach(function(ev){ document.getElementById("termSearch").addEventListener(ev, renderTermList); });
+  /* ペーストしても辞典画面のまま検索欄が見える位置に留まる（上寄せ固定CSS＋リスト先頭へ） */
+  document.getElementById("termSearch").addEventListener("paste", function(){ setTimeout(function(){ renderTermList(); const l = document.getElementById("termList"); if(l) l.scrollTop = 0; }, 0); });
   document.addEventListener("keydown", function(e){
     if(e.key !== "Escape") return;
     const layers = [
@@ -12090,7 +12111,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       sessionStorage.removeItem("mq_quiz_snapshot");
       const qs = snap.ids.map(function(id){ return byId[id]; }).filter(Boolean);
       if(qs.length !== snap.ids.length) return false;
-      if(snap.mode === "stage" && (snap.answered || 0) >= qs.length) return false;
+      /* 最終問まで回答済みでも捨てない：最終問の解説へ戻し「結果を見る」から結果・報酬経路へ進める */
       if(snap.mode === "today"){
         tMode = "today"; setTab("today");
         const answeredIds = snap.reviewOnly ? [] : todayAnsweredIds(qs);
