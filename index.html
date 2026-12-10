@@ -2619,7 +2619,7 @@ body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:calc(70px + env(safe-area-i
   </div>
   <main id="view"></main>
 
-  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ 全6ステージ×6段階・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v1</span></p>
+  <p class="tiny">通常<span id="qcount">0</span>問 ／ 試験向け<span id="ecount">0</span>問 ／ ステージ1〜3×6段階（4以降は準備中）・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v1</span></p>
   <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="pushToggle" class="fl" type="button">🔔 通知設定</button><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
   <div class="submit-box"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfqWQD38X_cptgfxYL72PrttXQMQFHKb6dkPAd31wgv4jysuQ/viewform" target="_blank" rel="noopener noreferrer">✏️ 問題・解説を送る</a><p>送ってもらった内容は確認して、承認したものだけアプリに追加します</p></div>
 </div>
@@ -6401,12 +6401,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const SUBS_FLAT = [];
   STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){ SUBS_FLAT.push(sb); }); });
   /* クリアした段階の次の段階まで解放。1-6をクリアすれば2-1も解放される */
+  /* ステージ4以降は準備中：クリア記録・セーブは消さず、挑戦だけ止める（全開放ONでも開かない） */
+  const MQ_COMING_SOON_FROM = 4;
+  function mqComingSoonSid(sid){ return parseInt(String(sid), 10) >= MQ_COMING_SOON_FROM; }
+  function mqComingSoonStage(st){ return !!(st && st.id >= MQ_COMING_SOON_FROM); }
   function unlockedMap(){
     const o = {};
-    if(unlockAll){ SUBS_FLAT.forEach(function(sb){ o[sb.id] = true; }); return o; }
+    if(unlockAll){ SUBS_FLAT.forEach(function(sb){ if(!mqComingSoonSid(sb.id)) o[sb.id] = true; }); return o; }
     let frontier = 0;
     SUBS_FLAT.forEach(function(sb, i){ if(lvClear(sb)) frontier = Math.max(frontier, i + 1); });
-    SUBS_FLAT.forEach(function(sb, i){ if(i <= frontier) o[sb.id] = true; });
+    SUBS_FLAT.forEach(function(sb, i){ if(i <= frontier && !mqComingSoonSid(sb.id)) o[sb.id] = true; });
     return o;
   }
   function isUnlockedId(sid){ return !!unlockedMap()[sid]; }
@@ -6416,6 +6420,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function stageInProgress(){ return !!(sState && sState.active && sState.qs && sState.i < sState.qs.length); }
   function resumeBannerHTML(){
     if(!stageInProgress()) return "";
+    if(mqComingSoonSid(sState.sb.id)) return ""; /* 準備中ステージの中断データは消さず、再開だけ出さない */
     const sb = sState.sb, foe = sState.foe || sb;
     const hp = Math.max(0, sState.maxHp - sState.dmg);
     const doneN = Math.min(sState.qs.length, sState.answered || 0);
@@ -6542,8 +6547,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     tMode = "stage"; setTab("stage"); curLevelSid = null;
     const unlocked = unlockedMap();
     let html = resumeBannerHTML() + '<div class="card"><h2 style="margin:0 0 4px;font-size:17px">ステージで学ぶ</h2>' +
-      '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:700">全6ステージ × 各6段階。' +
-      (unlockAll ? 'どの段階からでも挑戦できるよ！' : '前の段階をクリアすると次の段階が解放されるよ！') +
+      '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:700">ステージ1〜3公開中（各6段階）。ステージ4以降は準備中だよ。' +
+      (unlockAll ? '公開中の段階はどれからでも挑戦できるよ！' : '前の段階をクリアすると次の段階が解放されるよ！') +
       (battleOn ? '（1段階5問・敵HP100）' : '（1段階5問のクイズ）') + '</p></div>';
     html += '<div class="rulebox">' +
       '<div class="rt-row"><span class="rt-e">✅</span><span><b>ステージクリア</b>＝1回の挑戦で5問中4問以上正解、または敵を撃破すること。クリア済みは後から間違えても消えないよ。</span></div>' +
@@ -6554,16 +6559,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const done = clearedCount(st), cleared = stageCleared(st), pct = stageRate(st);
       const openCnt = subsOf(st).filter(function(sb){ return unlocked[sb.id]; }).length;
       const hasProg = !cleared && subsOf(st).some(function(sb){ const r = recOf(sb.id); return !lvClear(sb) && r.a > 0; });
-      const cls = "stage" + (cleared ? " cleared" : (hasProg ? " prog" : "")) + (openCnt ? "" : " locked");
-      html += '<button class="' + cls + '" data-sid="' + st.id + '">' +
-        '<span class="ic">' + (battleOn ? st.icon : "📘") + '</span>' +
+      const coming = mqComingSoonStage(st);
+      const cls = "stage" + (cleared ? " cleared" : (hasProg ? " prog" : "")) + ((coming || !openCnt) ? " locked" : "");
+      html += '<button class="' + cls + '" data-sid="' + st.id + '"' + (coming ? ' data-coming="1" aria-disabled="true"' : "") + '>' +
+        '<span class="ic">' + (coming ? "🚧" : (battleOn ? st.icon : "📘")) + '</span>' +
         '<span class="stage-main"><span class="nm">STAGE ' + st.id + '　' + st.name + '</span><br><span class="sb">' + st.sub + ' ／ 全6段階</span></span>' +
-         '<span class="rt">' + (openCnt ? '<span class="pct">クリア ' + done + '/6段階</span><br>累計正答率 ' + pct + '%' + (cleared ? "<br>👑 クリア" : "") : '<span class="lk">🔒</span><br>未解放') + '</span></button>';
+         '<span class="rt">' + (coming ? '<span class="lk">🚧</span><br>準備中' + (done ? '<br>クリア記録 ' + done + '/6段階' : "") : (openCnt ? '<span class="pct">クリア ' + done + '/6段階</span><br>累計正答率 ' + pct + '%' + (cleared ? "<br>👑 クリア" : "") : '<span class="lk">🔒</span><br>未解放')) + '</span></button>';
     });
     html += '<div class="card"><p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);font-weight:800">Lv.' + levelInfo(S.xp).lv + ' ／ XP ' + S.xp + '</p>' +
       '<button class="btn ghost small" id="reset">記録をリセット</button></div>';
     view.innerHTML = html;
     view.querySelectorAll(".stage").forEach(function(b){ b.onclick = function(){
+      if(b.dataset.coming){ toast("🚧 STAGE " + b.dataset.sid + " は準備中です"); return; }
       if(b.classList.contains("locked")){ toast("🔒 " + LOCK_HINT); return; }
       openLevelList(+b.dataset.sid, {preserveScroll:true});
     }; });
@@ -6585,19 +6592,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<span style="font-size:26px;line-height:1">' + (battleOn ? st.icon : "📘") + '</span>' +
       '<div style="min-width:0"><div style="font-size:16px;font-weight:900">STAGE ' + st.id + '　' + st.name + '</div>' +
       '<div style="font-size:11.5px;color:var(--muted);font-weight:800">' + st.sub + ' ／ クリア ' + clearedCount(st) + '/6段階</div></div></div>' +
-      (lockedLeft && !unlockAll ? '<p class="lock-hint">🔒 ' + LOCK_HINT + '</p>' : "");
+      (mqComingSoonStage(st) ? '<p class="lock-hint">🚧 このステージは準備中です。クリア記録はそのまま残ります。</p>' : (lockedLeft && !unlockAll ? '<p class="lock-hint">🔒 ' + LOCK_HINT + '</p>' : ""));
     subsOf(st).forEach(function(sb){
-      const pct = lvRate(sb), done = lvClear(sb), r = recOf(sb.id), open = !!unlocked[sb.id];
+      const pct = lvRate(sb), done = lvClear(sb), r = recOf(sb.id), open = !!unlocked[sb.id], coming = mqComingSoonSid(sb.id);
       const cls = "lvl" + (sb.boss ? " boss" : "") + (done ? " cleared" : (r.a > 0 ? " prog" : "")) + (open ? "" : " locked");
-      html += '<button class="' + cls + '" data-lid="' + sb.id + '"' + (open ? "" : ' aria-disabled="true"') + '>' +
+      html += '<button class="' + cls + '" data-lid="' + sb.id + '"' + (coming ? ' data-coming="1"' : "") + (open ? "" : ' aria-disabled="true"') + '>' +
         '<span class="le">' + (battleOn ? sb.e : "📖") + '</span>' +
         '<span class="ln"><b>STAGE ' + sb.id + '</b>　' + sb.name + ((battleOn && sb.boss) ? ' <span class="bossTag">👑 BOSS</span>' : '') +
         '<br><span class="ls">' + (battleOn ? sb.n + ' ／ 5問' : '5問') + '</span>' + ((stageInProgress() && sState.sb.id === sb.id) ? ' <span class="pauseTag">⏸️ 中断中</span>' : '') + '</span>' +
-         '<span class="lr">' + (open ? '<b>' + (done ? '👑 クリア済み' : '未クリア') + '</b><br>累計 ' + r.c + '/' + r.a + '問正解（' + (r.a ? pct + '%' : '--%') + '）' : '<span class="lk">🔒</span><br>未解放') + '</span></button>';
+         '<span class="lr">' + (coming ? '<span class="lk">🚧</span><br>準備中' + (done ? '<br>👑 クリア記録あり' : (r.a ? '<br>累計 ' + r.c + '/' + r.a + '問正解' : "")) : (open ? '<b>' + (done ? '👑 クリア済み' : '未クリア') + '</b><br>累計 ' + r.c + '/' + r.a + '問正解（' + (r.a ? pct + '%' : '--%') + '）' : '<span class="lk">🔒</span><br>未解放')) + '</span></button>';
     });
     html += '<button class="btn ghost" id="to-stages" style="margin-top:4px">ステージ一覧へ</button>';
     view.innerHTML = html;
     view.querySelectorAll(".lvl").forEach(function(b){ b.onclick = function(){
+      if(b.dataset.coming){ toast("🚧 STAGE " + b.dataset.lid + " は準備中です"); return; }
       if(b.classList.contains("locked")){ toast("🔒 " + LOCK_HINT); return; }
       startStage(b.dataset.lid);
     }; });
@@ -6729,6 +6737,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function startStage(sid, opts){
     const lv = levelInfoOf(sid);
     if(!lv) return;
+    if(mqComingSoonSid(sid)){ toast("🚧 STAGE " + sid + " は準備中です"); return; }
     if(!isUnlockedId(sid)){ toast("🔒 " + LOCK_HINT); return; }
     const st = lv.st, sb = lv.sb;
     const qs = pickStageQuestions(stagePool(st, sb), sb.id);
@@ -7897,9 +7906,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const clearedNow = lvClear(sb);
     const flatIdx = SUBS_FLAT.map(function(x){ return x.id; }).indexOf(sb.id);
     const nextSb = (flatIdx >= 0 && flatIdx + 1 < SUBS_FLAT.length) ? SUBS_FLAT[flatIdx + 1] : null;
-    const nextBtn = !clearedNow ? "" : (nextSb && isUnlockedId(nextSb.id)
+    const nextBtn = !clearedNow ? "" : (nextSb && mqComingSoonSid(nextSb.id)
+      ? '<p class="allclear">🚧 次のステージ（STAGE ' + nextSb.id + '）は準備中です</p>'
+      : (nextSb && isUnlockedId(nextSb.id)
       ? '<button class="btn next-cta" id="next-stage">➡️ 次のステージ（STAGE ' + nextSb.id + '　' + nextSb.name + '）へ</button>'
-      : '<p class="allclear">🎉 全制覇！全36段階クリア！おつかれさま！</p>');
+      : '<p class="allclear">🎉 全制覇！全36段階クリア！おつかれさま！</p>'));
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + (battleOn ? (killed ? "💥" : rest + " HP") : sState.score + "/" + ansN) + '</div>' +
       '<p class="res-title">' + (battleOn ? (sState.forced ? "💥 LOT OUTで強制突破！" : foe.e + ' ' + foe.n) : scoreLine) + '</p>' +
@@ -12156,7 +12167,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   if(ulk) ulk.onclick = function(){
     unlockAll = !unlockAll; saveUnlockAll(); renderUnlockUI();
-    toast(unlockAll ? "🔓 全開放 ON（全36段階に挑戦できるよ）" : "🔓 全開放 OFF（順番に解放）");
+    toast(unlockAll ? "🔓 全開放 ON（ステージ1〜3の全18段階に挑戦できるよ。4以降は準備中）" : "🔓 全開放 OFF（順番に解放）");
     if(tMode === "stage" && !stageInProgress()){
       if(curLevelSid) openLevelList(curLevelSid); else openStageList();
     }
@@ -12219,6 +12230,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const snap = JSON.parse(sessionStorage.getItem("mq_quiz_snapshot") || "null");
       if(!snap || !Array.isArray(snap.ids) || !snap.ids.length || !snap.ts || Date.now() - snap.ts > 12 * 60 * 60 * 1000) return false;
+      if(snap.mode === "stage" && snap.sid && mqComingSoonSid(snap.sid)) return false; /* 準備中：中断スナップショットは消さずに残す */
       sessionStorage.removeItem("mq_quiz_snapshot");
       const qs = snap.ids.map(function(id){ return byId[id]; }).filter(Boolean);
       if(qs.length !== snap.ids.length) return false;
