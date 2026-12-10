@@ -2676,6 +2676,9 @@ body.abs-ready.has-nextbar:has(#absBox) .exp-end-pad{height:6px!important}
 body.abs-ready.has-nextbar #absBox{margin-bottom:12px!important}
 body.simple-mode.quizplay.has-nextbar:not(.abs-typing) #view{min-height:0}
 body.simple-mode.quizplay.has-nextbar:not(.abs-typing) #view>#qcard{flex:0 0 auto}
+/* 絶対覚える入力中（クレーン試験含む）は背後の選択肢・解説が透けて重ならないよう不透明な背景を敷く。
+   入力カード(66)・次の問題へ(70)・下部ドック(95)より下に置く */
+body:has(#absBox):not(.abs-ready)::before{content:"";position:fixed;inset:0;z-index:65;background:var(--bg)}
 </style>
 </head>
 <body>
