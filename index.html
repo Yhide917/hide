@@ -2429,6 +2429,15 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 .weak-video-fx.started .weak-video-bg{opacity:.16}
 .weak-video-fx.started .weak-video-loading{display:none}
 .weak-video-skip{position:absolute;z-index:2;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:14px;font-weight:900;text-shadow:0 1px 6px #000,0 0 12px #000;pointer-events:none}
+.funny-video-fx{position:fixed;inset:0;z-index:10000;background:#000;opacity:0;transition:opacity .45s ease;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.funny-video-fx.dark{opacity:1}
+.funny-video-fx.reveal{opacity:0;transition:opacity .55s ease}
+.funny-video-main{width:100%;max-height:100%;aspect-ratio:16/9;object-fit:contain;background:#000;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.funny-video-fx.started .funny-video-main{opacity:1}
+.funny-video-text{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff;font-size:clamp(22px,6vw,34px);font-weight:800;letter-spacing:.04em;pointer-events:none}
+.funny-video-fx.text .funny-video-main{display:none}
+.funny-video-fx.text .funny-video-text{display:flex}
+.funny-video-skip{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.85);font-size:14px;font-weight:700;text-shadow:0 1px 6px #000;pointer-events:none}
 /* 10連結果はコンパクトに：5列×2段、絵文字＋星だけ。レア度は星と枠の色で分かる。絵文字タップで詳細 */
 .ten-wrap{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:none;overflow:visible}
 .ten-card{padding:6px 2px 5px;border-radius:12px;cursor:pointer}
@@ -4879,6 +4888,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const card = document.getElementById("qcard");
     const btns = card.querySelectorAll(".choice");
     if(q._ticketK != null) preloadTicketVideo();
+    q._funnyVideoIdx = null;
+    if(q._funnyKs && q._funnyKs.length && Math.random() < 0.05){
+      q._funnyVideoIdx = 1 + Math.floor(Math.random() * 8);
+      preloadFunnyVideo(q._funnyVideoIdx);
+    }
     btns.forEach(function(b){
       b.onclick = function(){
         if(card.dataset.answered) return;
@@ -4896,6 +4910,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             if(!gachaOn) toast("🎫 ガチャチケット +" + ticketGained + "枚！（合計 " + ticketTotal + "枚）");
             onAnswer(+b.dataset.k === q.a, +b.dataset.k);
           });
+          return;
+        }
+        if(q._funnyVideoIdx != null && q._funnyKs && q._funnyKs.indexOf(+b.dataset.k) >= 0){
+          showFunnyVideo(q._funnyVideoIdx, function(){ onAnswer(+b.dataset.k === q.a, +b.dataset.k); });
           return;
         }
         onAnswer(+b.dataset.k === q.a, +b.dataset.k);
@@ -7619,6 +7637,95 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     };
     preloadTicketVideo();
     waitTicketVideo(80);
+  }
+  const funnyVideoUrlHolders = {};
+  let funnyVideoLoadTry = {};
+  function preloadFunnyVideo(idx, force){
+    try{
+      if(window["FUNNY_VIDEO_DATA_" + idx]) return;
+      const sel = 'script[data-funny-video="' + idx + '"]';
+      const old = document.querySelector(sel);
+      if(old && !force) return;
+      if(old) old.remove();
+      funnyVideoLoadTry[idx] = (funnyVideoLoadTry[idx] || 0) + 1;
+      const sc = document.createElement("script");
+      sc.src = "funny-video-" + idx + ".js?v=20261210-funny1" +
+        (funnyVideoLoadTry[idx] > 1 ? "&r=" + funnyVideoLoadTry[idx] + "-" + Date.now() : "");
+      sc.setAttribute("data-funny-video", String(idx));
+      sc.onload = function(){ if(!window["FUNNY_VIDEO_DATA_" + idx]){ try{ sc.remove(); }catch(e){} } };
+      sc.onerror = function(){ try{ sc.remove(); }catch(e){} };
+      document.head.appendChild(sc);
+    }catch(e){}
+  }
+  function showFunnyVideo(idx, done){
+    let finished = false, revealed = false, started = false, phase = "dark";
+    const o = document.createElement("div");
+    o.className = "funny-video-fx"; o.setAttribute("data-no-furi","1");
+    const v = document.createElement("video");
+    v.className = "funny-video-main"; v.playsInline = true; v.setAttribute("playsinline",""); v.setAttribute("webkit-playsinline","");
+    try{ v.muted = (typeof soundOn !== "undefined" && !soundOn); v.volume = (typeof videoVol === "function" ? videoVol(0.5) : 0.5); }catch(e){}
+    const text = document.createElement("div");
+    text.className = "funny-video-text"; text.textContent = "不良が流出してしまった！";
+    const skip = document.createElement("div");
+    skip.className = "funny-video-skip"; skip.textContent = "タップで演出をスキップ";
+    o.appendChild(v); o.appendChild(text); o.appendChild(skip);
+    document.body.appendChild(o);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ o.classList.add("dark"); }); });
+    const reveal = function(){
+      if(revealed) return;
+      revealed = true; finished = true;
+      try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){}
+      if(done) done();
+      o.classList.add("reveal");
+      setTimeout(function(){ if(o.parentNode) o.remove(); }, 600);
+    };
+    const showText = function(){
+      if(finished || phase === "text") return;
+      phase = "text";
+      try{ v.pause(); }catch(e){}
+      o.classList.add("text");
+      skip.style.display = "none";
+      setTimeout(reveal, 1200);
+    };
+    o.onclick = reveal;
+    v.onended = showText;
+    v.onerror = function(){ if(!finished) showText(); };
+    const play = function(){
+      if(finished) return;
+      const pr = v.play();
+      if(pr && pr.catch) pr.catch(function(){
+        try{ v.muted = true; const pr2 = v.play(); if(pr2 && pr2.catch) pr2.catch(function(){ showText(); }); }catch(e){ showText(); }
+      });
+    };
+    const start = function(tries){
+      if(finished) return;
+      const data = window["FUNNY_VIDEO_DATA_" + idx];
+      if(!data){
+        if(tries <= 0){ showText(); return; }
+        preloadFunnyVideo(idx, tries % 32 === 0);
+        setTimeout(function(){ start(tries - 1); }, 250);
+        return;
+      }
+      if(!funnyVideoUrlHolders[idx]) funnyVideoUrlHolders[idx] = {url:""};
+      const holder = funnyVideoUrlHolders[idx];
+      try{
+        if(!holder.url && typeof gachaVideoSrc === "function") holder.url = gachaVideoSrc(data);
+        v.src = holder.url || data;
+      }catch(e){ v.src = data; }
+      v.onloadeddata = function(){ if(!started){ started = true; o.classList.add("started"); } play(); };
+      v.oncanplay = function(){ if(!started){ started = true; o.classList.add("started"); } };
+      play();
+      setTimeout(function(){
+        if(finished || phase === "text") return;
+        if(v.paused || v.currentTime < 0.05){
+          try{ v.muted = true; }catch(e){}
+          play();
+        }
+      }, 900);
+      setTimeout(function(){ if(!finished && phase !== "text") showText(); }, 12500);
+    };
+    preloadFunnyVideo(idx);
+    setTimeout(function(){ start(80); }, 480);
   }
   function showWeakItemVideo(done, videoData, urlHolder, volScale){
     let finished = false, started = false;
