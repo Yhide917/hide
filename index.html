@@ -2454,8 +2454,10 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 body:not(.nofuri) rt,ruby rt,.chimp-settings ruby rt{font-size:.5em;letter-spacing:-.06em;color:inherit;opacity:.78}
 body:not(.nofuri) ruby{line-height:2.1}
 /* ガチャボタンは引く／スキップ／もう一度を画面下部の同じ位置に固定（stickyだと結果後にスクロールで流れるためfixed） */
-.gacha-btns,.gacha-sub{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;min-height:68px;align-items:stretch;background:var(--card);padding:6px 0;margin:0}
-#gachaModal .gacha-card{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.gacha-btns,.gacha-sub{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:20;min-height:68px;align-items:stretch;background:var(--card);padding:6px 0;margin:0}
+.gacha-back-row{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card);padding:6px 0;margin:0}
+.gacha-back-row button{min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:15px;font-weight:900;cursor:pointer}
+#gachaModal .gacha-card{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
 .gacha-sub:not(:has(button:not([hidden]))){display:none}
 .gacha-btns .btn,.gacha-sub button{min-height:56px;font-size:15px}
 .gacha-sub #gSkip{grid-column:1 / -1}
@@ -2793,6 +2795,10 @@ select{max-width:100%;text-overflow:ellipsis}
     <div class="gacha-btns">
       <button class="btn" id="gPull">🎫 1枚で回す</button>
       <button class="btn ten" id="gPull10">🎫 10枚で10連</button>
+    </div>
+    <div class="gacha-back-row">
+      <button id="gachaBack" type="button">← 戻る</button>
+      <button id="gachaHome" type="button">🏠 ホーム</button>
     </div>
     <p class="btn-shortage" id="gShortage" hidden></p>
     <div class="gMsg" id="gMsg">今日の5問やボス撃破でチケットがたまるよ！</div>
@@ -12511,6 +12517,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     openStageList();
     requestAnimationFrame(function(){ window.scrollTo(0, 0); });
   }
+  const gachaBackBtn = document.getElementById("gachaBack");
+  if(gachaBackBtn) gachaBackBtn.onclick = closeGacha;
+  const gachaHomeBtn = document.getElementById("gachaHome");
+  if(gachaHomeBtn) gachaHomeBtn.onclick = function(){
+    closeGacha();
+    if(document.body.classList.contains("quizplay")) leaveQuizForMenu("ホーム", goQuizHome);
+    else goQuizHome();
+  };
   const quizHomeBtn = document.getElementById("quizHomeBtn");
   if(quizHomeBtn) quizHomeBtn.onclick = function(){
     if(document.body.classList.contains("quizplay")) leaveQuizForMenu("ホーム", goQuizHome);
