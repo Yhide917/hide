@@ -2900,6 +2900,44 @@ ruby{max-width:100%}
   .choice,.choices button{min-height:42px}
   .nextbar.inline-next{padding-top:6px}
 }
+/* 問題文・選択肢を少し大きくし、カード上部の空白に上限を付ける。
+   以前はカードを画面いっぱいに伸ばし margin-top:auto で塊を下寄せしていたため、
+   背の高い画面ではカテゴリの下に大きな空白ができた。カードは自然な高さにし、
+   塊の先頭の上余白は最大44pxまでに抑える（敵表示があるときは詰める）。 */
+.qtext{font-size:23.5px}
+.choice{font-size:18px}
+body.fs-s .qtext{font-size:17.5px}
+body.fs-s .choice{font-size:14.5px}
+body.fs-l .qtext{font-size:31px}
+body.fs-l .choice{font-size:24px}
+@media (max-width:380px){body.fs-l .qtext{font-size:25px}body.fs-l .choice{font-size:21px}}
+@media (max-width:360px){.qtext{font-size:21px}.choice{font-size:17px}}
+body.quizplay:not(.abs-typing) #view>#qcard,
+body.simple-mode.quizplay:not(.abs-typing) #view>#qcard{flex:0 1 auto}
+body.quizplay:not(.abs-typing) #qcard>.qtext,
+body.quizplay:not(.abs-typing) #qcard:has(>.qfig)>.qfig,
+body.quizplay:not(.abs-typing) #qcard:has(>.qtools):not(:has(>.qfig))>.qtools,
+body.quizplay:not(.abs-typing) #qcard:has(>.item-insight):not(:has(>.qfig)):not(:has(>.qtools))>.item-insight{margin-top:clamp(10px,5dvh,44px)}
+body.quizplay:not(.abs-typing) #view:has(>.battle) #qcard>.qtext,
+body.quizplay:not(.abs-typing) #view:has(>.battle) #qcard:has(>.qfig)>.qfig,
+body.quizplay:not(.abs-typing) #view:has(>.battle) #qcard:has(>.qtools):not(:has(>.qfig))>.qtools,
+body.quizplay:not(.abs-typing) #view:has(>.battle) #qcard:has(>.item-insight):not(:has(>.qfig)):not(:has(>.qtools))>.item-insight{margin-top:10px}
+body.quizplay:not(.abs-typing) #qcard:has(>.qfig)>.qtext,
+body.quizplay:not(.abs-typing) #qcard:has(>.qtools)>.qtext,
+body.quizplay:not(.abs-typing) #qcard:has(>.item-insight)>.qtext{margin-top:0}
+/* 回答後の「次の問題へ」は1つだけ、画面下部に固定して常に見えるようにする。
+   下部メニュー／アイテム欄の実測高さ（--dock-h／--quizbar-h）の直上に置き、
+   本文末尾には固定バー分＋余白を確保して解説・選択肢に被らないようにする。 */
+.nextbar{position:fixed;left:0;right:0;bottom:var(--dock-h);z-index:96}
+body:has(.quiz-bottombar):not(.simple-mode) .nextbar{bottom:calc(var(--dock-h) + var(--quizbar-h,48px))}
+body.simple-mode:has(.quiz-bottombar) .nextbar{bottom:var(--dock-h)}
+body.abs-typing .nextbar{bottom:0}
+body.abs-typing:has(.quiz-bottombar):not(.simple-mode) .nextbar{bottom:var(--quizbar-h,calc(48px + env(safe-area-inset-bottom)))}
+body.simple-mode.abs-typing .nextbar{bottom:0}
+body.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 72px)}
+body.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 72px)}
+body.fs-l.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 80px)}
+body.fs-l.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 80px)}
 </style>
 </head>
 <body class="nofuri">
@@ -6563,27 +6601,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       else if(!(opts && opts.silent)) {
         requestAnimationFrame(function(){
           const bar = document.getElementById("nextBar");
-          if(bar && bar.classList.contains("inline-next")){
-            /* 「次の問題へ」だけでなく、直後の解説の先頭（正誤＋仕組みの見出し付近）まで
-               下部メニュー／アイテム欄に被らず見える位置へ送る。
-               ただし送りすぎて「次の問題へ」が画面上へ消えない範囲に留める。 */
-            const dock = document.querySelector(".bottom-dock");
-            const qb = document.querySelector(".quiz-bottombar");
-            let limit = window.innerHeight - 8;
-            if(dock) limit = Math.min(limit, dock.getBoundingClientRect().top - 8);
-            if(qb && getComputedStyle(qb).display !== "none") limit = Math.min(limit, qb.getBoundingClientRect().top - 8);
-            const r = bar.getBoundingClientRect();
-            const er = exp.getBoundingClientRect();
-            const expHead = er.top + Math.min(150, er.height);
-            let delta = Math.max(r.bottom - limit, expHead - limit, 0);
-            delta = Math.min(delta, Math.max(0, r.top - 8));
-            if(r.top < 0) delta = r.top - 8;
-            if(Math.abs(delta) > 4){
-              window.scrollTo({top: Math.max(0, window.scrollY + delta), left: 0, behavior: "auto"});
-            }
-          }else{
-            const y = exp.getBoundingClientRect().top + window.scrollY;
-            window.scrollTo({top: Math.max(0, y - 8), left: 0, behavior: "auto"});
+          /* 「次の問題へ」は下部固定なので常に見える。解説の先頭（正誤＋仕組みの
+             見出し付近）が固定バーに被らず見える位置までだけ送る。 */
+          let limit = window.innerHeight - 8;
+          if(bar && !bar.hidden) limit = Math.min(limit, bar.getBoundingClientRect().top - 8);
+          const er = exp.getBoundingClientRect();
+          const expHead = er.top + Math.min(150, er.height);
+          let delta = Math.max(expHead - limit, 0);
+          delta = Math.min(delta, Math.max(0, er.top - 8));
+          if(Math.abs(delta) > 4){
+            window.scrollTo({top: Math.max(0, window.scrollY + delta), left: 0, behavior: "auto"});
           }
         });
       }
@@ -6615,16 +6642,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     b.textContent = label;
     b.disabled = false;
     b.setAttribute("aria-disabled","false");
-    /* 最後の選択肢の真上に「次の問題へ」が来るよう、選択肢の直後へ置く。
-       絶対覚える入力中は入力カードとの位置関係を保つため固定配置のままにする。 */
-    const choices = document.querySelector("#view #qcard > .choices") || document.querySelector("#view .choices");
-    if(choices && !document.getElementById("absBox")){
-      choices.insertAdjacentElement("afterend", bar);
-      bar.classList.add("inline-next");
-    }else{
-      bar.classList.remove("inline-next");
-      if(bar.parentNode !== document.body) document.body.appendChild(bar);
-    }
+    /* 「次の問題へ」は1つだけ、画面下部に固定して常に見えるようにする。
+       body直下に置き、下部メニュー／アイテム欄の実測高さの直上に表示する。 */
+    bar.classList.remove("inline-next");
+    if(bar.parentNode !== document.body) document.body.appendChild(bar);
     bar.hidden = false;
     document.body.classList.add("has-nextbar");
     if(typeof measureAbsCardBottom === "function"){ measureAbsCardBottom(); requestAnimationFrame(measureAbsCardBottom); }
