@@ -2620,6 +2620,11 @@ body.simple-mode.quizplay:not(.abs-typing) #view{display:flex;flex-direction:col
 body.simple-mode.quizplay:not(.abs-typing) #view>#qcard{flex:1 1 auto;display:flex;flex-direction:column}
 body.simple-mode.quizplay:not(.abs-typing) #qcard>.choices{flex:0 0 auto!important;justify-content:flex-start!important}
 body.simple-mode.quizplay:not(.abs-typing) #qcard>.choices>.choice{flex:0 0 auto!important}
+/* 「次の問題へ」の下に解説が透けて重ならないよう背景を不透明にし、最後まで読める余白を確保 */
+.nextbar{background:var(--bg)!important;padding-top:10px;padding-bottom:10px}
+html.dark .nextbar{background:var(--bg)!important}
+body.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 190px)}
+body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 250px)}
 /* 正解／あなたの答えバッジが選択肢の文字に重ならないよう右側に余白を確保 */
 .choice.correct{padding-right:64px!important}
 .choice.wrong{padding-right:108px!important}
