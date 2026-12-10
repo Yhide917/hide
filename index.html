@@ -11621,7 +11621,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const dexBtnInGacha = document.getElementById("dexOpen");
   if(dexBtnInGacha) dexBtnInGacha.onclick = function(){
     if(!gachaOn){ gachaOffToast(); return; }
-    if(document.getElementById("gachaModal").hidden) openGacha(true); else jumpToDex();
+    if(document.getElementById("gachaModal").hidden){ openGacha(true); return; }
+    /* 結果表示中は図鑑部分が非表示（CSS :has）で、スクロール先が無く無反応に見える。
+       先に結果を閉じて図鑑を表示してから移動する */
+    closeGachaResult();
+    requestAnimationFrame(jumpToDex);
   };
   const dexBackBtn = document.getElementById("dexBackToPull");
   if(dexBackBtn) dexBackBtn.onclick = function(){
