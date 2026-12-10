@@ -73,11 +73,11 @@ ruby rt{font-size:.4em;color:var(--muted);letter-spacing:0}
 body.nofuri ruby rt{display:none}
 body:not(.nofuri) button,body:not(.nofuri) h1,body:not(.nofuri) h2,body:not(.nofuri) h3,body:not(.nofuri) h4{line-height:1.95}
 .term-chip{
-  border-bottom:1.5px dotted var(--brand); color:var(--brand-text); font-weight:800;
-  cursor:pointer; padding:0; border-radius:3px; background:var(--soft); -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  border-bottom:1.5px dotted currentColor; color:inherit; font-weight:800;
+  cursor:pointer; padding:0; background:transparent; -webkit-box-decoration-break:clone; box-decoration-break:clone;
 }
-.term-chip:active{background:var(--edge,#d9d3fb)}
-.choice .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
+.term-chip:active{background:transparent;border-bottom-style:solid}
+.choice .term-chip{pointer-events:none;background:transparent;color:inherit}
 .term-modal{position:fixed;inset:0;background:rgba(10,14,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:200;padding:16px}
 .term-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:480px;box-shadow:0 20px 50px -20px #000}
 .term-card .nm{font-size:20px;font-weight:900;color:var(--brand-text);margin-bottom:6px}
@@ -1575,7 +1575,7 @@ body:not(.nofuri) .abs-full-answer{line-height:1.9;padding-top:11px}
 .abs-label{display:block;margin:10px 0 5px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
 .abs-question{font-size:17px;font-weight:800;line-height:1.75;margin:0 0 10px;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
 body:not(.nofuri) .abs-question{line-height:2.05;padding-top:14px}
-.abs-question .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
+.abs-question .term-chip{pointer-events:none;background:transparent;color:inherit}
 .abs-answer{font-size:18px;font-weight:900;line-height:1.65;margin:0;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word}
 .abs-box.ng .abs-answer-label{font-size:18px;color:#b45309}
 .abs-box.ng .abs-answer{background:#fffbeb;border:2px solid #d97706;color:#451a03}
@@ -1583,7 +1583,7 @@ html.dark .abs-box.ng .abs-answer-label{color:#fbbf24}
 html.dark .abs-full-answer{background:#172554;border-color:#60a5fa;color:#dbeafe}html.dark .abs-box.ng .abs-answer{background:#451a03;border-color:#f59e0b;color:#fef3c7}
 body:not(.nofuri) .abs-answer{line-height:2.05;padding-top:14px}
 body:not(.nofuri) .abs-box.ng .abs-answer{line-height:2.05}
-.abs-answer .term-chip{pointer-events:none;border-bottom-color:transparent;background:transparent;color:inherit}
+.abs-answer .term-chip{pointer-events:none;background:transparent;color:inherit}
 .abs-input{display:block;width:100%;box-sizing:border-box;min-height:96px;max-height:38dvh;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:19px;line-height:1.65;resize:vertical;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .abs-input:focus{outline:3px solid rgba(22,163,74,.22);border-color:#16a34a}
 .abs-status{font-size:13px;font-weight:900;color:var(--muted);margin-top:8px;line-height:1.5}
