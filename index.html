@@ -3810,7 +3810,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
   }
   function interruptQuiz(destinationLabel, action){
-    confirmQuizLeave("", destinationLabel).then(function(ok){ if(ok) action(); });
+    confirmQuizLeave("", destinationLabel).then(function(ok){
+      if(!ok) return;
+      action();
+      /* 選択画面へ戻った時点で中断データを autoResume=false で保存し直す */
+      if(typeof saveQuizSnapshot === "function") saveQuizSnapshot();
+      if(typeof saveScreenState === "function") saveScreenState();
+    });
   }
   function quizInterruptHTML(id){
     return '<button class="btn ghost small quiz-interrupt" id="' + id + '" type="button">⏸ 中断する</button>';
@@ -7357,7 +7363,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const v = document.createElement("video");
     v.className = "weak-video-main";
     v.playsInline = true; v.setAttribute("playsinline","");
-    try{ v.muted = (typeof soundOn !== "undefined" && !soundOn); v.volume = (typeof videoVol === "function" ? videoVol(volScale || 0.34) : 0.5); }catch(e){}
+    try{ v.dataset.volScale = String(volScale || 0.34); v.muted = (typeof soundOn !== "undefined" && !soundOn); v.volume = (typeof videoVol === "function" ? videoVol(volScale || 0.34) : 0.5); }catch(e){}
     const skip = document.createElement("div");
     skip.className = "weak-video-skip"; skip.textContent = "タップで演出をスキップ";
     const loading = document.createElement("div");
@@ -9883,7 +9889,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       kiraVideo.playsInline = true;
       kiraVideo.setAttribute("playsinline","");
       kiraVideo.preload = "auto";
-      kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol(useTen4Video ? 0.12 : (useTenVideo ? 0.13 : (useStar4Video ? 0.23 : 0.72)));
+      kiraVideo.dataset.volScale = String(useTen4Video ? 0.12 : (useTenVideo ? 0.13 : (useStar4Video ? 0.23 : 0.72))); kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol(parseFloat(kiraVideo.dataset.volScale));
       kiraVideo.src = gachaVideoSrc(videoData);
       /* 等速で最後まで流す。倍速にはしない */
       kiraVideo.playbackRate = 1;
@@ -9895,7 +9901,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(!videoFellBack && videoData !== window.GACHA_VIDEO_DATA && window.GACHA_VIDEO_DATA){
           videoFellBack = true;
           kiraVideo.src = gachaVideoSrc(window.GACHA_VIDEO_DATA);
-          kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol(0.72);
+          kiraVideo.dataset.volScale = "0.72"; kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol(0.72);
           const fvp = kiraVideo.play();
           if(fvp && fvp.catch) fvp.catch(function(){
             kiraVideo.muted = true;
@@ -10371,11 +10377,27 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let soundVol = "m";
   try { const sv = localStorage.getItem("mq_sound_vol"); if(sv === "s" || sv === "m" || sv === "l") soundVol = sv; } catch(e){}
   const SOUND_VOL_LABEL = {s:"小", m:"中", l:"大"};
-  function volMul(){ return soundVol === "l" ? 1.35 : (soundVol === "s" ? 0.4 : 1); }
+  function volMul(){ return soundVol === "l" ? 1.35 : (soundVol === "s" ? 0.45 : 1); }
   /* 動画ごとに元の音量が大きく違うため、実測した平均音量をもとに素材ごとの倍率で
-     全動画の聞こえ方をそろえる。scaleは中音量時の倍率で、小は半分、大は約1.38倍。
-     最も静かな素材（上司・通常ガチャ）でも大で1を超えない範囲に収める。 */
-  function videoVol(scale){ const base = soundVol === "l" ? 1.38 : (soundVol === "s" ? 0.5 : 1); return Math.min(1, base * (scale || 0.72)); }
+     全動画の聞こえ方をそろえる。scaleは中音量時の倍率で、大・中・小の比率は
+     効果音・BGMと同じ volMul()（小0.45／中1／大1.35）に統一する。 */
+  function videoVol(scale){ return Math.min(1, volMul() * (scale || 0.72)); }
+  /* 再生中の動画・メカ音・BGMにも音OFF／音量変更を即反映する */
+  function applySoundSettingsToPlaying(){
+    document.querySelectorAll("video").forEach(function(v){
+      try{
+        v.muted = !soundOn;
+        const sc = parseFloat(v.dataset.volScale || "");
+        if(isFinite(sc) && sc > 0) v.volume = videoVol(sc);
+      }catch(e){}
+    });
+    if(!soundOn){
+      if(typeof stopMechaSfx === "function") stopMechaSfx();
+      if(bgmTimer){ clearTimeout(bgmTimer); bgmTimer = null; bgmMode = null; }
+    }else if(typeof mechaGain !== "undefined" && mechaGain){
+      try{ const c = ac(); if(c) mechaGain.gain.setTargetAtTime(0.55 * volMul(), c.currentTime, 0.03); }catch(e){}
+    }
+  }
   let AC = null;
   function ac(){
     if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } }
@@ -10422,7 +10444,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
      直後に正解・不正解音が鳴る場面でも重なってうるさくならない音量にする。
      tone() 経由なので音OFF・音量設定に従う。 */
   function sfxTapSelect(){
-    tone(660, 0.055, "sine", 0.016, 0, 880);
+    tone(660, 0.055, "sine", 0.024, 0, 880);
   }
   /* BGM：クイズ中だけ小さく流す。通常は草原っぽく眠くならない明るい曲、
      ボス戦は速めの短調でかっこよく。tone()経由なので音OFF・音量設定に従う。
@@ -10511,9 +10533,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(ri >= 4){
           /* ★4だけキラーン！：採用見本1番（約0.55秒の上昇アルペジオ。ガシャンは重ねない） */
           [1318, 1760, 2093, 2637, 3136].forEach(function(f, i){
-            tone(f, 0.38, "sine", 0.13, when + i * 0.035);
-            tone(f * 2, 0.38, "sine", 0.05, when + i * 0.035);
-            tone(f * 3, 0.38, "sine", 0.02, when + i * 0.035);
+            tone(f, 0.38, "sine", 0.07, when + i * 0.035);
+            tone(f * 2, 0.38, "sine", 0.025, when + i * 0.035);
+            tone(f * 3, 0.38, "sine", 0.01, when + i * 0.035);
           });
           continue;
         }
@@ -10530,7 +10552,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           const src = c.createBufferSource(); src.buffer = buf;
           const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1750; f.Q.value = 0.55;
           const g = c.createGain();
-          g.gain.setValueAtTime(Math.min(0.95, 0.55 * gScale * hit[1] * volMul()), t0);
+          g.gain.setValueAtTime(Math.min(0.95, 0.34 * gScale * hit[1] * volMul()), t0);
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + gDur);
           src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
         });
@@ -11530,14 +11552,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.getElementById("soundToggle").onclick = function(){
     soundOn = !soundOn;
     try { localStorage.setItem("mq_sound_on", soundOn ? "1" : "0"); }catch(e){}
-    renderSoundUI();
+    renderSoundUI(); applySoundSettingsToPlaying();
     if(soundOn) sfxHit();
   };
   document.querySelectorAll("#volRow [data-vol]").forEach(function(btn){
     btn.onclick = function(){
       soundVol = btn.getAttribute("data-vol");
       try { localStorage.setItem("mq_sound_vol", soundVol); }catch(e){}
-      renderSoundUI();
+      renderSoundUI(); applySoundSettingsToPlaying();
       if(soundOn) sfxTapSelect();
     };
   });
@@ -11598,7 +11620,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(gSoundBtn) gSoundBtn.onclick = function(){
     soundOn = !soundOn;
     try { localStorage.setItem("mq_sound_on", soundOn ? "1" : "0"); }catch(e){}
-    renderSoundUI();
+    renderSoundUI(); applySoundSettingsToPlaying();
     toast(soundOn ? "🔊 音 ON" : "🔇 音 OFF");
     if(soundOn) sfxHit();
   };
@@ -11606,7 +11628,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(gVolBtn) gVolBtn.onclick = function(){
     soundVol = soundVol === "m" ? "l" : (soundVol === "l" ? "s" : "m");
     try { localStorage.setItem("mq_sound_vol", soundVol); }catch(e){}
-    renderSoundUI();
+    renderSoundUI(); applySoundSettingsToPlaying();
     toast("🔊 音量：" + SOUND_VOL_LABEL[soundVol]);
     if(soundOn) sfxHit();
   };
@@ -12044,7 +12066,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score, answered:!!rState.answered, picked:(rState.picked == null ? null : rState.picked)};
       else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answered:!!eState.answered, picks:eState.picks || null, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
       else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null, itemUsed:!!sState.itemUsed, bossItemUsed:!!sState.bossItemUsed, usedHint:!!sState.usedHint, bossWeak:sState.bossWeak||0, stun:sState.stun||0, boost:sState.boost||0, multi:sState.multi||1, retryReady:sState.retryReady||0, rewarded:!!sState.rewarded, answeredQid:(sState.picks && sState.picks[sState.i]!=null && sState.qs[sState.i]) ? sState.qs[sState.i].id : ""};
-      if(snap){ snap.ts = Date.now(); sessionStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap)); }
+      if(snap){
+        /* クイズ画面にいるときだけリロードで自動再開する。
+           中断してステージ選択等へ戻った後は autoResume=false で控え、
+           リロードしても選択画面のままにして、再開はユーザーが選んだときだけにする */
+        snap.autoResume = document.body.classList.contains("quizplay");
+        snap.ts = Date.now(); sessionStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap));
+      }
     }catch(e){}
   }
   function restoreQuizSnapshot(){
@@ -12081,6 +12109,31 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         eState = {qs:qs, i:Math.min(snap.i || 0, qs.length - 1), score:snap.score || 0, answered:!!snap.answered, picks:(Array.isArray(snap.picks) ? snap.picks : qs.map(function(){ return null; })), done:false, mode:examMode, subj:subj, answers:snap.answers || (examMode === "mock" ? qs.map(function(){return null;}) : null), startAt:examMode === "mock" ? Date.now() - (snap.mockElapsed || 0) : 0, finishedAt:0, elapsedMs:null, aborted:false, recorded:false, paused:false, pausedElapsed:snap.mockElapsed || 0};
         renderExam();
         if(examMode !== "mock" && snap.answered && eState.picks[eState.i] != null) restoreAnsweredPaint(qs[eState.i], eState.picks[eState.i]);
+        return true;
+      }
+      if(snap.mode === "stage" && snap.sid && snap.autoResume === false){
+        /* 中断して選択画面へ戻った状態：中断データは消さず sState に戻すが、
+           ステージは始めず選択画面を表示する。再開はバナー等を押したときだけ */
+        const lv = levelInfoOf(snap.sid);
+        if(!lv) return false;
+        const st = lv.st, sb = lv.sb;
+        sState = {st: st, sb: sb, qs: qs, i: Math.min(snap.i || 0, qs.length - 1), score: snap.score || 0, answered: snap.answered || 0, dmg: 0, maxHp: snap.maxHp > 0 ? snap.maxHp : qs.length * 20, rewarded: !!snap.rewarded, boost: snap.boost || 0, multi: snap.multi || 1, usedHint: !!snap.usedHint, forced: false, foe: null, active: true, itemUsed: !!snap.itemUsed, bossItemUsed: !!snap.bossItemUsed, playerHp: snap.playerHp, defeated: !!snap.defeated, barrier: snap.barrier || null, ko: !!snap.ko, combo: snap.combo || 0, maxCombo: snap.maxCombo || 0, picks: Array.isArray(snap.picks) ? snap.picks.slice(0, qs.length) : [], comboCard: null, comboTitle: false, retryReady: snap.retryReady || 0, retryPractice: false, stun: snap.stun || 0, bossWeak: snap.bossWeak || 0, bossHalf: 0, event: null, weakDrop: 0, foeBegPlanned: !!snap.foeBegPlanned, foeBegDone: !!snap.foeBegDone};
+        sState.dmg = Math.min(Math.max(snap.dmg || 0, 0), sState.maxHp);
+        if(sState.ko) sState.dmg = sState.maxHp;
+        const fid = String(snap.foeId || "");
+        const ri = /^r\d+$/.test(fid) ? Number(fid.slice(1)) : -1;
+        if(ri >= 0 && RARE_FOES[ri]){
+          const rr = RARE_FOES[ri];
+          sState.foe = {id:"r" + ri, e: rr[0], n: rr[1], taunt: rr[2], hit: rr[3], attack: rr[4], rare: true, boss: true};
+        }
+        if(sState.picks[sState.i] != null){
+          sState.currentAnswered = true;
+          sState.currentCorrect = (sState.picks[sState.i] === qs[sState.i].a);
+        }
+        tMode = "stage"; setTab("stage");
+        /* 中断データを再保存（選択画面なので autoResume=false のまま） */
+        saveQuizSnapshot();
+        if(!restoreScreenState()) openLevelList(st.id, {preserveScroll:true});
         return true;
       }
       if(snap.mode === "stage" && snap.sid){
@@ -12154,17 +12207,23 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   window.addEventListener("beforeunload", saveScreenState);
   document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden"){ saveQuizSnapshot(); saveScreenState(); } });
   function tabTap(key, label, action){
-    return function(){ confirmQuizLeave(key, label).then(function(ok){ if(ok) action(); }); };
+    return function(){ confirmQuizLeave(key, label).then(function(ok){
+      if(!ok) return;
+      action();
+      if(typeof saveQuizSnapshot === "function") saveQuizSnapshot();
+      if(typeof saveScreenState === "function") saveScreenState();
+    }); };
   }
   let menuDestinationBypass = false;
   function leaveQuizForMenu(destinationLabel, action){
     confirmQuizLeave("", destinationLabel).then(function(ok){
       if(!ok) return;
-      if(typeof saveQuizSnapshot === "function") saveQuizSnapshot();
       if(typeof pauseMockTimer === "function") pauseMockTimer();
       hideNextBar(); setStagePlay(false); setQuizPlay(false);
       if(closeTopMenu) closeTopMenu();
       action();
+      if(typeof saveQuizSnapshot === "function") saveQuizSnapshot();
+      if(typeof saveScreenState === "function") saveScreenState();
     });
   }
   function goQuizHome(){
@@ -12725,7 +12784,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const t0 = c.currentTime;
       /* 重い低音のうねり */
-      [[118,32,1.15,0.11],[74,27,1.35,0.09],[196,54,0.72,0.06]].forEach(function(x){
+      [[118,32,1.15,0.07],[74,27,1.35,0.06],[196,54,0.72,0.04]].forEach(function(x){
         const o = c.createOscillator(), g = c.createGain();
         o.type = "sine"; o.frequency.setValueAtTime(x[0], t0);
         o.frequency.exponentialRampToValueAtTime(x[1], t0 + x[2]);
@@ -12735,7 +12794,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + x[2] + 0.05);
       });
       /* 爆発の芯と残響ノイズ（低域中心で安っぽい破裂音にしない） */
-      [[1.25,260,0.16,0],[0.85,720,0.08,0.012],[1.6,150,0.09,0.07]].forEach(function(x){
+      [[1.25,260,0.10,0],[0.85,720,0.05,0.012],[1.6,150,0.06,0.07]].forEach(function(x){
         const len = Math.floor(c.sampleRate * x[0]);
         const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
         let last = 0;
@@ -12759,7 +12818,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 780; f.Q.value = 0.55;
         const g = c.createGain();
         g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(Math.min(0.95, 0.20 * volMul()), t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(Math.min(0.95, 0.12 * volMul()), t0 + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
         src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
         const o = c.createOscillator(), og = c.createGain();
@@ -12767,7 +12826,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         o.frequency.setValueAtTime(320, t0);
         o.frequency.exponentialRampToValueAtTime(64, t0 + 0.5);
         og.gain.setValueAtTime(0.0001, t0);
-        og.gain.exponentialRampToValueAtTime(Math.min(0.9, 0.14 * volMul()), t0 + 0.01);
+        og.gain.exponentialRampToValueAtTime(Math.min(0.9, 0.09 * volMul()), t0 + 0.01);
         og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
         o.connect(og); og.connect(c.destination); o.start(t0); o.stop(t0 + 0.6);
       })();
@@ -12889,7 +12948,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const a = new Audio(dokaanWavUrl());
       a.preload = "auto";
-      a.volume = soundVol === "l" ? 0.42 : (soundVol === "s" ? 0.17 : 0.30);
+      a.volume = Math.min(1, 0.30 * volMul());
       const pr = a.play();
       if(pr && pr.catch) pr.catch(function(){ sfxBossBoom(); });
     }catch(e){ sfxBossBoom(); }
@@ -12947,7 +13006,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       const a = new Audio(pikiinWavUrl());
       a.preload = "auto";
-      a.volume = soundVol === "l" ? 0.40 : (soundVol === "s" ? 0.16 : 0.28);
+      a.volume = Math.min(1, 0.28 * volMul());
       const pr = a.play();
       if(pr && pr.catch) pr.catch(function(){ try{ [1568,2093,2637,3136].forEach(function(f,i){ tone(f, 0.7, "sine", 0.07, i*0.07); }); }catch(e){} });
     }catch(e){}
