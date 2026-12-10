@@ -4124,7 +4124,29 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }, true);
   });
   window.addEventListener("click", function(e){
-    if(!e.isTrusted || !toastHit(e)) return;
+    if(!e.isTrusted) return;
+    /* 例外: 「次の問題へ」（結果を見る／採点するも同じボタン）は表示中でもそのまま効く。
+       正解→経験値表示→次の問題へ、で表示が消えるだけでもう1回タップが必要なストレスをなくす。
+       表示に覆われていても、ボタンの範囲のタップなら表示を閉じてそのまま進む。
+       覆われていない場合も、進むのと一緒に表示を閉じて次の問題まで付いてこないようにする。 */
+    if(toastOpen){
+      const nb = document.getElementById("nextBtn");
+      const bar = document.getElementById("nextBar");
+      if(nb && bar && !bar.hidden && !nb.disabled){
+        const r = nb.getBoundingClientRect();
+        if(r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom){
+          const covered = toastHit(e);
+          toastClose(toastCurrentEl, document.getElementById("toast"));
+          if(covered){
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            nb.click();
+          }
+          return;
+        }
+      }
+    }
+    if(!toastHit(e)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     toastClose(toastCurrentEl, document.getElementById("toast"));
