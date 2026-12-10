@@ -2613,7 +2613,7 @@
 "<ruby>角度<rt>かくど</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>いほどワイヤが<ruby>短<rt>みじか</rt></ruby>くなるので、<ruby>安全<rt>あんぜん</rt></ruby>になる"
 ],
 "a": 0,
-"why": "2本吊りでは、吊り角度が開くほど1本あたりの張力は増える。60°で荷重の約0.58倍、90°で約0.71倍、120°で約1.0倍。60°以内が目安。公式は「ワイヤ張力＝荷重÷（本数×cos（吊り角度÷2））」。",
+"why": "2本吊りでは、吊り角度が開くほど1本あたりの張力は増える。60°で荷重の約0.58倍、90°で約0.71倍、120°で約1.0倍。60°以内が目安。 ※目安です。吊り具・会社の基準が優先です。公式は「ワイヤ張力＝荷重÷（本数×cos（吊り角度÷2））」。",
 "merit": "<ruby>角度<rt>かくど</rt></ruby>を<ruby>抑<rt>おさ</rt></ruby>えると、ワイヤの<ruby>負担<rt>ふたん</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らし、<ruby>切断<rt>せつだん</rt></ruby>や<ruby>落下<rt>らっか</rt></ruby>のリスクを<ruby>下<rt>さ</rt></ruby>げられる。",
 "demerit": "<ruby>角度<rt>かくど</rt></ruby>を<ruby>狭<rt>せま</rt></ruby>くすると、<ruby>荷<rt>に</rt></ruby>が<ruby>回転<rt>かいてん</rt></ruby>しやすくなったり、<ruby>吊<rt>つ</rt></ruby>り<ruby>具<rt>ぐ</rt></ruby>が<ruby>干渉<rt>かんしょう</rt></ruby>したりすることがある。",
 "field": "① まずワイヤの<ruby>開<rt>ひら</rt></ruby>きを<ruby>目<rt>め</rt></ruby>で<ruby>見<rt>み</rt></ruby>て、60°<ruby>以内<rt>いない</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>める！\n② <ruby>広<rt>ひろ</rt></ruby>がりすぎるときは、<ruby>吊<rt>つ</rt></ruby>り<ruby>点<rt>てん</rt></ruby>を<ruby>変<rt>か</rt></ruby>えるか、<ruby>長<rt>なが</rt></ruby>いワイヤを<ruby>使<rt>つか</rt></ruby>ってみよう！\n⚠️安全：吊り角度は2本のロープの間の角度（片側30°）。60°以内を目安にし、定格荷重を超えない。作業範囲に人を入れない。",
@@ -2863,7 +2863,7 @@
 "id": "m23-04",
 "category": "basic",
 "difficulty": "基礎",
-"pattern": 1,
+"pattern": 2,
 "item": 23,
 "q": "基礎をサクッと確認！\n<ruby>温度<rt>おんど</rt></ruby>・<ruby>滞留<rt>たいりゅう</rt></ruby><ruby>管理<rt>かんり</rt></ruby>が<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>原料<rt>げんりょう</rt></ruby>。\nPOMやPVCのように、グレードごとの<ruby>推奨<rt>すいしょう</rt></ruby><ruby>温度<rt>おんど</rt></ruby>や<ruby>滞留<rt>たいりゅう</rt></ruby><ruby>時間<rt>じかん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>が<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>原料<rt>げんりょう</rt></ruby>で、<ruby>温度<rt>おんど</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げすぎると<ruby>何<rt>なに</rt></ruby>が<ruby>起<rt>お</rt></ruby>きやすい？",
 "c": [
