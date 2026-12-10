@@ -7371,7 +7371,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       startStage(b.dataset.lid);
     }; });
     bindResume();
-    document.getElementById("to-stages").onclick = function(){ openStageList({preserveScroll:true}); };
+    document.getElementById("to-stages").onclick = function(){ openStageList(); };
     if(keepY == null) scrollPageTop(); else restoreScrollY(keepY);
   }
 
