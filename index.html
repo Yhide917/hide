@@ -1310,12 +1310,6 @@ body.has-nextbar .wrap{padding-bottom:104px}
 .xs-exact .xe-read{font-size:12px;font-weight:800;color:var(--muted);margin-left:6px}
 .xs-exact .xe-def{font-size:13px;font-weight:700;line-height:1.75;margin:6px 0 0}
 .xs-exact .xe-open{margin-top:8px;width:100%}
-.president-card{border:3px solid #d4af37;background:linear-gradient(160deg,#fffbe8,#fff3bf);border-radius:18px;padding:18px 16px;margin:0 0 12px;text-align:center;color:#3a2b00;box-shadow:0 10px 28px -18px #8a6d00,inset 0 0 0 1px rgba(255,255,255,.75)}
-html.dark .president-card{background:linear-gradient(160deg,#3a2f08,#241d05);color:#fff3bf}
-.president-card .pc-sign{display:flex;align-items:center;justify-content:center;width:76px;height:76px;margin:0 auto 10px;border:2px solid #d4af37;border-radius:50%;background:rgba(255,255,255,.55);font-size:44px;line-height:1}
-html.dark .president-card .pc-sign{background:rgba(255,243,191,.12)}
-.president-card .pc-title{font-size:21px;font-weight:900;line-height:1.4;margin:0 0 10px}
-.president-card .pc-body{font-size:14px;font-weight:800;line-height:1.8;margin:0}
 [hidden]{display:none !important}
 
 
@@ -11241,17 +11235,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const hHit = SEARCH_IDX.helps.filter(function(x){ return hitAll(x.key, toks); });
     const currentQid = (document.body.classList.contains("quizplay") && ((tMode === "today" && tState && tState.qs && tState.qs[tState.i]) || (tMode === "stage" && sState && sState.qs && sState.qs[sState.i]) || (tMode === "exam" && eState && eState.qs && eState.qs[eState.i]) || (tMode === "review" && rState && rState.qs && rState.qs[rState.i]) || {}).id) || "";
     const qHit = SEARCH_IDX.qs.filter(function(x){ return x.q.id !== currentQid && hitAll(x.key, toks); });
-    const presidentCardHTML = raw.normalize("NFKC").replace(/[\s\u3000]+/g, "") === "社長"
-      ? '<div class="president-card" role="note" aria-label="社長のOKサイン"><div class="pc-sign" aria-hidden="true">👌</div><div class="pc-title">★★★★ 社長のOKサイン</div><p class="pc-body">現場で覚えるのがメインです。<br>アプリは、毎日5問で復習する補助です。<br>見ていただき、ありがとうございます。</p></div>'
-      : "";
     if(!tHit.length && !hHit.length && !qHit.length){
-      el.innerHTML = presidentCardHTML || ('<div class="td-empty">「' + escHTML(raw) + '」は見つからなかった。別の言葉で試してね。</div>');
+      el.innerHTML = '<div class="td-empty">「' + escHTML(raw) + '」は見つからなかった。別の言葉で試してね。</div>';
       return;
     }
     function navBtn(go, icon, label, n){
       return '<button type="button" data-go="' + go + '" class="' + (n ? "on" : "off") + '">' + icon + ' ' + label + ' <b>' + n + '</b></button>';
     }
-    let html = presidentCardHTML + '<div class="xs-nav">' + navBtn("terms", "📚", "用語", tHit.length) + navBtn("help", "🆘", "不良", hHit.length) + navBtn("quiz", "🧠", "クイズ", qHit.length) + '</div>';
+    let html = '<div class="xs-nav">' + navBtn("terms", "📚", "用語", tHit.length) + navBtn("help", "🆘", "不良", hHit.length) + navBtn("quiz", "🧠", "クイズ", qHit.length) + '</div>';
     /* v32: 完全一致の用語は最上部に大きく1件ずつ表示 */
     if(exactHit.length){
       html += '<div class="xs-exact" id="xsExact"><div class="xe-lab">📚 用語辞典・完全一致</div>' +
