@@ -12705,85 +12705,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       tone(784, 1.9, "triangle", 0.02, 0.08);
     }catch(e){}
   }
-  /* 班長専用メガホン音「ジーーー！！」
-     拡声器のハウリング（周波数がせり上がるフィードバック）＋こもった歪み＋反響＋低音の迫力を
-     WAVとして生成し、通常のメディア再生で鳴らす（AudioContext停止で無音になる経路を避ける）。 */
-  let megaphoneUrl = "";
-  function megaphoneWavUrl(){
-    if(megaphoneUrl) return megaphoneUrl;
-    const rate = 22050, dur = 1.7, n = Math.floor(rate * dur);
-    const raw = new Float32Array(n);
-    let phase = 0, lp = 0, nlp = 0, peak = 0.0001;
-    for(let i=0;i<n;i++){
-      const t = i / rate;
-      /* メガホンの「ジーーー！！」：低めでうなるブザー寄りの音。少しだけせり上がって震える */
-      let freq;
-      if(t < 0.18) freq = 210 * Math.exp(t / 0.18 * Math.log(430/210));
-      else if(t < 0.75) freq = 430 * Math.exp((t-0.18) / 0.57 * Math.log(560/430));
-      else freq = 560 * Math.exp(-(t-0.75) * 0.35);
-      freq *= 1 + 0.06 * Math.sin(2 * Math.PI * 29 * t) + 0.03 * Math.sin(2 * Math.PI * 47 * t);
-      phase += 2 * Math.PI * freq / rate;
-      const harm = Math.sin(phase) + 0.85 * Math.sin(phase*2) + 0.65 * Math.sin(phase*3) + 0.45 * Math.sin(phase*4) + 0.28 * Math.sin(phase*5) + 0.16 * Math.sin(phase*6);
-      /* 拡声器らしい歪みとこもり（高域を少し丸める） */
-      const dist = Math.tanh(harm * 2.1);
-      lp += 0.52 * (dist - lp);
-      const attack = Math.min(1, t / 0.04);
-      const env = attack * (t < 1.05 ? 1 : Math.exp(-(t-1.05) * 2.6));
-      const trem = 0.88 + 0.12 * Math.sin(2 * Math.PI * 13 * t);
-      /* 迫力の低音（声圧の芯）と息のノイズ */
-      const thump = Math.sin(2 * Math.PI * (150 * Math.exp(-t*3.4) + 42) * t) * Math.exp(-t * 3.6);
-      const w = Math.random() * 2 - 1;
-      nlp += 0.22 * (w - nlp);
-      let v = lp * 0.95 * env * trem + thump * 0.85 + nlp * 0.5 * env;
-      raw[i] = v;
-      if(Math.abs(v) > peak) peak = Math.abs(v);
-    }
-    /* 工場内の反響（遅延タップ） */
-    const taps = [[0.09,0.34],[0.17,0.22],[0.29,0.13],[0.44,0.07]];
-    const wet = new Float32Array(n);
-    for(let i=0;i<n;i++){
-      let v = raw[i];
-      for(let k=0;k<taps.length;k++){
-        const d = Math.floor(rate * taps[k][0]);
-        if(i >= d) v += raw[i-d] * taps[k][1];
-      }
-      wet[i] = Math.tanh(v * 1.15);
-      if(Math.abs(wet[i]) > peak) peak = Math.abs(wet[i]);
-    }
-    const data = new Int16Array(n);
-    for(let i=0;i<n;i++) data[i] = Math.max(-32767, Math.min(32767, Math.round(wet[i] / peak * 0.98 * 32767)));
-    const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
-    const wstr = function(off, str){ for(let j=0;j<str.length;j++) dv.setUint8(off + j, str.charCodeAt(j)); };
-    wstr(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
-    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
-    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-    wstr(36, "data"); dv.setUint32(40, n * 2, true);
-    for(let i=0;i<n;i++) dv.setInt16(44 + i * 2, data[i], true);
-    megaphoneUrl = URL.createObjectURL(new Blob([buf], {type: "audio/wav"}));
-    return megaphoneUrl;
-  }
-  function primeMegaphone(){
-    try{
-      if(typeof soundOn !== "undefined" && !soundOn) return;
-      const a = new Audio(megaphoneWavUrl());
-      a.muted = true; a.volume = 0;
-      const pr = a.play();
-      if(pr && pr.then) pr.then(function(){ try{ a.pause(); a.currentTime = 0; }catch(e){} }).catch(function(){});
-    }catch(e){}
-  }
-  function sfxMegaphone(){
-    if(typeof soundOn !== "undefined" && !soundOn) return;
-    try{
-      const a = new Audio(megaphoneWavUrl());
-      a.preload = "auto";
-      a.volume = soundVol === "l" ? 0.5 : (soundVol === "s" ? 0.18 : 0.34);
-      const pr = a.play();
-      if(pr && pr.catch) pr.catch(function(){ sfxBossBoom(); });
-    }catch(e){ sfxBossBoom(); }
-  }
   function bossHanchoBoomFx(){
-    sfxMegaphone();
+    /* 弱点アイテムと同じドカーン音に統一 */
+    sfxDokaan();
     const battle = document.querySelector(".battle");
     const enemy = document.querySelector(".battle .me");
     if(battle){ battle.classList.remove("hanchoBoom"); void battle.offsetWidth; battle.classList.add("hanchoBoom"); setTimeout(function(){ battle.classList.remove("hanchoBoom"); }, 1000); }
@@ -12826,7 +12750,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{ vibe([0,70,35,110]); }catch(e){}
     setTimeout(function(){ if(o.parentNode) o.remove(); }, 1650);
   }
-  /* 弱点アイテム専用ドカーン音。
+  /* 弱点アイテム・班長共通ドカーン音。
      Web Audio の AudioContext が動画再生後・スキップ後に止まったままだと、
      再開待ちの間に予約した音が無音になる実機があったため、
      生成したWAVを通常のメディア再生（Audio要素）で鳴らす。
@@ -13036,7 +12960,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(!sState.bossWeak) sState.bossWeak = 1;
       v17WeakenBossFx();
       bossHanchoBoomFx();
-      hitFx("📣 -" + dealt);
+      hitFx("-" + dealt);
       if(hp2 <= 0){ sState.ko = true; sState.dmg = sState.maxHp; toast("💥 敵HPは0！でも残りの問題は解き切ろう"); }
     }else{
       sState.stun = Math.max(sState.stun || 0, 2);
@@ -13143,7 +13067,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       .then(function(ok){
         if(!ok) return;
         try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
-        if(def.id === "k01"){ try{ primeMegaphone(); }catch(e){} }
+        if(def.id === "k01"){ try{ primeDokaan(); }catch(e){} }
         sState.bossItemUsed = true;
         if(typeof saveQuizSnapshot === "function") saveQuizSnapshot(); /* リロードしても使用済みのままにする */
         closeItemModal();
@@ -13174,10 +13098,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
               return;
             }
             if(tries <= 0){
-              /* 本当に届かない場合だけ旧演出へ（固まらせない） */
+              /* 本当に届かない場合も旧絵文字演出は出さず、爆発／緑の光へ直接進む */
               hideWait();
-              showKiraFx(4, 1100, kiraGoB, {e:def.e, n:def.n});
-              setTimeout(kiraGoB, 1100);
+              kiraGoB();
               return;
             }
             showWait();
