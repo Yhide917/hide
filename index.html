@@ -3024,6 +3024,13 @@ body.fs-l.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{
 @media (max-width:340px){
   body:not(.fs-s) .bottom-dock .tic{display:none}
 }
+
+/* テストプレイ修正: 固定バーの実測高さ分だけ本文下余白を確保し、
+   未回答時もアイテム欄に本文末尾が潜らないようにする */
+body.quizplay:has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 20px)}
+body.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + var(--nextbar-h,64px) + 16px)}
+body.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + var(--nextbar-h,64px) + 16px)}
+html{scroll-padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + var(--nextbar-h,64px) + 16px)}
 </style>
 </head>
 <body class="nofuri">
@@ -4242,7 +4249,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     postponeAnswered();
     if(correct && !battleOn && !quiet && !(opts && opts.noReward) && typeof G!=="undefined" && G){ G.simpleOk=(+G.simpleOk||0)+1; if(G.simpleOk>=10){ G.simpleOk-=10; G.tickets=Math.min(9999,(G.tickets||0)+1); } saveG(); renderGachaUI(); } /* シンプル学習は10問正解でチケット1枚（裏で積み上げ） */
     const afterLv = levelInfo(S.xp).lv;
-    if(correct && !quiet && !(opts && opts.noReward)) toast("+" + XP_PER_OK + " XP");
+    /* +XPは正誤表示に出るので、問題文に重なるトーストは出さない */
     if(afterLv > beforeLv && !quiet && !(opts && opts.noReward)) setTimeout(function(){ toast("🎉 レベルアップ！ Lv." + afterLv, {lvup:true, ms:2600}); }, 700);
     setTimeout(renderHero, 50);
   }
@@ -4333,20 +4340,65 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const b = document.getElementById(id);
     if(b) b.onclick = function(){ interruptQuiz(destinationLabel, action); };
   }
-  /* 問題が切り替わったら、問題文が見えるよう画面の一番上へ戻す */
+  /* 固定要素（次の問題へ／アイテム欄／下部メニュー）のうち一番上の位置 */
+  function fixedStackTop(){
+    let top = window.innerHeight;
+    const nb = document.getElementById("nextBar");
+    if(nb && !nb.hidden) top = Math.min(top, nb.getBoundingClientRect().top);
+    if(!document.body.classList.contains("simple-mode")){
+      const qb = document.querySelector(".quiz-bottombar");
+      if(qb && !qb.hidden && getComputedStyle(qb).display !== "none") top = Math.min(top, qb.getBoundingClientRect().top);
+    }
+    const dock = document.querySelector(".bottom-dock");
+    if(dock && getComputedStyle(dock).display !== "none") top = Math.min(top, dock.getBoundingClientRect().top);
+    return top;
+  }
+  /* 結果・一覧など問題画面以外は、タイトルが見えるページ先頭へ戻す */
+  function scrollPageTop(){
+    function go(){ try{ window.scrollTo({top:0, left:0, behavior:"auto"}); }catch(e){ window.scrollTo(0,0); } }
+    go();
+    requestAnimationFrame(go);
+    setTimeout(go, 80);
+  }
+  /* 回答直後: 解説の冒頭（正誤＋仕組みの見出し付近）が固定バーに隠れない位置まで送る。
+     ドック等の実寸が描画後に変わることがあるため、測り直して2回合わせる */
+  function scrollExpHeadIntoView(exp){
+    if(!exp) return;
+    function pass(){
+      try{
+        if(typeof measureDockHeight === "function") measureDockHeight();
+        const limit = fixedStackTop() - 8;
+        const er = exp.getBoundingClientRect();
+        const delta = er.top - (limit - 190);
+        if(delta > 4){
+          window.scrollTo({top: Math.max(0, window.scrollY + Math.min(delta, Math.max(0, er.top - 8))), left:0, behavior:"auto"});
+        }
+      }catch(e){}
+    }
+    requestAnimationFrame(pass);
+    setTimeout(pass, 70);
+  }
+  /* 問題が切り替わったら、問題文が見える位置へ戻し、最後の選択肢Dが
+     固定のアイテム欄に隠れる場合はDの下端が見える分だけ送る */
   function scrollQuizTop(){
-    /* 次の問題・結果が見える位置へ。ページ最上部の設定まで戻さない */
     scrollExamTop();
   }
-  /* クレーン試験：問題カードがタブのすぐ下、画面の一番上に来るようにスクロール */
   function scrollExamTop(){
     function go(){
       try{
-        const tabs = document.querySelector(".tabs");
         const v = document.getElementById("view");
         if(!v){ window.scrollTo(0, 0); return; }
         const y = v.getBoundingClientRect().top + window.scrollY;
         window.scrollTo({ top: Math.max(0, y - 8), left: 0, behavior: "auto" });
+        if(typeof measureDockHeight === "function") measureDockHeight();
+        const exp = document.getElementById("exp");
+        if(exp && !exp.hidden) return; /* 回答済み復元時は解説側の位置を優先 */
+        const choices = document.querySelectorAll("#qcard .choice");
+        const last = choices.length ? choices[choices.length - 1] : null;
+        if(last){
+          const delta = last.getBoundingClientRect().bottom - (fixedStackTop() - 8);
+          if(delta > 0) window.scrollTo({top: window.scrollY + delta, left:0, behavior:"auto"});
+        }
       }catch(e){ try{ window.scrollTo(0, 0); }catch(e2){} }
     }
     go();
@@ -5004,7 +5056,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     document.getElementById("again").onclick = function(){ tState = {qs:tState.qs, i:0, score:0, answered:false, done:false, track:false, reviewOnly:true, wrong:[]}; renderToday(); };
     const thb = document.getElementById("today-home-back"); if(thb) thb.onclick = function(){ goQuizHome(); };
     view.querySelectorAll(".today-wrong-review").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid"), b.getAttribute("data-picked")); }; });
-    scrollQuizTop();
+    scrollPageTop();
   }
 
   /* ---------- v28: 🔁 苦手復習（間違えた問題をまとめて出題） ---------- */
@@ -5025,7 +5077,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<p class="res-sub">間違えた問題ができると、ここにたまって復習できるよ。</p></div>' +
       '<button class="btn ghost big-back" id="rev-back">← ホームへ戻る</button></div>';
     document.getElementById("rev-back").onclick = openStageList;
-    scrollQuizTop();
+    scrollPageTop();
   }
   function renderReview(){
     if(!rState){ startReview(); return; }
@@ -5063,7 +5115,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const more = document.getElementById("rev-more");
     if(more) more.onclick = startReview;
     document.getElementById("rev-back").onclick = openStageList;
-    scrollQuizTop();
+    scrollPageTop();
   }
 
   /* ---------- クレーン試験：ヒント＆電卓（ふだんは閉じておく） ---------- */
@@ -6287,6 +6339,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const h=Math.ceil(qb.getBoundingClientRect().height);
         if(h>0) document.documentElement.style.setProperty("--quizbar-h",h+"px");
       }
+      const nb=document.getElementById("nextBar");
+      if(nb && !nb.hidden){
+        const h=Math.ceil(nb.getBoundingClientRect().height);
+        if(h>0) document.documentElement.style.setProperty("--nextbar-h",h+"px");
+      }
     }catch(e){}
   }
   function measureAbsCardBottom(){
@@ -6685,20 +6742,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const absBox = absOn ? document.getElementById("absBox") : null;
       if(absBox) scrollAbsWorkIntoView(absBox);
       else if(!(opts && opts.silent)) {
-        requestAnimationFrame(function(){
-          const bar = document.getElementById("nextBar");
-          /* 「次の問題へ」は下部固定なので常に見える。解説の先頭（正誤＋仕組みの
-             見出し付近）が固定バーに被らず見える位置までだけ送る。 */
-          let limit = window.innerHeight - 8;
-          if(bar && !bar.hidden) limit = Math.min(limit, bar.getBoundingClientRect().top - 8);
-          const er = exp.getBoundingClientRect();
-          const expHead = er.top + Math.min(150, er.height);
-          let delta = Math.max(expHead - limit, 0);
-          delta = Math.min(delta, Math.max(0, er.top - 8));
-          if(Math.abs(delta) > 4){
-            window.scrollTo({top: Math.max(0, window.scrollY + delta), left: 0, behavior: "auto"});
-          }
-        });
+        scrollExpHeadIntoView(exp);
       }
     } catch(e){}
   }
@@ -7293,7 +7337,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }; });
     bindResume();
     document.getElementById("reset").onclick = openResetAsk;
-    if(keepY == null) scrollExamTop(); else restoreScrollY(keepY);
+    if(keepY == null) scrollPageTop(); else restoreScrollY(keepY);
   }
 
   function openLevelList(sid, opts){
@@ -7328,7 +7372,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }; });
     bindResume();
     document.getElementById("to-stages").onclick = function(){ openStageList({preserveScroll:true}); };
-    if(keepY == null) scrollExamTop(); else restoreScrollY(keepY);
+    if(keepY == null) scrollPageTop(); else restoreScrollY(keepY);
   }
 
   /* ---------- v28: 段階ごとの難易度優先と、未出題優先（かぶり防止） ---------- */
@@ -8655,7 +8699,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             sState.comboFinalRewarded = true;
             sState.comboFinalXp = sState.combo * 5;
             S.xp += sState.comboFinalXp; save();
-            setTimeout(function(){ toast("🔥 " + sState.combo + "コンボ報酬 +" + sState.comboFinalXp + " XP"); renderHero(); }, 500);
+            setTimeout(function(){ renderHero(); }, 500); /* コンボ報酬XPもトーストで本文を隠さない */
           }
           if(!alreadyDown && sState.combo >= 2 && hp2 > 0){
             const comboNow = sState.combo, qIndexNow = sState.i;
@@ -8773,7 +8817,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<button class="btn ghost big-back" id="to-list">← ステージ一覧へ戻る</button>' + stageReviewHTML() + '</div>';
       document.getElementById("again-stage").onclick = function(){ startStage(sb.id); };
       document.getElementById("to-list").onclick = function(){ openStageList(); };
-      scrollQuizTop();
+      scrollPageTop();
       return;
     }
     if(killed){
@@ -8841,7 +8885,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(nx && nextSb) nx.onclick = function(){ startStage(nextSb.id); };
     document.getElementById("again-stage").onclick = function(){ startStage(sb.id); };
     document.getElementById("to-list").onclick = function(){ openLevelList(st.id); };
-    scrollQuizTop();
+    scrollPageTop();
   }
 
   /* ---------- クレーン・デリック運転士（クレーン限定）コース ---------- */
@@ -8917,7 +8961,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     bindExamModes(); bindExamStats(); bindChimpNameGameEntry();
     const rb = document.getElementById("mockResume");
     if(rb) rb.onclick = function(){ renderMockExam(); };
-    scrollExamTop();
+    scrollPageTop();
   }
   function startExam(){
     setStagePlay(false);
@@ -9191,7 +9235,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     document.getElementById("mockToAll").onclick = function(){ startExamMode("all"); };
     view.querySelectorAll(".mw-review").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid")); }; });
     bindExamModes();
-    scrollExamTop();
+    scrollPageTop();
   }
 
   function renderExamResult(){
@@ -9234,7 +9278,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       chimpNameGameEntryHTML() + examStatsHTML() + mechNoteHTML();
     document.getElementById("exam-again").onclick = function(){ startExamMode(eState.mode); };
     bindExamModes(); bindExamStats(); bindChimpNameGameEntry();
-    scrollExamTop();
+    scrollPageTop();
   }
 
 /* ---------- スマホ通知（Web Push・登録不要） ---------- */
