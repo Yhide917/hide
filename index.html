@@ -2772,6 +2772,17 @@ html.dark .abs-next:disabled,html.dark .nextbar .btn:disabled{background:#475569
 .sec{margin-bottom:9px;padding:9px 11px}.exp details.sec>summary{min-height:36px;padding:6px 0}
 .abs-judge{display:block;width:100%;min-height:46px;margin-top:9px;border:2px solid var(--brand);border-radius:12px;background:var(--soft);color:var(--brand-text);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
 .abs-judge:disabled{opacity:.65;cursor:not-allowed}
+/* 「次の問題へ」が下部メニューに隠れないよう、ドック／アイテム欄の実測高さ（--dock-h／--quizbar-h、JSで更新）の上に積む。
+   固定値だと、ふりがな・文字サイズ・safe-area・クイズ中のメニュー行で実寸が変わったときに重なる */
+.nextbar{z-index:96}
+body:has(.quiz-bottombar) .nextbar{bottom:calc(var(--dock-h) + var(--quizbar-h,48px))}
+body.simple-mode:has(.quiz-bottombar) .nextbar{bottom:var(--dock-h)}
+body.abs-typing .nextbar{bottom:0}
+body.abs-typing:has(.quiz-bottombar) .nextbar{bottom:var(--quizbar-h,calc(48px + env(safe-area-inset-bottom)))}
+body.simple-mode.abs-typing .nextbar{bottom:0}
+body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 64px)}
+body.simple-mode.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 64px)}
+body.abs-ready.has-nextbar:has(.quiz-bottombar):has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 64px)}
 </style>
 </head>
 <body class="nofuri">
@@ -6001,7 +6012,25 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* 絶対覚えるカードの下位置を、実際に表示されている下部バーの上端から測る。
      固定のpx計算だと、アイテム欄の有無・文字サイズ・safe-areaで実寸とずれ、隙間や重なりが残る */
+  /* 下部メニュー（ドック）とアイテム欄の実寸を測って --dock-h／--quizbar-h に入れる。
+     固定のpx計算だと、ふりがな・文字サイズ・safe-area・クイズ中のメニュー行で
+     実寸が変わり、「次の問題へ」が下部メニューに隠れる（今日の5問で発生） */
+  function measureDockHeight(){
+    try{
+      const dock=document.querySelector(".bottom-dock");
+      if(dock && getComputedStyle(dock).display!=="none"){
+        const h=Math.ceil(dock.getBoundingClientRect().height);
+        if(h>0) document.documentElement.style.setProperty("--dock-h",h+"px");
+      }
+      const qb=document.querySelector(".quiz-bottombar");
+      if(qb && !qb.hidden && getComputedStyle(qb).display!=="none"){
+        const h=Math.ceil(qb.getBoundingClientRect().height);
+        if(h>0) document.documentElement.style.setProperty("--quizbar-h",h+"px");
+      }
+    }catch(e){}
+  }
   function measureAbsCardBottom(){
+    measureDockHeight();
     try{
       const vv=window.visualViewport;
       if(vv){
@@ -6022,6 +6051,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   window.addEventListener("resize",measureAbsCardBottom);
   window.addEventListener("orientationchange",function(){ setTimeout(measureAbsCardBottom,60); });
   if(window.visualViewport){ window.visualViewport.addEventListener("resize",measureAbsCardBottom); window.visualViewport.addEventListener("scroll",measureAbsCardBottom); }
+  measureDockHeight();
+  requestAnimationFrame(measureDockHeight);
+  /* ふりがな・文字サイズ・モード切替でドックの高さが変わったら測り直す */
+  try{ new MutationObserver(function(){ measureDockHeight(); }).observe(document.body,{attributes:true,attributeFilter:["class"]}); }catch(e){}
   function bindAbsBox(){
     measureAbsCardBottom();
     requestAnimationFrame(measureAbsCardBottom);
