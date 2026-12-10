@@ -13342,8 +13342,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!v17BossSlotOpen()){
       const bossOwned = V17_BOSS_ITEMS.filter(function(it){ return itemCount(it.id) > 0; });
       if(bossOwned.length){
-        extra += '<div class="v17boss"><div class="v17boss-t">👑 ボス専用アイテム（所持・ボス戦で使える）</div>' + bossOwned.map(function(it){
-          return '<div class="item-row bossrow mq-boss-owned"><span class="ie">' + it.e + '</span><span class="tx"><span class="nm">' + it.n + '<span class="ikind boss">👑 ボス専用</span></span><span class="eff">' + it.eff + '</span></span><span class="rt"><span class="badge">' + it.badge + '</span><span class="cnt">残り' + itemCount(it.id) + '個</span></span></div>';
+        extra += '<div class="v17boss"><div class="v17boss-t">👑 ボス専用アイテム（所持・ボス戦で使える／このステージでは使えない）</div>' + bossOwned.map(function(it){
+          return '<button type="button" class="item-row bossrow mq-boss-owned" data-bossowned="' + it.id + '" style="opacity:.65"><span class="ie">' + it.e + '</span><span class="tx"><span class="nm">' + it.n + '<span class="ikind boss">👑 ボス専用</span></span><span class="eff">' + it.eff + '</span></span><span class="rt"><span class="badge">' + it.badge + '</span><span class="cnt">残り' + itemCount(it.id) + '個</span></span></button>';
         }).join("") + '</div>';
       }
     }
@@ -13364,6 +13364,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const box = document.getElementById("itemList");
     if(box) box.querySelectorAll(".item-row").forEach(function(b){
       if(b.getAttribute("data-bossitem")) b.onclick = function(){ v17UseBossItem(b.getAttribute("data-bossitem")); };
+      else if(b.getAttribute("data-bossowned")) b.onclick = function(){ toast("👑 ボス戦で使えるよ（このステージでは使えないよ）"); };
       else if(b.getAttribute("data-use")) b.onclick = function(){ useItem(b.getAttribute("data-use"), itemQ); };
     });
     const m = document.getElementById("itemModal");
@@ -13394,8 +13395,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function v17UseBossItem(id){
     const def = V17_BOSS_ITEMS.filter(function(x){ return x.id === id; })[0];
-    if(!def || !sState) return;
-    if(sState.bossItemUsed){ toast("ボス専用アイテムはこのステージでもう使ったよ"); return; }
+    if(!def || !sState){ toast("👑 ボス戦で使えるよ"); return; }
+    if(!v17BossSlotOpen()){
+      const foe = sState.foe || sState.sb;
+      if(sState.bossItemUsed) toast("ボス専用アイテムはこのステージでもう使ったよ");
+      else if(!(foe && foe.boss)) toast("👑 ボス戦で使えるよ（このステージでは使えないよ）");
+      else toast("敵はもう倒れてるよ（ボス専用アイテムは使えないよ）");
+      return;
+    }
     /* 確認中に対象動画を読み込んでおき、決定直後に再生できるようにする */
     preloadBossVideo(def.id);
     askConfirm({title: def.e + " " + def.n + " を使う？", msg: (def.ask || def.eff) + "\n（ボス戦だけ・このステージで1個）", ok: "使う", danger: true, outsideClose: true})
