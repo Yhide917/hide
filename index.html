@@ -4496,7 +4496,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     /* モード変更後も今日の進捗を引き継ぐ（通知ロックの有無にかかわらず、解き終わった分は再表示しない） */
     const i = todayFirstUnanswered(qs);
-    const sc = (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0;
+    const sc = Math.min(qs.length, Math.max(0, (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0));
     tState = {qs:qs, i:i, score:sc, answered:false, done:false, track:true, wrong:[], retryIds:todayRetryIds(), absRetryIds:todayAbsRetryIds(), overcame:0};
     if(i < 0){ finishToday(); return; }
     renderToday();
@@ -4746,6 +4746,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     apply();
   })();
   function finishToday(){
+    tState.score = Math.min(tState.qs.length, Math.max(0, +tState.score || 0));
     tState.done = true;
     if(!tState.reviewOnly && !tState.oneOff){
       S.today = {date: todayIdString(), done: true, score: tState.score}; save();
@@ -4759,7 +4760,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function renderTodayResult(){
     setQuizPlay(false);
     hideNextBar();
-    const n = tState.qs.length, sc = tState.score;
+    const n = tState.qs.length, sc = Math.min(n, Math.max(0, +tState.score || 0));
     const firstTrial = !tState.reviewOnly && !tState.oneOff && mqFirstHookPending() && !(modeIntroState && modeIntroState.gachaUsed);
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + n + '問中' + sc + '問正解</div>' + '<p class="res-title">' + (tState.reviewOnly ? '🔁 今日の5問・再挑戦の結果' : '🎉 今日の5問はここまで！') + '</p>' +
@@ -6882,8 +6883,25 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 
   /* v38: 撃破・敗北した回は「中断中」にしない（結果画面へ進む前に一覧へ戻っても再開バナーを出さない） */
   function stageInProgress(){ return !!(sState && sState.active && sState.qs && sState.i < sState.qs.length); }
+  /* 正解数・回答数は加算の積み重ねではなく、回答記録（picks）から数え直す。
+     途中再開で回答済みの問題をもう一度表示・回答しても、二重に増えて5問を超えない。
+     picksが無い旧中断データだけは、保存値を問題数・回答数の範囲に収める。 */
+  function normalizeStageCounts(){
+    if(!sState || !Array.isArray(sState.qs)) return;
+    const total = sState.qs.length;
+    if(sState.forced){ sState.answered = total; sState.score = total; return; }
+    const picks = Array.isArray(sState.picks) ? sState.picks : [];
+    let answered = 0, score = 0;
+    sState.qs.forEach(function(q, idx){
+      if(picks[idx] != null){ answered++; if(+picks[idx] === q.a) score++; }
+    });
+    if(answered > 0 || !(sState.answered > 0)){ sState.answered = answered; sState.score = score; return; }
+    sState.answered = Math.min(total, Math.max(0, +sState.answered || 0));
+    sState.score = Math.min(sState.answered, Math.max(0, +sState.score || 0));
+  }
   function resumeBannerHTML(){
     if(!stageInProgress()) return "";
+    normalizeStageCounts();
     if(mqComingSoonSid(sState.sb.id)) return ""; /* 準備中ステージの中断データは消さず、再開だけ出さない */
     const sb = sState.sb, foe = sState.foe || sb;
     const hp = Math.max(0, sState.maxHp - sState.dmg);
@@ -6940,7 +6958,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     b.onclick = function(){
       if(suppressClick){ suppressClick = false; return; }
       tMode = "stage"; setTab("stage");
-      if(sState.currentAnswered && !sState.defeated){
+      normalizeStageCounts();
+      if(sState.currentAnswered || (sState.picks && sState.picks[sState.i] != null)){
         sState.i++;
         if(sState.i >= sState.qs.length){ renderStageResult(); return; }
       }
@@ -8310,8 +8329,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setQuizPlay(true);
     const q = sState.qs[sState.i];
     if(!q){ renderStageResult(); return; }
-    sState.currentAnswered = false;
-    sState.currentCorrect = false;
+    normalizeStageCounts();
+    const alreadyPicked = (!sState.retryPractice && sState.picks && sState.picks[sState.i] != null) ? sState.picks[sState.i] : null;
+    sState.currentAnswered = alreadyPicked != null;
+    sState.currentCorrect = alreadyPicked != null && +alreadyPicked === q.a;
     const st = sState.st, sb = sState.sb, pct = lvRate(sb);
     const foe = sState.foe || sb;
     const hp = Math.max(0, sState.maxHp - sState.dmg);
@@ -8348,6 +8369,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         return;
       }
       if(!sState.picks) sState.picks = [];
+      if(sState.picks[sState.i] != null){ normalizeStageCounts(); const cardEl = document.getElementById("qcard"); if(cardEl) cardEl.dataset.picked = String(sState.picks[sState.i]); paintAnswer(q, +sState.picks[sState.i] === q.a); return; }
       sState.picks[sState.i] = picked;
       sState.currentAnswered = true;
       sState.currentCorrect = !!correct;
@@ -8440,6 +8462,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       else paintAnswer(q, correct);
       if(!correct && sState.retryReady && !sState.defeated) setTimeout(function(){ showRetryButton(q); }, 120);
     });
+    if(alreadyPicked != null) restoreAnsweredPaint(q, alreadyPicked);
     const backBottom = document.getElementById("stageBackBottom");
     if(backBottom) backBottom.onclick = function(){ interruptQuiz("ステージ一覧", function(){ openLevelList(st.id); }); };
     const foeTap = document.getElementById("foeTap");
@@ -8495,6 +8518,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setStagePlay(false);
     setQuizPlay(false);
     if(sState) sState.active = false;
+    normalizeStageCounts();
     const st = sState.st, sb = sState.sb, foe = sState.foe || sb;
     const pct = lvRate(sb);
     const rest = Math.max(0, sState.maxHp - sState.dmg);
@@ -12935,13 +12959,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* 再読み込みしても、進行中のクイズへ戻れるよう同一タブ内だけに控える */
   function saveQuizSnapshot(){
     try{
+      if(tMode === "stage" && sState && sState.active) normalizeStageCounts();
       if(tMode === "stage" && sState && !sState.active){ localStorage.removeItem("mq_quiz_snapshot"); return; }
       if(!document.body.classList.contains("quizplay") && !(tMode === "stage" && sState && sState.active)) return;
       let snap = null;
       if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, answeredQid:(tState.answered && tState.qs[tState.i]) ? tState.qs[tState.i].id : "", picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score, answered:!!rState.answered, picked:(rState.picked == null ? null : rState.picked)};
       else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answered:!!eState.answered, picks:eState.picks || null, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
-      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null, itemUsed:!!sState.itemUsed, bossItemUsed:!!sState.bossItemUsed, usedHint:!!sState.usedHint, bossWeak:sState.bossWeak||0, stun:sState.stun||0, boost:sState.boost||0, multi:sState.multi||1, retryReady:sState.retryReady||0, rewarded:!!sState.rewarded, answeredQid:(sState.picks && sState.picks[sState.i]!=null && sState.qs[sState.i]) ? sState.qs[sState.i].id : ""};
+      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null, itemUsed:!!sState.itemUsed, bossItemUsed:!!sState.bossItemUsed, usedHint:!!sState.usedHint, bossWeak:sState.bossWeak||0, stun:sState.stun||0, boost:sState.boost||0, multi:sState.multi||1, retryReady:sState.retryReady||0, rewarded:!!sState.rewarded, forced:!!sState.forced, answeredQid:(sState.picks && sState.picks[sState.i]!=null && sState.qs[sState.i]) ? sState.qs[sState.i].id : ""};
       if(!snap && ((tMode === "today" && tState && tState.done) || (tMode === "review" && rState && rState.done) || (tMode === "exam" && eState && eState.done))){ localStorage.removeItem("mq_quiz_snapshot"); return; }
       if(snap){
         /* クイズ画面にいるときだけリロードで自動再開する。
@@ -12968,7 +12993,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const restoreAnswered = !!(snap.answered && snap.picked != null && (!snap.answeredQid || snap.answeredQid === qs[resumeI].id));
         if(!restoreAnswered && !snap.reviewOnly && answeredIds.indexOf(qs[resumeI].id) >= 0) resumeI = todayFirstUnanswered(qs);
         const savedScore = (S.todayP && S.todayP.date === todayIdString()) ? (+S.todayP.score || 0) : 0;
-        tState = {qs:qs, i:resumeI, score:Math.max(snap.score || 0, savedScore), answered:restoreAnswered, picked:(snap.picked == null ? null : snap.picked), done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
+        tState = {qs:qs, i:resumeI, score:Math.min(qs.length, Math.max(snap.score || 0, savedScore)), answered:restoreAnswered, picked:(snap.picked == null ? null : snap.picked), done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
         if(!snap.reviewOnly && resumeI < 0){ finishToday(); return true; }
         renderToday();
         if(restoreAnswered) restoreAnsweredPaint(qs[resumeI], snap.picked);
@@ -12995,7 +13020,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const lv = levelInfoOf(snap.sid);
         if(!lv) return false;
         const st = lv.st, sb = lv.sb;
-        sState = {st: st, sb: sb, qs: qs, i: Math.min(snap.i || 0, qs.length - 1), score: snap.score || 0, answered: snap.answered || 0, dmg: 0, maxHp: snap.maxHp > 0 ? snap.maxHp : qs.length * 20, rewarded: !!snap.rewarded, boost: snap.boost || 0, multi: snap.multi || 1, usedHint: !!snap.usedHint, forced: false, foe: null, active: true, itemUsed: !!snap.itemUsed, bossItemUsed: !!snap.bossItemUsed, playerHp: snap.playerHp, defeated: !!snap.defeated, barrier: snap.barrier || null, ko: !!snap.ko, combo: snap.combo || 0, maxCombo: snap.maxCombo || 0, picks: Array.isArray(snap.picks) ? snap.picks.slice(0, qs.length) : [], comboCard: null, comboTitle: false, retryReady: snap.retryReady || 0, retryPractice: false, stun: snap.stun || 0, bossWeak: snap.bossWeak || 0, bossHalf: 0, event: null, weakDrop: 0, foeBegPlanned: !!snap.foeBegPlanned, foeBegDone: !!snap.foeBegDone};
+        sState = {st: st, sb: sb, qs: qs, i: Math.min(snap.i || 0, qs.length - 1), score: snap.score || 0, answered: snap.answered || 0, dmg: 0, maxHp: snap.maxHp > 0 ? snap.maxHp : qs.length * 20, rewarded: !!snap.rewarded, boost: snap.boost || 0, multi: snap.multi || 1, usedHint: !!snap.usedHint, forced: !!snap.forced, foe: null, active: true, itemUsed: !!snap.itemUsed, bossItemUsed: !!snap.bossItemUsed, playerHp: snap.playerHp, defeated: !!snap.defeated, barrier: snap.barrier || null, ko: !!snap.ko, combo: snap.combo || 0, maxCombo: snap.maxCombo || 0, picks: Array.isArray(snap.picks) ? snap.picks.slice(0, qs.length) : [], comboCard: null, comboTitle: false, retryReady: snap.retryReady || 0, retryPractice: false, stun: snap.stun || 0, bossWeak: snap.bossWeak || 0, bossHalf: 0, event: null, weakDrop: 0, foeBegPlanned: !!snap.foeBegPlanned, foeBegDone: !!snap.foeBegDone};
         sState.dmg = Math.min(Math.max(snap.dmg || 0, 0), sState.maxHp);
         if(sState.ko) sState.dmg = sState.maxHp;
         const fid = String(snap.foeId || "");
@@ -13008,6 +13033,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           sState.currentAnswered = true;
           sState.currentCorrect = (sState.picks[sState.i] === qs[sState.i].a);
         }
+        normalizeStageCounts();
         tMode = "stage"; setTab("stage");
         /* 中断データを再保存（選択画面なので autoResume=false のまま） */
         saveQuizSnapshot();
@@ -13024,7 +13050,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           sState.picks = Array.isArray(snap.picks) ? snap.picks.slice(0, qs.length) : [];
           sState.combo = snap.combo || 0; sState.maxCombo = snap.maxCombo || 0;
           sState.defeated = !!snap.defeated; sState.barrier = snap.barrier || null;
-          sState.itemUsed = !!snap.itemUsed; sState.bossItemUsed = !!snap.bossItemUsed; sState.usedHint = !!snap.usedHint; sState.bossWeak = snap.bossWeak||0; sState.stun = snap.stun||0; sState.boost = snap.boost||0; sState.multi = snap.multi||1; sState.retryReady = snap.retryReady||0; sState.rewarded = !!snap.rewarded;
+          sState.itemUsed = !!snap.itemUsed; sState.bossItemUsed = !!snap.bossItemUsed; sState.usedHint = !!snap.usedHint; sState.bossWeak = snap.bossWeak||0; sState.stun = snap.stun||0; sState.boost = snap.boost||0; sState.multi = snap.multi||1; sState.retryReady = snap.retryReady||0; sState.rewarded = !!snap.rewarded; sState.forced = !!snap.forced; normalizeStageCounts();
           if(sState.i >= qs.length){ renderStageResult(); return true; }
           renderStage();
           if(sState.picks[sState.i] != null){
