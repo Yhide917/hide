@@ -2687,7 +2687,7 @@ body.simple-mode.quizplay.has-nextbar:not(.abs-typing) #view>#qcard{flex:0 0 aut
 body:has(#absBox):not(.abs-ready)::before{content:"";position:fixed;inset:0;z-index:65;background:var(--bg)}
 </style>
 </head>
-<body>
+<body class="nofuri">
 <div class="wrap">
   <div id="topArea">
   <div class="top">
@@ -3151,7 +3151,7 @@ body:has(#absBox):not(.abs-ready)::before{content:"";position:fixed;inset:0;z-in
     <div class="set-grid">
           <button class="sound-toggle" id="soundToggle" type="button">🔊 音：ON</button>
           <button class="theme-toggle" id="themeToggle" type="button" aria-label="ライトモードに切り替え">🌙 ダークモード：ON</button>
-          <button class="furi-toggle" id="furiToggle" aria-pressed="true">ふりがな：ON</button>
+          <button class="furi-toggle" id="furiToggle" aria-pressed="false">ふりがな：OFF</button>
           <button class="fs-toggle" id="fsToggle" type="button">🔠 文字サイズ：標準</button>
     </div>
     <div class="vol-row" id="volRow">
@@ -9144,8 +9144,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- ふりがな ON/OFF ---------- */
   (function(){
     const btn = document.getElementById("furiToggle");
-    let on = true;
-    try { on = localStorage.getItem("mq_furi") !== "0"; } catch(e){}
+    let on = false;
+    try { on = localStorage.getItem("mq_furi") === "1"; } catch(e){}
     /* ふりがなONでは、問題文・選択肢・解説・具体例・敵セリフ・アイテム説明・用語・
        不良ヘルプ・ボタン・見出しなど、表示される漢字すべてにふりがなを付ける。
        既にルビ付きの箇所と、入力欄・絶対覚えるモード（付与済み）は除く。 */
