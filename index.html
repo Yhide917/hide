@@ -2974,6 +2974,56 @@ body.fs-l.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{
   body.fs-l.quizplay .bottom-dock .tab,body.fs-l.quizplay .bottom-dock #gachaOpen{min-height:46px}
   body.fs-l .bottom-dock .top-menu-row>*,body.fs-l.quizplay .bottom-dock .top-toggle{min-height:48px}
 }
+/* 下部ボタンの段階を一段上げる: 旧・標準の大きさを「小」とし、
+   標準は一段大きく、大はさらに大きくする。狭いiPhoneでは画面幅で
+   文字を抑えて切れ・横はみ出しを防ぎ、高さの変化は実測値
+   （--dock-h／--quizbar-h）で本文余白と固定ボタン位置へ追従させる。 */
+body.fs-s .bottom-dock{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+body.fs-s .bottom-dock .tab,body.fs-s .bottom-dock #gachaOpen{min-height:34px;font-size:12px}
+body.fs-s .bottom-dock .top-menu-row{margin-top:3px}
+body.fs-s .bottom-dock .top-menu-row>*,body.fs-s.quizplay .bottom-dock .top-toggle{min-height:38px;font-size:13px}
+body.fs-s.quizplay .bottom-dock .tab,body.fs-s.quizplay .bottom-dock #gachaOpen{min-height:32px}
+body.fs-s.quizplay .bottom-dock .top-menu-row>*,body.fs-s.quizplay .bottom-dock .top-toggle{min-height:36px}
+body.fs-s .quiz-bottombar .itemOpen,body.fs-s .quiz-bottombar .quiz-interrupt,
+body.fs-s.quizplay .quiz-bottombar .itemOpen,body.fs-s.quizplay .quiz-bottombar .quiz-interrupt{min-height:40px;font-size:14px}
+body.fs-s .nextbar .btn,body.fs-s.simple-mode .nextbar .btn{min-height:48px;font-size:16px}
+body:not(.fs-s):not(.fs-l) .bottom-dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+body:not(.fs-s):not(.fs-l) .bottom-dock .tab,body:not(.fs-s):not(.fs-l) .bottom-dock #gachaOpen,
+body:not(.fs-s):not(.fs-l).quizplay .bottom-dock .tab,body:not(.fs-s):not(.fs-l).quizplay .bottom-dock #gachaOpen{
+  min-height:42px;padding:4px 2px;font-size:clamp(12.5px,3.8vw,14.5px);line-height:1.25}
+body:not(.fs-s):not(.fs-l) .bottom-dock .top-menu-row{gap:5px;margin-top:4px}
+body:not(.fs-s):not(.fs-l) .bottom-dock .top-menu-row>*,
+body:not(.fs-s):not(.fs-l).quizplay .bottom-dock .top-toggle{
+  min-height:46px;padding:4px 2px;font-size:clamp(13px,3.9vw,15px);line-height:1.25}
+body:not(.fs-s):not(.fs-l) .quiz-bottombar .itemOpen,body:not(.fs-s):not(.fs-l) .quiz-bottombar .quiz-interrupt,
+body:not(.fs-s):not(.fs-l).quizplay .quiz-bottombar .itemOpen,body:not(.fs-s):not(.fs-l).quizplay .quiz-bottombar .quiz-interrupt{
+  min-height:48px;font-size:15.5px}
+body:not(.fs-s):not(.fs-l) .quiz-bottombar .itemOpen .ie{font-size:22px}
+body:not(.fs-s):not(.fs-l) .nextbar .btn,body:not(.fs-s):not(.fs-l).simple-mode .nextbar .btn{
+  min-height:56px;padding:11px 16px;font-size:19.5px}
+body:not(.fs-s):not(.fs-l).has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 80px)}
+body:not(.fs-s):not(.fs-l).has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{
+  padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 80px)}
+body.fs-l .bottom-dock .tab,body.fs-l .bottom-dock #gachaOpen,
+body.fs-l.quizplay .bottom-dock .tab,body.fs-l.quizplay .bottom-dock #gachaOpen{
+  min-height:52px;font-size:clamp(14px,4.5vw,17px)}
+body.fs-l .bottom-dock .top-menu-row>*,body.fs-l.quizplay .bottom-dock .top-toggle{
+  min-height:54px;font-size:clamp(13.5px,4.3vw,17px)}
+body.fs-l .quiz-bottombar .itemOpen,body.fs-l .quiz-bottombar .quiz-interrupt,
+body.fs-l.quizplay .quiz-bottombar .itemOpen,body.fs-l.quizplay .quiz-bottombar .quiz-interrupt{
+  min-height:58px;font-size:18px}
+body.fs-l .nextbar .btn,body.fs-l.simple-mode .nextbar .btn{min-height:64px;font-size:23px}
+body.fs-l.has-nextbar .wrap{padding-bottom:calc(var(--dock-h) + 88px)}
+body.fs-l.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{
+  padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 88px)}
+@media (max-width:380px){
+  body.fs-l .bottom-dock .tab,body.fs-l .bottom-dock #gachaOpen,
+  body.fs-l.quizplay .bottom-dock .tab,body.fs-l.quizplay .bottom-dock #gachaOpen{min-height:50px}
+  body.fs-l .bottom-dock .top-menu-row>*,body.fs-l.quizplay .bottom-dock .top-toggle{min-height:52px}
+}
+@media (max-width:340px){
+  body:not(.fs-s) .bottom-dock .tic{display:none}
+}
 </style>
 </head>
 <body class="nofuri">
