@@ -2783,6 +2783,16 @@ body.simple-mode.abs-typing .nextbar{bottom:0}
 body.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 64px)}
 body.simple-mode.has-nextbar:has(.quiz-bottombar) .wrap{padding-bottom:calc(var(--dock-h) + 64px)}
 body.abs-ready.has-nextbar:has(.quiz-bottombar):has(#absBox) .wrap{padding-bottom:calc(var(--dock-h) + var(--quizbar-h,48px) + 64px)}
+/* 最後の選択肢を「次の問題へ」の真上に寄せる。カードを下部固定バーの上まで伸ばし、
+   選択肢を下端へ寄せることで、短い問題でも下に大きな空白を作らない。
+   長い問題・解説ではカード自体が伸びてスクロールするので、選択肢や解説には被らない。
+   高さはドック／アイテム欄の実測値（--dock-h／--quizbar-h）から引く。 */
+body.quizplay:not(.abs-typing) #view{display:flex;flex-direction:column;min-height:calc(100dvh - var(--dock-h) - 16px)}
+body.quizplay:not(.abs-typing) #view>#qcard{flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:0}
+body.quizplay:not(.abs-typing) #qcard>.choices{margin-top:auto!important}
+body.quizplay:has(.quiz-bottombar):not(.simple-mode):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - var(--quizbar-h,48px) - 16px)}
+body.quizplay.has-nextbar:not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - 72px)}
+body.quizplay.has-nextbar:has(.quiz-bottombar):not(.simple-mode):not(.abs-typing) #view{min-height:calc(100dvh - var(--dock-h) - var(--quizbar-h,48px) - 72px)}
 </style>
 </head>
 <body class="nofuri">
