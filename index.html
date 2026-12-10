@@ -4028,9 +4028,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* v42: トーストはタブ帯（stickyタブ）の上に重ねる。
      タブの現在位置と高さを測って帯ごと覆うので、解説カード・結果画面の文字やボタンには一切かからない。
-     タップで即消し・表示は5秒。連続しても1枚ずつ。 */
+     表示は3秒。表示中のタップは下のボタン等に届かせず、そのタップで表示だけ消す
+     （例：初ガチャ後の案内表示中に「もう一度回す」を押してもガチャは回らない）。
+     連続しても1枚ずつ。 */
   let toastTimer = null;
   let toastOpen = false;
+  let toastCurrentEl = null;
   function toastPosition(){
     const t = document.getElementById("toast");
     if(!t) return;
@@ -4053,18 +4056,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const box = document.getElementById("toast");
     if(!box){ toastBusy = false; toastOpen = false; return; }
     const item = toastQueue.shift();
-    if(!item){ toastBusy = false; toastOpen = false; box.innerHTML = ""; return; }
+    if(!item){ toastBusy = false; toastOpen = false; toastCurrentEl = null; box.innerHTML = ""; return; }
     toastBusy = true; toastOpen = true;
     toastPosition();
     box.innerHTML = "";
     const el = document.createElement("div");
+    toastCurrentEl = el;
     el.className = "toast-msg" + (item.opt && item.opt.lvup ? " lvup" : "") + (item.opt && item.opt.notice ? " notice" : "");
     el.textContent = item.text;
     el.setAttribute("role", "status"); el.setAttribute("data-no-furi","1");
     el.onclick = function(){ toastClose(el, box); };
     box.appendChild(el);
     requestAnimationFrame(function(){ el.classList.add("show"); });
-    const ms = 5000; /* 一時表示は全部5秒 */
+    const ms = 3000; /* 一時表示は全部3秒 */
     toastTimer = setTimeout(function(){ toastClose(el, box); }, ms);
   }
   function toast(text, opt){
@@ -4072,6 +4076,21 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     while(toastQueue.length > 2) toastQueue.shift();
     if(!toastBusy) toastShowNext();
   }
+  /* 表示中のタップはカウントしない：下のボタン・リンク等へ届く前に止め、表示だけ消す。
+     スクロールは止めない（touch/pointerは伝播だけ止め、clickで確定を止める）。
+     プログラムからの click（isTrustedでないもの）は内部処理なので止めない。 */
+  ["pointerdown", "touchstart", "touchend"].forEach(function(type){
+    window.addEventListener(type, function(e){
+      if(!toastOpen || !e.isTrusted) return;
+      e.stopPropagation();
+    }, true);
+  });
+  window.addEventListener("click", function(e){
+    if(!toastOpen || !e.isTrusted) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    toastClose(toastCurrentEl, document.getElementById("toast"));
+  }, true);
   window.addEventListener("resize", function(){ if(toastOpen) toastPosition(); }, {passive:true});
   let toastRaf = 0;
   window.addEventListener("scroll", function(){
