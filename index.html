@@ -7419,6 +7419,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(itemCount(id) <= 0){ closeItemModal(); return; }
         G.owned[id] = Math.max(0, itemCount(id) - 1); saveG(); renderGachaUI();
         sState.itemUsed = true; /* v24: このステージはもう使えない */
+        if(typeof saveQuizSnapshot === "function") saveQuizSnapshot(); /* リロードしても使用済みのままにする */
         closeItemModal();
         const from = document.getElementById("itemOpen");
         const curFoeW = sState.foe || sState.sb;
@@ -11902,7 +11903,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score, answered:!!rState.answered, picked:(rState.picked == null ? null : rState.picked)};
       else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answered:!!eState.answered, picks:eState.picks || null, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
-      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null};
+      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null, itemUsed:!!sState.itemUsed, bossItemUsed:!!sState.bossItemUsed, usedHint:!!sState.usedHint};
       if(snap){ snap.ts = Date.now(); sessionStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap)); }
     }catch(e){}
   }
@@ -11952,6 +11953,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           sState.picks = Array.isArray(snap.picks) ? snap.picks.slice(0, qs.length) : [];
           sState.combo = snap.combo || 0; sState.maxCombo = snap.maxCombo || 0;
           sState.defeated = !!snap.defeated; sState.barrier = snap.barrier || null;
+          sState.itemUsed = !!snap.itemUsed; sState.bossItemUsed = !!snap.bossItemUsed; sState.usedHint = !!snap.usedHint;
           if(sState.i >= qs.length){ renderStageResult(); return true; }
           renderStage();
           if(sState.picks[sState.i] != null){
@@ -12841,6 +12843,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(!ok) return;
         try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
         sState.bossItemUsed = true;
+        if(typeof saveQuizSnapshot === "function") saveQuizSnapshot(); /* リロードしても使用済みのままにする */
         closeItemModal();
         const from = document.getElementById("itemOpen");
         let kiraDoneB = false;
