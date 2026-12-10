@@ -3079,6 +3079,35 @@ html.dark #dataReset{background:#3a1414!important;color:#fca5a5!important}
 .footlinks .fl{white-space:normal;min-height:44px;display:inline-flex;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
 .resume-delete{margin-top:16px!important;min-height:44px!important;padding:8px 18px!important}
 .exp{scroll-margin-bottom:calc(var(--dock-h) + var(--quizbar-h,0px) + var(--nextbar-h,0px) + 24px)}
+
+/* ===== 操作感の残件修正（メニュースクロール／下部ラベル／モーダル背景） =====
+   メニューシートはグリッド容器のままでは環境によって中身が溢れても
+   シート自体がスクロールせず背後ページへ伝わったため、通常の縦流れの
+   スクロール容器にする。開いている間は背後ページを固定する。 */
+#gachaActions{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;scrollbar-gutter:stable;max-height:calc(100dvh - var(--dock-h) - 24px);padding-bottom:18px;scroll-padding-bottom:18px}
+#gachaActions:focus{outline:none}
+#gachaActions>*{margin-bottom:8px}
+#gachaActions>.menu-sheet-head{margin-bottom:8px}
+#gachaActions .menu-scroll-hint{margin-bottom:6px}
+#gachaActions .menu-group{margin:10px 2px 6px}
+#gachaActions>button,#gachaActions #gameGroup>button{width:100%}
+#gachaActions #gameGroup{display:block!important}
+#gachaActions #gameGroup>*{margin-bottom:8px}
+#gachaActions #gameGroup>.menu-group{margin-top:2px}
+body.mq-menu-open{overflow:hidden!important;overscroll-behavior:none}
+html:has(body.mq-menu-open){overflow:hidden!important}
+/* ステージ画面の下部2段目: 「ステージ一覧」だけ幅を多めに配分し、
+   省略表示（ステー…）にしない。高さ（ボタンの大きさ）は変えない。 */
+.bottom-dock .top-menu-row>*{letter-spacing:-.02em}
+.bottom-dock #quizHomeBtn{flex:1.45 1 0!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap;padding-left:1px;padding-right:1px;font-size:clamp(12px,3.6vw,15px)}
+body.fs-s .bottom-dock #quizHomeBtn{font-size:13px}
+body.fs-l .bottom-dock #quizHomeBtn{font-size:clamp(13px,3.9vw,17px)}
+@media (max-width:460px){.bottom-dock #quizHomeBtn .tic{display:none}}
+/* モーダル背景は不透明にして画面全体を覆い、最下部でも背後ページが見えないようにする */
+.gacha-modal,.termdex-modal,.qpeek-modal,.item-modal,.foe-modal,.title-modal,.carddetail-modal,.mode-sheet,.term-modal,.chimp-name-modal{
+  inset:0!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;background:var(--bg)!important;overscroll-behavior:contain}
+body.mq-modal-open{overflow:hidden!important;overscroll-behavior:none}
+html:has(body.mq-modal-open){overflow:hidden!important}
 </style>
 </head>
 <body class="nofuri">
@@ -3104,7 +3133,7 @@ html.dark #dataReset{background:#3a1414!important;color:#fca5a5!important}
   </div>
 
   <div id="menuBackdrop" hidden></div>
-  <div class="gacha-actions" id="gachaActions">
+  <div class="gacha-actions" id="gachaActions" tabindex="-1" role="dialog" aria-label="メニュー">
     <div class="menu-sheet-head"><span>メニュー</span><button id="menuClose" type="button">× 閉じる</button></div><div class="menu-scroll-hint">下へスクロールできます ↓</div>
     <div id="menuNav"></div>
     <div class="menu-group">現場の不良対策サポート</div>
@@ -3133,7 +3162,7 @@ html.dark #dataReset{background:#3a1414!important;color:#fca5a5!important}
     <button id="gachaOpen" type="button" hidden><span>🎰 ガチャ</span><b id="gTicket">0</b></button>
     <button class="tab" id="tab-help" role="tab" aria-selected="false"><span class="tic">🆘 </span>不良ヘルプ</button>
   </div>
-  <div class="top-menu-row"><button class="top-toggle" id="topToggle" type="button" aria-expanded="false">▲ メニュー</button><button class="mode-btn js-mode-open" id="modeOpenTop" type="button" aria-haspopup="dialog" aria-controls="modeSelectModal">🎛️ モード</button><button class="settings-btn" id="settingsOpen" type="button" aria-haspopup="dialog" aria-controls="settingsModal">⚙️ 設定</button><button class="quiz-home" id="quizHomeBtn" type="button">🎮 ステージ一覧</button></div>
+  <div class="top-menu-row"><button class="top-toggle" id="topToggle" type="button" aria-expanded="false">▲ メニュー</button><button class="mode-btn js-mode-open" id="modeOpenTop" type="button" aria-haspopup="dialog" aria-controls="modeSelectModal">🎛️ モード</button><button class="settings-btn" id="settingsOpen" type="button" aria-haspopup="dialog" aria-controls="settingsModal">⚙️ 設定</button><button class="quiz-home" id="quizHomeBtn" type="button"><span class="tic">🎮 </span>ステージ一覧</button></div>
 </nav>
 <div class="toast" id="toast"></div>
 <div class="nextbar" id="nextBar" hidden><button class="btn" id="nextBtn" type="button">次の問題へ</button></div>
@@ -9704,6 +9733,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(note) note.classList.toggle("collapsed", closed);
       if(backdrop) backdrop.hidden = closed;
       btn.classList.toggle("is-open", !closed);
+      document.body.classList.toggle("mq-menu-open", !closed);
       btn.textContent = closed ? "▲ メニュー" : "✕ 閉じる";
       btn.setAttribute("aria-expanded", closed ? "false" : "true");
     }
@@ -9719,6 +9749,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       closed = !closed;
       try { localStorage.setItem("mq_bottom_menu_closed", closed ? "1" : "0"); } catch(e){}
       apply();
+      if(!closed){ try { area.focus({preventScroll:true}); } catch(e){} }
     };
     apply();
   })();
@@ -14679,6 +14710,50 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     new MutationObserver(syncModalOpen).observe(document.body,{attributes:true,attributeFilter:["hidden","class","style"],subtree:true});
   }catch(e){}
   syncModalOpen();
+  /* メニューシート: キー操作とマウスドラッグでも下部項目へ到達できるようにする
+     （タッチ／ホイールはシート自体の縦スクロール＋背後固定で対応） */
+  var menuSheet = document.getElementById("gachaActions");
+  if(menuSheet){
+    menuSheet.addEventListener("keydown", function(e){
+      var t = e.target;
+      if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+      var step = 0;
+      if(e.key === "ArrowDown") step = 56;
+      else if(e.key === "ArrowUp") step = -56;
+      else if(e.key === "PageDown") step = Math.round(menuSheet.clientHeight * 0.85);
+      else if(e.key === "PageUp") step = -Math.round(menuSheet.clientHeight * 0.85);
+      else if(e.key === "Home"){ e.preventDefault(); menuSheet.scrollTop = 0; return; }
+      else if(e.key === "End"){ e.preventDefault(); menuSheet.scrollTop = menuSheet.scrollHeight; return; }
+      else return;
+      e.preventDefault();
+      menuSheet.scrollTop += step;
+    });
+    var drag = null, dragMoved = false;
+    menuSheet.addEventListener("pointerdown", function(e){
+      if(e.pointerType === "touch") return;
+      drag = {id:e.pointerId, y:e.clientY, top:menuSheet.scrollTop};
+      dragMoved = false;
+    });
+    menuSheet.addEventListener("pointermove", function(e){
+      if(!drag || e.pointerId !== drag.id) return;
+      var dy = e.clientY - drag.y;
+      if(!dragMoved && Math.abs(dy) < 6) return;
+      if(!dragMoved){
+        dragMoved = true;
+        try { menuSheet.setPointerCapture(e.pointerId); } catch(err){}
+      }
+      menuSheet.scrollTop = drag.top - dy;
+      e.preventDefault();
+    });
+    function endDrag(e){
+      if(drag && e.pointerId === drag.id) drag = null;
+    }
+    menuSheet.addEventListener("pointerup", endDrag);
+    menuSheet.addEventListener("pointercancel", endDrag);
+    menuSheet.addEventListener("click", function(e){
+      if(dragMoved){ e.preventDefault(); e.stopPropagation(); dragMoved = false; }
+    }, true);
+  }
   document.addEventListener("toggle", function(e){
     var d = e.target;
     if(d && d.tagName === "DETAILS" && d.open && !d.closest(".gacha-modal,.termdex-modal,.qpeek-modal,.item-modal,.mode-sheet") && d.querySelector(":scope > summary")){
