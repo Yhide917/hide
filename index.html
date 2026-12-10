@@ -4099,8 +4099,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           break;
         }
       }
-      const r = s % ids.length;
-      return ids.slice(r).concat(ids.slice(0, r));
+      const mqRankT = { "基礎": 0, "応用": 1, "実戦": 2 };
+      return ids.slice().sort(function(a, b){ return (mqRankT[(byId[a] || {}).difficulty] || 0) - (mqRankT[(byId[b] || {}).difficulty] || 0); });
     }
     const used = {}, out = [];
     while(out.length < Math.min(5, n)){
