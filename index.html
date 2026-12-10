@@ -77,7 +77,7 @@ body:not(.nofuri) button,body:not(.nofuri) h1,body:not(.nofuri) h2,body:not(.nof
   cursor:pointer; padding:0; background:transparent; -webkit-box-decoration-break:clone; box-decoration-break:clone;
 }
 .term-chip:active{background:transparent;border-bottom-style:solid}
-.choice .term-chip{pointer-events:none;background:transparent;color:inherit}
+.choice .term-chip{pointer-events:none;background:transparent;color:inherit;border-bottom:none;cursor:inherit;font-weight:inherit}
 .term-modal{position:fixed;inset:0;background:rgba(10,14,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:200;padding:16px}
 .term-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:480px;box-shadow:0 20px 50px -20px #000}
 .term-card .nm{font-size:20px;font-weight:900;color:var(--brand-text);margin-bottom:6px}
@@ -5035,7 +5035,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     for(let p=0;p<order.length;p++){
       const k = order[p];
       const mqFs = Math.max(0.84, Math.min(1.06, Math.sqrt(mqChoiceMax / Math.max(1, mqChoiceLens[k]))));
-      ch += '<button class="choice" data-k="' + k + '" style="min-height:' + mqChoiceMinH + 'px"><span class="k">' + KEYS[p] + '</span><span style="font-size:' + mqFs.toFixed(2) + 'em">' + nl2br(q.c[k]) + '</span></button>';
+      ch += '<button class="choice" data-k="' + k + '" style="min-height:' + mqChoiceMinH + 'px"><span class="k">' + KEYS[p] + '</span><span style="font-size:' + mqFs.toFixed(2) + 'em">' + nl2br(String(q.c[k] || "").replace(/<span class="term-chip"[^>]*>([\s\S]*?)<\/span>/g, "$1")) + '</span></button>';
     }
     return '<div class="meta"><span class="chip">' + qCategoryLabel(q) + '</span>' +
       '<span class="chip diff">' + q.difficulty + '</span>' +
