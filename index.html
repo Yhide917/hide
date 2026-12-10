@@ -2610,13 +2610,9 @@ ruby{white-space:nowrap} rt{font-size:.52em}
 .qtext,.q-body{line-height:1.45!important}
 .bottom-dock,.tabs,.quickbar{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
 .bottom-dock::-webkit-scrollbar,.tabs::-webkit-scrollbar,.quickbar::-webkit-scrollbar{display:none}
-.toast{top:auto!important;bottom:calc(var(--dock-h) + 8px)!important;max-width:92vw;margin:0 auto;justify-content:flex-end}
-.toast .toast-msg{transform:translateY(10px)}
+.toast{top:calc(env(safe-area-inset-top) + 8px)!important;bottom:auto!important;max-width:94vw;margin:0 auto;justify-content:flex-start}
+.toast .toast-msg{transform:translateY(-160%);transition:opacity .3s ease,transform .34s cubic-bezier(.2,.9,.25,1.15)}
 .toast .toast-msg.show{transform:translateY(0)}
-body.has-nextbar .toast{bottom:calc(var(--dock-h) + 76px)!important}
-body.has-nextbar:has(.quiz-bottombar) .toast{bottom:calc(var(--dock-h) + 146px)!important}
-body.abs-typing .toast{bottom:calc(78px + env(safe-area-inset-bottom))!important}
-body.abs-typing.has-nextbar:has(.quiz-bottombar) .toast{bottom:calc(148px + env(safe-area-inset-bottom))!important}
 .toast .toast-msg.notice{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#3a2600;border:3px solid #fff;box-shadow:0 0 0 3px #b45309,0 18px 36px -16px #000;font-size:22px;padding:18px 20px;width:100%;box-sizing:border-box}
 .mode-row{position:relative} .mode-sw{flex:0 0 auto;margin-left:8px}
 select{max-width:100%;text-overflow:ellipsis}
@@ -4026,9 +4022,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     go();
     requestAnimationFrame(go);
   }
-  /* v42: トーストはタブ帯（stickyタブ）の上に重ねる。
-     タブの現在位置と高さを測って帯ごと覆うので、解説カード・結果画面の文字やボタンには一切かからない。
-     表示は3秒。表示中のタップは下のボタン等に届かせず、そのタップで表示だけ消す
+  /* 一時表示は上からスライドして出る（LINEの通知みたいに）。ポンッと音付き。
+     大きめ表示・表示は3秒。表示中のタップは下のボタン等に届かせず、そのタップで表示だけ消す
      （例：初ガチャ後の案内表示中に「もう一度回す」を押してもガチャは回らない）。
      連続しても1枚ずつ。 */
   let toastTimer = null;
@@ -4050,7 +4045,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     setTimeout(function(){
       if(box && (!el || box.firstChild === el)) box.innerHTML = "";
       toastShowNext();
-    }, 180);
+    }, 300);
   }
   function toastShowNext(){
     const box = document.getElementById("toast");
@@ -4067,6 +4062,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     el.setAttribute("role", "status"); el.setAttribute("data-no-furi","1");
     el.onclick = function(){ toastClose(el, box); };
     box.appendChild(el);
+    try{ if(typeof sfxToastPop === "function") sfxToastPop(); }catch(e){}
     requestAnimationFrame(function(){ el.classList.add("show"); });
     const ms = 3000; /* 一時表示は全部3秒 */
     toastTimer = setTimeout(function(){ toastClose(el, box); }, ms);
@@ -11073,6 +11069,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
      tone() 経由なので音OFF・音量設定に従う。 */
   function sfxTapSelect(){
     tone(660, 0.055, "sine", 0.024, 0, 880);
+  }
+  /* 一時表示が出るときの「ポンッ」。tone()経由なので音OFF・音量設定に従う。 */
+  function sfxToastPop(){
+    tone(540, 0.13, "sine", 0.075, 0, 1020);
+    tone(1080, 0.07, "sine", 0.03, 0.03, 1320);
   }
   /* BGM：クイズ中だけ小さく流す。通常は草原っぽく眠くならない明るい曲、
      ボス戦は速めの短調でかっこよく。tone()経由なので音OFF・音量設定に従う。
