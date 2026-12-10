@@ -2661,6 +2661,12 @@ textarea.abs-cloze-input{min-height:72px}
 .abs-mic{flex-basis:44px;width:44px;min-height:44px}
 .abs-progress{margin-top:5px}
 .abs-status{margin-top:5px;font-size:12px}
+/* 回答後、選択肢の下に大きな空白を出さない（次の問題へバー用の余白は本文末尾で確保済み） */
+body.has-nextbar .choices{margin-bottom:0!important}
+/* 絶対覚える入力画面は、下部バーのすぐ上に固定して全体が見える位置に置く。
+   完了したら通常配置に戻し、解説を読めるようにする */
+body:not(.abs-ready) .abs-box{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(var(--dock-h) + 88px)!important;transform:translateX(-50%)!important;width:min(612px,calc(100vw - 24px))!important;max-height:calc(100dvh - var(--dock-h) - 104px)!important;overflow-y:auto!important;z-index:66!important;margin:0!important;background:var(--card);box-shadow:0 18px 48px rgba(0,0,0,.35);box-sizing:border-box}
+body.abs-typing:not(.abs-ready) .abs-box{bottom:calc(8px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 24px)!important}
 </style>
 </head>
 <body>
