@@ -1929,7 +1929,7 @@ body.abs-typing.has-nextbar .wrap{padding-bottom:180px}
 .battle .whisper{font-size:9.5px;font-weight:800;color:#6b7280;letter-spacing:.02em}
 html.dark .battle .whisper{color:#cbd5e1}
 .battle .dmg{font-size:19px;text-shadow:0 2px 0 #fff,0 0 10px rgba(239,68,68,.45)}
-.battle .floatDmg{font-size:32px;top:0;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 0 #fff,0 0 14px #fbbf24,0 0 4px #ef4444}
+.battle .floatDmg{font-size:32px;top:34px;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 0 #fff,0 0 14px #fbbf24,0 0 4px #ef4444}
 .battle .me{transition:filter .2s}
 .battle .me.moodPop{animation:v17MoodPop .42s ease-out}
 @keyframes v17MoodPop{0%{transform:scale(.7)}55%{transform:scale(1.22)}100%{transform:scale(1)}}
@@ -3857,6 +3857,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const toastQueue = [];
   let toastBusy = false;
   function toastClose(el, box){
+    if(el && el.dataset.closing === "1") return;
+    if(el) el.dataset.closing = "1";
     if(toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
     if(el){ el.classList.remove("show"); }
     setTimeout(function(){
@@ -3875,7 +3877,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const el = document.createElement("div");
     el.className = "toast-msg" + (item.opt && item.opt.lvup ? " lvup" : "");
     el.textContent = item.text;
-    el.setAttribute("role", "status");
+    el.setAttribute("role", "status"); el.setAttribute("data-no-furi","1");
     el.onclick = function(){ toastClose(el, box); };
     box.appendChild(el);
     requestAnimationFrame(function(){ el.classList.add("show"); });
@@ -6702,7 +6704,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(battle && !down){ battle.classList.remove("hit"); void battle.offsetWidth; battle.classList.add("hit"); setTimeout(function(){ battle.classList.remove("hit"); }, 520); }
     const fd = document.getElementById("floatDmg");
     if(fd){ fd.textContent = label; fd.classList.remove("show"); void fd.offsetWidth; fd.classList.add("show"); }
-    sfxHit();
+    if(!(window.__mqWeakBoomAt && Date.now() - window.__mqWeakBoomAt < 1200)) sfxHit();
   }
   /* アイテムが敵に向かって飛んでいく演出（通常約0.45秒、弱点時は長め） */
   function flyItem(emoji, fromEl, cb, durMs){
@@ -6940,7 +6942,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function renderItemList(){
     const box = document.getElementById("itemList");
     if(!box) return;
-    const owned = ITEM_DEFS.filter(function(it){ return itemCount(it.id) > 0; });
+    const owned = ITEM_DEFS.filter(function(it){ return !it.bossOnly && itemCount(it.id) > 0; });
     if(!owned.length){
       box.innerHTML = '<p class="item-empty">いま使えるアイテムがありません。<br>ガチャやステージ撃破で手に入るよ！</p>';
       return;
@@ -7295,7 +7297,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const hidden = (q && !sState.currentAnswered) ? hideChoices(q, 1) : 0;
       hitFx(def.e + " ヒント");
       if(hidden) toast("💡 誤答の選択肢を1つ消したよ");
-      sfxHit();
       enemySay(itemReact(def));
       return;
     }
@@ -7438,7 +7439,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function useItem(id, q){
     const def = itemDef(id);
-    if(!def || itemCount(id) <= 0) return;
+    if(!def || def.bossOnly || itemCount(id) <= 0) return;
     if(!sState) return;
     if(sState.itemUsed){ closeItemModal(); toast(ITEM_USED_MSG); return; }
     if(def.dmg && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ（攻撃アイテムは使えないよ）"); return; }
@@ -9611,6 +9612,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }, {passive:true});
   })();
   function jumpToDex(){
+    if(typeof closeGachaResult === "function") closeGachaResult();
     const card = document.querySelector("#gachaModal .gacha-card");
     const el = document.getElementById("gDexGrid"), head = document.querySelector("#gachaModal .dex-head");
     const target = head || el;
@@ -10427,7 +10429,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function bgmDesired(){
     if(!soundOn || !bgmUnlocked || document.hidden) return null;
     if(!document.body.classList.contains("quizplay")) return null;
-    const foe = (typeof sState !== "undefined" && sState && sState.active) ? (sState.foe || sState.sb) : null;
+    /* 動画演出・KO・モーダル表示中は止める（動画音声やドカーンと重ねない） */
+    if(document.querySelector(".weak-video-fx,.koOverlay,.enemyIntro")) return null;
+    const modals = document.querySelectorAll('[id$="Modal"]:not([hidden])');
+    for(let i=0;i<modals.length;i++){ if(modals[i].offsetParent !== null || getComputedStyle(modals[i]).display !== "none") return null; }
+    const inStage = (typeof tMode !== "undefined" && tMode === "stage" && battleOn && sState && sState.active && !sState.ko && !sState.defeated);
+    const foe = inStage ? (sState.foe || sState.sb) : null;
     return (foe && foe.boss) ? "boss" : "normal";
   }
   function bgmTick(){
@@ -10436,8 +10443,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!bgmMode){ bgmTimer = null; return; }
     const pat = bgmMode === "boss" ? BGM_BOSS : BGM_NORMAL;
     const i = bgmStep % pat.bass.length;
-    if(pat.bass[i]) tone(pat.bass[i], bgmMode === "boss" ? 0.20 : 0.42, "triangle", bgmMode === "boss" ? 0.020 : 0.013, 0);
-    if(pat.mel[i]) tone(pat.mel[i], bgmMode === "boss" ? 0.20 : 0.38, bgmMode === "boss" ? "square" : "sine", bgmMode === "boss" ? 0.010 : 0.016, 0);
+    if(pat.bass[i]) tone(pat.bass[i], bgmMode === "boss" ? 0.20 : 0.42, "triangle", bgmMode === "boss" ? 0.012 : 0.008, 0);
+    if(pat.mel[i]) tone(pat.mel[i], bgmMode === "boss" ? 0.20 : 0.38, "triangle", bgmMode === "boss" ? 0.007 : 0.009, 0);
     bgmStep++;
     bgmTimer = setTimeout(bgmTick, pat.stepMs);
   }
@@ -10445,7 +10452,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!bgmTimer) bgmTick();
   }
   document.addEventListener("pointerdown", function(){ bgmUnlocked = true; bgmKick(); }, true);
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden) bgmKick(); });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden){ if(bgmTimer) clearTimeout(bgmTimer); bgmTimer = null; bgmMode = null; } else bgmKick(); });
   setInterval(bgmKick, 700);
   function sfxHit(){
     tone(880, 0.07, "triangle", 0.06, 0);
@@ -12007,10 +12014,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(tMode === "stage" && sState && !sState.active){ sessionStorage.removeItem("mq_quiz_snapshot"); return; }
       if(!document.body.classList.contains("quizplay") && !(tMode === "stage" && sState && sState.active)) return;
       let snap = null;
-      if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
+      if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, answeredQid:(tState.answered && tState.qs[tState.i]) ? tState.qs[tState.i].id : "", picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score, answered:!!rState.answered, picked:(rState.picked == null ? null : rState.picked)};
       else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answered:!!eState.answered, picks:eState.picks || null, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
-      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null, itemUsed:!!sState.itemUsed, bossItemUsed:!!sState.bossItemUsed, usedHint:!!sState.usedHint};
+      else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null, itemUsed:!!sState.itemUsed, bossItemUsed:!!sState.bossItemUsed, usedHint:!!sState.usedHint, bossWeak:sState.bossWeak||0, stun:sState.stun||0, boost:sState.boost||0, multi:sState.multi||1, retryReady:sState.retryReady||0, rewarded:!!sState.rewarded, answeredQid:(sState.picks && sState.picks[sState.i]!=null && sState.qs[sState.i]) ? sState.qs[sState.i].id : ""};
       if(snap){ snap.ts = Date.now(); sessionStorage.setItem("mq_quiz_snapshot", JSON.stringify(snap)); }
     }catch(e){}
   }
@@ -12026,7 +12033,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         tMode = "today"; setTab("today");
         const answeredIds = snap.reviewOnly ? [] : todayAnsweredIds(qs);
         let resumeI = Math.min(Math.max(snap.i || 0, 0), qs.length - 1);
-        const restoreAnswered = !!(snap.answered && snap.picked != null);
+        const restoreAnswered = !!(snap.answered && snap.picked != null && (!snap.answeredQid || snap.answeredQid === qs[resumeI].id));
         if(!restoreAnswered && !snap.reviewOnly && answeredIds.indexOf(qs[resumeI].id) >= 0) resumeI = todayFirstUnanswered(qs);
         const savedScore = (S.todayP && S.todayP.date === todayIdString()) ? (+S.todayP.score || 0) : 0;
         tState = {qs:qs, i:resumeI, score:Math.max(snap.score || 0, savedScore), answered:restoreAnswered, picked:(snap.picked == null ? null : snap.picked), done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
@@ -12060,7 +12067,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           sState.picks = Array.isArray(snap.picks) ? snap.picks.slice(0, qs.length) : [];
           sState.combo = snap.combo || 0; sState.maxCombo = snap.maxCombo || 0;
           sState.defeated = !!snap.defeated; sState.barrier = snap.barrier || null;
-          sState.itemUsed = !!snap.itemUsed; sState.bossItemUsed = !!snap.bossItemUsed; sState.usedHint = !!snap.usedHint;
+          sState.itemUsed = !!snap.itemUsed; sState.bossItemUsed = !!snap.bossItemUsed; sState.usedHint = !!snap.usedHint; sState.bossWeak = snap.bossWeak||0; sState.stun = snap.stun||0; sState.boost = snap.boost||0; sState.multi = snap.multi||1; sState.retryReady = snap.retryReady||0; sState.rewarded = !!snap.rewarded;
           if(sState.i >= qs.length){ renderStageResult(); return true; }
           renderStage();
           if(sState.picks[sState.i] != null){
@@ -12757,6 +12764,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function bossHanchoBoomFx(){
     /* 弱点アイテムと同じドカーン音に統一 */
+    window.__mqWeakBoomAt = Date.now();
     sfxDokaan();
     const battle = document.querySelector(".battle");
     const enemy = document.querySelector(".battle .me");
@@ -13124,7 +13132,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const from = document.getElementById("itemOpen");
         let kiraDoneB = false;
         const bossState = sState, bossQi = sState.i, bossQ = itemQ;
-        const kiraGoB = function(){ if(kiraDoneB) return; kiraDoneB = true; hideKiraFx(); v17BossItemFx(def, bossQ); setTimeout(function(){ if(sState === bossState && sState.i === bossQi) showItemInsight(def, bossQ); }, 950); };
+        const kiraGoB = function(){ if(kiraDoneB) return; kiraDoneB = true; hideKiraFx(); v17BossItemFx(def, bossQ); if(typeof saveQuizSnapshot === "function") saveQuizSnapshot(); setTimeout(function(){ if(sState === bossState && sState.i === bossQi) showItemInsight(def, bossQ); }, 950); };
         if(def.id === "k01" || def.id === "k02"){
           const isHancho = def.id === "k01";
           const videoData = function(){ return isHancho ? window.BOSS_HANCHO_VIDEO_DATA : window.BOSS_JOSHI_VIDEO_DATA; };
@@ -13155,7 +13163,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             }
             showWait();
             /* 失敗して消えたscriptは入れ直し、詰まったままのscriptは約2秒ごとに取り直す */
-            preloadBossVideo(def.id, tries % 8 === 0);
+            preloadBossVideo(def.id, tries < 48 && tries % 32 === 0);
             setTimeout(function(){ waitBossVideo(tries - 1); }, 250);
           };
           waitBossVideo(80); /* 最大約20秒待つ */
