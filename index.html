@@ -3108,6 +3108,39 @@ body.fs-l .bottom-dock #quizHomeBtn{font-size:clamp(13px,3.9vw,17px)}
   inset:0!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;background:var(--bg)!important;overscroll-behavior:contain}
 body.mq-modal-open{overflow:hidden!important;overscroll-behavior:none}
 html:has(body.mq-modal-open){overflow:hidden!important}
+
+/* ===== 一通りプレイ確認の残件修正 ===== */
+/* 1. クイズ中の下部2段目: 4ボタン構成でも「ステージ一覧」を省略しない。
+      幅配分をグリッドで固定し、アイコンより文字を優先する（高さは維持） */
+body.quizplay .bottom-dock .top-menu-row{display:grid;grid-template-columns:1fr 1fr .82fr 1.38fr}
+body.quizplay .bottom-dock .top-menu-row>*{min-width:0}
+body.quizplay .bottom-dock #quizHomeBtn{overflow:hidden!important;text-overflow:clip!important;white-space:nowrap;font-size:clamp(11.5px,3.5vw,15px)}
+body.fs-l.quizplay .bottom-dock #quizHomeBtn{font-size:clamp(12.5px,3.8vw,17px)}
+body.quizplay .bottom-dock #quizHomeBtn .tic{display:none}
+/* 2. メニューシートは下部固定要素（ドック＋アイテム欄＋次の問題へ）の
+      実測スタック高さの上に置き、高さもその分だけ引く */
+#gachaActions{bottom:calc(var(--fixed-stack-h,var(--dock-h)) + 8px)!important;
+  max-height:calc(100dvh - var(--fixed-stack-h,var(--dock-h)) - 24px - env(safe-area-inset-top))!important;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.menu-scroll-hint[hidden]{display:none!important}
+/* 4. モーダル背景は inset:0 で画面全体を覆う（100dvhとのずれで下端に
+      背後が見えないようにし、影でも全画面を塗る） */
+.gacha-modal,.termdex-modal,.qpeek-modal,.item-modal,.foe-modal,.title-modal,.carddetail-modal,.mode-sheet,.term-modal,.chimp-name-modal{
+  position:fixed!important;inset:0!important;width:auto!important;height:auto!important;min-height:0!important;
+  background:var(--bg)!important;box-shadow:0 0 0 100vmax var(--bg)}
+/* 5. 検索欄プレースホルダーが切れないよう欄を広く・クリアは短く */
+.search-clear-row input{min-width:0}
+.search-clear-btn{padding:0 10px}
+#termSearch,#hSearch{font-size:16px;padding-left:10px;padding-right:6px}
+/* 6. 本文下余白は固定スタック実測＋余裕。モード画面は固定フッター分を
+      スクロール余白に入れて説明が隠れないようにする */
+body.quizplay:has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--fixed-stack-h,calc(var(--dock-h) + var(--quizbar-h,48px))) + 40px)}
+body.has-nextbar .wrap{padding-bottom:calc(var(--fixed-stack-h,calc(var(--dock-h) + var(--nextbar-h,64px))) + 40px)}
+body.has-nextbar:has(.quiz-bottombar):not(.simple-mode) .wrap{padding-bottom:calc(var(--fixed-stack-h,calc(var(--dock-h) + var(--quizbar-h,48px) + var(--nextbar-h,64px))) + 40px)}
+html{scroll-padding-bottom:calc(var(--fixed-stack-h,calc(var(--dock-h) + var(--quizbar-h,48px) + var(--nextbar-h,64px))) + 40px)}
+.exp{scroll-margin-bottom:calc(var(--fixed-stack-h,calc(var(--dock-h) + var(--quizbar-h,0px) + var(--nextbar-h,0px))) + 40px)}
+.mode-card{scroll-padding-bottom:210px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.mode-card .mode-row,.mode-card .mode-exam,.mode-card .mode-rev{scroll-margin-bottom:210px}
 </style>
 </head>
 <body class="nofuri">
@@ -3134,7 +3167,7 @@ html:has(body.mq-modal-open){overflow:hidden!important}
 
   <div id="menuBackdrop" hidden></div>
   <div class="gacha-actions" id="gachaActions" tabindex="-1" role="dialog" aria-label="メニュー">
-    <div class="menu-sheet-head"><span>メニュー</span><button id="menuClose" type="button">× 閉じる</button></div><div class="menu-scroll-hint">下へスクロールできます ↓</div>
+    <div class="menu-sheet-head"><span>メニュー</span><button id="menuClose" type="button">× 閉じる</button></div><div class="menu-scroll-hint" hidden>下へスクロールできます ↓</div>
     <div id="menuNav"></div>
     <div class="menu-group">現場の不良対策サポート</div>
     <button id="reviewOpen" type="button" class="wide menu-main"><span>🔁 苦手復習（間違えた問題）</span><b id="wrongCount">0問</b></button>
@@ -3339,7 +3372,7 @@ html:has(body.mq-modal-open){overflow:hidden!important}
   <div class="termdex-card">
     <div class="gacha-head">📚 用語辞典<span class="td-head-sub">横断検索</span><button class="x" id="termDexClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <p class="td-lead">キーワード1つで、用語辞典・不良ヘルプ・クイズをまとめて検索できるよ</p>
-    <div class="search-clear-row"><input type="search" id="termSearch" placeholder="検索（用語・不良・クイズ）例：チラー、バリ" autocomplete="off"><button type="button" class="search-clear-btn" id="termClear">✕ クリア</button></div>
+    <div class="search-clear-row"><input type="search" id="termSearch" placeholder="用語・不良・クイズを検索" autocomplete="off"><button type="button" class="search-clear-btn" id="termClear">✕ クリア</button></div>
     <details class="mq-custom-term" id="customTermBox">
       <summary>＋ 現場用語を追加</summary>
       <div class="mq-custom-grid">
@@ -4447,7 +4480,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const limit = fixedStackTop() - 8;
         const er = exp.getBoundingClientRect();
         if(er.top < 8){ window.scrollTo({top: Math.max(0, window.scrollY + er.top - 8), left:0, behavior:"auto"}); return; }
-        const delta = er.top - (limit - 190);
+        const want = Math.min(360, Math.max(240, Math.round(window.innerHeight * 0.42)));
+        const delta = er.top - Math.max(8, limit - want);
         if(delta > 4){
           window.scrollTo({top: Math.max(0, window.scrollY + Math.min(delta, Math.max(0, er.top - 8))), left:0, behavior:"auto"});
         }
@@ -6421,6 +6455,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const h=Math.ceil(nb.getBoundingClientRect().height);
         if(h>0) document.documentElement.style.setProperty("--nextbar-h",h+"px");
       }
+      /* 下部固定要素の一番上から画面下端までを実測する。
+         メニューシートや本文余白はドック単体ではなくこの高さに合わせる
+         （クイズ中はアイテム欄／次の問題へがドックの上に積み重なるため） */
+      let stackTop=window.innerHeight;
+      [dock,qb,nb].forEach(function(el){
+        if(!el || el.hidden) return;
+        if(el===qb && document.body.classList.contains("simple-mode")) return;
+        const cs=getComputedStyle(el);
+        if(cs.display==="none" || cs.visibility==="hidden") return;
+        const r=el.getBoundingClientRect();
+        if(r.height>0) stackTop=Math.min(stackTop,r.top);
+      });
+      const stackH=Math.max(0,Math.ceil(window.innerHeight-stackTop));
+      if(stackH>0) document.documentElement.style.setProperty("--fixed-stack-h",stackH+"px");
     }catch(e){}
   }
   function measureAbsCardBottom(){
@@ -9726,8 +9774,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const closeBtn = document.getElementById("menuClose");
     if(!btn || !area) return;
     btn.setAttribute("aria-controls", "gachaActions");
+    /* リロード後は必ず閉じた状態から始める（開いた状態を復元しない） */
     let closed = true;
-    try { closed = localStorage.getItem("mq_bottom_menu_closed") !== "0"; } catch(e){}
+    try { localStorage.setItem("mq_bottom_menu_closed", "1"); } catch(e){}
     function apply(){
       area.classList.toggle("collapsed", closed);
       if(note) note.classList.toggle("collapsed", closed);
@@ -9745,9 +9794,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     };
     if(backdrop) backdrop.onclick = closeTopMenu;
     if(closeBtn) closeBtn.onclick = closeTopMenu;
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape" && !closed){ e.preventDefault(); closeTopMenu(); }
+    });
     btn.onclick = function(){
       closed = !closed;
       try { localStorage.setItem("mq_bottom_menu_closed", closed ? "1" : "0"); } catch(e){}
+      if(!closed && typeof measureDockHeight === "function") measureDockHeight();
       apply();
       if(!closed){ try { area.focus({preventScroll:true}); } catch(e){} }
     };
@@ -10064,7 +10117,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     HELP.forEach(function(h){ chips += '<button class="hchip" data-f="' + h.id + '" data-name="' + escHTML(plainNoRuby(h.name)) + '">' + String(h.name).replace(/<\/?span[^>]*>/gi, "") + '</button>'; });
     helpBody.innerHTML = '<div class="card hhead">' +
       '<p style="margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700">25症状はたたんであります。タップで開くよ（検索・症状フィルタで一致したものは自動で開きます）</p>' +
-      '<div class="search-clear-row"><input type="search" id="hSearch" placeholder="症状・条件で検索（ヒケ、保圧）" autocomplete="off"><button type="button" class="search-clear-btn" id="hClear">✕ クリア</button></div>' +
+      '<div class="search-clear-row"><input type="search" id="hSearch" placeholder="症状・条件で検索" autocomplete="off"><button type="button" class="search-clear-btn" id="hClear">✕ クリア</button></div>' +
       '<details class="hchip-fold" id="hChipFold"><summary>症状で絞り込む（25症状）</summary><div class="hchips" id="hChips">' + chips + '</div></details>' +
        '<p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand-text);font-weight:900"></p></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
       '<details class="card hbasic" id="hbasic">' +
@@ -14714,6 +14767,45 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
      （タッチ／ホイールはシート自体の縦スクロール＋背後固定で対応） */
   var menuSheet = document.getElementById("gachaActions");
   if(menuSheet){
+    var menuHint = menuSheet.querySelector(".menu-scroll-hint");
+    function menuIsOpen(){ return !menuSheet.classList.contains("collapsed"); }
+    function syncMenuHint(){
+      if(!menuHint) return;
+      var need = menuIsOpen() && menuSheet.scrollHeight > menuSheet.clientHeight + 2 &&
+        menuSheet.scrollTop + menuSheet.clientHeight < menuSheet.scrollHeight - 4;
+      menuHint.hidden = !need;
+    }
+    menuSheet.addEventListener("scroll", syncMenuHint, {passive:true});
+    window.addEventListener("resize", syncMenuHint);
+    try{
+      new MutationObserver(function(){ requestAnimationFrame(syncMenuHint); })
+        .observe(menuSheet,{attributes:true,attributeFilter:["class"],childList:true,subtree:true});
+    }catch(e){}
+    syncMenuHint();
+    /* フォーカスをシート内に閉じ込める（Tabで背後の問題画面へ移らない） */
+    document.addEventListener("keydown", function(e){
+      if(e.key !== "Tab" || !menuIsOpen()) return;
+      var f = Array.prototype.slice.call(menuSheet.querySelectorAll(
+        'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+      )).filter(function(el){ return !el.hidden && el.offsetParent !== null; });
+      e.preventDefault();
+      if(!f.length){ menuSheet.focus({preventScroll:true}); return; }
+      var i = f.indexOf(document.activeElement);
+      if(e.shiftKey) i = (i <= 0 ? f.length - 1 : i - 1);
+      else i = (i < 0 || i >= f.length - 1 ? 0 : i + 1);
+      f[i].focus({preventScroll:true});
+      if(f[i].scrollIntoView) f[i].scrollIntoView({block:"nearest"});
+    }, true);
+    /* ホイールはシート内スクロールに閉じ込め、背後へ伝えない */
+    menuSheet.addEventListener("wheel", function(e){
+      if(!menuIsOpen()) return;
+      var max = menuSheet.scrollHeight - menuSheet.clientHeight;
+      if(max <= 0){ e.preventDefault(); return; }
+      var before = menuSheet.scrollTop;
+      menuSheet.scrollTop = Math.max(0, Math.min(max, before + e.deltaY));
+      if(menuSheet.scrollTop !== before) e.preventDefault();
+      syncMenuHint();
+    }, {passive:false});
     menuSheet.addEventListener("keydown", function(e){
       var t = e.target;
       if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
