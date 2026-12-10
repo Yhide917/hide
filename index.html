@@ -4584,8 +4584,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     tState.done = true;
     if(!tState.reviewOnly && !tState.oneOff){
       S.today = {date: todayIdString(), done: true, score: tState.score}; save();
-      tState.ticketGain = comebackState.todayBoostDate===todayIdString() ? 2 : 1;
-      addTicket(tState.ticketGain);
+      const ticketBefore = G.tickets || 0;
+      addTicket(comebackState.todayBoostDate===todayIdString() ? 2 : 1);
+      tState.ticketGain = (G.tickets || 0) - ticketBefore;
     }
     renderTodayResult();
     /* 初回は結果画面の「ごほうびガチャ1回体験」→ 閉じたらモード3択、の順で案内する */
@@ -4600,7 +4601,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<p class="res-sub">' + (sc === n ? "全問正解！すごい🎉" : "間違えた問題は苦手復習に入れたよ") + '</p>' +
       ((tState.overcame) ? '<p class="res-sub" style="font-weight:900">🎉 苦手克服 ' + tState.overcame + '問</p>' : '') +
       (tState.reviewOnly ? '<p class="res-sub">※再挑戦の結果です。今日の公式スコアは ' + ((S.today && S.today.date === todayIdString()) ? n + '問中' + S.today.score + '問正解' : '未記録') + ' のままで、上書きしません。XP・チケットも増えません。間違いは苦手復習に反映します。</p>' : '') +
-      ((firstTrial && G.tickets >= 1) ? '<p class="res-sub" id="firstTrialNote" style="font-weight:900">🎁 初回ごほうびでチケット+' + (tState.ticketGain || 1) + '枚（合計' + G.tickets + '枚）！まずは1回回してみよう</p>' : '') +
+      ((tState.ticketGain > 0) ? '<p class="res-sub"' + (firstTrial ? ' id="firstTrialNote"' : '') + ' style="font-weight:900">' + (firstTrial ? '🎁 初回ごほうびでチケット+' + tState.ticketGain + '枚（合計' + G.tickets + '枚）！まずは1回回してみよう' : '🎫 チケット +' + tState.ticketGain + '枚（合計' + G.tickets + '枚）') + '</p>' : '') +
       (((gachaOn || firstTrial) && G.tickets >= 1) ? '<button class="btn gacha-cta" id="gachaFromResult">' + (firstTrial ? '🎁 ごほうびガチャを1回回す' : '🎰 そのままガチャを回す') + '（チケット ' + G.tickets + '枚）</button>' : '') +
       '<button class="btn" id="go-stage">ステージで続きをやる</button>' +
       '<button class="btn ghost" id="again">もう一度やる</button>' +
@@ -8284,7 +8285,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(foe.id !== sb.id) markFoe(sb.id, true);
       if(!sState.rewarded){
         sState.rewarded = true;
+        const ticketBefore = G.tickets || 0;
         addTicket(foe.rare ? 1 : ((sb.boss || /-6$/.test(sb.id)) ? 1 : 0)); /* 通常撃破ではチケットを出さず、ボス・レア撃破のごほうびにする */
+        sState.ticketGain = (G.tickets || 0) - ticketBefore;
         /* v23: 撃破で🎒アイテムがドロップ（65%・LOT OUTは除く） */
         if(Math.random() < 0.65){
           let v17w = null;
@@ -8323,6 +8326,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       (chimpOn && battleOn ? '<p class="chimp-note" style="display:block">称号：' + (killed ? "成形マスター。敵を倒した。" : "見習い。もう一回で進む。") + '</p>' : '') +
       (battleOn && chimpOn && foe.n ? '<p class="chimp-note" style="display:block">🍌 敵の正体：' + (foeChimpLine(foe.n) || (foe.n + "（" + (foe.d || "現場の困りごと") + "）")) + '</p>' : '') + '</div>' +
       (battleOn ? '<p style="text-align:center;font-weight:900;color:' + (killed || achievedThisRun ? "var(--ok)" : "var(--brand)") + '">' + (killed ? (foe.rare ? "✨ レア乱入ボス撃破！チケット +1！" : "💥 撃破！討伐完了！") : (achievedThisRun ? "✅ クリア！敵は残ったけど次へ進めるよ" : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう")) + '</p>' : '') +
+      (sState.ticketGain > 0 ? '<p style="text-align:center;font-weight:900">🎫 チケット +' + sState.ticketGain + '枚（合計' + G.tickets + '枚）</p>' : '') +
       (dropIt ? '<p style="text-align:center;font-size:12.5px;color:var(--gold);font-weight:900">🎒 ' + dropIt.e + '「' + dropIt.n + '」をドロップ！（残り' + itemCount(dropIt.id) + '個）</p>' : '') +
       '<p style="text-align:center;font-size:12px;color:var(--muted);font-weight:800">STAGE ' + sb.id + '　' + sb.name + '</p>' +
       '<div class="rulebox" style="margin:10px 0 8px">' +
@@ -8707,7 +8711,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(eState.mode === "mock"){ renderMockResult(); return; }
     const n = eState.qs.length, sc = eState.score;
     eState.done = true;
-    if(eState.mode === "daily" && !eState.rewarded){ eState.rewarded = true; addTicket(1); }
+    if(eState.mode === "daily" && !eState.rewarded){ eState.rewarded = true; const ticketBefore = G.tickets || 0; addTicket(1); eState.ticketGain = (G.tickets || 0) - ticketBefore; }
     const isMock = eState.mode === "mock";
     let subjHTML = "", allSubOk = true;
     SUBJECTS.forEach(function(x){
@@ -8732,6 +8736,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     view.innerHTML = examModeBar() +
       '<div class="card"><div class="score"><div class="big">' + sc + ' / ' + n + '</div>' + verdict + '</div>' +
       (isMock ? '<div style="font-size:12px;font-weight:900;margin:4px 0 2px">科目別（各40%以上・全体60%以上）</div>' + subjHTML : '') +
+      (eState.ticketGain > 0 ? '<p class="res-sub" style="font-weight:900">🎫 チケット +' + eState.ticketGain + '枚（合計' + G.tickets + '枚）</p>' : '') +
       '<p class="mock-note" style="text-align:left">正答率 ' + (n ? Math.round(sc / n * 100) : 0) + '%。次は各問の正誤を見て、間違えた問題をもう一周で復習してください。</p>' +
       examAnswerListHTML(eState.qs, eState.picks) +
       '<button class="btn" id="exam-again">' + (eState.mode === "weak" ? "苦手をもう一周" : (isMock ? "もう一回40問" : "もう一周する")) + '</button>' +
