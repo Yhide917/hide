@@ -3451,6 +3451,28 @@ body.fs-s .hsec.hsafe>summary{font-size:13px}
 #hPrevNote button{flex:0 0 auto;min-height:40px;padding:6px 12px;border:2px solid var(--brand);border-radius:999px;background:var(--card);color:var(--brand-text);font-size:13px;font-weight:900;cursor:pointer;font-family:inherit}
 .hbpreview{font-size:12.5px}
 </style>
+
+<style>
+/* 残課題解決: 広い言葉は候補全部をコンパクト表示／安全・初歩ミス全文を最初から表示 */
+#hList.hcompact .hcard{margin:0 0 6px;border-radius:12px}
+#hList.hcompact .hcard>summary.hsum{padding:8px 12px;min-height:44px}
+#hList.hcompact .hcard .hn{font-size:16px}
+#hList.hcompact .hcard:not([open]) .ho{display:none}
+#hList.hcompact .hcard:not([open]) .hsum-chips{margin-top:3px}
+#hList.hcompact .hcard:not([open]) .hsum-chips span{font-size:12px;padding:4px 8px;border-radius:8px}
+#hList.hcompact .hcard:not([open]) .hsum-chips span:nth-child(n+2){display:none}
+#hList.hcompact .hcard:not([open]) .chimp-note{display:none!important}
+body.fs-l #hList.hcompact .hcard .hn{font-size:19px}
+body.fs-l #hList.hcompact .hcard:not([open]) .hsum-chips span{font-size:14px}
+.hbasic .hbb{max-height:176px;overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 14px 12px;scrollbar-width:thin}
+#helpBody.searching .hbasic .hbb{max-height:122px}
+.hbasic ul{grid-template-columns:1fr 1fr;gap:5px 12px}
+.hbasic li{font-size:12.5px;line-height:1.55}
+@media (max-width:430px){.hbasic ul{grid-template-columns:1fr}.hbasic .hbb{max-height:158px}#helpBody.searching .hbasic .hbb{max-height:112px}}
+body.fs-l .hbasic li{font-size:15px}
+.hsec.hsafe ul{max-height:154px;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px;scrollbar-width:thin}
+body.fs-l .hsec.hsafe ul{max-height:180px}
+</style>
 </head>
 <body class="nofuri">
 <div class="wrap">
@@ -10541,7 +10563,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
       '<button class="hclose hcard-close hcard-close-top" type="button">▲ この症状を閉じて一覧に戻る</button>' +
-      (h.safety ? '<details class="hsec hsafe"><summary>⚠️ 安全手順（タップで詳細）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
+      (h.safety ? '<details class="hsec hsafe" open><summary>⚠️ 安全手順（全部）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
       '<div class="hsec h1"><h4>① まず確認すること</h4><ul>' + li((h.check || []).slice(0, 3)) + '</ul></div>' +
       '<span class="hhelp-note">※この下は条件（温度・圧力・速度・時間など）の調整。安全手順を確認してから、1条件ずつ動かす。</span>' +
       (function(){
@@ -10598,7 +10620,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="hcat-row" id="hCats" role="group" aria-label="症状の種類で絞り込む">' + HELP_CATS.map(function(c){ return '<button type="button" class="hcat' + (c.id === "all" ? ' on' : '') + '" data-cat="' + c.id + '" aria-pressed="' + (c.id === "all") + '">' + c.label + '</button>'; }).join("") + '</div>' +
       '<details class="hchip-fold" id="hChipFold"><summary>症状で絞り込む</summary><div class="hchips" id="hChips">' + chips + '</div></details>' +
        '<div id="hPrevNote" hidden></div><p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand-text);font-weight:900"></p><div id="hRefine" hidden></div></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
-      '<details class="card hbasic" id="hbasic">' +
+      '<details class="card hbasic" id="hbasic" open>' +
       '<summary><span class="hbhead"><span class="hbt">まず確認！</span>' +
       '<span class="hbsub">初歩的なミスの可能性があります！</span>' +
       '<span class="hbpreview">水の流し忘れ・原料切れ・別製品の条件のまま</span>' +
@@ -10635,7 +10657,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const catsEl = document.getElementById("hCats");
     function syncCats(){ if(catsEl) catsEl.querySelectorAll(".hcat").forEach(function(x){ const on = x.dataset.cat === cat; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); }); }
     const hClearBtn = document.getElementById("hClear");
-    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; cat = "all"; mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; mqHelpShowLimit = 8; mqHelpShowSig = ""; syncCats(); chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); const hb = document.getElementById("hbasic"); if(hb) hb.open = false; apply(); helpBody.scrollTop = 0; mqHelpState.scroll = 0; saveHelpState(); };
+    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; cat = "all"; mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; mqHelpShowLimit = 8; mqHelpShowSig = ""; syncCats(); chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); const hb = document.getElementById("hbasic"); if(hb) hb.open = true; apply(); helpBody.scrollTop = 0; mqHelpState.scroll = 0; saveHelpState(); };
     input.value = mqHelpState.q || "";
     chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === filter); });
     if(mqHelpReturnTerm){ const rb=document.createElement("button"); rb.type="button"; rb.className="btn small ghost"; rb.textContent="← 用語辞典へ戻る"; rb.style.margin="0 0 10px"; rb.onclick=function(){ const ret=mqHelpReturnTerm; mqHelpReturnTerm=null; closeHelp(); openTermDex(ret.q || ""); const l=document.getElementById("termList"); if(l) l.scrollTop=ret.scroll||0; }; helpBody.insertBefore(rb, helpBody.firstChild); }
@@ -10727,7 +10749,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }
       let shown = 0;
       const sortedShown = (listEl ? Array.prototype.slice.call(listEl.querySelectorAll(".hcard")) : cards).filter(function(c){ return shownCards.indexOf(c) >= 0; });
-      const limitOn = toks.length > 0 && shownTotal > mqHelpShowLimit;
+      const broadMode = toks.length > 0 && shownTotal > 8 && filter === "all";
+      if(listEl) listEl.classList.toggle("hcompact", broadMode);
+      const limitOn = !broadMode && toks.length > 0 && shownTotal > mqHelpShowLimit;
       cards.forEach(function(c){
         const on = shownCards.indexOf(c) >= 0 && (!limitOn || sortedShown.indexOf(c) < mqHelpShowLimit);
         c.hidden = !on;
@@ -10752,7 +10776,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         }else prevNote.innerHTML = "";
       }
       const resultNote = document.getElementById("hResultNote");
-      if(resultNote) resultNote.textContent = shownTotal ? (shown < shownTotal ? ("関連順に表示中：" + shown + " / " + shownTotal + "件") : (shownTotal < 25 ? ("表示中：" + shownTotal + "件") : "")) : "表示中：0件";
+      if(resultNote) resultNote.textContent = shownTotal ? (broadMode ? ("候補" + shownTotal + "件を関連順に全部表示中。目的の症状を押すとすぐ開きます") : (shown < shownTotal ? ("関連順に表示中：" + shown + " / " + shownTotal + "件") : (shownTotal < 25 ? ("表示中：" + shownTotal + "件") : ""))) : "表示中：0件";
       const moreBtn = document.getElementById("hMoreBtn");
       if(moreBtn){
         moreBtn.hidden = !(shown < shownTotal);
@@ -10764,12 +10788,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(toks.length && shownTotal > 8 && filter === "all"){
           const catCounts = {};
           sortedShown.forEach(function(c){ catCounts[c.dataset.cat] = (catCounts[c.dataset.cat] || 0) + 1; });
-          let rh = '<p class="hrefine-t">候補が多いので、目的の症状を押すとすぐ開きます（全' + shownTotal + '件）</p><div class="hrefine-row">';
+          let rh = '<p class="hrefine-t">下の一覧から目的の症状を押すとすぐ開きます（全' + shownTotal + '件・関連順）。種類でも絞れます</p><div class="hrefine-row">';
           HELP_CATS.slice(1).forEach(function(c){ if(catCounts[c.id]) rh += '<button type="button" data-refine-cat="' + c.id + '">' + c.label + ' ' + catCounts[c.id] + '件</button>'; });
-          sortedShown.forEach(function(c){
-            const hh = HELP.find(function(x){ return x.id === c.dataset.tag; });
-            if(hh) rh += '<button type="button" data-refine-id="' + hh.id + '">' + escHTML(plainNoRuby(hh.name)) + '</button>';
-          });
           rh += '</div>';
           refineEl.innerHTML = rh;
           refineEl.hidden = false;
@@ -10805,7 +10825,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           input.value = "";
           filter = "all"; cat = "all"; syncCats();
           chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); });
-          const hb2 = document.getElementById("hbasic"); if(hb2) hb2.open = false;
+          const hb2 = document.getElementById("hbasic"); if(hb2) hb2.open = true;
           mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; saveHelpState();
           apply();
         };
