@@ -189,10 +189,9 @@ const state = {
 
 /* ---------- よく使う言葉（タッチで選ぶ） ----------
  * 毎回同じような入力を、打たずにタップで入れられるようにする。
- * 過去に入力した取り出し条件・ステップ見出しも候補に出す。 */
+ * 過去に入力したステップ見出しも候補に出す。 */
 const WORD_CHIPS = {
   title: ['型替え手順', '金型交換', '段取り替え', '補給品'],
-  takeout: ['取り出し', 'チャック', '吸着', 'No.'],
   stepTitle: ['生産停止', '材料抜き', 'パージ', 'ロックアウト', '水抜き', '配管外し', '金型を吊り出す', 'クランプ解除', '金型を下ろす', '金型を載せる', 'クランプ固定', '配管接続', '昇温', '試し成形', '初品確認', '生産開始'],
   stepDesc: ['水を抜く', 'エアーで飛ばす', 'ボルトをゆるめる', 'ボルトを締める', '火傷注意', '安全ブロックを入れる', '指差し確認', '漏れ確認', '異物確認', 'エジェクター確認', '中子確認', '温度確認']
 };
@@ -206,7 +205,6 @@ function pastWords(kind) {
   };
   (state.manuals || []).forEach((m) => {
     if (!m || m.id === state.editingId) return;
-    if (kind === 'takeout') push(m.takeoutCondition);
     if (kind === 'stepTitle') (m.steps || []).forEach((st) => push(st && st.title));
   });
   return out.slice(0, 8);
@@ -234,7 +232,7 @@ function insertWord(input, word, kind) {
   let sep = '';
   if (before && !/[・、／/.\s]$/.test(before)) {
     if (kind === 'stepDesc') sep = /[。]$/.test(before) ? '' : '、';
-    else if (kind !== 'takeout' || word !== 'No.') sep = '・';
+    else sep = '・';
   }
   const text = sep + word;
   input.value = (before + text + after).slice(0, max);
@@ -3786,8 +3784,7 @@ function bindEvents() {
       const btn = e.target.closest('.word-chip');
       if (!btn) return;
       const kind = btn.dataset.kind;
-      const id = kind === 'title' ? 'mTitle' : 'mTakeoutCondition';
-      insertWord($('#' + id), btn.dataset.word, kind);
+      insertWord($('#mTitle'), btn.dataset.word, kind);
     });
   });
   $('#stepList').addEventListener('input', stepInputHandler);
