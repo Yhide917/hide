@@ -5219,11 +5219,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function finishToday(){
     tState.score = Math.min(tState.qs.length, Math.max(0, +tState.score || 0));
     tState.done = true;
+    try { localStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
     if(!tState.reviewOnly && !tState.oneOff){
-      S.today = {date: todayIdString(), done: true, score: tState.score}; save();
-      const ticketBefore = G.tickets || 0;
-      addTicket(comebackState.todayBoostDate===todayIdString() ? 2 : 1);
-      tState.ticketGain = (G.tickets || 0) - ticketBefore;
+      const todayKey = todayIdString();
+      /* 同じ日の完了報酬は1回だけ。リロード復元で結果経路へ再入しても再付与しない */
+      const alreadyRewarded = !!(S.today && S.today.date === todayKey && S.today.done);
+      if(!alreadyRewarded) S.today = {date: todayKey, done: true, score: tState.score};
+      save();
+      if(alreadyRewarded){
+        tState.ticketGain = 0;
+      }else{
+        const ticketBefore = G.tickets || 0;
+        addTicket(comebackState.todayBoostDate===todayKey ? 2 : 1);
+        tState.ticketGain = (G.tickets || 0) - ticketBefore;
+      }
     }
     renderTodayResult();
     /* 初回は結果画面の「ごほうびガチャ1回体験」→ 閉じたらモード3択、の順で案内する */
@@ -9466,6 +9475,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
 
   function renderExamResult(){
+    try { localStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
     setQuizPlay(false);
     hideNextBar();
     if(eState.mode === "mock") finishMock(); else stopMockTimer();
@@ -13545,6 +13555,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try{
       if(tMode === "stage" && sState && sState.active) normalizeStageCounts();
       if(tMode === "stage" && sState && !sState.active){ localStorage.removeItem("mq_quiz_snapshot"); return; }
+      /* 結果画面では quizplay が外れるため、早期returnより前に完了スナップショットを消す。
+         残すとリロードで最終問の回答済み状態が復元され、報酬経路へ再入してしまう */
+      if((tMode === "today" && tState && tState.done) || (tMode === "review" && rState && rState.done) || (tMode === "exam" && eState && eState.done)){ localStorage.removeItem("mq_quiz_snapshot"); return; }
       if(!document.body.classList.contains("quizplay") && !(tMode === "stage" && sState && sState.active)) return;
       let snap = null;
       if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, answeredQid:(tState.answered && tState.qs[tState.i]) ? tState.qs[tState.i].id : "", picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
