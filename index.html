@@ -1670,6 +1670,17 @@ html.dark .mode-rev.on .mode-sw .swdot{background:#3a2700}
 .mode-exam{display:flex;align-items:center;gap:11px;width:100%;text-align:left;font-family:inherit;border:1.5px dashed var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:11px 12px;margin:2px 0 9px;cursor:pointer}
 .mode-exam .mode-ico{background:var(--bg);border-color:var(--line)}
 .mode-exam .mode-title{color:var(--ink);word-break:keep-all;line-break:strict}
+/* --- 判断モード（チート入力時だけ表示） --- */
+.judgment-sheet{position:fixed;inset:0;z-index:460;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,14,24,.72);padding:10px}
+.judgment-card{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);box-sizing:border-box}
+.judgment-card h2{margin:0;font-size:21px;font-weight:900;line-height:1.35}
+.judgment-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--bg);margin:12px 0}
+.judgment-q{margin:0;font-size:16px;font-weight:900;line-height:1.7}
+.judgment-result{margin:0;font-size:16px;font-weight:900;line-height:1.8;white-space:pre-line}
+.judgment-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.judgment-choice{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.judgment-choice.stop{border-color:var(--brand);background:var(--soft);color:var(--brand-text)}
+.judgment-back{display:block;width:100%;min-height:50px;margin-top:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
 .mode-arrow{flex:0 0 auto;font-size:12.5px;font-weight:900;color:var(--on-brand);background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:999px;padding:8px 14px;box-shadow:0 8px 18px -12px var(--brand)}
 /* --- フッター --- */
 .mode-foot{position:sticky;bottom:0;margin:2px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
@@ -3337,10 +3348,34 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
       <span class="mode-arrow">▶ 開始</span>
     </button>
 
+    <button class="mode-exam" type="button" id="modeSelJudgment" hidden>
+      <span class="mode-ico">🛑</span>
+      <span class="mode-txt"><span class="mode-title">判断モード</span><span class="mode-desc">止まる判断を練習する</span></span>
+      <span class="mode-arrow">▶ 開始</span>
+    </button>
+
     <div class="mode-foot">
       <button class="mode-start" type="button" id="modeSelSave">この設定を保存する</button>
       <p class="mode-note">未変更なら、保存なしで「✕ 閉じる」から出られます。変更した場合は保存するか確認が出ます。<br>モードはいつでも 🎛️ から変えられます<br>クイズ中は、OFFはすぐ反映／ONは次の問題から反映します（チンパンジー解説はすぐ反映）</p>
     </div>
+  </div>
+</div>
+<div class="judgment-sheet" id="judgmentModal" hidden>
+  <div class="judgment-card" role="dialog" aria-modal="true" aria-labelledby="judgmentTitle">
+    <div class="mode-head">
+      <div class="mode-head-txt">
+        <div class="mode-eyebrow">止まる判断</div>
+        <h2 id="judgmentTitle">判断モード</h2>
+      </div>
+      <button class="mode-close" id="judgmentClose" type="button" aria-label="閉じる">✕</button>
+    </div>
+    <img class="judgment-img" id="judgmentImg" alt="金型から異音がしている状況">
+    <p class="judgment-q" id="judgmentText">金型から異音がしているが、製品には影響がないのでそのまま生産を続ける</p>
+    <div class="judgment-choices" id="judgmentChoices">
+      <button class="judgment-choice" type="button" id="judgmentContinue">続ける</button>
+      <button class="judgment-choice stop" type="button" id="judgmentStop">止める</button>
+    </div>
+    <button class="judgment-back" type="button" id="judgmentBack">← モードに戻る</button>
   </div>
 </div>
 <!-- 初回だけ出す吹き出しヒント -->
@@ -7318,6 +7353,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let unlockAll = false;
   try { unlockAll = localStorage.getItem("mq_unlock_all") === "1"; } catch(e){}
   function saveUnlockAll(){ try { localStorage.setItem("mq_unlock_all", unlockAll ? "1" : "0"); } catch(e){} }
+  /* 判断モードはチート入力時だけモード画面に出す */
+  let judgmentUnlocked = false;
+  try { judgmentUnlocked = localStorage.getItem("mq_judgment_unlocked") === "1"; } catch(e){}
+  function paintJudgmentBtn(){
+    const b = document.getElementById("modeSelJudgment");
+    if(b) b.hidden = !judgmentUnlocked;
+  }
+  function unlockJudgment(){
+    judgmentUnlocked = true;
+    try { localStorage.setItem("mq_judgment_unlocked", "1"); } catch(e){}
+    paintJudgmentBtn();
+  }
   const SUBS_FLAT = [];
   STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){ SUBS_FLAT.push(sb); }); });
   /* クリアした段階の次の段階まで解放。1-6をクリアすれば2-1も解放される */
@@ -7473,7 +7520,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(resetStep < RESET_STEPS.length - 1){ resetStep++; showResetStep(); return; }
     closeResetAsk();
     wipePlayData();
-    unlockAll=false; try{localStorage.setItem("mq_unlock_all","0");}catch(e){} renderHero(); renderGachaUI(); renderFoeCount(); try{renderUnlockUI();}catch(e){} hideNextBar(); openStageList(); window.scrollTo(0,0);
+    unlockAll=false; judgmentUnlocked=false; try{localStorage.setItem("mq_unlock_all","0"); localStorage.setItem("mq_judgment_unlocked","0");}catch(e){} paintJudgmentBtn(); renderHero(); renderGachaUI(); renderFoeCount(); try{renderUnlockUI();}catch(e){} hideNextBar(); openStageList(); window.scrollTo(0,0);
     toast("🗑️ データを全部消去したよ。レベルも持ち物も0からスタート！");
   }
   document.getElementById("resetOk").onclick = nextResetStep;
@@ -12398,6 +12445,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       comebackState.titleLv = Math.max(+comebackState.titleLv || 0, 1);
       saveComeback();
       unlockAll = true; saveUnlockAll();
+      unlockJudgment();
       try { renderUnlockUI(); } catch(e){}
       renderHero(); renderGachaUI();
       if(input) input.value = "";
@@ -13727,6 +13775,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     modeSheet.querySelectorAll("[data-ms]").forEach(function(el){
       if(el.id !== "modeSelAbsBtn") el.hidden = firstRun;
     });
+    paintJudgmentBtn();
     const foot = modeSheet.querySelector(".mode-foot");
     if(foot) foot.hidden = firstRun;
     const eyebrow = document.getElementById("modeSelEyebrow");
@@ -13912,6 +13961,75 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     closeModeSel(false);
     startExamMode("mock", true);
   };
+  /* 判断モード（チート入力時だけボタン表示） */
+  var judgmentState = "question";
+  function renderJudgment(){
+    var img = document.getElementById("judgmentImg");
+    var text = document.getElementById("judgmentText");
+    var choices = document.getElementById("judgmentChoices");
+    var back = document.getElementById("judgmentBack");
+    var imgs = window.JUDGMENT_IMAGES || {};
+    if(judgmentState === "continue"){
+      if(img){ img.src = imgs.continue || ""; img.alt = "金型が破損した状況"; }
+      if(text){ text.className = "judgment-result"; text.textContent = "金型破損\n大きなロス発生"; }
+      if(choices) choices.hidden = true;
+      if(back) back.textContent = "← 判断に戻る";
+    } else if(judgmentState === "stop"){
+      if(img){ img.src = imgs.stop || ""; img.alt = "金型を開いて確認している状況"; }
+      if(text){ text.className = "judgment-result"; text.textContent = "金型を開いて確認\n製品の残りや異物を発見\n小さな修理で済む\n大きな破損を防げた"; }
+      if(choices) choices.hidden = true;
+      if(back) back.textContent = "← 判断に戻る";
+    } else {
+      if(img){ img.src = imgs.situation || ""; img.alt = "金型から異音がしている状況"; }
+      if(text){ text.className = "judgment-q"; text.textContent = "金型から異音がしているが、製品には影響がないのでそのまま生産を続ける"; }
+      if(choices) choices.hidden = false;
+      if(back) back.textContent = "← モードに戻る";
+    }
+  }
+  function loadJudgmentImages(done){
+    if(window.JUDGMENT_IMAGES){ done(); return; }
+    var sc = document.createElement("script");
+    sc.src = "judgment-images.js?v=20261211-1";
+    sc.onload = function(){ done(); };
+    sc.onerror = function(){ done(); };
+    document.head.appendChild(sc);
+  }
+  function openJudgment(){
+    if(!judgmentUnlocked) return;
+    judgmentState = "question";
+    closeModeSel(false);
+    var modal = document.getElementById("judgmentModal");
+    if(modal) modal.hidden = false;
+    renderJudgment();
+    loadJudgmentImages(renderJudgment);
+    var card = modal ? modal.querySelector(".judgment-card") : null;
+    if(card) card.scrollTop = 0;
+  }
+  function closeJudgment(toMode){
+    var modal = document.getElementById("judgmentModal");
+    if(modal) modal.hidden = true;
+    if(toMode) openModeSel();
+  }
+  var modeSelJudgmentBtn = document.getElementById("modeSelJudgment");
+  if(modeSelJudgmentBtn) modeSelJudgmentBtn.onclick = function(){ openJudgment(); };
+  var judgmentContinueBtn = document.getElementById("judgmentContinue");
+  if(judgmentContinueBtn) judgmentContinueBtn.onclick = function(){ judgmentState = "continue"; renderJudgment(); };
+  var judgmentStopBtn = document.getElementById("judgmentStop");
+  if(judgmentStopBtn) judgmentStopBtn.onclick = function(){ judgmentState = "stop"; renderJudgment(); };
+  var judgmentBackBtn = document.getElementById("judgmentBack");
+  if(judgmentBackBtn) judgmentBackBtn.onclick = function(){
+    if(judgmentState === "question"){ closeJudgment(true); }
+    else { judgmentState = "question"; renderJudgment(); }
+  };
+  var judgmentCloseBtn = document.getElementById("judgmentClose");
+  if(judgmentCloseBtn) judgmentCloseBtn.onclick = function(){ closeJudgment(false); };
+  var judgmentModalEl = document.getElementById("judgmentModal");
+  if(judgmentModalEl) judgmentModalEl.addEventListener("click", function(e){ if(e.target === judgmentModalEl) closeJudgment(false); });
+  document.addEventListener("keydown", function(e){
+    var modal = document.getElementById("judgmentModal");
+    if(e.key === "Escape" && modal && !modal.hidden) closeJudgment(false);
+  });
+  paintJudgmentBtn();
 
   var modeHintBubble = document.getElementById("modeHintBubble");
   if(modeHintBubble) modeHintBubble.onclick = function(){ modeHideHint(); };
