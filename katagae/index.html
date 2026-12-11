@@ -106,7 +106,7 @@
 
 <!-- 編集モード -->
 <main id="screenEditor" class="screen" hidden>
-  <div class="meta-card">
+  <div class="meta-card" hidden>
     <div class="meta-top">
       <span class="rev-badge" id="mRev">Rev.1</span>
       <span class="clamp-chip" id="mClamp" hidden></span>
@@ -135,12 +135,12 @@
     <input id="mTitle" class="inp big" type="text" maxlength="60" placeholder="例：〇〇型 型替え手順">
   </div>
 
-  <div class="field">
+  <div class="field" hidden>
     <label class="fl" for="mTarget">対象メモ</label>
     <textarea id="mTarget" class="inp" rows="2" maxlength="300" placeholder="型式・材料・金型など"></textarea>
   </div>
 
-  <div class="field">
+  <div class="field" hidden>
     <label class="fl warn-fl" for="mSafety">⚠️ 事前安全確認</label>
     <textarea id="mSafety" class="inp" rows="3" maxlength="600" placeholder="保護具（ヘルメット・手袋）／周囲の安全／非常停止の位置"></textarea>
     <p class="hint">ここは「作業開始前」の確認です。元電源OFF・ロックアウト（電源・モーター・ヒーター・油圧・エアの遮断）は、パージ後の金型着脱前のステップに書きます。</p>
@@ -150,20 +150,20 @@
     <h2>ステップ</h2>
     <span id="stepCount" class="badge"></span>
   </div>
-  <p class="reorder-hint">ステップの見出しを長押しすると、順番を変えられます</p>
+
 
   <div id="stepList" class="steps"></div>
 
-  <button class="btn ghost wide" id="btnAddStep" type="button">ステップを追加</button>
-  <button class="btn quiet wide" id="btnBulk" type="button">雑なメモからステップを作る</button>
+  <button class="btn ghost wide" id="btnAddStep" type="button">＋ 追加</button>
+  <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからステップを作る</button>
 
-  <div class="section-head">
+  <div class="section-head" hidden>
     <h2>品質基準・不良サンプル</h2>
     <span id="qualityCount" class="badge"></span>
   </div>
-  <p class="hint">「ショート・バリの不良サンプル」「外観の基準」「OK見本」を、初品確認で見たい写真つきで登録できます。写真はカメラ／アルバムから何枚でも追加でき、赤丸・矢印で「ここが不良」と描き込めます（写真なしでもOK）。</p>
-  <div id="qualityList" class="q-list"></div>
-  <button class="btn ghost wide" id="btnAddQuality" type="button">＋ 品質基準・不良サンプルを追加</button>
+  <p class="hint" hidden>「ショート・バリの不良サンプル」「外観の基準」「OK見本」を、初品確認で見たい写真つきで登録できます。写真はカメラ／アルバムから何枚でも追加でき、赤丸・矢印で「ここが不良」と描き込めます（写真なしでもOK）。</p>
+  <div id="qualityList" class="q-list" hidden></div>
+  <button class="btn ghost wide" id="btnAddQuality" type="button" hidden>＋ 品質基準・不良サンプルを追加</button>
 
   <div class="edit-actions">
     <button class="btn primary wide" id="btnSaveBack" type="button">保存して戻る</button>

@@ -642,6 +642,23 @@ function openCardMenu(id) {
 /* =========================================================================
    編集モード
    ========================================================================= */
+
+/* シンプル編集：最初は1〜5番を表示し、保存時に未入力の番号を消す */
+function isEmptyStep(s) {
+  if (!s) return true;
+  const checks = (s.checks || []).some((c) => String((c && c.label) || '').trim());
+  const power = s.power && Object.keys(s.power).length;
+  return !String(s.title || '').trim() && !String(s.desc || '').trim() &&
+    !String(s.warn || '').trim() && !s.photo && !checks && !power &&
+    !(s.hazards || []).length && !String(s.standard || '').trim() && !s.first;
+}
+function padStepsToFive(m) {
+  while (m.steps.length < 5) m.steps.push(normalizeStep({}));
+}
+function pruneEmptySteps(m) {
+  m.steps = m.steps.filter((s) => !isEmptyStep(s));
+}
+
 function openEditor(id, isNew) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
@@ -650,6 +667,7 @@ function openEditor(id, isNew) {
   state.screen = 'editor';
   state.editIsNew = !!isNew;
   state.editSnapshot = JSON.stringify(m);
+  padStepsToFive(m);
   state.editNote = '';
   state.pendingPhotoDel = new Set();
   state.pendingPhotoAdd = new Set();
@@ -703,6 +721,7 @@ function renderMeta() {
 
 function contentKey(m) {
   const c = JSON.parse(JSON.stringify(m));
+  c.steps = (c.steps || []).filter((s) => !isEmptyStep(s));
   delete c.updated;
   return JSON.stringify(c);
 }
@@ -722,6 +741,7 @@ function flushPhotoDeletes() {
 function commitEdit(silent) {
   const m = editManual();
   if (!m) return goHome();
+  pruneEmptySteps(m);
   const dirty = editDirty();
   flushPhotoDeletes();
   const noteInput = $('#mNote');
@@ -803,13 +823,6 @@ function renderSteps() {
   wrap.innerHTML = '';
   m.steps.forEach((s, i) => {
     wrap.appendChild(stepCard(s, i, m.steps.length));
-    const ins = document.createElement('button');
-    ins.type = 'button';
-    ins.className = 'insert-step';
-    ins.dataset.act = 'insert-after';
-    ins.dataset.step = s.id;
-    ins.textContent = '＋ ここにステップを追加';
-    wrap.appendChild(ins);
   });
   hydrateImages(wrap);
   $$('textarea.inp', wrap).forEach(autoGrow);
@@ -834,90 +847,41 @@ function stepCard(s, i, total) {
 
   const photoBlock = s.photo
     ? `<div class="photo-wrap">
-         <button class="photo-frame" type="button" data-act="annotate" aria-label="写真に印をつける">
+         <button class="photo-frame" type="button" data-act="annotate" aria-label="写真に〇をつける">
            <img class="step-img" data-img="${s.photo.id}" data-size="full" alt="ステップの写真">
          </button>
          <div class="photo-tools">
-           <button class="btn tiny" type="button" data-act="annotate">印をつける</button>
+           <button class="btn tiny" type="button" data-act="annotate">〇をつける</button>
            <button class="btn tiny" type="button" data-act="pick-album">写真を変更</button>
            <button class="btn tiny danger" type="button" data-act="photo-del">写真を削除</button>
-           <button class="btn tiny" type="button" data-act="photo-reset" hidden>印なしに戻す</button>
+           <button class="btn tiny" type="button" data-act="photo-reset" hidden>〇なしに戻す</button>
          </div>
        </div>`
     : `<div class="photo-add">
-         <button class="btn photo-btn" type="button" data-act="quick-photo">写真を追加（任意）</button>
-         <p class="photo-hint">手書きメモや文章だけでも使えます</p>
+         <button class="btn photo-btn" type="button" data-act="quick-photo">写真を追加</button>
        </div>`;
 
   card.innerHTML = `
     <div class="step-head">
       <span class="step-no">${i + 1}</span>
-      <span class="step-label">ステップ</span>
       <span class="drag-grip" aria-hidden="true" title="長押しで順番を変える">⠿</span>
       <span class="spacer"></span>
-      <button class="icon-btn sm" type="button" data-act="up" aria-label="上へ" ${i === 0 ? 'disabled' : ''}>▲</button>
-      <button class="icon-btn sm" type="button" data-act="down" aria-label="下へ" ${i === total - 1 ? 'disabled' : ''}>▼</button>
       <button class="icon-btn sm danger" type="button" data-act="del" aria-label="このステップを削除">✕</button>
     </div>
-    <div class="step-quick">
-      <button type="button" data-act="quick-photo">写真</button>
-      <button type="button" data-act="quick-mark">印をつける</button>
-      <button type="button" data-act="focus-desc">説明</button>
-      <button type="button" data-act="focus-warn">⚠️ 注意</button>
-    </div>
-    ${photoBlock}
     <label class="fl">見出し
       <input class="inp" data-f="title" type="text" maxlength="60" placeholder="例：金型を吊り出す">
     </label>
     <label class="fl">説明
-      <textarea class="inp" data-f="desc" rows="3" maxlength="1200" placeholder="例：まず水抜いて、エアーで飛ばして、ボルトをゆるめる、火傷注意"></textarea>
+      <textarea class="inp" data-f="desc" rows="3" maxlength="1200" placeholder="例：まず水抜いて、エアーで飛ばして、ボルトをゆるめる"></textarea>
     </label>
-    <div class="ai-row">
-      <button class="btn tiny soft" type="button" data-act="tidy">自動で整える</button>
-      <button class="btn tiny soft" type="button" data-act="prompt">AI用プロンプトをコピー</button>
-    </div>
-    <label class="fl warn-fl">⚠️ 安全・注意
-      <textarea class="inp" data-f="warn" rows="2" maxlength="600" placeholder="例：金型が動かないよう安全ブロックを入れる"></textarea>
-    </label>
-    <details class="step-more">
-      <summary>動力状態・危険表示・判定基準</summary>
-      ${powerEditorHTML(s)}
-      <label class="fl">⛔ 危険（太字で表示・1行1項目）
-        <textarea class="inp" data-f="hazards" rows="2" maxlength="500" placeholder="例：吊荷の下への立入禁止"></textarea>
-      </label>
-      <label class="fl">判定基準（初品など）
-        <textarea class="inp" data-f="standard" rows="2" maxlength="600" placeholder="例：外観・寸法・ゲート処理・重量が基準内"></textarea>
-      </label>
-      <label class="chk-toggle"><input type="checkbox" data-f="first"> 初品確認の記録欄（検査記録・承認者）を表示</label>
-    </details>
-    <div class="checks-edit">
-      <div class="checks-title">確認チェック</div>
-      <div class="checks-list"></div>
-      <button class="btn tiny ghost" type="button" data-act="addcheck">＋ チェック項目を追加</button>
-    </div>`;
+    ${photoBlock}`;
 
   const t = card.querySelector('[data-f="title"]');
   const d = card.querySelector('[data-f="desc"]');
-  const w = card.querySelector('[data-f="warn"]');
-  const hz = card.querySelector('[data-f="hazards"]');
-  const std = card.querySelector('[data-f="standard"]');
-  const firstBox = card.querySelector('[data-f="first"]');
   t.value = s.title;
   d.value = s.desc;
-  w.value = s.warn;
-  hz.value = (s.hazards || []).join('\n');
-  std.value = s.standard || '';
-  firstBox.checked = !!s.first;
   t.placeholder = `ステップ${i + 1}の見出し`;
 
-  const cl = card.querySelector('.checks-list');
-  (s.checks || []).forEach((c, ci) => cl.appendChild(checkRow(c, ci)));
-  if (!(s.checks || []).length) {
-    const p = document.createElement('p');
-    p.className = 'checks-empty';
-    p.textContent = '「ボルトを外した」など、指差し確認したい項目を入れておくと新人さんが迷いません。';
-    cl.appendChild(p);
-  }
   return card;
 }
 
@@ -3616,7 +3580,7 @@ function bindEvents() {
   // ホーム
   $('#btnNew').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
-    const m = normalizeManual({ title: '', steps: [normalizeStep({})] });
+    const m = normalizeManual({ title: '', steps: [normalizeStep({}), normalizeStep({}), normalizeStep({}), normalizeStep({}), normalizeStep({})] });
     state.manuals.push(m);
     saveNow();
     openEditor(m.id, true);
