@@ -10261,7 +10261,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         return; } }
     });
     if(!out.length) out.push("🍌 <ruby>数値<rt>すうち</rt></ruby>は1つだけ<ruby>少<rt>すこ</rt></ruby>し<ruby>動<rt>うご</rt></ruby>かし、<ruby>製品<rt>せいひん</rt></ruby>を<ruby>見<rt>み</rt></ruby>て、<ruby>戻<rt>もど</rt></ruby>せるようにメモする。");
-    return '<div class="chimp-note">' + out.join("<br>") + '</div>';
+    return out.join("<br>"); /* 枠は呼び出し側で1つにまとめる */
   }
   let helpTermLinkCache = null;
   function linkHelpTerms(text){
@@ -10294,13 +10294,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!chips.length){
       chips = (h.adj || []).slice(0, 2).map(function(s){ return plainNoRuby(s).slice(0, 18); });
     }
-    var chipHTML = chips.length ? '<div class="hsum-chips">' + chips.map(function(s){ return '<span>' + linkHelpTerms(s) + '</span>'; }).join("") + '</div>' + chipChimp(chips) : '';
+    var chipHTML = chips.length ? '<div class="hsum-chips">' + chips.map(function(s){ return '<span>' + linkHelpTerms(s) + '</span>'; }).join("") + '</div>' : '';
     return '<details class="hcard" data-tag="' + h.id + '" data-cat="' + helpCatOf(h.id) + '" data-txt="' + (h.name + " " + h.official + " " + h.kw).replace(/"/g, "") + '">' +
       '<summary class="hsum"><span class="he">' + h.e + '</span>' +
         '<div class="hh"><div class="hn">' + h.name + '</div><div class="ho">' + h.official + '</div>' +
+          chipHTML +
           (function(){ var ce = (typeof chimpFind === "function") ? chimpFind(plainNoRuby(h.name)) : null;
-            return ce ? chimpNoteHTML(ce.t) : chimpNoteHTML("この<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>製品<rt>せいひん</rt></ruby>のどこにどう<ruby>出<rt>で</rt></ruby>るか、<ruby>下<rt>した</rt></ruby>の①で<ruby>確認<rt>かくにん</rt></ruby>する。"); })() +
-          chipHTML + '</div>' +
+            var analogy = ce ? ce.t : "この<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>製品<rt>せいひん</rt></ruby>のどこにどう<ruby>出<rt>で</rt></ruby>るか、<ruby>下<rt>した</rt></ruby>の①で<ruby>確認<rt>かくにん</rt></ruby>する。";
+            var parts = [analogy]; if(chips.length) parts.push(chipChimp(chips));
+            return chimpNoteHTML(parts.join("<br>")); })() + '</div>' +
         '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
       '<a class="hphoto" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(HELP_PHOTO[h.id] || ('射出成形 ' + h.name.replace(/<[^>]+>/g, ''))) + '" target="_blank" rel="noopener noreferrer">🔍 Googleで実物写真を見る</a>' +
