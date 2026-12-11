@@ -300,7 +300,8 @@ function normalizeManual(m) {
     specs: m.specs && typeof m.specs === 'object'
       ? {
         core: !!m.specs.core, valve: !!m.specs.valve, hot: !!m.specs.hot,
-        clamp: m.specs.clamp === 'auto' ? 'auto' : 'hand'
+        clamp: m.specs.clamp === 'auto' ? 'auto' : 'hand',
+        clampWidth: Number(m.specs.clampWidth) > 0 ? Number(m.specs.clampWidth) : null
       }
       : null
   };
@@ -663,6 +664,8 @@ function renderEditClamp() {
   if (!m) return;
   const key = clampKey(m.specs);
   $$('input[name="editClampMode"]').forEach((r) => { r.checked = r.value === key; });
+  const w = $('#editClampWidth');
+  if (w) w.value = m.specs && m.specs.clampWidth ? String(m.specs.clampWidth) : '';
 }
 
 function openEditor(id, isNew) {
@@ -1771,7 +1774,7 @@ function clampBarHTML(m) {
   const cm = clampMode(m);
   return `<div class="g-clamp ${cm.key}">
     <span class="g-clamp-ico" aria-hidden="true">${cm.icon}</span>
-    <span class="g-clamp-body"><b>クランプ方式：${esc(cm.label)}</b><small>${esc(cm.note)}</small></span>
+    <span class="g-clamp-body"><b>クランプ方式：${esc(cm.label)}${m.specs.clampWidth ? ' ・ 幅 ' + m.specs.clampWidth + 'mm' : ''}</b><small>${esc(cm.note)}</small></span>
   </div>`;
 }
 
@@ -2934,7 +2937,7 @@ function clampMode(m) {
 function clampChipHTML(m) {
   if (!m || !m.specs) return '';
   const cm = clampMode(m);
-  return `<span class="clamp-chip ${cm.key}"><span aria-hidden="true">${cm.icon}</span>${esc(cm.short)}</span>`;
+  return `<span class="clamp-chip ${cm.key}"><span aria-hidden="true">${cm.icon}</span>${esc(cm.short)}${m.specs.clampWidth ? ' ' + m.specs.clampWidth + 'mm' : ''}</span>`;
 }
 const CLAMP_SAFETY = {
   auto: '・オートクランプは油圧で作動する（作動中はプラテン間に手を入れない）'
@@ -3670,10 +3673,18 @@ function bindEvents() {
     r.addEventListener('change', () => {
       const m = editManual();
       if (!m || !r.checked) return;
-      m.specs = { core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: r.value === 'auto' ? 'auto' : 'hand' };
+      m.specs = { core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: r.value === 'auto' ? 'auto' : 'hand', clampWidth: (m.specs && m.specs.clampWidth) || null };
       touch(m);
       scheduleSave();
     });
+  });
+  const clampWidthEl = $('#editClampWidth');
+  if (clampWidthEl) clampWidthEl.addEventListener('change', () => {
+    const m = editManual();
+    if (!m) return;
+    m.specs = { core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: clampKey(m.specs), clampWidth: Number(clampWidthEl.value) > 0 ? Number(clampWidthEl.value) : null };
+    touch(m);
+    scheduleSave();
   });
   $('#btnSaveBack').addEventListener('click', () => commitEdit());
   $('#btnCancelEdit').addEventListener('click', cancelEdit);
