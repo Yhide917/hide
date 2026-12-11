@@ -1868,3 +1868,25 @@ body.reordering * { user-select: none !important; -webkit-user-select: none !imp
   .clamp-opt-body b { font-size: 17px; letter-spacing: -.02em; }
   .g-clamp-body b { font-size: 19px; }
 }
+
+/* 番号付き説明（デフォルト5つ・追加ボタン・赤字／太字） */
+.desc-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.desc-row { display: flex; align-items: flex-start; gap: 8px; }
+.desc-no { flex: 0 0 auto; min-width: 28px; padding-top: 12px; font-size: 17px; font-weight: 900; text-align: right; }
+.desc-row .desc-inp { flex: 1 1 auto; min-width: 0; }
+.desc-inp.is-red, .g-desc-list li.is-red { color: #d92d20; }
+.desc-inp.is-bold, .g-desc-list li.is-bold { font-weight: 900; }
+.fmt-btn {
+  flex: 0 0 auto; min-height: 44px; padding: 8px 10px; border: 2px solid var(--border, #d8dde6);
+  border-radius: 999px; background: var(--fill-2); color: inherit; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+}
+.fmt-btn.fmt-red { color: #d92d20; }
+.fmt-btn.fmt-bold { font-weight: 900; }
+.fmt-btn.on { border-color: currentColor; box-shadow: inset 0 0 0 2px currentColor; }
+.desc-add { margin-bottom: 4px; }
+.g-desc-list { margin: 0 0 18px; padding-left: 30px; font-size: 17.5px; line-height: 1.85; }
+.g-desc-list li { margin-bottom: 6px; }
+@media (max-width: 420px) {
+  .desc-no { min-width: 24px; }
+  .fmt-btn { padding: 8px 8px; font-size: 13px; }
+}

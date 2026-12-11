@@ -183,7 +183,8 @@ const state = {
   editIsNew: false,
   editNote: '',
   pendingPhotoDel: new Set(),
-  pendingPhotoAdd: new Set()
+  pendingPhotoAdd: new Set(),
+  descRowCounts: {}
 };
 
 
@@ -264,12 +265,47 @@ function normalizeHazards(h) {
   return [];
 }
 
+/* 説明は番号付き項目（デフォルト5つ、追加ボタンで増やす）。
+ * 各項目で赤字・太字を選べる。desc は検索・書き出し用のプレーン文字として同期する。 */
+function stripDescNumber(line) {
+  return String(line || '')
+    .replace(/^\s*[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s*/, '')
+    .replace(/^\s*\d+\s*[.)．、:：]\s*/, '')
+    .trim();
+}
+function normalizeDescItems(s) {
+  if (Array.isArray(s && s.descItems)) {
+    return s.descItems
+      .map((x) => ({
+        text: stripDescNumber(x && x.text !== undefined ? x.text : x),
+        red: !!(x && x.red),
+        bold: !!(x && x.bold)
+      }))
+      .filter((x) => x.text);
+  }
+  return String((s && s.desc) || '')
+    .split('\n')
+    .map((line) => ({ text: stripDescNumber(line), red: false, bold: false }))
+    .filter((x) => x.text);
+}
+function syncDesc(s) {
+  s.descItems = (s.descItems || []).filter((x) => x && String(x.text || '').trim());
+  s.desc = s.descItems.map((x) => String(x.text).trim()).join('\n');
+  return s;
+}
+function descItemsOf(s) {
+  if (!Array.isArray(s.descItems)) s.descItems = normalizeDescItems(s);
+  return s.descItems;
+}
+
 function normalizeStep(s) {
   s = s || {};
+  const descItems = normalizeDescItems(s);
   return {
     id: s.id || uid('s_'),
     title: String(s.title || ''),
-    desc: String(s.desc || ''),
+    desc: descItems.map((x) => x.text).join('\n'),
+    descItems,
     warn: String(s.warn || ''),
     photo: s.photo && s.photo.id ? { id: String(s.photo.id), w: +s.photo.w || 0, h: +s.photo.h || 0 } : null,
     kind: String(s.kind || ''),
@@ -815,6 +851,7 @@ function flushPhotoDeletes() {
 function commitEdit(silent) {
   const m = editManual();
   if (!m) return goHome();
+  m.steps.forEach((s) => syncDesc(s));
   pruneEmptySteps(m);
   const dirty = editDirty();
   flushPhotoDeletes();
@@ -914,6 +951,22 @@ async function hydrateResetButton(s) {
   btn.hidden = !(rec && rec.orig);
 }
 
+function descRowsHtml(s) {
+  const items = descItemsOf(s);
+  const count = Math.max(5, items.length, state.descRowCounts[s.id] || 0);
+  let html = '';
+  for (let di = 0; di < count; di++) {
+    const item = items[di] || { text: '', red: false, bold: false };
+    html += `<div class="desc-row">
+      <span class="desc-no">${di + 1}.</span>
+      <textarea class="inp desc-inp${item.red ? ' is-red' : ''}${item.bold ? ' is-bold' : ''}" data-desc-item="${di}" rows="1" maxlength="300" placeholder="説明${di + 1}"></textarea>
+      <button class="fmt-btn fmt-red${item.red ? ' on' : ''}" type="button" data-act="desc-red" data-desc-item="${di}" aria-pressed="${item.red ? 'true' : 'false'}">赤字</button>
+      <button class="fmt-btn fmt-bold${item.bold ? ' on' : ''}" type="button" data-act="desc-bold" data-desc-item="${di}" aria-pressed="${item.bold ? 'true' : 'false'}">太字</button>
+    </div>`;
+  }
+  return html;
+}
+
 function stepCard(s, i, total) {
   const card = document.createElement('section');
   card.className = 'step-card';
@@ -946,17 +999,19 @@ function stepCard(s, i, total) {
       <input class="inp" data-f="title" type="text" maxlength="60" placeholder="例：金型を吊り出す">
     </label>
     <div class="word-chips" aria-label="よく使う見出し">${wordChipsHtml('stepTitle')}</div>
-    <label class="fl">説明
-      <textarea class="inp" data-f="desc" rows="3" maxlength="1200" placeholder="例：まず水抜いて、エアーで飛ばして、ボルトをゆるめる"></textarea>
-    </label>
+    <div class="fl">説明</div>
+    <div class="desc-items">${descRowsHtml(s)}</div>
+    <button class="btn ghost wide desc-add" type="button" data-act="add-desc">＋ 説明を追加</button>
     <div class="word-chips" aria-label="よく使う言葉">${wordChipsHtml('stepDesc')}</div>
     ${photoBlock}`;
 
   const t = card.querySelector('[data-f="title"]');
-  const d = card.querySelector('[data-f="desc"]');
   t.value = s.title;
-  d.value = s.desc;
   t.placeholder = `ステップ${i + 1}の見出し`;
+  card.querySelectorAll('[data-desc-item]').forEach((el) => {
+    const item = descItemsOf(s)[+el.dataset.descItem];
+    el.value = item ? item.text : '';
+  });
 
   return card;
 }
@@ -1146,6 +1201,20 @@ function stepInputHandler(e) {
   const s = findStep(card.dataset.step);
   if (!s) return;
 
+  // 番号付き説明
+  if (e.target.dataset.descItem !== undefined && e.target.tagName === 'TEXTAREA') {
+    const di = +e.target.dataset.descItem;
+    const items = descItemsOf(s);
+    while (items.length <= di) items.push({ text: '', red: false, bold: false });
+    items[di].text = e.target.value;
+    // 空の番号は保存データから外し、残りは詰めて番号がずれないようにする
+    s.desc = items.filter((x) => String(x.text || '').trim()).map((x) => String(x.text).trim()).join('\n');
+    autoGrow(e.target);
+    touch(editManual());
+    scheduleSave();
+    return;
+  }
+
   // 動力状態のセレクト
   if (e.target.dataset.power) {
     const key = e.target.dataset.power;
@@ -1202,8 +1271,36 @@ async function stepClickHandler(e) {
 
   if (btn.dataset.act === 'word-chip') {
     const c = btn.closest('.step-card');
-    const f = c && c.querySelector(btn.dataset.kind === 'stepDesc' ? '[data-f="desc"]' : '[data-f="title"]');
+    let f = c && c.querySelector('[data-f="title"]');
+    if (btn.dataset.kind === 'stepDesc' && c) {
+      const rows = $$('[data-desc-item]', c).filter((el) => el.tagName === 'TEXTAREA');
+      f = rows.find((el) => !el.value.trim()) || rows[rows.length - 1];
+    }
     insertWord(f, btn.dataset.word, btn.dataset.kind);
+    return;
+  }
+  if (btn.dataset.act === 'add-desc' || btn.dataset.act === 'desc-red' || btn.dataset.act === 'desc-bold') {
+    const c = btn.closest('.step-card');
+    const st = c && findStep(c.dataset.step);
+    if (!st) return;
+    if (btn.dataset.act === 'add-desc') {
+      const cur = Math.max(5, descItemsOf(st).length, state.descRowCounts[st.id] || 0);
+      state.descRowCounts[st.id] = cur + 1;
+      renderSteps();
+      const card2 = $(`.step-card[data-step="${st.id}"]`);
+      const rows = card2 ? $$('[data-desc-item]', card2).filter((el) => el.tagName === 'TEXTAREA') : [];
+      const last = rows[rows.length - 1];
+      if (last) { last.focus(); last.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      return;
+    }
+    const di = +btn.dataset.descItem;
+    const items = descItemsOf(st);
+    while (items.length <= di) items.push({ text: '', red: false, bold: false });
+    if (btn.dataset.act === 'desc-red') items[di].red = !items[di].red;
+    else items[di].bold = !items[di].bold;
+    touch(editManual());
+    scheduleSave();
+    renderSteps();
     return;
   }
   if (btn.dataset.act === 'insert-after') return insertStepAfter(btn.dataset.step);
@@ -1676,10 +1773,11 @@ function tidyStep(stepId) {
   if (!s) return;
   const src = (s.desc || '').trim();
   if (!src) return toast('説明欄にメモを書いてから押してね');
-  const before = { desc: s.desc, warn: s.warn };
+  const before = { desc: s.desc, descItems: JSON.parse(JSON.stringify(descItemsOf(s))), warn: s.warn };
   const res = formatMemo(src);
   if (!res.items.length) return toast('整えられる文章が見つかりませんでした');
-  s.desc = res.desc;
+  s.descItems = res.items.map((text) => ({ text, red: false, bold: false }));
+  syncDesc(s);
   s.warn = mergeSafety(s.warn, res.safety);
   touch(editManual());
   saveNow();
@@ -1689,6 +1787,7 @@ function tidyStep(stepId) {
     '元に戻す',
     () => {
       s.desc = before.desc;
+      s.descItems = before.descItems;
       s.warn = before.warn;
       saveNow();
       if (state.screen === 'editor') renderSteps();
@@ -2026,7 +2125,7 @@ function stepHTML(m, s, i) {
         <img data-img="${s.photo.id}" data-size="full" alt="ステップの写真"></button>` : ''}
     ${s.title ? `<h2 class="g-title">${esc(s.title)}</h2>` : ''}
     ${powerChips(s)}
-    ${s.desc ? `<p class="g-desc">${nl2br(s.desc)}</p>` : ''}
+    ${descItemsOf(s).filter((x) => String(x.text || '').trim()).length ? `<ol class="g-desc-list">${descItemsOf(s).filter((x) => String(x.text || '').trim()).map((x) => `<li class="${x.red ? 'is-red' : ''}${x.bold ? ' is-bold' : ''}">${esc(String(x.text).trim())}</li>`).join('')}</ol>` : ''}
     ${hazardsBlock(s)}
     ${s.warn ? `<div class="g-warn"><b>⚠️ 安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
     ${checks.length ? `<ul class="g-checks">${checks.map((c) => `
@@ -2154,6 +2253,7 @@ async function exportManuals(list, filename) {
         dm.steps.push({
           title: s.title,
           desc: s.desc,
+          descItems: descItemsOf(s).filter((x) => String(x.text || '').trim()),
           warn: s.warn,
           kind: s.kind,
           power: s.power || {},
@@ -2246,6 +2346,7 @@ async function importFromFile(file) {
         const st = normalizeStep({
           title: rs.title || '',
           desc: rs.desc || '',
+          descItems: rs.descItems,
           warn: rs.warn || '',
           kind: rs.kind || '',
           power: rs.power || {},
@@ -2339,7 +2440,7 @@ async function duplicateManual(id, openAfter) {
     });
     for (const s of m.steps) {
       const st = normalizeStep({
-        title: s.title, desc: s.desc, warn: s.warn,
+        title: s.title, desc: s.desc, descItems: descItemsOf(s), warn: s.warn,
         kind: s.kind, power: s.power, hazards: s.hazards,
         first: s.first, standard: s.standard, ill: s.ill, tag: s.tag,
         checks: s.checks.map((c) => ({ label: c.label }))
