@@ -727,6 +727,7 @@ function manualCard(m, q) {
     <button class="card-menu" type="button" data-act="menu" aria-label="この手順のメニュー">⋯</button>
     <div class="card-actions">
       <button type="button" class="mini-btn go" data-act="guide">ガイドを開く</button>
+      <button type="button" class="mini-btn edit" data-act="edit">✏️ 編集</button>
     </div>`;
   if (pid) {
     const holder = card.querySelector('.thumb');
@@ -2682,14 +2683,23 @@ function openDataNote() {
   $('#dataModal').hidden = false;
 }
 
+/* 「その他」の中身。JSON・AI清書など、普段使わないものはここへ入れる */
+function openOtherMenu(build) {
+  const box = $('#sheetItems');
+  box.innerHTML = '';
+  box.appendChild(sheetItem('‹ 戻る', openMenu));
+  build(box);
+  $('#sheetModal').hidden = false;
+}
+
 /* ---------- 使い方・共有の手順 ---------- */
 const SHARE_GUIDE_TEXT =
   '【型替えメモリーの受け取り方】\n\n' +
   '① 下のURLを開いてください（スマホ・タブレット・PCどれでもOK）\n' +
   'https://yhide917.github.io/hide/katagae/\n\n' +
-  '② 画面右上の「⋯」を押して、「ファイルから読み込む」を選びます\n\n' +
+  '② 画面右上の「⋯」を押して、「その他」→「ファイルから読み込む」を選びます\n\n' +
   '③ 送ってもらったJSONファイル（katagae-all-〇〇.json）を選ぶと、手順が入ります\n\n' +
-  '写真・赤丸・不良サンプルも、このファイルの中に全部入っています。\n' +
+  '写真も、このファイルの中に全部入っています。\n' +
   '読み込んだ手順はその端末のブラウザの中に保存されます。ホーム画面に追加しておくと、電波がなくても開けます。';
 
 let shareCopyTimer = null;
@@ -2741,43 +2751,53 @@ function openMenu() {
   if (state.screen === 'home') {
     const locked = editLockOn();
     if (locked) box.appendChild(sheetLockNote());
-    box.appendChild(sheetItem('見本テンプレートを追加', addTemplates, false, locked));
-    box.appendChild(sheetItem('複合仕様ビルダーへ', () => {
-      $('#builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }));
-    box.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
-    box.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
-    box.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
-    box.appendChild(lockItem());
     box.appendChild(sheetItem('使い方', help));
-    box.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
     box.appendChild(themeItem());
-    box.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
+    box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
+      if (locked) b.appendChild(sheetLockNote());
+      b.appendChild(sheetItem('見本テンプレートを追加', addTemplates, false, locked));
+      b.appendChild(sheetItem('複合仕様ビルダーへ', () => {
+        const fold = $('#builderFold');
+        if (fold) fold.open = true;
+        $('#builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+      b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
+      b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
+      b.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
+      b.appendChild(lockItem());
+      b.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
+      b.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
+    })));
   } else if (state.screen === 'editor') {
     box.appendChild(sheetItem('保存して戻る', () => commitEdit()));
     box.appendChild(sheetItem('変更を破棄して戻る', cancelEdit));
-    box.appendChild(sheetItem('チェックをリセット', () => resetManualChecks(state.editingId)));
-    box.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
-    box.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
     box.appendChild(sheetItem('ガイドで見る', () => openGuide(state.editingId)));
-    box.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
-    box.appendChild(lockItem());
     box.appendChild(sheetItem('使い方', help));
-    box.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
     box.appendChild(themeItem());
-    box.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
+    box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
+      b.appendChild(sheetItem('チェックをリセット', () => resetManualChecks(state.editingId)));
+      b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
+      b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
+      b.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
+      b.appendChild(lockItem());
+      b.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
+      b.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
+    })));
   } else {
     const locked = editLockOn();
     if (locked) box.appendChild(sheetLockNote());
     box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
     box.appendChild(sheetItem('この手順を編集する', () => openEditor(state.guideId), false, locked));
-    box.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
-    box.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
-    box.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
-    box.appendChild(lockItem());
     box.appendChild(sheetItem('使い方', help));
-    box.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
     box.appendChild(themeItem());
+    box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
+      if (locked) b.appendChild(sheetLockNote());
+      b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
+      b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
+      b.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
+      b.appendChild(lockItem());
+      b.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
+    })));
   }
   $('#sheetModal').hidden = false;
 }

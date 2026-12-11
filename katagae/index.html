@@ -40,6 +40,7 @@
 
 <!-- ホーム（手順一覧） -->
 <main id="screenHome" class="screen">
+  <button class="btn primary wide btn-new-top" id="btnNew" type="button">＋ 新しい手順を作る</button>
   <div class="editlock-bar">
     <button class="editlock-chip" id="btnEditLock" type="button" role="switch" aria-checked="false" aria-label="編集ロックをかける（手順の追加・編集・削除を禁止）">
       <span class="editlock-ico" aria-hidden="true">🔒</span>
@@ -65,8 +66,8 @@
   </div>
 
   <div class="home-foot">
-    <button class="btn primary wide" id="btnNew" type="button">新しい手順を作る</button>
-
+    <details class="home-fold" id="builderFold">
+      <summary>複合仕様ビルダー（必要な人だけ）</summary>
     <section class="builder" id="builder">
       <div class="builder-head">
         <h2>複合仕様ビルダー</h2>
@@ -94,11 +95,15 @@
       </div>
       <button class="btn ghost wide" id="btnBuild" type="button">この仕様で手順を作る</button>
     </section>
+    </details>
 
+    <details class="home-fold">
+      <summary>⚠️ データ保存について（必要な人だけ）</summary>
     <div class="data-note">
-      <p class="data-note-line"><b>⚠️ ※データはこのスマホの中だけ（外部送信なし）。</b>サイトデータの削除・シークレットモード・機種変更で消えます。大事な手順は「⋯ → 全手順を書き出す（JSON）」で保存してください。</p>
+      <p class="data-note-line"><b>⚠️ ※データはこのスマホの中だけ（外部送信なし）。</b>サイトデータの削除・シークレットモード・機種変更で消えます。大事な手順は「⋯ → その他 → 全手順を書き出す（JSON）」で保存してください。</p>
       <button type="button" id="btnDataNote">データ保存と版管理について</button>
     </div>
+    </details>
 
     <p class="foot-note">ホーム画面に追加すると、電波がなくても開けます。</p>
   </div>
@@ -320,14 +325,18 @@
   <div class="dialog help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
-      <li>「新しい手順を作る」か、下の「複合仕様ビルダー」で仕様とクランプ方式（手締め／オートクランプ）を選んで手順を作ります。</li>
-      <li>ステップごとに写真・見出し・手順（⚠️注意点も追加できます）・確認チェックを入れます。「動力状態・危険表示」から電源／ヒーター／油圧／エアのON・OFFも書けます。</li>
-      <li>「品質基準・不良サンプル」には、ショート・バリなどの不良サンプル・品質基準書・OK見本を、写真何枚でも登録できます。写真は赤丸・矢印で「ここが不良」と描き込めます。</li>
-      <li>写真をタップすると、赤丸・矢印・太線で印をつけられます。</li>
-      <li>「ガイド」の確認チェックは確認用です（入れると消し込み）。新人さんと確認させたいときは、ガイド上部の「新人向け・確認必須ロック」をONにすると、全部チェックするまで進めなくなります（手順の編集を止める「🔒 編集ロック」はホーム上部にあり、別のスイッチです）。</li>
-      <li>右上の ⋯ から、チェックのリセット・ダークモード・JSON書き出し／読み込みができます。</li>
+      <li>ホームの一番上の「＋ 新しい手順を作る」を押します。直したい手順は、カードの「編集」を押します。</li>
+      <li>手順名を入れます。手締め／オートクランプを選びます。オートクランプの時はクランプ幅も入れられます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
+      <li>ステップは最初1つだけです。増やす時は下の「＋ 追加」を押します。</li>
+      <li>ステップの見出しを入れます。下の言葉をタッチしても入れられます。</li>
+      <li>手順は番号付きで最初5つ出ます。増やす時は「＋ 手順を追加」を押します。空の番号は保存すると消えます。</li>
+      <li>気を付けることは「⚠️ 注意点を追加」で、その手順の下に入れられます。</li>
+      <li>写真は「写真を追加」で付けられます。写真に〇も付けられます。</li>
+      <li>赤字・太字にしたい時は、下の「赤字」か「太字」を押してから、文字をタッチします。</li>
+      <li>終わったら下の「保存して戻る」を押します。やめる時は「破棄して戻る」です。</li>
+      <li>見る時はカードの「ガイドを開く」を押します。閉じて開き直すと、最初から開きます。</li>
     </ol>
-    <p class="help-privacy">入力した内容と写真は、この端末の中（写真はIndexedDB、文章はlocalStorage）にだけ保存されます。サーバーへの送信は一切ありません。</p>
+    <p class="help-privacy">入力した内容と写真は、このスマホの中だけに保存されます。外へは送られません。</p>
     <div class="dialog-btns"><button class="btn primary" id="helpClose" type="button">閉じる</button></div>
   </div>
 </div>
@@ -336,7 +345,7 @@
 <div id="dataModal" class="modal center" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
     <h2 id="dataTitle">⚠️ データ保存と版管理</h2>
-    <p class="data-text"><strong>※これをしないと消えます！</strong>データはこのブラウザの中にだけ保存されます。次のどれかを行うと、保存した手順・写真・品質基準（不良サンプル）は消えます／引き継がれません。</p>
+    <p class="data-text"><strong>※これをしないと消えます！</strong>データはこのブラウザの中にだけ保存されます。次のどれかを行うと、保存した手順・写真は消えます／引き継がれません。</p>
     <div class="data-box">
       消える・引き継がれない例：
       <ul>
@@ -346,7 +355,7 @@
         <li><strong>機種変更・端末の初期化・アプリ（ブラウザ）の削除</strong></li>
       </ul>
     </div>
-    <p class="data-text"><strong>対策：</strong>大事な手順や不良サンプルを作ったら、必ず「⋯ → 全手順を書き出す（JSON）」でスマホや会社のPCにファイル保存してください。書き出したJSONは、別のスマホの「ファイルから読み込む」で復元できます（写真・品質基準も入っています）。</p>
+    <p class="data-text"><strong>対策：</strong>大事な手順を作ったら、必ず「⋯ → その他 → 全手順を書き出す（JSON）」でスマホや会社のPCにファイル保存してください。書き出したJSONは、別のスマホの「⋯ → その他 → ファイルから読み込む」で復元できます（写真も入っています）。</p>
     <p class="data-ok">入力した内容と写真は、この端末から外部に送信されません（サーバーなし）。</p>
     <p class="data-text">版番号は「保存して戻る」で内容に変更があったときに自動で1つ上がり、変更履歴に残ります。変更を破棄した場合は版は上がりません。</p>
     <div class="dialog-btns"><button class="btn primary" id="dataClose" type="button">閉じる</button></div>
@@ -365,7 +374,7 @@
       <span class="share-num" aria-hidden="true">①</span>
       <div class="share-body">
         <h3>新しく作る・編集する</h3>
-        <p>見本を「コピー」するか「新しい手順を作る」から始めて、写真・赤丸（印）・品質基準・不良サンプルを足していきます。</p>
+        <p>ホームの一番上の「＋ 新しい手順を作る」から始めて、手順・⚠️注意点・写真を入れていきます。直す時はカードの「編集」を押します。</p>
       </div>
     </section>
 
@@ -373,7 +382,7 @@
       <span class="share-num" aria-hidden="true">②</span>
       <div class="share-body">
         <h3>他の人・タブレット・PCへ共有する <span class="share-tag">渡し方</span></h3>
-        <p>右上の「⋯」→「全手順を書き出す（JSON）」でファイルを保存します。そのファイルをLINE・メール・USBメモリなどで相手に送ります。</p>
+        <p>右上の「⋯」→「その他」→「全手順を書き出す（JSON）」でファイルを保存します。そのファイルをLINE・メール・USBメモリなどで相手に送ります。</p>
         <p class="share-tip">🔒 渡す前にホーム上部の「編集ロック」をONに。相手に手順を書き換えられません。</p>
       </div>
     </section>
@@ -382,7 +391,7 @@
       <span class="share-num" aria-hidden="true">③</span>
       <div class="share-body">
         <h3>受け取った人の操作（入れ方）</h3>
-        <p>下のURLを開いて、右上の「⋯」→「ファイルから読み込む」で、送ってもらったファイルを選びます。写真・赤丸・不良サンプルもすべて入ります。</p>
+        <p>下のURLを開いて、右上の「⋯」→「その他」→「ファイルから読み込む」で、送ってもらったファイルを選びます。写真もすべて入ります。</p>
         <a class="share-url" href="https://yhide917.github.io/hide/katagae/" target="_blank" rel="noopener">https://yhide917.github.io/hide/katagae/</a>
       </div>
     </section>
