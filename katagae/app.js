@@ -2021,14 +2021,9 @@ async function openGuide(id) {
   if (m.steps.length && doneN >= m.steps.length) {
     const ok = await ask('この手順は前回完了しています。\nチェックをリセットして新しく始めますか？\n（キャンセルで最初から見るだけ）', { ok: '新しく始める' });
     if (ok) { m.progress = {}; saveNow(); }
-    state.guideIndex = 0;
-  } else if (doneN > 0) {
-    const idx = m.steps.findIndex((st) => !(m.progress && m.progress[st.id] && m.progress[st.id].done));
-    state.guideIndex = idx >= 0 ? idx : 0;
-    setTimeout(() => toast(`続きから：ステップ ${state.guideIndex + 1} / ${m.steps.length}`), 60);
-  } else {
-    state.guideIndex = 0;
   }
+  /* ガイドは閉じて開き直したら、途中ではなく最初（ステップ1）から開く */
+  state.guideIndex = 0;
   requestWakeLock();
   pushBackGuard();
   $('#topTitle').textContent = m.title || '型替えメモリー';
