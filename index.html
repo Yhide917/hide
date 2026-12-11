@@ -12792,12 +12792,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function rubyReadings(s){ const out=[]; String(s == null ? "" : s).replace(/<rt[^>]*>([\s\S]*?)<\/rt>/gi, function(_, r){ out.push(r); return ""; }); return out.join(""); }
   function mqReadingExpansions(s){ const t = plainNoRuby(s); const out = []; try{ Object.keys(TERMS || {}).forEach(function(k){ if(k.length >= 2 && t.indexOf(k) >= 0 && TERMS[k] && TERMS[k].r) out.push(TERMS[k].r); }); }catch(e){} return out.join(" "); }
-  function idxKey(s){ return toHira(plainAll(s) + " " + rubyReadings(s) + " " + plainNoRuby(s) + " " + mqReadingExpansions(s)).toLowerCase().replace(/[\s\u3000]+/g, ""); }
+  function idxKey(s){ return toHira(plainAll(s) + " " + rubyReadings(s) + " " + plainNoRuby(s) + " " + mqReadingExpansions(s)).normalize("NFKC").toLowerCase().replace(/[\s\u3000]+/g, ""); }
   function escHTML(s){
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function queryTokens(v){
-    return toHira(String(v == null ? "" : v).trim().toLowerCase()).split(/[\s\u3000]+/).filter(Boolean);
+    return toHira(String(v == null ? "" : v).normalize("NFKC").trim().toLowerCase()).split(/[\s\u3000]+/).filter(Boolean);
   }
   function hitAll(key, toks){
     for(let i=0;i<toks.length;i++){ if(key.indexOf(toks[i]) < 0) return false; }
@@ -12825,14 +12825,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(typeof TERMS === "undefined") return out;
     const TERM_ALIAS = {"フクレ":["ブリスター","ぶりすたー"], "ヤケ":["焼け","やけ"]};
     const TERM_ALIAS_SKIP = {"ブリスター":true, "焼け":true};
+    /* 現場の言い換え検索用（表示名・定義は変えず、検索だけに使う） */
+    const TERM_SYNONYMS = {"エジェクタ":["突き出し","つきだし","押し出し","おしだし","エジェクター"],"エジェクタピン":["突き出しピン","押し出しピン"],"V-P切換":["VP","ブイピー","切換位置","切り替え位置","位置切換","保圧切換"],"ガスベント":["ベント","ガス抜き","エア抜き"],"ガスベント清掃":["ベント清掃","ベント掃除"],"除湿乾燥機":["乾燥","かんそう","乾かす","予備乾燥"],"ホッパードライヤー":["乾燥","ドライヤー","予備乾燥"],"型締力":["型を閉じる力","締める力","クランプ力","型締め力"],"冷却水":["冷却","冷やす水"],"冷却時間":["冷却","冷やす","冷える時間"],"収縮":["縮む","ちぢむ","縮み"],"ソリ":["反る","そる","反り上がり"],"バリ":["はみ出し","はみ出る","はみだし"],"ヤケ":["焦げ","こげ","焦げる"],"シルバーストリーク":["銀色の筋","銀筋","シルバー"],"メクレ":["剥がれ","はがれ","剥がれる"],"ヒケ":["へこみ","凹み","へこむ"],"ボイド":["空洞","内部の穴"],"糸引き":["糸を引く","糸引き不良"],"色むら":["色違い","色が違う","色むら不良"],"寸法不良":["寸法が合わない","寸法違い","寸法外れ"],"嵌合不良":["はまらない","嵌まらない","組み付かない"],"クラック":["割れる","ひび割れ"],"白化":["白くなる","白い跡"],"離型不良":["張り付く","くっつく","抜けない","離れない"],"温調機":["温調","温度調節器","水温調節"],"チラー":["冷却機","冷水機"],"バンドヒーター":["ヒーター"],"加熱シリンダー":["加熱","シリンダー加熱"],"近接センサー":["センサー"],"光電センサー":["センサー","光電スイッチ"],"リミットスイッチ":["スイッチ","リミット"],"オートスイッチ":["スイッチ"],"安全扉":["安全ドア","ドア","扉"],"非常停止ボタン":["停止ボタン","止めるボタン"],"非常停止":["Eストップ","イーストップ","緊急停止"],"ペレット":["材料","原料ペレット"],"粉砕材":["リサイクル材","粉砕品"],"マスターバッチ":["色材","着色剤","カラーマスター"],"ガラス繊維":["ガラス入り","GF","ガラスファイバー"],"離型剤":["離型スプレー"],"グリス":["グリース","油切れ"],"防錆剤":["錆止め","さび止め","防錆スプレー"],"パーツクリーナー":["クリーナー","洗浄剤","洗浄スプレー"],"パージ":["パージする","洗い替え","材料替え"],"共洗い":["洗い替え","材料替え"],"段取り":["段取り替え","品種切替","品種切り替え","切り替え作業"],"型替え":["型交換","金型交換","金型替え"],"成形条件":["条件表","設定値","条件出し"],"射出圧力":["圧力","射出圧"],"射出速度":["速度","射出スピード"],"クッション量":["クッション","残量"],"サックバック":["吸い戻し","戻し量"],"スクリュー":["スクリュー回転","回転数"],"計量":["計量不足","計量不良","計量ばらつき"],"型開":["型開き","型を開く"],"型締":["型閉じ","型を閉じる","クランプ","型締め"],"パーティングライン":["PL","ピーエル","パーティング","合わせ面の線"],"エアブロー":["エアー","エアガン","圧縮空気","エア吹き"],"取出機":["ロボット","取り出し機","取出ロボット","取り出しロボット","チャック機"],"吸着パッド":["吸盤","吸着カップ"],"粉砕機":["グラインダー","粉砕"],"材料ローダー":["ローダー","材料輸送"],"真空ローダー":["吸引ローダー","吸引"],"金属検出器":["金属混入","金属検知"],"ワイヤロープ":["ワイヤー","ワイヤ","ワイヤーロープ"],"玉掛け":["玉掛","たまがけ"],"フック":["かぎ","吊りフック"],"合図":["手信号","合図者"],"無線送信機":["リモコン","無線リモコン"],"作業開始前点検":["点検","作業前点検"],"始業前点検":["始業点検","始業前チェック"],"危険予知訓練":["KY","ケーワイ","危険予知"],"安全データシート":["SDS","MSDS"],"個人用保護具":["保護具"],"自動体外式除細動器":["AED"],"ロックアウト":["電源遮断","動力遮断の札"],"マイクロメーター":["マイクロ"],"ダイヤルゲージ":["ダイヤル"],"トルクレンチ":["トルク"],"マルチメーター":["テスター"],"検電器":["検電"],"PP":["ポリプロピレン"],"PE":["ポリエチレン"],"PS":["ポリスチレン"],"PC":["ポリカーボネート","ポリカ"],"PA":["ナイロン","ポリアミド"],"POM":["ポリアセタール","ジュラコン"],"PBT":["ポリブチレンテレフタレート"],"PVC":["塩ビ","ポリ塩化ビニル"],"PMMA":["アクリル"],"PET":["ポリエチレンテレフタレート"],"ABS":["アクリロニトリルブタジエンスチレン"],"シリコーン樹脂":["シリコン"],"ポリウレタン":["ウレタン"],"吸湿":["湿気","水分","湿る"],"ブリッジ":["棚吊り","材料が落ちない","ホッパー詰まり"],"ホッパー":["材料投入口","投入口"],"ゲート残り":["ゲート跡","ゲートの残り"],"突出し跡":["突き出し跡","押し出し跡"],"カジリ":["かじり","焼き付き"],"ガス焼け":["黒焼け","焼け焦げ"],"黄変":["黄色くなる","黄ばみ"],"滞留":["溜まる","樹脂の溜まり"],"溶融粘度":["粘度"],"流動性":["流れやすさ","流れ不良"],"収縮率":["成形収縮"],"離型勾配":["抜き勾配","勾配"],"スライドコア":["横スライド","スライド中子"],"コア":["中子","なかご"],"キャビティ":["キャビ"],"固定側":["キャビ側"],"可動側":["コア側"],"固定盤":["盤"],"可動盤":["盤"],"油圧ユニット":["油圧"],"電磁弁":["ソレノイドバルブ","ソレノイド"],"熱電対":["温度センサー","熱電対線"],"ブレーカー":["遮断器"],"漏電":["地絡"],"アース":["グランド","接地線"],"インバータ":["VFD","インバーター"],"三相誘導電動機":["モーター","電動機"],"インターロック":["安全スイッチ"],"ライトカーテン":["光線式安全装置"],"ドレン":["水抜き","ドレン水"],"潤滑油":["潤滑","給油"],"ホットランナー":["ホットラン"],"コールドランナー":["コールドラン"],"ショート":["充填不足のショート","欠ける","欠け不良"],"充填不足":["欠ける","未充填不良"],"ウェルドライン":["合流線"],"ジェッティング":["ミミズ","ジェット"],"フローマーク":["流れ模様","レコード模様"],"黒点":["黒い点","黒ツブ"],"異物混入":["異物入り","ゴミ混入"],"過乾燥":["乾かしすぎ","乾燥しすぎ"],"露点":["結露","露付き"],"金型温度":["型温","金型の温度"],"樹脂温度":["材料温度","溶融温度"],"保圧":["保圧力","保持圧力"],"背圧":["背圧力"],"射出量":["ショット量","射出体積"],"冷却水路":["冷却配管"],"水配管":["水回し","冷却配管"],"エア配管":["エア回し"],"取付ボルト":["型取付ボルト","クランプボルト"],"六角穴付きボルト":["キャップボルト","六角ボルト"],"Oリング":["オーリング","シールリング"],"パッキン":["シール材","ガスケット"],"カプラー":["ワンタッチカプラー","継手カプラー"],"ワンタッチ継手":["ワンタッチ"],"サポートピラー":["支え柱"],"入れ子":["インサート入れ子"],"置き駒":["置きゴマ","手置き駒"],"リフター":["リフタ"],"アンギュラピン":["傾斜ピン","アンギュラ"],"ガイドピン":["ガイドポスト"],"ロケートリング":["位置決めリング","ロケーティングリング"],"スプルーブッシュ":["スプルーブッシング"],"タイバー":["タイバ","型締バー"],"プラテン":["盤面","プラテーン"],"操作盤":["操作パネル","コントロールパネル"],"制御盤":["電装盤","コントロールボックス"],"真空発生器":["バキューム発生器","真空エジェクタ"],"エアコンプレッサー":["コンプレッサー","空気圧縮機"],"循環ポンプ":["冷却ポンプ","水ポンプ"],"保護メガネ":["ゴーグル","安全メガネ"],"保護手袋":["手袋","作業手袋"],"安全靴":["作業靴"],"ヘルメット":["保護帽","安全帽"],"防塵マスク":["粉塵マスク"],"耳栓":["イヤープラグ"],"墜落制止用器具":["安全帯","フルハーネス"],"指差し呼称":["指差呼称","指差し確認"],"熱中症":["熱射病"],"消火器":["消火設備"],"非常口":["避難口"],"ヒヤリハット":["ヒヤリ","ニアミス"],"リスクアセスメント":["リスク評価","RA"],"作業手順書":["手順書","作業標準"],"吊り荷":["吊荷","荷物"],"地切り":["地切","少し吊る"],"シャックル":["シャックル金具"],"アイボルト":["アイボルト金具","吊りボルト"],"ナイロンスリング":["スリングベルト"],"チェーンブロック":["チェンブロ","手動ホイスト"],"レバーブロック":["レバブロ"],"電動ホイスト":["電気ホイスト","モートルブロック"],"ホイスト":["巻上機"],"ノギス":["バーニヤ"],"すきまゲージ":["シックネスゲージ","隙間ゲージ"],"水準器":["レベル","水平器"],"直尺":["スケール定規","鋼尺"],"巻尺":["メジャー","コンベックス"],"三次元測定機":["三次元","CMM"],"放射温度計":["非接触温度計","赤外線温度計"],"水分計":["含水率計","水分測定"],"電子天秤":["天秤","はかり"],"絶縁抵抗計":["メガー測定","絶縁測定"],"ノズルタッチシリンダー":["ノズル押し付け"]};
     Object.keys(TERMS).forEach(function(k){
       if(TERM_ALIAS_SKIP[k]) return;
       const o = TERMS[k] || {};
       const yomi = toHira(o.r || "");
       const alias = TERM_ALIAS[k] || null;
       const display = alias ? (k + "（" + alias[0] + "）") : k;
-      const extra = alias ? (" " + alias[0] + " " + alias[1]) : "";
-      out.push({k:display, base:k, alias:alias ? alias[0] : "", aliasYomi:alias ? alias[1] : "", r:yomi, d:String(o.d || ""), c:String(o.c || ""), row:(/^[A-Za-z0-9]/.test(k) ? "英数" : termRow(yomi || toHira(k))), key:toHira(yomi + " " + k + extra + " " + String(o.d || "") + " " + String(o.c || "")).toLowerCase(), skey:idxKey(k + extra + " " + yomi + " " + String(o.d || "") + " " + String(o.c || "") + " " + plainNoRuby(String(o.d || "") + " " + String(o.c || "")))});
+      const syn = TERM_SYNONYMS[k] || [];
+      const extra = (alias ? (" " + alias[0] + " " + alias[1]) : "") + (syn.length ? (" " + syn.join(" ")) : "");
+      out.push({k:display, base:k, syn:syn, synKeys:syn.map(function(x){ return idxKey(x); }), alias:alias ? alias[0] : "", aliasYomi:alias ? alias[1] : "", r:yomi, d:String(o.d || ""), c:String(o.c || ""), row:(/^[A-Za-z0-9]/.test(k) ? "英数" : termRow(yomi || toHira(k))), key:toHira(yomi + " " + k + extra + " " + String(o.d || "") + " " + String(o.c || "")).toLowerCase(), skey:idxKey(k + extra + " " + yomi + " " + String(o.d || "") + " " + String(o.c || "") + " " + plainNoRuby(String(o.d || "") + " " + String(o.c || "")))});
     });
     out.sort(function(a, b){
       if(a.r === b.r) return a.k < b.k ? -1 : 1;
@@ -12943,15 +12946,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(rowsEl) rowsEl.hidden = true;
     const toks = queryTokens(raw);
     const nq = idxKey(raw);
-    let tHit = TERM_LIST.filter(function(t){ const nm=idxKey(t.k||"")+idxKey(t.base||"")+idxKey(t.alias||"")+toHira(String(t.r||"")).replace(/[\s\u3000]+/g,"")+toHira(String(t.aliasYomi||"")); return toks.every(function(tok){ return nm.indexOf(tok)>=0; }); });
+    let tHit = TERM_LIST.filter(function(t){ const nm=idxKey(t.k||"")+"|"+idxKey(t.base||"")+"|"+idxKey(t.alias||"")+"|"+toHira(String(t.r||"")).replace(/[\s\u3000]+/g,"")+"|"+toHira(String(t.aliasYomi||""))+"|"+(t.synKeys||[]).join("|"); return toks.every(function(tok){ return nm.indexOf(tok)>=0; }); });
     /* v32: 完全一致 → 前方一致 → 部分一致 の順に並べる（完全一致が関連クイズに埋もれない） */
     function kOf(t){ return idxKey(t.k); }
     function rOf(t){ return toHira(String(t.r || "")).replace(/[\s\u3000]+/g, ""); }
     function rank(t){
       const k = kOf(t), r = rOf(t);
       const base = idxKey(t.base || t.k), alias = idxKey(t.alias || ""), aliasYomi = toHira(String(t.aliasYomi || ""));
-      if(k === nq || r === nq || base === nq || alias === nq || aliasYomi === nq) return 0;
-      if(k.indexOf(nq) === 0 || r.indexOf(nq) === 0 || base.indexOf(nq) === 0 || alias.indexOf(nq) === 0) return 1;
+      const synKeys = t.synKeys || [];
+      if(k === nq || r === nq || base === nq || alias === nq || aliasYomi === nq || synKeys.indexOf(nq) >= 0) return 0;
+      if(k.indexOf(nq) === 0 || r.indexOf(nq) === 0 || base.indexOf(nq) === 0 || alias.indexOf(nq) === 0 || synKeys.some(function(x){ return x.indexOf(nq) === 0; })) return 1;
       return 2;
     }
     const exactHit = tHit.filter(function(t){ return rank(t) === 0; });
@@ -12974,7 +12978,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(exactHit.length){
       html += '<div class="xs-exact" id="xsExact"><div class="xe-lab">📚 用語辞典・完全一致</div>' +
         exactHit.map(function(t){
-          return '<div class="xe-term">' + escHTML(t.k) + (t.custom ? '<span class="mq-custom-badge">自作</span>' : '') + '<span class="xe-read">' + escHTML(t.r || "") + '</span></div>' +
+          const synHit = (t.syn || []).filter(function(x){ return idxKey(x) === nq; });
+          const synNote = (synHit.length && idxKey(t.base || t.k) !== nq && idxKey(t.alias || "") !== nq) ? '<span class="xe-read">（' + escHTML(synHit[0]) + '）</span>' : '';
+          return '<div class="xe-term">' + escHTML(t.k) + synNote + (t.custom ? '<span class="mq-custom-badge">自作</span>' : '') + '<span class="xe-read">' + escHTML(t.r || "") + '</span></div>' +
             '<div class="xe-def">' + (t.custom ? escHTML(t.d) : t.d) + '</div>' + (t.c ? '<div class="td-chimp">🍌 ' + t.c + '</div>' : '') +
             (t.custom ? '<button type="button" class="mq-mini-del" data-custom-term-del="' + escHTML(t.customId) + '">この自作用語を削除</button>' : '') +
             '<a class="btn small ghost xe-open" href="' + escHTML(termGoogleURL(t.k)) + '" target="_blank" rel="noopener">🔍 Googleで調べる</a>';
