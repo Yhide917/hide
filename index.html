@@ -10325,8 +10325,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           chipHTML +
           (function(){ var ce = (typeof chimpFind === "function") ? chimpFind(plainNoRuby(h.name)) : null;
             var analogy = ce ? ce.t : "この<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>製品<rt>せいひん</rt></ruby>のどこにどう<ruby>出<rt>で</rt></ruby>るか、<ruby>下<rt>した</rt></ruby>の①で<ruby>確認<rt>かくにん</rt></ruby>する。";
-            var parts = ["🍌 " + analogy]; if(chips.length) parts.push(chipChimp(chips));
-            return chimpNoteHTML(parts.join("<br>")); })() + '</div>' +
+            return chimpNoteHTML("🍌 " + analogy); })() + '</div>' +
         '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
       '<a class="hphoto" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(HELP_PHOTO[h.id] || ('射出成形 ' + h.name.replace(/<[^>]+>/g, ''))) + '" target="_blank" rel="noopener noreferrer">🔍 Googleで実物写真を見る</a>' +
