@@ -1101,6 +1101,7 @@ body.quizplay #pushToggle,body.quizplay #pushCard{display:none!important}
 #foeOpen{--mb-ink:#5521a8;--mb-line:#8b5cf6;--mb-bg1:#f9f7ff;--mb-bg2:#ede7ff;--mb-badge:#6d28d9}
 #titleOpen{--mb-ink:#9a3a10;--mb-line:#e8833f;--mb-bg1:#fff8f2;--mb-bg2:#ffe8d8;--mb-badge:#b4500f}
 #termOpen{--mb-ink:#0a5674;--mb-line:#12a3c0;--mb-bg1:#f2fcff;--mb-bg2:#e1f3fb;--mb-badge:#0369a1}
+#helpOpen{--mb-ink:#991b1b;--mb-line:#dc2626;--mb-bg1:#fff5f5;--mb-bg2:#fee2e2;--mb-badge:#b91c1c}
 /* ダーク：同じ色相を暗い面に落として統一 */
 html.dark .gacha-actions button{--mb-ink:#eaeefb;--mb-line:#38455e;--mb-bg1:#1a2030;--mb-bg2:#141a26;--mb-badge:#b8acff}
 html.dark #gachaOpen{--mb-ink:#f6cf8b;--mb-line:#a67f2c;--mb-bg1:#2b2314;--mb-bg2:#211a0e;--mb-badge:#f0b45a}
@@ -1108,6 +1109,7 @@ html.dark #dexOpen{--mb-ink:#7fe6bb;--mb-line:#1f8a63;--mb-bg1:#10261e;--mb-bg2:
 html.dark #foeOpen{--mb-ink:#ffffff;--mb-line:#7052d6;--mb-bg1:#1d1830;--mb-bg2:#171226;--mb-badge:#b8acff}
 html.dark #titleOpen{--mb-ink:#ffc4a0;--mb-line:#b25a22;--mb-bg1:#2b1b11;--mb-bg2:#21140d;--mb-badge:#f7a072}
 html.dark #termOpen{--mb-ink:#8fd8f5;--mb-line:#1a7a94;--mb-bg1:#0f2531;--mb-bg2:#0c1c26;--mb-badge:#67cdf0}
+html.dark #helpOpen{--mb-ink:#fecaca;--mb-line:#b91c1c;--mb-bg1:#2b1414;--mb-bg2:#211010;--mb-badge:#fca5a5}
 /* ガチャ：チケット1枚以上で少しだけ強調（枠を太く・数を塗りバッジに） */
 #gachaOpen.hot{border-width:2px;border-color:#b45309;background:linear-gradient(180deg,#fff6d8,#fbe3ad);box-shadow:0 6px 14px -12px rgba(180,83,9,.85)}
 #gachaOpen.hot b{background:#b45309;color:#ffffff;border-radius:999px;padding:1px 8px}
@@ -3513,6 +3515,7 @@ body.fs-l .hsec.hsafe ul{max-height:180px}
     <div id="menuNav"></div>
     <div class="menu-group">現場の不良対策サポート</div>
     <button id="reviewOpen" type="button" class="wide menu-main"><span>🔁 苦手復習（間違えた問題）</span><b id="wrongCount">0問</b></button>
+    <button id="helpOpen" type="button" class="wide menu-main"><span>🆘 不良ヘルプ</span><b>症状で探す</b></button>
     <button id="termOpen" type="button" class="wide menu-main"><span>📚 用語辞典</span><b id="termCount">0語</b></button>
     <button id="memoOpen" type="button" class="wide menu-main"><span>📝 現場メモ</span><b>写真・記録</b></button>
     <div class="menu-group">おまけ</div>
@@ -13442,7 +13445,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     modal.style.zIndex = "";
   }
   window.addEventListener("pagehide", function(){ try { const b = document.getElementById("helpBody"); const hm = document.getElementById("helpModal"); if(b && hm && !hm.hidden){ mqHelpState.scroll = b.scrollTop || 0; b.querySelectorAll("#hList .hcard").forEach(function(c){ mqHelpState.open[c.dataset.tag] = !!c.open; }); saveHelpState(); } } catch(e){} try { const tm = document.getElementById("termDexModal"); if(tm && !tm.hidden) captureTermState(); } catch(e){} });
+  document.getElementById("helpOpen").onclick = function(){ if(typeof closeTopMenu === "function") closeTopMenu(); renderHelp(); }; /* モーダルなのでクイズ中でも中断せず開ける */
   document.getElementById("termOpen").onclick = function(){ if(typeof closeTopMenu === "function") closeTopMenu(); openTermDex(); };
+  /* 現場モード側の別スクリプトから直接呼べるようにする（メニューの用語ボタンを経由するとクイズ中断確認に入ってしまうため） */
+  window.__mqRenderHelp = renderHelp;
+  window.__mqOpenTermDex = openTermDex;
+  window.__mqCloseModeSel = closeModeSel;
+  window.__mqToast = toast;
   document.getElementById("termDexClose").onclick = closeTermDex;
   const tdb = document.getElementById("termDexCloseBottom"); if(tdb) tdb.onclick = closeTermDex;
   document.getElementById("termDexModal").addEventListener("click", function(e){ if(e.target === this) closeTermDex(); });
@@ -14548,7 +14557,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(menuArea) menuArea.addEventListener("click", function(e){
     if(menuDestinationBypass || !document.body.classList.contains("quizplay")) return;
     const el = e.target.closest ? e.target.closest("button,a") : null;
-    if(!el || el.id === "saveImportFile" || el.id === "menuClose" || el.id === "gachaOpen") return;
+    if(!el || el.id === "saveImportFile" || el.id === "menuClose" || el.id === "gachaOpen" || el.id === "helpOpen") return;
     e.preventDefault(); e.stopPropagation();
     const labels = {reviewOpen:"苦手復習",termOpen:"用語辞典",memoOpen:"現場メモ",gachaOpen:"ガチャ",dexOpen:"カード図鑑",foeOpen:"敵図鑑",titleOpen:"称号",chimpNameMenuOpen:"名前わすれた！",menuGachaOpen:"ガチャ",menuDexOpen:"カード図鑑",menuFoeOpen:"敵図鑑",menuTitleOpen:"称号","tab-exam":"クレーン試験",howOpen:"使い方",updOpen:"更新情報",saveExport:"セーブ保存",saveImport:"セーブ読み込み"};
     leaveQuizForMenu(labels[el.id] || "メニュー", function(){
@@ -16148,15 +16157,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   var genbaBtn = document.getElementById("genbaModeBtn");
   if(genbaBtn) genbaBtn.onclick = function(){
     setGenbaMode(!genbaOn);
-    if(genbaOn && typeof closeModeSel === "function") closeModeSel(false);
-    try { toast(genbaOn ? "🏭 現場モードにしたよ" : "通常モードに戻したよ"); } catch(e){}
+    if(genbaOn){ if(typeof window.__mqCloseModeSel === "function") window.__mqCloseModeSel(false); else { var ms=document.getElementById("modeSelectModal"); if(ms) ms.hidden=true; } }
+    try { if(typeof window.__mqToast === "function") window.__mqToast(genbaOn ? "🏭 現場モードにしたよ" : "通常モードに戻したよ"); } catch(e){}
   };
   var genbaHelpBtn = document.getElementById("genbaHelpBtn");
-  if(genbaHelpBtn) genbaHelpBtn.onclick = function(){ var b=document.getElementById("quickHelp")||document.getElementById("tab-help"); if(b) b.click(); };
+  if(genbaHelpBtn) genbaHelpBtn.onclick = function(){ if(typeof window.__mqRenderHelp === "function") window.__mqRenderHelp(); else { var b=document.getElementById("quickHelp")||document.getElementById("tab-help"); if(b) b.click(); } };
   var genbaTermBtn = document.getElementById("genbaTermBtn");
-  if(genbaTermBtn) genbaTermBtn.onclick = function(){ if(typeof openTermDex === "function") openTermDex(); else { var b=document.getElementById("termOpen"); if(b) b.click(); } };
+  if(genbaTermBtn) genbaTermBtn.onclick = function(){ if(typeof window.__mqOpenTermDex === "function") window.__mqOpenTermDex(); else { var b=document.getElementById("quickTerm"); if(b) b.click(); } };
   var genbaOffBtn = document.getElementById("genbaOffBtn");
-  if(genbaOffBtn) genbaOffBtn.onclick = function(){ setGenbaMode(false); try{ toast("通常モードに戻したよ"); }catch(e){} };
+  if(genbaOffBtn) genbaOffBtn.onclick = function(){ setGenbaMode(false); try{ if(typeof window.__mqToast === "function") window.__mqToast("通常モードに戻したよ"); }catch(e){} };
   applyGenbaMode();
 })();
 </script>
