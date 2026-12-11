@@ -3275,6 +3275,12 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
     </div>
     <p class="mode-sub"><span id="modeSelSubText">使いたいものだけONにできるよ</span><span class="mode-pill" id="modeSelCount">未選択</span></p>
 
+    <button class="mode-exam" type="button" id="modeSelJudgment" hidden>
+      <span class="mode-ico">🛑</span>
+      <span class="mode-txt"><span class="mode-title">判断モード</span><span class="mode-desc">止まる判断を練習する</span></span>
+      <span class="mode-arrow">▶ 開始</span>
+    </button>
+
     <div class="mode-first" id="modeFirstChoices" hidden>
       <button class="mode-row" type="button" data-first-mode="simple">
         <span class="mode-ico">📖</span>
@@ -3346,12 +3352,6 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
     <button class="mode-exam" type="button" id="modeSelExam">
       <span class="mode-ico">📝</span>
       <span class="mode-txt"><span class="mode-title">模擬試験を受ける（クレーン40問・40分）</span><span class="mode-desc">押したらそのまま開始！</span></span>
-      <span class="mode-arrow">▶ 開始</span>
-    </button>
-
-    <button class="mode-exam" type="button" id="modeSelJudgment" hidden>
-      <span class="mode-ico">🛑</span>
-      <span class="mode-txt"><span class="mode-title">判断モード</span><span class="mode-desc">止まる判断を練習する</span></span>
       <span class="mode-arrow">▶ 開始</span>
     </button>
 
@@ -10349,14 +10349,27 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         };
       }
     }
-    /* v41: 日本語入力の変換中は絞り込まず、確定してから描き直す（空白のまま固まらないように） */
-    input.addEventListener("input", function(e){ if(composing || (e && e.isComposing)) return; apply(); });
+    /* v41: 日本語入力の変換中は絞り込まず、確定してから描き直す（空白のまま固まらないように）。
+       ただしチート判定だけは変換中・貼り付け・確定のどの経路でも必ず行う */
+    function tryCheatNow(){
+      if(typeof mqTryCheat === "function" && mqTryCheat(input.value, input)){
+        input.value = "";
+        filter = "all"; cat = "all"; syncCats();
+        chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); });
+        helpBody.scrollTop = 0;
+        apply();
+        return true;
+      }
+      return false;
+    }
+    input.addEventListener("input", function(e){ if(tryCheatNow()) return; if(composing || (e && e.isComposing)) return; apply(); });
     /* ペースト直後（値が入った後）にも必ず判定する。画面位置は上寄せ固定CSSで保持 */
-    input.addEventListener("paste", function(){ setTimeout(function(){ helpBody.scrollTop = 0; apply(); }, 0); });
+    input.addEventListener("paste", function(){ setTimeout(function(){ helpBody.scrollTop = 0; if(!tryCheatNow()) apply(); }, 0); });
     input.addEventListener("compositionstart", function(){ composing = true; });
-    input.addEventListener("compositionend", function(){ composing = false; apply(); });
-    input.addEventListener("search", apply);
-    input.addEventListener("keyup", function(e){ if(e.key === "Escape"){ input.value = ""; apply(); } });
+    input.addEventListener("compositionend", function(){ composing = false; setTimeout(function(){ if(!tryCheatNow()) apply(); }, 0); });
+    input.addEventListener("search", function(){ if(!tryCheatNow()) apply(); });
+    input.addEventListener("change", function(){ if(!tryCheatNow()) apply(); });
+    input.addEventListener("keyup", function(e){ if(e.key === "Escape"){ input.value = ""; apply(); } else if(!composing) tryCheatNow(); });
     apply();
     if(catsEl) catsEl.querySelectorAll(".hcat").forEach(function(b){
       b.onclick = function(){ cat = b.dataset.cat || "all"; syncCats(); apply(); };
@@ -12431,7 +12444,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* チートは不良ヘルプ検索でのみ発動（辞典では発動しない） */
   function mqTryCheat(rawValue, input){
     const raw = String(rawValue || "").trim();
-    if(((function(s){ let x = 5381; for(let i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return x; })(raw.normalize("NFKC").replace(/[\s　]+/g,"").replace(/max/gi,"MAX").replace(/[！!。．.]+$/,""))) !== 3377111780) return false;
+    if(((function(s){ let x = 5381; for(let i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return x; })(raw.normalize("NFKC").replace(/[\s　​‌‍﻿]+/g,"").replace(/max/gi,"MAX").replace(/[！!。．.]+$/,""))) !== 3377111780) return false;
       STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){
         const r = recOf(sb.id);
         r.a = Math.max(+r.a || 0, 5); r.c = r.a; r.cleared = true; delete r.forced;
