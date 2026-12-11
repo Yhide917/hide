@@ -29,7 +29,7 @@
  *        → recordPush で push-state.json に lastAt（受信時刻・エポックms）を保存
  *  - 画面本体は常にネットワークから取り直す（古い画面を掴んだままにしない）
  */
-const CACHE = "molding-quiz-rel-v11v";
+const CACHE = "molding-quiz-rel-v11w";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=2", "./icon-512.png?v=2", "./apple-touch-icon.png?v=2"];
 
 /* 通知の受信記録（アプリと同じオリジンの CacheStorage。消さない） */
