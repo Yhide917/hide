@@ -11278,6 +11278,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     return genba2VideoLoadPromise;
   }
+  let genba3VideoLoadPromise = null;
+  function loadGenba3Video(){
+    if(window.GACHA_VIDEO_GENBA3_DATA) return Promise.resolve();
+    if(genba3VideoLoadPromise) return genba3VideoLoadPromise;
+    genba3VideoLoadPromise = new Promise(function(resolve){
+      const sc = document.createElement("script");
+      sc.src = "gacha-video-genba3.js?v=20261211-genba3";
+      sc.onload = sc.onerror = function(){ resolve(); };
+      document.head.appendChild(sc);
+    });
+    return genba3VideoLoadPromise;
+  }
   let gachaGen = 0;
   function whenGachaVideoReady(cb){
     if(window.GACHA_VIDEO_DATA && window.GACHA_VIDEO4_DATA && window.GACHA_VIDEO10_DATA && window.GACHA_VIDEO10N_DATA){ cb(); return; }
@@ -11328,12 +11340,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const useStar4Video = !(face && face.ten) && rr >= 4 && !!window.GACHA_VIDEO4_DATA;
     /* 現場ガチャ限定：★2確定演出（金の金型が開いて光る動画）。通常ガチャでは使わない */
     const useGenba2Video = !!(face && face.genba) && rr === 2 && !!window.GACHA_VIDEO_GENBA2_DATA;
-    const videoData = useGenba2Video ? window.GACHA_VIDEO_GENBA2_DATA
+    /* 現場ガチャ限定：★3確定演出（紫の金型動画）。通常ガチャでは使わない */
+    const useGenba3Video = !!(face && face.genba) && rr === 3 && !!window.GACHA_VIDEO_GENBA3_DATA;
+    const videoData = useGenba3Video ? window.GACHA_VIDEO_GENBA3_DATA
+      : (useGenba2Video ? window.GACHA_VIDEO_GENBA2_DATA
       : (useTen4Video ? window.GACHA_VIDEO10_DATA
       : (useTenVideo ? window.GACHA_VIDEO10N_DATA
-      : (useStar4Video ? window.GACHA_VIDEO4_DATA : window.GACHA_VIDEO_DATA)));
+      : (useStar4Video ? window.GACHA_VIDEO4_DATA : window.GACHA_VIDEO_DATA))));
     const hasVideo = useQ0 && !!videoData;
-    const VIDEO_MS = (useTen4Video || useTenVideo || useStar4Video || useGenba2Video) ? 10027 : 5167; /* 等速で最後まで流す。倍速にしない */
+    const VIDEO_MS = (useTen4Video || useTenVideo || useStar4Video || useGenba2Video || useGenba3Video) ? 10027 : 5167; /* 等速で最後まで流す。倍速にしない */
     const stepAt = function(si){ return hasVideo ? 3000 + 2600 * (si - 1) : ((face && face.gacha) ? 1100 + 900 * (si - 1) : 950 + 850 * (si - 1)); };
     /* 真ん中「？」段階（ガチャのみ）：？のまま背景が派手になっていき、
        昇格ありなら最終段階のあと、なしなら途中で絵文字に切り替わる。
@@ -11727,6 +11742,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     genbaGachaActive = true;
     loadGachaVideo();
     loadGenba2Video();
+    loadGenba3Video();
     const modal = document.getElementById("gachaModal");
     modal.classList.add("genba-gacha");
     modal.hidden = false;
@@ -11771,10 +11787,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const gen0 = gachaGen;
     whenGachaVideoReady(function(){
       const go = function(){ if(gen0 === gachaGen && !document.getElementById("gachaModal").hidden) playSingle(got); else { gPulling = false; } };
-      if(c.r === 2 && !window.GACHA_VIDEO_GENBA2_DATA){
+      if((c.r === 2 && !window.GACHA_VIDEO_GENBA2_DATA) || (c.r === 3 && !window.GACHA_VIDEO_GENBA3_DATA)){
         let done = false;
         const once = function(){ if(!done){ done = true; go(); } };
-        loadGenba2Video().then(once);
+        (c.r === 3 ? loadGenba3Video() : loadGenba2Video()).then(once);
         setTimeout(once, 4000);
       }else go();
     });
