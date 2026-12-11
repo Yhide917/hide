@@ -1377,6 +1377,9 @@ body.chimp-on .chimp-note{display:block}
 body.fs-l .chimp-settings{line-height:1.8!important}
 .kind.chimpkind{background:#f7c948;border-color:#b8860b;color:#3a2600}
 html.dark .chimp-note{background:rgba(0,0,0,.24);border-color:#a67f2c;color:#f3e6c6}
+/* 不良ヘルプ・用語辞典のチンパンジー解説は枠なしで🍌から始まる文章 */
+.hcard .chimp-note,#termChimp,.td-chimp{border:none;background:transparent;padding:0;border-radius:0}
+html.dark .hcard .chimp-note,html.dark #termChimp,html.dark .td-chimp{background:transparent;border-color:transparent}
 
 /* チンパンジーモード限定：クレーン試験の名前を教える任意ゲーム */
 .chimp-name-entry{display:none;width:100%;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border:2px dashed #d9a63c;border-radius:16px;background:linear-gradient(180deg,#fffbdf,#fff3bf);color:#5a4200;font-family:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
@@ -10301,7 +10304,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           chipHTML +
           (function(){ var ce = (typeof chimpFind === "function") ? chimpFind(plainNoRuby(h.name)) : null;
             var analogy = ce ? ce.t : "この<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>製品<rt>せいひん</rt></ruby>のどこにどう<ruby>出<rt>で</rt></ruby>るか、<ruby>下<rt>した</rt></ruby>の①で<ruby>確認<rt>かくにん</rt></ruby>する。";
-            var parts = [analogy]; if(chips.length) parts.push(chipChimp(chips));
+            var parts = ["🍌 " + analogy]; if(chips.length) parts.push(chipChimp(chips));
             return chimpNoteHTML(parts.join("<br>")); })() + '</div>' +
         '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
@@ -12668,7 +12671,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       html += '<div class="xs-exact" id="xsExact"><div class="xe-lab">📚 用語辞典・完全一致</div>' +
         exactHit.map(function(t){
           return '<div class="xe-term">' + escHTML(t.k) + (t.custom ? '<span class="mq-custom-badge">自作</span>' : '') + '<span class="xe-read">' + escHTML(t.r || "") + '</span></div>' +
-            '<div class="xe-def">' + (t.custom ? escHTML(t.d) : t.d) + '</div>' + (t.c ? '<div class="td-chimp">' + t.c + '</div>' : '') +
+            '<div class="xe-def">' + (t.custom ? escHTML(t.d) : t.d) + '</div>' + (t.c ? '<div class="td-chimp">🍌 ' + t.c + '</div>' : '') +
             (t.custom ? '<button type="button" class="mq-mini-del" data-custom-term-del="' + escHTML(t.customId) + '">この自作用語を削除</button>' : '') +
             '<a class="btn small ghost xe-open" href="' + escHTML(termGoogleURL(t.k)) + '" target="_blank" rel="noopener">🔍 Googleで調べる</a>';
         }).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">') +
