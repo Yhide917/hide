@@ -10484,7 +10484,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             return chimpNoteHTML("🍌 " + analogy); })() + '</div>' +
         '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
-      (h.safety ? '<details class="hsec hsafe" open><summary>⚠️ 安全手順（全部）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
+      (h.safety ? '<details class="hsec hsafe"><summary>⚠️ 安全手順（タップで詳細）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
       '<div class="hsec h1"><h4>① まず確認すること</h4><ul>' + li((h.check || []).slice(0, 3)) + '</ul></div>' +
       '<span class="hhelp-note">※この下は条件（温度・圧力・速度・時間など）の調整。安全手順を確認してから、1条件ずつ動かす。</span>' +
       (function(){
