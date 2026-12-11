@@ -1711,7 +1711,17 @@ html.dark .judgment-severe{color:#ffb3ab;text-decoration-color:#ff6b5e}
 @keyframes judgmentSafeGlow{0%{opacity:0;transform:scale(.82)}28%{opacity:1}100%{opacity:0;transform:scale(1.18)}}
 @keyframes judgmentShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(6px)}54%{transform:translateX(-4px)}72%{transform:translateX(3px)}88%{transform:translateX(-1px)}}
 @media (prefers-reduced-motion:reduce){.judgment-sheet::after,.judgment-card.judgment-fx-shake{animation:none!important}}
-.judgment-scenario{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;text-align:left;padding:12px 14px}
+.judgment-scenario{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;text-align:left;padding:12px 14px;line-height:1.6}
+.judgment-scenario .judgment-done{color:#2e7d52;font-weight:900}
+html.dark .judgment-scenario .judgment-done{color:#7ed6a5}
+.judgment-choice{padding:12px 14px;line-height:1.6;word-break:keep-all}
+.judgment-choice:active,.judgment-scenario:active,.judgment-back:active{transform:scale(.985)}
+.judgment-progress{margin:6px 0 0;font-size:13.5px;font-weight:800;color:var(--muted);line-height:1.6}
+body.fs-l .judgment-q,body.fs-l .judgment-result{font-size:19px}
+body.fs-l .judgment-choice,body.fs-l .judgment-scenario{font-size:19px;min-height:64px}
+body.fs-l .judgment-back{font-size:18px;min-height:58px}
+body.fs-s .judgment-q,body.fs-s .judgment-result{font-size:14.5px}
+body.fs-s .judgment-choice,body.fs-s .judgment-scenario{font-size:14.5px;min-height:50px}
 .mode-arrow{flex:0 0 auto;font-size:12.5px;font-weight:900;color:var(--on-brand);background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:999px;padding:8px 14px;box-shadow:0 8px 18px -12px var(--brand)}
 /* --- フッター --- */
 .mode-foot{position:sticky;bottom:0;margin:2px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
@@ -3527,6 +3537,7 @@ body.fs-l .hsum-chips span{white-space:nowrap}
       <button class="mode-close" id="judgmentClose" type="button" aria-label="閉じる">✕</button>
     </div>
     <p class="judgment-select-head" id="judgmentSelectHead">シナリオを選んでください</p>
+    <p class="judgment-progress" id="judgmentProgress"></p>
     <div class="judgment-scenarios" id="judgmentScenarios">
       <button class="judgment-scenario" type="button" id="judgmentScenarioMold">金型から異音がしている</button>
       <button class="judgment-scenario" type="button" id="judgmentScenarioLot">材料の色が少し違う気がする</button>
@@ -14359,6 +14370,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   var judgmentScenario = "mold";
   var JUDGMENT_SCENARIOS = {
     mold: {
+      name: "金型から異音がしている",
       q: "金型から異音がしているが、製品には影響がないのでそのまま生産を続ける",
       situation: "situation", continueImg: "continue", stopImg: "stop",
       situationAlt: "金型から異音がしている状況", continueAlt: "金型が破損した状況", stopAlt: "金型を開いて確認している状況",
@@ -14366,6 +14378,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       stopText: "金型を開いて確認\n製品の残りや異物を発見\n小さな修理で済む\n大きな破損を防げた"
     },
     lot: {
+      name: "材料の色が少し違う気がする",
       q: "材料を入れた直後、色が少し違う気がするが、そのまま生産を続ける",
       situation: "lotSituation", continueImg: "lotContinue", stopImg: "lotStop",
       situationAlt: "材料の色が少し違う気がする状況", continueAlt: "別ロットが混入して選別している状況", stopAlt: "材料袋のラベルを確認している状況",
@@ -14373,6 +14386,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       stopText: "生産を止めて材料とロットを確認する\n違う材料だと分かる\n混入を防げた"
     },
     crane: {
+      name: "作業者の上に金型を通した",
       q: "クレーン操作で、作業者の上に金型を通した",
       situation: "craneSituation", continueImg: "craneContinue", stopImg: "craneStop",
       situationAlt: "作業者の上に金型を通している状況", continueAlt: "金型が落下して作業者が倒れている状況", stopAlt: "金型を下ろして人のいない道を確認している状況",
@@ -14380,6 +14394,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       stopText: "金型を下ろして、人のいない道を通す\n誰も下に入らない\n落下しても人を巻き込まない"
     },
     forklift: {
+      name: "交差点で止まらず進める",
       q: "交差点で止まらず、そのままフォークリフトを進める",
       situation: "forkliftSituation", continueImg: "forkliftContinue", stopImg: "forkliftSituation",
       situationAlt: "フォークリフトが交差点で止まっている状況", continueAlt: "フォークリフトに轢かれた作業者が倒れている状況", stopAlt: "フォークリフトが止まって作業者が安全に通っている状況",
@@ -14387,6 +14402,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       stopText: "止まって左右を確認する\n作業者が安全に通る"
     },
     bags: {
+      name: "高く積んだ材料袋の近くを通る",
       q: "高く積んだ材料袋のすぐ近くを通る",
       situation: "bagsSituation", continueImg: "bagsContinue", stopImg: "bagsSituation",
       situationAlt: "高く積んだ材料袋の近くを通ろうとしている状況", continueAlt: "崩れた材料袋の下敷きになった作業者の状況", stopAlt: "材料袋から離れて通っている状況",
@@ -14394,6 +14410,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       stopText: "離れて通る\n積み直しを確認する"
     },
     air: {
+      name: "保護メガネなしで圧縮空気を使う",
       q: "保護メガネなしで圧縮空気を使う",
       situation: "airSituation", continueImg: "airContinue", stopImg: "airSituation",
       situationAlt: "保護メガネを着けて圧縮空気を使っている状況", continueAlt: "圧縮空気で異物が目に入った作業者の状況", stopAlt: "保護メガネを着けて安全に掃除している状況",
@@ -14401,6 +14418,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       stopText: "保護メガネを着ける\n安全に掃除できる"
     },
     electric: {
+      name: "電気盤に触る",
       q: "電源が入っているか分からない電気盤に触る",
       situation: "electricSituation", continueImg: "electricContinue", stopImg: "electricSituation",
       situationAlt: "電気盤を確認している状況", continueAlt: "電気盤に触れて感電した作業者の状況", stopAlt: "電源を切って電気盤を確認している状況",
@@ -14408,6 +14426,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       stopText: "電源を切って確認する\n安全に確認できる"
     }
   };
+  var judgmentCleared = {};
+  try { judgmentCleared = JSON.parse(localStorage.getItem("mq_judgment_cleared") || "{}") || {}; } catch(e){ judgmentCleared = {}; }
+  function judgmentMarkCleared(){
+    if(judgmentCleared[judgmentScenario]) return;
+    judgmentCleared[judgmentScenario] = 1;
+    try { localStorage.setItem("mq_judgment_cleared", JSON.stringify(judgmentCleared)); } catch(e){}
+  }
   function judgmentEscapeHtml(t){
     return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   }
@@ -14451,36 +14476,53 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var imgs = window.JUDGMENT_IMAGES || {};
     var sc = JUDGMENT_SCENARIOS[judgmentScenario] || JUDGMENT_SCENARIOS.mold;
     var isResult = ["continue","late","stop","consult"].indexOf(judgmentState) >= 0;
-    if(back) back.textContent = isResult ? "← シナリオ選択に戻る" : "← モードに戻る";
-    if(selectHead) selectHead.hidden = judgmentState !== "select";
+    if(back) back.textContent = judgmentState === "select" ? "← モードに戻る" : "← シナリオ選択に戻る";
+    var progress = document.getElementById("judgmentProgress");
     if(judgmentState === "select"){
+      if(selectHead){ selectHead.hidden = false; selectHead.textContent = "シナリオを選んでください"; }
+      var keys = Object.keys(JUDGMENT_SCENARIOS);
+      var doneCount = keys.filter(function(k){ return judgmentCleared[k]; }).length;
+      if(progress){
+        progress.hidden = false;
+        progress.textContent = doneCount >= keys.length
+          ? "全" + keys.length + "シナリオ、安全な判断ができました。"
+          : "安全な判断 " + doneCount + " / " + keys.length;
+      }
+      document.querySelectorAll("[data-judgment-scenario],#judgmentScenarioMold,#judgmentScenarioLot,#judgmentScenarioCrane").forEach(function(btn){
+        var key = btn.getAttribute("data-judgment-scenario") || (btn.id === "judgmentScenarioMold" ? "mold" : btn.id === "judgmentScenarioLot" ? "lot" : "crane");
+        var scn = JUDGMENT_SCENARIOS[key];
+        if(!scn) return;
+        btn.innerHTML = judgmentEscapeHtml(scn.name) + (judgmentCleared[key] ? ' <span class="judgment-done">✓</span>' : "");
+      });
       if(scenarios) scenarios.hidden = false;
       if(img) img.hidden = true;
       if(text) text.hidden = true;
       if(choices) choices.hidden = true;
       return;
     }
+    if(progress) progress.hidden = true;
+    if(selectHead){ selectHead.hidden = false; selectHead.textContent = sc.name; }
     if(text) text.hidden = false;
     if(scenarios) scenarios.hidden = true;
     if(img) img.hidden = false;
     if(judgmentState === "continue"){
-      if(img){ img.src = imgs[sc.continueImg] || ""; img.alt = sc.continueAlt; }
+      if(img){ img.src = imgs[sc.continueImg] || ""; img.hidden = !imgs[sc.continueImg]; img.alt = sc.continueAlt; }
       if(text){ text.className = "judgment-result danger"; text.innerHTML = renderJudgmentResult(sc.continueText, "danger"); }
       if(choices) choices.hidden = true;
     } else if(judgmentState === "late"){
-      if(img){ img.src = imgs[sc.continueImg] || ""; img.alt = sc.continueAlt; }
+      if(img){ img.src = imgs[sc.continueImg] || ""; img.hidden = !imgs[sc.continueImg]; img.alt = sc.continueAlt; }
       if(text){ text.className = "judgment-result danger"; text.innerHTML = renderJudgmentResult("異常が出た時には、もう遅い\n" + sc.continueText, "danger"); }
       if(choices) choices.hidden = true;
     } else if(judgmentState === "consult"){
-      if(img){ img.src = imgs[sc.stopImg] || ""; img.alt = sc.stopAlt; }
+      if(img){ img.src = imgs[sc.stopImg] || ""; img.hidden = !imgs[sc.stopImg]; img.alt = sc.stopAlt; }
       if(text){ text.className = "judgment-result safe"; text.innerHTML = renderJudgmentResult("一人で判断しない\n相談して止める判断ができた\n" + sc.stopText, "safe"); }
       if(choices) choices.hidden = true;
     } else if(judgmentState === "stop"){
-      if(img){ img.src = imgs[sc.stopImg] || ""; img.alt = sc.stopAlt; }
+      if(img){ img.src = imgs[sc.stopImg] || ""; img.hidden = !imgs[sc.stopImg]; img.alt = sc.stopAlt; }
       if(text){ text.className = "judgment-result safe"; text.innerHTML = renderJudgmentResult(sc.stopText, "safe"); }
       if(choices) choices.hidden = true;
     } else {
-      if(img){ img.src = imgs[sc.situation] || ""; img.alt = sc.situationAlt; }
+      if(img){ img.src = imgs[sc.situation] || ""; img.hidden = !imgs[sc.situation]; img.alt = sc.situationAlt; }
       if(text){ text.className = "judgment-q"; text.textContent = sc.q; }
       if(choices) choices.hidden = false;
     }
@@ -14520,18 +14562,30 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.querySelectorAll("[data-judgment-scenario]").forEach(function(btn){
     btn.onclick = function(){ judgmentScenario = btn.getAttribute("data-judgment-scenario"); judgmentState = "question"; renderJudgment(); loadJudgmentImages(renderJudgment); };
   });
+  function judgmentChoose(state, kind){
+    if(judgmentState !== "question") return;
+    judgmentState = state;
+    if(kind === "safe") judgmentMarkCleared();
+    renderJudgment();
+    var modal = document.getElementById("judgmentModal");
+    var card = modal ? modal.querySelector(".judgment-card") : null;
+    if(card) card.scrollTop = 0;
+    playJudgmentEffect(kind);
+  }
   var judgmentContinueBtn = document.getElementById("judgmentContinue");
-  if(judgmentContinueBtn) judgmentContinueBtn.onclick = function(){ judgmentState = "continue"; renderJudgment(); playJudgmentEffect("danger"); };
+  if(judgmentContinueBtn) judgmentContinueBtn.onclick = function(){ judgmentChoose("continue", "danger"); };
   var judgmentStopBtn = document.getElementById("judgmentStop");
-  if(judgmentStopBtn) judgmentStopBtn.onclick = function(){ judgmentState = "stop"; renderJudgment(); playJudgmentEffect("safe"); };
+  if(judgmentStopBtn) judgmentStopBtn.onclick = function(){ judgmentChoose("stop", "safe"); };
   var judgmentLateBtn = document.getElementById("judgmentLate");
-  if(judgmentLateBtn) judgmentLateBtn.onclick = function(){ judgmentState = "late"; renderJudgment(); playJudgmentEffect("danger"); };
+  if(judgmentLateBtn) judgmentLateBtn.onclick = function(){ judgmentChoose("late", "danger"); };
   var judgmentConsultBtn = document.getElementById("judgmentConsult");
-  if(judgmentConsultBtn) judgmentConsultBtn.onclick = function(){ judgmentState = "consult"; renderJudgment(); playJudgmentEffect("safe"); };
+  if(judgmentConsultBtn) judgmentConsultBtn.onclick = function(){ judgmentChoose("consult", "safe"); };
+  var judgmentImgEl = document.getElementById("judgmentImg");
+  if(judgmentImgEl) judgmentImgEl.onerror = function(){ judgmentImgEl.hidden = true; };
   var judgmentBackBtn = document.getElementById("judgmentBack");
   if(judgmentBackBtn) judgmentBackBtn.onclick = function(){
-    /* 選択後は問題へ戻さず、シナリオ選択へ戻る */
-    if(["continue","late","stop","consult"].indexOf(judgmentState) >= 0){
+    /* 選択後は問題へ戻さず、シナリオ選択へ戻る。未選択の問題からもシナリオ選択へ */
+    if(judgmentState !== "select"){
       judgmentState = "select";
       renderJudgment();
       var modal = document.getElementById("judgmentModal");
