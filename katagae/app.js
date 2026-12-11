@@ -184,7 +184,8 @@ const state = {
   editNote: '',
   pendingPhotoDel: new Set(),
   pendingPhotoAdd: new Set(),
-  descRowCounts: {}
+  descRowCounts: {},
+  fmtArm: null // { stepId, kind: 'red' | 'bold' } 赤字／太字ボタン→文字タッチ待ち
 };
 
 
@@ -796,6 +797,7 @@ function openEditor(id, isNew) {
   state.editNote = '';
   state.pendingPhotoDel = new Set();
   state.pendingPhotoAdd = new Set();
+  state.fmtArm = null;
   $('#mTitle').value = m.title;
   $('#mMoldingCondition').value = m.moldingCondition || '';
   $('#mTakeoutCondition').value = m.takeoutCondition || '';
@@ -981,8 +983,6 @@ function descRowsHtml(s) {
     html += `<div class="desc-row${item.warn ? ' is-warn' : ''}">
       <span class="desc-no">${item.warn ? '⚠️' : no + '.'}</span>
       <textarea class="inp desc-inp${item.red ? ' is-red' : ''}${item.bold ? ' is-bold' : ''}" data-desc-item="${di}" rows="1" maxlength="300" placeholder="${item.warn ? '注意点' : '手順' + no}"></textarea>
-      <button class="fmt-btn fmt-red${item.red ? ' on' : ''}" type="button" data-act="desc-red" data-desc-item="${di}" aria-pressed="${item.red ? 'true' : 'false'}">赤字</button>
-      <button class="fmt-btn fmt-bold${item.bold ? ' on' : ''}" type="button" data-act="desc-bold" data-desc-item="${di}" aria-pressed="${item.bold ? 'true' : 'false'}">太字</button>
     </div>`;
   }
   return html;
@@ -1021,10 +1021,15 @@ function stepCard(s, i, total) {
     </label>
     <div class="word-chips" aria-label="よく使う見出し">${wordChipsHtml('stepTitle')}</div>
     <div class="fl">手順</div>
-    <div class="desc-items">${descRowsHtml(s)}</div>
+    <div class="desc-items${state.fmtArm && state.fmtArm.stepId === s.id ? ' fmt-armed' : ''}">${descRowsHtml(s)}</div>
     <div class="desc-add-row">
       <button class="btn ghost desc-add" type="button" data-act="add-desc">＋ 手順を追加</button>
       <button class="btn ghost desc-add desc-add-warn" type="button" data-act="add-warn">⚠️ 注意点を追加</button>
+    </div>
+    <div class="fmt-bar">
+      <button class="fmt-mini fmt-red${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="red" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? 'true' : 'false'}">赤字</button>
+      <button class="fmt-mini fmt-bold${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="bold" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? 'true' : 'false'}">太字</button>
+      <span class="fmt-hint">${state.fmtArm && state.fmtArm.stepId === s.id ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい文字をタッチ' : ''}</span>
     </div>
     <div class="word-chips" aria-label="よく使う言葉">${wordChipsHtml('stepDesc')}</div>
     ${photoBlock}`;
@@ -1289,6 +1294,43 @@ function moveStep(id, dir) {
   if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
+/* 赤字／太字：下の小さいボタンをタッチ→文字をタッチで、その手順だけ赤字／太字になる（もう一度で戻る） */
+function refreshFmtBars() {
+  $$('.step-card').forEach((card) => {
+    const armed = state.fmtArm && state.fmtArm.stepId === card.dataset.step;
+    const items = card.querySelector('.desc-items');
+    if (items) items.classList.toggle('fmt-armed', !!armed);
+    card.querySelectorAll('[data-act="fmt-arm"]').forEach((b) => {
+      const on = !!armed && b.dataset.fmt === state.fmtArm.kind;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const hint = card.querySelector('.fmt-hint');
+    if (hint) hint.textContent = armed ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい文字をタッチ' : '';
+  });
+}
+
+function fmtDescPointerHandler(e) {
+  if (!state.fmtArm) return;
+  const ta = e.target.closest ? e.target.closest('textarea[data-desc-item]') : null;
+  if (!ta) return;
+  const card = ta.closest('.step-card');
+  const st = card && findStep(card.dataset.step);
+  if (!st) return;
+  // 文字タッチでキーボードを開かず、その場で赤字／太字にする
+  e.preventDefault();
+  const kind = state.fmtArm.kind;
+  const di = +ta.dataset.descItem;
+  const items = descItemsOf(st);
+  while (items.length <= di) items.push({ text: '', red: false, bold: false, warn: false });
+  items[di][kind] = !items[di][kind];
+  ta.classList.toggle(kind === 'red' ? 'is-red' : 'is-bold', !!items[di][kind]);
+  state.fmtArm = null;
+  refreshFmtBars();
+  touch(editManual());
+  scheduleSave();
+}
+
 async function stepClickHandler(e) {
   const btn = e.target.closest('button');
   if (!btn) return;
@@ -1306,7 +1348,17 @@ async function stepClickHandler(e) {
     insertWord(f, btn.dataset.word, btn.dataset.kind);
     return;
   }
-  if (btn.dataset.act === 'add-desc' || btn.dataset.act === 'add-warn' || btn.dataset.act === 'desc-red' || btn.dataset.act === 'desc-bold') {
+  if (btn.dataset.act === 'fmt-arm') {
+    const c = btn.closest('.step-card');
+    if (!c) return;
+    const kind = btn.dataset.fmt === 'bold' ? 'bold' : 'red';
+    // 同じボタンをもう一度タッチで解除。文字タッチ待ちの間だけボタンが目立つ
+    state.fmtArm = (state.fmtArm && state.fmtArm.stepId === c.dataset.step && state.fmtArm.kind === kind)
+      ? null : { stepId: c.dataset.step, kind };
+    refreshFmtBars();
+    return;
+  }
+  if (btn.dataset.act === 'add-desc' || btn.dataset.act === 'add-warn') {
     const c = btn.closest('.step-card');
     const st = c && findStep(c.dataset.step);
     if (!st) return;
@@ -1335,14 +1387,6 @@ async function stepClickHandler(e) {
       if (last) { last.focus(); last.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       return;
     }
-    const di = +btn.dataset.descItem;
-    const items = descItemsOf(st);
-    while (items.length <= di) items.push({ text: '', red: false, bold: false });
-    if (btn.dataset.act === 'desc-red') items[di].red = !items[di].red;
-    else items[di].bold = !items[di].bold;
-    touch(editManual());
-    scheduleSave();
-    renderSteps();
     return;
   }
   if (btn.dataset.act === 'insert-after') return insertStepAfter(btn.dataset.step);
@@ -3931,6 +3975,7 @@ function bindEvents() {
     });
   });
   $('#stepList').addEventListener('input', stepInputHandler);
+  $('#stepList').addEventListener('pointerdown', fmtDescPointerHandler);
   $('#stepList').addEventListener('click', stepClickHandler);
   $('#btnAddStep').addEventListener('click', () => {
     const m = editManual();
