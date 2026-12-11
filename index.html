@@ -1682,6 +1682,8 @@ html.dark .mode-rev.on .mode-sw .swdot{background:#3a2700}
 .judgment-choice{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer}
 .judgment-choice.stop{border-color:var(--brand);background:var(--soft);color:var(--brand-text)}
 .judgment-back{display:block;width:100%;min-height:50px;margin-top:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.judgment-scenarios{display:grid;gap:10px;margin-top:14px}
+.judgment-scenario{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;text-align:left;padding:12px 14px}
 .mode-arrow{flex:0 0 auto;font-size:12.5px;font-weight:900;color:var(--on-brand);background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:999px;padding:8px 14px;box-shadow:0 8px 18px -12px var(--brand)}
 /* --- フッター --- */
 .mode-foot{position:sticky;bottom:0;margin:2px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
@@ -3370,7 +3372,11 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
       </div>
       <button class="mode-close" id="judgmentClose" type="button" aria-label="閉じる">✕</button>
     </div>
-    <img class="judgment-img" id="judgmentImg" alt="金型から異音がしている状況">
+    <div class="judgment-scenarios" id="judgmentScenarios">
+      <button class="judgment-scenario" type="button" id="judgmentScenarioMold">金型から異音がしている</button>
+      <button class="judgment-scenario" type="button" id="judgmentScenarioLot">材料の色が少し違う気がする</button>
+    </div>
+    <img class="judgment-img" id="judgmentImg" alt="金型から異音がしている状況" hidden>
     <p class="judgment-q" id="judgmentText">金型から異音がしているが、製品には影響がないのでそのまま生産を続ける</p>
     <div class="judgment-choices" id="judgmentChoices">
       <button class="judgment-choice" type="button" id="judgmentContinue">続ける</button>
@@ -13993,41 +13999,67 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     startExamMode("mock", true);
   };
   /* 判断モード（チート入力時だけボタン表示） */
-  var judgmentState = "question";
+  var judgmentState = "select";
+  var judgmentScenario = "mold";
+  var JUDGMENT_SCENARIOS = {
+    mold: {
+      q: "金型から異音がしているが、製品には影響がないのでそのまま生産を続ける",
+      situation: "situation", continueImg: "continue", stopImg: "stop",
+      situationAlt: "金型から異音がしている状況", continueAlt: "金型が破損した状況", stopAlt: "金型を開いて確認している状況",
+      continueText: "金型破損\n大きなロス発生",
+      stopText: "金型を開いて確認\n製品の残りや異物を発見\n小さな修理で済む\n大きな破損を防げた"
+    },
+    lot: {
+      q: "材料を入れた直後、色が少し違う気がするが、そのまま生産を続ける",
+      situation: "lotSituation", continueImg: "lotContinue", stopImg: "lotStop",
+      situationAlt: "材料の色が少し違う気がする状況", continueAlt: "別ロットが混入して選別している状況", stopAlt: "材料袋のラベルを確認している状況",
+      continueText: "別ロットが混入する\n選別、納品停止、大きなロスになる",
+      stopText: "生産を止めて材料とロットを確認する\n違う材料だと分かる\n混入を防げた"
+    }
+  };
   function renderJudgment(){
     var img = document.getElementById("judgmentImg");
     var text = document.getElementById("judgmentText");
     var choices = document.getElementById("judgmentChoices");
+    var scenarios = document.getElementById("judgmentScenarios");
     var back = document.getElementById("judgmentBack");
     var imgs = window.JUDGMENT_IMAGES || {};
+    var sc = JUDGMENT_SCENARIOS[judgmentScenario] || JUDGMENT_SCENARIOS.mold;
+    if(back) back.textContent = "← モードに戻る";
+    if(judgmentState === "select"){
+      if(scenarios) scenarios.hidden = false;
+      if(img) img.hidden = true;
+      if(text){ text.className = "judgment-q"; text.textContent = "シナリオを選んでください"; }
+      if(choices) choices.hidden = true;
+      return;
+    }
+    if(scenarios) scenarios.hidden = true;
+    if(img) img.hidden = false;
     if(judgmentState === "continue"){
-      if(img){ img.src = imgs.continue || ""; img.alt = "金型が破損した状況"; }
-      if(text){ text.className = "judgment-result"; text.textContent = "金型破損\n大きなロス発生"; }
+      if(img){ img.src = imgs[sc.continueImg] || ""; img.alt = sc.continueAlt; }
+      if(text){ text.className = "judgment-result"; text.textContent = sc.continueText; }
       if(choices) choices.hidden = true;
-      if(back) back.textContent = "← モードに戻る";
     } else if(judgmentState === "stop"){
-      if(img){ img.src = imgs.stop || ""; img.alt = "金型を開いて確認している状況"; }
-      if(text){ text.className = "judgment-result"; text.textContent = "金型を開いて確認\n製品の残りや異物を発見\n小さな修理で済む\n大きな破損を防げた"; }
+      if(img){ img.src = imgs[sc.stopImg] || ""; img.alt = sc.stopAlt; }
+      if(text){ text.className = "judgment-result"; text.textContent = sc.stopText; }
       if(choices) choices.hidden = true;
-      if(back) back.textContent = "← モードに戻る";
     } else {
-      if(img){ img.src = imgs.situation || ""; img.alt = "金型から異音がしている状況"; }
-      if(text){ text.className = "judgment-q"; text.textContent = "金型から異音がしているが、製品には影響がないのでそのまま生産を続ける"; }
+      if(img){ img.src = imgs[sc.situation] || ""; img.alt = sc.situationAlt; }
+      if(text){ text.className = "judgment-q"; text.textContent = sc.q; }
       if(choices) choices.hidden = false;
-      if(back) back.textContent = "← モードに戻る";
     }
   }
   function loadJudgmentImages(done){
     if(window.JUDGMENT_IMAGES){ done(); return; }
     var sc = document.createElement("script");
-    sc.src = "judgment-images.js?v=20261211-1";
+    sc.src = "judgment-images.js?v=20261211-2";
     sc.onload = function(){ done(); };
     sc.onerror = function(){ done(); };
     document.head.appendChild(sc);
   }
   function openJudgment(){
     if(!judgmentUnlocked) return;
-    judgmentState = "question";
+    judgmentState = "select";
     closeModeSel(false);
     var modal = document.getElementById("judgmentModal");
     if(modal) modal.hidden = false;
@@ -14043,6 +14075,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   var modeSelJudgmentBtn = document.getElementById("modeSelJudgment");
   if(modeSelJudgmentBtn) modeSelJudgmentBtn.onclick = function(){ openJudgment(); };
+  var judgmentScenarioMoldBtn = document.getElementById("judgmentScenarioMold");
+  if(judgmentScenarioMoldBtn) judgmentScenarioMoldBtn.onclick = function(){ judgmentScenario = "mold"; judgmentState = "question"; renderJudgment(); loadJudgmentImages(renderJudgment); };
+  var judgmentScenarioLotBtn = document.getElementById("judgmentScenarioLot");
+  if(judgmentScenarioLotBtn) judgmentScenarioLotBtn.onclick = function(){ judgmentScenario = "lot"; judgmentState = "question"; renderJudgment(); loadJudgmentImages(renderJudgment); };
   var judgmentContinueBtn = document.getElementById("judgmentContinue");
   if(judgmentContinueBtn) judgmentContinueBtn.onclick = function(){ judgmentState = "continue"; renderJudgment(); };
   var judgmentStopBtn = document.getElementById("judgmentStop");
