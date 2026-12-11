@@ -1678,8 +1678,9 @@ html.dark .mode-rev.on .mode-sw .swdot{background:#3a2700}
 .judgment-sheet{position:fixed;inset:0;z-index:460;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,14,24,.72);padding:10px}
 .judgment-card{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);box-sizing:border-box}
 .judgment-card h2{margin:0;font-size:21px;font-weight:900;line-height:1.35}
-.judgment-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--bg);margin:12px 0}
-.judgment-q{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);font-size:16.5px;font-weight:800;line-height:1.75;letter-spacing:.01em}
+.judgment-img{display:block;width:100%;aspect-ratio:16/9;max-height:32dvh;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--bg);margin:12px 0}
+.judgment-q{margin:2px 0 0;padding:0 2px;border:none;border-radius:0;background:transparent;font-size:17px;font-weight:800;line-height:1.75;letter-spacing:.01em;cursor:default}
+.judgment-q::before{content:"状況";display:block;font-size:12px;font-weight:900;letter-spacing:.14em;color:var(--muted);margin-bottom:4px}
 .judgment-result{margin:0;padding:15px 16px 16px;border:1px solid;border-radius:16px;font-size:16px;font-weight:700;line-height:1.75;letter-spacing:.01em}
 .judgment-result.danger{border-color:#e3a49d;background:linear-gradient(180deg,#fff5f3,#ffecea);color:#4a1712;box-shadow:inset 4px 0 0 #c93a2e}
 .judgment-result.safe{border-color:#9fc9b4;background:linear-gradient(180deg,#f3fbf6,#e9f6ee);color:#123b28;box-shadow:inset 4px 0 0 #2e7d52}
@@ -1698,7 +1699,7 @@ html.dark .judgment-result.safe .judgment-result-head{color:#7ed6a5}
 .judgment-severe{font-weight:900;color:#a61c12;text-decoration:underline;text-decoration-color:#d92d20;text-decoration-thickness:3px;text-underline-offset:4px}
 html.dark .judgment-severe{color:#ffb3ab;text-decoration-color:#ff6b5e}
 .judgment-choices{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
-.judgment-choice{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.judgment-choice{min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .judgment-back{display:block;width:100%;min-height:50px;margin-top:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
 .judgment-select-head{margin:14px 0 0;font-size:17px;font-weight:900;line-height:1.5;color:var(--brand)}
 .judgment-scenarios{display:grid;gap:10px;margin-top:10px}
@@ -1714,7 +1715,10 @@ html.dark .judgment-severe{color:#ffb3ab;text-decoration-color:#ff6b5e}
 .judgment-scenario{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;text-align:left;padding:12px 14px;line-height:1.6}
 .judgment-scenario .judgment-done{color:#2e7d52;font-weight:900}
 html.dark .judgment-scenario .judgment-done{color:#7ed6a5}
-.judgment-choice{padding:12px 14px;line-height:1.6;word-break:keep-all}
+.judgment-choice{padding:12px 14px;line-height:1.6;word-break:keep-all;position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.judgment-scenario,.judgment-back,.judgment-card .mode-close{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.judgment-card .mode-head{position:static}
+.judgment-choices,.judgment-scenarios{position:relative;z-index:2}
 .judgment-choice:active,.judgment-scenario:active,.judgment-back:active{transform:scale(.985)}
 .judgment-progress{margin:6px 0 0;font-size:13.5px;font-weight:800;color:var(--muted);line-height:1.6}
 body.fs-l .judgment-q,body.fs-l .judgment-result{font-size:19px}
@@ -14372,6 +14376,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     mold: {
       name: "金型から異音がしている",
       q: "金型から異音がしているが、製品には影響がないのでそのまま生産を続ける",
+      choices: ["いける！","製品に異常が出たら止める","すぐに止めて処置","誰かに相談する"], lateHead: "異常が出た時には、もう遅い",
       situation: "situation", continueImg: "continue", stopImg: "stop",
       situationAlt: "金型から異音がしている状況", continueAlt: "金型が破損した状況", stopAlt: "金型を開いて確認している状況",
       continueText: "金型破損\n大きなロス発生",
@@ -14380,6 +14385,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     lot: {
       name: "材料の色が少し違う気がする",
       q: "材料を入れた直後、色が少し違う気がするが、そのまま生産を続ける",
+      choices: ["いける！","混入が分かったら止める","すぐに止めて処置","誰かに相談する"], lateHead: "混入が分かった時には、もう遅い",
       situation: "lotSituation", continueImg: "lotContinue", stopImg: "lotStop",
       situationAlt: "材料の色が少し違う気がする状況", continueAlt: "別ロットが混入して選別している状況", stopAlt: "材料袋のラベルを確認している状況",
       continueText: "別ロットが混入する\n混入範囲が分からず倉庫全部を選別\n客先ライン停止で損害請求\n信用を失って取引停止",
@@ -14388,6 +14394,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     crane: {
       name: "作業者の上に金型を通した",
       q: "クレーン操作で、作業者の上に金型を通した",
+      choices: ["いける！","荷が揺れたら下ろす","金型を下ろして道を変える","誰かに相談する"], lateHead: "落下してからでは、もう遅い",
       situation: "craneSituation", continueImg: "craneContinue", stopImg: "craneStop",
       situationAlt: "作業者の上に金型を通している状況", continueAlt: "金型が落下して作業者が倒れている状況", stopAlt: "金型を下ろして人のいない道を確認している状況",
       continueText: "金型が落下する\n作業者が大けが、または死亡する",
@@ -14396,6 +14403,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     forklift: {
       name: "交差点で止まらず進める",
       q: "交差点で止まらず、そのままフォークリフトを進める",
+      choices: ["いける！","人が見えたら止まる","止まって左右を確認する","誰かに相談する"], lateHead: "人が見えた時には、もう遅い",
       situation: "forkliftSituation", continueImg: "forkliftContinue", stopImg: "forkliftSituation",
       situationAlt: "フォークリフトが交差点で止まっている状況", continueAlt: "フォークリフトに轢かれた作業者が倒れている状況", stopAlt: "フォークリフトが止まって作業者が安全に通っている状況",
       continueText: "作業者を轢く\n大けが、または死亡する",
@@ -14404,6 +14412,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     bags: {
       name: "高く積んだ材料袋の近くを通る",
       q: "高く積んだ材料袋のすぐ近くを通る",
+      choices: ["いける！","袋が崩れそうなら離れる","離れて通る","誰かに相談する"], lateHead: "崩れてからでは、もう遅い",
       situation: "bagsSituation", continueImg: "bagsContinue", stopImg: "bagsSituation",
       situationAlt: "高く積んだ材料袋の近くを通ろうとしている状況", continueAlt: "崩れた材料袋の下敷きになった作業者の状況", stopAlt: "材料袋から離れて通っている状況",
       continueText: "材料袋が崩れる\n下敷きになって大けがする",
@@ -14412,6 +14421,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     air: {
       name: "保護メガネなしで圧縮空気を使う",
       q: "保護メガネなしで圧縮空気を使う",
+      choices: ["いける！","目に当たったらやめる","保護メガネを着ける","誰かに相談する"], lateHead: "目に当たってからでは、もう遅い",
       situation: "airSituation", continueImg: "airContinue", stopImg: "airSituation",
       situationAlt: "保護メガネを着けて圧縮空気を使っている状況", continueAlt: "圧縮空気で異物が目に入った作業者の状況", stopAlt: "保護メガネを着けて安全に掃除している状況",
       continueText: "異物が目に入る\n失明するおそれがある",
@@ -14420,6 +14430,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     electric: {
       name: "電気盤に触る",
       q: "電源が入っているか分からない電気盤に触る",
+      choices: ["いける！","ビリッときたら手を離す","電源を切って確認する","誰かに相談する"], lateHead: "感電してからでは、もう遅い",
       situation: "electricSituation", continueImg: "electricContinue", stopImg: "electricSituation",
       situationAlt: "電気盤を確認している状況", continueAlt: "電気盤に触れて感電した作業者の状況", stopAlt: "電源を切って電気盤を確認している状況",
       continueText: "感電する\n大けが、または死亡する",
@@ -14511,7 +14522,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(choices) choices.hidden = true;
     } else if(judgmentState === "late"){
       if(img){ img.src = imgs[sc.continueImg] || ""; img.hidden = !imgs[sc.continueImg]; img.alt = sc.continueAlt; }
-      if(text){ text.className = "judgment-result danger"; text.innerHTML = renderJudgmentResult("異常が出た時には、もう遅い\n" + sc.continueText, "danger"); }
+      if(text){ text.className = "judgment-result danger"; text.innerHTML = renderJudgmentResult((sc.lateHead || "異常が出た時には、もう遅い") + "\n" + sc.continueText, "danger"); }
       if(choices) choices.hidden = true;
     } else if(judgmentState === "consult"){
       if(img){ img.src = imgs[sc.stopImg] || ""; img.hidden = !imgs[sc.stopImg]; img.alt = sc.stopAlt; }
@@ -14524,7 +14535,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     } else {
       if(img){ img.src = imgs[sc.situation] || ""; img.hidden = !imgs[sc.situation]; img.alt = sc.situationAlt; }
       if(text){ text.className = "judgment-q"; text.textContent = sc.q; }
-      if(choices) choices.hidden = false;
+      if(choices){
+        choices.hidden = false;
+        var labels = sc.choices || ["いける！","製品に異常が出たら止める","すぐに止めて処置","誰かに相談する"];
+        ["judgmentContinue","judgmentLate","judgmentStop","judgmentConsult"].forEach(function(id,i){
+          var b = document.getElementById(id);
+          if(b && labels[i]) b.textContent = labels[i];
+        });
+      }
     }
   }
   function loadJudgmentImages(done){
@@ -14598,7 +14616,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   var judgmentCloseBtn = document.getElementById("judgmentClose");
   if(judgmentCloseBtn) judgmentCloseBtn.onclick = function(){ closeJudgment(false); };
   var judgmentModalEl = document.getElementById("judgmentModal");
-  if(judgmentModalEl) judgmentModalEl.addEventListener("click", function(e){ if(e.target === judgmentModalEl) closeJudgment(false); });
+  if(judgmentModalEl) judgmentModalEl.addEventListener("click", function(e){
+    if(e.target === judgmentModalEl){ closeJudgment(false); return; }
+    var b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if(!b || !judgmentModalEl.contains(b)) return;
+    if(b.id === "judgmentContinue") judgmentChoose("continue", "danger");
+    else if(b.id === "judgmentLate") judgmentChoose("late", "danger");
+    else if(b.id === "judgmentStop") judgmentChoose("stop", "safe");
+    else if(b.id === "judgmentConsult") judgmentChoose("consult", "safe");
+  });
   document.addEventListener("keydown", function(e){
     var modal = document.getElementById("judgmentModal");
     if(e.key === "Escape" && modal && !modal.hidden) closeJudgment(false);
