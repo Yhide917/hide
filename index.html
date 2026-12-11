@@ -3375,6 +3375,7 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
     <div class="judgment-scenarios" id="judgmentScenarios">
       <button class="judgment-scenario" type="button" id="judgmentScenarioMold">金型から異音がしている</button>
       <button class="judgment-scenario" type="button" id="judgmentScenarioLot">材料の色が少し違う気がする</button>
+      <button class="judgment-scenario" type="button" id="judgmentScenarioCrane">作業者の上に金型を通した</button>
     </div>
     <img class="judgment-img" id="judgmentImg" alt="金型から異音がしている状況" hidden>
     <p class="judgment-q" id="judgmentText">金型から異音がしているが、製品には影響がないのでそのまま生産を続ける</p>
@@ -14015,6 +14016,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       situationAlt: "材料の色が少し違う気がする状況", continueAlt: "別ロットが混入して選別している状況", stopAlt: "材料袋のラベルを確認している状況",
       continueText: "別ロットが混入する\n混入範囲が分からず倉庫全部を選別\n客先ライン停止で損害請求\n信用を失って取引停止",
       stopText: "生産を止めて材料とロットを確認する\n違う材料だと分かる\n混入を防げた"
+    },
+    crane: {
+      q: "クレーン操作で、作業者の上に金型を通した",
+      situation: "craneSituation", continueImg: "craneContinue", stopImg: "craneStop",
+      situationAlt: "作業者の上に金型を通している状況", continueAlt: "金型が落下して作業者が倒れている状況", stopAlt: "金型を下ろして人のいない道を確認している状況",
+      continueText: "金型が落下する\n作業者が大けが、または死亡する",
+      stopText: "金型を下ろして、人のいない道を通す\n誰も下に入らない\n落下しても人を巻き込まない"
     }
   };
   function renderJudgment(){
@@ -14052,7 +14060,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function loadJudgmentImages(done){
     if(window.JUDGMENT_IMAGES){ done(); return; }
     var sc = document.createElement("script");
-    sc.src = "judgment-images.js?v=20261211-2";
+    sc.src = "judgment-images.js?v=20261211-3";
     sc.onload = function(){ done(); };
     sc.onerror = function(){ done(); };
     document.head.appendChild(sc);
@@ -14079,6 +14087,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(judgmentScenarioMoldBtn) judgmentScenarioMoldBtn.onclick = function(){ judgmentScenario = "mold"; judgmentState = "question"; renderJudgment(); loadJudgmentImages(renderJudgment); };
   var judgmentScenarioLotBtn = document.getElementById("judgmentScenarioLot");
   if(judgmentScenarioLotBtn) judgmentScenarioLotBtn.onclick = function(){ judgmentScenario = "lot"; judgmentState = "question"; renderJudgment(); loadJudgmentImages(renderJudgment); };
+  var judgmentScenarioCraneBtn = document.getElementById("judgmentScenarioCrane");
+  if(judgmentScenarioCraneBtn) judgmentScenarioCraneBtn.onclick = function(){ judgmentScenario = "crane"; judgmentState = "question"; renderJudgment(); loadJudgmentImages(renderJudgment); };
   var judgmentContinueBtn = document.getElementById("judgmentContinue");
   if(judgmentContinueBtn) judgmentContinueBtn.onclick = function(){ judgmentState = "continue"; renderJudgment(); };
   var judgmentStopBtn = document.getElementById("judgmentStop");
