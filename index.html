@@ -3269,6 +3269,41 @@ body.genba-mode #hero,body.genba-mode #quickBar,body.genba-mode #view,body.genba
 .genba-big:active{transform:scale(.98)}
 #genbaOffBtn{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:900;cursor:pointer}
 </style>
+<style>
+/* 現場モード＋チンパンジーモードの見やすさ／文字サイズをヘルプ・用語の小さい文字にも効かせる */
+body.genba-mode #genbaHome{min-height:calc(100dvh - 150px)}
+body.genba-mode .bottom-dock .dock-row>*{flex:1 1 0}
+body.genba-mode .bottom-dock button{min-height:48px;font-size:16px}
+.genba-lead{font-size:16px}
+#genbaOffBtn{min-height:56px}
+.help-body .hhead{padding:10px 12px;margin-bottom:8px}
+#hResultNote:empty,#hFilterNote:empty{display:none}
+.hchip-fold{margin-top:6px;padding:4px 10px}
+.hchip-fold>summary{min-height:40px;white-space:nowrap}
+.hcard .chimp-note,.td-chimp{margin-top:8px;line-height:1.85;letter-spacing:.01em}
+body.fs-l .hcard .chimp-note,body.fs-l .td-chimp{font-size:17.5px!important}
+body.fs-s .hcard .chimp-note,body.fs-s .td-chimp{font-size:11px!important}
+body.fs-l .hsum-chips span{font-size:15px;padding:6px 12px}
+body.fs-s .hsum-chips span{font-size:11px;padding:3px 8px}
+body.fs-l .hopen-tip,body.fs-l .hbn{font-size:13.5px}
+body.fs-l .td-g,body.fs-l .hphoto{font-size:14px;padding:8px 14px}
+body.fs-s .td-g,body.fs-s .hphoto{font-size:10px}
+body.fs-l .hcat{font-size:15px;min-height:44px;padding:7px 12px;flex:1 1 30%}
+body.fs-l .hcat-note,body.fs-l .hhelp-note{font-size:14.5px;line-height:1.7}
+body.fs-l .hchip-fold>summary{font-size:17px;min-height:44px}
+body.fs-l .td-rows::before{font-size:14px}
+body.fs-l .td-row{min-height:46px;padding:8px 14px}
+body.fs-l .genba-lead{font-size:18px}
+body.fs-l .genba-big small{font-size:16.5px}
+body.fs-l #genbaOffBtn{font-size:19px;min-height:60px}
+.td-item{content-visibility:auto;contain-intrinsic-size:auto 52px}
+body.genba-mode .bottom-dock .tabs{display:none!important}
+body.genba-mode .bottom-dock .top-menu-row{display:flex;gap:8px;margin-top:0}
+body.genba-mode .bottom-dock .top-menu-row>*{flex:1 1 0!important;width:auto!important;min-height:52px;font-size:17px}
+body.fs-l .hopen-tip{display:none!important}
+body.fs-l .hsum{gap:7px;padding:12px}
+body.fs-l .hsum-chips span{white-space:nowrap}
+</style>
 </head>
 <body class="nofuri">
 <div class="wrap">
@@ -3806,21 +3841,7 @@ body.genba-mode #hero,body.genba-mode #quickBar,body.genba-mode #view,body.genba
           <button class="unlock-toggle off" id="unlockToggle" type="button" aria-pressed="false">🔓 全開放：OFF</button>
         </div>
         <p class="set-save-note">モードはいつでも「モード」ボタンから変えられます</p>
-<details class="chimp-note chimp-settings">
-        <summary><b>スイッチの意味</b><span class="cs-hint"><span class="cs-open">タップで開く ▾</span><span class="cs-close">タップで閉じる ▲</span></span></summary>
-        <div class="chimp-settings-body">
-        ⚔️ バトル＆ガチャ：ONは<ruby>敵<rt>てき</rt></ruby>と<ruby>戦<rt>たたか</rt></ruby>うゲームモード。OFFは<ruby>問題<rt>もんだい</rt></ruby>だけのシンプル<ruby>学習<rt>がくしゅう</rt></ruby>。<br>
-        🔊 <ruby>音<rt>おと</rt></ruby>：<ruby>正解<rt>せいかい</rt></ruby>・<ruby>撃破<rt>げきは</rt></ruby>の<ruby>効果音<rt>こうかおん</rt></ruby>。<br>
-        🐒 チンパンジーモード：たとえ話で説明する表示。<br>
-        ✍️ <ruby>絶対<rt>ぜったい</rt></ruby><ruby>覚<rt>おぼ</rt></ruby>えるモード：<ruby>正解<rt>せいかい</rt></ruby><ruby>文<rt>ぶん</rt></ruby>の<ruby>要点<rt>ようてん</rt></ruby>を<ruby>穴埋<rt>あなう</rt></ruby>め<ruby>入力<rt>にゅうりょく</rt></ruby>し、<ruby>間違<rt>まちが</rt></ruby>えた<ruby>所<rt>ところ</rt></ruby>だけ<ruby>直<rt>なお</rt></ruby>す。<ruby>翌日<rt>よくじつ</rt></ruby>にもう<ruby>一<rt>いち</rt></ruby><ruby>度<rt>ど</rt></ruby><ruby>出<rt>で</rt></ruby>る。<br>
-        🎫 シンプル<ruby>学習中<rt>がくしゅうちゅう</rt></ruby>も、<ruby>正解<rt>せいかい</rt></ruby>や<ruby>報酬<rt>ほうしゅう</rt></ruby>のガチャチケットは<ruby>表示<rt>ひょうじ</rt></ruby>なしで<ruby>裏<rt>うら</rt></ruby>にたまります。バトル＆ガチャをONにすると<ruby>使<rt>つか</rt></ruby>えます。<br>
-        🌙 ダークモード：<ruby>画面<rt>がめん</rt></ruby>の<ruby>明<rt>あか</rt></ruby>るさ。<br>
-        ふりがな：<ruby>漢字<rt>かんじ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>に<ruby>読<rt>よ</rt></ruby>みがな。<br>
-        🔠 <ruby>文字<rt>もじ</rt></ruby>サイズ：<ruby>小<rt>しょう</rt></ruby>・<ruby>標準<rt>ひょうじゅん</rt></ruby>・<ruby>大<rt>だい</rt></ruby>。<br>
-        🔓 <ruby>全開放<rt>ぜんかいほう</rt></ruby>：ステージを<ruby>順番待<rt>じゅんばんま</rt></ruby>ちなしで<ruby>開<rt>ひら</rt></ruby>く。<br>
-        🔔 <ruby>通知<rt>つうち</rt></ruby>の「1<ruby>問<rt>もん</rt></ruby>ずつ<ruby>解放<rt>かいほう</rt></ruby>」：<ruby>通知<rt>つうち</rt></ruby>が<ruby>届<rt>とど</rt></ruby>いた<ruby>分<rt>ぶん</rt></ruby>だけ<ruby>問題<rt>もんだい</rt></ruby>を<ruby>出<rt>だ</rt></ruby>す<ruby>設定<rt>せってい</rt></ruby>。
-        </div>
-      </details>
+
       </div>
     </details>
     <details class="set-adv set-notif" id="settingsNotif">
@@ -10350,11 +10371,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let chips = '<button class="hchip on" data-f="all">すべて</button>';
     HELP.forEach(function(h){ chips += '<button class="hchip" data-f="' + h.id + '" data-name="' + escHTML(plainNoRuby(h.name)) + '">' + String(h.name).replace(/<\/?span[^>]*>/gi, "") + '</button>'; });
     helpBody.innerHTML = '<div class="card hhead">' +
-      '<p style="margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700">25症状はたたんであります。タップで開くよ（検索・症状フィルタで一致したものは自動で開きます）</p>' +
       '<div class="search-clear-row"><input type="search" id="hSearch" placeholder="症状・条件で検索" autocomplete="off"><button type="button" class="search-clear-btn" id="hClear">✕ クリア</button></div>' +
       '<div class="hcat-row" id="hCats" role="group" aria-label="症状の種類で絞り込む">' + HELP_CATS.map(function(c){ return '<button type="button" class="hcat' + (c.id === "all" ? ' on' : '') + '" data-cat="' + c.id + '" aria-pressed="' + (c.id === "all") + '">' + c.label + '</button>'; }).join("") + '</div>' +
-      '<p class="hcat-note">種類を選ぶか、症状名・条件で検索してください。一致した症状は自動で開きます。</p>' +
-      '<details class="hchip-fold" id="hChipFold"><summary>症状で絞り込む（25症状）</summary><div class="hchips" id="hChips">' + chips + '</div></details>' +
+      '<details class="hchip-fold" id="hChipFold"><summary>症状で絞り込む</summary><div class="hchips" id="hChips">' + chips + '</div></details>' +
        '<p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand-text);font-weight:900"></p></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
       '<details class="card hbasic" id="hbasic">' +
       '<summary><span class="hbt">⚡ まず初歩ミスチェック！</span>' +
@@ -10421,7 +10440,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         }
       });
       const resultNote = document.getElementById("hResultNote");
-      if(resultNote) resultNote.textContent = shown ? ("表示中：" + shown + "件") : "表示中：0件";
+      if(resultNote) resultNote.textContent = (shown && shown < 25) ? ("表示中：" + shown + "件") : (shown ? "" : "表示中：0件");
       if(filterNote){
         if(filter !== "all"){
           const chipEl2 = chipsEl.querySelector(".hchip.on");
@@ -12542,7 +12561,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return out;
   })();
   let tdRow = "all";
-  let mqTermShowN = 30;
   function renderTermRows(){
     const el = document.getElementById("termRows");
     let html = '<button type="button" class="td-row' + (tdRow === "all" ? " on" : "") + '" data-row="all">すべて</button>';
@@ -12552,7 +12570,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     el.innerHTML = html;
     el.querySelectorAll(".td-row").forEach(function(b){
-      b.onclick = function(){ tdRow = b.dataset.row; mqTermShowN = 30; renderTermRows(); renderTermList(); const _tl=document.getElementById("termList"); if(_tl) _tl.scrollIntoView({behavior:"smooth",block:"start"}); };
+      b.onclick = function(){ tdRow = b.dataset.row; renderTermRows(); renderTermList(); const _tl=document.getElementById("termList"); if(_tl) _tl.scrollIntoView({behavior:"smooth",block:"start"}); };
     });
   }
   /* v26: 検索インデックス（不良ヘルプ・クイズも同じ正規化で検索） */
@@ -12629,10 +12647,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(rowsEl) rowsEl.hidden = false;
       const out = TERM_LIST.filter(function(t){ return tdRow === "all" || t.row === tdRow; });
       if(!out.length){ el.innerHTML = '<div class="td-empty">用語がまだ入っていないよ。</div>'; return; }
-      el.innerHTML = out.slice(0, mqTermShowN).map(termItemHTML).join("") + (out.length > mqTermShowN ? '<button type="button" class="btn ghost" id="mqTermMore">もっと見る（残り' + (out.length - mqTermShowN) + '語）</button>' : '');
+      el.innerHTML = out.map(termItemHTML).join("");
       bindCustomTermButtons(el);
-      const mqMore = document.getElementById("mqTermMore");
-      if(mqMore) mqMore.onclick = function(){ mqTermShowN += 60; renderTermList(); };
       return;
     }
 
@@ -12785,7 +12801,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     modal.hidden = false;
     const c = document.getElementById("termCount");
     if(c) c.textContent = TERM_LIST.length + "語";
-    tdRow = "all"; mqTermShowN = 30;
+    tdRow = "all";
     const input = document.getElementById("termSearch");
     if(input) input.value = key || "";
     const customBox = document.getElementById("customTermBox");
@@ -12811,7 +12827,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeHelp(); });
   ["input","change","search","compositionend"].forEach(function(ev){ document.getElementById("termSearch").addEventListener(ev, renderTermList); });
   const termClearBtn = document.getElementById("termClear");
-  if(termClearBtn) termClearBtn.onclick = function(){ const i = document.getElementById("termSearch"); if(i) i.value = ""; tdRow = "all"; mqTermShowN = 30; renderTermRows(); renderTermList(); const l = document.getElementById("termList"); if(l) l.scrollTop = 0; };
+  if(termClearBtn) termClearBtn.onclick = function(){ const i = document.getElementById("termSearch"); if(i) i.value = ""; tdRow = "all"; renderTermRows(); renderTermList(); const l = document.getElementById("termList"); if(l) l.scrollTop = 0; };
   /* ペーストしても辞典画面のまま検索欄が見える位置に留まる（上寄せ固定CSS＋リスト先頭へ） */
   document.getElementById("termSearch").addEventListener("paste", function(){ setTimeout(function(){ renderTermList(); const l = document.getElementById("termList"); if(l) l.scrollTop = 0; }, 0); });
   document.addEventListener("keydown", function(e){
