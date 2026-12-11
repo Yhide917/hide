@@ -1697,7 +1697,8 @@ html.dark .judgment-severe{color:#ffb3ab;text-decoration-color:#ff6b5e}
 .judgment-choices{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
 .judgment-choice{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer}
 .judgment-back{display:block;width:100%;min-height:50px;margin-top:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
-.judgment-scenarios{display:grid;gap:10px;margin-top:14px}
+.judgment-select-head{margin:14px 0 0;font-size:17px;font-weight:900;line-height:1.5;color:var(--brand)}
+.judgment-scenarios{display:grid;gap:10px;margin-top:10px}
 .judgment-sheet{overflow:hidden}
 .judgment-sheet::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
 .judgment-sheet.judgment-fx-danger::after{background:radial-gradient(circle at 50% 42%,rgba(255,70,50,.28),rgba(180,20,10,.16) 45%,rgba(90,0,0,.34) 100%);animation:judgmentDangerGlow .9s ease-out both}
@@ -3391,11 +3392,11 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
   <div class="judgment-card" role="dialog" aria-modal="true" aria-labelledby="judgmentTitle">
     <div class="mode-head">
       <div class="mode-head-txt">
-        <div class="mode-eyebrow">止まる判断</div>
         <h2 id="judgmentTitle">判断モード</h2>
       </div>
       <button class="mode-close" id="judgmentClose" type="button" aria-label="閉じる">✕</button>
     </div>
+    <p class="judgment-select-head" id="judgmentSelectHead">シナリオを選んでください</p>
     <div class="judgment-scenarios" id="judgmentScenarios">
       <button class="judgment-scenario" type="button" id="judgmentScenarioMold">たぶん大丈夫やろで金型破損サンダーバード</button>
       <button class="judgment-scenario" type="button" id="judgmentScenarioLot">まあええやろ良品で不良出魔人</button>
@@ -14140,16 +14141,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var choices = document.getElementById("judgmentChoices");
     var scenarios = document.getElementById("judgmentScenarios");
     var back = document.getElementById("judgmentBack");
+    var selectHead = document.getElementById("judgmentSelectHead");
     var imgs = window.JUDGMENT_IMAGES || {};
     var sc = JUDGMENT_SCENARIOS[judgmentScenario] || JUDGMENT_SCENARIOS.mold;
-    if(back) back.textContent = "← モードに戻る";
+    var isResult = ["continue","late","stop","consult"].indexOf(judgmentState) >= 0;
+    if(back) back.textContent = isResult ? "← シナリオ選択に戻る" : "← モードに戻る";
+    if(selectHead) selectHead.hidden = judgmentState !== "select";
     if(judgmentState === "select"){
       if(scenarios) scenarios.hidden = false;
       if(img) img.hidden = true;
-      if(text){ text.className = "judgment-q"; text.textContent = "シナリオを選んでください"; }
+      if(text) text.hidden = true;
       if(choices) choices.hidden = true;
       return;
     }
+    if(text) text.hidden = false;
     if(scenarios) scenarios.hidden = true;
     if(img) img.hidden = false;
     if(judgmentState === "continue"){
@@ -14219,7 +14224,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(judgmentConsultBtn) judgmentConsultBtn.onclick = function(){ judgmentState = "consult"; renderJudgment(); playJudgmentEffect("safe"); };
   var judgmentBackBtn = document.getElementById("judgmentBack");
   if(judgmentBackBtn) judgmentBackBtn.onclick = function(){
-    /* 選択後は問題へ戻さず、モードへ戻るだけにする */
+    /* 選択後は問題へ戻さず、シナリオ選択へ戻る */
+    if(["continue","late","stop","consult"].indexOf(judgmentState) >= 0){
+      judgmentState = "select";
+      renderJudgment();
+      var modal = document.getElementById("judgmentModal");
+      var card = modal ? modal.querySelector(".judgment-card") : null;
+      if(card) card.scrollTop = 0;
+      return;
+    }
     closeJudgment(true);
   };
   var judgmentCloseBtn = document.getElementById("judgmentClose");
