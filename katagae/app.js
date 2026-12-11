@@ -280,6 +280,8 @@ function normalizeManual(m) {
   return {
     id: m.id || uid('m_'),
     title: String(m.title || ''),
+    moldingCondition: String(m.moldingCondition || ''),
+    takeoutCondition: String(m.takeoutCondition || ''),
     target: String(m.target || ''),
     safety: String(m.safety || ''),
     steps: Array.isArray(m.steps) ? m.steps.map(normalizeStep) : [],
@@ -531,7 +533,7 @@ function touch(m) {
    ホーム（一覧）
    ========================================================================= */
 function haystack(m) {
-  const parts = [m.title, m.target, m.safety, m.updatedBy, m.approver];
+  const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.target, m.safety, m.updatedBy, m.approver];
   if (m.specs) {
     const cm = clampMode(m);
     parts.push(cm.label, cm.short, cm.note);
@@ -605,6 +607,7 @@ function manualCard(m, q) {
       <span class="card-body">
         <span class="card-title">${esc(m.title) || '（無題の手順）'}</span>
         ${clampChipHTML(m) ? `<span class="card-chips">${clampChipHTML(m)}</span>` : ''}
+        ${conditionLineHTML(m) ? `<span class="card-target">${esc(conditionLineHTML(m))}</span>` : ''}
         <span class="card-meta">${m.steps.length}ステップ ・ Rev.${m.rev} ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}${completedCount(m) ? ` ・ ${completedCount(m) >= m.steps.length ? '完了' : '続き ' + completedCount(m) + '/' + m.steps.length}` : ''}</span>
         ${m.target && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
       </span>
@@ -666,6 +669,8 @@ function renderEditClamp() {
   $$('input[name="editClampMode"]').forEach((r) => { r.checked = r.value === key; });
   const w = $('#editClampWidth');
   if (w) w.value = m.specs && m.specs.clampWidth ? String(m.specs.clampWidth) : '';
+  const wrap = $('#editClampWidthWrap');
+  if (wrap) wrap.hidden = key !== 'auto';
 }
 
 function openEditor(id, isNew) {
@@ -681,6 +686,8 @@ function openEditor(id, isNew) {
   state.pendingPhotoDel = new Set();
   state.pendingPhotoAdd = new Set();
   $('#mTitle').value = m.title;
+  $('#mMoldingCondition').value = m.moldingCondition || '';
+  $('#mTakeoutCondition').value = m.takeoutCondition || '';
   $('#mTarget').value = m.target;
   $('#mSafety').value = m.safety;
   $('#mUpdatedBy').value = m.updatedBy || '';
@@ -1769,12 +1776,21 @@ function safetyBlock(m) {
 }
 
 /* ガイド上部：クランプ方式（手締め／オートクランプ）を一目でわかるように */
+function conditionLineHTML(m) {
+  if (!m) return '';
+  const parts = [];
+  if (String(m.moldingCondition || '').trim()) parts.push(`成形条件：${m.moldingCondition.trim()}`);
+  if (String(m.takeoutCondition || '').trim()) parts.push(`取り出し機：${m.takeoutCondition.trim()}`);
+  return parts.join(' ・ ');
+}
 function clampBarHTML(m) {
-  if (!m || !m.specs) return '';
+  if (!m || (!m.specs && !conditionLineHTML(m))) return '';
   const cm = clampMode(m);
+  const width = cm.key === 'auto' && m.specs && m.specs.clampWidth ? ' ・ 幅 ' + m.specs.clampWidth + 'mm' : '';
+  const cond = conditionLineHTML(m);
   return `<div class="g-clamp ${cm.key}">
     <span class="g-clamp-ico" aria-hidden="true">${cm.icon}</span>
-    <span class="g-clamp-body"><b>クランプ方式：${esc(cm.label)}${m.specs.clampWidth ? ' ・ 幅 ' + m.specs.clampWidth + 'mm' : ''}</b><small>${esc(cm.note)}</small></span>
+    <span class="g-clamp-body"><b>クランプ方式：${esc(cm.label)}${width}</b>${cond ? `<small>${esc(cond)}</small>` : ''}<small>${esc(cm.note)}</small></span>
   </div>`;
 }
 
@@ -2044,6 +2060,8 @@ async function exportManuals(list, filename) {
     for (const m of list) {
       const dm = {
         title: m.title,
+        moldingCondition: m.moldingCondition || '',
+        takeoutCondition: m.takeoutCondition || '',
         target: m.target,
         safety: m.safety,
         rev: m.rev,
@@ -2148,6 +2166,8 @@ async function importFromFile(file) {
     for (const raw of list) {
       const m = normalizeManual({
         title: raw.title || '（読み込んだ手順）',
+        moldingCondition: raw.moldingCondition || '',
+        takeoutCondition: raw.takeoutCondition || '',
         target: raw.target || '',
         safety: raw.safety || '',
         rev: raw.rev,
@@ -2242,6 +2262,8 @@ async function duplicateManual(id, openAfter) {
       title: m.sample
         ? (m.title || '').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\s*/u, '').replace(/^【サンプル】/, '').trim() + '（自分用）'
         : (m.title || '無題') + ' のコピー',
+      moldingCondition: m.moldingCondition,
+      takeoutCondition: m.takeoutCondition,
       target: m.target,
       safety: m.safety,
       updatedBy: m.updatedBy,
@@ -2937,7 +2959,7 @@ function clampMode(m) {
 function clampChipHTML(m) {
   if (!m || !m.specs) return '';
   const cm = clampMode(m);
-  return `<span class="clamp-chip ${cm.key}"><span aria-hidden="true">${cm.icon}</span>${esc(cm.short)}${m.specs.clampWidth ? ' ' + m.specs.clampWidth + 'mm' : ''}</span>`;
+  return `<span class="clamp-chip ${cm.key}"><span aria-hidden="true">${cm.icon}</span>${esc(cm.short)}${cm.key === 'auto' && m.specs.clampWidth ? ' ' + m.specs.clampWidth + 'mm' : ''}</span>`;
 }
 const CLAMP_SAFETY = {
   auto: '・オートクランプは油圧で作動する（作動中はプラテン間に手を入れない）'
@@ -3645,11 +3667,13 @@ function bindEvents() {
   });
 
   // 編集
-  ['mTitle', 'mTarget', 'mSafety'].forEach((id) => {
+  ['mTitle', 'mMoldingCondition', 'mTakeoutCondition', 'mTarget', 'mSafety'].forEach((id) => {
     $('#' + id).addEventListener('input', () => {
       const m = editManual();
       if (!m) return;
       if (id === 'mTitle') { m.title = $('#mTitle').value; $('#topSub').textContent = m.title; }
+      if (id === 'mMoldingCondition') m.moldingCondition = $('#mMoldingCondition').value;
+      if (id === 'mTakeoutCondition') m.takeoutCondition = $('#mTakeoutCondition').value;
       if (id === 'mTarget') m.target = $('#mTarget').value;
       if (id === 'mSafety') m.safety = $('#mSafety').value;
       autoGrow($('#' + id));
@@ -3674,6 +3698,7 @@ function bindEvents() {
       const m = editManual();
       if (!m || !r.checked) return;
       m.specs = { core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: r.value === 'auto' ? 'auto' : 'hand', clampWidth: (m.specs && m.specs.clampWidth) || null };
+      renderEditClamp();
       touch(m);
       scheduleSave();
     });

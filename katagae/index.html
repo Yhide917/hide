@@ -158,7 +158,7 @@
         <span class="clamp-opt-body"><b>⚙️ オートクランプ</b><small>油圧・自動</small></span>
       </label>
     </div>
-    <label class="fl" for="editClampWidth" style="margin-top:14px">クランプ幅
+    <label class="fl" id="editClampWidthWrap" for="editClampWidth" style="margin-top:14px" hidden>クランプ幅
       <select id="editClampWidth" class="inp">
         <option value="">未設定</option>
         <option value="40">40mm</option>
@@ -170,6 +170,16 @@
         <option value="150">150mm</option>
       </select>
     </label>
+  </div>
+
+  <div class="field" style="margin-top:18px">
+    <label class="fl" for="mMoldingCondition">成形条件名</label>
+    <input id="mMoldingCondition" class="inp" type="text" maxlength="60" placeholder="例：〇〇型・PP・標準条件">
+  </div>
+
+  <div class="field">
+    <label class="fl" for="mTakeoutCondition">取り出し機の条件番号・名前</label>
+    <input id="mTakeoutCondition" class="inp" type="text" maxlength="60" placeholder="例：No.12／〇〇型 取り出し">
   </div>
 
   <div class="section-head">
