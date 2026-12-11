@@ -2447,10 +2447,9 @@ html.dark .abs-tap-chip{background:#123524;color:#bbf7d0}
 /* ガチャ動画：等速で最後まで全画面で流し、暗転してアイテムがポンッと出る。
    動画中はカード・光線・キラ粒・閃光を動画の上に重ねない（確定・昇格の文字とスキップ表示だけ）。
    カードは登場アニメが opacity を上書きするため visibility でも隠す */
-.kira-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:#000;pointer-events:none}
-/* 現場ガチャ★2・★3動画は横画面。他の動画と同じく、全体を真ん中に置き上下はぼかした拡大映像で埋める */
+/* ガチャ動画は全部横画面。全体を真ん中に置き、上下はぼかした拡大映像で埋める（通常・現場とも同じ） */
+.kira-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;background:transparent;pointer-events:none}
 .kira-video-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(28px) brightness(.72);transform:scale(1.08);z-index:1;pointer-events:none}
-.kira-video.genba-wide{object-fit:contain;background:transparent}
 .kira-fx.popped .kira-video-bg,.kira-fx.prepop .kira-video-bg{display:none}
 .kira-fx .kira-card{transition:opacity .25s ease}
 .kira-fx.vphase{background:#000}
@@ -11473,7 +11472,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(hasVideo) gachaVideoPlaying = true;
     if(hasVideo){
       kiraVideo = document.createElement("video");
-      kiraVideo.className = "kira-video" + ((useGenba2Video || useGenba3Video) ? " genba-wide" : "");
+      kiraVideo.className = "kira-video";
       kiraVideo.playsInline = true;
       kiraVideo.setAttribute("playsinline","");
       kiraVideo.preload = "auto";
@@ -11483,12 +11482,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       kiraVideo.playbackRate = 1;
       try{ kiraVideo.preservesPitch = true; }catch(e){}
       let videoFellBack = false;
+      let kiraBgVideo = null;
       kiraVideo.onerror = function(){
         if(kiraRevealed) return;
         /* ★4用動画が使えないときは通常動画に切り替える */
         if(!videoFellBack && videoData !== window.GACHA_VIDEO_DATA && window.GACHA_VIDEO_DATA){
           videoFellBack = true;
           kiraVideo.src = gachaVideoSrc(window.GACHA_VIDEO_DATA);
+          if(kiraBgVideo){ kiraBgVideo.src = kiraVideo.src; const bgp2 = kiraBgVideo.play(); if(bgp2 && bgp2.catch) bgp2.catch(function(){}); }
           kiraVideo.dataset.volScale = String(0.72 * GACHA_VOL); kiraVideo.muted = !soundOn; kiraVideo.volume = videoVol(0.72 * GACHA_VOL);
           const fvp = kiraVideo.play();
           if(fvp && fvp.catch) fvp.catch(function(){
@@ -11504,6 +11505,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         el.classList.remove("vphase");
         el.classList.remove("prepop");
         if(kiraVideo && kiraVideo.parentNode) kiraVideo.remove();
+        if(kiraBgVideo && kiraBgVideo.parentNode) kiraBgVideo.remove(); kiraBgVideo = null;
         kiraVideo = null;
         card.classList.remove("qphase");
         if(qEl && qEl.parentNode) qEl.remove();
@@ -11515,9 +11517,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         kiraStepTimers.push(setTimeout(function(){ hideKiraFx(); if(onSkip) onSkip(); }, 900));
       };
       el.insertBefore(kiraVideo, el.firstChild);
-      if(useGenba2Video || useGenba3Video){
-        /* 横画面全体を真ん中に置き、上下はぼかした拡大映像で埋める（他の動画と同じ形） */
-        const bgVideo = document.createElement("video");
+      {
+        /* ガチャ動画は全部、横画面全体を真ん中に置き上下はぼかした拡大映像で埋める */
+        const bgVideo = document.createElement("video"); kiraBgVideo = bgVideo;
         bgVideo.className = "kira-video kira-video-bg";
         bgVideo.playsInline = true;
         bgVideo.setAttribute("playsinline","");
