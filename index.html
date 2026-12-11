@@ -12946,6 +12946,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(rowsEl) rowsEl.hidden = true;
     const toks = queryTokens(raw);
     const nq = idxKey(raw);
+    /* 読み（ほあつ等）は単体の形で比べる。idxKeyは重複を含むため読みと一致しない */
+    const nqRead = toHira(raw.normalize("NFKC").toLowerCase()).replace(/[\s\u3000]+/g, "");
     let tHit = TERM_LIST.filter(function(t){ const nm=idxKey(t.k||"")+"|"+idxKey(t.base||"")+"|"+idxKey(t.alias||"")+"|"+toHira(String(t.r||"")).replace(/[\s\u3000]+/g,"")+"|"+toHira(String(t.aliasYomi||""))+"|"+(t.synKeys||[]).join("|"); return toks.every(function(tok){ return nm.indexOf(tok)>=0; }); });
     /* v32: 完全一致 → 前方一致 → 部分一致 の順に並べる（完全一致が関連クイズに埋もれない） */
     function kOf(t){ return idxKey(t.k); }
@@ -12954,8 +12956,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const k = kOf(t), r = rOf(t);
       const base = idxKey(t.base || t.k), alias = idxKey(t.alias || ""), aliasYomi = toHira(String(t.aliasYomi || ""));
       const synKeys = t.synKeys || [];
-      if(k === nq || r === nq || base === nq || alias === nq || aliasYomi === nq || synKeys.indexOf(nq) >= 0) return 0;
-      if(k.indexOf(nq) === 0 || r.indexOf(nq) === 0 || base.indexOf(nq) === 0 || alias.indexOf(nq) === 0 || synKeys.some(function(x){ return x.indexOf(nq) === 0; })) return 1;
+      if(k === nq || r === nqRead || base === nq || alias === nq || aliasYomi === nqRead || synKeys.indexOf(nq) >= 0) return 0;
+      if(k.indexOf(nq) === 0 || (nqRead && r.indexOf(nqRead) === 0) || base.indexOf(nq) === 0 || alias.indexOf(nq) === 0 || synKeys.some(function(x){ return x.indexOf(nq) === 0; })) return 1;
       return 2;
     }
     const exactHit = tHit.filter(function(t){ return rank(t) === 0; });
