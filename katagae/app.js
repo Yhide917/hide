@@ -981,7 +981,7 @@ function descRowsHtml(s) {
     const item = items[di] || { text: '', red: false, bold: false, warn: false };
     if (!item.warn) no++;
     html += `<div class="desc-row${item.warn ? ' is-warn' : ''}">
-      <span class="desc-no">${item.warn ? '⚠️' : no + '.'}</span>
+      <span class="desc-no" title="長押しで順番を変える">${item.warn ? '⚠️' : no + '.'}</span>
       <textarea class="inp desc-inp${item.red ? ' is-red' : ''}${item.bold ? ' is-bold' : ''}" data-desc-item="${di}" rows="1" maxlength="300" placeholder="${item.warn ? '注意点' : '手順' + no}"></textarea>
     </div>`;
   }
@@ -3698,6 +3698,9 @@ function longPressReorder(container, resolve) {
       document.body.appendChild(line);
       drag = { ...spec, items, ghost, line, to: items.indexOf(spec.item) };
       spec.item.classList.add('drag-src');
+      // 手順の文字を長押しした時は、キーボードと文字選択を閉じて掴む
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (err) { /* noop */ } }
       document.body.classList.add('reordering');
       suppressClickUntil = Date.now() + 800;
       if (navigator.vibrate) { try { navigator.vibrate(30); } catch (err) { /* noop */ } }
@@ -3771,6 +3774,47 @@ function bindReorder() {
   });
 
   longPressReorder($('#stepList'), (e) => {
+    // 手順・注意点の行を長押しで移動（赤字／太字の文字タッチ待ちの間は除く）
+    const drow = e.target.closest('.desc-row');
+    if (drow) {
+      if (state.fmtArm || editLockOn()) return null;
+      const card = drow.closest('.step-card');
+      const s = card ? findStep(card.dataset.step) : null;
+      if (!s) return null;
+      const list = drow.closest('.desc-items');
+      const ta = drow.querySelector('textarea[data-desc-item]');
+      const di = ta ? +ta.dataset.descItem : -1;
+      const cur = descItemsOf(s)[di];
+      // 空の番号は動かさない。入力済みの手順・注意点だけが対象
+      if (!cur || !String(cur.text || '').trim()) return null;
+      const filledRows = () => Array.from(list.querySelectorAll('.desc-row')).filter((r) => {
+        const t = r.querySelector('textarea[data-desc-item]');
+        const it = t ? descItemsOf(s)[+t.dataset.descItem] : null;
+        return !!(it && String(it.text || '').trim());
+      });
+      const from = filledRows().indexOf(drow);
+      if (from < 0) return null;
+      return {
+        item: drow,
+        label: (cur.warn ? '⚠️ ' : '') + String(cur.text).trim(),
+        items: filledRows,
+        onDrop: (to) => {
+          // 空の番号を詰めてから並べ替える（番号は自動で振り直される）
+          const items = descItemsOf(s).filter((x) => x && String(x.text || '').trim());
+          if (!moveInArray(items, from, to)) return;
+          s.descItems = items;
+          s.desc = descPlainText(items);
+          state.descRowCounts[s.id] = Math.max(5, items.length, state.descRowCounts[s.id] || 0);
+          touch(editManual());
+          scheduleSave();
+          renderSteps();
+          const card2 = $(`.step-card[data-step="${s.id}"]`);
+          const moved = card2 ? card2.querySelectorAll('.desc-row')[items.indexOf(cur)] : null;
+          if (moved) moved.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          toast(cur.warn ? '注意点の順番を変えました' : '手順の順番を変えました');
+        }
+      };
+    }
     const row = e.target.closest('.check-row');
     if (row && e.target.closest('.drag-grip')) {
       const card = row.closest('.step-card');
