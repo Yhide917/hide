@@ -10595,7 +10595,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
       '<button class="hclose hcard-close hcard-close-top" type="button">▲ この症状を閉じて一覧に戻る</button>' +
-      (h.safety ? '<details class="hsec hsafe" open><summary>⚠️ 安全手順（全部）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
+      (h.safety ? '<details class="hsec hsafe"><summary>⚠️ 安全手順（タップで詳細）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
       '<div class="hsec h1"><h4>① まず確認すること</h4><ul>' + li((h.check || []).slice(0, 3)) + '</ul></div>' +
       '<span class="hhelp-note">※この下は条件（温度・圧力・速度・時間など）の調整。安全手順を確認してから、1条件ずつ動かす。</span>' +
       (function(){
@@ -10652,7 +10652,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="hcat-row" id="hCats" role="group" aria-label="症状の種類で絞り込む">' + HELP_CATS.map(function(c){ return '<button type="button" class="hcat' + (c.id === "all" ? ' on' : '') + '" data-cat="' + c.id + '" aria-pressed="' + (c.id === "all") + '">' + c.label + '</button>'; }).join("") + '</div>' +
       '<details class="hchip-fold" id="hChipFold"><summary>症状で絞り込む</summary><div class="hchips" id="hChips">' + chips + '</div></details>' +
        '<div id="hPrevNote" hidden></div><p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand-text);font-weight:900"></p><div id="hRefine" hidden></div></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
-      '<details class="card hbasic" id="hbasic" open>' +
+      '<details class="card hbasic" id="hbasic">' +
       '<summary><span class="hbhead"><span class="hbt">まず確認！</span>' +
       '<span class="hbsub">初歩的なミスの可能性があります！</span>' +
       '<span class="hbpreview">水の流し忘れ・原料切れ・別製品の条件のまま</span>' +
@@ -10689,7 +10689,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const catsEl = document.getElementById("hCats");
     function syncCats(){ if(catsEl) catsEl.querySelectorAll(".hcat").forEach(function(x){ const on = x.dataset.cat === cat; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); }); }
     const hClearBtn = document.getElementById("hClear");
-    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; cat = "all"; mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; document.querySelectorAll("#hList .hcard").forEach(function(c){ c.open = false; }); mqHelpShowLimit = 8; mqHelpShowSig = ""; syncCats(); chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); const hb = document.getElementById("hbasic"); if(hb) hb.open = true; apply(); helpBody.scrollTop = 0; mqHelpState.scroll = 0; saveHelpState(); };
+    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; cat = "all"; mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; document.querySelectorAll("#hList .hcard").forEach(function(c){ c.open = false; }); mqHelpShowLimit = 8; mqHelpShowSig = ""; syncCats(); chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); const hb = document.getElementById("hbasic"); if(hb) hb.open = false; apply(); helpBody.scrollTop = 0; mqHelpState.scroll = 0; saveHelpState(); };
     input.value = mqHelpState.q || "";
     chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === filter); });
     if(mqHelpReturnTerm){ const rb=document.createElement("button"); rb.type="button"; rb.className="btn small ghost"; rb.textContent="← 用語辞典へ戻る"; rb.style.margin="0 0 10px"; rb.onclick=function(){ const ret=mqHelpReturnTerm; mqHelpReturnTerm=null; closeHelp(); openTermDex(ret.q || ""); const l=document.getElementById("termList"); if(l) l.scrollTop=ret.scroll||0; }; helpBody.insertBefore(rb, helpBody.firstChild); }
@@ -10854,7 +10854,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           input.value = "";
           filter = "all"; cat = "all"; syncCats();
           chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); });
-          const hb2 = document.getElementById("hbasic"); if(hb2) hb2.open = true;
+          const hb2 = document.getElementById("hbasic"); if(hb2) hb2.open = false;
           mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; document.querySelectorAll("#hList .hcard").forEach(function(c){ c.open = false; }); saveHelpState();
           apply();
         };
