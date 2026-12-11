@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================================
-   型替え手順ノート
+   型替えメモリー
    - 文章 → localStorage / 写真 → IndexedDB（この端末の中だけ・外部送信なし）
    ========================================================================= */
 
@@ -614,7 +614,7 @@ function showScreen(name) {
   $('#screenGuide').hidden = name !== 'guide';
   $('#btnBack').hidden = name === 'home';
   if (name === 'home') {
-    $('#topTitle').textContent = '型替え手順';
+    $('#topTitle').textContent = '型替えメモリー';
     $('#topSub').textContent = state.manuals.length ? `${state.manuals.length}件の手順` : '';
   }
   window.scrollTo(0, 0);
@@ -2031,7 +2031,7 @@ async function openGuide(id) {
   }
   requestWakeLock();
   pushBackGuard();
-  $('#topTitle').textContent = m.title || '型替え手順';
+  $('#topTitle').textContent = m.title || '型替えメモリー';
   $('#topSub').textContent = `${m.steps.length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
   showScreen('guide');
   renderGuide();
@@ -2689,7 +2689,7 @@ function openDataNote() {
 
 /* ---------- 使い方・共有の手順 ---------- */
 const SHARE_GUIDE_TEXT =
-  '【型替え手順ノートの受け取り方】\n\n' +
+  '【型替えメモリーの受け取り方】\n\n' +
   '① 下のURLを開いてください（スマホ・タブレット・PCどれでもOK）\n' +
   'https://yhide917.github.io/hide/katagae/\n\n' +
   '② 画面右上の「⋯」を押して、「ファイルから読み込む」を選びます\n\n' +
