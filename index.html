@@ -536,6 +536,9 @@ body:not(.nofuri) rt{line-height:1;font-size:.38em;letter-spacing:-.04em}
 .hcard .hphoto{margin-top:2px}
 .hcard[open]{border-color:var(--brand)}
 .hcard .hopen-tip{flex:0 0 auto;font-size:9.5px;font-weight:900;color:var(--muted);white-space:nowrap}
+.hcard .hopen-on{display:none}
+.hcard[open] .hopen-on{display:inline}
+.hcard[open] .hopen-off{display:none}
 
 /* ===== v42: 通知OFFのときの「1問ずつ解放」設定を控えめに ===== */
 .gate-row.notif-off{background:var(--bg);border-style:dashed;opacity:.72}
@@ -10101,7 +10104,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           (function(){ var ce = (typeof chimpFind === "function") ? chimpFind(plainNoRuby(h.name)) : null;
             return ce ? chimpNoteHTML(ce.t) : chimpNoteHTML("この<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>製品<rt>せいひん</rt></ruby>のどこにどう<ruby>出<rt>で</rt></ruby>るか、<ruby>下<rt>した</rt></ruby>の①で<ruby>確認<rt>かくにん</rt></ruby>する。"); })() +
           chipHTML + '</div>' +
-        '<span class="hopen-tip">タップで開く</span><span class="hchev">▾</span></summary>' +
+        '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
       '<a class="hphoto" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(HELP_PHOTO[h.id] || ('射出成形 ' + h.name.replace(/<[^>]+>/g, ''))) + '" target="_blank" rel="noopener noreferrer">🔍 Googleで実物写真を見る</a>' +
       (h.safety ? '<details class="hsec hsafe"><summary>⚠️ 安全手順（タップで確認）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
