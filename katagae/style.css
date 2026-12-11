@@ -1829,3 +1829,30 @@ body.reordering * { user-select: none !important; -webkit-user-select: none !imp
   background: var(--accent); box-shadow: 0 4px 14px rgba(58, 111, 247, .45);
   pointer-events: none;
 }
+
+/* よく使う言葉チップ（タッチで選ぶ） */
+.word-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 10px 2px 4px;
+  margin-bottom: 6px;
+}
+.word-chips::-webkit-scrollbar { display: none; }
+.word-chip {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-2);
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.word-chip:active { transform: scale(.96); background: var(--accent-soft); }
+.step-card .word-chip { box-shadow: none; }

@@ -186,6 +186,66 @@ const state = {
   pendingPhotoAdd: new Set()
 };
 
+
+/* ---------- よく使う言葉（タッチで選ぶ） ----------
+ * 毎回同じような入力を、打たずにタップで入れられるようにする。
+ * 過去に入力した成形条件名・取り出し条件・ステップ見出しも候補に出す。 */
+const WORD_CHIPS = {
+  title: ['型替え手順', '金型交換', '段取り替え', '補給品'],
+  molding: ['標準条件', 'PP', 'ABS', 'PC', 'PA', 'POM', 'PS', 'PE'],
+  takeout: ['取り出し', 'チャック', '吸着', 'No.'],
+  stepTitle: ['生産停止', '材料抜き', 'パージ', 'ロックアウト', '水抜き', '配管外し', '金型を吊り出す', 'クランプ解除', '金型を下ろす', '金型を載せる', 'クランプ固定', '配管接続', '昇温', '試し成形', '初品確認', '生産開始'],
+  stepDesc: ['水を抜く', 'エアーで飛ばす', 'ボルトをゆるめる', 'ボルトを締める', '火傷注意', '安全ブロックを入れる', '指差し確認', '漏れ確認', '異物確認', 'エジェクター確認', '中子確認', '温度確認']
+};
+function pastWords(kind) {
+  const seen = new Set();
+  const out = [];
+  const push = (v) => {
+    const t = String(v || '').trim();
+    if (!t || seen.has(t)) return;
+    seen.add(t); out.push(t);
+  };
+  (state.manuals || []).forEach((m) => {
+    if (!m || m.id === state.editingId) return;
+    if (kind === 'molding') push(m.moldingCondition);
+    if (kind === 'takeout') push(m.takeoutCondition);
+    if (kind === 'stepTitle') (m.steps || []).forEach((st) => push(st && st.title));
+  });
+  return out.slice(0, 8);
+}
+function wordChipsHtml(kind) {
+  const words = [];
+  const seen = new Set();
+  [...pastWords(kind), ...(WORD_CHIPS[kind] || [])].forEach((w) => {
+    if (seen.has(w)) return;
+    seen.add(w); words.push(w);
+  });
+  return words.map((w) => `<button class="word-chip" type="button" data-act="word-chip" data-kind="${kind}" data-word="${esc(w)}">${esc(w)}</button>`).join('');
+}
+function renderWordChips() {
+  $$('[data-word-chips]').forEach((el) => { el.innerHTML = wordChipsHtml(el.dataset.wordChips); });
+}
+function insertWord(input, word, kind) {
+  if (!input || !word) return;
+  const max = input.maxLength > 0 ? input.maxLength : 9999;
+  if (input.value.trim() === word) return;
+  const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+  const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : input.value.length;
+  const before = input.value.slice(0, start);
+  const after = input.value.slice(end);
+  let sep = '';
+  if (before && !/[・、／/.\s]$/.test(before)) {
+    if (kind === 'stepDesc') sep = /[。]$/.test(before) ? '' : '、';
+    else if (kind !== 'takeout' || word !== 'No.') sep = '・';
+  }
+  const text = sep + word;
+  input.value = (before + text + after).slice(0, max);
+  const pos = Math.min(before.length + text.length, input.value.length);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+  try { input.setSelectionRange(pos, pos); } catch (e) { /* noop */ }
+}
+
 /* 動力状態：電源・ヒーター・油圧・エア（'' = 未設定 / on / off / warn） */
 const POWER_AXES = [
   { key: 'power', icon: '⚡', name: '電源' },
@@ -698,6 +758,7 @@ function openEditor(id, isNew) {
   $('#topSub').textContent = m.title || '';
   showScreen('editor');
   renderEditClamp();
+  renderWordChips();
   renderMeta();
   renderSteps();
   renderQuality();
@@ -888,9 +949,11 @@ function stepCard(s, i, total) {
     <label class="fl">見出し
       <input class="inp" data-f="title" type="text" maxlength="60" placeholder="例：金型を吊り出す">
     </label>
+    <div class="word-chips" aria-label="よく使う見出し">${wordChipsHtml('stepTitle')}</div>
     <label class="fl">説明
       <textarea class="inp" data-f="desc" rows="3" maxlength="1200" placeholder="例：まず水抜いて、エアーで飛ばして、ボルトをゆるめる"></textarea>
     </label>
+    <div class="word-chips" aria-label="よく使う言葉">${wordChipsHtml('stepDesc')}</div>
     ${photoBlock}`;
 
   const t = card.querySelector('[data-f="title"]');
@@ -1141,6 +1204,12 @@ async function stepClickHandler(e) {
   const btn = e.target.closest('button');
   if (!btn) return;
 
+  if (btn.dataset.act === 'word-chip') {
+    const c = btn.closest('.step-card');
+    const f = c && c.querySelector(btn.dataset.kind === 'stepDesc' ? '[data-f="desc"]' : '[data-f="title"]');
+    insertWord(f, btn.dataset.word, btn.dataset.kind);
+    return;
+  }
   if (btn.dataset.act === 'insert-after') return insertStepAfter(btn.dataset.step);
   if (btn.dataset.act === 'quick-photo') return openPhotoSheet(btn.closest('.step-card').dataset.step);
   if (btn.dataset.act === 'quick-mark') {
@@ -3713,6 +3782,15 @@ function bindEvents() {
   });
   $('#btnSaveBack').addEventListener('click', () => commitEdit());
   $('#btnCancelEdit').addEventListener('click', cancelEdit);
+  $$('[data-word-chips]').forEach((box) => {
+    box.addEventListener('click', (e) => {
+      const btn = e.target.closest('.word-chip');
+      if (!btn) return;
+      const kind = btn.dataset.kind;
+      const id = kind === 'title' ? 'mTitle' : kind === 'molding' ? 'mMoldingCondition' : 'mTakeoutCondition';
+      insertWord($('#' + id), btn.dataset.word, kind);
+    });
+  });
   $('#stepList').addEventListener('input', stepInputHandler);
   $('#stepList').addEventListener('click', stepClickHandler);
   $('#btnAddStep').addEventListener('click', () => {
