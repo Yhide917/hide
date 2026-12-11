@@ -1967,6 +1967,9 @@ rt{white-space:nowrap}
 #settingsModal .set-notif{margin-top:14px}
 #settingsModal .set-notif #pushCard{margin:0}
 body.quizplay #settingsNotif{display:none!important}
+/* クイズ中でも設定シート内の通知設定は見せる（ホーム側の通知カード非表示はそのまま） */
+body.quizplay #settingsModal #settingsNotif{display:block!important}
+body.quizplay #settingsModal #settingsNotif #pushCard{display:block!important}
 #settingsModal .set-other{display:flex;flex-direction:column;gap:8px}
 #settingsModal .set-other button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:13px;font-weight:900;text-align:left}
 #settingsModal .set-other button b{flex:0 0 auto;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--brand-text);font-size:10.5px}
@@ -5136,7 +5139,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const d = new Date();
     let s = (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) % 2147483647;
     if(!s) s = 7;
-    const mqFirst=(typeof S==="undefined"||!S||!S.cleared||!Object.keys(S.cleared).length); const p1All=Q.filter(mqNotifyQ); const p1Easy=p1All.filter(function(q){return q.difficulty==="基礎";}); const p1=(mqFirst&&p1Easy.length>=5)?p1Easy:p1All;
+    /* 現場対象（mqNotifyQ）全問から抽選する。初回だけ基礎に限らない */
+    const p1=Q.filter(mqNotifyQ);
     if(p1.length >= 5){
       const mqAvoid = {};
       try{ recentIds().slice(0, 30).forEach(function(id){ mqAvoid[id] = 1; }); }catch(e){}
@@ -8157,9 +8161,22 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="ei-say">「' + sb.taunt + '」</div>' +
       '<div class="ei-btn">⚔️ バトル開始！（タップで閉じる）</div>' + (t66 ? '</div>' : '');
     let closed = false;
-    function close(){ if(closed) return; closed = true; o.classList.add("out"); setTimeout(function(){ o.remove(); }, 220); done(); }
+    let introTimer = null;
+    function close(){ if(closed) return; closed = true; if(introTimer) clearTimeout(introTimer); if(window.__mqCancelEnemyIntro === cancel) window.__mqCancelEnemyIntro = null; o.classList.add("out"); setTimeout(function(){ o.remove(); }, 220); done(); }
+    /* 演出中に「戻る」されたら、タイマーを止めてクイズを開始しない */
+    function cancel(){
+      if(closed) return false;
+      closed = true;
+      if(introTimer) clearTimeout(introTimer);
+      if(window.__mqCancelEnemyIntro === cancel) window.__mqCancelEnemyIntro = null;
+      o.remove();
+      if(typeof sState !== "undefined" && sState) sState.active = false;
+      try { localStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
+      return true;
+    }
+    window.__mqCancelEnemyIntro = cancel;
     o.onclick = close;
-    setTimeout(close, 1600);
+    introTimer = setTimeout(close, 1600);
     document.body.appendChild(o);
   }
 
@@ -14601,7 +14618,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const foot = modeSheet.querySelector(".mode-foot");
     if(foot) foot.hidden = firstRun;
     const eyebrow = document.getElementById("modeSelEyebrow");
-    if(eyebrow) eyebrow.textContent = firstRun ? "🎉 初回クリアおめでとう" : "最初はシンプル";
+    if(eyebrow) eyebrow.textContent = firstRun ? ((typeof S !== "undefined" && S && S.today && S.today.done) ? "🎉 初回クリアおめでとう" : "はじめに") : "最初はシンプル";
     const title = document.getElementById("modeSelTitle");
     if(title) title.textContent = firstRun ? "どう遊ぶ？" : "モードを選ぶ";
     const subText = document.getElementById("modeSelSubText");
@@ -14718,10 +14735,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       modeSelState.absReveal !== absRevealMode || modeSelState.absInput !== getAbsInputMode() || !!modeSelState.absSkipCorrect !== !!absSkipCorrect;
   }
   function requestCloseModeSel(){
-    if(!modeSelDirty()){ modeIntroState.done = 1; saveModeIntro(); closeModeSel(true); return; }
+    /* 閉じるだけでは初回完了にしない。完了は3択選択／設定保存のときだけ */
+    if(!modeSelDirty()){ closeModeSel(true); return; }
     askConfirm({title:"モード設定", msg:"変更した設定を保存しますか？", ok:"保存する", cancel:"保存しない"}).then(function(save){
-      if(save){ applyModeSel(); toast("🎛️ モードを保存したよ（" + modeSelActive() + "つON）"); }
-      modeIntroState.done = 1; saveModeIntro();
+      if(save){ applyModeSel(); toast("🎛️ モードを保存したよ（" + modeSelActive() + "つON）"); modeIntroState.done = 1; saveModeIntro(); }
       closeModeSel(true);
     });
   }
@@ -16014,7 +16031,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 <script>
 (function(){
   "use strict";
-  var MODAL_SEL = ".gacha-modal,.termdex-modal,.qpeek-modal,.item-modal,.foe-modal,.title-modal,.carddetail-modal,.mode-sheet,.term-modal,.chimp-name-modal";
+  var MODAL_SEL = ".gacha-modal,.termdex-modal,.qpeek-modal,.item-modal,.foe-modal,.title-modal,.carddetail-modal,.mode-sheet,.term-modal,.chimp-name-modal,.judgment-sheet,.foeinfo-modal";
   function visibleModals(){
     return Array.prototype.slice.call(document.querySelectorAll(MODAL_SEL)).filter(function(el){
       return !el.hidden && getComputedStyle(el).display !== "none";
@@ -16117,6 +16134,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function pushGuard(){ try{ history.pushState({mqGuard:1}, "", location.href); }catch(e){} }
   if(!(history.state && history.state.mqGuard)) pushGuard();
   window.addEventListener("popstate", function(){
+    if(typeof window.__mqCancelEnemyIntro === "function" && window.__mqCancelEnemyIntro()){ pushGuard(); return; }
     var modals = visibleModals();
     if(modals.length){
       modals.sort(function(a,b){ return (parseInt(getComputedStyle(a).zIndex,10)||0) - (parseInt(getComputedStyle(b).zIndex,10)||0); });
