@@ -3163,6 +3163,32 @@ body:not(.quizplay) #gachaActions #termOpen{display:flex!important}
 /* 敵情報モーダルの閉じるボタン: 固定幅34pxに「✕ 閉じる」が収まらず切れていた */
 .foeinfo-card{padding-top:60px}
 .foeinfo-card .x{width:auto;min-width:88px;height:40px;padding:0 14px;right:12px;top:12px;white-space:nowrap}
+
+/* ===== 改善案 1・3・6・7（4・5は対象外） ===== */
+/* 1. クイズ中は下部メニューを1段だけにし、画面を広く・誤タップを減らす。
+   ボタンの高さ・文字サイズは文字サイズ設定のまま維持する */
+body.quizplay .bottom-dock .tabs{display:none!important}
+body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
+/* 3. 不良ヘルプ: 種類で絞るボタンを検索の下に常時出す */
+.hcat-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.hcat{flex:1 1 auto;min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.hcat.on{border-color:var(--brand);background:var(--brand);color:var(--on-brand,#fff)}
+.hcat-note{margin:6px 0 0;font-size:11.5px;color:var(--muted);font-weight:800}
+/* 6. ステージ4〜6の準備中を、未解放と混同しない表示にする */
+.coming-head{margin:14px 0 8px;padding:12px 14px;border:2px dashed var(--line);border-radius:14px;background:var(--soft)}
+.coming-head b{display:block;font-size:15px}
+.coming-head span{display:block;margin-top:3px;font-size:12px;color:var(--muted);font-weight:800;line-height:1.6}
+.stage.coming{border-style:dashed!important}
+.stage.coming .rt,.lvl.coming .lr{font-weight:900}
+.coming-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--muted);color:var(--card);font-size:11px;font-weight:900;white-space:nowrap}
+/* 7. 初回だけの短い使い方案内 */
+.first-guide{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,14,24,.72);box-sizing:border-box}
+.first-guide-card{width:min(100%,430px);max-height:calc(100dvh - 36px);overflow-y:auto;background:var(--card);color:var(--ink);border:2px solid var(--brand);border-radius:18px;padding:20px;box-sizing:border-box;box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
+.first-guide-card h2{margin:0 0 12px;font-size:20px}
+.first-guide-card ol{margin:0;padding-left:1.4em;line-height:1.8;font-weight:800}
+.first-guide-card p{margin:12px 0 0;color:var(--muted);font-size:12.5px;font-weight:800;line-height:1.6}
+.first-guide-actions{display:flex;gap:8px;margin-top:16px}
+.first-guide-actions button{flex:1;min-height:48px}
 </style>
 </head>
 <body class="nofuri">
@@ -4503,13 +4529,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     function pass(){
       try{
         if(typeof measureDockHeight === "function") measureDockHeight();
-        const limit = fixedStackTop() - 8;
         const er = exp.getBoundingClientRect();
-        if(er.top < 8){ window.scrollTo({top: Math.max(0, window.scrollY + er.top - 8), left:0, behavior:"auto"}); return; }
-        const want = Math.min(360, Math.max(240, Math.round(window.innerHeight * 0.42)));
-        const delta = er.top - Math.max(8, limit - want);
-        if(delta > 4){
-          window.scrollTo({top: Math.max(0, window.scrollY + Math.min(delta, Math.max(0, er.top - 8))), left:0, behavior:"auto"});
+        /* 解説冒頭（正誤表示）を画面上部へ合わせ、固定バーの上ですぐ読めるようにする */
+        if(Math.abs(er.top - 8) > 4){
+          window.scrollTo({top: Math.max(0, window.scrollY + er.top - 8), left:0, behavior:"auto"});
         }
       }catch(e){}
     }
@@ -7463,27 +7486,32 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     tMode = "stage"; setTab("stage"); curLevelSid = null;
     const unlocked = unlockedMap();
     let html = resumeBannerHTML() + '<div class="card"><h2 style="margin:0 0 4px;font-size:17px">ステージで学ぶ</h2>' +
-      '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:700">ステージ1〜3公開中（各6段階・1段階5問）。4以降は準備中。' +
+      '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:700">ステージ1〜3公開中（各6段階・1段階5問）。ステージ4〜6は準備中で、まだ挑戦できません。' +
       (battleOn ? '敵HP120〜150。' : '') + '</p></div>';
     html += '<div class="rulebox">' +
       '<div class="rt-row"><span class="rt-e">✅</span><span><b>クリア</b>＝4問以上正解' + (battleOn ? '、または敵を撃破（HP0）' : '') + '。</span></div>' +
       '</div>';
+    let comingHeadShown = false;
     STAGES.forEach(function(st){
+      if(mqComingSoonStage(st) && !comingHeadShown){
+        comingHeadShown = true;
+        html += '<div class="coming-head"><b>🚧 準備中（まだ遊べません）</b><span>ステージ4〜6は制作中です。公開まではステージ1〜3で学んでください。以前のクリア記録は消えずに残ります。</span></div>';
+      }
       const done = clearedCount(st), cleared = stageCleared(st), pct = stageRate(st);
       const openCnt = subsOf(st).filter(function(sb){ return unlocked[sb.id]; }).length;
       const hasProg = !cleared && subsOf(st).some(function(sb){ const r = recOf(sb.id); return !lvClear(sb) && r.a > 0; });
       const coming = mqComingSoonStage(st);
-      const cls = "stage" + (cleared ? " cleared" : (hasProg ? " prog" : "")) + ((coming || !openCnt) ? " locked" : "");
+      const cls = "stage" + (cleared ? " cleared" : (hasProg ? " prog" : "")) + (coming ? " locked coming" : (!openCnt ? " locked" : ""));
       html += '<button class="' + cls + '" data-sid="' + st.id + '"' + (coming ? ' data-coming="1" aria-disabled="true"' : "") + '>' +
         '<span class="ic">' + (coming ? "🚧" : (battleOn ? st.icon : "📘")) + '</span>' +
         '<span class="stage-main"><span class="nm">STAGE ' + st.id + '　' + st.name + '</span><br><span class="sb">' + st.sub + ' ／ 全6段階</span></span>' +
-         '<span class="rt">' + (coming ? '<span class="lk">🚧</span><br>準備中' + (done ? '<br>クリア記録 ' + done + '/6段階' : "") : (openCnt ? '<span class="pct">クリア ' + done + '/6段階</span><br>累計正答率 ' + (pct == null ? '--%' : pct + '%') + (cleared ? "<br>👑 クリア" : "") : '<span class="lk">🔒</span><br>未解放')) + '</span></button>';
+         '<span class="rt">' + (coming ? '<span class="coming-badge">準備中</span><br>挑戦不可' + (done ? '<br>クリア記録 ' + done + '/6段階' : "") : (openCnt ? '<span class="pct">クリア ' + done + '/6段階</span><br>累計正答率 ' + (pct == null ? '--%' : pct + '%') + (cleared ? "<br>👑 クリア" : "") : '<span class="lk">🔒</span><br>未解放')) + '</span></button>';
     });
     html += '<div class="card"><p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);font-weight:800">Lv.' + levelInfo(S.xp).lv + ' ／ XP ' + S.xp + '</p>' +
       '<button class="btn ghost small" id="reset">記録をリセット</button></div>';
     view.innerHTML = html;
     view.querySelectorAll(".stage").forEach(function(b){ b.onclick = function(){
-      if(b.dataset.coming){ toast("🚧 STAGE " + b.dataset.sid + " は準備中です"); return; }
+      if(b.dataset.coming){ toast("🚧 STAGE " + b.dataset.sid + " は準備中で、まだ公開されていません。記録は残ります"); return; }
       if(b.classList.contains("locked")){ toast("🔒 " + LOCK_HINT); return; }
       openLevelList(+b.dataset.sid);
     }; });
@@ -7505,20 +7533,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<span style="font-size:26px;line-height:1">' + (battleOn ? st.icon : "📘") + '</span>' +
       '<div style="min-width:0"><div style="font-size:16px;font-weight:900">STAGE ' + st.id + '　' + st.name + '</div>' +
       '<div style="font-size:11.5px;color:var(--muted);font-weight:800">' + st.sub + ' ／ クリア ' + clearedCount(st) + '/6段階</div></div></div>' +
-      (mqComingSoonStage(st) ? '<p class="lock-hint">🚧 このステージは準備中です。クリア記録はそのまま残ります。</p>' : (lockedLeft && !unlockAll ? '<p class="lock-hint">🔒 ' + LOCK_HINT + '</p>' : ""));
+      (mqComingSoonStage(st) ? '<p class="lock-hint">🚧 このステージは準備中で、まだ挑戦できません。クリア記録はそのまま残ります。</p>' : (lockedLeft && !unlockAll ? '<p class="lock-hint">🔒 ' + LOCK_HINT + '</p>' : ""));
     subsOf(st).forEach(function(sb){
       const pct = lvRate(sb), done = lvClear(sb), r = recOf(sb.id), open = !!unlocked[sb.id], coming = mqComingSoonSid(sb.id);
-      const cls = "lvl" + (sb.boss ? " boss" : "") + (done ? " cleared" : (r.a > 0 ? " prog" : "")) + (open ? "" : " locked");
+      const cls = "lvl" + (sb.boss ? " boss" : "") + (done ? " cleared" : (r.a > 0 ? " prog" : "")) + (coming ? " locked coming" : (open ? "" : " locked"));
       html += '<button class="' + cls + '" data-lid="' + sb.id + '"' + (coming ? ' data-coming="1"' : "") + (open ? "" : ' aria-disabled="true"') + '>' +
         '<span class="le">' + (battleOn ? sb.e : "📖") + '</span>' +
         '<span class="ln"><b>STAGE ' + sb.id + '</b>　' + sb.name + ((battleOn && sb.boss) ? ' <span class="bossTag">👑 BOSS</span>' : '') +
         '<br><span class="ls">' + (battleOn ? sb.n + ' ／ 5問' : '5問') + '</span>' + ((stageInProgress() && sState.sb.id === sb.id) ? ' <span class="pauseTag">⏸️ 中断中</span>' : '') + '</span>' +
-         '<span class="lr">' + (coming ? '<span class="lk">🚧</span><br>準備中' + (done ? '<br>👑 クリア記録あり' : (r.a ? '<br>累計 ' + r.c + '/' + r.a + '問正解' : "")) : (open ? '<b>' + (done ? '👑 クリア済み' : '未クリア') + '</b><br>累計 ' + r.c + '/' + r.a + '問正解（' + (r.a ? pct + '%' : '--%') + '）' : '<span class="lk">🔒</span><br>未解放')) + '</span></button>';
+         '<span class="lr">' + (coming ? '<span class="coming-badge">準備中</span><br>挑戦不可' + (done ? '<br>👑 クリア記録あり' : (r.a ? '<br>累計 ' + r.c + '/' + r.a + '問正解' : "")) : (open ? '<b>' + (done ? '👑 クリア済み' : '未クリア') + '</b><br>累計 ' + r.c + '/' + r.a + '問正解（' + (r.a ? pct + '%' : '--%') + '）' : '<span class="lk">🔒</span><br>未解放')) + '</span></button>';
     });
     html += '<button class="btn ghost big-back" id="to-stages">← ステージ一覧へ戻る</button>';
     view.innerHTML = html;
     view.querySelectorAll(".lvl").forEach(function(b){ b.onclick = function(){
-      if(b.dataset.coming){ toast("🚧 STAGE " + b.dataset.lid + " は準備中です"); return; }
+      if(b.dataset.coming){ toast("🚧 STAGE " + b.dataset.lid + " は準備中で、まだ公開されていません。記録は残ります"); return; }
       if(b.classList.contains("locked")){ toast("🔒 " + LOCK_HINT); return; }
       startStage(b.dataset.lid);
     }; });
@@ -9975,6 +10003,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
 
   /* ---------- 不良ヘルプ ---------- */
   const HELP = (DATA.help || []);
+  /* 症状の種類（探しやすさ用。検索・症状フィルタとは別に併用できる） */
+  const HELP_CATS = [
+    {id:"all", label:"すべて"},
+    {id:"shape", label:"形・寸法", ids:["short","burr","sink","warp","void","dimension","gate-remain"]},
+    {id:"surface", label:"表面・色", ids:["weld","burn","silver","flow","jet","black","blister","peel","colormura","unmelt"]},
+    {id:"release", label:"離型・取出し", ids:["release","runner","chuck","stuck","string"]},
+    {id:"machine", label:"機械・材料", ids:["drool","meter","sick"]}
+  ];
+  function helpCatOf(id){
+    for(let i = 1; i < HELP_CATS.length; i++) if(HELP_CATS[i].ids.indexOf(id) >= 0) return HELP_CATS[i].id;
+    return "machine";
+  }
 
   /* ===== v32: 不良ヘルプの図解（インラインSVG・画像ファイルなし）と調整量の数値目安 ===== */
   const HELP_NUMS = {
@@ -10098,7 +10138,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       chips = (h.adj || []).slice(0, 2).map(function(s){ return plainNoRuby(s).slice(0, 18); });
     }
     var chipHTML = chips.length ? '<div class="hsum-chips">' + chips.map(function(s){ return '<span>' + linkHelpTerms(s) + '</span>'; }).join("") + '</div>' + chipChimp(chips) : '';
-    return '<details class="hcard" data-tag="' + h.id + '" data-txt="' + (h.name + " " + h.official + " " + h.kw).replace(/"/g, "") + '">' +
+    return '<details class="hcard" data-tag="' + h.id + '" data-cat="' + helpCatOf(h.id) + '" data-txt="' + (h.name + " " + h.official + " " + h.kw).replace(/"/g, "") + '">' +
       '<summary class="hsum"><span class="he">' + h.e + '</span>' +
         '<div class="hh"><div class="hn">' + h.name + '</div><div class="ho">' + h.official + '</div>' +
           (function(){ var ce = (typeof chimpFind === "function") ? chimpFind(plainNoRuby(h.name)) : null;
@@ -10150,6 +10190,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     helpBody.innerHTML = '<div class="card hhead">' +
       '<p style="margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700">25症状はたたんであります。タップで開くよ（検索・症状フィルタで一致したものは自動で開きます）</p>' +
       '<div class="search-clear-row"><input type="search" id="hSearch" placeholder="症状・条件で検索" autocomplete="off"><button type="button" class="search-clear-btn" id="hClear">✕ クリア</button></div>' +
+      '<div class="hcat-row" id="hCats" role="group" aria-label="症状の種類で絞り込む">' + HELP_CATS.map(function(c){ return '<button type="button" class="hcat' + (c.id === "all" ? ' on' : '') + '" data-cat="' + c.id + '" aria-pressed="' + (c.id === "all") + '">' + c.label + '</button>'; }).join("") + '</div>' +
+      '<p class="hcat-note">種類を選ぶか、症状名・条件で検索してください。一致した症状は自動で開きます。</p>' +
       '<details class="hchip-fold" id="hChipFold"><summary>症状で絞り込む（25症状）</summary><div class="hchips" id="hChips">' + chips + '</div></details>' +
        '<p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand-text);font-weight:900"></p></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
       '<details class="card hbasic" id="hbasic">' +
@@ -10169,8 +10211,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const noneEl = document.getElementById("hNone");
     const filterNote = document.getElementById("hFilterNote");
     let filter = mqHelpState.filter || "all";
+    let cat = "all";
+    const catsEl = document.getElementById("hCats");
+    function syncCats(){ if(catsEl) catsEl.querySelectorAll(".hcat").forEach(function(x){ const on = x.dataset.cat === cat; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); }); }
     const hClearBtn = document.getElementById("hClear");
-    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); apply(); };
+    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; cat = "all"; syncCats(); chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); apply(); };
     input.value = mqHelpState.q || "";
     chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === filter); });
     if(mqHelpReturnTerm){ const rb=document.createElement("button"); rb.type="button"; rb.className="btn small ghost"; rb.textContent="← 用語辞典へ戻る"; rb.style.margin="0 0 10px"; rb.onclick=function(){ const ret=mqHelpReturnTerm; mqHelpReturnTerm=null; closeHelp(); openTermDex(ret.q || ""); const l=document.getElementById("termList"); if(l) l.scrollTop=ret.scroll||0; }; helpBody.insertBefore(rb, helpBody.firstChild); }
@@ -10186,19 +10231,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       /* チートは不良ヘルプ検索でのみ発動。発動したら検索を空に戻して全症状表示へ */
       if(typeof mqTryCheat === "function" && mqTryCheat(input.value, input)){
         input.value = "";
-        filter = "all";
+        filter = "all"; cat = "all"; syncCats();
         chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); });
         helpBody.scrollTop = 0;
       }
       const raw = String(input.value || "").normalize("NFKC").toLowerCase().trim();
       const toks = toHira(raw).split(/[\s\u3000]+/).filter(Boolean);
-      helpBody.classList.toggle("searching", toks.length > 0 || filter !== "all");
+      helpBody.classList.toggle("searching", toks.length > 0 || filter !== "all" || cat !== "all");
       mqHelpState.q = input.value || ""; mqHelpState.filter = filter;
       let shown = 0;
-      document.querySelectorAll("#hList .hcard").forEach(function(c){ const okTag0 = filter === "all" || c.dataset.tag === filter; const hay0 = hIndex[c.dataset.tag] || ""; if(okTag0 && (!toks.length || toks.every(function(t){ return hay0.indexOf(t) >= 0; }))) shown++; });
+      document.querySelectorAll("#hList .hcard").forEach(function(c){ const okTag0 = (filter === "all" || c.dataset.tag === filter) && (cat === "all" || c.dataset.cat === cat); const hay0 = hIndex[c.dataset.tag] || ""; if(okTag0 && (!toks.length || toks.every(function(t){ return hay0.indexOf(t) >= 0; }))) shown++; });
       const mqShownTotal = shown; shown = 0;
       document.querySelectorAll("#hList .hcard").forEach(function(c){
-        const okTag = filter === "all" || c.dataset.tag === filter;
+        const okTag = (filter === "all" || c.dataset.tag === filter) && (cat === "all" || c.dataset.cat === cat);
         const hay = hIndex[c.dataset.tag] || "";
         const okTxt = !toks.length || toks.every(function(t){ return hay.indexOf(t) >= 0; });
         const on = okTag && okTxt;
@@ -10206,7 +10251,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(on){
           shown++;
           /* 注記どおり、検索・症状フィルタで一致したものは自動で開く */
-          if(filter !== "all" || toks.length) c.open = true;
+          if(filter !== "all" || cat !== "all" || toks.length) c.open = true;
           else if(mqHelpState.open && mqHelpState.open[c.dataset.tag]) c.open = true;
           else c.open = false;
         }else{
@@ -10214,7 +10259,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         }
       });
       const resultNote = document.getElementById("hResultNote");
-      if(resultNote) resultNote.textContent = shown ? ("検索結果：" + shown + "件") : "検索結果：0件";
+      if(resultNote) resultNote.textContent = shown ? ("表示中：" + shown + "件") : "表示中：0件";
       if(filterNote){
         if(filter !== "all"){
           const chipEl2 = chipsEl.querySelector(".hchip.on");
@@ -10238,7 +10283,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         const rb = document.getElementById("hReset");
         if(rb) rb.onclick = function(){
           input.value = "";
-          filter = "all";
+          filter = "all"; cat = "all"; syncCats();
           chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); });
           apply();
         };
@@ -10253,6 +10298,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     input.addEventListener("search", apply);
     input.addEventListener("keyup", function(e){ if(e.key === "Escape"){ input.value = ""; apply(); } });
     apply();
+    if(catsEl) catsEl.querySelectorAll(".hcat").forEach(function(b){
+      b.onclick = function(){ cat = b.dataset.cat || "all"; syncCats(); apply(); };
+    });
     chipsEl.querySelectorAll(".hchip").forEach(function(b){
       b.onclick = function(){
         filter = b.dataset.f;
@@ -12882,17 +12930,52 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       toast("現場用語を追加しました");
     };
   })();
-  /* 初めて開く人だけ使い方を表示。既存ユーザーは進行・設定を変えず通常画面のまま。 */
+  /* 初めての人だけ、短い使い方を1回だけ案内する。
+     既存ユーザーは進行・設定を変えず、繰り返し表示しない。 */
   (function firstGuide(){
     const KEY = "mq_first_guide_v1";
     let seen = "";
     try { seen = localStorage.getItem(KEY) || ""; } catch(e){}
     if(seen === "1") return;
-    /* v46: 初回は「モードを選ぶ」シートを先に出す。使い方は次回の起動で1回だけ出す */
+    if(mqHasExistingSave){
+      try { localStorage.setItem(KEY, "1"); } catch(e){}
+      return;
+    }
+    /* 初回は今日の5問とモード選択を先にし、案内はその完了後の起動で1回だけ出す */
     if(!(modeIntroState && modeIntroState.done)) return;
     try { localStorage.setItem(KEY, "1"); } catch(e){}
-    if(mqHasExistingSave) return;
-    setTimeout(function(){ try { openHow(); } catch(e){} }, 350);
+    setTimeout(function(){
+      try {
+        if(document.getElementById("firstGuide")) return;
+        const box = document.createElement("div");
+        box.id = "firstGuide";
+        box.className = "first-guide";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-modal", "true");
+        box.setAttribute("aria-labelledby", "firstGuideTitle");
+        box.innerHTML =
+          '<div class="first-guide-card">' +
+            '<h2 id="firstGuideTitle">最初にこれだけ</h2>' +
+            '<ol>' +
+              '<li>今日の5問を解く</li>' +
+              '<li>回答後の解説を読む</li>' +
+              '<li>困ったら不良ヘルプと用語辞典を見る</li>' +
+            '</ol>' +
+            '<p>現場で覚えるのがメインで、このアプリは復習の補助です。会社の基準・現場のやり方を優先してください。</p>' +
+            '<div class="first-guide-actions">' +
+              '<button type="button" class="btn ghost" id="firstGuideHow">詳しい使い方</button>' +
+              '<button type="button" class="btn" id="firstGuideStart">はじめる</button>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(box);
+        const close = function(){ box.remove(); };
+        document.getElementById("firstGuideStart").onclick = close;
+        document.getElementById("firstGuideHow").onclick = function(){ close(); try { openHow(); } catch(e){} };
+        box.addEventListener("click", function(e){ if(e.target === box) close(); });
+        const startBtn = document.getElementById("firstGuideStart");
+        if(startBtn) startBtn.focus();
+      } catch(e){}
+    }, 350);
   })();
 
   /* ---------- 起動 ---------- */
