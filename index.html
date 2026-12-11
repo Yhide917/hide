@@ -5620,10 +5620,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const order = orderFor(q);
     if(q && q.fc && q.course !== "exam"){
       const roll = Math.random();
-      if(roll < 0.35){
+      if(roll < 0.50){
         const funnyPool = (Array.isArray(q.fc) ? q.fc.slice() : [q.fc]).filter(function(v, idx, arr){ return arr.indexOf(v) === idx; });
-        /* たまに2つ: 全体の約15%（おふざけが出る中の約3割）。候補が2つ以上ある問題だけ */
-        const want = (roll < 0.07 && funnyPool.length >= 2) ? 2 : 1;
+        /* たまに2つ: 全体の約10%（おふざけが出る中の約2割）。候補が2つ以上ある問題だけ */
+        const want = (roll < 0.10 && funnyPool.length >= 2) ? 2 : 1;
         const wrongPos = order.map(function(k, pos){ return pos; }).filter(function(pos){ return order[pos] !== q.a; });
         let pickedPos = [];
         if(want === 2){
