@@ -1244,7 +1244,7 @@ html.dark .fi-say{color:#fca5a5}
 .ask-actions .btn{margin-top:0}
 .ask-step{display:inline-block;font-size:11px;font-weight:900;color:var(--ng);background:var(--ngbg);border-radius:999px;padding:3px 10px;margin-bottom:8px}
 .ask-actions .btn.go{background:var(--ng);color:#fff;box-shadow:0 10px 22px -14px var(--ng)}
-#askModal{z-index:260}
+#askModal{z-index:500}
 #itemModal{z-index:250}
 
 /* ===== v32: タブを必ず1行に / 下部固定の「次の問題へ」 / ガチャ排出率 / 不良ヘルプ図解 ===== */
@@ -3300,8 +3300,10 @@ body.genba-mode .bottom-dock button{min-height:48px;font-size:16px}
 .hchip-fold{margin-top:6px;padding:4px 10px}
 .hchip-fold>summary{min-height:40px;white-space:nowrap}
 .hcard .chimp-note,.td-chimp{margin-top:8px;line-height:1.85;letter-spacing:.01em}
-body.fs-l .hcard .chimp-note,body.fs-l .td-chimp{font-size:17.5px!important}
-body.fs-s .hcard .chimp-note,body.fs-s .td-chimp{font-size:11px!important}
+body.fs-l .hcard .chimp-note,body.fs-l .td-chimp,body.fs-l .chimpbox,body.fs-l .cb-line{font-size:17.5px!important}
+body.fs-s .hcard .chimp-note,body.fs-s .td-chimp,body.fs-s .chimpbox,body.fs-s .cb-line{font-size:11px!important}
+body.fs-l .chimpbox .cb-head{font-size:17px!important}body.fs-l .chimpbox .cb-line,body.fs-l .cb-step{font-size:19.5px!important;line-height:1.85}body.fs-l .chimpbox .cb-memo{font-size:16.5px!important}body.fs-l .cb-dunno{font-size:16px!important;padding:9px 18px}body.fs-l .fr-chimp{font-size:17.5px!important;line-height:1.8}
+body.fs-s .chimpbox .cb-head{font-size:11px!important}body.fs-s .chimpbox .cb-line,body.fs-s .cb-step{font-size:11.5px!important;line-height:1.65}body.fs-s .chimpbox .cb-memo{font-size:10.5px!important}body.fs-s .cb-dunno{font-size:11px!important;padding:6px 12px}body.fs-s .fr-chimp{font-size:11px!important;line-height:1.6}
 body.fs-l .hsum-chips span{font-size:15px;padding:6px 12px}
 body.fs-s .hsum-chips span{font-size:11px;padding:3px 8px}
 body.fs-l .hopen-tip,body.fs-l .hbn{font-size:13.5px}
@@ -3661,9 +3663,9 @@ body.fs-l .hsec.hsafe ul{max-height:180px}
       <button class="judgment-scenario" type="button" id="judgmentScenarioMold">金型から異音がしている</button>
       <button class="judgment-scenario" type="button" id="judgmentScenarioLot">材料の色が少し違う気がする</button>
       <button class="judgment-scenario" type="button" id="judgmentScenarioCrane">作業者の上に金型を通した</button>
-      <button class="judgment-scenario" type="button" data-judgment-scenario="forklift">交差点で止まらず進める</button>
+      <button class="judgment-scenario" type="button" data-judgment-scenario="forklift">交差点で止まったフォークリフト</button>
       <button class="judgment-scenario" type="button" data-judgment-scenario="bags">高く積んだ材料袋の近くを通る</button>
-      <button class="judgment-scenario" type="button" data-judgment-scenario="air">保護メガネなしで圧縮空気を使う</button>
+      <button class="judgment-scenario" type="button" data-judgment-scenario="air">曇った保護メガネを外して圧縮空気を使う</button>
       <button class="judgment-scenario" type="button" data-judgment-scenario="electric">電気盤に触る</button>
     </div>
     <img class="judgment-img" id="judgmentImg" alt="金型から異音がしている状況" hidden>
@@ -5256,7 +5258,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* モード変更後も今日の進捗を引き継ぐ（通知ロックの有無にかかわらず、解き終わった分は再表示しない） */
     const i = todayFirstUnanswered(qs);
     const sc = Math.min(qs.length, Math.max(0, (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0));
-    tState = {qs:qs, i:i, score:sc, answered:false, done:false, track:true, wrong:[], retryIds:todayRetryIds(), absRetryIds:todayAbsRetryIds(), overcame:0};
+    tState = {qs:qs, i:i, score:sc, date:d, answered:false, done:false, track:true, wrong:[], retryIds:todayRetryIds(), absRetryIds:todayAbsRetryIds(), overcame:0};
     if(i < 0){ finishToday(); return; }
     renderToday();
   }
@@ -5413,6 +5415,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   function saveTodayProgress(){
     if(tMode !== "today" || !tState || !tState.track) return;
+    if(tState.date && tState.date !== todayIdString()) return;
     const d = todayIdString();
     const ids = todayAnsweredIds(tState.qs);
     const q = tState.qs[tState.i];
@@ -5508,7 +5511,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     tState.score = Math.min(tState.qs.length, Math.max(0, +tState.score || 0));
     tState.done = true;
     try { localStorage.removeItem("mq_quiz_snapshot"); } catch(e){}
-    if(!tState.reviewOnly && !tState.oneOff){
+    if(!tState.reviewOnly && !tState.oneOff && (!tState.date || tState.date === todayIdString())){
       const todayKey = todayIdString();
       /* 同じ日の完了報酬は1回だけ。リロード復元で結果経路へ再入しても再付与しない */
       const alreadyRewarded = !!(S.today && S.today.date === todayKey && S.today.done);
@@ -7675,8 +7678,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const o = {};
     if(unlockAll){ SUBS_FLAT.forEach(function(sb){ if(!mqComingSoonSid(sb.id)) o[sb.id] = true; }); return o; }
     let frontier = 0;
-    SUBS_FLAT.forEach(function(sb, i){ if(lvClear(sb)) frontier = Math.max(frontier, i + 1); });
-    SUBS_FLAT.forEach(function(sb, i){ if(i <= frontier && !mqComingSoonSid(sb.id)) o[sb.id] = true; });
+    while(frontier < SUBS_FLAT.length && lvClear(SUBS_FLAT[frontier])) frontier++;
+    SUBS_FLAT.forEach(function(sb, i){ if((i <= frontier || lvClear(sb)) && !mqComingSoonSid(sb.id)) o[sb.id] = true; });
     return o;
   }
   function isUnlockedId(sid){ return !!unlockedMap()[sid]; }
@@ -7769,9 +7772,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* ---------- v25: 記録リセットは3段階の確認を順番に出し、3回ともOKのときだけ実行 ---------- */
   const RESET_STEPS = [
-    {nm:"記録をリセット", msg:"学習記録・称号・ステージ・ガチャカード・アイテム・チケット・敵図鑑をすべて消去しますか？"},
+    {nm:"記録をリセット", msg:"学習記録・称号・ステージ・ガチャカード・アイテム・チケット・敵図鑑をすべて消去しますか？（現場メモ・写真・条件変更記録・自作用語・現場モード・判断モードは消えません）"},
     {nm:"本当に消去しますか？", msg:"元には戻せません！レベル・称号・ステージの記録・クレーン試験の記録・ガチャで引いたカード・アイテム・チケット・敵図鑑が、全部消えます。"},
-    {nm:"最終確認", msg:"本当にすべてのデータを消去してもよろしいですか？（残るのは画面の表示設定だけだよ）"}
+    {nm:"最終確認", msg:"本当に消去してもよろしいですか？（現場メモ・写真・条件変更記録・自作用語と、画面の表示設定は残ります）"}
   ];
   let resetStep = 0;
   function showResetStep(){
@@ -7789,7 +7792,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      旧ホーム画面追加ボーナスの記録(mq_pwa_bonus)は既存判定のため残す（付与は廃止）。 */
-  const RESET_KEEP = ["mq_theme","mq_furi","mq_sound_on","mq_sound_vol","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_bottom_menu_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_help_photo_memos_v1","mq_condition_records_v1","mq_custom_terms_v1","mq_genba_mode","mq_judgment_unlocked","mq_judgment_cleared","mq_theme","mq_furi","mq_sound_on","mq_sound_vol","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_bottom_menu_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
@@ -7812,6 +7815,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     WEAK = {}; FOES = {}; G = {tickets:0, owned:{}, pulls:0, starter:1};
     PL = {last: Date.now(), base: Date.now(), lv: 0};
     WRONG = {}; TODAY_PLAN = null; rState = null;
+    comebackState = {special:0,titleLv:0,weakBoostUntil:0,todayBoostDate:"",lastClaimKey:""};
     sState = null; tState = null; eState = null;
     renderWrongCount();
   }
@@ -7819,7 +7823,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(resetStep < RESET_STEPS.length - 1){ resetStep++; showResetStep(); return; }
     closeResetAsk();
     wipePlayData();
-    unlockAll=false; judgmentUnlocked=false; try{localStorage.setItem("mq_unlock_all","0"); localStorage.setItem("mq_judgment_unlocked","0");}catch(e){} paintJudgmentBtn(); renderHero(); renderGachaUI(); renderFoeCount(); try{renderUnlockUI();}catch(e){} hideNextBar(); openStageList(); window.scrollTo(0,0);
+    unlockAll=false; try{localStorage.setItem("mq_unlock_all","0");}catch(e){} paintJudgmentBtn(); renderHero(); renderGachaUI(); renderFoeCount(); try{renderUnlockUI();}catch(e){} hideNextBar(); openStageList(); window.scrollTo(0,0);
     toast("🗑️ データを全部消去したよ。レベルも持ち物も0からスタート！");
   }
   document.getElementById("resetOk").onclick = nextResetStep;
@@ -8806,6 +8810,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       return;
     }
     if(def.force){
+      sState.answeredBeforeForce = Math.min(sState.qs.length, Math.max(0, +sState.answered || 0));
       hitFx("💥 強制突破！");
       enemySay("んな、バカな…！");
       showKO("💥 LOT OUT発動！強制突破！！", 1600, false, function(){
@@ -8814,8 +8819,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         sState.score = sState.qs.length;
         sState.answered = sState.qs.length;
         const r = recOf(sState.sb.id);
-        r.a = Math.max(r.a || 0, sState.qs.length);
-        r.c = r.a;
+        const already = Math.min(sState.qs.length, Math.max(0, +sState.answeredBeforeForce || 0));
+        const restN = Math.max(0, sState.qs.length - already);
+        r.a = (+r.a || 0) + restN;
+        r.c = (+r.c || 0) + restN;
         r.forced = 1;
         save();
         renderStageResult();
@@ -9085,6 +9092,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const def = itemDef(id);
     if(!def || def.bossOnly || itemCount(id) <= 0) return;
     if(!sState) return;
+    if(sState.defeated || playerHpNow() <= 0){ closeItemModal(); toast("敗北後はアイテムを使えないよ"); return; }
     if(sState.itemUsed){ closeItemModal(); toast(ITEM_USED_MSG); return; }
     if(def.dmg && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ（攻撃アイテムは使えないよ）"); return; }
     if(def.hint && sState.usedHint){ toast("この問題ではもうヒントを使ってるよ"); return; }
@@ -9104,6 +9112,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       })
       .then(function(ok){
         if(!ok) return;
+        if(sState.defeated || playerHpNow() <= 0){ closeItemModal(); toast("敗北後はアイテムを使えないよ"); return; }
         if(itemCount(id) <= 0){ closeItemModal(); return; }
         /* 確認タップの瞬間に音声を起こす（動画後のドカーン音が無音にならないように） */
         try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
@@ -9395,13 +9404,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ? '<p class="allclear">🚧 次のステージ（STAGE ' + nextSb.id + '）は「🔓 全開放」をONにすると挑戦できます</p>'
       : (nextSb && isUnlockedId(nextSb.id)
       ? '<button class="btn next-cta" id="next-stage">➡️ 次のステージ（STAGE ' + nextSb.id + '　' + nextSb.name + '）へ</button>'
-      : '<p class="allclear">🎉 全制覇！全36段階クリア！おつかれさま！</p>'));
+      : (SUBS_FLAT.every(lvClear) ? '<p class="allclear">🎉 全制覇！全36段階クリア！おつかれさま！</p>' : '<p class="allclear">✅ クリア！前の段階をクリアすると、順番に次が開きます</p>')));
     view.innerHTML =
       '<div class="card"><div class="score"><div class="big">' + (battleOn ? (sState.forced ? "💥 強制突破！" : killed ? "💥 撃破！" : achievedThisRun ? "✅ クリア！" : "もう少し！") : (achievedThisRun ? "🎉 クリア！" : "もう少し！")) + '</div>' +
       '<p class="res-title">' + ansN + '問中' + sState.score + '問正解</p>' +
       (battleOn ? '<p class="res-sub">' + foe.e + ' ' + foe.n + (killed ? '　敵HP 0/' + sState.maxHp : '　敵HP ' + rest + '/' + sState.maxHp + ' 残り') + '</p>' : '') +
-      (chimpOn && battleOn ? '<p class="chimp-note" style="display:block">称号：' + (killed ? "成形マスター。敵を倒した。" : "見習い。もう一回で進む。") + '</p>' : '') +
-      (battleOn && chimpOn && foe.n ? '<p class="chimp-note" style="display:block">🍌 敵の正体：' + (foeChimpLine(foe.n) || (foe.n + "（" + (foe.d || "現場の困りごと") + "）")) + '</p>' : '') + '</div>' +
+      (chimpOn && battleOn ? '<p class="chimp-note">称号：' + (killed ? "成形マスター。敵を倒した。" : "見習い。もう一回で進む。") + '</p>' : '') +
+      (battleOn && chimpOn && foe.n ? '<p class="chimp-note">🍌 敵の正体：' + (foeChimpLine(foe.n) || (foe.n + "（" + (foe.d || "現場の困りごと") + "）")) + '</p>' : '') + '</div>' +
       (battleOn ? '<p style="text-align:center;font-weight:900;color:' + (killed || achievedThisRun ? "var(--ok)" : "var(--brand)") + '">' + (killed ? (foe.rare ? "✨ レア乱入ボス撃破！チケット +1！" : "💥 撃破！討伐完了！") : (achievedThisRun ? "✅ クリア！敵は残ったけど次へ進めるよ" : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう")) + '</p>' : '') +
       (sState.ticketGain > 0 ? '<p style="text-align:center;font-weight:900">🎫 チケット +' + sState.ticketGain + '枚（合計' + G.tickets + '枚）</p>' : '') +
       (dropIt ? '<p style="text-align:center;font-size:12.5px;color:var(--gold);font-weight:900">🎒 ' + dropIt.e + '「' + dropIt.n + '」をドロップ！（残り' + itemCount(dropIt.id) + '個）</p>' : '') +
@@ -10349,7 +10358,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     modal.addEventListener("click", function(e){ if(e.target === modal) closeTerm(); });
     document.addEventListener("click", function(e){
       const chip = e.target.closest ? e.target.closest(".term-chip") : null;
-      if(!chip || chip.closest("#helpModal")) return;
+      if(!chip || chip.closest("#helpModal") || chip.closest(".xs-help")) return;
       e.preventDefault(); e.stopPropagation();
       openTerm(chip.getAttribute("data-term") || chip.textContent.trim());
     }, true);
@@ -10509,17 +10518,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     jet: ["ミミズみたい","蛇みたいな筋"],
     string: ["糸引いてる","糸を引く","糸が伸びる"],
     release: ["取れない","抜けない","張り付く","張り付いて取れない","くっついて取れない","白くなってる","白くなっている"],
-    warp: ["反ってる","反っている","曲がってる","ねじれてる"],
+    warp: ["反ってる","反っている","曲がってる","ねじれてる","割れてる","割れている","ひび割れ"],
     black: ["黒い点","黒いツブ","黒いつぶ","ゴミが入ってる","異物が入ってる"],
-    blister: ["膨らんでる","膨らんでいる","盛り上がってる","水の流し忘れ","水を流し忘れた"],
+    blister: ["膨らんでる","膨らんでいる","盛り上がってる","水の流し忘れ","水を流し忘れた","水漏れ","水が漏れてる"],
     peel: ["剥がれてる","剥がれている","皮が剥がれる","取れない"],
     runner: ["ランナーが取れない","スプルーが残る","音","異音","音がする","ガタガタする"],
     chuck: ["チャックが外れる","吸着が外れる","落としてしまう","音","異音","音がする"],
     unmelt: ["溶けてない","溶けていない","粒が残ってる","ペレットが残ってる"],
     drool: ["ノズルから垂れる","ノズルが詰まった","ノズル詰まり","鼻タレ"],
-    meter: ["計量がばらつく","計量が終わらない","原料切れ","材料が落ちない"],
+    meter: ["計量がばらつく","計量が終わらない","原料切れ","材料が落ちない","回ってない","回っていない","スクリューが回らない"],
     void: ["中が空洞","穴が空いてる","内部に穴"],
-    stuck: ["製品が取られる","固定側に残る","くっついて取れない","音","異音","音がする","金型から音"],
+    stuck: ["製品が取られる","固定側に残る","くっついて取れない","音","異音","音がする","金型から音","型が開かない","金型が開かない"],
     "gate-remain": ["ゲートが残ってる","ゲートが残っている","ゲート跡が残る"],
     dimension: ["寸法が大きい","寸法が小さい","寸法が合わない","サイズが大きい","サイズが小さい","はまらない"],
     colormura: ["色が違う","色違い","色が合わない","濃さが違う"],
@@ -10657,7 +10666,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const catsEl = document.getElementById("hCats");
     function syncCats(){ if(catsEl) catsEl.querySelectorAll(".hcat").forEach(function(x){ const on = x.dataset.cat === cat; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); }); }
     const hClearBtn = document.getElementById("hClear");
-    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; cat = "all"; mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; mqHelpShowLimit = 8; mqHelpShowSig = ""; syncCats(); chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); const hb = document.getElementById("hbasic"); if(hb) hb.open = true; apply(); helpBody.scrollTop = 0; mqHelpState.scroll = 0; saveHelpState(); };
+    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; cat = "all"; mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; document.querySelectorAll("#hList .hcard").forEach(function(c){ c.open = false; }); mqHelpShowLimit = 8; mqHelpShowSig = ""; syncCats(); chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); const hb = document.getElementById("hbasic"); if(hb) hb.open = true; apply(); helpBody.scrollTop = 0; mqHelpState.scroll = 0; saveHelpState(); };
     input.value = mqHelpState.q || "";
     chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === filter); });
     if(mqHelpReturnTerm){ const rb=document.createElement("button"); rb.type="button"; rb.className="btn small ghost"; rb.textContent="← 用語辞典へ戻る"; rb.style.margin="0 0 10px"; rb.onclick=function(){ const ret=mqHelpReturnTerm; mqHelpReturnTerm=null; closeHelp(); openTermDex(ret.q || ""); const l=document.getElementById("termList"); if(l) l.scrollTop=ret.scroll||0; }; helpBody.insertBefore(rb, helpBody.firstChild); }
@@ -10666,7 +10675,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const hIndex = {}, hNameKey = {}, hKwKey = {}, hNameExact = {}, hChipKey = {}, hCheckKey = {}, hAdjKey = {};
     function hNorm(x){ return toHira(String(x).normalize("NFKC").toLowerCase()).replace(/[\s\u3000]+/g, ""); }
     HELP.forEach(function(h){
-      const parts = [h.name, h.official, h.kw].concat(HELP_ALIAS[h.id] || [], h.check || [], h.adj || [], h.ng || [], h.safety || []);
+      const parts = [h.name, h.official, h.kw].concat(HELP_ALIAS[h.id] || [], (HELP_ALIAS[h.id] || []).map(function(x){ return mqYomiOf(x); }), h.check || [], h.adj || [], h.ng || [], h.safety || []);
       hIndex[h.id] = hNorm(parts.map(function(x){ return plainAll(x) + " " + rubyReadings(x) + " " + plainNoRuby(x) + " " + mqReadingExpansions(x); }).join(" "));
       hNameKey[h.id] = hNorm(plainNoRuby(h.name) + " " + rubyReadings(h.name) + " " + mqReadingExpansions(h.name));
       hNameExact[h.id] = hNorm(plainNoRuby(h.name));
@@ -10760,9 +10769,6 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           /* 全部は開かない。1件に絞れた時だけ自動で開く。自分で開いたものはそのまま */
           if(shownTotal === 1) c.open = true;
           else if(mqHelpState.open && mqHelpState.open[c.dataset.tag]) c.open = true;
-          else c.open = false;
-        }else{
-          c.open = false;
         }
       });
       const prevNote = document.getElementById("hPrevNote");
@@ -10826,7 +10832,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           filter = "all"; cat = "all"; syncCats();
           chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); });
           const hb2 = document.getElementById("hbasic"); if(hb2) hb2.open = true;
-          mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; saveHelpState();
+          mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; document.querySelectorAll("#hList .hcard").forEach(function(c){ c.open = false; }); saveHelpState();
           apply();
         };
       }
@@ -11325,6 +11331,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const lv = cardLv(c.id);
     return c.b + Math.max(0, lv - 1);
   }
+  function cardBonusText(c){ const b = cardBonus(c); return b > 3 ? (b + "（合計上限+3）") : String(b); }
   function gachaBonus(){
     if(!gachaOn) return 0;
     let s = 0;
@@ -11406,8 +11413,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     let bo = "", lv = "";
     if(c.use){ bo = c.use + "（所持 " + cnt + "個）"; }
     else {
-      bo = "バトル攻撃 +" + cardBonus(c);
-      if(cardLv(c.id) > 1) lv = "Lv." + cardLv(c.id) + "　＋" + c.b + " → ＋" + cardBonus(c);
+      bo = "バトル攻撃 +" + cardBonusText(c);
+      if(cardLv(c.id) > 1) lv = "Lv." + cardLv(c.id) + "　＋" + c.b + " → ＋" + cardBonusText(c);
     }
     /* 現場ガチャは効果なし・図鑑登録だけなので、効果／所持数／種類バッジ／詳細誘導を出さない */
     return '<div class="card-big rar' + c.r + '" data-cid="' + c.id + '"' + (hideEffect ? '' : ' role="button" tabindex="0"') + '>' +
@@ -11422,7 +11429,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '</div>';
   }
   const RARNAME = {1:"ノーマル", 2:"レア", 3:"激レア", 4:"伝説"};
-  function cardEffect(c){ if(!c.use) return "バトル攻撃力 +" + cardBonus(c); return (c.id === "n15" || /ヒント|具体例|用語説明|計算式|現場のコツ|安全注意|似た問題/.test(c.use)) ? c.use : (c.use + "＋この問題の" + itemInsightLabel(c)); }
+  function cardEffect(c){ if(!c.use) return "バトル攻撃力 +" + cardBonusText(c); return (c.id === "n15" || /ヒント|具体例|用語説明|計算式|現場のコツ|安全注意|似た問題/.test(c.use)) ? c.use : (c.use + "＋この問題の" + itemInsightLabel(c)); }
   function renderDex(){
     const el = document.getElementById("gDexGrid"); if(!el) return;
     const _card = document.querySelector("#dexModal .foe-card");
@@ -11480,7 +11487,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="cd-nm">' + c.n + '</div>' +
         '<div class="cd-eff">' + cardEffect(c) + '</div>' +
         '<div class="cd-kind">' + kindBadgeHTML(c) + '</div>' +
-        (cnt === 0 ? '<div class="cd-cnt">図鑑登録済み（所持なし）</div>' : (c.use ? '<div class="cd-cnt">所持 ' + cnt + '個</div>' : (cnt > 1 ? '<div class="cd-cnt">Lv.' + cardLv(c.id) + '（＋' + c.b + ' → ＋' + cardBonus(c) + '） ／ ' + cnt + '枚所持</div>' : '<div class="cd-cnt">1枚所持</div>'))) +
+        (cnt === 0 ? '<div class="cd-cnt">図鑑登録済み（所持なし）</div>' : (c.use ? '<div class="cd-cnt">所持 ' + cnt + '個</div>' : (cnt > 1 ? '<div class="cd-cnt">Lv.' + cardLv(c.id) + '（＋' + c.b + ' → ＋' + cardBonusText(c) + '） ／ ' + cnt + '枚所持</div>' : '<div class="cd-cnt">1枚所持</div>'))) +
         '<p class="cd-desc">' + (c.d || "解説は準備中。") + '</p>' +
         '<p class="cd-desc" style="color:var(--muted);font-size:11.5px">' + kindNote(c) + '</p>' +
         '</div>';
@@ -11952,6 +11959,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return dur;
   }
   function openGacha(toDex, trial){
+    if(document.body.classList.contains("genba-mode") && !trial && toDex !== true){ openGenbaGacha(); return; }
     if(!gachaOn && !trial){ gachaOffToast(); return; }
     mqFirstGachaTrial = !!trial;
     if(trial) mqFirstGachaTrialUsed = !!(modeIntroState && modeIntroState.gachaUsed);
@@ -12019,8 +12027,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return 1;
   }
   /* v23: 🎒アイテムは重み付きで抽選（w が大きいほど出やすい）。LOT OUT（n15）はガチャ・ドロップの抽選からは常に対象外 */
-  function pickItemCard(excludeLot){
-    const pool = CARDS.filter(function(c){ return !!c.use && (!c.chimp || chimpOn) && c.id !== "n15"; });
+  function pickItemCard(excludeLot, genbaOnly){
+    const pool = CARDS.filter(function(c){ return !!c.use && (!c.chimp || chimpOn) && c.id !== "n15" && (!genbaOnly || !HIDDEN_ITEM_DISPLAY[c.id]); });
     let total = 0;
     pool.forEach(function(c){ total += (c.w || 1); });
     let x = Math.random() * total;
@@ -12071,6 +12079,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return null;
   }
   /* チート「現場は急げん場」で得た現場ガチャの残り回数 */
+  function genbaPending(){
+    try { const o = JSON.parse(localStorage.getItem("mq_genba_gacha_pending") || "null"); if(o && o.id) return o; } catch(e){}
+    return null;
+  }
+  function setGenbaPending(o){
+    try { if(o) localStorage.setItem("mq_genba_gacha_pending", JSON.stringify(o)); else localStorage.removeItem("mq_genba_gacha_pending"); } catch(e){}
+  }
   function genbaCheatLeft(){
     try { return Math.max(0, Math.min(9999, parseInt(localStorage.getItem("mq_genba_gacha_cheat") || "0", 10) || 0)); } catch(e){ return 0; }
   }
@@ -12126,12 +12141,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     document.getElementById("gMsg").textContent = cheatLeft ? ("現場ガチャ残り" + cheatLeft + "回") : (st ? ("今日のアイテム：" + (st.e || "") + " " + (st.name || "")) : "");
     const card = document.querySelector("#gachaModal .gacha-card");
     if(card) card.scrollTop = 0;
+    const pend = genbaPending();
+    if(pend){
+      const pc = CARDS.filter(function(x){ return x.id === pend.id; })[0];
+      if(pc){ if(pullBtn) pullBtn.hidden = true; gPulling = true; gReveal({c:pc, r:pc.r, isNew:!!pend.isNew, genba:true, lvAfter:0, ownedAfter:(G.owned[pc.id] || 0)}); }
+      else setGenbaPending(null);
+    }
   }
   function pullGenbaGacha(){
+    if(genbaPending()){ openGenbaGacha(); return; }
     const cheatLeft = genbaCheatLeft();
     if((!cheatLeft && genbaGachaState()) || gPulling || gTenBusy){ openGenbaGacha(); return; }
     try{ unlockAudio(); }catch(e){}
-    const c = pickItemCard(false);
+    const c = pickItemCard(false, true);
     if(!c) return;
     if(!G.seen) G.seen = {};
     const isNew = !G.seen[c.id] && !G.owned[c.id];
@@ -12139,6 +12161,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     saveG();
     if(cheatLeft > 0) setGenbaCheatLeft(cheatLeft - 1);
     else try { localStorage.setItem("mq_genba_gacha_v2", JSON.stringify({date:genbaGachaToday(), id:c.id, name:c.n, e:c.e, isNew:isNew})); } catch(e){}
+    setGenbaPending({id:c.id, isNew:isNew, date:genbaGachaToday()});
     renderGenbaGacha();
     const pullBtn = document.getElementById("genbaGachaPullBtn");
     if(pullBtn) pullBtn.hidden = true;
@@ -12259,13 +12282,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(r >= 4) vibe([0, 60, 40, 60, 40, 170]);
     else if(r >= 3) vibe([30, 45, 30]);
     let lvTxt = "";
-    if(!c.use && (got.lvAfter || cardLv(c.id)) > 1) lvTxt = "　Lv." + (got.lvAfter || cardLv(c.id)) + "（攻+" + cardBonus(c) + "）";
+    if(!c.use && (got.lvAfter || cardLv(c.id)) > 1) lvTxt = "　Lv." + (got.lvAfter || cardLv(c.id)) + "（攻+" + cardBonusText(c) + "）";
     msg.innerHTML = got.genba
       ? ((isNew ? "<b class=\"newbadge\">🆕 NEW!</b>　" : "") + "🎁 " + stars(c.r) + "「" + c.n + "」（図鑑に登録）")
       : (c.use
       ? ("🎁 " + c.n + " ×1（所持 " + G.owned[c.id] + "個）")
       : ((isNew ? "<b class=\"newbadge\">🆕 NEW!</b>" : "🔁 ダブり強化！") + "　" + stars(c.r) + "「" + c.n + "」" + lvTxt));
     gPulling = false;
+    if(got.genba) setGenbaPending(null);
     v17SetGachaFoeComment(got);
     gSetBtns("single");
     if(got.genba){
@@ -12355,8 +12379,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     got.forEach(function(x, i){
       const d = document.createElement("div");
       d.className = "ten-card rar" + x.r + (x.r === 4 ? " rainbow" : "");
-      const eff = x.c.use ? x.c.use.replace("消費アイテム：", "") : ("攻撃 +" + cardBonus(x.c));
-      const lv = x.c.use ? ("🎒 所持 " + (x.ownedAfter || G.owned[x.c.id] || 0) + "個") : ("Lv." + (x.lvAfter || cardLv(x.c.id)) + "　攻+" + cardBonus(x.c));
+      const eff = x.c.use ? x.c.use.replace("消費アイテム：", "") : ("攻撃 +" + cardBonusText(x.c));
+      const lv = x.c.use ? ("🎒 所持 " + (x.ownedAfter || G.owned[x.c.id] || 0) + "個") : ("Lv." + (x.lvAfter || cardLv(x.c.id)) + "　攻+" + cardBonusText(x.c));
       d.title = x.c.n;
       d.innerHTML = '<div class="ts">' + stars(x.r) + '</div>' +
         '<div class="te">' + x.c.e + '</div>' +
@@ -13034,6 +13058,26 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function rubyReadings(s){ const out=[]; String(s == null ? "" : s).replace(/<rt[^>]*>([\s\S]*?)<\/rt>/gi, function(_, r){ out.push(r); return ""; }); return out.join(""); }
   function mqReadingExpansions(s){ const t = plainNoRuby(s); const out = []; try{ Object.keys(TERMS || {}).forEach(function(k){ if(k.length >= 2 && t.indexOf(k) >= 0 && TERMS[k] && TERMS[k].r) out.push(TERMS[k].r); }); }catch(e){} return out.join(" "); }
   function idxKey(s){ return toHira(plainAll(s) + " " + rubyReadings(s) + " " + plainNoRuby(s) + " " + mqReadingExpansions(s)).normalize("NFKC").toLowerCase().replace(/[\s\u3000]+/g, ""); }
+  const MQ_YOMI_MAP = (function(){
+    const m = {};
+    try{
+      const src = JSON.stringify(DATA || {});
+      src.replace(/<ruby>([^<]+)<rt>([^<]+)<\/rt><\/ruby>/g, function(_, k, r){ if(k && r && !m[k]) m[k] = r; return _; });
+    }catch(e){}
+    try{ Object.keys(TERMS || {}).forEach(function(k){ if(TERMS[k] && TERMS[k].r && !m[k]) m[k] = TERMS[k].r; }); }catch(e){}
+    /* 言い換えでよく出る漢字の読み（ルビ・用語にないもの） */
+    const extra = {"張":"は","付":"つ","取":"と","欠":"か","黒":"くろ","点":"てん","回":"まわ","割":"わ","水":"みず","漏":"も","型":"かた","開":"あ","閉":"し","剥":"は","焦":"こ","銀":"ぎん","色":"いろ","筋":"すじ","寸":"すん","法":"ぽう","大":"おお","小":"ちい","違":"ちが","合":"あ","膨":"ふく","溶":"と","垂":"た","詰":"つ","計":"けい","量":"りょう","体":"たい","調":"ちょう","悪":"わる","熱":"ねつ","空":"から","穴":"あな","内部":"ないぶ","合流":"ごうりゅう","線":"せん","模様":"もよう","波":"なみ","蛇":"へび","糸":"いと","引":"ひ","伸":"の","反":"そ","曲":"ま","剥が":"はが","皮":"かわ","残":"のこ","跡":"あと","袋":"ふくろ","違":"ちが","濃":"こ","具合":"ぐあい","音":"おと","異音":"いおん","流":"なが","忘":"わす","原料":"げんりょう","材料":"ざいりょう","切":"き","端":"はし","入":"はい","合":"あ","目":"め","見":"み","白":"しろ","抜":"ぬ","くっ":"くっ"};
+    Object.keys(extra).forEach(function(k){ if(!m[k]) m[k] = extra[k]; });
+    return m;
+  })();
+  function mqYomiOf(text){
+    let t = toHira(String(text == null ? "" : text).normalize("NFKC").toLowerCase());
+    const keys = Object.keys(MQ_YOMI_MAP).sort(function(a,b){ return b.length - a.length; });
+    for(let i = 0; i < keys.length; i++){
+      if(t.indexOf(keys[i]) >= 0) t = t.split(keys[i]).join(MQ_YOMI_MAP[keys[i]]);
+    }
+    return t.replace(/[\s\u3000]+/g, "");
+  }
   function escHTML(s){
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -13076,7 +13120,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const display = alias ? (k + "（" + alias[0] + "）") : k;
       const syn = TERM_SYNONYMS[k] || [];
       const extra = (alias ? (" " + alias[0] + " " + alias[1]) : "") + (syn.length ? (" " + syn.join(" ")) : "");
-      out.push({k:display, base:k, syn:syn, synKeys:syn.map(function(x){ return idxKey(x); }), alias:alias ? alias[0] : "", aliasYomi:alias ? alias[1] : "", r:yomi, d:String(o.d || ""), c:String(o.c || ""), row:(/^[A-Za-z0-9]/.test(k) ? "英数" : termRow(yomi || toHira(k))), key:toHira(yomi + " " + k + extra + " " + String(o.d || "") + " " + String(o.c || "")).toLowerCase(), skey:idxKey(k + extra + " " + yomi + " " + String(o.d || "") + " " + String(o.c || "") + " " + plainNoRuby(String(o.d || "") + " " + String(o.c || "")))});
+      out.push({k:display, base:k, syn:syn, synKeys:syn.reduce(function(a,x){ a.push(idxKey(x)); const y = mqYomiOf(x); if(y && a.indexOf(y) < 0) a.push(y); return a; }, []), alias:alias ? alias[0] : "", aliasYomi:alias ? alias[1] : "", r:yomi, d:String(o.d || ""), c:String(o.c || ""), row:(/^[A-Za-z0-9]/.test(k) ? "英数" : termRow(yomi || toHira(k))), key:toHira(yomi + " " + k + extra + " " + String(o.d || "") + " " + String(o.c || "")).toLowerCase(), skey:idxKey(k + extra + " " + yomi + " " + String(o.d || "") + " " + String(o.c || "") + " " + plainNoRuby(String(o.d || "") + " " + String(o.c || "")))});
     });
     out.sort(function(a, b){
       if(a.r === b.r) return a.k < b.k ? -1 : 1;
@@ -13100,7 +13144,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* v26: 検索インデックス（不良ヘルプ・クイズも同じ正規化で検索） */
   const SEARCH_IDX = (function(){
     const helps = (DATA.help || []).map(function(h){
-      return {h:h, key:idxKey([h.name, h.official, h.kw, (h.check || []).join(" "), (h.adj || []).join(" "), (h.ng || []).join(" ")].join(" "))};
+      return {h:h, key:idxKey([h.name, h.official, h.kw, ((typeof HELP_ALIAS !== "undefined" && HELP_ALIAS[h.id]) || []).concat(((typeof HELP_ALIAS !== "undefined" && HELP_ALIAS[h.id]) || []).map(function(x){ return mqYomiOf(x); })).join(" "), (h.check || []).join(" "), (h.adj || []).join(" "), (h.ng || []).join(" ")].join(" "))};
     });
     const qs = ALL.map(function(q){
       return {q:q, key:idxKey([q.q, (q.c || []).join(" "), q.why, q.merit, q.demerit, q.field, q.ng, q.hint, q.subject].join(" "))};
@@ -13239,7 +13283,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     html += '<div class="xs-sec" id="xsHelp">' + xsHeadHTML("🆘", "不良ヘルプ", hHit.length, hHit.length > 20 ? "上位20件を表示" : (hHit.length ? "タップで開く" : "")) +
       (hHit.length ? hHit.slice(0,20).map(function(x){
         const h = x.h;
-        return '<button type="button" class="xs-help" data-hid="' + escHTML(h.id) + '">' + (h.id === "sick" ? '<span class="xe">' + h.e + '</span>' : '') + '<span class="xh"><b>' + h.name + '</b><i>' + h.official + '</i></span><span class="ar">›</span></button>';
+        return '<button type="button" class="xs-help" data-hid="' + escHTML(h.id) + '">' + (h.id === "sick" ? '<span class="xe">' + h.e + '</span>' : '') + '<span class="xh"><b>' + escHTML(plainNoRuby(h.name)) + '</b><i>' + escHTML(plainNoRuby(h.official)) + '</i></span><span class="ar">›</span></button>';
       }).join("") : '<p class="xs-none">不良ヘルプには見つからなかった</p>') + '</div>';
 
     const shown = qHit.slice(0, TD_QMAX);
@@ -13330,9 +13374,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   document.getElementById("qPeekModal").addEventListener("click", function(e){ if(e.target === this) closeQPeek(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeQPeek(); });
   let mqTermState = {q:"", row:"all", scroll:0, openIdx:[], openTerms:[]};
+  let mqTermJump = false;
   try { const _ts = JSON.parse(localStorage.getItem("mq_term_state_v1") || "null"); if(_ts && typeof _ts === "object") mqTermState = {q:String(_ts.q || ""), row:String(_ts.row || "all"), scroll:+_ts.scroll || 0, openIdx:Array.isArray(_ts.openIdx) ? _ts.openIdx : [], openTerms:Array.isArray(_ts.openTerms) ? _ts.openTerms : []}; } catch(e){}
   function saveTermState(){ try { localStorage.setItem("mq_term_state_v1", JSON.stringify(mqTermState)); } catch(e){} }
   function captureTermState(){
+    if(mqTermJump) return;
     const input0 = document.getElementById("termSearch");
     const list0 = document.getElementById("termList");
     if(input0) mqTermState.q = input0.value || "";
@@ -13345,6 +13391,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const modal = document.getElementById("termDexModal");
     const key = String(termKey || "").trim();
     const qPeek = document.getElementById("qPeekModal");
+    mqTermJump = !!key;
     modal.classList.toggle("term-jump", !!key);
     modal.style.zIndex = key && qPeek && !qPeek.hidden ? "196" : "";
     modal.hidden = false;
@@ -13366,13 +13413,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         else if(mqTermState.openIdx) mqTermState.openIdx.forEach(function(i){ if(items[i]) items[i].open = true; });
         list.querySelectorAll(".td-item").forEach(function(d){ d.addEventListener("toggle", captureTermState); });
       }
-      list.onscroll = function(){ mqTermState.scroll = list.scrollTop || 0; saveTermState(); };
+      list.onscroll = function(){ if(mqTermJump) return; mqTermState.scroll = list.scrollTop || 0; saveTermState(); };
       list.scrollTop = key ? 0 : (mqTermState.scroll || 0);
     }
   }
   function closeTermDex(){
     const modal = document.getElementById("termDexModal");
     captureTermState();
+    mqTermJump = false;
     modal.hidden = true;
     modal.classList.remove("term-jump");
     modal.style.zIndex = "";
@@ -13386,7 +13434,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const hcb = document.getElementById("helpCloseBottom"); if(hcb) hcb.onclick = closeHelp;
   document.getElementById("helpModal").addEventListener("click", function(e){ if(e.target === this) closeHelp(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeHelp(); });
-  ["input","change","search","compositionend"].forEach(function(ev){ document.getElementById("termSearch").addEventListener(ev, function(){ mqTermState.q = document.getElementById("termSearch").value || ""; mqTermState.scroll = 0; saveTermState(); renderTermList(); const _l = document.getElementById("termList"); if(_l) _l.querySelectorAll(".td-item").forEach(function(d){ d.addEventListener("toggle", captureTermState); }); }); });
+  ["input","change","search","compositionend"].forEach(function(ev){ document.getElementById("termSearch").addEventListener(ev, function(){ mqTermJump = false; document.getElementById("termDexModal").classList.remove("term-jump"); mqTermState.q = document.getElementById("termSearch").value || ""; mqTermState.scroll = 0; saveTermState(); renderTermList(); const _l = document.getElementById("termList"); if(_l) _l.querySelectorAll(".td-item").forEach(function(d){ d.addEventListener("toggle", captureTermState); }); }); });
   const termClearBtn = document.getElementById("termClear");
   if(termClearBtn) termClearBtn.onclick = function(){ const i = document.getElementById("termSearch"); if(i) i.value = ""; tdRow = "all"; mqTermState = {q:"", row:"all", scroll:0, openIdx:[], openTerms:[]}; saveTermState(); renderTermRows(); renderTermList(); const l = document.getElementById("termList"); if(l) l.scrollTop = 0; };
   /* ペーストしても辞典画面のまま検索欄が見える位置に留まる（上寄せ固定CSS＋リスト先頭へ） */
@@ -13414,7 +13462,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var bar = document.getElementById("quickBar");
     if(bar) document.body.classList.add("has-quickbar");
     if(qh) qh.onclick = function(){ try{ renderHelp(); }catch(e){} };
-    if(qt) qt.onclick = function(){ try{ var i=document.getElementById("termSearch"); if(i) i.value=""; openTermDex(); }catch(e){} };
+    if(qt) qt.onclick = function(){ try{ var i=document.getElementById("termSearch"); if(i) i.value=""; mqTermState = {q:"", row:"all", scroll:0, openIdx:[], openTerms:[]}; saveTermState(); openTermDex(); }catch(e){} };
     if(qg) qg.onclick = function(){ try{ openGacha(); }catch(e){} };
     function sync(){ document.body.classList.toggle("simple-mode", !battleOn); if(qg) qg.hidden = true; }
     if(typeof renderBattleUI === "function"){
@@ -14293,7 +14341,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if((tMode === "today" && tState && tState.done) || (tMode === "review" && rState && rState.done) || (tMode === "exam" && eState && eState.done)){ localStorage.removeItem("mq_quiz_snapshot"); return; }
       if(!document.body.classList.contains("quizplay") && !(tMode === "stage" && sState && sState.active)) return;
       let snap = null;
-      if(tMode === "today" && tState && !tState.done) snap = {mode:"today", ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, answeredQid:(tState.answered && tState.qs[tState.i]) ? tState.qs[tState.i].id : "", picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
+      if(tMode === "today" && tState && !tState.done) snap = {mode:"today", date:todayIdString(), ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, answeredQid:(tState.answered && tState.qs[tState.i]) ? tState.qs[tState.i].id : "", picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score, answered:!!rState.answered, picked:(rState.picked == null ? null : rState.picked)};
       else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answered:!!eState.answered, picks:eState.picks || null, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
       else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null, itemUsed:!!sState.itemUsed, bossItemUsed:!!sState.bossItemUsed, usedHint:!!sState.usedHint, bossWeak:sState.bossWeak||0, stun:sState.stun||0, boost:sState.boost||0, multi:sState.multi||1, retryReady:sState.retryReady||0, rewarded:!!sState.rewarded, forced:!!sState.forced, answeredQid:(sState.picks && sState.picks[sState.i]!=null && sState.qs[sState.i]) ? sState.qs[sState.i].id : ""};
@@ -14317,13 +14365,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(qs.length !== snap.ids.length) return false;
       /* 最終問まで回答済みでも捨てない：最終問の解説へ戻し「結果を見る」から結果・報酬経路へ進める */
       if(snap.mode === "today"){
+        const snapDate = snap.date || (function(){ const d = new Date(snap.ts); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); })();
+        if(snapDate !== todayIdString()) return false;
         tMode = "today"; setTab("today");
         const answeredIds = snap.reviewOnly ? [] : todayAnsweredIds(qs);
         let resumeI = Math.min(Math.max(snap.i || 0, 0), qs.length - 1);
         const restoreAnswered = !!(snap.answered && snap.picked != null && (!snap.answeredQid || snap.answeredQid === qs[resumeI].id));
         if(!restoreAnswered && !snap.reviewOnly && answeredIds.indexOf(qs[resumeI].id) >= 0) resumeI = todayFirstUnanswered(qs);
         const savedScore = (S.todayP && S.todayP.date === todayIdString()) ? (+S.todayP.score || 0) : 0;
-        tState = {qs:qs, i:resumeI, score:Math.min(qs.length, Math.max(snap.score || 0, savedScore)), answered:restoreAnswered, picked:(snap.picked == null ? null : snap.picked), done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
+        tState = {qs:qs, i:resumeI, date:todayIdString(), score:Math.min(qs.length, snap.reviewOnly ? Math.max(0, +snap.score || 0) : Math.max(+snap.score || 0, savedScore)), answered:restoreAnswered, picked:(snap.picked == null ? null : snap.picked), done:false, track:!snap.reviewOnly, reviewOnly:!!snap.reviewOnly, wrong:snap.wrong || [], wrongPicked:snap.wrongPicked || {}};
         if(!snap.reviewOnly && resumeI < 0){ finishToday(); return true; }
         renderToday();
         if(restoreAnswered) restoreAnsweredPaint(qs[resumeI], snap.picked);
@@ -14407,7 +14457,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(el && !el.hidden){ modal = SCREEN_MODALS[i]; break; }
       }
       sessionStorage.setItem("mq_screen_state", JSON.stringify({
-        tMode:tMode, sid:curLevelSid, modal:modal, y:Math.round(window.scrollY || 0), ts:Date.now()
+        tMode:tMode, sid:curLevelSid, modal:modal, genbaGacha:!!genbaGachaActive, y:Math.round(window.scrollY || 0), ts:Date.now()
       }));
     }catch(e){}
   }
@@ -14424,7 +14474,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       }else{
         startToday();
       }
-      if(st.modal === "gachaModal") openGacha();
+      if(st.modal === "gachaModal" && (st.genbaGacha || document.body.classList.contains("genba-mode"))) openGenbaGacha();
+      else if(st.modal === "gachaModal") openGacha();
       else if(st.modal === "helpModal") renderHelp();
       else if(st.modal === "termDexModal") openTermDex();
       else if(st.modal === "settingsModal") openSettings(false);
@@ -14741,11 +14792,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       stopText: "金型を下ろして、人のいない道を通す\n誰も下に入らない\n落下しても人を巻き込まない"
     },
     forklift: {
-      name: "交差点で止まらず進める",
-      q: "交差点で止まらず、そのままフォークリフトを進める",
+      name: "交差点で止まったフォークリフト",
+      q: "フォークリフトは交差点で止まって指差ししている。でも左右の確認はまだ終わっていない。このまま進める",
       choices: ["いける！","人が見えたら止まる","止まって左右を確認する","誰かに相談する"], lateHead: "人が見えた時には、もう遅い",
       situation: "forkliftSituation", continueImg: "forkliftContinue", stopImg: "forkliftSituation",
-      situationAlt: "フォークリフトが交差点で止まっている状況", continueAlt: "フォークリフトに轢かれた作業者が倒れている状況", stopAlt: "フォークリフトが止まって作業者が安全に通っている状況",
+      situationAlt: "交差点で止まって指差し確認しているフォークリフトの状況", continueAlt: "フォークリフトに轢かれた作業者が倒れている状況", stopAlt: "止まって左右を確認しているフォークリフトの状況",
       continueText: "作業者を轢く\n大けが、または死亡する",
       stopText: "止まって左右を確認する\n作業者が安全に通る"
     },
@@ -14759,13 +14810,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       stopText: "離れて通る\n積み直しを確認する"
     },
     air: {
-      name: "保護メガネなしで圧縮空気を使う",
-      q: "保護メガネなしで圧縮空気を使う",
-      choices: ["いける！","目に当たったらやめる","保護メガネを着ける","誰かに相談する"], lateHead: "目に当たってからでは、もう遅い",
+      name: "曇った保護メガネを外して圧縮空気を使う",
+      q: "保護メガネを着けて圧縮空気を使っているが、メガネが曇って見えにくい。外してそのまま続ける",
+      choices: ["いける！","目に当たったらやめる","止めて曇りを取って着け直す","誰かに相談する"], lateHead: "目に当たってからでは、もう遅い",
       situation: "airSituation", continueImg: "airContinue", stopImg: "airSituation",
       situationAlt: "保護メガネを着けて圧縮空気を使っている状況", continueAlt: "圧縮空気で異物が目に入った作業者の状況", stopAlt: "保護メガネを着けて安全に掃除している状況",
       continueText: "異物が目に入る\n失明するおそれがある",
-      stopText: "保護メガネを着ける\n安全に掃除できる"
+      stopText: "圧縮空気を止めて、メガネの曇りを取る\n着け直してから安全に掃除できる"
     },
     electric: {
       name: "電気盤に触る",
@@ -14910,7 +14961,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(toMode) openModeSel();
   }
   var modeSelJudgmentBtn = document.getElementById("modeSelJudgment");
-  if(modeSelJudgmentBtn) modeSelJudgmentBtn.onclick = function(){ openJudgment(); };
+  if(modeSelJudgmentBtn) modeSelJudgmentBtn.onclick = function(){
+    if(typeof modeSelDirty === "function" && modeSelDirty()){
+      askConfirm({title:"モード設定", msg:"変更した設定を保存しますか？", ok:"保存する", cancel:"保存しない"}).then(function(save){
+        if(save && typeof applyModeSel === "function") applyModeSel();
+        openJudgment();
+      });
+    }else openJudgment();
+  };
   var judgmentScenarioMoldBtn = document.getElementById("judgmentScenarioMold");
   if(judgmentScenarioMoldBtn) judgmentScenarioMoldBtn.onclick = function(){ judgmentScenario = "mold"; judgmentState = "question"; renderJudgment(); loadJudgmentImages(renderJudgment); };
   var judgmentScenarioLotBtn = document.getElementById("judgmentScenarioLot");
@@ -15198,7 +15256,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     v17EventFx(ev.fx, def, function(){
       if(!sState) return;
       if(ev.heal){ sState.playerHp = PLAYER_MAX_HP; updPlayerHpBar(); }
-      const dealt = down ? 0 : (ev.ko ? Math.max(45, Math.round(sState.maxHp * 0.6)) : Math.max(20, Math.round(sState.maxHp * (ev.dmgPct || 0.6))));
+      const dealt = down ? 0 : (ev.ko ? Math.max(0, sState.maxHp - sState.dmg) : Math.max(20, Math.round(sState.maxHp * (ev.dmgPct || 0.6))));
       if(dealt) sState.dmg = Math.min(sState.maxHp, sState.dmg + dealt);
       const hp2 = updHpBar();
       if(dealt) hitFx(ev.hit || ("💥 -" + dealt)); else hitFx(ev.heal ? "☕ HP全回復" : "補助効果");
@@ -15743,6 +15801,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function v17UseBossItem(id){
     const def = V17_BOSS_ITEMS.filter(function(x){ return x.id === id; })[0];
     if(!def || !sState){ toast("👑 ボス戦で使えるよ"); return; }
+    if(sState.defeated || playerHpNow() <= 0){ closeItemModal(); toast("敗北後はアイテムを使えないよ"); return; }
     if(!v17BossSlotOpen()){
       const foe = sState.foe || sState.sb;
       if(sState.bossItemUsed) toast("ボス専用アイテムはこのステージでもう使ったよ");
@@ -15755,6 +15814,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     askConfirm({title: def.e + " " + def.n + " を使いますか？", msg: (def.ask || def.eff) + "\n（ボス戦だけ・このステージで1個）", ok: "使う", cancel: "やめる", danger: true, outsideClose: true})
       .then(function(ok){
         if(!ok) return;
+        if(sState.defeated || playerHpNow() <= 0){ closeItemModal(); toast("敗北後はアイテムを使えないよ"); return; }
         try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
         if(def.id === "k01"){ try{ primeDokaan(); }catch(e){} }
         sState.bossItemUsed = true;
@@ -16078,7 +16138,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   var genbaHelpBtn = document.getElementById("genbaHelpBtn");
   if(genbaHelpBtn) genbaHelpBtn.onclick = function(){ var b=document.getElementById("quickHelp")||document.getElementById("tab-help"); if(b) b.click(); };
   var genbaTermBtn = document.getElementById("genbaTermBtn");
-  if(genbaTermBtn) genbaTermBtn.onclick = function(){ var b=document.getElementById("quickTerm")||document.getElementById("termOpen"); if(b) b.click(); };
+  if(genbaTermBtn) genbaTermBtn.onclick = function(){ if(typeof openTermDex === "function") openTermDex(); else { var b=document.getElementById("termOpen"); if(b) b.click(); } };
   var genbaOffBtn = document.getElementById("genbaOffBtn");
   if(genbaOffBtn) genbaOffBtn.onclick = function(){ setGenbaMode(false); try{ toast("通常モードに戻したよ"); }catch(e){} };
   applyGenbaMode();
