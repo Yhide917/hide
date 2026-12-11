@@ -3228,6 +3228,30 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
 .first-guide-card p{margin:12px 0 0;color:var(--muted);font-size:12.5px;font-weight:800;line-height:1.6}
 .first-guide-actions{display:flex;gap:8px;margin-top:16px}
 .first-guide-actions button{flex:1;min-height:48px}
+
+/* ===== iPhone幅（390px前後）の表示崩れ修正 ===== */
+.stage-all{white-space:nowrap}
+@media (max-width:430px){
+  .bottom-dock .tabs{gap:4px}
+  .bottom-dock .tabs>*{flex:1 1 0;min-width:0}
+  .bottom-dock .tabs #gachaOpen{flex:1.45 1 0;gap:3px;padding:0 3px;overflow:visible}
+  .bottom-dock #gachaOpen>span{white-space:nowrap;flex:0 0 auto}
+  .bottom-dock #gachaOpen b{flex:0 0 auto;padding:1px 5px;font-size:10.5px;letter-spacing:-.02em}
+  body.fs-l .bottom-dock .tabs #gachaOpen{flex:1.55 1 0;font-size:13px}
+  body.fs-l .bottom-dock #gachaOpen b{font-size:11px;padding:1px 5px}
+  .stage{gap:7px;padding:12px 10px}
+  .stage .ic{width:32px;flex:0 0 32px;font-size:23px}
+  .stage .nm{font-size:15px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.fs-l .stage .nm{font-size:18px}
+  body.fs-s .stage .nm{font-size:13.5px}
+  .stage .sb,.lvl .ls{display:block;word-break:keep-all;overflow-wrap:normal;line-break:strict;text-wrap:balance}
+  .lvl .ln{word-break:keep-all;overflow-wrap:normal;line-break:strict}
+  #settingsModal .set-grid{gap:6px}
+  #settingsModal .set-grid button{white-space:nowrap;font-size:10.5px;letter-spacing:-.03em;padding:6px 2px}
+  .hcard .hsum-chips span,.hnum{word-break:keep-all;overflow-wrap:normal;line-break:strict;text-wrap:balance;max-width:100%}
+  .hcard .hsum-chips span{font-size:11.5px;padding:4px 8px}
+  .hnum{font-size:12.5px;padding:6px 10px}
+}
 </style>
 </head>
 <body class="nofuri">
@@ -3384,7 +3408,7 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
 
     <div class="mode-foot">
       <button class="mode-start" type="button" id="modeSelSave">この設定を保存する</button>
-      <p class="mode-note">未変更なら、保存なしで「✕ 閉じる」から出られます。変更した場合は保存するか確認が出ます。<br>モードはいつでも 🎛️ から変えられます<br>クイズ中は、OFFはすぐ反映／ONは次の問題から反映します（チンパンジー解説はすぐ反映）</p>
+      <p class="mode-note">未変更なら、保存なしで「✕ 閉じる」から出られます。変更した場合は保存するか確認が出ます。<br>モードはいつでも「モード」ボタンから変えられます<br>クイズ中は、OFFはすぐ反映／ONは次の問題から反映します（チンパンジー解説はすぐ反映）</p>
     </div>
   </div>
 </div>
@@ -3753,7 +3777,7 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
           <button class="abs-toggle" id="absToggle" type="button" aria-pressed="false">✍️ 絶対覚えるモード：OFF</button>
           <button class="unlock-toggle off" id="unlockToggle" type="button" aria-pressed="false">🔓 全開放：OFF</button>
         </div>
-        <p class="set-save-note">モードはいつでも 🎛️ から変えられます</p>
+        <p class="set-save-note">モードはいつでも「モード」ボタンから変えられます</p>
 <details class="chimp-note chimp-settings">
         <summary><b>スイッチの意味</b><span class="cs-hint"><span class="cs-open">タップで開く ▾</span><span class="cs-close">タップで閉じる ▲</span></span></summary>
         <div class="chimp-settings-body">
@@ -7601,7 +7625,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const cls = "stage" + (cleared ? " cleared" : (hasProg ? " prog" : "")) + (coming ? " locked coming" : (!openCnt ? " locked" : ""));
       html += '<button class="' + cls + '" data-sid="' + st.id + '"' + (coming ? ' data-coming="1" aria-disabled="true"' : "") + '>' +
         '<span class="ic">' + (coming ? "🚧" : (battleOn ? st.icon : "📘")) + '</span>' +
-        '<span class="stage-main"><span class="nm">STAGE ' + st.id + '　' + st.name + '</span><br><span class="sb">' + st.sub + ' ／ 全6段階</span></span>' +
+        '<span class="stage-main"><span class="nm">STAGE ' + st.id + '　' + st.name + '</span><br><span class="sb">' + st.sub + ' ／ <span class="stage-all">全6段階</span></span></span>' +
          '<span class="rt">' + (coming ? '<span class="coming-badge">準備中</span><br>挑戦不可' + (done ? '<br>クリア記録 ' + done + '/6段階' : "") : (openCnt ? '<span class="pct">クリア ' + done + '/6段階</span><br>累計正答率 ' + (pct == null ? '--%' : pct + '%') + (cleared ? "<br>👑 クリア" : "") : '<span class="lk">🔒</span><br>未解放')) + '</span></button>';
     });
     html += '<div class="card"><p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);font-weight:800">Lv.' + levelInfo(S.xp).lv + ' ／ XP ' + S.xp + '</p>' +
