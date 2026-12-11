@@ -1990,7 +1990,7 @@ body { font-size: 19px; line-height: 1.8; }
 .inp.big { font-size: 21px; }
 .inp.sm { font-size: 17px; min-height: 48px; }
 .word-chip { font-size: 18px; }
-.step-no { font-size: 16px; }
+.step-no { min-width: 46px; height: 46px; padding: 0 10px; font-size: 25px; font-weight: 900; }
 .desc-no { font-size: 19px; }
 .desc-row.is-warn .desc-no { font-size: 21px; }
 .fmt-mini { font-size: 13.5px; }

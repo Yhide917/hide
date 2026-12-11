@@ -1016,7 +1016,6 @@ function stepCard(s, i, total) {
   card.innerHTML = `
     <div class="step-head">
       <span class="step-no">${i + 1}</span>
-      <span class="drag-grip" aria-hidden="true" title="長押しで順番を変える">⠿</span>
       <span class="spacer"></span>
       <button class="icon-btn sm danger" type="button" data-act="del" aria-label="このステップを削除">✕</button>
     </div>
