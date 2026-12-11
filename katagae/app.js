@@ -980,9 +980,12 @@ function descRowsHtml(s) {
   for (let di = 0; di < count; di++) {
     const item = items[di] || { text: '', red: false, bold: false, warn: false };
     if (!item.warn) no++;
+    // 削除ボタンは入力済み・⚠️注意点・追加した空き番号だけに出す（デフォルトの空き1〜5は保存で消える）
+    const canDel = !!String(item.text || '').trim() || item.warn || di >= 5;
     html += `<div class="desc-row${item.warn ? ' is-warn' : ''}">
       <span class="desc-no" title="長押しで順番を変える">${item.warn ? '⚠️' : no + '.'}</span>
       <textarea class="inp desc-inp${item.red ? ' is-red' : ''}${item.bold ? ' is-bold' : ''}" data-desc-item="${di}" rows="1" maxlength="300" placeholder="${item.warn ? '注意点' : '手順' + no}"></textarea>
+      <button class="icon-btn sm danger desc-del" type="button" data-act="del-desc" data-desc-del="${di}" aria-label="${item.warn ? 'この注意点を削除' : 'この手順を削除'}"${canDel ? '' : ' hidden'}>✕</button>
     </div>`;
   }
   return html;
@@ -1236,6 +1239,9 @@ function stepInputHandler(e) {
     const items = descItemsOf(s);
     while (items.length <= di) items.push({ text: '', red: false, bold: false, warn: false });
     items[di].text = e.target.value;
+    // 入力したらその場で✕削除ボタンを出す（空に戻したら隠す。⚠️と追加行は出したまま）
+    const delBtn = e.target.closest('.desc-row')?.querySelector('[data-act="del-desc"]');
+    if (delBtn) delBtn.hidden = !(e.target.value.trim() || items[di].warn || di >= 5);
     // 空の番号は保存データから外し、残りは詰めて番号がずれないようにする
     s.desc = descPlainText(items);
     autoGrow(e.target);
@@ -1356,6 +1362,25 @@ async function stepClickHandler(e) {
     state.fmtArm = (state.fmtArm && state.fmtArm.stepId === c.dataset.step && state.fmtArm.kind === kind)
       ? null : { stepId: c.dataset.step, kind };
     refreshFmtBars();
+    return;
+  }
+  if (btn.dataset.act === 'del-desc') {
+    const c = btn.closest('.step-card');
+    const st = c && findStep(c.dataset.step);
+    if (!st) return;
+    const di = +btn.dataset.descDel;
+    const items = descItemsOf(st);
+    const target = items[di];
+    const wasWarn = !!(target && target.warn);
+    if (di < items.length) items.splice(di, 1);
+    // 追加して増やした行数を1つ減らす（デフォルト5より下にはしない）
+    if ((state.descRowCounts[st.id] || 0) > 5) state.descRowCounts[st.id]--;
+    st.desc = descPlainText(items);
+    if (state.fmtArm && state.fmtArm.stepId === st.id) state.fmtArm = null;
+    touch(editManual());
+    scheduleSave();
+    renderSteps();
+    toast(wasWarn ? '注意点を削除しました' : '手順を削除しました');
     return;
   }
   if (btn.dataset.act === 'add-desc' || btn.dataset.act === 'add-warn') {
@@ -3777,6 +3802,7 @@ function bindReorder() {
     // 手順・注意点の行を長押しで移動（赤字／太字の文字タッチ待ちの間は除く）
     const drow = e.target.closest('.desc-row');
     if (drow) {
+      if (e.target.closest('[data-act="del-desc"]')) return null;
       if (state.fmtArm || editLockOn()) return null;
       const card = drow.closest('.step-card');
       const s = card ? findStep(card.dataset.step) : null;
