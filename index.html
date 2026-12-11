@@ -3310,6 +3310,9 @@ body.fs-l #genbaOffBtn{font-size:19px;min-height:60px}
 .hbsub{font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.55}
 #genbaGachaBtn{min-height:72px;border-radius:16px;border:2px solid #b8860b;background:linear-gradient(180deg,#f7c948,#eab308);color:#3a2600;font-size:21px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #genbaGachaBtn small{font-size:13px;font-weight:800;opacity:.85}
+/* ふりがなONでも現場ボタンの文字が1文字ずつ縦に分かれないようにする */
+.genba-big>span,.genba-big small,#genbaGachaBtn>span,#genbaGachaBtn small,#genbaOffBtn{white-space:nowrap;word-break:keep-all;max-width:100%}
+.genba-big>span,#genbaGachaBtn>span{display:block;line-height:1.5}
 #genbaGachaBtn:disabled{opacity:.55;cursor:default}
 #genbaGachaResult{text-align:center;font-size:16px;font-weight:800;color:var(--ink);padding:2px 0}
 #genbaGachaNote{margin:0;text-align:center;font-size:13px;font-weight:700;color:var(--muted);line-height:1.6}
@@ -3368,7 +3371,7 @@ body.fs-l .hsum-chips span{white-space:nowrap}
     <p class="genba-lead">現場モード：調べたいものを選んでください</p>
     <button type="button" class="genba-big" id="genbaHelpBtn"><span>🆘 不良ヘルプ</span><small>不良の原因と対策を調べる</small></button>
     <button type="button" class="genba-big" id="genbaTermBtn"><span>📚 用語</span><small>分からない言葉を調べる</small></button>
-    <button type="button" id="genbaGachaBtn">🎰 今日の無料ガチャ<small>1日1回・図鑑に登録されるだけ</small></button>
+    <button type="button" id="genbaGachaBtn"><span>🎰 今日の無料ガチャ</span><small>1日1回・図鑑に登録されるだけ</small></button>
     <p id="genbaGachaNote">1日1回無料。効果はありません。所持アイテムには反映されず、図鑑だけに反映されます。</p>
     <div id="genbaGachaResult" hidden></div>
     <button type="button" id="genbaOffBtn">通常モードに戻る</button>
@@ -11757,18 +11760,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const cheatLeft = genbaCheatLeft();
     if(cheatLeft > 0){
       btn.disabled = false;
-      btn.innerHTML = "🎰 現場ガチャ<small>残り" + cheatLeft + "回・図鑑に登録されるだけ</small>";
+      btn.innerHTML = "<span>🎰 現場ガチャ</span><small>残り" + cheatLeft + "回・図鑑に登録されるだけ</small>";
       if(box) box.hidden = true;
     }else if(st){
       btn.disabled = false;
-      btn.innerHTML = "🎰 今日はもう引いたよ<small>また明日引けるよ</small>";
+      btn.innerHTML = "<span>🎰 今日はもう引いたよ</span><small>また明日引けるよ</small>";
       if(box && st.name){
         box.hidden = false;
         box.innerHTML = "今日のアイテム：" + escHTML(st.e || "") + " <b>" + escHTML(st.name) + "</b>" + (st.isNew ? "（NEW！図鑑に登録）" : "（図鑑登録済み）");
       }
     }else{
       btn.disabled = false;
-      btn.innerHTML = "🎰 今日の無料ガチャ<small>1日1回・図鑑に登録されるだけ</small>";
+      btn.innerHTML = "<span>🎰 今日の無料ガチャ</span><small>1日1回・図鑑に登録されるだけ</small>";
       if(box) box.hidden = true;
     }
   }
