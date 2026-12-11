@@ -14004,12 +14004,12 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(img){ img.src = imgs.continue || ""; img.alt = "金型が破損した状況"; }
       if(text){ text.className = "judgment-result"; text.textContent = "金型破損\n大きなロス発生"; }
       if(choices) choices.hidden = true;
-      if(back) back.textContent = "← 判断に戻る";
+      if(back) back.textContent = "← モードに戻る";
     } else if(judgmentState === "stop"){
       if(img){ img.src = imgs.stop || ""; img.alt = "金型を開いて確認している状況"; }
       if(text){ text.className = "judgment-result"; text.textContent = "金型を開いて確認\n製品の残りや異物を発見\n小さな修理で済む\n大きな破損を防げた"; }
       if(choices) choices.hidden = true;
-      if(back) back.textContent = "← 判断に戻る";
+      if(back) back.textContent = "← モードに戻る";
     } else {
       if(img){ img.src = imgs.situation || ""; img.alt = "金型から異音がしている状況"; }
       if(text){ text.className = "judgment-q"; text.textContent = "金型から異音がしているが、製品には影響がないのでそのまま生産を続ける"; }
@@ -14049,8 +14049,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(judgmentStopBtn) judgmentStopBtn.onclick = function(){ judgmentState = "stop"; renderJudgment(); };
   var judgmentBackBtn = document.getElementById("judgmentBack");
   if(judgmentBackBtn) judgmentBackBtn.onclick = function(){
-    if(judgmentState === "question"){ closeJudgment(true); }
-    else { judgmentState = "question"; renderJudgment(); }
+    /* 選択後は問題へ戻さず、モードへ戻るだけにする */
+    closeJudgment(true);
   };
   var judgmentCloseBtn = document.getElementById("judgmentClose");
   if(judgmentCloseBtn) judgmentCloseBtn.onclick = function(){ closeJudgment(false); };
