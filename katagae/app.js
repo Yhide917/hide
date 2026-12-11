@@ -190,11 +190,9 @@ const state = {
 
 
 /* ---------- よく使う言葉（タッチで選ぶ） ----------
- * 毎回同じような入力を、打たずにタップで入れられるようにする。
- * 過去に入力したステップ項目も候補に出す。 */
+ * 毎回同じような入力を、打たずにタップで入れられるようにする。 */
 const WORD_CHIPS = {
   title: ['型替え手順', 'RH', 'LH'],
-  stepTitle: ['生産停止', '材料抜き', 'パージ', 'ロックアウト', '水抜き', '配管外し', '金型を吊り出す', 'クランプ解除', '金型を下ろす', '金型を載せる', 'クランプ固定', '配管接続', '昇温', '試し成形', '初品確認', '生産開始'],
   stepDesc: ['水を抜く', 'エアーで飛ばす', 'ボルトをゆるめる', 'ボルトを締める', '火傷注意', '安全ブロックを入れる', '指差し確認', '漏れ確認', '異物確認', 'エジェクター確認', '中子確認', '温度確認']
 };
 function pastWords(kind) {
@@ -1022,7 +1020,6 @@ function stepCard(s, i, total) {
     <label class="fl">項目
       <input class="inp" data-f="title" type="text" maxlength="60" placeholder="例：金型を吊り出す">
     </label>
-    <div class="word-chips" aria-label="よく使う項目">${wordChipsHtml('stepTitle')}</div>
     <div class="fl">手順</div>
     <div class="desc-items${state.fmtArm && state.fmtArm.stepId === s.id ? ' fmt-armed' : ''}">${descRowsHtml(s)}</div>
     <div class="desc-add-row">
