@@ -3313,6 +3313,8 @@ body.fs-l #genbaOffBtn{font-size:19px;min-height:60px}
 .hcard:not([open]) .ho,.hcard:not([open]) .chimp-note{display:none!important}
 #genbaGachaModalNote{display:none;margin:14px 4px 2px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);line-height:1.65}
 #gachaModal.genba-gacha #genbaGachaModalNote{display:block}
+#genbaGachaCloseBottom{display:none;margin:14px auto 4px;min-height:52px;padding:12px 40px;border-radius:999px;border:2px solid var(--line,#444);background:var(--panel,#222);color:var(--ink);font-size:18px;font-weight:900;cursor:pointer}
+#gachaModal.genba-gacha #genbaGachaCloseBottom{display:block}
 #genbaGachaPullBtn{display:none;margin:18px auto 6px;min-height:72px;padding:14px 34px;border-radius:999px;border:2px solid #b8860b;background:linear-gradient(180deg,#f7c948,#eab308);color:#3a2600;font-size:24px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #92600a}
 #gachaModal.genba-gacha #genbaGachaPullBtn{display:block}
 #genbaGachaPullBtn:disabled{opacity:.55;cursor:default;box-shadow:none}
@@ -3600,6 +3602,7 @@ body.fs-l .hsum-chips span{white-space:nowrap}
     <div class="gMsg" id="gMsg">今日の5問やボス撃破でチケットがたまるよ！</div>
     <div class="gFoeComment" id="gFoeComment" hidden></div>
     <p id="genbaGachaModalNote">1日1回無料。効果はありません。所持アイテムには反映されず、図鑑だけに反映されます。</p>
+    <button type="button" id="genbaGachaCloseBottom">✕ 閉じる</button>
     <details class="gacha-detail"><summary>詳細</summary>
     <div class="kind-explain">
       <p><b>⚔️ カード</b>＝持つだけで攻撃UP（合計+5まで）。ダブるとLvUP</p>
@@ -13431,6 +13434,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(el) el.onclick = function(){ if(typeof closeTopMenu === "function") closeTopMenu(); pair[1](); };
   });
   document.getElementById("gachaClose").onclick = closeGacha;
+  const ggcb = document.getElementById("genbaGachaCloseBottom"); if(ggcb) ggcb.onclick = closeGacha;
   document.getElementById("dexClose").onclick = closeCardDex;
   const dcb = document.getElementById("dexCloseBottom"); if(dcb) dcb.onclick = closeCardDex;
   document.getElementById("dexModal").addEventListener("click", function(e){ if(e.target === this) closeCardDex(); });
