@@ -14122,6 +14122,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return '<div class="judgment-result-head">' + head + '</div><div class="judgment-result-lines">' + lines + '</div>';
   }
   function playJudgmentEffect(kind){
+    /* 結果の音: 間違いはドカーン、正解は上司アイテムの音（音量・音OFF設定に従う） */
+    try{ if(kind === "danger") sfxDokaan(); else sfxBossGlow(); }catch(e){}
     var modal = document.getElementById("judgmentModal");
     if(!modal) return;
     var card = modal.querySelector(".judgment-card");
