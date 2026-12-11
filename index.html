@@ -3369,6 +3369,18 @@ body.fs-l #genbaGachaBtn{min-height:60px;font-size:19px}
 body.fs-l .hopen-tip{display:none!important}
 body.fs-l .hsum{gap:7px;padding:12px}
 body.fs-l .hsum-chips span{white-space:nowrap}
+/* 現場モード残課題まとめ: 安全・初歩ミスの要点を閉じていても見せる／ガチャを目立たせない */
+.hsafe-preview{margin:0;padding:2px 10px 8px 2em}
+.hsafe-preview li{font-size:12.5px;line-height:1.55;font-weight:800;color:var(--ink)}
+.hbpreview{display:block;margin-top:5px;font-size:12.5px;font-weight:800;line-height:1.6;color:var(--ink)}
+#helpBody.searching .hbpreview{font-size:12px}
+body.fs-l .hsafe-preview li,body.fs-l .hbpreview{font-size:15px}
+#hMoreBtn{display:block;width:100%;min-height:48px;margin:10px 0;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--brand-text);font-size:15px;font-weight:900;cursor:pointer}
+#genbaGachaBtn{background:var(--card);border:1.5px solid var(--line);color:var(--muted);box-shadow:none;min-height:46px;font-size:15px;margin-top:18px}
+#genbaGachaBtn small{font-size:11.5px}
+#genbaGachaPullBtn{background:var(--soft);border:2px solid var(--brand);color:var(--brand-text);box-shadow:none}
+#genbaGachaResult{display:none!important}
+body.fs-l #genbaGachaBtn{min-height:54px;font-size:17px}
 </style>
 </head>
 <body class="nofuri">
@@ -10369,7 +10381,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     release: ["張り付く時→金型温度 1〜5℃下げる", "冷えすぎの抱き付き→金型温度 1〜5℃上げる", "保圧 1〜3MPa下げる"],
     peel: ["張り付く時→金型温度 1〜5℃下げる", "冷えすぎの抱き付き→金型温度 1〜5℃上げる", "離型剤を減らす（適量）"],
     unmelt: ["【未溶融】樹脂温度 1〜5℃上げる", "【未溶融】背圧 1〜3MPa上げる", "【ゲル化】温度・圧では直らない→パージと材料管理"],
-    drool: ["鼻タレ→ノズル温度 1〜5℃下げる", "鼻タレ→サックバック 0.5〜1mm増やす", "詰まり→ノズル温度の設定・実測を確認（低ければ上げる）"]
+    drool: ["鼻タレ→ノズル温度 1〜5℃下げる", "鼻タレ→サックバック 0.5〜1mm増やす", "詰まり→ノズル温度の設定・実測を確認（低ければ上げる）"],
+    short: ["まず材料切れ・詰まり・クッション量を確認", "射出速度 1〜5mm/s上げる", "射出圧・樹脂温度 1〜5上げる"],
+    weld: ["樹脂温度・金型温度 1〜5℃上げる", "通常→射出速度 1〜5mm/s上げる", "エアを巻く時→射出速度 1〜5mm/s下げる"],
+    burr: ["まず型締力不足・金型の傷/異物を確認", "保圧 1〜5MPa下げる", "射出速度・樹脂温度 1〜5下げる"],
+    sink: ["保圧 1〜5MPa上げる", "保圧時間 1〜3秒延ばす", "バリが出たら保圧の上げすぎ"],
+    void: ["保圧 1〜5MPa上げる", "保圧時間 1〜3秒延ばす", "バリが出たら保圧の上げすぎ"],
+    silver: ["まず予備乾燥を確認", "背圧 1〜3MPa上げる・回転 1〜5rpm下げる", "樹脂温度の上げすぎに注意"],
+    burn: ["ベント清掃（最優先）", "射出速度 1〜5mm/s下げる", "樹脂温度 1〜5℃下げる"],
+    meter: ["まずホッパー下・供給部の詰まり確認", "スクリュー回転 1〜5rpm上げる", "背圧 1〜2MPa下げる"],
+    black: ["パージ・ホッパー周りの清掃", "樹脂温度 1〜5℃下げる", "滞留・粉砕材の混入を確認"]
   };
   /* 弱かった🍌解説だけ差し替え（症状ごとに1個のまま） */
   const HELP_BANANA = {
@@ -10378,7 +10399,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     sick: "<ruby>体調不良<rt>たいちょうふりょう</rt></ruby>は、<ruby>機械<rt>きかい</rt></ruby>より<ruby>先<rt>さき</rt></ruby>に<ruby>人<rt>ひと</rt></ruby>を<ruby>止<rt>と</rt></ruby>める。<ruby>無理<rt>むり</rt></ruby>して<ruby>続<rt>つづ</rt></ruby>けると<ruby>事故<rt>じこ</rt></ruby>になる。帰らせるのが<ruby>対策<rt>たいさく</rt></ruby>。",
     drool: "ノズルはじょうろの<ruby>先<rt>さき</rt></ruby>。<ruby>鼻<rt>はな</rt></ruby>タレは<ruby>熱<rt>あつ</rt></ruby>すぎて<ruby>垂<rt>た</rt></ruby>れ、<ruby>詰<rt>つ</rt></ruby>まりは<ruby>冷<rt>ひ</rt></ruby>えて<ruby>固<rt>かた</rt></ruby>まる。<ruby>対策<rt>たいさく</rt></ruby>が<ruby>逆<rt>ぎゃく</rt></ruby>だから、まずどちらか<ruby>見分<rt>みわ</rt></ruby>ける。",
     "gate-remain": "ゲートは<ruby>製品<rt>せいひん</rt></ruby>の<ruby>入口<rt>いりぐち</rt></ruby>。<ruby>入口<rt>いりぐち</rt></ruby>で<ruby>切<rt>き</rt></ruby>れずに<ruby>残<rt>のこ</rt></ruby>ると<ruby>突起<rt>とっき</rt></ruby>になる。<ruby>冷<rt>ひ</rt></ruby>やして<ruby>固<rt>かた</rt></ruby>めるか、<ruby>刃<rt>は</rt></ruby>と<ruby>位置<rt>いち</rt></ruby>を<ruby>見<rt>み</rt></ruby>る。",
-    meter: "<ruby>計量<rt>けいりょう</rt></ruby>は、<ruby>材料<rt>ざいりょう</rt></ruby>をためる<ruby>量<rt>りょう</rt></ruby>。ためる<ruby>量<rt>りょう</rt></ruby>がばらつくと<ruby>製品<rt>せいひん</rt></ruby>もばらつく。<ruby>回転<rt>かいてん</rt></ruby>・<ruby>背圧<rt>はいあつ</rt></ruby>・<ruby>温度<rt>おんど</rt></ruby>をそろえる。"
+    meter: "<ruby>計量<rt>けいりょう</rt></ruby>は、<ruby>材料<rt>ざいりょう</rt></ruby>をためる<ruby>量<rt>りょう</rt></ruby>。ためる<ruby>量<rt>りょう</rt></ruby>がばらつくと<ruby>製品<rt>せいひん</rt></ruby>もばらつく。<ruby>回転<rt>かいてん</rt></ruby>・<ruby>背圧<rt>はいあつ</rt></ruby>・<ruby>温度<rt>おんど</rt></ruby>をそろえる。",
+    release: "<ruby>白化<rt>はっか</rt></ruby>・<ruby>離型不良<rt>りけいふりょう</rt></ruby>は、<ruby>型<rt>かた</rt></ruby>から<ruby>離<rt>はな</rt></ruby>れる<ruby>時<rt>とき</rt></ruby>に<ruby>引<rt>ひ</rt></ruby>っ<ruby>張<rt>ぱ</rt></ruby>られて<ruby>白<rt>しろ</rt></ruby>くなること。<ruby>張<rt>は</rt></ruby>り<ruby>付<rt>つ</rt></ruby>く<ruby>時<rt>とき</rt></ruby>は<ruby>金型温度<rt>かながたおんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げ、<ruby>冷<rt>ひ</rt></ruby>えすぎて<ruby>抱<rt>だ</rt></ruby>き<ruby>付<rt>つ</rt></ruby>く<ruby>時<rt>とき</rt></ruby>は<ruby>上<rt>あ</rt></ruby>げる。",
+    stuck: "<ruby>製品取<rt>せいひんと</rt></ruby>られは、<ruby>開<rt>あ</rt></ruby>くはずの<ruby>側<rt>がわ</rt></ruby>と<ruby>反対側<rt>はんたいがわ</rt></ruby>に<ruby>製品<rt>せいひん</rt></ruby>がくっついて<ruby>行<rt>い</rt></ruby>くこと。<ruby>冷却<rt>れいきゃく</rt></ruby>と<ruby>金型温度<rt>かながたおんど</rt></ruby>の<ruby>差<rt>さ</rt></ruby>、<ruby>保圧<rt>ほあつ</rt></ruby>の<ruby>詰<rt>つ</rt></ruby>め<ruby>込<rt>こ</rt></ruby>みすぎを<ruby>見<rt>み</rt></ruby>る。",
+    unmelt: "<ruby>未溶融<rt>みようゆう</rt></ruby>は<ruby>溶<rt>と</rt></ruby>けきらない<ruby>粒<rt>つぶ</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ること。<ruby>温度<rt>おんど</rt></ruby>・<ruby>背圧<rt>はいあつ</rt></ruby>・<ruby>回転<rt>かいてん</rt></ruby>で<ruby>溶<rt>と</rt></ruby>かす。<ruby>逆<rt>ぎゃく</rt></ruby>に<ruby>熱<rt>あつ</rt></ruby>くなりすぎてゼリー<ruby>状<rt>じょう</rt></ruby>になった<ruby>ゲル化<rt>げるか</rt></ruby>は、<ruby>温度<rt>おんど</rt></ruby>や<ruby>圧<rt>あつ</rt></ruby>では<ruby>直<rt>なお</rt></ruby>らない。パージと<ruby>材料管理<rt>ざいりょうかんり</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>。",
+    burn: "ヤケは、<ruby>逃<rt>に</rt></ruby>げ<ruby>場<rt>ば</rt></ruby>のないガスがぎゅっと<ruby>押<rt>お</rt></ruby>されて<ruby>熱<rt>あつ</rt></ruby>くなり、<ruby>樹脂<rt>じゅし</rt></ruby>を<ruby>焦<rt>こ</rt></ruby>がすこと。まずベントを<ruby>清掃<rt>せいそう</rt></ruby>してガスの<ruby>出口<rt>でぐち</rt></ruby>を<ruby>作<rt>つく</rt></ruby>るのが<ruby>最優先<rt>さいゆうせん</rt></ruby>。そのあと<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>と<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる。"
   };
   function helpCardHTML(h){
     function li(list){ return list.map(function(t){ return '<li>' + t + '</li>'; }).join(""); }
@@ -10406,7 +10431,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             return chimpNoteHTML("🍌 " + analogy); })() + '</div>' +
         '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
-      (h.safety ? '<details class="hsec hsafe"><summary>⚠️ 安全手順（タップで確認）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
+      (h.safety ? '<details class="hsec hsafe"><summary>⚠️ 安全手順（まずこの2つ）<span class="hsafe-chev">▾</span><ul class="hsafe-preview">' + li(h.safety.slice(0, 2)) + '</ul></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
       '<div class="hsec h1"><h4>① まず確認すること</h4><ul>' + li((h.check || []).slice(0, 3)) + '</ul></div>' +
       '<span class="hhelp-note">※この下は条件（温度・圧力・速度・時間など）の調整。安全手順を確認してから、1条件ずつ動かす。</span>' +
       (function(){
@@ -10440,11 +10465,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       localHelpToolsHTML(h) + '</div></details>';
   }
   let mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0};
+  try { const _hs = JSON.parse(localStorage.getItem("mq_help_state_v1") || "null"); if(_hs && typeof _hs === "object") mqHelpState = {q:String(_hs.q || ""), filter:String(_hs.filter || "all"), cat:String(_hs.cat || "all"), open:(_hs.open && typeof _hs.open === "object" ? _hs.open : {}), scroll:+_hs.scroll || 0}; } catch(e){}
+  function saveHelpState(){ try { localStorage.setItem("mq_help_state_v1", JSON.stringify(mqHelpState)); } catch(e){} }
+  let mqHelpShowLimit = 8, mqHelpShowSig = "";
   let mqHelpReturnTerm = null;
   function closeHelp(){ const m = document.getElementById("helpModal"); const b = document.getElementById("helpBody");
     /* 閉じても検索・カテゴリ・開いた症状・スクロール位置を残す（現場で呼ばれて閉じても探し直しにならない） */
     if(b){ mqHelpState.scroll = b.scrollTop || 0;
       b.querySelectorAll("#hList .hcard").forEach(function(c){ mqHelpState.open[c.dataset.tag] = !!c.open; }); }
+    saveHelpState();
     if(m) m.hidden = true; }
   function renderHelp(){
     const helpModal = document.getElementById("helpModal");
@@ -10460,13 +10489,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
        '<p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand-text);font-weight:900"></p></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
       '<details class="card hbasic" id="hbasic">' +
       '<summary><span class="hbhead"><span class="hbt">⚡ まず初歩ミスチェック！</span>' +
-      '<span class="hbsub">条件を触る前に、まずここ。意外と初歩的なミスが原因のことが多いよ。</span></span>' +
+      '<span class="hbsub">条件を触る前に、まずここ。意外と初歩的なミスが原因のことが多いよ。</span>' +
+      '<span class="hbpreview">まず見る：原料切れ／冷却水のコック／温調機・乾燥機の電源／別製品の条件のまま</span></span>' +
       '<span class="hbn"><span class="hbn-off">' + HBASIC.length + '項目 ▾</span><span class="hbn-on">▲</span></span></summary>' +
       '<div class="hbb"><ul>' +
       HBASIC.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul>' +
       '<span class="hbwarn">⚠️ <ruby>安全扉<rt>あんぜんとびら</rt></ruby>・インターロック・<ruby>金型<rt>かながた</rt></ruby><ruby>取付<rt>とりつけ</rt></ruby>けボルトの<ruby>緩<rt>ゆる</rt></ruby>み・ブレーカー<ruby>落<rt>お</rt></ruby>ち・<ruby>欠相<rt>けっそう</rt></ruby>など、<ruby>設備<rt>せつび</rt></ruby>・<ruby>安全<rt>あんぜん</rt></ruby>に関わる<ruby>異常<rt>いじょう</rt></ruby>は、自分で<ruby>無理<rt>むり</rt></ruby>に<ruby>操作<rt>そうさ</rt></ruby>せず、必ず<ruby>班長<rt>はんちょう</rt></ruby>・<ruby>保全<rt>ほぜん</rt></ruby><ruby>部門<rt>ぶもん</rt></ruby>へ<ruby>連絡<rt>れんらく</rt></ruby>すること。</span>' +
       '<button class="hclose" id="hbClose" type="button">▲ 閉じる</button></div></details>' +
-      '<div id="hList">' + HELP.map(helpCardHTML).join("") + '</div>' +
+      '<div id="hList">' + HELP.map(helpCardHTML).join("") + '</div><button type="button" id="hMoreBtn" hidden></button>' +
       '<p class="tiny" style="text-align:left">※樹脂・グレード・金型形状で傾向が逆になる場合があります。1条件ずつ動かして、結果を見ながら確認してね。</p>';
     /* v36: 開いた中身の一番下の「▲ 閉じる」ボタン */
     const hbCloseBtn = document.getElementById("hbClose");
@@ -10486,7 +10516,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(mqHelpReturnTerm){ const rb=document.createElement("button"); rb.type="button"; rb.className="btn small ghost"; rb.textContent="← 用語辞典へ戻る"; rb.style.margin="0 0 10px"; rb.onclick=function(){ const ret=mqHelpReturnTerm; mqHelpReturnTerm=null; closeHelp(); openTermDex(ret.q || ""); const l=document.getElementById("termList"); if(l) l.scrollTop=ret.scroll||0; }; helpBody.insertBefore(rb, helpBody.firstChild); }
     /* v41: 検索用の文字列を先に作る（ルビ・タグを外し、全半角とひらがな・カタカナをそろえる）。
        症状名・正式名・キーワード・確認項目・調整・NG・安全の全文から探す。 */
-    const hIndex = {}, hNameKey = {}, hKwKey = {}, hNameExact = {};
+    const hIndex = {}, hNameKey = {}, hKwKey = {}, hNameExact = {}, hChipKey = {}, hCheckKey = {}, hAdjKey = {};
     function hNorm(x){ return toHira(String(x).normalize("NFKC").toLowerCase()).replace(/[\s\u3000]+/g, ""); }
     HELP.forEach(function(h){
       const parts = [h.name, h.official, h.kw].concat(h.check || [], h.adj || [], h.ng || [], h.safety || []);
@@ -10494,16 +10524,35 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       hNameKey[h.id] = hNorm(plainNoRuby(h.name) + " " + rubyReadings(h.name) + " " + mqReadingExpansions(h.name));
       hNameExact[h.id] = hNorm(plainNoRuby(h.name));
       hKwKey[h.id] = hNorm([h.official, h.kw].map(function(x){ return plainAll(x) + " " + rubyReadings(x) + " " + plainNoRuby(x) + " " + mqReadingExpansions(x); }).join(" "));
+      hChipKey[h.id] = hNorm(((HELP_CLOSED_CHIPS[h.id] || []).concat(HELP_NUMS[h.id] || [])).join(" "));
+      hCheckKey[h.id] = hNorm((h.check || []).slice(0, 3).map(function(x){ return plainNoRuby(x); }).join(" "));
+      hAdjKey[h.id] = hNorm((h.adj || []).map(function(x){ return plainNoRuby(x); }).join(" "));
     });
     /* 関連順: 症状名完全一致→症状名部分一致→キーワード→説明文だけ一致 */
     function hRank(id, toks){
-      if(!toks.length) return 9;
+      if(!toks.length) return 9000;
       const q = toks.join("");
       const nm = hNameKey[id] || "", kw = hKwKey[id] || "";
-      if((hNameExact[id] || "") === q || nm === q) return 0;
-      if(nm.indexOf(q) >= 0 || toks.every(function(t){ return nm.indexOf(t) >= 0; })) return 1;
-      if(kw.indexOf(q) >= 0 || toks.every(function(t){ return kw.indexOf(t) >= 0; })) return 2;
-      return 3;
+      let base = 3;
+      if((hNameExact[id] || "") === q || nm === q) base = 0;
+      else if(nm.indexOf(q) >= 0 || toks.every(function(t){ return nm.indexOf(t) >= 0; })) base = 1;
+      else if(kw.indexOf(q) >= 0 || toks.every(function(t){ return kw.indexOf(t) >= 0; })) base = 2;
+      /* 広い言葉（温度・保圧・ゲート・ベント等）でも、調整チップや確認上位に出る症状を上へ */
+      let score = 0;
+      const chip = hChipKey[id] || "", chk = hCheckKey[id] || "", adj = hAdjKey[id] || "", all = hIndex[id] || "";
+      toks.forEach(function(t){
+        if(chip.indexOf(t) >= 0) score += 45;
+        if(chk.indexOf(t) >= 0) score += 22;
+        if(adj.indexOf(t) >= 0) score += 16;
+        if(kw.indexOf(t) >= 0) score += 18;
+        let n = 0, pos = 0;
+        while(n < 6 && (pos = all.indexOf(t, pos)) >= 0){ n++; pos += t.length; }
+        score += n * 2;
+      });
+      const h = HELP.find(function(x){ return x.id === id; });
+      const firstChip = h ? hNorm((HELP_CLOSED_CHIPS[id] || HELP_NUMS[id] || [""])[0] || "") : "";
+      if(toks.some(function(t){ return firstChip.indexOf(t) >= 0; })) score += 35;
+      return base * 1000 - Math.min(900, score);
     }
     let composing = false;
     function apply(){
@@ -10517,7 +10566,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const raw = String(input.value || "").normalize("NFKC").toLowerCase().trim();
       const toks = toHira(raw).split(/[\s\u3000]+/).filter(Boolean);
       helpBody.classList.toggle("searching", toks.length > 0 || filter !== "all" || cat !== "all");
-      mqHelpState.q = input.value || ""; mqHelpState.filter = filter; mqHelpState.cat = cat;
+      mqHelpState.q = input.value || ""; mqHelpState.filter = filter; mqHelpState.cat = cat; saveHelpState();
+      const sig = mqHelpState.q + "|" + filter + "|" + cat;
+      if(sig !== mqHelpShowSig){ mqHelpShowSig = sig; mqHelpShowLimit = 8; }
       const cards = Array.prototype.slice.call(document.querySelectorAll("#hList .hcard"));
       const origOrder = {}; HELP.forEach(function(h, i){ origOrder[h.id] = i; });
       function cardOn(c){
@@ -10531,16 +10582,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const listEl = document.getElementById("hList");
       if(listEl){
         const sorted = cards.slice().sort(function(a, b){
-          const ra = toks.length ? hRank(a.dataset.tag, toks) : 9;
-          const rb = toks.length ? hRank(b.dataset.tag, toks) : 9;
+          const ra = toks.length ? hRank(a.dataset.tag, toks) : 9000;
+          const rb = toks.length ? hRank(b.dataset.tag, toks) : 9000;
           if(ra !== rb) return ra - rb;
           return (origOrder[a.dataset.tag] || 0) - (origOrder[b.dataset.tag] || 0);
         });
         sorted.forEach(function(c){ listEl.appendChild(c); });
       }
       let shown = 0;
+      const sortedShown = (listEl ? Array.prototype.slice.call(listEl.querySelectorAll(".hcard")) : cards).filter(function(c){ return shownCards.indexOf(c) >= 0; });
+      const limitOn = toks.length > 0 && shownTotal > mqHelpShowLimit;
       cards.forEach(function(c){
-        const on = shownCards.indexOf(c) >= 0;
+        const on = shownCards.indexOf(c) >= 0 && (!limitOn || sortedShown.indexOf(c) < mqHelpShowLimit);
         c.hidden = !on;
         if(on){
           shown++;
@@ -10553,7 +10606,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         }
       });
       const resultNote = document.getElementById("hResultNote");
-      if(resultNote) resultNote.textContent = (shown && shown < 25) ? ("表示中：" + shown + "件") : (shown ? "" : "表示中：0件");
+      if(resultNote) resultNote.textContent = shownTotal ? (shown < shownTotal ? ("関連順に表示中：" + shown + " / " + shownTotal + "件") : (shownTotal < 25 ? ("表示中：" + shownTotal + "件") : "")) : "表示中：0件";
+      const moreBtn = document.getElementById("hMoreBtn");
+      if(moreBtn){
+        moreBtn.hidden = !(shown < shownTotal);
+        moreBtn.textContent = "残り" + (shownTotal - shown) + "件も表示する";
+        moreBtn.onclick = function(){ mqHelpShowLimit = 25; apply(); };
+      }
       if(filterNote){
         if(filter !== "all"){
           const chipEl2 = chipsEl.querySelector(".hchip.on");
@@ -10617,7 +10676,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       };
     });
     bindHelpLocalTools(helpBody);
-    helpBody.querySelectorAll("#hList .hcard").forEach(function(c){ c.addEventListener("toggle", function(){ mqHelpState.open[c.dataset.tag] = !!c.open; }); });
+    helpBody.querySelectorAll("#hList .hcard").forEach(function(c){ c.addEventListener("toggle", function(){ mqHelpState.open[c.dataset.tag] = !!c.open; saveHelpState(); }); });
+    helpBody.onscroll = function(){ mqHelpState.scroll = helpBody.scrollTop || 0; saveHelpState(); };
     helpBody.scrollTop = mqHelpState.scroll || 0;
   }
 
@@ -11846,10 +11906,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }else if(st){
       btn.disabled = false;
       btn.innerHTML = "<span>🎰 今日はもう引いたよ</span><small>また明日引けるよ</small>";
-      if(box && st.name){
-        box.hidden = false;
-        box.innerHTML = "今日のアイテム：" + escHTML(st.e || "") + " <b>" + escHTML(st.name) + "</b>" + (st.isNew ? "（NEW！図鑑に登録）" : "（図鑑登録済み）");
-      }
+      if(box){ box.hidden = true; box.innerHTML = ""; }
     }else{
       btn.disabled = false;
       btn.innerHTML = "<span>🎰 今日の無料ガチャ</span><small>1日1回・図鑑に登録されるだけ</small>";
@@ -12853,7 +12910,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     });
     el.innerHTML = html;
     el.querySelectorAll(".td-row").forEach(function(b){
-      b.onclick = function(){ tdRow = b.dataset.row; renderTermRows(); renderTermList(); const _tl=document.getElementById("termList"); if(_tl) _tl.scrollIntoView({behavior:"smooth",block:"start"}); };
+      b.onclick = function(){ tdRow = b.dataset.row; mqTermState.row = tdRow; saveTermState(); renderTermRows(); renderTermList(); const _tl=document.getElementById("termList"); if(_tl) _tl.scrollIntoView({behavior:"smooth",block:"start"}); };
     });
   }
   /* v26: 検索インデックス（不良ヘルプ・クイズも同じ正規化で検索） */
@@ -12868,7 +12925,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   })();
   const TD_QMAX = 20;
   function termItemHTML(t){
-    return '<details class="td-item"><summary class="td-h"><b>' + escHTML(t.k) + (t.custom ? '<span class="mq-custom-badge">自作</span>' : '') + '</b><span>' + escHTML(t.r || "") + '</span><span class="td-open-hint"></span></summary>' +
+    return '<details class="td-item" data-term="' + escHTML(t.k) + '"><summary class="td-h"><b>' + escHTML(t.k) + (t.custom ? '<span class="mq-custom-badge">自作</span>' : '') + '</b><span>' + escHTML(t.r || "") + '</span><span class="td-open-hint"></span></summary>' +
       '<div class="td-d">' + (t.custom ? escHTML(t.d) : t.d) + '</div>' +
       (t.c ? '<div class="td-chimp">🍌 ' + t.c + '</div>' : '') +
       '<a class="td-g" href="' + escHTML(termGoogleURL(t.k)) + '" target="_blank" rel="noopener" aria-label="「' + escHTML(t.k) + '」をGoogleで調べる">🔍 Googleで調べる</a>' +
@@ -13027,7 +13084,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function openHelpSymptom(id){
     const ti = document.getElementById("termSearch"), tl = document.getElementById("termList");
     mqHelpReturnTerm = {q: ti ? ti.value : "", scroll: tl ? tl.scrollTop : 0};
-    mqHelpState.q = ""; mqHelpState.scroll = 0; mqHelpState.cat = "all";
+    mqHelpState.q = ""; mqHelpState.scroll = 0; mqHelpState.cat = "all"; mqHelpState.filter = id || "all"; saveHelpState();
     closeTermDex();
     if(!id) return;
     renderHelp();
@@ -13088,7 +13145,18 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const qpb = document.getElementById("qPeekCloseBottom"); if(qpb) qpb.onclick = closeQPeek;
   document.getElementById("qPeekModal").addEventListener("click", function(e){ if(e.target === this) closeQPeek(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeQPeek(); });
-  let mqTermState = {q:"", row:"all", scroll:0, openIdx:[]};
+  let mqTermState = {q:"", row:"all", scroll:0, openIdx:[], openTerms:[]};
+  try { const _ts = JSON.parse(localStorage.getItem("mq_term_state_v1") || "null"); if(_ts && typeof _ts === "object") mqTermState = {q:String(_ts.q || ""), row:String(_ts.row || "all"), scroll:+_ts.scroll || 0, openIdx:Array.isArray(_ts.openIdx) ? _ts.openIdx : [], openTerms:Array.isArray(_ts.openTerms) ? _ts.openTerms : []}; } catch(e){}
+  function saveTermState(){ try { localStorage.setItem("mq_term_state_v1", JSON.stringify(mqTermState)); } catch(e){} }
+  function captureTermState(){
+    const input0 = document.getElementById("termSearch");
+    const list0 = document.getElementById("termList");
+    if(input0) mqTermState.q = input0.value || "";
+    mqTermState.row = tdRow;
+    if(list0){ mqTermState.scroll = list0.scrollTop || 0; mqTermState.openIdx = []; mqTermState.openTerms = [];
+      list0.querySelectorAll(".td-item").forEach(function(d, i){ if(d.open){ mqTermState.openIdx.push(i); if(d.dataset.term) mqTermState.openTerms.push(d.dataset.term); } }); }
+    saveTermState();
+  }
   function openTermDex(termKey){
     const modal = document.getElementById("termDexModal");
     const key = String(termKey || "").trim();
@@ -13101,33 +13169,31 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* 用語ジャンプ(keyあり)はその語を出す。通常オープンは前回の検索・行・位置・開いた用語を残す */
     tdRow = key ? "all" : (mqTermState.row || "all");
     const input = document.getElementById("termSearch");
-    if(input) input.value = key || mqTermState.q || "";
+    if(input){ input.value = key || mqTermState.q || ""; input.placeholder = document.body.classList.contains("genba-mode") ? "用語・不良を検索" : "用語・不良・クイズを検索"; }
     const customBox = document.getElementById("customTermBox");
     if(customBox && key) customBox.open = false;
     renderTermRows();
     renderTermList();
     const list = document.getElementById("termList");
     if(list){
-      if(!key && mqTermState.openIdx && mqTermState.openIdx.length){
+      if(!key){
         const items = list.querySelectorAll(".td-item");
-        mqTermState.openIdx.forEach(function(i){ if(items[i]) items[i].open = true; });
+        if(mqTermState.openTerms && mqTermState.openTerms.length) items.forEach(function(d){ if(mqTermState.openTerms.indexOf(d.dataset.term) >= 0) d.open = true; });
+        else if(mqTermState.openIdx) mqTermState.openIdx.forEach(function(i){ if(items[i]) items[i].open = true; });
+        list.querySelectorAll(".td-item").forEach(function(d){ d.addEventListener("toggle", captureTermState); });
       }
+      list.onscroll = function(){ mqTermState.scroll = list.scrollTop || 0; saveTermState(); };
       list.scrollTop = key ? 0 : (mqTermState.scroll || 0);
     }
   }
   function closeTermDex(){
     const modal = document.getElementById("termDexModal");
-    const input0 = document.getElementById("termSearch");
-    const list0 = document.getElementById("termList");
-    if(input0) mqTermState.q = input0.value || "";
-    mqTermState.row = tdRow;
-    if(list0){ mqTermState.scroll = list0.scrollTop || 0;
-      mqTermState.openIdx = [];
-      list0.querySelectorAll(".td-item").forEach(function(d, i){ if(d.open) mqTermState.openIdx.push(i); }); }
+    captureTermState();
     modal.hidden = true;
     modal.classList.remove("term-jump");
     modal.style.zIndex = "";
   }
+  window.addEventListener("pagehide", function(){ try { const b = document.getElementById("helpBody"); const hm = document.getElementById("helpModal"); if(b && hm && !hm.hidden){ mqHelpState.scroll = b.scrollTop || 0; b.querySelectorAll("#hList .hcard").forEach(function(c){ mqHelpState.open[c.dataset.tag] = !!c.open; }); saveHelpState(); } } catch(e){} try { const tm = document.getElementById("termDexModal"); if(tm && !tm.hidden) captureTermState(); } catch(e){} });
   document.getElementById("termOpen").onclick = function(){ if(typeof closeTopMenu === "function") closeTopMenu(); openTermDex(); };
   document.getElementById("termDexClose").onclick = closeTermDex;
   const tdb = document.getElementById("termDexCloseBottom"); if(tdb) tdb.onclick = closeTermDex;
@@ -13136,9 +13202,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const hcb = document.getElementById("helpCloseBottom"); if(hcb) hcb.onclick = closeHelp;
   document.getElementById("helpModal").addEventListener("click", function(e){ if(e.target === this) closeHelp(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeHelp(); });
-  ["input","change","search","compositionend"].forEach(function(ev){ document.getElementById("termSearch").addEventListener(ev, renderTermList); });
+  ["input","change","search","compositionend"].forEach(function(ev){ document.getElementById("termSearch").addEventListener(ev, function(){ mqTermState.q = document.getElementById("termSearch").value || ""; mqTermState.scroll = 0; saveTermState(); renderTermList(); const _l = document.getElementById("termList"); if(_l) _l.querySelectorAll(".td-item").forEach(function(d){ d.addEventListener("toggle", captureTermState); }); }); });
   const termClearBtn = document.getElementById("termClear");
-  if(termClearBtn) termClearBtn.onclick = function(){ const i = document.getElementById("termSearch"); if(i) i.value = ""; tdRow = "all"; renderTermRows(); renderTermList(); const l = document.getElementById("termList"); if(l) l.scrollTop = 0; };
+  if(termClearBtn) termClearBtn.onclick = function(){ const i = document.getElementById("termSearch"); if(i) i.value = ""; tdRow = "all"; mqTermState = {q:"", row:"all", scroll:0, openIdx:[], openTerms:[]}; saveTermState(); renderTermRows(); renderTermList(); const l = document.getElementById("termList"); if(l) l.scrollTop = 0; };
   /* ペーストしても辞典画面のまま検索欄が見える位置に留まる（上寄せ固定CSS＋リスト先頭へ） */
   document.getElementById("termSearch").addEventListener("paste", function(){ setTimeout(function(){ renderTermList(); const l = document.getElementById("termList"); if(l) l.scrollTop = 0; }, 0); });
   document.addEventListener("keydown", function(e){
@@ -15805,6 +15871,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   try { genbaOn = localStorage.getItem("mq_genba_mode") === "1"; } catch(e){}
   function applyGenbaMode(){
     document.body.classList.toggle("genba-mode", genbaOn);
+    var ts = document.getElementById("termSearch"); if(ts) ts.placeholder = genbaOn ? "用語・不良を検索" : "用語・不良・クイズを検索";
     var b = document.getElementById("genbaModeBtn");
     if(b){
       b.classList.toggle("on", genbaOn);
