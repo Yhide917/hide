@@ -3434,6 +3434,22 @@ body.fs-l .hbasic .hbsub{font-size:17px}
 body.fs-s .hbasic .hbt{font-size:19px}
 body.fs-s .hbasic .hbsub{font-size:12.5px}
 #helpBody.searching #hbasic .hbsub{display:block}
+
+/* 残課題まとめ: 安全手順を見落とさない／見出しタップで閉じられる表示／前回検索バナー */
+.hsec.hsafe{border:2px solid var(--ng);background:var(--ngbg)}
+.hsec.hsafe>summary{padding:10px 12px;font-size:14.5px;font-weight:900;color:var(--ng);line-height:1.5}
+.hsec.hsafe .hsafe-chev{color:var(--ng);font-size:15px}
+.hsec.hsafe li{color:var(--ink);font-size:13.5px}
+body.fs-l .hsec.hsafe>summary{font-size:17px}
+body.fs-s .hsec.hsafe>summary{font-size:13px}
+.hcard .hopen-tip{display:inline-block!important;flex:0 0 auto;margin-left:auto;padding:4px 9px;border:1.5px solid var(--line);border-radius:999px;background:var(--soft);color:var(--brand-text);font-size:11px;font-weight:900;white-space:nowrap}
+.hcard .hchev{margin-left:6px}
+.hcard-close-top{margin:0 0 9px}
+#hPrevNote{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1.5px solid var(--brand);border-radius:12px;background:var(--soft);font-size:12.5px;font-weight:800;line-height:1.5}
+#hPrevNote[hidden]{display:none}
+#hPrevNote span{flex:1 1 auto;min-width:0}
+#hPrevNote button{flex:0 0 auto;min-height:40px;padding:6px 12px;border:2px solid var(--brand);border-radius:999px;background:var(--card);color:var(--brand-text);font-size:13px;font-weight:900;cursor:pointer;font-family:inherit}
+.hbpreview{font-size:12.5px}
 </style>
 </head>
 <body class="nofuri">
@@ -10458,6 +10474,46 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     unmelt: "<ruby>未溶融<rt>みようゆう</rt></ruby>は<ruby>溶<rt>と</rt></ruby>けきらない<ruby>粒<rt>つぶ</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ること。<ruby>温度<rt>おんど</rt></ruby>・<ruby>背圧<rt>はいあつ</rt></ruby>・<ruby>回転<rt>かいてん</rt></ruby>で<ruby>溶<rt>と</rt></ruby>かす。<ruby>逆<rt>ぎゃく</rt></ruby>に<ruby>熱<rt>あつ</rt></ruby>くなりすぎてゼリー<ruby>状<rt>じょう</rt></ruby>になった<ruby>ゲル化<rt>げるか</rt></ruby>は、<ruby>温度<rt>おんど</rt></ruby>や<ruby>圧<rt>あつ</rt></ruby>では<ruby>直<rt>なお</rt></ruby>らない。パージと<ruby>材料管理<rt>ざいりょうかんり</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>。",
     burn: "ヤケは、<ruby>逃<rt>に</rt></ruby>げ<ruby>場<rt>ば</rt></ruby>のないガスがぎゅっと<ruby>押<rt>お</rt></ruby>されて<ruby>熱<rt>あつ</rt></ruby>くなり、<ruby>樹脂<rt>じゅし</rt></ruby>を<ruby>焦<rt>こ</rt></ruby>がすこと。まずベントを<ruby>清掃<rt>せいそう</rt></ruby>してガスの<ruby>出口<rt>でぐち</rt></ruby>を<ruby>作<rt>つく</rt></ruby>るのが<ruby>最優先<rt>さいゆうせん</rt></ruby>。そのあと<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>と<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる。"
   };
+
+  /* 現場の文章・言い換えでも探せるようにする（症状ごとの言い方） */
+  const HELP_ALIAS = {
+    short: ["欠けてる","欠けている","回りきらない","端まで入らない","原料切れ","材料切れ"],
+    burr: ["はみ出してる","はみ出している","合わせ目にはみ出す"],
+    sink: ["へこんでる","へこんでいる","凹んでる"],
+    weld: ["線が入ってる","線が入っている","合流の線"],
+    burn: ["焦げてる","焦げている","黒ずんでる"],
+    silver: ["銀色の筋","銀色のすじ","筋が出てる","乾燥不足"],
+    flow: ["模様が出てる","波の模様","ジグザグの模様","同心円の筋"],
+    jet: ["ミミズみたい","蛇みたいな筋"],
+    string: ["糸引いてる","糸を引く","糸が伸びる"],
+    release: ["取れない","抜けない","張り付く","張り付いて取れない","くっついて取れない","白くなってる","白くなっている"],
+    warp: ["反ってる","反っている","曲がってる","ねじれてる"],
+    black: ["黒い点","黒いツブ","黒いつぶ","ゴミが入ってる","異物が入ってる"],
+    blister: ["膨らんでる","膨らんでいる","盛り上がってる","水の流し忘れ","水を流し忘れた"],
+    peel: ["剥がれてる","剥がれている","皮が剥がれる","取れない"],
+    runner: ["ランナーが取れない","スプルーが残る","音","異音","音がする","ガタガタする"],
+    chuck: ["チャックが外れる","吸着が外れる","落としてしまう","音","異音","音がする"],
+    unmelt: ["溶けてない","溶けていない","粒が残ってる","ペレットが残ってる"],
+    drool: ["ノズルから垂れる","ノズルが詰まった","ノズル詰まり","鼻タレ"],
+    meter: ["計量がばらつく","計量が終わらない","原料切れ","材料が落ちない"],
+    void: ["中が空洞","穴が空いてる","内部に穴"],
+    stuck: ["製品が取られる","固定側に残る","くっついて取れない","音","異音","音がする","金型から音"],
+    "gate-remain": ["ゲートが残ってる","ゲートが残っている","ゲート跡が残る"],
+    dimension: ["寸法が大きい","寸法が小さい","寸法が合わない","サイズが大きい","サイズが小さい","はまらない"],
+    colormura: ["色が違う","色違い","色が合わない","濃さが違う"],
+    sick: ["体調が悪い","具合が悪い","熱がある"]
+  };
+  const HELP_BROAD_PRIORITY = {
+    "温度": ["unmelt","drool","burn","silver","flow","dimension"],
+    "保圧": ["dimension","sink","void","burr","stuck"],
+    "ゲート": ["gate-remain","jet","flow","short"],
+    "ベント": ["burn","weld","blister","short"],
+    "水": ["blister","silver","warp","release"],
+    "張り付く": ["release","peel","stuck"],
+    "取れない": ["release","stuck","peel","runner"],
+    "音": ["stuck","runner","chuck"],
+    "異音": ["stuck","runner","chuck"]
+  };
   function helpCardHTML(h){
     function li(list){ return list.map(function(t){ return '<li>' + t + '</li>'; }).join(""); }
     /* v42: 初期はすべて折りたたみ。症状名・正式名・主要な調整チップだけを見せる。
@@ -10484,6 +10540,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
             return chimpNoteHTML("🍌 " + analogy); })() + '</div>' +
         '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
+      '<button class="hclose hcard-close hcard-close-top" type="button">▲ この症状を閉じて一覧に戻る</button>' +
       (h.safety ? '<details class="hsec hsafe"><summary>⚠️ 安全手順（タップで詳細）<span class="hsafe-chev">▾</span></summary><ul>' + li(h.safety) + '</ul></details>' : '') +
       '<div class="hsec h1"><h4>① まず確認すること</h4><ul>' + li((h.check || []).slice(0, 3)) + '</ul></div>' +
       '<span class="hhelp-note">※この下は条件（温度・圧力・速度・時間など）の調整。安全手順を確認してから、1条件ずつ動かす。</span>' +
@@ -10540,10 +10597,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="search-clear-row"><input type="search" id="hSearch" placeholder="症状・条件で検索" autocomplete="off"><button type="button" class="search-clear-btn" id="hClear">✕ まっさらに戻す</button></div>' +
       '<div class="hcat-row" id="hCats" role="group" aria-label="症状の種類で絞り込む">' + HELP_CATS.map(function(c){ return '<button type="button" class="hcat' + (c.id === "all" ? ' on' : '') + '" data-cat="' + c.id + '" aria-pressed="' + (c.id === "all") + '">' + c.label + '</button>'; }).join("") + '</div>' +
       '<details class="hchip-fold" id="hChipFold"><summary>症状で絞り込む</summary><div class="hchips" id="hChips">' + chips + '</div></details>' +
-       '<p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand-text);font-weight:900"></p><div id="hRefine" hidden></div></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
+       '<div id="hPrevNote" hidden></div><p id="hFilterNote" style="margin:8px 0 0;font-size:11.5px;color:var(--muted);font-weight:800" hidden></p><p id="hResultNote" style="margin:8px 0 0;font-size:12px;color:var(--brand-text);font-weight:900"></p><div id="hRefine" hidden></div></div>' + '<div class="td-empty" id="hNone" hidden></div>' +
       '<details class="card hbasic" id="hbasic">' +
       '<summary><span class="hbhead"><span class="hbt">まず確認！</span>' +
       '<span class="hbsub">初歩的なミスの可能性があります！</span>' +
+      '<span class="hbpreview">水の流し忘れ・原料切れ・別製品の条件のまま</span>' +
       '</span>' +
       '<span class="hbn"><span class="hbn-off">▾</span><span class="hbn-on">▲</span></span></summary>' +
       '<div class="hbb"><ul>' +
@@ -10577,7 +10635,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const catsEl = document.getElementById("hCats");
     function syncCats(){ if(catsEl) catsEl.querySelectorAll(".hcat").forEach(function(x){ const on = x.dataset.cat === cat; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); }); }
     const hClearBtn = document.getElementById("hClear");
-    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; cat = "all"; mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; mqHelpShowLimit = 8; mqHelpShowSig = ""; syncCats(); chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); const hb = document.getElementById("hbasic"); if(hb) hb.open = true; apply(); helpBody.scrollTop = 0; mqHelpState.scroll = 0; saveHelpState(); };
+    if(hClearBtn) hClearBtn.onclick = function(){ input.value = ""; filter = "all"; cat = "all"; mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; mqHelpShowLimit = 8; mqHelpShowSig = ""; syncCats(); chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); }); const hb = document.getElementById("hbasic"); if(hb) hb.open = false; apply(); helpBody.scrollTop = 0; mqHelpState.scroll = 0; saveHelpState(); };
     input.value = mqHelpState.q || "";
     chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === filter); });
     if(mqHelpReturnTerm){ const rb=document.createElement("button"); rb.type="button"; rb.className="btn small ghost"; rb.textContent="← 用語辞典へ戻る"; rb.style.margin="0 0 10px"; rb.onclick=function(){ const ret=mqHelpReturnTerm; mqHelpReturnTerm=null; closeHelp(); openTermDex(ret.q || ""); const l=document.getElementById("termList"); if(l) l.scrollTop=ret.scroll||0; }; helpBody.insertBefore(rb, helpBody.firstChild); }
@@ -10586,11 +10644,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const hIndex = {}, hNameKey = {}, hKwKey = {}, hNameExact = {}, hChipKey = {}, hCheckKey = {}, hAdjKey = {};
     function hNorm(x){ return toHira(String(x).normalize("NFKC").toLowerCase()).replace(/[\s\u3000]+/g, ""); }
     HELP.forEach(function(h){
-      const parts = [h.name, h.official, h.kw].concat(h.check || [], h.adj || [], h.ng || [], h.safety || []);
+      const parts = [h.name, h.official, h.kw].concat(HELP_ALIAS[h.id] || [], h.check || [], h.adj || [], h.ng || [], h.safety || []);
       hIndex[h.id] = hNorm(parts.map(function(x){ return plainAll(x) + " " + rubyReadings(x) + " " + plainNoRuby(x) + " " + mqReadingExpansions(x); }).join(" "));
       hNameKey[h.id] = hNorm(plainNoRuby(h.name) + " " + rubyReadings(h.name) + " " + mqReadingExpansions(h.name));
       hNameExact[h.id] = hNorm(plainNoRuby(h.name));
-      hKwKey[h.id] = hNorm([h.official, h.kw].map(function(x){ return plainAll(x) + " " + rubyReadings(x) + " " + plainNoRuby(x) + " " + mqReadingExpansions(x); }).join(" "));
+      hKwKey[h.id] = hNorm([h.official, h.kw].concat(HELP_ALIAS[h.id] || []).map(function(x){ return plainAll(x) + " " + rubyReadings(x) + " " + plainNoRuby(x) + " " + mqReadingExpansions(x); }).join(" "));
       hChipKey[h.id] = hNorm(((HELP_CLOSED_CHIPS[h.id] || []).concat(HELP_NUMS[h.id] || [])).join(" "));
       hCheckKey[h.id] = hNorm((h.check || []).slice(0, 3).map(function(x){ return plainNoRuby(x); }).join(" "));
       hAdjKey[h.id] = hNorm((h.adj || []).map(function(x){ return plainNoRuby(x); }).join(" "));
@@ -10617,6 +10675,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         score += n * 2;
       });
       const h = HELP.find(function(x){ return x.id === id; });
+      const aliasList = (HELP_ALIAS[id] || []).map(function(x){ return hNorm(x); });
+      if(aliasList.indexOf(q) >= 0) score += 600;
+      const broad = HELP_BROAD_PRIORITY[q];
+      if(broad){ const bi = broad.indexOf(id); if(bi >= 0) score += 500 - bi * 40; }
       const firstChip = h ? hNorm((HELP_CLOSED_CHIPS[id] || HELP_NUMS[id] || [""])[0] || "") : "";
       if(toks.some(function(t){ return firstChip.indexOf(t) >= 0; })) score += 35;
       return base * 1000 - Math.min(900, score);
@@ -10631,7 +10693,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         helpBody.scrollTop = 0;
       }
       const raw = String(input.value || "").normalize("NFKC").toLowerCase().trim();
-      const toks = toHira(raw).split(/[\s\u3000]+/).filter(Boolean);
+      const rawToks = toHira(raw).split(/[\s\u3000]+/).filter(Boolean);
+      const toks = (rawToks.length === 1) ? (function(t){
+        const whole = t.replace(/(が出た|が出る|がする|している|してる|になった|なった|です|ます)$/, "");
+        const parts = whole.split(/(?:が|は|を|に|へ|と|も|の)/).filter(function(x){ return x.length >= 1; })
+          .map(function(x){ return x.replace(/(が出た|が出る|がする|している|してる|になった|なった|です|ます|だ)$/, ""); })
+          .filter(Boolean);
+        return parts.length > 1 ? [whole].concat(parts) : [whole];
+      })(rawToks[0]) : rawToks;
       helpBody.classList.toggle("searching", toks.length > 0 || filter !== "all" || cat !== "all");
       mqHelpState.q = input.value || ""; mqHelpState.filter = filter; mqHelpState.cat = cat; saveHelpState();
       const sig = mqHelpState.q + "|" + filter + "|" + cat;
@@ -10641,7 +10710,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       function cardOn(c){
         const okTag = (filter === "all" || c.dataset.tag === filter) && (cat === "all" || c.dataset.cat === cat);
         const hay = hIndex[c.dataset.tag] || "";
-        return okTag && (!toks.length || toks.every(function(t){ return hay.indexOf(t) >= 0; }));
+        return okTag && (!toks.length || (toks.length > 1 && rawToks.length === 1 ? (hay.indexOf(toks[0]) >= 0 || toks.slice(1).every(function(t){ return hay.indexOf(t) >= 0; })) : toks.every(function(t){ return hay.indexOf(t) >= 0; })));
       }
       const shownCards = cards.filter(cardOn);
       const shownTotal = shownCards.length;
@@ -10672,6 +10741,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           c.open = false;
         }
       });
+      const prevNote = document.getElementById("hPrevNote");
+      if(prevNote){
+        const searchingNow = !!(String(input.value || "").trim() || filter !== "all" || cat !== "all");
+        prevNote.hidden = !searchingNow;
+        if(searchingNow){
+          prevNote.innerHTML = '<span>検索・絞り込み中です。新しい不良の時はまっさらに戻してください。</span><button type="button" id="hPrevClear">✕ 新しい不良で探す</button>';
+          const pc = document.getElementById("hPrevClear");
+          if(pc) pc.onclick = function(){ const cb = document.getElementById("hClear"); if(cb) cb.click(); };
+        }else prevNote.innerHTML = "";
+      }
       const resultNote = document.getElementById("hResultNote");
       if(resultNote) resultNote.textContent = shownTotal ? (shown < shownTotal ? ("関連順に表示中：" + shown + " / " + shownTotal + "件") : (shownTotal < 25 ? ("表示中：" + shownTotal + "件") : "")) : "表示中：0件";
       const moreBtn = document.getElementById("hMoreBtn");
@@ -10726,6 +10805,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
           input.value = "";
           filter = "all"; cat = "all"; syncCats();
           chipsEl.querySelectorAll(".hchip").forEach(function(x){ x.classList.toggle("on", x.dataset.f === "all"); });
+          const hb2 = document.getElementById("hbasic"); if(hb2) hb2.open = false;
+          mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; saveHelpState();
           apply();
         };
       }
