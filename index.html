@@ -3300,6 +3300,7 @@ body.fs-l #genbaOffBtn{font-size:19px;min-height:60px}
 .hsum{align-items:flex-start}
 .hopen-tip{display:none!important}
 .hchev{margin-left:auto;margin-top:4px;font-size:15px}
+#helpModal .term-chip{border-bottom:none!important;text-decoration:none!important;pointer-events:none;cursor:inherit;font-weight:inherit}
 body.genba-mode .bottom-dock .tabs{display:none!important}
 body.genba-mode .bottom-dock .top-menu-row{display:flex;gap:8px;margin-top:0}
 body.genba-mode .bottom-dock .top-menu-row>*{flex:1 1 0!important;width:auto!important;min-height:52px;font-size:17px}
@@ -10176,7 +10177,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     modal.addEventListener("click", function(e){ if(e.target === modal) closeTerm(); });
     document.addEventListener("click", function(e){
       const chip = e.target.closest ? e.target.closest(".term-chip") : null;
-      if(!chip) return;
+      if(!chip || chip.closest("#helpModal")) return;
       e.preventDefault(); e.stopPropagation();
       openTerm(chip.getAttribute("data-term") || chip.textContent.trim());
     }, true);
@@ -10291,20 +10292,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return out.join("<br>"); /* 枠は呼び出し側で1つにまとめる */
   }
   let helpTermLinkCache = null;
-  function linkHelpTerms(text){
-    const aliases = {"射出圧":"射出圧力", "ベント":"ガスベント"};
-    const names = Object.keys(typeof TERMS !== "undefined" ? TERMS : {}).filter(function(k){ return k.length >= 2; }).concat(Object.keys(aliases));
-    const cacheKey = names.join("|");
-    if(!helpTermLinkCache || helpTermLinkCache.key !== cacheKey){
-      const sorted = Array.from(new Set(names)).sort(function(a,b){ return b.length - a.length; });
-      const pattern = sorted.map(function(k){ return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|");
-      helpTermLinkCache = {key:cacheKey, aliases:aliases, re:new RegExp(pattern, "g")};
-    }
-    return escHTML(text).replace(helpTermLinkCache.re, function(name){
-      const key = helpTermLinkCache.aliases[name] || name;
-      return '<span class="term-chip" data-term="' + escHTML(key) + '" role="button" tabindex="0" title="用語辞典で見る">' + escHTML(name) + '</span>';
-    });
-  }
+  function linkHelpTerms(text){ return escHTML(text); }
   function helpCardHTML(h){
     function li(list){ return list.map(function(t){ return '<li>' + t + '</li>'; }).join(""); }
     /* v42: 初期はすべて折りたたみ。症状名・正式名・主要な調整チップだけを見せる。
