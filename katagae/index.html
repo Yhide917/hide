@@ -146,6 +146,20 @@
     <p class="hint">ここは「作業開始前」の確認です。元電源OFF・ロックアウト（電源・モーター・ヒーター・油圧・エアの遮断）は、パージ後の金型着脱前のステップに書きます。</p>
   </div>
 
+  <div class="clamp-pick">
+    <p class="clamp-pick-label">クランプ方式</p>
+    <div class="clamp-row" role="radiogroup" aria-label="クランプ方式">
+      <label class="clamp-opt">
+        <input type="radio" name="editClampMode" value="hand" checked>
+        <span class="clamp-opt-body"><b>🔩 手締め</b><small>ボルト・標準</small></span>
+      </label>
+      <label class="clamp-opt">
+        <input type="radio" name="editClampMode" value="auto">
+        <span class="clamp-opt-body"><b>⚙️ オートクランプ</b><small>油圧・自動</small></span>
+      </label>
+    </div>
+  </div>
+
   <div class="section-head">
     <h2>ステップ</h2>
     <span id="stepCount" class="badge"></span>

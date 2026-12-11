@@ -658,6 +658,12 @@ function padStepsToFive(m) {
 function pruneEmptySteps(m) {
   m.steps = m.steps.filter((s) => !isEmptyStep(s));
 }
+function renderEditClamp() {
+  const m = editManual();
+  if (!m) return;
+  const key = clampKey(m.specs);
+  $$('input[name="editClampMode"]').forEach((r) => { r.checked = r.value === key; });
+}
 
 function openEditor(id, isNew) {
   if (editLockOn()) return editLockedToast();
@@ -681,6 +687,7 @@ function openEditor(id, isNew) {
   $('#topTitle').textContent = '手順を編集';
   $('#topSub').textContent = m.title || '';
   showScreen('editor');
+  renderEditClamp();
   renderMeta();
   renderSteps();
   renderQuality();
@@ -3659,6 +3666,15 @@ function bindEvents() {
     });
   });
   $('#mNote').addEventListener('input', () => { state.editNote = $('#mNote').value; });
+  $$('input[name="editClampMode"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      const m = editManual();
+      if (!m || !r.checked) return;
+      m.specs = { core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: r.value === 'auto' ? 'auto' : 'hand' };
+      touch(m);
+      scheduleSave();
+    });
+  });
   $('#btnSaveBack').addEventListener('click', () => commitEdit());
   $('#btnCancelEdit').addEventListener('click', cancelEdit);
   $('#stepList').addEventListener('input', stepInputHandler);
