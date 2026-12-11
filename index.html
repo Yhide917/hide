@@ -11921,11 +11921,21 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     mel: [440,0,523.25,0, 659.25,0,587.33,523.25, 493.88,0,587.33,0, 739.99,0,587.33,0,
           440,0,523.25,0, 880,0,739.99,659.25, 587.33,0,493.88,0, 440,0,0,0]
   };
+  function anyVideoPlaying(){
+    const videos = document.querySelectorAll("video");
+    for(let i=0;i<videos.length;i++){
+      const v = videos[i];
+      if(v.isConnected && !v.paused && !v.ended) return true;
+    }
+    return false;
+  }
   function bgmDesired(){
     if(!soundOn || !bgmUnlocked || document.hidden) return null;
     if(!document.body.classList.contains("quizplay")) return null;
+    /* 動画再生中は種類を問わず止める（動画音声と重ねない） */
+    if(anyVideoPlaying()) return null;
     /* 動画演出・KO・モーダル表示中は止める（動画音声やドカーンと重ねない） */
-    if(document.querySelector(".weak-video-fx,.koOverlay,.enemyIntro,.kira-fx,.weak-after-fx,.boss-after-fx,.v17evfx")) return null;
+    if(document.querySelector(".weak-video-fx,.funny-video-fx,.koOverlay,.enemyIntro,.kira-fx,.weak-after-fx,.boss-after-fx,.v17evfx")) return null;
     const modals = document.querySelectorAll('[id$="Modal"]:not([hidden])');
     for(let i=0;i<modals.length;i++){ if(modals[i].offsetParent !== null || getComputedStyle(modals[i]).display !== "none") return null; }
     const inStage = (typeof tMode !== "undefined" && tMode === "stage" && battleOn && sState && sState.active && !sState.ko && !sState.defeated);
@@ -11947,6 +11957,16 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function bgmKick(){
     if(!bgmTimer) bgmTick();
   }
+  function bgmStopForVideo(){
+    if(bgmTimer){ clearTimeout(bgmTimer); bgmTimer = null; }
+    bgmMode = null;
+  }
+  /* 動画が始まった瞬間にBGMを止め、終了・スキップ後は元の条件で再開する */
+  document.addEventListener("play", bgmStopForVideo, true);
+  document.addEventListener("playing", bgmStopForVideo, true);
+  ["pause","ended","emptied","abort","error"].forEach(function(type){
+    document.addEventListener(type, function(){ setTimeout(bgmKick, 0); }, true);
+  });
   document.addEventListener("pointerdown", function(){ bgmUnlocked = true; bgmKick(); }, true);
   document.addEventListener("visibilitychange", function(){ if(document.hidden){ if(bgmTimer) clearTimeout(bgmTimer); bgmTimer = null; bgmMode = null; } else bgmKick(); });
   setInterval(bgmKick, 700);
