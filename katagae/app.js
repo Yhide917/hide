@@ -1034,7 +1034,6 @@ function stepCard(s, i, total) {
       <button class="fmt-mini fmt-bold${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="bold" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? 'true' : 'false'}">太字</button>
       <span class="fmt-hint">${state.fmtArm && state.fmtArm.stepId === s.id ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい文字をタッチ' : ''}</span>
     </div>
-    <div class="word-chips" aria-label="よく使う言葉">${wordChipsHtml('stepDesc')}</div>
     ${photoBlock}`;
 
   const t = card.querySelector('[data-f="title"]');
