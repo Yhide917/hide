@@ -4216,7 +4216,7 @@ function bindEvents() {
   // 新人向け・確認必須ロック
   $('#lockToggle').addEventListener('click', toggleStrictLock);
 
-  // 編集ロック（ホーム上部）
+  // 編集ロック（ホーム下部）
   $('#btnEditLock').addEventListener('click', toggleEditLock);
 
   // 使い方・共有の手順

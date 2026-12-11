@@ -41,14 +41,6 @@
 <!-- ホーム（手順一覧） -->
 <main id="screenHome" class="screen">
   <button class="btn primary wide btn-new-top" id="btnNew" type="button">＋ 新しい手順を作る</button>
-  <div class="editlock-bar">
-    <button class="editlock-chip" id="btnEditLock" type="button" role="switch" aria-checked="false" aria-label="編集ロックをかける（手順の追加・編集・削除を禁止）">
-      <span class="editlock-ico" aria-hidden="true">🔒</span>
-      <span>編集ロック</span>
-      <span class="editlock-state" id="editLockState">OFF</span>
-    </button>
-  </div>
-  <p class="editlock-note" id="editLockNote" hidden>🔒 編集ロック中：追加・編集・コピー・削除はできません</p>
   <p class="scope-note">補給品・めったにやらない型の型替え向け</p>
 
   <div class="search-row">
@@ -104,6 +96,15 @@
       <button type="button" id="btnDataNote">データ保存と版管理について</button>
     </div>
     </details>
+
+    <div class="editlock-bar">
+      <button class="editlock-chip" id="btnEditLock" type="button" role="switch" aria-checked="false" aria-label="編集ロックをかける（手順の追加・編集・削除を禁止）">
+        <span class="editlock-ico" aria-hidden="true">🔒</span>
+        <span>編集ロック</span>
+        <span class="editlock-state" id="editLockState">OFF</span>
+      </button>
+    </div>
+    <p class="editlock-note" id="editLockNote" hidden>🔒 編集ロック中：追加・編集・コピー・削除はできません</p>
 
     <p class="foot-note">ホーム画面に追加すると、電波がなくても開けます。</p>
   </div>
@@ -384,7 +385,7 @@
       <div class="share-body">
         <h3>他の人・タブレット・PCへ共有する <span class="share-tag">渡し方</span></h3>
         <p>右上の「⋯」→「その他」→「全手順を書き出す（JSON）」でファイルを保存します。そのファイルをLINE・メール・USBメモリなどで相手に送ります。</p>
-        <p class="share-tip">🔒 渡す前にホーム上部の「編集ロック」をONに。相手に手順を書き換えられません。</p>
+        <p class="share-tip">🔒 渡す前にホーム下部の「編集ロック」をONに。相手に手順を書き換えられません。</p>
       </div>
     </section>
 

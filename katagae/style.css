@@ -211,8 +211,8 @@ h1, h2, h3 { letter-spacing: .01em; }
 .hint { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
 
 /* ---------- ホーム ---------- */
-/* 編集ロック（ホーム上部・初期値OFF） */
-.editlock-bar { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+/* 編集ロック（ホーム下部・初期値OFF） */
+.editlock-bar { display: flex; justify-content: flex-end; margin: 14px 0 10px; }
 .editlock-chip {
   display: inline-flex;
   align-items: center;
