@@ -3256,10 +3256,10 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
 <style>
 /* 現場モード: 用語と不良ヘルプだけ */
 #genbaHome{display:none}
-body.genba-mode #genbaHome{display:grid;gap:14px;margin:18px 0}
-body.genba-mode #hero,body.genba-mode #quickBar,body.genba-mode #view,body.genba-mode .wrap>.tiny,body.genba-mode .footlinks,body.genba-mode .submit-box,body.genba-mode #tab-today,body.genba-mode #tab-stage,body.genba-mode #gachaOpen,body.genba-mode #quizHomeBtn,body.genba-mode #topToggle,body.genba-mode #gachaOffNote{display:none!important}
+body.genba-mode #genbaHome{display:flex;flex-direction:column;gap:14px;margin:14px 0 18px;min-height:calc(100dvh - 215px)}
+body.genba-mode #hero,body.genba-mode #quickBar,body.genba-mode #view,body.genba-mode .wrap>.tiny,body.genba-mode .footlinks,body.genba-mode .submit-box,body.genba-mode #tab-today,body.genba-mode #tab-stage,body.genba-mode #tab-help,body.genba-mode #gachaOpen,body.genba-mode #quizHomeBtn,body.genba-mode #topToggle,body.genba-mode #gachaOffNote{display:none!important}
 .genba-lead{margin:0;font-size:15px;font-weight:800;color:var(--muted);text-align:center}
-.genba-big{min-height:128px;border-radius:20px;font-size:30px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.genba-big{flex:1 1 0;min-height:128px;border-radius:20px;font-size:30px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .genba-big small{font-size:14px;font-weight:800;opacity:.9}
 #genbaHelpBtn{background:linear-gradient(180deg,#ef4444,#dc2626);border:2px solid #991b1b;color:#fff;box-shadow:0 5px 0 #7f1d1d}
 #genbaTermBtn{background:var(--soft);border:2px solid var(--brand);color:var(--brand-text)}
@@ -15427,9 +15427,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try { toast(genbaOn ? "🏭 現場モードにしたよ" : "通常モードに戻したよ"); } catch(e){}
   };
   var genbaHelpBtn = document.getElementById("genbaHelpBtn");
-  if(genbaHelpBtn) genbaHelpBtn.onclick = function(){ try{ renderHelp(); }catch(e){} };
+  if(genbaHelpBtn) genbaHelpBtn.onclick = function(){ var b=document.getElementById("quickHelp")||document.getElementById("tab-help"); if(b) b.click(); };
   var genbaTermBtn = document.getElementById("genbaTermBtn");
-  if(genbaTermBtn) genbaTermBtn.onclick = function(){ try{ var i=document.getElementById("termSearch"); if(i) i.value=""; openTermDex(); }catch(e){} };
+  if(genbaTermBtn) genbaTermBtn.onclick = function(){ var b=document.getElementById("quickTerm")||document.getElementById("termOpen"); if(b) b.click(); };
   var genbaOffBtn = document.getElementById("genbaOffBtn");
   if(genbaOffBtn) genbaOffBtn.onclick = function(){ setGenbaMode(false); try{ toast("通常モードに戻したよ"); }catch(e){} };
   applyGenbaMode();
