@@ -191,7 +191,7 @@ const state = {
 
 /* ---------- よく使う言葉（タッチで選ぶ） ----------
  * 毎回同じような入力を、打たずにタップで入れられるようにする。
- * 過去に入力したステップ見出しも候補に出す。 */
+ * 過去に入力したステップ項目も候補に出す。 */
 const WORD_CHIPS = {
   title: ['型替え手順', 'RH', 'LH'],
   stepTitle: ['生産停止', '材料抜き', 'パージ', 'ロックアウト', '水抜き', '配管外し', '金型を吊り出す', 'クランプ解除', '金型を下ろす', '金型を載せる', 'クランプ固定', '配管接続', '昇温', '試し成形', '初品確認', '生産開始'],
@@ -1020,10 +1020,10 @@ function stepCard(s, i, total) {
       <span class="spacer"></span>
       <button class="icon-btn sm danger" type="button" data-act="del" aria-label="このステップを削除">✕</button>
     </div>
-    <label class="fl">見出し
+    <label class="fl">項目
       <input class="inp" data-f="title" type="text" maxlength="60" placeholder="例：金型を吊り出す">
     </label>
-    <div class="word-chips" aria-label="よく使う見出し">${wordChipsHtml('stepTitle')}</div>
+    <div class="word-chips" aria-label="よく使う項目">${wordChipsHtml('stepTitle')}</div>
     <div class="fl">手順</div>
     <div class="desc-items${state.fmtArm && state.fmtArm.stepId === s.id ? ' fmt-armed' : ''}">${descRowsHtml(s)}</div>
     <div class="desc-add-row">
@@ -1039,7 +1039,7 @@ function stepCard(s, i, total) {
 
   const t = card.querySelector('[data-f="title"]');
   t.value = s.title;
-  t.placeholder = `ステップ${i + 1}の見出し`;
+  t.placeholder = `ステップ${i + 1}の項目`;
   card.querySelectorAll('[data-desc-item]').forEach((el) => {
     const item = descItemsOf(s)[+el.dataset.descItem];
     el.value = item ? item.text : '';
@@ -1975,7 +1975,7 @@ async function copyText(t) {
 async function copyPrompt(stepId) {
   const s = findStep(stepId);
   if (!s) return;
-  const memo = [s.title ? `見出し：${s.title}` : '', s.desc, s.warn ? `注意：${s.warn}` : '']
+  const memo = [s.title ? `項目：${s.title}` : '', s.desc, s.warn ? `注意：${s.warn}` : '']
     .filter(Boolean).join('\n').trim();
   const text = AI_PROMPT_HEAD + (memo || '（ここにメモ）');
   const ok = await copyText(text);
