@@ -41,7 +41,6 @@
 <!-- ホーム（手順一覧） -->
 <main id="screenHome" class="screen">
   <button class="btn primary wide btn-new-top" id="btnNew" type="button">＋ 新しい手順を作る</button>
-  <p class="scope-note">補給品・めったにやらない型の型替え向け</p>
 
   <div class="search-row">
     <svg class="search-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M12.8 12.8 17 17"></path></svg>
@@ -49,7 +48,6 @@
     <button id="btnSearchClear" class="ico-clear" type="button" aria-label="検索をクリア" hidden>✕</button>
   </div>
 
-  <p class="reorder-hint">カードを長押しすると、順番を変えられます</p>
   <div id="manualList" class="cards"></div>
 
   <div id="emptyHome" class="empty" hidden>
@@ -92,8 +90,7 @@
     <details class="home-fold">
       <summary>⚠️ データ保存について（必要な人だけ）</summary>
     <div class="data-note">
-      <p class="data-note-line"><b>⚠️ ※データはこのスマホの中だけ（外部送信なし）。</b>サイトデータの削除・シークレットモード・機種変更で消えます。大事な手順は「⋯ → その他 → 全手順を書き出す（JSON）」で保存してください。</p>
-      <button type="button" id="btnDataNote">データ保存と版管理について</button>
+      <button type="button" id="btnDataNote">データ保存について見る</button>
     </div>
     </details>
 
@@ -106,7 +103,6 @@
     </div>
     <p class="editlock-note" id="editLockNote" hidden>🔒 編集ロック中：追加・編集・コピー・削除はできません</p>
 
-    <p class="foot-note">ホーム画面に追加すると、電波がなくても開けます。</p>
   </div>
 </main>
 
@@ -197,7 +193,7 @@
 
   <div id="stepList" class="steps"></div>
 
-  <button class="btn ghost wide" id="btnAddStep" type="button">＋ 追加</button>
+  <button class="btn ghost wide" id="btnAddStep" type="button">＋ ステップを追加</button>
   <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからステップを作る</button>
 
   <div class="section-head" hidden>
@@ -326,19 +322,13 @@
   <div class="dialog help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
-      <li>ホームの一番上の「＋ 新しい手順を作る」を押します。直したい手順は、カードの「編集」を押します。</li>
-      <li>手順名を入れます。手締め／オートクランプを選びます。オートクランプの時はクランプ幅も入れられます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
-      <li>ステップは最初1つだけです。増やす時は下の「＋ 追加」を押します。</li>
-      <li>ステップの項目を入れます。</li>
-      <li>手順は番号付きで最初3つ出ます。増やす時は「＋ 手順を追加」を押します。空の番号は保存すると消えます。1番だけでも大丈夫です。</li>
-      <li>その下に「その他」の枠があります。手順を書かず、その他だけ書いても大丈夫です。</li>
-      <li>気を付けることは「⚠️ 注意点を追加」で、その手順の下に入れられます。</li>
-      <li>写真は「写真を追加」で付けられます。写真に〇も付けられます。</li>
-      <li>赤字・太字にしたい時は、下の「赤字」か「太字」を押してから、文字をタッチします。</li>
-      <li>終わったら下の「保存して戻る」を押します。やめる時は「破棄して戻る」です。</li>
-      <li>見る時はカードの「ガイドを開く」を押します。閉じて開き直すと、最初から開きます。</li>
+      <li>ホームの一番上の「＋ 新しい手順を作る」を押します。直したい手順は、カードの「編集」を押します。カードを長押しすると順番を変えられます。</li>
+      <li>手順名を入れ、手締め／オートクランプを選びます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
+      <li>ステップは最初1つだけです。増やす時は下の「＋ ステップを追加」を押します。ステップの項目を入れます。</li>
+      <li>手順は最初3つ出ます。「＋ 手順を追加」で増やせます。1番だけでも、その他だけでも大丈夫です。空の番号は保存すると消えます。</li>
+      <li>気を付けることは「⚠️ 注意点を追加」、写真は「写真を追加」で付けられます。赤字・太字は、下のボタンを押してから文字をタッチします。</li>
+      <li>終わったら「保存して戻る」を押します。見る時はカードの「ガイドを開く」を押します。閉じて開き直すと、最初から開きます。</li>
     </ol>
-    <p class="help-privacy">入力した内容と写真は、このスマホの中だけに保存されます。外へは送られません。</p>
     <div class="dialog-btns"><button class="btn primary" id="helpClose" type="button">閉じる</button></div>
   </div>
 </div>
@@ -347,7 +337,7 @@
 <div id="dataModal" class="modal center" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
     <h2 id="dataTitle">⚠️ データ保存と版管理</h2>
-    <p class="data-text"><strong>※これをしないと消えます！</strong>データはこのブラウザの中にだけ保存されます。次のどれかを行うと、保存した手順・写真は消えます／引き継がれません。</p>
+    <p class="data-text"><strong>※これをしないと消えます！</strong>データはこのブラウザの中にだけ保存され、外部に送信されません。次のどれかを行うと、保存した手順・写真は消えます／引き継がれません。</p>
     <div class="data-box">
       消える・引き継がれない例：
       <ul>
@@ -358,30 +348,21 @@
       </ul>
     </div>
     <p class="data-text"><strong>対策：</strong>大事な手順を作ったら、必ず「⋯ → その他 → 全手順を書き出す（JSON）」でスマホや会社のPCにファイル保存してください。書き出したJSONは、別のスマホの「⋯ → その他 → ファイルから読み込む」で復元できます（写真も入っています）。</p>
-    <p class="data-ok">入力した内容と写真は、この端末から外部に送信されません（サーバーなし）。</p>
     <p class="data-text">版番号は「保存して戻る」で内容に変更があったときに自動で1つ上がり、変更履歴に残ります。変更を破棄した場合は版は上がりません。</p>
     <div class="dialog-btns"><button class="btn primary" id="dataClose" type="button">閉じる</button></div>
   </div>
 </div>
 
-<!-- 使い方・共有の手順 -->
+<!-- 共有の手順 -->
 <div id="shareModal" class="modal center" hidden>
   <div class="dialog share" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <div class="share-head">
-      <h2 id="shareTitle">📖 使い方・共有の手順</h2>
+      <h2 id="shareTitle">📖 共有の手順</h2>
       <button class="icon-btn sm" id="shareClose" type="button" aria-label="閉じる">✕</button>
     </div>
 
     <section class="share-step">
       <span class="share-num" aria-hidden="true">①</span>
-      <div class="share-body">
-        <h3>新しく作る・編集する</h3>
-        <p>ホームの一番上の「＋ 新しい手順を作る」から始めて、手順・⚠️注意点・写真を入れていきます。直す時はカードの「編集」を押します。</p>
-      </div>
-    </section>
-
-    <section class="share-step">
-      <span class="share-num" aria-hidden="true">②</span>
       <div class="share-body">
         <h3>他の人・タブレット・PCへ共有する <span class="share-tag">渡し方</span></h3>
         <p>右上の「⋯」→「その他」→「全手順を書き出す（JSON）」でファイルを保存します。そのファイルをLINE・メール・USBメモリなどで相手に送ります。</p>
@@ -390,7 +371,7 @@
     </section>
 
     <section class="share-step">
-      <span class="share-num" aria-hidden="true">③</span>
+      <span class="share-num" aria-hidden="true">②</span>
       <div class="share-body">
         <h3>受け取った人の操作（入れ方）</h3>
         <p>下のURLを開いて、右上の「⋯」→「その他」→「ファイルから読み込む」で、送ってもらったファイルを選びます。写真もすべて入ります。</p>

@@ -456,7 +456,7 @@ function saveNow() {
     if (el) el.textContent = '保存しました ✓';
   } catch (e) {
     console.error(e);
-    toast('保存できませんでした（端末の空き容量を確認してね）');
+    toast('保存できませんでした（端末の空き容量を確認してください）');
   }
 }
 
@@ -719,7 +719,7 @@ function manualCard(m, q) {
         <span class="card-title">${esc(m.title) || '（無題の手順）'}</span>
         ${clampChipHTML(m) ? `<span class="card-chips">${clampChipHTML(m)}</span>` : ''}
         ${conditionLineHTML(m) ? `<span class="card-target">${esc(conditionLineHTML(m))}</span>` : ''}
-        <span class="card-meta">${m.steps.length}ステップ ・ Rev.${m.rev} ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}${completedCount(m) ? ` ・ ${completedCount(m) >= m.steps.length ? '完了' : '続き ' + completedCount(m) + '/' + m.steps.length}` : ''}</span>
+        <span class="card-meta">${m.steps.length}ステップ ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}</span>
         ${m.target && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
       </span>
     </button>
@@ -891,7 +891,7 @@ function commitEdit(silent) {
   state.editIsNew = false;
   saveNow();
   goHome();
-  if (!silent) toast(dirty ? `Rev.${m.rev} として保存しました` : '保存しました（変更なし）');
+  if (!silent) toast(dirty ? '保存しました' : '保存しました（変更なし）');
   return m;
 }
 async function cancelEdit() {
@@ -950,7 +950,7 @@ function powerEditorHTML(s) {
 function renderSteps() {
   const m = editManual();
   if (!m) return;
-  $('#stepCount').textContent = `${m.steps.length} ステップ`;
+  $('#stepCount').textContent = `${m.steps.length}`;
   const wrap = $('#stepList');
   wrap.innerHTML = '';
   m.steps.forEach((s, i) => {
@@ -1581,7 +1581,7 @@ async function onPhotoPicked(input) {
         }
       }
       if (!added) {
-        toast('この写真は読み込めませんでした（別の写真で試してね）');
+        toast('この写真は読み込めませんでした（別の写真で試してください）');
         return;
       }
       touch(editManual());
@@ -1609,7 +1609,7 @@ async function onPhotoPicked(input) {
     toast('写真を追加しました。「印をつける」で赤丸・矢印が入ります', '印をつける', () => openAnnotator(rec.id));
   } catch (e) {
     console.error(e);
-    toast('この写真は読み込めませんでした（別の写真で試してね）');
+    toast('この写真は読み込めませんでした（別の写真で試してください）');
   } finally {
     busy(false);
   }
@@ -1635,7 +1635,7 @@ function annStrokeWidth() {
 }
 
 async function openAnnotator(photoId) {
-  if (!photoId) return toast('先に写真を追加してね');
+  if (!photoId) return toast('先に写真を追加してください');
   $('#toast').hidden = true;
   clearTimeout(toastTimer);
   busy(true, '写真を準備中…');
@@ -1885,7 +1885,7 @@ function tidyStep(stepId) {
   const s = findStep(stepId);
   if (!s) return;
   const src = (s.desc || '').trim();
-  if (!src) return toast('手順欄にメモを書いてから押してね');
+  if (!src) return toast('手順欄にメモを書いてから押してください');
   const before = { desc: s.desc, descItems: JSON.parse(JSON.stringify(descItemsOf(s))), warn: s.warn };
   const res = formatMemo(src);
   if (!res.items.length) return toast('整えられる文章が見つかりませんでした');
@@ -2121,7 +2121,7 @@ function renderQualityView(m) {
   $('#qualityTitle').textContent = '品質基準・不良サンプル';
   $('#qualitySub').textContent = `${(m && m.title) || ''}${list.length ? ' ・ ' + list.length + '件' : ''}`;
   if (!list.length) {
-    body.innerHTML = '<p class="q-empty">この手順にはまだ登録されていません。編集画面の「品質基準・不良サンプル」から追加できます。</p>';
+    body.innerHTML = '<p class="q-empty">この手順にはまだ登録されていません。</p>';
     return;
   }
   body.innerHTML = list.map((q) => {
@@ -2173,7 +2173,7 @@ function renderGuide() {
   const done = completedCount(m);
   const pct = total ? Math.round((done / total) * 100) : 0;
   $('#progBar').style.width = pct + '%';
-  $('#progText').textContent = `完了 ${done} ／ 全 ${total}`;
+  $('#progText').textContent = '';
 
   const body = $('#guideBody');
   const nav = $('#guideNav');
@@ -2183,7 +2183,7 @@ function renderGuide() {
 
   if (!total) {
     body.innerHTML = qualityBarHTML(m) + safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
-      <p class="empty-text">右上の ⋯ から「編集する」で追加できます。</p></div>`;
+      <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>`;
     return;
   }
 
@@ -2214,7 +2214,7 @@ function renderGuide() {
   const safetyHtml = state.guideIndex === 0 ? safetyBlock(m) : '';
   const clampHtml = state.guideIndex === 0 ? clampBarHTML(m) : '';
   const qbar = s.first ? qualityBarHTML(m) : '';
-  const targetHtml = `<div class="g-target">${m.sample ? '<b>見本</b> ・ ' : ''}Rev.${m.rev}${m.target ? ' ・ ' + esc(m.target) : ''}</div>`;
+  const targetHtml = (m.sample || m.target) ? `<div class="g-target">${m.sample ? '<b>見本</b>' : ''}${m.sample && m.target ? ' ・ ' : ''}${m.target ? esc(m.target) : ''}</div>` : '';
   body.innerHTML = targetHtml + clampHtml + qbar + safetyHtml + stepHTML(m, s, state.guideIndex);
   hydrateImages(body);
 
@@ -2229,7 +2229,7 @@ function stepHTML(m, s, i) {
   const rec = (m.progress && m.progress[s.id]) || {};
   const checks = (s.checks || []).filter((c) => c.label.trim());
   return `<article class="g-step">
-    <div class="g-step-head"><span class="g-no">${i + 1}</span><span class="g-of">ステップ ${i + 1} / ${m.steps.length}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
+    <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
     ${s.photo ? `<button class="g-photo" type="button" data-zoom="${s.photo.id}" aria-label="写真を拡大">
         <img data-img="${s.photo.id}" data-size="full" alt="ステップの写真"></button>` : ''}
     ${s.title ? `<h2 class="g-title">${esc(s.title)}</h2>` : ''}
@@ -2697,7 +2697,7 @@ function openOtherMenu(build) {
   $('#sheetModal').hidden = false;
 }
 
-/* ---------- 使い方・共有の手順 ---------- */
+/* ---------- 共有の手順 ---------- */
 const SHARE_GUIDE_TEXT =
   '【型替えメモリーの受け取り方】\n\n' +
   '① 下のURLを開いてください（スマホ・タブレット・PCどれでもOK）\n' +
@@ -2768,7 +2768,7 @@ function openMenu() {
       }));
       b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
-      b.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
+      b.appendChild(sheetItem('📖 共有の手順', openShareGuide));
       b.appendChild(lockItem());
       b.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
       b.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
@@ -2783,7 +2783,7 @@ function openMenu() {
       b.appendChild(sheetItem('チェックをリセット', () => resetManualChecks(state.editingId)));
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
-      b.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
+      b.appendChild(sheetItem('📖 共有の手順', openShareGuide));
       b.appendChild(lockItem());
       b.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
       b.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
@@ -2799,7 +2799,7 @@ function openMenu() {
       if (locked) b.appendChild(sheetLockNote());
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
-      b.appendChild(sheetItem('📖 使い方・共有の手順', openShareGuide));
+      b.appendChild(sheetItem('📖 共有の手順', openShareGuide));
       b.appendChild(lockItem());
       b.appendChild(sheetItem('⚠️ データ保存と版管理', openDataNote));
     })));
@@ -4092,7 +4092,7 @@ function bindEvents() {
   $('#bulkModal').addEventListener('click', (e) => { if (e.target.id === 'bulkModal') $('#bulkModal').hidden = true; });
   $('#bulkOk').addEventListener('click', () => {
     const txt = $('#bulkText').value.trim();
-    if (!txt) return toast('メモを書いてから押してね');
+    if (!txt) return toast('メモを書いてから押してください');
     const n = bulkCreateSteps(txt);
     $('#bulkModal').hidden = true;
     if (n) toast(`${n}ステップ作りました（⚠️安全メモも自動でわけました）`);
@@ -4219,7 +4219,7 @@ function bindEvents() {
   // 編集ロック（ホーム下部）
   $('#btnEditLock').addEventListener('click', toggleEditLock);
 
-  // 使い方・共有の手順
+  // 共有の手順
   $('#shareClose').addEventListener('click', () => { $('#shareModal').hidden = true; });
   $('#shareDone').addEventListener('click', () => { $('#shareModal').hidden = true; });
   $('#shareModal').addEventListener('click', (e) => { if (e.target.id === 'shareModal') $('#shareModal').hidden = true; });
