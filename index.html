@@ -1671,6 +1671,7 @@ html.dark .mode-rev.on .mode-sw .swdot{background:#3a2700}
 .mode-exam .mode-ico{background:var(--bg);border-color:var(--line)}
 .mode-exam .mode-title{color:var(--ink);word-break:keep-all;line-break:strict}
 /* --- 判断モード（チート入力時だけ表示） --- */
+.mode-exam[hidden],#modeSelJudgment[hidden]{display:none!important}
 .judgment-sheet{position:fixed;inset:0;z-index:460;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,14,24,.72);padding:10px}
 .judgment-card{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);box-sizing:border-box}
 .judgment-card h2{margin:0;font-size:21px;font-weight:900;line-height:1.35}
@@ -7366,8 +7367,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   let judgmentUnlocked = false;
   try { judgmentUnlocked = localStorage.getItem("mq_judgment_unlocked") === "1"; } catch(e){}
   function paintJudgmentBtn(){
+    /* 開くたびに保存済み解除状態を読み直し、hiddenと表示を必ずそろえる */
+    try { if(localStorage.getItem("mq_judgment_unlocked") === "1") judgmentUnlocked = true; } catch(e){}
     const b = document.getElementById("modeSelJudgment");
-    if(b) b.hidden = !judgmentUnlocked;
+    if(b){ b.hidden = !judgmentUnlocked; b.style.display = judgmentUnlocked ? "flex" : "none"; }
   }
   function unlockJudgment(){
     judgmentUnlocked = true;
@@ -13893,8 +13896,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     modeSelState.absInput = getAbsInputMode();
     modeSelState.absSkipCorrect = absSkipCorrect;
     paintModeSel();
+    paintJudgmentBtn();
     modeHideHint();
     modeSheet.hidden = false;
+    paintJudgmentBtn();
     var card = modeSheet.querySelector(".mode-card"); if(card) card.scrollTop = 0;
   }
   function closeModeSel(withHint){
