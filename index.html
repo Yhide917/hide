@@ -11719,12 +11719,24 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     try { const o = JSON.parse(localStorage.getItem("mq_genba_gacha_v2") || "null"); if(o && o.date === genbaGachaToday()) return o; } catch(e){}
     return null;
   }
+  /* チート「現場は急げん場」で得た現場ガチャの残り回数 */
+  function genbaCheatLeft(){
+    try { return Math.max(0, Math.min(9999, parseInt(localStorage.getItem("mq_genba_gacha_cheat") || "0", 10) || 0)); } catch(e){ return 0; }
+  }
+  function setGenbaCheatLeft(n){
+    try { localStorage.setItem("mq_genba_gacha_cheat", String(Math.max(0, Math.min(9999, n | 0)))); } catch(e){}
+  }
   function renderGenbaGacha(){
     const btn = document.getElementById("genbaGachaBtn");
     const box = document.getElementById("genbaGachaResult");
     if(!btn) return;
     const st = genbaGachaState();
-    if(st){
+    const cheatLeft = genbaCheatLeft();
+    if(cheatLeft > 0){
+      btn.disabled = false;
+      btn.innerHTML = "🎰 現場ガチャ<small>残り" + cheatLeft + "回・図鑑に登録されるだけ</small>";
+      if(box) box.hidden = true;
+    }else if(st){
       btn.disabled = false;
       btn.innerHTML = "🎰 今日はもう引いたよ<small>また明日引けるよ</small>";
       if(box && st.name){
@@ -11757,17 +11769,19 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gSetBtns("idle");
     const pullBtn = document.getElementById("genbaGachaPullBtn");
     const st = genbaGachaState();
+    const cheatLeft = genbaCheatLeft();
     if(pullBtn){
       pullBtn.hidden = false;
-      pullBtn.disabled = !!st;
-      pullBtn.textContent = st ? "🎰 今日はもう引いたよ" : "🎰 1日1回ガチャ";
+      pullBtn.disabled = !cheatLeft && !!st;
+      pullBtn.textContent = cheatLeft ? ("🎰 ガチャを引く（残り" + cheatLeft + "回）") : (st ? "🎰 今日はもう引いたよ" : "🎰 1日1回ガチャ");
     }
-    document.getElementById("gMsg").textContent = st ? ("今日のアイテム：" + (st.e || "") + " " + (st.name || "")) : "";
+    document.getElementById("gMsg").textContent = cheatLeft ? ("現場ガチャ残り" + cheatLeft + "回") : (st ? ("今日のアイテム：" + (st.e || "") + " " + (st.name || "")) : "");
     const card = document.querySelector("#gachaModal .gacha-card");
     if(card) card.scrollTop = 0;
   }
   function pullGenbaGacha(){
-    if(genbaGachaState() || gPulling || gTenBusy){ openGenbaGacha(); return; }
+    const cheatLeft = genbaCheatLeft();
+    if((!cheatLeft && genbaGachaState()) || gPulling || gTenBusy){ openGenbaGacha(); return; }
     try{ unlockAudio(); }catch(e){}
     const c = pickItemCard(false);
     if(!c) return;
@@ -11775,7 +11789,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const isNew = !G.seen[c.id] && !G.owned[c.id];
     G.seen[c.id] = 1;
     saveG();
-    try { localStorage.setItem("mq_genba_gacha_v2", JSON.stringify({date:genbaGachaToday(), id:c.id, name:c.n, e:c.e, isNew:isNew})); } catch(e){}
+    if(cheatLeft > 0) setGenbaCheatLeft(cheatLeft - 1);
+    else try { localStorage.setItem("mq_genba_gacha_v2", JSON.stringify({date:genbaGachaToday(), id:c.id, name:c.n, e:c.e, isNew:isNew})); } catch(e){}
     renderGenbaGacha();
     const pullBtn = document.getElementById("genbaGachaPullBtn");
     if(pullBtn) pullBtn.hidden = true;
@@ -11905,6 +11920,11 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     gPulling = false;
     v17SetGachaFoeComment(got);
     gSetBtns("single");
+    if(got.genba){
+      const pb = document.getElementById("genbaGachaPullBtn");
+      const leftNow = genbaCheatLeft();
+      if(pb && leftNow > 0){ pb.hidden = false; pb.disabled = false; pb.textContent = "🎰 もう1回引く（残り" + leftNow + "回）"; }
+    }
     const sk = document.getElementById("gSkip"); if(sk) sk.hidden = true;
     renderGachaUI();
   }
@@ -12754,6 +12774,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* チートは不良ヘルプ検索でのみ発動（辞典では発動しない） */
   function mqTryCheat(rawValue, input){
     const raw = String(rawValue || "").trim();
+    if(raw.normalize("NFKC").replace(/[\s　​‌‍﻿]+/g,"").replace(/[！!。．.]+$/,"") === "現場は急げん場"){
+      setGenbaCheatLeft(9999);
+      try { renderGenbaGacha(); } catch(e){}
+      if(input) input.value = "";
+      toast("🎰 発動！現場ガチャ9999回GET（図鑑だけに反映）", {ms: 4000});
+      return true;
+    }
     if(((function(s){ let x = 5381; for(let i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return x; })(raw.normalize("NFKC").replace(/[\s　​‌‍﻿]+/g,"").replace(/max/gi,"MAX").replace(/[！!。．.]+$/,""))) !== 3377111780) return false;
       STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){
         const r = recOf(sb.id);
