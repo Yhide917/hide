@@ -3297,6 +3297,9 @@ body.fs-l .genba-lead{font-size:18px}
 body.fs-l .genba-big small{font-size:16.5px}
 body.fs-l #genbaOffBtn{font-size:19px;min-height:60px}
 .td-item{content-visibility:auto;contain-intrinsic-size:auto 52px}
+.hsum{align-items:flex-start}
+.hopen-tip{display:none!important}
+.hchev{margin-left:auto;margin-top:4px;font-size:15px}
 body.genba-mode .bottom-dock .tabs{display:none!important}
 body.genba-mode .bottom-dock .top-menu-row{display:flex;gap:8px;margin-top:0}
 body.genba-mode .bottom-dock .top-menu-row>*{flex:1 1 0!important;width:auto!important;min-height:52px;font-size:17px}
@@ -10320,7 +10323,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     var chipHTML = chips.length ? '<div class="hsum-chips">' + chips.map(function(s){ return '<span>' + linkHelpTerms(s) + '</span>'; }).join("") + '</div>' : '';
     return '<details class="hcard" data-tag="' + h.id + '" data-cat="' + helpCatOf(h.id) + '" data-txt="' + (h.name + " " + h.official + " " + h.kw).replace(/"/g, "") + '">' +
-      '<summary class="hsum"><span class="he">' + h.e + '</span>' +
+      '<summary class="hsum">' + (h.id === "sick" ? '<span class="he">' + h.e + '</span>' : '') +
         '<div class="hh"><div class="hn">' + h.name + '</div><div class="ho">' + h.official + '</div>' +
           chipHTML +
           (function(){ var ce = (typeof chimpFind === "function") ? chimpFind(plainNoRuby(h.name)) : null;
@@ -12702,7 +12705,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     html += '<div class="xs-sec" id="xsHelp">' + xsHeadHTML("🆘", "不良ヘルプ", hHit.length, hHit.length > 20 ? "上位20件を表示" : (hHit.length ? "タップで開く" : "")) +
       (hHit.length ? hHit.slice(0,20).map(function(x){
         const h = x.h;
-        return '<button type="button" class="xs-help" data-hid="' + escHTML(h.id) + '"><span class="xe">' + (h.e || "🆘") + '</span><span class="xh"><b>' + h.name + '</b><i>' + h.official + '</i></span><span class="ar">›</span></button>';
+        return '<button type="button" class="xs-help" data-hid="' + escHTML(h.id) + '">' + (h.id === "sick" ? '<span class="xe">' + h.e + '</span>' : '') + '<span class="xh"><b>' + h.name + '</b><i>' + h.official + '</i></span><span class="ar">›</span></button>';
       }).join("") : '<p class="xs-none">不良ヘルプには見つからなかった</p>') + '</div>';
 
     const shown = qHit.slice(0, TD_QMAX);
