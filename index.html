@@ -5257,7 +5257,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     /* モード変更後も今日の進捗を引き継ぐ（通知ロックの有無にかかわらず、解き終わった分は再表示しない） */
     const i = todayFirstUnanswered(qs);
-    const sc = Math.min(qs.length, Math.max(0, (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0));
+    const sc = Math.min(todayAnsweredIds(qs).length, Math.max(0, (S.todayP && S.todayP.date === d) ? (+S.todayP.score || 0) : 0));
     tState = {qs:qs, i:i, score:sc, date:d, answered:false, done:false, track:true, wrong:[], retryIds:todayRetryIds(), absRetryIds:todayAbsRetryIds(), overcame:0};
     if(i < 0){ finishToday(); return; }
     renderToday();
@@ -5548,7 +5548,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const gfr = document.getElementById("gachaFromResult");
     if(gfr) gfr.onclick = function(){ openGacha(false, firstTrial); };
     document.getElementById("go-stage").onclick = openStageList;
-    document.getElementById("again").onclick = function(){ tState = {qs:tState.qs, i:0, score:0, answered:false, done:false, track:false, reviewOnly:true, wrong:[]}; renderToday(); };
+    document.getElementById("again").onclick = function(){ tState = {qs:tState.qs, i:0, score:0, date:todayIdString(), answered:false, done:false, track:false, reviewOnly:true, wrong:[]}; renderToday(); };
     const thb = document.getElementById("today-home-back"); if(thb) thb.onclick = function(){ goQuizHome(); };
     view.querySelectorAll(".today-wrong-review").forEach(function(b){ b.onclick = function(){ openQPeek(b.getAttribute("data-qid"), b.getAttribute("data-picked")); }; });
     scrollPageTop();
@@ -7792,7 +7792,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* ---------- v25: リセット＝プレイデータを全消去（残すのは画面の表示設定だけ） ---------- */
   /* 残すキー：見た目・音・文字サイズ・バトル/ガチャON/OFF・全開放・お知らせの閉じ状態・通知設定。
      旧ホーム画面追加ボーナスの記録(mq_pwa_bonus)は既存判定のため残す（付与は廃止）。 */
-  const RESET_KEEP = ["mq_help_photo_memos_v1","mq_condition_records_v1","mq_custom_terms_v1","mq_genba_mode","mq_judgment_unlocked","mq_judgment_cleared","mq_theme","mq_furi","mq_sound_on","mq_sound_vol","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_bottom_menu_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
+  const RESET_KEEP = ["mq_banana_granted","mq_help_photo_memos_v1","mq_condition_records_v1","mq_custom_terms_v1","mq_genba_mode","mq_judgment_unlocked","mq_judgment_cleared","mq_theme","mq_furi","mq_sound_on","mq_sound_vol","mq_font_size","mq_battle_on","mq_gacha_on","mq_chimp_on","mq_abs_memorize_on","mq_abs_reveal_mode","mq_abs_input_mode","mq_abs_skip_correct","mq_abs_tap_use_count","mq_abs_tap_hint_seen","mq_mode_intro_v1","mq_mode_hint_seen","mq_bottom_menu_closed","mq_push_closed","mq_push_cfg","mq_pwa_bonus","mq_login_bonus_v1","mq_sw_reloaded"];
   function wipePlayData(){
     /* このアプリのキー（molding_quiz_v1 と mq_*）をすべて削除。他のアプリの記録には触れない */
     try{
@@ -7816,6 +7816,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     PL = {last: Date.now(), base: Date.now(), lv: 0};
     WRONG = {}; TODAY_PLAN = null; rState = null;
     comebackState = {special:0,titleLv:0,weakBoostUntil:0,todayBoostDate:"",lastClaimKey:""};
+    try{ mqTermState = {q:"", row:"all", scroll:0, openIdx:[], openTerms:[]}; }catch(e){}
+    try{ mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0}; }catch(e){}
+    try{ sessionStorage.removeItem("mq_screen_state"); }catch(e){}
     sState = null; tState = null; eState = null;
     renderWrongCount();
   }
@@ -9094,7 +9097,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!sState) return;
     if(sState.defeated || playerHpNow() <= 0){ closeItemModal(); toast("敗北後はアイテムを使えないよ"); return; }
     if(sState.itemUsed){ closeItemModal(); toast(ITEM_USED_MSG); return; }
-    if(def.dmg && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ（攻撃アイテムは使えないよ）"); return; }
+    if((def.dmg || (def.special && !(typeof V17_EV !== "undefined" && (V17_EV[def.special || def.id] || {}).heal))) && sState.dmg >= sState.maxHp){ toast("敵はもう倒れてるよ（攻撃アイテムは使えないよ）"); return; }
     if(def.hint && sState.usedHint){ toast("この問題ではもうヒントを使ってるよ"); return; }
     if(def.heal && playerHpNow() >= PLAYER_MAX_HP){ toast("HPはもう満タンだよ（もったいない）"); return; }
     const left = itemCount(id);
@@ -10679,7 +10682,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       hIndex[h.id] = hNorm(parts.map(function(x){ return plainAll(x) + " " + rubyReadings(x) + " " + plainNoRuby(x) + " " + mqReadingExpansions(x); }).join(" "));
       hNameKey[h.id] = hNorm(plainNoRuby(h.name) + " " + rubyReadings(h.name) + " " + mqReadingExpansions(h.name));
       hNameExact[h.id] = hNorm(plainNoRuby(h.name));
-      hKwKey[h.id] = hNorm([h.official, h.kw].concat(HELP_ALIAS[h.id] || []).map(function(x){ return plainAll(x) + " " + rubyReadings(x) + " " + plainNoRuby(x) + " " + mqReadingExpansions(x); }).join(" "));
+      hKwKey[h.id] = hNorm([h.official, h.kw].concat(HELP_ALIAS[h.id] || [], (HELP_ALIAS[h.id] || []).map(function(x){ return mqYomiOf(x); })).map(function(x){ return plainAll(x) + " " + rubyReadings(x) + " " + plainNoRuby(x) + " " + mqReadingExpansions(x); }).join(" "));
       hChipKey[h.id] = hNorm(((HELP_CLOSED_CHIPS[h.id] || []).concat(HELP_NUMS[h.id] || [])).join(" "));
       hCheckKey[h.id] = hNorm((h.check || []).slice(0, 3).map(function(x){ return plainNoRuby(x); }).join(" "));
       hAdjKey[h.id] = hNorm((h.adj || []).map(function(x){ return plainNoRuby(x); }).join(" "));
@@ -10706,9 +10709,9 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         score += n * 2;
       });
       const h = HELP.find(function(x){ return x.id === id; });
-      const aliasList = (HELP_ALIAS[id] || []).map(function(x){ return hNorm(x); });
+      const aliasList = (HELP_ALIAS[id] || []).reduce(function(a,x){ a.push(hNorm(x), mqYomiOf(x)); return a; }, []);
       if(aliasList.indexOf(q) >= 0) score += 600;
-      const broad = HELP_BROAD_PRIORITY[q];
+      const broad = HELP_BROAD_PRIORITY[q] || HELP_BROAD_PRIORITY[Object.keys(HELP_BROAD_PRIORITY).find(function(k){ return mqYomiOf(k) === q; })];
       if(broad){ const bi = broad.indexOf(id); if(bi >= 0) score += 500 - bi * 40; }
       const firstChip = h ? hNorm((HELP_CLOSED_CHIPS[id] || HELP_NUMS[id] || [""])[0] || "") : "";
       if(toks.some(function(t){ return firstChip.indexOf(t) >= 0; })) score += 35;
@@ -11277,8 +11280,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     {id:"i21", r:3, e:"⚠️", n:"安全メモ", l:"安全注意表示。", d:"作業前に止める・隔離する・確認するポイントを見直せる。", b:0, w:6, insight:"safety", use:"消費アイテム：安全注意表示"},
     {id:"i22", r:3, e:"🔁", n:"ニタモン", l:"似た問題表示。", d:"同じ分野の似た問題文だけを見て、考え方を思い出す。答えは出ない。", b:0, w:6, insight:"similar", use:"消費アイテム：似た問題表示"},
     {id:"b91", r:2, e:"🍌", n:"バナナソード", l:"持っているだけで攻撃+3。", d:"皮をむいて握る。切れ味はないが、なぜか攻撃+3。", b:3, w:8, chimp:1},
-    {id:"b92", r:3, e:"🍌", n:"黄金バナナ", l:"持っているだけで攻撃+5。", d:"熟しすぎて金色。もったいなくて食べられないので、飾って攻撃+5。", b:5, w:5, chimp:1},
-    {id:"b93", r:4, e:"🍌", n:"完熟バナナの王冠", l:"持っているだけで攻撃+7。", d:"バナナの王さま。冠をかぶると攻撃+7。チンパンジーモード限定。", b:7, w:2, chimp:1},
+    {id:"b92", r:3, e:"🍌", n:"黄金バナナ", l:"持っているだけで攻撃+5（合計上限+3）。", d:"熟しすぎて金色。もったいなくて食べられないので、飾って攻撃+5（合計上限+3）。", b:5, w:5, chimp:1},
+    {id:"b93", r:4, e:"🍌", n:"完熟バナナの王冠", l:"持っているだけで攻撃+7（合計上限+3）。", d:"バナナの王さま。冠をかぶると攻撃+7（合計上限+3）。チンパンジーモード限定。", b:7, w:2, chimp:1},
     {id:"b94", r:2, e:"🍌", n:"バナナの皮の鎧", l:"持っているだけで攻撃+2。", d:"皮を重ねて鎧にした。すべるが、なぜか攻撃+2。", b:2, w:8, chimp:1},
     {id:"b01", r:1, e:"🍌", n:"パージバナナ",       l:"具体例表示＋敵に30ダメージ。", d:"シリンダーを洗うバナナ。食べる用ではない。使うとこの問題の具体例も出る。問題は飛ばない。", b:0, w:10, use:"消費アイテム：具体例表示＋敵に30ダメージ", chimp:1},
     {id:"b02", r:2, e:"🍌", n:"黄金バナナの一撃",   l:"具体例表示＋敵に50ダメージ。", d:"金色に熟した一本。投げると50ダメージ。使うとこの問題の具体例も出る。問題は飛ばない。", b:0, w:6, use:"消費アイテム：具体例表示＋敵に50ダメージ", chimp:1},
@@ -11402,7 +11405,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   /* v23: 「⚔️自動強化カード」と「🎒バトルアイテム」を一目で見分けるバッジ */
   function kindBadgeHTML(c){
     if(c.use) return '<div class="kindrow"><span class="kind item">🎒 バトルアイテム・使い捨て</span>' + (c.chimp ? '<span class="kind chimpkind">🐒 チンパンジーON限定</span>' : '') + '</div>';
-    return '<div class="kindrow"><span class="kind card">⚔️ 自動強化カード・持ってるだけで攻撃＋' + cardBonus(c) + '</span>' + (c.chimp ? '<span class="kind chimpkind">🐒 チンパンジーON限定</span>' : '') + '</div>';
+    return '<div class="kindrow"><span class="kind card">⚔️ 自動強化カード・持ってるだけで攻撃＋' + cardBonusText(c) + '</span>' + (c.chimp ? '<span class="kind chimpkind">🐒 チンパンジーON限定</span>' : '') + '</div>';
   }
   function kindNote(c){
     if(c.use) return "ステージ中に 🎒アイテム から敵へ投げて使う使い捨てアイテム。持っているだけでは攻撃力は上がらないよ。";
@@ -12080,7 +12083,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* チート「現場は急げん場」で得た現場ガチャの残り回数 */
   function genbaPending(){
-    try { const o = JSON.parse(localStorage.getItem("mq_genba_gacha_pending") || "null"); if(o && o.id) return o; } catch(e){}
+    try {
+      const o = JSON.parse(localStorage.getItem("mq_genba_gacha_pending") || "null");
+      if(o && o.id){
+        /* 前日の未表示結果で今日の1回を塞がない（図鑑登録は済んでいる） */
+        if(o.date && o.date !== genbaGachaToday()){ setGenbaPending(null); return null; }
+        /* 修正前に保存された図鑑非掲載アイテムの結果は出さず、今日の分は引き直せるようにする */
+        if(typeof HIDDEN_ITEM_DISPLAY !== "undefined" && HIDDEN_ITEM_DISPLAY[o.id]){
+          setGenbaPending(null);
+          try { const st = JSON.parse(localStorage.getItem("mq_genba_gacha_v2") || "null"); if(st && st.date === genbaGachaToday() && st.id === o.id) localStorage.removeItem("mq_genba_gacha_v2"); } catch(e){}
+          return null;
+        }
+        return o;
+      }
+    } catch(e){}
     return null;
   }
   function setGenbaPending(o){
@@ -13066,8 +13082,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }catch(e){}
     try{ Object.keys(TERMS || {}).forEach(function(k){ if(TERMS[k] && TERMS[k].r && !m[k]) m[k] = TERMS[k].r; }); }catch(e){}
     /* 言い換えでよく出る漢字の読み（ルビ・用語にないもの） */
-    const extra = {"張":"は","付":"つ","取":"と","欠":"か","黒":"くろ","点":"てん","回":"まわ","割":"わ","水":"みず","漏":"も","型":"かた","開":"あ","閉":"し","剥":"は","焦":"こ","銀":"ぎん","色":"いろ","筋":"すじ","寸":"すん","法":"ぽう","大":"おお","小":"ちい","違":"ちが","合":"あ","膨":"ふく","溶":"と","垂":"た","詰":"つ","計":"けい","量":"りょう","体":"たい","調":"ちょう","悪":"わる","熱":"ねつ","空":"から","穴":"あな","内部":"ないぶ","合流":"ごうりゅう","線":"せん","模様":"もよう","波":"なみ","蛇":"へび","糸":"いと","引":"ひ","伸":"の","反":"そ","曲":"ま","剥が":"はが","皮":"かわ","残":"のこ","跡":"あと","袋":"ふくろ","違":"ちが","濃":"こ","具合":"ぐあい","音":"おと","異音":"いおん","流":"なが","忘":"わす","原料":"げんりょう","材料":"ざいりょう","切":"き","端":"はし","入":"はい","合":"あ","目":"め","見":"み","白":"しろ","抜":"ぬ","くっ":"くっ"};
-    Object.keys(extra).forEach(function(k){ if(!m[k]) m[k] = extra[k]; });
+    const extra = {"張":"は","付":"つ","取":"と","欠":"か","黒":"くろ","点":"てん","回":"まわ","割":"わ","水":"みず","漏":"も","型":"かた","開":"あ","閉":"し","剥":"は","焦":"こ","銀":"ぎん","色":"いろ","筋":"すじ","寸":"すん","法":"ぽう","大":"おお","小":"ちい","違":"ちが","合":"あ","膨":"ふく","溶":"と","垂":"た","詰":"つ","計":"けい","量":"りょう","体":"たい","調":"ちょう","悪":"わる","熱":"ねつ","空":"から","穴":"あな","内部":"ないぶ","合流":"ごうりゅう","線":"せん","模様":"もよう","波":"なみ","蛇":"へび","糸":"いと","引":"ひ","伸":"の","反":"そ","曲":"ま","剥が":"はが","皮":"かわ","残":"のこ","跡":"あと","袋":"ふくろ","違":"ちが","濃":"こ","具合":"ぐあい","音":"おと","異音":"いおん","流":"なが","忘":"わす","原料":"げんりょう","材料":"ざいりょう","切":"き","端":"はし","入":"はい","合":"あ","目":"め","見":"み","白":"しろ","抜":"ぬ","くっ":"くっ","閉じる":"とじる","開かない":"あかない","熱い":"あつい","水漏れ":"みずもれ","水の流し忘れ":"みずのながしわすれ","入らない":"はいらない","入る":"はいる","千鳥":"ちどり","嵌":"は","光電":"こうでん","緊急":"きんきゅう","金型替え":"かながたがえ","金型":"かながた","予知":"よち","札":"ふだ","塩ビ":"えんび","塩化":"えんか","棚":"たな","投入口":"とうにゅうぐち","黄色":"きいろ","黄":"き","溜":"た","横":"よこ","盤":"ばん","露":"つゆ","背圧力":"はいあつりょく","背圧":"はいあつ","六":"ろく","柱":"はしら","靴":"くつ","帽":"ぼう","熱射病":"ねっしゃびょう","消火":"しょうか","定規":"じょうぎ","鋼尺":"こうしゃく","尺":"しゃく","赤外線":"せきがいせん","天秤":"てんびん","避難口":"ひなんぐち","避難":"ひなん","吊り":"つり","吊":"つ","型を閉じる力":"かたをとじるちから","水回し":"みずまわし","筋":"すじ","線":"せん","熱がある":"ねつがある","型が開かない":"かたがあかない","伝送盤":"でんそうばん","保護帽":"ほごぼう","安全帽":"あんぜんぼう","消火設備":"しょうかせつび","熱":"ねつ","水":"みず","型":"かた","開":"あ","閉":"と","力":"ちから"};
+    Object.keys(extra).forEach(function(k){ m[k] = extra[k]; });
     return m;
   })();
   function mqYomiOf(text){
@@ -13241,8 +13257,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       const k = kOf(t), r = rOf(t);
       const base = idxKey(t.base || t.k), alias = idxKey(t.alias || ""), aliasYomi = toHira(String(t.aliasYomi || ""));
       const synKeys = t.synKeys || [];
-      if(k === nq || r === nqRead || base === nq || alias === nq || aliasYomi === nqRead || synKeys.indexOf(nq) >= 0) return 0;
-      if(k.indexOf(nq) === 0 || (nqRead && r.indexOf(nqRead) === 0) || base.indexOf(nq) === 0 || alias.indexOf(nq) === 0 || synKeys.some(function(x){ return x.indexOf(nq) === 0; })) return 1;
+      if(k === nq || r === nqRead || base === nq || alias === nq || aliasYomi === nqRead || synKeys.indexOf(nq) >= 0 || synKeys.indexOf(nqRead) >= 0) return 0;
+      if(k.indexOf(nq) === 0 || (nqRead && r.indexOf(nqRead) === 0) || base.indexOf(nq) === 0 || alias.indexOf(nq) === 0 || synKeys.some(function(x){ return x.indexOf(nq) === 0 || (nqRead && x.indexOf(nqRead) === 0); })) return 1;
       return 2;
     }
     const exactHit = tHit.filter(function(t){ return rank(t) === 0; });
@@ -13265,7 +13281,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(exactHit.length){
       html += '<div class="xs-exact" id="xsExact"><div class="xe-lab">📚 用語辞典・完全一致</div>' +
         exactHit.map(function(t){
-          const synHit = (t.syn || []).filter(function(x){ return idxKey(x) === nq; });
+          const synHit = (t.syn || []).filter(function(x){ return idxKey(x) === nq || mqYomiOf(x) === nqRead; });
           const synNote = (synHit.length && idxKey(t.base || t.k) !== nq && idxKey(t.alias || "") !== nq) ? '<span class="xe-read">（' + escHTML(synHit[0]) + '）</span>' : '';
           return '<div class="xe-term">' + escHTML(t.k) + synNote + (t.custom ? '<span class="mq-custom-badge">自作</span>' : '') + '<span class="xe-read">' + escHTML(t.r || "") + '</span></div>' +
             '<div class="xe-def">' + (t.custom ? escHTML(t.d) : t.d) + '</div>' + (t.c ? '<div class="td-chimp">🍌 ' + t.c + '</div>' : '') +
@@ -14341,7 +14357,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if((tMode === "today" && tState && tState.done) || (tMode === "review" && rState && rState.done) || (tMode === "exam" && eState && eState.done)){ localStorage.removeItem("mq_quiz_snapshot"); return; }
       if(!document.body.classList.contains("quizplay") && !(tMode === "stage" && sState && sState.active)) return;
       let snap = null;
-      if(tMode === "today" && tState && !tState.done) snap = {mode:"today", date:todayIdString(), ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, answeredQid:(tState.answered && tState.qs[tState.i]) ? tState.qs[tState.i].id : "", picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
+      if(tMode === "today" && tState && !tState.done) snap = {mode:"today", date:(tState.date || todayIdString()), ids:tState.qs.map(function(q){return q.id;}), i:tState.i, score:tState.score, answered:!!tState.answered, answeredQid:(tState.answered && tState.qs[tState.i]) ? tState.qs[tState.i].id : "", picked:(tState.picked == null ? null : tState.picked), reviewOnly:!!tState.reviewOnly, wrong:tState.wrong || [], wrongPicked:tState.wrongPicked || {}};
       else if(tMode === "review" && rState && !rState.done) snap = {mode:"review", ids:rState.qs.map(function(q){return q.id;}), i:rState.i, score:rState.score, answered:!!rState.answered, picked:(rState.picked == null ? null : rState.picked)};
       else if(tMode === "exam" && eState && !eState.done) snap = {mode:"exam", examMode:eState.mode, ids:eState.qs.map(function(q){return q.id;}), i:eState.i, score:eState.score, answered:!!eState.answered, picks:eState.picks || null, answers:eState.answers || null, subj:eState.subj || null, mockElapsed:(typeof mockElapsed === "function" ? mockElapsed() : 0)};
       else if(tMode === "stage" && sState && sState.active) snap = {mode:"stage", sid:sState.sb.id, foeId:(sState.foe && sState.foe.id) || "", foeBegPlanned:!!sState.foeBegPlanned, foeBegDone:!!sState.foeBegDone, maxHp:sState.maxHp || 0, ids:sState.qs.map(function(q){return q.id;}), i:sState.i, score:sState.score, answered:sState.answered || 0, dmg:sState.dmg || 0, ko:!!sState.ko, playerHp:playerHpNow(), picks:(sState.picks || []).map(function(x){ return x==null ? null : x; }), combo:sState.combo || 0, maxCombo:sState.maxCombo || 0, defeated:!!sState.defeated, barrier:sState.barrier || null, itemUsed:!!sState.itemUsed, bossItemUsed:!!sState.bossItemUsed, usedHint:!!sState.usedHint, bossWeak:sState.bossWeak||0, stun:sState.stun||0, boost:sState.boost||0, multi:sState.multi||1, retryReady:sState.retryReady||0, rewarded:!!sState.rewarded, forced:!!sState.forced, answeredQid:(sState.picks && sState.picks[sState.i]!=null && sState.qs[sState.i]) ? sState.qs[sState.i].id : ""};
@@ -14796,7 +14812,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       q: "フォークリフトは交差点で止まって指差ししている。でも左右の確認はまだ終わっていない。このまま進める",
       choices: ["いける！","人が見えたら止まる","止まって左右を確認する","誰かに相談する"], lateHead: "人が見えた時には、もう遅い",
       situation: "forkliftSituation", continueImg: "forkliftContinue", stopImg: "forkliftSituation",
-      situationAlt: "交差点で止まって指差し確認しているフォークリフトの状況", continueAlt: "フォークリフトに轢かれた作業者が倒れている状況", stopAlt: "止まって左右を確認しているフォークリフトの状況",
+      situationAlt: "交差点で止まって指差し確認しているフォークリフトの状況", continueAlt: "フォークリフトに轢かれた作業者が倒れている状況", stopAlt: "交差点で止まって指差し確認しているフォークリフトの状況",
       continueText: "作業者を轢く\n大けが、または死亡する",
       stopText: "止まって左右を確認する\n作業者が安全に通る"
     },
@@ -14805,7 +14821,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       q: "高く積んだ材料袋のすぐ近くを通る",
       choices: ["いける！","袋が崩れそうなら離れる","離れて通る","誰かに相談する"], lateHead: "崩れてからでは、もう遅い",
       situation: "bagsSituation", continueImg: "bagsContinue", stopImg: "bagsSituation",
-      situationAlt: "高く積んだ材料袋の近くを通ろうとしている状況", continueAlt: "崩れた材料袋の下敷きになった作業者の状況", stopAlt: "材料袋から離れて通っている状況",
+      situationAlt: "高く積んだ材料袋の近くを通ろうとしている状況", continueAlt: "崩れた材料袋の下敷きになった作業者の状況", stopAlt: "高く積んだ材料袋の近くを通ろうとしている状況",
       continueText: "材料袋が崩れる\n下敷きになって大けがする",
       stopText: "離れて通る\n積み直しを確認する"
     },
@@ -14814,7 +14830,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       q: "保護メガネを着けて圧縮空気を使っているが、メガネが曇って見えにくい。外してそのまま続ける",
       choices: ["いける！","目に当たったらやめる","止めて曇りを取って着け直す","誰かに相談する"], lateHead: "目に当たってからでは、もう遅い",
       situation: "airSituation", continueImg: "airContinue", stopImg: "airSituation",
-      situationAlt: "保護メガネを着けて圧縮空気を使っている状況", continueAlt: "圧縮空気で異物が目に入った作業者の状況", stopAlt: "保護メガネを着けて安全に掃除している状況",
+      situationAlt: "保護メガネを着けて圧縮空気を使っている状況", continueAlt: "圧縮空気で異物が目に入った作業者の状況", stopAlt: "保護メガネを着けて圧縮空気を使っている状況",
       continueText: "異物が目に入る\n失明するおそれがある",
       stopText: "圧縮空気を止めて、メガネの曇りを取る\n着け直してから安全に掃除できる"
     },
@@ -14823,7 +14839,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       q: "電源が入っているか分からない電気盤に触る",
       choices: ["いける！","ビリッときたら手を離す","電源を切って確認する","誰かに相談する"], lateHead: "感電してからでは、もう遅い",
       situation: "electricSituation", continueImg: "electricContinue", stopImg: "electricSituation",
-      situationAlt: "電気盤を確認している状況", continueAlt: "電気盤に触れて感電した作業者の状況", stopAlt: "電源を切って電気盤を確認している状況",
+      situationAlt: "電気盤を確認している状況", continueAlt: "電気盤に触れて感電した作業者の状況", stopAlt: "電気盤を確認している状況",
       continueText: "感電する\n大けが、または死亡する",
       stopText: "電源を切って確認する\n安全に確認できる"
     }
