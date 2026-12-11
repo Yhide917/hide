@@ -1698,6 +1698,15 @@ html.dark .judgment-severe{color:#ffb3ab;text-decoration-color:#ff6b5e}
 .judgment-choice{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer}
 .judgment-back{display:block;width:100%;min-height:50px;margin-top:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
 .judgment-scenarios{display:grid;gap:10px;margin-top:14px}
+.judgment-sheet{overflow:hidden}
+.judgment-sheet::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
+.judgment-sheet.judgment-fx-danger::after{background:radial-gradient(circle at 50% 42%,rgba(255,70,50,.28),rgba(180,20,10,.16) 45%,rgba(90,0,0,.34) 100%);animation:judgmentDangerGlow .9s ease-out both}
+.judgment-sheet.judgment-fx-safe::after{background:radial-gradient(circle at 50% 45%,rgba(110,255,175,.34),rgba(45,190,110,.16) 42%,rgba(20,120,70,0) 72%);animation:judgmentSafeGlow 1.15s ease-out both}
+.judgment-card.judgment-fx-shake{animation:judgmentShake .55s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes judgmentDangerGlow{0%{opacity:0}18%{opacity:1}55%{opacity:.72}100%{opacity:0}}
+@keyframes judgmentSafeGlow{0%{opacity:0;transform:scale(.82)}28%{opacity:1}100%{opacity:0;transform:scale(1.18)}}
+@keyframes judgmentShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(6px)}54%{transform:translateX(-4px)}72%{transform:translateX(3px)}88%{transform:translateX(-1px)}}
+@media (prefers-reduced-motion:reduce){.judgment-sheet::after,.judgment-card.judgment-fx-shake{animation:none!important}}
 .judgment-scenario{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;text-align:left;padding:12px 14px}
 .mode-arrow{flex:0 0 auto;font-size:12.5px;font-weight:900;color:var(--on-brand);background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:999px;padding:8px 14px;box-shadow:0 8px 18px -12px var(--brand)}
 /* --- フッター --- */
@@ -14111,6 +14120,20 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     var head = kind === "danger" ? "⚠ 危険な結果" : "✓ 安全な判断";
     return '<div class="judgment-result-head">' + head + '</div><div class="judgment-result-lines">' + lines + '</div>';
   }
+  function playJudgmentEffect(kind){
+    var modal = document.getElementById("judgmentModal");
+    if(!modal) return;
+    var card = modal.querySelector(".judgment-card");
+    modal.classList.remove("judgment-fx-danger","judgment-fx-safe");
+    if(card) card.classList.remove("judgment-fx-shake");
+    void modal.offsetWidth;
+    modal.classList.add(kind === "danger" ? "judgment-fx-danger" : "judgment-fx-safe");
+    if(kind === "danger" && card) card.classList.add("judgment-fx-shake");
+    setTimeout(function(){
+      modal.classList.remove("judgment-fx-danger","judgment-fx-safe");
+      if(card) card.classList.remove("judgment-fx-shake");
+    }, 1250);
+  }
   function renderJudgment(){
     var img = document.getElementById("judgmentImg");
     var text = document.getElementById("judgmentText");
@@ -14187,13 +14210,13 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     btn.onclick = function(){ judgmentScenario = btn.getAttribute("data-judgment-scenario"); judgmentState = "question"; renderJudgment(); loadJudgmentImages(renderJudgment); };
   });
   var judgmentContinueBtn = document.getElementById("judgmentContinue");
-  if(judgmentContinueBtn) judgmentContinueBtn.onclick = function(){ judgmentState = "continue"; renderJudgment(); };
+  if(judgmentContinueBtn) judgmentContinueBtn.onclick = function(){ judgmentState = "continue"; renderJudgment(); playJudgmentEffect("danger"); };
   var judgmentStopBtn = document.getElementById("judgmentStop");
-  if(judgmentStopBtn) judgmentStopBtn.onclick = function(){ judgmentState = "stop"; renderJudgment(); };
+  if(judgmentStopBtn) judgmentStopBtn.onclick = function(){ judgmentState = "stop"; renderJudgment(); playJudgmentEffect("safe"); };
   var judgmentLateBtn = document.getElementById("judgmentLate");
-  if(judgmentLateBtn) judgmentLateBtn.onclick = function(){ judgmentState = "late"; renderJudgment(); };
+  if(judgmentLateBtn) judgmentLateBtn.onclick = function(){ judgmentState = "late"; renderJudgment(); playJudgmentEffect("danger"); };
   var judgmentConsultBtn = document.getElementById("judgmentConsult");
-  if(judgmentConsultBtn) judgmentConsultBtn.onclick = function(){ judgmentState = "consult"; renderJudgment(); };
+  if(judgmentConsultBtn) judgmentConsultBtn.onclick = function(){ judgmentState = "consult"; renderJudgment(); playJudgmentEffect("safe"); };
   var judgmentBackBtn = document.getElementById("judgmentBack");
   if(judgmentBackBtn) judgmentBackBtn.onclick = function(){
     /* 選択後は問題へ戻さず、モードへ戻るだけにする */
