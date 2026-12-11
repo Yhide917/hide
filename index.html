@@ -3313,6 +3313,10 @@ body.fs-l #genbaOffBtn{font-size:19px;min-height:60px}
 .hcard:not([open]) .ho,.hcard:not([open]) .chimp-note{display:none!important}
 #genbaGachaModalNote{display:none;margin:14px 4px 2px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);line-height:1.65}
 #gachaModal.genba-gacha #genbaGachaModalNote{display:block}
+#genbaGachaPullBtn{display:none;margin:18px auto 6px;min-height:72px;padding:14px 34px;border-radius:999px;border:2px solid #b8860b;background:linear-gradient(180deg,#f7c948,#eab308);color:#3a2600;font-size:24px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #92600a}
+#gachaModal.genba-gacha #genbaGachaPullBtn{display:block}
+#genbaGachaPullBtn:disabled{opacity:.55;cursor:default;box-shadow:none}
+body.fs-l #genbaGachaPullBtn{font-size:27px;min-height:80px}
 #gachaModal.genba-gacha .gacha-ticket,#gachaModal.genba-gacha .gacha-snd,#gachaModal.genba-gacha .gacha-pity,#gachaModal.genba-gacha #gPwaHint,#gachaModal.genba-gacha .gacha-btns,#gachaModal.genba-gacha .gacha-back-row,#gachaModal.genba-gacha .gacha-detail,#gachaModal.genba-gacha #gSpecial,#gachaModal.genba-gacha #gShortage{display:none!important}
 body.fs-l #genbaGachaModalNote{font-size:15px}
 body.fs-l #genbaGachaNote{font-size:15px}
@@ -3575,6 +3579,7 @@ body.fs-l .hsum-chips span{white-space:nowrap}
       <div class="gResult" id="gResult"></div>
     </div>
     <div class="cap-legend" id="gLegend"><span class="l1">★1</span><span class="l2">★2</span><span class="l3">★3</span><span class="l4">★4</span></div>
+    <button type="button" id="genbaGachaPullBtn">🎰 1日1回ガチャ</button>
     <div class="ten-sum" id="gTenSum" hidden></div>
     <div class="ten-wrap" id="gTenWrap" hidden></div>
     <div class="gacha-sub" id="gachaSub">
@@ -11687,7 +11692,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(!btn) return;
     const st = genbaGachaState();
     if(st){
-      btn.disabled = true;
+      btn.disabled = false;
       btn.innerHTML = "🎰 今日はもう引いたよ<small>また明日引けるよ</small>";
       if(box && st.name){
         box.hidden = false;
@@ -11699,41 +11704,59 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       if(box) box.hidden = true;
     }
   }
+  function openGenbaGacha(){
+    if(gPulling || gTenBusy) return;
+    genbaGachaActive = true;
+    loadGachaVideo();
+    const modal = document.getElementById("gachaModal");
+    modal.classList.add("genba-gacha");
+    modal.hidden = false;
+    const res = document.getElementById("gResult");
+    res.hidden = true; res.className = "gResult"; res.innerHTML = "";
+    const wrap = document.getElementById("gTenWrap"); if(wrap){ wrap.hidden = true; wrap.innerHTML = ""; }
+    const sum = document.getElementById("gTenSum"); if(sum){ sum.hidden = true; sum.innerHTML = ""; }
+    const stage = document.getElementById("gStage"); if(stage){ stage.hidden = false; stage.onclick = null; stage.title = ""; }
+    const mold = document.getElementById("gMold"); if(mold) mold.style.opacity = "1";
+    gClearTimers(); gPulling = false; gTenBusy = false; gRevealDone = false; gCur = null; gTenGot = null;
+    v17HideGachaFoeComment();
+    gSetBtns("idle");
+    const pullBtn = document.getElementById("genbaGachaPullBtn");
+    const st = genbaGachaState();
+    if(pullBtn){
+      pullBtn.hidden = false;
+      pullBtn.disabled = !!st;
+      pullBtn.textContent = st ? "🎰 今日はもう引いたよ" : "🎰 1日1回ガチャ";
+    }
+    document.getElementById("gMsg").textContent = st ? ("今日のアイテム：" + (st.e || "") + " " + (st.name || "")) : "";
+    const card = document.querySelector("#gachaModal .gacha-card");
+    if(card) card.scrollTop = 0;
+  }
+  function pullGenbaGacha(){
+    if(genbaGachaState() || gPulling || gTenBusy){ openGenbaGacha(); return; }
+    try{ unlockAudio(); }catch(e){}
+    const c = pickItemCard(false);
+    if(!c) return;
+    if(!G.seen) G.seen = {};
+    const isNew = !G.seen[c.id] && !G.owned[c.id];
+    G.seen[c.id] = 1;
+    saveG();
+    try { localStorage.setItem("mq_genba_gacha_v2", JSON.stringify({date:genbaGachaToday(), id:c.id, name:c.n, e:c.e, isNew:isNew})); } catch(e){}
+    renderGenbaGacha();
+    const pullBtn = document.getElementById("genbaGachaPullBtn");
+    if(pullBtn) pullBtn.hidden = true;
+    document.getElementById("gMsg").textContent = "";
+    /* 本当のガチャと同じ演出（映像・音・レア度・結果表示）で出す */
+    const got = {c:c, r:c.r, isNew:isNew, genba:true, lvAfter:0, ownedAfter:(G.owned[c.id] || 0)};
+    gPulling = true;
+    gSetBtns("anim");
+    const gen0 = gachaGen;
+    whenGachaVideoReady(function(){ if(gen0 === gachaGen && !document.getElementById("gachaModal").hidden) playSingle(got); else { gPulling = false; } });
+  }
   (function(){
     const btn = document.getElementById("genbaGachaBtn");
-    if(!btn) return;
-    btn.onclick = function(){
-      if(genbaGachaState() || gPulling || gTenBusy){ renderGenbaGacha(); return; }
-      try{ unlockAudio(); }catch(e){}
-      const c = pickItemCard(false);
-      if(!c) return;
-      if(!G.seen) G.seen = {};
-      const isNew = !G.seen[c.id] && !G.owned[c.id];
-      G.seen[c.id] = 1;
-      saveG();
-      try { localStorage.setItem("mq_genba_gacha_v2", JSON.stringify({date:genbaGachaToday(), id:c.id, name:c.n, e:c.e, isNew:isNew})); } catch(e){}
-      renderGenbaGacha();
-      /* 本当のガチャと同じ演出（映像・音・レア度・結果表示）で出す */
-      genbaGachaActive = true;
-      loadGachaVideo();
-      const modal = document.getElementById("gachaModal");
-      modal.classList.add("genba-gacha");
-      modal.hidden = false;
-      const res = document.getElementById("gResult");
-      res.hidden = true; res.className = "gResult"; res.innerHTML = "";
-      const wrap = document.getElementById("gTenWrap"); if(wrap){ wrap.hidden = true; wrap.innerHTML = ""; }
-      const sum = document.getElementById("gTenSum"); if(sum){ sum.hidden = true; sum.innerHTML = ""; }
-      const stage = document.getElementById("gStage"); if(stage){ stage.hidden = false; stage.onclick = null; stage.title = ""; }
-      const mold = document.getElementById("gMold"); if(mold) mold.style.opacity = "1";
-      gClearTimers(); gTenBusy = false; gRevealDone = false; gCur = null; gTenGot = null;
-      v17HideGachaFoeComment();
-      document.getElementById("gMsg").textContent = "";
-      const got = {c:c, r:c.r, isNew:isNew, genba:true, lvAfter:0, ownedAfter:(G.owned[c.id] || 0)};
-      gPulling = true;
-      gSetBtns("anim");
-      const gen0 = gachaGen;
-      whenGachaVideoReady(function(){ if(gen0 === gachaGen && !document.getElementById("gachaModal").hidden) playSingle(got); else { gPulling = false; } });
-    };
+    if(btn) btn.onclick = openGenbaGacha;
+    const pullBtn = document.getElementById("genbaGachaPullBtn");
+    if(pullBtn) pullBtn.onclick = pullGenbaGacha;
     renderGenbaGacha();
   })();
   function rollOne(){
