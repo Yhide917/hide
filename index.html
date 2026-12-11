@@ -1694,9 +1694,8 @@ html.dark .judgment-result.safe .judgment-result-head{color:#7ed6a5}
 .judgment-result-line:first-child{font-size:17.5px;font-weight:900;line-height:1.6}
 .judgment-severe{font-weight:900;color:#a61c12;text-decoration:underline;text-decoration-color:#d92d20;text-decoration-thickness:3px;text-underline-offset:4px}
 html.dark .judgment-severe{color:#ffb3ab;text-decoration-color:#ff6b5e}
-.judgment-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.judgment-choices{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
 .judgment-choice{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer}
-.judgment-choice.stop{border-color:var(--brand);background:var(--soft);color:var(--brand-text)}
 .judgment-back{display:block;width:100%;min-height:50px;margin-top:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
 .judgment-scenarios{display:grid;gap:10px;margin-top:14px}
 .judgment-scenario{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;text-align:left;padding:12px 14px}
@@ -3400,8 +3399,10 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
     <img class="judgment-img" id="judgmentImg" alt="金型から異音がしている状況" hidden>
     <p class="judgment-q" id="judgmentText">金型から異音がしているが、製品には影響がないのでそのまま生産を続ける</p>
     <div class="judgment-choices" id="judgmentChoices">
-      <button class="judgment-choice" type="button" id="judgmentContinue">続ける</button>
-      <button class="judgment-choice stop" type="button" id="judgmentStop">止める</button>
+      <button class="judgment-choice" type="button" id="judgmentContinue">いける！</button>
+      <button class="judgment-choice" type="button" id="judgmentLate">製品に異常が出たら止める</button>
+      <button class="judgment-choice" type="button" id="judgmentStop">すぐに止めて処置</button>
+      <button class="judgment-choice" type="button" id="judgmentConsult">誰かに相談する</button>
     </div>
     <button class="judgment-back" type="button" id="judgmentBack">← モードに戻る</button>
   </div>
@@ -14077,7 +14078,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   }
   function renderJudgmentResult(text, kind){
-    var severe = ["倉庫全部を選別","客先ライン停止","損害請求","取引停止","大きなロス","金型破損","大けが","死亡","失明","感電","下敷き","轢く","崩れる","落下","混入"];
+    var severe = ["もう遅い","倉庫全部を選別","客先ライン停止","損害請求","取引停止","大きなロス","金型破損","大けが","死亡","失明","感電","下敷き","轢く","崩れる","落下","混入"];
     var lines = String(text).split("\n").map(function(line){
       var html = judgmentEscapeHtml(line);
       if(kind === "danger"){
@@ -14111,6 +14112,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(judgmentState === "continue"){
       if(img){ img.src = imgs[sc.continueImg] || ""; img.alt = sc.continueAlt; }
       if(text){ text.className = "judgment-result danger"; text.innerHTML = renderJudgmentResult(sc.continueText, "danger"); }
+      if(choices) choices.hidden = true;
+    } else if(judgmentState === "late"){
+      if(img){ img.src = imgs[sc.continueImg] || ""; img.alt = sc.continueAlt; }
+      if(text){ text.className = "judgment-result danger"; text.innerHTML = renderJudgmentResult("異常が出た時には、もう遅い\n" + sc.continueText, "danger"); }
+      if(choices) choices.hidden = true;
+    } else if(judgmentState === "consult"){
+      if(img){ img.src = imgs[sc.stopImg] || ""; img.alt = sc.stopAlt; }
+      if(text){ text.className = "judgment-result safe"; text.innerHTML = renderJudgmentResult("一人で判断しない\n相談して止める判断ができた\n" + sc.stopText, "safe"); }
       if(choices) choices.hidden = true;
     } else if(judgmentState === "stop"){
       if(img){ img.src = imgs[sc.stopImg] || ""; img.alt = sc.stopAlt; }
@@ -14161,6 +14170,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   if(judgmentContinueBtn) judgmentContinueBtn.onclick = function(){ judgmentState = "continue"; renderJudgment(); };
   var judgmentStopBtn = document.getElementById("judgmentStop");
   if(judgmentStopBtn) judgmentStopBtn.onclick = function(){ judgmentState = "stop"; renderJudgment(); };
+  var judgmentLateBtn = document.getElementById("judgmentLate");
+  if(judgmentLateBtn) judgmentLateBtn.onclick = function(){ judgmentState = "late"; renderJudgment(); };
+  var judgmentConsultBtn = document.getElementById("judgmentConsult");
+  if(judgmentConsultBtn) judgmentConsultBtn.onclick = function(){ judgmentState = "consult"; renderJudgment(); };
   var judgmentBackBtn = document.getElementById("judgmentBack");
   if(judgmentBackBtn) judgmentBackBtn.onclick = function(){
     /* 選択後は問題へ戻さず、モードへ戻るだけにする */
