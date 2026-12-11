@@ -310,11 +310,18 @@ function loadState() {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return false;
     const data = JSON.parse(raw);
-    if (!data || !Array.isArray(data.manuals)) return false;
+    if (!data || !Array.isArray(data.manuals)) {
+      try { localStorage.setItem(LS_KEY + '.corrupt', raw); } catch (e) {}
+      return false;
+    }
     state.manuals = data.manuals.map(normalizeManual);
     return true;
   } catch (e) {
     console.warn('読み込みに失敗', e);
+    try {
+      const raw2 = localStorage.getItem(LS_KEY);
+      if (raw2) localStorage.setItem(LS_KEY + '.corrupt', raw2);
+    } catch (e2) {}
     return false;
   }
 }
@@ -589,7 +596,7 @@ function manualCard(m, q) {
       <span class="card-body">
         <span class="card-title">${esc(m.title) || '（無題の手順）'}</span>
         ${clampChipHTML(m) ? `<span class="card-chips">${clampChipHTML(m)}</span>` : ''}
-        <span class="card-meta">${m.steps.length}ステップ ・ Rev.${m.rev} ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}</span>
+        <span class="card-meta">${m.steps.length}ステップ ・ Rev.${m.rev} ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}${completedCount(m) ? ` ・ ${completedCount(m) >= m.steps.length ? '完了' : '続き ' + completedCount(m) + '/' + m.steps.length}` : ''}</span>
         ${m.target && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
       </span>
     </button>
@@ -644,6 +651,7 @@ function openEditor(id, isNew) {
   $('#mUpdatedBy').value = m.updatedBy || '';
   $('#mApprover').value = m.approver || '';
   $('#mNote').value = '';
+  pushBackGuard();
   $('#topTitle').textContent = '手順を編集';
   $('#topSub').textContent = m.title || '';
   showScreen('editor');
@@ -711,6 +719,7 @@ function commitEdit(silent) {
   const noteInput = $('#mNote');
   const note = (noteInput && noteInput.value || '').trim();
   if (dirty) {
+    if (m.sample) m.sample = false;
     m.rev = (m.rev || 1) + 1;
     m.updated = nowISO();
     m.changeLog = (m.changeLog || []).concat([{
@@ -852,7 +861,7 @@ function stepCard(s, i, total) {
       <input class="inp" data-f="title" type="text" maxlength="60" placeholder="例：金型を吊り出す">
     </label>
     <label class="fl">説明
-      <textarea class="inp" data-f="desc" rows="3" maxlength="1200" placeholder="例：まず水抜いて、エアーで飛ばして、ボルト4本ゆるめる、火傷注意"></textarea>
+      <textarea class="inp" data-f="desc" rows="3" maxlength="1200" placeholder="例：まず水抜いて、エアーで飛ばして、ボルトをゆるめる、火傷注意"></textarea>
     </label>
     <div class="ai-row">
       <button class="btn tiny soft" type="button" data-act="tidy">自動で整える</button>
@@ -897,7 +906,7 @@ function stepCard(s, i, total) {
   if (!(s.checks || []).length) {
     const p = document.createElement('p');
     p.className = 'checks-empty';
-    p.textContent = '「ボルト4本外した」など、指差し確認したい項目を入れておくと新人さんが迷いません。';
+    p.textContent = '「ボルトを外した」など、指差し確認したい項目を入れておくと新人さんが迷いません。';
     cl.appendChild(p);
   }
   return card;
@@ -1212,7 +1221,7 @@ async function stepClickHandler(e) {
     renderSteps();
     const card2 = $(`.step-card[data-step="${id}"]`);
     if (card2) {
-      const inputs = card2.querySelectorAll('[data-check]');
+      const inputs = card2.querySelectorAll('input[data-check]');
       const last = inputs[inputs.length - 1];
       if (last) { last.focus(); last.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     }
@@ -1564,6 +1573,7 @@ function hasSafetyWord(text) {
 
 function splitMemoItems(text) {
   let t = String(text || '').replace(/\r/g, '');
+  t = t.replace(/(\d)\.(\d)/g, '$1\u0001$2').replace(/(\d),(\d)/g, '$1\u0002$2');
   t = t.replace(/[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]/g, '\n');
   t = t.replace(/[。．；;]/g, '\n');
   t = t.replace(/[、,]/g, '\n');
@@ -1575,6 +1585,7 @@ function splitMemoItems(text) {
     .map((x) => x.replace(/^\d+\s*[.)．、:：]\s*/, ''))
     .map((x) => x.replace(/^(まず|はじめに|最初に|次に|その後|そして|最後に|つぎに)[、,\s]*/, ''))
     .map((x) => x.trim().replace(/[。．、,]+$/, ''))
+    .map((x) => x.replace(/\u0001/g, '.').replace(/\u0002/g, ','))
     .filter((x) => x.length > 0);
 }
 
@@ -1723,12 +1734,37 @@ async function copyManualPrompt(id) {
 /* =========================================================================
    ガイド（閲覧・実施）
    ========================================================================= */
-function openGuide(id) {
+function pushBackGuard() {
+  try { history.pushState({ katagae: true }, ''); } catch (e) {}
+}
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (e) { /* 対応していない端末では何もしない */ }
+}
+async function openGuide(id) {
   const m = manualById(id);
   if (!m) return;
   state.guideId = id;
   state.guideMode = 'step';
-  state.guideIndex = 0;
+  const doneN = completedCount(m);
+  if (m.steps.length && doneN >= m.steps.length) {
+    const ok = await ask('この手順は前回完了しています。\nチェックをリセットして新しく始めますか？\n（キャンセルで最初から見るだけ）', { ok: '新しく始める' });
+    if (ok) { m.progress = {}; saveNow(); }
+    state.guideIndex = 0;
+  } else if (doneN > 0) {
+    const idx = m.steps.findIndex((st) => !(m.progress && m.progress[st.id] && m.progress[st.id].done));
+    state.guideIndex = idx >= 0 ? idx : 0;
+    setTimeout(() => toast(`続きから：ステップ ${state.guideIndex + 1} / ${m.steps.length}`), 60);
+  } else {
+    state.guideIndex = 0;
+  }
+  requestWakeLock();
+  pushBackGuard();
   $('#topTitle').textContent = m.title || '型替え手順';
   $('#topSub').textContent = `${m.steps.length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
   showScreen('guide');
@@ -1870,6 +1906,7 @@ function renderGuide() {
   const nav = $('#guideNav');
   body.innerHTML = '';
   nav.innerHTML = '';
+  nav.hidden = true;
 
   if (!total) {
     body.innerHTML = qualityBarHTML(m) + safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
@@ -1889,24 +1926,27 @@ function renderGuide() {
       <p>${esc(m.title || '')} の手順はここまでです。</p>
       <p class="done-hint">チェックは次回も残ります。次の型替えに備えるときは「チェックをリセットして最初から」を押してください。</p>
       <div class="done-btns">
+        <button class="btn primary" type="button" id="gResetChecks">チェックをリセットして次回に備える</button>
         <button class="btn ghost" type="button" id="gRestart">最初から見る</button>
-        <button class="btn ghost" type="button" id="gResetChecks">チェックをリセット</button>
         ${(m.quality || []).length ? '<button class="btn ghost" type="button" data-quality-open>品質基準を見る</button>' : ''}
       </div>
     </div>`;
+    nav.hidden = false;
     nav.innerHTML = `<button class="btn ghost" type="button" id="gToList">一覧へ</button>
-      <button class="btn primary grow" type="button" id="gEditFromDone">この手順を編集</button>`;
+      <button class="btn ghost grow" type="button" id="gEditFromDone">この手順を編集</button>`;
     return;
   }
 
   const s = m.steps[state.guideIndex];
   const safetyHtml = state.guideIndex === 0 ? safetyBlock(m) : '';
   const clampHtml = state.guideIndex === 0 ? clampBarHTML(m) : '';
-  const qbar = (state.guideIndex === 0 || s.first) ? qualityBarHTML(m) : '';
-  body.innerHTML = clampHtml + qbar + safetyHtml + stepHTML(m, s, state.guideIndex);
+  const qbar = s.first ? qualityBarHTML(m) : '';
+  const targetHtml = `<div class="g-target">${m.sample ? '<b>見本</b> ・ ' : ''}Rev.${m.rev}${m.target ? ' ・ ' + esc(m.target) : ''}</div>`;
+  body.innerHTML = targetHtml + clampHtml + qbar + safetyHtml + stepHTML(m, s, state.guideIndex);
   hydrateImages(body);
 
   const isLast = state.guideIndex >= total - 1;
+  nav.hidden = false;
   nav.innerHTML = `<button class="btn ghost" type="button" id="gPrev" ${state.guideIndex === 0 ? 'disabled' : ''}>‹ 前へ</button>
     <button class="btn primary grow" type="button" id="gNext">${isLast ? '完了' : '確認した →'}</button>`;
   updateNextLock();
@@ -1953,7 +1993,7 @@ function guideNext() {
   const s = m.steps[state.guideIndex];
   if (s) {
     const st = stepCheckState(m, s);
-    if (st.total > 0 && st.done < st.total) {
+    if (strictLockOn() && st.total > 0 && st.done < st.total) {
       toast(`安全・確認チェックがまだ ${st.total - st.done}件 あります`);
       updateNextLock();
       return;
@@ -2016,7 +2056,7 @@ function dataUrlToBlob(u) {
 async function exportManuals(list, filename) {
   busy(true, '書き出し中…');
   try {
-    const out = { format: 'katagae-manual-note', version: 3, exportedAt: nowISO(), manuals: [] };
+    const out = { format: 'katagae-manual-note', version: 3, exportedAt: nowISO(), editLock: editLockOn(), manuals: [] };
     for (const m of list) {
       const dm = {
         title: m.title,
@@ -2188,9 +2228,14 @@ async function importFromFile(file) {
       state.manuals.push(m);
       done++;
     }
+    if (data && data.editLock) {
+      try { localStorage.setItem(EDITLOCK_KEY, 'on'); } catch (e) {}
+      syncEditLock();
+    }
+    state.search = ''; const si = $('#searchInput'); if (si) si.value = '';
     saveNow();
-    renderHome();
-    toast(`${done}件の手順を読み込みました`);
+    goHome();
+    toast(data && data.editLock ? `${done}件の手順を読み込みました（編集ロックON）` : `${done}件の手順を読み込みました`);
   } catch (e) {
     console.error(e);
     toast('読み込みに失敗しました');
@@ -2255,6 +2300,7 @@ async function duplicateManual(id, openAfter) {
     copy.imagesSeeded = true;
     state.manuals.push(copy);
     newId = copy.id;
+    state.search = ''; const si2 = $('#searchInput'); if (si2) si2.value = '';
     saveNow();
     renderHome();
     if (openAfter) openEditor(newId);
@@ -2296,6 +2342,7 @@ async function addTemplates() {
   if (!ok) return;
   const fresh = seedTemplates();
   state.manuals.push(...fresh);
+  state.search = ''; const si3 = $('#searchInput'); if (si3) si3.value = '';
   saveNow();
   goHome();
   toast('見本テンプレートを追加しました');
@@ -2462,7 +2509,7 @@ function openMenu() {
    ========================================================================= */
 const HZ_UNDER = '吊荷の下への立入禁止（吊っている間は絶対に入らない）';
 const HZ_PLATEN = 'プラテン（型板）間への体・手の進入厳禁。やむを得ず入る時は、所定の場所・タイミングで、型締力と金型重量に耐える定格の安全ブロックを設置し、動力遮断（ゼロエネルギー）を確認する。作業後は安全ブロックを必ず撤去する。';
-const HZ_HOT = '高温の樹脂・金型に素手で触らない。保護手袋・保護メガネを着用する。';
+const HZ_HOT = '高温の樹脂・金型に素手で触らない。手袋を着用する。';
 const HZ_ELEC = '配線を脱着する時は、必ず電源遮断（ロックアウト）と検電を行う。';
 const OFF_ALL = { power: 'off', heater: 'off', hydraulic: 'off', air: 'off' };
 const ON_ALL = { power: 'on', heater: 'on', hydraulic: 'on', air: 'on' };
@@ -2508,8 +2555,8 @@ const BASE_STEPS = [
   {
     title: 'パージしてシリンダー内を空にする',
     desc: '次の材料に合わせてパージし、筒内の樹脂を入れ替える。',
-    warn: '出てくる樹脂は高温。メガネ・手袋を着けて片付ける。',
-    checks: ['パージ材を片付けた', 'シリンダー内を空にした', 'メガネ・手袋を着けた'],
+    warn: '出てくる樹脂は高温。手袋を着けて片付ける。',
+    checks: ['パージ材を片付けた', 'シリンダー内を空にした', '手袋を着けた'],
     kind: 'stop', power: { power: 'on', heater: 'on' }, hazards: [HZ_HOT], ill: true, tag: 'パージ'
   },
   {
@@ -2544,21 +2591,21 @@ const BASE_STEPS = [
     title: '冷却水配管・電気・油圧・エアを外す',
     desc: 'ゼロエネルギー確認後に配管・配線を外し、口を養生する。',
     warn: '通電・残圧が残ったまま外さない。吊り荷に引っかからない位置へ。',
-    checks: ['ゼロエネルギー確認済み', '配管・配線を外した', '外した口を養生した'],
+    checks: ['ゼロエネルギー・検電済み', '配管・配線を外した', '外した口を養生した'],
     kind: 'water', power: OFF_ALL, hazards: ['吊った状態で通電・配管外しをしない（必ず外してから吊る）']
   },
   {
     title: 'クレーンで玉掛けし、軽く張って支持する',
-    desc: '重量・重心を確認し、定格内の吊り具で4点玉掛けして張る。',
+    desc: '重量・重心を確認し、定格内の吊り具で指定吊り点に玉掛けして張る。',
     warn: '有資格者が行い、合図は指名1人だけ。吊荷の下に入らない。',
     checks: ['重量・重心・定格を確認', '運転・玉掛け資格者を確認', '指名合図者・立入禁止を確認', '外れ止め点検・軽く張った'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER], ill: true, tag: 'クレーン玉掛け'
   },
   {
     title: '手締めクランプ（ボルト）を外す',
-    desc: '玉掛けで支持したことを確認し、手締めクランプ4本のボルトを対角線順に緩めて外す。',
+    desc: '玉掛けで支持したことを確認し、手締めクランプの指定本数のボルトを対角線順に緩めて外す。',
     warn: '安全ブロックを所定位置に設置してから手を入れる。',
-    checks: ['玉掛けで支持した', '安全ブロックを設置', 'ボルト4本を対角線順に緩めて外した', 'クランプの緩み・落下なし'],
+    checks: ['玉掛けで支持した', '安全ブロックを設置', '指定本数のボルトを対角線順に緩めて外した', 'クランプの緩み・落下なし'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: '手締めクランプ外し'
   },
   {
@@ -2572,21 +2619,21 @@ const BASE_STEPS = [
     title: '次の金型を吊り込み、仮止めする',
     desc: '吊り込み、位置決めしてボルトで仮止めする。配管はまだしない。',
     warn: '金型の下・プラテン間に手や体を入れない。',
-    checks: ['重量・重心・定格を確認', '位置決めして仮止め', '配管・配線はまだしない'],
+    checks: ['重量・重心・定格を確認', '位置決めして仮止め', '安全ブロックを設置', '配管・配線はまだしない'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: '金型の吊り込み'
   },
   {
     title: '手締めクランプ（ボルト）で金型を固定する',
-    desc: '手締めクランプ4本を対角線順に、規定トルクで均等に本締めする。',
+    desc: '手締めクランプの指定本数を対角線順に、規定トルクで均等に本締めする。',
     warn: '締め忘れを声出し確認。締める前に手を出さない。',
-    checks: ['4本を対角線順に規定トルクで本締め', '緩みなしを確認（増し締め）', '締め忘れを声出し確認', '安全ブロックを撤去した'],
+    checks: ['指定本数を対角線順に規定トルクで本締め', '緩みなしを確認（増し締め）', '締め忘れを声出し確認', '安全ブロックを撤去した'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_PLATEN], ill: true, tag: '手締めクランプ固定'
   },
   {
     title: '金型固定を確認して玉掛けを外す',
     desc: 'クランプの締め付けと安全ブロックの撤去を確認して外す。',
     warn: '金型が落下しないことを確認してから外す。',
-    checks: ['クランプ4本の緩みなしを確認', '安全ブロックを撤去した', '玉掛けを外して片付けた'],
+    checks: ['クランプ指定本数の緩みなしを確認', '安全ブロックを撤去した', '玉掛けを外して片付けた'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER]
   },
   {
@@ -2614,7 +2661,7 @@ const BASE_STEPS = [
     title: '型厚を調整し、型締力を確認する',
     desc: 'タッチ位置まで型厚を調整し、型締力が基準内か確認する。',
     warn: '型を閉じる前に手を出す。過負荷なら止めて報告する。',
-    checks: ['タッチ位置を確認', '型締力が基準内', '過負荷・異音なし'],
+    checks: ['エジェクタ後退・中子位置・型内異物なし', 'タッチ位置を確認', '型締力が基準内', '過負荷・異音なし'],
     kind: 'mold', power: { power: 'on', hydraulic: 'on' }
   },
   {
@@ -2642,14 +2689,14 @@ const BASE_STEPS = [
     title: '試し成形をする',
     desc: '数ショット成形し、離型・エジェクタの状態を見る。',
     warn: '安全カバーを閉め、非常停止・インターロックを確認してから。',
-    checks: ['安全カバーを閉じた', '数ショット成形した', '離型・エジェクタOK'],
+    checks: ['安全カバーを閉じた', '非常停止・インターロック作動確認', '数ショット成形した', '離型・エジェクタOK'],
     kind: 'check', power: ON_ALL, ill: true, tag: '試運転・試打ち'
   },
   {
     title: '初品を確認し、記録と承認をもらう',
     desc: '外観・寸法・ゲート・重量を確認し、記録して承認をもらう。',
     warn: '異常は止めて報告する。承認前に生産を始めない。',
-    checks: ['外観・寸法・ゲート・重量OK', '検査記録を記入', '責任者・承認者が確認'],
+    checks: ['外観OK', '寸法・重量OK', 'ゲート処理OK', 'NG時は止めて報告・隔離', '検査記録を記入', '責任者・承認者が確認'],
     kind: 'check', power: ON_ALL, first: true,
     standard: '【判定基準の例】\n・外観：キズ・バリ・ヒケ・色ムラ・異物なし\n・寸法：図面・検査基準の公差内\n・ゲート処理：糸引き・突起なし\n・重量：許容範囲内'
   },
@@ -2870,7 +2917,7 @@ async function svgToImage(svg, w = 1280, h = 800) {
 }
 
 const BASE_SAFETY =
-  '・保護具を着ける（ヘルメット・メガネ・手袋・安全靴）\n' +
+  '・保護具を着ける（ヘルメット・手袋）\n' +
   '・周囲の安全・立入禁止を確認\n' +
   '・非常停止・安全ドア・インターロックを作動確認\n' +
   '・ロックアウト（動力遮断）は金型着脱前に行う';
@@ -2890,7 +2937,7 @@ const SPEC_SAFETY = {
 const CLAMP_MODES = {
   hand: {
     key: 'hand', icon: '🔩', label: '手締め（ボルト・標準）', short: '手締め',
-    note: 'ボルト4本を対角線順に規定トルクで本締め／緩みなし確認'
+    note: '指定本数のボルトを対角線順に規定トルクで本締め／緩みなし確認'
   },
   auto: {
     key: 'auto', icon: '⚙️', label: 'オートクランプ（油圧・自動）', short: 'オートクランプ',
@@ -3007,12 +3054,21 @@ function valveGateStep() {
     kind: 'check', power: ON_ALL
   };
 }
+function hotPurgeBeforeStep() {
+  return {
+    title: 'ホットランナーを指定温度でパージする',
+    desc: 'ロックアウトの前に、指定温度でパージして固化を防ぐ。終わったらロックアウトへ進む。',
+    warn: '冷ましてから外すと固化する。パージは動力遮断の前に行う。',
+    checks: ['指定温度手順でパージした', '手袋を着けた'],
+    kind: 'stop', power: { power: 'on', heater: 'on' }, hazards: [HZ_HOT], ill: true, tag: 'ホットランナーパージ'
+  };
+}
 function hotDisconnectStep() {
   return {
     title: 'ホットランナーのヒーター・TC配線を外す',
-    desc: '指定温度でパージし、電源を切ってTC番号を控えて外す。',
-    warn: '冷ましてから外すと固化する。電源遮断・検電・火傷対策を。',
-    checks: ['指定温度手順でパージした', '温調の電源OFF・検電', 'TC番号を控えた', '火傷対策（手袋）をした'],
+    desc: 'パージ済みを確認し、電源遮断・検電してからTC番号を控えて外す。',
+    warn: '電源遮断・検電・火傷対策をしてから外す。',
+    checks: ['パージ済みを確認', '温調の電源OFF・検電', 'TC番号を控えた', '火傷対策（手袋）をした'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_HOT, HZ_ELEC], ill: true, tag: 'ヒーター・TC配線'
   };
 }
@@ -3038,7 +3094,7 @@ function hotPurgeStep() {
   return {
     title: 'ノズル・マニホールドの漏れを確認し、パージする',
     desc: 'ノズル・マニホールドの漏れを確認し、必要ならパージする。',
-    warn: '高温の樹脂が飛ぶことがある。メガネ・手袋を着ける。',
+    warn: '高温の樹脂が飛ぶことがある。手袋を着ける。',
     checks: ['漏れなし', 'パージした', '樹脂の色・状態OK'],
     kind: 'stop', power: ON_ALL, hazards: [HZ_HOT], ill: true, tag: '漏れ確認・パージ'
   };
@@ -3059,7 +3115,7 @@ function autoUnclampStep() {
     title: 'オートクランプを解除する（油圧・自動）',
     desc: 'ロックランプとクランプ油圧を確認し、オートクランプを解除する。近接スイッチで「開」を確認する。',
     warn: '残圧が残ったまま解除しない。ロックアウト中は指定の手動解除手順（残圧抜き・解除バルブ）で行い、解除後も玉掛けで支持しておく。',
-    checks: ['玉掛けで支持した', '安全ブロックを設置', 'クランプ油圧が規定内／残圧なし', 'ロックランプの解除を確認', '近接スイッチで「開」を確認'],
+    checks: ['玉掛けで支持した', '安全ブロックを設置', '指定の手動解除手順で残圧を抜いた', 'ロックランプの解除を確認', '近接スイッチで「開」を確認'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: 'オートクランプ解除'
   };
 }
@@ -3109,14 +3165,15 @@ function buildSteps(specs) {
     insertSpecStep(out, '冷却水・電気・油圧・エアを接続', valveConnectStep());
     insertSpecStep(out, '型厚を調整', valveHeatStep());
     insertSpecStep(out, '型開閉・エジェクタ', valvePinStep());
-    insertSpecStep(out, '初品を確認', valveGateStep());
+    insertSpecStep(out, '試し成形をする', valveGateStep());
   }
   if (sp.hot) {
+    insertSpecStep(out, '次の金型の条件を呼び出す', hotPurgeBeforeStep());
     insertSpecStep(out, '冷却水配管・電気', hotDisconnectStep());
     insertSpecStep(out, '冷却水・電気・油圧・エアを接続', hotConnectStep());
     insertSpecStep(out, '型厚を調整', hotHeatStep());
     insertSpecStep(out, '原料を投入', hotPurgeStep());
-    insertSpecStep(out, '初品を確認', hotGateStep());
+    insertSpecStep(out, '試し成形をする', hotGateStep());
   }
   return applyClampMode(out, sp.clamp);
 }
@@ -3215,7 +3272,7 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 2;
-const SEED_VERSION = 7;
+const SEED_VERSION = 8;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
@@ -3317,6 +3374,14 @@ function bindEvents() {
     if (state.screen === 'editor') commitEdit();
     else goHome();
   });
+  window.addEventListener('popstate', () => {
+    const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal'];
+    const open = modals.find((sel) => !$(sel).hidden);
+    if (!$('#confirmModal').hidden) { closeConfirm(false); pushBackGuard(); return; }
+    if (open) { $(open).hidden = true; pushBackGuard(); return; }
+    if (state.screen === 'editor') { commitEdit(); return; }
+    if (state.screen === 'guide') { goHome(); return; }
+  });
   $('#btnTheme').addEventListener('click', toggleTheme);
   $('#btnMenu').addEventListener('click', openMenu);
   $('#sheetClose').addEventListener('click', () => { $('#sheetModal').hidden = true; });
@@ -3350,6 +3415,7 @@ function bindEvents() {
     const m = buildManualFromSpecs(specs);
     state.manuals.push(m);
     saveNow();
+    state.search = ''; $('#searchInput').value = '';
     openEditor(m.id, true);
     toast(`${m.steps.length}ステップの手順を作りました`, 'ガイドで見る', () => openGuide(m.id));
   });
@@ -3579,9 +3645,10 @@ function bindEvents() {
 
   // 自動保存の保険
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state.screen === 'editor') saveNow();
+    if (document.hidden) saveNow();
   });
-  window.addEventListener('pagehide', () => { if (state.screen === 'editor') saveNow(); });
+  window.addEventListener('pagehide', () => { saveNow(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.screen === 'guide') requestWakeLock(); });
 
   // Escでモーダルを閉じる
   document.addEventListener('keydown', (e) => {

@@ -285,7 +285,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
-  font-size: 15px;
+  font-size: 16px;
   outline: none;
   -webkit-appearance: none;
 }
@@ -984,7 +984,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .g-first > b { display: block; font-size: 14px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
 .g-first > p { margin: 0 0 14px; font-size: 15px; line-height: 1.8; white-space: normal; }
 .g-first .fl { margin-top: 10px; }
-.g-first .inp { font-size: 15px; }
+.g-first .inp { font-size: 16px; }
 
 .guide-nav {
   position: sticky;
@@ -1208,6 +1208,8 @@ h1, h2, h3 { letter-spacing: .01em; }
 .modal.sheet { display: flex; align-items: flex-end; background: var(--overlay); }
 .sheet-panel {
   width: 100%;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   max-width: 720px;
   margin: 0 auto;
   background: var(--surface);
@@ -1305,7 +1307,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  bottom: calc(92px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 90;
   display: flex;
@@ -1369,3 +1371,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation-duration: .001ms !important; }
 }
+
+.g-target { font-size: 13px; color: var(--muted); margin: 0 0 10px; line-height: 1.5; word-break: break-all; }
+.guide-nav[hidden] { display: none; }
+.seg button { min-height: 44px; }
