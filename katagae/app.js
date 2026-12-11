@@ -264,7 +264,7 @@ function normalizeHazards(h) {
   return [];
 }
 
-/* 手順は番号付き項目（デフォルト5つ、追加ボタンで増やす）。
+/* 手順は番号付き項目（デフォルト3つ、追加ボタンで増やす）。その下に「その他」の自由枠があり、そこだけ書いてもよい。
  * 各項目で赤字・太字を選べる。注意点は warn:true で、番号の代わりに⚠️を付けて手順の下に出す。
  * desc は検索・書き出し用のプレーン文字として同期する（注意点は⚠️付き）。 */
 function stripDescNumber(line) {
@@ -324,6 +324,7 @@ function normalizeStep(s) {
     title: String(s.title || ''),
     desc: descPlainText(descItems),
     descItems,
+    other: String(s.other || ''),
     warn: String(s.warn || ''),
     photo: s.photo && s.photo.id ? { id: String(s.photo.id), w: +s.photo.w || 0, h: +s.photo.h || 0 } : null,
     kind: String(s.kind || ''),
@@ -650,7 +651,7 @@ function haystack(m) {
     ['core', 'valve', 'hot'].forEach((k) => { if (m.specs[k]) parts.push(SPEC_LABEL[k]); });
   }
   (m.steps || []).forEach((s) => {
-    parts.push(s.title, s.desc, s.warn, s.standard);
+    parts.push(s.title, s.desc, s.other, s.warn, s.standard);
     (s.hazards || []).forEach((h) => parts.push(h));
     (s.checks || []).forEach((c) => parts.push(c.label));
   });
@@ -763,7 +764,7 @@ function isEmptyStep(s) {
   if (!s) return true;
   const checks = (s.checks || []).some((c) => String((c && c.label) || '').trim());
   const power = s.power && Object.keys(s.power).length;
-  return !String(s.title || '').trim() && !String(s.desc || '').trim() &&
+  return !String(s.title || '').trim() && !String(s.desc || '').trim() && !String(s.other || '').trim() &&
     !String(s.warn || '').trim() && !s.photo && !checks && !power &&
     !(s.hazards || []).length && !String(s.standard || '').trim() && !s.first;
 }
@@ -973,14 +974,14 @@ async function hydrateResetButton(s) {
 
 function descRowsHtml(s) {
   const items = descItemsOf(s);
-  const count = Math.max(5, items.length, state.descRowCounts[s.id] || 0);
+  const count = Math.max(3, items.length, state.descRowCounts[s.id] || 0);
   let html = '';
   let no = 0;
   for (let di = 0; di < count; di++) {
     const item = items[di] || { text: '', red: false, bold: false, warn: false };
     if (!item.warn) no++;
-    // 削除ボタンは入力済み・⚠️注意点・追加した空き番号だけに出す（デフォルトの空き1〜5は保存で消える）
-    const canDel = !!String(item.text || '').trim() || item.warn || di >= 5;
+    // 削除ボタンは入力済み・⚠️注意点・追加した空き番号だけに出す（デフォルトの空き1〜3は保存で消える）
+    const canDel = !!String(item.text || '').trim() || item.warn || di >= 3;
     html += `<div class="desc-row${item.warn ? ' is-warn' : ''}">
       <span class="desc-no" title="長押しで順番を変える">${item.warn ? '⚠️' : no + '.'}</span>
       <textarea class="inp desc-inp${item.red ? ' is-red' : ''}${item.bold ? ' is-bold' : ''}" data-desc-item="${di}" rows="1" maxlength="300" placeholder="${item.warn ? '注意点' : '手順' + no}"></textarea>
@@ -1026,6 +1027,9 @@ function stepCard(s, i, total) {
       <button class="btn ghost desc-add" type="button" data-act="add-desc">＋ 手順を追加</button>
       <button class="btn ghost desc-add desc-add-warn" type="button" data-act="add-warn">⚠️ 注意点を追加</button>
     </div>
+    <label class="fl other-fl">その他
+      <textarea class="inp other-inp" data-f="other" rows="2" maxlength="600" placeholder="ここだけ書いてもOK"></textarea>
+    </label>
     <div class="fmt-bar">
       <button class="fmt-mini fmt-red${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="red" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? 'true' : 'false'}">赤字</button>
       <button class="fmt-mini fmt-bold${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="bold" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? 'true' : 'false'}">太字</button>
@@ -1036,6 +1040,7 @@ function stepCard(s, i, total) {
   const t = card.querySelector('[data-f="title"]');
   t.value = s.title;
   t.placeholder = `ステップ${i + 1}の項目`;
+  card.querySelector('[data-f="other"]').value = s.other || '';
   card.querySelectorAll('[data-desc-item]').forEach((el) => {
     const item = descItemsOf(s)[+el.dataset.descItem];
     el.value = item ? item.text : '';
@@ -1237,7 +1242,7 @@ function stepInputHandler(e) {
     items[di].text = e.target.value;
     // 入力したらその場で✕削除ボタンを出す（空に戻したら隠す。⚠️と追加行は出したまま）
     const delBtn = e.target.closest('.desc-row')?.querySelector('[data-act="del-desc"]');
-    if (delBtn) delBtn.hidden = !(e.target.value.trim() || items[di].warn || di >= 5);
+    if (delBtn) delBtn.hidden = !(e.target.value.trim() || items[di].warn || di >= 3);
     // 空の番号は保存データから外し、残りは詰めて番号がずれないようにする
     s.desc = descPlainText(items);
     autoGrow(e.target);
@@ -1370,8 +1375,8 @@ async function stepClickHandler(e) {
     const target = items[di];
     const wasWarn = !!(target && target.warn);
     if (di < items.length) items.splice(di, 1);
-    // 追加して増やした行数を1つ減らす（デフォルト5より下にはしない）
-    if ((state.descRowCounts[st.id] || 0) > 5) state.descRowCounts[st.id]--;
+    // 追加して増やした行数を1つ減らす（デフォルト3より下にはしない）
+    if ((state.descRowCounts[st.id] || 0) > 3) state.descRowCounts[st.id]--;
     st.desc = descPlainText(items);
     if (state.fmtArm && state.fmtArm.stepId === st.id) state.fmtArm = null;
     touch(editManual());
@@ -1390,7 +1395,7 @@ async function stepClickHandler(e) {
       let at = items.length;
       while (at > 0 && !String(items[at - 1].text || '').trim()) at--;
       items.splice(at, 0, { text: '', red: false, bold: false, warn: true });
-      state.descRowCounts[st.id] = Math.max(5, items.length, state.descRowCounts[st.id] || 0);
+      state.descRowCounts[st.id] = Math.max(3, items.length, state.descRowCounts[st.id] || 0);
       touch(editManual());
       scheduleSave();
       renderSteps();
@@ -1400,7 +1405,7 @@ async function stepClickHandler(e) {
       return;
     }
     if (btn.dataset.act === 'add-desc') {
-      const cur = Math.max(5, descItemsOf(st).length, state.descRowCounts[st.id] || 0);
+      const cur = Math.max(3, descItemsOf(st).length, state.descRowCounts[st.id] || 0);
       state.descRowCounts[st.id] = cur + 1;
       renderSteps();
       const card2 = $(`.step-card[data-step="${st.id}"]`);
@@ -1971,7 +1976,7 @@ async function copyText(t) {
 async function copyPrompt(stepId) {
   const s = findStep(stepId);
   if (!s) return;
-  const memo = [s.title ? `項目：${s.title}` : '', s.desc, s.warn ? `注意：${s.warn}` : '']
+  const memo = [s.title ? `項目：${s.title}` : '', s.desc, s.other ? `その他：${s.other}` : '', s.warn ? `注意：${s.warn}` : '']
     .filter(Boolean).join('\n').trim();
   const text = AI_PROMPT_HEAD + (memo || '（ここにメモ）');
   const ok = await copyText(text);
@@ -1987,6 +1992,7 @@ async function copyManualPrompt(id) {
   m.steps.forEach((s, i) => {
     parts.push(`\nステップ${i + 1}${s.title ? '：' + s.title : ''}`);
     if (s.desc) parts.push(s.desc);
+    if (s.other) parts.push(`その他：${s.other}`);
     if (s.warn) parts.push(`注意：${s.warn}`);
     (s.checks || []).forEach((c) => c.label && parts.push(`チェック：${c.label}`));
   });
@@ -2229,6 +2235,7 @@ function stepHTML(m, s, i) {
     ${s.title ? `<h2 class="g-title">${esc(s.title)}</h2>` : ''}
     ${powerChips(s)}
     ${descItemsOf(s).filter((x) => String(x.text || '').trim()).length ? `<div class="g-desc-list">${descItemsOf(s).filter((x) => String(x.text || '').trim()).map((x, xi, arr) => `<div class="g-desc-item${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-desc-no">${x.warn ? '⚠️' : (arr.slice(0, xi + 1).filter((y) => !y.warn).length) + '.'}</span><span>${esc(String(x.text).trim())}</span></div>`).join('')}</div>` : ''}
+    ${String(s.other || '').trim() ? `<div class="g-other"><b>その他</b><p>${nl2br(String(s.other).trim())}</p></div>` : ''}
     ${hazardsBlock(s)}
     ${s.warn ? `<div class="g-warn"><b>⚠️ 安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
     ${checks.length ? `<ul class="g-checks">${checks.map((c) => `
@@ -2246,7 +2253,7 @@ function listStepHTML(m, s, i) {
     <span class="g-row-no">${rec.done ? '✓' : i + 1}</span>
     <span class="g-row-body">
       <span class="g-row-title">${esc(s.title) || `ステップ${i + 1}`}</span>
-      ${s.desc ? `<span class="g-row-desc">${esc(s.desc.split('\n')[0])}</span>` : ''}
+      ${(s.desc || s.other) ? `<span class="g-row-desc">${esc(String(s.desc || s.other).split('\n')[0])}</span>` : ''}
       ${hz ? `<span class="g-row-warn">⛔ ${esc(hz)}</span>` : (s.warn ? `<span class="g-row-warn">⚠️ ${esc(s.warn.split('\n')[0])}</span>` : '')}
       ${powerText(s) ? `<span class="g-row-power">${esc(powerText(s))}</span>` : ''}
     </span>
@@ -2357,6 +2364,7 @@ async function exportManuals(list, filename) {
           title: s.title,
           desc: s.desc,
           descItems: descItemsOf(s).filter((x) => String(x.text || '').trim()),
+          other: s.other || '',
           warn: s.warn,
           kind: s.kind,
           power: s.power || {},
@@ -2450,6 +2458,7 @@ async function importFromFile(file) {
           title: rs.title || '',
           desc: rs.desc || '',
           descItems: rs.descItems,
+          other: rs.other || '',
           warn: rs.warn || '',
           kind: rs.kind || '',
           power: rs.power || {},
@@ -2543,7 +2552,7 @@ async function duplicateManual(id, openAfter) {
     });
     for (const s of m.steps) {
       const st = normalizeStep({
-        title: s.title, desc: s.desc, descItems: descItemsOf(s), warn: s.warn,
+        title: s.title, desc: s.desc, descItems: descItemsOf(s), other: s.other || '', warn: s.warn,
         kind: s.kind, power: s.power, hazards: s.hazards,
         first: s.first, standard: s.standard, ill: s.ill, tag: s.tag,
         checks: s.checks.map((c) => ({ label: c.label }))
@@ -3841,7 +3850,7 @@ function bindReorder() {
           if (!moveInArray(items, from, to)) return;
           s.descItems = items;
           s.desc = descPlainText(items);
-          state.descRowCounts[s.id] = Math.max(5, items.length, state.descRowCounts[s.id] || 0);
+          state.descRowCounts[s.id] = Math.max(3, items.length, state.descRowCounts[s.id] || 0);
           touch(editManual());
           scheduleSave();
           renderSteps();

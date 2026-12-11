@@ -1907,7 +1907,7 @@ body.reordering * { user-select: none !important; -webkit-user-select: none !imp
   .g-clamp-body b { font-size: 19px; }
 }
 
-/* 番号付き手順（デフォルト5つ・追加ボタン・赤字／太字・⚠️注意点） */
+/* 番号付き手順（デフォルト3つ・追加ボタン・その他枠・赤字／太字・⚠️注意点） */
 .desc-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 .desc-row { display: flex; align-items: flex-start; gap: 8px; -webkit-touch-callout: none; }
 .desc-no { flex: 0 0 auto; min-width: 28px; min-height: 44px; padding-top: 12px; font-size: 17px; font-weight: 900; text-align: right; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; cursor: grab; }
@@ -2058,3 +2058,10 @@ body { font-size: 19px; line-height: 1.8; }
   box-shadow: none;
   margin-top: 0;
 }
+
+/* その他枠：手順の下。ここだけ書く人用 */
+.other-fl { margin-top: 10px; }
+.other-inp { min-height: 64px; }
+.g-other { margin: 0 0 18px; padding: 12px 14px; border-radius: 14px; background: var(--fill-2); }
+.g-other b { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 900; color: var(--muted); }
+.g-other p { margin: 0; font-size: 20px; line-height: 1.8; font-weight: 800; }
