@@ -3715,7 +3715,7 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
       <ul>
         <li><span class="kbd">⚙️ 設定</span> →「くわしい設定」の <span class="kbd">🐒 チンパンジーモード：OFF/ON</span> をタップでON/OFF。設定は保存されるよ</li>
         <li>ONにすると、成形クイズもクレーン試験も、解説に <b>🍌たとえ話</b> が出る</li>
-        <li>たとえ話は<b>ひらがな</b>で、言葉ごとに空白を入れて読みやすくしてあるよ</li>
+        <li>たとえ話は<b>漢字かな交じり</b>で、漢字には<b>ふりがな</b>が付くよ（<span class="kbd">⚙️ 設定</span> の「ふりがな：ON/OFF」で、ふりがなだけ隠せる）</li>
         <li>計算式や専門用語を、身近なものに置きかえて説明するよ</li>
         <li>OFF→ONにするときに、やさしい説明の確認が出るよ（ONのままなら次回以降も維持）</li>
       </ul>
@@ -9165,8 +9165,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="card"><div class="score"><div class="big">' + (battleOn ? (sState.forced ? "💥 強制突破！" : killed ? "💥 撃破！" : achievedThisRun ? "✅ クリア！" : "もう少し！") : (achievedThisRun ? "🎉 クリア！" : "もう少し！")) + '</div>' +
       '<p class="res-title">' + ansN + '問中' + sState.score + '問正解</p>' +
       (battleOn ? '<p class="res-sub">' + foe.e + ' ' + foe.n + (killed ? '　敵HP 0/' + sState.maxHp : '　敵HP ' + rest + '/' + sState.maxHp + ' 残り') + '</p>' : '') +
-      (chimpOn && battleOn ? '<p class="chimp-note" style="display:block">しょうごう：' + (killed ? "せいけい ますたー。 てきを たおした。" : "みならい。 もう いっかいで すすむ。") + '</p>' : '') +
-      (battleOn && chimpOn && foe.n ? '<p class="chimp-note" style="display:block">🍌 てきの しょうたい：' + (foeChimpLine(foe.n) || (foe.n + "（" + (foe.d || "げんばの こまりごと") + "）")) + '</p>' : '') + '</div>' +
+      (chimpOn && battleOn ? '<p class="chimp-note" style="display:block">称号：' + (killed ? "成形マスター。敵を倒した。" : "見習い。もう一回で進む。") + '</p>' : '') +
+      (battleOn && chimpOn && foe.n ? '<p class="chimp-note" style="display:block">🍌 敵の正体：' + (foeChimpLine(foe.n) || (foe.n + "（" + (foe.d || "現場の困りごと") + "）")) + '</p>' : '') + '</div>' +
       (battleOn ? '<p style="text-align:center;font-weight:900;color:' + (killed || achievedThisRun ? "var(--ok)" : "var(--brand)") + '">' + (killed ? (foe.rare ? "✨ レア乱入ボス撃破！チケット +1！" : "💥 撃破！討伐完了！") : (achievedThisRun ? "✅ クリア！敵は残ったけど次へ進めるよ" : "あと" + rest + "ダメージ！もう一度挑戦して撃破しよう")) + '</p>' : '') +
       (sState.ticketGain > 0 ? '<p style="text-align:center;font-weight:900">🎫 チケット +' + sState.ticketGain + '枚（合計' + G.tickets + '枚）</p>' : '') +
       (dropIt ? '<p style="text-align:center;font-size:12.5px;color:var(--gold);font-weight:900">🎒 ' + dropIt.e + '「' + dropIt.n + '」をドロップ！（残り' + itemCount(dropIt.id) + '個）</p>' : '') +
@@ -10209,14 +10209,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   ];
   function chipChimp(chips){
     var map = [
-      ["型締力", "かたしめりょくは かながたを ぎゅっと とじる ちから。 よわいと ばりが でて、 つよすぎると かながたを きずつける。"],
-      ["保圧", "ほあつは ひえて ちぢむぶんを おしこむ ちから。 あげすぎると ばりや ざんりゅうおうりょくに つながる。"],
-      ["射出速度", "しゃしゅつそくどは じゅしを かながたへ おしこむ はやさ。 はやいと とどきやすいが、 やけや じぇってぃんぐに ちゅういする。"],
-      ["樹脂温度", "じゅしおんどは じゅしの やわらかさ。 あげると ながれやすいが、 ぶんかいや しるばーに ちゅういする。"],
-      ["金型温度", "かながたおんどは ひえかたを きめる。 あげると ながれやすいが、 ひけ・ そり・ さいくる ぞうかに ちゅういする。"],
-      ["射出量", "しゃしゅつりょうは おくりこむ じゅしの りょう。 たりないと しょーとになる。"],
-      ["冷却時間", "れいきゃくじかんは かためる じかん。 みじかいと へんけいや りけいふりょうに つながる。"],
-      ["背圧", "はいあつは けいりょうちゅうに すくりゅーへ かける ていこう。 あげると こんれんは すすむが、 けいりょうは おそくなる。"]
+      ["型締力", "<ruby>型締力<rt>かたしめりょく</rt></ruby>は<ruby>金型<rt>かながた</rt></ruby>をぎゅっと<ruby>閉<rt>と</rt></ruby>じる<ruby>力<rt>ちから</rt></ruby>。<ruby>弱<rt>よわ</rt></ruby>いとバリが<ruby>出<rt>で</rt></ruby>て、<ruby>強<rt>つよ</rt></ruby>すぎると<ruby>金型<rt>かながた</rt></ruby>を<ruby>傷<rt>きず</rt></ruby>つける。"],
+      ["保圧", "<ruby>保圧<rt>ほあつ</rt></ruby>は<ruby>冷<rt>ひ</rt></ruby>えて<ruby>縮<rt>ちぢ</rt></ruby>む<ruby>分<rt>ぶん</rt></ruby>を<ruby>押<rt>お</rt></ruby>し<ruby>込<rt>こ</rt></ruby>む<ruby>力<rt>ちから</rt></ruby>。<ruby>上<rt>あ</rt></ruby>げすぎるとバリや<ruby>残留応力<rt>ざんりゅうおうりょく</rt></ruby>につながる。"],
+      ["射出速度", "<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>は<ruby>樹脂<rt>じゅし</rt></ruby>を<ruby>金型<rt>かながた</rt></ruby>へ<ruby>押<rt>お</rt></ruby>し<ruby>込<rt>こ</rt></ruby>む<ruby>速<rt>はや</rt></ruby>さ。<ruby>速<rt>はや</rt></ruby>いと<ruby>届<rt>とど</rt></ruby>きやすいが、<ruby>焼<rt>や</rt></ruby>けやジェッティングに<ruby>注意<rt>ちゅうい</rt></ruby>する。"],
+      ["樹脂温度", "<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>は<ruby>樹脂<rt>じゅし</rt></ruby>の<ruby>柔<rt>やわ</rt></ruby>らかさ。<ruby>上<rt>あ</rt></ruby>げると<ruby>流<rt>なが</rt></ruby>れやすいが、<ruby>分解<rt>ぶんかい</rt></ruby>やシルバーに<ruby>注意<rt>ちゅうい</rt></ruby>する。"],
+      ["金型温度", "<ruby>金型温度<rt>かながたおんど</rt></ruby>は<ruby>冷<rt>ひ</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>決<rt>き</rt></ruby>める。<ruby>上<rt>あ</rt></ruby>げると<ruby>流<rt>なが</rt></ruby>れやすいが、ヒケ・そり・サイクル<ruby>増加<rt>ぞうか</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>する。"],
+      ["射出量", "<ruby>射出量<rt>しゃしゅつりょう</rt></ruby>は<ruby>送<rt>おく</rt></ruby>り<ruby>込<rt>こ</rt></ruby>む<ruby>樹脂<rt>じゅし</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>。<ruby>足<rt>た</rt></ruby>りないとショートになる。"],
+      ["冷却時間", "<ruby>冷却時間<rt>れいきゃくじかん</rt></ruby>は<ruby>固<rt>かた</rt></ruby>める<ruby>時間<rt>じかん</rt></ruby>。<ruby>短<rt>みじか</rt></ruby>いと<ruby>変形<rt>へんけい</rt></ruby>や<ruby>離型不良<rt>りけいふりょう</rt></ruby>につながる。"],
+      ["背圧", "<ruby>背圧<rt>はいあつ</rt></ruby>は<ruby>計量中<rt>けいりょうちゅう</rt></ruby>にスクリューへかける<ruby>抵抗<rt>ていこう</rt></ruby>。<ruby>上<rt>あ</rt></ruby>げると<ruby>混練<rt>こんれん</rt></ruby>は<ruby>進<rt>すす</rt></ruby>むが、<ruby>計量<rt>けいりょう</rt></ruby>は<ruby>遅<rt>おそ</rt></ruby>くなる。"]
     ];
     var out = [];
     chips.forEach(function(c){
@@ -10225,7 +10225,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         if(out.indexOf(line) < 0) out.push(line);   /* v42c: 同じ解説は1回だけ */
         return; } }
     });
-    if(!out.length) out.push("🍌 すうちは 1つだけ すこし うごかし、 せいひんを みて、 もどせる ように めもする。");
+    if(!out.length) out.push("🍌 <ruby>数値<rt>すうち</rt></ruby>は1つだけ<ruby>少<rt>すこ</rt></ruby>し<ruby>動<rt>うご</rt></ruby>かし、<ruby>製品<rt>せいひん</rt></ruby>を<ruby>見<rt>み</rt></ruby>て、<ruby>戻<rt>もど</rt></ruby>せるようにメモする。");
     return '<div class="chimp-note">' + out.join("<br>") + '</div>';
   }
   let helpTermLinkCache = null;
@@ -10264,7 +10264,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<summary class="hsum"><span class="he">' + h.e + '</span>' +
         '<div class="hh"><div class="hn">' + h.name + '</div><div class="ho">' + h.official + '</div>' +
           (function(){ var ce = (typeof chimpFind === "function") ? chimpFind(plainNoRuby(h.name)) : null;
-            return ce ? chimpNoteHTML(ce.t) : chimpNoteHTML("この ふりょうが せいひんの どこに どう でるか、 したの ①で かくにんする。"); })() +
+            return ce ? chimpNoteHTML(ce.t) : chimpNoteHTML("この<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>製品<rt>せいひん</rt></ruby>のどこにどう<ruby>出<rt>で</rt></ruby>るか、<ruby>下<rt>した</rt></ruby>の①で<ruby>確認<rt>かくにん</rt></ruby>する。"); })() +
           chipHTML + '</div>' +
         '<span class="hopen-tip"><span class="hopen-off">タップで開く</span><span class="hopen-on">タップで閉じる</span></span><span class="hchev">▾</span></summary>' +
       '<div class="hbody">' +
@@ -10675,54 +10675,54 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   /* v42a: 敵の名前の下に出す 🍌 元の不良名と意味 */
   var FOE_CHIMP = [
-    ["ホースつなぎ忘れゴーレム", "れいきゃくみずの せつぞくと りゅうりょう・ すいおんを かくにんする てき。 ほーすが ぬけたり ぎゃくに つながったりすると かながたは ひえない。"],
-    ["なんとなくグリス塗ったマン", "きゅうしは ふるい ぐりすを ふきとり てきりょう。 もりすぎは よごれと さどう ふりょうの もと。"],
-    ["たぶんメンテ飛ばしたゴブリン", "げんりょうは ぜんぶ おなじだと おもう てき。 じゅしごとの しゅうしゅく・ きゅうしつ・ かんそう じょうけんを かくにんする。"],
-    ["まあええやろ乾燥スキップ忍者", "かんそう ふそくは しるばーや かすいぶん かいの もと。 ろてんと かんそう じかんを かくにんする。"],
-    ["知らんけど温度上げとけアクマ", "せってい おんどと じっそく じゅしおんどは べつ。 あげる まえに げんいんを わける。"],
-    ["他責大王", "ひきつぎと じょうけん きろくが ないと さいげん できない。 へんこう ぜんごを のこす。"],
-    ["ショートゴースト", "みじゅうてん。 まったんまで とどかない ふりょう。 つまり・ しゃしゅつ・ おんどを じゅんに みる。"],
-    ["型締ケチバリデーモン", "かたしめりょくが たりないと ばりが でる。 あわせめんと ばらんすも かくにんする。"],
-    ["とりあえず保圧上げといたマン", "ひけは ほあつ・ ほあつじかん・ れいきゃくの ふそくで へこむ。 あげすぎは ばりの もと。"],
-    ["たぶん大丈夫やろウェルド出グモ", "ごうりゅうせんが のこる ふりょう。 おんど・ そくど・ べんとを みる。"],
-    ["まあええやろ良品で不良出魔人", "こくてん・ いぶつは きじゅんで はんていする。 ざいりょう・ きかい・ かながた・ かんきょうの どこから はいったか わける。"],
-    ["トラブル帰宅不可ドラゴン", "だんどりと げんいんの きりわけ ふそく。 きろくを みて ひとつずつ かくにんする。"],
-    ["知らんけどベント詰まったドラゴン", "がすが ぬけないと やけ・ しょーと・うぇるど。 べんと せいそうと あんぜん てじゅんを かくにんする。"],
-    ["初夜勤ネムゾンビ", "へんけいは れいきゃくの かたよりと とりだしごの おきかた。 ねむい ときは ちぇっく りすとを つかう。"],
-    ["とりあえず離型剤ベトベータン", "りけいざいの かたは よごれ・ がす・ とそう ふりょうの もと。 てきりょうだけ つかう。"],
-    ["まだいけるだろでグリスギレン", "しゅうどうぶの あぶらぎれは かじりの もと。 せいそうして きゅうしし、 きずも かくにんする。"],
-    ["ゲート残りええわアカンドン", "げーとを ひろげると あとと かたまりかたが かわる。 すんぽうと ばらんすを かくにんする。"],
-    ["まあええやろで残業増え帝王", "とらぶるを いちどに さわると げんいんが きえる。 いち じょうけんずつ きろくする。"],
-    ["梅雨湿気ゴースト", "すいぶんと けつろの てき。 かんそう・ ろてん・ かながたおんどを かくにんする。"],
-    ["知らんけどガス逃がさなかったエイリアン", "べんと つまりで がすが にげない。 やけと じゅうてん ふそくに ちゅういする。"],
-    ["なんとなく滞留したマン", "たいりゅうが ながいと ぶんかい・ へんしょく・ がす。 おんどと ていし じかんを かくにんする。 POM いじょうときは むりに しゃしゅつ・ ぱーじしない。"],
-    ["たぶん大丈夫やろで結露したフェアリー", "ひやしすぎと りゅうりょう ふそくの てき。 すいおん・ りゅうりょう・ ろてんを かくにんする。"],
-    ["まあいいかで異物混ざったゴーレム", "たんかぶつ・ いぶつ。 ざいりょう・ きかい・ かながた・ かんきょうを わけて みる。"],
-    ["見た時の表示は120℃だったぜキング", "せってい ひょうじと じっそくは べつ。 じゅしおんどと かながたおんどを はかる。"],
-    ["フロー見なかったマスター", "さいしゅうじゅうてんぶと ごうりゅう いちを みない てき。 まったんの かけと うぇるど いちを かくにんする。"],
-    ["合流位置あてずっぽうナビ", "ごうりゅう いちの あてずっぽう。 げーと かいへいと うぇるど いちを かくにんする。"],
-    ["たぶん大丈夫リブ増やしゴーレム", "りぶ にくあつぶは ひけが でやすい。 ほあつ・ れいきゃく・ にくあつを かくにんする。"],
-    ["バリ隠しオーガ", "ばりは かたしめりょく ふそくや あわせめんの もんだい。 けずる まえに げんいんを なおす。"],
-    ["素手フック", "らんなー のこりと とりだし ふりょう。 げーと こか・ りけい・ ろぼっとを かくにんする。"],
-    ["とりあえず条件全部いじりあくま", "じょうけん きろくを みない てき。 ひょうじゅんじょうけんと へんこうりれきを かくにんする。"],
-    ["ランダムスライム", "しゅつだいが まざる てき。 もんだい ぶんの ふりょうなと じょうけんを さきに よむ。"],
-    ["ロットアウトジョーカー", "じょうけん へんこうの きろくが ない てき。 なんを かえたか ひとつずつ おう。"],
-    ["即答ミスボルト", "いそいで えらぶ てき。 たんいと ひてい ぶんを かくにんしてから こたえる。"],
-    ["Wチェックいらないぜ不良ラッシュストーム", "ふくすうの ふりょうが どうじに でる てき。 しょうじょうごとに げんいんを わける。"],
-    ["最終予選ガーディアン", "そうごう ふくしゅうの てき。 にがてな ぶんやを けっかで かくにんする。"],
-    ["知らんけど射出しまくり帝王", "そうごう もんだいの てき。 じょうけん・ かながた・ ざいりょう・ あんぜんを わけて かんがえる。"],
-    ["幻の1ショットユニコーン", "いちどだけ でた じょうけんは きろくしないと さいげん できない。 ひょうじゅんじょうけんとして のこす。"],
-    ["なんとなく型締ゴールドドラゴン", "かたしめりょくと ばらんすの てき。 あわせめんと よすみの あたりを かくにんする。"],
-    ["20年前の条件で動かすバグ", "ふるい じょうけんは ざいりょうも きかいも かわっている。 げんざいの ひょうじゅんじょうけんと くらべる。"],
-    ["まあええやろ整備天使メカ", "てんけんと せいそうを はぶくと ふりょうが ふえる。 しぎょう てんけんを きろくする。"],
-    ["なんか黒いツブ出たスライム", "こくてん・ たんかぶつ。 ざいりょう・ きかい・ かながた・ かんきょうを わけて みる。"],
-    ["ゲートサソリ", "げーと すんぽうと あとの てき。 かたまりかたと ばらんすを かくにんする。"],
-    ["深夜4時ウルフ", "ねむけで はんだんが にぶる てき。 ちぇっく りすとと みじかい きゅうけいで まもる。"],
-    ["たぶん大丈夫やろで金型破損サンダーバード", "しゃしゅつそくどを いっきに あげる てき。 やけと じぇってぃんぐに ちゅういする。"],
-    ["急いで金型落下タートル", "いち じょうけんずつ うごかす てき。 かえた じょうけんと けっかを きろくする。"],
-    ["季節外れパンプキン", "ふるい ざいこ ざいりょうの てき。 かんそう じょうたいと れっかを かくにんする。"],
-    ["グリス補獣", "しゅうどうぶの きゅうし ふそく。 ふるい ぐりすを ふきとり、 てきりょうを きゅうしする。"],
-    ["おまけ付き帝王", "めずらしい ふりょうほど きろくが だいじ。 じょうけんと しょうじょうを のこす。"]
+    ["ホースつなぎ忘れゴーレム", "<ruby>冷却<rt>れいきゃく</rt></ruby><ruby>水<rt>みず</rt></ruby>の<ruby>接続<rt>せつぞく</rt></ruby>と<ruby>流量<rt>りゅうりょう</rt></ruby>・<ruby>水温<rt>すいおん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する<ruby>敵<rt>てき</rt></ruby>。ホースが<ruby>抜<rt>ぬ</rt></ruby>けたり<ruby>逆<rt>ぎゃく</rt></ruby>につながったりすると<ruby>金型<rt>かながた</rt></ruby>は<ruby>冷<rt>ひ</rt></ruby>えない。"],
+    ["なんとなくグリス塗ったマン", "<ruby>給脂<rt>きゅうし</rt></ruby>は<ruby>古<rt>ふる</rt></ruby>いグリスを<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>り<ruby>適量<rt>てきりょう</rt></ruby>。<ruby>盛<rt>も</rt></ruby>りすぎは<ruby>汚<rt>よご</rt></ruby>れと<ruby>作動<rt>さどう</rt></ruby><ruby>不良<rt>ふりょう</rt></ruby>のもと。"],
+    ["たぶんメンテ飛ばしたゴブリン", "<ruby>原料<rt>げんりょう</rt></ruby>は<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>同<rt>おな</rt></ruby>じだと<ruby>思<rt>おも</rt></ruby>う<ruby>敵<rt>てき</rt></ruby>。<ruby>樹脂<rt>じゅし</rt></ruby>ごとの<ruby>収縮<rt>しゅうしゅく</rt></ruby>・<ruby>吸湿<rt>きゅうしつ</rt></ruby>・<ruby>乾燥<rt>かんそう</rt></ruby><ruby>条件<rt>じょうけん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["まあええやろ乾燥スキップ忍者", "<ruby>乾燥<rt>かんそう</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>はシルバーや<ruby>加<rt>か</rt></ruby><ruby>水分<rt>すいぶん</rt></ruby><ruby>解<rt>かい</rt></ruby>のもと。<ruby>露点<rt>ろてん</rt></ruby>と<ruby>乾燥<rt>かんそう</rt></ruby><ruby>時間<rt>じかん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["知らんけど温度上げとけアクマ", "<ruby>設定<rt>せってい</rt></ruby><ruby>温度<rt>おんど</rt></ruby>と<ruby>実測<rt>じっそく</rt></ruby><ruby>樹脂温度<rt>じゅしおんど</rt></ruby>は<ruby>別<rt>べつ</rt></ruby>。<ruby>上<rt>あ</rt></ruby>げる<ruby>前<rt>まえ</rt></ruby>に<ruby>原因<rt>げんいん</rt></ruby>を<ruby>分<rt>わ</rt></ruby>ける。"],
+    ["他責大王", "<ruby>引<rt>ひ</rt></ruby>き<ruby>継<rt>つ</rt></ruby>ぎと<ruby>条件<rt>じょうけん</rt></ruby><ruby>記録<rt>きろく</rt></ruby>がないと<ruby>再現<rt>さいげん</rt></ruby>できない。<ruby>変更<rt>へんこう</rt></ruby><ruby>前後<rt>ぜんご</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>す。"],
+    ["ショートゴースト", "<ruby>未充填<rt>みじゅうてん</rt></ruby>。<ruby>末端<rt>まったん</rt></ruby>まで<ruby>届<rt>とど</rt></ruby>かない<ruby>不良<rt>ふりょう</rt></ruby>。<ruby>詰<rt>つ</rt></ruby>まり・<ruby>射出<rt>しゃしゅつ</rt></ruby>・<ruby>温度<rt>おんど</rt></ruby>を<ruby>順<rt>じゅん</rt></ruby>に<ruby>見<rt>み</rt></ruby>る。"],
+    ["型締ケチバリデーモン", "<ruby>型締力<rt>かたしめりょく</rt></ruby>が<ruby>足<rt>た</rt></ruby>りないとバリが<ruby>出<rt>で</rt></ruby>る。<ruby>合わせ面<rt>あわせめん</rt></ruby>とバランスも<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["とりあえず保圧上げといたマン", "ヒケは<ruby>保圧<rt>ほあつ</rt></ruby>・<ruby>保圧時間<rt>ほあつじかん</rt></ruby>・<ruby>冷却<rt>れいきゃく</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>でへこむ。<ruby>上<rt>あ</rt></ruby>げすぎはバリのもと。"],
+    ["たぶん大丈夫やろウェルド出グモ", "<ruby>合流線<rt>ごうりゅうせん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>る<ruby>不良<rt>ふりょう</rt></ruby>。<ruby>温度<rt>おんど</rt></ruby>・<ruby>速度<rt>そくど</rt></ruby>・ベントを<ruby>見<rt>み</rt></ruby>る。"],
+    ["まあええやろ良品で不良出魔人", "<ruby>黒点<rt>こくてん</rt></ruby>・<ruby>異物<rt>いぶつ</rt></ruby>は<ruby>基準<rt>きじゅん</rt></ruby>で<ruby>判定<rt>はんてい</rt></ruby>する。<ruby>材料<rt>ざいりょう</rt></ruby>・<ruby>機械<rt>きかい</rt></ruby>・<ruby>金型<rt>かながた</rt></ruby>・<ruby>環境<rt>かんきょう</rt></ruby>のどこから<ruby>入<rt>はい</rt></ruby>ったか<ruby>分<rt>わ</rt></ruby>ける。"],
+    ["トラブル帰宅不可ドラゴン", "<ruby>段取り<rt>だんどり</rt></ruby>と<ruby>原因<rt>げんいん</rt></ruby>の<ruby>切<rt>き</rt></ruby>り<ruby>分<rt>わ</rt></ruby>け<ruby>不足<rt>ふそく</rt></ruby>。<ruby>記録<rt>きろく</rt></ruby>を<ruby>見<rt>み</rt></ruby>て<ruby>一<rt>ひと</rt></ruby>つずつ<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["知らんけどベント詰まったドラゴン", "ガスが<ruby>抜<rt>ぬ</rt></ruby>けないと<ruby>焼<rt>や</rt></ruby>け・ショート・ウェルド。ベント<ruby>清掃<rt>せいそう</rt></ruby>と<ruby>安全<rt>あんぜん</rt></ruby><ruby>手順<rt>てじゅん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["初夜勤ネムゾンビ", "<ruby>変形<rt>へんけい</rt></ruby>は<ruby>冷却<rt>れいきゃく</rt></ruby>の<ruby>偏<rt>かたよ</rt></ruby>りと<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>し<ruby>後<rt>ご</rt></ruby>の<ruby>置<rt>お</rt></ruby>き<ruby>方<rt>かた</rt></ruby>。<ruby>眠<rt>ねむ</rt></ruby>いときはチェックリストを<ruby>使<rt>つか</rt></ruby>う。"],
+    ["とりあえず離型剤ベトベータン", "<ruby>離型剤<rt>りけいざい</rt></ruby>の<ruby>過多<rt>かた</rt></ruby>は<ruby>汚<rt>よご</rt></ruby>れ・ガス・<ruby>塗装<rt>とそう</rt></ruby><ruby>不良<rt>ふりょう</rt></ruby>のもと。<ruby>適量<rt>てきりょう</rt></ruby>だけ<ruby>使<rt>つか</rt></ruby>う。"],
+    ["まだいけるだろでグリスギレン", "<ruby>摺動部<rt>しゅうどうぶ</rt></ruby>の<ruby>油切<rt>あぶらぎ</rt></ruby>れはカジリのもと。<ruby>清掃<rt>せいそう</rt></ruby>して<ruby>給脂<rt>きゅうし</rt></ruby>し、<ruby>傷<rt>きず</rt></ruby>も<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["ゲート残りええわアカンドン", "ゲートを<ruby>広<rt>ひろ</rt></ruby>げると<ruby>跡<rt>あと</rt></ruby>と<ruby>固<rt>かた</rt></ruby>まり<ruby>方<rt>かた</rt></ruby>が<ruby>変<rt>か</rt></ruby>わる。<ruby>寸法<rt>すんぽう</rt></ruby>とバランスを<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["まあええやろで残業増え帝王", "トラブルを<ruby>一<rt>いち</rt></ruby><ruby>度<rt>ど</rt></ruby>に<ruby>触<rt>さわ</rt></ruby>ると<ruby>原因<rt>げんいん</rt></ruby>が<ruby>消<rt>き</rt></ruby>える。<ruby>一<rt>いち</rt></ruby><ruby>条件<rt>じょうけん</rt></ruby>ずつ<ruby>記録<rt>きろく</rt></ruby>する。"],
+    ["梅雨湿気ゴースト", "<ruby>水分<rt>すいぶん</rt></ruby>と<ruby>結露<rt>けつろ</rt></ruby>の<ruby>敵<rt>てき</rt></ruby>。<ruby>乾燥<rt>かんそう</rt></ruby>・<ruby>露点<rt>ろてん</rt></ruby>・<ruby>金型温度<rt>かながたおんど</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["知らんけどガス逃がさなかったエイリアン", "ベント<ruby>詰<rt>つ</rt></ruby>まりでガスが<ruby>逃<rt>に</rt></ruby>げない。<ruby>焼<rt>や</rt></ruby>けと<ruby>充填<rt>じゅうてん</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>する。"],
+    ["なんとなく滞留したマン", "<ruby>滞留<rt>たいりゅう</rt></ruby>が<ruby>長<rt>なが</rt></ruby>いと<ruby>分解<rt>ぶんかい</rt></ruby>・<ruby>変色<rt>へんしょく</rt></ruby>・ガス。<ruby>温度<rt>おんど</rt></ruby>と<ruby>停止<rt>ていし</rt></ruby><ruby>時間<rt>じかん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。POM<ruby>異常<rt>いじょう</rt></ruby><ruby>時<rt>とき</rt></ruby>は<ruby>無理<rt>むり</rt></ruby>に<ruby>射出<rt>しゃしゅつ</rt></ruby>・パージしない。"],
+    ["たぶん大丈夫やろで結露したフェアリー", "<ruby>冷<rt>ひ</rt></ruby>やしすぎと<ruby>流量<rt>りゅうりょう</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>の<ruby>敵<rt>てき</rt></ruby>。<ruby>水温<rt>すいおん</rt></ruby>・<ruby>流量<rt>りゅうりょう</rt></ruby>・<ruby>露点<rt>ろてん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["まあいいかで異物混ざったゴーレム", "<ruby>炭化物<rt>たんかぶつ</rt></ruby>・<ruby>異物<rt>いぶつ</rt></ruby>。<ruby>材料<rt>ざいりょう</rt></ruby>・<ruby>機械<rt>きかい</rt></ruby>・<ruby>金型<rt>かながた</rt></ruby>・<ruby>環境<rt>かんきょう</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けて<ruby>見<rt>み</rt></ruby>る。"],
+    ["見た時の表示は120℃だったぜキング", "<ruby>設定<rt>せってい</rt></ruby><ruby>表示<rt>ひょうじ</rt></ruby>と<ruby>実測<rt>じっそく</rt></ruby>は<ruby>別<rt>べつ</rt></ruby>。<ruby>樹脂温度<rt>じゅしおんど</rt></ruby>と<ruby>金型温度<rt>かながたおんど</rt></ruby>を<ruby>測<rt>はか</rt></ruby>る。"],
+    ["フロー見なかったマスター", "<ruby>最終充填部<rt>さいしゅうじゅうてんぶ</rt></ruby>と<ruby>合流<rt>ごうりゅう</rt></ruby><ruby>位置<rt>いち</rt></ruby>を<ruby>見<rt>み</rt></ruby>ない<ruby>敵<rt>てき</rt></ruby>。<ruby>末端<rt>まったん</rt></ruby>の<ruby>欠<rt>か</rt></ruby>けとウェルド<ruby>位置<rt>いち</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["合流位置あてずっぽうナビ", "<ruby>合流<rt>ごうりゅう</rt></ruby><ruby>位置<rt>いち</rt></ruby>の<ruby>当<rt>あ</rt></ruby>てずっぽう。ゲート<ruby>開閉<rt>かいへい</rt></ruby>とウェルド<ruby>位置<rt>いち</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["たぶん大丈夫リブ増やしゴーレム", "リブ<ruby>肉厚部<rt>にくあつぶ</rt></ruby>はヒケが<ruby>出<rt>で</rt></ruby>やすい。<ruby>保圧<rt>ほあつ</rt></ruby>・<ruby>冷却<rt>れいきゃく</rt></ruby>・<ruby>肉厚<rt>にくあつ</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["バリ隠しオーガ", "バリは<ruby>型締力<rt>かたしめりょく</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>や<ruby>合わせ面<rt>あわせめん</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>。<ruby>削<rt>けず</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>に<ruby>原因<rt>げんいん</rt></ruby>を<ruby>直<rt>なお</rt></ruby>す。"],
+    ["素手フック", "ランナー<ruby>残<rt>のこ</rt></ruby>りと<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>し<ruby>不良<rt>ふりょう</rt></ruby>。ゲート<ruby>固化<rt>こか</rt></ruby>・<ruby>離型<rt>りけい</rt></ruby>・ロボットを<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["とりあえず条件全部いじりあくま", "<ruby>条件<rt>じょうけん</rt></ruby><ruby>記録<rt>きろく</rt></ruby>を<ruby>見<rt>み</rt></ruby>ない<ruby>敵<rt>てき</rt></ruby>。<ruby>標準条件<rt>ひょうじゅんじょうけん</rt></ruby>と<ruby>変更履歴<rt>へんこうりれき</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["ランダムスライム", "<ruby>出題<rt>しゅつだい</rt></ruby>が<ruby>混<rt>ま</rt></ruby>ざる<ruby>敵<rt>てき</rt></ruby>。<ruby>問題<rt>もんだい</rt></ruby><ruby>文<rt>ぶん</rt></ruby>の<ruby>不良<rt>ふりょう</rt></ruby><ruby>名<rt>な</rt></ruby>と<ruby>条件<rt>じょうけん</rt></ruby>を<ruby>先<rt>さき</rt></ruby>に<ruby>読<rt>よ</rt></ruby>む。"],
+    ["ロットアウトジョーカー", "<ruby>条件<rt>じょうけん</rt></ruby><ruby>変更<rt>へんこう</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>がない<ruby>敵<rt>てき</rt></ruby>。<ruby>何<rt>なん</rt></ruby>を<ruby>変<rt>か</rt></ruby>えたか<ruby>一<rt>ひと</rt></ruby>つずつ<ruby>追<rt>お</rt></ruby>う。"],
+    ["即答ミスボルト", "<ruby>急い<rt>いそい</rt></ruby>で<ruby>選<rt>えら</rt></ruby>ぶ<ruby>敵<rt>てき</rt></ruby>。<ruby>単位<rt>たんい</rt></ruby>と<ruby>否定<rt>ひてい</rt></ruby><ruby>文<rt>ぶん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>してから<ruby>答<rt>こた</rt></ruby>える。"],
+    ["Wチェックいらないぜ不良ラッシュストーム", "<ruby>複数<rt>ふくすう</rt></ruby>の<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>同時<rt>どうじ</rt></ruby>に<ruby>出<rt>で</rt></ruby>る<ruby>敵<rt>てき</rt></ruby>。<ruby>症状<rt>しょうじょう</rt></ruby>ごとに<ruby>原因<rt>げんいん</rt></ruby>を<ruby>分<rt>わ</rt></ruby>ける。"],
+    ["最終予選ガーディアン", "<ruby>総合<rt>そうごう</rt></ruby><ruby>復習<rt>ふくしゅう</rt></ruby>の<ruby>敵<rt>てき</rt></ruby>。<ruby>苦手<rt>にがて</rt></ruby>な<ruby>分野<rt>ぶんや</rt></ruby>を<ruby>結果<rt>けっか</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["知らんけど射出しまくり帝王", "<ruby>総合<rt>そうごう</rt></ruby><ruby>問題<rt>もんだい</rt></ruby>の<ruby>敵<rt>てき</rt></ruby>。<ruby>条件<rt>じょうけん</rt></ruby>・<ruby>金型<rt>かながた</rt></ruby>・<ruby>材料<rt>ざいりょう</rt></ruby>・<ruby>安全<rt>あんぜん</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けて<ruby>考<rt>かんが</rt></ruby>える。"],
+    ["幻の1ショットユニコーン", "<ruby>一<rt>いち</rt></ruby><ruby>度<rt>ど</rt></ruby>だけ<ruby>出<rt>で</rt></ruby>た<ruby>条件<rt>じょうけん</rt></ruby>は<ruby>記録<rt>きろく</rt></ruby>しないと<ruby>再現<rt>さいげん</rt></ruby>できない。<ruby>標準条件<rt>ひょうじゅんじょうけん</rt></ruby>として<ruby>残<rt>のこ</rt></ruby>す。"],
+    ["なんとなく型締ゴールドドラゴン", "<ruby>型締力<rt>かたしめりょく</rt></ruby>とバランスの<ruby>敵<rt>てき</rt></ruby>。<ruby>合わせ面<rt>あわせめん</rt></ruby>と<ruby>四隅<rt>よすみ</rt></ruby>の<ruby>当<rt>あ</rt></ruby>たりを<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["20年前の条件で動かすバグ", "<ruby>古<rt>ふる</rt></ruby>い<ruby>条件<rt>じょうけん</rt></ruby>は<ruby>材料<rt>ざいりょう</rt></ruby>も<ruby>機械<rt>きかい</rt></ruby>も<ruby>変<rt>か</rt></ruby>わっている。<ruby>現在<rt>げんざい</rt></ruby>の<ruby>標準条件<rt>ひょうじゅんじょうけん</rt></ruby>と<ruby>比<rt>くら</rt></ruby>べる。"],
+    ["まあええやろ整備天使メカ", "<ruby>点検<rt>てんけん</rt></ruby>と<ruby>清掃<rt>せいそう</rt></ruby>を<ruby>省<rt>はぶ</rt></ruby>くと<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>える。<ruby>始業<rt>しぎょう</rt></ruby><ruby>点検<rt>てんけん</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>する。"],
+    ["なんか黒いツブ出たスライム", "<ruby>黒点<rt>こくてん</rt></ruby>・<ruby>炭化物<rt>たんかぶつ</rt></ruby>。<ruby>材料<rt>ざいりょう</rt></ruby>・<ruby>機械<rt>きかい</rt></ruby>・<ruby>金型<rt>かながた</rt></ruby>・<ruby>環境<rt>かんきょう</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けて<ruby>見<rt>み</rt></ruby>る。"],
+    ["ゲートサソリ", "ゲート<ruby>寸法<rt>すんぽう</rt></ruby>と<ruby>跡<rt>あと</rt></ruby>の<ruby>敵<rt>てき</rt></ruby>。<ruby>固<rt>かた</rt></ruby>まり<ruby>方<rt>かた</rt></ruby>とバランスを<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["深夜4時ウルフ", "<ruby>眠気<rt>ねむけ</rt></ruby>で<ruby>判断<rt>はんだん</rt></ruby>が<ruby>鈍<rt>にぶ</rt></ruby>る<ruby>敵<rt>てき</rt></ruby>。チェックリストと<ruby>短<rt>みじか</rt></ruby>い<ruby>休憩<rt>きゅうけい</rt></ruby>で<ruby>守<rt>まも</rt></ruby>る。"],
+    ["たぶん大丈夫やろで金型破損サンダーバード", "<ruby>射出速度<rt>しゃしゅつそくど</rt></ruby>を<ruby>一気<rt>いっき</rt></ruby>に<ruby>上<rt>あ</rt></ruby>げる<ruby>敵<rt>てき</rt></ruby>。<ruby>焼<rt>や</rt></ruby>けとジェッティングに<ruby>注意<rt>ちゅうい</rt></ruby>する。"],
+    ["急いで金型落下タートル", "<ruby>一<rt>いち</rt></ruby><ruby>条件<rt>じょうけん</rt></ruby>ずつ<ruby>動<rt>うご</rt></ruby>かす<ruby>敵<rt>てき</rt></ruby>。<ruby>変<rt>か</rt></ruby>えた<ruby>条件<rt>じょうけん</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>する。"],
+    ["季節外れパンプキン", "<ruby>古<rt>ふる</rt></ruby>い<ruby>在庫<rt>ざいこ</rt></ruby><ruby>材料<rt>ざいりょう</rt></ruby>の<ruby>敵<rt>てき</rt></ruby>。<ruby>乾燥<rt>かんそう</rt></ruby><ruby>状態<rt>じょうたい</rt></ruby>と<ruby>劣化<rt>れっか</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する。"],
+    ["グリス補獣", "<ruby>摺動部<rt>しゅうどうぶ</rt></ruby>の<ruby>給脂<rt>きゅうし</rt></ruby><ruby>不足<rt>ふそく</rt></ruby>。<ruby>古<rt>ふる</rt></ruby>いグリスを<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>り、<ruby>適量<rt>てきりょう</rt></ruby>を<ruby>給脂<rt>きゅうし</rt></ruby>する。"],
+    ["おまけ付き帝王", "<ruby>珍<rt>めずら</rt></ruby>しい<ruby>不良<rt>ふりょう</rt></ruby>ほど<ruby>記録<rt>きろく</rt></ruby>が<ruby>大事<rt>だいじ</rt></ruby>。<ruby>条件<rt>じょうけん</rt></ruby>と<ruby>症状<rt>しょうじょう</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>す。"]
   ];
   function foeChimpLine(name){
     var s = String(name || "");
@@ -10766,7 +10766,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     /* v42: OFF→ONのときだけ、やさしい説明の確認を出す（OFFはそのまま即OFF） */
     askConfirm({
       title: "🐒 チンパンジーモードとは？",
-      msg: "専門用語や計算式が苦手な方や、新人さんでもすんなり理解できるよう、🍌ひらがなのたとえ話で、とことん噛み砕いて解説する初心者向けモードです。\n\nONにして、解説をわかりやすくしますか？",
+      msg: "専門用語や計算式が苦手な方や、新人さんでもすんなり理解できるよう、🍌たとえ話とふりがなで、とことん噛み砕いて解説する初心者向けモードです。\n\nONにして、解説をわかりやすくしますか？",
       ok: "ONにする",
       cancel: "キャンセル"
     }).then(function(ok){
