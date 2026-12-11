@@ -3253,6 +3253,19 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
   .hnum{font-size:12.5px;padding:6px 10px}
 }
 </style>
+<style>
+/* 現場モード: 用語と不良ヘルプだけ */
+#genbaHome{display:none}
+body.genba-mode #genbaHome{display:grid;gap:14px;margin:18px 0}
+body.genba-mode #hero,body.genba-mode #quickBar,body.genba-mode #view,body.genba-mode .wrap>.tiny,body.genba-mode .footlinks,body.genba-mode .submit-box,body.genba-mode #tab-today,body.genba-mode #tab-stage,body.genba-mode #gachaOpen,body.genba-mode #quizHomeBtn,body.genba-mode #topToggle,body.genba-mode #gachaOffNote{display:none!important}
+.genba-lead{margin:0;font-size:15px;font-weight:800;color:var(--muted);text-align:center}
+.genba-big{min-height:128px;border-radius:20px;font-size:30px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.genba-big small{font-size:14px;font-weight:800;opacity:.9}
+#genbaHelpBtn{background:linear-gradient(180deg,#ef4444,#dc2626);border:2px solid #991b1b;color:#fff;box-shadow:0 5px 0 #7f1d1d}
+#genbaTermBtn{background:var(--soft);border:2px solid var(--brand);color:var(--brand-text)}
+.genba-big:active{transform:scale(.98)}
+#genbaOffBtn{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:900;cursor:pointer}
+</style>
 </head>
 <body class="nofuri">
 <div class="wrap">
@@ -3276,6 +3289,12 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
     <button type="button" id="quickHelp">🆘 不良ヘルプ！</button>
   </div>
 
+  <section id="genbaHome" aria-label="現場モード">
+    <p class="genba-lead">現場モード：調べたいものを選んでください</p>
+    <button type="button" class="genba-big" id="genbaHelpBtn"><span>🆘 不良ヘルプ</span><small>不良の原因と対策を調べる</small></button>
+    <button type="button" class="genba-big" id="genbaTermBtn"><span>📚 用語</span><small>分からない言葉を調べる</small></button>
+    <button type="button" id="genbaOffBtn">通常モードに戻る</button>
+  </section>
   <div id="menuBackdrop" hidden></div>
   <div class="gacha-actions collapsed" id="gachaActions" tabindex="-1" role="dialog" aria-label="メニュー" hidden>
     <div class="menu-sheet-head"><span>メニュー</span><button id="menuClose" type="button">× 閉じる</button></div><div class="menu-scroll-hint" hidden>下へスクロールできます ↓</div>
@@ -3397,6 +3416,12 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
     <button class="mode-row" type="button" data-ms="chimp" aria-pressed="false">
       <span class="mode-ico">🐒</span>
       <span class="mode-txt"><span class="mode-title">チンパンジーモード</span><span class="mode-desc">やさしい言葉で説明してくれる</span></span>
+      <span class="mode-sw"><span class="swdot"></span><span class="lbl">OFF</span></span>
+    </button>
+
+    <button class="mode-row" type="button" id="genbaModeBtn" aria-pressed="false">
+      <span class="mode-ico">🏭</span>
+      <span class="mode-txt"><span class="mode-title">現場モード</span><span class="mode-desc">クイズなし。用語と不良ヘルプだけ</span></span>
       <span class="mode-sw"><span class="swdot"></span><span class="lbl">OFF</span></span>
     </button>
 
@@ -15377,6 +15402,37 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(back && back.offsetParent !== null){ back.click(); pushGuard(); return; }
     /* 戻る先が画面内にないときは、そのままブラウザの戻るに任せる */
   });
+  /* 現場モード: 用語と不良ヘルプだけ（設定は端末に保存） */
+  var genbaOn = false;
+  try { genbaOn = localStorage.getItem("mq_genba_mode") === "1"; } catch(e){}
+  function applyGenbaMode(){
+    document.body.classList.toggle("genba-mode", genbaOn);
+    var b = document.getElementById("genbaModeBtn");
+    if(b){
+      b.classList.toggle("on", genbaOn);
+      b.setAttribute("aria-pressed", genbaOn ? "true" : "false");
+      var l = b.querySelector(".lbl"); if(l) l.textContent = genbaOn ? "ON" : "OFF";
+    }
+  }
+  function setGenbaMode(v){
+    genbaOn = !!v;
+    try { localStorage.setItem("mq_genba_mode", genbaOn ? "1" : "0"); } catch(e){}
+    applyGenbaMode();
+    window.scrollTo(0, 0);
+  }
+  var genbaBtn = document.getElementById("genbaModeBtn");
+  if(genbaBtn) genbaBtn.onclick = function(){
+    setGenbaMode(!genbaOn);
+    if(genbaOn && typeof closeModeSel === "function") closeModeSel(false);
+    try { toast(genbaOn ? "🏭 現場モードにしたよ" : "通常モードに戻したよ"); } catch(e){}
+  };
+  var genbaHelpBtn = document.getElementById("genbaHelpBtn");
+  if(genbaHelpBtn) genbaHelpBtn.onclick = function(){ try{ renderHelp(); }catch(e){} };
+  var genbaTermBtn = document.getElementById("genbaTermBtn");
+  if(genbaTermBtn) genbaTermBtn.onclick = function(){ try{ var i=document.getElementById("termSearch"); if(i) i.value=""; openTermDex(); }catch(e){} };
+  var genbaOffBtn = document.getElementById("genbaOffBtn");
+  if(genbaOffBtn) genbaOffBtn.onclick = function(){ setGenbaMode(false); try{ toast("通常モードに戻したよ"); }catch(e){} };
+  applyGenbaMode();
 })();
 </script>
 </body>
