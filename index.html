@@ -11067,7 +11067,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     if(c.use) return "ステージ中に 🎒アイテム から敵へ投げて使う使い捨てアイテム。持っているだけでは攻撃力は上がらないよ。";
     return "持っているだけでバトル中の攻撃力が上がるカード（消費しない）。🎒アイテムではないよ。";
   }
-  function cardHTML(c){
+  function cardHTML(c, hideEffect){
     const cnt = G.owned[c.id] || 0;
     let bo = "", lv = "";
     if(c.use){ bo = c.use + "（所持 " + cnt + "個）"; }
@@ -11075,14 +11075,17 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       bo = "バトル攻撃 +" + cardBonus(c);
       if(cardLv(c.id) > 1) lv = "Lv." + cardLv(c.id) + "　＋" + c.b + " → ＋" + cardBonus(c);
     }
-    return '<div class="card-big rar' + c.r + '" data-cid="' + c.id + '" role="button" tabindex="0">' +
+    /* 現場ガチャは効果なし・図鑑登録だけなので、効果／所持数／種類バッジ／詳細誘導を出さない */
+    return '<div class="card-big rar' + c.r + '" data-cid="' + c.id + '"' + (hideEffect ? '' : ' role="button" tabindex="0"') + '>' +
       '<div class="st">' + stars(c.r) + '</div>' +
       '<div class="em">' + c.e + '</div>' +
       '<div class="nm">' + c.n + '</div>' +
-      '<div class="ln">' + c.l + '</div>' +
-      (lv ? '<div class="lv">' + lv + '</div>' : '') +
-      '<div class="bo">' + bo + '</div>' + kindBadgeHTML(c) +
-      '<div class="tap">👆 タップで詳細</div></div>';
+      (hideEffect ? '' :
+        '<div class="ln">' + c.l + '</div>' +
+        (lv ? '<div class="lv">' + lv + '</div>' : '') +
+        '<div class="bo">' + bo + '</div>' + kindBadgeHTML(c) +
+        '<div class="tap">👆 タップで詳細</div>') +
+      '</div>';
   }
   const RARNAME = {1:"ノーマル", 2:"レア", 3:"激レア", 4:"伝説"};
   function cardEffect(c){ if(!c.use) return "バトル攻撃力 +" + cardBonus(c); return (c.id === "n15" || /ヒント|具体例|用語説明|計算式|現場のコツ|安全注意|似た問題/.test(c.use)) ? c.use : (c.use + "＋この問題の" + itemInsightLabel(c)); }
@@ -11843,10 +11846,10 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const stage = document.getElementById("gStage");
     if(stage){ stage.onclick = null; stage.title = ""; }
     if(mold) mold.style.opacity = ".35";
-    res.innerHTML = cardHTML(c) + ((pred != null && pred < r) ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
+    res.innerHTML = cardHTML(c, !!got.genba) + ((pred != null && pred < r) ? '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:12px" class="rainbow-text">✨昇格！</div>' : '');
     res.hidden = false; res.className = "gResult show" + (r >= 4 ? " rare4" : (r >= 3 ? " rare3" : ""));
     gRevealAt = Date.now();
-    res.onclick = function(e){ if(Date.now() - gRevealAt < 900) return; if(e.target.closest && e.target.closest(".card-big")) openCardDetail(c.id); };
+    res.onclick = function(e){ if(got.genba) return; if(Date.now() - gRevealAt < 900) return; if(e.target.closest && e.target.closest(".card-big")) openCardDetail(c.id); };
     /* アイテム出現音：★4はピキーン、それ以外はガシャン（ポコンッ音は重ねない）。
        演出タップ以外のスキップ（ボタン等）でも鳴るよう、未再生ならここで鳴らす */
     if(!gPopSoundDone){ gPopSoundDone = true; try{ if(typeof sfxGashan === "function") sfxGashan(1, r); }catch(e){} }
