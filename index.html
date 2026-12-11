@@ -3701,9 +3701,9 @@ body.fs-l .hbasic li{font-size:14px}
 </div>
 <div class="termdex-modal help-modal" id="helpModal" hidden>
   <div class="termdex-card help-card">
-    <div class="gacha-head">🆘 不良ヘルプ<button class="x" id="helpClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="gacha-head">🆘 不良ヘルプ<button class="x" id="helpClose" type="button" aria-label="不良ヘルプを閉じる">✕ 不良ヘルプを閉じる</button></div>
     <div class="help-body" id="helpBody"></div>
-    <button class="btn ghost small modal-close-bottom" id="helpCloseBottom" type="button">✕ 閉じる</button>
+    <button class="btn ghost small modal-close-bottom" id="helpCloseBottom" type="button">✕ 不良ヘルプを閉じる</button>
   </div>
 </div>
 <div class="termdex-modal help-modal" id="memoModal" hidden>
@@ -10475,7 +10475,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       ((h.check || []).length > 3 ? '<div class="hsec h1b"><h4>③ 確認すること（続き）</h4><ul>' + li(h.check.slice(3)) + '</ul></div>' : '') +
       '<div class="hsec h3 hng"><h4>🚫 やりがちな逆効果・注意</h4><ul>' + li(h.ng) + '</ul></div>' +
       '<a class="hphoto" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(HELP_PHOTO[h.id] || ('射出成形 ' + h.name.replace(/<[^>]+>/g, ''))) + '" target="_blank" rel="noopener noreferrer">🔍 Googleで実物写真を見る</a>' +
-      localHelpToolsHTML(h) + '</div></details>';
+      localHelpToolsHTML(h) +
+      '<button class="hclose hcard-close" type="button">▲ この症状を閉じて一覧に戻る</button></div></details>';
   }
   let mqHelpState = {q:"", filter:"all", cat:"all", open:{}, scroll:0};
   try { const _hs = JSON.parse(localStorage.getItem("mq_help_state_v1") || "null"); if(_hs && typeof _hs === "object") mqHelpState = {q:String(_hs.q || ""), filter:String(_hs.filter || "all"), cat:String(_hs.cat || "all"), open:(_hs.open && typeof _hs.open === "object" ? _hs.open : {}), scroll:+_hs.scroll || 0}; } catch(e){}
@@ -10508,12 +10509,25 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
       '<div class="hbb"><ul>' +
       HBASIC.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul>' +
       '<span class="hbwarn">⚠️ <ruby>安全扉<rt>あんぜんとびら</rt></ruby>・インターロック・<ruby>金型<rt>かながた</rt></ruby><ruby>取付<rt>とりつけ</rt></ruby>けボルトの<ruby>緩<rt>ゆる</rt></ruby>み・ブレーカー<ruby>落<rt>お</rt></ruby>ち・<ruby>欠相<rt>けっそう</rt></ruby>など、<ruby>設備<rt>せつび</rt></ruby>・<ruby>安全<rt>あんぜん</rt></ruby>に関わる<ruby>異常<rt>いじょう</rt></ruby>は、自分で<ruby>無理<rt>むり</rt></ruby>に<ruby>操作<rt>そうさ</rt></ruby>せず、必ず<ruby>班長<rt>はんちょう</rt></ruby>・<ruby>保全<rt>ほぜん</rt></ruby><ruby>部門<rt>ぶもん</rt></ruby>へ<ruby>連絡<rt>れんらく</rt></ruby>すること。</span>' +
-      '<button class="hclose" id="hbClose" type="button">▲ 閉じる</button></div></details>' +
+      '<button class="hclose" id="hbClose" type="button">▲ 初歩ミスチェックを閉じる</button></div></details>' +
       '<div id="hList">' + HELP.map(helpCardHTML).join("") + '</div><button type="button" id="hMoreBtn" hidden></button>' +
       '<p class="tiny" style="text-align:left">※樹脂・グレード・金型形状で傾向が逆になる場合があります。1条件ずつ動かして、結果を見ながら確認してね。</p>';
     /* v36: 開いた中身の一番下の「▲ 閉じる」ボタン */
     const hbCloseBtn = document.getElementById("hbClose");
     if(hbCloseBtn) hbCloseBtn.onclick = function(){ const h = document.getElementById("hbasic"); if(h) h.open = false; };
+    /* 症状詳細の「閉じる」は詳細だけ閉じて一覧（その症状の見出し）に戻る。不良ヘルプ全体は閉じない */
+    helpBody.querySelectorAll(".hcard-close").forEach(function(btn){
+      btn.onclick = function(){
+        const card = btn.closest(".hcard");
+        if(!card) return;
+        card.open = false;
+        mqHelpState.open[card.dataset.tag] = false;
+        const top = Math.max(0, helpBody.scrollTop + card.getBoundingClientRect().top - helpBody.getBoundingClientRect().top - 8);
+        helpBody.scrollTo({top:top, behavior:"smooth"});
+        mqHelpState.scroll = top;
+        saveHelpState();
+      };
+    });
     const input = document.getElementById("hSearch");
     const chipsEl = document.getElementById("hChips");
     const noneEl = document.getElementById("hNone");
