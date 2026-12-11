@@ -8234,7 +8234,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function askConfirm(opt){
     return new Promise(function(resolve){
       const m = document.getElementById("askModal");
-      if(!m){ resolve(false); return; }
+      if(!m || !m.hidden){ resolve(false); return; }
       const step = document.getElementById("askStep");
       document.getElementById("askNm").textContent = opt.title || "確認";
       document.getElementById("askMsg").textContent = opt.msg || "";
@@ -8832,14 +8832,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const left = itemCount(id);
     const curFoeAsk = sState.foe || sState.sb;
     const weakNote = (def.dmg && def.weak && curFoeAsk && def.weak === foeFamily(curFoeAsk)) ? "\n弱点ボーナス+" + WEAK_BONUS + "で、合計" + (def.dmg + WEAK_BONUS) + "ダメージだよ。" : "";
-    askConfirm({title: def.force ? "💥 LOT OUT（確認 1 / 3）" : (def.e + " " + def.n + " を使う？"), msg: (def.ask || def.eff) + weakNote + "\n（残り" + left + "個）", ok: "使う", danger: true, outsideClose: true})
+    askConfirm({title: def.force ? "💥 LOT OUT（確認 1 / 3）" : (def.e + " " + def.n + " を使いますか？"), msg: (def.ask || def.eff) + weakNote + "\n（残り" + left + "個）", ok: "使う", cancel: "やめる", danger: true, outsideClose: true})
       .then(function(ok){
         if(!ok) return false;
         if(!def.force) return true;
-        return askConfirm({title: "💥 LOT OUT（確認 2 / 3）", msg: "本当に使う？\nクイズを解かずにステージを突破するよ？", ok: "使う", danger: true, outsideClose: true})
+        return askConfirm({title: "💥 LOT OUT（確認 2 / 3）", msg: "本当に使いますか？\nクイズを解かずにステージを突破するよ？", ok: "使う", cancel: "やめる", danger: true, outsideClose: true})
           .then(function(ok2){
             if(!ok2) return false;
-            return askConfirm({title: "💥 LOT OUT（確認 3 / 3・最終）", msg: "マジで？\nこれが最後の確認だよ。", ok: "強制突破する", danger: true, outsideClose: true});
+            return askConfirm({title: "💥 LOT OUT（確認 3 / 3・最終）", msg: "マジで？\nこれが最後の確認だよ。", ok: "強制突破する", cancel: "やめる", danger: true, outsideClose: true});
           });
       })
       .then(function(ok){
@@ -15013,7 +15013,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     }
     /* 確認中に対象動画を読み込んでおき、決定直後に再生できるようにする */
     preloadBossVideo(def.id);
-    askConfirm({title: def.e + " " + def.n + " を使う？", msg: (def.ask || def.eff) + "\n（ボス戦だけ・このステージで1個）", ok: "使う", danger: true, outsideClose: true})
+    askConfirm({title: def.e + " " + def.n + " を使いますか？", msg: (def.ask || def.eff) + "\n（ボス戦だけ・このステージで1個）", ok: "使う", cancel: "やめる", danger: true, outsideClose: true})
       .then(function(ok){
         if(!ok) return;
         try{ if(typeof unlockAudio === "function") unlockAudio(); }catch(e){}
