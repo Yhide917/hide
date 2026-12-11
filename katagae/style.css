@@ -1948,3 +1948,54 @@ h1, h2, h3, .card-title, .g-title, .section-head h2, .builder h2, .dialog h2 { f
   color: var(--danger);
   opacity: 1;
 }
+
+/* 文字をもっと大きく（全体） */
+body { font-size: 19px; line-height: 1.8; }
+.top-title h1 { font-size: 21px; }
+.top-sub { font-size: 13px; }
+.btn { font-size: 18px; }
+.btn.sm { font-size: 17px; }
+.btn.tiny { font-size: 15px; }
+.mini-btn { font-size: 16px; }
+.edit-actions .btn { padding: 0 12px; }
+.hint { font-size: 15px; }
+.scope-note { font-size: 14.5px; }
+.card-title { font-size: 20px; }
+.card-meta, .card-target { font-size: 14.5px; }
+.builder h2 { font-size: 20px; }
+.section-head h2 { font-size: 21px; }
+.badge { font-size: 14.5px; }
+.fl { font-size: 16px; }
+.inp { font-size: 19px; min-height: 60px; }
+.inp.big { font-size: 21px; }
+.inp.sm { font-size: 17px; min-height: 48px; }
+.word-chip { font-size: 18px; }
+.step-no { font-size: 16px; }
+.desc-no { font-size: 19px; }
+.desc-row.is-warn .desc-no { font-size: 21px; }
+.fmt-mini { font-size: 13.5px; }
+.fmt-hint { font-size: 14px; }
+.reorder-hint { font-size: 14px; }
+.g-title { font-size: 29px; }
+.g-desc, .g-desc-list { font-size: 20px; }
+.g-safety p, .g-warn p, .g-danger li { font-size: 18px; }
+.g-safety b, .g-warn b, .g-danger b { font-size: 16px; }
+.g-row-title { font-size: 18.5px; }
+.g-row-desc, .g-row-warn { font-size: 14.5px; }
+.guide-nav .btn { font-size: 18px; }
+.clamp-pick-label { font-size: 18px; }
+.clamp-opt-body b { font-size: 22px; }
+.clamp-chip { font-size: 18px; }
+.g-clamp-body b { font-size: 24px; }
+.dialog h2 { font-size: 21px; }
+.cf-msg { font-size: 16px; }
+.help-list, .data-text { font-size: 15px; }
+.toast { font-size: 15px; }
+@media (min-width: 640px) {
+  .g-title { font-size: 31px; }
+}
+@media (max-width: 360px) {
+  .clamp-opt-body b { font-size: 18px; }
+  .g-clamp-body b { font-size: 20px; }
+  .btn { font-size: 17px; }
+}
