@@ -759,7 +759,7 @@ function openCardMenu(id) {
    編集モード
    ========================================================================= */
 
-/* シンプル編集：最初は1〜5番を表示し、保存時に未入力の番号を消す */
+/* シンプル編集：ステップはデフォルト1つ、追加ボタンで増やす。保存時に未入力のステップを消す */
 function isEmptyStep(s) {
   if (!s) return true;
   const checks = (s.checks || []).some((c) => String((c && c.label) || '').trim());
@@ -768,8 +768,8 @@ function isEmptyStep(s) {
     !String(s.warn || '').trim() && !s.photo && !checks && !power &&
     !(s.hazards || []).length && !String(s.standard || '').trim() && !s.first;
 }
-function padStepsToFive(m) {
-  while (m.steps.length < 5) m.steps.push(normalizeStep({}));
+function ensureOneStep(m) {
+  if (!m.steps.length) m.steps.push(normalizeStep({}));
 }
 function pruneEmptySteps(m) {
   m.steps = m.steps.filter((s) => !isEmptyStep(s));
@@ -793,7 +793,7 @@ function openEditor(id, isNew) {
   state.screen = 'editor';
   state.editIsNew = !!isNew;
   state.editSnapshot = JSON.stringify(m);
-  padStepsToFive(m);
+  ensureOneStep(m);
   state.editNote = '';
   state.pendingPhotoDel = new Set();
   state.pendingPhotoAdd = new Set();
@@ -3935,7 +3935,7 @@ function bindEvents() {
   // ホーム
   $('#btnNew').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
-    const m = normalizeManual({ title: '', steps: [normalizeStep({}), normalizeStep({}), normalizeStep({}), normalizeStep({}), normalizeStep({})] });
+    const m = normalizeManual({ title: '', steps: [normalizeStep({})] });
     state.manuals.push(m);
     saveNow();
     openEditor(m.id, true);
