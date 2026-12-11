@@ -3773,10 +3773,11 @@ function bindEvents() {
     });
   });
   const clampWidthEl = $('#editClampWidth');
-  if (clampWidthEl) clampWidthEl.addEventListener('change', () => {
+  if (clampWidthEl) clampWidthEl.addEventListener('input', () => {
     const m = editManual();
     if (!m) return;
-    m.specs = { core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: clampKey(m.specs), clampWidth: Number(clampWidthEl.value) > 0 ? Number(clampWidthEl.value) : null };
+    const v = Number(clampWidthEl.value);
+    m.specs = { core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: clampKey(m.specs), clampWidth: v > 0 ? v : null };
     touch(m);
     scheduleSave();
   });
