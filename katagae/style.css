@@ -1920,3 +1920,31 @@ body.reordering * { user-select: none !important; -webkit-user-select: none !imp
 @media (max-width: 420px) {
   .desc-no { min-width: 24px; }
 }
+
+/* 文字をもっと太く／太字がはっきり分かるように／右の✕は目立たなく */
+body { font-weight: 800; }
+input, textarea, select, button { font-weight: 800; }
+h1, h2, h3, .card-title, .g-title, .section-head h2, .builder h2, .dialog h2 { font-weight: 900; }
+::placeholder { font-weight: 800; }
+/* 端末のフォントに900が無くても太く見えるよう、影で字を太らせる */
+.desc-inp.is-bold, .g-desc-item.is-bold {
+  font-weight: 900;
+  text-shadow: 0 0 .8px currentColor, 0 0 .8px currentColor;
+}
+.fmt-mini.fmt-bold { text-shadow: 0 0 .8px currentColor; }
+/* 手順の右の✕：背景なし・薄い色・小さい字で邪魔にならないように（押す範囲は残す） */
+.desc-row .desc-del {
+  width: 34px;
+  height: 44px;
+  margin-top: 2px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 12px;
+  opacity: .45;
+}
+.desc-row .desc-del:active {
+  background: var(--danger-soft);
+  color: var(--danger);
+  opacity: 1;
+}

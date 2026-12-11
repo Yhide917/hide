@@ -1331,6 +1331,7 @@ function fmtDescPointerHandler(e) {
   while (items.length <= di) items.push({ text: '', red: false, bold: false, warn: false });
   items[di][kind] = !items[di][kind];
   ta.classList.toggle(kind === 'red' ? 'is-red' : 'is-bold', !!items[di][kind]);
+  toast((kind === 'red' ? '赤字' : '太字') + (items[di][kind] ? 'にしました' : 'を戻しました'));
   state.fmtArm = null;
   refreshFmtBars();
   touch(editManual());
