@@ -293,6 +293,7 @@ function normalizeManual(m) {
     illVersion: parseInt(m.illVersion, 10) || 0,
     seedVersion: parseInt(m.seedVersion, 10) || 0,
     rev: Math.max(1, parseInt(m.rev, 10) || 1),
+    sortOrder: Number.isFinite(m.sortOrder) ? m.sortOrder : null,
     updatedBy: String(m.updatedBy || ''),
     approver: String(m.approver || ''),
     changeLog: normalizeChangeLog(m.changeLog),
@@ -548,7 +549,14 @@ function renderHome() {
   const listEl = $('#manualList');
   syncEditLock();
   const q = state.search.trim().toLowerCase();
-  const all = state.manuals.slice().sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+  const all = state.manuals.slice().sort((a, b) => {
+    const ao = Number.isFinite(a.sortOrder) ? a.sortOrder : null;
+    const bo = Number.isFinite(b.sortOrder) ? b.sortOrder : null;
+    if (ao !== null && bo !== null && ao !== bo) return ao - bo;
+    if (ao === null && bo !== null) return -1;
+    if (ao !== null && bo === null) return 1;
+    return String(b.updated).localeCompare(String(a.updated));
+  });
   const items = q ? all.filter((m) => haystack(m).includes(q)) : all;
 
   // ヘッダーの件数：検索中は「検索結果 X件 / 全Y件」で実際の件数に合わせる
@@ -845,6 +853,7 @@ function stepCard(s, i, total) {
     <div class="step-head">
       <span class="step-no">${i + 1}</span>
       <span class="step-label">ステップ</span>
+      <span class="drag-grip" aria-hidden="true" title="長押しで順番を変える">⠿</span>
       <span class="spacer"></span>
       <button class="icon-btn sm" type="button" data-act="up" aria-label="上へ" ${i === 0 ? 'disabled' : ''}>▲</button>
       <button class="icon-btn sm" type="button" data-act="down" aria-label="下へ" ${i === total - 1 ? 'disabled' : ''}>▼</button>
@@ -916,7 +925,7 @@ function checkRow(c, ci) {
   const row = document.createElement('div');
   row.className = 'check-row';
   row.innerHTML = `
-    <span class="check-box">☑</span>
+    <span class="check-box drag-grip" aria-hidden="true" title="長押しで順番を変える">⠿</span>
     <input class="inp sm" type="text" maxlength="80" data-check="${ci}" placeholder="確認することを書く">
     <button class="icon-btn sm danger" type="button" data-act="delcheck" data-check="${ci}" aria-label="この項目を削除">✕</button>`;
   row.querySelector('input').value = c.label;
@@ -974,6 +983,7 @@ function qualityCard(q) {
   card.innerHTML = `
     <div class="q-head">
       <span class="q-badge ${t.key}">${esc(t.label)}</span>
+      <span class="drag-grip" aria-hidden="true" title="長押しで順番を変える">⠿</span>
       <span class="spacer"></span>
       <button class="icon-btn sm danger" type="button" data-act="q-del" aria-label="この項目を削除">✕</button>
     </div>
@@ -3368,6 +3378,217 @@ async function attachSampleQualityImages() {
 /* =========================================================================
    イベント
    ========================================================================= */
+
+/* ---------- 長押しで順番を変える ----------
+ * ホームの手順カード／編集のステップ・品質基準・確認チェックで使う。
+ * 長押し（約0.45秒）で掴み、上下に動かして離すとその位置に入る。
+ * 入力欄・ボタン（ホームのカード本体を除く）からは始まらないので、
+ * 文字入力や通常のタップ・スクロールは邪魔しない。
+ * ---------------------------------------------------------------------- */
+let suppressClickUntil = 0;
+document.addEventListener('click', (e) => {
+  if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+document.addEventListener('contextmenu', (e) => {
+  if (Date.now() < suppressClickUntil) e.preventDefault();
+}, true);
+
+function longPressReorder(container, resolve) {
+  if (!container) return;
+  let timer = null, drag = null, startX = 0, startY = 0, pointerId = null;
+  const cancelTimer = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  function cleanup() {
+    cancelTimer();
+    if (drag) {
+      drag.item.classList.remove('drag-src');
+      drag.ghost.remove();
+      drag.line.remove();
+      document.body.classList.remove('reordering');
+      drag = null;
+    }
+    pointerId = null;
+  }
+  function targetIndex(clientY) {
+    const items = drag.items;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i] === drag.item) continue;
+      const r = items[i].getBoundingClientRect();
+      if (clientY < r.top + Math.min(120, r.height / 2)) return i;
+    }
+    return items.length;
+  }
+  function showLine(clientY) {
+    const idx = targetIndex(clientY);
+    drag.to = idx;
+    const items = drag.items;
+    let y;
+    if (idx < items.length) y = items[idx].getBoundingClientRect().top - 8;
+    else y = items[items.length - 1].getBoundingClientRect().bottom + 8;
+    const cr = container.getBoundingClientRect();
+    drag.line.style.left = Math.max(8, cr.left) + 'px';
+    drag.line.style.width = Math.min(cr.width, window.innerWidth - 16) + 'px';
+    drag.line.style.top = y + 'px';
+  }
+  container.addEventListener('pointerdown', (e) => {
+    if (drag || pointerId !== null) return;
+    if (e.isPrimary === false || (e.button !== undefined && e.button !== 0)) return;
+    const spec = resolve(e);
+    if (!spec) return;
+    pointerId = e.pointerId;
+    startX = e.clientX; startY = e.clientY;
+    cancelTimer();
+    timer = setTimeout(() => {
+      timer = null;
+      const items = spec.items();
+      if (items.length < 2) { pointerId = null; return; }
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.textContent = '⠿ ' + spec.label;
+      document.body.appendChild(ghost);
+      const line = document.createElement('div');
+      line.className = 'drag-line';
+      document.body.appendChild(line);
+      drag = { ...spec, items, ghost, line, to: items.indexOf(spec.item) };
+      spec.item.classList.add('drag-src');
+      document.body.classList.add('reordering');
+      suppressClickUntil = Date.now() + 800;
+      if (navigator.vibrate) { try { navigator.vibrate(30); } catch (err) { /* noop */ } }
+      ghost.style.left = Math.min(startX + 14, window.innerWidth - 220) + 'px';
+      ghost.style.top = (startY - 24) + 'px';
+      showLine(startY);
+      try { container.setPointerCapture(pointerId); } catch (err) { /* noop */ }
+    }, 450);
+  });
+  container.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pointerId) return;
+    if (!drag) {
+      if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) { cancelTimer(); pointerId = null; }
+      return;
+    }
+    e.preventDefault();
+    suppressClickUntil = Date.now() + 800;
+    drag.ghost.style.left = Math.min(e.clientX + 14, window.innerWidth - 220) + 'px';
+    drag.ghost.style.top = (e.clientY - 24) + 'px';
+    if (e.clientY < 90) window.scrollBy(0, -14);
+    else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
+    showLine(e.clientY);
+  });
+  const finish = (e, commit) => {
+    if (e.pointerId !== pointerId) return;
+    const wasDrag = !!drag;
+    const spec = drag;
+    const to = drag ? drag.to : -1;
+    cleanup();
+    if (wasDrag) {
+      suppressClickUntil = Date.now() + 400;
+      if (commit && spec) spec.onDrop(to);
+    }
+  };
+  container.addEventListener('pointerup', (e) => finish(e, true));
+  container.addEventListener('pointercancel', (e) => finish(e, false));
+}
+
+function moveInArray(arr, from, to) {
+  if (from < 0 || to < 0) return false;
+  let dest = to > from ? to - 1 : to;
+  dest = Math.max(0, Math.min(arr.length - 1, dest));
+  if (dest === from) return false;
+  const [x] = arr.splice(from, 1);
+  arr.splice(dest, 0, x);
+  return true;
+}
+
+function bindReorder() {
+  longPressReorder($('#manualList'), (e) => {
+    if (state.search.trim() || editLockOn()) return null;
+    if (e.target.closest('.card-menu, .card-actions')) return null;
+    const card = e.target.closest('.card');
+    if (!card) return null;
+    const m = manualById(card.dataset.id);
+    if (!m) return null;
+    return {
+      item: card,
+      label: m.title || '（無題の手順）',
+      items: () => $$('#manualList .card'),
+      onDrop: (to) => {
+        const ids = $$('#manualList .card').map((c) => c.dataset.id);
+        const from = ids.indexOf(m.id);
+        if (!moveInArray(ids, from, to)) return;
+        ids.forEach((id, i) => { const x = manualById(id); if (x) x.sortOrder = i * 10; });
+        saveNow();
+        renderHome();
+        toast('順番を変えました');
+      }
+    };
+  });
+
+  longPressReorder($('#stepList'), (e) => {
+    const row = e.target.closest('.check-row');
+    if (row && e.target.closest('.drag-grip')) {
+      const card = row.closest('.step-card');
+      const s = card ? findStep(card.dataset.step) : null;
+      if (!s) return null;
+      const list = row.closest('.checks-list');
+      const from = Array.from(list.querySelectorAll('.check-row')).indexOf(row);
+      return {
+        item: row,
+        label: (s.checks[from] && s.checks[from].label) || '確認チェック',
+        items: () => Array.from(list.querySelectorAll('.check-row')),
+        onDrop: (to) => {
+          if (!moveInArray(s.checks, from, to)) return;
+          touch(editManual());
+          scheduleSave();
+          renderSteps();
+          toast('チェックの順番を変えました');
+        }
+      };
+    }
+    const head = e.target.closest('.step-head');
+    if (!head || e.target.closest('button')) return null;
+    const card = head.closest('.step-card');
+    const m = editManual();
+    const s = card ? findStep(card.dataset.step) : null;
+    if (!m || !s) return null;
+    const from = m.steps.indexOf(s);
+    return {
+      item: card,
+      label: `ステップ${from + 1} ${s.title || ''}`.trim(),
+      items: () => $$('#stepList .step-card'),
+      onDrop: (to) => {
+        if (!moveInArray(m.steps, from, to)) return;
+        touch(m);
+        scheduleSave();
+        renderSteps();
+        const el = $(`.step-card[data-step="${s.id}"]`);
+        if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        toast('ステップの順番を変えました');
+      }
+    };
+  });
+
+  longPressReorder($('#qualityList'), (e) => {
+    const head = e.target.closest('.q-head');
+    if (!head || e.target.closest('button')) return null;
+    const card = head.closest('.q-card');
+    const m = editManual();
+    const q = card ? findQuality(card.dataset.quality) : null;
+    if (!m || !q) return null;
+    const from = (m.quality || []).indexOf(q);
+    return {
+      item: card,
+      label: q.title || qualityType(q.type).label,
+      items: () => $$('#qualityList .q-card'),
+      onDrop: (to) => {
+        if (!moveInArray(m.quality, from, to)) return;
+        touch(m);
+        scheduleSave();
+        renderQuality();
+        toast('順番を変えました');
+      }
+    };
+  });
+}
+
 function bindEvents() {
   // トップバー
   $('#btnBack').addEventListener('click', () => {
@@ -3675,6 +3896,7 @@ function init() {
     saveNow();
   }
   bindEvents();
+  bindReorder();
   showScreen('home');
   renderHome();
   registerSW();
