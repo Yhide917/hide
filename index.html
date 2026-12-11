@@ -3213,7 +3213,7 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
 .hcat{flex:1 1 auto;min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}
 .hcat.on{border-color:var(--brand);background:var(--brand);color:var(--on-brand,#fff)}
 .hcat-note{margin:6px 0 0;font-size:11.5px;color:var(--muted);font-weight:800}
-/* 6. ステージ5〜6の準備中を、未解放と混同しない表示にする */
+/* 6. ステージ6の準備中を、未解放と混同しない表示にする */
 .coming-head{margin:14px 0 8px;padding:12px 14px;border:2px dashed var(--line);border-radius:14px;background:var(--soft)}
 .coming-head b{display:block;font-size:15px}
 .coming-head span{display:block;margin-top:3px;font-size:12px;color:var(--muted);font-weight:800;line-height:1.6}
@@ -3299,7 +3299,7 @@ body.quizplay .bottom-dock .top-menu-row{margin-top:0!important}
   </div>
   <main id="view"></main>
 
-  <p class="tiny">不良対策クイズ<span id="qcount">0</span>問 ／ おまけ：クレーン<span id="ecount">0</span>問 ／ ステージ1〜4×6段階（5以降は準備中）・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v1</span></p>
+  <p class="tiny">不良対策クイズ<span id="qcount">0</span>問 ／ おまけ：クレーン<span id="ecount">0</span>問 ／ ステージ1〜5×6段階（6は準備中）・各段階5問（バトルONでは敵HPを0にすると撃破） ／ 版 <span id="appver">v1</span></p>
   <div class="footlinks tiny"><a class="fl" href="https://docs.google.com/forms/d/e/1FAIpQLSf3R_xGFV06Voj-FTFAbZuNVL2xnMHQvJXRy4f2wh-oZIy-Tg/viewform" target="_blank" rel="noopener noreferrer">💬 ご意見・ご要望（匿名・30秒）</a><button id="pushToggle" class="fl" type="button">🔔 通知設定</button><button id="footerHow" class="fl" type="button">❓ 使い方</button><span class="fl">アプリはホーム画面に追加して使ってね</span></div>
   <div class="submit-box"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfqWQD38X_cptgfxYL72PrttXQMQFHKb6dkPAd31wgv4jysuQ/viewform" target="_blank" rel="noopener noreferrer">✏️ 問題・解説を送る</a><p>送ってもらった内容は確認して、承認したものだけアプリに追加します</p></div>
 </div>
@@ -7442,8 +7442,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   const SUBS_FLAT = [];
   STAGES.forEach(function(st){ (st.subs || []).forEach(function(sb){ SUBS_FLAT.push(sb); }); });
   /* クリアした段階の次の段階まで解放。1-6をクリアすれば2-1も解放される */
-  /* ステージ5以降は準備中：クリア記録・セーブは消さず、挑戦だけ止める（全開放ONでも開かない） */
-  const MQ_COMING_SOON_FROM = 5;
+  /* ステージ6以降は準備中：クリア記録・セーブは消さず、挑戦だけ止める（全開放ONでも開かない） */
+  const MQ_COMING_SOON_FROM = 6;
   function mqComingSoonSid(sid){ return parseInt(String(sid), 10) >= MQ_COMING_SOON_FROM; }
   function mqComingSoonStage(st){ return !!(st && st.id >= MQ_COMING_SOON_FROM); }
   function unlockedMap(){
@@ -7607,7 +7607,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     tMode = "stage"; setTab("stage"); curLevelSid = null;
     const unlocked = unlockedMap();
     let html = resumeBannerHTML() + '<div class="card"><h2 style="margin:0 0 4px;font-size:17px">ステージで学ぶ</h2>' +
-      '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:700">ステージ1〜4公開中（各6段階・1段階5問）。ステージ5〜6は準備中で、まだ挑戦できません。' +
+      '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:700">ステージ1〜5公開中（各6段階・1段階5問）。ステージ6は準備中で、まだ挑戦できません。' +
       (battleOn ? '敵HP120〜150。' : '') + '</p></div>';
     html += '<div class="rulebox">' +
       '<div class="rt-row"><span class="rt-e">✅</span><span><b>クリア</b>＝4問以上正解' + (battleOn ? '、または敵を撃破（HP0）' : '') + '。</span></div>' +
@@ -7616,7 +7616,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     STAGES.forEach(function(st){
       if(mqComingSoonStage(st) && !comingHeadShown){
         comingHeadShown = true;
-        html += '<div class="coming-head"><b>🚧 準備中（まだ遊べません）</b><span>ステージ5〜6は制作中です。公開まではステージ1〜4で学んでください。以前のクリア記録は消えずに残ります。</span></div>';
+        html += '<div class="coming-head"><b>🚧 準備中（まだ遊べません）</b><span>ステージ6は制作中です。公開まではステージ1〜5で学んでください。以前のクリア記録は消えずに残ります。</span></div>';
       }
       const done = clearedCount(st), cleared = stageCleared(st), pct = stageRate(st);
       const openCnt = subsOf(st).filter(function(sb){ return unlocked[sb.id]; }).length;
@@ -13608,7 +13608,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   }
   if(ulk) ulk.onclick = function(){
     unlockAll = !unlockAll; saveUnlockAll(); renderUnlockUI();
-    toast(unlockAll ? "🔓 全開放 ON（ステージ1〜4の全24段階に挑戦できるよ。5以降は準備中）" : "🔓 全開放 OFF（順番に解放）");
+    toast(unlockAll ? "🔓 全開放 ON（ステージ1〜5の全30段階に挑戦できるよ。6は準備中）" : "🔓 全開放 OFF（順番に解放）");
     if(tMode === "stage" && !stageInProgress()){
       if(curLevelSid) openLevelList(curLevelSid); else openStageList();
     }
