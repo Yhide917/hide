@@ -60,7 +60,8 @@ katagae/
 ├── app.js        アプリ本体（保存・写真・印・ガイド・版管理・書き出し）
 ├── sw.js         Service Worker（オフライン用キャッシュ）
 ├── manifest.json PWA マニフェスト
-└── icon-*.png    アイコン
+├── icon.svg      アイコン
+└── icon-maskable.svg アイコン（ホーム画面の形に切り抜かれる用）
 ```
 
 ## 使い方の流れ

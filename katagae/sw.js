@@ -3,16 +3,15 @@
  *  - オフラインのときだけキャッシュから返す
  *  - 写真とメモは端末内（IndexedDB / localStorage）にあり、Service Worker は触らない
  */
-const CACHE = 'katagae-v31';
+const CACHE = 'katagae-v32';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-180.png'
+  './icon.svg',
+  './icon-maskable.svg'
 ];
 
 self.addEventListener('install', (e) => {
