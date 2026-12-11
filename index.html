@@ -3305,6 +3305,13 @@ body.fs-l #genbaOffBtn{font-size:19px;min-height:60px}
 .hbhead{display:flex;flex-direction:column;gap:3px;min-width:0}
 .hbasic .hbt{font-size:17px}
 .hbsub{font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.55}
+#genbaGachaBtn{min-height:72px;border-radius:16px;border:2px solid #b8860b;background:linear-gradient(180deg,#f7c948,#eab308);color:#3a2600;font-size:21px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#genbaGachaBtn small{font-size:13px;font-weight:800;opacity:.85}
+#genbaGachaBtn:disabled{opacity:.55;cursor:default}
+#genbaGachaResult{text-align:center;font-size:16px;font-weight:800;color:var(--ink);padding:2px 0}
+body.fs-l #genbaGachaBtn{font-size:24px;min-height:80px}
+body.fs-l #genbaGachaBtn small{font-size:15px}
+body.fs-l #genbaGachaResult{font-size:18px}
 .hbasic .hbn{margin-top:4px}
 body.fs-l .hbasic .hbt{font-size:20px}
 body.fs-l .hbsub{font-size:16px}
@@ -3344,6 +3351,8 @@ body.fs-l .hsum-chips span{white-space:nowrap}
     <p class="genba-lead">現場モード：調べたいものを選んでください</p>
     <button type="button" class="genba-big" id="genbaHelpBtn"><span>🆘 不良ヘルプ</span><small>不良の原因と対策を調べる</small></button>
     <button type="button" class="genba-big" id="genbaTermBtn"><span>📚 用語</span><small>分からない言葉を調べる</small></button>
+    <button type="button" id="genbaGachaBtn">🎰 今日の無料ガチャ<small>1日1回・図鑑に登録されるだけ</small></button>
+    <div id="genbaGachaResult" hidden></div>
     <button type="button" id="genbaOffBtn">通常モードに戻る</button>
   </section>
   <div id="menuBackdrop" hidden></div>
@@ -10954,7 +10963,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
   function saveGachaOn(){ try{ localStorage.setItem("mq_battle_on", battleOn ? "1" : "0"); localStorage.setItem("mq_gacha_on", gachaOn ? "1" : "0"); }catch(e){} }
   const HIDDEN_ITEM_DISPLAY = {i08:1, i10:1, i11:1, i12:1, i14:1, i17:1}; /* 表示だけ消すアイテム（所持・効果はそのまま） */
   function visibleCards(){ return CARDS.filter(function(c){ return !HIDDEN_ITEM_DISPLAY[c.id]; }); }
-  function ownedCount(){ return visibleCards().filter(function(c){ return c.id in G.owned; }).length; }
+  function ownedCount(){ return visibleCards().filter(function(c){ return (c.id in G.owned) || (G.seen && G.seen[c.id]); }).length; }
   /* v39: 自動強化カードはダブりでLvが上がり、攻撃力も上がる（合計+5の上限はそのまま） */
   function cardLv(id){
     const c = CARDS.filter(function(x){ return x.id === id; })[0];
@@ -11071,14 +11080,14 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const filt = filterEl ? filterEl.value : "all";
     let html = "";
     visibleCards().filter(function(c){
-      const got = (c.id in G.owned);
+      const got = (c.id in G.owned) || !!(G.seen && G.seen[c.id]);
       if(kw && String(c.n).toLowerCase().indexOf(kw) < 0) return false;
       if(filt === "owned" && !got) return false;
       if(filt === "locked" && got) return false;
       if(/^[1-4]$/.test(filt) && c.r !== +filt) return false;
       return true;
     }).forEach(function(c){
-      const got = (c.id in G.owned);
+      const got = (c.id in G.owned) || !!(G.seen && G.seen[c.id]);
       html += '<button type="button" class="dex-item rar' + c.r + (got ? "" : " locked") + '" data-cid="' + c.id + '">' +
         '<div class="k">' + (c.use ? "🎒" : "⚔️") + '</div>' +
         '<div class="e">' + (got ? c.e : "❔") + '</div>' +
@@ -11097,7 +11106,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     const c = CARDS.filter(function(x){ return x.id === id; })[0];
     if(!c) return;
     cardDetailIndex = idx;
-    const got = (c.id in G.owned);
+    const got = (c.id in G.owned) || !!(G.seen && G.seen[c.id]);
     const box = document.getElementById("cardModalBody");
     const cnt = G.owned[c.id] || 0;
     if(!got){
@@ -11118,7 +11127,7 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
         '<div class="cd-nm">' + c.n + '</div>' +
         '<div class="cd-eff">' + cardEffect(c) + '</div>' +
         '<div class="cd-kind">' + kindBadgeHTML(c) + '</div>' +
-        (c.use ? '<div class="cd-cnt">所持 ' + cnt + '個</div>' : (cnt > 1 ? '<div class="cd-cnt">Lv.' + cardLv(c.id) + '（＋' + c.b + ' → ＋' + cardBonus(c) + '） ／ ' + cnt + '枚所持</div>' : '<div class="cd-cnt">1枚所持</div>')) +
+        (cnt === 0 ? '<div class="cd-cnt">図鑑登録済み（所持なし）</div>' : (c.use ? '<div class="cd-cnt">所持 ' + cnt + '個</div>' : (cnt > 1 ? '<div class="cd-cnt">Lv.' + cardLv(c.id) + '（＋' + c.b + ' → ＋' + cardBonus(c) + '） ／ ' + cnt + '枚所持</div>' : '<div class="cd-cnt">1枚所持</div>'))) +
         '<p class="cd-desc">' + (c.d || "解説は準備中。") + '</p>' +
         '<p class="cd-desc" style="color:var(--muted);font-size:11.5px">' + kindNote(c) + '</p>' +
         '</div>';
@@ -11651,6 +11660,50 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     else G.since4 = (G.since4 || 0) + 1;
     return isNew;
   }
+  /* 現場モード：1日1回無料ガチャ（効果なし・図鑑登録のみ・所持数には反映しない） */
+  function genbaGachaToday(){
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function genbaGachaState(){
+    try { const o = JSON.parse(localStorage.getItem("mq_genba_gacha") || "null"); if(o && o.date === genbaGachaToday()) return o; } catch(e){}
+    return null;
+  }
+  function renderGenbaGacha(){
+    const btn = document.getElementById("genbaGachaBtn");
+    const box = document.getElementById("genbaGachaResult");
+    if(!btn) return;
+    const st = genbaGachaState();
+    if(st){
+      btn.disabled = true;
+      btn.innerHTML = "🎰 今日はもう引いたよ<small>また明日引けるよ</small>";
+      if(box && st.name){
+        box.hidden = false;
+        box.innerHTML = "今日のアイテム：" + escHTML(st.e || "") + " <b>" + escHTML(st.name) + "</b>" + (st.isNew ? "（NEW！図鑑に登録）" : "（図鑑登録済み）");
+      }
+    }else{
+      btn.disabled = false;
+      btn.innerHTML = "🎰 今日の無料ガチャ<small>1日1回・図鑑に登録されるだけ</small>";
+      if(box) box.hidden = true;
+    }
+  }
+  (function(){
+    const btn = document.getElementById("genbaGachaBtn");
+    if(!btn) return;
+    btn.onclick = function(){
+      if(genbaGachaState()){ renderGenbaGacha(); return; }
+      const c = pickItemCard(false);
+      if(!c) return;
+      if(!G.seen) G.seen = {};
+      const isNew = !G.seen[c.id] && !G.owned[c.id];
+      G.seen[c.id] = 1;
+      saveG();
+      try { localStorage.setItem("mq_genba_gacha", JSON.stringify({date:genbaGachaToday(), id:c.id, name:c.n, e:c.e, isNew:isNew})); } catch(e){}
+      renderGenbaGacha();
+      try { toast("🎰 " + c.e + " " + c.n + (isNew ? "（NEW！）" : "")); } catch(e){}
+    };
+    renderGenbaGacha();
+  })();
   function rollOne(){
     const x = pickOne(G.since4 || 0);
     x.isNew = recordCard(x.c);
