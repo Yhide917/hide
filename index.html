@@ -11948,7 +11948,8 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     tone(1080, 0.07, "sine", 0.03, 0.03, 1320);
   }
   /* BGM：クイズ中だけ小さく流す。通常は草原っぽく眠くならない明るい曲、
-     ボス戦は速めの短調でかっこよく。tone()経由なので音OFF・音量設定に従う。
+     ボス戦は速めの短調でかっこよく、最後の6-6だけさらに速く激しく。
+     tone()経由なので音OFF・音量設定に従う。
      ホーム等では鳴らさず、画面が隠れたら止める。 */
   let bgmMode = null, bgmTimer = null, bgmStep = 0, bgmUnlocked = false;
   const BGM_NORMAL = {
@@ -11964,6 +11965,15 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
            110,110,0,110, 164.81,0,146.83,0, 98,98,0,98, 123.47,0,110,0],
     mel: [440,0,523.25,0, 659.25,0,587.33,523.25, 493.88,0,587.33,0, 739.99,0,587.33,0,
           440,0,523.25,0, 880,0,739.99,659.25, 587.33,0,493.88,0, 440,0,0,0]
+  };
+  const BGM_FINAL = {
+    stepMs: 188, /* 約160BPMの8分音符。6-6専用に速く激しく */
+    bass: [110,110,110,110, 110,110,130.81,110, 87.31,87.31,87.31,87.31, 98,98,123.47,98,
+           110,110,110,110, 110,110,164.81,146.83, 82.41,82.41,82.41,82.41, 110,110,110,0],
+    mel: [880,0,1046.5,880, 1318.5,0,1174.66,1046.5, 698.46,0,880,698.46, 987.77,0,1174.66,987.77,
+          880,0,1046.5,880, 1567.98,0,1318.5,1174.66, 659.25,0,987.77,659.25, 880,1046.5,1318.5,0],
+    arp: [440,523.25,659.25,523.25, 440,523.25,659.25,523.25, 349.23,440,523.25,440, 392,493.88,587.33,493.88,
+          440,523.25,659.25,523.25, 440,659.25,880,659.25, 329.63,415.3,493.88,415.3, 440,523.25,659.25,880]
   };
   function anyVideoPlaying(){
     const videos = document.querySelectorAll("video");
@@ -11984,17 +11994,24 @@ const ANGLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176"
     for(let i=0;i<modals.length;i++){ if(modals[i].offsetParent !== null || getComputedStyle(modals[i]).display !== "none") return null; }
     const inStage = (typeof tMode !== "undefined" && tMode === "stage" && battleOn && sState && sState.active && !sState.ko && !sState.defeated);
     const foe = inStage ? (sState.foe || sState.sb) : null;
+    if(foe && foe.id === "6-6" && !foe.rare) return "final";
     return (foe && foe.boss) ? "boss" : "normal";
   }
   function bgmTick(){
     const want = bgmDesired();
     if(want !== bgmMode){ bgmMode = want; bgmStep = 0; }
     if(!bgmMode){ bgmTimer = null; return; }
-    const pat = bgmMode === "boss" ? BGM_BOSS : BGM_NORMAL;
+    const pat = bgmMode === "final" ? BGM_FINAL : (bgmMode === "boss" ? BGM_BOSS : BGM_NORMAL);
     if(typeof AC !== "undefined" && AC && AC.state !== "running"){ bgmTimer = setTimeout(bgmTick, pat.stepMs); return; }
     const i = bgmStep % pat.bass.length;
-    if(pat.bass[i]) tone(pat.bass[i], bgmMode === "boss" ? 0.20 : 0.42, "triangle", bgmMode === "boss" ? 0.040 : 0.028, 0);
-    if(pat.mel[i]) tone(pat.mel[i], bgmMode === "boss" ? 0.20 : 0.38, "triangle", bgmMode === "boss" ? 0.026 : 0.032, 0);
+    if(bgmMode === "final"){
+      if(pat.bass[i]) tone(pat.bass[i], 0.16, "sawtooth", 0.034, 0);
+      if(pat.arp && pat.arp[i]) tone(pat.arp[i], 0.13, "square", 0.011, 0);
+      if(pat.mel[i]) tone(pat.mel[i], 0.17, "square", 0.020, 0);
+    }else{
+      if(pat.bass[i]) tone(pat.bass[i], bgmMode === "boss" ? 0.20 : 0.42, "triangle", bgmMode === "boss" ? 0.040 : 0.028, 0);
+      if(pat.mel[i]) tone(pat.mel[i], bgmMode === "boss" ? 0.20 : 0.38, "triangle", bgmMode === "boss" ? 0.026 : 0.032, 0);
+    }
     bgmStep++;
     bgmTimer = setTimeout(bgmTick, pat.stepMs);
   }
