@@ -828,7 +828,8 @@ function qrResumeData(m, scrollY, zoomId) {
       quality: (m.quality || []).map((q) => ({
         type: q.type, title: q.title || '', criteria: q.criteria || '', photos: []
       })),
-      photoServer: m.photoServer || null
+      photoServer: m.photoServer || null,
+      qrRev: m.qrRev || null
     },
     scrollY: scrollY || 0,
     zoomId: zoomId || null
@@ -901,6 +902,7 @@ async function restoreResume() {
       m.id = data.qrManual.id || 'qr-view';
       m.qrView = true;
       if (data.qrManual.photoServer) m.photoServer = data.qrManual.photoServer;
+      m.qrRev = data.qrManual.qrRev || null;
       if (data.qrManual.pwSalt) m.qrPwSalt = data.qrManual.pwSalt;
       if (data.qrManual.manualId) m.qrManualId = data.qrManual.manualId;
       /* 品質基準の写真（サーバーから読み込んだ分）は normalize で src が落ちるので戻す */
@@ -1804,7 +1806,7 @@ async function discardEdit() {
       added.forEach((id) => { photoDel(id).catch(() => {}); bustUrl(id); });
       if (state.editSnapshot) {
         const snap = JSON.parse(state.editSnapshot);
-        const keep = { photoServer: m.photoServer, qrPwSalt: m.qrPwSalt, qrManualId: m.qrManualId, serverVersion: m.serverVersion };
+        const keep = { photoServer: m.photoServer, qrPwSalt: m.qrPwSalt, qrManualId: m.qrManualId, serverVersion: m.serverVersion, qrRev: m.qrRev };
         Object.assign(m, normalizeManual(snap), keep);
         m.qrView = true;
       }
@@ -3463,7 +3465,7 @@ function renderGuide() {
        確認ボタン・チェック必須は出さない */
     const targetHtml = guideTargetHtml(m);
     const safetyHtml = safetyBlock(m);
-    body.innerHTML = safetyHtml + clampBarHTML(m) + targetHtml +
+    body.innerHTML = safetyHtml + oldQrHtml(m) + clampBarHTML(m) + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>` +
@@ -3482,6 +3484,18 @@ function renderGuide() {
   body.innerHTML = safetyBlock(m) + clampBarHTML(m) + targetHtml + stepsHtml;
   hydrateImages(body);
   setGuidePageNav(nav);
+}
+
+/* 古いQRコードかどうか：QRを作った時の版より、サーバー側の版が
+ * 新しければ、編集で内容が更新された後に古いQRを読み取っている。
+ * ネットが無くてサーバー側を読めていない時は比べられないので警告しない */
+function isOldQr(m) {
+  return !!(m && m.qrRev && m.rev && m.rev > m.qrRev);
+}
+function oldQrHtml(m) {
+  if (!isOldQr(m)) return '';
+  return '<div class="g-warn g-oldqr" role="alert"><b>⚠ 古いQRコードです</b>' +
+    '<p>内容が更新されています。表示している全文と写真は最新ですが、QRコードの中の文字は古いままです。新しいQRコードに貼り替えてください。</p></div>';
 }
 
 /* ガイド上部の見本表示：「見本・見本です」と重ならないようにする */
@@ -4502,6 +4516,10 @@ function plainQrUrlOf(m, photoData, opts) {
    * 4cmに収めるため、既定の置き場では住所を省いて「写真:番号#鍵」だけにする。
    * 文字は読める形のまま残り、写真はネットからダウンロードして復号する。
    * サーバーが消えたら写真は見えなくなるが、文字だけは残る */
+  /* 版をQRの中に入れる。編集で版が上がった後、古いQRを読み取ると
+   * サーバー側の版と比べて「古いQRコードです」と警告できる。
+   * 作り直したQRには新しい版が入るので警告は出ない */
+  if (serverLine) lines.push('版:' + Math.max(1, parseInt(m.rev, 10) || 1));
   if (serverLine) lines.push(serverLine);
   if (photoData) {
     photoData.forEach((list, si) => (list || []).forEach((ph) => {
@@ -4534,6 +4552,7 @@ function manualFromPlainQrText(text) {
   let step = null;
   let lastOther = null;
   let photoServer = null;
+  let qrRev = null;
   const ensureStep = (n) => {
     while (data.steps.length < n) data.steps.push({ title: '', descItems: [], other: '', photos: [] });
     return data.steps[n - 1];
@@ -4684,6 +4703,10 @@ function manualFromPlainQrText(text) {
       step.descItems.push({ text: hit[2], warn: false, red: !!(hit[1] && hit[1].indexOf('赤字') >= 0), bold: !!(hit[1] && hit[1].indexOf('太字') >= 0) });
       lastOther = null;
     }
+    else if ((hit = /^版:(\d+)$/.exec(line))) {
+      qrRev = Math.max(1, parseInt(hit[1], 10) || 1);
+      lastOther = null;
+    }
     else if ((hit = /^写真置き場:(https?:\/\/\S+?)#([A-Za-z0-9_-]+)$/.exec(line))) {
       photoServer = { url: hit[1], key: hit[2] };
       lastOther = null;
@@ -4706,6 +4729,8 @@ function manualFromPlainQrText(text) {
     takeoutCondition: data.takeoutCondition, specs: hasSpecs ? specs : null, steps: data.steps });
   m.qrView = true;
   if (photoServer) m.photoServer = photoServer;
+  /* QRを作った時の版。版の行が無い旧QRは分からないので警告しない */
+  m.qrRev = qrRev;
   return m;
 }
 function plainQrTextFromHash() {
@@ -5416,7 +5441,9 @@ async function downloadServerPhotos(m) {
     m.serverVersion = bundle._version || 1;
     m.offlineNote = '';
     if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
-    toast('全文と写真を表示しました（写真' + added + '枚）');
+    toast(isOldQr(m)
+      ? '古いQRコードです。内容が更新されています'
+      : '全文と写真を表示しました（写真' + added + '枚）');
     return true;
   } catch (e) {
     m.offlineNote = 'ネットがないため、QRの中の文字だけ表示しています。ネットがある時に読み直すと、全文と写真が表示されます。';
