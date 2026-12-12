@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=70">
 </head>
 <body>
 
@@ -239,27 +239,41 @@
       <label><input type="checkbox" id="editSpecHot"><span>ホット<br>ランナー</span></label>
       <label><input type="checkbox" id="editSpecValve"><span>バルブゲート</span></label>
     </div>
-    <p class="clamp-pick-label" style="margin-top:16px">金型温度</p>
-    <button type="button" class="mold-temp-btn" id="btnMoldTemp" aria-expanded="false">
-      <span id="moldTempBtnText">未設定</span><span class="mold-temp-btn-arrow" aria-hidden="true">›</span>
-    </button>
-    <div class="mold-temp-panel" id="moldTempPanel" hidden>
-      <div class="mold-temp-grid" id="moldTempGrid"></div>
-      <div class="mold-temp-panel-row">
-        <button type="button" class="btn ghost" id="btnMoldTempCustom">カスタム</button>
-        <button type="button" class="btn quiet" id="btnMoldTempClear">なし</button>
+    <label class="fl" for="editMoldTemp" style="margin-top:14px">金型温度
+      <select id="editMoldTemp" class="inp">
+        <option value="">選択してください</option>
+        <option value="10">10℃</option>
+        <option value="15">15℃</option>
+        <option value="20">20℃</option>
+        <option value="25">25℃</option>
+        <option value="30">30℃</option>
+        <option value="35">35℃</option>
+        <option value="40">40℃</option>
+        <option value="45">45℃</option>
+        <option value="50">50℃</option>
+        <option value="55">55℃</option>
+        <option value="60">60℃</option>
+        <option value="65">65℃</option>
+        <option value="70">70℃</option>
+        <option value="75">75℃</option>
+        <option value="80">80℃</option>
+        <option value="85">85℃</option>
+        <option value="90">90℃</option>
+        <option value="95">95℃</option>
+        <option value="100">100℃</option>
+        <option value="custom">カスタム（固定・可動）</option>
+      </select>
+    </label>
+    <div class="mold-temp-fields split" id="editMoldTempSplitWrap" hidden>
+      <div>
+        <label class="fl" for="editMoldTempFixedCustom">固定（℃）
+          <input id="editMoldTempFixedCustom" class="inp" type="number" inputmode="decimal" min="1" max="200" step="1" placeholder="例：45">
+        </label>
       </div>
-      <div class="mold-temp-fields split" id="editMoldTempSplitWrap" hidden>
-        <div>
-          <label class="fl" for="editMoldTempFixedCustom">固定（℃）
-            <input id="editMoldTempFixedCustom" class="inp" type="number" inputmode="decimal" min="1" max="200" step="1" placeholder="例：45">
-          </label>
-        </div>
-        <div>
-          <label class="fl" for="editMoldTempMovingCustom">可動（℃）
-            <input id="editMoldTempMovingCustom" class="inp" type="number" inputmode="decimal" min="1" max="200" step="1" placeholder="例：40">
-          </label>
-        </div>
+      <div>
+        <label class="fl" for="editMoldTempMovingCustom">可動（℃）
+          <input id="editMoldTempMovingCustom" class="inp" type="number" inputmode="decimal" min="1" max="200" step="1" placeholder="例：40">
+        </label>
       </div>
     </div>
   </div>
@@ -419,7 +433,7 @@
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
       <li>デフォルトは「基本の型替え」だけです。「＋ 新しい型替え手順を追加」を押すと自分の手順を作れます。直したい手順は、カードの「編集」を押します。カードを長押しすると順番を変えられます。</li>
-      <li>製品名を入れ、手締め／オートクランプを選びます。金型温度はボタンを押して温度を選べます。カスタムでは固定・可動を別々に入力できます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
+      <li>製品名を入れ、手締め／オートクランプを選びます。金型温度はクランプ幅と同じく一覧から温度を選べます。カスタムでは固定・可動を別々に入力できます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
       <li>ステップは最初1つだけです。増やす時は下の「＋ ステップを追加」を押します。ステップの項目を入れます。</li>
       <li>手順は最初1つで、「＋ 手順を追加」で3つまで増やせます。1番だけでも、その他だけでも大丈夫です。入り切らないことは「その他」に書きます。何も書いていない手順は保存されません。文字数が多いとQRコードが発行できません。よく使う言葉は、QRの文字数をほとんど増やしません。</li>
       <li>気を付けることは「⚠ 注意点を追加」、写真は「写真を追加」で付けられます。写真はQRに入りません。赤字・太字は、下のボタンを押してから文字をタッチします。</li>
@@ -502,7 +516,7 @@
 <div id="toast" class="toast" hidden></div>
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
-<script src="qr.js?v=69"></script>
-<script src="app.js?v=69"></script>
+<script src="qr.js?v=70"></script>
+<script src="app.js?v=70"></script>
 </body>
 </html>
