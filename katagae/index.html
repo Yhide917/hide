@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=147">
+<link rel="stylesheet" href="style.css?v=148">
 </head>
 <body>
 
@@ -128,7 +128,7 @@
     </div>
     <div class="meta-note">
       <label class="fl" for="mNote">今回の更新メモ（保存すると履歴に残ります）</label>
-      <input id="mNote" class="inp" type="text" maxlength="120" placeholder="例：水漏れ確認を昇温の前に移動">
+      <textarea id="mNote" class="inp" rows="1" maxlength="120" placeholder="例：水漏れ確認を昇温の前に移動"></textarea>
     </div>
     <details class="meta-log">
       <summary>変更履歴 <span id="mLogCount"></span></summary>
@@ -138,7 +138,7 @@
 
   <div class="field">
     <label class="fl" for="mTitle">製品名</label>
-    <input id="mTitle" class="inp big" type="text" maxlength="120" placeholder="例：〇〇型">
+    <textarea id="mTitle" class="inp big" rows="1" maxlength="120" placeholder="例：〇〇型"></textarea>
   </div>
 
   <div class="editor-settings-top">
@@ -266,12 +266,12 @@
 
   <div class="field" style="margin-top:18px">
     <label class="fl" for="mMoldingCondition">成形条件名</label>
-    <input id="mMoldingCondition" class="inp" type="text" maxlength="120" placeholder="例：バイザー">
+    <textarea id="mMoldingCondition" class="inp" rows="1" maxlength="120" placeholder="例：バイザー"></textarea>
   </div>
 
   <div class="field">
     <label class="fl" for="mTakeoutCondition">取り出し機の条件番号・名前</label>
-    <input id="mTakeoutCondition" class="inp" type="text" maxlength="120" placeholder="例：No.12">
+    <textarea id="mTakeoutCondition" class="inp" rows="1" maxlength="120" placeholder="例：No.12"></textarea>
   </div>
 
   </div>
@@ -573,7 +573,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=147"></script>
+<script src="app.js?v=148"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

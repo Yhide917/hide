@@ -2632,3 +2632,6 @@ html[data-theme="dark"] .g-safety-one { color: #ff8a80; border-color: #ff8a80; b
 .kb-nav.over .kb-gauge span { color: #d92d20; }
 .kb-nav.over .kb-gauge-bar i { background: #d92d20; }
 .kb-nav button { min-width: 68px; padding: 8px 14px; }
+
+/* v148: 入力欄の中でスクロールさせず、打った文字を全体で見せる */
+textarea.inp { overflow: hidden; resize: none; }

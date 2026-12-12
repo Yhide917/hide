@@ -1346,8 +1346,8 @@ async function openEditor(id, isNew) {
   renderMeta();
   renderSteps();
   renderQuality();
-  autoGrow($('#mTarget'));
-  autoGrow($('#mSafety'));
+  autoGrowEditor();
+  requestAnimationFrame(autoGrowEditor);
 }
 
 /* ---------- 版・承認・変更履歴 ---------- */
@@ -1480,9 +1480,25 @@ function discardEdit() {
 
 function autoGrow(el) {
   if (!el || el.tagName !== 'TEXTAREA') return;
+  // 入力欄の中でスクロールさせず、打った文字が全部見える高さにする（上限なし）
   el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight + 2, 460) + 'px';
+  const cs = getComputedStyle(el);
+  const border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+  el.style.height = (el.scrollHeight + border) + 'px';
+  el.scrollTop = 0;
 }
+function autoGrowEditor() {
+  $$('#screenEditor textarea.inp').forEach(autoGrow);
+}
+// フォント読み込み後・画面幅が変わった後も全体が見えるよう測り直す
+let autoGrowTimer = null;
+function scheduleAutoGrow() {
+  clearTimeout(autoGrowTimer);
+  autoGrowTimer = setTimeout(() => requestAnimationFrame(autoGrowEditor), 60);
+}
+window.addEventListener('resize', scheduleAutoGrow);
+window.addEventListener('orientationchange', scheduleAutoGrow);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleAutoGrow);
 
 function powerLabel(v) {
   return v === 'on' ? 'ON' : v === 'off' ? 'OFF' : v === 'warn' ? '注意' : '';
@@ -1521,6 +1537,7 @@ function renderSteps() {
   });
   hydrateImages(wrap);
   $$('textarea.inp', wrap).forEach(autoGrow);
+  requestAnimationFrame(() => $$('textarea.inp', wrap).forEach(autoGrow));
   m.steps.forEach((s) => {
     stepPhotos(s).forEach((ph) => hydrateResetButton(s, ph.id));
   });
@@ -1589,7 +1606,7 @@ function stepCard(s, i, total) {
       <button class="icon-btn sm danger" type="button" data-act="del" aria-label="このステップを削除">✕</button>
     </div>
     <label class="fl">項目
-      <input class="inp" data-f="title" type="text" maxlength="60" placeholder="例：金型を吊り出す">
+      <textarea class="inp" data-f="title" rows="1" maxlength="60" placeholder="例：金型を吊り出す"></textarea>
     </label>
     <div class="fl">手順</div>
     <div class="desc-items${state.fmtArm && state.fmtArm.stepId === s.id ? ' fmt-armed' : ''}">${descRowsHtml(s)}</div>
@@ -1624,9 +1641,9 @@ function checkRow(c, ci) {
   row.className = 'check-row';
   row.innerHTML = `
     <span class="check-box drag-grip" aria-hidden="true" title="長押しで順番を変える">≡</span>
-    <input class="inp sm" type="text" maxlength="80" data-check="${ci}" placeholder="確認することを書く">
+    <textarea class="inp sm" rows="1" maxlength="80" data-check="${ci}" placeholder="確認することを書く"></textarea>
     <button class="icon-btn sm danger" type="button" data-act="delcheck" data-check="${ci}" aria-label="この項目を削除">✕</button>`;
-  row.querySelector('input').value = c.label;
+  row.querySelector('textarea').value = c.label;
   return row;
 }
 
@@ -1689,7 +1706,7 @@ function qualityCard(q) {
       ${QUALITY_TYPES.map((x) => `<button type="button" data-act="q-type" data-type="${x.key}" class="${x.key === q.type ? 'on' : ''}">${esc(x.label)}</button>`).join('')}
     </div>
     <label class="fl">タイトル
-      <input class="inp" data-qf="title" type="text" maxlength="60" placeholder="例：ショートショット（充填不足）の不良サンプル">
+      <textarea class="inp" data-qf="title" rows="1" maxlength="60" placeholder="例：ショートショット（充填不足）の不良サンプル"></textarea>
     </label>
     ${photoBlock}
     <div class="q-photo-add">
@@ -1737,7 +1754,7 @@ function qualityInputHandler(e) {
   if (!q) return;
   const f = e.target.dataset.qf;
   if (!f) return;
-  if (f === 'title') q.title = e.target.value;
+  if (f === 'title') { q.title = e.target.value; autoGrow(e.target); }
   else if (f === 'criteria') { q.criteria = e.target.value; autoGrow(e.target); }
   touch(editManual());
   scheduleSave();
@@ -1846,7 +1863,8 @@ function stepInputHandler(e) {
     touch(editManual());
     scheduleSave();
   }
-  if (e.target.dataset.check !== undefined && e.target.tagName === 'INPUT') {
+  if (e.target.dataset.check !== undefined && e.target.tagName === 'TEXTAREA') {
+      autoGrow(e.target);
     const idx = +e.target.dataset.check;
     if (s.checks[idx]) {
       s.checks[idx].label = e.target.value;
@@ -2059,7 +2077,7 @@ async function stepClickHandler(e) {
     renderSteps();
     const card2 = $(`.step-card[data-step="${id}"]`);
     if (card2) {
-      const inputs = card2.querySelectorAll('input[data-check]');
+      const inputs = card2.querySelectorAll('textarea[data-check]');
       const last = inputs[inputs.length - 1];
       if (last) { last.focus(); last.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     }
@@ -6781,7 +6799,7 @@ function bindEvents() {
       scheduleSave();
     });
   });
-  $('#mNote').addEventListener('input', () => { state.editNote = $('#mNote').value; });
+  $('#mNote').addEventListener('input', () => { state.editNote = $('#mNote').value; autoGrow($('#mNote')); });
   $$('input[name="editClampMode"]').forEach((r) => {
     r.addEventListener('change', () => {
       const m = editManual();
