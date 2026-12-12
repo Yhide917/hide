@@ -3,13 +3,17 @@
  *  - オフラインのときだけキャッシュから返す
  *  - 写真とメモは端末内（IndexedDB / localStorage）にあり、Service Worker は触らない
  */
-const CACHE = 'katagae-v60';
+const CACHE = 'katagae-v61';
+/* フォント専用キャッシュ：アプリを更新しても消さない。
+ * 消すと更新のたびに丸ゴシックを再ダウンロードする間、
+ * 標準フォントと混ざって見えるため */
+const FONT_CACHE = 'katagae-font-v1';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=60',
-  './app.js?v=60',
-  './qr.js?v=60',
+  './style.css?v=61',
+  './app.js?v=61',
+  './qr.js?v=61',
   './manifest.json',
   './icon.svg',
   './icon-maskable.svg'
@@ -25,11 +29,29 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((k) => k.indexOf('katagae-') === 0 && k !== CACHE).map((k) => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      const oldKeys = keys.filter((k) => k.indexOf('katagae-') === 0 && k !== CACHE && k !== FONT_CACHE);
+      /* 古いキャッシュに入っているフォントは、消す前にフォント専用へ移す */
+      try {
+        const fontCache = await caches.open(FONT_CACHE);
+        for (const k of oldKeys) {
+          const old = await caches.open(k);
+          const reqs = await old.keys();
+          for (const req of reqs) {
+            const u = new URL(req.url);
+            if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+              if (!(await fontCache.match(req))) {
+                const res = await old.match(req);
+                if (res) await fontCache.put(req, res);
+              }
+            }
+          }
+        }
+      } catch (err) { /* 移行できなくても表示は止めない */ }
+      await Promise.all(oldKeys.map((k) => caches.delete(k)));
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -47,7 +69,7 @@ self.addEventListener('fetch', (e) => {
         return fetch(req).then((res) => {
           if (res && (res.ok || res.type === 'opaque')) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(FONT_CACHE).then((c) => c.put(req, copy)).catch(() => {});
           }
           return res;
         });
