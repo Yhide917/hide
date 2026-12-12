@@ -4214,12 +4214,10 @@ function basicMachineSel() {
 function setBasicMachineSel(key, value) {
   const sel = basicMachineSel();
   if (key === 'cooling') {
-    /* 冷却は温調機とチラーを両方選べる。最後の1つは外せない */
-    if (sel.cooling.includes(value)) {
-      if (sel.cooling.length > 1) sel.cooling = sel.cooling.filter((v) => v !== value);
-    } else {
-      sel.cooling = ['temp', 'chiller'].filter((v) => v === value || sel.cooling.includes(v));
-    }
+    /* 冷却は温調機のみ／チラーのみ／両方を1回押して選べる。
+     * 以前の2つのボタン（temp／chiller）も、その「のみ」として受け付ける */
+    if (value === 'both') sel.cooling = ['temp', 'chiller'];
+    else if (value === 'temp' || value === 'chiller') sel.cooling = [value];
   } else {
     sel[key] = value;
   }
@@ -4231,17 +4229,18 @@ function basicMachineSelectorHTML() {
   const groups = [
     ['成形機', 'molding', [['A', 'A'], ['B', 'B']]],
     ['取り出し機', 'takeout', [['star', 'スター'], ['yushin', 'ユーシン']]],
-    ['冷却', 'cooling', [['temp', '温調機'], ['chiller', 'チラー']]]
+    ['冷却', 'cooling', [['temp', '温調機のみ'], ['chiller', 'チラーのみ'], ['both', '両方']]]
   ];
-  const isOn = (key, value) => key === 'cooling' ? sel.cooling.includes(value) : sel[key] === value;
+  const coolingMode = sel.cooling.length > 1 ? 'both' : sel.cooling[0];
+  const isOn = (key, value) => key === 'cooling' ? coolingMode === value : sel[key] === value;
   return `<div class="g-machine-sel" aria-label="機械の選択">
     <b class="g-machine-title">扱う機械</b>
     ${groups.map(([label, key, opts]) => `<div class="g-machine-row">
       <span class="g-machine-label">${esc(label)}</span>
-      <span class="g-machine-opts">${opts.map(([value, text]) =>
+      <span class="g-machine-opts${key === 'cooling' ? ' g-machine-opts-cooling' : ''}">${opts.map(([value, text]) =>
         `<button type="button" class="g-machine-btn${isOn(key, value) ? ' is-on' : ''}" data-basic-machine="${key}:${value}" aria-pressed="${isOn(key, value) ? 'true' : 'false'}">${esc(text)}</button>`).join('')}</span>
     </div>`).join('')}
-    <small class="g-machine-note">選んだ機械に合わせて手順が変わります（冷却は両方選べます）</small>
+    <small class="g-machine-note">選んだ機械に合わせて手順が変わります（冷却は「のみ」か「両方」を選べます）</small>
   </div>`;
 }
 function basicMachineStep(title, desc, warn, checks, tag) {

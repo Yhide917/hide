@@ -3060,3 +3060,11 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
   overflow-wrap: anywhere;
   line-height: 1.45;
 }
+
+/* v210: 冷却は温調機のみ／チラーのみ／両方の3択。文字が折れないようにする */
+.g-machine-opts-cooling .g-machine-btn {
+  min-width: 0;
+  padding: 10px 2px;
+  font-size: 15px;
+  white-space: nowrap;
+}
