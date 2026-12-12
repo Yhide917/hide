@@ -536,6 +536,8 @@ function normalizeManual(m) {
     takeoutCondition: String(m.takeoutCondition || ''),
     target: String(m.target || ''),
     safety: String(m.safety || ''),
+    /* 過去の失敗例：この金型で前に起きた失敗を残す欄（手順ごと） */
+    failures: String(m.failures || ''),
     steps: Array.isArray(m.steps) ? m.steps.map(normalizeStep) : [],
     quality: Array.isArray(m.quality) ? m.quality.map(normalizeQuality) : [],
     qualitySeeded: !!m.qualitySeeded,
@@ -1085,7 +1087,7 @@ const QR_4CM_VERSION = 14;
 const QR_TEXT_BYTE_BUDGET = 1100;
 function qrCharCount(m) {
   if (!m) return 0;
-  const parts = [m.title, m.moldingCondition, m.takeoutCondition];
+  const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.failures];
   (m.steps || []).forEach((s) => {
     parts.push(s.title, s.other, s.warn);
     descItemsOf(s).forEach((x) => parts.push(x.text));
@@ -1160,7 +1162,7 @@ function touch(m) {
    ホーム（一覧）
    ========================================================================= */
 function haystack(m) {
-  const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.target, m.safety, m.updatedBy, m.approver];
+  const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.target, m.safety, m.failures, m.updatedBy, m.approver];
   if (m.specs && !photoOnly) {
     const cm = clampMode(m);
     parts.push(cm.label, cm.short, cm.note);
@@ -1282,7 +1284,7 @@ function isEmptyManual(m) {
   if (!m || m.builtin || m.sample) return false;
   if (String(m.title || '').trim() || String(m.moldingCondition || '').trim() ||
       String(m.takeoutCondition || '').trim() || String(m.target || '').trim() ||
-      String(m.safety || '').trim()) return false;
+      String(m.safety || '').trim() || String(m.failures || '').trim()) return false;
   if ((m.quality || []).length) return false;
   return !(m.steps || []).some((st) => !isEmptyStep(st));
 }
@@ -1574,6 +1576,7 @@ async function openEditor(id, isNew) {
   $('#mTakeoutCondition').value = m.takeoutCondition || '';
   $('#mTarget').value = m.target;
   $('#mSafety').value = m.safety;
+  $('#mFailures').value = m.failures || '';
   $('#mUpdatedBy').value = m.updatedBy || '';
   $('#mApprover').value = m.approver || '';
   $('#mNote').value = '';
@@ -3455,7 +3458,7 @@ function renderGuide() {
 
   if (!total) {
     body.innerHTML = safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
-      <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>` + qualityBarHTML(m);
+      <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>` + failuresBlockHTML(m) + qualityBarHTML(m);
     setGuidePageNav(nav);
     return;
   }
@@ -3468,6 +3471,7 @@ function renderGuide() {
     body.innerHTML = safetyHtml + oldQrHtml(m) + clampBarHTML(m) + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
+      failuresBlockHTML(m) +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>` +
       (m.photoServer ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '') +
       `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
@@ -3480,6 +3484,7 @@ function renderGuide() {
    * チェック必須ONの時は、全部チェックするまで「完了」を押せない */
   const targetHtml = guideTargetHtml(m);
   const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
+    failuresBlockHTML(m) +
     `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
   body.innerHTML = safetyBlock(m) + clampBarHTML(m) + targetHtml + stepsHtml;
   hydrateImages(body);
@@ -3499,6 +3504,12 @@ function oldQrHtml(m) {
 }
 
 /* ガイド上部の見本表示：「見本・見本です」と重ならないようにする */
+/* 過去の失敗例：書いてある時だけ、手順の下に出す */
+function failuresBlockHTML(m) {
+  const text = String((m && m.failures) || '').trim();
+  if (!text) return '';
+  return `<div class="g-failures"><b>過去の失敗例</b><p>${nl2br(text)}</p></div>`;
+}
 function guideTargetHtml(m) {
   if (!m.sample && !m.target) return '';
   if (m.sample && m.target === SAMPLE_TARGET) {
@@ -3721,6 +3732,7 @@ async function exportManuals(list, filename) {
         takeoutCondition: m.takeoutCondition || '',
         target: m.target,
         safety: m.safety,
+        failures: m.failures || '',
         rev: m.rev,
         updatedBy: m.updatedBy,
         approver: m.approver,
@@ -3931,6 +3943,7 @@ async function duplicateManual(id, openAfter) {
       takeoutCondition: m.takeoutCondition,
       target: m.target,
       safety: m.safety,
+      failures: m.failures || '',
       updatedBy: m.updatedBy,
       approver: m.approver,
       rev: 1,
@@ -4512,6 +4525,12 @@ function plainQrUrlOf(m, photoData, opts) {
       lines.push('・' + body);
     });
   });
+  /* 過去の失敗例もQRの中の文字に残す。1行目は「失敗:」、2行目以降は「失敗・」。
+   * サーバーが消えても読める大事な文字として扱う */
+  if (!photoOnly) {
+    String(m.failures || '').split('\n').map((line) => line.trim()).filter(Boolean)
+      .forEach((line, li) => lines.push((li === 0 ? '失敗:' : '失敗・') + qrPlainEscape(line)));
+  }
   /* 写真置き場サーバーの番号と鍵（serverLineは行全体）。
    * 4cmに収めるため、既定の置き場では住所を省いて「写真:番号#鍵」だけにする。
    * 文字は読める形のまま残り、写真はネットからダウンロードして復号する。
@@ -4545,7 +4564,7 @@ function plainQrUrlOf(m, photoData, opts) {
 function manualFromPlainQrText(text) {
   const lines = String(text || '').split('\n');
   if (!lines.length || lines[0].trim() !== '型替えメモリー') return null;
-  const data = { title: '', moldingCondition: '', takeoutCondition: '', steps: [] };
+  const data = { title: '', moldingCondition: '', takeoutCondition: '', failures: '', steps: [] };
   const specs = { clamp: 'hand', clampWidth: null, core: false, hot: false, valve: false,
     moldTempMode: 'both', moldTempBoth: null, moldTempFixed: null, moldTempMoving: null };
   let hasSpecs = false;
@@ -4703,6 +4722,14 @@ function manualFromPlainQrText(text) {
       step.descItems.push({ text: hit[2], warn: false, red: !!(hit[1] && hit[1].indexOf('赤字') >= 0), bold: !!(hit[1] && hit[1].indexOf('太字') >= 0) });
       lastOther = null;
     }
+    else if ((hit = /^失敗:(.*)$/.exec(line))) {
+      data.failures = hit[1];
+      lastOther = null;
+    }
+    else if ((hit = /^失敗・(.*)$/.exec(line))) {
+      data.failures += (data.failures ? '\n' : '') + hit[1];
+      lastOther = null;
+    }
     else if ((hit = /^版:(\d+)$/.exec(line))) {
       qrRev = Math.max(1, parseInt(hit[1], 10) || 1);
       lastOther = null;
@@ -4726,7 +4753,7 @@ function manualFromPlainQrText(text) {
   });
   if (!data.steps.length) data.steps.push({ title: '', descItems: [], other: '', photos: [] });
   const m = normalizeManual({ id: 'qr-view', title: data.title, moldingCondition: data.moldingCondition,
-    takeoutCondition: data.takeoutCondition, specs: hasSpecs ? specs : null, steps: data.steps });
+    takeoutCondition: data.takeoutCondition, failures: data.failures, specs: hasSpecs ? specs : null, steps: data.steps });
   m.qrView = true;
   if (photoServer) m.photoServer = photoServer;
   /* QRを作った時の版。版の行が無い旧QRは分からないので警告しない */
@@ -5032,7 +5059,7 @@ function serverManualOf(m) {
   return {
     title: m.title || '', moldingCondition: m.moldingCondition || '',
     takeoutCondition: m.takeoutCondition || '', specs: m.specs || null,
-    target: m.target || '', safety: m.safety || '',
+    target: m.target || '', safety: m.safety || '', failures: m.failures || '',
     updatedBy: m.updatedBy || '', approver: m.approver || '',
     rev: m.rev || 1, changeLog: m.changeLog || [],
     /* 編集パスワードは塩だけを置く。ハッシュは置かないので、
@@ -5064,6 +5091,7 @@ function qrHeadManual(m, serverLine, targetBits) {
   if (fits(full)) return { head: full, overflow: false };
   const head = cloneManualForQr(m);
   head.steps.forEach((st) => { st.descItems = []; st.other = ''; st.warn = ''; st.checks = []; });
+  head.failures = '';
   /* 製品名自体が長すぎる時だけ、QR内では短くする（全文はサーバー側に残る） */
   while (!fits(head) && Array.from(head.title).length > 8) {
     head.title = Array.from(head.title).slice(0, -4).join('');
@@ -5077,12 +5105,21 @@ function qrHeadManual(m, serverLine, targetBits) {
   (full.steps || []).forEach((st, si) => {
     descItemsOf(st).filter((x) => x.warn).forEach((x) => candidates.push({ si, item: x }));
   });
+  /* 過去の失敗例は、注意点の次に大事な文字として入れる */
+  String(full.failures || '').split('\n').map((line) => line.trim()).filter(Boolean)
+    .forEach((line) => candidates.push({ failureLine: line }));
   (full.steps || []).forEach((st, si) => {
     descItemsOf(st).filter((x) => !x.warn).forEach((x) => candidates.push({ si, item: x }));
     if (String(st.other || '').trim()) candidates.push({ si, other: st.other });
     if (String(st.warn || '').trim()) candidates.push({ si, warn: st.warn });
   });
   for (const c of candidates) {
+    if (c.failureLine) {
+      const beforeF = head.failures;
+      head.failures = beforeF ? beforeF + '\n' + c.failureLine : c.failureLine;
+      if (!fits(head)) head.failures = beforeF;
+      continue;
+    }
     if (!head.steps[c.si]) continue;
     const before = JSON.stringify(head.steps[c.si]);
     if (c.item) head.steps[c.si].descItems.push(c.item);
@@ -5115,7 +5152,7 @@ function applyServerBundle(m, bundle) {
     const full = normalizeManual(bundle.manual);
     m.title = full.title; m.moldingCondition = full.moldingCondition;
     m.takeoutCondition = full.takeoutCondition; m.specs = full.specs;
-    m.target = full.target; m.safety = full.safety;
+    m.target = full.target; m.safety = full.safety; m.failures = full.failures;
     m.updatedBy = full.updatedBy; m.approver = full.approver;
     m.rev = full.rev; m.changeLog = full.changeLog;
     m.steps = full.steps;
@@ -7573,7 +7610,7 @@ function bindEvents() {
   });
 
   // 編集
-  ['mTitle', 'mMoldingCondition', 'mTakeoutCondition', 'mTarget', 'mSafety'].forEach((id) => {
+  ['mTitle', 'mMoldingCondition', 'mTakeoutCondition', 'mTarget', 'mSafety', 'mFailures'].forEach((id) => {
     $('#' + id).addEventListener('input', () => {
       const m = editManual();
       if (!m) return;
@@ -7582,6 +7619,7 @@ function bindEvents() {
       if (id === 'mTakeoutCondition') m.takeoutCondition = $('#mTakeoutCondition').value;
       if (id === 'mTarget') m.target = $('#mTarget').value;
       if (id === 'mSafety') m.safety = $('#mSafety').value;
+      if (id === 'mFailures') m.failures = $('#mFailures').value;
       autoGrow($('#' + id));
       touch(m);
       scheduleSave();

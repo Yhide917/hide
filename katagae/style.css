@@ -944,6 +944,18 @@ h1, h2, h3 { letter-spacing: .01em; }
 .g-oldqr b { font-size: 20px; font-weight: 700; color: var(--danger); }
 .g-oldqr p { font-size: 17px; font-weight: 500; }
 
+/* 過去の失敗例：手順の下に、注意色の箱で出す */
+.g-failures {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-left: 6px solid var(--warn-ink);
+  border-radius: 22px;
+  padding: 18px 20px;
+  margin-top: 18px;
+}
+.g-failures b { display: block; font-size: 17px; font-weight: 700; color: var(--warn-ink); margin-bottom: 8px; }
+.g-failures p { margin: 0; font-size: 18px; line-height: 1.75; }
+
 /* 危険（立入禁止など）: 太字で強く */
 .g-danger {
   background: var(--danger-soft);

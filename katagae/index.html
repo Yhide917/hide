@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=182">
+<link rel="stylesheet" href="style.css?v=183">
 </head>
 <body>
 
@@ -302,6 +302,14 @@
   <div id="stepList" class="steps"></div>
 
   <button class="btn ghost wide" id="btnAddStep" type="button">＋ ステップを追加</button>
+
+  <div class="section-head">
+    <h2>過去の失敗例</h2>
+  </div>
+  <div class="field">
+    <label class="fl" for="mFailures">この金型で前に起きた失敗</label>
+    <textarea id="mFailures" class="inp" rows="3" maxlength="2000" placeholder="例：中子の向きを逆にして金型を当てた／水を流し忘れて温度が上がらなかった"></textarea>
+  </div>
   <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからステップを作る</button>
 
 
@@ -584,7 +592,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=182"></script>
+<script src="app.js?v=183"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
