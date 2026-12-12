@@ -2956,9 +2956,10 @@ async function inflateBytes(bytes) {
 /* 読める文字のまま入れるQR：
  * URLの後ろ（#から先）に手順の文字をそのまま入れる。
  * アプリがなくなっても、QRを読み取った画面で文字だけは読める。
- * 写真は小さい画像のデータ（data:image/...）として文字の後ろに入れる。
- * 1つのQRに入るのは最大2953バイトまでなので、
- * 入りきらない時だけ下の圧縮形式に切り替える。 */
+ * 写真は小さい画像のデータとして文字の後ろに入れる。
+ * 文字は一生残すため、圧縮形式には切り替えない。
+ * 1つのQRに入るのは最大2953バイトまでなので、入りきらない時は
+ * 写真を小さくする・外す。それでも文字だけで入らない時はQRを作らない。 */
 function qrByteLength(text) {
   return new TextEncoder().encode(String(text || '')).length;
 }
@@ -2997,8 +2998,7 @@ function plainQrUrlOf(m, photoData) {
   });
   if (photoData) {
     photoData.forEach((list, si) => (list || []).forEach((ph) => {
-      const b64 = String((ph && ph[1]) || '').replace(/-/g, '+').replace(/_/g, '/');
-      lines.push('写真:ステップ' + (si + 1) + ':data:' + (ph && ph[0] === 1 ? 'image/jpeg' : 'image/webp') + ';base64,' + b64);
+      lines.push('写真:ステップ' + (si + 1) + ':' + (ph && ph[0] === 1 ? 'jpeg' : 'webp') + ':' + String((ph && ph[1]) || ''));
     }));
   }
   return QR_BASE + '#' + lines.join('%0A');
@@ -3052,6 +3052,13 @@ function manualFromPlainQrText(text) {
       step.title = hit[2];
       lastOther = null;
     }
+    else if ((hit = /^写真:ステップ(\d+):(webp|jpeg):([A-Za-z0-9_-]+)$/.exec(line))) {
+      const target = ensureStep(Number(hit[1]));
+      const b64 = hit[3].replace(/-/g, '+').replace(/_/g, '/');
+      const src = 'data:image/' + hit[2] + ';base64,' + b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+      target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[3].slice(-12), src });
+      lastOther = null;
+    }
     else if ((hit = /^写真:ステップ(\d+):(data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/=]+)$/.exec(line))) {
       const target = ensureStep(Number(hit[1]));
       target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[2].slice(-12), src: hit[2] });
@@ -3090,23 +3097,8 @@ function isQrHash() {
     plainQrTextFromHash() === '型替えメモリー';
 }
 
-/* QRに入れる形（短くするため配列で持つ）
- * 編集画面に見えている文字だけ入れる。安全文・確認チェックなど
- * 編集画面に出ていない文字は入れない（ゲージの数え方と合わせる）。
- * 辞書の言葉は1文字の記号に置き換える。 */
-function qrPayloadOf(m, photoData) {
-  return [photoData ? 3 : 2, qrEncodeText(m.title || ''), qrEncodeText(m.moldingCondition || ''), qrEncodeText(m.takeoutCondition || ''),
-    m.specs ? clampKey(m.specs) : '', (m.specs && m.specs.clampWidth) || 0,
-    (m.steps || []).map((s, si) => [
-      qrEncodeText(s.title || ''),
-      descItemsOf(s).filter((x) => String(x.text || '').trim())
-        .map((x) => [qrEncodeText(String(x.text).trim()), (x.red ? 1 : 0) | (x.bold ? 2 : 0) | (x.warn ? 4 : 0)]),
-      qrEncodeText(s.other || ''),
-      photoData ? (photoData[si] || []) : undefined
-    ]),
-    (m.specs && m.specs.core ? 1 : 0) | (m.specs && m.specs.hot ? 2 : 0) | (m.specs && m.specs.valve ? 4 : 0),
-    m.specs ? [m.specs.moldTempMode === 'split' ? 1 : 0, moldTempVal(m.specs.moldTempBoth) || 0, moldTempVal(m.specs.moldTempFixed) || 0, moldTempVal(m.specs.moldTempMoving) || 0] : null];
-}
+/* 旧形式QR（圧縮形式）の読み取り用。新しいQRは作らない。
+ * 文字を一生残すため、新しいQRは上の読める文字の形式だけにする。 */
 function manualFromQrPayload(a) {
   if (!Array.isArray(a)) return null;
   if (a[0] === 2 || a[0] === 3) {
@@ -3163,28 +3155,22 @@ function manualFromQrPayload(a) {
 }
 
 let qrPhotoInfo = { included: 0, total: 0, plain: false };
-async function qrUrlFromPayload(payload) {
-  const raw = new TextEncoder().encode(JSON.stringify(payload));
-  const packed = await deflateBytes(raw);
-  if (packed && packed.length < raw.length) return QR_BASE + '#qr=1.' + bytesToB64url(packed);
-  return QR_BASE + '#qr=0.' + bytesToB64url(raw);
-}
 function canvasBlobType(canvas, type, q) {
   return new Promise((res) => canvas.toBlob(res, type, q));
 }
 async function makeQrUrl(m) {
-  qrPhotoInfo = { included: 0, total: 0, plain: false };
+  qrPhotoInfo = { included: 0, total: 0, plain: true };
   const refs = [];
   (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
   qrPhotoInfo.total = refs.length;
-  if (!refs.length) {
-    const plain = plainQrUrlOf(m);
-    if (qrByteLength(plain) <= 2900) { qrPhotoInfo.plain = true; return plain; }
-    return qrUrlFromPayload(qrPayloadOf(m));
-  }
+  /* 文字は読める形のままQRの中に入れる（一生残す）。
+   * 圧縮形式には切り替えない。文字だけで入らない時はQRを作らない。 */
+  const plainTextOnly = plainQrUrlOf(m);
+  if (qrByteLength(plainTextOnly) > 2900) return null;
+  if (!refs.length) return plainTextOnly;
   /* 写真そのもののURLは無いので、小さい画像にして同じQRのURLの中に入れる。
-   * QR最大容量（L・2953バイト）に収まるまで、少しずつ小さくする。
-   * それでも入らない時は、後ろの写真から外す（文字は優先する）。 */
+   * 文字を優先し、写真は入りきるまで小さくする。
+   * それでも入らない時は、後ろの写真から外す（文字は外さない）。 */
   const loaded = [];
   for (const ref of refs) {
     try {
@@ -3193,18 +3179,8 @@ async function makeQrUrl(m) {
       loaded.push({ si: ref.si, img: await loadImage(rec.full) });
     } catch (e) { /* 読めない写真はQRに入れない */ }
   }
-  if (!loaded.length) {
-    const plain = plainQrUrlOf(m);
-    if (qrByteLength(plain) <= 2900) { qrPhotoInfo.plain = true; return plain; }
-    return qrUrlFromPayload(qrPayloadOf(m));
-  }
-  /* 500文字まで＋写真5枚までは、必ず全部をQR1つに入れる。
-   * 写真は高画質でなくてよいので、入りきるまで自動で小さく・低画質にする
-   * （最小16px。ここまで小さくすれば、500文字＋5枚は必ず収まる）。
-   * 大きい写真から試し、同じ大きさなら文字が読める形式を優先する。
-   * 読める形式で入らない大きさでも、圧縮形式で入るならそちらを使う
-   * （写真を必要以上に小さくしないため）。 */
-  const levels = [[256, .52], [224, .46], [192, .4], [160, .35], [128, .3], [112, .27], [96, .25], [80, .2], [64, .18], [56, .16], [48, .15], [40, .12], [36, .1], [32, .1], [28, .08], [24, .06], [20, .05], [16, .04]];
+  if (!loaded.length) return plainTextOnly;
+  const levels = [[256, .52], [224, .46], [192, .4], [160, .35], [128, .3], [112, .27], [96, .25], [80, .2], [64, .18], [56, .16], [48, .15], [40, .12], [36, .1], [32, .1], [28, .08], [24, .06], [20, .05], [16, .04], [12, .03], [10, .02]];
   let minData = null;
   for (const [side, quality] of levels) {
     const photoData = (m.steps || []).map(() => []);
@@ -3224,13 +3200,7 @@ async function makeQrUrl(m) {
     const plain = plainQrUrlOf(m, photoData);
     if (qrByteLength(plain) <= 2900) {
       qrPhotoInfo.included = loaded.length;
-      qrPhotoInfo.plain = true;
       return plain;
-    }
-    const url = await qrUrlFromPayload(qrPayloadOf(m, photoData));
-    if (url.length <= 2900) {
-      qrPhotoInfo.included = loaded.length;
-      return url;
     }
   }
   const flat = [];
@@ -3241,18 +3211,10 @@ async function makeQrUrl(m) {
     const plain = plainQrUrlOf(m, photoData);
     if (qrByteLength(plain) <= 2900) {
       qrPhotoInfo.included = keep;
-      qrPhotoInfo.plain = true;
       return plain;
     }
-    const url = await qrUrlFromPayload(qrPayloadOf(m, photoData));
-    if (url.length <= 2900) {
-      qrPhotoInfo.included = keep;
-      return url;
-    }
   }
-  const plain = plainQrUrlOf(m);
-  if (qrByteLength(plain) <= 2900) { qrPhotoInfo.plain = true; return plain; }
-  return qrUrlFromPayload(qrPayloadOf(m));
+  return plainTextOnly;
 }
 
 async function openQr(id) {
@@ -3265,6 +3227,10 @@ async function openQr(id) {
   busy(true, 'QRコードを作っています…');
   const url = isBasicManual(m) ? QR_BASE + '#builtin' : await makeQrUrl(m);
   busy(false);
+  if (!url) {
+    toast('文字が多すぎてQRコードに入りません。文字は読める形のまま入れるため、短くしてください');
+    return;
+  }
   const qr = katagaeQR(url, qrByteLength(url) > 666 ? 'L' : 'M');
   if (!qr) {
     toast('文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください');
@@ -3290,10 +3256,8 @@ async function openQr(id) {
   const hint = $('#qrHint');
   if (hint) {
     hint.innerHTML = isBasicManual(m)
-      ? '読み取ると、基本の型替えがスクロールで順番に見られます。<b>編集はできません。</b>印刷して金型に貼れます。読み取りやすいよう、大きめに印刷してください。'
-      : qrPhotoInfo.plain
-        ? `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。` : ''}アプリがなくなっても、読み取り画面で文字だけは読めます。QRが細かいので、大きめに印刷してください。`
-        : `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。` : ''}文字・写真が多いため圧縮形式です。アプリがなくなると文字は読めません。QRが細かいので、大きめに印刷してください。`;
+      ? '読み取ると、基本の型替えがスクロールで順番に見られます。<b>編集はできません。</b>基本の型替えは文字が多いため、QRには文字を入れずアプリ内の内容を開きます。印刷して金型に貼れます。読み取りやすいよう、大きめに印刷してください。'
+      : `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。` : ''}文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。QRが細かいので、大きめに印刷してください。`;
   }
   $('#qrModal').hidden = false;
 }
@@ -5123,7 +5087,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, qrPayloadOf, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, descProcRows, MAX_DESC_ITEMS
   };
 }
 
