@@ -71,7 +71,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=219">
+<link rel="stylesheet" href="style.css?v=220">
 </head>
 <body>
 
@@ -138,11 +138,11 @@
   </div>
 
   <div class="field">
-    <label class="fl" for="mTitle">製品名</label>
+    <label class="fl" for="mTitle" id="mTitleLabel">製品名</label>
     <textarea id="mTitle" class="inp big" rows="1" maxlength="120" placeholder="例：〇〇型"></textarea>
   </div>
 
-  <div class="editor-settings-top">
+  <div class="editor-settings-top" id="editorSettingsTop">
     <p class="clamp-pick-label" style="font-size:16px;font-weight:800">クランプ・仕様・金型温度・条件</p>
   <div class="clamp-pick">
     <p class="clamp-pick-label">クランプ方法</p>
@@ -343,7 +343,7 @@
   </div>
 
   <div class="section-head">
-    <h2>ステップ</h2>
+    <h2 id="stepsHead">ステップ</h2>
     <span id="stepCount" class="badge"></span>
   </div>
 
@@ -352,10 +352,10 @@
 
   <button class="btn ghost wide" id="btnAddStep" type="button">＋ ステップを追加</button>
 
-  <div class="section-head">
+  <div class="section-head" id="failuresHead">
     <h2>過去の失敗例</h2>
   </div>
-  <div class="field">
+  <div class="field" id="failuresField">
     <label class="fl" for="mFailures">この金型で前に起きた失敗</label>
     <textarea id="mFailures" class="inp" rows="3" maxlength="2000" placeholder="例：金型の下の油圧ホースを付け忘れたままエジェクターを出してしまい、破損させた。"></textarea>
   </div>
@@ -535,7 +535,7 @@
   <div class="dialog help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
-      <li>デフォルトは「基本の型替え」だけです。「＋ 新しい型替え手順を追加」を押すと自分の手順を作れます。直したい手順は、カードの「編集」を押します。カードを長押しすると順番を変えられます。</li>
+      <li>デフォルトは「基本の型替え」だけです。「＋ 新しい型替え手順を追加」を押すと「型替え」と「置き場」を選べます。「置き場」は道具・部品の名前と置き場だけを残す形で、クランプや温度などの設定は出ません。直したい手順は、カードの「編集」を押します。カードを長押しすると順番を変えられます。</li>
       <li>製品名を入れて、一番上の「クランプ・仕様・金型温度・条件」を選び、その下のステップにクセや注意を書きます。</li>
       <li>ステップは最初1つだけです。増やす時は下の「＋ ステップを追加」を押します。</li>
       <li>各ステップの「注意点・その他」に、クセや注意をそのまま書きます。何も書いていない手順は保存されません。文字数が多いとQRコードが発行できません。</li>
@@ -648,7 +648,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=219"></script>
+<script src="app.js?v=220"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

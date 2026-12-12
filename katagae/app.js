@@ -2254,7 +2254,7 @@ function historySnapshotData(old) {
   const pick = {
     title: old.title || '', moldingCondition: old.moldingCondition || '',
     takeoutCondition: old.takeoutCondition || '', target: old.target || '',
-    safety: old.safety || '', failures: old.failures || '',
+    safety: old.safety || '', failures: old.failures || '', toolsOnly: !!old.toolsOnly,
     specs: old.specs || null, steps: old.steps || [], quality: old.quality || []
   };
   return JSON.parse(JSON.stringify(pick));
@@ -2279,7 +2279,25 @@ function effectiveChangerName(m) {
   return input || String((m && m.updatedBy) || '').trim() || changerName();
 }
 /* 編集画面の入力欄を、今の内容で描き直す（開く時と履歴から戻す時） */
+/* 置き場モードの編集画面：設定・失敗例を隠し、名前と置き場だけ入力できる形にする */
+function applyEditorMode(m) {
+  const tools = !!(m && m.toolsOnly);
+  const show = (sel, on) => { const el = $(sel); if (el) el.hidden = !on; };
+  show('#editorSettingsTop', !tools);
+  show('#failuresHead', !tools);
+  show('#failuresField', !tools);
+  const label = $('#mTitleLabel');
+  if (label) label.textContent = tools ? '名前' : '製品名';
+  const titleInp = $('#mTitle');
+  if (titleInp) titleInp.placeholder = tools ? '例：工具置き場' : '例：〇〇型';
+  const head = $('#stepsHead');
+  if (head) head.textContent = tools ? '道具・部品' : 'ステップ';
+  const add = $('#btnAddStep');
+  if (add) add.textContent = tools ? '＋ 道具・部品を追加' : '＋ ステップを追加';
+  $('#topTitle').textContent = tools ? '置き場を編集' : '手順を編集';
+}
 function fillEditorInputs(m) {
+  applyEditorMode(m);
   $('#mTitle').value = m.title;
   $('#mMoldingCondition').value = m.moldingCondition || '';
   $('#mTakeoutCondition').value = m.takeoutCondition || '';
@@ -2315,6 +2333,7 @@ async function restoreFromHistory(entry) {
   m.target = d.target || '';
   m.safety = d.safety || '';
   m.failures = d.failures || '';
+  if (d.toolsOnly !== undefined) m.toolsOnly = !!d.toolsOnly;
   m.specs = d.specs || null;
   m.steps = (d.steps || []).map((st) => normalizeStep(st));
   m.quality = (d.quality || []).map((q) => normalizeQuality(q));
@@ -2753,8 +2772,8 @@ function stepCard(s, i, total) {
       <span class="spacer"></span>
       <button class="icon-btn sm danger" type="button" data-act="del" aria-label="このステップを削除">✕</button>
     </div>
-    <label class="fl">注意点・その他
-      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="注意点を書く&#10;（改行で番号が付きます）"></textarea></span>
+    <label class="fl">${(editManual() && editManual().toolsOnly) ? '道具名と置き場' : '注意点・その他'}
+      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="${(editManual() && editManual().toolsOnly) ? '例：六角レンチセット&#10;置き場：工具棚の上段' : '注意点を書く&#10;（改行で番号が付きます）'}"></textarea></span>
     </label>
     <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button></div>
     ${photoBlock}${photoNote}`;
@@ -4011,6 +4030,7 @@ function clampBarHTML(m) {
   return `<div class="g-clamp">${clampHTML}<span class="g-clamp-chips">${specChipsTopHTML(m)}</span>${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
 }
 function cardChipsHTML(m) {
+  if (m && m.toolsOnly) return '<span class="card-spec"><span class="card-chips"><span class="clamp-chip">置き場</span></span></span>';
   if (!m || !m.specs) return '';
   const chips = [];
   const temp = moldTempText(m);
@@ -4264,7 +4284,7 @@ function renderGuide() {
       (toolsOnly ? '' : failuresBlockHTML(m)) +
       `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ステップ'}）</p>` +
       (toolsOnly ? '' : confirmBlockHTML(m) + qrBasicCardHTML(m)) +
-      (m.photoServer && !toolsOnly ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '') +
+      (m.photoServer ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '') +
       (toolsOnly ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m));
     hydrateImages(body);
     setGuidePageNav(nav);
@@ -4274,11 +4294,13 @@ function renderGuide() {
   /* 一覧のみ：全ステップを上から下に並べ、スクロールで見られる。
    * チェック必須ONの時は、全部チェックするまで「完了」を押せない */
   const targetHtml = guideTargetHtml(m);
+  const toolsOnly = !!m.toolsOnly;
   const stepsHtml = `<div class="g-scroll-steps">${displaySteps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
-    failuresBlockHTML(m) +
-    `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>` + confirmBlockHTML(m) +
-    `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
-  body.innerHTML = safetyBlock(m) + clampBarHTML(m) +
+    (toolsOnly ? '' : failuresBlockHTML(m)) +
+    `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ステップ'}）</p>` +
+    (toolsOnly ? '' : confirmBlockHTML(m) +
+    `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m));
+  body.innerHTML = (toolsOnly ? '' : safetyBlock(m) + clampBarHTML(m)) +
     (isBasicManual(m) ? basicMachineSelectorHTML() : '') + targetHtml + stepsHtml;
   hydrateImages(body);
   setGuidePageNav(nav);
@@ -5581,17 +5603,19 @@ function plainQrUrlOf(m, photoData, opts) {
   const photoOnly = !!(opts && opts.photoOnly);
   const serverLine = (opts && opts.serverLine) || '';
   const lines = ['型替えメモリー'];
+  /* 置き場モードの印。オフラインでQR内の文字だけでも置き場の形で表示できる */
+  if (m.toolsOnly) lines.push('置き場');
   const add = (label, value) => {
     const v = String(value || '').trim();
     if (v) lines.push(label + ':' + qrPlainEscape(v));
   };
   add('製品', m.title);
-  if (!photoOnly) {
+  if (!photoOnly && !m.toolsOnly) {
     add('条件', m.moldingCondition);
     add('取出し', m.takeoutCondition);
   }
   const sp = m.specs || {};
-  if (m.specs) {
+  if (m.specs && !m.toolsOnly) {
     lines.push('クランプ:' + (sp.clamp === 'auto'
       ? 'オート' + (sp.clampWidth ? sp.clampWidth + 'mm' : '')
       : '手締め'));
@@ -5619,7 +5643,7 @@ function plainQrUrlOf(m, photoData, opts) {
   });
   /* 過去の失敗例もQRの中の文字に残す。1行目は「失敗:」、2行目以降は「失敗・」。
    * サーバーが消えても読める大事な文字として扱う */
-  if (!photoOnly) {
+  if (!photoOnly && !m.toolsOnly) {
     String(m.failures || '').split('\n').map((line) => line.trim()).filter(Boolean)
       .forEach((line, li) => lines.push((li === 0 ? '失敗:' : '失敗・') + qrPlainEscape(line)));
   }
@@ -5656,7 +5680,7 @@ function plainQrUrlOf(m, photoData, opts) {
 function manualFromPlainQrText(text) {
   const lines = String(text || '').split('\n');
   if (!lines.length || lines[0].trim() !== '型替えメモリー') return null;
-  const data = { title: '', moldingCondition: '', takeoutCondition: '', failures: '', steps: [] };
+  const data = { title: '', moldingCondition: '', takeoutCondition: '', failures: '', toolsOnly: false, steps: [] };
   const specs = { clamp: 'hand', clampWidth: null, core: false, hot: false, valve: false,
     moldTempMode: 'both', moldTempBoth: null, moldTempFixed: null, moldTempMoving: null };
   let hasSpecs = false;
@@ -5670,7 +5694,8 @@ function manualFromPlainQrText(text) {
   };
   lines.slice(1).forEach((line) => {
     let hit;
-    if ((hit = /^(?:製品名|製品):(.*)$/.exec(line))) { data.title = hit[1]; lastOther = null; }
+    if (line.trim() === '置き場' && !step && !data.steps.length) { data.toolsOnly = true; lastOther = null; }
+    else if ((hit = /^(?:製品名|製品):(.*)$/.exec(line))) { data.title = hit[1]; lastOther = null; }
     else if ((hit = /^(?:成形条件|条件):(.*)$/.exec(line))) { data.moldingCondition = hit[1]; lastOther = null; }
     else if ((hit = /^(?:取り出し機|取出し):(.*)$/.exec(line))) { data.takeoutCondition = hit[1]; lastOther = null; }
     else if ((hit = /^クランプ:(.*)$/.exec(line))) {
@@ -5863,7 +5888,7 @@ function manualFromPlainQrText(text) {
   });
   if (!data.steps.length) data.steps.push({ title: '', descItems: [], other: '', photos: [] });
   const m = normalizeManual({ id: 'qr-view', title: data.title, moldingCondition: data.moldingCondition,
-    takeoutCondition: data.takeoutCondition, failures: data.failures, specs: hasSpecs ? specs : null, steps: data.steps });
+    takeoutCondition: data.takeoutCondition, failures: data.failures, toolsOnly: !!data.toolsOnly, specs: hasSpecs && !data.toolsOnly ? specs : null, steps: data.steps });
   m.qrView = true;
   if (photoServer) m.photoServer = photoServer;
   /* QRを作った時の版。版の行が無い旧QRは分からないので警告しない */
@@ -9024,12 +9049,24 @@ function bindEvents() {
   // ホーム
   $('#btnNew').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
-    const m = normalizeManual({ title: '', steps: [normalizeStep({})] });
-    state.manuals.push(m);
-    saveNow();
-    openEditor(m.id, true);
-    state.search = '';
-    $('#searchInput').value = '';
+    /* 置き場モード：型替えの手順か、道具・部品の置き場だけかを選ぶ */
+    const box = $('#sheetItems');
+    box.innerHTML = '';
+    const title = document.createElement('p');
+    title.className = 'sheet-title';
+    title.textContent = 'どちらを作りますか？';
+    box.appendChild(title);
+    const create = (toolsOnly) => {
+      const m = normalizeManual({ title: '', toolsOnly, steps: [normalizeStep({})] });
+      state.manuals.push(m);
+      saveNow();
+      openEditor(m.id, true);
+      state.search = '';
+      $('#searchInput').value = '';
+    };
+    box.appendChild(sheetItem('型替え', () => create(false)));
+    box.appendChild(sheetItem('置き場', () => create(true)));
+    $('#sheetModal').hidden = false;
   });
   $('#btnBuild').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
