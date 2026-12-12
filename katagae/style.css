@@ -2493,3 +2493,24 @@ html[data-theme="dark"] .clamp-chip.big.off { background: #2c2c2a; color: #9c9a9
 .clamp-method.compact .clamp-selected { padding: 2px 16px 4px; }
 html[data-theme="dark"] .clamp-selected.hand { background: #5d5347; color: #ffffff; }
 html[data-theme="dark"] .clamp-selected.auto { background: #514d61; color: #ffffff; }
+
+/* v132: 全体的に文字を少し大きくして見やすくする */
+body { font-size: 20px; }
+.btn { font-size: 19px; }
+.btn.sm { font-size: 18px; }
+.mini-btn { font-size: 17px; }
+.hint { font-size: 16px; }
+.card-title { font-size: 21.5px; }
+.card-meta, .card-target { font-size: 15.5px; }
+.fl { font-size: 17px; }
+.inp { font-size: 20px; }
+.inp.big { font-size: 22px; }
+.inp.sm { font-size: 18px; }
+.g-desc, .g-desc-list { font-size: 21px; }
+.g-row-title { font-size: 19.5px; }
+.clamp-chip { font-size: 19px; }
+.clamp-chip.chip-lines b { font-size: 15px; }
+.clamp-chip.chip-lines span { font-size: 19.5px; }
+.clamp-selected { font-size: 32px; }
+.clamp-method.compact .clamp-selected { font-size: 21.5px; }
+.clamp-method > b { font-size: 15px; }
