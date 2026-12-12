@@ -489,8 +489,9 @@ function normalizeChangeLog(log) {
     rev: Math.max(1, parseInt(e && e.rev, 10) || 1),
     by: String((e && e.by) || ''),
     note: String((e && e.note) || ''),
-    /* 編集前の古い内容（文字だけ。写真は入れない） */
-    old: String((e && e.old) || '').slice(0, 6000)
+    /* 編集前の古い内容（表示用の文字と、戻すための内容。写真は参照だけ） */
+    old: String((e && e.old) || '').slice(0, 6000),
+    oldData: (e && e.oldData && typeof e.oldData === 'object') ? JSON.parse(JSON.stringify(e.oldData)) : null
   }));
 }
 /* 金型温度：クランプ幅と同じ選択式（10〜100℃・5℃単位）＋カスタム入力（固定・可動） */
@@ -1573,14 +1574,6 @@ async function openEditor(id, isNew) {
   state.pendingPhotoDel = new Set();
   state.pendingPhotoAdd = new Set();
   state.fmtArm = null;
-  $('#mTitle').value = m.title;
-  $('#mMoldingCondition').value = m.moldingCondition || '';
-  $('#mTakeoutCondition').value = m.takeoutCondition || '';
-  $('#mTarget').value = m.target;
-  $('#mSafety').value = m.safety;
-  $('#mFailures').value = m.failures || '';
-  $('#mUpdatedBy').value = m.updatedBy || '';
-  $('#mApprover').value = m.approver || '';
   $('#mNote').value = '';
   pushBackGuard();
   const saveNote = document.querySelector('.save-note');
@@ -1590,12 +1583,7 @@ async function openEditor(id, isNew) {
   $('#topTitle').textContent = '手順を編集';
   $('#topSub').textContent = displayTitle(m) || '';
   showScreen('editor');
-  renderEditClamp();
-  renderMeta();
-  renderSteps();
-  renderQuality();
-  autoGrowEditor();
-  requestAnimationFrame(autoGrowEditor);
+  fillEditorInputs(m);
 }
 
 /* ---------- 版・承認・変更履歴 ---------- */
@@ -1645,6 +1633,102 @@ function historyOldText() {
     return historySnapshotText(JSON.parse(state.editSnapshot));
   } catch (e) { return ''; }
 }
+/* 戻すための古い内容（手順そのもの）。変更履歴自体は入れない */
+function historySnapshotData(old) {
+  if (!old || typeof old !== 'object') return null;
+  const pick = {
+    title: old.title || '', moldingCondition: old.moldingCondition || '',
+    takeoutCondition: old.takeoutCondition || '', target: old.target || '',
+    safety: old.safety || '', failures: old.failures || '',
+    specs: old.specs || null, steps: old.steps || [], quality: old.quality || []
+  };
+  return JSON.parse(JSON.stringify(pick));
+}
+function historyOldData() {
+  try {
+    if (!state.editSnapshot) return null;
+    return historySnapshotData(JSON.parse(state.editSnapshot));
+  } catch (e) { return null; }
+}
+/* 変更した人の名前：この端末に覚えて、次から自動で入る */
+function changerName() {
+  try { return String(localStorage.getItem('katagae.changerName') || '').trim(); } catch (e) { return ''; }
+}
+function rememberChangerName(name) {
+  const v = String(name || '').trim();
+  if (!v) return;
+  try { localStorage.setItem('katagae.changerName', v); } catch (e) { /* noop */ }
+}
+function effectiveChangerName(m) {
+  const input = (($('#mUpdatedBy') || {}).value || '').trim();
+  return input || String((m && m.updatedBy) || '').trim() || changerName();
+}
+/* 編集画面の入力欄を、今の内容で描き直す（開く時と履歴から戻す時） */
+function fillEditorInputs(m) {
+  $('#mTitle').value = m.title;
+  $('#mMoldingCondition').value = m.moldingCondition || '';
+  $('#mTakeoutCondition').value = m.takeoutCondition || '';
+  $('#mTarget').value = m.target;
+  $('#mSafety').value = m.safety;
+  $('#mFailures').value = m.failures || '';
+  $('#mUpdatedBy').value = m.updatedBy || changerName();
+  $('#mApprover').value = m.approver || '';
+  $('#topSub').textContent = displayTitle(m) || '';
+  renderEditClamp();
+  renderMeta();
+  renderSteps();
+  renderQuality();
+  autoGrowEditor();
+  requestAnimationFrame(autoGrowEditor);
+}
+/* 変更履歴から前の内容に戻す。管理者が間違えて変更した時に戻せる形。
+ * 戻す前の今の内容も履歴に残るので、また戻せる */
+async function restoreFromHistory(entry) {
+  const m = editManual();
+  if (!m || !entry || !entry.oldData) return;
+  const ok = await ask(
+    `Rev.${entry.rev}（${dtimeStr(entry.at)}）の前の内容に戻しますか？\n今の内容も変更履歴に残るので、また戻せます。\n消した写真は戻らない場合があります。`,
+    { ok: '前の内容に戻す' });
+  if (!ok) return;
+  const by = effectiveChangerName(m);
+  const currentText = historySnapshotText(m);
+  const currentData = historySnapshotData(m);
+  const d = JSON.parse(JSON.stringify(entry.oldData));
+  m.title = d.title || '';
+  m.moldingCondition = d.moldingCondition || '';
+  m.takeoutCondition = d.takeoutCondition || '';
+  m.target = d.target || '';
+  m.safety = d.safety || '';
+  m.failures = d.failures || '';
+  m.specs = d.specs || null;
+  m.steps = (d.steps || []).map((st) => normalizeStep(st));
+  m.quality = (d.quality || []).map((q) => normalizeQuality(q));
+  if (by) { m.updatedBy = by; rememberChangerName(by); }
+  ensureOneStep(m);
+  state.pendingPhotoDel = new Set();
+  if (state.qrEdit && m.qrEdit) {
+    /* QRから編集中は、確定した時にサーバーへ保存される */
+    fillEditorInputs(m);
+    toast('前の内容に戻しました。「確定して戻る」で保存されます');
+    return;
+  }
+  m.rev = (m.rev || 1) + 1;
+  m.updated = nowISO();
+  m.changeLog = (m.changeLog || []).concat([{
+    at: m.updated, rev: m.rev, by, note: '変更履歴から前の内容に戻した',
+    old: currentText, oldData: currentData
+  }]).slice(-30);
+  if (isBasicManual(m)) m.basicEdited = true;
+  state.editSnapshot = JSON.stringify(m);
+  saveNow();
+  fillEditorInputs(m);
+  toast('前の内容に戻しました');
+  syncServerManual(m).then((r) => {
+    if (r === 'ok') toast('QRコードにも反映しました');
+    else if (r === 'conflict') toast('サーバー側が新しくなっているため、QR側は更新していません');
+    else if (r === 'failed') toast('QR側に反映できませんでした。ネット接続を確認してください');
+  });
+}
 function renderMeta() {
   const m = editManual();
   if (!m) return;
@@ -1670,8 +1754,9 @@ function renderMeta() {
   log.forEach((e) => {
     const d = document.createElement('div');
     d.className = 'log-item';
-    d.innerHTML = `<b>Rev.${e.rev}</b> ・ 更新日 ${esc(dtimeStr(e.at))}${e.by ? ' ・ ' + esc(e.by) : ''}<br>${esc(e.note || '内容を更新')}` +
-      (e.old ? `<details class="log-old"><summary>古い内容を見る</summary><div class="log-old-body">${nl2br(e.old)}</div></details>` : '');
+    d.innerHTML = `<b>Rev.${e.rev}</b> ・ 更新日 ${esc(dtimeStr(e.at))} ・ 変更した人：${esc(e.by || '名前なし')}<br>${esc(e.note || '内容を更新')}` +
+      (e.old ? `<details class="log-old"><summary>古い内容を見る</summary><div class="log-old-body">${nl2br(e.old)}</div></details>` : '') +
+      (e.oldData ? `<button type="button" class="mini-btn log-restore" data-history-restore="${e.rev}|${esc(e.at)}">この前の内容に戻す</button>` : '');
     box.appendChild(d);
   });
 }
@@ -1710,12 +1795,14 @@ async function commitQrEdit(m, silent) {
     return m;
   }
   const note = (($('#mNote') || {}).value || '').trim();
+  const byName = effectiveChangerName(m);
+  if (byName) { m.updatedBy = byName; rememberChangerName(byName); }
   const beforeRev = { rev: m.rev, updated: m.updated, changeLog: m.changeLog };
   const rollbackRev = () => { m.rev = beforeRev.rev; m.updated = beforeRev.updated; m.changeLog = beforeRev.changeLog; };
   m.rev = (m.rev || 1) + 1;
   m.updated = nowISO();
   m.changeLog = (m.changeLog || []).concat([{
-    at: m.updated, rev: m.rev, by: m.updatedBy || '', note: note || 'QRから編集', old: historyOldText()
+    at: m.updated, rev: m.rev, by: m.updatedBy || '', note: note || 'QRから編集', old: historyOldText(), oldData: historyOldData()
   }]).slice(-30);
   busy(true, 'サーバーに保存しています…');
   try {
@@ -1798,12 +1885,14 @@ async function commitEdit(silent) {
   const noteInput = $('#mNote');
   const note = (noteInput && noteInput.value || '').trim();
   if (dirty) {
+    const byName = effectiveChangerName(m);
+    if (byName) { m.updatedBy = byName; rememberChangerName(byName); }
     if (m.sample) m.sample = false;
     try { if (isBasicManual(m)) m.basicEdited = true; } catch (e) { /* noop */ }
     m.rev = (m.rev || 1) + 1;
     m.updated = nowISO();
     m.changeLog = (m.changeLog || []).concat([{
-      at: m.updated, rev: m.rev, by: m.updatedBy || '', note: note || '内容を更新', old: historyOldText()
+      at: m.updated, rev: m.rev, by: m.updatedBy || '', note: note || '内容を更新', old: historyOldText(), oldData: historyOldData()
     }]).slice(-30);
   }
   state.editSnapshot = JSON.stringify(m);
@@ -7809,7 +7898,7 @@ function bindEvents() {
     $('#' + id).addEventListener('input', () => {
       const m = editManual();
       if (!m) return;
-      if (id === 'mUpdatedBy') m.updatedBy = $('#mUpdatedBy').value;
+      if (id === 'mUpdatedBy') { m.updatedBy = $('#mUpdatedBy').value; rememberChangerName(m.updatedBy); }
       if (id === 'mApprover') m.approver = $('#mApprover').value;
       renderMeta();
       touch(m);
@@ -7817,6 +7906,15 @@ function bindEvents() {
     });
   });
   $('#mNote').addEventListener('input', () => { state.editNote = $('#mNote').value; autoGrow($('#mNote')); });
+  $('#mLogList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-history-restore]');
+    if (!b) return;
+    const m = editManual();
+    if (!m) return;
+    const [rev, at] = String(b.dataset.historyRestore || '').split('|');
+    const entry = (m.changeLog || []).find((x) => String(x.rev) === rev && String(x.at) === at);
+    if (entry) restoreFromHistory(entry);
+  });
   $$('input[name="editClampMode"]').forEach((r) => {
     r.addEventListener('change', () => {
       const m = editManual();
@@ -8412,7 +8510,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, dtimeStr, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 

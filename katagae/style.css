@@ -2965,3 +2965,6 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
   background: var(--fill); color: var(--ink-2);
   font-size: 13px; line-height: 1.7; white-space: normal; word-break: break-word;
 }
+
+/* v186: 変更履歴から前の内容に戻すボタン */
+.log-restore { margin-top: 8px; }
