@@ -1967,6 +1967,7 @@ function stepCard(s, i, total) {
          <button class="photo-frame" type="button" data-act="annotate" data-photo="${ph.id}" aria-label="写真${pi + 1}に線を引く">
            <img class="step-img" data-img="${ph.id}" data-size="full" alt="ステップの写真${pi + 1}">
          </button>
+         <button class="photo-del-x" type="button" data-act="photo-del" data-photo="${ph.id}" aria-label="この写真を1枚消す">✕</button>
          <div class="photo-tools">
            <span class="photo-count">${pi + 1}枚目</span>
            <button class="btn tiny" type="button" data-act="annotate" data-photo="${ph.id}">線を引く</button>
@@ -2053,6 +2054,7 @@ function qualityCard(q) {
           <button class="photo-frame" type="button" data-act="q-zoom" data-photo="${p.id}" aria-label="写真を拡大">
             <img class="step-img" data-img="${p.id}" data-size="full" alt="不良サンプル・品質基準の写真">
           </button>
+          <button class="photo-del-x" type="button" data-act="q-photo-del" data-photo="${p.id}" aria-label="この写真を1枚消す">✕</button>
           <figcaption class="q-photo-tools">
             <button class="btn tiny" type="button" data-act="q-annotate" data-photo="${p.id}">線を引く</button>
             <button class="btn tiny danger" type="button" data-act="q-photo-del" data-photo="${p.id}">写真を削除</button>
