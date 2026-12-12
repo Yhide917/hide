@@ -27,7 +27,7 @@
 <style>
   /* フォントがそろうまで本文を出さない（標準フォントとNoto Sans JPが混ざって見えるのを防ぐ） */
   html { background: #ffffff; }
-  html[data-theme="dark"] { background: #09090b; }
+  html[data-theme="dark"] { background: #0e1014; }
   html.fonts-loading body { visibility: hidden; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=71">
+<link rel="stylesheet" href="style.css?v=72">
 </head>
 <body>
 
@@ -437,7 +437,7 @@
       <li>ステップは最初1つだけです。増やす時は下の「＋ ステップを追加」を押します。ステップの項目を入れます。</li>
       <li>手順は最初1つで、「＋ 手順を追加」で3つまで増やせます。1番だけでも、その他だけでも大丈夫です。入り切らないことは「その他」に書きます。何も書いていない手順は保存されません。文字数が多いとQRコードが発行できません。よく使う言葉は、QRの文字数をほとんど増やしません。</li>
       <li>気を付けることは「⚠ 注意点を追加」、写真は「写真を追加」で付けられます。写真はQRに入りません。赤字・太字は、下のボタンを押してから文字をタッチします。</li>
-      <li>終わったら「保存して戻る」を押します。見る時はカードの「見る」を押します。閉じて開き直すと、チェックも最初に戻って最初から開きます。カードの「⋯」→「QRコードを作る」で、金型に貼るQRコードも作れます。基本の型替えのQRは、このアプリを開いて基本の型替えが開きます。QRから開いた時は、編集できません。</li>
+      <li>終わったら「保存して戻る」を押します。見る時はカードの「見る」を押します。閉じて開き直すと、チェックも最初に戻って最初から開きます。カードの「⋯」→「QRコードを作る」で、金型に貼るQRコードも作れます。基本の型替えのQRは、このアプリを開いて基本の型替えが開きます。QRから開いた時は、全ステップをスクロールで順番に見られます。編集できません。</li>
     </ol>
     <div class="dialog-btns"><button class="btn primary" id="helpClose" type="button">閉じる</button></div>
   </div>
@@ -516,7 +516,7 @@
 <div id="toast" class="toast" hidden></div>
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
-<script src="qr.js?v=71"></script>
-<script src="app.js?v=71"></script>
+<script src="qr.js?v=72"></script>
+<script src="app.js?v=72"></script>
 </body>
 </html>

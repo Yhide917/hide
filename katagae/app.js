@@ -2153,7 +2153,8 @@ async function openGuide(id) {
   const m = manualById(id);
   if (!m) return;
   state.guideId = id;
-  state.guideMode = 'step';
+  /* QRから開いた時は、1つずつ押す形ではなく全ステップをスクロールで順番に見る */
+  state.guideMode = state.qrView ? 'scroll' : 'step';
   /* ガイドは閉じて開き直したら最初から。チェック済み表示も最初に戻す */
   if (m.progress && Object.keys(m.progress).length) { m.progress = {}; saveNow(); }
   state.guideIndex = 0;
@@ -2328,6 +2329,11 @@ function updateNextLock() {
 function renderGuide() {
   const m = manualById(state.guideId);
   if (!m) return goHome();
+  const qrScroll = state.qrView || state.guideMode === 'scroll';
+  const guideHead = $('.guide-head');
+  if (guideHead) guideHead.hidden = qrScroll;
+  const lockToggle = $('#lockToggle');
+  if (lockToggle) lockToggle.hidden = qrScroll;
   $$('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === state.guideMode));
   syncLockToggle();
 
@@ -2346,6 +2352,18 @@ function renderGuide() {
   if (!total) {
     body.innerHTML = qualityBarHTML(m) + safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
       <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>`;
+    return;
+  }
+
+  if (qrScroll) {
+    /* QR表示：全ステップを上から順に並べ、スクロールだけで最後まで見られる。
+       確認ボタン・チェック必須・1つずつ／一覧の切り替えは出さない */
+    const targetHtml = (m.sample || m.target) ? `<div class="g-target">${m.sample ? '<b>見本</b>' : ''}${m.sample && m.target ? ' ・ ' : ''}${m.target ? esc(m.target) : ''}</div>` : '';
+    const safetyHtml = isBasicManual(m) ? '' : safetyBlock(m);
+    body.innerHTML = targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyHtml +
+      `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
+      `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>`;
+    hydrateImages(body);
     return;
   }
 
@@ -2391,7 +2409,7 @@ function renderGuide() {
   updateNextLock();
 }
 
-function stepHTML(m, s, i) {
+function stepHTML(m, s, i, readOnly) {
   const rec = (m.progress && m.progress[s.id]) || {};
   const checks = (s.checks || []).filter((c) => c.label.trim());
   const basic = isBasicManual(m);
@@ -2407,12 +2425,12 @@ function stepHTML(m, s, i) {
     ${String(s.other || '').trim() ? `<div class="g-other"><b>その他</b><p>${nl2br(String(s.other).trim())}</p></div>` : ''}
     ${basic ? '' : hazardsBlock(s)}
     ${!basic && s.warn ? `<div class="g-warn"><b>⚠ 安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
-    ${checks.length ? `<ul class="g-checks">${checks.map((c) => `
+    ${!readOnly && checks.length ? `<ul class="g-checks">${checks.map((c) => `
       <li><label><input type="checkbox" data-step="${s.id}" data-check="${c.id}" ${rec.checks && rec.checks[c.id] ? 'checked' : ''}><span>${esc(c.label)}</span></label></li>`).join('')}</ul>` : ''}
-    ${firstArticleBlock(m, s)}
+    ${readOnly ? '' : firstArticleBlock(m, s)}
     ${cautionsBottomBlock(m, s, i)}
-    <p class="g-lock" id="gLockMsg" hidden></p>
-    ${rec.done ? `<div class="g-done-mark">✓ ${esc(dstr(rec.done))} に確認済み</div>` : ''}
+    ${readOnly ? '' : '<p class="g-lock" id="gLockMsg" hidden></p>'}
+    ${!readOnly && rec.done ? `<div class="g-done-mark">✓ ${esc(dstr(rec.done))} に確認済み</div>` : ''}
   </article>`;
 }
 

@@ -2113,3 +2113,94 @@ body { font-size: 19px; line-height: 1.8; }
   min-height: var(--bottom-bar-btn-h);
   font-size: 18px;
 }
+
+/* QRから開いた時：全ステップをスクロールで順番に見る */
+.g-scroll-steps { display: grid; gap: 16px; }
+.g-scroll-end {
+  margin: 22px 0 8px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* ダークモード：背景・カード・入力欄・補助文字の差をはっきりさせる */
+html[data-theme="dark"] {
+  --bg: #0e1014;
+  --surface: #242832;
+  --surface-2: #2e333f;
+  --fill: #323846;
+  --fill-2: #2b303c;
+  --ink: #ffffff;
+  --ink-2: #eef1f6;
+  --muted: #c6cdd8;
+  --line: #4a5161;
+  --line-2: #626b7d;
+  --placeholder: #b3bcc9;
+  --accent: #5b82f7;
+  --accent-ink: #c9d8ff;
+  --accent-soft: #2c3d6e;
+  --danger: #ff9a9a;
+  --danger-soft: #45262d;
+  --danger-line: #8a454f;
+  --warn-bg: #45262d;
+  --warn-line: #8a454f;
+  --warn-ink: #ffc2c2;
+  --ok: #c9d8ff;
+  --topbar: rgba(14, 16, 20, .92);
+  --chip-on-bg: #2c3d6e;
+  --chip-on-ink: #d3e0ff;
+  --chip-on-line: #7188c4;
+  --chip-off-bg: #323846;
+  --chip-off-ink: #eef1f6;
+  --chip-off-line: #626b7d;
+  --chip-warn-bg: #45262d;
+  --chip-warn-ink: #ffc2c2;
+  --chip-warn-line: #8a454f;
+  --toast-bg: #3a404e;
+  --toast-ink: #ffffff;
+}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .g-step,
+html[data-theme="dark"] .meta-card,
+html[data-theme="dark"] .step-card,
+html[data-theme="dark"] .q-card,
+html[data-theme="dark"] .builder,
+html[data-theme="dark"] .home-fold,
+html[data-theme="dark"] .lock-toggle,
+html[data-theme="dark"] .edit-actions,
+html[data-theme="dark"] .guide-nav {
+  border: 1px solid var(--line);
+}
+html[data-theme="dark"] .inp,
+html[data-theme="dark"] #searchInput,
+html[data-theme="dark"] select.inp {
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+html[data-theme="dark"] .step-card .inp,
+html[data-theme="dark"] .q-card .inp,
+html[data-theme="dark"] .meta-card .inp,
+html[data-theme="dark"] .dialog .inp,
+html[data-theme="dark"] .g-first .inp {
+  background: #1b1f28;
+}
+html[data-theme="dark"] ::placeholder { color: var(--placeholder); opacity: 1; }
+html[data-theme="dark"] .seg { background: var(--fill); border: 1px solid var(--line); }
+html[data-theme="dark"] .seg button { color: var(--muted); }
+html[data-theme="dark"] .seg button.on { background: #454d5e; color: #ffffff; }
+html[data-theme="dark"] .clamp-row { background: var(--fill); border: 1px solid var(--line); }
+html[data-theme="dark"] .clamp-opt:has(input:checked) { background: #454d5e; color: #ffffff; }
+html[data-theme="dark"] .spec-row label,
+html[data-theme="dark"] .edit-spec-row label { border: 1px solid var(--line); }
+html[data-theme="dark"] .spec-row label:has(input:checked),
+html[data-theme="dark"] .edit-spec-row label:has(input:checked) {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px #8fa9ff;
+}
+html[data-theme="dark"] input[type="checkbox"] { accent-color: #7d9bff; }
+html[data-theme="dark"] .qr-gauge-bar { background: #454d5e; }
+html[data-theme="dark"] .qr-gauge-bar i { background: #4ade80; }
+html[data-theme="dark"] .qr-gauge.over .qr-gauge-bar i { background: #ff7b72; }
+html[data-theme="dark"] .qr-gauge.over .qr-gauge-head,
+html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
