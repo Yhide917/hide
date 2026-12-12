@@ -40,6 +40,16 @@ input[type=text],textarea{width:100%;font-size:19px;padding:14px;border:2px soli
 .bulkrow .bad{border-color:var(--red)}
 .dup{color:var(--red);font-size:14px;font-weight:700;margin-top:8px}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1c1a17;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;display:none;z-index:9}
+.chat{background:var(--card);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.chat h2{font-size:20px;margin:0 0 4px}
+.chatlog{display:flex;flex-direction:column;gap:10px;max-height:52dvh;overflow:auto;padding:12px 2px}
+.bubble{max-width:88%;padding:12px 14px;border-radius:18px;font-size:17px;line-height:1.55;white-space:pre-wrap;word-break:break-all}
+.bubble.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+.bubble.bot{align-self:flex-start;background:var(--chip);color:var(--text);border-bottom-left-radius:6px}
+.bubble .bigcode{font-size:40px;font-weight:800;letter-spacing:3px;line-height:1.2}
+.chatform{display:flex;gap:10px}
+.chatform input{flex:1;min-width:0;font-size:19px;padding:14px;border:2px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text)}
+.chatform button{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -54,6 +64,15 @@ input[type=text],textarea{width:100%;font-size:19px;padding:14px;border:2px soli
 <p class="sub">製品名・原料名で探すと、6桁コードが出ます。データはこのスマホの中だけです。</p>
 <div style="display:flex;gap:10px"><input class="search" id="search" type="text" placeholder="製品名・原料名・コードで探す" autocomplete="off" style="flex:1;min-width:0"><button class="primary" id="voiceBtn" type="button" style="flex:0 0 auto">声で探す</button></div>
 <p class="hint" id="voiceHint"></p>
+<section class="chat" aria-label="チャットで聞く">
+<h2>チャットで聞く</h2>
+<p class="hint" style="margin-top:0">6桁コードか原料名を送ると、登録した情報を返します。外部へは送りません。</p>
+<div class="chatlog" id="chatLog" aria-live="polite"></div>
+<form class="chatform" id="chatForm">
+<input type="text" id="chatInput" placeholder="例：123456 / PP黒" autocomplete="off" aria-label="6桁コードか原料名">
+<button class="primary" type="submit">送る</button>
+</form>
+</section>
 <div id="list"></div>
 <p class="hint"><button class="ghost" id="fingerBtn" type="button">指紋認証を設定する</button></p>
 <div class="addbar"><button class="primary" id="addBtn">＋ 原料を追加</button><button class="ghost" id="bulkBtn" type="button" style="height:60px;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,.2)">まとめて登録</button></div>
@@ -128,6 +147,51 @@ function render(){
     if(it&&confirm("「"+it.name+"」を消しますか？")){items=items.filter(x=>x.id!==it.id);save();render();toast("消しました")}
   });
 }
+// チャットで聞く：スマホの中の登録だけを探す。外部へは送らない。
+function chatBubble(text,who,html){
+  const d=document.createElement("div");
+  d.className="bubble "+who;
+  if(html)d.innerHTML=html;else d.textContent=text;
+  $("chatLog").appendChild(d);
+  $("chatLog").scrollTop=$("chatLog").scrollHeight;
+}
+function chatInfo(it){
+  const lines=[];
+  if(it.product)lines.push("製品名："+esc(it.product));
+  lines.push("原料名："+esc(it.name));
+  if(it.kg)lines.push("何kg："+esc(it.kg)+"kg");
+  lines.push('<span class="bigcode">'+esc(it.code)+'</span>');
+  if(it.dry)lines.push(esc(dryText(it.dry)));
+  return lines.join("\n");
+}
+function chatAsk(raw){
+  const text=String(raw||"").trim();
+  if(!text)return;
+  chatBubble(text,"me");
+  const norm=text.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+  const codeMatch=norm.match(/(?:^|[^\d])(\d{6})(?![\d])/);
+  let found=[];
+  if(codeMatch)found=items.filter(it=>it.code===codeMatch[1]);
+  if(!found.length){
+    const q=norm.replace(/\s+/g,"").toLowerCase();
+    found=items.filter(it=>
+      (it.name||"").replace(/\s+/g,"").toLowerCase().includes(q)||
+      (it.product||"").replace(/\s+/g,"").toLowerCase().includes(q)
+    );
+  }
+  if(!items.length){chatBubble("まだ何も登録されていません。下の「＋ 原料を追加」か「まとめて登録」で入れてください。","bot");return}
+  if(!found.length){chatBubble("見つかりませんでした。6桁コードか、原料名・製品名の一部を送ってください。","bot");return}
+  if(found.length===1){chatBubble("","bot",chatInfo(found[0]));return}
+  chatBubble(found.length+"件見つかりました。","bot");
+  found.forEach(it=>chatBubble("","bot",chatInfo(it)));
+}
+$("chatForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=$("chatInput").value;
+  $("chatInput").value="";
+  chatAsk(v);
+});
+chatBubble("6桁コードか原料名を送ってください。登録した情報を返します。","bot");
 function openEdit(id){
   editingId=id||null;
   const it=items.find(x=>x.id===id);
