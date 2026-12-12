@@ -2895,6 +2895,8 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
 
 /* v177: 注意点・その他の「整理する」ボタン／v179: 左に「1個消す」 */
 .memo-tidy-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+/* v180: 「1個消す」ボタンの周りの影を消す */
+.memo-tidy-row [data-act="memo-del-one"] { box-shadow: none; }
 
 /* v178: 写真を1枚消す✕（編集画面の写真の右上。消す前に確認が出る） */
 .photo-wrap, .q-photo { position: relative; }
