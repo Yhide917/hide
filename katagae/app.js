@@ -6209,9 +6209,11 @@ async function makeServerQrUrl(m, printSize) {
   /* 古いQRコードは消さない。読み取った時は警告のみにする */
   return url;
 }
-/* 編集依頼：見るだけの人が、間違いや直してほしい所を送れる。
- * 依頼文はQRの鍵で暗号化してサーバーに置き、サーバー側では読めない。
- * 読めるのは、QRを作った端末（削除トークンを持つ端末）だけ。 */
+/* 編集依頼：見るだけの人が、間違いや直してほしい所を匿名で送れる。
+ * 依頼文はQRの鍵で暗号化してサーバーに置き、アプリでは
+ * QRを作った端末（削除トークンを持つ端末）だけが読める。
+ * あわせて、作った人のメールアドレスへ匿名でメールが届く。
+ * 送り先アドレスはアプリやQRには出さず、サーバー側で変更できる。 */
 async function encryptWithKeyText(obj, keyText) {
   const key = await crypto.subtle.importKey('raw', b64urlToBytes(keyText), 'AES-GCM', false, ['encrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -6287,6 +6289,24 @@ async function unlockQrEdit() {
     toast('確認できませんでした。ネット接続を確認してください');
   } finally { busy(false); }
 }
+/* サーバー経由のメールが制限で送れない時の直接送信。
+ * 名前・メールアドレスは含めない（匿名） */
+async function sendRequestMailDirect(email, subject, title, text) {
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(email), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: subject, _template: 'box', _captcha: 'false',
+        '手順名': title || '手順', '編集依頼': text, '送信者': '匿名',
+        '送信日時': nowISO(),
+      }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (/activation|activate/i.test(String(out.message || ''))) return 'activation';
+    return (res.ok && (out.success === true || out.success === 'true')) ? 'sent' : 'failed';
+  } catch (e) { return 'failed'; }
+}
 function openEditRequest() {
   const m = manualById(state.guideId);
   const target = editRequestTarget(m);
@@ -6296,7 +6316,7 @@ function openEditRequest() {
     $('#reqModal').hidden = false;
     return;
   }
-  body.innerHTML = `<p class="hint">間違いや、直してほしい所を書いて送ってください。作った人がアプリで見られます。</p>
+  body.innerHTML = `<p class="hint">間違いや、直してほしい所を書いて送ってください。名前は送られず、匿名で作った人のメールアドレスに届きます。</p>
     <textarea id="reqText" class="inp" rows="4" maxlength="500" placeholder="例：ステップ3の温度は60℃ではなく65℃です"></textarea>
     <button class="btn primary wide" id="reqSend" type="button">編集依頼を送る</button>`;
   $('#reqModal').hidden = false;
@@ -6306,12 +6326,34 @@ function openEditRequest() {
     if (!text) return toast('依頼内容を書いてください');
     busy(true, '送信中…');
     try {
+      const at = nowISO();
       const blob = await encryptWithKeyText(
-        { text, title: m.title || '', at: nowISO() }, target.key);
-      const res = await fetch(target.base + '/req/' + target.id, { method: 'POST', body: blob });
+        { text, title: m.title || '', at }, target.key);
+      const res = await fetch(target.base + '/req/' + target.id, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text, title: displayTitle(m) || m.title || '', at,
+          encrypted: bytesToB64url(blob),
+        }),
+      });
       if (!res.ok) throw new Error('send ' + res.status);
+      const out = await res.json().catch(() => ({}));
+      let mail = out.mail;
+      if (mail === 'failed') {
+        /* サーバー経由が制限に当たった時は、スマホから直接送る */
+        try {
+          const toRes = await fetch(target.base + '/req/' + target.id + '/mail-to', { cache: 'no-store' });
+          const to = toRes.ok ? (await toRes.json()).email : '';
+          if (to) mail = await sendRequestMailDirect(to,
+            '【型替えメモリー】編集依頼：' + (displayTitle(m) || '手順'),
+            displayTitle(m) || m.title || '', text);
+        } catch (e) { /* アプリ内には残っている */ }
+      }
       $('#reqModal').hidden = true;
-      toast('編集依頼を送りました');
+      toast(mail === 'sent'
+        ? '編集依頼を匿名でメールに送りました'
+        : '編集依頼を送りました。メールはまだ届かない場合があります');
     } catch (e) {
       toast('送れませんでした。ネット接続を確認してください');
     } finally { busy(false); }
@@ -6343,9 +6385,53 @@ async function openEditRequests() {
     } catch (e) { /* ネットなしは飛ばす */ }
   }
   items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  body.innerHTML = items.length
+  /* 編集依頼メールの送り先。あとから変更できる。
+   * 変更できるのはQRを作った端末だけ（削除トークンで確認する） */
+  let currentEmail = '';
+  if (entries.length) {
+    try {
+      const res = await fetch(photoServerBase() + '/config/request-email?id=' + encodeURIComponent(entries[0].id),
+        { headers: { 'X-Delete-Token': tokens[entries[0].id] }, cache: 'no-store' });
+      if (res.ok) currentEmail = (await res.json()).email || '';
+    } catch (e) { /* 読めない時は空欄 */ }
+  }
+  const emailHtml = entries.length
+    ? `<div class="req-item"><b>編集依頼の送り先メールアドレス</b>
+        <p class="hint">編集依頼は匿名で、このアドレスにメールで届きます。あとから変更できます。</p>
+        <input id="reqEmail" class="inp" type="email" inputmode="email" autocomplete="email" value="${esc(currentEmail)}" placeholder="メールアドレス">
+        <button class="btn wide" id="reqEmailSave" type="button">送り先を変更する</button></div>`
+    : '<p class="hint">QRコードを作ると、編集依頼の送り先メールアドレスをここで変更できるようになります。</p>';
+  body.innerHTML = emailHtml + (items.length
     ? items.map((x) => `<div class="req-item"><b>${esc(x.title || '手順')}</b><small>${esc(dstr(x.at))}</small><p>${nl2br(x.text)}</p></div>`).join('')
-    : '<p class="hint">編集依頼はまだありません。QRコードを作った手順への依頼が、ここに表示されます。</p>';
+    : '<p class="hint">編集依頼はまだありません。QRコードを作った手順への依頼が、ここに表示されます。</p>');
+  const saveBtn = $('#reqEmailSave');
+  if (saveBtn) saveBtn.onclick = async () => {
+    const email = ($('#reqEmail').value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('メールアドレスを正しく入れてください');
+    busy(true, '変更中…');
+    try {
+      const res = await fetch(photoServerBase() + '/config/request-email', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Delete-Token': tokens[entries[0].id] },
+        body: JSON.stringify({ id: entries[0].id, email }),
+      });
+      if (!res.ok) throw new Error('save ' + res.status);
+      const out = await res.json().catch(() => ({}));
+      let mail = out.mail;
+      if (mail === 'failed') {
+        mail = await sendRequestMailDirect(email,
+          '【型替えメモリー】編集依頼の送り先を変更しました', '送り先の確認',
+          '編集依頼の送り先をこのメールアドレスに変更しました。今後の編集依頼は、匿名でこのアドレスに届きます。');
+      }
+      toast(mail === 'activation'
+        ? '送り先を変更しました。確認メール内のリンクを押してください'
+        : mail === 'sent'
+          ? '送り先を変更しました。確認メールを送りました'
+          : '送り先を変更しました。確認メールは送れませんでした');
+    } catch (e) {
+      toast('変更できませんでした。ネット接続を確認してください');
+    } finally { busy(false); }
+  };
 }
 /* QRから開いた手順の全文と写真を表示する。
  * 必要な時にサーバーから読み込むだけ。スマホには保存しない。
