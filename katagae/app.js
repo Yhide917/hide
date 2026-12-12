@@ -2444,8 +2444,8 @@ const DEFAULT_FIRST_STANDARD =
   '※自社の基準に書き換えて使ってください。';
 
 function safetyBlock(m) {
-  if (!m.safety) return '';
-  return `<div class="g-safety"><b>⚠ 事前安全確認</b><p>${nl2br(m.safety)}</p></div>`;
+  /* 安全注意は1つだけ。短く目立つ形で出す */
+  return '<div class="g-safety-one">⚠ 安全注意：元電源を切り、ゼロエネルギー確認をしてから作業してください</div>';
 }
 
 /* ガイド上部：クランプ方式（手締め／オートクランプ）を一目でわかるように */
@@ -2644,7 +2644,7 @@ function renderGuide() {
     /* QR表示：全ステップを上から順に並べ、スクロールだけで最後まで見られる。
        確認ボタン・チェック必須は出さない */
     const targetHtml = guideTargetHtml(m);
-    const safetyHtml = isBasicManual(m) ? '' : safetyBlock(m);
+    const safetyHtml = safetyBlock(m);
     body.innerHTML = targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
@@ -2659,7 +2659,7 @@ function renderGuide() {
   const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
     `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>`;
   body.innerHTML = isBasicManual(m)
-    ? targetHtml + clampBarHTML(m) + qualityBarHTML(m) + stepsHtml + safetyBlock(m)
+    ? targetHtml + clampBarHTML(m) + safetyBlock(m) + qualityBarHTML(m) + stepsHtml
     : targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
   hydrateImages(body);
   nav.hidden = true;
@@ -2679,7 +2679,7 @@ function stepHTML(m, s, i, readOnly) {
   const checks = (s.checks || []).filter((c) => c.label.trim());
   const basic = isBasicManual(m);
   /* 基本の型替えは⚠注意点を手順の中に出さず、下の注意にまとめる */
-  const descItems = descItemsOf(s).filter((x) => String(x.text || '').trim() && !(basic && x.warn));
+  const descItems = descItemsOf(s).filter((x) => String(x.text || '').trim());
   const samplePhoto = basic && stepPhotos(s).some((ph) => String(ph.id || '').startsWith('sample-photo-'));
   return `<article class="g-step" id="gstep-${i}">
     <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
@@ -2689,11 +2689,10 @@ function stepHTML(m, s, i, readOnly) {
     ${powerChips(s)}
     ${descItems.length ? `<div class="g-desc-list">${descItems.map((x, xi, arr) => `<div class="g-desc-item${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-desc-no">${x.warn ? '⚠' : (arr.slice(0, xi + 1).filter((y) => !y.warn).length) + '.'}</span><span>${esc(String(x.text).trim())}</span></div>`).join('')}</div>` : ''}
     ${String(s.other || '').trim() ? `<div class="g-other"><b>その他</b><p>${nl2br(String(s.other).trim())}</p></div>` : ''}
-    ${basic ? '' : hazardsBlock(s)}
-    ${!basic && s.warn ? `<div class="g-warn"><b>⚠ 安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
+    ${hazardsBlock(s)}
+    ${s.warn ? `<div class="g-warn"><b>⚠ 安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
     ${checks.length ? `<div class="g-confirm"><b>確認</b><ul>${checks.map((c) => `<li>・${esc(c.label)}</li>`).join('')}</ul></div>` : ''}
     ${readOnly ? '' : firstArticleBlock(m, s)}
-    ${cautionsBottomBlock(m, s, i)}
   </article>`;
 }
 

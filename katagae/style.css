@@ -2348,3 +2348,5 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 
 .g-confirm { background: var(--surface-2, rgba(0,0,0,.04)); border-radius: 14px; padding: 10px 14px; margin-top: 10px; }
 .g-confirm ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+
+.g-safety-one { border: 2px solid #d33; color: #b00020; font-weight: 700; border-radius: 14px; padding: 10px 14px; margin: 10px 0; background: rgba(211,51,51,.07); }
