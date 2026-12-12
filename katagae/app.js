@@ -6494,48 +6494,117 @@ function bindEvents() {
   });
   /* 表示（モーダル・シート）の閉じ方を統一する：
    * 下にスワイプで閉じる／✕・閉じるボタン／端から横スワイプで戻る。
-   * 中身をスクロールしている時（先頭でない時）は閉じない。
-   * 描く画面（annModal）は操作を邪魔するので除く */
+   * 描く画面（annModal）は操作を邪魔するので除く。
+   *
+   * 実機（Android Chrome）で下スワイプが効かなかった原因への対策：
+   * ブラウザが下スワイプをスクロール／引っ張り更新として奪うと touchcancel で
+   * 閉じる動きが消える。そこで表示のパネルは CSS で touch-action:none にし、
+   * 中身のスクロールもここで動かす。指を下へ動かすと、まず中身が先頭まで戻り、
+   * 余った分だけ表示全体が下がって、離すと閉じる。 */
   let modalSwipe = null;
+  let modalMomentum = 0;
   document.addEventListener('touchstart', (e) => {
+    if (modalMomentum) { cancelAnimationFrame(modalMomentum); modalMomentum = 0; }
     const modal = e.target.closest('.modal');
     if (!modal || modal.hidden || modal.id === 'annModal') { modalSwipe = null; return; }
+    if (e.target.closest('input, textarea, select')) { modalSwipe = null; return; }
     const panel = modal.querySelector('.dialog, .sheet-panel, .zoom-wrap, #zoomImg, .picker-panel') || modal.firstElementChild;
     if (!panel) { modalSwipe = null; return; }
     const t = e.touches && e.touches[0];
     if (!t) { modalSwipe = null; return; }
-    /* スクロールできる中身が先頭にある時だけ、下スワイプで閉じる */
-    let scroller = e.target;
-    let atTop = true;
-    while (scroller && scroller !== modal) {
-      if (scroller.scrollHeight > scroller.clientHeight + 4 && scroller.scrollTop > 2) { atTop = false; break; }
-      scroller = scroller.parentElement;
+    /* 指の下にある一番内側のスクロールできる中身を探す */
+    let scroller = null;
+    let node = e.target;
+    while (node && node !== modal) {
+      if (node.scrollHeight > node.clientHeight + 4) {
+        const oy = getComputedStyle(node).overflowY;
+        if (oy === 'auto' || oy === 'scroll') { scroller = node; break; }
+      }
+      node = node.parentElement;
     }
-    if (panel.scrollHeight > panel.clientHeight + 4 && panel.scrollTop > 2) atTop = false;
-    modalSwipe = atTop ? { modal, panel, x: t.clientX, y: t.clientY, dy: 0 } : null;
+    if (!scroller && panel.scrollHeight > panel.clientHeight + 4) scroller = panel;
+    modalSwipe = {
+      modal, panel, scroller,
+      /* 入力欄のスクロールや写真のピンチを壊さない表示は、ブラウザ任せのスクロールにする */
+      manual: modal.id !== 'bulkModal' && modal.id !== 'zoomModal',
+      x: t.clientX, y: t.clientY, anchorY: t.clientY,
+      dy: 0, engaged: false, dead: false, moved: 0,
+      lastY: t.clientY, lastT: Date.now(), vel: 0,
+    };
   }, { passive: true });
-  /* passive:false が大事。スクロールできる表示では、ブラウザが
-   * 下スワイプをスクロールとして奪ってしまい、閉じる動きが消える。
-   * 下向きと分かった時点でスクロールを止めて、表示を指に追従させる */
   document.addEventListener('touchmove', (e) => {
-    if (!modalSwipe) return;
+    if (!modalSwipe || modalSwipe.dead) return;
     const t = e.touches && e.touches[0];
     if (!t) return;
-    const dy = t.clientY - modalSwipe.y;
-    const dx = Math.abs(t.clientX - modalSwipe.x);
-    if (modalSwipe.dy > 0 || (dy > 8 && dy > dx)) {
-      if (dy > 8 && dy > dx && e.cancelable) e.preventDefault();
-      modalSwipe.dy = Math.max(0, dy); /* 指を戻したら閉じない */
-      modalSwipe.panel.style.transform = 'translateY(' + Math.min(modalSwipe.dy, 240) + 'px)';
-      modalSwipe.panel.style.transition = 'none';
+    const ms = modalSwipe;
+    const now = Date.now();
+    let delta = t.clientY - ms.lastY;
+    if (now > ms.lastT) ms.vel = delta / (now - ms.lastT);
+    ms.lastY = t.clientY;
+    ms.lastT = now;
+    ms.moved = Math.max(ms.moved, Math.abs(t.clientY - ms.y), Math.abs(t.clientX - ms.x));
+    const dx = Math.abs(t.clientX - ms.x);
+    const dyTotal = Math.abs(t.clientY - ms.y);
+    if (!ms.engaged && dx > 24 && dx > dyTotal * 1.5) { ms.dead = true; return; } /* 横スワイプは戻る操作に任せる */
+    if (!ms.manual) {
+      /* ブラウザ任せの表示：先頭で下へ引いた時だけ、すぐ止めて閉じる動きにする */
+      const atTop = !ms.scroller || ms.scroller.scrollTop <= 0;
+      if (!ms.engaged) {
+        if (!atTop) { ms.anchorY = t.clientY; return; }
+        const pull = t.clientY - ms.anchorY;
+        if (pull <= 3 || pull <= dx) {
+          if (pull < 0) ms.anchorY = t.clientY;
+          return;
+        }
+        ms.engaged = true;
+      }
+      if (e.cancelable) e.preventDefault();
+      ms.dy = Math.max(0, t.clientY - ms.anchorY); /* 指を戻したら閉じない */
+    } else {
+      if (e.cancelable) e.preventDefault();
+      if (delta > 0) { /* 指を下へ：まず中身を先頭まで戻し、余りで表示を下げる */
+        if (ms.scroller && ms.scroller.scrollTop > 0) {
+          const use = Math.min(delta, ms.scroller.scrollTop);
+          ms.scroller.scrollTop -= use;
+          delta -= use;
+        }
+        if (delta > 0) ms.dy += delta;
+      } else if (delta < 0) { /* 指を上へ：まず表示を戻し、余りで中身をスクロール */
+        if (ms.dy > 0) {
+          const use = Math.min(-delta, ms.dy);
+          ms.dy -= use;
+          delta += use;
+        }
+        if (delta < 0 && ms.scroller) ms.scroller.scrollTop -= delta;
+      }
+      if (ms.dy > 3) ms.engaged = true;
+    }
+    if (ms.engaged) {
+      ms.panel.style.transform = 'translateY(' + Math.min(ms.dy, 280) + 'px)';
+      ms.panel.style.transition = 'none';
     }
   }, { passive: false });
-  const endModalSwipe = () => {
+  const endModalSwipe = (cancelled) => {
     if (!modalSwipe) return;
-    const { modal, panel, dy } = modalSwipe;
+    const ms = modalSwipe;
     modalSwipe = null;
+    if (ms.moved > 12) suppressClickUntil = Date.now() + 400; /* スクロール後の誤タップ防止 */
+    if (!ms.engaged) {
+      /* 中身スクロールの慣性 */
+      if (!cancelled && ms.manual && ms.scroller && Math.abs(ms.vel) > 0.3 && ms.moved > 12) {
+        let v = -ms.vel * 16; /* 1フレーム分のスクロール量 */
+        const step = () => {
+          ms.scroller.scrollTop += v;
+          v *= 0.94;
+          modalMomentum = Math.abs(v) > 0.5 ? requestAnimationFrame(step) : 0;
+        };
+        modalMomentum = requestAnimationFrame(step);
+      }
+      return;
+    }
+    const { modal, panel, dy, vel } = ms;
     panel.style.transition = 'transform .18s ease';
-    if (dy > 90) {
+    if (!cancelled && (dy > 70 || (dy > 35 && vel > 0.45))) {
       panel.style.transform = 'translateY(110%)';
       setTimeout(() => {
         if (modal.id === 'confirmModal') closeConfirm(false);
@@ -6549,8 +6618,8 @@ function bindEvents() {
       setTimeout(() => { panel.style.transition = ''; }, 200);
     }
   };
-  document.addEventListener('touchend', endModalSwipe, { passive: true });
-  document.addEventListener('touchcancel', endModalSwipe, { passive: true });
+  document.addEventListener('touchend', () => endModalSwipe(false), { passive: true });
+  document.addEventListener('touchcancel', () => endModalSwipe(true), { passive: true });
   /* 表示が開いている時は裏のページを固定する。閉じたら元の位置に戻る */
   let modalLockY = null;
   let modalLockScreen = null;

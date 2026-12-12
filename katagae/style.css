@@ -2592,6 +2592,12 @@ body { font-size: 20px; }
 /* v140: 下スワイプで閉じる動きの復活。表示の中のスクロールを裏に伝えない */
 .modal .dialog, .sheet-panel { overscroll-behavior: contain; }
 
+/* v142: 実機で下スワイプがブラウザに奪われて閉じなかった対策。
+   パネルのタッチはアプリ側で受け取り、中身のスクロールもアプリ側で動かす。
+   入力欄スクロール（bulk）と写真ピンチ（zoom）はブラウザ任せのまま */
+.modal .dialog, .sheet-panel, .picker-panel { touch-action: none; overscroll-behavior: contain; }
+#bulkModal .dialog { touch-action: auto; }
+
 /* v141: ホットランナー3つ並びが狭い画面ではみ出さない／安全注意のダーク色 */
 .clamp-chip.hot .chip-row { font-size: min(19.5px, 4.7vw); letter-spacing: 0; }
 .card-chips .clamp-chip.hot .chip-row { font-size: min(17px, 4.4vw); }
