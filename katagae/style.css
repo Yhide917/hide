@@ -2064,6 +2064,7 @@ body { font-size: 19px; line-height: 1.8; }
   font-weight: 700;
   color: #d92d20;
 }
+.qr-gauge.info .qr-gauge-warn { color: var(--muted); }
 
 /* =========================================================================
    下部固定ボタン統一：編集画面とガイド画面で位置をそろえる

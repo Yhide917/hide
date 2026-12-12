@@ -525,10 +525,12 @@ let dbp = null;
 function db() {
   if (!dbp) {
     dbp = new Promise((resolve, reject) => {
-      const req = indexedDB.open('katagae-photos', 1);
+      const req = indexedDB.open('katagae-photos', 2);
       req.onupgradeneeded = () => {
         const d = req.result;
         if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' });
+        /* 旧版の保存用（現在はスマホに保存しない） */
+        if (!d.objectStoreNames.contains('offline')) d.createObjectStore('offline', { keyPath: 'id' });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -559,6 +561,42 @@ async function photoDel(id) {
   return new Promise((res, rej) => {
     const tx = d.transaction('photos', 'readwrite');
     tx.objectStore('photos').delete(id);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function offlinePut(rec) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction('offline', 'readwrite');
+    tx.objectStore('offline').put(rec);
+    tx.oncomplete = () => res(rec);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function offlineGet(id) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction('offline', 'readonly');
+    const r = tx.objectStore('offline').get(id);
+    r.onsuccess = () => res(r.result || null);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function offlineAll() {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction('offline', 'readonly');
+    const r = tx.objectStore('offline').getAll();
+    r.onsuccess = () => res(r.result || []);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function offlineClear() {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction('offline', 'readwrite');
+    tx.objectStore('offline').clear();
     tx.oncomplete = () => res();
     tx.onerror = () => rej(tx.error);
   });
@@ -698,12 +736,32 @@ function editManual() {
  * 見本をコピーした時の安全文・確認チェックなど、編集画面に出ていない文字は
  * QRにも入れないので数えない。
  * あわせて、QRに入る文字全体（製品名:・ステップ1:・クランプ:等の見出し行も含む）の
- * バイト数も見て、ステップが多い時に500文字以内でも写真が入らなくなるのを警告する。 */
-/* 500文字までなら、写真5枚までと同時にQR1つに入る（写真は自動で小さくする） */
-const QR_CHAR_LIMIT = 500;
-/* 印刷想定は4cm。4cmで現実的に読めるのは1マス0.5mm以上＝73マス（バージョン14）まで。
- * その容量では文字だけ約180文字が目安。大きく印刷（最大15cm）なら500文字＋写真5枚まで入る */
-const QR_4CM_CHAR_GUIDE = 180;
+ * バイト数も見て、ステップが多い時に1000文字以内でも写真が入らなくなるのを警告する。 */
+/* 文字数の目安は1000文字まで。
+ * 写真はサーバー方式ならQRに文字＋写真URL＋鍵だけが入るので、
+ * 1000文字でも大きく印刷（横10cm以上が目安）すれば確実に読める。
+ * 写真入り（QR内）では500文字＋写真5枚まで入るが、写真は小さく粗くなる。
+ * 実測（条件欄全部入り・5ステップ、サーバー方式）：
+ * 500文字で117マス（横7cmで1マス0.60mm）、800文字で141マス（横10cmで0.71mm）、
+ * 1000文字で149マス（横10cmで0.67mm、横15cmで1.01mm）、
+ * 1200文字で161マス、約1500文字で177マス（物理的な上限）。
+ * 1000文字を超えても大きく印刷（最大15cm）なら入る場合があるが、
+ * QRが細かくなり印刷の粗さや汚れで読み取りにくくなるため、
+ * 確実に読める目安は1000文字以内にする。 */
+const QR_CHAR_LIMIT = 1000;
+/* 印刷想定は4cm。4cmで現実的に読めるのは73マス（バージョン14）まで
+ * （QR自体が4cmで1マス0.55mm。周りの白い余白は4cmの外に取る。
+ * 余白まで入れて4cmなら69マスまでが安全側）。
+ * 4cmに文字を多く入れる工夫（2026-12-12実測、条件欄全部入り・5ステップ）：
+ * 見出しを短くする（製品名→製品、成形条件→条件、取り出し機→取出し、
+ * ステップ1→1、金型温度→温度、オートクランプ→オート）。
+ * サーバー方式は置き場の住所を省いて「写真:番号#鍵」だけにし、
+ * 鍵はAES-128（16バイト・22文字）にする。番号は128ビットのまま。
+ * 実測の上限は文字だけ142文字／サーバー方式113文字だったため、
+ * 目安は文字だけ130文字以内／サーバー方式100文字以内にする。
+ * 大きく印刷（最大15cm）なら300文字＋写真3枚で写真がハッキリ見える。 */
+const QR_4CM_CHAR_GUIDE = 130;
+const QR_4CM_SERVER_CHAR_GUIDE = 100;
 const QR_4CM_VERSION = 14;
 /* 写真5枚分の余地を残すための、文字側の目安。
  * 日本語はQRの漢字モード（1文字13ビット）で入るので、目安はビットを8で割った換算値。
@@ -730,7 +788,7 @@ function qrTextBytes(m) {
  * ブラウザのJPEGが標準の表でなくても、自前で作るので写真5枚入る。 */
 let qrPhotoMode = 'unknown';
 function qrPhotoClaimText() {
-  return 'QRは文字だけがおすすめです（4cm印刷なら180文字以内が目安）。写真入りは大きく印刷する時向きです';
+  return 'QRの文字は1000文字までが目安です（大きく印刷・横10cm以上。500文字なら横7cm以上）。4cm印刷なら文字だけ130文字以内、写真はサーバー方式なら100文字以内が目安です。写真を元の画質で見せたい時は「写真はサーバーで作る」、QRの中に写真を入れてハッキリ見せたい時は「写真だけで作る」（5枚まで）・大きく印刷（最大15cm）がおすすめです。機械の細部は「切り取り」で重要部分だけ残すと大きく見えます';
 }
 function renderQrGauge() {
   const gauge = $('#qrGauge');
@@ -742,25 +800,32 @@ function renderQrGauge() {
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
   if (label) {
-    label.textContent = 'QRコード化可能（4cm印刷なら180文字以内が目安・文字だけがおすすめ）';
+    label.textContent = 'QRコード化可能（4cm印刷なら文字だけ130文字／写真はサーバーで500文字＋写真5枚表示・大きく印刷なら1000文字まで）';
   }
   const n = qrCharCount(m);
   const bytes = qrTextBytes(m);
-  const overChars = n > QR_4CM_CHAR_GUIDE;
+  /* ゲージは1000文字を上限の目安にする。4cm（73マス）に入るかどうかは
+   * 実際のQR容量とずれないようビット数で判定し、案内だけ分けて出す */
+  const cap4cmBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
+    ? katagaeQR.capacityBits(QR_4CM_VERSION, 'L') : 3688;
+  const textBits = bytes * 8;
+  const over4cm = textBits > cap4cmBits;
   const overBytes = bytes > QR_TEXT_BYTE_BUDGET;
-  const over = overChars || overBytes;
-  count.textContent = `${n} / ${QR_4CM_CHAR_GUIDE}`;
-  fill.style.width = `${Math.min(100, Math.max(n / QR_4CM_CHAR_GUIDE, bytes / QR_TEXT_BYTE_BUDGET) * 100)}%`;
+  const over = n > QR_CHAR_LIMIT || overBytes;
+  count.textContent = `${n} / ${QR_CHAR_LIMIT}`;
+  fill.style.width = `${Math.min(100, Math.max(n / QR_CHAR_LIMIT, bytes / QR_TEXT_BYTE_BUDGET) * 100)}%`;
   gauge.classList.toggle('over', over);
-  warn.hidden = !over;
-  if (over) {
+  gauge.classList.toggle('info', !over && over4cm);
+  warn.hidden = !(over || over4cm);
+  if (over || over4cm) {
     warn.textContent = n > QR_CHAR_LIMIT
-      ? '※500文字を超えると、大きく印刷してもQRが細かくなり読み取りにくくなります。写真も入らないことがあります。'
-      : overChars
-        ? '※180文字を超えると4cm印刷では読み取りにくくなります。大きく印刷するなら500文字まで入ります。'
-        : '※ステップや見出しが多いため、文字数以内でもQRが細かくなります。ステップを減らすか文字を短くしてください。';
+      ? '※1000文字を超えるとQRが細かくなり、読み取りにくくなります。大きく印刷（最大15cm）なら約1500文字まで入る場合がありますが、確実に読める目安は1000文字以内です。写真入り（QR内）では写真が小さくなります。'
+      : overBytes
+        ? '※ステップや見出しが多いため、文字数以内でもQRが細かくなります。ステップを減らすか文字を短くしてください。'
+        : '※この文字数では4cm印刷の文字だけQRに入りません（文字だけ130文字以内が目安）。「写真はサーバーで作る」なら4cmでも500文字＋写真5枚が表示されます（QR内は大事な文字約100文字、全文はサーバーと端末保存）。大きく印刷（横10cm以上）なら1000文字までQRに入ります。';
   }
-  bar.setAttribute('aria-valuenow', String(Math.min(n, QR_4CM_CHAR_GUIDE)));
+  bar.setAttribute('aria-valuemax', String(QR_CHAR_LIMIT));
+  bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
 }
 function findStep(id) {
   const m = editManual();
@@ -779,7 +844,7 @@ function touch(m) {
    ========================================================================= */
 function haystack(m) {
   const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.target, m.safety, m.updatedBy, m.approver];
-  if (m.specs) {
+  if (m.specs && !photoOnly) {
     const cm = clampMode(m);
     parts.push(cm.label, cm.short, cm.note);
     ['core', 'valve', 'hot'].forEach((k) => { if (m.specs[k]) parts.push(SPEC_LABEL[k]); });
@@ -1920,6 +1985,7 @@ function setAnnTool(tool) {
   $('#annHintText').textContent =
     tool === 'circle' ? '丸：囲みたい範囲をドラッグ' :
     tool === 'arrow' ? '矢印：始点から終点へドラッグ' :
+    tool === 'crop' ? '切り取り：残したい範囲をドラッグ（保存するとその範囲だけになります。QRでも大きく見えます）' :
     '太線：指でなぞって線を引く';
 }
 function setAnnColor(c) {
@@ -1966,7 +2032,8 @@ function annUp(e) {
   ann.cur = null;
   if (!s) return;
   let keep = true;
-  if (s.type === 'circle') keep = Math.abs(s.x2 - s.x1) > 8 && Math.abs(s.y2 - s.y1) > 8;
+  if (s.type === 'circle' || s.type === 'crop') keep = Math.abs(s.x2 - s.x1) > 8 && Math.abs(s.y2 - s.y1) > 8;
+  if (s.type === 'crop' && keep) ann.strokes = ann.strokes.filter((x) => x.type !== 'crop');
   if (s.type === 'arrow') keep = Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > 12;
   if (s.type === 'pen') keep = s.pts.length > 1;
   if (keep) ann.strokes.push(s);
@@ -1993,6 +2060,10 @@ function drawStroke(ctx, s, W, H) {
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
     ctx.stroke();
+  } else if (s.type === 'crop') {
+    ctx.setLineDash([lw * 3, lw * 2]);
+    ctx.strokeRect(Math.min(s.x1, s.x2), Math.min(s.y1, s.y2), Math.abs(s.x2 - s.x1), Math.abs(s.y2 - s.y1));
+    ctx.setLineDash([]);
   } else if (s.type === 'arrow') {
     const ang = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
     const head = Math.max(lw * 3.2, W * 0.028);
@@ -2024,12 +2095,31 @@ async function saveAnnotated() {
   if (!ann.photoId || !ann.w) return;
   busy(true, '保存中…');
   try {
-    const c = document.createElement('canvas');
-    c.width = ann.w;
-    c.height = ann.h;
-    const ctx = c.getContext('2d');
-    ctx.drawImage($('#annBase'), 0, 0);
-    ctx.drawImage($('#annDraw'), 0, 0);
+    const full0 = document.createElement('canvas');
+    full0.width = ann.w;
+    full0.height = ann.h;
+    const fctx = full0.getContext('2d');
+    fctx.drawImage($('#annBase'), 0, 0);
+    /* 切り取りの枠自体は写真に焼き込まない */
+    const marks = ann.strokes.filter((s) => s.type !== 'crop');
+    marks.forEach((s) => drawStroke(fctx, s, ann.w, ann.h));
+    /* 切り取り指定があれば、その範囲だけを残す。
+     * 機械の細部（配管・バルブ・ラベル・目盛り）をQRでも大きく見せるため。
+     * 元の写真は orig に残るので「〇なしに戻す」で戻せる。 */
+    const cropStroke = ann.strokes.find((s) => s.type === 'crop');
+    let c = full0;
+    if (cropStroke) {
+      const x = Math.max(0, Math.floor(Math.min(cropStroke.x1, cropStroke.x2)));
+      const y = Math.max(0, Math.floor(Math.min(cropStroke.y1, cropStroke.y2)));
+      const w = Math.min(ann.w - x, Math.ceil(Math.abs(cropStroke.x2 - cropStroke.x1)));
+      const h = Math.min(ann.h - y, Math.ceil(Math.abs(cropStroke.y2 - cropStroke.y1)));
+      if (w > 8 && h > 8) {
+        c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(full0, x, y, w, h, 0, 0, w, h);
+      }
+    }
     const full = await canvasBlob(c, 0.9);
     const thumb = await canvasBlob(drawScaled(c, MAX_THUMB), 0.82);
 
@@ -2469,6 +2559,7 @@ function renderGuide() {
     const targetHtml = guideTargetHtml(m);
     const safetyHtml = isBasicManual(m) ? '' : safetyBlock(m);
     body.innerHTML = targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyHtml +
+      (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>`;
     hydrateImages(body);
@@ -2607,7 +2698,42 @@ function showZoom(src) {
        引き伸ばしすぎてぼやけさせない。元の大きさの4倍までを上限にする */
     const maxW = img.naturalWidth ? img.naturalWidth * 4 : 0;
     img.style.width = maxW ? `min(92vw, ${maxW}px)` : '';
+    /* QRの小さい写真は、拡大時に輪郭を立てて見やすくする（表示だけの処理） */
+    if (img.naturalWidth && img.naturalWidth <= 256 && !img.dataset.enhanced) {
+      try {
+        const scale = 4;
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth * scale;
+        c.height = img.naturalHeight * scale;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const id = ctx.getImageData(0, 0, c.width, c.height);
+        const d = id.data;
+        const srcData = new Uint8ClampedArray(d);
+        const W = c.width, H = c.height;
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const at = (y * W + x) * 4;
+            for (let ch = 0; ch < 3; ch++) {
+              const center = srcData[at + ch];
+              const up = srcData[Math.max(0, y - 1) * W * 4 + x * 4 + ch];
+              const down = srcData[Math.min(H - 1, y + 1) * W * 4 + x * 4 + ch];
+              const left = srcData[y * W * 4 + Math.max(0, x - 1) * 4 + ch];
+              const right = srcData[y * W * 4 + Math.min(W - 1, x + 1) * 4 + ch];
+              const v = center + (center * 4 - up - down - left - right) * 0.22;
+              d[at + ch] = Math.max(0, Math.min(255, (v - 128) * 1.05 + 128));
+            }
+          }
+        }
+        ctx.putImageData(id, 0, 0);
+        img.dataset.enhanced = '1';
+        img.src = c.toDataURL('image/png');
+      } catch (e) { /* 失敗しても元の画像を表示する */ }
+    }
   };
+  delete img.dataset.enhanced;
   img.src = src;
   $('#zoomModal').hidden = false;
 }
@@ -2989,6 +3115,19 @@ async function deleteAll() {
    - QRから開いた手順は端末に保存しない
    ========================================================================= */
 const QR_BASE = 'https://yhide917.github.io/hide/katagae/';
+/* 写真置き場サーバー（Cloudflare Workers + KV）。
+ * 写真は暗号化して置き、復号の鍵はQRの中だけに入れる。
+ * サーバー側では中身を読めず、URLと鍵が両方ないと開けない。
+ * デプロイ後にここへWorkerのURLを入れる。空の間はサーバー方式は使えない。
+ * テスト時は localStorage の katagaePhotoServer で上書きできる。 */
+const PHOTO_SERVER_DEFAULT = 'https://katagae-photos.pages.dev';
+function photoServerBase() {
+  try {
+    const override = localStorage.getItem('katagaePhotoServer');
+    if (override) return override.replace(/\/$/, '');
+  } catch (e) { /* noop */ }
+  return PHOTO_SERVER_DEFAULT.replace(/\/$/, '');
+}
 let qrCurrentUrl = '';
 let qrCurrentTitle = '';
 
@@ -2997,6 +3136,7 @@ function bytesToB64url(bytes) {
   bytes.forEach((b) => { bin += String.fromCharCode(b); });
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+function b64Pad(b64) { return b64 + '='.repeat((4 - (b64.length % 4)) % 4); }
 function b64urlToBytes(s) {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4);
   const bin = atob(b64);
@@ -3045,6 +3185,15 @@ const JPEG_DHT_HEX = [
   '0100030101010101010101010000000000000102030405060708090a0b',
   '1100020102040403040705040400010277000102031104052131061241510761711322328108144291a1b1c109233352f0156272d10a162434e125f11718191a262728292a35363738393a434445464748494a535455565758595a636465666768696a737475767778797a82838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae2e3e4e5e6e7e8e9eaf2f3f4f5f6f7f8f9fa'
 ];
+/* 小さい低画質写真用に調整したハフマン表（実写真の出現頻度から作成）。
+ * 標準の表より約1割小さくなる。表自体はアプリ側にあるのでQRには入れない。
+ * 新形式J3の写真だけがこの表を使う。旧形式J2は標準の表のまま読める。 */
+const JPEG_DHT_TUNED_HEX = [
+  '0001010101010100000600000000000000000102030405060708090a0b',
+  '100002020004030603050504020401017800010211031221314151610413227181913252a114334262f02372b1c1d1345392e143820544a2f16354060708090a15161718191a2425262728292a35363738393a45464748494a55565758595a6465666768696a737475767778797a838485868788898a939495969798999aa3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae2e3e4e5e6e7e8e9eaf2f3f4f5f6f7f8f9fa',
+  '010101010100000602000000000000000000010203060708090a0b0405',
+  '1101010100000205040400006e2200000000110112214151617181023191f022a1b1c1434445464748494a52535455565758595a62636465666768696a72737475767778797a82838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad1d2d3d4d5d6d7d8d9dae1e2e3e4e5e6e7e8e9eaf1f2f3f4f5f6f7f8f9fa030405060708090a131415161718191a232425262728292a32333435363738393a42'
+];
 const JPEG_DQT_BASE_HEX = [
   '100b0c0e0c0a100e0d0e1211101318281a181616183123251d283a333d3c3933383740485c4e404457453738506d51575f626768673e4d71797064785c656763',
   '1112121815182f1a1a2f634238426363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363'
@@ -3062,6 +3211,28 @@ function jpegScaledDqt(baseHex, quality) {
   const q = Math.max(1, Math.min(100, quality));
   const scale = q < 50 ? Math.floor(5000 / q) : 200 - q * 2;
   return base.map((v) => Math.max(1, Math.min(255, Math.floor((v * scale + 50) / 100))));
+}
+/* t2: 低画質でも機械の輪郭が残るよう調整した量子化表。
+ * 標準表をそのまま粗くすると低周波まで潰れてモザイク状になるため、
+ * 低周波（輪郭の骨格）を守り、高周波と色を強めに捨てる */
+function jpegQuantTable(id, quality, tuned, chromaX) {
+  const q = Math.max(1, Math.min(100, Math.round(quality)));
+  if (tuned === 2) {
+    const base = hexToBytes(JPEG_DQT_BASE_HEX[id]);
+    const factor = q < 50 ? Math.pow(50 / q, 0.8) : (200 - q * 2) / 100;
+    return base.map((v, i) => {
+      const raster = JPEG_ZIGZAG[i];
+      const d = (raster % 8) + Math.floor(raster / 8);
+      const shape = d <= 2 ? 0.6 : d <= 5 ? 1.0 : 1.6;
+      const mult = id === 1 ? 1.0 : 1;
+      return Math.max(1, Math.min(255, Math.round((10 + v * 0.6) * factor * shape * mult)));
+    });
+  }
+  let table = jpegScaledDqt(JPEG_DQT_BASE_HEX[id], q);
+  if (id === 1 && chromaX && chromaX !== 1) {
+    table = table.map((v) => Math.max(1, Math.min(255, Math.round(v * chromaX))));
+  }
+  return table;
 }
 /* JPEGのヘッダを削る。標準の表と一致した時だけ削り、それ以外はnull（削らない） */
 function jpegStripHeader(bytes) {
@@ -3126,7 +3297,7 @@ function jpegStripHeader(bytes) {
 /* 削ったJPEGに標準の表を付け直して、元のJPEGに戻す */
 function jpegRestoreHeader(meta, scan) {
   try {
-    const hit = /^(\d+)x(\d+)q(\d+)s([0-9a-f]{6})$/.exec(String(meta || ''));
+    const hit = /^(\d+)x(\d+)q(\d+)s([0-9a-f]{6})(t[12])?(c(\d+))?$/.exec(String(meta || ''));
     if (!hit || !scan || scan.length < 10 || scan[0] !== 0xFF || scan[1] !== 0xDA) return null;
     const w = Number(hit[1]);
     const h = Number(hit[2]);
@@ -3141,8 +3312,10 @@ function jpegRestoreHeader(meta, scan) {
     };
     const parts = [new Uint8Array([0xFF, 0xD8])];
     parts.push(seg(0xE0, hexToBytes('4a46494600010100000100010000')));
+    const chromaX = hit[7] ? Number(hit[7]) / 10 : 1;
+    const tuned = hit[5] === 't2' ? 2 : hit[5] ? 1 : 0;
     [0, 1].forEach((id) => {
-      const table = jpegScaledDqt(JPEG_DQT_BASE_HEX[id], q);
+      const table = jpegQuantTable(id, q, tuned, chromaX);
       const data = new Uint8Array(65);
       data[0] = id;
       data.set(table, 1);
@@ -3150,7 +3323,7 @@ function jpegRestoreHeader(meta, scan) {
     });
     parts.push(seg(0xC0, new Uint8Array([8, h >> 8, h & 255, w >> 8, w & 255, 3,
       1, sampling[0], 0, 2, sampling[1], 1, 3, sampling[2], 1])));
-    JPEG_DHT_HEX.forEach((hex) => parts.push(seg(0xC4, hexToBytes(hex))));
+    (hit[5] ? JPEG_DHT_TUNED_HEX : JPEG_DHT_HEX).forEach((hex) => parts.push(seg(0xC4, hexToBytes(hex))));
     parts.push(scan);
     const total = parts.reduce((a, p) => a + p.length, 0);
     const out = new Uint8Array(total);
@@ -3206,9 +3379,11 @@ function qrPhotoTextToBytes(text, length) {
  * 自分で作れば、どの端末でもヘッダなしの小さい写真データにできる。 */
 const JPEG_ZIGZAG = [0,1,8,16,9,2,3,10,17,24,32,25,18,11,4,5,12,19,26,33,40,48,41,34,27,20,13,6,7,14,21,28,35,42,49,56,57,50,43,36,29,22,15,23,30,37,44,51,58,59,52,45,38,31,39,46,53,60,61,54,47,55,62,63];
 let jpegHuffTables = null;
-function jpegHuffmanCodes() {
-  if (jpegHuffTables) return jpegHuffTables;
-  jpegHuffTables = JPEG_DHT_HEX.map((hex) => {
+let jpegHuffTunedTables = null;
+function jpegHuffmanCodes(tuned) {
+  if (tuned && jpegHuffTunedTables) return jpegHuffTunedTables;
+  if (!tuned && jpegHuffTables) return jpegHuffTables;
+  const tables = (tuned ? JPEG_DHT_TUNED_HEX : JPEG_DHT_HEX).map((hex) => {
     const bytes = hexToBytes(hex);
     const counts = bytes.slice(1, 17);
     const symbols = bytes.slice(17);
@@ -3224,20 +3399,23 @@ function jpegHuffmanCodes() {
     }
     return codes;
   });
-  return jpegHuffTables;
+  if (tuned) jpegHuffTunedTables = tables; else jpegHuffTables = tables;
+  return tables;
 }
-function jpegEncodeScan(imageData, quality) {
+/* tuned: 小さい低画質写真用に調整したハフマン表＋色を強めに圧縮する新形式。
+ * 色の細部より輪郭（明るさ）に容量を回す方が、何が写っているか分かりやすい。 */
+function jpegEncodeScan(imageData, quality, tuned) {
   const w = imageData.width;
   const h = imageData.height;
   const data = imageData.data;
   const q = Math.max(1, Math.min(100, Math.round(quality)));
   const quant = [0, 1].map((id) => {
-    const zig = jpegScaledDqt(JPEG_DQT_BASE_HEX[id], q);
+    const zig = jpegQuantTable(id, q, tuned === true ? 1 : tuned, tuned ? 0.6 : 1);
     const raster = new Uint8Array(64);
     JPEG_ZIGZAG.forEach((pos, i) => { raster[pos] = zig[i]; });
     return raster;
   });
-  const huff = jpegHuffmanCodes();
+  const huff = jpegHuffmanCodes(tuned);
   const cos = [];
   for (let u = 0; u < 8; u++) {
     cos.push([]);
@@ -3256,7 +3434,11 @@ function jpegEncodeScan(imageData, quality) {
     const vals = new Float64Array(64);
     for (let y = 0; y < 8; y++) {
       for (let x = 0; x < 8; x++) {
-        vals[y * 8 + x] = sample(bx + x * step, by + y * step, comp) - 128;
+        /* t2では色を2x2平均して取る。1点だけ拾うと色モザイクが強く出る */
+        vals[y * 8 + x] = (tuned === 2 && comp > 0 && step === 2)
+          ? (sample(bx + x * 2, by + y * 2, comp) + sample(bx + x * 2 + 1, by + y * 2, comp)
+            + sample(bx + x * 2, by + y * 2 + 1, comp) + sample(bx + x * 2 + 1, by + y * 2 + 1, comp)) / 4 - 128
+          : sample(bx + x * step, by + y * step, comp) - 128;
       }
     }
     const tmp = new Float64Array(64);
@@ -3345,30 +3527,41 @@ function jpegEncodeScan(imageData, quality) {
     if (byte === 0xFF) bytes.push(0x00);
   }
   bytes.push(0xFF, 0xD9);
-  return { meta: `${w}x${h}q${q}s221111`, scan: new Uint8Array(bytes) };
+  return { meta: `${w}x${h}q${q}s221111` + (tuned === 2 ? 't2c10' : tuned ? 't1c6' : ''), scan: new Uint8Array(bytes) };
 }
 
-function plainQrUrlOf(m, photoData) {
+function plainQrUrlOf(m, photoData, opts) {
+  const photoOnly = !!(opts && opts.photoOnly);
+  const serverLine = (opts && opts.serverLine) || '';
   const lines = ['型替えメモリー'];
   const add = (label, value) => {
     const v = String(value || '').trim();
     if (v) lines.push(label + ':' + qrPlainEscape(v));
   };
-  add('製品名', m.title);
-  add('成形条件', m.moldingCondition);
-  add('取り出し機', m.takeoutCondition);
+  add('製品', m.title);
+  if (!photoOnly) {
+    add('条件', m.moldingCondition);
+    add('取出し', m.takeoutCondition);
+  }
   const sp = m.specs || {};
   if (m.specs) {
     lines.push('クランプ:' + (sp.clamp === 'auto'
-      ? 'オートクランプ' + (sp.clampWidth ? sp.clampWidth + 'mm' : '')
+      ? 'オート' + (sp.clampWidth ? sp.clampWidth + 'mm' : '')
       : '手締め'));
     const specText = specChipsText(m).replace(moldTempText(m), '').replace(/^・|・$/g, '');
     if (specText) lines.push('仕様:' + qrPlainEscape(specText));
     const temp = moldTempText(m);
-    if (temp) lines.push(qrPlainEscape(temp.replace(' ', ':')));
+    if (temp) lines.push(qrPlainEscape(temp.replace('金型温度 ', '温度:').replace(/ /g, '')));
   }
   (m.steps || []).forEach((st, si) => {
-    lines.push('ステップ' + (si + 1) + ':' + qrPlainEscape(String(st.title || '').trim()));
+    /* 写真だけQRでは、手順の文字は入れず製品名とステップ名だけ残す。
+     * その分を全部写真の画質に回す */
+    if (photoOnly) {
+      const t = String(st.title || '').trim();
+      if (t) lines.push((si + 1) + ':' + qrPlainEscape(t));
+      return;
+    }
+    lines.push((si + 1) + ':' + qrPlainEscape(String(st.title || '').trim()));
     let no = 0;
     descItemsOf(st).filter((x) => String(x.text || '').trim()).forEach((x) => {
       const marks = [x.red ? '赤字' : '', x.bold ? '太字' : ''].filter(Boolean).join('・');
@@ -3378,12 +3571,21 @@ function plainQrUrlOf(m, photoData) {
     });
     add('その他', st.other);
   });
+  /* 写真置き場サーバーの番号と鍵（serverLineは行全体）。
+   * 4cmに収めるため、既定の置き場では住所を省いて「写真:番号#鍵」だけにする。
+   * 文字は読める形のまま残り、写真はネットからダウンロードして復号する。
+   * サーバーが消えたら写真は見えなくなるが、文字だけは残る */
+  if (serverLine) lines.push(serverLine);
   if (photoData) {
     photoData.forEach((list, si) => (list || []).forEach((ph) => {
       if (!ph) return;
       /* 写真の行は短くする（その分を写真の画質に回す）。
        * 旧形式（写真:ステップ1:JPEG2:…）も読み取り側で受け付ける */
-      if (ph[0] === 2) {
+      if (ph[0] === 3) {
+        /* J4は定数のサンプリング等を省いた短い形。その分を写真に回す */
+        const meta = String(ph[1] || '').toUpperCase().replace(/S221111(T2)?C\d+$/, (m0, t2) => t2 || '');
+        lines.push('写真:' + (si + 1) + ':J4:' + meta + ':' + ph[2].length + ':' + bytesToQrPhotoText(ph[2]));
+      } else if (ph[0] === 2) {
         const meta = String(ph[1] || '').toUpperCase().replace(/S221111$/, '');
         lines.push('写真:' + (si + 1) + ':J2:' + meta + ':' + ph[2].length + ':' + bytesToQrPhotoText(ph[2]));
       } else if (ph[0] === 1) {
@@ -3404,15 +3606,16 @@ function manualFromPlainQrText(text) {
   let hasSpecs = false;
   let step = null;
   let lastOther = null;
+  let photoServer = null;
   const ensureStep = (n) => {
     while (data.steps.length < n) data.steps.push({ title: '', descItems: [], other: '', photos: [] });
     return data.steps[n - 1];
   };
   lines.slice(1).forEach((line) => {
     let hit;
-    if ((hit = /^製品名:(.*)$/.exec(line))) { data.title = hit[1]; lastOther = null; }
-    else if ((hit = /^成形条件:(.*)$/.exec(line))) { data.moldingCondition = hit[1]; lastOther = null; }
-    else if ((hit = /^取り出し機:(.*)$/.exec(line))) { data.takeoutCondition = hit[1]; lastOther = null; }
+    if ((hit = /^(?:製品名|製品):(.*)$/.exec(line))) { data.title = hit[1]; lastOther = null; }
+    else if ((hit = /^(?:成形条件|条件):(.*)$/.exec(line))) { data.moldingCondition = hit[1]; lastOther = null; }
+    else if ((hit = /^(?:取り出し機|取出し):(.*)$/.exec(line))) { data.takeoutCondition = hit[1]; lastOther = null; }
     else if ((hit = /^クランプ:(.*)$/.exec(line))) {
       hasSpecs = true;
       specs.clamp = hit[1].indexOf('オート') >= 0 ? 'auto' : 'hand';
@@ -3427,7 +3630,7 @@ function manualFromPlainQrText(text) {
       specs.valve = hit[1].indexOf('バルブゲート') >= 0;
       lastOther = null;
     }
-    else if ((hit = /^金型温度:(.*)$/.exec(line))) {
+    else if ((hit = /^(?:金型温度|温度):(.*)$/.exec(line))) {
       hasSpecs = true;
       const fixed = /固定\s*(\d+(?:\.\d+)?)/.exec(hit[1]);
       const moving = /可動\s*(\d+(?:\.\d+)?)/.exec(hit[1]);
@@ -3439,9 +3642,29 @@ function manualFromPlainQrText(text) {
       } else if (both) specs.moldTempBoth = moldTempVal(both[1]);
       lastOther = null;
     }
-    else if ((hit = /^ステップ(\d+):(.*)$/.exec(line))) {
+    else if ((hit = /^(?:ステップ)?(\d+):(.*)$/.exec(line))) {
       step = ensureStep(Number(hit[1]));
       step.title = hit[2];
+      lastOther = null;
+    }
+    else if ((hit = /^写真:(\d+):J4:([0-9]+X[0-9]+Q[0-9]+(T2)?):(\d+):([0-9A-Z$*+\-./:]+)$/.exec(line))) {
+      const target = ensureStep(Number(hit[1]));
+      const scan = qrPhotoTextToBytes(hit[5], Number(hit[4]));
+      const restored = scan ? jpegRestoreHeader((hit[2].replace(/T2$/, '') + 'S221111' + (hit[3] ? 'T2C10' : 'T1C6')).toLowerCase(), scan) : null;
+      if (restored) {
+        target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[5].slice(-12),
+          src: 'data:image/jpeg;base64,' + b64Pad(bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/')) });
+      }
+      lastOther = null;
+    }
+    else if ((hit = /^写真:(\d+):J3:([0-9]+X[0-9]+Q[0-9]+S[0-9A-F]+T1C[0-9]+):(\d+):([0-9A-Z$*+\-.\/:]+)$/.exec(line))) {
+      const target = ensureStep(Number(hit[1]));
+      const scan = qrPhotoTextToBytes(hit[4], Number(hit[3]));
+      const restored = scan ? jpegRestoreHeader(hit[2].toLowerCase(), scan) : null;
+      if (restored) {
+        target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[4].slice(-12),
+          src: 'data:image/jpeg;base64,' + b64Pad(bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/')) });
+      }
       lastOther = null;
     }
     else if ((hit = /^写真:(\d+):J2:([0-9]+X[0-9]+Q[0-9]+(?:S[0-9A-F]+)?):(\d+):([0-9A-Z$*+\-.\/:]+)$/.exec(line))) {
@@ -3451,7 +3674,7 @@ function manualFromPlainQrText(text) {
       const restored = scan ? jpegRestoreHeader(meta.toLowerCase(), scan) : null;
       if (restored) {
         target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[4].slice(-12),
-          src: 'data:image/jpeg;base64,' + bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/') });
+          src: 'data:image/jpeg;base64,' + b64Pad(bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/')) });
       }
       lastOther = null;
     }
@@ -3461,7 +3684,7 @@ function manualFromPlainQrText(text) {
       if (bytes) {
         const mime = hit[2] === 'W2' ? 'image/webp' : 'image/jpeg';
         target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[4].slice(-12),
-          src: 'data:' + mime + ';base64,' + bytesToB64url(bytes).replace(/-/g, '+').replace(/_/g, '/') });
+          src: 'data:' + mime + ';base64,' + b64Pad(bytesToB64url(bytes).replace(/-/g, '+').replace(/_/g, '/')) });
       }
       lastOther = null;
     }
@@ -3471,7 +3694,7 @@ function manualFromPlainQrText(text) {
       const restored = scan ? jpegRestoreHeader(hit[2].toLowerCase(), scan) : null;
       if (restored) {
         target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[4].slice(-12),
-          src: 'data:image/jpeg;base64,' + bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/') });
+          src: 'data:image/jpeg;base64,' + b64Pad(bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/')) });
       }
       lastOther = null;
     }
@@ -3481,7 +3704,7 @@ function manualFromPlainQrText(text) {
       if (bytes) {
         const mime = hit[2] === 'WEBP2' ? 'image/webp' : 'image/jpeg';
         target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[4].slice(-12),
-          src: 'data:' + mime + ';base64,' + bytesToB64url(bytes).replace(/-/g, '+').replace(/_/g, '/') });
+          src: 'data:' + mime + ';base64,' + b64Pad(bytesToB64url(bytes).replace(/-/g, '+').replace(/_/g, '/')) });
       }
       lastOther = null;
     }
@@ -3490,7 +3713,7 @@ function manualFromPlainQrText(text) {
       const restored = jpegRestoreHeader(hit[2].replace(/ /g, ''), b64urlToBytes(hit[3]));
       if (restored) {
         target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[3].slice(-12),
-          src: 'data:image/jpeg;base64,' + bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/') });
+          src: 'data:image/jpeg;base64,' + b64Pad(bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/')) });
       }
       lastOther = null;
     }
@@ -3514,6 +3737,15 @@ function manualFromPlainQrText(text) {
       step.descItems.push({ text: hit[2], warn: false, red: !!(hit[1] && hit[1].indexOf('赤字') >= 0), bold: !!(hit[1] && hit[1].indexOf('太字') >= 0) });
       lastOther = null;
     }
+    else if ((hit = /^写真置き場:(https?:\/\/\S+?)#([A-Za-z0-9_-]+)$/.exec(line))) {
+      photoServer = { url: hit[1], key: hit[2] };
+      lastOther = null;
+    }
+    else if ((hit = /^写真:([A-Za-z0-9_-]{16,64})#([A-Za-z0-9_-]+)$/.exec(line))) {
+      /* 短い形：住所は既定の写真置き場。番号と鍵だけがQRに入っている */
+      photoServer = { url: PHOTO_SERVER_DEFAULT + '/p/' + hit[1], key: hit[2] };
+      lastOther = null;
+    }
     else if ((hit = /^その他:(.*)$/.exec(line)) && step) {
       step.other = hit[1];
       lastOther = step;
@@ -3526,6 +3758,7 @@ function manualFromPlainQrText(text) {
   const m = normalizeManual({ id: 'qr-view', title: data.title, moldingCondition: data.moldingCondition,
     takeoutCondition: data.takeoutCondition, specs: hasSpecs ? specs : null, steps: data.steps });
   m.qrView = true;
+  if (photoServer) m.photoServer = photoServer;
   return m;
 }
 function plainQrTextFromHash() {
@@ -3676,10 +3909,50 @@ function drawScaledForQr(img, side) {
   const c = drawScaled(src, side);
   try {
     const ctx = c.getContext('2d');
-    const id = ctx.getImageData(0, 0, c.width, c.height);
+    const W = c.width, H = c.height;
+    const id = ctx.getImageData(0, 0, W, H);
     const d = id.data;
-    const contrast = 1.12;
-    const sat = 1.18;
+    /* 輪郭を残すノイズ除去（バイラテラル）。細かいノイズを消すと
+     * 同じ容量で写真を大きくできる。色を壊す単純なぼかしは使わない。
+     * シャープネスは符号化前に入れると容量が増えるので、表示側でかける。 */
+    const srcData = new Uint8ClampedArray(d);
+    const sigmaR2 = 2 * 20 * 20 * 3;
+    if (!drawScaledForQr.rangeLut) {
+      drawScaledForQr.rangeLut = new Float32Array(3 * 255 * 255 + 1);
+      for (let i = 0; i < drawScaledForQr.rangeLut.length; i++) {
+        drawScaledForQr.rangeLut[i] = Math.exp(-i / sigmaR2);
+      }
+    }
+    const rangeLut = drawScaledForQr.rangeLut;
+    const spatial = [0.3679, 0.6065, 0.3679, 0.6065, 1, 0.6065, 0.3679, 0.6065, 0.3679];
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const at = (y * W + x) * 4;
+        let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = Math.min(W - 1, Math.max(0, x + dx));
+            const ny = Math.min(H - 1, Math.max(0, y + dy));
+            const nat = (ny * W + nx) * 4;
+            const dr = srcData[nat] - srcData[at];
+            const dg = srcData[nat + 1] - srcData[at + 1];
+            const db = srcData[nat + 2] - srcData[at + 2];
+            const wgt = spatial[(dy + 1) * 3 + dx + 1]
+              * rangeLut[dr * dr + dg * dg + db * db];
+            rSum += srcData[nat] * wgt;
+            gSum += srcData[nat + 1] * wgt;
+            bSum += srcData[nat + 2] * wgt;
+            wSum += wgt;
+          }
+        }
+        d[at] = rSum / wSum;
+        d[at + 1] = gSum / wSum;
+        d[at + 2] = bSum / wSum;
+        d[at + 3] = 255;
+      }
+    }
+    const contrast = 1.05;
+    const sat = 1.04;
     for (let i = 0; i < d.length; i += 4) {
       let r = d[i], g = d[i + 1], b = d[i + 2];
       const gray = 0.299 * r + 0.587 * g + 0.114 * b;
@@ -3691,49 +3964,50 @@ function drawScaledForQr(img, side) {
       d[i + 2] = Math.max(0, Math.min(255, (b - 128) * contrast + 128));
     }
     ctx.putImageData(id, 0, 0);
-    /* 軽いシャープネス（輪郭だけ少し立てる。強すぎると容量が増える） */
-    const srcId = ctx.getImageData(0, 0, c.width, c.height);
-    const sd = srcId.data;
-    const out = ctx.createImageData(c.width, c.height);
-    const od = out.data;
-    const W = c.width, H = c.height;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const at = (y * W + x) * 4;
-        for (let ch = 0; ch < 3; ch++) {
-          const center = sd[at + ch];
-          const up = sd[Math.max(0, y - 1) * W * 4 + x * 4 + ch];
-          const down = sd[Math.min(H - 1, y + 1) * W * 4 + x * 4 + ch];
-          const left = sd[y * W * 4 + Math.max(0, x - 1) * 4 + ch];
-          const right = sd[y * W * 4 + Math.min(W - 1, x + 1) * 4 + ch];
-          const v = center + (center * 4 - up - down - left - right) * 0.18;
-          od[at + ch] = Math.max(0, Math.min(255, v));
-        }
-        od[at + 3] = 255;
-      }
-    }
-    ctx.putImageData(out, 0, 0);
   } catch (e) { /* 下ごしらえに失敗しても元の縮小画像を使う */ }
   return c;
 }
+const qrPrepCache = new WeakMap();
+function qrPrepCanvas(img, side) {
+  let bySide = qrPrepCache.get(img);
+  if (!bySide) { bySide = new Map(); qrPrepCache.set(img, bySide); }
+  if (!bySide.has(side)) bySide.set(side, drawScaledForQr(img, side));
+  return bySide.get(side);
+}
+let qrWebpSupported = null;
+async function qrWebpOk() {
+  if (qrWebpSupported !== null) return qrWebpSupported;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 4; c.height = 4;
+    const blob = await canvasBlobType(c, 'image/webp', 0.5);
+    qrWebpSupported = !!(blob && blob.type === 'image/webp');
+  } catch (e) { qrWebpSupported = false; }
+  return qrWebpSupported;
+}
 async function encodeQrPhoto(img, side, quality) {
-  const c = drawScaledForQr(img, side);
-  let best = null;
-  let bestSize = Infinity;
-  const blob = await canvasBlobType(c, 'image/webp', quality);
-  if (blob && blob.type === 'image/webp') {
-    const bytes = webpStripMetadata(new Uint8Array(await blob.arrayBuffer()));
-    best = [0, bytes];
-    bestSize = bytes.length;
+  const c = qrPrepCanvas(img, side);
+  /* WebPが使える端末ではWebPを優先する。同じ容量でもJPEGのような
+   * ブロック状のモザイクが出ず、配管やラベルの形が認識しやすい（実測）。
+   * WebPを作れない端末（iPhone等）では自前JPEGに落とす */
+  let webp = null;
+  if (await qrWebpOk()) {
+    const blob = await canvasBlobType(c, 'image/webp', quality);
+    if (blob && blob.type === 'image/webp') {
+      webp = [0, webpStripMetadata(new Uint8Array(await blob.arrayBuffer()))];
+      /* 4cm印刷は容量が極小で、写真はどちらでも小さい。
+       * その場合は小さい方を選んで枚数を落とさない */
+      if (qrPrintSize !== '4cm') return webp;
+    }
   }
   try {
     const ctx = c.getContext('2d');
     const imageData = ctx.getImageData(0, 0, c.width, c.height);
-    const enc = jpegEncodeScan(imageData, Math.round(quality * 100));
-    const size = (enc.meta ? enc.meta.length : 0) + (enc.scan ? enc.scan.length : 0);
-    if (size < bestSize) { best = [2, enc.meta, enc.scan]; bestSize = size; }
-  } catch (e) { /* WebP側があればそれを使う */ }
-  if (best) return best;
+    const enc = jpegEncodeScan(imageData, Math.round(quality * 100), 2);
+    const jpeg = [3, enc.meta, enc.scan];
+    if (webp && webp[1].length <= enc.scan.length) return webp;
+    return jpeg;
+  } catch (e) { if (webp) return webp; /* ブラウザJPEGへ落とす */ }
   const jpeg = await canvasBlobType(c, 'image/jpeg', quality);
   if (!jpeg) return null;
   const bytes = new Uint8Array(await jpeg.arrayBuffer());
@@ -3744,15 +4018,230 @@ function qrBitsOf(url) {
   if (typeof katagaeQR === 'function' && katagaeQR.bitLength) return katagaeQR.bitLength(url, 'L');
   return qrByteLength(url) * 8;
 }
-async function makeQrUrl(m, includePhotos, printSize) {
-  qrPhotoInfo = { included: 0, total: 0, plain: true, side: 0, textOnly: !includePhotos };
+/* 写真置き場サーバー方式：
+ * 写真を元の画質のまま暗号化してサーバーに置き、QRには文字と
+ * 写真のURL＋鍵を入れる。文字は一生残り、写真はネットから
+ * ダウンロードして復号する。オフラインでは文字だけ読める。
+ * 会社の機械の写真が外部サーバーに置かれるため、暗号化して置き、
+ * サーバー側では読めない形にする。QRを撮られた人は写真も見られる。 */
+async function encryptPhotoBundle(photos, manual) {
+  /* 鍵はAES-128（16バイト・22文字）。256ビットより短く、4cmでも文字に回せる。
+   * 旧QRの43文字の鍵も復号側でそのまま読める */
+  const keyRaw = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', keyRaw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plain = new TextEncoder().encode(JSON.stringify(
+    manual ? { v: 2, createdAt: nowISO(), manual, photos } : { v: 1, photos }));
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+  const blob = new Uint8Array(iv.length + cipher.length);
+  blob.set(iv);
+  blob.set(cipher, iv.length);
+  return { blob, keyText: bytesToB64url(keyRaw) };
+}
+async function decryptPhotoBundle(blob, keyText) {
+  const keyRaw = b64urlToBytes(keyText);
+  const key = await crypto.subtle.importKey('raw', keyRaw, 'AES-GCM', false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: blob.slice(0, 12) }, key, blob.slice(12));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+/* QRに入れる写真置き場の行。既定の置き場では住所を省いて短くする
+ * （その分を文字に回す）。別の置き場の時だけ住所も入れる */
+function serverQrLine(base, id, keyText) {
+  return base === PHOTO_SERVER_DEFAULT
+    ? '写真:' + id + '#' + keyText
+    : '写真置き場:' + base + '/p/' + id + '#' + keyText;
+}
+
+/* サーバーに置く全文（写真の実データは photos 側に分ける）。
+ * 4cm QRには大事な文字だけを残し、全文は暗号化してサーバー＋端末保存に置く。
+ * QR内の文字だけが50年残る部分で、サーバー側の文字はサーバーが消えると読めない。 */
+function serverManualOf(m) {
+  return {
+    title: m.title || '', moldingCondition: m.moldingCondition || '',
+    takeoutCondition: m.takeoutCondition || '', specs: m.specs || null,
+    steps: (m.steps || []).map((st) => ({
+      title: st.title || '',
+      descItems: descItemsOf(st).filter((x) => String(x.text || '').trim())
+        .map((x) => ({ text: String(x.text).trim(), warn: !!x.warn, red: !!x.red, bold: !!x.bold })),
+      other: st.other || '', warn: st.warn || '',
+      checks: (st.checks || []).filter((c) => String(c.label || '').trim()).map((c) => ({ label: c.label }))
+    }))
+  };
+}
+function cloneManualForQr(m) {
+  return normalizeManual(JSON.parse(JSON.stringify(serverManualOf(m))));
+}
+/* 4cm等、QRに入り切らない時は、大事な順に文字を残した要約を作る。
+ * 製品名・条件・仕様・温度・ステップ名を先に残し、注意点を優先して入れる。
+ * 入り切らなかった文字はサーバー側の全文にだけある（案内で正直に伝える）。 */
+function qrHeadManual(m, serverLine, targetBits) {
+  const full = cloneManualForQr(m);
+  const fits = (x) => qrBitsOf(plainQrUrlOf(x, null, { serverLine })) <= targetBits;
+  if (fits(full)) return { head: full, overflow: false };
+  const head = cloneManualForQr(m);
+  head.steps.forEach((st) => { st.descItems = []; st.other = ''; st.warn = ''; st.checks = []; });
+  /* 製品名自体が長すぎる時だけ、QR内では短くする（全文はサーバー側に残る） */
+  while (!fits(head) && Array.from(head.title).length > 8) {
+    head.title = Array.from(head.title).slice(0, -4).join('');
+  }
+  if (!fits(head)) {
+    head.moldingCondition = ''; head.takeoutCondition = '';
+    head.steps = head.steps.slice(0, 1);
+    if (head.steps[0]) head.steps[0].title = Array.from(head.steps[0].title).slice(0, 12).join('');
+  }
+  const candidates = [];
+  (full.steps || []).forEach((st, si) => {
+    descItemsOf(st).filter((x) => x.warn).forEach((x) => candidates.push({ si, item: x }));
+  });
+  (full.steps || []).forEach((st, si) => {
+    descItemsOf(st).filter((x) => !x.warn).forEach((x) => candidates.push({ si, item: x }));
+    if (String(st.other || '').trim()) candidates.push({ si, other: st.other });
+  });
+  for (const c of candidates) {
+    if (!head.steps[c.si]) continue;
+    const before = JSON.stringify(head.steps[c.si]);
+    if (c.item) head.steps[c.si].descItems.push(c.item);
+    else head.steps[c.si].other = c.other;
+    syncDesc(head.steps[c.si]);
+    if (!fits(head)) {
+      head.steps[c.si] = normalizeStep(JSON.parse(before));
+    }
+  }
+  return { head, overflow: true };
+}
+function serverIdOfUrl(url) {
+  const hit = /\/p\/([A-Za-z0-9_-]{16,64})(?:[?#]|$)/.exec(String(url || ''));
+  return hit ? hit[1] : '';
+}
+function serverQrRegistry() {
+  try { return JSON.parse(localStorage.getItem('katagaeServerQrRegistry') || '[]'); }
+  catch (e) { return []; }
+}
+function rememberServerQr(entry) {
+  try {
+    const list = serverQrRegistry().filter((x) => x.id !== entry.id);
+    list.push(entry);
+    localStorage.setItem('katagaeServerQrRegistry', JSON.stringify(list.slice(-500)));
+  } catch (e) { /* noop */ }
+}
+function applyServerBundle(m, bundle) {
+  if (bundle && bundle.manual) {
+    const full = normalizeManual(bundle.manual);
+    m.title = full.title; m.moldingCondition = full.moldingCondition;
+    m.takeoutCondition = full.takeoutCondition; m.specs = full.specs;
+    m.steps = full.steps;
+  }
+  let added = 0;
+  (m.steps || []).forEach((st) => { st.photos = []; st.photo = null; });
+  ((bundle && bundle.photos) || []).forEach((ph, i) => {
+    const step = (m.steps || [])[ph.step] || (m.steps || [])[0];
+    if (!step || !ph.data) return;
+    step.photos = step.photos || [];
+    const b64 = b64Pad(String(ph.data).replace(/-/g, '+').replace(/_/g, '/'));
+    step.photos.push({ id: 'server-photo-' + i, src: 'data:' + (ph.mime || 'image/jpeg') + ';base64,' + b64 });
+    added++;
+  });
+  (m.steps || []).forEach((st) => { st.photo = (st.photos || [])[0] || null; });
+  return added;
+}
+/* 必要な時に読み込むだけ。スマホには保存しない。 */
+async function fetchServerBundle(entry) {
+  const res = await fetch(entry.url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('download ' + res.status);
+  const blob = new Uint8Array(await res.arrayBuffer());
+  return decryptPhotoBundle(blob, entry.key);
+}
+async function makeServerQrUrl(m, printSize) {
+  const base = photoServerBase();
+  if (!base) return null;
+  const refs = [];
+  (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
+  qrPhotoInfo = { included: 0, total: refs.length, plain: true, side: 0, textOnly: false, photoOnly: false, server: true };
+  if (!refs.length) return null;
+  /* アップロードする前に、QRに入るか確かめる。
+   * 番号（22文字）と鍵（22文字）は長さが決まっているので、
+   * 同じ長さの仮の行で判定できる。入らないのにアップロードして
+   * 置き場に残る、ということがないようにする。
+   * 4cm印刷でも100文字以内が目安（実測上限113文字、条件欄全部入り・5ステップ）。
+   * 1000文字までなら大きく印刷で確実に入る（実測149マス、横10cmで1マス0.67mm）。 */
+  const maxBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
+    ? katagaeQR.capacityBits(40, 'L') : 2900 * 8;
+  const targetBits = printSize === 'large'
+    ? maxBits
+    : ((typeof katagaeQR === 'function' && katagaeQR.capacityBits)
+      ? katagaeQR.capacityBits(QR_4CM_VERSION, 'L') : maxBits);
+  /* 実際の番号・鍵は小文字混じりで英数字モードに入らないため、
+   * 仮の行も小文字で作って容量を甘く見積もらない */
+  const dummyLine = serverQrLine(base, 'a'.repeat(22), 'b'.repeat(22));
+  /* 4cmでも500文字＋写真5枚を表示できるよう、QRには大事な文字だけ残し、
+   * 全文は暗号化してサーバーに置く。必要な時にQRを読んで読み込む。 */
+  const headInfo = qrHeadManual(m, dummyLine, targetBits);
+  qrPhotoInfo.overflowText = headInfo.overflow;
+  qrPhotoInfo.qrChars = qrCharCount(headInfo.head);
+  qrPhotoInfo.totalChars = qrCharCount(m);
+  const photos = [];
+  for (const ref of refs) {
+    try {
+      const rec = await photoGet(ref.ph.id);
+      if (!rec || !rec.full) continue;
+      const bytes = new Uint8Array(await rec.full.arrayBuffer());
+      photos.push({ step: ref.si, mime: rec.full.type || 'image/jpeg', data: bytesToB64url(bytes) });
+    } catch (e) { /* 読めない写真は入れない */ }
+  }
+  if (!photos.length) return null;
+  const { blob, keyText } = await encryptPhotoBundle(photos, serverManualOf(m));
+  const res = await fetch(base + '/upload', { method: 'POST', body: blob });
+  if (!res.ok) throw new Error('upload ' + res.status);
+  const out = await res.json();
+  if (!out || !out.ok || !out.id) throw new Error('upload response');
+  /* 削除トークンはこの端末にだけ残す（QRには入れない） */
+  try {
+    const key = 'katagaePhotoDeleteTokens';
+    const map = JSON.parse(localStorage.getItem(key) || '{}');
+    map[out.id] = out.deleteToken;
+    localStorage.setItem(key, JSON.stringify(map));
+  } catch (e) { /* noop */ }
+  const serverLine = serverQrLine(base, out.id, keyText);
+  const url = plainQrUrlOf(headInfo.head, null, { serverLine });
+  if (qrBitsOf(url) > targetBits) return null;
+  qrPhotoInfo.included = photos.length;
+  return url;
+}
+/* QRから開いた手順の全文と写真を表示する。
+ * 必要な時にサーバーから読み込むだけ。スマホには保存しない。
+ * ネットが無い時はQR内の文字だけ表示する。 */
+async function downloadServerPhotos(m) {
+  if (!m || !m.photoServer) return false;
+  const id = serverIdOfUrl(m.photoServer.url);
+  const entry = { id, url: m.photoServer.url, key: m.photoServer.key, title: m.title || '' };
+  try {
+    const bundle = await fetchServerBundle(entry);
+    const added = applyServerBundle(m, bundle);
+    m.offlineNote = '';
+    if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+    toast('全文と写真を表示しました（写真' + added + '枚）');
+    return true;
+  } catch (e) {
+    m.offlineNote = 'ネットがないため、QRの中の文字だけ表示しています。ネットがある時に読み直すと、全文と写真が表示されます。';
+    if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+    toast('QRの中の文字だけ表示しています');
+    return false;
+  }
+}
+async function makeQrUrl(m, mode, printSize) {
+  /* mode: 'text'（文字だけ）/ 'photo'（写真入り）/ 'photoOnly'（写真だけ）。
+   * 旧呼び出しの true は写真入りとして扱う */
+  const qrMode = mode === true ? 'photo' : (mode || 'text');
+  const includePhotos = qrMode !== 'text';
+  const photoOnly = qrMode === 'photoOnly';
+  qrPhotoInfo = { included: 0, total: 0, plain: true, side: 0, textOnly: !includePhotos, photoOnly };
   const refs = [];
   (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
   qrPhotoInfo.total = refs.length;
   /* 文字は読める形のままQRの中に入れる（一生残す）。
    * 日本語はQRの漢字モードで入るので、読み取った文字は元のまま戻る。
    * 圧縮形式には切り替えない。文字だけで入らない時はQRを作らない。 */
-  const plainTextOnly = plainQrUrlOf(m);
+  const plainTextOnly = plainQrUrlOf(m, null, { photoOnly });
   const maxBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
     ? katagaeQR.capacityBits(40, 'L') : 2900 * 8;
   /* 印刷想定は4cm：1マス0.5mm以上になる73マス（バージョン14）までに収める。
@@ -3774,63 +4263,77 @@ async function makeQrUrl(m, includePhotos, printSize) {
     } catch (e) { /* 読めない写真はQRに入れない */ }
   }
   if (!loaded.length) return plainTextOnly;
-  /* 大きい写真・高画質から順に試し、容量いっぱいに収まる最初の組み合わせを使う。
-   * 刻みを細かくして、容量の余りをできるだけ写真の画質に回す */
-  /* 同じ容量なら、小さい写真を高画質にするより、大きい写真を低画質にした方が
-   * 何が写っているか認識しやすい（実写真で比較済み）。中間の画質は低めに寄せる */
-  const allLevels = [
-    [320, .5], [288, .47], [256, .44], [224, .41], [192, .38], [176, .35],
-    [160, .32], [144, .29], [136, .27], [128, .25], [120, .23], [112, .21],
-    [104, .19], [96, .17], [88, .15], [80, .13], [72, .11], [64, .1],
-    [56, .09], [48, .08], [40, .07], [32, .06], [24, .05], [16, .04], [10, .03]
-  ];
-  /* 明らかに入らない大きい写真から試すと遅いので、残り容量から開始サイズを決める */
+  /* 大きさ×画質の組み合わせを探す。
+   * 機械の写真（配管・配線・バルブ・ラベル・目盛り）で実測した結果、
+   * 大きい写真を低画質（q8以下）にするとブロックノイズで細部が潰れて
+   * 読めなくなり、少し小さくても画質q16以上を守った方が
+   * 細部までハッキリ見えた。そのため画質の下限を守りながら
+   * 一番大きいサイズを探し、余った容量は画質を上げるのに使う。
+   * 目標は300文字＋写真3枚で細部まで認識できること（大きく印刷前提）。 */
   const textBits = qrBitsOf(plainTextOnly);
   const perPhotoBytes = Math.max(40, ((targetBits - textBits) / loaded.length - 160) / 8.5);
-  const sideEstimate = Math.sqrt(perPhotoBytes / 0.055) * 1.5;
-  const levels = allLevels.filter(([side]) => side <= Math.max(64, sideEstimate));
-  if (!levels.length) levels.push(allLevels[allLevels.length - 1]);
+  const sideEstimate = Math.sqrt(perPhotoBytes / 0.048);
+  const allSides = [320, 288, 256, 224, 208, 192, 176, 160, 144, 136, 128, 120, 112, 104, 96, 88, 80, 72, 64, 56, 48, 40, 32, 24, 16, 10];
+  /* 大きく印刷では、大きい写真を少し低い画質で入れる方が
+   * 小さい写真を高い画質で入れるより機械の細部が認識しやすい（実測）。
+   * そのため画質の下限を守れる範囲で一番大きいサイズを探す。
+   * 4cm印刷では容量が小さいので、見積もりの範囲から探す */
+  let sides = allSides.filter((side) => side <= Math.max(64, sideEstimate * 1.7));
+  if (!sides.length) sides = [10];
   let minData = null;
   let minSide = 0;
-  let fallback = null;
+  const encodeCache = new Map();
   const encodeAt = async (side, quality) => {
+    const key = side + '|' + quality;
+    if (encodeCache.has(key)) return encodeCache.get(key);
     const photoData = (m.steps || []).map(() => []);
     for (const item of loaded) {
       const enc = await encodeQrPhoto(item.img, side, quality);
       if (enc) photoData[item.si].push(enc);
     }
-    const plain = plainQrUrlOf(m, photoData);
-    return { photoData, plain, bits: qrBitsOf(plain) };
+    const plain = plainQrUrlOf(m, photoData, { photoOnly });
+    const got = { photoData, plain, bits: qrBitsOf(plain) };
+    encodeCache.set(key, got);
+    return got;
   };
-  for (const [side, quality] of levels) {
-    const got = await encodeAt(side, quality);
-    minData = got.photoData;
-    minSide = side;
-    if (got.bits <= targetBits) {
-      /* 容量が余っている分は画質を上げて使い切る */
-      let best = got;
-      for (let q = quality + 0.025; q <= 0.65; q += 0.025) {
-        const up = await encodeAt(side, Math.round(q * 100) / 100);
-        if (up.bits > targetBits) break;
-        best = up;
+  /* 画質の下限を守りながら一番大きいサイズを探す。
+   * 実測では、機械の写真は画質q5以上で大きいサイズの方が
+   * 細部（配管・ラベルの形）まで認識しやすかった。
+   * q4以下はブロックノイズで細部が潰れるため、最後の手段にする。
+   * 入りきらない時だけ段階的に下げ、最後は枚数を減らす */
+  /* WebPは低画質でもモザイクが出にくいので、大きいサイズを優先できる。
+   * JPEGしか作れない端末では、モザイクが目立つ画質を避けて
+   * 画質の下限を高めにし、その分サイズを小さくする */
+  const webpOk = await qrWebpOk();
+  const qFloors = webpOk ? [0.015, 0.008, 0.004] : [0.08, 0.06, 0.05, 0.04, 0.03, 0.02];
+  for (const qFloor of qFloors) {
+    for (const side of sides) {
+      const got = await encodeAt(side, qFloor);
+      minData = got.photoData;
+      minSide = side;
+      if (got.bits <= targetBits) {
+        /* 余った容量は画質を上げて使い切る（刻みは細かく） */
+        let best = got;
+        let lo = qFloor;
+        let hi = 0.65;
+        for (let i = 0; i < 7; i++) {
+          const mid = Math.round(((lo + hi) / 2) * 1000) / 1000;
+          if (mid <= lo) break;
+          const up = await encodeAt(side, mid);
+          if (up.bits <= targetBits) { best = up; lo = mid; } else { hi = mid; }
+        }
+        qrPhotoInfo.included = loaded.length;
+        qrPhotoInfo.side = side;
+        return best.plain;
       }
-      qrPhotoInfo.included = loaded.length;
-      qrPhotoInfo.side = side;
-      return best.plain;
     }
-    if (got.bits <= targetBits && !fallback) fallback = { plain: got.plain, side };
-  }
-  if (fallback) {
-    qrPhotoInfo.included = loaded.length;
-    qrPhotoInfo.side = fallback.side;
-    return fallback.plain;
   }
   const flat = [];
   minData.forEach((list, si) => list.forEach((ph) => flat.push({ si, ph })));
   for (let keep = flat.length - 1; keep >= 1; keep--) {
     const photoData = (m.steps || []).map(() => []);
     flat.slice(0, keep).forEach((x) => photoData[x.si].push(x.ph));
-    const plain = plainQrUrlOf(m, photoData);
+    const plain = plainQrUrlOf(m, photoData, { photoOnly });
     if (qrBitsOf(plain) <= targetBits) {
       qrPhotoInfo.included = keep;
       qrPhotoInfo.side = minSide;
@@ -3849,6 +4352,7 @@ function syncQrSegButtons(builtinQr, photoTotal) {
     modeSeg.hidden = builtinQr || !photoTotal;
     const textBtn = $('#qrModeText');
     const photoBtn = $('#qrModePhoto');
+    const photoOnlyBtn = $('#qrModePhotoOnly');
     if (textBtn) {
       textBtn.className = 'btn wide ' + (qrCurrentMode === 'text' ? 'primary' : 'ghost');
       textBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'text'));
@@ -3857,6 +4361,18 @@ function syncQrSegButtons(builtinQr, photoTotal) {
       photoBtn.className = 'btn wide ' + (qrCurrentMode === 'photo' ? 'primary' : 'ghost');
       photoBtn.textContent = `写真入りで作る（${photoTotal}枚）`;
       photoBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'photo'));
+    }
+    if (photoOnlyBtn) {
+      photoOnlyBtn.className = 'btn wide ' + (qrCurrentMode === 'photoOnly' ? 'primary' : 'ghost');
+      photoOnlyBtn.textContent = `写真だけで作る（${photoTotal}枚・大きく見える）`;
+      photoOnlyBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'photoOnly'));
+    }
+    const serverBtn = $('#qrModeServer');
+    if (serverBtn) {
+      serverBtn.hidden = !photoServerBase();
+      serverBtn.className = 'btn wide ' + (qrCurrentMode === 'server' ? 'primary' : 'ghost');
+      serverBtn.textContent = `写真はサーバーで作る（${photoTotal}枚・元の画質）`;
+      serverBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'server'));
     }
   }
   const sizeSeg = $('#qrSizeSeg');
@@ -3887,9 +4403,19 @@ async function openQr(id, mode) {
   const photoTotal = (m.steps || []).reduce((sum, st) => sum + stepPhotos(st).length, 0);
   /* おすすめは文字だけ。写真が付いていても、最初は文字だけで作る */
   qrCurrentId = id;
-  qrCurrentMode = builtinQr ? 'text' : (mode === 'photo' && photoTotal ? 'photo' : 'text');
-  busy(true, 'QRコードを作っています…');
-  const url = builtinQr ? QR_BASE + '#builtin' : await makeQrUrl(m, qrCurrentMode === 'photo', qrPrintSize);
+  qrCurrentMode = builtinQr ? 'text'
+    : ((mode === 'photo' || mode === 'photoOnly' || mode === 'server') && photoTotal ? mode : 'text');
+  busy(true, qrCurrentMode === 'server' ? '写真を暗号化してアップロードしています…' : 'QRコードを作っています…');
+  let url = null;
+  try {
+    url = builtinQr ? QR_BASE + '#builtin'
+      : qrCurrentMode === 'server' ? await makeServerQrUrl(m, qrPrintSize)
+      : await makeQrUrl(m, qrCurrentMode, qrPrintSize);
+  } catch (e) {
+    busy(false);
+    toast('写真をアップロードできませんでした。ネット接続を確認してください');
+    return;
+  }
   busy(false);
   if (!url) {
     /* 4cmに収まらない時は、大きく印刷への切替ができるよう画面を開いたまま知らせる */
@@ -3901,8 +4427,10 @@ async function openQr(id, mode) {
     $('#qrCopy').hidden = true;
     const hint0 = $('#qrHint');
     if (hint0) hint0.innerHTML = qrPrintSize === '4cm'
-      ? '<b>4cm印刷には入りません。</b>文字が多すぎます（4cmなら180文字以内が目安）。「大きく印刷」を選ぶか、文字を短くしてください。'
-      : '<b>文字が多すぎてQRコードに入りません。</b>文字は読める形のまま入れるため、短くしてください。';
+      ? (qrCurrentMode === 'server'
+        ? '<b>QRを作れませんでした。</b>写真が読めないか、製品名などが長すぎます。文字を短くするか、「大きく印刷」を選んでください。'
+        : '<b>4cm印刷には入りません。</b>文字が多すぎます（4cmなら文字だけ130文字以内、写真はサーバー方式で100文字以内が目安）。「大きく印刷」を選ぶか、文字を短くしてください。大きく印刷なら1000文字まで入ります。')
+      : '<b>文字が多すぎてQRコードに入りません。</b>大きく印刷（最大15cm）でも約1500文字が上限です。文字は読める形のまま入れるため、1000文字以内を目安に短くしてください。';
     $('#qrModal').hidden = false;
     return;
   }
@@ -3944,12 +4472,14 @@ async function openQr(id, mode) {
     const printMm = Math.max(40, Math.ceil((qr.size + quiet * 2) * 0.55 / 5) * 5);
     hint.innerHTML = builtinQr
       ? `読み取ると基本の型替えが開きます。<b>編集はできません。</b>このQRは${qr.size}マスで、4cm印刷でも読み取れます。`
-      : qrPrintSize === '4cm'
-        ? (qrCurrentMode === 'photo'
-          ? `<b>写真入りQR（4cm印刷）</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。このQRは${qr.size}マス（4cmで1マス${moduleMm4cm}mm）で読み取れますが、<b>4cmでは写真はかなり小さく粗くなります</b>。写真を認識したい時は「大きく印刷」がおすすめです。`
+      : qrCurrentMode === 'server'
+        ? `<b>写真はサーバーQR</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚・元の画質）。このQRは${qr.size}マスです。${qrPrintSize === '4cm' ? `4cm印刷で読み取れます（1マス${moduleMm4cm}mm。周りの白い余白も取ってください）。` : `横${printMm}mm以上で印刷してください（1000文字までが目安です）。`}${qrPhotoInfo.overflowText ? `QRには大事な文字（${qrPhotoInfo.qrChars}文字）だけ入り、全文（${qrPhotoInfo.totalChars}文字）と写真は暗号化してサーバーに置いてあります。` : '文字はQRの中に読める形で残ります。写真は暗号化してサーバーに置いてあり、'}読み取るとダウンロードして表示します。<b>注意：会社の写真が外部サーバーに置かれます（暗号化済みで、サーバー側では読めません）。QRを撮られた人は写真も見られます。サーバーが消えたら写真は見えなくなりますが、文字だけは残ります。スマホに保存はしません。必要な時にQRを読むと、全文と写真を読み込んで表示します。ネットが無い時は、QRの中の文字だけ読めます。QRに入り切らなかった文字はサーバー側にだけあるため、サーバーが消えるとその文字は読めません。大事な文字はQR内に入る分（4cmなら約100文字）に残してください。サーバーやアカウントが50年もつ保証はありません。長持ちさせるには、ラミネートして直射日光・熱・油・水を避けてください。</b>`
+        : qrPrintSize === '4cm'
+        ? (qrCurrentMode !== 'text'
+          ? `<b>${qrCurrentMode === 'photoOnly' ? '写真だけQR' : '写真入りQR'}（4cm印刷）</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。このQRは${qr.size}マス（4cmで1マス${moduleMm4cm}mm）で読み取れますが、<b>4cmでは写真はかなり小さく粗くなります</b>。写真をハッキリ見せたい時は、「写真だけで作る」＋「大きく印刷（最大15cm）」がおすすめです。`
           : `<b>文字だけQR（おすすめ）</b>。このQRは${qr.size}マス（4cmで1マス${moduleMm4cm}mm）で、4cm印刷で読み取れます。${photoTotal ? '写真は入りません（手順の写真は消えません）。' : ''}文字はアプリがなくなっても読めます。`)
-        : (qrCurrentMode === 'photo'
-          ? `<b>写真入りQR（大きく印刷）</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。</b>' : ''}このQRは${qr.size}マスです。横${printMm}mm以上で印刷してください（4cmでは読み取れません）。文字はアプリがなくなっても読めます。`
+        : (qrCurrentMode !== 'text'
+          ? `<b>${qrCurrentMode === 'photoOnly' ? '写真だけQR' : '写真入りQR'}（大きく印刷）</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。</b>' : ''}このQRは${qr.size}マスです。横${printMm}mm以上で印刷してください（4cmでは読み取れません）。${qrCurrentMode === 'photoOnly' ? '文字を入れない分、写真を一番大きくできます。製品名とステップ名だけ残ります。' : '300文字＋写真3枚まで、写真だけなら5枚まで写真がハッキリ見えます。文字はアプリがなくなっても読めます。'}`
           : `<b>文字だけQR（大きく印刷）</b>。このQRは${qr.size}マスです。横${printMm}mm以上で印刷してください（4cmでは読み取りにくくなります）。${photoTotal ? '写真は入りません（手順の写真は消えません）。' : ''}文字はアプリがなくなっても読めます。`);
   }
   $('#qrModal').hidden = false;
@@ -4008,6 +4538,7 @@ async function openFromQrHash() {
       syncEditLock();
       await openGuide(m.id);
       toast('QRから開いています。編集はできません');
+      if (m.photoServer) downloadServerPhotos(m);
       return true;
     } catch (e) {
       toast('QRコードを読み込めませんでした');
@@ -5023,6 +5554,135 @@ function applyDefaultBasic(had) {
   try { localStorage.setItem(DEFAULT_BASIC_FLAG, '1'); } catch (e) {}
 }
 
+/* ===== サンプル手順（リリース時に消す） =====
+ * 「通常の型替え」は残す。「サンプル型替え」はリリースしたら消す予定。
+ * 消し方：このブロック全体と init 内の seedSampleManuals() 呼び出し、
+ * katagae/sample-photos.js を削除する。端末に入ったサンプルは
+ * id 'sample-katagae-v1' で判別できるので、必要なら起動時にそのidを消す。
+ * 既存ユーザーの手順は触らない（idが無ければ追加するだけ、1回だけ）。 */
+const SAMPLE_MANUALS_FLAG = 'katagaeSampleManualsV1';
+function sampleStep(title, desc, other, photoFile) {
+  return {
+    title,
+    desc,
+    other: other || '',
+    checks: [],
+    photos: photoFile ? [{ id: 'sample-photo-' + photoFile.replace('.jpg', ''), w: 1280, h: 853 }] : []
+  };
+}
+function sampleManualDefs() {
+  return [
+    {
+      id: 'sample-normal-v1',
+      title: '通常の型替え',
+      target: '一般的な型替えの流れです。自社の型・機械に合わせてコピーして編集してください。',
+      safety: BASE_SAFETY,
+      sample: true,
+      sortOrder: -998,
+      specs: { clamp: 'hand' },
+      steps: [
+        sampleStep('段取り・安全確認',
+          '保護具を着ける\n周囲の安全と立入禁止を確認する\n非常停止・安全ドア・インターロックを作動確認する',
+          'クレーンを使う場合は、吊り具と金型の重量を先に確認する。'),
+        sampleStep('成形を止めて材料を抜く',
+          '成形を停止する\nシリンダー内の材料をパージする\n金型を閉じて型締めした状態にする',
+          'ホットランナーは指定温度でパージしてから外す。冷やすと固化する。'),
+        sampleStep('電源を切り、ロックアウトする',
+          '機械の電源を切る\nロックアウト（動力遮断）を行う\nゼロエネルギーを確認する',
+          '⚠ ロックアウト前に配管・配線を外さない。'),
+        sampleStep('配管・配線を外す',
+          '冷却水ホースを番号を控えて外す\nエア・油圧配管と信号線を外して養生する',
+          '水は先に止めて、残圧と残水を抜いてから外す。', 'hose.jpg'),
+        sampleStep('金型を吊って外す',
+          '金型にアイボルトを取り付け、クレーンで吊る\nクランプ（ボルト）を外す\n金型をゆっくり搬出する',
+          '⚠ 吊り荷の下に入らない。ガイドピンが抜けるまで真っ直ぐ引く。', 'clamp.jpg'),
+        sampleStep('次の金型を取り付ける',
+          '取付面を清掃し、ロケートリングを合わせて金型を入れる\nクランプを対角線順に規定トルクで締める\nクレーンのフックを外す',
+          'フックを外したら、エジェクターが出るか確認する。中子がある場合は先に中子の動きを見る。'),
+        sampleStep('配管・配線を接続する',
+          '冷却水・エア・油圧配管を番号どおりに接続する\n温度調節機の配管とバルブを開く\n信号線を接続する',
+          '接続違いは温度不良・水漏れの原因。番号を声出し確認する。', 'temp.jpg'),
+        sampleStep('試運転と初品確認',
+          '電源を入れ、低速で型開閉・エジェクターを確認する\n条件を呼び出し、金型温度が安定するのを待つ\n初品を成形し、寸法・外観を確認する',
+          '初品は基準サンプルと比べてから量産に入る。', 'ejector.jpg')
+      ]
+    },
+    {
+      id: 'sample-katagae-v1',
+      title: 'サンプル型替え（見本）',
+      target: 'サンプルです。クセ・注意点の書き方の見本として作ってあります。リリース時に消す予定です。',
+      safety: BASE_SAFETY,
+      sample: true,
+      sortOrder: -997,
+      specs: { clamp: 'auto', clampWidth: 45, moldTempBoth: 60 },
+      moldingCondition: '例：バイザー',
+      takeoutCondition: '例：No.12',
+      steps: [
+        sampleStep('銘板で型を確認する',
+          '銘板の型番と製品名が合っているか確認する',
+          '似た型が2つある。銘板の小さい文字まで読むこと。写真の銘板がこの型のもの。', 'plate.jpg'),
+        sampleStep('冷却水の接続（クセあり）',
+          '冷却水は IN が青、OUT が赤\n固定側は2系統、可動側は1系統',
+          'この型はIN/OUTを逆につなぐと温度が上がらない。ホースの色で判断しないで番号で確認する。', 'hose.jpg'),
+        sampleStep('温度調節機の設定',
+          '金型温度は60℃\nバルブは全開から半回転戻す',
+          '全開だと温度が下がりすぎて寸法が小さくなる。写真のバルブ位置が正解。', 'temp.jpg'),
+        sampleStep('エジェクターの注意',
+          'エジェクターストロークは短めに設定する\n取り出し機のチャック位置を確認する',
+          'ストロークを長くすると製品が落ちて金型に挟まる。初回は必ず低速で確認する。', 'ejector.jpg'),
+        sampleStep('初品確認のポイント',
+          '初品はゲート残りとバリを確認する\n寸法は基準サンプルと比べる',
+          'この製品はゲート残りが出やすい。写真がOK品の見本。', 'product.jpg')
+      ]
+    }
+  ];
+}
+async function seedSampleManuals() {
+  let done = false;
+  try { done = !!localStorage.getItem(SAMPLE_MANUALS_FLAG); } catch (e) {}
+  if (done) return;
+  const defs = sampleManualDefs();
+  let added = false;
+  for (const def of defs) {
+    if (state.manuals.some((m) => m.id === def.id)) continue;
+    const m = normalizeManual({
+      ...def,
+      seedVersion: SEED_VERSION,
+      imagesSeeded: true,
+      qualitySeeded: true,
+      steps: def.steps.map((s) => normalizeStep(s))
+    });
+    state.manuals.push(m);
+    added = true;
+  }
+  /* サンプル写真を端末内に取り込む（元の画質のままサーバー方式でも使える） */
+  const files = ['hose.jpg', 'clamp.jpg', 'temp.jpg', 'ejector.jpg', 'plate.jpg', 'product.jpg'];
+  if (!window.KATAGAE_SAMPLE_PHOTOS) {
+    await new Promise((res) => {
+      const sc = document.createElement('script');
+      sc.src = './sample-photos.js?v=93';
+      sc.onload = res; sc.onerror = res;
+      document.head.appendChild(sc);
+    });
+  }
+  for (const f of files) {
+    const id = 'sample-photo-' + f.replace('.jpg', '');
+    try {
+      if (await photoGet(id)) continue;
+      const src = window.KATAGAE_SAMPLE_PHOTOS && window.KATAGAE_SAMPLE_PHOTOS[f];
+      if (!src) continue;
+      const res = await fetch(src);
+      if (!res.ok) continue;
+      const rec = await makePhoto(await res.blob());
+      rec.id = id;
+      await photoPut(rec);
+    } catch (e) { /* 写真が取れなくても文字は使える。次回起動で再試行 */ }
+  }
+  try { localStorage.setItem(SAMPLE_MANUALS_FLAG, '1'); } catch (e) {}
+  if (added) { saveNow(); if (state.screen === 'home') renderHome(); }
+}
+/* ===== サンプル手順ここまで ===== */
+
 function seedTemplates() {
   return templateList().map((t) => normalizeManual({
     title: t.title,
@@ -5773,6 +6433,11 @@ function bindEvents() {
   if (qrModeText) qrModeText.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'text'); });
   const qrModePhoto = $('#qrModePhoto');
   if (qrModePhoto) qrModePhoto.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'photo'); });
+  const qrModePhotoOnly = $('#qrModePhotoOnly');
+  if (qrModePhotoOnly) qrModePhotoOnly.addEventListener('click', () => { qrPrintSize = 'large'; if (qrCurrentId) openQr(qrCurrentId, 'photoOnly'); });
+  const qrModeServer = $('#qrModeServer');
+  /* サーバー方式も4cmで作れる（100文字以内が目安）ので、印刷サイズは選んだままにする */
+  if (qrModeServer) qrModeServer.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'server'); });
   const qrSize4cm = $('#qrSize4cm');
   if (qrSize4cm) qrSize4cm.addEventListener('click', () => { qrPrintSize = '4cm'; if (qrCurrentId) openQr(qrCurrentId, qrCurrentMode); });
   const qrSizeLarge = $('#qrSizeLarge');
@@ -5825,6 +6490,7 @@ function init() {
   if (!had) state.manuals = [];
   applyDefaultBasic(had);
   saveNow();
+  seedSampleManuals();
   bindEvents();
   bindReorder();
   showScreen('home');
@@ -5850,7 +6516,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
