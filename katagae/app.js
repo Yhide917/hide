@@ -1212,7 +1212,11 @@ function renderQrGauge() {
     qrOk.textContent = n > QR_CHAR_LIMIT ? 'QRコード発行できません' : 'QRコード発行可能';
     qrOk.classList.toggle('ng', n > QR_CHAR_LIMIT);
   }
-  fill.style.width = `${Math.min(100, Math.max(n / QR_CHAR_LIMIT, bytes / QR_TEXT_BYTE_BUDGET) * 100)}%`;
+  /* v197: ゲージの長さは文字数（n / 500）だけに合わせる。
+   * 以前はQRに入る文字全体のバイト数でも伸ばしていたため、
+   * 条件欄などを入れると4文字でもゲージが大きく溜まって見えた。
+   * バイト数による警告（over）は今まで通り残す */
+  fill.style.width = `${Math.min(100, (n / QR_CHAR_LIMIT) * 100)}%`;
   gauge.classList.toggle('over', over);
   gauge.classList.toggle('info', !over && over4cm);
   warn.hidden = !over;
