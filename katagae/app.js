@@ -3403,7 +3403,7 @@ function sampleIllustration(n, info) {
     <path d="M630 330 v-40 a40 40 0 0 1 80 0 v40" fill="none" stroke="#2563eb" stroke-width="20" stroke-linecap="round"/>
     <circle cx="670" cy="378" r="14" fill="#ffffff"/>
     <rect x="662" y="388" width="16" height="30" rx="6" fill="#ffffff"/>
-    <text x="670" y="512" text-anchor="middle" font-size="42" font-weight="800" fill="#dc2626">OFF</text>
+    <text x="670" y="512" text-anchor="middle" font-size="42" font-weight="700" fill="#dc2626">OFF</text>
     ${svgTag(884, 74, tag)}`;
   } else if (kind === 'crane') {
     over = `
