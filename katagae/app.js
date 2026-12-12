@@ -2523,9 +2523,39 @@ function updateNextLock() {
   }
 }
 
+/* 完了ボタンの出し入れ：上にスワイプ（下へスクロール）で隠し、
+ * 下にスワイプ（上へスクロール）と一番下・一番上では出す */
+let guideNavLastY = 0;
+function updateGuideNavOnScroll() {
+  const nav = $('#guideNav');
+  const screen = $('#screenGuide');
+  if (!nav || !screen || screen.hidden || nav.hidden) return;
+  /* 隠すのは「完了」ボタンが出ている時だけ（完了後の編集ボタンは常に出す） */
+  if (!$('#gNext')) { nav.classList.remove('nav-hidden'); return; }
+  const y = Math.max(0, window.scrollY || 0);
+  const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const delta = y - guideNavLastY;
+  if (y <= 4 || y >= maxY - 4) {
+    nav.classList.remove('nav-hidden');
+  } else if (delta > 6) {
+    nav.classList.add('nav-hidden');
+  } else if (delta < -6) {
+    nav.classList.remove('nav-hidden');
+  } else {
+    return;
+  }
+  guideNavLastY = y;
+}
+function resetGuideNav() {
+  const nav = $('#guideNav');
+  if (nav) nav.classList.remove('nav-hidden');
+  guideNavLastY = Math.max(0, window.scrollY || 0);
+}
+
 function renderGuide() {
   const m = manualById(state.guideId);
   if (!m) return goHome();
+  resetGuideNav();
   const qrScroll = !!state.qrView;
   const guideHead = $('.guide-head');
   if (guideHead) guideHead.hidden = qrScroll;
@@ -6254,6 +6284,7 @@ function bindEvents() {
   stage.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ガイド
+  window.addEventListener('scroll', updateGuideNavOnScroll, { passive: true });
   $('#guideNav').addEventListener('click', (e) => {
     const id = e.target.id;
     const m = manualById(state.guideId);

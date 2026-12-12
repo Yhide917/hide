@@ -2100,7 +2100,7 @@ body { font-size: 19px; line-height: 1.8; }
 .guide-nav {
   position: fixed;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, 0);
   bottom: var(--bottom-bar-offset);
   z-index: 40;
   width: min(688px, calc(100% - var(--bottom-bar-inset) * 2));
@@ -2111,6 +2111,14 @@ body { font-size: 19px; line-height: 1.8; }
   border-radius: 28px;
   background: var(--surface);
   box-shadow: var(--shadow-lg);
+  transition: transform .25s ease, opacity .25s ease;
+}
+/* 上にスワイプして読んでいる間は完了ボタンを隠し、
+   下にスワイプした時と一番下まで読んだ時に出す */
+.guide-nav.nav-hidden {
+  transform: translate(-50%, calc(100% + var(--bottom-bar-offset) + 16px));
+  opacity: 0;
+  pointer-events: none;
 }
 #screenGuide { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
 .edit-actions .btn,
