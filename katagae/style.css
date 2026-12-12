@@ -2293,3 +2293,20 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .editor-settings-fold[open] > summary { margin-bottom: 14px; }
 .home-foot { margin-top: 18px; display: grid; gap: 10px; }
 #zoomImg { filter: contrast(1.05) saturate(1.1); }
+
+/* v97: 13項目の表示修正 */
+#screenEditor { padding-bottom: calc(260px + env(safe-area-inset-bottom)); }
+.qr-gauge-warn { font-size: 13px; }
+.top-title h1 { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+.card-actions { flex-wrap: wrap; }
+.card-actions .mini-btn.qr { flex: 1 1 100%; font-weight: 700; }
+.photo-add-btns { display: flex; gap: 8px; }
+.photo-add-btns .photo-btn { flex: 1; }
+.g-toc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+.g-toc b { display: block; margin-bottom: 8px; }
+.g-toc-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.g-toc-item { border: 1px solid var(--line); background: var(--fill); color: var(--ink); border-radius: 999px; padding: 7px 11px; font-size: 13px; text-align: left; }
+.g-step { scroll-margin-top: 90px; }
+.qr-dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.qr-dialog .qr-box canvas { max-width: min(62vw, 340px); height: auto; }
+#qrSave, #qrCopy { position: sticky; bottom: 0; }

@@ -748,7 +748,7 @@ function editManual() {
  * 1000文字を超えても大きく印刷（最大15cm）なら入る場合があるが、
  * QRが細かくなり印刷の粗さや汚れで読み取りにくくなるため、
  * 確実に読める目安は1000文字以内にする。 */
-const QR_CHAR_LIMIT = 1000;
+const QR_CHAR_LIMIT = 500;
 /* 印刷想定は4cm。4cmで現実的に読めるのは73マス（バージョン14）まで
  * （QR自体が4cmで1マス0.55mm。周りの白い余白は4cmの外に取る。
  * 余白まで入れて4cmなら69マスまでが安全側）。
@@ -766,7 +766,7 @@ const QR_4CM_VERSION = 14;
 /* 写真5枚分の余地を残すための、文字側の目安。
  * 日本語はQRの漢字モード（1文字13ビット）で入るので、目安はビットを8で割った換算値。
  * QRを細かくしすぎない目標（バージョン37まで）から写真5枚分を引いた値。 */
-const QR_TEXT_BYTE_BUDGET = 2213;
+const QR_TEXT_BYTE_BUDGET = 1100;
 function qrCharCount(m) {
   if (!m) return 0;
   const parts = [m.title, m.moldingCondition, m.takeoutCondition];
@@ -800,7 +800,7 @@ function renderQrGauge() {
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
   if (label) {
-    label.textContent = 'QRコード化可能（ボタン1回で作成・写真はサーバー・4cm印刷）';
+    label.textContent = '文字数（500文字・写真5枚まで）';
   }
   const n = qrCharCount(m);
   const bytes = qrTextBytes(m);
@@ -819,7 +819,7 @@ function renderQrGauge() {
   warn.hidden = !(over || over4cm);
   if (over || over4cm) {
     warn.textContent = n > QR_CHAR_LIMIT
-      ? '※1000文字を超えています。QRには大事な文字（約100文字）だけ入り、全文と写真はサーバーに置かれます。'
+      ? '※500文字を超えています。QRには大事な文字（約100文字）だけ入り、全文と写真はサーバーに置かれます。500文字以内がおすすめです。'
       : overBytes
         ? '※ステップや見出しが多いため、文字数以内でもQRが細かくなります。ステップを減らすか文字を短くしてください。'
         : '※QRには大事な文字（約100文字）だけ入り、全文と写真は暗号化してサーバーに置かれます。4cm QRを1回読むだけで全文と写真が表示されます。';
@@ -936,6 +936,7 @@ function manualCard(m, q) {
     <div class="card-actions">
       <button type="button" class="mini-btn go" data-act="guide">見る</button>
       ${m.builtin ? '<button type="button" class="mini-btn edit" data-act="copy">コピー</button>' : '<button type="button" class="mini-btn edit" data-act="edit">編集</button>'}
+      <button type="button" class="mini-btn qr" data-act="qr">QRコードを作る</button>
     </div>`;
   if (pid) {
     const holder = card.querySelector('.thumb');
@@ -957,7 +958,7 @@ function openCardMenu(id) {
   const box = $('#sheetItems');
   box.innerHTML = '';
   box.appendChild(sheetItem('見る', () => openGuide(id)));
-  if (!m.sample || isBasicManual(m)) box.appendChild(sheetItem('QRコードを作る', () => openQr(id)));
+  box.appendChild(sheetItem('QRコードを作る', () => openQr(id)));
   if (locked) box.appendChild(sheetLockNote());
   if (!m.builtin) box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
   box.appendChild(sheetItem((m.sample || m.builtin) ? 'コピーして編集' : '複製', () => duplicateManual(id, !!(m.sample || m.builtin)), false, locked));
@@ -1299,8 +1300,11 @@ function stepCard(s, i, total) {
          </div>
        </div>`).join('')}
       <div class="photo-add">
-         <button class="btn photo-btn" type="button" data-act="quick-photo">${photos.length ? '写真をもう1枚追加' : '写真を追加'}</button>
-         <p class="photo-hint">写真は複数枚貼れます。QRには小さい画像で入ります。${qrPhotoClaimText()}${photos.length ? `（今${photos.length}枚）` : ''}</p>
+         <div class="photo-add-btns">
+           <button class="btn photo-btn" type="button" data-act="photo-camera">カメラで撮る</button>
+           <button class="btn photo-btn" type="button" data-act="photo-album">アルバムから選ぶ</button>
+         </div>
+         <p class="photo-hint">写真は複数枚貼れます。写真と全文は暗号化してサーバーに置き、QRを1回読むと元の画質で表示されます。${photos.length ? `（今${photos.length}枚）` : ''}</p>
          <p class="photo-warn">注意！<br>ネット上からアプリが削除されたり、オフラインの時は写真が見えません。<br>文字だけは残るため、写真だけ残すのは注意してください。</p>
        </div>
     </div>`;
@@ -1327,7 +1331,7 @@ function stepCard(s, i, total) {
     <div class="fmt-bar">
       <button class="fmt-mini fmt-red${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="red" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? 'true' : 'false'}">赤字</button>
       <button class="fmt-mini fmt-bold${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="bold" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? 'true' : 'false'}">太字</button>
-      <span class="fmt-hint">${state.fmtArm && state.fmtArm.stepId === s.id ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい文字をタッチ' : ''}</span>
+      <span class="fmt-hint">${state.fmtArm && state.fmtArm.stepId === s.id ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい手順をタッチ' : '赤字／太字を押して、変えたい手順をタッチ'}</span>
     </div>
     ${photoBlock}${photoNote}`;
 
@@ -1607,7 +1611,7 @@ function refreshFmtBars() {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     const hint = card.querySelector('.fmt-hint');
-    if (hint) hint.textContent = armed ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい文字をタッチ' : '';
+    if (hint) hint.textContent = armed ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい手順をタッチ' : '赤字／太字を押して、変えたい手順をタッチ';
   });
 }
 
@@ -1703,6 +1707,8 @@ async function stepClickHandler(e) {
   }
   if (btn.dataset.act === 'insert-after') return insertStepAfter(btn.dataset.step);
   if (btn.dataset.act === 'quick-photo') return openPhotoSheet(btn.closest('.step-card').dataset.step);
+  if (btn.dataset.act === 'photo-camera') return pickPhoto(btn.closest('.step-card').dataset.step, 'camera');
+  if (btn.dataset.act === 'photo-album') return pickPhoto(btn.closest('.step-card').dataset.step, 'album');
   if (btn.dataset.act === 'quick-mark') {
     const st = findStep(btn.closest('.step-card').dataset.step);
     return openAnnotator(st && stepPhotos(st).length ? stepPhotos(st)[0].id : '');
@@ -2567,7 +2573,7 @@ function renderGuide() {
   const done = completedCount(m);
   const pct = total ? Math.round((done / total) * 100) : 0;
   $('#progBar').style.width = pct + '%';
-  $('#progText').textContent = '';
+  $('#progText').textContent = total ? `ステップ 1 / ${total}` : '';
 
   const body = $('#guideBody');
   const nav = $('#guideNav');
@@ -2586,7 +2592,7 @@ function renderGuide() {
        確認ボタン・チェック必須は出さない */
     const targetHtml = guideTargetHtml(m);
     const safetyHtml = isBasicManual(m) ? '' : safetyBlock(m);
-    body.innerHTML = targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyHtml +
+    body.innerHTML = targetHtml + clampBarHTML(m) + guideTocHTML(m) + qualityBarHTML(m) + safetyHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>`;
@@ -2615,8 +2621,8 @@ function renderGuide() {
   const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
     `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>`;
   body.innerHTML = isBasicManual(m)
-    ? targetHtml + clampBarHTML(m) + qualityBarHTML(m) + stepsHtml + safetyBlock(m)
-    : targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
+    ? targetHtml + clampBarHTML(m) + guideTocHTML(m) + qualityBarHTML(m) + stepsHtml + safetyBlock(m)
+    : targetHtml + clampBarHTML(m) + guideTocHTML(m) + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
   hydrateImages(body);
   nav.hidden = false;
   nav.innerHTML = `<button class="btn primary grow" type="button" id="gNext">完了</button>`;
@@ -2631,15 +2637,21 @@ function guideTargetHtml(m) {
   }
   return `<div class="g-target">${m.sample ? '<b>見本</b>' : ''}${m.sample && m.target ? ' ・ ' : ''}${m.target ? esc(m.target) : ''}</div>`;
 }
+function guideTocHTML(m) {
+  if (!m.steps || m.steps.length < 2) return '';
+  return `<nav class="g-toc" aria-label="目次"><b>目次</b><div class="g-toc-list">${m.steps.map((st, i) =>
+    `<button type="button" class="g-toc-item" data-goto-step="${i}">${i + 1}. ${esc(st.title || 'ステップ' + (i + 1))}</button>`).join('')}</div></nav>`;
+}
 function stepHTML(m, s, i, readOnly) {
   const rec = (m.progress && m.progress[s.id]) || {};
   const checks = (s.checks || []).filter((c) => c.label.trim());
   const basic = isBasicManual(m);
   /* 基本の型替えは⚠注意点を手順の中に出さず、下の注意にまとめる */
   const descItems = descItemsOf(s).filter((x) => String(x.text || '').trim() && !(basic && x.warn));
-  return `<article class="g-step">
+  const samplePhoto = basic && stepPhotos(s).some((ph) => String(ph.id || '').startsWith('sample-photo-'));
+  return `<article class="g-step" id="gstep-${i}">
     <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
-    ${stepPhotos(s).length ? `<p class="g-photo-count">写真 ${stepPhotos(s).length}枚（タップで拡大）</p><div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${ph.id}" aria-label="写真${pi + 1}を拡大">
+    ${stepPhotos(s).length ? `<p class="g-photo-count">${samplePhoto ? '見本写真' : '写真'} ${stepPhotos(s).length}枚（タップで拡大）</p><div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${ph.id}" aria-label="写真${pi + 1}を拡大">
         <img ${ph.src ? `src="${ph.src}"` : `data-img="${ph.id}" data-size="full"`} alt="ステップの写真${pi + 1}"><span class="g-photo-no">${pi + 1}</span></button>`).join('')}</div>` : ''}
     ${s.title ? `<h2 class="g-title">${esc(s.title)}</h2>` : ''}
     ${powerChips(s)}
@@ -4350,7 +4362,6 @@ function syncQrSegButtons() { /* QR作成の選択肢はなくした。ボタン
 async function openQr(id, mode) {
   const m = manualById(id);
   if (!m) return;
-  if (m.sample && !isBasicManual(m)) return toast('見本はQRコードを作れません。コピーして編集してください');
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
   /* 未編集の基本の型替えはどの端末のアプリにも入っているので、内容は入れず
    * このアプリを開いて基本の型替えのガイドが開くQRにする。
@@ -4427,7 +4438,7 @@ async function openQr(id, mode) {
     const printMm = Math.max(40, Math.ceil((qr.size + quiet * 2) * 0.55 / 5) * 5);
     hint.innerHTML = builtinQr
       ? `読み取ると基本の型替えが開きます。<b>編集はできません。</b>このQRは${qr.size}マスで、4cm印刷でも読み取れます。`
-      : `<b>QRコードができました</b>（写真${qrPhotoInfo.included}枚・元の画質）。このQRは${qr.size}マスで、4cm印刷で読み取れます（1マス${moduleMm4cm}mm。周りの白い余白も取ってください）。読み取ると全文（${qrPhotoInfo.totalChars}文字）と写真が表示されます。写真と全文は暗号化して外部サーバーに置いてあります（サーバー側では読めません）。<b>注意：QRを撮られた人は写真も見られます。サーバーが消えたら全文と写真は見えなくなりますが、QRの中の大事な文字（${qrPhotoInfo.qrChars}文字）は残ります。ネットが無い時は、QRの中の文字だけ読めます。</b>`;
+      : `<b>できました。</b>4cmで印刷して金型に貼ってください（白い余白も取る）。読むと全文（${qrPhotoInfo.totalChars}文字）と写真${qrPhotoInfo.included}枚が表示されます。<b>QRを撮られた人は写真も見られます。</b>`;
   }
   $('#qrModal').hidden = false;
 }
@@ -4646,7 +4657,7 @@ function openMenu() {
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
-      if (!(editManual() || {}).sample || isBasicManual(editManual())) b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
+      b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
       b.appendChild(sheetItem('チェックをリセット', () => resetManualChecks(state.editingId)));
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
@@ -4661,7 +4672,7 @@ function openMenu() {
     if (!state.qrView) {
       box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
       box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
-      if (!(manualById(state.guideId) || {}).sample || isBasicManual(manualById(state.guideId))) box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
+      box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
     }
     if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
@@ -4700,31 +4711,17 @@ const BASE_STEPS = [
     kind: 'prep', power: { power: 'on' }, ill: true, tag: '保護具・非常停止'
   },
   {
-    title: '次の金型・材料・工具を準備し、原料を照合する',
-    desc: '金型・材料・工具を揃え、原料のグレード・色番・ロットを照合する。',
-    warn: '原料の違いは不良・異材混入になる。声出しで照合する。',
-    checks: ['原料のグレード・色番・ロットを照合'],
-    kind: 'prep', power: { power: 'on' }
-  },
-  {
-    title: '次の原料を乾燥し、完了を判定する',
-    desc: '指定の温度・時間で乾燥し、露点／水分が基準内か確認する。',
-    warn: '温度・時間の片方だけで完了にしない。基準外なら延長する。',
-    checks: ['乾燥温度・時間をセット', 'タイマー完了・露点／水分が基準内'],
+    title: '次の金型・材料・工具を準備し、原料を乾燥する',
+    desc: '金型・材料・工具を揃え、原料のグレード・色番・ロットを照合して乾燥する。',
+    warn: '原料の違いは不良・異材混入になる。声出しで照合する。乾燥は温度・時間の片方だけで完了にしない。',
+    checks: ['原料のグレード・色番・ロットを照合', '乾燥温度・時間をセット', 'タイマー完了・露点／水分が基準内'],
     kind: 'prep', power: { power: 'on', heater: 'on' }
   },
   {
-    title: '生産を止め、型を開いて可動部を止める',
-    desc: '生産を止め、最終ショットを取り出して可動部を止める。',
+    title: '生産を止め、前の原料を抜く',
+    desc: '生産を止め、最終ショットを取り出して可動部を止める。原料バルブを閉め、ホッパーを空にする。',
     warn: '',
-    checks: ['最終ショットを確認し生産数を記録', '可動部が止まった'],
-    kind: 'stop', power: { power: 'on' }
-  },
-  {
-    title: '前の原料を止め、ホッパーを抜く',
-    desc: '原料バルブを閉め、ホッパーとフィーダーを空にする。',
-    warn: '',
-    checks: ['原料バルブを閉め、ホッパーを空にした'],
+    checks: ['最終ショットを確認し生産数を記録', '可動部が止まった', '原料バルブを閉め、ホッパーを空にした'],
     kind: 'stop', power: { power: 'on' }
   },
   {
@@ -4756,17 +4753,10 @@ const BASE_STEPS = [
     kind: 'check', power: OFF_ALL, hazards: ['ゼロエネルギー確認前に配管・配線・クランプを外さない']
   },
   {
-    title: '冷却水を止め、ホース内の水を抜く',
-    desc: '元バルブを閉め、ホースを外して水を抜く。',
-    warn: '水が飛ぶので周囲を確認。熱い水に注意する。',
-    checks: ['元バルブを閉め、ホース内の水を抜いた'],
-    kind: 'water', power: OFF_ALL
-  },
-  {
-    title: '冷却水配管・電気・油圧・エアを外す',
-    desc: 'ゼロエネルギー確認後に配管・配線を外し、口を養生する。',
-    warn: '通電・残圧が残ったまま外さない。吊り荷に引っかからない位置へ。',
-    checks: ['ゼロエネルギー・検電済み', '配管・配線を外して口を養生'],
+    title: '冷却水を止め、配管・電気・油圧・エアを外す',
+    desc: '元バルブを閉めてホース内の水を抜き、ゼロエネルギー確認後に配管・配線を外して口を養生する。',
+    warn: '通電・残圧が残ったまま外さない。水が飛ぶので周囲を確認し、熱い水に注意する。',
+    checks: ['元バルブを閉め、ホース内の水を抜いた', 'ゼロエネルギー・検電済み', '配管・配線を外して口を養生'],
     kind: 'water', power: OFF_ALL, hazards: ['吊った状態で通電・配管外しをしない（必ず外してから吊る）']
   },
   {
@@ -4801,29 +4791,15 @@ const BASE_STEPS = [
     title: '手締めクランプ（ボルト）で金型を固定する',
     desc: '手締めクランプの指定本数を対角線順に、規定トルクで均等に本締めする。',
     warn: '締め忘れを声出し確認。締める前に手を出さない。',
-    checks: ['指定本数を対角線順に規定トルクで本締め', '緩み・締め忘れを声出し確認', '安全ブロックを撤去'],
-    kind: 'mold', power: OFF_ALL, hazards: [HZ_PLATEN], ill: true, tag: '手締めクランプ固定'
+    checks: ['指定本数を対角線順に規定トルクで本締め', '緩み・締め忘れを声出し確認', '安全ブロックを撤去', '金型が落下しないことを確認して玉掛けを外した'],
+    kind: 'mold', power: OFF_ALL, hazards: [HZ_PLATEN, HZ_UNDER], ill: true, tag: '手締めクランプ固定'
   },
   {
-    title: '金型固定を確認して玉掛けを外す',
-    desc: 'クランプの締め付けと安全ブロックの撤去を確認して外す。',
-    warn: '金型が落下しないことを確認してから外す。',
-    checks: ['金型固定・安全ブロック撤去を確認して玉掛けを外した'],
-    kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER]
-  },
-  {
-    title: '冷却水・電気・油圧・エアを接続する',
-    desc: 'IN/OUTを間違えずに接続し、可動部との干渉を確認する。',
-    warn: '接続前に異物を確認。動力は遮断したまま行う。',
-    checks: ['IN/OUTを間違えずに接続', '可動部に干渉しない'],
-    kind: 'water', power: OFF_ALL, ill: true, tag: '配管・配線の接続'
-  },
-  {
-    title: '昇温の前に通水し、水漏れを確認する',
-    desc: '通水し、接続部・金型・マニホールドの水漏れを確認する。',
-    warn: '昇温後の漏れは見つけにくい。必ず昇温前に確認する。',
-    checks: ['通水し、水漏れなし（漏れは止めて増し締め）'],
-    kind: 'water', power: OFF_ALL, hazards: ['水漏れを電気部品の上に落とさない']
+    title: '冷却水・電気・油圧・エアを接続し、水漏れを確認する',
+    desc: 'IN/OUTを間違えずに接続し、昇温の前に通水して水漏れを確認する。',
+    warn: '接続前に異物を確認。動力は遮断したまま行う。昇温後の漏れは見つけにくいので、必ず昇温前に確認する。',
+    checks: ['IN/OUTを間違えずに接続', '可動部に干渉しない', '通水し、水漏れなし（漏れは止めて増し締め）'],
+    kind: 'water', power: OFF_ALL, hazards: ['水漏れを電気部品の上に落とさない'], ill: true, tag: '配管・配線の接続'
   },
   {
     title: 'ロックアウトを解除し、動力を復帰する',
@@ -4854,10 +4830,10 @@ const BASE_STEPS = [
     kind: 'water', power: { power: 'on', heater: 'on', hydraulic: 'on' }, hazards: [HZ_HOT]
   },
   {
-    title: '原料を投入し、グレード・色番・ロットを照合する',
-    desc: 'グレード・色番・ロットを照合してからホッパーへ投入する。',
-    warn: '違う原料は不良・異材混入になる。声出しで照合する。',
-    checks: ['グレード・色番・ロットを照合', '乾燥状態を確認して投入'],
+    title: '照合済みの原料を投入する',
+    desc: '準備で照合した原料を、乾燥状態を確認してホッパーへ投入する。',
+    warn: '違う原料は不良・異材混入になる。投入前に色番を声出し確認する。',
+    checks: ['色番を声出し確認', '乾燥状態を確認して投入'],
     kind: 'prep', power: { power: 'on', heater: 'on' }
   },
   {
@@ -4868,19 +4844,12 @@ const BASE_STEPS = [
     kind: 'check', power: ON_ALL, ill: true, tag: '試運転・試打ち'
   },
   {
-    title: '初品を確認し、記録と承認をもらう',
+    title: '初品を確認し、承認をもらって生産開始',
     desc: '外観・寸法・ゲート・重量を確認し、記録して承認をもらう。',
     warn: '異常は止めて報告する。承認前に生産を始めない。',
-    checks: ['外観OK', '寸法・重量・ゲート処理OK', '検査記録を記入', '責任者・承認者が確認（NGは止めて報告）'],
+    checks: ['外観OK', '寸法・重量・ゲート処理OK', '検査記録を記入', '責任者・承認者が確認（NGは止めて報告）', '初品OKと承認を確認して生産開始'],
     kind: 'check', power: ON_ALL, first: true,
     standard: '【判定基準の例】\n・外観：キズ・バリ・ヒケ・色ムラ・異物なし\n・寸法：図面・検査基準の公差内\n・ゲート処理：糸引き・突起なし\n・重量：許容範囲内'
-  },
-  {
-    title: '生産開始',
-    desc: '初品OKと承認を確認してから本生産に入る。',
-    warn: '生産開始前にも非常停止・インターロックを作動確認する。',
-    checks: ['初品OKと承認を確認して生産開始'],
-    kind: 'check', power: ON_ALL
   }
 ];
 function r1(v) { return Math.round(v * 10) / 10; }
@@ -5508,7 +5477,7 @@ function applyDefaultBasic(had) {
  * katagae/sample-photos.js を削除する。端末に入ったサンプルは
  * id 'sample-katagae-v1' で判別できるので、必要なら起動時にそのidを消す。
  * 既存ユーザーの手順は触らない（idが無ければ追加するだけ、1回だけ）。 */
-const SAMPLE_MANUALS_FLAG = 'katagaeSampleManualsV2';
+const SAMPLE_MANUALS_FLAG = 'katagaeSampleManualsV3';
 function sampleStep(title, desc, other, photoFile) {
   return {
     title,
@@ -5531,6 +5500,9 @@ function sampleManualDefs() {
       moldingCondition: '例：バイザー',
       takeoutCondition: '例：No.12',
       steps: [
+        sampleStep('ロックアウト：元電源OFF・動力を遮断',
+          '元電源をOFFし、モーター・ヒーター・油圧・エアを遮断して施錠する\n圧力計0と、起動操作で動かないことを確認する',
+          '見本です。実際の安全手順は自社の決まりに従ってください。鍵は作業者本人が持つ。', ''),
         sampleStep('銘板で型を確認する',
           '銘板の型番と製品名が合っているか確認する',
           '似た型が2つある。銘板の小さい文字まで読むこと。写真の銘板がこの型のもの。', 'plate.jpg'),
@@ -5552,12 +5524,12 @@ function sampleManualDefs() {
 }
 /* サンプル写真を「基本の型替え」の適切なステップに組み込む対応表 */
 const BASIC_PHOTO_MAP = [
-  ['次の金型・材料・工具を準備し、原料を照合する', 'plate.jpg'],
-  ['冷却水配管・電気・油圧・エアを外す', 'hose.jpg'],
+  ['次の金型・材料・工具を準備し、原料を乾燥する', 'plate.jpg'],
+  ['冷却水を止め、配管・電気・油圧・エアを外す', 'hose.jpg'],
   ['手締めクランプ（ボルト）で金型を固定する', 'clamp.jpg'],
   ['型開閉・エジェクタ・インターロックを確認する', 'ejector.jpg'],
   ['金型温度を上げる', 'temp.jpg'],
-  ['初品を確認し、記録と承認をもらう', 'product.jpg']
+  ['初品を確認し、承認をもらって生産開始', 'product.jpg']
 ];
 function attachBasicSamplePhotos(m) {
   if (!m) return false;
@@ -5578,7 +5550,7 @@ async function importSamplePhotos() {
   if (!window.KATAGAE_SAMPLE_PHOTOS) {
     await new Promise((res) => {
       const sc = document.createElement('script');
-      sc.src = './sample-photos.js?v=95';
+      sc.src = './sample-photos.js?v=97';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -5606,6 +5578,16 @@ async function seedSampleManuals(force) {
   const before = state.manuals.length;
   state.manuals = state.manuals.filter((m) => m.id !== 'sample-normal-v1');
   if (state.manuals.length !== before) changed = true;
+  const existSample = state.manuals.find((m) => m.id === 'sample-katagae-v1');
+  if (existSample && !(existSample.steps || []).some((st) => String(st.title || '').includes('ロックアウト'))) {
+    existSample.steps.unshift(normalizeStep({
+      title: 'ロックアウト：元電源OFF・動力を遮断',
+      desc: '元電源をOFFし、モーター・ヒーター・油圧・エアを遮断して施錠する\n圧力計0と、起動操作で動かないことを確認する',
+      other: '見本です。実際の安全手順は自社の決まりに従ってください。鍵は作業者本人が持つ。',
+      checks: [], photos: []
+    }));
+    changed = true;
+  }
   const defs = sampleManualDefs();
   for (const def of defs) {
     if (state.manuals.some((m) => m.id === def.id)) continue;
@@ -5671,12 +5653,12 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 2;
-const SEED_VERSION = 10;
+const SEED_VERSION = 11;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
 async function migrateSampleTemplates() {
-  const oldSamples = state.manuals.filter((m) => m.sample && m.seedVersion !== SEED_VERSION);
+  const oldSamples = state.manuals.filter((m) => m.sample && m.seedVersion !== SEED_VERSION && !m.basicEdited);
   if (!oldSamples.length) return 0;
   const fresh = templateList();
   let changed = 0;
@@ -5696,6 +5678,7 @@ async function migrateSampleTemplates() {
     m.safety = t.safety;
     m.specs = t.specs;
     m.steps = stepsFromDefs(t.steps);
+    attachBasicSamplePhotos(m);
     m.quality = (t.quality || []).map((q) => normalizeQuality(q));
     m.qualitySeeded = false;
     m.imagesSeeded = false;
@@ -6084,13 +6067,18 @@ function bindEvents() {
   $('#dataModal').addEventListener('click', (e) => { if (e.target.id === 'dataModal') $('#dataModal').hidden = true; });
   const onCardClick = (e) => {
     const btn = e.target.closest('[data-act]');
-    if (!btn) return;
+    if (!btn) {
+      const card0 = e.target.closest('.card');
+      if (card0) openGuide(card0.dataset.id);
+      return;
+    }
     const card = btn.closest('.card');
     if (!card) return;
     const id = card.dataset.id;
     const act = btn.dataset.act;
     const sample = !!((manualById(id) || {}).sample || (manualById(id) || {}).builtin);
     if (act === 'guide') openGuide(id);
+    else if (act === 'qr') openQr(id);
     else if (act === 'menu') openCardMenu(id);
     else if (act === 'edit') openEditor(id);
     else if (act === 'copy') duplicateManual(id, !!sample);
@@ -6343,6 +6331,27 @@ function bindEvents() {
   // QRコード
   $('#qrClose').addEventListener('click', () => { $('#qrModal').hidden = true; });
   $('#qrModal').addEventListener('click', (e) => { if (e.target.id === 'qrModal') $('#qrModal').hidden = true; });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-goto-step]');
+    if (!b) return;
+    const el = document.getElementById('gstep-' + b.dataset.gotoStep);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  window.addEventListener('scroll', () => {
+    const screen = $('#screenGuide');
+    if (!screen || screen.hidden) return;
+    const m = manualById(state.guideId);
+    if (!m || !m.steps.length) return;
+    let cur = 1;
+    m.steps.forEach((st, i) => {
+      const el = document.getElementById('gstep-' + i);
+      if (el && el.getBoundingClientRect().top <= 160) cur = i + 1;
+    });
+    const pt = $('#progText');
+    if (pt) pt.textContent = `ステップ ${cur} / ${m.steps.length}`;
+    const bar = $('#progBar');
+    if (bar) bar.style.width = Math.round((cur / m.steps.length) * 100) + '%';
+  }, { passive: true });
   $('#qrSave').addEventListener('click', saveQrImage);
   $('#qrCopy').addEventListener('click', copyQrUrl);
 
