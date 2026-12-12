@@ -879,44 +879,35 @@ function renderEditClamp() {
   setSpec('#editSpecCore', sp.core);
   setSpec('#editSpecHot', sp.hot);
   setSpec('#editSpecValve', sp.valve);
+  moldTempCustomOpen = false;
+  const mtPanel = $('#moldTempPanel'); if (mtPanel) mtPanel.hidden = true;
+  const mtBtn = $('#btnMoldTemp'); if (mtBtn) mtBtn.setAttribute('aria-expanded', 'false');
   renderEditMoldTemp(sp);
 }
-function fillMoldTempSelect(sel) {
-  if (!sel || sel.options.length) return;
-  sel.innerHTML = '<option value="">選択してください</option>' +
-    MOLD_TEMP_CHOICES.map((t) => `<option value="${t}">${t}℃</option>`).join('') +
-    '<option value="custom">カスタム</option>';
-}
-function setMoldTempField(selId, customId, wrapId, value) {
-  const sel = $(selId), custom = $(customId), wrap = $(wrapId);
-  if (!sel) return;
-  fillMoldTempSelect(sel);
-  const v = moldTempVal(value);
-  if (v && MOLD_TEMP_CHOICES.includes(v)) {
-    sel.value = String(v);
-    if (wrap) wrap.hidden = true;
-    if (custom) custom.value = '';
-  } else if (v) {
-    sel.value = 'custom';
-    if (wrap) wrap.hidden = false;
-    if (custom) custom.value = String(v);
-  } else {
-    /* カスタムを選んだ直後（まだ未入力）は選択を保つ */
-    if (sel.value !== 'custom') sel.value = '';
-    if (wrap) wrap.hidden = sel.value !== 'custom';
-    if (custom && sel.value !== 'custom') custom.value = '';
-  }
-}
+let moldTempCustomOpen = false;
 function renderEditMoldTemp(sp) {
-  const mode = sp && sp.moldTempMode === 'split' ? 'split' : 'both';
-  $$('input[name="editMoldTempMode"]').forEach((r) => { r.checked = r.value === mode; });
-  const bothWrap = $('#editMoldTempBothWrap');
+  sp = sp || {};
+  const mode = sp.moldTempMode === 'split' ? 'split' : 'both';
+  const btnText = $('#moldTempBtnText');
+  if (btnText) {
+    const t = moldTempText({ specs: sp });
+    btnText.textContent = t ? t.replace(/^金型温度 /, '') : '未設定';
+  }
+  const grid = $('#moldTempGrid');
+  if (grid && !grid.children.length) {
+    grid.innerHTML = MOLD_TEMP_CHOICES.map((t) =>
+      `<button type="button" class="mold-temp-choice" data-temp="${t}">${t}℃</button>`).join('');
+  }
+  if (grid) $$('.mold-temp-choice', grid).forEach((b) => {
+    b.classList.toggle('on', mode === 'both' && moldTempVal(sp.moldTempBoth) === Number(b.dataset.temp));
+  });
+  const customBtn = $('#btnMoldTempCustom');
+  if (customBtn) customBtn.classList.toggle('on', moldTempCustomOpen || mode === 'split');
   const splitWrap = $('#editMoldTempSplitWrap');
-  if (bothWrap) bothWrap.hidden = mode !== 'both';
-  if (splitWrap) splitWrap.hidden = mode !== 'split';
-  setMoldTempField('#editMoldTempBoth', '#editMoldTempBothCustom', '#editMoldTempBothCustomWrap', sp && sp.moldTempBoth);
-  setMoldTempField('#editMoldTempFixed', '#editMoldTempFixedCustom', '#editMoldTempFixedCustomWrap', sp && sp.moldTempFixed);
-  setMoldTempField('#editMoldTempMoving', '#editMoldTempMovingCustom', '#editMoldTempMovingCustomWrap', sp && sp.moldTempMoving);
+  if (splitWrap) splitWrap.hidden = !(moldTempCustomOpen || mode === 'split');
+  const fixed = $('#editMoldTempFixedCustom'), moving = $('#editMoldTempMovingCustom');
+  if (fixed && document.activeElement !== fixed) fixed.value = moldTempVal(sp.moldTempFixed) || '';
+  if (moving && document.activeElement !== moving) moving.value = moldTempVal(sp.moldTempMoving) || '';
 }
 
 function openEditor(id, isNew) {
@@ -4491,35 +4482,61 @@ function bindEvents() {
       scheduleSave();
     });
   });
-  $$('input[name="editMoldTempMode"]').forEach((r) => {
-    r.addEventListener('change', () => {
-      const m = editManual();
-      if (!m || !r.checked) return;
-      m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs), moldTempMode: r.value === 'split' ? 'split' : 'both' };
-      renderEditMoldTemp(m.specs);
-      touch(m);
-      scheduleSave();
-    });
+  const moldTempBtn = $('#btnMoldTemp');
+  if (moldTempBtn) moldTempBtn.addEventListener('click', () => {
+    const panel = $('#moldTempPanel');
+    if (!panel) return;
+    panel.hidden = !panel.hidden;
+    moldTempBtn.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) { const m = editManual(); if (m) renderEditMoldTemp(m.specs); }
   });
-  [['#editMoldTempBoth', '#editMoldTempBothCustom', 'moldTempBoth'],
-   ['#editMoldTempFixed', '#editMoldTempFixedCustom', 'moldTempFixed'],
-   ['#editMoldTempMoving', '#editMoldTempMovingCustom', 'moldTempMoving']].forEach(([selId, customId, key]) => {
-    const sel = $(selId), custom = $(customId);
-    if (sel) sel.addEventListener('change', () => {
-      const m = editManual();
-      if (!m) return;
-      m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs) };
-      m.specs[key] = sel.value === 'custom' ? moldTempVal(custom && custom.value) : moldTempVal(sel.value);
-      renderEditMoldTemp(m.specs);
-      if (sel.value === 'custom' && custom) custom.focus();
-      touch(m);
-      scheduleSave();
-    });
+  const moldTempGrid = $('#moldTempGrid');
+  if (moldTempGrid) moldTempGrid.addEventListener('click', (e) => {
+    const b = e.target.closest('.mold-temp-choice');
+    if (!b) return;
+    const m = editManual();
+    if (!m) return;
+    moldTempCustomOpen = false;
+    m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs), moldTempMode: 'both', moldTempBoth: moldTempVal(b.dataset.temp) };
+    renderEditMoldTemp(m.specs);
+    touch(m);
+    scheduleSave();
+  });
+  const moldTempCustomBtn = $('#btnMoldTempCustom');
+  if (moldTempCustomBtn) moldTempCustomBtn.addEventListener('click', () => {
+    const m = editManual();
+    if (!m) return;
+    moldTempCustomOpen = true;
+    const sp = m.specs || {};
+    m.specs = { ...sp, clamp: clampKey(sp), moldTempMode: 'split',
+      moldTempFixed: moldTempVal(sp.moldTempFixed) || moldTempVal(sp.moldTempBoth),
+      moldTempMoving: moldTempVal(sp.moldTempMoving) || moldTempVal(sp.moldTempBoth) };
+    renderEditMoldTemp(m.specs);
+    const fixed = $('#editMoldTempFixedCustom');
+    if (fixed) fixed.focus();
+    touch(m);
+    scheduleSave();
+  });
+  const moldTempClearBtn = $('#btnMoldTempClear');
+  if (moldTempClearBtn) moldTempClearBtn.addEventListener('click', () => {
+    const m = editManual();
+    if (!m) return;
+    moldTempCustomOpen = false;
+    m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs), moldTempMode: 'both', moldTempBoth: null, moldTempFixed: null, moldTempMoving: null };
+    renderEditMoldTemp(m.specs);
+    touch(m);
+    scheduleSave();
+  });
+  [['#editMoldTempFixedCustom', 'moldTempFixed'],
+   ['#editMoldTempMovingCustom', 'moldTempMoving']].forEach(([customId, key]) => {
+    const custom = $(customId);
     if (custom) custom.addEventListener('input', () => {
       const m = editManual();
       if (!m) return;
-      m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs) };
+      m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs), moldTempMode: 'split' };
       m.specs[key] = moldTempVal(custom.value);
+      const btnText = $('#moldTempBtnText');
+      if (btnText) { const t = moldTempText(m); btnText.textContent = t ? t.replace(/^金型温度 /, '') : '未設定'; }
       touch(m);
       scheduleSave();
     });

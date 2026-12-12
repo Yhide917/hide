@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=65">
 </head>
 <body>
 
@@ -240,40 +240,26 @@
       <label><input type="checkbox" id="editSpecValve"><span>バルブゲート</span></label>
     </div>
     <p class="clamp-pick-label" style="margin-top:16px">金型温度</p>
-    <div class="clamp-row" role="radiogroup" aria-label="金型温度の分け方">
-      <label class="clamp-opt">
-        <input type="radio" name="editMoldTempMode" value="both" checked>
-        <span class="clamp-opt-body"><b>両側</b><small>固定・可動が同じ</small></span>
-      </label>
-      <label class="clamp-opt">
-        <input type="radio" name="editMoldTempMode" value="split">
-        <span class="clamp-opt-body"><b>固定・可動</b><small>別々に設定</small></span>
-      </label>
-    </div>
-    <div class="mold-temp-fields" id="editMoldTempBothWrap">
-      <label class="fl" for="editMoldTempBoth">両側
-        <select id="editMoldTempBoth" class="inp mold-temp-sel"></select>
-      </label>
-      <label class="fl mold-temp-custom" id="editMoldTempBothCustomWrap" for="editMoldTempBothCustom" hidden>カスタム（℃）
-        <input id="editMoldTempBothCustom" class="inp" type="number" inputmode="decimal" min="1" max="200" step="1" placeholder="例：45">
-      </label>
-    </div>
-    <div class="mold-temp-fields split" id="editMoldTempSplitWrap" hidden>
-      <div>
-        <label class="fl" for="editMoldTempFixed">固定
-          <select id="editMoldTempFixed" class="inp mold-temp-sel"></select>
-        </label>
-        <label class="fl mold-temp-custom" id="editMoldTempFixedCustomWrap" for="editMoldTempFixedCustom" hidden>カスタム（℃）
-          <input id="editMoldTempFixedCustom" class="inp" type="number" inputmode="decimal" min="1" max="200" step="1" placeholder="例：45">
-        </label>
+    <button type="button" class="mold-temp-btn" id="btnMoldTemp" aria-expanded="false">
+      <span id="moldTempBtnText">未設定</span><span class="mold-temp-btn-arrow" aria-hidden="true">›</span>
+    </button>
+    <div class="mold-temp-panel" id="moldTempPanel" hidden>
+      <div class="mold-temp-grid" id="moldTempGrid"></div>
+      <div class="mold-temp-panel-row">
+        <button type="button" class="btn ghost" id="btnMoldTempCustom">カスタム</button>
+        <button type="button" class="btn quiet" id="btnMoldTempClear">なし</button>
       </div>
-      <div>
-        <label class="fl" for="editMoldTempMoving">可動
-          <select id="editMoldTempMoving" class="inp mold-temp-sel"></select>
-        </label>
-        <label class="fl mold-temp-custom" id="editMoldTempMovingCustomWrap" for="editMoldTempMovingCustom" hidden>カスタム（℃）
-          <input id="editMoldTempMovingCustom" class="inp" type="number" inputmode="decimal" min="1" max="200" step="1" placeholder="例：45">
-        </label>
+      <div class="mold-temp-fields split" id="editMoldTempSplitWrap" hidden>
+        <div>
+          <label class="fl" for="editMoldTempFixedCustom">固定（℃）
+            <input id="editMoldTempFixedCustom" class="inp" type="number" inputmode="decimal" min="1" max="200" step="1" placeholder="例：45">
+          </label>
+        </div>
+        <div>
+          <label class="fl" for="editMoldTempMovingCustom">可動（℃）
+            <input id="editMoldTempMovingCustom" class="inp" type="number" inputmode="decimal" min="1" max="200" step="1" placeholder="例：40">
+          </label>
+        </div>
       </div>
     </div>
   </div>
@@ -433,7 +419,7 @@
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
       <li>デフォルトは「基本の型替え」だけです。「＋ 新しい型替え手順を追加」を押すと自分の手順を作れます。直したい手順は、カードの「編集」を押します。カードを長押しすると順番を変えられます。</li>
-      <li>製品名を入れ、手締め／オートクランプを選びます。金型温度は「両側」か「固定・可動」で選べます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
+      <li>製品名を入れ、手締め／オートクランプを選びます。金型温度はボタンを押して温度を選べます。カスタムでは固定・可動を別々に入力できます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
       <li>ステップは最初1つだけです。増やす時は下の「＋ ステップを追加」を押します。ステップの項目を入れます。</li>
       <li>手順は最初1つで、「＋ 手順を追加」で3つまで増やせます。1番だけでも、その他だけでも大丈夫です。入り切らないことは「その他」に書きます。何も書いていない手順は保存されません。文字数が多いとQRコードが発行できません。よく使う言葉は、QRの文字数をほとんど増やしません。</li>
       <li>気を付けることは「⚠ 注意点を追加」、写真は「写真を追加」で付けられます。写真はQRに入りません。赤字・太字は、下のボタンを押してから文字をタッチします。</li>
@@ -516,7 +502,7 @@
 <div id="toast" class="toast" hidden></div>
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
-<script src="qr.js?v=64"></script>
-<script src="app.js?v=64"></script>
+<script src="qr.js?v=65"></script>
+<script src="app.js?v=65"></script>
 </body>
 </html>
