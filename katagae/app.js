@@ -431,6 +431,27 @@ function moldTempText(m) {
   }
   return moldTempVal(sp.moldTempBoth) ? '金型温度 両側 ' + sp.moldTempBoth + '℃' : '';
 }
+function posNum(v) {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+/* 金型仕様の詳細：中子の数・ホットランナー1〜10番の温度・バルブゲートの数と開閉秒数 */
+function specDetailLines(m) {
+  const sp = (m && m.specs) || {};
+  const lines = [];
+  if (sp.core) lines.push('中子 ' + (sp.coreCount ? sp.coreCount + 'つ（イン・アウトで1つ）' : 'あり'));
+  if (sp.hot) {
+    const ts = (sp.hotTemps || []).map((t, i) => posNum(t) ? (i + 1) + '番 ' + t + '℃' : null).filter(Boolean);
+    lines.push('ホットランナー' + (ts.length ? ' ' + ts.join('・') : ' あり'));
+  }
+  if (sp.valve) {
+    let t = 'バルブゲート ' + (sp.valveCount ? sp.valveCount + 'つ' : 'あり');
+    if (posNum(sp.valveOpenSec)) t += '・開 ' + sp.valveOpenSec + '秒';
+    if (posNum(sp.valveCloseSec)) t += '・閉じ ' + sp.valveCloseSec + '秒';
+    lines.push(t);
+  }
+  return lines;
+}
 function normalizeManual(m) {
   m = m || {};
   return {
@@ -470,7 +491,12 @@ function normalizeManual(m) {
         moldTempMode: m.specs.moldTempMode === 'split' ? 'split' : 'both',
         moldTempBoth: moldTempVal(m.specs.moldTempBoth),
         moldTempFixed: moldTempVal(m.specs.moldTempFixed),
-        moldTempMoving: moldTempVal(m.specs.moldTempMoving)
+        moldTempMoving: moldTempVal(m.specs.moldTempMoving),
+        coreCount: posNum(m.specs.coreCount),
+        hotTemps: Array.from({ length: 10 }, (_, i) => posNum((m.specs.hotTemps || [])[i])),
+        valveCount: posNum(m.specs.valveCount),
+        valveOpenSec: posNum(m.specs.valveOpenSec),
+        valveCloseSec: posNum(m.specs.valveCloseSec)
       }
       : null
   };
@@ -1027,6 +1053,16 @@ function renderEditClamp() {
   setSpec('#editSpecCore', sp.core);
   setSpec('#editSpecHot', sp.hot);
   setSpec('#editSpecValve', sp.valve);
+  const show = (id, on) => { const el = $(id); if (el) el.hidden = !on; };
+  show('#editSpecCoreDetail', sp.core);
+  show('#editSpecHotDetail', sp.hot);
+  show('#editSpecValveDetail', sp.valve);
+  const setNum = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = posNum(v) || ''; };
+  setNum('#editCoreCount', sp.coreCount);
+  for (let i = 1; i <= 10; i++) setNum('#editHotTemp' + i, (sp.hotTemps || [])[i - 1]);
+  setNum('#editValveCount', sp.valveCount);
+  setNum('#editValveOpenSec', sp.valveOpenSec);
+  setNum('#editValveCloseSec', sp.valveCloseSec);
   renderEditMoldTemp(sp);
 }
 function renderEditMoldTemp(sp) {
@@ -2463,10 +2499,11 @@ function clampBarHTML(m) {
   const cm = clampMode(m);
   const width = cm.key === 'auto' && sp.clampWidth ? '（幅 ' + sp.clampWidth + 'mm）' : '';
   const yn = (v) => v ? 'あり' : 'なし';
+  const detail = specDetailLines(m);
   const temp = moldTempText(m) || '金型温度 未設定';
   const cond = conditionLineHTML(m);
   return `<div class="g-clamp ${cm.key}">
-    <span class="g-clamp-body"><b>${esc(cm.label)}${width}</b><small>中子 ${yn(sp.core)} ・ ホットランナー ${yn(sp.hot)} ・ バルブゲート ${yn(sp.valve)}</small><small>${esc(temp)}</small>${cond ? `<small>${esc(cond)}</small>` : ''}</span>
+    <span class="g-clamp-body"><b>${esc(cm.label)}${width}</b>${detail.length ? detail.map((d) => `<small>${esc(d)}</small>`).join('') : `<small>中子 ${yn(sp.core)} ・ ホットランナー ${yn(sp.hot)} ・ バルブゲート ${yn(sp.valve)}</small>`}<small>${esc(temp)}</small>${cond ? `<small>${esc(cond)}</small>` : ''}</span>
   </div>`;
 }
 
@@ -3593,7 +3630,7 @@ function plainQrUrlOf(m, photoData, opts) {
     lines.push('クランプ:' + (sp.clamp === 'auto'
       ? 'オート' + (sp.clampWidth ? sp.clampWidth + 'mm' : '')
       : '手締め'));
-    const specText = specChipsText(m).replace(moldTempText(m), '').replace(/^・|・$/g, '');
+    const specText = specDetailLines(m).join('・');
     if (specText) lines.push('仕様:' + qrPlainEscape(specText));
     const temp = moldTempText(m);
     if (temp) lines.push(qrPlainEscape(temp.replace('金型温度 ', '温度:').replace(/ /g, '')));
@@ -3673,6 +3710,21 @@ function manualFromPlainQrText(text) {
       specs.core = hit[1].indexOf('中子') >= 0;
       specs.hot = hit[1].indexOf('ホットランナー') >= 0;
       specs.valve = hit[1].indexOf('バルブゲート') >= 0;
+      const cc = /中子\s*(\d+(?:\.\d+)?)つ/.exec(hit[1]);
+      if (cc) specs.coreCount = Number(cc[1]);
+      const vc = /バルブゲート\s*(\d+(?:\.\d+)?)つ/.exec(hit[1]);
+      if (vc) specs.valveCount = Number(vc[1]);
+      const vo = /開\s*(\d+(?:\.\d+)?)秒/.exec(hit[1]);
+      if (vo) specs.valveOpenSec = Number(vo[1]);
+      const vcl = /閉じ\s*(\d+(?:\.\d+)?)秒/.exec(hit[1]);
+      if (vcl) specs.valveCloseSec = Number(vcl[1]);
+      specs.hotTemps = Array.from({ length: 10 }, () => null);
+      let hm;
+      const hre = /(\d+)番\s*(\d+(?:\.\d+)?)℃/g;
+      while ((hm = hre.exec(hit[1]))) {
+        const idx = Number(hm[1]) - 1;
+        if (idx >= 0 && idx < 10) specs.hotTemps[idx] = Number(hm[2]);
+      }
       lastOther = null;
     }
     else if ((hit = /^(?:金型温度|温度):(.*)$/.exec(line))) {
@@ -6364,8 +6416,31 @@ function bindEvents() {
       m.specs[key] = el.checked;
       touch(m);
       scheduleSave();
+      renderEditClamp();
     });
   });
+  const specNum = (id, apply) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const m = editManual();
+      if (!m) return;
+      m.specs = { ...(m.specs || {}) };
+      apply(m.specs, posNum(el.value));
+      touch(m);
+      scheduleSave();
+    });
+  };
+  specNum('#editCoreCount', (sp, v) => { sp.coreCount = v; });
+  for (let i = 1; i <= 10; i++) {
+    specNum('#editHotTemp' + i, (sp, v) => {
+      sp.hotTemps = Array.from({ length: 10 }, (_, j) => posNum((sp.hotTemps || [])[j]));
+      sp.hotTemps[i - 1] = v;
+    });
+  }
+  specNum('#editValveCount', (sp, v) => { sp.valveCount = v; });
+  specNum('#editValveOpenSec', (sp, v) => { sp.valveOpenSec = v; });
+  specNum('#editValveCloseSec', (sp, v) => { sp.valveCloseSec = v; });
   const moldTempEl = $('#editMoldTemp');
   if (moldTempEl) moldTempEl.addEventListener('change', () => {
     const m = editManual();
