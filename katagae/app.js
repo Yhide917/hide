@@ -2486,7 +2486,7 @@ function stepCard(s, i, total) {
       <button class="icon-btn sm danger" type="button" data-act="del" aria-label="このステップを削除">✕</button>
     </div>
     <label class="fl">注意点・その他
-      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="クセや注意点を書く（改行で番号が付きます）"></textarea></span>
+      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="注意点を書く（改行で番号が付きます）"></textarea></span>
     </label>
     <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button></div>
     ${photoBlock}${photoNote}`;
