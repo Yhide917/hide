@@ -2845,3 +2845,8 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 .qr-ok.ng { color: #d92d20; }
 .kb-count-row { display: flex; gap: 8px; align-items: baseline; }
 .kb-gauge .kb-count-row span { display: inline; }
+
+/* v173: キーボード上の文字数とQRコード発行可否の間にスペースを空ける。
+   .kb-gauge span の block 指定に負けないよう、行自体を flex に戻す */
+.kb-gauge .kb-count-row { display: flex; gap: 12px; align-items: baseline; }
+.qr-count-wrap { gap: 12px; }
