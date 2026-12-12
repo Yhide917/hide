@@ -2481,11 +2481,10 @@ function renderGuide() {
   if (state.guideIndex >= total) {
     body.innerHTML = `<div class="done-card">
       <h2>おつかれさまでした</h2>
-      <p>${esc(m.title || '')} の手順はここまでです。</p>
+      <p>${String(m.title || '').trim() ? `${esc(String(m.title).trim())} の手順はここまでです。` : '手順はここまでです。'}</p>
       <p class="done-hint">閉じて開き直すと、チェックは最初に戻ります。</p>
       <div class="done-btns">
-        <button class="btn primary" type="button" id="gResetChecks">チェックをリセットして次回に備える</button>
-        <button class="btn ghost" type="button" id="gRestart">最初から見る</button>
+        <button class="btn primary" type="button" id="gRestart">最初から見る</button>
         ${(m.quality || []).length ? '<button class="btn ghost" type="button" data-quality-open>品質基準を見る</button>' : ''}
       </div>
     </div>`;
@@ -5544,7 +5543,6 @@ function bindEvents() {
     if (id === 'gToList') { state.guideMode = 'list'; renderGuide(); }
     if (id === 'gEditFromDone') { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }
     if (id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
-    if (id === 'gResetChecks') resetGuideChecks();
   });
   $('#guideBody').addEventListener('click', (e) => {
     const q = e.target.closest('[data-quality-open]');
@@ -5560,7 +5558,6 @@ function bindEvents() {
       return;
     }
     if (e.target.id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
-    if (e.target.id === 'gResetChecks') resetGuideChecks();
   });
   $('#guideBody').addEventListener('change', (e) => {
     const cb = e.target.closest('input[data-check]');
