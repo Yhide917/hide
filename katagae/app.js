@@ -8430,7 +8430,8 @@ function bindEvents() {
     if (state.screen === 'guide') { goHome(); return; }
   });
   /* 表示（モーダル・シート）の閉じ方を統一する：
-   * 下にスワイプで閉じる／✕・閉じるボタン／端から横スワイプで戻る。
+   * 下にスワイプで閉じる（写真の拡大だけは上にスワイプで閉じる）／
+   * ✕・閉じるボタン／端から横スワイプで戻る。
    * 描く画面（annModal）は操作を邪魔するので除く。
    *
    * 実機（Android Chrome）で下スワイプが効かなかった原因への対策：
@@ -8462,6 +8463,8 @@ function bindEvents() {
     if (!scroller && panel.scrollHeight > panel.clientHeight + 4) scroller = panel;
     modalSwipe = {
       modal, panel, scroller,
+      /* 写真の拡大だけは上にスワイプで閉じる。他は下にスワイプで閉じる */
+      up: modal.id === 'zoomModal',
       /* 入力欄のスクロールや写真のピンチを壊さない表示は、ブラウザ任せのスクロールにする */
       manual: modal.id !== 'bulkModal' && modal.id !== 'zoomModal',
       x: t.clientX, y: t.clientY, anchorY: t.clientY,
@@ -8474,6 +8477,11 @@ function bindEvents() {
     const t = e.touches && e.touches[0];
     if (!t) return;
     const ms = modalSwipe;
+    if (e.touches.length > 1) { /* ピンチ中は閉じる動きにしない */
+      ms.dead = true;
+      if (ms.engaged) { ms.panel.style.transform = ''; ms.panel.style.transition = ''; }
+      return;
+    }
     const now = Date.now();
     let delta = t.clientY - ms.lastY;
     if (now > ms.lastT) ms.vel = delta / (now - ms.lastT);
@@ -8484,11 +8492,12 @@ function bindEvents() {
     const dyTotal = Math.abs(t.clientY - ms.y);
     if (!ms.engaged && dx > 24 && dx > dyTotal * 1.5) { ms.dead = true; return; } /* 横スワイプは戻る操作に任せる */
     if (!ms.manual) {
-      /* ブラウザ任せの表示：先頭で下へ引いた時だけ、すぐ止めて閉じる動きにする */
-      const atTop = !ms.scroller || ms.scroller.scrollTop <= 0;
+      /* ブラウザ任せの表示：閉じる向きへ引いた時だけ、すぐ止めて閉じる動きにする。
+       * 写真の拡大は上へ、それ以外は先頭で下へ引いた時だけ */
+      const atTop = ms.up || !ms.scroller || ms.scroller.scrollTop <= 0;
       if (!ms.engaged) {
         if (!atTop) { ms.anchorY = t.clientY; return; }
-        const pull = t.clientY - ms.anchorY;
+        const pull = ms.up ? ms.anchorY - t.clientY : t.clientY - ms.anchorY;
         if (pull <= 3 || pull <= dx) {
           if (pull < 0) ms.anchorY = t.clientY;
           return;
@@ -8496,7 +8505,10 @@ function bindEvents() {
         ms.engaged = true;
       }
       if (e.cancelable) e.preventDefault();
-      ms.dy = Math.max(0, t.clientY - ms.anchorY); /* 指を戻したら閉じない */
+      /* 指を戻したら閉じない。写真の拡大は上向き（マイナス）に動かす */
+      ms.dy = ms.up
+        ? -Math.max(0, ms.anchorY - t.clientY)
+        : Math.max(0, t.clientY - ms.anchorY);
     } else {
       if (e.cancelable) e.preventDefault();
       if (delta > 0) { /* 指を下へ：まず中身を先頭まで戻し、余りで表示を下げる */
@@ -8517,7 +8529,7 @@ function bindEvents() {
       if (ms.dy > 3) ms.engaged = true;
     }
     if (ms.engaged) {
-      ms.panel.style.transform = 'translateY(' + Math.min(ms.dy, 280) + 'px)';
+      ms.panel.style.transform = 'translateY(' + Math.max(-280, Math.min(ms.dy, 280)) + 'px)';
       ms.panel.style.transition = 'none';
     }
   }, { passive: false });
@@ -8541,8 +8553,11 @@ function bindEvents() {
     }
     const { modal, panel, dy, vel } = ms;
     panel.style.transition = 'transform .18s ease';
-    if (!cancelled && (dy > 70 || (dy > 35 && vel > 0.45))) {
-      panel.style.transform = 'translateY(110%)';
+    const closeIt = ms.up
+      ? (dy < -70 || (dy < -35 && vel < -0.45))
+      : (dy > 70 || (dy > 35 && vel > 0.45));
+    if (!cancelled && closeIt) {
+      panel.style.transform = ms.up ? 'translateY(-110%)' : 'translateY(110%)';
       setTimeout(() => {
         if (modal.id === 'confirmModal') closeConfirm(confirmDismiss);
         else if (modal.id === 'pwModal' && pwCancelFn) pwCancelFn();
