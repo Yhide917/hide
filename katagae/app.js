@@ -1061,6 +1061,7 @@ function endQrView() {
  * アプリの読み込みに失敗しても作った内容だけは必ず見える */
 function signalQrShown() {
   try {
+    window.__katagaeQrShown = true;
     if (window.top !== window.self) {
       window.parent.postMessage({ type: 'katagae-qr-shown' }, '*');
     }
@@ -6050,6 +6051,8 @@ async function separatePageReachable() {
 }
 function bounceQrToSeparatePage() {
   if (!isQrHash()) return false;
+  /* 別ページ（pages.dev）の中で直接動いている時は、もう別ページなので送らない */
+  if (window.__katagaeSeparatePage) return false;
   if (window.top !== window.self) return false;
   if (navigator.onLine === false) return false;
   const base = location.hash === '#dougu'
@@ -8499,7 +8502,9 @@ async function importSamplePhotos() {
   if (!window.KATAGAE_SAMPLE_PHOTOS) {
     await new Promise((res) => {
       const sc = document.createElement('script');
-      sc.src = './sample-photos.js?v=103';
+      sc.src = (window.__katagaeSeparatePage
+        ? 'https://yhide917.github.io/hide/katagae/sample-photos.js?v=103'
+        : './sample-photos.js?v=103');
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -9925,6 +9930,8 @@ function bindKbNav() {
 }
 
 function registerSW() {
+  /* 別ページ（pages.dev）では登録しない。ホーム画面アプリ化・取り込みを避ける */
+  if (window.__katagaeSeparatePage) return;
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW登録なし', e));
 }
