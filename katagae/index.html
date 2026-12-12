@@ -511,10 +511,22 @@
 <input type="file" id="inpAlbum" accept="image/*" hidden>
 <input type="file" id="inpImport" accept="application/json,.json" hidden>
 
+<div id="pwModal" class="modal center" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <h2 id="pwTitle">編集パスワード</h2>
+    <p class="hint" id="pwMsg"></p>
+    <input id="pwInput" class="inp" type="password" autocomplete="off" placeholder="パスワード">
+    <input id="pwInput2" class="inp" type="password" autocomplete="off" placeholder="もう一度入力" hidden>
+    <div class="dialog-btns">
+      <button class="btn ghost" id="pwCancel" type="button">やめる</button>
+      <button class="btn primary" id="pwOk" type="button">OK</button>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast" hidden></div>
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=100"></script>
+<script src="app.js?v=101"></script>
 </body>
 </html>

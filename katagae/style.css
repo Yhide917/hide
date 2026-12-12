@@ -2333,3 +2333,6 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .g-title { font-size: 25px; line-height: 1.4; }
 .top-title h1 { font-size: 19px; }
 @media (min-width: 640px) { .g-title { font-size: 27px; } }
+
+#pwModal .inp { margin-top: 10px; }
+#pwMsg { text-align: left; }

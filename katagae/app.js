@@ -461,6 +461,7 @@ function normalizeManual(m) {
     updatedBy: String(m.updatedBy || ''),
     approver: String(m.approver || ''),
     changeLog: normalizeChangeLog(m.changeLog),
+    pw: (m.pw && m.pw.salt && m.pw.hash) ? { salt: String(m.pw.salt), hash: String(m.pw.hash) } : null,
     specs: m.specs && typeof m.specs === 'object'
       ? {
         core: !!m.specs.core, valve: !!m.specs.valve, hot: !!m.specs.hot,
@@ -962,6 +963,8 @@ function openCardMenu(id) {
   if (locked) box.appendChild(sheetLockNote());
   if (!m.builtin) box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
   box.appendChild(sheetItem((m.sample || m.builtin) ? 'コピーして編集' : '複製', () => duplicateManual(id, !!(m.sample || m.builtin)), false, locked));
+  if (!m.builtin) box.appendChild(sheetItem(m.pw ? '編集パスワードを変更' : '編集パスワードを設定', () => setEditPassword(id), false, locked));
+  if (!m.builtin && m.pw) box.appendChild(sheetItem('編集パスワードを外す', () => removeEditPassword(id), false, locked));
   if (!m.builtin) box.appendChild(sheetItem('削除', () => deleteManual(id), true, locked));
   $('#sheetModal').hidden = false;
 }
@@ -1059,11 +1062,73 @@ function renderEditMoldTemp(sp) {
   if (moving && document.activeElement !== moving) moving.value = moldTempVal(sp.moldTempMoving) || '';
 }
 
-function openEditor(id, isNew) {
+/* 手順ごとの編集パスワード：見るのは自由、編集だけパスワードが要る。
+ * パスワードそのものは保存せず、塩付きハッシュだけを保存する。
+ * 忘れたら編集できない（見ることはできる）。 */
+const pwUnlocked = new Set();
+function pwAsk(title, msg, confirmTwice) {
+  return new Promise((resolve) => {
+    const modal = $('#pwModal');
+    $('#pwTitle').textContent = title;
+    $('#pwMsg').textContent = msg;
+    const inp = $('#pwInput'); const inp2 = $('#pwInput2');
+    inp.value = ''; inp2.value = ''; inp2.hidden = !confirmTwice;
+    modal.hidden = false;
+    setTimeout(() => inp.focus(), 60);
+    const done = (v) => { modal.hidden = true; $('#pwOk').onclick = null; $('#pwCancel').onclick = null; resolve(v); };
+    $('#pwCancel').onclick = () => done(null);
+    $('#pwOk').onclick = () => {
+      if (!inp.value) return toast('パスワードを入力してください');
+      if (confirmTwice && inp.value !== inp2.value) return toast('パスワードが合いません');
+      done(inp.value);
+    };
+  });
+}
+async function pwHash(pw, salt) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+  return Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function requireEditPassword(m) {
+  if (!m || !m.pw || pwUnlocked.has(m.id)) return true;
+  const pw = await pwAsk('編集パスワード', '「' + (m.title || '無題の手順') + '」を編集するにはパスワードが要ります。', false);
+  if (pw === null) return false;
+  if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toast('パスワードが違います'); return false; }
+  pwUnlocked.add(m.id);
+  return true;
+}
+async function setEditPassword(id) {
+  const m = manualById(id);
+  if (!m) return;
+  if (m.pw && !(await requireEditPassword(m))) return;
+  const pw = await pwAsk('編集パスワードを設定',
+    '見るのはパスワードなしでできます。編集する時だけ必要になります。忘れたら編集できなくなります。', true);
+  if (pw === null) return;
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+  m.pw = { salt, hash: await pwHash(pw, salt) };
+  pwUnlocked.add(m.id);
+  saveNow();
+  toast('編集パスワードを設定しました');
+}
+async function removeEditPassword(id) {
+  const m = manualById(id);
+  if (!m || !m.pw) return;
+  if (!(await requireEditPassword(m))) return;
+  m.pw = null;
+  pwUnlocked.delete(m.id);
+  saveNow();
+  toast('編集パスワードを外しました');
+}
+async function openEditor(id, isNew) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
   if (m.builtin) return toast('この手順は編集できません。コピーして編集してください');
+  if (state.qrView) return toast('QRから開いているため、編集はできません');
+  if (!(await requireEditPassword(m))) return;
   state.editingId = id;
   state.screen = 'editor';
   state.editIsNew = !!isNew;
@@ -2994,6 +3059,7 @@ async function duplicateManual(id, openAfter) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
+  if (!(await requireEditPassword(m))) return;
   busy(true, '複製中…');
   let newId = '';
   try {
@@ -3061,6 +3127,7 @@ async function deleteManual(id) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
+  if (!(await requireEditPassword(m))) return;
   if (m.builtin) return toast('この手順は消せません');
   const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n写真もこの端末から消えます。`, { ok: '削除', danger: true });
   if (!ok) return;
@@ -4651,6 +4718,8 @@ function openMenu() {
     box.appendChild(themeItem());
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
+      b.appendChild(sheetItem((editManual() || {}).pw ? '編集パスワードを変更' : '編集パスワードを設定', () => setEditPassword(state.editingId)));
+      if ((editManual() || {}).pw) b.appendChild(sheetItem('編集パスワードを外す', () => removeEditPassword(state.editingId)));
       b.appendChild(sheetItem('チェックをリセット', () => resetManualChecks(state.editingId)));
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
@@ -5543,7 +5612,7 @@ async function importSamplePhotos() {
   if (!window.KATAGAE_SAMPLE_PHOTOS) {
     await new Promise((res) => {
       const sc = document.createElement('script');
-      sc.src = './sample-photos.js?v=100';
+      sc.src = './sample-photos.js?v=101';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -6447,7 +6516,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
