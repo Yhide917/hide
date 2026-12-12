@@ -500,7 +500,7 @@
     <h2 id="qrTitle">QRコード</h2>
     <p class="qr-name" id="qrName"></p>
     <div class="qr-box"><canvas id="qrCanvas" width="640" height="640" aria-label="手順のQRコード"></canvas></div>
-    <p class="hint qr-hint" id="qrHint">4cmで印刷して金型に貼ってください。</p>
+    <p class="hint qr-hint" id="qrHint" hidden></p>
     <button class="btn primary wide" id="qrSave" type="button">画像を保存する</button>
     <button class="btn ghost wide" id="qrCopy" type="button">URLをコピーする</button>
     <div class="dialog-btns"><button class="btn ghost" id="qrClose" type="button">閉じる</button></div>
@@ -515,6 +515,6 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=98"></script>
+<script src="app.js?v=99"></script>
 </body>
 </html>

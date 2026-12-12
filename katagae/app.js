@@ -4396,7 +4396,7 @@ async function openQr(id, mode) {
     $('#qrSave').hidden = true;
     $('#qrCopy').hidden = true;
     const hint0 = $('#qrHint');
-    if (hint0) hint0.innerHTML = '<b>QRを作れませんでした。</b>製品名などが長すぎます。文字を短くして、もう一度押してください。';
+    if (hint0) hint0.textContent = 'QRを作れませんでした。文字を短くしてください。'; hint0.hidden = false;
     $('#qrModal').hidden = false;
     return;
   }
@@ -4432,14 +4432,7 @@ async function openQr(id, mode) {
     });
   });
   const hint = $('#qrHint');
-  if (hint) {
-    /* 印刷想定は4cm。1マス0.5mm以上（73マスまで）なら4cmで現実的に読める */
-    const moduleMm4cm = (40 / qr.size).toFixed(2);
-    const printMm = Math.max(40, Math.ceil((qr.size + quiet * 2) * 0.55 / 5) * 5);
-    hint.innerHTML = builtinQr
-      ? `読み取ると基本の型替えが開きます。<b>編集はできません。</b>このQRは${qr.size}マスで、4cm印刷でも読み取れます。`
-      : `<b>できました。</b>4cmで印刷して金型に貼ってください（白い余白も取る）。読むと全文（${qrPhotoInfo.totalChars}文字）と写真${qrPhotoInfo.included}枚が表示されます。<b>QRを撮られた人は写真も見られます。</b>`;
-  }
+  if (hint) { hint.textContent = ''; hint.hidden = true; }
   $('#qrModal').hidden = false;
 }
 function saveQrImage() {
@@ -5550,7 +5543,7 @@ async function importSamplePhotos() {
   if (!window.KATAGAE_SAMPLE_PHOTOS) {
     await new Promise((res) => {
       const sc = document.createElement('script');
-      sc.src = './sample-photos.js?v=98';
+      sc.src = './sample-photos.js?v=99';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
