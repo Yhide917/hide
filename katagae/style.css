@@ -3071,3 +3071,17 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
 
 /* パスワード入力：打っている文字を見る「表示／隠す」ボタン */
 .pw-show-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+/* 確認画面のボタンは途中で改行しない。3択（保存しますか？）は
+   横幅を分け合って「編集に戻る／保存しない／保存する」を1行で出す */
+#confirmModal .dialog-btns .btn { white-space: nowrap; }
+#confirmModal .dialog-btns:has(#cfThird:not([hidden])) .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 17px;
+}
+@media (max-width: 380px) {
+  #confirmModal .dialog-btns:has(#cfThird:not([hidden])) { gap: 6px; }
+  #confirmModal .dialog-btns:has(#cfThird:not([hidden])) .btn { font-size: 15.5px; }
+}
