@@ -2481,7 +2481,7 @@ const DEFAULT_FIRST_STANDARD =
 
 function safetyBlock(m) {
   /* 安全注意は1つだけ。短く目立つ形で出す */
-  return '<div class="g-safety-one">⚠ 安全注意：元電源を切り、ゼロエネルギー確認をしてから作業してください</div>';
+  return '<div class="g-safety-one">⚠ ヘルメット、手袋を使用！</div>';
 }
 
 /* ガイド上部：クランプ方式（手締め／オートクランプ）を一目でわかるように */
