@@ -1292,7 +1292,7 @@ function openCardMenu(id) {
   if (!m.builtin && m.pw) box.appendChild(sheetItem('編集パスワードを外す', () => removeEditPassword(id), false, locked));
   if (!m.builtin) box.appendChild(sheetItem(m.viewPw ? '閲覧パスワードを変更' : '閲覧パスワードを設定', () => setViewPassword(id), false, locked));
   if (!m.builtin && m.viewPw) box.appendChild(sheetItem('閲覧パスワードを外す', () => removeViewPassword(id), false, locked));
-  if (!m.builtin) box.appendChild(sheetItem('閲覧できる時間：' + viewMinutesLabel(m) + '（タップで変更）', () => cycleViewMinutes(id), false, locked));
+  if (!m.builtin) box.appendChild(sheetItem('閲覧できる時間：' + viewMinutesLabel(m) + '（タップで選ぶ）', () => openViewMinutesPicker(id), false, locked));
   if (!m.builtin) box.appendChild(sheetItem('削除', () => deleteManual(id), true, locked));
   $('#sheetModal').hidden = false;
 }
@@ -1770,27 +1770,48 @@ function ensureViewUnlock(m) {
  * 強制的に見られなくなる。作った人が手順ごとに設定できる
  * （なし・5分・10分・30分・1時間。未設定は30分）。
  * 閲覧パスワードがある手順は、時間切れで保持も消えるので再入力が要る */
-const VIEW_MINUTES_OPTIONS = [30, 5, 10, 60, 0];
+const VIEW_MINUTES_OPTIONS = [5, 10, 30, 60, 0];
 function viewMinutesOf(m) {
   if (!m || m.viewMinutes === undefined || m.viewMinutes === null) return 30;
   return Number(m.viewMinutes) || 0;
 }
-function viewMinutesLabel(m) {
-  const n = viewMinutesOf(m);
+function viewMinutesOptionLabel(n) {
   return n === 0 ? '制限なし' : (n === 60 ? '1時間' : n + '分');
 }
-async function cycleViewMinutes(id) {
+function viewMinutesLabel(m) {
+  return viewMinutesOptionLabel(viewMinutesOf(m));
+}
+async function setViewMinutes(id, minutes) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m || m.qrView) return editLockedToast();
-  const cur = viewMinutesOf(m);
-  const idx = VIEW_MINUTES_OPTIONS.indexOf(cur);
-  m.viewMinutes = VIEW_MINUTES_OPTIONS[(idx + 1) % VIEW_MINUTES_OPTIONS.length];
+  if (!VIEW_MINUTES_OPTIONS.includes(minutes)) return;
+  m.viewMinutes = minutes;
   saveNow();
   toast('閲覧できる時間を「' + viewMinutesLabel(m) + '」にしました');
   syncServerManual(m).then((r) => {
     if (r === 'failed' || r === 'conflict') toast('QR側にまだ反映できていません。QRコードを作り直してください');
   });
+}
+/* タップしたら一覧から選ぶ（順番に切り替わる形はやりづらいため） */
+function openViewMinutesPicker(id) {
+  if (editLockOn()) return editLockedToast();
+  const m = manualById(id);
+  if (!m || m.qrView) return editLockedToast();
+  const cur = viewMinutesOf(m);
+  const box = $('#sheetItems');
+  box.innerHTML = '';
+  const title = document.createElement('p');
+  title.className = 'sheet-title';
+  title.textContent = '閲覧できる時間を選んでください';
+  box.appendChild(title);
+  VIEW_MINUTES_OPTIONS.forEach((n) => {
+    box.appendChild(sheetItem(
+      (n === cur ? '✓ ' : '') + viewMinutesOptionLabel(n) + (n === cur ? '（今の設定）' : ''),
+      () => setViewMinutes(id, n)
+    ));
+  });
+  $('#sheetModal').hidden = false;
 }
 let viewLockTimer = null;
 function expireView(m) {
@@ -6729,7 +6750,7 @@ function openMenu() {
         if ((editManual() || {}).pw) b.appendChild(sheetItem('編集パスワードを外す', () => removeEditPassword(state.editingId)));
         b.appendChild(sheetItem((editManual() || {}).viewPw ? '閲覧パスワードを変更' : '閲覧パスワードを設定', () => setViewPassword(state.editingId)));
         if ((editManual() || {}).viewPw) b.appendChild(sheetItem('閲覧パスワードを外す', () => removeViewPassword(state.editingId)));
-        b.appendChild(sheetItem('閲覧できる時間：' + viewMinutesLabel(editManual()) + '（タップで変更）', () => cycleViewMinutes(state.editingId)));
+        b.appendChild(sheetItem('閲覧できる時間：' + viewMinutesLabel(editManual()) + '（タップで選ぶ）', () => openViewMinutesPicker(state.editingId)));
         b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
         b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
       }
@@ -9024,7 +9045,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, cycleViewMinutes, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
