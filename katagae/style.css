@@ -2751,3 +2751,15 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
   min-width: 64px; text-align: center;
   color: #fff; font-size: 16px; font-weight: 700;
 }
+
+/* v165: 黒い表示（トースト）は小さく、上に出して下のボタン・ゲージを隠さない */
+.toast {
+  top: calc(72px + env(safe-area-inset-top));
+  bottom: auto;
+  gap: 8px;
+  max-width: min(78vw, 340px);
+  padding: 6px 12px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.toast-act { padding: 3px 10px; font-size: 12px; }

@@ -1790,14 +1790,14 @@ function stepCard(s, i, total) {
   const photos = stepPhotos(s);
   const photoBlock = `<div class="photo-list">
       ${photos.map((ph, pi) => `<div class="photo-wrap">
-         <button class="photo-frame" type="button" data-act="annotate" data-photo="${ph.id}" aria-label="写真${pi + 1}に〇をつける">
+         <button class="photo-frame" type="button" data-act="annotate" data-photo="${ph.id}" aria-label="写真${pi + 1}に線を引く">
            <img class="step-img" data-img="${ph.id}" data-size="full" alt="ステップの写真${pi + 1}">
          </button>
          <div class="photo-tools">
            <span class="photo-count">${pi + 1}枚目</span>
-           <button class="btn tiny" type="button" data-act="annotate" data-photo="${ph.id}">〇をつける</button>
+           <button class="btn tiny" type="button" data-act="annotate" data-photo="${ph.id}">線を引く</button>
            <button class="btn tiny danger" type="button" data-act="photo-del" data-photo="${ph.id}">写真を削除</button>
-           <button class="btn tiny" type="button" data-act="photo-reset" data-photo="${ph.id}" hidden>〇なしに戻す</button>
+           <button class="btn tiny" type="button" data-act="photo-reset" data-photo="${ph.id}" hidden>線なしに戻す</button>
          </div>
        </div>`).join('')}
       <div class="photo-add">
@@ -1879,7 +1879,7 @@ function qualityCard(q) {
             <img class="step-img" data-img="${p.id}" data-size="full" alt="不良サンプル・品質基準の写真">
           </button>
           <figcaption class="q-photo-tools">
-            <button class="btn tiny" type="button" data-act="q-annotate" data-photo="${p.id}">印をつける</button>
+            <button class="btn tiny" type="button" data-act="q-annotate" data-photo="${p.id}">線を引く</button>
             <button class="btn tiny danger" type="button" data-act="q-photo-del" data-photo="${p.id}">写真を削除</button>
             <button class="btn tiny" type="button" data-act="q-reset" data-photo="${p.id}" hidden>印なしに戻す</button>
           </figcaption>
@@ -1982,7 +1982,7 @@ async function qualityClickHandler(e) {
     return;
   }
   if (act === 'q-reset') {
-    const ok = await ask('写真を、印をつける前の状態に戻しますか？', { ok: '元に戻す' });
+    const ok = await ask('写真を、線を引く前の状態に戻しますか？', { ok: '元に戻す' });
     if (!ok) return;
     const rec = await photoGet(btn.dataset.photo);
     if (!rec || !rec.orig) return toast('元の写真が残っていません');
@@ -2253,7 +2253,7 @@ async function stepClickHandler(e) {
     return;
   }
   if (act === 'photo-reset') {
-    const ok = await ask('写真を、印をつける前の状態に戻しますか？', { ok: '元に戻す' });
+    const ok = await ask('写真を、線を引く前の状態に戻しますか？', { ok: '元に戻す' });
     if (!ok) return;
     const rec = await photoGet(btn.dataset.photo || (stepPhotos(s)[0] || {}).id);
     if (!rec || !rec.orig) return toast('元の写真が残っていません');
@@ -2375,7 +2375,7 @@ async function onPhotoPicked(input) {
       touch(editManual());
       saveNow();
       renderQuality();
-      toast(`写真を${added}枚追加しました。「印をつける」で線が入ります`);
+      toast(`写真を${added}枚追加`);
     } finally {
       busy(false);
     }
@@ -2413,7 +2413,7 @@ async function onPhotoPicked(input) {
     touch(editManual());
     saveNow();
     renderSteps();
-    toast(`写真を${added}枚追加しました（全部で${stepPhotos(s).length}枚）。「〇をつける」で印が入ります`, '〇をつける', () => openAnnotator(firstId));
+    toast(`写真を${added}枚追加`, '線を引く', () => openAnnotator(firstId));
   } catch (e) {
     console.error(e);
     toast('この写真は読み込めませんでした（別の写真で試してください）');
@@ -2673,7 +2673,7 @@ async function saveAnnotated() {
       const gm = manualById(state.guideId) || editManual();
       if (gm) renderQualityView(gm);
     }
-    toast('印をつけて保存しました（ガイドにもこの写真が出ます）');
+    toast('線を保存しました');
   } catch (e) {
     console.error(e);
     toast('保存できませんでした');
