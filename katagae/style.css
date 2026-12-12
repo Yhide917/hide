@@ -2212,3 +2212,60 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .photo-count { align-self: center; font-size: 14px; font-weight: 700; color: var(--muted); }
 .g-photos { display: grid; gap: 12px; margin-bottom: 16px; }
 .g-photos .g-photo { margin: 0; }
+
+/* 写真表示：複数枚は一覧で見えるグリッドにする。
+   QRの小さい写真（数十px）を画面いっぱいに引き伸ばさない。 */
+.g-photo-count { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.g-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.g-photos.single { grid-template-columns: minmax(0, 320px); justify-content: center; }
+.g-photos .g-photo {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+}
+.g-photos .g-photo img {
+  display: block;
+  width: 100%;
+  height: 168px;
+  max-height: none;
+  object-fit: contain;
+}
+.g-photos.single .g-photo img { height: auto; max-height: 340px; }
+.g-photo-no {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .62);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+/* 編集画面の写真も一覧で見える形に（1枚が画面を占領しない） */
+.photo-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.photo-list .photo-frame { display: grid; place-items: center; }
+.photo-list .step-img { width: 100%; height: 150px; max-height: none; object-fit: contain; }
+.q-photos, .qv-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+}
+.q-photo .photo-frame, .qv-photo { display: grid; place-items: center; overflow: hidden; }
+.q-photo .step-img, .qv-photo img { width: 100%; height: 150px; max-height: none; object-fit: contain; }
+#zoomImg { width: auto; height: auto; max-width: 92vw; max-height: 92vh; object-fit: contain; }

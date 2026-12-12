@@ -701,8 +701,10 @@ function editManual() {
  * バイト数も見て、ステップが多い時に500文字以内でも写真が入らなくなるのを警告する。 */
 /* 500文字までなら、写真5枚までと同時にQR1つに入る（写真は自動で小さくする） */
 const QR_CHAR_LIMIT = 500;
-/* 写真5枚分の余地を残すための、文字側のバイト目安（QR上限2900バイトから写真分を引いた値） */
-const QR_TEXT_BYTE_BUDGET = 1950;
+/* 写真5枚分の余地を残すための、文字側の目安。
+ * 日本語はQRの漢字モード（1文字13ビット）で入るので、目安はビットを8で割った換算値。
+ * QRを細かくしすぎない目標（バージョン37まで）から写真5枚分を引いた値。 */
+const QR_TEXT_BYTE_BUDGET = 2213;
 function qrCharCount(m) {
   if (!m) return 0;
   const parts = [m.title, m.moldingCondition, m.takeoutCondition];
@@ -713,16 +715,18 @@ function qrCharCount(m) {
   return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
 }
 function qrTextBytes(m) {
-  try { return qrByteLength(plainQrUrlOf(m)); } catch (e) { return 0; }
+  try {
+    const url = plainQrUrlOf(m);
+    if (typeof katagaeQR === 'function' && katagaeQR.bitLength) return Math.ceil(katagaeQR.bitLength(url, 'L') / 8);
+    return qrByteLength(url);
+  } catch (e) { return 0; }
 }
 /* この端末で写真をどれだけ小さくできるか（起動時に実測して決める）。
- * webp: Android等 / jpeg-strip: iPhone等（JPEGのヘッダを削って入れる）/
- * jpeg-full: どちらもできない端末（写真は1枚程度しか入らない） */
+ * webp: Android等 / jpeg-own: iPhone等（自前のJPEG化でヘッダなしで入れる）。
+ * ブラウザのJPEGが標準の表でなくても、自前で作るので写真5枚入る。 */
 let qrPhotoMode = 'unknown';
 function qrPhotoClaimText() {
-  return qrPhotoMode === 'jpeg-full'
-    ? 'この端末では写真を小さくできないため、QRに入る写真は1枚程度です'
-    : '500文字までなら写真5枚まで同時にQR1つに入ります';
+  return '500文字までなら写真5枚まで同時にQR1つに入ります';
 }
 function renderQrGauge() {
   const gauge = $('#qrGauge');
@@ -734,9 +738,7 @@ function renderQrGauge() {
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
   if (label) {
-    label.textContent = qrPhotoMode === 'jpeg-full'
-      ? 'QRコード化可能（この端末では写真は1枚程度）'
-      : 'QRコード化可能（500文字＋写真5枚まで同時OK）';
+    label.textContent = 'QRコード化可能（500文字＋写真5枚まで同時OK）';
   }
   const n = qrCharCount(m);
   const bytes = qrTextBytes(m);
@@ -2517,8 +2519,8 @@ function stepHTML(m, s, i, readOnly) {
   const descItems = descItemsOf(s).filter((x) => String(x.text || '').trim() && !(basic && x.warn));
   return `<article class="g-step">
     <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
-    ${stepPhotos(s).length ? `<div class="g-photos">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${ph.id}" aria-label="写真${pi + 1}を拡大">
-        <img ${ph.src ? `src="${ph.src}"` : `data-img="${ph.id}" data-size="full"`} alt="ステップの写真${pi + 1}"></button>`).join('')}</div>` : ''}
+    ${stepPhotos(s).length ? `<p class="g-photo-count">写真 ${stepPhotos(s).length}枚（タップで拡大）</p><div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${ph.id}" aria-label="写真${pi + 1}を拡大">
+        <img ${ph.src ? `src="${ph.src}"` : `data-img="${ph.id}" data-size="full"`} alt="ステップの写真${pi + 1}"><span class="g-photo-no">${pi + 1}</span></button>`).join('')}</div>` : ''}
     ${s.title ? `<h2 class="g-title">${esc(s.title)}</h2>` : ''}
     ${powerChips(s)}
     ${descItems.length ? `<div class="g-desc-list">${descItems.map((x, xi, arr) => `<div class="g-desc-item${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-desc-no">${x.warn ? '⚠' : (arr.slice(0, xi + 1).filter((y) => !y.warn).length) + '.'}</span><span>${esc(String(x.text).trim())}</span></div>`).join('')}</div>` : ''}
@@ -2585,18 +2587,27 @@ async function resetGuideChecks() {
   toast('チェックをリセットしました');
 }
 
+function showZoom(src) {
+  const img = $('#zoomImg');
+  img.onload = () => {
+    /* 小さい画像（QRの写真）を画面いっぱいに引き伸ばしてぼやけさせない。
+       元の大きさの3倍までを上限にする */
+    const maxW = img.naturalWidth ? img.naturalWidth * 3 : 0;
+    img.style.width = maxW ? `min(92vw, ${maxW}px)` : '';
+  };
+  img.src = src;
+  $('#zoomModal').hidden = false;
+}
 function openZoom(photoId) {
   const gm = manualById(state.guideId);
   const qrPhoto = gm ? gm.steps.flatMap((st) => stepPhotos(st)).find((ph) => ph.id === photoId && ph.src) : null;
   if (qrPhoto) {
-    $('#zoomImg').src = qrPhoto.src;
-    $('#zoomModal').hidden = false;
+    showZoom(qrPhoto.src);
     return;
   }
   photoUrl(photoId, 'full').then((u) => {
     if (!u) return;
-    $('#zoomImg').src = u;
-    $('#zoomModal').hidden = false;
+    showZoom(u);
   });
 }
 
@@ -3135,6 +3146,195 @@ function jpegRestoreHeader(meta, scan) {
     return out;
   } catch (e) { return null; }
 }
+
+/* 写真データの文字化：QRの英数字モードで表せる43文字だけを使う。
+ * base64をバイトモードで入れるより約2割小さくなる。
+ * 空白と%はURLで化けるので使わない。 */
+const QR_PHOTO_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$*+-./:';
+function bytesToQrPhotoText(bytes) {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 2) {
+    if (i + 1 < bytes.length) {
+      let v = (bytes[i] << 8) | bytes[i + 1];
+      const c2 = QR_PHOTO_ALPHABET[v % 43]; v = Math.floor(v / 43);
+      const c1 = QR_PHOTO_ALPHABET[v % 43]; v = Math.floor(v / 43);
+      out += QR_PHOTO_ALPHABET[v] + c1 + c2;
+    } else {
+      const v = bytes[i];
+      out += QR_PHOTO_ALPHABET[Math.floor(v / 43)] + QR_PHOTO_ALPHABET[v % 43];
+    }
+  }
+  return out;
+}
+function qrPhotoTextToBytes(text, length) {
+  const out = new Uint8Array(length);
+  let pos = 0;
+  for (let i = 0; i < text.length && pos < length; i += 3) {
+    const chunk = text.slice(i, i + 3);
+    const vals = Array.from(chunk).map((ch) => QR_PHOTO_ALPHABET.indexOf(ch));
+    if (vals.some((v) => v < 0)) return null;
+    if (chunk.length === 3) {
+      const v = vals[0] * 1849 + vals[1] * 43 + vals[2];
+      if (v > 65535) return null;
+      out[pos++] = v >> 8;
+      if (pos < length) out[pos++] = v & 255;
+    } else if (chunk.length === 2) {
+      const v = vals[0] * 43 + vals[1];
+      if (v > 255) return null;
+      out[pos++] = v;
+    } else return null;
+  }
+  return pos === length ? out : null;
+}
+
+/* 自前のJPEG化（標準の表・4:2:0）。
+ * ブラウザのJPEGは表が標準と違うことがあり、その場合はヘッダを削れず
+ * 写真1枚でQRがいっぱいになる（実機で写真が1枚しか入らなかった原因）。
+ * 自分で作れば、どの端末でもヘッダなしの小さい写真データにできる。 */
+const JPEG_ZIGZAG = [0,1,8,16,9,2,3,10,17,24,32,25,18,11,4,5,12,19,26,33,40,48,41,34,27,20,13,6,7,14,21,28,35,42,49,56,57,50,43,36,29,22,15,23,30,37,44,51,58,59,52,45,38,31,39,46,53,60,61,54,47,55,62,63];
+let jpegHuffTables = null;
+function jpegHuffmanCodes() {
+  if (jpegHuffTables) return jpegHuffTables;
+  jpegHuffTables = JPEG_DHT_HEX.map((hex) => {
+    const bytes = hexToBytes(hex);
+    const counts = bytes.slice(1, 17);
+    const symbols = bytes.slice(17);
+    const codes = new Map();
+    let code = 0;
+    let at = 0;
+    for (let len = 1; len <= 16; len++) {
+      for (let i = 0; i < counts[len - 1]; i++) {
+        codes.set(symbols[at++], { code, len });
+        code++;
+      }
+      code <<= 1;
+    }
+    return codes;
+  });
+  return jpegHuffTables;
+}
+function jpegEncodeScan(imageData, quality) {
+  const w = imageData.width;
+  const h = imageData.height;
+  const data = imageData.data;
+  const q = Math.max(1, Math.min(100, Math.round(quality)));
+  const quant = [0, 1].map((id) => {
+    const zig = jpegScaledDqt(JPEG_DQT_BASE_HEX[id], q);
+    const raster = new Uint8Array(64);
+    JPEG_ZIGZAG.forEach((pos, i) => { raster[pos] = zig[i]; });
+    return raster;
+  });
+  const huff = jpegHuffmanCodes();
+  const cos = [];
+  for (let u = 0; u < 8; u++) {
+    cos.push([]);
+    for (let x = 0; x < 8; x++) cos[u].push(Math.cos(((2 * x + 1) * u * Math.PI) / 16));
+  }
+  const sample = (x, y, comp) => {
+    const cx = Math.min(w - 1, Math.max(0, x));
+    const cy = Math.min(h - 1, Math.max(0, y));
+    const at = (cy * w + cx) * 4;
+    const r = data[at], g = data[at + 1], b = data[at + 2];
+    if (comp === 0) return 0.299 * r + 0.587 * g + 0.114 * b;
+    if (comp === 1) return -0.16873589 * r - 0.33126411 * g + 0.5 * b + 128;
+    return 0.5 * r - 0.41868759 * g - 0.08131241 * b + 128;
+  };
+  const blockCoeffs = (bx, by, comp, step) => {
+    const vals = new Float64Array(64);
+    for (let y = 0; y < 8; y++) {
+      for (let x = 0; x < 8; x++) {
+        vals[y * 8 + x] = sample(bx + x * step, by + y * step, comp) - 128;
+      }
+    }
+    const tmp = new Float64Array(64);
+    for (let y = 0; y < 8; y++) {
+      for (let u = 0; u < 8; u++) {
+        let sum = 0;
+        for (let x = 0; x < 8; x++) sum += vals[y * 8 + x] * cos[u][x];
+        tmp[y * 8 + u] = sum * (u === 0 ? Math.SQRT1_2 : 1) * 0.5;
+      }
+    }
+    const out = new Int32Array(64);
+    const table = quant[comp === 0 ? 0 : 1];
+    for (let v = 0; v < 8; v++) {
+      for (let u = 0; u < 8; u++) {
+        let sum = 0;
+        for (let y = 0; y < 8; y++) sum += tmp[y * 8 + u] * cos[v][y];
+        const coeff = sum * (v === 0 ? Math.SQRT1_2 : 1) * 0.5;
+        out[v * 8 + u] = Math.round(coeff / table[v * 8 + u]);
+      }
+    }
+    return out;
+  };
+  const bytes = [0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x11, 0x03, 0x11, 0x00, 0x3F, 0x00];
+  let bitBuf = 0;
+  let bitLen = 0;
+  const pushBits = (code, len) => {
+    bitBuf = (bitBuf << len) | code;
+    bitLen += len;
+    while (bitLen >= 8) {
+      const byte = (bitBuf >> (bitLen - 8)) & 255;
+      bytes.push(byte);
+      if (byte === 0xFF) bytes.push(0x00);
+      bitLen -= 8;
+      bitBuf &= (1 << bitLen) - 1;
+    }
+  };
+  const category = (v) => {
+    let n = Math.abs(v);
+    let c = 0;
+    while (n) { c++; n >>= 1; }
+    return c;
+  };
+  const encodeBlock = (coeffs, comp, dcPred) => {
+    const dcTable = huff[comp === 0 ? 0 : 2];
+    const acTable = huff[comp === 0 ? 1 : 3];
+    const diff = coeffs[0] - dcPred;
+    const cat = category(diff);
+    const dcCode = dcTable.get(cat);
+    pushBits(dcCode.code, dcCode.len);
+    if (cat) pushBits(diff > 0 ? diff : diff + (1 << cat) - 1, cat);
+    let run = 0;
+    for (let i = 1; i < 64; i++) {
+      const v = coeffs[JPEG_ZIGZAG[i]];
+      if (!v) { run++; continue; }
+      while (run > 15) {
+        const zrl = acTable.get(0xF0);
+        pushBits(zrl.code, zrl.len);
+        run -= 16;
+      }
+      const catAc = category(v);
+      const acCode = acTable.get((run << 4) | catAc);
+      pushBits(acCode.code, acCode.len);
+      pushBits(v > 0 ? v : v + (1 << catAc) - 1, catAc);
+      run = 0;
+    }
+    if (run) {
+      const eob = acTable.get(0x00);
+      pushBits(eob.code, eob.len);
+    }
+    return coeffs[0];
+  };
+  let dcY = 0, dcCb = 0, dcCr = 0;
+  for (let my = 0; my < h; my += 16) {
+    for (let mx = 0; mx < w; mx += 16) {
+      dcY = encodeBlock(blockCoeffs(mx, my, 0, 1), 0, dcY);
+      dcY = encodeBlock(blockCoeffs(mx + 8, my, 0, 1), 0, dcY);
+      dcY = encodeBlock(blockCoeffs(mx, my + 8, 0, 1), 0, dcY);
+      dcY = encodeBlock(blockCoeffs(mx + 8, my + 8, 0, 1), 0, dcY);
+      dcCb = encodeBlock(blockCoeffs(mx, my, 1, 2), 1, dcCb);
+      dcCr = encodeBlock(blockCoeffs(mx, my, 2, 2), 2, dcCr);
+    }
+  }
+  if (bitLen) {
+    const byte = ((bitBuf << (8 - bitLen)) | ((1 << (8 - bitLen)) - 1)) & 255;
+    bytes.push(byte);
+    if (byte === 0xFF) bytes.push(0x00);
+  }
+  bytes.push(0xFF, 0xD9);
+  return { meta: `${w}x${h}q${q}s221111`, scan: new Uint8Array(bytes) };
+}
+
 function plainQrUrlOf(m, photoData) {
   const lines = ['型替えメモリー'];
   const add = (label, value) => {
@@ -3167,11 +3367,15 @@ function plainQrUrlOf(m, photoData) {
   });
   if (photoData) {
     photoData.forEach((list, si) => (list || []).forEach((ph) => {
-      if (ph && ph[0] === 2) {
-        /* ヘッダを削ったJPEG（iPhone等でも写真5枚入れるため） */
-        lines.push('写真:ステップ' + (si + 1) + ':jpeg2:' + String(ph[1] || '') + ':' + String(ph[2] || ''));
+      if (!ph) return;
+      if (ph[0] === 2) {
+        /* ヘッダなしJPEG（自前JPEG化・iPhone等でも写真5枚入れるため） */
+        const meta = String(ph[1] || '').toUpperCase();
+        lines.push('写真:ステップ' + (si + 1) + ':JPEG2:' + meta + ':' + ph[2].length + ':' + bytesToQrPhotoText(ph[2]));
+      } else if (ph[0] === 1) {
+        lines.push('写真:ステップ' + (si + 1) + ':JPEG1:' + ph[1].length + ':' + bytesToQrPhotoText(ph[1]));
       } else {
-        lines.push('写真:ステップ' + (si + 1) + ':' + (ph && ph[0] === 1 ? 'jpeg' : 'webp') + ':' + String((ph && ph[1]) || ''));
+        lines.push('写真:ステップ' + (si + 1) + ':WEBP2:' + ph[1].length + ':' + bytesToQrPhotoText(ph[1]));
       }
     }));
   }
@@ -3224,6 +3428,26 @@ function manualFromPlainQrText(text) {
     else if ((hit = /^ステップ(\d+):(.*)$/.exec(line))) {
       step = ensureStep(Number(hit[1]));
       step.title = hit[2];
+      lastOther = null;
+    }
+    else if ((hit = /^写真:ステップ(\d+):JPEG2:([0-9]+X[0-9]+Q[0-9]+S[0-9A-F]+):(\d+):([0-9A-Z$*+\-.\/:]+)$/.exec(line))) {
+      const target = ensureStep(Number(hit[1]));
+      const scan = qrPhotoTextToBytes(hit[4], Number(hit[3]));
+      const restored = scan ? jpegRestoreHeader(hit[2].toLowerCase(), scan) : null;
+      if (restored) {
+        target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[4].slice(-12),
+          src: 'data:image/jpeg;base64,' + bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/') });
+      }
+      lastOther = null;
+    }
+    else if ((hit = /^写真:ステップ(\d+):(WEBP2|JPEG1):(\d+):([0-9A-Z$*+\-.\/:]+)$/.exec(line))) {
+      const target = ensureStep(Number(hit[1]));
+      const bytes = qrPhotoTextToBytes(hit[4], Number(hit[3]));
+      if (bytes) {
+        const mime = hit[2] === 'WEBP2' ? 'image/webp' : 'image/jpeg';
+        target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[4].slice(-12),
+          src: 'data:' + mime + ';base64,' + bytesToB64url(bytes).replace(/-/g, '+').replace(/_/g, '/') });
+      }
       lastOther = null;
     }
     else if ((hit = /^写真:ステップ(\d+):jpeg2:([0-9xqs a-f]+):([A-Za-z0-9_-]+)$/.exec(line))) {
@@ -3337,11 +3561,12 @@ function manualFromQrPayload(a) {
   return m;
 }
 
-let qrPhotoInfo = { included: 0, total: 0, plain: false };
+let qrPhotoInfo = { included: 0, total: 0, plain: false, side: 0 };
 function canvasBlobType(canvas, type, q) {
   return new Promise((res) => canvas.toBlob(res, type, q));
 }
-/* この端末で写真をQRに入る大きさまで小さくできるか、小さい画像で実際に試す */
+/* この端末で写真をQRに入る大きさまで小さくできるか、小さい画像で実際に試す。
+ * WebPが作れない端末（iPhone等）でも、自前のJPEG化でヘッダなしにできる。 */
 async function detectQrPhotoMode() {
   try {
     const c = document.createElement('canvas');
@@ -3354,31 +3579,58 @@ async function detectQrPhotoMode() {
     ctx.fillStyle = '#1a1a1a';
     ctx.fillRect(4, 4, 7, 5);
     const webp = await canvasBlobType(c, 'image/webp', 0.15);
-    if (webp && webp.type === 'image/webp') qrPhotoMode = 'webp';
-    else {
-      const jpeg = await canvasBlobType(c, 'image/jpeg', 0.15);
-      const bytes = jpeg ? new Uint8Array(await jpeg.arrayBuffer()) : null;
-      qrPhotoMode = (bytes && jpegStripHeader(bytes)) ? 'jpeg-strip' : 'jpeg-full';
-    }
+    qrPhotoMode = (webp && webp.type === 'image/webp') ? 'webp' : 'jpeg-own';
   } catch (e) {
-    qrPhotoMode = 'unknown';
+    qrPhotoMode = 'jpeg-own';
   }
   renderQrGauge();
   if (state.screen === 'editor') renderSteps();
 }
+/* 写真1枚をQR用の小さい画像データにする。
+ * Android等はWebP、iPhone等（WebPが作れない）は自前のJPEG化。
+ * ブラウザのJPEGは表が標準と違うことがあり、ヘッダを削れないと
+ * 写真1枚でQRがいっぱいになるため、ブラウザのJPEGには頼らない。 */
+async function encodeQrPhoto(img, side, quality) {
+  const c = drawScaled(img, side);
+  const blob = await canvasBlobType(c, 'image/webp', quality);
+  if (blob && blob.type === 'image/webp') {
+    return [0, new Uint8Array(await blob.arrayBuffer())];
+  }
+  try {
+    const ctx = c.getContext('2d');
+    const imageData = ctx.getImageData(0, 0, c.width, c.height);
+    const enc = jpegEncodeScan(imageData, Math.round(quality * 100));
+    return [2, enc.meta, enc.scan];
+  } catch (e) {
+    const jpeg = await canvasBlobType(c, 'image/jpeg', quality);
+    if (!jpeg) return null;
+    const bytes = new Uint8Array(await jpeg.arrayBuffer());
+    const stripped = jpegStripHeader(bytes);
+    return stripped ? [2, stripped.meta, stripped.scan] : [1, bytes];
+  }
+}
+function qrBitsOf(url) {
+  if (typeof katagaeQR === 'function' && katagaeQR.bitLength) return katagaeQR.bitLength(url, 'L');
+  return qrByteLength(url) * 8;
+}
 async function makeQrUrl(m) {
-  qrPhotoInfo = { included: 0, total: 0, plain: true };
+  qrPhotoInfo = { included: 0, total: 0, plain: true, side: 0 };
   const refs = [];
   (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
   qrPhotoInfo.total = refs.length;
   /* 文字は読める形のままQRの中に入れる（一生残す）。
+   * 日本語はQRの漢字モードで入るので、読み取った文字は元のまま戻る。
    * 圧縮形式には切り替えない。文字だけで入らない時はQRを作らない。 */
   const plainTextOnly = plainQrUrlOf(m);
-  if (qrByteLength(plainTextOnly) > 2900) return null;
+  const maxBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
+    ? katagaeQR.capacityBits(40, 'L') : 2900 * 8;
+  /* QRを細かくしすぎない目標：バージョン37（165マス）まで。
+   * 500文字＋写真5枚はこの範囲に入るよう写真の大きさを決める。
+   * 文字が多い等で目標に入らない時は、最大（バージョン40）まで許す。 */
+  const targetBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
+    ? katagaeQR.capacityBits(37, 'L') : maxBits;
+  if (qrBitsOf(plainTextOnly) > maxBits) return null;
   if (!refs.length) return plainTextOnly;
-  /* 写真そのもののURLは無いので、小さい画像にして同じQRのURLの中に入れる。
-   * 文字を優先し、写真は入りきるまで小さくする。
-   * それでも入らない時は、後ろの写真から外す（文字は外さない）。 */
   const loaded = [];
   for (const ref of refs) {
     try {
@@ -3388,33 +3640,37 @@ async function makeQrUrl(m) {
     } catch (e) { /* 読めない写真はQRに入れない */ }
   }
   if (!loaded.length) return plainTextOnly;
-  const levels = [[256, .52], [224, .46], [192, .4], [160, .35], [128, .3], [112, .27], [96, .25], [80, .2], [64, .18], [56, .16], [48, .15], [40, .12], [36, .1], [32, .1], [28, .08], [24, .06], [20, .05], [16, .04], [12, .03], [10, .02]];
+  const allLevels = [[192, .42], [160, .38], [128, .34], [112, .32], [96, .3], [88, .28], [80, .26], [72, .24], [64, .22], [56, .2], [48, .18], [40, .15], [36, .13], [32, .11], [28, .09], [24, .07], [20, .05], [16, .04], [12, .03], [10, .02]];
+  /* 明らかに入らない大きい写真から試すと遅いので、残り容量から開始サイズを決める */
+  const textBits = qrBitsOf(plainTextOnly);
+  const perPhotoBytes = Math.max(40, ((targetBits - textBits) / loaded.length - 200) / 8.5);
+  const sideEstimate = Math.sqrt(perPhotoBytes / 0.09) * 1.4;
+  const levels = allLevels.filter(([side]) => side <= Math.max(48, sideEstimate));
+  if (!levels.length) levels.push(allLevels[allLevels.length - 1]);
   let minData = null;
+  let minSide = 0;
+  let fallback = null;
   for (const [side, quality] of levels) {
     const photoData = (m.steps || []).map(() => []);
     for (const item of loaded) {
-      const c = drawScaled(item.img, side);
-      let blob = await canvasBlobType(c, 'image/webp', quality);
-      if (blob && blob.type === 'image/webp') {
-        const bytes = new Uint8Array(await blob.arrayBuffer());
-        photoData[item.si].push([0, bytesToB64url(bytes)]);
-        continue;
-      }
-      /* iPhone等はWebPが作れないのでJPEGにする。ヘッダ（標準の表）を削れば
-       * 写真5枚でもQR1つに入る。削れないJPEGはそのまま入れる */
-      blob = await canvasBlobType(c, 'image/jpeg', quality);
-      if (!blob) continue;
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      const stripped = jpegStripHeader(bytes);
-      if (stripped) photoData[item.si].push([2, stripped.meta, bytesToB64url(stripped.scan)]);
-      else photoData[item.si].push([1, bytesToB64url(bytes)]);
+      const enc = await encodeQrPhoto(item.img, side, quality);
+      if (enc) photoData[item.si].push(enc);
     }
     minData = photoData;
+    minSide = side;
     const plain = plainQrUrlOf(m, photoData);
-    if (qrByteLength(plain) <= 2900) {
+    const bits = qrBitsOf(plain);
+    if (bits <= targetBits) {
       qrPhotoInfo.included = loaded.length;
+      qrPhotoInfo.side = side;
       return plain;
     }
+    if (bits <= maxBits && !fallback) fallback = { plain, side };
+  }
+  if (fallback) {
+    qrPhotoInfo.included = loaded.length;
+    qrPhotoInfo.side = fallback.side;
+    return fallback.plain;
   }
   const flat = [];
   minData.forEach((list, si) => list.forEach((ph) => flat.push({ si, ph })));
@@ -3422,8 +3678,9 @@ async function makeQrUrl(m) {
     const photoData = (m.steps || []).map(() => []);
     flat.slice(0, keep).forEach((x) => photoData[x.si].push(x.ph));
     const plain = plainQrUrlOf(m, photoData);
-    if (qrByteLength(plain) <= 2900) {
+    if (qrBitsOf(plain) <= maxBits) {
       qrPhotoInfo.included = keep;
+      qrPhotoInfo.side = minSide;
       return plain;
     }
   }
@@ -3449,7 +3706,10 @@ async function openQr(id) {
       : '文字が多すぎてQRコードに入りません。文字は読める形のまま入れるため、短くしてください');
     return;
   }
-  const qr = katagaeQR(url, qrByteLength(url) > 666 ? 'L' : 'M');
+  /* 誤り訂正Mで作ってもマス数がほぼ増えない時はM、増える時はLで粗くする */
+  let qr = katagaeQR(url, 'L');
+  const qrM = katagaeQR(url, 'M');
+  if (qrM && qr && qrM.version <= qr.version + 1) qr = qrM;
   if (!qr) {
     toast('文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください');
     return;
@@ -3478,7 +3738,7 @@ async function openQr(id) {
     const printNote = `印刷する時は横${printMm}mm以上を目安に大きくしてください（このQRは${qr.size}マスあります。小さく印刷すると読み取れないことがあります）。`;
     hint.innerHTML = builtinQr
       ? `読み取ると、基本の型替えがスクロールで順番に見られます。<b>編集はできません。</b>基本の型替えは文字が多いため、QRには文字を入れずアプリ内の内容を開きます。印刷して金型に貼れます。${printNote}`
-      : `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。` : ''}文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。${printNote}`;
+      : `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています${qrPhotoInfo.side ? `（最大${qrPhotoInfo.side}pxの小さい画像）` : ''}。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。文字を短くすると入ります。</b>' : ''}` : ''}文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。${printNote}`;
   }
   $('#qrModal').hidden = false;
 }

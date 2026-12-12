@@ -1,5 +1,7 @@
 'use strict';
-/* 型替えメモリー用 QRコード生成（バイトモード・誤り訂正レベルM/L・バージョン1〜40）
+/* 型替えメモリー用 QRコード生成（数字・英数字・バイト・漢字モードの最適分割・誤り訂正レベルM/L・バージョン1〜40）
+ * 日本語は漢字モード（1文字13ビット）で入れるので、UTF-8バイトモード（1文字24ビット）より
+ * QRが粗くなる。読み取った文字列は元の日本語のまま戻る（文字は読める形で残る）。
  * 外部ライブラリなしで、オフラインでもQRを作れるようにするための最小実装。
  * 使い方: katagaeQR(text, 'M'|'L') -> { version, size, modules } / 入りきらなければ null
  * modules[y][x] が true のマスを黒く塗る（余白は含まない）。
@@ -97,22 +99,190 @@
     return Math.floor((bits - header) / 8);
   }
 
-  function encodeData(bytes, version, level) {
+  var ALNUM = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  var COUNT_BITS = {
+    numeric: [10, 12, 14],
+    alnum: [9, 11, 13],
+    byte: [8, 16, 16],
+    kanji: [8, 10, 12]
+  };
+  var MODE_BITS = { numeric: 1, alnum: 2, byte: 4, kanji: 8 };
+  function versionGroup(version) { return version <= 9 ? 0 : (version <= 26 ? 1 : 2); }
+  function capacityBits(version, level) { return dataCapacity(version, level) * 8; }
+
+  /* 漢字モード用の対応表：Shift_JISの2バイトを復号して逆引きを作る。
+   * 漢字モードで表せる範囲（0x8140-0x9FFC, 0xE040-0xEBBF）だけを対象にする。 */
+  var kanjiMap = null;
+  function buildKanjiMap() {
+    kanjiMap = new Map();
+    try {
+      var dec = new TextDecoder('shift_jis');
+      [[0x8140, 0x9ffc], [0xe040, 0xebbf]].forEach(function (range) {
+        for (var code = range[0]; code <= range[1]; code++) {
+          var ch = dec.decode(new Uint8Array([code >> 8, code & 255]));
+          if (ch.length === 1 && ch !== '\ufffd' && !kanjiMap.has(ch)) kanjiMap.set(ch, code);
+        }
+      });
+    } catch (e) { /* 対応していない環境では漢字モードを使わない */ }
+    return kanjiMap;
+  }
+  function kanjiCodeOf(ch) {
+    if (!kanjiMap) buildKanjiMap();
+    return kanjiMap.get(ch) || 0;
+  }
+  function utf8Len(cp) { return cp < 0x80 ? 1 : (cp < 0x800 ? 2 : (cp < 0x10000 ? 3 : 4)); }
+
+  /* 文字列をモード分割する。ビット数が最小になる分割を動的計画法で探す。 */
+  function segmentText(text, group) {
+    var chars = Array.from(String(text));
+    var n = chars.length;
+    var isNumeric = new Uint8Array(n);
+    var isAlnum = new Uint8Array(n);
+    var isKanji = new Uint8Array(n);
+    var byteLens = new Uint8Array(n);
+    for (var i = 0; i < n; i++) {
+      var ch = chars[i];
+      isNumeric[i] = ch >= '0' && ch <= '9' ? 1 : 0;
+      isAlnum[i] = ALNUM.indexOf(ch) >= 0 ? 1 : 0;
+      isKanji[i] = kanjiCodeOf(ch) ? 1 : 0;
+      byteLens[i] = utf8Len(ch.codePointAt(0));
+    }
+    var headerNumeric = 4 + COUNT_BITS.numeric[group];
+    var headerAlnum = 4 + COUNT_BITS.alnum[group];
+    var headerByte = 4 + COUNT_BITS.byte[group];
+    var headerKanji = 4 + COUNT_BITS.kanji[group];
+    var maxNumeric = 1 << COUNT_BITS.numeric[group];
+    var maxAlnum = 1 << COUNT_BITS.alnum[group];
+    var maxByte = 1 << COUNT_BITS.byte[group];
+    var maxKanji = 1 << COUNT_BITS.kanji[group];
+    var dp = new Array(n + 1).fill(Infinity);
+    var prev = new Array(n + 1).fill(null);
+    dp[0] = 0;
+    for (var start = 0; start < n; start++) {
+      var base = dp[start];
+      if (!isFinite(base)) continue;
+      var byteCount = 0;
+      var canNumeric = true, canAlnum = true, canKanji = true;
+      var maxEnd = Math.min(n, start + 320);
+      for (var end = start; end < maxEnd; end++) {
+        byteCount += byteLens[end];
+        if (!isNumeric[end]) canNumeric = false;
+        if (!isAlnum[end]) canAlnum = false;
+        if (!isKanji[end]) canKanji = false;
+        var count = end - start + 1;
+        var at = end + 1;
+        if (byteCount < maxByte) {
+          var costByte = base + headerByte + byteCount * 8;
+          if (costByte < dp[at]) { dp[at] = costByte; prev[at] = { from: start, mode: 'byte' }; }
+        }
+        if (canKanji && count < maxKanji) {
+          var costKanji = base + headerKanji + count * 13;
+          if (costKanji < dp[at]) { dp[at] = costKanji; prev[at] = { from: start, mode: 'kanji' }; }
+        }
+        if (canAlnum && count < maxAlnum) {
+          var costAlnum = base + headerAlnum + Math.floor(count / 2) * 11 + (count % 2) * 6;
+          if (costAlnum < dp[at]) { dp[at] = costAlnum; prev[at] = { from: start, mode: 'alnum' }; }
+        }
+        if (canNumeric && count < maxNumeric) {
+          var rem = count % 3;
+          var costNumeric = base + headerNumeric + Math.floor(count / 3) * 10 + (rem === 1 ? 4 : (rem === 2 ? 7 : 0));
+          if (costNumeric < dp[at]) { dp[at] = costNumeric; prev[at] = { from: start, mode: 'numeric' }; }
+        }
+        if (count > 400 && !canKanji && !canAlnum) break;
+      }
+    }
+    var segments = [];
+    var pos = n;
+    while (pos > 0) {
+      var p = prev[pos];
+      if (!p) break;
+      segments.unshift({ mode: p.mode, text: chars.slice(p.from, pos).join('') });
+      pos = p.from;
+    }
+    return { segments: segments, bits: dp[n] };
+  }
+
+  /* その文字列がQRの中で何ビットになるか（バージョンも一緒に返す） */
+  function measure(text, level) {
+    level = level === 'L' ? 'L' : 'M';
+    /* 明らかに入らない長い文字列は、分割計算をせず下限だけで判定する（速くするため） */
+    var chars = Array.from(String(text));
+    if (chars.length > 3200) {
+      var lower = 0;
+      for (var i = 0; i < chars.length; i++) {
+        var ch = chars[i];
+        if (ch >= '0' && ch <= '9') lower += 10 / 3;
+        else if (ALNUM.indexOf(ch) >= 0) lower += 5.5;
+        else if (kanjiCodeOf(ch)) lower += 13;
+        else lower += utf8Len(ch.codePointAt(0)) * 8;
+      }
+      if (lower > capacityBits(40, level)) {
+        return { bits: Math.ceil(lower), version: 0, segments: [], level: level };
+      }
+    }
+    /* 大きいQR（グループ2）から測ると、写真入りQRでは1回で済む */
+    var seg = segmentText(text, 2);
+    if (seg.bits > capacityBits(26, level)) {
+      for (var v = 27; v <= 40; v++) {
+        if (seg.bits <= capacityBits(v, level)) return { bits: seg.bits, version: v, segments: seg.segments, level: level };
+      }
+      return { bits: seg.bits, version: 0, segments: seg.segments, level: level };
+    }
+    seg = segmentText(text, 1);
+    if (seg.bits > capacityBits(9, level)) {
+      for (var v1 = 10; v1 <= 26; v1++) {
+        if (seg.bits <= capacityBits(v1, level)) return { bits: seg.bits, version: v1, segments: seg.segments, level: level };
+      }
+    }
+    seg = segmentText(text, 0);
+    for (var v0 = 1; v0 <= 9; v0++) {
+      if (seg.bits <= capacityBits(v0, level)) return { bits: seg.bits, version: v0, segments: seg.segments, level: level };
+    }
+    return { bits: seg.bits, version: 0, segments: seg.segments, level: level };
+  }
+
+  function encodeSegments(segments, version, level) {
     var cap = dataCapacity(version, level);
+    var group = versionGroup(version);
     var bits = [];
     function push(val, len) {
       for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
     }
-    push(0x4, 4); /* バイトモード */
-    push(bytes.length, version >= 10 ? 16 : 8);
-    bytes.forEach(function (b) { push(b, 8); });
+    segments.forEach(function (seg) {
+      var chars = Array.from(seg.text);
+      push(MODE_BITS[seg.mode], 4);
+      if (seg.mode === 'byte') {
+        var bytes = new TextEncoder().encode(seg.text);
+        push(bytes.length, COUNT_BITS.byte[group]);
+        bytes.forEach(function (b) { push(b, 8); });
+      } else if (seg.mode === 'numeric') {
+        push(chars.length, COUNT_BITS.numeric[group]);
+        for (var i = 0; i < chars.length; i += 3) {
+          var chunk = seg.text.substr(i, 3);
+          push(parseInt(chunk, 10), chunk.length === 3 ? 10 : (chunk.length === 2 ? 7 : 4));
+        }
+      } else if (seg.mode === 'alnum') {
+        push(chars.length, COUNT_BITS.alnum[group]);
+        for (var j = 0; j < chars.length; j += 2) {
+          if (j + 1 < chars.length) push(ALNUM.indexOf(chars[j]) * 45 + ALNUM.indexOf(chars[j + 1]), 11);
+          else push(ALNUM.indexOf(chars[j]), 6);
+        }
+      } else if (seg.mode === 'kanji') {
+        push(chars.length, COUNT_BITS.kanji[group]);
+        chars.forEach(function (ch) {
+          var code = kanjiCodeOf(ch);
+          var adjusted = code - (code < 0xa000 ? 0x8140 : 0xc140);
+          push(((adjusted >> 8) * 0xc0) + (adjusted & 0xff), 13);
+        });
+      }
+    });
     var term = Math.min(4, cap * 8 - bits.length);
-    for (var i = 0; i < term; i++) bits.push(0);
+    for (var t = 0; t < term; t++) bits.push(0);
     while (bits.length % 8 !== 0) bits.push(0);
     var out = [];
-    for (var j = 0; j < bits.length; j += 8) {
+    for (var j2 = 0; j2 < bits.length; j2 += 8) {
       var v = 0;
-      for (var k = 0; k < 8; k++) v = (v << 1) | bits[j + k];
+      for (var k = 0; k < 8; k++) v = (v << 1) | bits[j2 + k];
       out.push(v);
     }
     var pads = [0xec, 0x11];
@@ -335,25 +505,28 @@
 
   function katagaeQR(text, level) {
     level = level === 'L' ? 'L' : 'M';
-    var bytes = Array.from(new TextEncoder().encode(String(text)));
-    var version = 0;
-    for (var v = 1; v <= 40; v++) {
-      if (bytes.length <= byteCapacity(v, level)) { version = v; break; }
-    }
-    if (!version) return null;
-    var codewords = interleave(encodeData(bytes, version, level), version, level);
+    var m = measure(text, level);
+    if (!m.version) return null;
+    var codewords = interleave(encodeSegments(m.segments, m.version, level), m.version, level);
     var best = null;
     var bestScore = Infinity;
     for (var mask = 0; mask < 8; mask++) {
-      var mod = buildMatrix(version, codewords, mask, level);
+      var mod = buildMatrix(m.version, codewords, mask, level);
       var s = penalty(mod);
       if (s < bestScore) { bestScore = s; best = mod; }
     }
-    return { version: version, size: best.length, modules: best, byteLength: bytes.length, capacity: byteCapacity(version, level), level: level };
+    return { version: m.version, size: best.length, modules: best,
+      byteLength: new TextEncoder().encode(String(text)).length,
+      bits: m.bits, capacity: byteCapacity(m.version, level),
+      capacityBits: capacityBits(m.version, level), level: level,
+      segments: m.segments.map(function (seg) { return seg.mode; }) };
   }
   katagaeQR.maxBytes = byteCapacity(40, 'M');
   katagaeQR.maxBytesL = byteCapacity(40, 'L');
   katagaeQR.byteCapacity = byteCapacity;
+  katagaeQR.capacityBits = capacityBits;
+  katagaeQR.measure = measure;
+  katagaeQR.bitLength = function (text, level) { return measure(text, level || 'L').bits; };
 
   global.katagaeQR = katagaeQR;
   if (typeof module !== 'undefined' && module.exports) module.exports = katagaeQR;
