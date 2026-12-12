@@ -799,6 +799,10 @@ function goHome() {
   renderHome();
 }
 
+/* 製品名が無ければ成形条件名を題名として出す */
+function displayTitle(m) {
+  return String((m && m.title) || '').trim() || String((m && m.moldingCondition) || '').trim();
+}
 function manualById(id) {
   return state.manuals.find((m) => m.id === id) || null;
 }
@@ -997,7 +1001,7 @@ function manualCard(m, q) {
     <button class="card-main" type="button" data-act="guide">
       ${pid ? '<span class="thumb"></span>' : ''}
       <span class="card-body">
-        <span class="card-title">${esc(m.title) || '（無題の手順）'}</span>
+        <span class="card-title">${esc(displayTitle(m)) || '（無題の手順）'}</span>
         ${(clampChipHTML(m) || specChipsHTML(m)) ? `<span class="card-chips">${clampChipHTML(m)}${specChipsHTML(m)}</span>` : ''}
         ${conditionLineHTML(m) ? `<span class="card-target">${esc(conditionLineHTML(m))}</span>` : ''}
         <span class="card-meta">${m.steps.length}ステップ ・ 更新 ${esc(dstr(m.updated))}${m.builtin ? ' ・ 消せません' : m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ 品質基準・不良サンプル${m.quality.length}件` : ''}</span>
@@ -2509,7 +2513,7 @@ async function openGuide(id) {
   state.guideIndex = 0;
   requestWakeLock();
   pushBackGuard();
-  $('#topTitle').textContent = m.title || '型替えメモリー';
+  $('#topTitle').textContent = displayTitle(m) || '型替えメモリー';
   $('#topSub').textContent = `${m.steps.length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
   showScreen('guide');
   renderGuide();
@@ -4633,7 +4637,7 @@ async function openQr(id, mode) {
   if (!url) {
     /* 作れない時は画面を開いたまま理由を知らせる */
     qrCurrentUrl = '';
-    $('#qrName').textContent = m.title || '型替えメモリー';
+    $('#qrName').textContent = displayTitle(m) || '型替えメモリー';
     syncQrSegButtons(builtinQr, photoTotal);
     $('#qrCanvas').hidden = true;
     $('#qrSave').hidden = true;
@@ -4657,7 +4661,7 @@ async function openQr(id, mode) {
     return;
   }
   qrCurrentUrl = url;
-  qrCurrentTitle = m.title || '型替えメモリー';
+  qrCurrentTitle = displayTitle(m) || '型替えメモリー';
   $('#qrName').textContent = qrCurrentTitle;
   syncQrSegButtons(builtinQr, photoTotal);
   const canvas = $('#qrCanvas');
@@ -6394,7 +6398,6 @@ function bindEvents() {
     openEditor(m.id, true);
     state.search = '';
     $('#searchInput').value = '';
-    setTimeout(() => { $('#mTitle') && $('#mTitle').focus(); }, 60);
   });
   $('#btnBuild').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
