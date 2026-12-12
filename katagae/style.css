@@ -2635,3 +2635,7 @@ html[data-theme="dark"] .g-safety-one { color: #ff8a80; border-color: #ff8a80; b
 
 /* v148: 入力欄の中でスクロールさせず、打った文字を全体で見せる */
 textarea.inp { overflow: hidden; resize: none; }
+
+/* v149: 編集依頼ボタンはグレーにして、青い閉じるボタンと見分ける */
+.btn.req-btn { background: #e5e7eb; color: #4b5563; box-shadow: none; }
+html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }

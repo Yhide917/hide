@@ -2978,7 +2978,7 @@ function renderGuide() {
     body.innerHTML = clampBarHTML(m) + targetHtml + safetyHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
-      `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
+      `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
     hydrateImages(body);
     setGuidePageNav(nav);
     return;
@@ -2988,7 +2988,7 @@ function renderGuide() {
    * チェック必須ONの時は、全部チェックするまで「完了」を押せない */
   const targetHtml = guideTargetHtml(m);
   const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
-    `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
+    `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
   body.innerHTML = clampBarHTML(m) + targetHtml + safetyBlock(m) + stepsHtml;
   hydrateImages(body);
   setGuidePageNav(nav);
