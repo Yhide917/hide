@@ -3019,3 +3019,24 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
   white-space: nowrap;
 }
 .photo-add .photo-warn { margin-top: 10px; }
+
+/* v203: 大事な警告は画面の真ん中に赤い背景で大きく出す */
+.toast.toast-big {
+  top: 50%;
+  bottom: auto;
+  left: 12px;
+  right: 12px;
+  transform: translateY(-50%);
+  width: auto;
+  max-width: none;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: #c81e1e;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.55;
+  z-index: 120;
+  box-shadow: 0 12px 36px rgba(120, 10, 10, .45);
+  cursor: pointer;
+}

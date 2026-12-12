@@ -135,6 +135,8 @@ async function toggleEditLock() {
 let toastTimer = null;
 function toast(msg, actionLabel, actionFn) {
   const t = $('#toast');
+  t.classList.remove('toast-big');
+  t.onclick = null;
   t.innerHTML = '';
   const span = document.createElement('span');
   span.textContent = msg;
@@ -154,6 +156,20 @@ function toast(msg, actionLabel, actionFn) {
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.hidden = true; }, actionLabel ? 4200 : 2400);
+}
+
+/* v203: 大事な警告は画面の真ん中に赤い背景で大きく出す。タップで消える */
+function bigAlert(msg) {
+  const t = $('#toast');
+  t.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  t.appendChild(span);
+  t.classList.add('toast-big');
+  t.onclick = () => { t.hidden = true; clearTimeout(toastTimer); };
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 8000);
 }
 
 function busy(on, text) {
@@ -6491,7 +6507,7 @@ async function openQr(id, mode) {
   const m = manualById(id);
   if (!m || m.qrView || state.qrView) return toast('QRから開いているため、QRコードは作れません');
   if (qrCharLimitExceeded(m)) {
-    return toast(`文字数が${qrCharCount(m)}文字で500文字を超えているため、QRコードは作れません。500文字以内に短くしてください`);
+    return bigAlert(`文字数が500文字を超えています（${qrCharCount(m)}文字）。QRコードは作れません。500文字以内に短くしてください`);
   }
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
   /* 未編集の基本の型替えはどの端末のアプリにも入っているので、内容は入れず
