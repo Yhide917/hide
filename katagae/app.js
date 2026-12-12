@@ -3292,6 +3292,48 @@ async function resetGuideChecks() {
 }
 
 let zoomPhotoId = null;
+let zoomList = [];
+let zoomIndex = 0;
+/* 拡大表示の前後移動：今開いている手順の写真を、ステップ順→品質基準の順に並べる。
+ * QR表示でも通常表示でも同じ。1枚だけの時はボタンを出さない */
+function collectZoomPhotos(photoId) {
+  const m = manualById(state.guideId) || editManual();
+  const list = [];
+  const seen = new Set();
+  const add = (ph) => {
+    if (!ph || !ph.id || seen.has(ph.id)) return;
+    seen.add(ph.id);
+    list.push(ph);
+  };
+  if (m) {
+    (m.steps || []).forEach((st) => stepPhotos(st).forEach(add));
+    (m.quality || []).forEach((q) => (q.photos || []).forEach(add));
+  }
+  if (!list.some((ph) => ph.id === photoId)) return [{ id: photoId }];
+  return list;
+}
+function syncZoomNav() {
+  const nav = $('#zoomNav');
+  if (!nav) return;
+  const many = zoomList.length > 1;
+  nav.hidden = !many;
+  if (!many) return;
+  $('#zoomCount').textContent = `${zoomIndex + 1} / ${zoomList.length}`;
+  $('#zoomPrev').disabled = zoomIndex <= 0;
+  $('#zoomNext').disabled = zoomIndex >= zoomList.length - 1;
+}
+function zoomStep(dir) {
+  const next = zoomIndex + dir;
+  if (next < 0 || next >= zoomList.length) return;
+  openZoom(zoomList[next].id, true);
+}
+function closeZoom() {
+  zoomPhotoId = null;
+  zoomList = [];
+  zoomIndex = 0;
+  $('#zoomModal').hidden = true;
+  saveResume();
+}
 function showZoom(src) {
   const img = $('#zoomImg');
   img.onload = () => {
@@ -3338,18 +3380,33 @@ function showZoom(src) {
   img.src = src;
   $('#zoomModal').hidden = false;
 }
-function openZoom(photoId) {
+function openZoom(photoId, keepList) {
   zoomPhotoId = photoId;
+  if (!keepList || !zoomList.length) zoomList = collectZoomPhotos(photoId);
+  zoomIndex = Math.max(0, zoomList.findIndex((ph) => ph.id === photoId));
+  syncZoomNav();
   saveResume();
-  const gm = manualById(state.guideId);
-  const qrPhoto = gm ? gm.steps.flatMap((st) => stepPhotos(st)).find((ph) => ph.id === photoId && ph.src) : null;
+  const inList = zoomList[zoomIndex];
+  if (inList && inList.src) {
+    showZoom(inList.src);
+    syncZoomNav();
+    return;
+  }
+  const gm = manualById(state.guideId) || editManual();
+  const qrPhoto = gm
+    ? [...(gm.steps || []).flatMap((st) => stepPhotos(st)),
+       ...(gm.quality || []).flatMap((q) => q.photos || [])]
+        .find((ph) => ph.id === photoId && ph.src)
+    : null;
   if (qrPhoto) {
     showZoom(qrPhoto.src);
+    syncZoomNav();
     return;
   }
   photoUrl(photoId, 'full').then((u) => {
-    if (!u) return;
+    if (!u || zoomPhotoId !== photoId) return;
     showZoom(u);
+    syncZoomNav();
   });
 }
 
@@ -7334,8 +7391,10 @@ function bindEvents() {
   });
 
   // 拡大表示
-  $('#zoomClose').addEventListener('click', () => { zoomPhotoId = null; $('#zoomModal').hidden = true; saveResume(); });
-  $('#zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') { zoomPhotoId = null; $('#zoomModal').hidden = true; saveResume(); } });
+  $('#zoomClose').addEventListener('click', closeZoom);
+  $('#zoomPrev').addEventListener('click', (e) => { e.stopPropagation(); zoomStep(-1); });
+  $('#zoomNext').addEventListener('click', (e) => { e.stopPropagation(); zoomStep(1); });
+  $('#zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') closeZoom(); });
 
   // 使い方
   $('#helpClose').addEventListener('click', () => { $('#helpModal').hidden = true; });
