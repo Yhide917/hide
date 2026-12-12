@@ -494,6 +494,7 @@ function normalizeManual(m) {
         moldTempMoving: moldTempVal(m.specs.moldTempMoving),
         coreCount: posNum(m.specs.coreCount),
         hotTemps: Array.from({ length: 10 }, (_, i) => posNum((m.specs.hotTemps || [])[i])),
+        hotShow: Math.min(10, Math.max(1, parseInt(m.specs.hotShow, 10) || 1)),
         valveCount: posNum(m.specs.valveCount),
         valveOpenSec: posNum(m.specs.valveOpenSec),
         valveCloseSec: posNum(m.specs.valveCloseSec)
@@ -1136,6 +1137,13 @@ function ensureOneStep(m) {
 function pruneEmptySteps(m) {
   m.steps = m.steps.filter((s) => !isEmptyStep(s));
 }
+/* ホットランナー温度を何番まで出すか（温度が入っている番は必ず出す） */
+function hotShowCount(sp) {
+  sp = sp || {};
+  let n = Math.min(10, Math.max(1, parseInt(sp.hotShow, 10) || 1));
+  (sp.hotTemps || []).forEach((t, i) => { if (posNum(t)) n = Math.max(n, i + 1); });
+  return Math.min(10, n);
+}
 function renderEditClamp() {
   const m = editManual();
   if (!m) return;
@@ -1180,17 +1188,17 @@ function renderEditClamp() {
   };
   setNum('#editCoreCount', sp.coreCount);
   for (let i = 1; i <= 10; i++) setNum('#editHotTemp' + i, (sp.hotTemps || [])[i - 1]);
-  /* ホットランナーはデフォルト1番だけ。「追加」で増やす */
-  let hotShow = 1;
-  (sp.hotTemps || []).forEach((t, i) => { if (posNum(t)) hotShow = Math.max(hotShow, i + 1); });
-  hotShow = Math.max(hotShow, Number(document.body.dataset.hotShow || 1));
-  document.body.dataset.hotShow = String(Math.min(10, hotShow));
+  /* ホットランナーはデフォルト1番だけ。「追加」で増やし、「消す」で最後の番を消す */
+  const hotShow = hotShowCount(sp);
+  document.body.dataset.hotShow = String(hotShow);
   for (let i = 1; i <= 10; i++) {
     const sel = $('#editHotTemp' + i);
     if (sel && sel.parentElement) sel.parentElement.hidden = i > hotShow;
   }
   const addBtn = $('#btnAddHotTemp');
   if (addBtn) addBtn.hidden = hotShow >= 10;
+  const delBtn = $('#btnDelHotTemp');
+  if (delBtn) delBtn.disabled = hotShow <= 1;
   setNum('#editValveCount', sp.valveCount);
   setNum('#editValveOpenSec', sp.valveOpenSec);
   setNum('#editValveCloseSec', sp.valveCloseSec);
@@ -6624,7 +6632,28 @@ function bindEvents() {
   };
   const addHot = $('#btnAddHotTemp');
   if (addHot) addHot.addEventListener('click', () => {
-    document.body.dataset.hotShow = String(Math.min(10, Number(document.body.dataset.hotShow || 1) + 1));
+    const m = editManual();
+    if (!m) return;
+    m.specs = { ...(m.specs || {}) };
+    m.specs.hotShow = Math.min(10, hotShowCount(m.specs) + 1);
+    touch(m);
+    scheduleSave();
+    renderEditClamp();
+  });
+  const delHot = $('#btnDelHotTemp');
+  if (delHot) delHot.addEventListener('click', async () => {
+    const m = editManual();
+    if (!m) return;
+    const show = hotShowCount(m.specs);
+    if (show <= 1) return;
+    const temp = posNum(((m.specs || {}).hotTemps || [])[show - 1]);
+    if (temp && !(await ask(show + '番（' + temp + '℃）を消しますか？', { ok: '消す', danger: true }))) return;
+    m.specs = { ...(m.specs || {}) };
+    m.specs.hotTemps = Array.from({ length: 10 }, (_, j) => posNum((m.specs.hotTemps || [])[j]));
+    m.specs.hotTemps[show - 1] = null;
+    m.specs.hotShow = show - 1;
+    touch(m);
+    scheduleSave();
     renderEditClamp();
   });
   specNum('#editCoreCount', (sp, v) => { sp.coreCount = v; });

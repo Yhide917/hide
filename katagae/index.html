@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=124">
+<link rel="stylesheet" href="style.css?v=125">
 </head>
 <body>
 
@@ -211,7 +211,10 @@
         <label>9番<select id="editHotTemp9" class="inp"><option value="">—</option><option value="180">180℃</option><option value="185">185℃</option><option value="190">190℃</option><option value="195">195℃</option><option value="200">200℃</option><option value="205">205℃</option><option value="210">210℃</option><option value="215">215℃</option><option value="220">220℃</option><option value="225">225℃</option><option value="230">230℃</option><option value="235">235℃</option><option value="240">240℃</option><option value="245">245℃</option><option value="250">250℃</option><option value="255">255℃</option><option value="260">260℃</option><option value="265">265℃</option><option value="270">270℃</option><option value="275">275℃</option><option value="280">280℃</option><option value="285">285℃</option><option value="290">290℃</option><option value="295">295℃</option><option value="300">300℃</option><option value="custom">カスタム</option></select><input id="editHotTemp9Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
         <label>10番<select id="editHotTemp10" class="inp"><option value="">—</option><option value="180">180℃</option><option value="185">185℃</option><option value="190">190℃</option><option value="195">195℃</option><option value="200">200℃</option><option value="205">205℃</option><option value="210">210℃</option><option value="215">215℃</option><option value="220">220℃</option><option value="225">225℃</option><option value="230">230℃</option><option value="235">235℃</option><option value="240">240℃</option><option value="245">245℃</option><option value="250">250℃</option><option value="255">255℃</option><option value="260">260℃</option><option value="265">265℃</option><option value="270">270℃</option><option value="275">275℃</option><option value="280">280℃</option><option value="285">285℃</option><option value="290">290℃</option><option value="295">295℃</option><option value="300">300℃</option><option value="custom">カスタム</option></select><input id="editHotTemp10Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
       </div>
-      <button class="btn ghost" type="button" id="btnAddHotTemp" style="margin-top:8px">＋ 追加</button>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn ghost" type="button" id="btnAddHotTemp">＋ 追加</button>
+        <button class="btn ghost" type="button" id="btnDelHotTemp">消す</button>
+      </div>
     </div>
     <div id="editSpecValveDetail" hidden>
       <label class="fl" style="margin-top:10px">バルブゲートはいくつありますか
@@ -559,7 +562,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=124"></script>
+<script src="app.js?v=125"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
