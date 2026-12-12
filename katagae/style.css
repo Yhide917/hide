@@ -5,6 +5,7 @@
    ========================================================================= */
 :root {
   color-scheme: light;
+  --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --bg: #ffffff;
   --surface: #ffffff;
@@ -91,6 +92,13 @@ html[data-theme="dark"] {
 }
 
 * { box-sizing: border-box; }
+/* フォント統一：見出し・本文・ボタン・入力欄・プレースホルダーまで全部同じ書体にする。
+   太さは本文500／見出し700の2種類だけにし、400の読み込み待ちで
+   一部だけ別の書体に見える混在を防ぐ */
+html, body, button, input, textarea, select, summary, option, ::placeholder {
+  font-family: var(--font);
+}
+body { font-synthesis: none; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 
@@ -98,7 +106,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font);
   font-size: 17px;
   line-height: 1.75;
   letter-spacing: .01em;
@@ -129,7 +137,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .top-title h1 {
   margin: 0;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -220,7 +228,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: var(--fill);
   color: var(--ink-2);
   font-size: 11.5px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.55;
 }
 .btn.locked { opacity: .45; }
@@ -332,7 +340,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.card-meta { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.card-meta { display: block; font-size: 12.5px; color: var(--muted); font-weight: 500; }
 .card-target {
   display: block;
   margin-top: 2px;
@@ -369,7 +377,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 
 
 .empty { text-align: center; padding: 48px 12px 24px; color: var(--muted); }
-.empty-title { margin: 0 0 6px; font-size: 15px; font-weight: 400; color: var(--ink-2); }
+.empty-title { margin: 0 0 6px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
 .empty-text { margin: 0; font-size: 13px; line-height: 1.7; }
 
 .home-foot { margin-top: 22px; }
@@ -404,7 +412,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .spec-row input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
 .spec-row label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .spec-row label:has(input:disabled) { opacity: .55; }
-.spec-row small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 1.5; }
+.spec-row small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.5; }
 
 /* クランプ方式（手締め／オートクランプ）の2択 */
 .clamp-pick { margin-top: 18px; }
@@ -434,7 +442,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .clamp-opt-body { display: block; }
 .clamp-opt-body b { display: block; font-size: 13.5px; font-weight: 500; line-height: 1.45; color: var(--ink-2); }
 .clamp-opt:has(input:checked) .clamp-opt-body b { color: var(--accent-ink); }
-.clamp-opt-body small { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--muted); line-height: 1.4; }
+.clamp-opt-body small { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--muted); line-height: 1.4; }
 .clamp-pick-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
 
 /* クランプ方式のバッジ（カード・編集画面） */
@@ -518,7 +526,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   margin: 34px 0 14px;
 }
 .section-head h2 { margin: 0; font-size: 17px; font-weight: 500; }
-.badge { font-size: 13px; font-weight: 400; color: var(--muted); }
+.badge { font-size: 13px; font-weight: 500; color: var(--muted); }
 
 /* ---------- 版・承認（メタ） ---------- */
 .meta-card {
@@ -603,10 +611,10 @@ h1, h2, h3 { letter-spacing: .01em; }
   border-radius: 8px;
   border: 1px solid var(--line-2);
   color: var(--ink-2);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 13px;
 }
-.step-label { font-size: 11.5px; font-weight: 400; color: var(--muted); letter-spacing: .04em; }
+.step-label { font-size: 11.5px; font-weight: 500; color: var(--muted); letter-spacing: .04em; }
 .spacer { flex: 1; }
 
 .step-quick { display: flex; gap: 8px; margin-bottom: 16px; }
@@ -660,7 +668,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .step-more summary {
   cursor: pointer;
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--ink-2);
   list-style: none;
 }
@@ -668,7 +676,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .step-more summary::before { content: '▸ '; color: var(--muted); }
 .step-more[open] summary::before { content: '▾ '; }
 .power-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
-.power-edit label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.power-edit label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink-2); }
 .power-edit select {
   flex: 1;
   min-width: 0;
@@ -679,7 +687,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: var(--surface);
   font-size: 13px;
 }
-.chk-toggle { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
+.chk-toggle { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
 .chk-toggle input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--accent); }
 
 .checks-edit { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -691,7 +699,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .check-row .inp { flex: 1; }
 
 .save-note { margin-top: 22px; text-align: center; font-size: 11.5px; color: var(--muted); }
-.save-state { color: var(--ok); font-weight: 400; }
+.save-state { color: var(--ok); font-weight: 500; }
 
 .insert-step {
   width: 100%;
@@ -702,7 +710,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: transparent;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
 }
 .insert-step:active { background: var(--fill); border-color: var(--line); }
 
@@ -751,14 +759,14 @@ h1, h2, h3 { letter-spacing: .01em; }
 .q-photo .photo-frame { margin-bottom: 0; }
 .q-photo-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .q-photo-add { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; }
-.q-photo-count { font-size: 12px; font-weight: 400; color: var(--muted); }
+.q-photo-count { font-size: 12px; font-weight: 500; color: var(--muted); }
 
 /* ---------- ガイド ---------- */
 .guide-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .progress { flex: 1; display: flex; align-items: center; gap: 10px; }
 .bar { flex: 1; height: 3px; border-radius: 999px; background: var(--fill); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
-.prog-text { font-size: 11.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.prog-text { font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .seg { display: flex; padding: 2px; background: var(--fill); border-radius: 9px; }
 .seg button {
   border: 0;
@@ -767,7 +775,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   padding: 0 11px;
   border-radius: 7px;
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--muted);
 }
 .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(28,25,23,.08); }
@@ -809,7 +817,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 }
 .lock-toggle.on .lock-track { background: var(--accent); }
 .lock-toggle.on .lock-track i { transform: translateX(16px); }
-.lock-label { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
+.lock-label { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
 .lock-state {
   flex: none;
   padding: 2px 9px;
@@ -874,9 +882,9 @@ h1, h2, h3 { letter-spacing: .01em; }
 .g-clamp-body { min-width: 0; }
 .g-clamp-body b { display: block; font-size: 14.5px; font-weight: 500; line-height: 1.5; color: var(--chip-off-ink); }
 .g-clamp.auto .g-clamp-body b { color: var(--chip-on-ink); }
-.g-clamp-body small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 1.6; }
+.g-clamp-body small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.6; }
 .g-no { font-size: 13px; font-weight: 500; color: var(--accent); }
-.g-of { font-size: 11.5px; font-weight: 400; color: var(--muted); letter-spacing: .03em; }
+.g-of { font-size: 11.5px; font-weight: 500; color: var(--muted); letter-spacing: .03em; }
 .g-photo {
   position: relative;
   display: block;
@@ -945,12 +953,12 @@ h1, h2, h3 { letter-spacing: .01em; }
   border: 1px solid var(--line);
   border-radius: 12px;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.55;
 }
 .g-checks input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--accent); }
 .g-checks input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-2); }
-.g-done-mark { margin-top: 10px; font-size: 11.5px; font-weight: 400; color: var(--ok); }
+.g-done-mark { margin-top: 10px; font-size: 11.5px; font-weight: 500; color: var(--ok); }
 
 .g-lock {
   margin: 14px 0 0;
@@ -1008,7 +1016,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .g-row-body { flex: 1; min-width: 0; }
 .g-row-title { display: block; font-size: 16.5px; font-weight: 500; line-height: 1.5; }
 .g-row-desc { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.g-row-warn { display: block; margin-top: 3px; font-size: 13px; color: var(--warn-ink); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-row-warn { display: block; margin-top: 3px; font-size: 13px; color: var(--warn-ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-row-power { display: block; margin-top: 4px; font-size: 11.5px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
 .g-row-thumb { flex: none; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--fill); border: 1px solid var(--line); }
 .g-row-thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -1045,7 +1053,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 }
 .q-bar-body { flex: 1; min-width: 0; }
 .q-bar-body b { display: block; font-size: 16px; font-weight: 500; line-height: 1.5; }
-.q-bar-body span { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 1.5; }
+.q-bar-body span { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.5; }
 .q-bar-arrow { flex: none; font-size: 22px; color: var(--muted); line-height: 1; }
 
 .q-inline {
@@ -1067,7 +1075,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .q-view-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
 .q-view-head > div { flex: 1; min-width: 0; }
 .q-view-head h2 { margin: 0 0 2px; font-size: 18px; font-weight: 500; line-height: 1.45; }
-.q-view-sub { margin: 0; font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-view-sub { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .q-view-body { margin-top: 6px; }
 .qv-item { padding: 18px 0; border-top: 1px solid var(--line); }
 .qv-item:first-child { border-top: 0; padding-top: 8px; }
@@ -1083,7 +1091,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: var(--fill);
 }
 .qv-photo img { display: block; width: 100%; max-height: 42vh; object-fit: contain; }
-.qv-nophoto { margin: 10px 0 12px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.qv-nophoto { margin: 10px 0 12px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
 .qv-criteria { margin: 0; font-size: 15.5px; line-height: 1.85; white-space: normal; }
 
 /* ---------- モーダル ---------- */
@@ -1099,7 +1107,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   padding: 22px;
   box-shadow: var(--shadow-lg);
 }
-.dialog h2 { margin: 0 0 10px; font-size: 17px; font-weight: 400; }
+.dialog h2 { margin: 0 0 10px; font-size: 17px; font-weight: 500; }
 .cf-msg { margin: 0 0 18px; font-size: 14px; line-height: 1.7; color: var(--ink-2); white-space: pre-line; }
 .dialog-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
 .dialog-btns .btn { min-width: 92px; }
@@ -1128,9 +1136,9 @@ h1, h2, h3 { letter-spacing: .01em; }
   color: var(--warn-ink);
   font-size: 12.5px;
   line-height: 1.7;
-  font-weight: 400;
+  font-weight: 500;
 }
-.data-box ul { margin: 6px 0 0; padding-left: 18px; font-weight: 400; }
+.data-box ul { margin: 6px 0 0; padding-left: 18px; font-weight: 500; }
 .data-box li { margin-bottom: 4px; }
 .data-ok {
   margin: 0 0 10px;
@@ -1141,7 +1149,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   color: var(--ink-2);
   font-size: 12.5px;
   line-height: 1.65;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 /* 使い方・共有の手順 */
@@ -1174,7 +1182,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: var(--fill);
   color: var(--ink-2);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.6;
 }
 .share-url {
@@ -1186,7 +1194,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: var(--fill);
   color: var(--accent-ink);
   font-size: 12.5px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.5;
   text-decoration: none;
   word-break: break-all;
@@ -1218,7 +1226,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   text-align: left;
   padding: 8px 4px;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--ink);
 }
 .sheet-item:last-child { border-bottom: 0; }
@@ -1227,7 +1235,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .sheet-item.is-locked { color: var(--muted); opacity: .5; }
 .sheet-item.is-locked.danger { color: var(--danger); }
 .sheet-lock-note { margin: 0; padding: 10px 4px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); line-height: 1.5; }
-.sheet-item .sheet-note { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.sheet-item .sheet-note { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
 
 .modal.zoom { display: grid; place-items: center; background: rgba(12, 10, 9, .96); padding: 8px; }
 #zoomImg { max-width: 100%; max-height: 92vh; border-radius: 6px; }
@@ -1247,7 +1255,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 /* ---------- 印をつける ---------- */
 .modal.ann { background: #0b0b0d; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
 .ann-top { display: flex; align-items: center; gap: 8px; padding: 6px 10px; color: #fff; }
-.ann-title { flex: 1; font-size: 14px; font-weight: 400; letter-spacing: .02em; }
+.ann-title { flex: 1; font-size: 14px; font-weight: 500; letter-spacing: .02em; }
 .ann-top .icon-btn { color: #fff; }
 .ann-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 10px 10px; }
 .tool {
@@ -1258,7 +1266,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: transparent;
   color: #fff;
   font-size: 12.5px;
-  font-weight: 400;
+  font-weight: 500;
 }
 .tool.on { background: #fff; color: #0b0b0d; border-color: #fff; }
 .tools-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, .2); margin: 0 3px; flex: none; }
@@ -1322,7 +1330,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: transparent;
   color: var(--toast-ink);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .busy { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: var(--busy); }
@@ -1335,7 +1343,7 @@ h1, h2, h3 { letter-spacing: .01em; }
   border-radius: 12px;
   background: var(--surface);
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 500;
   box-shadow: var(--shadow);
 }
 .spinner {
@@ -1451,7 +1459,7 @@ html[data-theme="dark"] {
 }
 
 body {
-  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font);
   letter-spacing: .02em;
 }
 h1, h2, h3 { letter-spacing: .02em; }
