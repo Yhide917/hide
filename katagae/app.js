@@ -779,6 +779,40 @@ async function restoreResume() {
   if (data.zoomId) setTimeout(() => openZoom(data.zoomId), 120);
   return true;
 }
+/* 選択ページ：小さい表示にして、外側タッチで戻れる（全ての選択が対象） */
+function openPicker(sel) {
+  const modal = $('#pickerModal'); const list = $('#pickerList');
+  if (!modal || !list) return;
+  list.innerHTML = '';
+  Array.from(sel.options).forEach((opt) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'picker-item' + (opt.value === sel.value ? ' current' : '');
+    b.textContent = opt.textContent;
+    b.addEventListener('click', () => {
+      sel.value = opt.value;
+      modal.hidden = true;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    list.appendChild(b);
+  });
+  modal.hidden = false;
+  const cur = list.querySelector('.picker-item.current');
+  if (cur) cur.scrollIntoView({ block: 'center' });
+}
+function bindPicker() {
+  document.addEventListener('mousedown', (e) => {
+    const sel = e.target.closest && e.target.closest('select');
+    if (sel) { e.preventDefault(); openPicker(sel); }
+  }, true);
+  document.addEventListener('touchstart', (e) => {
+    const sel = e.target.closest && e.target.closest('select');
+    if (sel) { e.preventDefault(); openPicker(sel); }
+  }, { capture: true, passive: false });
+  const modal = $('#pickerModal');
+  if (modal) modal.addEventListener('click', (e) => { if (e.target.id === 'pickerModal') modal.hidden = true; });
+}
 function showScreen(name) {
   state.screen = name;
   $('#screenHome').hidden = name !== 'home';
@@ -6798,6 +6832,7 @@ function init() {
   saveNow();
   seedSampleManuals();
   bindEvents();
+  bindPicker();
   bindReorder();
   showScreen('home');
   renderHome();

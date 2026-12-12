@@ -2379,3 +2379,9 @@ html[data-theme="dark"] .clamp-chip.big.set { background: #052e16; color: #86efa
 .clamp-chip.chip-lines { flex-direction: column; align-items: flex-start; gap: 0; border-radius: 16px; }
 .clamp-chip.chip-lines b { font-size: 14px; }
 .clamp-chip.chip-lines span { font-size: 18px; font-weight: 800; }
+
+.modal.picker { display: flex; align-items: center; justify-content: center; }
+.modal.picker[hidden] { display: none; }
+.picker-panel { width: min(320px, 86vw); max-height: 55vh; overflow-y: auto; background: var(--surface, #fff); border-radius: 18px; padding: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+.picker-item { display: block; width: 100%; text-align: left; padding: 13px 16px; font-size: 17px; background: none; border: none; border-radius: 12px; color: inherit; }
+.picker-item.current { background: var(--chip-on-bg, #eff6ff); color: var(--chip-on-ink, #1d4ed8); font-weight: 800; }
