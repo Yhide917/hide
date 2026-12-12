@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>道具だけ（試し）｜型替えメモリー</title>
+<meta name="description" content="使用する道具と置き場だけを表示する、型替えメモリーの試しページ。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123a5c">
+<!-- ホーム画面のアプリ（型替えメモリー）の範囲は ../katagae/ の中だけ。
+     このページはその外にあるので、アプリが入っている端末でも
+     ホーム画面のアプリではなく、ブラウザの別ページで開く。
+     中身は同じアプリをそのまま表示する。 -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column;
+    font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: #f3f2ee; color: #1c2430;
+  }
+  header {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px;
+    background: #123a5c; color: #ffffff;
+  }
+  header .title { font-size: 17px; font-weight: 700; }
+  header .note { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  header a {
+    flex: 0 0 auto;
+    color: #ffffff; font-size: 14px; font-weight: 700;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.65); border-radius: 999px;
+    padding: 7px 14px;
+  }
+  iframe { flex: 1 1 auto; width: 100%; border: 0; background: #f3f2ee; }
+  .fallback { padding: 24px 16px; font-size: 16px; line-height: 1.7; }
+  @media (prefers-color-scheme: dark) {
+    body, iframe { background: #0e1014; color: #eef1f6; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="title">道具だけ（試し）</div>
+    <div class="note">ブラウザの別ページで開いています</div>
+  </div>
+  <a href="../katagae/">型替えメモリーを開く</a>
+</header>
+<iframe id="app" title="型替えメモリー 道具だけ（試し）"></iframe>
+<noscript>
+  <p class="fallback">表示できませんでした。<a href="../katagae/#dougu">道具だけ（試し）を開く</a></p>
+</noscript>
+<script>
+  /* コード（QR）の # 以降をそのまま同じアプリへ渡す。
+     # が無い時は道具だけ（試し）の見本を開く。 */
+  document.getElementById('app').src = '../katagae/' + (location.hash || '#dougu');
+</script>
+</body>
+</html>

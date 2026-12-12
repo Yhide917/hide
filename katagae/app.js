@@ -625,6 +625,8 @@ function normalizeManual(m) {
     updated: m.updated || nowISO(),
     sample: !!m.sample,
     builtin: !!m.builtin,
+    /* 道具だけバージョン：道具名と置き場だけを表示し、設定・基本の型替え等は出さない */
+    toolsOnly: !!m.toolsOnly,
     /* 基本の型替え本体かどうかは名前ではなくこの印とIDで判定する。
      * 自分で作った手順の製品名を「基本の型替え」にしても本体にはならない */
     basicDefault: !!m.basicDefault,
@@ -3669,7 +3671,8 @@ async function openGuide(id) {
   requestWakeLock();
   pushBackGuard();
   $('#topTitle').textContent = displayTitle(m) || '型替えメモリー';
-  $('#topSub').textContent = `${basicMachineSteps(m).length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
+  $('#topSub').textContent = m.toolsOnly ? `${basicMachineSteps(m).length}件`
+    : `${basicMachineSteps(m).length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
   showScreen('guide');
   renderGuide();
   saveResume();
@@ -4016,17 +4019,17 @@ function renderGuide() {
     /* QR表示：全ステップを上から順に並べ、スクロールだけで最後まで見られる。
        確認ボタン・チェック必須は出さない */
     const targetHtml = guideTargetHtml(m);
-    const safetyHtml = safetyBlock(m);
-    body.innerHTML = safetyHtml + oldQrHtml(m) + clampBarHTML(m) +
+    const toolsOnly = !!m.toolsOnly;
+    const safetyHtml = toolsOnly ? '' : safetyBlock(m);
+    body.innerHTML = safetyHtml + oldQrHtml(m) + (toolsOnly ? '' : clampBarHTML(m)) +
       (isBasicManual(m) ? basicMachineSelectorHTML() : '') + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${displaySteps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
-      failuresBlockHTML(m) +
-      `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>` +
-      confirmBlockHTML(m) +
-      qrBasicCardHTML(m) +
-      (m.photoServer ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '') +
-      `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
+      (toolsOnly ? '' : failuresBlockHTML(m)) +
+      `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ステップ'}）</p>` +
+      (toolsOnly ? '' : confirmBlockHTML(m) + qrBasicCardHTML(m)) +
+      (m.photoServer && !toolsOnly ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '') +
+      (toolsOnly ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m));
     hydrateImages(body);
     setGuidePageNav(nav);
     return;
@@ -5599,7 +5602,7 @@ function plainQrTextFromHash() {
   try { return decodeURIComponent(raw); } catch (e) { return raw; }
 }
 function isQrHash() {
-  return /^(#qr=|#builtin$)/.test(location.hash || '') ||
+  return /^(#qr=|#builtin$|#dougu$)/.test(location.hash || '') ||
     plainQrTextFromHash().indexOf('型替えメモリー\n') === 0 ||
     plainQrTextFromHash() === '型替えメモリー';
 }
@@ -5893,6 +5896,7 @@ function serverManualOf(m) {
     title: m.title || '', moldingCondition: m.moldingCondition || '',
     takeoutCondition: m.takeoutCondition || '', specs: m.specs || null,
     target: m.target || '', safety: m.safety || '', failures: m.failures || '',
+    toolsOnly: !!m.toolsOnly,
     updatedBy: m.updatedBy || '', approver: m.approver || '',
     rev: m.rev || 1, changeLog: m.changeLog || [],
     confirmLog: normalizeConfirmLog(m.confirmLog),
@@ -5990,6 +5994,7 @@ function applyServerBundle(m, bundle) {
     m.title = full.title; m.moldingCondition = full.moldingCondition;
     m.takeoutCondition = full.takeoutCondition; m.specs = full.specs;
     m.target = full.target; m.safety = full.safety; m.failures = full.failures;
+    m.toolsOnly = !!full.toolsOnly;
     m.updatedBy = full.updatedBy; m.approver = full.approver;
     m.rev = full.rev; m.changeLog = full.changeLog;
     /* 確認記録は、サーバー側の確認記録と合わせて新しい方まで残す */
@@ -6761,8 +6766,43 @@ function clearQrHash() {
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* noop */ }
 }
 
+/* 道具だけバージョン（試し）：使用する道具と置き場だけを残す形の見本。
+ * 別ページ（../dougu/）から開くと、ホーム画面のアプリではなく
+ * ブラウザの別ページで同じアプリが開く。道具名と置き場は見本。 */
+function toolsOnlyManual() {
+  const m = normalizeManual({
+    id: 'qr-view',
+    title: '道具だけ（試し）',
+    target: '使用する道具と置き場だけを残す形です。道具名と置き場は見本です。',
+    sample: true,
+    toolsOnly: true,
+    steps: [
+      { title: '六角レンチセット', desc: '置き場：工具棚の上段（見本）' },
+      { title: 'トルクレンチ', desc: '置き場：工具棚の中段（見本）' },
+      { title: 'ノギス', desc: '置き場：測定器の引き出し（見本）' },
+      { title: 'ウエス', desc: '置き場：成形機の横（見本）' }
+    ]
+  });
+  m.qrView = true;
+  return m;
+}
+
 /* QRコードから開いた時：ガイドを開き、編集ロックON（外せない）にする */
 async function openFromQrHash() {
+  if (location.hash === '#dougu') {
+    /* 道具だけ（試し）：道具名と置き場だけのガイドを開く（編集はできない） */
+    clearQrHash();
+    const m = toolsOnlyManual();
+    state.qrView = true;
+    state.qrGuideId = m.id;
+    state.editingId = null;
+    state.editSnapshot = null;
+    state.manuals = state.manuals.filter((x) => !x.qrView && x.id !== m.id);
+    state.manuals.push(m);
+    syncEditLock();
+    await openGuide(m.id);
+    return true;
+  }
   if (location.hash === '#builtin') {
     /* 基本の型替えのQR：このアプリを開いて、基本の型替えのガイドを開く（編集はできない） */
     clearQrHash();
@@ -9300,7 +9340,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
