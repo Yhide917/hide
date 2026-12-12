@@ -735,9 +735,9 @@ const RESUME_KEY = 'katagae.resume';
 function saveResume() {
   try {
     if (state.screen !== 'guide' || !state.guideId) return;
-    if (document.body.style.position === 'fixed') return;
+    if (document.body.style.position === 'fixed' && !zoomPhotoId) return;
     const m = manualById(state.guideId);
-    const data = { guideId: state.guideId, qrView: !!state.qrView, scrollY: Math.round(window.scrollY || 0) };
+    const data = { guideId: state.guideId, qrView: !!state.qrView, scrollY: Math.round(window.scrollY || 0), zoomId: zoomPhotoId || null };
     if (state.qrView && m) {
       try { data.qrManual = JSON.parse(JSON.stringify(m)); }
       catch (e) { data.qrManual = null; }
@@ -776,6 +776,7 @@ async function restoreResume() {
     return false;
   }
   if (data.scrollY > 0) setTimeout(() => window.scrollTo(0, data.scrollY), 60);
+  if (data.zoomId) setTimeout(() => openZoom(data.zoomId), 120);
   return true;
 }
 function showScreen(name) {
@@ -2851,6 +2852,7 @@ async function resetGuideChecks() {
   toast('チェックをリセットしました');
 }
 
+let zoomPhotoId = null;
 function showZoom(src) {
   const img = $('#zoomImg');
   img.onload = () => {
@@ -2898,6 +2900,8 @@ function showZoom(src) {
   $('#zoomModal').hidden = false;
 }
 function openZoom(photoId) {
+  zoomPhotoId = photoId;
+  saveResume();
   const gm = manualById(state.guideId);
   const qrPhoto = gm ? gm.steps.flatMap((st) => stepPhotos(st)).find((ph) => ph.id === photoId && ph.src) : null;
   if (qrPhoto) {
@@ -6363,6 +6367,7 @@ function bindEvents() {
       document.body.style.right = '0';
       document.body.style.width = '100%';
     } else if (!anyOpen && modalLockY !== null) {
+      if (zoomPhotoId && $('#zoomModal').hidden) { zoomPhotoId = null; setTimeout(saveResume, 0); }
       const y = modalLockY;
       modalLockY = null;
       document.body.style.position = '';
@@ -6695,8 +6700,8 @@ function bindEvents() {
   });
 
   // 拡大表示
-  $('#zoomClose').addEventListener('click', () => { $('#zoomModal').hidden = true; });
-  $('#zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') $('#zoomModal').hidden = true; });
+  $('#zoomClose').addEventListener('click', () => { zoomPhotoId = null; $('#zoomModal').hidden = true; saveResume(); });
+  $('#zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') { zoomPhotoId = null; $('#zoomModal').hidden = true; saveResume(); } });
 
   // 使い方
   $('#helpClose').addEventListener('click', () => { $('#helpModal').hidden = true; });
