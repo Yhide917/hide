@@ -71,7 +71,7 @@ function toggleStrictLock() {
   try { localStorage.setItem(LOCK_KEY, next ? 'on' : 'off'); } catch (e) { /* noop */ }
   syncLockToggle();
   updateNextLock();
-  toast(next ? 'チェック必須 ON：全部チェックするまで進みません' : 'チェック必須 OFF：チェックなしでも進めます');
+  toast(next ? 'チェック必須 ON' : 'チェック必須 OFF');
 }
 
 /* ---------- 編集ロック（初期値OFF）
@@ -5543,7 +5543,7 @@ async function importSamplePhotos() {
   if (!window.KATAGAE_SAMPLE_PHOTOS) {
     await new Promise((res) => {
       const sc = document.createElement('script');
-      sc.src = './sample-photos.js?v=99';
+      sc.src = './sample-photos.js?v=100';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });

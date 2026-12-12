@@ -2322,3 +2322,14 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .qr-hint { margin: 0 2px 14px; line-height: 1.6; text-align: center; }
 .qr-dialog #qrSave, .qr-dialog #qrCopy { margin-top: 8px; }
 .qr-dialog .dialog-btns { margin-top: 10px; }
+
+/* v100: 黒い表示を小さく、見出しのバランス */
+.toast {
+  font-size: 13px; line-height: 1.4; padding: 8px 14px;
+  max-width: min(86vw, 420px); border-radius: 999px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+}
+.g-clamp-body b { font-size: 19px; line-height: 1.45; }
+.g-title { font-size: 25px; line-height: 1.4; }
+.top-title h1 { font-size: 19px; }
+@media (min-width: 640px) { .g-title { font-size: 27px; } }
