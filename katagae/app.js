@@ -3995,8 +3995,8 @@ const DEFAULT_FIRST_STANDARD =
   '※自社の基準に書き換えて使ってください。';
 
 function safetyBlock(m) {
-  /* 安全注意は1つだけ。短く目立つ形で出す */
-  return '<div class="g-safety-one">⚠ ヘルメット、手袋を使用！</div>';
+  /* 安全注意は短く目立つ形で出す */
+  return '<div class="g-safety-one">⚠ ヘルメット、手袋を使用！<br>⚠ 使用するクレーンを確認！</div>';
 }
 
 /* ガイド上部：クランプ方式（手締め／オートクランプ）を一目でわかるように */
