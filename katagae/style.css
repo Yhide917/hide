@@ -2685,3 +2685,23 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 .g-memo-line { display: flex; gap: 8px; }
 .g-memo-no { flex: 0 0 auto; min-width: 1.7em; text-align: right; color: var(--ink-2); }
 .g-memo-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+
+/* v160: 注意点・その他は文字を少し大きく、行の前後にスペースを空けて見やすくする */
+.memo-inp {
+  font-size: 22px;
+  line-height: 1.95;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  padding-left: 58px;
+}
+.g-memo { margin-bottom: 24px; }
+.g-memo-line {
+  font-size: 22px;
+  line-height: 1.95;
+  margin-bottom: 16px;
+}
+.g-memo-line.is-head {
+  font-size: 26px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
