@@ -3051,7 +3051,7 @@ async function addTemplates() {
   saveNow();
   goHome();
   toast('見本テンプレートを追加しました');
-  attachSampleImages().then(attachSampleQualityImages);
+  seedSampleManuals(true).then(() => attachSampleImages().then(attachSampleQualityImages));
 }
 
 async function deleteAll() {
@@ -5472,12 +5472,13 @@ function applyDefaultBasic(had) {
 }
 
 /* ===== サンプル手順（リリース時に消す） =====
- * 「通常の型替え」は残す。「サンプル型替え」はリリースしたら消す予定。
+ * サンプル写真は「基本の型替え」にも組み込む。「サンプル型替え」はリリースしたら消す予定。
+ * 旧「通常の型替え」(id 'sample-normal-v1') は起動時に消す。
  * 消し方：このブロック全体と init 内の seedSampleManuals() 呼び出し、
  * katagae/sample-photos.js を削除する。端末に入ったサンプルは
  * id 'sample-katagae-v1' で判別できるので、必要なら起動時にそのidを消す。
  * 既存ユーザーの手順は触らない（idが無ければ追加するだけ、1回だけ）。 */
-const SAMPLE_MANUALS_FLAG = 'katagaeSampleManualsV1';
+const SAMPLE_MANUALS_FLAG = 'katagaeSampleManualsV2';
 function sampleStep(title, desc, other, photoFile) {
   return {
     title,
@@ -5489,41 +5490,6 @@ function sampleStep(title, desc, other, photoFile) {
 }
 function sampleManualDefs() {
   return [
-    {
-      id: 'sample-normal-v1',
-      title: '通常の型替え',
-      target: '一般的な型替えの流れです。自社の型・機械に合わせてコピーして編集してください。',
-      safety: BASE_SAFETY,
-      sample: true,
-      sortOrder: -998,
-      specs: { clamp: 'hand' },
-      steps: [
-        sampleStep('段取り・安全確認',
-          '保護具を着ける\n周囲の安全と立入禁止を確認する\n非常停止・安全ドア・インターロックを作動確認する',
-          'クレーンを使う場合は、吊り具と金型の重量を先に確認する。'),
-        sampleStep('成形を止めて材料を抜く',
-          '成形を停止する\nシリンダー内の材料をパージする\n金型を閉じて型締めした状態にする',
-          'ホットランナーは指定温度でパージしてから外す。冷やすと固化する。'),
-        sampleStep('電源を切り、ロックアウトする',
-          '機械の電源を切る\nロックアウト（動力遮断）を行う\nゼロエネルギーを確認する',
-          '⚠ ロックアウト前に配管・配線を外さない。'),
-        sampleStep('配管・配線を外す',
-          '冷却水ホースを番号を控えて外す\nエア・油圧配管と信号線を外して養生する',
-          '水は先に止めて、残圧と残水を抜いてから外す。', 'hose.jpg'),
-        sampleStep('金型を吊って外す',
-          '金型にアイボルトを取り付け、クレーンで吊る\nクランプ（ボルト）を外す\n金型をゆっくり搬出する',
-          '⚠ 吊り荷の下に入らない。ガイドピンが抜けるまで真っ直ぐ引く。', 'clamp.jpg'),
-        sampleStep('次の金型を取り付ける',
-          '取付面を清掃し、ロケートリングを合わせて金型を入れる\nクランプを対角線順に規定トルクで締める\nクレーンのフックを外す',
-          'フックを外したら、エジェクターが出るか確認する。中子がある場合は先に中子の動きを見る。'),
-        sampleStep('配管・配線を接続する',
-          '冷却水・エア・油圧配管を番号どおりに接続する\n温度調節機の配管とバルブを開く\n信号線を接続する',
-          '接続違いは温度不良・水漏れの原因。番号を声出し確認する。', 'temp.jpg'),
-        sampleStep('試運転と初品確認',
-          '電源を入れ、低速で型開閉・エジェクターを確認する\n条件を呼び出し、金型温度が安定するのを待つ\n初品を成形し、寸法・外観を確認する',
-          '初品は基準サンプルと比べてから量産に入る。', 'ejector.jpg')
-      ]
-    },
     {
       id: 'sample-katagae-v1',
       title: 'サンプル型替え（見本）',
@@ -5554,30 +5520,35 @@ function sampleManualDefs() {
     }
   ];
 }
-async function seedSampleManuals() {
-  let done = false;
-  try { done = !!localStorage.getItem(SAMPLE_MANUALS_FLAG); } catch (e) {}
-  if (done) return;
-  const defs = sampleManualDefs();
-  let added = false;
-  for (const def of defs) {
-    if (state.manuals.some((m) => m.id === def.id)) continue;
-    const m = normalizeManual({
-      ...def,
-      seedVersion: SEED_VERSION,
-      imagesSeeded: true,
-      qualitySeeded: true,
-      steps: def.steps.map((s) => normalizeStep(s))
-    });
-    state.manuals.push(m);
-    added = true;
+/* サンプル写真を「基本の型替え」の適切なステップに組み込む対応表 */
+const BASIC_PHOTO_MAP = [
+  ['次の金型・材料・工具を準備し、原料を照合する', 'plate.jpg'],
+  ['冷却水配管・電気・油圧・エアを外す', 'hose.jpg'],
+  ['手締めクランプ（ボルト）で金型を固定する', 'clamp.jpg'],
+  ['型開閉・エジェクタ・インターロックを確認する', 'ejector.jpg'],
+  ['金型温度を上げる', 'temp.jpg'],
+  ['初品を確認し、記録と承認をもらう', 'product.jpg']
+];
+function attachBasicSamplePhotos(m) {
+  if (!m) return false;
+  let changed = false;
+  for (const [title, file] of BASIC_PHOTO_MAP) {
+    const st = (m.steps || []).find((x) => x.title === title);
+    if (!st) continue;
+    const id = 'sample-photo-' + file.replace('.jpg', '');
+    const photos = stepPhotos(st);
+    if (photos.some((ph) => ph.id === id)) continue;
+    setStepPhotos(st, photos.concat([{ id, w: 1280, h: 853 }]));
+    changed = true;
   }
-  /* サンプル写真を端末内に取り込む（元の画質のままサーバー方式でも使える） */
+  return changed;
+}
+async function importSamplePhotos() {
   const files = ['hose.jpg', 'clamp.jpg', 'temp.jpg', 'ejector.jpg', 'plate.jpg', 'product.jpg'];
   if (!window.KATAGAE_SAMPLE_PHOTOS) {
     await new Promise((res) => {
       const sc = document.createElement('script');
-      sc.src = './sample-photos.js?v=93';
+      sc.src = './sample-photos.js?v=95';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -5595,13 +5566,41 @@ async function seedSampleManuals() {
       await photoPut(rec);
     } catch (e) { /* 写真が取れなくても文字は使える。次回起動で再試行 */ }
   }
+}
+async function seedSampleManuals(force) {
+  let done = false;
+  try { done = !!localStorage.getItem(SAMPLE_MANUALS_FLAG); } catch (e) {}
+  if (done && !force) return;
+  let changed = false;
+  /* 旧「通常の型替え」は消す（自分で作った手順・コピーは id が違うので消えない） */
+  const before = state.manuals.length;
+  state.manuals = state.manuals.filter((m) => m.id !== 'sample-normal-v1');
+  if (state.manuals.length !== before) changed = true;
+  const defs = sampleManualDefs();
+  for (const def of defs) {
+    if (state.manuals.some((m) => m.id === def.id)) continue;
+    const m = normalizeManual({
+      ...def,
+      seedVersion: SEED_VERSION,
+      imagesSeeded: true,
+      qualitySeeded: true,
+      steps: def.steps.map((s) => normalizeStep(s))
+    });
+    state.manuals.push(m);
+    changed = true;
+  }
+  /* 基本の型替えにサンプル写真を組み込む */
+  if (attachBasicSamplePhotos(state.manuals.find(isBasicManual))) changed = true;
+  /* サンプル写真を端末内に取り込む（元の画質のままサーバー方式でも使える） */
+  await importSamplePhotos();
   try { localStorage.setItem(SAMPLE_MANUALS_FLAG, '1'); } catch (e) {}
-  if (added) { saveNow(); if (state.screen === 'home') renderHome(); }
+  if (changed) { saveNow(); if (state.screen === 'home') renderHome(); }
 }
 /* ===== サンプル手順ここまで ===== */
 
 function seedTemplates() {
-  return templateList().map((t) => normalizeManual({
+  return templateList().map((t) => {
+    const m = normalizeManual({
     title: t.title,
     target: SAMPLE_TARGET,
     safety: t.safety,
@@ -5614,8 +5613,11 @@ function seedTemplates() {
     sortOrder: -999,
     steps: stepsFromDefs(t.steps),
     quality: (t.quality || []).map((q) => normalizeQuality(q)),
-    qualitySeeded: false
-  }));
+      qualitySeeded: false
+    });
+    attachBasicSamplePhotos(m);
+    return m;
+  });
 }
 
 function buildManualFromSpecs(specs) {
