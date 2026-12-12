@@ -348,6 +348,14 @@ function stepMemoLines(s) {
 function stepMemoText(s) {
   return stepMemoLines(s).map((x) => x.text).join('\n');
 }
+/* v155: 改行ごとに自動で順番の番号を付ける。番号は表示だけ（保存・QRには入れない）。
+ * 既に同じ番号が書かれている行は、その番号を外して二重にしない。
+ * 「1.5mm」のような寸法は番号として扱わない。 */
+function stripMemoNumber(text, idx) {
+  const m = String(text || '').match(/^\s*(\d{1,3})(?:[.．]\s+|[、)]\s*|．(?=\D))(.+)$/);
+  if (m && +m[1] === idx + 1) return m[2];
+  return text;
+}
 function setStepMemoText(s, text) {
   const oldItems = descItemsOf(s).map((x) => ({ ...x }));
   const used = new Set();
@@ -1585,6 +1593,39 @@ function discardEdit() {
   toast('変更を破棄しました');
 }
 
+/* v155: 編集画面でも改行ごとの番号が見えるよう、入力欄の左に番号を並べる。
+ * 長い行が折り返しても番号がずれないよう、同じ幅・文字で測って高さを合わせる。 */
+let memoMirror = null;
+function updateMemoNums(el) {
+  const wrap = el.closest('.memo-wrap');
+  const nums = wrap && wrap.querySelector('.memo-nums');
+  if (!nums) return;
+  const lines = String(el.value || '').split('\n');
+  if (lines.length < 2 || !el.clientWidth) { nums.innerHTML = ''; return; }
+  const cs = getComputedStyle(el);
+  const padL = parseFloat(cs.paddingLeft) || 0;
+  const padR = parseFloat(cs.paddingRight) || 0;
+  const borL = parseFloat(cs.borderLeftWidth) || 0;
+  const borR = parseFloat(cs.borderRightWidth) || 0;
+  if (!memoMirror) {
+    memoMirror = document.createElement('div');
+    memoMirror.setAttribute('aria-hidden', 'true');
+    memoMirror.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;';
+    document.body.appendChild(memoMirror);
+  }
+  memoMirror.style.width = Math.max(10, el.clientWidth - padL - padR - borL - borR) + 'px';
+  memoMirror.style.font = cs.font;
+  memoMirror.style.letterSpacing = cs.letterSpacing;
+  memoMirror.innerHTML = lines.map(() => '<div></div>').join('');
+  [...memoMirror.children].forEach((d, i) => { d.textContent = lines[i] || ' '; });
+  const heights = [...memoMirror.children].map((d) => d.offsetHeight);
+  nums.style.top = ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.borderTopWidth) || 0)) + 'px';
+  nums.style.fontSize = cs.fontSize;
+  nums.style.lineHeight = cs.lineHeight;
+  let no = 0;
+  nums.innerHTML = lines.map((line, i) =>
+    `<span style="height:${heights[i] || 0}px">${line.trim() ? (++no) + '.' : ''}</span>`).join('');
+}
 function autoGrow(el) {
   if (!el || el.tagName !== 'TEXTAREA') return;
   // 入力欄の中でスクロールさせず、打った文字が全部見える高さにする（上限なし）
@@ -1593,6 +1634,7 @@ function autoGrow(el) {
   const border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
   el.style.height = (el.scrollHeight + border) + 'px';
   el.scrollTop = 0;
+  if (el.classList.contains('memo-inp')) updateMemoNums(el);
 }
 function autoGrowEditor() {
   $$('#screenEditor textarea.inp').forEach(autoGrow);
@@ -1713,7 +1755,7 @@ function stepCard(s, i, total) {
       <button class="icon-btn sm danger" type="button" data-act="del" aria-label="このステップを削除">✕</button>
     </div>
     <label class="fl">注意点・その他
-      <textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="クセや注意点を書く"></textarea>
+      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="クセや注意点を書く（改行で番号が付きます）"></textarea></span>
     </label>
     ${photoBlock}${photoNote}`;
 
@@ -3104,7 +3146,7 @@ function stepHTML(m, s, i, readOnly) {
     ${stepPhotos(s).length ? `<p class="g-photo-count">${samplePhoto ? '見本写真' : '写真'} ${stepPhotos(s).length}枚（タップで拡大）</p><div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${ph.id}" aria-label="写真${pi + 1}を拡大">
         <img ${ph.src ? `src="${ph.src}"` : `data-img="${ph.id}" data-size="full"`} alt="ステップの写真${pi + 1}"><span class="g-photo-no">${pi + 1}</span></button>`).join('')}</div>` : ''}
     ${powerChips(s)}
-    ${stepMemoLines(s).length ? `<div class="g-memo">${stepMemoLines(s).map((x) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}">${esc(x.text)}</p>`).join('')}</div>` : ''}
+    ${stepMemoLines(s).length ? `<div class="g-memo">${stepMemoLines(s).map((x, xi, arr) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}">${arr.length > 1 ? `<span class="g-memo-no">${xi + 1}.</span>` : ''}<span class="g-memo-text">${esc(stripMemoNumber(x.text, xi))}</span></p>`).join('')}</div>` : ''}
     ${hazardsBlock(s)}
     ${checks.length ? `<div class="g-confirm"><b>確認</b><ul>${checks.map((c) => `<li>・${esc(c.label)}</li>`).join('')}</ul></div>` : ''}
     ${readOnly ? '' : firstArticleBlock(m, s)}

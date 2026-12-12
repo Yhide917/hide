@@ -2670,3 +2670,15 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 .g-memo-line.is-warn { color: var(--danger); font-weight: 700; }
 .g-memo-line.is-red { color: #d92d20; }
 .g-memo-line.is-bold { font-weight: 700; }
+
+/* v155: 注意点・その他の改行ごとの番号 */
+.memo-wrap { position: relative; display: block; }
+.memo-inp { padding-left: 54px; }
+.memo-nums {
+  position: absolute; left: 12px; top: 15px; width: 34px; z-index: 1;
+  text-align: right; color: var(--ink-2); pointer-events: none;
+}
+.memo-nums span { display: block; }
+.g-memo-line { display: flex; gap: 8px; }
+.g-memo-no { flex: 0 0 auto; min-width: 1.7em; text-align: right; color: var(--ink-2); }
+.g-memo-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
