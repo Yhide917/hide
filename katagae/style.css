@@ -2364,3 +2364,9 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .clamp-chip.big.spec { border-color: var(--chip-on-line); background: var(--chip-on-bg); color: var(--chip-on-ink); }
 .clamp-chip.big.off { opacity: .65; font-weight: 600; }
 .g-clamp-cond { display: block; margin-top: 8px; }
+
+.photo-add-btns .photo-btn { min-height: 44px; font-size: 15px; padding: 8px 10px; }
+.photo-warn { font-size: 11.5px; font-weight: 600; }
+.qr-gauge { padding: 6px 10px; font-size: 12px; }
+.qr-gauge-bar { height: 6px; }
+.fmt-hint { font-size: 11.5px; }

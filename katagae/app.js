@@ -1450,8 +1450,7 @@ function stepCard(s, i, total) {
            <button class="btn photo-btn" type="button" data-act="photo-camera">カメラで撮る</button>
            <button class="btn photo-btn" type="button" data-act="photo-album">アルバムから選ぶ</button>
          </div>
-         <p class="photo-hint">写真は複数枚貼れます。写真と全文は暗号化してサーバーに置き、QRを1回読むと元の画質で表示されます。${photos.length ? `（今${photos.length}枚）` : ''}</p>
-         <p class="photo-warn">注意！<br>ネット上からアプリが削除されたり、オフラインの時は写真が見えません。<br>文字だけは残るため、写真だけ残すのは注意してください。</p>
+         <p class="photo-warn">注意：オフラインでは写真が見えません</p>
        </div>
     </div>`;
   const photoNote = '';
@@ -1477,7 +1476,7 @@ function stepCard(s, i, total) {
     <div class="fmt-bar">
       <button class="fmt-mini fmt-red${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="red" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? 'true' : 'false'}">赤字</button>
       <button class="fmt-mini fmt-bold${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="bold" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? 'true' : 'false'}">太字</button>
-      <span class="fmt-hint">${state.fmtArm && state.fmtArm.stepId === s.id ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい手順をタッチ' : '赤字／太字を押して、変えたい手順をタッチ'}</span>
+      <span class="fmt-hint">${state.fmtArm && state.fmtArm.stepId === s.id ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい手順をタッチ' : '押して手順をタッチ'}</span>
     </div>
     ${photoBlock}${photoNote}`;
 
@@ -1757,7 +1756,7 @@ function refreshFmtBars() {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     const hint = card.querySelector('.fmt-hint');
-    if (hint) hint.textContent = armed ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい手順をタッチ' : '赤字／太字を押して、変えたい手順をタッチ';
+    if (hint) hint.textContent = armed ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい手順をタッチ' : '押して手順をタッチ';
   });
 }
 
