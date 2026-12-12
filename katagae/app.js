@@ -4224,12 +4224,27 @@ function updateNextLock() {
 /* 閉じるボタンの出し入れ：上にスワイプ（下へスクロール）で隠し、
  * 下にスワイプ（上へスクロール）と一番下・一番上では出す */
 let guideNavLastY = 0;
+/* v223: 「次へ／前へ」ボタンで動いたスクロールでは固定バーを隠さない。
+ * ボタンで下へ進んだのを「上にスワイプした」と判定して隠れていた。
+ * 移動中は出し続け、着いたら通常のスワイプ判定に戻す */
+let guideNavJumpTargetY = null;
+let guideNavJumpUntil = 0;
 function updateGuideNavOnScroll() {
   const nav = $('#guideNav');
   const screen = $('#screenGuide');
   if (!nav || !screen || screen.hidden || nav.hidden) return;
   const y = Math.max(0, window.scrollY || 0);
   const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  if (guideNavJumpTargetY !== null) {
+    if (Date.now() <= guideNavJumpUntil) {
+      nav.classList.remove('nav-hidden');
+      guideNavLastY = y;
+      if (Math.abs(y - guideNavJumpTargetY) <= 4) guideNavJumpTargetY = null;
+      else guideNavJumpUntil = Date.now() + 400; /* 移動が続く間は延ばす */
+      return;
+    }
+    guideNavJumpTargetY = null; /* 途中で止まったら通常判定に戻す */
+  }
   const delta = y - guideNavLastY;
   if (y <= 4 || y >= maxY - 4) {
     nav.classList.remove('nav-hidden');
@@ -4246,6 +4261,7 @@ function resetGuideNav() {
   const nav = $('#guideNav');
   if (nav) nav.classList.remove('nav-hidden');
   guideNavLastY = Math.max(0, window.scrollY || 0);
+  guideNavJumpTargetY = null;
 }
 
 /* 手袋でも押しやすいページ送り：1画面分ずつ進む／戻る。スワイプ読みもそのまま */
@@ -4263,7 +4279,14 @@ function guidePageJump(dir) {
     const before = tops.filter((t) => t < y - 10);
     target = before.length ? before[before.length - 1] : 0;
   }
-  window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+  const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const destY = Math.min(maxY, Math.max(0, target));
+  const nav = $('#guideNav');
+  if (nav) nav.classList.remove('nav-hidden');
+  guideNavLastY = y;
+  guideNavJumpTargetY = Math.abs(destY - y) <= 4 ? null : destY;
+  guideNavJumpUntil = Date.now() + 1000;
+  window.scrollTo({ top: destY, behavior: 'smooth' });
 }
 /* ページボタン表示の設定（デフォルトOFF＝スワイプで閲覧） */
 const PAGE_BTN_KEY = 'katagae.pageButtons';
@@ -9562,6 +9585,10 @@ function bindEvents() {
 
   // ガイド
   window.addEventListener('scroll', updateGuideNavOnScroll, { passive: true });
+  /* v223: ボタン移動中に手で触ったら、通常のスワイプ判定に戻す */
+  const cancelGuideNavJump = () => { guideNavJumpTargetY = null; };
+  window.addEventListener('touchstart', cancelGuideNavJump, { passive: true });
+  window.addEventListener('wheel', cancelGuideNavJump, { passive: true });
   $('#guideNav').addEventListener('click', (e) => {
     const id = e.target.id;
     const m = manualById(state.guideId);
