@@ -882,7 +882,23 @@ function renderEditClamp() {
   const key = clampKey(m.specs);
   $$('input[name="editClampMode"]').forEach((r) => { r.checked = r.value === key; });
   const w = $('#editClampWidth');
-  if (w) w.value = m.specs && m.specs.clampWidth ? String(m.specs.clampWidth) : '';
+  if (w) {
+    const width = m.specs && m.specs.clampWidth ? String(m.specs.clampWidth) : '';
+    /* 旧データの25〜150・5mm単位以外の値も、勝手に消さず表示する */
+    let legacy = w.querySelector('option[data-legacy-clamp-width]');
+    if (width && !w.querySelector(`option[value="${CSS.escape(width)}"]`)) {
+      if (!legacy) {
+        legacy = document.createElement('option');
+        legacy.dataset.legacyClampWidth = '1';
+        w.appendChild(legacy);
+      }
+      legacy.value = width;
+      legacy.textContent = width + 'mm（今の値）';
+    } else if (legacy) {
+      legacy.remove();
+    }
+    w.value = width;
+  }
   const wrap = $('#editClampWidthWrap');
   if (wrap) wrap.hidden = key !== 'auto';
   const sp = m.specs || {};
@@ -4456,7 +4472,7 @@ function bindEvents() {
     });
   });
   const clampWidthEl = $('#editClampWidth');
-  if (clampWidthEl) clampWidthEl.addEventListener('input', () => {
+  if (clampWidthEl) clampWidthEl.addEventListener('change', () => {
     const m = editManual();
     if (!m) return;
     const v = Number(clampWidthEl.value);

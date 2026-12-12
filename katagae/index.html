@@ -162,17 +162,36 @@
         <span class="clamp-opt-body"><b>オートクランプ</b><small>油圧・自動</small></span>
       </label>
     </div>
-    <label class="fl" id="editClampWidthWrap" for="editClampWidth" style="margin-top:14px" hidden>クランプ幅（mm）
-      <input id="editClampWidth" class="inp" type="number" inputmode="decimal" min="0" step="any" list="clampWidthList" placeholder="例：80（自由に入力できます）">
-      <datalist id="clampWidthList">
-        <option value="40"></option>
-        <option value="50"></option>
-        <option value="60"></option>
-        <option value="75"></option>
-        <option value="100"></option>
-        <option value="125"></option>
-        <option value="150"></option>
-      </datalist>
+    <label class="fl" id="editClampWidthWrap" for="editClampWidth" style="margin-top:14px" hidden>クランプ幅
+      <select id="editClampWidth" class="inp">
+        <option value="">選択してください</option>
+        <option value="25">25mm</option>
+        <option value="30">30mm</option>
+        <option value="35">35mm</option>
+        <option value="40">40mm</option>
+        <option value="45">45mm</option>
+        <option value="50">50mm</option>
+        <option value="55">55mm</option>
+        <option value="60">60mm</option>
+        <option value="65">65mm</option>
+        <option value="70">70mm</option>
+        <option value="75">75mm</option>
+        <option value="80">80mm</option>
+        <option value="85">85mm</option>
+        <option value="90">90mm</option>
+        <option value="95">95mm</option>
+        <option value="100">100mm</option>
+        <option value="105">105mm</option>
+        <option value="110">110mm</option>
+        <option value="115">115mm</option>
+        <option value="120">120mm</option>
+        <option value="125">125mm</option>
+        <option value="130">130mm</option>
+        <option value="135">135mm</option>
+        <option value="140">140mm</option>
+        <option value="145">145mm</option>
+        <option value="150">150mm</option>
+      </select>
     </label>
     <p class="clamp-pick-label" style="margin-top:16px">金型の仕様</p>
     <div class="spec-row edit-spec-row">
