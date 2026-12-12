@@ -38,11 +38,19 @@ input[type=text],textarea{width:100%;font-size:19px;padding:14px;border:2px soli
 </style>
 </head>
 <body>
+<div id="lock" style="display:none;text-align:center;padding:80px 16px">
+<h1>原料コード</h1>
+<p class="sub">指紋認証で開きます。</p>
+<button class="primary" id="unlockBtn" style="width:100%;height:64px;font-size:20px">指紋で開く</button>
+<p class="hint" id="lockHint"></p>
+</div>
+<div id="app">
 <h1>原料コード</h1>
 <p class="sub">製品名・原料名で探すと、6桁コードが出ます。データはこのスマホの中だけです。</p>
 <div style="display:flex;gap:10px"><input class="search" id="search" type="text" placeholder="製品名・原料名・コードで探す" autocomplete="off" style="flex:1;min-width:0"><button class="primary" id="voiceBtn" type="button" style="flex:0 0 auto">声で探す</button></div>
 <p class="hint" id="voiceHint"></p>
 <div id="list"></div>
+<p class="hint"><button class="ghost" id="fingerBtn" type="button">指紋認証を設定する</button></p>
 <div class="addbar"><button class="primary" id="addBtn">＋ 原料を追加</button></div>
 <div class="toast" id="toast"></div>
 
@@ -181,7 +189,54 @@ $("voiceBtn").onclick=async()=>{
   rec.start();
 };
 render();
+
+// 指紋認証（WebAuthn）。外部へは送らない。スマホの中の鍵で開く形。
+const FKEY="genryo-finger-v1";
+function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function unb64(str){return Uint8Array.from(atob(str),c=>c.charCodeAt(0)).buffer}
+async function fingerSupported(){
+  try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}
+  catch(e){return false}
+}
+async function setupFinger(){
+  if(!await fingerSupported()){toast("このスマホ・ブラウザでは指紋認証が使えません");return}
+  try{
+    const cred=await navigator.credentials.create({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:"原料コード"},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"genryo",displayName:"原料コード"},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
+      timeout:60000
+    }});
+    localStorage.setItem(FKEY,b64(cred.rawId));
+    toast("指紋認証を設定しました。次から指紋で開きます");
+    updateFingerBtn();
+  }catch(e){toast("指紋認証を設定できませんでした")}
+}
+async function unlockFinger(){
+  try{
+    await navigator.credentials.get({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{type:"public-key",id:unb64(localStorage.getItem(FKEY))}],
+      userVerification:"required",timeout:60000
+    }});
+    $("lock").style.display="none";$("app").style.display="";
+  }catch(e){$("lockHint").textContent="指紋認証ができませんでした。もう一度押してください。"}
+}
+function updateFingerBtn(){
+  $("fingerBtn").textContent=localStorage.getItem(FKEY)?"指紋認証をやめる":"指紋認証を設定する";
+}
+$("fingerBtn").onclick=()=>{
+  if(localStorage.getItem(FKEY)){
+    if(confirm("指紋認証をやめますか？")){localStorage.removeItem(FKEY);updateFingerBtn();toast("指紋認証をやめました")}
+  }else setupFinger();
+};
+$("unlockBtn").onclick=unlockFinger;
+updateFingerBtn();
+if(localStorage.getItem(FKEY)){$("app").style.display="none";$("lock").style.display=""}
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
+</div>
 </body>
 </html>
