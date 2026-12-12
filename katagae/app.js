@@ -701,6 +701,10 @@ function editManual() {
  * バイト数も見て、ステップが多い時に500文字以内でも写真が入らなくなるのを警告する。 */
 /* 500文字までなら、写真5枚までと同時にQR1つに入る（写真は自動で小さくする） */
 const QR_CHAR_LIMIT = 500;
+/* 印刷想定は4cm。4cmで現実的に読めるのは1マス0.5mm以上＝73マス（バージョン14）まで。
+ * その容量では文字だけ約180文字が目安。大きく印刷（最大15cm）なら500文字＋写真5枚まで入る */
+const QR_4CM_CHAR_GUIDE = 180;
+const QR_4CM_VERSION = 14;
 /* 写真5枚分の余地を残すための、文字側の目安。
  * 日本語はQRの漢字モード（1文字13ビット）で入るので、目安はビットを8で割った換算値。
  * QRを細かくしすぎない目標（バージョン37まで）から写真5枚分を引いた値。 */
@@ -726,7 +730,7 @@ function qrTextBytes(m) {
  * ブラウザのJPEGが標準の表でなくても、自前で作るので写真5枚入る。 */
 let qrPhotoMode = 'unknown';
 function qrPhotoClaimText() {
-  return 'QRは文字だけがおすすめです。写真入りは5枚まで入りますが、QRが細かくなります';
+  return 'QRは文字だけがおすすめです（4cm印刷なら180文字以内が目安）。写真入りは大きく印刷する時向きです';
 }
 function renderQrGauge() {
   const gauge = $('#qrGauge');
@@ -738,23 +742,25 @@ function renderQrGauge() {
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
   if (label) {
-    label.textContent = 'QRコード化可能（500文字以内・文字だけがおすすめ）';
+    label.textContent = 'QRコード化可能（4cm印刷なら180文字以内が目安・文字だけがおすすめ）';
   }
   const n = qrCharCount(m);
   const bytes = qrTextBytes(m);
-  const overChars = n > QR_CHAR_LIMIT;
+  const overChars = n > QR_4CM_CHAR_GUIDE;
   const overBytes = bytes > QR_TEXT_BYTE_BUDGET;
   const over = overChars || overBytes;
-  count.textContent = `${n} / ${QR_CHAR_LIMIT}`;
-  fill.style.width = `${Math.min(100, Math.max(n / QR_CHAR_LIMIT, bytes / QR_TEXT_BYTE_BUDGET) * 100)}%`;
+  count.textContent = `${n} / ${QR_4CM_CHAR_GUIDE}`;
+  fill.style.width = `${Math.min(100, Math.max(n / QR_4CM_CHAR_GUIDE, bytes / QR_TEXT_BYTE_BUDGET) * 100)}%`;
   gauge.classList.toggle('over', over);
   warn.hidden = !over;
   if (over) {
-    warn.textContent = overChars
-      ? '※500文字を超えるとQRが細かくなり、読み取りにくくなります。写真も入らないことがあります。'
-      : '※ステップや見出しが多いため、500文字以内でもQRが細かくなります。ステップを減らすか文字を短くしてください。';
+    warn.textContent = n > QR_CHAR_LIMIT
+      ? '※500文字を超えると、大きく印刷してもQRが細かくなり読み取りにくくなります。写真も入らないことがあります。'
+      : overChars
+        ? '※180文字を超えると4cm印刷では読み取りにくくなります。大きく印刷するなら500文字まで入ります。'
+        : '※ステップや見出しが多いため、文字数以内でもQRが細かくなります。ステップを減らすか文字を短くしてください。';
   }
-  bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
+  bar.setAttribute('aria-valuenow', String(Math.min(n, QR_4CM_CHAR_GUIDE)));
 }
 function findStep(id) {
   const m = editManual();
@@ -3738,7 +3744,7 @@ function qrBitsOf(url) {
   if (typeof katagaeQR === 'function' && katagaeQR.bitLength) return katagaeQR.bitLength(url, 'L');
   return qrByteLength(url) * 8;
 }
-async function makeQrUrl(m, includePhotos) {
+async function makeQrUrl(m, includePhotos, printSize) {
   qrPhotoInfo = { included: 0, total: 0, plain: true, side: 0, textOnly: !includePhotos };
   const refs = [];
   (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
@@ -3749,11 +3755,14 @@ async function makeQrUrl(m, includePhotos) {
   const plainTextOnly = plainQrUrlOf(m);
   const maxBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
     ? katagaeQR.capacityBits(40, 'L') : 2900 * 8;
-  /* 写真入りQRは容量いっぱい（バージョン40・177マス）まで使い、
-   * 写真をできるだけ大きく・認識できる画質にする。
-   * 印刷は最大15cmまで可能という前提（177マスでも1マス約0.8mm）。 */
-  const targetBits = maxBits;
-  if (qrBitsOf(plainTextOnly) > maxBits) return null;
+  /* 印刷想定は4cm：1マス0.5mm以上になる73マス（バージョン14）までに収める。
+   * 大きく印刷（最大15cm）を選んだ時だけ、容量いっぱい177マスまで使って
+   * 写真をできるだけ大きく・認識できる画質にする。 */
+  const targetBits = printSize === 'large'
+    ? maxBits
+    : ((typeof katagaeQR === 'function' && katagaeQR.capacityBits)
+      ? katagaeQR.capacityBits(QR_4CM_VERSION, 'L') : maxBits);
+  if (qrBitsOf(plainTextOnly) > targetBits) return null;
   /* 文字だけQR（おすすめ）：写真は入れない。手順自体の写真は消さない */
   if (!includePhotos || !refs.length) return plainTextOnly;
   const loaded = [];
@@ -3809,7 +3818,7 @@ async function makeQrUrl(m, includePhotos) {
       qrPhotoInfo.side = side;
       return best.plain;
     }
-    if (got.bits <= maxBits && !fallback) fallback = { plain: got.plain, side };
+    if (got.bits <= targetBits && !fallback) fallback = { plain: got.plain, side };
   }
   if (fallback) {
     qrPhotoInfo.included = loaded.length;
@@ -3822,7 +3831,7 @@ async function makeQrUrl(m, includePhotos) {
     const photoData = (m.steps || []).map(() => []);
     flat.slice(0, keep).forEach((x) => photoData[x.si].push(x.ph));
     const plain = plainQrUrlOf(m, photoData);
-    if (qrBitsOf(plain) <= maxBits) {
+    if (qrBitsOf(plain) <= targetBits) {
       qrPhotoInfo.included = keep;
       qrPhotoInfo.side = minSide;
       return plain;
@@ -3833,40 +3842,8 @@ async function makeQrUrl(m, includePhotos) {
 
 let qrCurrentId = '';
 let qrCurrentMode = 'text';
-async function openQr(id, mode) {
-  const m = manualById(id);
-  if (!m) return;
-  if (m.sample && !isBasicManual(m)) return toast('見本はQRコードを作れません。コピーして編集してください');
-  if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
-  /* 未編集の基本の型替えはどの端末のアプリにも入っているので、内容は入れず
-   * このアプリを開いて基本の型替えのガイドが開くQRにする。
-   * 編集した基本の型替えと、自分で作った手順（製品名が「基本の型替え」でも）は
-   * 内容そのものをQRに入れる */
-  const builtinQr = isPristineBasicForQr(m);
-  const photoTotal = (m.steps || []).reduce((sum, st) => sum + stepPhotos(st).length, 0);
-  /* おすすめは文字だけ。写真が付いていても、最初は文字だけで作る */
-  qrCurrentId = id;
-  qrCurrentMode = builtinQr ? 'text' : (mode === 'photo' && photoTotal ? 'photo' : 'text');
-  busy(true, 'QRコードを作っています…');
-  const url = builtinQr ? QR_BASE + '#builtin' : await makeQrUrl(m, qrCurrentMode === 'photo');
-  busy(false);
-  if (!url) {
-    toast(isBasicManual(m)
-      ? '編集した基本の型替えは文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください'
-      : '文字が多すぎてQRコードに入りません。文字は読める形のまま入れるため、短くしてください');
-    return;
-  }
-  /* 誤り訂正Mで作ってもマス数がほぼ増えない時はM、増える時はLで粗くする */
-  let qr = katagaeQR(url, 'L');
-  const qrM = katagaeQR(url, 'M');
-  if (qrM && qr && qrM.version <= qr.version + 1) qr = qrM;
-  if (!qr) {
-    toast('文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください');
-    return;
-  }
-  qrCurrentUrl = url;
-  qrCurrentTitle = m.title || '型替えメモリー';
-  $('#qrName').textContent = qrCurrentTitle;
+let qrPrintSize = '4cm';
+function syncQrSegButtons(builtinQr, photoTotal) {
   const modeSeg = $('#qrModeSeg');
   if (modeSeg) {
     modeSeg.hidden = builtinQr || !photoTotal;
@@ -3882,6 +3859,70 @@ async function openQr(id, mode) {
       photoBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'photo'));
     }
   }
+  const sizeSeg = $('#qrSizeSeg');
+  if (sizeSeg) {
+    sizeSeg.hidden = !!builtinQr;
+    const b4 = $('#qrSize4cm');
+    const bl = $('#qrSizeLarge');
+    if (b4) {
+      b4.className = 'btn wide ' + (qrPrintSize === '4cm' ? 'primary' : 'ghost');
+      b4.setAttribute('aria-pressed', String(qrPrintSize === '4cm'));
+    }
+    if (bl) {
+      bl.className = 'btn wide ' + (qrPrintSize === 'large' ? 'primary' : 'ghost');
+      bl.setAttribute('aria-pressed', String(qrPrintSize === 'large'));
+    }
+  }
+}
+async function openQr(id, mode) {
+  const m = manualById(id);
+  if (!m) return;
+  if (m.sample && !isBasicManual(m)) return toast('見本はQRコードを作れません。コピーして編集してください');
+  if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
+  /* 未編集の基本の型替えはどの端末のアプリにも入っているので、内容は入れず
+   * このアプリを開いて基本の型替えのガイドが開くQRにする。
+   * 編集した基本の型替えと、自分で作った手順（製品名が「基本の型替え」でも）は
+   * 内容そのものをQRに入れる */
+  const builtinQr = isPristineBasicForQr(m);
+  const photoTotal = (m.steps || []).reduce((sum, st) => sum + stepPhotos(st).length, 0);
+  /* おすすめは文字だけ。写真が付いていても、最初は文字だけで作る */
+  qrCurrentId = id;
+  qrCurrentMode = builtinQr ? 'text' : (mode === 'photo' && photoTotal ? 'photo' : 'text');
+  busy(true, 'QRコードを作っています…');
+  const url = builtinQr ? QR_BASE + '#builtin' : await makeQrUrl(m, qrCurrentMode === 'photo', qrPrintSize);
+  busy(false);
+  if (!url) {
+    /* 4cmに収まらない時は、大きく印刷への切替ができるよう画面を開いたまま知らせる */
+    qrCurrentUrl = '';
+    $('#qrName').textContent = m.title || '型替えメモリー';
+    syncQrSegButtons(builtinQr, photoTotal);
+    $('#qrCanvas').hidden = true;
+    $('#qrSave').hidden = true;
+    $('#qrCopy').hidden = true;
+    const hint0 = $('#qrHint');
+    if (hint0) hint0.innerHTML = qrPrintSize === '4cm'
+      ? '<b>4cm印刷には入りません。</b>文字が多すぎます（4cmなら180文字以内が目安）。「大きく印刷」を選ぶか、文字を短くしてください。'
+      : '<b>文字が多すぎてQRコードに入りません。</b>文字は読める形のまま入れるため、短くしてください。';
+    $('#qrModal').hidden = false;
+    return;
+  }
+  $('#qrCanvas').hidden = false;
+  $('#qrSave').hidden = false;
+  $('#qrCopy').hidden = false;
+  /* 誤り訂正Mで作ってもマス数がほぼ増えない時はM、増える時はLで粗くする */
+  let qr = katagaeQR(url, 'L');
+  const qrM = katagaeQR(url, 'M');
+  /* 4cm印刷では73マスを超えない範囲でのみ誤り訂正Mにする */
+  if (qrM && qr && qrM.version <= qr.version + 1
+    && (builtinQr || qrPrintSize === 'large' || qrM.size <= 73)) qr = qrM;
+  if (!qr) {
+    toast('文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください');
+    return;
+  }
+  qrCurrentUrl = url;
+  qrCurrentTitle = m.title || '型替えメモリー';
+  $('#qrName').textContent = qrCurrentTitle;
+  syncQrSegButtons(builtinQr, photoTotal);
   const canvas = $('#qrCanvas');
   const quiet = 4;
   const scale = Math.max(2, Math.floor(1440 / (qr.size + quiet * 2)));
@@ -3898,14 +3939,18 @@ async function openQr(id, mode) {
   });
   const hint = $('#qrHint');
   if (hint) {
-    /* 印刷サイズの目安：1マス0.55mm以上になる大きさ（余白込み）。小さすぎると読めない */
-    const printMm = Math.max(30, Math.ceil((qr.size + quiet * 2) * 0.55 / 5) * 5);
-    const printNote = `印刷は横${printMm}mm以上が目安です（このQRは${qr.size}マス）。`;
+    /* 印刷想定は4cm。1マス0.5mm以上（73マスまで）なら4cmで現実的に読める */
+    const moduleMm4cm = (40 / qr.size).toFixed(2);
+    const printMm = Math.max(40, Math.ceil((qr.size + quiet * 2) * 0.55 / 5) * 5);
     hint.innerHTML = builtinQr
-      ? `読み取ると基本の型替えが開きます。<b>編集はできません。</b>${printNote}`
-      : qrCurrentMode === 'photo'
-        ? `<b>写真入りQR</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。</b>' : ''}${printNote}大きく印刷するほど読み取りやすくなります（最大15cm）。文字はアプリがなくなっても読めます。`
-        : `<b>文字だけQR（おすすめ）</b>。${printNote}文字500文字以内なら105マス・65mm程度で読み取りやすいです。${photoTotal ? '写真は入りません（手順の写真は消えません）。' : ''}文字はアプリがなくなっても読めます。`;
+      ? `読み取ると基本の型替えが開きます。<b>編集はできません。</b>このQRは${qr.size}マスで、4cm印刷でも読み取れます。`
+      : qrPrintSize === '4cm'
+        ? (qrCurrentMode === 'photo'
+          ? `<b>写真入りQR（4cm印刷）</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。このQRは${qr.size}マス（4cmで1マス${moduleMm4cm}mm）で読み取れますが、<b>4cmでは写真はかなり小さく粗くなります</b>。写真を認識したい時は「大きく印刷」がおすすめです。`
+          : `<b>文字だけQR（おすすめ）</b>。このQRは${qr.size}マス（4cmで1マス${moduleMm4cm}mm）で、4cm印刷で読み取れます。${photoTotal ? '写真は入りません（手順の写真は消えません）。' : ''}文字はアプリがなくなっても読めます。`)
+        : (qrCurrentMode === 'photo'
+          ? `<b>写真入りQR（大きく印刷）</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。</b>' : ''}このQRは${qr.size}マスです。横${printMm}mm以上で印刷してください（4cmでは読み取れません）。文字はアプリがなくなっても読めます。`
+          : `<b>文字だけQR（大きく印刷）</b>。このQRは${qr.size}マスです。横${printMm}mm以上で印刷してください（4cmでは読み取りにくくなります）。${photoTotal ? '写真は入りません（手順の写真は消えません）。' : ''}文字はアプリがなくなっても読めます。`);
   }
   $('#qrModal').hidden = false;
 }
@@ -5728,6 +5773,10 @@ function bindEvents() {
   if (qrModeText) qrModeText.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'text'); });
   const qrModePhoto = $('#qrModePhoto');
   if (qrModePhoto) qrModePhoto.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'photo'); });
+  const qrSize4cm = $('#qrSize4cm');
+  if (qrSize4cm) qrSize4cm.addEventListener('click', () => { qrPrintSize = '4cm'; if (qrCurrentId) openQr(qrCurrentId, qrCurrentMode); });
+  const qrSizeLarge = $('#qrSizeLarge');
+  if (qrSizeLarge) qrSizeLarge.addEventListener('click', () => { qrPrintSize = 'large'; if (qrCurrentId) openQr(qrCurrentId, qrCurrentMode); });
   $('#qrModal').addEventListener('click', (e) => { if (e.target.id === 'qrModal') $('#qrModal').hidden = true; });
   $('#qrSave').addEventListener('click', saveQrImage);
   $('#qrCopy').addEventListener('click', copyQrUrl);
