@@ -51,7 +51,7 @@ function toggleTheme() {
   toast(next === 'dark' ? 'ダークモードにしました' : 'ライトモードにしました');
 }
 
-/* ---------- 新人向け・確認必須ロック（初期値OFF） ---------- */
+/* ---------- チェック必須（初期値OFF） ---------- */
 const LOCK_KEY = 'katagae.lock';
 function strictLockOn() {
   try { return localStorage.getItem(LOCK_KEY) === 'on'; } catch (e) { return false; }
@@ -71,14 +71,14 @@ function toggleStrictLock() {
   try { localStorage.setItem(LOCK_KEY, next ? 'on' : 'off'); } catch (e) { /* noop */ }
   syncLockToggle();
   updateNextLock();
-  toast(next ? '確認必須ロック ON：全部チェックするまで進みません' : '確認必須ロック OFF：チェックなしでも進めます');
+  toast(next ? 'チェック必須 ON：全部チェックするまで進みません' : 'チェック必須 OFF：チェックなしでも進めます');
 }
 
 /* ---------- 編集ロック（初期値OFF）
  *  ONの間は手順の追加・編集・コピー・削除をすべて止める（閲覧・ガイド・写真拡大・JSON書き出しは自由）
  *  ボタンは間違えて押さないよう「⋯ → その他」の中だけに置き、押すと「はい／いいえ」の確認を出す。
  *  QRコードから開いた時は、その表示の間ずっと編集ロックON（外せない）。
- *  ※上の「新人向け・確認必須ロック」とは別物
+ *  ※上の「チェック必須」とは別物
  * ---------------------------------------------------------------------- */
 const EDITLOCK_KEY = 'katagae.editlock';
 function editLockOn() {
@@ -86,7 +86,7 @@ function editLockOn() {
   try { return localStorage.getItem(EDITLOCK_KEY) === 'on'; } catch (e) { return false; }
 }
 function editLockedToast() {
-  toast(state.qrView ? 'QRから開いているため、編集はできません' : '編集ロック中です');
+  toast(state.qrView ? 'QRから開いているため、編集はできません' : '編集できません');
 }
 function syncEditLock() {
   const on = editLockOn();
@@ -95,7 +95,7 @@ function syncEditLock() {
     note.hidden = !on;
     note.textContent = state.qrView
       ? 'QRから開いています：編集はできません'
-      : '編集ロック中：追加・編集・コピー・削除はできません';
+      : '編集できません：追加・編集・コピー・削除はできません';
   }
   ['#btnNew', '#btnBuild'].forEach((sel) => {
     const el = $(sel);
@@ -106,20 +106,20 @@ function syncEditLock() {
 async function toggleEditLock() {
   if (state.qrView) return editLockedToast();
   if (!editLockOn()) {
-    const ok = await ask('編集ロックをかけますか？\nかけると、手順の追加・編集・コピー・削除ができなくなります。', { ok: 'はい', cancel: 'いいえ' });
+    const ok = await ask('「編集できない」にしますか？\nかけると、手順の追加・編集・コピー・削除ができなくなります。', { ok: 'はい', cancel: 'いいえ' });
     if (!ok) return;
     try { localStorage.setItem(EDITLOCK_KEY, 'on'); } catch (e) { /* noop */ }
     syncEditLock();
     renderHome();
-    toast('編集ロックをかけました（追加・編集・削除はできません）');
+    toast('編集できないようにしました（追加・編集・削除はできません）');
     return;
   }
-  const ok = await ask('編集ロックを解除しますか？\n解除すると、手順の追加・編集・コピー・削除ができるようになります。', { ok: 'はい', cancel: 'いいえ' });
+  const ok = await ask('「編集できない」を解除しますか？\n解除すると、手順の追加・編集・コピー・削除ができるようになります。', { ok: 'はい', cancel: 'いいえ' });
   if (!ok) return;
   try { localStorage.setItem(EDITLOCK_KEY, 'off'); } catch (e) { /* noop */ }
   syncEditLock();
   renderHome();
-  toast('編集ロックを解除しました');
+  toast('編集できるようにしました');
 }
 
 /* ---------- トースト ---------- */
@@ -202,6 +202,30 @@ const WORD_CHIPS = {
   stepDesc: ['水を抜く', 'エアーで飛ばす', 'ボルトをゆるめる', 'ボルトを締める', '安全ブロックを入れる', '指差し確認', '漏れ確認', '異物確認', 'エジェクター確認', '中子確認', '温度確認', '火傷注意'],
   stepOther: ['袋を準備する', 'ウエスを準備する', '工具を準備する', '予備を準備する', '写真を見る', 'いつもと違う', '忘れやすい', '間違えやすい']
 };
+/* QR用の辞書：ボタンで選べる言葉は、QRの中では1文字の記号に置き換える。
+ * だからボタンで選んだ文字は、QRの文字数をほとんど増やさない。
+ * ※並び順は発行済みQRの読み取りに使うので、消したり並べ替えたりしない。追加は末尾だけ。 */
+const QR_WORDS = [];
+Object.values(WORD_CHIPS).forEach((words) => words.forEach((w) => { if (!QR_WORDS.includes(w)) QR_WORDS.push(w); }));
+const QR_WORDS_LONG_FIRST = QR_WORDS.map((w, i) => [w, i]).sort((a, b) => b[0].length - a[0].length);
+function qrEncodeText(text) {
+  let out = String(text || '').replace(/[\uE000-\uE0FF]/g, (c) => '\uE0FF' + c);
+  QR_WORDS_LONG_FIRST.forEach(([w, i]) => {
+    out = out.split(w).join(String.fromCharCode(0xE000 + i));
+  });
+  return out;
+}
+function qrDecodeText(text) {
+  return String(text || '').replace(/\uE0FF([\uE000-\uE0FF])|([\uE000-\uE0FE])/g, (m0, esc, code) => {
+    if (esc) return esc;
+    const w = QR_WORDS[code.charCodeAt(0) - 0xE000];
+    return w === undefined ? code : w;
+  });
+}
+/* ゲージの数え方：ボタン言葉は1文字として数える */
+function qrCountText(text) {
+  return Array.from(qrEncodeText(String(text || '').trim())).length;
+}
 function pastWords(kind) {
   const seen = new Set();
   const out = [];
@@ -274,11 +298,16 @@ function normalizeHazards(h) {
 /* 手順は番号付き項目で3つまで（注意点は別）。その下に「その他」の自由枠があり、そこだけ書いてもよい。
  * 既に4つ以上ある手順は消さずにそのまま残し、追加だけ止める。 */
 const MAX_DESC_ITEMS = 3;
+/* 手順はデフォルト1つ。「＋ 手順を追加」で3つまで増やす（注意点は別枠） */
+function descRowTotal(s) {
+  const items = descItemsOf(s);
+  const warns = items.filter((x) => x.warn).length;
+  return Math.max(1 + warns, items.length, state.descRowCounts[s.id] || 0);
+}
 function descProcRows(s) {
   const items = descItemsOf(s);
   const warns = items.filter((x) => x.warn).length;
-  const rows = Math.max(MAX_DESC_ITEMS, items.length, state.descRowCounts[s.id] || 0);
-  return rows - warns;
+  return descRowTotal(s) - warns;
 }
 /*
  * 各項目で赤字・太字を選べる。注意点は warn:true で、番号の代わりに「⚠」を付けて手順の下に出す。
@@ -470,7 +499,8 @@ function saveNow() {
   clearTimeout(saveTimer);
   try {
     /* QRから開いた手順は端末に保存しない */
-    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView) }));
+    /* QRから開いた手順と、何も書かれていない空の手順は端末に保存しない */
+    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !isEmptyManual(m)) }));
     const el = $('#saveState');
     if (el) el.textContent = '保存しました ✓';
   } catch (e) {
@@ -655,18 +685,18 @@ function editManual() {
   return manualById(state.editingId);
 }
 
-/* QRコード化可能カウント：QRに入る文字を全部数える。200を超えたら赤くする */
+/* QRコード化可能カウント：編集画面に見えている文字だけ数える。200を超えたら赤くする。
+ * 見本をコピーした時の安全文・確認チェックなど、編集画面に出ていない文字は
+ * QRにも入れないので数えない。ボタンで選んだ言葉は1文字として数える。 */
 const QR_CHAR_LIMIT = 200;
 function qrCharCount(m) {
   if (!m) return 0;
-  const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.safety, m.target];
+  const parts = [m.title, m.moldingCondition, m.takeoutCondition];
   (m.steps || []).forEach((s) => {
-    parts.push(s.title, s.other, s.warn, s.standard, s.tag, s.kind);
+    parts.push(s.title, s.other);
     descItemsOf(s).forEach((x) => parts.push(x.text));
-    (s.hazards || []).forEach((x) => parts.push(x));
-    (s.checks || []).forEach((c) => parts.push(c && c.label));
   });
-  return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
+  return parts.reduce((sum, x) => sum + qrCountText(x), 0);
 }
 function renderQrGauge() {
   const gauge = $('#qrGauge');
@@ -810,7 +840,7 @@ function openCardMenu(id) {
   const box = $('#sheetItems');
   box.innerHTML = '';
   box.appendChild(sheetItem('ガイドを開く', () => openGuide(id)));
-  box.appendChild(sheetItem('QRコードを作る', () => openQr(id)));
+  if (!m.sample) box.appendChild(sheetItem('QRコードを作る', () => openQr(id)));
   if (locked) box.appendChild(sheetLockNote());
   if (!m.builtin) box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
   box.appendChild(sheetItem((m.sample || m.builtin) ? 'コピーして編集' : '複製', () => duplicateManual(id, !!(m.sample || m.builtin)), false, locked));
@@ -830,6 +860,15 @@ function isEmptyStep(s) {
   return !String(s.title || '').trim() && !String(s.desc || '').trim() && !String(s.other || '').trim() &&
     !String(s.warn || '').trim() && !s.photo && !checks && !power &&
     !(s.hazards || []).length && !String(s.standard || '').trim() && !s.first;
+}
+/* 何も書かれていない手順か（手順名・条件・ステップ・写真が全部空） */
+function isEmptyManual(m) {
+  if (!m || m.builtin || m.sample) return false;
+  if (String(m.title || '').trim() || String(m.moldingCondition || '').trim() ||
+      String(m.takeoutCondition || '').trim() || String(m.target || '').trim() ||
+      String(m.safety || '').trim()) return false;
+  if ((m.quality || []).length) return false;
+  return !(m.steps || []).some((st) => !isEmptyStep(st));
 }
 function ensureOneStep(m) {
   if (!m.steps.length) m.steps.push(normalizeStep({}));
@@ -943,6 +982,18 @@ function commitEdit(silent) {
   if (!m) return goHome();
   m.steps.forEach((s) => syncDesc(s));
   pruneEmptySteps(m);
+  if (isEmptyManual(m)) {
+    /* 空の手順は保存しない */
+    state.manuals = state.manuals.filter((x) => x.id !== m.id);
+    state.editSnapshot = null;
+    state.pendingPhotoAdd = new Set();
+    state.editIsNew = false;
+    flushPhotoDeletes();
+    saveNow();
+    goHome();
+    if (!silent) toast('空の手順は保存しませんでした');
+    return null;
+  }
   const dirty = editDirty();
   flushPhotoDeletes();
   const noteInput = $('#mNote');
@@ -1044,14 +1095,14 @@ async function hydrateResetButton(s) {
 
 function descRowsHtml(s) {
   const items = descItemsOf(s);
-  const count = Math.max(3, items.length, state.descRowCounts[s.id] || 0);
+  const count = descRowTotal(s);
   let html = '';
   let no = 0;
   for (let di = 0; di < count; di++) {
     const item = items[di] || { text: '', red: false, bold: false, warn: false };
     if (!item.warn) no++;
-    // 削除ボタンは入力済み・注意点・追加した空き番号だけに出す（デフォルトの空き1〜3は保存で消える）
-    const canDel = !!String(item.text || '').trim() || item.warn || di >= 3;
+    // 削除ボタンは入力済み・注意点・追加した空き番号だけに出す（デフォルトの1つは消せない）
+    const canDel = !!String(item.text || '').trim() || item.warn || (!item.warn && no > 1);
     html += `<div class="desc-row${item.warn ? ' is-warn' : ''}">
       <span class="desc-no" title="長押しで順番を変える">${item.warn ? '⚠' : no + '.'}</span>
       <textarea class="inp desc-inp${item.red ? ' is-red' : ''}${item.bold ? ' is-bold' : ''}" data-desc-item="${di}" rows="1" maxlength="300" placeholder="${item.warn ? '注意点' : '手順' + no}"></textarea>
@@ -1080,7 +1131,9 @@ function stepCard(s, i, total) {
        </div>`
     : `<div class="photo-add">
          <button class="btn photo-btn" type="button" data-act="quick-photo">写真を追加</button>
+         <p class="photo-hint">写真はQRに入りません</p>
        </div>`;
+  const photoNote = s.photo ? '<p class="photo-hint">写真はQRに入りません</p>' : '';
 
   card.innerHTML = `
     <div class="step-head">
@@ -1117,7 +1170,7 @@ function stepCard(s, i, total) {
       <button class="fmt-mini fmt-bold${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="bold" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? 'true' : 'false'}">太字</button>
       <span class="fmt-hint">${state.fmtArm && state.fmtArm.stepId === s.id ? (state.fmtArm.kind === 'red' ? '赤字' : '太字') + 'にしたい文字をタッチ' : ''}</span>
     </div>
-    ${photoBlock}`;
+    ${photoBlock}${photoNote}`;
 
   const t = card.querySelector('[data-f="title"]');
   t.value = s.title;
@@ -1457,9 +1510,11 @@ async function stepClickHandler(e) {
     const items = descItemsOf(st);
     const target = items[di];
     const wasWarn = !!(target && target.warn);
+    const totalBefore = descRowTotal(st);
     if (di < items.length) items.splice(di, 1);
-    // 追加して増やした行数を1つ減らす（デフォルト3より下にはしない）
-    if ((state.descRowCounts[st.id] || 0) > 3) state.descRowCounts[st.id]--;
+    // 行数を1つ減らす（手順1つ＋注意点の分より下にはしない）
+    const warnsAfter = items.filter((x) => x.warn).length;
+    state.descRowCounts[st.id] = Math.max(1 + warnsAfter, totalBefore - 1);
     st.desc = descPlainText(items);
     if (state.fmtArm && state.fmtArm.stepId === st.id) state.fmtArm = null;
     touch(editManual());
@@ -1477,8 +1532,9 @@ async function stepClickHandler(e) {
       // 入力済みの手順（と注意点）のすぐ下に注意点の行を足す。未入力の番号より下には置かない
       let at = items.length;
       while (at > 0 && !String(items[at - 1].text || '').trim()) at--;
+      const totalBefore = descRowTotal(st);
       items.splice(at, 0, { text: '', red: false, bold: false, warn: true });
-      state.descRowCounts[st.id] = Math.max(3, items.length, state.descRowCounts[st.id] || 0);
+      state.descRowCounts[st.id] = totalBefore + 1;
       touch(editManual());
       scheduleSave();
       renderSteps();
@@ -1489,7 +1545,7 @@ async function stepClickHandler(e) {
     }
     if (btn.dataset.act === 'add-desc') {
       if (descProcRows(st) >= MAX_DESC_ITEMS) return toast('手順は3つまでです。入り切らないことは「その他」に書いてください');
-      const cur = Math.max(3, descItemsOf(st).length, state.descRowCounts[st.id] || 0);
+      const cur = descRowTotal(st);
       state.descRowCounts[st.id] = cur + 1;
       renderSteps();
       const card2 = $(`.step-card[data-step="${st.id}"]`);
@@ -2104,12 +2160,8 @@ async function openGuide(id) {
   if (!m) return;
   state.guideId = id;
   state.guideMode = 'step';
-  const doneN = completedCount(m);
-  if (m.steps.length && doneN >= m.steps.length) {
-    const ok = await ask('この手順は前回完了しています。\nチェックをリセットして新しく始めますか？\n（キャンセルで最初から見るだけ）', { ok: '新しく始める' });
-    if (ok) { m.progress = {}; saveNow(); }
-  }
-  /* ガイドは閉じて開き直したら、途中ではなく最初（ステップ1）から開く */
+  /* ガイドは閉じて開き直したら最初から。チェック済み表示も最初に戻す */
+  if (m.progress && Object.keys(m.progress).length) { m.progress = {}; saveNow(); }
   state.guideIndex = 0;
   requestWakeLock();
   pushBackGuard();
@@ -2281,7 +2333,7 @@ function renderGuide() {
     body.innerHTML = `<div class="done-card">
       <h2>おつかれさまでした</h2>
       <p>${esc(m.title || '')} の手順はここまでです。</p>
-      <p class="done-hint">チェックは次回も残ります。次の型替えに備えるときは「チェックをリセットして最初から」を押してください。</p>
+      <p class="done-hint">閉じて開き直すと、チェックは最初に戻ります。</p>
       <div class="done-btns">
         <button class="btn primary" type="button" id="gResetChecks">チェックをリセットして次回に備える</button>
         <button class="btn ghost" type="button" id="gRestart">最初から見る</button>
@@ -2601,7 +2653,7 @@ async function importFromFile(file) {
     state.search = ''; const si = $('#searchInput'); if (si) si.value = '';
     saveNow();
     goHome();
-    toast(data && data.editLock ? `${done}件の手順を読み込みました（編集ロックON）` : `${done}件の手順を読み込みました`);
+    toast(data && data.editLock ? `${done}件の手順を読み込みました（編集できない設定ON）` : `${done}件の手順を読み込みました`);
   } catch (e) {
     console.error(e);
     toast('読み込みに失敗しました');
@@ -2782,23 +2834,43 @@ async function inflateBytes(bytes) {
   } catch (e) { return null; }
 }
 
-/* QRに入れる形（短くするため配列で持つ） */
+/* QRに入れる形（短くするため配列で持つ）
+ * 編集画面に見えている文字だけ入れる。安全文・確認チェックなど
+ * 編集画面に出ていない文字は入れない（ゲージの数え方と合わせる）。
+ * ボタンで選べる言葉は1文字の記号に置き換える。 */
 function qrPayloadOf(m) {
-  return [1, m.title || '', m.moldingCondition || '', m.takeoutCondition || '',
+  return [2, qrEncodeText(m.title || ''), qrEncodeText(m.moldingCondition || ''), qrEncodeText(m.takeoutCondition || ''),
     m.specs ? clampKey(m.specs) : '', (m.specs && m.specs.clampWidth) || 0,
-    m.safety || '', m.target || '',
     (m.steps || []).map((s) => [
-      s.title || '',
+      qrEncodeText(s.title || ''),
       descItemsOf(s).filter((x) => String(x.text || '').trim())
-        .map((x) => [String(x.text).trim(), (x.red ? 1 : 0) | (x.bold ? 2 : 0) | (x.warn ? 4 : 0)]),
-      s.other || '', s.warn || '', s.hazards || [],
-      (s.checks || []).map((c) => c.label).filter((x) => String(x || '').trim()),
-      s.standard || '', s.first ? 1 : 0, s.power || {}, s.tag || '', s.kind || ''
+        .map((x) => [qrEncodeText(String(x.text).trim()), (x.red ? 1 : 0) | (x.bold ? 2 : 0) | (x.warn ? 4 : 0)]),
+      qrEncodeText(s.other || '')
     ]),
     (m.specs && m.specs.core ? 1 : 0) | (m.specs && m.specs.hot ? 2 : 0) | (m.specs && m.specs.valve ? 4 : 0)];
 }
 function manualFromQrPayload(a) {
-  if (!Array.isArray(a) || a[0] !== 1) return null;
+  if (!Array.isArray(a)) return null;
+  if (a[0] === 2) {
+    const m2 = normalizeManual({
+      id: 'qr-view',
+      title: qrDecodeText(a[1] || ''),
+      moldingCondition: qrDecodeText(a[2] || ''),
+      takeoutCondition: qrDecodeText(a[3] || ''),
+      specs: (a[4] || a[7]) ? { core: !!(a[7] & 1), hot: !!(a[7] & 2), valve: !!(a[7] & 4), clamp: a[4] === 'auto' ? 'auto' : 'hand', clampWidth: Number(a[5]) > 0 ? Number(a[5]) : null } : null,
+      steps: (Array.isArray(a[6]) ? a[6] : []).map((st) => normalizeStep({
+        title: qrDecodeText((st && st[0]) || ''),
+        descItems: (Array.isArray(st && st[1]) ? st[1] : []).map((x) => ({
+          text: qrDecodeText((x && x[0]) || ''),
+          red: !!((x && x[1]) & 1), bold: !!((x && x[1]) & 2), warn: !!((x && x[1]) & 4)
+        })),
+        other: qrDecodeText((st && st[2]) || '')
+      }))
+    });
+    m2.qrView = true;
+    return m2;
+  }
+  if (a[0] !== 1) return null;
   const m = normalizeManual({
     id: 'qr-view',
     title: String(a[1] || ''),
@@ -2807,21 +2879,21 @@ function manualFromQrPayload(a) {
     specs: (a[4] || a[9]) ? { core: !!(a[9] & 1), hot: !!(a[9] & 2), valve: !!(a[9] & 4), clamp: a[4] === 'auto' ? 'auto' : 'hand', clampWidth: Number(a[5]) > 0 ? Number(a[5]) : null } : null,
     safety: String(a[6] || ''),
     target: String(a[7] || ''),
-    steps: (Array.isArray(a[8]) ? a[8] : []).map((s) => normalizeStep({
-      title: String((s && s[0]) || ''),
-      descItems: (Array.isArray(s && s[1]) ? s[1] : []).map((x) => ({
+    steps: (Array.isArray(a[8]) ? a[8] : []).map((st) => normalizeStep({
+      title: String((st && st[0]) || ''),
+      descItems: (Array.isArray(st && st[1]) ? st[1] : []).map((x) => ({
         text: String((x && x[0]) || ''),
         red: !!((x && x[1]) & 1), bold: !!((x && x[1]) & 2), warn: !!((x && x[1]) & 4)
       })),
-      other: String((s && s[2]) || ''),
-      warn: String((s && s[3]) || ''),
-      hazards: Array.isArray(s && s[4]) ? s[4] : [],
-      checks: (Array.isArray(s && s[5]) ? s[5] : []).map((label) => ({ label: String(label || '') })),
-      standard: String((s && s[6]) || ''),
-      first: !!(s && s[7]),
-      power: (s && s[8]) || {},
-      tag: String((s && s[9]) || ''),
-      kind: String((s && s[10]) || '')
+      other: String((st && st[2]) || ''),
+      warn: String((st && st[3]) || ''),
+      hazards: Array.isArray(st && st[4]) ? st[4] : [],
+      checks: (Array.isArray(st && st[5]) ? st[5] : []).map((label) => ({ label: String(label || '') })),
+      standard: String((st && st[6]) || ''),
+      first: !!(st && st[7]),
+      power: (st && st[8]) || {},
+      tag: String((st && st[9]) || ''),
+      kind: String((st && st[10]) || '')
     }))
   });
   m.qrView = true;
@@ -2838,8 +2910,11 @@ async function makeQrUrl(m) {
 async function openQr(id) {
   const m = manualById(id);
   if (!m) return;
+  if (m.sample) return toast('見本はQRコードを作れません。コピーして編集してください');
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
-  const url = await makeQrUrl(m);
+  /* 通常型替えはどの端末のアプリにも入っているので、内容は入れず
+   * このアプリを開いて通常型替えのガイドが開くQRにする */
+  const url = m.builtin ? QR_BASE + '#builtin' : await makeQrUrl(m);
   const qr = katagaeQR(url);
   if (!qr) {
     toast('文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください');
@@ -2888,6 +2963,15 @@ async function copyQrUrl() {
 
 /* QRコードから開いた時：ガイドを開き、編集ロックON（外せない）にする */
 async function openFromQrHash() {
+  if (location.hash === '#builtin') {
+    /* 通常型替えのQR：このアプリを開いて、通常型替えのガイドを開く（編集はできない） */
+    state.qrView = true;
+    ensureDefaultManual();
+    syncEditLock();
+    await openGuide(DEFAULT_MANUAL_ID);
+    toast('QRから開いています。編集はできません');
+    return true;
+  }
   const hit = /^#qr=([01])\.([A-Za-z0-9_-]+)$/.exec(location.hash || '');
   if (!hit) return false;
   try {
@@ -2938,7 +3022,7 @@ function sheetItem(label, fn, danger, locked) {
 function sheetLockNote() {
   const p = document.createElement('p');
   p.className = 'sheet-lock-note';
-  p.textContent = state.qrView ? 'QRから開いています：編集はできません' : '編集ロック中：追加・編集・コピー・削除はできません';
+  p.textContent = state.qrView ? 'QRから開いています：編集はできません' : '編集できません：追加・編集・コピー・削除はできません';
   return p;
 }
 
@@ -3003,7 +3087,7 @@ function openMenu() {
   box.innerHTML = '';
   const help = () => { $('#helpModal').hidden = false; };
   const lockItem = () => sheetItem(
-    `新人向け・確認必須ロック：${strictLockOn() ? 'ON' : 'OFF'}`,
+    `チェック必須：${strictLockOn() ? 'ON' : 'OFF'}`,
     toggleStrictLock
   );
   const themeItem = () => sheetItem(
@@ -3012,7 +3096,7 @@ function openMenu() {
   );
   /* 編集ロックは間違えて押さないよう「その他」の中だけ。押すと「はい／いいえ」の確認が出る */
   const editLockItem = () => sheetItem(
-    state.qrView ? '編集ロック：ON（QR表示中）' : `編集ロック：${editLockOn() ? 'ON' : 'OFF'}`,
+    state.qrView ? '編集できない：ON（QR表示中）' : `編集できない：${editLockOn() ? 'ON' : 'OFF'}`,
     toggleEditLock
   );
 
@@ -3045,7 +3129,7 @@ function openMenu() {
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
-      b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
+      if (!(editManual() || {}).sample) b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
       b.appendChild(sheetItem('チェックをリセット', () => resetManualChecks(state.editingId)));
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
@@ -3059,7 +3143,7 @@ function openMenu() {
     if (locked) box.appendChild(sheetLockNote());
     box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
     box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
-    box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
+    if (!(manualById(state.guideId) || {}).sample) box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
     if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
@@ -4174,7 +4258,7 @@ function bindReorder() {
           if (!moveInArray(items, from, to)) return;
           s.descItems = items;
           s.desc = descPlainText(items);
-          state.descRowCounts[s.id] = Math.max(3, items.length, state.descRowCounts[s.id] || 0);
+          state.descRowCounts[s.id] = Math.max(descRowTotal(s), items.length);
           touch(editManual());
           scheduleSave();
           renderSteps();
@@ -4554,7 +4638,7 @@ function bindEvents() {
   $('#helpClose').addEventListener('click', () => { $('#helpModal').hidden = true; });
   $('#helpModal').addEventListener('click', (e) => { if (e.target.id === 'helpModal') $('#helpModal').hidden = true; });
 
-  // 新人向け・確認必須ロック
+  // チェック必須
   $('#lockToggle').addEventListener('click', toggleStrictLock);
 
   // QRコード
@@ -4603,7 +4687,8 @@ function registerSW() {
 function init() {
   applyTheme(currentTheme(), false);
   const had = loadState();
-  if (!had) state.manuals = seedTemplates();
+  /* 見本4件は最初から出さない（必要な人は「その他 → 見本テンプレートを追加」） */
+  if (!had) state.manuals = [];
   ensureDefaultManual();
   saveNow();
   bindEvents();
@@ -4613,7 +4698,7 @@ function init() {
   /* QRコードから開いた時は、その手順のガイドを編集ロックONで開く */
   openFromQrHash();
   window.addEventListener('hashchange', () => {
-    if (/^#qr=/.test(location.hash || '') && !state.qrView) location.reload();
+    if (/^(#qr=|#builtin$)/.test(location.hash || '') && !state.qrView) location.reload();
   });
   registerSW();
   if (navigator.storage && navigator.storage.persist) {

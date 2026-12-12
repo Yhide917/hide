@@ -2081,7 +2081,17 @@ body { font-size: 19px; line-height: 1.8; }
 }
 
 /* QRコード化可能カウント：シンプルで細長いゲージ。緑→200超えで赤 */
-.qr-gauge { margin: 2px 0 14px; }
+.qr-gauge {
+  position: sticky;
+  top: calc(64px + env(safe-area-inset-top));
+  z-index: 20;
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--topbar);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
 .qr-gauge-head {
   display: flex;
   justify-content: space-between;
