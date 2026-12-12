@@ -5089,8 +5089,8 @@ async function deleteAll() {
  * ホーム画面アプリ（/hide/ 全体が範囲）に取り込まれて、ブラウザの
  * 別ページではなくホーム画面のアプリで開いてしまうため。
  * 別ページの中身は同じアプリで、#以降（手順の文字・写真の番号と鍵）は
- * そのまま渡る。既に貼ってある古いQRの行き先は変わらないので、
- * 別ページで開きたいものはQRを作り直して貼り替える。 */
+ * そのまま渡る。古い行き先のQRをホーム画面アプリで開いた時は、
+ * bounceQrToSeparatePage が別ページへ送り直すので作り直しは要らない。 */
 const QR_BASE = 'https://katagae-photos.pages.dev/view';
 /* 写真置き場サーバー（Cloudflare Workers + KV）。
  * 写真は暗号化して置き、復号の鍵はQRの中だけに入れる。
@@ -5806,6 +5806,29 @@ function isQrHash() {
   return /^(#qr=|#builtin$|#dougu$)/.test(location.hash || '') ||
     plainQrTextFromHash().indexOf('型替えメモリー\n') === 0 ||
     plainQrTextFromHash() === '型替えメモリー';
+}
+
+/* 古いQR（行き先が yhide917.github.io/hide/katagae/ のもの）は、
+ * ホーム画面アプリの範囲内なので、読み取るとブラウザではなく
+ * ホーム画面のアプリで開いてしまう。新しいQRの行き先は別ページだが、
+ * アプリを更新する前に作ったQRや、開きっぱなしの旧版アプリで作ったQRは
+ * 古い行き先のままになる。その場合でも毎回ブラウザの別ページで開くよう、
+ * ホーム画面アプリでQRを開いた時は別ページへ送り直す（#以降はそのまま渡す）。
+ * 別ページの中（iframe）や通常のブラウザタブでは送らない（無限ループ防止）。
+ * オフライン時は別ページを開けないため送らず、このアプリで文字を表示する。 */
+function bounceQrToSeparatePage() {
+  if (!isQrHash()) return false;
+  if (window.top !== window.self) return false;
+  const standalone = (window.matchMedia &&
+    ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay']
+      .some((mode) => window.matchMedia('(display-mode: ' + mode + ')').matches)) ||
+    navigator.standalone === true;
+  if (!standalone) return false;
+  if (navigator.onLine === false) return false;
+  const base = location.hash === '#dougu'
+    ? 'https://katagae-photos.pages.dev/dougu' : QR_BASE;
+  location.replace(base + location.hash);
+  return true;
 }
 
 /* 旧形式QR（圧縮形式）の読み取り用。新しいQRは作らない。
@@ -9610,6 +9633,8 @@ function registerSW() {
 }
 
 function init() {
+  /* 古いQRをホーム画面アプリで開いた時は、先に別ページへ送り直す */
+  if (bounceQrToSeparatePage()) return;
   applyTheme(currentTheme(), false);
   const had = loadState();
   /* デフォルトは基本の型替えだけ（通常型替えと他の見本は出さない） */
@@ -9638,6 +9663,7 @@ function init() {
    * QR表示直後にアドレスの#以降は消してあるので、リロードでは復活しない。
    * 別のQRを開くと#以降が新しく付くため、ここで開き直す */
   window.addEventListener('hashchange', () => {
+    if (bounceQrToSeparatePage()) return;
     if (isQrHash()) openFromQrHash();
   });
   registerSW();
@@ -9652,7 +9678,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
