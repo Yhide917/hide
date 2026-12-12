@@ -1185,6 +1185,7 @@ function stepCard(s, i, total) {
       <div class="photo-add">
          <button class="btn photo-btn" type="button" data-act="quick-photo">${photos.length ? '写真をもう1枚追加' : '写真を追加'}</button>
          <p class="photo-hint">写真は複数枚貼れます。QRには小さい画像で入ります。500文字までなら写真5枚まで同時にQR1つに入ります${photos.length ? `（今${photos.length}枚）` : ''}</p>
+         <p class="photo-warn">注意！<br>ネット上からアプリが削除されたり、オフラインの時は写真が見えません。<br>文字だけは残るため、写真だけ残すのは注意してください。</p>
        </div>
     </div>`;
   const photoNote = '';
