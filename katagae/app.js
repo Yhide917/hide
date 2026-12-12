@@ -1924,7 +1924,7 @@ async function qualityClickHandler(e) {
     if (!ok) return;
     const rec = await photoGet(btn.dataset.photo);
     if (!rec || !rec.orig) return toast('元の写真が残っていません');
-    await photoPut({ ...rec, full: rec.orig, thumb: rec.origThumb || rec.thumb, orig: null, origThumb: null });
+    await photoPut({ ...rec, full: rec.orig, thumb: rec.origThumb || rec.thumb, orig: null, origThumb: null, annStrokes: null });
     bustUrl(rec.id);
     refreshPhotoEls(rec.id);
     renderQuality();
@@ -2195,7 +2195,7 @@ async function stepClickHandler(e) {
     if (!ok) return;
     const rec = await photoGet(btn.dataset.photo || (stepPhotos(s)[0] || {}).id);
     if (!rec || !rec.orig) return toast('元の写真が残っていません');
-    const next = { ...rec, full: rec.orig, thumb: rec.origThumb || rec.thumb, orig: null, origThumb: null };
+    const next = { ...rec, full: rec.orig, thumb: rec.origThumb || rec.thumb, orig: null, origThumb: null, annStrokes: null };
     await photoPut(next);
     bustUrl(rec.id);
     refreshPhotoEls(rec.id);
@@ -2372,8 +2372,31 @@ const ann = {
   color: '#ff2d2d',
   strokes: [],
   cur: null,
-  drag: false
+  drag: false,
+  legacy: false,
+  origBlob: null
 };
+
+/* 線は写真レコードの annStrokes に割合座標で保存する。
+ * 保存後も「戻す」で1つずつ消せるようにするため。
+ * annStrokes が無い古い写真は印が焼き込まれていて1つずつ消せない（legacy）。 */
+function annSerialize() {
+  const r4 = (v) => Math.round(v * 10000) / 10000;
+  return ann.strokes.map((st) => st.type === 'pen'
+    ? { type: 'pen', color: st.color, w: st.w, pts: st.pts.map((q) => ({ x: r4(q.x / ann.w), y: r4(q.y / ann.h) })) }
+    : { type: st.type, color: st.color, w: st.w, x1: r4(st.x1 / ann.w), y1: r4(st.y1 / ann.h), x2: r4(st.x2 / ann.w), y2: r4(st.y2 / ann.h) });
+}
+function annDeserialize(list, w, h) {
+  if (!Array.isArray(list)) return [];
+  return list.filter((st) => st && st.type).map((st) => st.type === 'pen'
+    ? { type: 'pen', color: st.color, w: st.w, pts: (st.pts || []).map((q) => ({ x: q.x * w, y: q.y * h })) }
+    : { type: st.type, color: st.color, w: st.w, x1: st.x1 * w, y1: st.y1 * h, x2: st.x2 * w, y2: st.y2 * h });
+}
+function annHint() {
+  $('#annHintText').textContent = ann.legacy
+    ? '前に保存した印は1つずつ消せません。全消去で元の写真に戻ります'
+    : '線：指でなぞって線を引く';
+}
 
 function annStrokeWidth() {
   return ann.tool === 'pen' ? 0.014 : 0.011;
@@ -2387,13 +2410,18 @@ async function openAnnotator(photoId) {
   try {
     const rec = await photoGet(photoId);
     if (!rec) { busy(false); return toast('写真が見つかりません'); }
-    const img = await loadImage(rec.full);
+    /* 線データがある写真は、元の写真の上に線を描き直す（戻すで消せる）。
+     * 線データが無く元の写真だけある古い写真は、印が焼き込まれている。 */
+    const managed = Array.isArray(rec.annStrokes) && !!rec.orig;
+    ann.legacy = !managed && !!rec.orig && !!rec.edited;
+    ann.origBlob = rec.orig || null;
+    const img = await loadImage(managed ? rec.orig : rec.full);
     const [w, h] = dims(img);
     ann.photoId = photoId;
     ann.img = img;
     ann.w = w;
     ann.h = h;
-    ann.strokes = [];
+    ann.strokes = managed ? annDeserialize(rec.annStrokes, w, h) : [];
     ann.cur = null;
     ann.drag = false;
 
@@ -2421,7 +2449,7 @@ async function openAnnotator(photoId) {
 function setAnnTool(tool) {
   ann.tool = tool;
   $$('#annModal .tool').forEach((b) => b.classList.toggle('on', b.dataset.tool === tool));
-  $('#annHintText').textContent = '線：指でなぞって線を引く';
+  annHint();
 }
 function setAnnColor(c) {
   ann.color = c;
@@ -2566,6 +2594,9 @@ async function saveAnnotated() {
       thumb,
       orig: rec.orig || rec.full,
       origThumb: rec.origThumb || rec.thumb,
+      /* 古い焼き込み印が残っている間は線データを保存しない
+       * （保存すると次回、古い印だけ消えてしまうため） */
+      annStrokes: ann.legacy ? null : annSerialize(),
       w: c.width,
       h: c.height,
       edited: nowISO()
@@ -7131,8 +7162,34 @@ function bindEvents() {
   $('#annSave').addEventListener('click', saveAnnotated);
   $$('#annModal .tool').forEach((b) => b.addEventListener('click', () => setAnnTool(b.dataset.tool)));
   $$('#annModal .swatch').forEach((b) => b.addEventListener('click', () => setAnnColor(b.dataset.color)));
-  $('#annUndo').addEventListener('click', () => { ann.strokes.pop(); redrawAnn(); });
-  $('#annClear').addEventListener('click', () => { ann.strokes = []; ann.cur = null; redrawAnn(); });
+  $('#annUndo').addEventListener('click', () => {
+    if (ann.strokes.length) { ann.strokes.pop(); redrawAnn(); return; }
+    if (ann.legacy) toast('前に保存した印は1つずつ消せません。全消去で元の写真に戻ります');
+  });
+  $('#annClear').addEventListener('click', async () => {
+    ann.strokes = [];
+    ann.cur = null;
+    if (ann.legacy && ann.origBlob) {
+      /* 焼き込まれた古い印は、元の写真に差し替えて全部消す */
+      try {
+        const img = await loadImage(ann.origBlob);
+        const [w, h] = dims(img);
+        ann.img = img; ann.w = w; ann.h = h;
+        const base = $('#annBase');
+        const draw = $('#annDraw');
+        base.width = w; base.height = h;
+        draw.width = w; draw.height = h;
+        const ctx = base.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        ann.legacy = false;
+        annHint();
+        toast('元の写真に戻しました。保存すると確定します');
+      } catch (e) { console.error(e); toast('元の写真に戻せませんでした'); }
+    }
+    redrawAnn();
+  });
 
   const stage = $('.ann-stage');
   stage.addEventListener('pointerdown', annDown);
