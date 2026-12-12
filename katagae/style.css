@@ -2371,10 +2371,18 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .qr-gauge-bar { height: 6px; }
 .fmt-hint { font-size: 11.5px; }
 
-.clamp-chip.big.set { border: 2px solid #16a34a; background: #dcfce7; color: #14532d; }
-html[data-theme="dark"] .clamp-chip.big.set { background: #052e16; color: #86efac; border-color: #22c55e; }
-.clamp-chip.big.spec { border-width: 2px; }
-.clamp-chip.big.off { border-width: 2px; }
+/* 一番上の情報表示：線で囲わず、色の塗りつぶしだけで色分けする */
+.clamp-chip.big { border: none; }
+.clamp-chip.big.hand { background: #fff7ed; color: #9a3412; }
+.clamp-chip.big.auto { background: #f5f3ff; color: #5b21b6; }
+.clamp-chip.big.set { background: #f0fdf4; color: #166534; }
+.clamp-chip.big.off { background: #f9fafb; color: #6b7280; opacity: 1; }
+.clamp-chip.big.spec { background: #eff6ff; color: #1d4ed8; }
+html[data-theme="dark"] .clamp-chip.big.hand { background: #431407; color: #fdba74; }
+html[data-theme="dark"] .clamp-chip.big.auto { background: #2e1065; color: #c4b5fd; }
+html[data-theme="dark"] .clamp-chip.big.set { background: #052e16; color: #86efac; }
+html[data-theme="dark"] .clamp-chip.big.off { background: #27272a; color: #a1a1aa; }
+html[data-theme="dark"] .clamp-chip.big.spec { background: #172554; color: #93c5fd; }
 
 .clamp-chip.chip-lines { flex-direction: column; align-items: flex-start; gap: 0; border-radius: 16px; }
 .clamp-chip.chip-lines b { font-size: 14px; }

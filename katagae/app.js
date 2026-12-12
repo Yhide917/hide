@@ -780,7 +780,9 @@ async function restoreResume() {
   return true;
 }
 /* 選択ページ：小さい表示にして、外側タッチで戻れる（全ての選択が対象） */
+let pickerOpenedAt = 0;
 function openPicker(sel) {
+  pickerOpenedAt = Date.now();
   const modal = $('#pickerModal'); const list = $('#pickerList');
   if (!modal || !list) return;
   list.innerHTML = '';
@@ -790,6 +792,7 @@ function openPicker(sel) {
     b.className = 'picker-item' + (opt.value === sel.value ? ' current' : '');
     b.textContent = opt.textContent;
     b.addEventListener('click', () => {
+      if (Date.now() - pickerOpenedAt < 500) return; /* 開いたタップの click で選ばない */
       sel.value = opt.value;
       modal.hidden = true;
       sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -802,16 +805,43 @@ function openPicker(sel) {
   if (cur) cur.scrollIntoView({ block: 'center' });
 }
 function bindPicker() {
+  /* タップ（指を動かさずに離す）した時だけ開く。
+     触れたままスワイプしてスクロールする時は開かない。 */
+  let down = null;
+  let openedAt = 0;
+  const selOf = (e) => (e.target.closest ? e.target.closest('select') : null);
+  document.addEventListener('pointerdown', (e) => {
+    const sel = selOf(e);
+    down = sel ? { sel, x: e.clientX, y: e.clientY } : null;
+  }, { capture: true, passive: true });
+  /* マウスは押した瞬間に標準の選択画面が出るので、それだけ止める（開くのは離した時） */
   document.addEventListener('mousedown', (e) => {
-    const sel = e.target.closest && e.target.closest('select');
-    if (sel) { e.preventDefault(); openPicker(sel); }
+    if (selOf(e)) e.preventDefault();
   }, true);
-  document.addEventListener('touchstart', (e) => {
-    const sel = e.target.closest && e.target.closest('select');
-    if (sel) { e.preventDefault(); openPicker(sel); }
-  }, { capture: true, passive: false });
+  document.addEventListener('pointerup', (e) => {
+    const sel = selOf(e);
+    if (!sel || !down || down.sel !== sel) { down = null; return; }
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    down = null;
+    if (moved > 12) return; /* スワイプしたので開かない */
+    e.preventDefault();
+    openedAt = Date.now();
+    openPicker(sel);
+  }, true);
+  /* スクロールが始まると pointercancel が来る。その時は開かない */
+  document.addEventListener('pointercancel', () => { down = null; }, true);
+  document.addEventListener('click', (e) => {
+    const sel = selOf(e);
+    if (!sel) return;
+    e.preventDefault(); /* 標準の選択画面を出さない */
+    if (Date.now() - openedAt < 500) return; /* pointerup で開いた直後の click */
+    openPicker(sel); /* キーボード操作など */
+  }, true);
   const modal = $('#pickerModal');
-  if (modal) modal.addEventListener('click', (e) => { if (e.target.id === 'pickerModal') modal.hidden = true; });
+  /* 開いたタップの click が外側タッチとして届いてすぐ閉じるのを防ぐ */
+  if (modal) modal.addEventListener('click', (e) => {
+    if (e.target.id === 'pickerModal' && Date.now() - pickerOpenedAt >= 500) modal.hidden = true;
+  });
 }
 function showScreen(name) {
   state.screen = name;
@@ -2602,9 +2632,13 @@ function clampBarHTML(m) {
   const detail = specDetailLines(m);
   const temp = moldTempText(m) || '金型温度 未設定';
   const cond = conditionLineHTML(m);
-  const chips = [`<span class="clamp-chip big ${cm.key}">${esc(cm.short)}${width}</span>`];
-  if (detail.length) detail.forEach((d) => chips.push(`<span class="clamp-chip big set chip-lines"><b>${esc(d.name)}</b><span>${esc(d.value)}</span></span>`));
-  else chips.push('<span class="clamp-chip big off">中子なし</span><span class="clamp-chip big off">ホットランナーなし</span><span class="clamp-chip big off">バルブゲートなし</span>');
+  const chips = [`<span class="clamp-chip big ${cm.key} chip-lines"><b>クランプ</b><span>${esc(cm.short)}${width}</span></span>`];
+  /* 全ての項目を色分けして囲む。設定ありは緑、なしは灰色 */
+  ['中子', 'ホットランナー', 'バルブゲート'].forEach((name) => {
+    const d = detail.find((x) => x.name === name);
+    if (d) chips.push(`<span class="clamp-chip big set chip-lines"><b>${esc(d.name)}</b><span>${esc(d.value)}</span></span>`);
+    else chips.push(`<span class="clamp-chip big off chip-lines"><b>${esc(name)}</b><span>なし</span></span>`);
+  });
   chips.push(`<span class="clamp-chip big spec chip-lines"><b>金型温度</b><span>${esc(temp.replace(/^金型温度\s*/, ''))}</span></span>`);
   return `<div class="g-clamp ${cm.key}"><span class="g-clamp-chips">${chips.join('')}</span>${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
 }
