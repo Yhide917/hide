@@ -1056,6 +1056,55 @@ function endQrView() {
   state.manuals = state.manuals.filter((x) => !x.qrView && !x.qrEdit);
   syncEditLock();
 }
+/* 別ページ（QRの行き先）の中で表示している時、内容が出たことを知らせる。
+ * 知らせが来ない時は、別ページ側がQRの中の文字をそのまま表示するので、
+ * アプリの読み込みに失敗しても作った内容だけは必ず見える */
+function signalQrShown() {
+  try {
+    if (window.top !== window.self) {
+      window.parent.postMessage({ type: 'katagae-qr-shown' }, '*');
+    }
+  } catch (e) { /* noop */ }
+}
+/* QRの内容を通常の画面で開けなかった時の最後の受け皿。
+ * ホームに戻さず、QRの中の読める文字をそのまま表示する */
+function showQrTextFallback(text) {
+  try {
+    markQrSession(false);
+    state.qrView = true;
+    state.qrEnded = false;
+    state.editingId = null;
+    const lines = normalizePlainQrText(text).split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l && l !== '型替えメモリー' &&
+        !/^(版|写真|写真置き場)[:：]/.test(l));
+    let title = '型替えメモリー';
+    const body = [];
+    lines.forEach((l) => {
+      if (/^製品[:：]/.test(l)) title = l.replace(/^製品[:：]/, '') || title;
+      else if (l === '置き場') body.push('置き場');
+      else body.push(l.replace(/^\d+[:：]/, '').replace(/^・/, ''));
+    });
+    $('#topTitle').textContent = title;
+    $('#topSub').textContent = '';
+    showScreen('guide');
+    const head = $('.guide-head');
+    if (head) head.hidden = true;
+    $('#guideNav').hidden = true;
+    $('#guideNav').innerHTML = '';
+    $('#guideBody').innerHTML = `<div class="g-checked">
+      ${body.length
+        ? body.map((l) => `<p class="g-checked-last" style="font-size:19px;line-height:1.7">${esc(l)}</p>`).join('')
+        : '<p class="g-checked-last">QRコードの中の文字を読み取れませんでした。QRコードを読み直してください。</p>'}
+      <p class="g-checked-last">写真と全文は、ネットがある時にQRコードを読み直すと表示されます。</p>
+      <button class="btn primary wide" type="button" id="btnQrFallbackReload">もう一度読み込む</button>
+    </div>`;
+    const btn = $('#btnQrFallbackReload');
+    if (btn) btn.addEventListener('click', () => location.reload());
+    syncEditLock();
+    signalQrShown();
+  } catch (e) { /* ここでも失敗したら別ページ側の文字表示に任せる */ }
+}
 /* QR表示を終わった画面。ホームは出さない。
  * もう一度見るのは期限内だけ。作った人は編集パスワードでだけホームへ戻れる。 */
 function showQrEnded() {
@@ -1085,6 +1134,7 @@ function showQrEnded() {
     ${canOwnerExit ? '<button class="btn wide" type="button" id="btnQrOwnerExit">編集パスワードでホームへ戻る</button>' : ''}
   </div>`;
   syncEditLock();
+  signalQrShown();
 }
 /* 作った人の端末では、閲覧パスワードで止まっていて全文を読めていない時でも、
  * 端末内の手順・登録簿に残っている塩で編集パスワードを確認できる */
@@ -4255,6 +4305,7 @@ function renderGuide() {
     body.innerHTML = safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
       <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>` + failuresBlockHTML(m) + confirmBlockHTML(m) + (qrScroll ? qrBasicCardHTML(m) : '') + qualityBarHTML(m);
     setGuidePageNav(nav);
+    if (qrScroll) signalQrShown();
     return;
   }
 
@@ -4288,6 +4339,7 @@ function renderGuide() {
       (toolsOnly ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m));
     hydrateImages(body);
     setGuidePageNav(nav);
+    if (qrScroll) signalQrShown();
     return;
   }
 
@@ -4304,6 +4356,7 @@ function renderGuide() {
     (isBasicManual(m) ? basicMachineSelectorHTML() : '') + targetHtml + stepsHtml;
   hydrateImages(body);
   setGuidePageNav(nav);
+  if (qrScroll) signalQrShown();
 }
 
 /* 古いQRコードかどうか：QRを作った時の版より、サーバー側の版が
@@ -5240,7 +5293,13 @@ function qrByteLength(text) {
   return new TextEncoder().encode(String(text || '')).length;
 }
 function qrPlainEscape(text) {
-  return String(text || '').replace(/%/g, '%25').replace(/ /g, '%20').replace(/\r\n|\r|\n/g, '%0A');
+  /* 読み取り側（カメラ・ギャラリー・ブラウザ）で途中で切れたり
+   * 形が変わったりしやすい記号も逃がす。読む時は元に戻る */
+  return String(text || '')
+    .replace(/%/g, '%25').replace(/ /g, '%20').replace(/\r\n|\r|\n/g, '%0A')
+    .replace(/#/g, '%23').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E')
+    .replace(/\\/g, '%5C').replace(/\^/g, '%5E').replace(/`/g, '%60')
+    .replace(/\{/g, '%7B').replace(/\|/g, '%7C').replace(/\}/g, '%7D');
 }
 
 /* iPhone等（canvasでWebPが作れない端末）でも写真5枚入れるための工夫：
@@ -5678,7 +5737,7 @@ function plainQrUrlOf(m, photoData, opts) {
   return QR_BASE + '#' + lines.join('%0A');
 }
 function manualFromPlainQrText(text) {
-  const lines = String(text || '').split('\n');
+  const lines = normalizePlainQrText(text).split('\n');
   if (!lines.length || lines[0].trim() !== '型替えメモリー') return null;
   const data = { title: '', moldingCondition: '', takeoutCondition: '', failures: '', toolsOnly: false, steps: [] };
   const specs = { clamp: 'hand', clampWidth: null, core: false, hot: false, valve: false,
@@ -5895,15 +5954,44 @@ function manualFromPlainQrText(text) {
   m.qrRev = qrRev;
   return m;
 }
+/* 読み取り側で形が変わっても内容を表示できるよう、受け取り側で整える。
+ * 二重に%化されたもの、改行がCRLFになったもの、先頭に空白やBOMが
+ * 付いたもの、改行が消えて1行にくっついたものにも対応する */
+function normalizePlainQrText(text) {
+  let t = String(text || '').replace(/^\uFEFF/, '').replace(/^[ \t]+/, '');
+  t = t.replace(/\r\n|\r/g, '\n');
+  if (t.indexOf('型替えメモリー') === 0 && t.indexOf('\n') < 0 && t.length > '型替えメモリー'.length) {
+    /* 改行が消えた形：見出しの境目で切り直す */
+    t = t.replace(/^型替えメモリー/, '型替えメモリー\n')
+      .replace(/(置き場)(製品:)/, '$1\n$2')
+      .replace(/([^\n])(製品:|クランプ:|金型温度:|中子:|ホットランナー:|バルブゲート:|版:|写真:)/g, '$1\n$2')
+      .replace(/([^\n])(\d+[:：])/g, '$1\n$2')
+      .replace(/([^\n])(・)/g, '$1\n$2');
+  }
+  return t;
+}
 function plainQrTextFromHash() {
   const raw = String(location.hash || '').replace(/^#/, '');
   if (!raw) return '';
-  try { return decodeURIComponent(raw); } catch (e) { return raw; }
+  let t = raw;
+  try { t = decodeURIComponent(raw); } catch (e) {
+    /* 本文に生の%が混ざっている等で全体が戻せない時は、
+     * 壊れた%だけを逃がしてから戻す */
+    try { t = decodeURIComponent(raw.replace(/%(?![0-9A-Fa-f]{2})/g, '%25')); }
+    catch (e2) { t = raw; }
+  }
+  /* 二重に%化されていたら、もう1回だけ戻す（%を含む本文は壊さない） */
+  if (t.indexOf('型替えメモリー') !== 0 && /%[0-9A-Fa-f]{2}/.test(t)) {
+    try {
+      const t2 = decodeURIComponent(t);
+      if (t2.indexOf('型替えメモリー') === 0) t = t2;
+    } catch (e) { /* そのまま */ }
+  }
+  return normalizePlainQrText(t);
 }
 function isQrHash() {
   return /^(#qr=|#builtin$|#dougu$)/.test(location.hash || '') ||
-    plainQrTextFromHash().indexOf('型替えメモリー\n') === 0 ||
-    plainQrTextFromHash() === '型替えメモリー';
+    plainQrTextFromHash().indexOf('型替えメモリー') === 0;
 }
 
 /* 古いQR（行き先が yhide917.github.io/hide/katagae/ のもの）は、
@@ -5920,13 +6008,41 @@ function isQrHash() {
  * アプリのページ自体を最上位でQR付きで開いたら、ネットがある時は
  * 必ず別ページへ送り直す。別ページの中（iframe）では送らない。
  * ネットが無い時は送らず、QRの中の文字をそのまま表示する。 */
+/* 別ページ（QRの行き先）へ本当に届くか確かめる。
+ * navigator.onLine が true でも、電波が弱い・Wi-Fiだけつながって
+ * ネットに出られない・行き先が止まっている時は届かない。
+ * そのまま送ると真っ白／エラーで内容が出ないため、届く時だけ送り、
+ * 届かない時はこのアプリでQRの中の文字を表示する */
+async function separatePageReachable() {
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+    await fetch('https://katagae-photos.pages.dev/view',
+      { mode: 'no-cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (timer) clearTimeout(timer);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 function bounceQrToSeparatePage() {
   if (!isQrHash()) return false;
   if (window.top !== window.self) return false;
   if (navigator.onLine === false) return false;
   const base = location.hash === '#dougu'
     ? 'https://katagae-photos.pages.dev/dougu' : QR_BASE;
-  location.replace(base + location.hash);
+  const hash = location.hash;
+  /* 確認している間、ホーム画面を見せない */
+  try { busy(true, '開いています…'); } catch (e) { /* noop */ }
+  separatePageReachable().then((ok) => {
+    if (ok) {
+      location.replace(base + hash);
+    } else {
+      try { busy(false); } catch (e) { /* noop */ }
+      /* 届かない時は送らず、この場で内容を表示する */
+      if (location.hash === hash && isQrHash()) openFromQrHash();
+    }
+  });
   return true;
 }
 
@@ -7226,6 +7342,15 @@ function prepareFreshQrManual(m) {
 }
 /* QRコードから開いた時：ガイドを開き、編集ロックON（外せない）にする */
 async function openFromQrHash() {
+  try {
+    return await openFromQrHashInner();
+  } catch (e) {
+    /* 何が起きてもホームには戻さない。QRの中の文字を表示する */
+    showQrTextFallback(plainQrTextFromHash());
+    return false;
+  }
+}
+async function openFromQrHashInner() {
   if (location.hash === '#dougu') {
     /* 道具だけ（試し）：道具名と置き場だけのガイドを開く（編集はできない） */
     clearQrHash();
@@ -7254,7 +7379,7 @@ async function openFromQrHash() {
     return true;
   }
   const plainText = plainQrTextFromHash();
-  if (plainText.indexOf('型替えメモリー\n') === 0 || plainText === '型替えメモリー') {
+  if (plainText.indexOf('型替えメモリー') === 0) {
     clearQrHash();
     try {
       const m = prepareFreshQrManual(manualFromPlainQrText(plainText));
@@ -7271,7 +7396,7 @@ async function openFromQrHash() {
       if (m.photoServer) downloadServerPhotos(m);
       return true;
     } catch (e) {
-      toast('QRコードを読み込めませんでした');
+      showQrTextFallback(plainText);
       return false;
     }
   }
@@ -7297,7 +7422,7 @@ async function openFromQrHash() {
     toast('QRから開いています。編集はできません');
     return true;
   } catch (e) {
-    toast('QRコードを読み込めませんでした');
+    showQrTextFallback('');
     return false;
   }
 }
@@ -9778,38 +9903,43 @@ function registerSW() {
 }
 
 function init() {
-  /* 古いQRをホーム画面アプリで開いた時は、先に別ページへ送り直す */
-  if (bounceQrToSeparatePage()) return;
-  applyTheme(currentTheme(), false);
-  const had = loadState();
+  /* 古いQRをホーム画面アプリで開いた時は、別ページへ送り直す。
+   * 届くか確認する間も起動は進めておき、届かなかった時は
+   * そのままこのアプリで内容を表示できるようにする。
+   * 途中で何か失敗しても、QRの内容表示だけは必ず試す */
+  let bouncing = false;
+  try { bouncing = bounceQrToSeparatePage(); } catch (e) { bouncing = false; }
+  const step = (fn) => { try { return fn(); } catch (e) { return undefined; } };
+  step(() => applyTheme(currentTheme(), false));
+  const had = step(() => loadState());
   /* デフォルトは基本の型替えだけ（通常型替えと他の見本は出さない） */
   if (!had) state.manuals = [];
-  applyDefaultBasic(had);
-  saveNow();
-  seedSampleManuals();
-  bindEvents();
-  bindPicker();
-  bindKbNav();
-  bindReorder();
-  const qrSess = qrSessionData();
+  step(() => applyDefaultBasic(had));
+  step(() => saveNow());
+  step(() => seedSampleManuals());
+  step(() => bindEvents());
+  step(() => bindPicker());
+  step(() => bindKbNav());
+  step(() => bindReorder());
+  const qrSess = step(() => qrSessionData());
   if (qrSess && qrSess.ended && !isQrHash()) {
     state.qrSession = true;
     state.qrSessionStartedAt = qrSess.at || Date.now();
-    showQrEnded();
+    step(() => showQrEnded());
   } else {
-    showScreen('home');
-    renderHome();
+    step(() => { showScreen('home'); renderHome(); });
   }
-  detectQrPhotoMode();
+  step(() => detectQrPhotoMode());
   /* QRコードから開いた時は、その手順のガイドを編集ロックONで開く */
-  if (isQrHash()) openFromQrHash();
-  else restoreResume();
+  if (isQrHash()) { if (!bouncing) openFromQrHash(); }
+  else step(() => restoreResume());
   /* アプリが開いたまま別のQRが読み取られた場合も、その手順を表示する。
    * QR表示直後にアドレスの#以降は消してあるので、リロードでは復活しない。
    * 別のQRを開くと#以降が新しく付くため、ここで開き直す */
   window.addEventListener('hashchange', () => {
-    if (bounceQrToSeparatePage()) return;
-    if (isQrHash()) openFromQrHash();
+    let b = false;
+    try { b = bounceQrToSeparatePage(); } catch (e) { b = false; }
+    if (!b && isQrHash()) openFromQrHash();
   });
   registerSW();
   if (navigator.storage && navigator.storage.persist) {
