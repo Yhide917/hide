@@ -1127,6 +1127,11 @@ function renderQrGauge() {
   const overBytes = bytes > QR_TEXT_BYTE_BUDGET;
   const over = n > QR_CHAR_LIMIT || overBytes;
   count.textContent = `${n} / ${QR_CHAR_LIMIT}`;
+  const qrOk = $('#qrOk');
+  if (qrOk) {
+    qrOk.textContent = n > QR_CHAR_LIMIT ? 'QRコード発行できません' : 'QRコード発行可能';
+    qrOk.classList.toggle('ng', n > QR_CHAR_LIMIT);
+  }
   fill.style.width = `${Math.min(100, Math.max(n / QR_CHAR_LIMIT, bytes / QR_TEXT_BYTE_BUDGET) * 100)}%`;
   gauge.classList.toggle('over', over);
   gauge.classList.toggle('info', !over && over4cm);
@@ -7822,20 +7827,16 @@ function bindEvents() {
    起動
    ========================================================================= */
 
-/* v146: 入力中はキーボードの上に「前へ／次へ」を出す。
+/* v146/v169: 入力中はキーボードの上に文字数とゲージだけを出す。
+ * 「前へ／次へ」ボタンは不要とのことで外した（文字数だけ残す）。
  * キーボードが出ていない時（パソコン等）は出さない。
  * Androidはキーボードで画面自体が縮む／iPhoneは画面に重なる、の両方に対応する */
 function bindKbNav() {
-  const bar = $('#kbNav'), prev = $('#kbPrev'), next = $('#kbNext');
+  const bar = $('#kbNav');
   const actions = document.querySelector('.edit-actions');
-  if (!bar || !prev || !next) return;
+  if (!bar) return;
   const vv = window.visualViewport || null;
   let baseH = Math.max(window.innerHeight, vv ? vv.height : 0);
-  /* v153: 「完了」で閉じる最中は、同じ欄への再フォーカスを止める。
-   * 押した瞬間にバーが消えると、指を離したタップや画面のずれで
-   * 同じ欄に再びフォーカスが戻り、キーボードが開き直していた（3回押すと閉じる） */
-  let closingUntil = 0;
-  let closingField = null;
   const fields = () => Array.from(document.querySelectorAll('#screenEditor input, #screenEditor textarea'))
     .filter((el) => {
       if (el.disabled || el.readOnly) return false;
@@ -7848,37 +7849,19 @@ function bindKbNav() {
     const a = document.activeElement;
     return a && fields().includes(a) ? a : null;
   };
-  /* v152: 前へ／次へに、行き先の項目名を付ける（例：次へ（その他）） */
-  const fieldName = (el) => {
-    if (!el) return '';
-    const byId = {
-      mTitle: '製品名', mMoldingCondition: '成形条件名', mTakeoutCondition: '取り出し機',
-      mUpdatedBy: '最終更新者', mApprover: '承認者', mNote: '更新メモ',
-      editCoreCountCustom: '中子', editValveCountCustom: 'バルブゲート',
-      editValveOpenSecCustom: '開くまで', editValveCloseSecCustom: '閉じるまで',
-      editMoldTempFixedCustom: '固定', editMoldTempMovingCustom: '可動'
-    };
-    if (byId[el.id]) return byId[el.id];
-    const hot = /^editHotTemp(\d+)Custom$/.exec(el.id || '');
-    if (hot) return 'ホット' + hot[1] + '番';
-    const card = el.closest('.step-card');
-    const stepNo = card ? (card.querySelector('.step-no') || {}).textContent : '';
-    if (el.dataset.f === 'memo') return '注意点・その他';
-    if (el.dataset.descItem !== undefined) return el.placeholder || '手順';
-    if (el.dataset.check !== undefined) return '確認項目';
-    if (el.dataset.qf === 'title') return '品質基準';
-    if (el.dataset.qf === 'criteria') return '判定基準';
-    const label = el.closest('label');
-    if (label) {
-      const text = Array.from(label.childNodes)
-        .filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join('');
-      if (text) return text.replace(/（.*?）/g, '').slice(0, 8);
+  function syncKbGauge() {
+    const count = $('#qrCount'), fill = $('#qrGaugeFill'), gauge = $('#qrGauge');
+    const kbCount = $('#kbCount'), kbFill = $('#kbGaugeFill');
+    if (count && kbCount) kbCount.textContent = count.textContent;
+    const qrOk = $('#qrOk'), kbQrOk = $('#kbQrOk');
+    if (qrOk && kbQrOk) {
+      kbQrOk.textContent = qrOk.textContent;
+      kbQrOk.classList.toggle('ng', qrOk.classList.contains('ng'));
     }
-    return (el.getAttribute('aria-label') || el.placeholder || '').replace(/^例：/, '').slice(0, 8);
-  };
+    if (fill && kbFill) kbFill.style.width = fill.style.width || '0%';
+    bar.classList.toggle('over', !!(gauge && gauge.classList.contains('over')));
+  }
   function update() {
-    /* 閉じる最中はバーをその場に残し、タップを受け止める */
-    if (Date.now() < closingUntil) { bar.hidden = false; return; }
     const cur = state.screen === 'editor' ? current() : null;
     const vh = vv ? vv.height : window.innerHeight;
     if (!cur) baseH = Math.max(baseH, window.innerHeight, vh);
@@ -7886,75 +7869,15 @@ function bindKbNav() {
     const shrunk = baseH - vh;
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     const kbOpen = !!cur && (kbOverlay > 80 || shrunk > 120 || coarse);
-    /* v151: 入力中は「確定して戻る／開いた時点に戻す」を隠す。
-     * 以前はこのバーを下部固定バーの上に積んでいたため、「次へ」のすぐ下に
-     * 「確定して戻る」が並び、間違えて押しやすかった */
+    /* 入力中は「確定して戻る／開いた時点に戻す」を隠す（バーと重ならないように） */
     if (actions) actions.classList.toggle('kb-hidden', kbOpen);
     if (!kbOpen) { bar.hidden = true; return; }
-    const list = fields();
-    const i = list.indexOf(cur);
-    prev.disabled = i <= 0;
-    const prevName = i > 0 ? fieldName(list[i - 1]) : '';
-    const nextName = i < list.length - 1 ? fieldName(list[i + 1]) : '';
-    prev.textContent = prevName ? '前へ（' + prevName + '）' : '前へ';
-    next.textContent = i >= list.length - 1 ? '完了' : (nextName ? '次へ（' + nextName + '）' : '次へ');
-    /* ゲージ＋前へ／次へはキーボードのすぐ上に出す */
     bar.style.bottom = (kbOverlay + 8) + 'px';
     syncKbGauge();
     bar.hidden = false;
   }
-  function syncKbGauge() {
-    const count = $('#qrCount'), fill = $('#qrGaugeFill'), gauge = $('#qrGauge');
-    const kbCount = $('#kbCount'), kbFill = $('#kbGaugeFill');
-    if (count && kbCount) kbCount.textContent = count.textContent;
-    if (fill && kbFill) kbFill.style.width = fill.style.width || '0%';
-    bar.classList.toggle('over', !!(gauge && gauge.classList.contains('over')));
-  }
   document.addEventListener('input', () => { if (!bar.hidden) setTimeout(syncKbGauge, 30); });
-  function move(dir) {
-    const cur = current();
-    if (!cur) return;
-    const list = fields();
-    const i = list.indexOf(cur);
-    const target = list[i + dir];
-    if (!target) {
-      if (dir > 0) {
-        closingField = cur;
-        closingUntil = Date.now() + 700;
-        cur.blur();
-        /* キーボードが閉じる間の再フォーカスも止め、終わったら下部ボタンを戻す */
-        [120, 300, 550].forEach((ms) => setTimeout(() => {
-          if (document.activeElement === closingField) closingField.blur();
-        }, ms));
-        setTimeout(() => { closingField = null; update(); }, 720);
-      }
-      return;
-    }
-    target.focus({ preventScroll: true });
-    setTimeout(() => {
-      target.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      update();
-    }, 60);
-  }
-  /* タップで入力欄からフォーカスが外れてキーボードが閉じないよう、押した時点で動かす */
-  [[prev, -1], [next, 1]].forEach(([btn, dir]) => {
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!btn.disabled) move(dir); });
-    btn.addEventListener('click', (e) => e.preventDefault());
-  });
-  document.addEventListener('focusin', (e) => {
-    if (Date.now() < closingUntil && e.target === closingField) {
-      setTimeout(() => { if (document.activeElement === closingField) closingField.blur(); }, 0);
-      return;
-    }
-    setTimeout(update, 80);
-  });
-  /* 閉じる最中のタップが下の入力欄に当たって開き直さないよう受け止める */
-  document.addEventListener('click', (e) => {
-    if (Date.now() < closingUntil && !bar.contains(e.target)) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, true);
+  document.addEventListener('focusin', () => setTimeout(update, 80));
   document.addEventListener('focusout', () => setTimeout(update, 80));
   if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
   window.addEventListener('resize', update);

@@ -2615,16 +2615,6 @@ html[data-theme="dark"] .g-safety-one { color: #ff8a80; border-color: #ff8a80; b
   background: var(--surface); box-shadow: var(--shadow-lg);
 }
 .kb-nav[hidden] { display: none; }
-.kb-nav button {
-  min-width: 76px; min-height: 44px; padding: 8px 18px;
-  border: 0; border-radius: 999px;
-  background: var(--fill, rgba(0,0,0,.06)); color: var(--ink);
-  font-size: 16px; font-weight: 700; font-family: inherit;
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-}
-.kb-nav button:active { opacity: .65; }
-.kb-nav button:disabled { opacity: .35; }
-.kb-nav #kbNext { background: #2563eb; color: #fff; }
 
 /* v147: 入力中はキーボードの上のバーに文字数ゲージと文字数も出す */
 .kb-nav { left: 16px; align-items: center; border-radius: 22px; }
@@ -2634,7 +2624,6 @@ html[data-theme="dark"] .g-safety-one { color: #ff8a80; border-color: #ff8a80; b
 .kb-gauge-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: #16a34a; transition: width .2s ease; }
 .kb-nav.over .kb-gauge span { color: #d92d20; }
 .kb-nav.over .kb-gauge-bar i { background: #d92d20; }
-.kb-nav button { min-width: 68px; padding: 8px 14px; }
 
 /* v148: 入力欄の中でスクロールさせず、打った文字を全体で見せる */
 textarea.inp { overflow: hidden; resize: none; }
@@ -2663,7 +2652,6 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 .custom-back.mold { top: 0; transform: none; }
 
 /* v152: 前へ／次へに行き先の項目名を付ける */
-.kb-nav button { white-space: nowrap; padding: 8px 12px; font-size: 15px; }
 
 /* v154: 注意点・その他（項目・手順・その他をまとめた表示） */
 .memo-inp { min-height: 96px; }
@@ -2841,3 +2829,10 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 @media (max-width: 380px) {
   .edit-action-btns .btn { font-size: 14px; }
 }
+
+/* v169: 文字数の隣にQRコード発行可否 */
+.qr-count-wrap { display: inline-flex; gap: 8px; align-items: baseline; }
+.qr-ok { font-size: 13px; font-weight: 700; color: #16a34a; white-space: nowrap; }
+.qr-ok.ng { color: #d92d20; }
+.kb-count-row { display: flex; gap: 8px; align-items: baseline; }
+.kb-gauge .kb-count-row span { display: inline; }
