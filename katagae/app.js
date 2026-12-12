@@ -1067,7 +1067,7 @@ function manualCard(m, q) {
       ${pid ? '<span class="thumb"></span>' : ''}
       <span class="card-body">
         <span class="card-title">${esc(displayTitle(m)) || '（無題の手順）'}</span>
-        ${(clampChipHTML(m) || specChipsHTML(m)) ? `<span class="card-chips">${clampChipHTML(m)}${specChipsHTML(m)}</span>` : ''}
+        ${m.specs ? specListHTML(m, false, true) : ''}
         ${conditionLineHTML(m) ? `<span class="card-target">${esc(conditionLineHTML(m))}</span>` : ''}
         <span class="card-meta">${m.steps.length}ステップ ・ 更新 ${esc(dstr(m.updated))}${m.builtin ? ' ・ 消せません' : m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ 品質基準・不良サンプル${m.quality.length}件` : ''}</span>
         ${m.target && !m.builtin && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
@@ -2631,24 +2631,41 @@ function conditionLineHTML(m) {
   if (String(m.takeoutCondition || '').trim()) parts.push(`取り出し機：${m.takeoutCondition.trim()}`);
   return parts.join(' ・ ');
 }
-function clampBarHTML(m) {
-  /* 表示の一番上：一番心配な情報（クランプ・仕様・金型温度）を大きく色付きで出す */
-  if (!m) return '';
-  const sp = m.specs || {};
+/* 一番上の情報：一覧の形。項目名と値をそろえ、設定されている値だけ色で目立たせる */
+function specListRows(m, all) {
+  const sp = (m && m.specs) || {};
   const cm = clampMode(m);
   const width = cm.key === 'auto' && sp.clampWidth ? ' ' + sp.clampWidth + 'mm' : '';
   const detail = specDetailLines(m);
-  const temp = moldTempText(m) || '金型温度 未設定';
-  const cond = conditionLineHTML(m);
-  const chips = [`<span class="clamp-chip big ${cm.key} chip-lines"><b>クランプ</b><span>${esc(cm.short)}${width}</span></span>`];
-  /* 全ての項目を色分けして囲む。設定ありは緑、なしは灰色 */
+  const rows = [{ name: 'クランプ方法', value: cm.short + width, cls: cm.key }];
   ['中子', 'ホットランナー', 'バルブゲート'].forEach((name) => {
     const d = detail.find((x) => x.name === name);
-    if (d) chips.push(`<span class="clamp-chip big set chip-lines"><b>${esc(d.name)}</b><span>${esc(d.value)}</span></span>`);
-    else chips.push(`<span class="clamp-chip big off chip-lines"><b>${esc(name)}</b><span>なし</span></span>`);
+    if (d) rows.push({ name: d.name, value: name === '中子' ? d.value.replace(/（.*）$/, '') : d.value, cls: 'set', wide: name === 'ホットランナー' });
+    else if (all) rows.push({ name, value: 'なし', cls: 'off' });
   });
-  chips.push(`<span class="clamp-chip big spec chip-lines"><b>金型温度</b><span>${esc(temp.replace(/^金型温度\s*/, ''))}</span></span>`);
-  return `<div class="g-clamp ${cm.key}"><span class="g-clamp-chips">${chips.join('')}</span>${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
+  const temp = moldTempText(m);
+  if (temp) rows.push({ name: '金型温度', value: temp.replace(/^金型温度\s*/, ''), cls: 'temp' });
+  else if (all) rows.push({ name: '金型温度', value: '未設定', cls: 'off' });
+  return rows;
+}
+function specListHTML(m, all, compact) {
+  const rows = specListRows(m, all);
+  if (!rows.length) return '';
+  return `<span class="spec-list${compact ? ' compact' : ''}">` + rows.map((r) =>
+    `<span class="spec-row-line ${r.cls}${r.wide ? ' wide' : ''}"><span class="spec-name">${esc(r.name)}</span><span class="spec-value">${esc(r.value)}</span></span>`
+  ).join('') + '</span>';
+}
+function clampBarHTML(m) {
+  /* 表示の一番上：一番心配な情報（クランプ方法・仕様・金型温度）を一覧で大きく出す */
+  if (!m) return '';
+  const cond = [];
+  if (String(m.moldingCondition || '').trim()) cond.push({ name: '成形条件', value: m.moldingCondition.trim() });
+  if (String(m.takeoutCondition || '').trim()) cond.push({ name: '取り出し機', value: m.takeoutCondition.trim() });
+  const condHTML = cond.length
+    ? `<span class="spec-list cond">` + cond.map((r) =>
+      `<span class="spec-row-line"><span class="spec-name">${esc(r.name)}</span><span class="spec-value">${esc(r.value)}</span></span>`).join('') + '</span>'
+    : '';
+  return `<div class="g-clamp">${specListHTML(m, true, false)}${condHTML}</div>`;
 }
 
 function completedCount(m) {

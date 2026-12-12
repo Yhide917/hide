@@ -2393,3 +2393,30 @@ html[data-theme="dark"] .clamp-chip.big.spec { background: #172554; color: #93c5
 .picker-panel { width: min(320px, 86vw); max-height: 55vh; overflow-y: auto; background: var(--surface, #fff); border-radius: 18px; padding: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
 .picker-item { display: block; width: 100%; text-align: left; padding: 13px 16px; font-size: 17px; background: none; border: none; border-radius: 12px; color: inherit; }
 .picker-item.current { background: var(--chip-on-bg, #eff6ff); color: var(--chip-on-ink, #1d4ed8); font-weight: 800; }
+
+/* v126: 一番上の情報は一覧の形。箱の集まりをやめ、項目名と値をそろえる */
+.g-clamp { display: block; background: var(--surface); border: 0; border-radius: 22px; padding: 18px 20px; box-shadow: var(--shadow); }
+.spec-list { display: block; }
+.spec-row-line { display: flex; align-items: baseline; gap: 14px; padding: 5px 0; }
+.spec-row-line + .spec-row-line { border-top: 1px solid var(--line); }
+.spec-name { flex: 0 0 7.2em; font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.spec-value { font-size: 20px; font-weight: 800; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.spec-row-line.hand .spec-value { color: #9a3412; }
+.spec-row-line.auto .spec-value { color: #5b21b6; }
+.spec-row-line.set .spec-value { color: #166534; }
+.spec-row-line.temp .spec-value { color: #1d4ed8; }
+.spec-row-line.off .spec-name, .spec-row-line.off .spec-value { color: var(--muted); opacity: .55; font-weight: 600; }
+.spec-row-line.wide { flex-direction: column; gap: 2px; }
+.spec-row-line.wide .spec-name { flex: none; }
+.spec-list.cond { margin-top: 6px; }
+.spec-list.cond .spec-value { font-size: 16px; font-weight: 700; }
+html[data-theme="dark"] .spec-row-line.hand .spec-value { color: #fdba74; }
+html[data-theme="dark"] .spec-row-line.auto .spec-value { color: #c4b5fd; }
+html[data-theme="dark"] .spec-row-line.set .spec-value { color: #86efac; }
+html[data-theme="dark"] .spec-row-line.temp .spec-value { color: #93c5fd; }
+/* カード側も同じ一覧。少し小さく、設定されているものだけ */
+.spec-list.compact { margin: 4px 0 6px; }
+.spec-list.compact .spec-row-line { padding: 2px 0; gap: 10px; }
+.spec-list.compact .spec-row-line + .spec-row-line { border-top: 0; }
+.spec-list.compact .spec-name { flex-basis: 7.2em; font-size: 13px; }
+.spec-list.compact .spec-value { font-size: 16px; }
