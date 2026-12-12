@@ -194,8 +194,7 @@ const state = {
 };
 
 
-/* ---------- よく使う言葉（タッチで選ぶ） ----------
- * 毎回同じような入力を、打たずにタップで入れられるようにする。 */
+/* ---------- よく使う言葉（QR用の辞書） ---------- */
 const WORD_CHIPS = {
   title: ['型替え手順', 'RH', 'LH'],
   stepTitle: ['型替え準備', 'アンクランプ', '金型を吊り出す', '金型を吊り込む', 'クランプ', '配管・配線', '水回り', '成形条件', '取り出し機', '初品確認'],
@@ -226,53 +225,6 @@ function qrDecodeText(text) {
 function qrCountText(text) {
   return Array.from(qrEncodeText(String(text || '').trim())).length;
 }
-function pastWords(kind) {
-  const seen = new Set();
-  const out = [];
-  const push = (v) => {
-    const t = String(v || '').trim();
-    if (!t || seen.has(t)) return;
-    seen.add(t); out.push(t);
-  };
-  (state.manuals || []).forEach((m) => {
-    if (!m || m.id === state.editingId) return;
-    if (kind === 'stepTitle') (m.steps || []).forEach((st) => push(st && st.title));
-  });
-  return out.slice(0, 8);
-}
-function wordChipsHtml(kind) {
-  const words = [];
-  const seen = new Set();
-  [...pastWords(kind), ...(WORD_CHIPS[kind] || [])].forEach((w) => {
-    if (seen.has(w)) return;
-    seen.add(w); words.push(w);
-  });
-  return words.map((w) => `<button class="word-chip" type="button" data-act="word-chip" data-kind="${kind}" data-word="${esc(w)}">${esc(w)}</button>`).join('');
-}
-function renderWordChips() {
-  $$('[data-word-chips]').forEach((el) => { el.innerHTML = wordChipsHtml(el.dataset.wordChips); });
-}
-function insertWord(input, word, kind) {
-  if (!input || !word) return;
-  const max = input.maxLength > 0 ? input.maxLength : 9999;
-  if (input.value.trim() === word) return;
-  const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
-  const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : input.value.length;
-  const before = input.value.slice(0, start);
-  const after = input.value.slice(end);
-  let sep = '';
-  if (before && !/[・、／/.\s]$/.test(before)) {
-    if (kind === 'stepDesc' || kind === 'stepOther') sep = /[。]$/.test(before) ? '' : '、';
-    else sep = '・';
-  }
-  const text = sep + word;
-  input.value = (before + text + after).slice(0, max);
-  const pos = Math.min(before.length + text.length, input.value.length);
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-  input.focus();
-  try { input.setSelectionRange(pos, pos); } catch (e) { /* noop */ }
-}
-
 /* 動力状態：電源・ヒーター・油圧・エア（'' = 未設定 / on / off / warn） */
 const POWER_AXES = [
   { key: 'power', name: '電源' },
@@ -935,7 +887,6 @@ function openEditor(id, isNew) {
   $('#topSub').textContent = m.title || '';
   showScreen('editor');
   renderEditClamp();
-  renderWordChips();
   renderMeta();
   renderSteps();
   renderQuality();
@@ -1482,20 +1433,6 @@ async function stepClickHandler(e) {
   const btn = e.target.closest('button');
   if (!btn) return;
 
-  if (btn.dataset.act === 'word-chip') {
-    const c = btn.closest('.step-card');
-    let f = c && c.querySelector('[data-f="title"]');
-    if (btn.dataset.kind === 'stepOther' && c) f = c.querySelector('[data-f="other"]');
-    if (btn.dataset.kind === 'stepDesc' && c) {
-      const st0 = findStep(c.dataset.step);
-      const items0 = st0 ? descItemsOf(st0) : [];
-      const rows = $$('[data-desc-item]', c).filter((el) => el.tagName === 'TEXTAREA')
-        .filter((el) => !(items0[+el.dataset.descItem] && items0[+el.dataset.descItem].warn));
-      f = rows.find((el) => !el.value.trim()) || rows[rows.length - 1];
-    }
-    insertWord(f, btn.dataset.word, btn.dataset.kind);
-    return;
-  }
   if (btn.dataset.act === 'fmt-arm') {
     const c = btn.closest('.step-card');
     if (!c) return;
@@ -4485,14 +4422,6 @@ function bindEvents() {
   });
   $('#btnSaveBack').addEventListener('click', () => commitEdit());
   $('#btnCancelEdit').addEventListener('click', cancelEdit);
-  $$('[data-word-chips]').forEach((box) => {
-    box.addEventListener('click', (e) => {
-      const btn = e.target.closest('.word-chip');
-      if (!btn) return;
-      const kind = btn.dataset.kind;
-      insertWord($('#mTitle'), btn.dataset.word, kind);
-    });
-  });
   $('#stepList').addEventListener('input', stepInputHandler);
   $('#stepList').addEventListener('pointerdown', fmtDescPointerHandler);
   $('#stepList').addEventListener('click', stepClickHandler);

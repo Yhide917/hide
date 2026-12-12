@@ -1813,53 +1813,6 @@ body.reordering * { user-select: none !important; -webkit-user-select: none !imp
   pointer-events: none;
 }
 
-/* よく使う言葉チップ（タッチで選ぶ） */
-.word-chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  padding: 10px 2px 4px;
-  margin-bottom: 6px;
-}
-.word-chips::-webkit-scrollbar { display: none; }
-.word-chip {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--fill-2);
-  color: inherit;
-  font: inherit;
-  font-weight: 800;
-  box-shadow: var(--shadow);
-  cursor: pointer;
-}
-.word-chip:active { transform: scale(.96); background: var(--accent-soft); }
-.step-card .word-chip { box-shadow: none; }
-/* 製品名の下のチップは、押せるボタンだと分かる見た目に */
-.word-chips[data-word-chips="title"] .word-chip {
-  min-height: 52px;
-  padding: 12px 20px;
-  border: 2px solid var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  font-weight: 900;
-  box-shadow: 0 3px 0 var(--accent);
-}
-.word-chips[data-word-chips="title"] .word-chip::before {
-  content: "＋ ";
-  font-weight: 900;
-}
-.word-chips[data-word-chips="title"] .word-chip:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
 /* クランプ方式（手締め／オートクランプ）は大きい太字で */
 .clamp-pick-label { font-size: 16px; font-weight: 900; }
 .clamp-opt-body b { font-size: 20px; font-weight: 900; line-height: 1.4; }
@@ -1954,7 +1907,6 @@ body { font-size: 19px; line-height: 1.8; }
 .inp { font-size: 19px; min-height: 60px; }
 .inp.big { font-size: 21px; }
 .inp.sm { font-size: 17px; min-height: 48px; }
-.word-chip { font-size: 18px; }
 .step-no { min-width: 46px; height: 46px; padding: 0 10px; font-size: 25px; font-weight: 900; }
 .desc-no { font-size: 19px; }
 .desc-row.is-warn .desc-no { font-size: 21px; }
