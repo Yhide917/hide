@@ -3,12 +3,13 @@
  *  - オフラインのときだけキャッシュから返す
  *  - 写真とメモは端末内（IndexedDB / localStorage）にあり、Service Worker は触らない
  */
-const CACHE = 'katagae-v41';
+const CACHE = 'katagae-v42';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './qr.js',
   './manifest.json',
   './icon.svg',
   './icon-maskable.svg'

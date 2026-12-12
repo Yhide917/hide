@@ -34,7 +34,7 @@
     <h1 id="topTitle">型替えメモリー</h1>
     <p id="topSub" class="top-sub"></p>
   </div>
-  <button class="icon-btn" id="btnTheme" type="button" aria-label="ダークモードに切り替える" title="ライト／ダーク切替">🌙</button>
+  <button class="icon-btn" id="btnTheme" type="button" aria-label="ダークモードに切り替える" title="ライト／ダーク切替">暗</button>
   <button class="icon-btn" id="btnMenu" type="button" aria-label="メニュー">⋯</button>
 </header>
 
@@ -57,7 +57,7 @@
 
   <div class="home-foot">
     <details class="home-fold" id="builderFold">
-      <summary>複合仕様ビルダー（必要な人だけ）</summary>
+      <summary>複合仕様ビルダー</summary>
     <section class="builder" id="builder">
       <div class="builder-head">
         <h2>複合仕様ビルダー</h2>
@@ -69,11 +69,11 @@
         <div class="clamp-row" role="radiogroup" aria-label="クランプ方式">
           <label class="clamp-opt">
             <input type="radio" name="clampMode" value="hand" checked>
-            <span class="clamp-opt-body"><b>🔩 手締め</b><small>ボルト・標準</small></span>
+            <span class="clamp-opt-body"><b>手締め</b><small>ボルト・標準</small></span>
           </label>
           <label class="clamp-opt">
             <input type="radio" name="clampMode" value="auto">
-            <span class="clamp-opt-body"><b>⚙️ オートクランプ</b><small>油圧・自動</small></span>
+            <span class="clamp-opt-body"><b>オートクランプ</b><small>油圧・自動</small></span>
           </label>
         </div>
         <p class="clamp-pick-note">選んだ方式で、クランプ外し・固定のステップとチェック項目が変わります。</p>
@@ -88,20 +88,14 @@
     </details>
 
     <details class="home-fold">
-      <summary>⚠️ データ保存について（必要な人だけ）</summary>
+      <summary>データ保存について</summary>
     <div class="data-note">
       <button type="button" id="btnDataNote">データ保存について見る</button>
     </div>
     </details>
 
-    <div class="editlock-bar">
-      <button class="editlock-chip" id="btnEditLock" type="button" role="switch" aria-checked="false" aria-label="編集ロックをかける（手順の追加・編集・削除を禁止）">
-        <span class="editlock-ico" aria-hidden="true">🔒</span>
-        <span>編集ロック</span>
-        <span class="editlock-state" id="editLockState">OFF</span>
-      </button>
-    </div>
-    <p class="editlock-note" id="editLockNote" hidden>🔒 編集ロック中：追加・編集・コピー・削除はできません</p>
+    <!-- 編集ロックのボタンは、間違えて押さないよう「⋯ → その他」の中だけに置く。ここは表示だけ -->
+    <p class="editlock-note" id="editLockNote" hidden>編集ロック中：追加・編集・コピー・削除はできません</p>
 
   </div>
 </main>
@@ -144,7 +138,7 @@
   </div>
 
   <div class="field" hidden>
-    <label class="fl warn-fl" for="mSafety">⚠️ 事前安全確認</label>
+    <label class="fl warn-fl" for="mSafety">事前安全確認</label>
     <textarea id="mSafety" class="inp" rows="3" maxlength="600" placeholder="保護具（ヘルメット・手袋）／周囲の安全／非常停止の位置"></textarea>
     <p class="hint">ここは「作業開始前」の確認です。元電源OFF・ロックアウト（電源・モーター・ヒーター・油圧・エアの遮断）は、パージ後の金型着脱前のステップに書きます。</p>
   </div>
@@ -154,11 +148,11 @@
     <div class="clamp-row" role="radiogroup" aria-label="クランプ方式">
       <label class="clamp-opt">
         <input type="radio" name="editClampMode" value="hand" checked>
-        <span class="clamp-opt-body"><b>🔩 手締め</b><small>ボルト・標準</small></span>
+        <span class="clamp-opt-body"><b>手締め</b><small>ボルト・標準</small></span>
       </label>
       <label class="clamp-opt">
         <input type="radio" name="editClampMode" value="auto">
-        <span class="clamp-opt-body"><b>⚙️ オートクランプ</b><small>油圧・自動</small></span>
+        <span class="clamp-opt-body"><b>オートクランプ</b><small>油圧・自動</small></span>
       </label>
     </div>
     <label class="fl" id="editClampWidthWrap" for="editClampWidth" style="margin-top:14px" hidden>クランプ幅（mm）
@@ -173,6 +167,12 @@
         <option value="150"></option>
       </datalist>
     </label>
+    <p class="clamp-pick-label" style="margin-top:16px">金型の仕様</p>
+    <div class="spec-row edit-spec-row">
+      <label><input type="checkbox" id="editSpecCore"><span>中子</span></label>
+      <label><input type="checkbox" id="editSpecHot"><span>ホットランナー</span></label>
+      <label><input type="checkbox" id="editSpecValve"><span>バルブゲート</span></label>
+    </div>
   </div>
 
   <div class="field" style="margin-top:18px">
@@ -226,7 +226,7 @@
   </div>
   <button type="button" id="lockToggle" class="lock-toggle" role="switch" aria-checked="false">
     <span class="lock-track" aria-hidden="true"><i></i></span>
-    <span class="lock-label">🔒 新人向け・確認必須ロック</span>
+    <span class="lock-label">新人向け・確認必須ロック</span>
     <span class="lock-state" id="lockState">OFF</span>
   </button>
   <div id="guideBody" class="guide-body"></div>
@@ -326,8 +326,8 @@
       <li>手順名を入れ、手締め／オートクランプを選びます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
       <li>ステップは最初1つだけです。増やす時は下の「＋ ステップを追加」を押します。ステップの項目を入れます。</li>
       <li>手順は最初3つ出ます。「＋ 手順を追加」で増やせます。1番だけでも、その他だけでも大丈夫です。空の番号は保存すると消えます。</li>
-      <li>気を付けることは「⚠️ 注意点を追加」、写真は「写真を追加」で付けられます。赤字・太字は、下のボタンを押してから文字をタッチします。</li>
-      <li>終わったら「保存して戻る」を押します。見る時はカードの「ガイドを開く」を押します。閉じて開き直すと、最初から開きます。</li>
+      <li>気を付けることは「！ 注意点を追加」、写真は「写真を追加」で付けられます。赤字・太字は、下のボタンを押してから文字をタッチします。</li>
+      <li>終わったら「保存して戻る」を押します。見る時はカードの「ガイドを開く」を押します。閉じて開き直すと、最初から開きます。カードの「⋯」→「QRコードを作る」で、金型に貼るQRコードも作れます。QRから開いた時は、編集できません。</li>
     </ol>
     <div class="dialog-btns"><button class="btn primary" id="helpClose" type="button">閉じる</button></div>
   </div>
@@ -336,7 +336,7 @@
 <!-- データ保存と版管理 -->
 <div id="dataModal" class="modal center" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
-    <h2 id="dataTitle">⚠️ データ保存と版管理</h2>
+    <h2 id="dataTitle">データ保存と版管理</h2>
     <p class="data-text"><strong>※これをしないと消えます！</strong>データはこのブラウザの中にだけ保存され、外部に送信されません。次のどれかを行うと、保存した手順・写真は消えます／引き継がれません。</p>
     <div class="data-box">
       消える・引き継がれない例：
@@ -357,7 +357,7 @@
 <div id="shareModal" class="modal center" hidden>
   <div class="dialog share" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <div class="share-head">
-      <h2 id="shareTitle">📖 共有の手順</h2>
+      <h2 id="shareTitle">共有の手順</h2>
       <button class="icon-btn sm" id="shareClose" type="button" aria-label="閉じる">✕</button>
     </div>
 
@@ -366,7 +366,7 @@
       <div class="share-body">
         <h3>他の人・タブレット・PCへ共有する <span class="share-tag">渡し方</span></h3>
         <p>右上の「⋯」→「その他」→「全手順を書き出す（JSON）」でファイルを保存します。そのファイルをLINE・メール・USBメモリなどで相手に送ります。</p>
-        <p class="share-tip">🔒 渡す前にホーム下部の「編集ロック」をONに。相手に手順を書き換えられません。</p>
+        <p class="share-tip">渡す前に右上の「⋯」→「その他」→「編集ロック」をONに。相手に手順を書き換えられません。</p>
       </div>
     </section>
 
@@ -379,10 +379,23 @@
       </div>
     </section>
 
-    <button class="btn primary wide share-copy" id="shareCopy" type="button">📋 受け取り方の案内文をコピー</button>
+    <button class="btn primary wide share-copy" id="shareCopy" type="button">受け取り方の案内文をコピー</button>
     <p class="hint">コピーした文をLINEやメールに貼ると、そのまま相手に渡せます。</p>
 
     <div class="dialog-btns"><button class="btn ghost" id="shareDone" type="button">閉じる</button></div>
+  </div>
+</div>
+
+<!-- QRコード -->
+<div id="qrModal" class="modal center" hidden>
+  <div class="dialog qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <h2 id="qrTitle">QRコード</h2>
+    <p class="qr-name" id="qrName"></p>
+    <div class="qr-box"><canvas id="qrCanvas" width="640" height="640" aria-label="手順のQRコード"></canvas></div>
+    <p class="hint qr-hint">読み取ると、この手順が開きます。<b>編集はできません。</b>写真はQRに入りません。印刷して金型に貼れます。読み取りやすいよう、大きめに印刷してください。</p>
+    <button class="btn primary wide" id="qrSave" type="button">画像を保存する</button>
+    <button class="btn ghost wide" id="qrCopy" type="button">URLをコピーする</button>
+    <div class="dialog-btns"><button class="btn ghost" id="qrClose" type="button">閉じる</button></div>
   </div>
 </div>
 
@@ -393,6 +406,7 @@
 <div id="toast" class="toast" hidden></div>
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
+<script src="qr.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
