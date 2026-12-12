@@ -3,7 +3,7 @@
  *  - オフラインのときだけキャッシュから返す
  *  - 写真とメモは端末内（IndexedDB / localStorage）にあり、Service Worker は触らない
  */
-const CACHE = 'katagae-v140';
+const CACHE = 'katagae-v141';
 /* フォント専用キャッシュ：アプリを更新しても消さない。
  * 消すと更新のたびにNoto Sans JPを再ダウンロードする間、
  * 標準フォントと混ざって見えるため */
@@ -11,8 +11,8 @@ const FONT_CACHE = 'katagae-font-v1';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=140',
-  './app.js?v=140',
+  './style.css?v=141',
+  './app.js?v=141',
   './qr.js?v=86',
   './manifest.json',
   './icon.svg',

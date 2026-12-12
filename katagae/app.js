@@ -777,13 +777,21 @@ async function restoreResume() {
     return false;
   }
   if (data.scrollY > 0) setTimeout(() => window.scrollTo(0, data.scrollY), 60);
-  if (data.zoomId) setTimeout(() => openZoom(data.zoomId), 120);
+  if (data.zoomId) {
+    let tries = 0;
+    const tryZoom = () => {
+      openZoom(data.zoomId);
+      if ($('#zoomModal').hidden && ++tries < 20) setTimeout(tryZoom, 300);
+    };
+    setTimeout(tryZoom, 120);
+  }
   return true;
 }
 /* 選択ページ：小さい表示にして、外側タッチで戻れる（全ての選択が対象） */
 let pickerOpenedAt = 0;
 function openPicker(sel) {
   pickerOpenedAt = Date.now();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); /* キーボードを閉じてから開く */
   const modal = $('#pickerModal'); const list = $('#pickerList');
   if (!modal || !list) return;
   list.innerHTML = '';
@@ -810,6 +818,7 @@ function bindPicker() {
      触れたままスワイプしてスクロールする時は開かない。 */
   let down = null;
   let openedAt = 0;
+  let swipedAt = 0;
   const selOf = (e) => (e.target.closest ? e.target.closest('select') : null);
   document.addEventListener('pointerdown', (e) => {
     const sel = selOf(e);
@@ -824,7 +833,7 @@ function bindPicker() {
     if (!sel || !down || down.sel !== sel) { down = null; return; }
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     down = null;
-    if (moved > 12) return; /* スワイプしたので開かない */
+    if (moved > 12) { swipedAt = Date.now(); return; } /* スワイプしたので開かない。直後のclickでも開かない */
     e.preventDefault();
     openedAt = Date.now();
     openPicker(sel);
@@ -835,7 +844,7 @@ function bindPicker() {
     const sel = selOf(e);
     if (!sel) return;
     e.preventDefault(); /* 標準の選択画面を出さない */
-    if (Date.now() - openedAt < 500) return; /* pointerup で開いた直後の click */
+    if (Date.now() - openedAt < 500 || Date.now() - swipedAt < 500) return; /* 開いた直後／スワイプ直後の click */
     openPicker(sel); /* キーボード操作など */
   }, true);
   const modal = $('#pickerModal');
@@ -964,7 +973,9 @@ function renderQrGauge() {
   gauge.classList.toggle('over', over);
   gauge.classList.toggle('info', !over && over4cm);
   warn.hidden = !over;
-  if (over) warn.textContent = '※500文字を超えています。500文字以内がおすすめです。';
+  if (over) warn.textContent = n > QR_CHAR_LIMIT
+    ? '※500文字を超えています。500文字以内がおすすめです。'
+    : '※文字が多く、QRに入りきらない可能性があります。短くしてください。';
   bar.setAttribute('aria-valuemax', String(QR_CHAR_LIMIT));
   bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
 }
@@ -1241,6 +1252,7 @@ function renderEditMoldTemp(sp) {
  * パスワードそのものは保存せず、塩付きハッシュだけを保存する。
  * 忘れたら編集できない（見ることはできる）。 */
 const pwUnlocked = new Set();
+let pwCancelFn = null; /* 下スワイプ・外側タッチで閉じた時に待ち受けを終わらせる */
 function pwAsk(title, msg, confirmTwice) {
   return new Promise((resolve) => {
     const modal = $('#pwModal');
@@ -1250,7 +1262,8 @@ function pwAsk(title, msg, confirmTwice) {
     inp.value = ''; inp2.value = ''; inp2.hidden = !confirmTwice;
     modal.hidden = false;
     setTimeout(() => inp.focus(), 60);
-    const done = (v) => { modal.hidden = true; $('#pwOk').onclick = null; $('#pwCancel').onclick = null; resolve(v); };
+    const done = (v) => { modal.hidden = true; pwCancelFn = null; $('#pwOk').onclick = null; $('#pwCancel').onclick = null; resolve(v); };
+    pwCancelFn = () => done(null);
     $('#pwCancel').onclick = () => done(null);
     $('#pwOk').onclick = () => {
       if (!inp.value) return toast('パスワードを入力してください');
@@ -1323,7 +1336,7 @@ async function openEditor(id, isNew) {
   $('#mNote').value = '';
   pushBackGuard();
   $('#topTitle').textContent = '手順を編集';
-  $('#topSub').textContent = m.title || '';
+  $('#topSub').textContent = displayTitle(m) || '';
   showScreen('editor');
   renderEditClamp();
   renderMeta();
@@ -1854,13 +1867,20 @@ function refreshFmtBars() {
   });
 }
 
+let fmtDown = null;
 function fmtDescPointerHandler(e) {
   if (!state.fmtArm) return;
   const ta = e.target.closest ? e.target.closest('textarea[data-desc-item]') : null;
   if (!ta) return;
   const card = ta.closest('.step-card');
-  const st = card && findStep(card.dataset.step);
+  if (!card || card.dataset.step !== state.fmtArm.stepId) return; /* 押したステップだけ */
+  const st = findStep(card.dataset.step);
   if (!st) return;
+  if (e.type === 'pointerdown') { fmtDown = { x: e.clientX, y: e.clientY, ta }; return; }
+  if (e.type !== 'pointerup' || !fmtDown || fmtDown.ta !== ta) return;
+  const moved = Math.hypot(e.clientX - fmtDown.x, e.clientY - fmtDown.y);
+  fmtDown = null;
+  if (moved > 12) return; /* スクロール目的のタッチでは変えない */
   // 文字タッチでキーボードを開かず、その場で赤字／太字にする
   e.preventDefault();
   const kind = state.fmtArm.kind;
@@ -2863,7 +2883,7 @@ function guidePageJump(dir) {
   const steps = Array.from(document.querySelectorAll('.g-step'));
   if (!steps.length) return;
   const y = window.scrollY || 0;
-  const tops = steps.map((el) => el.getBoundingClientRect().top + y - 8);
+  const tops = steps.map((el) => el.getBoundingClientRect().top + y - 76); /* 上部バーの下に頭が隠れないように */
   let target = null;
   if (dir > 0) {
     target = tops.find((t) => t > y + 10);
@@ -3084,6 +3104,7 @@ function dataUrlToBlob(u) {
 }
 
 async function exportManuals(list, filename) {
+  for (const m of list) { if (!(await requireEditPassword(m))) return; }
   busy(true, '書き出し中…');
   try {
     const out = { format: 'katagae-manual-note', version: 3, exportedAt: nowISO(), editLock: editLockOn(), manuals: [] };
@@ -3398,6 +3419,7 @@ async function addTemplates() {
 
 async function deleteAll() {
   if (editLockOn()) return editLockedToast();
+  if (state.manuals.some((m) => m.pw)) return toast('編集パスワード付きの手順があります。先に1つずつ消してください');
   if (!state.manuals.length) return toast('消せる手順がありません');
   const ok = await ask('すべての手順と写真をこの端末から削除します。基本の型替えだけ残ります。元に戻せません。', { ok: 'すべて削除', danger: true });
   if (!ok) return;
@@ -4387,6 +4409,7 @@ function serverManualOf(m) {
   return {
     title: m.title || '', moldingCondition: m.moldingCondition || '',
     takeoutCondition: m.takeoutCondition || '', specs: m.specs || null,
+    quality: (m.quality || []).map((q) => ({ type: q.type, title: q.title || '', criteria: q.criteria || '' })),
     steps: (m.steps || []).map((st) => ({
       title: st.title || '',
       descItems: descItemsOf(st).filter((x) => String(x.text || '').trim())
@@ -4458,15 +4481,26 @@ function applyServerBundle(m, bundle) {
     m.title = full.title; m.moldingCondition = full.moldingCondition;
     m.takeoutCondition = full.takeoutCondition; m.specs = full.specs;
     m.steps = full.steps;
+    m.quality = full.quality || [];
   }
   let added = 0;
   (m.steps || []).forEach((st) => { st.photos = []; st.photo = null; });
+  (m.quality || []).forEach((q) => { q.photos = []; });
   ((bundle && bundle.photos) || []).forEach((ph, i) => {
-    const step = (m.steps || [])[ph.step] || (m.steps || [])[0];
-    if (!step || !ph.data) return;
-    step.photos = step.photos || [];
+    if (!ph.data) return;
     const b64 = b64Pad(String(ph.data).replace(/-/g, '+').replace(/_/g, '/'));
-    step.photos.push({ id: 'server-photo-' + i, src: 'data:' + (ph.mime || 'image/jpeg') + ';base64,' + b64 });
+    const item = { id: 'server-photo-' + i, src: 'data:' + (ph.mime || 'image/jpeg') + ';base64,' + b64 };
+    if (ph.quality !== undefined && ph.quality !== null) {
+      const q = (m.quality || [])[ph.quality];
+      if (!q) return;
+      q.photos = q.photos || [];
+      q.photos.push(item);
+    } else {
+      const step = (m.steps || [])[ph.step] || (m.steps || [])[0];
+      if (!step) return;
+      step.photos = step.photos || [];
+      step.photos.push(item);
+    }
     added++;
   });
   (m.steps || []).forEach((st) => { st.photo = (st.photos || [])[0] || null; });
@@ -4484,6 +4518,7 @@ async function makeServerQrUrl(m, printSize) {
   if (!base) return null;
   const refs = [];
   (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
+  (m.quality || []).forEach((q, qi) => (q.photos || []).forEach((ph) => refs.push({ qi, ph })));
   qrPhotoInfo = { included: 0, total: refs.length, plain: true, side: 0, textOnly: false, photoOnly: false, server: true };
   /* アップロードする前に、QRに入るか確かめる。
    * 番号（22文字）と鍵（22文字）は長さが決まっているので、
@@ -4512,7 +4547,9 @@ async function makeServerQrUrl(m, printSize) {
       const rec = await photoGet(ref.ph.id);
       if (!rec || !rec.full) continue;
       const bytes = new Uint8Array(await rec.full.arrayBuffer());
-      photos.push({ step: ref.si, mime: rec.full.type || 'image/jpeg', data: bytesToB64url(bytes) });
+      photos.push(ref.qi !== undefined
+        ? { quality: ref.qi, mime: rec.full.type || 'image/jpeg', data: bytesToB64url(bytes) }
+        : { step: ref.si, mime: rec.full.type || 'image/jpeg', data: bytesToB64url(bytes) });
     } catch (e) { /* 読めない写真は入れない */ }
   }
   if (photos.length !== refs.length) throw new Error('photo unreadable');
@@ -4763,7 +4800,7 @@ async function openQr(id, mode) {
    * このアプリを開いて基本の型替えのガイドが開くQRにする。
    * 編集した基本の型替えと、自分で作った手順（製品名が「基本の型替え」でも）は
    * 内容そのものをQRに入れる */
-  const builtinQr = isPristineBasicForQr(m);
+  const builtinQr = false; /* 基本の型替えもサーバー方式。編集依頼と品質基準がQR先に届く */
   const photoTotal = (m.steps || []).reduce((sum, st) => sum + stepPhotos(st).length, 0);
   /* 選択肢は出さない。ボタン1回で、写真は強制的にサーバー方式にしてQRを表示する */
   qrCurrentId = id;
@@ -6115,8 +6152,9 @@ async function attachSampleImages() {
         console.warn('見本イラストを作れませんでした', e);
       }
     }
-    m.imagesSeeded = true;
-    m.illVersion = ILL_VERSION;
+    /* 全部付けられた時だけ完了にする。失敗したら次回起動で再試行 */
+    m.imagesSeeded = m.steps.every((st) => !st.ill || stepPhotos(st).length);
+    if (m.imagesSeeded) m.illVersion = ILL_VERSION;
   }
   saveNow();
   if (state.screen === 'home') renderHome();
@@ -6413,6 +6451,10 @@ function bindEvents() {
     if (state.screen === 'editor') commitEdit();
     else goHome();
   });
+  const closeModalBySel = (sel) => {
+    if (sel === '#pwModal' && pwCancelFn) { pwCancelFn(); return; }
+    $(sel).hidden = true;
+  };
   /* 横スワイプで戻る：画面の端から横へ大きくスワイプした時だけ。
    * 縦スワイプ（読み取り）や写真の操作は邪魔しない */
   let swipeBackStart = null;
@@ -6435,18 +6477,18 @@ function bindEvents() {
     const dx = (t.clientX - st.x) * st.dir;
     const dy = Math.abs(t.clientY - st.y);
     if (dx < 70 || dy > 60 || dx < dy * 1.5) return;
-    const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal'];
+    const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
     const open = modals.find((sel) => !$(sel).hidden);
     if (!$('#confirmModal').hidden) { closeConfirm(false); return; }
-    if (open) { $(open).hidden = true; return; }
+    if (open) { closeModalBySel(open); return; }
     if (state.screen === 'editor') commitEdit();
     else if (state.screen === 'guide') goHome();
   }, { passive: true });
   window.addEventListener('popstate', () => {
-    const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal'];
+    const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
     const open = modals.find((sel) => !$(sel).hidden);
     if (!$('#confirmModal').hidden) { closeConfirm(false); pushBackGuard(); return; }
-    if (open) { $(open).hidden = true; pushBackGuard(); return; }
+    if (open) { closeModalBySel(open); pushBackGuard(); return; }
     if (state.screen === 'editor') { commitEdit(); return; }
     if (state.screen === 'guide') { goHome(); return; }
   });
@@ -6458,7 +6500,7 @@ function bindEvents() {
   document.addEventListener('touchstart', (e) => {
     const modal = e.target.closest('.modal');
     if (!modal || modal.hidden || modal.id === 'annModal') { modalSwipe = null; return; }
-    const panel = modal.querySelector('.dialog, .sheet-panel, .zoom-wrap') || modal.firstElementChild;
+    const panel = modal.querySelector('.dialog, .sheet-panel, .zoom-wrap, #zoomImg, .picker-panel') || modal.firstElementChild;
     if (!panel) { modalSwipe = null; return; }
     const t = e.touches && e.touches[0];
     if (!t) { modalSwipe = null; return; }
@@ -6481,10 +6523,10 @@ function bindEvents() {
     if (!t) return;
     const dy = t.clientY - modalSwipe.y;
     const dx = Math.abs(t.clientX - modalSwipe.x);
-    if (dy > 8 && dy > dx) {
-      if (e.cancelable) e.preventDefault();
-      modalSwipe.dy = dy;
-      modalSwipe.panel.style.transform = 'translateY(' + Math.min(dy, 240) + 'px)';
+    if (modalSwipe.dy > 0 || (dy > 8 && dy > dx)) {
+      if (dy > 8 && dy > dx && e.cancelable) e.preventDefault();
+      modalSwipe.dy = Math.max(0, dy); /* 指を戻したら閉じない */
+      modalSwipe.panel.style.transform = 'translateY(' + Math.min(modalSwipe.dy, 240) + 'px)';
       modalSwipe.panel.style.transition = 'none';
     }
   }, { passive: false });
@@ -6497,6 +6539,7 @@ function bindEvents() {
       panel.style.transform = 'translateY(110%)';
       setTimeout(() => {
         if (modal.id === 'confirmModal') closeConfirm(false);
+        else if (modal.id === 'pwModal' && pwCancelFn) pwCancelFn();
         else modal.hidden = true;
         panel.style.transform = '';
         panel.style.transition = '';
@@ -6510,10 +6553,12 @@ function bindEvents() {
   document.addEventListener('touchcancel', endModalSwipe, { passive: true });
   /* 表示が開いている時は裏のページを固定する。閉じたら元の位置に戻る */
   let modalLockY = null;
+  let modalLockScreen = null;
   const syncModalLock = () => {
     const anyOpen = Array.from(document.querySelectorAll('.modal')).some((m) => !m.hidden);
     if (anyOpen && modalLockY === null) {
       modalLockY = window.scrollY || 0;
+      modalLockScreen = state.screen + ':' + (state.guideId || state.editingId || '');
       document.body.style.position = 'fixed';
       document.body.style.top = '-' + modalLockY + 'px';
       document.body.style.left = '0';
@@ -6522,14 +6567,20 @@ function bindEvents() {
     } else if (!anyOpen && modalLockY !== null) {
       if (zoomPhotoId && $('#zoomModal').hidden) { zoomPhotoId = null; setTimeout(saveResume, 0); }
       const y = modalLockY;
+      const sameScreen = modalLockScreen === state.screen + ':' + (state.guideId || state.editingId || '');
       modalLockY = null;
+      modalLockScreen = null;
       document.body.style.position = '';
       document.body.style.top = '';
       document.body.style.left = '';
       document.body.style.right = '';
       document.body.style.width = '';
-      window.scrollTo({ top: y, behavior: 'instant' });
-      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
+      if (sameScreen) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
+      } else {
+        setTimeout(saveResume, 0); /* 遷移先の位置を覚え直す */
+      }
     }
   };
   new MutationObserver(syncModalLock).observe(document.body,
@@ -6680,7 +6731,13 @@ function bindEvents() {
       const m = editManual();
       if (!m) return;
       m.specs = { ...(m.specs || {}) };
-      apply(m.specs, posNum(v));
+      let num = posNum(v);
+      if (num !== null) {
+        if (id.includes('HotTemp')) num = Math.min(400, num);
+        else if (id.includes('Sec')) num = Math.min(60, num);
+        else num = Math.min(99, Math.round(num));
+      }
+      apply(m.specs, num);
       touch(m);
       scheduleSave();
     };
@@ -6765,6 +6822,7 @@ function bindEvents() {
   $('#btnCancelEdit').addEventListener('click', cancelEdit);
   $('#stepList').addEventListener('input', stepInputHandler);
   $('#stepList').addEventListener('pointerdown', fmtDescPointerHandler);
+  $('#stepList').addEventListener('pointerup', fmtDescPointerHandler);
   $('#stepList').addEventListener('click', stepClickHandler);
   $('#btnAddStep').addEventListener('click', () => {
     const m = editManual();
@@ -6925,6 +6983,8 @@ function bindEvents() {
     if (e.target.closest('#gPagePrev')) guidePageJump(-1);
   });
   $('#reqClose').addEventListener('click', () => { $('#reqModal').hidden = true; });
+  $('#reqModal').addEventListener('click', (e) => { if (e.target.id === 'reqModal') $('#reqModal').hidden = true; });
+  $('#pwModal').addEventListener('click', (e) => { if (e.target.id === 'pwModal' && pwCancelFn) pwCancelFn(); });
   $('#qrSave').addEventListener('click', saveQrImage);
   $('#qrCopy').addEventListener('click', copyQrUrl);
 
@@ -6951,7 +7011,8 @@ function bindEvents() {
   // Escでモーダルを閉じる
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    ['#annModal', '#zoomModal', '#helpModal', '#shareModal', '#bulkModal', '#dataModal', '#qualityModal', '#qrModal', '#builderModal'].forEach((sel) => { $(sel).hidden = true; });
+    if (!$('#pwModal').hidden && pwCancelFn) { pwCancelFn(); return; }
+    ['#annModal', '#zoomModal', '#helpModal', '#shareModal', '#bulkModal', '#dataModal', '#qualityModal', '#qrModal', '#builderModal', '#reqModal', '#sheetModal', '#pickerModal'].forEach((sel) => { $(sel).hidden = true; });
     $('#sheetModal').hidden = true;
     if (!$('#confirmModal').hidden) closeConfirm(false);
   });
