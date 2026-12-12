@@ -2351,8 +2351,9 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 
 .g-safety-one { border: 2px solid #d33; color: #b00020; font-weight: 700; border-radius: 14px; padding: 10px 14px; margin: 10px 0; background: rgba(211,51,51,.07); }
 
-.hot-temp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.hot-temp-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.hot-temp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hot-temp-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hot-temp-grid .inp { width: 100%; min-width: 0; padding-left: 6px; padding-right: 6px; text-align: center; }
 
 .guide-body { padding-bottom: 110px; }
 .guide-nav .page-btn { min-height: 64px; font-size: 18px; font-weight: 700; }
