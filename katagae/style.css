@@ -2642,3 +2642,22 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 
 /* v151: 入力中（キーボード表示中）は確定／戻すボタンを隠し、誤タップを防ぐ */
 .edit-actions.kb-hidden { display: none; }
+
+/* v152: カスタムは選択枠の中でそのまま入力する。別の行を増やさない */
+.custom-wrap { position: relative; display: block; }
+.custom-wrap > select, .custom-wrap > input { width: 100%; }
+.custom-wrap > input { padding-right: 48px; }
+.hot-temp-grid .custom-wrap > input { padding-right: 42px; }
+.custom-back {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border: 0; border-radius: 999px;
+  background: var(--fill, rgba(0,0,0,.06)); color: var(--ink);
+  font-size: 16px; font-family: inherit; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.custom-back[hidden] { display: none; }
+#editMoldTempSplitWrap { position: relative; }
+.custom-back.mold { top: 0; transform: none; }
+
+/* v152: 前へ／次へに行き先の項目名を付ける */
+.kb-nav button { white-space: nowrap; padding: 8px 12px; font-size: 15px; }

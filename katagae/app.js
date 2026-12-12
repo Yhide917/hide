@@ -1159,6 +1159,40 @@ function hotShowCount(sp) {
   (sp.hotTemps || []).forEach((t, i) => { if (posNum(t)) n = Math.max(n, i + 1); });
   return Math.min(10, n);
 }
+/* v152: カスタムは別の行を増やさず、選択枠の中でそのまま入力する。
+ * 右端の小さい▾で選択に戻れる */
+function customWrap(el, cu) {
+  if (!el || !cu) return null;
+  if (el.parentElement && el.parentElement.classList.contains('custom-wrap')) return el.parentElement;
+  const wrap = document.createElement('span');
+  wrap.className = 'custom-wrap';
+  el.parentNode.insertBefore(wrap, el);
+  wrap.appendChild(el);
+  wrap.appendChild(cu);
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'custom-back';
+  b.textContent = '▾';
+  b.title = '選択に戻る';
+  b.setAttribute('aria-label', '選択に戻る');
+  b.hidden = true;
+  b.addEventListener('pointerdown', (e) => e.preventDefault());
+  b.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    showCustomInput(el, cu, false);
+  });
+  wrap.appendChild(b);
+  return wrap;
+}
+function showCustomInput(el, cu, on) {
+  if (!el) return;
+  customWrap(el, cu);
+  el.hidden = !!on;
+  if (cu) cu.hidden = !on;
+  const b = el.parentElement ? el.parentElement.querySelector('.custom-back') : null;
+  if (b) b.hidden = !on;
+}
 function renderEditClamp() {
   const m = editManual();
   if (!m) return;
@@ -1197,9 +1231,9 @@ function renderEditClamp() {
     const el = $(id); const cu = $(id + 'Custom');
     if (!el) return;
     const n = posNum(v);
-    if (!n) { el.value = ''; if (cu) cu.hidden = true; return; }
-    if (el.querySelector(`option[value="${n}"]`)) { el.value = String(n); if (cu) cu.hidden = true; }
-    else { el.value = 'custom'; if (cu) { cu.hidden = false; if (document.activeElement !== cu) cu.value = n; } }
+    if (!n) { el.value = ''; showCustomInput(el, cu, false); return; }
+    if (el.querySelector(`option[value="${n}"]`)) { el.value = String(n); showCustomInput(el, cu, false); }
+    else { el.value = 'custom'; if (cu && document.activeElement !== cu) cu.value = n; showCustomInput(el, cu, true); }
   };
   setNum('#editCoreCount', sp.coreCount);
   for (let i = 1; i <= 10; i++) setNum('#editHotTemp' + i, (sp.hotTemps || [])[i - 1]);
@@ -1208,7 +1242,8 @@ function renderEditClamp() {
   document.body.dataset.hotShow = String(hotShow);
   for (let i = 1; i <= 10; i++) {
     const sel = $('#editHotTemp' + i);
-    if (sel && sel.parentElement) sel.parentElement.hidden = i > hotShow;
+    const lab = sel ? sel.closest('label') : null;
+    if (lab) lab.hidden = i > hotShow;
   }
   const addBtn = $('#btnAddHotTemp');
   if (addBtn) addBtn.hidden = hotShow >= 10;
@@ -1246,7 +1281,28 @@ function renderEditMoldTemp(sp) {
     }
   }
   const splitWrap = $('#editMoldTempSplitWrap');
-  if (splitWrap) splitWrap.hidden = mode !== 'split';
+  /* v152: カスタム（固定・可動）は選択枠の代わりに同じ場所へ出す。別の行を増やさない */
+  if (sel) sel.hidden = mode === 'split';
+  if (splitWrap) {
+    splitWrap.hidden = mode !== 'split';
+    let back = splitWrap.querySelector('.custom-back');
+    if (!back) {
+      back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'custom-back mold';
+      back.textContent = '▾';
+      back.title = '選択に戻る';
+      back.setAttribute('aria-label', '選択に戻る');
+      back.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (sel) sel.hidden = false;
+        splitWrap.hidden = true;
+        back.hidden = true;
+      });
+      splitWrap.appendChild(back);
+    }
+    back.hidden = mode !== 'split';
+  }
   const fixed = $('#editMoldTempFixedCustom'), moving = $('#editMoldTempMovingCustom');
   if (fixed && document.activeElement !== fixed) fixed.value = moldTempVal(sp.moldTempFixed) || '';
   if (moving && document.activeElement !== moving) moving.value = moldTempVal(sp.moldTempMoving) || '';
@@ -6839,6 +6895,8 @@ function bindEvents() {
   const specNum = (id, apply) => {
     const el = $(id); const cu = $(id + 'Custom');
     if (!el) return;
+    customWrap(el, cu);
+    if (cu && id.includes('HotTemp')) cu.placeholder = '℃';
     const save = (v) => {
       const m = editManual();
       if (!m) return;
@@ -6854,8 +6912,8 @@ function bindEvents() {
       scheduleSave();
     };
     el.addEventListener('change', () => {
-      if (el.value === 'custom') { if (cu) { cu.hidden = false; cu.focus(); } return; }
-      if (cu) cu.hidden = true;
+      if (el.value === 'custom') { showCustomInput(el, cu, true); if (cu) cu.focus(); return; }
+      showCustomInput(el, cu, false);
       save(el.value);
     });
     if (cu) cu.addEventListener('input', () => save(cu.value));
@@ -7156,6 +7214,35 @@ function bindKbNav() {
     const a = document.activeElement;
     return a && fields().includes(a) ? a : null;
   };
+  /* v152: 前へ／次へに、行き先の項目名を付ける（例：次へ（その他）） */
+  const fieldName = (el) => {
+    if (!el) return '';
+    const byId = {
+      mTitle: '製品名', mMoldingCondition: '成形条件名', mTakeoutCondition: '取り出し機',
+      mUpdatedBy: '最終更新者', mApprover: '承認者', mNote: '更新メモ',
+      editCoreCountCustom: '中子', editValveCountCustom: 'バルブゲート',
+      editValveOpenSecCustom: '開くまで', editValveCloseSecCustom: '閉じるまで',
+      editMoldTempFixedCustom: '固定', editMoldTempMovingCustom: '可動'
+    };
+    if (byId[el.id]) return byId[el.id];
+    const hot = /^editHotTemp(\d+)Custom$/.exec(el.id || '');
+    if (hot) return 'ホット' + hot[1] + '番';
+    const card = el.closest('.step-card');
+    const stepNo = card ? (card.querySelector('.step-no') || {}).textContent : '';
+    if (el.dataset.f === 'title') return 'ステップ' + stepNo + 'の項目';
+    if (el.dataset.f === 'other') return 'その他';
+    if (el.dataset.descItem !== undefined) return el.placeholder || '手順';
+    if (el.dataset.check !== undefined) return '確認項目';
+    if (el.dataset.qf === 'title') return '品質基準';
+    if (el.dataset.qf === 'criteria') return '判定基準';
+    const label = el.closest('label');
+    if (label) {
+      const text = Array.from(label.childNodes)
+        .filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join('');
+      if (text) return text.replace(/（.*?）/g, '').slice(0, 8);
+    }
+    return (el.getAttribute('aria-label') || el.placeholder || '').replace(/^例：/, '').slice(0, 8);
+  };
   function update() {
     const cur = state.screen === 'editor' ? current() : null;
     const vh = vv ? vv.height : window.innerHeight;
@@ -7172,7 +7259,10 @@ function bindKbNav() {
     const list = fields();
     const i = list.indexOf(cur);
     prev.disabled = i <= 0;
-    next.textContent = i >= list.length - 1 ? '完了' : '次へ';
+    const prevName = i > 0 ? fieldName(list[i - 1]) : '';
+    const nextName = i < list.length - 1 ? fieldName(list[i + 1]) : '';
+    prev.textContent = prevName ? '前へ（' + prevName + '）' : '前へ';
+    next.textContent = i >= list.length - 1 ? '完了' : (nextName ? '次へ（' + nextName + '）' : '次へ');
     /* ゲージ＋前へ／次へはキーボードのすぐ上に出す */
     bar.style.bottom = (kbOverlay + 8) + 'px';
     syncKbGauge();
