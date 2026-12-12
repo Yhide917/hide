@@ -2651,14 +2651,12 @@ function specChipsTopHTML(m) {
   return chips.join('');
 }
 function clampMethodHTML(m, compact) {
+  /* クランプ方法は設定された方だけを大きな文字で出す */
   const sp = (m && m.specs) || {};
   const cm = clampMode(m);
-  const width = sp.clampWidth ? ' ' + sp.clampWidth + 'mm' : '';
-  const hand = cm.key === 'hand';
-  return `<span class="clamp-method${compact ? ' compact' : ''}"><b>クランプ方法</b><span class="clamp-opts">`
-    + `<span class="clamp-opt-name${hand ? ' selected hand' : ''}">手締め</span>`
-    + `<span class="clamp-opt-name${!hand ? ' selected auto' : ''}">オートクランプ${!hand ? esc(width) : ''}</span>`
-    + '</span></span>';
+  const width = cm.key === 'auto' && sp.clampWidth ? ' ' + sp.clampWidth + 'mm' : '';
+  return `<span class="clamp-method${compact ? ' compact' : ''}"><b>クランプ方法</b>`
+    + `<span class="clamp-selected ${cm.key}">${esc(cm.short)}${esc(width)}</span></span>`;
 }
 function clampBarHTML(m) {
   /* 表示の一番上：クランプ方法は両方並べて、設定された方だけ囲む。他は項目ごとに色の違う箱 */

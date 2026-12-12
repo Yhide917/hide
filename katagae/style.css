@@ -2456,3 +2456,32 @@ html[data-theme="dark"] .clamp-chip.auto { background: #2e1065; color: #c4b5fd; 
 .clamp-method.compact .clamp-opt-name.selected { padding: 3px 12px; }
 .card-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .card-chips .clamp-chip { max-width: 100%; overflow-wrap: anywhere; white-space: normal; text-align: left; }
+
+/* v130: 色は薄く上品に。クランプ方法は設定された方だけ大きな文字。中子の枠を横に伸ばす */
+.clamp-method { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 12px; }
+.clamp-method > b { display: inline; font-size: 14px; font-weight: 700; color: var(--muted); margin: 0; }
+.clamp-selected { font-size: 30px; font-weight: 800; line-height: 1.25; letter-spacing: .02em; }
+.clamp-selected.hand { color: #7c5a36; }
+.clamp-selected.auto { color: #55506e; }
+html[data-theme="dark"] .clamp-selected.hand { color: #d9bc8f; }
+html[data-theme="dark"] .clamp-selected.auto { color: #b9b3d6; }
+.clamp-method.compact { align-items: baseline; gap: 4px 12px; margin-bottom: 6px; }
+.clamp-method.compact .clamp-selected { font-size: 20px; }
+.clamp-chip.hand { background: #f3ece2; color: #7c5a36; }
+.clamp-chip.auto { background: #eceaf2; color: #55506e; }
+.clamp-chip.temp { background: #e8eef4; color: #3d5a73; }
+.clamp-chip.core { background: #e9efe6; color: #4a6741; }
+.clamp-chip.hot { background: #f4e9e7; color: #7d524c; }
+.clamp-chip.valve { background: #e6efec; color: #40665e; }
+.clamp-chip.big.off { background: #f1f0ec; color: #8a877f; }
+html[data-theme="dark"] .clamp-chip.hand { background: #38302a; color: #d9bc8f; }
+html[data-theme="dark"] .clamp-chip.auto { background: #32303e; color: #b9b3d6; }
+html[data-theme="dark"] .clamp-chip.temp { background: #2b3540; color: #a8c2d8; }
+html[data-theme="dark"] .clamp-chip.core { background: #2e382c; color: #b3c9a8; }
+html[data-theme="dark"] .clamp-chip.hot { background: #3a2f2d; color: #d3aca4; }
+html[data-theme="dark"] .clamp-chip.valve { background: #2b3835; color: #a3c4ba; }
+html[data-theme="dark"] .clamp-chip.big.off { background: #2c2c2a; color: #9c9a92; }
+/* 中子の枠を横に伸ばして存在感を出す */
+.g-clamp-chips .clamp-chip.core { flex: 2 1 170px; }
+.g-clamp-chips .clamp-chip.temp { flex: 1 1 190px; }
+.card-chips .clamp-chip.core { flex: 1 1 130px; justify-content: center; }
