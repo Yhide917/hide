@@ -40,7 +40,9 @@
 
 <!-- ホーム（手順一覧） -->
 <main id="screenHome" class="screen">
-  <button class="btn primary wide btn-new-top" id="btnNew" type="button">＋ 新しい手順を作る</button>
+  <div id="builtinList" class="cards builtin-cards"></div>
+
+  <button class="btn primary wide btn-new-top" id="btnNew" type="button">＋ 新しい型替え手順を追加</button>
 
   <div class="search-row">
     <svg class="search-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M12.8 12.8 17 17"></path></svg>
@@ -52,7 +54,7 @@
 
   <div id="emptyHome" class="empty" hidden>
     <p class="empty-title">まだ手順がありません</p>
-    <p class="empty-text">「新しい手順を作る」から、<br>写真つきの型替え手順を登録できます。</p>
+    <p class="empty-text">「新しい型替え手順を追加」から、<br>写真つきの型替え手順を登録できます。</p>
   </div>
 
   <div class="home-foot">
@@ -327,7 +329,7 @@
   <div class="dialog help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
-      <li>ホームの一番上の「＋ 新しい手順を作る」を押します。直したい手順は、カードの「編集」を押します。カードを長押しすると順番を変えられます。「通常型替え」は消せません。コピーして編集できます。</li>
+      <li>一番上の「通常型替え」の下にある「＋ 新しい型替え手順を追加」を押します。直したい手順は、カードの「編集」を押します。カードを長押しすると順番を変えられます。「通常型替え」は一番上に固定で、消せません。コピーして編集できます。</li>
       <li>手順名を入れ、手締め／オートクランプを選びます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
       <li>ステップは最初1つだけです。増やす時は下の「＋ ステップを追加」を押します。ステップの項目を入れます。項目・手順・その他は、「ボタンで選ぶ」を押して選ぶこともできます。</li>
       <li>手順は3つまでです。1番だけでも、その他だけでも大丈夫です。入り切らないことは「その他」に書きます。空の番号は保存すると消えます。文字数が多いとQRコードが発行できません。</li>

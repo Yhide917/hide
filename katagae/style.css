@@ -1983,9 +1983,12 @@ body { font-size: 19px; line-height: 1.8; }
   .btn { font-size: 17px; }
 }
 
-/* おじさんでも迷わないホーム：新規は一番上に大きく、不要なものは閉じる */
+/* おじさんでも迷わないホーム：通常型替えが一番上、その下に新規追加を大きく */
+.builtin-cards { margin-bottom: 16px; }
+.builtin-cards:empty { display: none; }
 .btn-new-top {
   margin-top: 0;
+  margin-bottom: 16px;
   min-height: 64px;
   font-size: 21px;
   font-weight: 900;

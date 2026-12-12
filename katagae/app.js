@@ -714,9 +714,13 @@ function haystack(m) {
 
 function renderHome() {
   const listEl = $('#manualList');
+  const builtinEl = $('#builtinList');
   syncEditLock();
   const q = state.search.trim().toLowerCase();
-  const all = visibleManuals().slice().sort((a, b) => {
+  const visible = visibleManuals();
+  /* 通常型替えは並び替えの対象にせず、常時ホームの一番上に固定する */
+  const builtin = visible.find((m) => m.builtin) || null;
+  const all = visible.filter((m) => !m.builtin).slice().sort((a, b) => {
     const ao = Number.isFinite(a.sortOrder) ? a.sortOrder : null;
     const bo = Number.isFinite(b.sortOrder) ? b.sortOrder : null;
     if (ao !== null && bo !== null && ao !== bo) return ao - bo;
@@ -724,24 +728,28 @@ function renderHome() {
     if (ao !== null && bo === null) return 1;
     return String(b.updated).localeCompare(String(a.updated));
   });
+  const builtinItems = builtin && (!q || haystack(builtin).includes(q)) ? [builtin] : [];
   const items = q ? all.filter((m) => haystack(m).includes(q)) : all;
+  const shownCount = builtinItems.length + items.length;
 
   // ヘッダーの件数：検索中は「検索結果 X件 / 全Y件」で実際の件数に合わせる
   if (state.screen === 'home') {
     $('#topSub').textContent = q
-      ? `検索結果 ${items.length}件 / 全${visibleManuals().length}件`
-      : (visibleManuals().length ? `${visibleManuals().length}件の手順` : '');
+      ? `検索結果 ${shownCount}件 / 全${visible.length}件`
+      : (visible.length ? `${visible.length}件の手順` : '');
   }
 
+  builtinEl.innerHTML = '';
+  builtinItems.forEach((m) => builtinEl.appendChild(manualCard(m, q)));
   listEl.innerHTML = '';
   $('#btnSearchClear').hidden = !q;
 
-  if (!items.length) {
+  if (!shownCount) {
     $('#emptyHome').hidden = false;
     const t = $('#emptyHome');
-    if (visibleManuals().length === 0) {
+    if (visible.length === 0) {
       t.innerHTML = `<p class="empty-title">まだ手順がありません</p>
-        <p class="empty-text">「新しい手順を作る」から、<br>写真つきの型替え手順を登録できます。</p>`;
+        <p class="empty-text">「新しい型替え手順を追加」から、<br>写真つきの型替え手順を登録できます。</p>`;
     } else {
       t.innerHTML = `<p class="empty-title">見つかりませんでした</p>
         <p class="empty-text">「${esc(state.search)}」に一致する手順はありません。</p>`;
@@ -749,6 +757,7 @@ function renderHome() {
   } else {
     $('#emptyHome').hidden = true;
     items.forEach((m) => listEl.appendChild(manualCard(m, q)));
+    hydrateImages(builtinEl);
     hydrateImages(listEl);
   }
 }
@@ -4296,7 +4305,7 @@ function bindEvents() {
   $('#btnDataNote').addEventListener('click', openDataNote);
   $('#dataClose').addEventListener('click', () => { $('#dataModal').hidden = true; });
   $('#dataModal').addEventListener('click', (e) => { if (e.target.id === 'dataModal') $('#dataModal').hidden = true; });
-  $('#manualList').addEventListener('click', (e) => {
+  const onCardClick = (e) => {
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
     const card = btn.closest('.card');
@@ -4309,7 +4318,9 @@ function bindEvents() {
     else if (act === 'edit') openEditor(id);
     else if (act === 'copy') duplicateManual(id, !!sample);
     else if (act === 'del') deleteManual(id);
-  });
+  };
+  $('#builtinList').addEventListener('click', onCardClick);
+  $('#manualList').addEventListener('click', onCardClick);
 
   const onSearch = () => {
     state.search = $('#searchInput').value;
