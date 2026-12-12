@@ -3002,3 +3002,20 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
   white-space: nowrap;
 }
 .photo-add .photo-warn { margin-top: 8px; }
+
+/* v199: 「1個消す／整理する」と写真追加ボタンの左右・中央・間隔をそろえる */
+.memo-tidy-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.memo-tidy-row .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.photo-add .photo-warn { margin-top: 10px; }
