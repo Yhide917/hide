@@ -2661,3 +2661,12 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 
 /* v152: 前へ／次へに行き先の項目名を付ける */
 .kb-nav button { white-space: nowrap; padding: 8px 12px; font-size: 15px; }
+
+/* v154: 注意点・その他（項目・手順・その他をまとめた表示） */
+.memo-inp { min-height: 96px; }
+.g-memo { margin: 0 0 18px; }
+.g-memo-line { margin: 0 0 8px; font-size: 20px; line-height: 1.75; font-weight: 500; overflow-wrap: anywhere; }
+.g-memo-line.is-head { font-size: 24px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; }
+.g-memo-line.is-warn { color: var(--danger); font-weight: 700; }
+.g-memo-line.is-red { color: #d92d20; }
+.g-memo-line.is-bold { font-weight: 700; }
