@@ -527,7 +527,42 @@ function posNum(v) {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
-/* 金型仕様の詳細：中子の数・ホットランナー1〜10番の温度・バルブゲートの数と開閉秒数 */
+/* バルブゲートは番号ごと（1番・2番…）に開く／閉じる秒数を持つ。
+ * 旧データ（ヶ所数＋開閉秒数が1組だけ）は、全番号に同じ秒数が入った形として読む */
+function valveItemsOf(sp) {
+  sp = sp || {};
+  if (Array.isArray(sp.valveItems) && sp.valveItems.length) {
+    return Array.from({ length: 10 }, (_, i) => {
+      const it = sp.valveItems[i] || {};
+      return { open: posNum(it.open), close: posNum(it.close) };
+    });
+  }
+  const count = Math.min(10, Math.max(0, Math.round(posNum(sp.valveCount) || 0)));
+  const open = posNum(sp.valveOpenSec), close = posNum(sp.valveCloseSec);
+  const n = count || ((open || close) ? 1 : 0);
+  return Array.from({ length: 10 }, (_, i) => i < n ? { open, close } : { open: null, close: null });
+}
+function valveShowCount(sp) {
+  sp = sp || {};
+  let n = Math.min(10, Math.max(1, parseInt(sp.valveShow, 10) || 0));
+  if (!sp.valveShow) {
+    const c = Math.round(posNum(sp.valveCount) || 0);
+    if (c) n = Math.min(10, Math.max(1, c));
+  }
+  valveItemsOf(sp).forEach((it, i) => { if (it.open || it.close) n = Math.max(n, i + 1); });
+  return Math.min(10, n);
+}
+/* 番号ごとの値を正とし、旧形式の欄（ヶ所数・1組目の秒数）も合わせておく */
+function syncValveLegacy(sp) {
+  const items = valveItemsOf(sp);
+  sp.valveItems = items;
+  sp.valveShow = valveShowCount(sp);
+  sp.valveCount = sp.valveShow;
+  sp.valveOpenSec = items[0].open;
+  sp.valveCloseSec = items[0].close;
+  return sp;
+}
+/* 金型仕様の詳細：中子の数・ホットランナー1〜10番の温度・バルブゲート番号ごとの開閉秒数 */
 function specDetailLines(m) {
   const sp = (m && m.specs) || {};
   const lines = [];
@@ -537,9 +572,20 @@ function specDetailLines(m) {
     lines.push({ name: 'ホットランナー', value: ts.length ? ts.join('　') : 'あり' });
   }
   if (sp.valve) {
-    let t = sp.valveCount ? sp.valveCount + 'ヶ所' : 'あり';
-    if (posNum(sp.valveOpenSec)) t += '・開 ' + sp.valveOpenSec + '秒';
-    if (posNum(sp.valveCloseSec)) t += '・閉 ' + sp.valveCloseSec + '秒';
+    const show = valveShowCount(sp);
+    const items = valveItemsOf(sp).slice(0, show);
+    let t = show + 'ヶ所';
+    if (items.some((it) => it.open || it.close)) {
+      const allSame = items.every((it) => it.open === items[0].open && it.close === items[0].close);
+      if (allSame) {
+        if (items[0].open) t += '・開 ' + items[0].open + '秒';
+        if (items[0].close) t += '・閉 ' + items[0].close + '秒';
+      } else {
+        t += '・' + items.map((it, i) => (i + 1) + '番'
+          + (it.open ? ' 開' + it.open + '秒' : '')
+          + (it.close ? ' 閉' + it.close + '秒' : '')).join('・');
+      }
+    }
     lines.push({ name: 'バルブゲート', value: t });
   }
   return lines;
@@ -597,7 +643,9 @@ function normalizeManual(m) {
         hotShow: Math.min(10, Math.max(1, parseInt(m.specs.hotShow, 10) || 1)),
         valveCount: posNum(m.specs.valveCount),
         valveOpenSec: posNum(m.specs.valveOpenSec),
-        valveCloseSec: posNum(m.specs.valveCloseSec)
+        valveCloseSec: posNum(m.specs.valveCloseSec),
+        valveItems: valveItemsOf(m.specs),
+        valveShow: valveShowCount(m.specs)
       }
       : null
   };
@@ -1422,9 +1470,19 @@ function renderEditClamp() {
   if (addBtn) addBtn.hidden = hotShow >= 10;
   const delBtn = $('#btnDelHotTemp');
   if (delBtn) delBtn.disabled = hotShow <= 1;
-  setNum('#editValveCount', sp.valveCount);
-  setNum('#editValveOpenSec', sp.valveOpenSec);
-  setNum('#editValveCloseSec', sp.valveCloseSec);
+  /* バルブゲートは1番だけが初期表示。「追加」で増やし、「消す」で最後の番号を消す */
+  const valveShow = valveShowCount(sp);
+  const valveItems = valveItemsOf(sp);
+  for (let i = 1; i <= 10; i++) {
+    setNum('#editValveOpen' + i, valveItems[i - 1].open);
+    setNum('#editValveClose' + i, valveItems[i - 1].close);
+    const row = $('#valveRow' + i);
+    if (row) row.hidden = i > valveShow;
+  }
+  const addValveBtn = $('#btnAddValve');
+  if (addValveBtn) addValveBtn.hidden = valveShow >= 10;
+  const delValveBtn = $('#btnDelValve');
+  if (delValveBtn) delValveBtn.disabled = valveShow <= 1;
   renderEditMoldTemp(sp);
 }
 function renderEditMoldTemp(sp) {
@@ -5316,10 +5374,25 @@ function manualFromPlainQrText(text) {
       if (cc) specs.coreCount = Number(cc[1]);
       const vc = /バルブゲート\s*(\d+(?:\.\d+)?)(?:ヶ所|つ)/.exec(hit[1]);
       if (vc) specs.valveCount = Number(vc[1]);
-      const vo = /開\s*(\d+(?:\.\d+)?)秒/.exec(hit[1]);
-      if (vo) specs.valveOpenSec = Number(vo[1]);
-      const vcl = /閉じ\s*(\d+(?:\.\d+)?)秒/.exec(hit[1]);
-      if (vcl) specs.valveCloseSec = Number(vcl[1]);
+      /* 番号ごとの形（例：1番 開2秒 閉2.5秒・2番 開1.5秒 閉2秒） */
+      let vm;
+      const vre = /(\d+)番\s*開\s*(\d+(?:\.\d+)?)秒(?:\s*閉\s*(\d+(?:\.\d+)?)秒)?/g;
+      const vItems = [];
+      while ((vm = vre.exec(hit[1]))) {
+        const idx = Number(vm[1]) - 1;
+        if (idx >= 0 && idx < 10) vItems[idx] = { open: Number(vm[2]), close: vm[3] ? Number(vm[3]) : null };
+      }
+      if (vItems.length) {
+        specs.valveItems = Array.from({ length: 10 }, (_, i) => vItems[i] || { open: null, close: null });
+        specs.valveShow = Math.min(10, Math.max(specs.valveCount || 0, vItems.length, 1));
+        specs.valveOpenSec = specs.valveItems[0].open;
+        specs.valveCloseSec = specs.valveItems[0].close;
+      } else {
+        const vo = /開\s*(\d+(?:\.\d+)?)秒/.exec(hit[1]);
+        if (vo) specs.valveOpenSec = Number(vo[1]);
+        const vcl = /閉じ?\s*(\d+(?:\.\d+)?)秒/.exec(hit[1]);
+        if (vcl) specs.valveCloseSec = Number(vcl[1]);
+      }
       specs.hotTemps = Array.from({ length: 10 }, () => null);
       let hm;
       const hre = /(\d+)番\s*(\d+(?:\.\d+)?)℃/g;
@@ -8541,9 +8614,46 @@ function bindEvents() {
       sp.hotTemps[i - 1] = v;
     });
   }
-  specNum('#editValveCount', (sp, v) => { sp.valveCount = v; });
-  specNum('#editValveOpenSec', (sp, v) => { sp.valveOpenSec = v; });
-  specNum('#editValveCloseSec', (sp, v) => { sp.valveCloseSec = v; });
+  const addValve = $('#btnAddValve');
+  if (addValve) addValve.addEventListener('click', () => {
+    const m = editManual();
+    if (!m) return;
+    m.specs = syncValveLegacy({ ...(m.specs || {}) });
+    m.specs.valveShow = Math.min(10, m.specs.valveShow + 1);
+    m.specs.valveCount = m.specs.valveShow;
+    touch(m);
+    scheduleSave();
+    renderEditClamp();
+  });
+  const delValve = $('#btnDelValve');
+  if (delValve) delValve.addEventListener('click', async () => {
+    const m = editManual();
+    if (!m) return;
+    const show = valveShowCount(m.specs);
+    if (show <= 1) return;
+    const it = valveItemsOf(m.specs)[show - 1];
+    if ((it.open || it.close)
+      && !(await ask(show + '番（開' + (it.open || '—') + '秒・閉' + (it.close || '—') + '秒）を消しますか？', { ok: '消す', danger: true }))) return;
+    m.specs = syncValveLegacy({ ...(m.specs || {}) });
+    m.specs.valveItems[show - 1] = { open: null, close: null };
+    m.specs.valveShow = show - 1;
+    m.specs.valveCount = m.specs.valveShow;
+    touch(m);
+    scheduleSave();
+    renderEditClamp();
+  });
+  for (let i = 1; i <= 10; i++) {
+    specNum('#editValveOpen' + i, (sp, v) => {
+      sp.valveItems = valveItemsOf(sp);
+      sp.valveItems[i - 1].open = v;
+      syncValveLegacy(sp);
+    });
+    specNum('#editValveClose' + i, (sp, v) => {
+      sp.valveItems = valveItemsOf(sp);
+      sp.valveItems[i - 1].close = v;
+      syncValveLegacy(sp);
+    });
+  }
   const moldTempEl = $('#editMoldTemp');
   if (moldTempEl) moldTempEl.addEventListener('change', () => {
     const m = editManual();

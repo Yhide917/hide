@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=193">
+<link rel="stylesheet" href="style.css?v=194">
 </head>
 <body>
 
@@ -221,12 +221,60 @@
       <div class="edit-spec-item">
         <label class="edit-spec-check"><input type="checkbox" id="editSpecValve"><span>バルブゲート</span></label>
     <div id="editSpecValveDetail" class="edit-spec-detail" hidden>
-      <label class="fl" style="margin-top:10px">バルブゲートは何ヶ所ありますか
-        <select id="editValveCount" class="inp"><option value="">—</option><option value="1">1ヶ所</option><option value="2">2ヶ所</option><option value="3">3ヶ所</option><option value="4">4ヶ所</option><option value="5">5ヶ所</option><option value="6">6ヶ所</option><option value="7">7ヶ所</option><option value="8">8ヶ所</option><option value="9">9ヶ所</option><option value="10">10ヶ所</option><option value="custom">カスタム</option></select><input id="editValveCountCustom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden>
-      </label>
-      <div class="mold-temp-fields split">
-        <label class="fl">開くまで（秒）<select id="editValveOpenSec" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpenSecCustom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
-        <label class="fl">閉じるまで（秒）<select id="editValveCloseSec" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveCloseSecCustom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      <p class="clamp-pick-label" style="margin-top:12px">バルブゲート（番号ごと）</p>
+      <div class="valve-row" id="valveRow1">
+        <span class="valve-no">1番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen1" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen1Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose1" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose1Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div class="valve-row" id="valveRow2" hidden>
+        <span class="valve-no">2番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen2" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen2Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose2" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose2Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div class="valve-row" id="valveRow3" hidden>
+        <span class="valve-no">3番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen3" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen3Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose3" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose3Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div class="valve-row" id="valveRow4" hidden>
+        <span class="valve-no">4番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen4" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen4Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose4" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose4Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div class="valve-row" id="valveRow5" hidden>
+        <span class="valve-no">5番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen5" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen5Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose5" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose5Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div class="valve-row" id="valveRow6" hidden>
+        <span class="valve-no">6番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen6" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen6Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose6" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose6Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div class="valve-row" id="valveRow7" hidden>
+        <span class="valve-no">7番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen7" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen7Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose7" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose7Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div class="valve-row" id="valveRow8" hidden>
+        <span class="valve-no">8番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen8" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen8Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose8" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose8Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div class="valve-row" id="valveRow9" hidden>
+        <span class="valve-no">9番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen9" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen9Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose9" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose9Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div class="valve-row" id="valveRow10" hidden>
+        <span class="valve-no">10番</span>
+        <label class="fl">開くまで（秒）<select id="editValveOpen10" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpen10Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+        <label class="fl">閉じるまで（秒）<select id="editValveClose10" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveClose10Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn ghost" type="button" id="btnAddValve">＋ 追加</button>
+        <button class="btn ghost" type="button" id="btnDelValve">消す</button>
       </div>
     </div>
       </div>
@@ -596,7 +644,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=193"></script>
+<script src="app.js?v=194"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

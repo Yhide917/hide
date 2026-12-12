@@ -2399,6 +2399,10 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .hot-temp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .hot-temp-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .hot-temp-grid .inp { width: 100%; min-width: 0; padding-left: 6px; padding-right: 6px; text-align: center; }
+.valve-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; margin-top: 8px; }
+.valve-row[hidden] { display: none; }
+.valve-row .fl { margin: 0; min-width: 0; }
+.valve-no { font-size: 16px; font-weight: 700; padding-bottom: 14px; }
 
 .guide-body { padding-bottom: 110px; }
 .guide-nav .page-btn { min-height: 64px; font-size: 18px; font-weight: 700; }
