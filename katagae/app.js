@@ -644,8 +644,8 @@ function normalizeManual(m) {
     pw: (m.pw && m.pw.salt && m.pw.hash) ? { salt: String(m.pw.salt), hash: String(m.pw.hash) } : null,
     /* 閲覧パスワード：QRコードを読み取った時に必要になる（編集パスワードとは別） */
     viewPw: (m.viewPw && m.viewPw.salt && m.viewPw.hash) ? { salt: String(m.viewPw.salt), hash: String(m.viewPw.hash) } : null,
-    /* 閲覧できる時間（分）。0は制限なし、未設定は30分 */
-    viewMinutes: [0, 5, 10, 30, 60, 120, 180, 240, 300].includes(Number(m.viewMinutes)) && m.viewMinutes !== undefined && m.viewMinutes !== null
+    /* 閲覧できる時間（分）。1・3・5時間だけ、未設定は5時間 */
+    viewMinutes: [60, 180, 300].includes(Number(m.viewMinutes)) && m.viewMinutes !== undefined && m.viewMinutes !== null
       ? Number(m.viewMinutes) : null,
     specs: m.specs && typeof m.specs === 'object'
       ? {
@@ -1585,9 +1585,21 @@ function pwAsk(title, msg, confirmTwice) {
     $('#pwMsg').textContent = msg;
     const inp = $('#pwInput'); const inp2 = $('#pwInput2');
     inp.value = ''; inp2.value = ''; inp2.hidden = !confirmTwice;
+    /* 打っている文字は「表示」ボタンで見られる。開くたび隠した状態に戻す */
+    const showBtn = $('#pwShow');
+    const setPwVisible = (visible) => {
+      inp.type = visible ? 'text' : 'password';
+      inp2.type = visible ? 'text' : 'password';
+      if (showBtn) {
+        showBtn.textContent = visible ? '隠す' : '表示';
+        showBtn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+      }
+    };
+    setPwVisible(false);
+    if (showBtn) showBtn.onclick = () => { setPwVisible(inp.type === 'password'); inp.focus(); };
     modal.hidden = false;
     setTimeout(() => inp.focus(), 60);
-    const done = (v) => { modal.hidden = true; pwCancelFn = null; $('#pwOk').onclick = null; $('#pwCancel').onclick = null; resolve(v); };
+    const done = (v) => { modal.hidden = true; setPwVisible(false); pwCancelFn = null; $('#pwOk').onclick = null; $('#pwCancel').onclick = null; if (showBtn) showBtn.onclick = null; resolve(v); };
     pwCancelFn = () => done(null);
     $('#pwCancel').onclick = () => done(null);
     $('#pwOk').onclick = () => {
@@ -1859,12 +1871,12 @@ function ensureViewUnlock(m) {
 
 /* 閲覧できる時間：QRコードを読み込んだ後、設定した時間が過ぎると
  * 強制的に見られなくなる。作った人が手順ごとに設定できる
- * （なし・5分・10分・30分・1時間・2時間・3時間・4時間・5時間。未設定は30分）。
+ * （1時間・3時間・5時間だけ。未設定は5時間）。
  * 閲覧パスワードがある手順は、時間切れで保持も消えるので再入力が要る */
-const VIEW_MINUTES_OPTIONS = [5, 10, 30, 60, 120, 180, 240, 300, 0];
+const VIEW_MINUTES_OPTIONS = [60, 180, 300];
 function viewMinutesOf(m) {
-  if (!m || m.viewMinutes === undefined || m.viewMinutes === null) return 30;
-  return Number(m.viewMinutes) || 0;
+  if (!m || !VIEW_MINUTES_OPTIONS.includes(Number(m.viewMinutes))) return 300;
+  return Number(m.viewMinutes);
 }
 function viewMinutesOptionLabel(n) {
   return n === 0 ? '制限なし' : (n >= 60 ? (n / 60) + '時間' : n + '分');
