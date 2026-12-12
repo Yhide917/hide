@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=156">
+<link rel="stylesheet" href="style.css?v=157">
 </head>
 <body>
 
@@ -414,9 +414,7 @@
 <!-- 写真に印をつける -->
 <div id="annModal" class="modal ann" hidden>
   <div class="ann-top">
-    <button class="icon-btn" id="annClose" type="button" aria-label="閉じる">✕</button>
     <span class="ann-title">写真に印をつける</span>
-    <button class="btn primary sm" id="annSave" type="button">保存</button>
   </div>
   <div class="ann-tools" role="toolbar" aria-label="線と色">
     <button class="tool on" type="button" data-tool="pen">線</button>
@@ -435,6 +433,10 @@
       <canvas id="annBase"></canvas>
       <canvas id="annDraw"></canvas>
     </div>
+  </div>
+  <div class="ann-bottom">
+    <button class="btn dark" id="annClose" type="button">やめる</button>
+    <button class="btn primary" id="annSave" type="button">保存</button>
   </div>
 </div>
 
@@ -569,7 +571,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=156"></script>
+<script src="app.js?v=157"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
