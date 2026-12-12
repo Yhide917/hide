@@ -7861,24 +7861,69 @@ function bindKbNav() {
     if (fill && kbFill) kbFill.style.width = fill.style.width || '0%';
     bar.classList.toggle('over', !!(gauge && gauge.classList.contains('over')));
   }
-  function update() {
-    const cur = state.screen === 'editor' ? current() : null;
+  /* v170: キーボードを閉じても入力欄にフォーカスが残ることがある。
+   * その時「タッチ端末だからキーボード表示中」と決め付けると、
+   * 下の固定バー（確定して戻る等）が消えたまま戻らない。
+   * 入力が少なく画面が短い時はスクロールも起きないため、特に戻らない。
+   * そこで、キーボード表示中かどうかは画面の高さの変化で測る。
+   * フォーカス直後だけ、キーボードが開くまでの猶予として隠し、
+   * 高さが変わらなければ下の固定バーを必ず戻す */
+  let focusAt = 0;
+  let forceShow = false;
+  function kbMeasured() {
     const vh = vv ? vv.height : window.innerHeight;
-    if (!cur) baseH = Math.max(baseH, window.innerHeight, vh);
     const kbOverlay = Math.max(0, window.innerHeight - vh - (vv ? vv.offsetTop : 0));
     const shrunk = baseH - vh;
+    return { vh, kbOverlay, open: kbOverlay > 80 || shrunk > 120 };
+  }
+  function update() {
+    const cur = state.screen === 'editor' ? current() : null;
+    const { vh, kbOverlay, open } = kbMeasured();
+    if (!cur || (!open && vh > baseH)) baseH = Math.max(baseH, window.innerHeight, vh);
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    const kbOpen = !!cur && (kbOverlay > 80 || shrunk > 120 || coarse);
-    /* 入力中は「確定して戻る／開いた時点に戻す」を隠す（バーと重ならないように） */
+    const opening = !!cur && coarse && Date.now() - focusAt < 700;
+    if (open) forceShow = false;
+    const kbOpen = !!cur && !forceShow && (open || opening);
+    /* キーボード表示中だけ「確定して戻る／開いた時点に戻す」を隠す */
     if (actions) actions.classList.toggle('kb-hidden', kbOpen);
     if (!kbOpen) { bar.hidden = true; return; }
     bar.style.bottom = (kbOverlay + 8) + 'px';
     syncKbGauge();
     bar.hidden = false;
   }
+  function markFocus() {
+    focusAt = Date.now();
+    forceShow = false;
+    setTimeout(update, 80);
+    /* キーボードが開かなかった／閉じたままなら、猶予後に必ず戻す */
+    setTimeout(update, 750);
+  }
   document.addEventListener('input', () => { if (!bar.hidden) setTimeout(syncKbGauge, 30); });
-  document.addEventListener('focusin', () => setTimeout(update, 80));
+  document.addEventListener('focusin', markFocus);
   document.addEventListener('focusout', () => setTimeout(update, 80));
+  /* フォーカス済みの欄をもう一度タップしてキーボードを開き直す場合 */
+  document.addEventListener('pointerdown', (e) => {
+    if (state.screen === 'editor' && e.target && fields().includes(e.target)) markFocus();
+  }, { passive: true });
+  /* 下にスワイプしたら必ず下の固定バーを出す。
+   * 画面が短くスクロールが起きない時でも、指の動きで判定する。
+   * キーボードが実際に開いている時は、誤タップ防止のため隠したままにする */
+  let touchStartY = null;
+  document.addEventListener('touchstart', (e) => {
+    touchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (state.screen !== 'editor' || touchStartY == null) return;
+    const y = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+    if (y == null) return;
+    if (y - touchStartY > 24 && !kbMeasured().open) {
+      forceShow = true;
+      update();
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', () => { touchStartY = null; setTimeout(update, 120); }, { passive: true });
+  /* スクロールでも再判定する（一番上・一番下でも戻る） */
+  window.addEventListener('scroll', () => { if (state.screen === 'editor') update(); }, { passive: true });
   if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
   window.addEventListener('resize', update);
   window.addEventListener('orientationchange', () => { baseH = 0; setTimeout(update, 300); });
