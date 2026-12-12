@@ -2926,7 +2926,7 @@ function chipValueHTML(name, value) {
     const rows = [];
     for (let i = 0; i < toks.length; i += 3) {
       rows.push('<span class="chip-row">' + toks.slice(i, i + 3)
-        .map((t) => `<span class="chip-tok">${esc(t)}</span>`).join('　') + '</span>');
+        .map((t) => `<span class="chip-tok">${esc(t)}</span>`).join('') + '</span>');
     }
     return rows.join('');
   }
@@ -3243,10 +3243,10 @@ function stepHTML(m, s, i, readOnly) {
   const samplePhoto = basic && stepPhotos(s).some((ph) => String(ph.id || '').startsWith('sample-photo-'));
   return `<article class="g-step" id="gstep-${i}">
     <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
-    ${stepPhotos(s).length ? `<p class="g-photo-count">${samplePhoto ? '見本写真' : '写真'} ${stepPhotos(s).length}枚（タップで拡大）</p><div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${ph.id}" aria-label="写真${pi + 1}を拡大">
-        <img ${ph.src ? `src="${ph.src}"` : `data-img="${ph.id}" data-size="full"`} alt="ステップの写真${pi + 1}"><span class="g-photo-no">${pi + 1}</span></button>`).join('')}</div>` : ''}
     ${powerChips(s)}
     ${stepMemoLines(s).length ? `<div class="g-memo">${stepMemoLines(s).map((x, xi, arr) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}">${arr.length > 1 ? `<span class="g-memo-no">${xi + 1}.</span>` : ''}<span class="g-memo-text">${esc(stripMemoNumber(x.text, xi))}</span></p>`).join('')}</div>` : ''}
+    ${stepPhotos(s).length ? `${samplePhoto ? '<p class="g-photo-count">見本写真</p>' : ''}<div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${ph.id}" aria-label="写真${pi + 1}を拡大">
+        <img ${ph.src ? `src="${ph.src}"` : `data-img="${ph.id}" data-size="full"`} alt="ステップの写真${pi + 1}"></button>`).join('')}</div>` : ''}
     ${hazardsBlock(s)}
     ${checks.length ? `<div class="g-confirm"><b>確認</b><ul>${checks.map((c) => `<li>・${esc(c.label)}</li>`).join('')}</ul></div>` : ''}
     ${readOnly ? '' : firstArticleBlock(m, s)}
@@ -3315,8 +3315,13 @@ function collectZoomPhotos(photoId) {
 function syncZoomNav() {
   const nav = $('#zoomNav');
   if (!nav) return;
+  /* 一番下の「閉じる」は1枚だけでも出す。前へ／次へ／枚数は複数枚の時だけ */
   const many = zoomList.length > 1;
-  nav.hidden = !many;
+  nav.hidden = false;
+  nav.classList.toggle('single', !many);
+  $('#zoomCount').hidden = !many;
+  $('#zoomPrev').hidden = !many;
+  $('#zoomNext').hidden = !many;
   if (!many) return;
   $('#zoomCount').textContent = `${zoomIndex + 1} / ${zoomList.length}`;
   $('#zoomPrev').disabled = zoomIndex <= 0;
@@ -7392,6 +7397,7 @@ function bindEvents() {
 
   // 拡大表示
   $('#zoomClose').addEventListener('click', closeZoom);
+  $('#zoomCloseBottom').addEventListener('click', (e) => { e.stopPropagation(); closeZoom(); });
   $('#zoomPrev').addEventListener('click', (e) => { e.stopPropagation(); zoomStep(-1); });
   $('#zoomNext').addEventListener('click', (e) => { e.stopPropagation(); zoomStep(1); });
   $('#zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') closeZoom(); });

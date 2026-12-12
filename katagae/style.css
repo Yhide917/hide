@@ -2604,7 +2604,7 @@ body { font-size: 20px; }
 
 /* v141: ホットランナー3つ並びが狭い画面ではみ出さない／安全注意のダーク色 */
 .clamp-chip.hot .chip-row { font-size: min(19.5px, 4.7vw); letter-spacing: 0; }
-.card-chips .clamp-chip.hot .chip-row { font-size: min(17px, 4.4vw); }
+.card-chips .clamp-chip.hot .chip-row { font-size: min(17px, calc((100vw - 120px) / 16.5)); }
 html[data-theme="dark"] .g-safety-one { color: #ff8a80; border-color: #ff8a80; background: rgba(255,138,128,.08); }
 
 /* v146: 入力中はキーボードの上に「前へ／次へ」を出す */
@@ -2785,3 +2785,59 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 /* 品質基準・不良サンプルの写真も同じく大きく */
 .qv-photos { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .qv-photo img { width: 100%; height: auto; max-height: 92dvh; object-fit: contain; }
+
+/* v167: 1 ホーム／表示のホットランナーは3列固定で枠内に収める。
+   文字幅の見積もりではなく列幅で割るので、7番・10番まで入ってもはみ出さない */
+.clamp-chip.hot { max-width: 100%; box-sizing: border-box; }
+.clamp-chip.hot > span { display: block; width: 100%; min-width: 0; }
+.clamp-chip.hot .chip-row {
+  display: flex;
+  justify-content: space-between;
+  column-gap: 4px;
+  width: 100%;
+  white-space: nowrap;
+  font-size: min(18px, calc((100vw - 110px) / 16));
+  letter-spacing: -.03em;
+}
+.card-chips .clamp-chip.hot { flex: 1 1 100%; }
+.card-chips .clamp-chip.hot .chip-row { font-size: min(17px, calc((100vw - 120px) / 16.5)); }
+.clamp-chip.hot .chip-tok { white-space: nowrap; min-width: 0; }
+/* 内側の span の文字サイズ指定（19.5px）に負けないよう、温度の文字自体に効かせる */
+.clamp-chip.hot .chip-row .chip-tok { font-size: inherit; }
+
+/* v167: 2 写真拡大の一番下に「閉じる」。前へ／枚数／次へと一緒に下固定。
+   1枚だけの時は前へ／次へ／枚数を出さず、閉じるだけを真ん中に置く */
+.modal.zoom { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
+#zoomImg { max-height: calc(100dvh - 150px); }
+.zoom-nav { align-items: flex-end; }
+.zoom-nav-center {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  min-width: 0;
+}
+.zoom-nav-center .zoom-count { min-width: 0; line-height: 1.2; }
+.zoom-nav-btn.zoom-close-bottom {
+  width: 100%; min-height: 56px;
+  background: #2563eb; color: #fff;
+}
+.zoom-nav.single { justify-content: center; }
+.zoom-nav.single .zoom-nav-center { flex: 0 1 240px; }
+.zoom-nav-btn[hidden], .zoom-count[hidden] { display: none; }
+
+/* v167: 7 編集画面の下部バーが入力欄・追加ボタンを隠さない。
+   最後までスクロールできる余白と、フォーカス時の逃げ幅を確保し、
+   「開いた時点に戻す」は1行に収める */
+#screenEditor { padding-bottom: calc(330px + env(safe-area-inset-bottom)); }
+#screenEditor .field,
+#screenEditor input,
+#screenEditor textarea,
+#screenEditor select,
+#screenEditor button { scroll-margin-bottom: 250px; }
+.edit-action-btns .btn {
+  flex: 1 1 0; min-width: 0;
+  padding: 0 4px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .edit-action-btns .btn { font-size: 14px; }
+}
