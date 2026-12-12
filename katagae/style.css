@@ -944,6 +944,20 @@ h1, h2, h3 { letter-spacing: .01em; }
 .g-danger ul { margin: 0; padding: 0; list-style: none; }
 .g-danger li { font-size: 16px; font-weight: 500; line-height: 1.7; color: var(--danger); }
 
+/* 基本の型替え：注意はステップの下に1つにまとめる */
+.g-cautions-bottom {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-left: 6px solid var(--danger);
+  border-radius: 22px;
+  padding: 18px 20px;
+  margin-top: 18px;
+}
+.g-cautions-bottom b { display: block; font-size: 16px; font-weight: 500; color: var(--warn-ink); margin-bottom: 8px; }
+.g-cautions-bottom ul { margin: 0; padding: 0; list-style: none; }
+.g-cautions-bottom li { font-size: 18px; line-height: 1.75; }
+.g-cautions-bottom li.is-danger { font-weight: 500; color: var(--danger); }
+
 .g-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .g-checks label {
   display: flex;

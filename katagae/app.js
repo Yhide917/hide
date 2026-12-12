@@ -2209,6 +2209,37 @@ function hazardsBlock(s) {
   if (!list.length) return '';
   return `<div class="g-danger"><b>× 危険・立入禁止</b><ul>${list.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div>`;
 }
+/* 基本の型替え：注意（事前安全確認・危険・安全注意）はステップの下に1つにまとめる。
+ * 手順と確認チェックの流れを止めないためで、内容自体は消さない。 */
+function cautionsBottomBlock(m, s, i) {
+  if (!isBasicManual(m)) return '';
+  const danger = (s.hazards || []).filter(Boolean).map((h) => String(h).trim()).filter(Boolean);
+  const notes = [];
+  if (i === 0 && m.safety) {
+    String(m.safety).split('\n').forEach((line) => {
+      const t = line.replace(/^・/, '').trim();
+      if (t) notes.push(t);
+    });
+  }
+  if (s.warn) {
+    String(s.warn).split('\n').forEach((line) => {
+      const t = line.trim();
+      if (t) notes.push(t);
+    });
+  }
+  /* 手順の中の⚠注意点も下の注意にまとめる */
+  descItemsOf(s).filter((x) => x.warn).forEach((x) => {
+    const t = String(x.text || '').trim();
+    if (t) notes.push(t);
+  });
+  const seen = new Set();
+  const items = [];
+  danger.forEach((t) => { if (!seen.has(t)) { seen.add(t); items.push({ t, danger: true }); } });
+  notes.forEach((t) => { if (!seen.has(t)) { seen.add(t); items.push({ t, danger: false }); } });
+  if (!items.length) return '';
+  return `<div class="g-cautions-bottom"><b>⚠ 注意</b><ul>${items.map((x) =>
+    `<li class="${x.danger ? 'is-danger' : ''}">${x.danger ? '× ' : '・'}${esc(x.t)}</li>`).join('')}</ul></div>`;
+}
 function firstArticleBlock(m, s) {
   if (!s.first) return '';
   const rec = (m.progress && m.progress[s.id]) || {};
@@ -2316,7 +2347,10 @@ function renderGuide() {
   }
 
   if (state.guideMode === 'list') {
-    body.innerHTML = clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + m.steps.map((s, i) => listStepHTML(m, s, i)).join('');
+    /* 基本の型替えは事前安全確認も一覧の下にまとめる */
+    body.innerHTML = isBasicManual(m)
+      ? clampBarHTML(m) + qualityBarHTML(m) + m.steps.map((s, i) => listStepHTML(m, s, i)).join('') + safetyBlock(m)
+      : clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + m.steps.map((s, i) => listStepHTML(m, s, i)).join('');
     hydrateImages(body);
     return;
   }
@@ -2339,7 +2373,8 @@ function renderGuide() {
   }
 
   const s = m.steps[state.guideIndex];
-  const safetyHtml = state.guideIndex === 0 ? safetyBlock(m) : '';
+  /* 基本の型替えは事前安全確認をステップ1の下の注意に含める（上には出さない） */
+  const safetyHtml = state.guideIndex === 0 && !isBasicManual(m) ? safetyBlock(m) : '';
   const clampHtml = state.guideIndex === 0 ? clampBarHTML(m) : '';
   const qbar = s.first ? qualityBarHTML(m) : '';
   const targetHtml = (m.sample || m.target) ? `<div class="g-target">${m.sample ? '<b>見本</b>' : ''}${m.sample && m.target ? ' ・ ' : ''}${m.target ? esc(m.target) : ''}</div>` : '';
@@ -2356,19 +2391,23 @@ function renderGuide() {
 function stepHTML(m, s, i) {
   const rec = (m.progress && m.progress[s.id]) || {};
   const checks = (s.checks || []).filter((c) => c.label.trim());
+  const basic = isBasicManual(m);
+  /* 基本の型替えは⚠注意点を手順の中に出さず、下の注意にまとめる */
+  const descItems = descItemsOf(s).filter((x) => String(x.text || '').trim() && !(basic && x.warn));
   return `<article class="g-step">
     <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
     ${s.photo ? `<button class="g-photo" type="button" data-zoom="${s.photo.id}" aria-label="写真を拡大">
         <img data-img="${s.photo.id}" data-size="full" alt="ステップの写真"></button>` : ''}
     ${s.title ? `<h2 class="g-title">${esc(s.title)}</h2>` : ''}
     ${powerChips(s)}
-    ${descItemsOf(s).filter((x) => String(x.text || '').trim()).length ? `<div class="g-desc-list">${descItemsOf(s).filter((x) => String(x.text || '').trim()).map((x, xi, arr) => `<div class="g-desc-item${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-desc-no">${x.warn ? '⚠' : (arr.slice(0, xi + 1).filter((y) => !y.warn).length) + '.'}</span><span>${esc(String(x.text).trim())}</span></div>`).join('')}</div>` : ''}
+    ${descItems.length ? `<div class="g-desc-list">${descItems.map((x, xi, arr) => `<div class="g-desc-item${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-desc-no">${x.warn ? '⚠' : (arr.slice(0, xi + 1).filter((y) => !y.warn).length) + '.'}</span><span>${esc(String(x.text).trim())}</span></div>`).join('')}</div>` : ''}
     ${String(s.other || '').trim() ? `<div class="g-other"><b>その他</b><p>${nl2br(String(s.other).trim())}</p></div>` : ''}
-    ${hazardsBlock(s)}
-    ${s.warn ? `<div class="g-warn"><b>⚠ 安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
+    ${basic ? '' : hazardsBlock(s)}
+    ${!basic && s.warn ? `<div class="g-warn"><b>⚠ 安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
     ${checks.length ? `<ul class="g-checks">${checks.map((c) => `
       <li><label><input type="checkbox" data-step="${s.id}" data-check="${c.id}" ${rec.checks && rec.checks[c.id] ? 'checked' : ''}><span>${esc(c.label)}</span></label></li>`).join('')}</ul>` : ''}
     ${firstArticleBlock(m, s)}
+    ${cautionsBottomBlock(m, s, i)}
     <p class="g-lock" id="gLockMsg" hidden></p>
     ${rec.done ? `<div class="g-done-mark">✓ ${esc(dstr(rec.done))} に確認済み</div>` : ''}
   </article>`;
