@@ -854,7 +854,8 @@ function qrResumeData(m, scrollY, zoomId) {
         type: q.type, title: q.title || '', criteria: q.criteria || '', photos: []
       })),
       photoServer: m.photoServer || null,
-      qrRev: m.qrRev || null
+      qrRev: m.qrRev || null,
+      qrInvalid: !!m.qrInvalid
     },
     scrollY: scrollY || 0,
     zoomId: zoomId || null
@@ -928,6 +929,7 @@ async function restoreResume() {
       m.qrView = true;
       if (data.qrManual.photoServer) m.photoServer = data.qrManual.photoServer;
       m.qrRev = data.qrManual.qrRev || null;
+      m.qrInvalid = !!data.qrManual.qrInvalid;
       if (data.qrManual.pwSalt) m.qrPwSalt = data.qrManual.pwSalt;
       if (data.qrManual.viewPwSalt) { m.qrViewPwSalt = data.qrManual.viewPwSalt; m.viewLocked = true; }
       if (data.qrManual.manualId) m.qrManualId = data.qrManual.manualId;
@@ -1679,6 +1681,9 @@ function viewUnlockClear(id) {
 function viewTokenFor(m) {
   if (!m) return '';
   if (m.viewToken) return m.viewToken;
+  /* 作った人の端末では、閲覧パスワード入力済みのトークンも使う
+   * （確認記録を読み込んで新しいQRへ引き継ぐため） */
+  if (pwViewTokens.has(m.id)) return pwViewTokens.get(m.id);
   const target = confirmTarget(m);
   const cached = target && target.id ? viewUnlockGet(target.id) : null;
   return cached ? cached.token : '';
@@ -1698,6 +1703,13 @@ function ensureViewUnlock(m) {
     try {
       const res = await fetch(target.base + '/p/' + target.id + '/meta', { cache: 'no-store' });
       if (res.ok) meta = await res.json();
+      else if (res.status === 410) {
+        /* QRを作り直して古いQRが無効化されている。中身は出さない */
+        m.qrInvalid = true;
+        m.viewLocked = false;
+        if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
+        return false;
+      }
       else if (res.status === 404) return true; /* サーバー側が無い時は今まで通り */
     } catch (e) { meta = null; }
     if (meta && !meta.hasView) { m.viewLocked = false; m.viewExpired = false; return true; }
@@ -3865,6 +3877,17 @@ function renderGuide() {
     return;
   }
 
+  if (qrScroll && m.qrInvalid) {
+    /* QRを作り直して無効化された古いQR。手順の中身は出さない。
+     * QRコードの中の文字そのものは、読み取りアプリの画面では見えてしまう */
+    body.innerHTML = `<div class="g-warn g-oldqr" role="alert">
+      <b>⚠ このQRコードは無効です</b>
+      <p>QRコードが作り直されたため、この古いQRコードでは見られません。新しいQRコードを読み取ってください。</p>
+    </div>`;
+    setGuidePageNav(nav);
+    return;
+  }
+
   if (qrScroll && m.viewLocked) {
     /* 閲覧パスワードが合うまでは、手順の中身を出さない */
     body.innerHTML = `<div class="g-checked g-view-lock">
@@ -5935,6 +5958,61 @@ async function syncServerManual(m, opts) {
     return 'failed';
   }
 }
+/* QRを作り直した時、古いQRのサーバー側を消して無効にする。
+ * 編集依頼は新しいQRへ引き継いでから消す。確認記録は、作り直す前に
+ * fetchConfirmLog で端末側に合わせてあるので、新しいQRの中身に入る。
+ * 消せなかった古い記録は登録簿に残し、次に作り直す時にまた消しに行く */
+function forgetServerQr(id) {
+  try {
+    const list = serverQrRegistry().filter((x) => x.id !== id);
+    localStorage.setItem('katagaeServerQrRegistry', JSON.stringify(list));
+    const map = serverDeleteTokens();
+    delete map[id];
+    localStorage.setItem('katagaePhotoDeleteTokens', JSON.stringify(map));
+  } catch (e) { /* noop */ }
+}
+async function migrateEditRequests(base, oldEntry, newId, newKey) {
+  const token = serverDeleteTokens()[oldEntry.id];
+  if (!token || !oldEntry.key) return;
+  try {
+    const res = await fetch(base + '/req/' + oldEntry.id,
+      { headers: { 'X-Delete-Token': token }, cache: 'no-store' });
+    if (!res.ok) return;
+    const out = await res.json().catch(() => ({}));
+    for (const r of (out.requests || [])) {
+      try {
+        const bin = atob(r.data);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const obj = await decryptPhotoBundle(bytes, oldEntry.key);
+        const blob = await encryptWithKeyText(obj, newKey);
+        await fetch(base + '/req/' + newId, { method: 'POST', body: blob });
+      } catch (e) { /* 読めない依頼は引き継げない */ }
+    }
+  } catch (e) { /* ネットなしは引き継げない */ }
+}
+async function invalidateOldServerQrs(base, m, newId, newKey) {
+  const olds = serverQrRegistry().filter((x) => x.manualId === m.id && x.id !== newId);
+  let deleted = 0;
+  let kept = 0;
+  for (const old of olds) {
+    const token = serverDeleteTokens()[old.id];
+    if (!token) { kept++; continue; }
+    await migrateEditRequests(base, old, newId, newKey);
+    try {
+      /* 編集依頼・確認記録は、本体を消す前に消す（本体が無いと消せない） */
+      await fetch(base + '/req/' + old.id, { method: 'DELETE', headers: { 'X-Delete-Token': token } }).catch(() => null);
+      await fetch(base + '/confirm/' + old.id, { method: 'DELETE', headers: { 'X-Delete-Token': token } }).catch(() => null);
+      const res = await fetch(base + '/p/' + old.id, { method: 'DELETE', headers: { 'X-Delete-Token': token } });
+      if (res.ok || res.status === 404 || res.status === 410) {
+        forgetServerQr(old.id);
+        viewUnlockClear(old.id);
+        deleted++;
+      } else kept++;
+    } catch (e) { kept++; }
+  }
+  return { deleted, kept };
+}
 async function makeServerQrUrl(m, printSize) {
   const base = photoServerBase();
   if (!base) return null;
@@ -5967,25 +6045,45 @@ async function makeServerQrUrl(m, printSize) {
   qrPhotoInfo.qrChars = qrCharCount(headInfo.head);
   qrPhotoInfo.totalChars = qrCharCount(m);
   const photos = await collectServerPhotos(m);
-  /* 前に作ったQRがあれば、同じ番号・同じ鍵のまま中身だけ書き換える。
-   * 貼ってあるQRコードはそのまま使える */
+  /* 前に作ったQRがある時：
+   * 「今のQRを表示」なら同じ番号・同じ鍵のまま中身だけ書き換え、
+   * 貼ってあるQRコードはそのまま使える。
+   * 「作り直す」なら新しい番号・鍵で作り、古いQRのサーバー側を消して
+   * 古いQRコードでは見られないようにする */
   const prev = lastServerQrEntry(m.id);
+  let remake = true;
   if (prev && serverDeleteTokens()[prev.id]) {
-    let r = await syncServerManual(m);
-    if (r === 'conflict') {
-      const ok = await ask('サーバー側の内容が新しくなっています（QRから編集された可能性があります）。\n今この端末の内容で上書きしますか？', { ok: '上書きする', cancel: 'やめる' });
-      if (!ok) throw new Error('pw-cancel');
-      r = await syncServerManual(m, { force: true });
+    remake = await ask('QRコードを作り直しますか？\n作り直すと、今貼ってある古いQRコードは使えなくなります。新しいQRコードに貼り替えてください。\n「今のQRを表示」なら、古いQRコードはそのまま使えます。',
+      { ok: '作り直す', cancel: '今のQRを表示' });
+    if (!remake) {
+      let r = await syncServerManual(m);
+      if (r === 'conflict') {
+        const ok = await ask('サーバー側の内容が新しくなっています（QRから編集された可能性があります）。\n今この端末の内容で上書きしますか？', { ok: '上書きする', cancel: 'やめる' });
+        if (!ok) throw new Error('pw-cancel');
+        r = await syncServerManual(m, { force: true });
+      }
+      if (r === 'ok') {
+        const serverLine = serverQrLine(base, prev.id, prev.key);
+        const url = plainQrUrlOf(headInfo.head, null, { serverLine });
+        if (qrBitsOf(url) > targetBits) return null;
+        qrPhotoInfo.included = photos.length;
+        qrPhotoInfo.editable = !!m.pw;
+        return url;
+      }
+      /* 書き換えられない時は、勝手に作り直して古いQRを無効にしない。
+       * サーバー側が既に無い（404・410）時だけ、新しく作る */
+      let gone = false;
+      try {
+        const metaRes = await fetch(base + '/p/' + prev.id + '/meta', { cache: 'no-store' });
+        gone = metaRes.status === 404 || metaRes.status === 410;
+      } catch (e) { gone = false; }
+      if (!gone) throw new Error('upload sync');
+      remake = true;
     }
-    if (r === 'ok') {
-      const serverLine = serverQrLine(base, prev.id, prev.key);
-      const url = plainQrUrlOf(headInfo.head, null, { serverLine });
-      if (qrBitsOf(url) > targetBits) return null;
-      qrPhotoInfo.included = photos.length;
-      qrPhotoInfo.editable = !!m.pw;
-      return url;
-    }
-    /* サーバー側が消えている等で書き換えられない時は、新しく作る */
+  }
+  if (remake && prev) {
+    /* 見る人が残した確認記録を、新しいQRへ引き継ぐため先に合わせる */
+    await fetchConfirmLog(m).catch(() => false);
   }
   const { blob, keyText } = await encryptPhotoBundle(photos, serverManualOf(m));
   const upHeaders = {};
@@ -6011,8 +6109,19 @@ async function makeServerQrUrl(m, printSize) {
   qrPhotoInfo.editable = !!m.pw;
   const serverLine = serverQrLine(base, out.id, keyText);
   const url = plainQrUrlOf(headInfo.head, null, { serverLine });
-  if (qrBitsOf(url) > targetBits) return null;
+  if (qrBitsOf(url) > targetBits) {
+    /* 新しいQRが作れない時は、新しく置いた分を消し、古いQRはそのまま使えるようにする */
+    await fetch(base + '/p/' + out.id, { method: 'DELETE', headers: { 'X-Delete-Token': out.deleteToken } }).catch(() => null);
+    forgetServerQr(out.id);
+    return null;
+  }
   qrPhotoInfo.included = photos.length;
+  if (remake && prev) {
+    /* 新しいQRができた後で、古いQRのサーバー側を消して無効にする */
+    const inv = await invalidateOldServerQrs(base, m, out.id, keyText);
+    qrPhotoInfo.oldQrDeleted = inv.deleted;
+    qrPhotoInfo.oldQrKept = inv.kept;
+  }
   return url;
 }
 /* 編集依頼：見るだけの人が、間違いや直してほしい所を送れる。
@@ -6166,6 +6275,7 @@ async function downloadServerPhotos(m) {
     const bundle = await fetchServerBundle(entry, viewTokenFor(m));
     const added = applyServerBundle(m, bundle);
     m.serverVersion = bundle._version || 1;
+    m.qrInvalid = false;
     m.offlineNote = '';
     /* サーバー側の閲覧できる時間で、タイマーを合わせ直す */
     startViewTimer(m);
@@ -6175,6 +6285,14 @@ async function downloadServerPhotos(m) {
       : '全文と写真を表示しました（写真' + added + '枚）');
     return true;
   } catch (e) {
+    if (e && e.status === 410) {
+      /* QRを作り直して無効化された古いQR。中身は出さない */
+      m.qrInvalid = true;
+      m.offlineNote = '';
+      if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
+      toast('このQRコードは無効です。新しいQRコードを読み取ってください');
+      return false;
+    }
     if (e && e.status === 403) {
       /* 閲覧パスワードが変わっている。保持を消して、入力し直してもらう */
       viewUnlockClear(id);
@@ -6402,7 +6520,13 @@ async function openQr(id, mode) {
     hint.textContent = (qrPhotoInfo.editable
       ? '編集パスワードを知っている人は、QRから編集できます'
       : '編集パスワードが無いため、QRからは見るだけです') +
-      (m.viewPw ? '。見る時も閲覧パスワードが必要です（入力後8時間は再入力なし）' : '');
+      (m.viewPw ? '。見る時も閲覧パスワードが必要です（入力後8時間は再入力なし）' : '') +
+      (qrPhotoInfo.oldQrDeleted
+        ? '。古いQRコードは使えなくしました。新しいQRコードに貼り替えてください'
+        : '') +
+      (qrPhotoInfo.oldQrKept
+        ? '。古いQRコードを消せなかったため、古いQRコードもまだ使えます。ネット接続を確認して、もう一度作り直してください'
+        : '');
     hint.hidden = false;
   }
   $('#qrModal').hidden = false;
@@ -8970,7 +9094,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, cycleViewMinutes, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, invalidateOldServerQrs, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, cycleViewMinutes, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
