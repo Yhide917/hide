@@ -2635,6 +2635,15 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 /* v151: 入力中（キーボード表示中）は確定／戻すボタンを隠し、誤タップを防ぐ */
 .edit-actions.kb-hidden { display: none; }
 
+/* v172: 編集画面の下固定バーもスワイプで出し入れする（ガイドと同じ動き）。
+ * 上にスワイプで消え、下にスワイプと一番上・一番下で出る */
+.edit-actions { transition: transform .25s ease, opacity .25s ease; }
+.edit-actions.nav-hidden {
+  transform: translate(-50%, calc(100% + var(--bottom-bar-offset) + 16px));
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* v152: カスタムは選択枠の中でそのまま入力する。別の行を増やさない */
 .custom-wrap { position: relative; display: block; }
 .custom-wrap > select, .custom-wrap > input { width: 100%; }

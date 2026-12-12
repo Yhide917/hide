@@ -7865,6 +7865,16 @@ function bindKbNav() {
    * 高さが変わらなければ下の固定バーを必ず戻す */
   let focusAt = 0;
   let forceShow = false;
+  /* v172: 編集画面の下固定バーもガイドと同じ出し入れにする。
+   * 上にスワイプ（下へスクロール）で消え、下にスワイプ（上へスクロール）で出る。
+   * 入力が少なく画面が短くてスクロールが起きない時は、指の動き自体で判定する */
+  let scrollHidden = false;
+  let lastScrollY = Math.max(0, window.scrollY || 0);
+  let wasKbOpen = false;
+  const scrollMaxY = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  /* スクロール量がこれ以下なら「短い画面」。一番下に着いても上スワイプで消え、
+   * 下スワイプで出る（指の向きを優先する）。長い画面では一番上・一番下で必ず出す */
+  const SHORT_MAX_Y = 300;
   function kbMeasured() {
     const vh = vv ? vv.height : window.innerHeight;
     const kbOverlay = Math.max(0, window.innerHeight - vh - (vv ? vv.offsetTop : 0));
@@ -7879,8 +7889,16 @@ function bindKbNav() {
     const opening = !!cur && coarse && Date.now() - focusAt < 700;
     if (open) forceShow = false;
     const kbOpen = !!cur && !forceShow && (open || opening);
-    /* キーボード表示中だけ「確定して戻る／開いた時点に戻す」を隠す */
-    if (actions) actions.classList.toggle('kb-hidden', kbOpen);
+    /* キーボードを閉じたら、スワイプで隠れていた分も含めて必ず戻す */
+    if (wasKbOpen && !kbOpen) scrollHidden = false;
+    wasKbOpen = kbOpen;
+    if (state.screen !== 'editor') scrollHidden = false;
+    /* キーボード表示中だけ「確定して戻る／開いた時点に戻す」を隠す。
+     * それ以外はスワイプ方向で出し入れする（nav-hidden） */
+    if (actions) {
+      actions.classList.toggle('kb-hidden', kbOpen);
+      actions.classList.toggle('nav-hidden', !kbOpen && scrollHidden);
+    }
     if (!kbOpen) { bar.hidden = true; return; }
     bar.style.bottom = (kbOverlay + 8) + 'px';
     syncKbGauge();
@@ -7900,25 +7918,52 @@ function bindKbNav() {
   document.addEventListener('pointerdown', (e) => {
     if (state.screen === 'editor' && e.target && fields().includes(e.target)) markFocus();
   }, { passive: true });
-  /* 下にスワイプしたら必ず下の固定バーを出す。
-   * 画面が短くスクロールが起きない時でも、指の動きで判定する。
+  /* スワイプ方向で下の固定バーを出し入れする。
+   * 下にスワイプしたら必ず出す。画面が短くスクロールが起きない時は
+   * 上にスワイプでも指の動きで判定して消す。
    * キーボードが実際に開いている時は、誤タップ防止のため隠したままにする */
   let touchStartY = null;
   document.addEventListener('touchstart', (e) => {
     touchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+    lastScrollY = Math.max(0, window.scrollY || 0);
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (state.screen !== 'editor' || touchStartY == null) return;
     const y = e.touches && e.touches[0] ? e.touches[0].clientY : null;
-    if (y == null) return;
-    if (y - touchStartY > 24 && !kbMeasured().open) {
+    if (y == null || kbMeasured().open) return;
+    const dy = y - touchStartY;
+    if (dy > 24) {
+      /* 下にスワイプ：出す（画面が短い時も含む） */
       forceShow = true;
-      update();
+      if (scrollHidden) { scrollHidden = false; update(); } else update();
+    } else if (dy < -24 && scrollMaxY() <= SHORT_MAX_Y) {
+      /* 上にスワイプ：短い画面では指の向きで消す（一番下に着いても消えたまま）。
+       * 長い画面では下の scroll 判定に任せる（一番下では出すため） */
+      if (!scrollHidden) { scrollHidden = true; update(); }
     }
   }, { passive: true });
   document.addEventListener('touchend', () => { touchStartY = null; setTimeout(update, 120); }, { passive: true });
-  /* スクロールでも再判定する（一番上・一番下でも戻る） */
-  window.addEventListener('scroll', () => { if (state.screen === 'editor') update(); }, { passive: true });
+  document.addEventListener('touchcancel', () => { touchStartY = null; setTimeout(update, 120); }, { passive: true });
+  /* スクロール方向で出し入れする。一番上・一番下では必ず出す */
+  window.addEventListener('scroll', () => {
+    if (state.screen !== 'editor') { lastScrollY = Math.max(0, window.scrollY || 0); return; }
+    const y = Math.max(0, window.scrollY || 0);
+    const maxY = scrollMaxY();
+    const delta = y - lastScrollY;
+    if (maxY > SHORT_MAX_Y) {
+      /* 長い画面：一番上・一番下では必ず出す */
+      if (y <= 4 || y >= maxY - 4) scrollHidden = false;
+      else if (delta > 6) scrollHidden = true;
+      else if (delta < -6) scrollHidden = false;
+    } else if (delta > 6) {
+      /* 短い画面：指の向き優先（上スワイプで一番下に着いても消える） */
+      scrollHidden = true;
+    } else if (delta < -6) {
+      scrollHidden = false;
+    }
+    lastScrollY = y;
+    update();
+  }, { passive: true });
   if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
   window.addEventListener('resize', update);
   window.addEventListener('orientationchange', () => { baseH = 0; setTimeout(update, 300); });
