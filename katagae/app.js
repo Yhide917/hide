@@ -82,6 +82,8 @@ function toggleStrictLock() {
  * ---------------------------------------------------------------------- */
 const EDITLOCK_KEY = 'katagae.editlock';
 function editLockOn() {
+  /* QRからパスワードで開いた編集の間だけは編集できる */
+  if (state.qrEdit) return false;
   if (state.qrView) return true;
   /* 状態の印が外れていても、開いている手順自体がQR手順なら編集させない */
   try {
@@ -97,8 +99,10 @@ function syncEditLock() {
   const on = editLockOn();
   const note = $('#editLockNote');
   if (note) {
-    note.hidden = !on;
-    note.textContent = state.qrView
+    note.hidden = !on && !state.qrEdit;
+    note.textContent = state.qrEdit
+      ? 'QRから編集しています：確定するとサーバーに保存されます'
+      : state.qrView
       ? 'QRから開いています：編集はできません'
       : '編集できません：追加・編集・コピー・削除はできません';
   }
@@ -109,7 +113,7 @@ function syncEditLock() {
   $$('#builder input[type="checkbox"]').forEach((i) => { i.disabled = on; });
 }
 async function toggleEditLock() {
-  if (state.qrView) return editLockedToast();
+  if (state.qrView || state.qrEdit) return editLockedToast();
   if (!editLockOn()) {
     const ok = await ask('「編集できない」にしますか？\nかけると、手順の追加・編集・コピー・削除ができなくなります。', { ok: 'はい', cancel: 'いいえ' });
     if (!ok) return;
@@ -200,7 +204,9 @@ const state = {
   descRowCounts: {},
   fmtArm: null, // { stepId, kind: 'red' | 'bold' } 赤字／太字ボタン→文字タッチ待ち
   qrView: false, // QRコードから開いた表示中（編集ロックON・手順は保存しない）
-  qrGuideId: null // QR表示中の手順ID（これ以外を開いたらQR表示を終わる）
+  qrGuideId: null, // QR表示中の手順ID（これ以外を開いたらQR表示を終わる）
+  qrEdit: null, // QRからパスワードで開いた編集（{ id, key, base, token, version }。メモリだけ）
+  qrImportedPhotoIds: [] // QR編集のために端末へ写した写真（終わったら消す）
 };
 
 
@@ -606,7 +612,7 @@ function saveNow() {
   try {
     /* QRから開いた手順は端末に保存しない */
     /* QRから開いた手順と、何も書かれていない空の手順は端末に保存しない */
-    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !isEmptyManual(m)) }));
+    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !m.qrEdit && !isEmptyManual(m)) }));
     const el = $('#saveState');
     if (el) el.textContent = '保存しました ✓';
   } catch (e) {
@@ -858,10 +864,16 @@ function clearResume() {
   try { localStorage.removeItem(QR_RESUME_KEY); } catch (e) { /* noop */ }
 }
 /* QR表示を終わる。QR手順は一覧にも端末保存にも残さない */
+function cleanupQrImportedPhotos() {
+  (state.qrImportedPhotoIds || []).forEach((id) => { photoDel(id).catch(() => {}); bustUrl(id); });
+  state.qrImportedPhotoIds = [];
+}
 function endQrView() {
   state.qrView = false;
   state.qrGuideId = null;
-  state.manuals = state.manuals.filter((x) => !x.qrView);
+  state.qrEdit = null;
+  cleanupQrImportedPhotos();
+  state.manuals = state.manuals.filter((x) => !x.qrView && !x.qrEdit);
   syncEditLock();
 }
 async function restoreResume() {
@@ -889,6 +901,8 @@ async function restoreResume() {
       m.id = data.qrManual.id || 'qr-view';
       m.qrView = true;
       if (data.qrManual.photoServer) m.photoServer = data.qrManual.photoServer;
+      if (data.qrManual.pwSalt) m.qrPwSalt = data.qrManual.pwSalt;
+      if (data.qrManual.manualId) m.qrManualId = data.qrManual.manualId;
       /* 品質基準の写真（サーバーから読み込んだ分）は normalize で src が落ちるので戻す */
       (data.qrManual.quality || []).forEach((q, i) => {
         if (m.quality[i] && Array.isArray(q.photos)) {
@@ -1026,7 +1040,7 @@ function manualById(id) {
 }
 /* QRから開いた手順は一覧に出さない */
 function visibleManuals() {
-  return state.manuals.filter((m) => !m.qrView);
+  return state.manuals.filter((m) => !m.qrView && !m.qrEdit);
 }
 function editManual() {
   return manualById(state.editingId);
@@ -1431,6 +1445,7 @@ function renderEditMoldTemp(sp) {
  * パスワードそのものは保存せず、塩付きハッシュだけを保存する。
  * 忘れたら編集できない（見ることはできる）。 */
 const pwUnlocked = new Set();
+const pwEditTokens = new Map(); /* 手順ID→編集トークン（メモリだけ。保存しない） */
 let pwCancelFn = null; /* 下スワイプ・外側タッチで閉じた時に待ち受けを終わらせる */
 function pwAsk(title, msg, confirmTwice) {
   return new Promise((resolve) => {
@@ -1458,12 +1473,43 @@ async function pwHash(pw, salt) {
     { name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
   return Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+/* QRから編集するためのトークン。パスワードそのものはサーバーに送らず、
+ * パスワードから導出した値だけを送る。サーバーにはそのハッシュだけが置かれる */
+async function pwEditToken(pw, salt) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: enc.encode('katagae-edit:' + salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+  return Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function sha256HexText(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function pwVerifierOf(m) {
+  if (!m || !m.pw) return 'none';
+  const token = pwEditTokens.get(m.id);
+  return token ? sha256HexText(token) : null; /* 分からない時はサーバー側を変えない */
+}
+async function ensurePwEditToken(m) {
+  if (!m || !m.pw) return null;
+  if (pwEditTokens.has(m.id)) return pwEditTokens.get(m.id);
+  const pw = await pwAsk('編集パスワード',
+    'QRコードから編集できるようにするため、「' + (m.title || '無題の手順') + '」の編集パスワードを入力してください。', false);
+  if (pw === null) return null;
+  if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toast('パスワードが違います'); return null; }
+  pwUnlocked.add(m.id);
+  pwEditTokens.set(m.id, await pwEditToken(pw, m.pw.salt));
+  return pwEditTokens.get(m.id);
+}
 async function requireEditPassword(m) {
-  if (!m || !m.pw || pwUnlocked.has(m.id)) return true;
+  if (!m || !m.pw) return true;
+  if (pwUnlocked.has(m.id) && pwEditTokens.has(m.id)) return true;
   const pw = await pwAsk('編集パスワード', '「' + (m.title || '無題の手順') + '」を編集するにはパスワードが要ります。', false);
   if (pw === null) return false;
   if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toast('パスワードが違います'); return false; }
   pwUnlocked.add(m.id);
+  pwEditTokens.set(m.id, await pwEditToken(pw, m.pw.salt));
   return true;
 }
 async function setEditPassword(id) {
@@ -1478,8 +1524,12 @@ async function setEditPassword(id) {
     .map((b) => b.toString(16).padStart(2, '0')).join('');
   m.pw = { salt, hash: await pwHash(pw, salt) };
   pwUnlocked.add(m.id);
+  pwEditTokens.set(m.id, await pwEditToken(pw, salt));
   saveNow();
   toast('編集パスワードを設定しました');
+  syncServerManual(m).then((r) => {
+    if (r === 'failed' || r === 'conflict') toast('QR側にまだ反映できていません。QRコードを作り直してください');
+  });
 }
 async function removeEditPassword(id) {
   if (editLockOn()) return editLockedToast();
@@ -1488,16 +1538,21 @@ async function removeEditPassword(id) {
   if (!(await requireEditPassword(m))) return;
   m.pw = null;
   pwUnlocked.delete(m.id);
+  pwEditTokens.delete(m.id);
   saveNow();
   toast('編集パスワードを外しました');
+  syncServerManual(m).then((r) => {
+    if (r === 'failed' || r === 'conflict') toast('QR側にまだ反映できていません。QRコードを作り直してください');
+  });
 }
 async function openEditor(id, isNew) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
-  if (m.qrView || state.qrView) return toast('QRから開いているため、編集はできません');
-  if (m.builtin) return toast('この手順は編集できません。コピーして編集してください');
-  if (!(await requireEditPassword(m))) return;
+  const qrEditing = !!(state.qrEdit && m.qrEdit);
+  if ((m.qrView || state.qrView) && !qrEditing) return toast('QRから開いているため、編集はできません');
+  if (m.builtin && !qrEditing) return toast('この手順は編集できません。コピーして編集してください');
+  if (!qrEditing && !(await requireEditPassword(m))) return;
   state.editingId = id;
   state.screen = 'editor';
   state.editIsNew = !!isNew;
@@ -1516,6 +1571,10 @@ async function openEditor(id, isNew) {
   $('#mApprover').value = m.approver || '';
   $('#mNote').value = '';
   pushBackGuard();
+  const saveNote = document.querySelector('.save-note');
+  if (saveNote) saveNote.firstChild.textContent = qrEditing
+    ? 'QRから編集中です。「確定して戻る」でサーバーに保存され、同じQRコードに反映されます '
+    : '入力はこのスマホに自動保存されます。「確定して戻る」で版が上がります ';
   $('#topTitle').textContent = '手順を編集';
   $('#topSub').textContent = displayTitle(m) || '';
   showScreen('editor');
@@ -1579,8 +1638,87 @@ function flushPhotoDeletes() {
   (state.pendingPhotoDel || new Set()).forEach((id) => { photoDel(id); bustUrl(id); });
   state.pendingPhotoDel = new Set();
 }
-function commitEdit(silent) {
+let commitBusy = false;
+async function commitQrEdit(m, silent) {
+  const session = state.qrEdit;
+  m.steps.forEach((st) => syncDesc(st));
+  pruneEmptySteps(m);
+  if (isEmptyManual(m)) { toast('空の手順にはできません'); return null; }
+  const dirty = editDirty();
+  if (!dirty) {
+    await finishQrEditToGuide(m, true);
+    if (!silent) toast('変更はありませんでした');
+    return m;
+  }
+  const note = (($('#mNote') || {}).value || '').trim();
+  const beforeRev = { rev: m.rev, updated: m.updated, changeLog: m.changeLog };
+  const rollbackRev = () => { m.rev = beforeRev.rev; m.updated = beforeRev.updated; m.changeLog = beforeRev.changeLog; };
+  m.rev = (m.rev || 1) + 1;
+  m.updated = nowISO();
+  m.changeLog = (m.changeLog || []).concat([{
+    at: m.updated, rev: m.rev, by: m.updatedBy || '', note: note || 'QRから編集'
+  }]).slice(-30);
+  busy(true, 'サーバーに保存しています…');
+  try {
+    const photos = await collectServerPhotos(m);
+    const { blob } = await encryptPhotoBundle(photos, serverManualOf(m), session.key);
+    const res = await fetch(session.base + '/p/' + session.id, {
+      method: 'PUT', body: blob,
+      headers: { 'X-Edit-Token': session.token, 'X-Base-Version': String(session.version || 1) }
+    });
+    if (res.status === 409) {
+      rollbackRev();
+      toast('他の人が先に編集しています。QRコードを読み直してください');
+      return null;
+    }
+    if (res.status === 403) { rollbackRev(); toast('パスワードが変わっているため保存できませんでした'); return null; }
+    if (!res.ok) throw new Error('put ' + res.status);
+    const out = await res.json().catch(() => ({}));
+    /* 表示用に写真をdata URLへ戻してから、端末に写した分を消す */
+    applyServerBundle(m, { manual: serverManualOf(m), photos });
+    m.serverVersion = out.version || (session.version || 1) + 1;
+    (state.pendingPhotoAdd || new Set()).forEach((id) => { photoDel(id).catch(() => {}); bustUrl(id); });
+    (state.pendingPhotoDel || new Set()).forEach((id) => { photoDel(id).catch(() => {}); bustUrl(id); });
+    cleanupQrImportedPhotos();
+    state.pendingPhotoAdd = new Set();
+    state.pendingPhotoDel = new Set();
+    state.qrEdit = null;
+    m.qrEdit = false;
+    state.editingId = null;
+    state.editSnapshot = null;
+    state.editIsNew = false;
+    syncEditLock();
+    await openGuide(m.id);
+    if (!silent) toast('保存しました。同じQRコードに反映されます');
+    return m;
+  } catch (e) {
+    rollbackRev();
+    toast(e && e.message === 'photo unreadable'
+      ? '写真が読めないため保存できませんでした'
+      : '保存できませんでした。ネット接続を確認して、もう一度確定してください');
+    return null;
+  } finally { busy(false); }
+}
+async function finishQrEditToGuide(m, reload) {
+  state.qrEdit = null;
+  m.qrEdit = false;
+  state.editingId = null;
+  state.editSnapshot = null;
+  state.editIsNew = false;
+  if (reload) {
+    const okDl = await downloadServerPhotos(m).catch(() => false);
+    if (okDl) cleanupQrImportedPhotos();
+  }
+  syncEditLock();
+  await openGuide(m.id);
+}
+async function commitEdit(silent) {
+  if (commitBusy) return null;
   const m = editManual();
+  if (m && state.qrEdit && m.qrEdit) {
+    commitBusy = true;
+    try { return await commitQrEdit(m, silent); } finally { commitBusy = false; }
+  }
   if (!m || m.qrView || state.qrView) return goHome();
   m.steps.forEach((s) => syncDesc(s));
   pruneEmptySteps(m);
@@ -1615,11 +1753,19 @@ function commitEdit(silent) {
   saveNow();
   goHome();
   if (!silent) toast(dirty ? '確定しました' : '確定しました（変更なし）');
+  /* QRを作ったことがある手順は、同じQRのままサーバー側も更新する */
+  if (dirty) {
+    syncServerManual(m).then((r) => {
+      if (r === 'ok') toast('QRコードにも反映しました');
+      else if (r === 'conflict') toast('サーバー側が新しくなっているため、QR側は更新していません');
+      else if (r === 'failed') toast('QR側に反映できませんでした。ネット接続を確認してください');
+    });
+  }
   return m;
 }
 async function cancelEdit() {
   const m = editManual();
-  if (!m || m.qrView || state.qrView) return goHome();
+  if (!m || ((m.qrView || state.qrView) && !(state.qrEdit && m.qrEdit))) return goHome();
   if (editDirty()) {
     const ok = await ask('この画面で変えた内容を破棄して、開いた時点に戻しますか？\n（自動保存された分も元に戻り、版も上がりません）', { ok: '開いた時点に戻す', danger: true });
     if (!ok) return;
@@ -1629,7 +1775,7 @@ async function cancelEdit() {
 /* v147: 保存せずに戻ろうとしたら「保存しますか？」を出す */
 async function leaveEdit() {
   const m = editManual();
-  if (!m || m.qrView || state.qrView) return goHome();
+  if (!m || ((m.qrView || state.qrView) && !(state.qrEdit && m.qrEdit))) return goHome();
   m.steps.forEach((st) => syncDesc(st));
   if (!editDirty()) return commitEdit();
   const r = await ask('変更した内容があります。', { title: '保存しますか？', ok: '保存する', cancel: '保存しない', third: '編集に戻る' });
@@ -1637,8 +1783,31 @@ async function leaveEdit() {
   if (r === false) return discardEdit();
   /* 編集に戻る：何もしない */
 }
-function discardEdit() {
+async function discardEdit() {
   const m = editManual();
+  if (m && state.qrEdit && m.qrEdit) {
+    const added = Array.from(state.pendingPhotoAdd || []);
+    state.pendingPhotoAdd = new Set();
+    state.pendingPhotoDel = new Set();
+    const okDl = await downloadServerPhotos(m).catch(() => false);
+    if (okDl) {
+      added.forEach((id) => { photoDel(id).catch(() => {}); bustUrl(id); });
+      cleanupQrImportedPhotos();
+      await finishQrEditToGuide(m, false);
+    } else {
+      /* サーバーから読み直せない時は、開いた時点の内容に戻して表示する */
+      added.forEach((id) => { photoDel(id).catch(() => {}); bustUrl(id); });
+      if (state.editSnapshot) {
+        const snap = JSON.parse(state.editSnapshot);
+        const keep = { photoServer: m.photoServer, qrPwSalt: m.qrPwSalt, qrManualId: m.qrManualId, serverVersion: m.serverVersion };
+        Object.assign(m, normalizeManual(snap), keep);
+        m.qrView = true;
+      }
+      await finishQrEditToGuide(m, false);
+    }
+    toast('変更を破棄しました');
+    return;
+  }
   if (!m || m.qrView || state.qrView) return goHome();
   (state.pendingPhotoAdd || new Set()).forEach((id) => { photoDel(id); bustUrl(id); });
   if (state.editIsNew) {
@@ -3211,7 +3380,9 @@ function renderGuide() {
     body.innerHTML = safetyHtml + clampBarHTML(m) + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
-      `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
+      `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>` +
+      (m.photoServer ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '') +
+      `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
     hydrateImages(body);
     setGuidePageNav(nav);
     return;
@@ -3718,7 +3889,8 @@ async function deleteManual(id) {
   if (!m || m.qrView) return editLockedToast();
   if (!(await requireEditPassword(m))) return;
   if (m.builtin) return toast('この手順は消せません');
-  const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n写真もこの端末から消えます。`, { ok: '削除', danger: true });
+  const hasQr = !!lastServerQrEntry(m.id);
+  const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n写真もこの端末から消えます。${hasQr ? '\nQRコードはそのまま使えて、編集パスワードを知っている人はQRから編集できます。' : ''}`, { ok: '削除', danger: true });
   if (!ok) return;
   busy(true, '削除中…');
   try {
@@ -4713,10 +4885,11 @@ function qrBitsOf(url) {
  * ダウンロードして復号する。オフラインでは文字だけ読める。
  * 会社の機械の写真が外部サーバーに置かれるため、暗号化して置き、
  * サーバー側では読めない形にする。QRを撮られた人は写真も見られる。 */
-async function encryptPhotoBundle(photos, manual) {
+async function encryptPhotoBundle(photos, manual, existingKeyText) {
   /* 鍵はAES-128（16バイト・22文字）。256ビットより短く、4cmでも文字に回せる。
-   * 旧QRの43文字の鍵も復号側でそのまま読める */
-  const keyRaw = crypto.getRandomValues(new Uint8Array(16));
+   * 旧QRの43文字の鍵も復号側でそのまま読める。
+   * 書き換えの時はQRの中の鍵をそのまま使う（貼り替えが要らない） */
+  const keyRaw = existingKeyText ? b64urlToBytes(existingKeyText) : crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey('raw', keyRaw, 'AES-GCM', false, ['encrypt', 'decrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const plain = new TextEncoder().encode(JSON.stringify(
@@ -4725,7 +4898,7 @@ async function encryptPhotoBundle(photos, manual) {
   const blob = new Uint8Array(iv.length + cipher.length);
   blob.set(iv);
   blob.set(cipher, iv.length);
-  return { blob, keyText: bytesToB64url(keyRaw) };
+  return { blob, keyText: existingKeyText || bytesToB64url(keyRaw) };
 }
 async function decryptPhotoBundle(blob, keyText) {
   const keyRaw = b64urlToBytes(keyText);
@@ -4748,12 +4921,22 @@ function serverManualOf(m) {
   return {
     title: m.title || '', moldingCondition: m.moldingCondition || '',
     takeoutCondition: m.takeoutCondition || '', specs: m.specs || null,
-    quality: (m.quality || []).map((q) => ({ type: q.type, title: q.title || '', criteria: q.criteria || '' })),
+    target: m.target || '', safety: m.safety || '',
+    updatedBy: m.updatedBy || '', approver: m.approver || '',
+    rev: m.rev || 1, changeLog: m.changeLog || [],
+    /* 編集パスワードは塩だけを置く。ハッシュは置かないので、
+     * QRを持っているだけではパスワードを試し打ちで調べられない。
+     * 合っているかどうかはサーバー側の照合でだけ分かる */
+    pwSalt: m.pw ? m.pw.salt : (m.qrPwSalt || null),
+    manualId: m.qrManualId || (m.qrView ? null : m.id),
+    quality: (m.quality || []).map((q) => ({ type: q.type, title: q.title || '', criteria: q.criteria || '', ill: q.ill || '' })),
     steps: (m.steps || []).map((st) => ({
       title: st.title || '',
       descItems: descItemsOf(st).filter((x) => String(x.text || '').trim())
         .map((x) => ({ text: String(x.text).trim(), warn: !!x.warn, red: !!x.red, bold: !!x.bold })),
       other: st.other || '', warn: st.warn || '',
+      kind: st.kind || '', power: st.power || null, hazards: st.hazards || [],
+      first: !!st.first, standard: st.standard || '', ill: !!st.ill, tag: st.tag || '',
       checks: (st.checks || []).filter((c) => String(c.label || '').trim()).map((c) => ({ label: c.label }))
     }))
   };
@@ -4821,8 +5004,13 @@ function applyServerBundle(m, bundle) {
     const full = normalizeManual(bundle.manual);
     m.title = full.title; m.moldingCondition = full.moldingCondition;
     m.takeoutCondition = full.takeoutCondition; m.specs = full.specs;
+    m.target = full.target; m.safety = full.safety;
+    m.updatedBy = full.updatedBy; m.approver = full.approver;
+    m.rev = full.rev; m.changeLog = full.changeLog;
     m.steps = full.steps;
     m.quality = full.quality || [];
+    m.qrPwSalt = bundle.manual.pwSalt || null;
+    if (bundle.manual.manualId) m.qrManualId = bundle.manual.manualId;
   }
   let added = 0;
   (m.steps || []).forEach((st) => { st.photos = []; st.photo = null; });
@@ -4851,12 +5039,77 @@ function applyServerBundle(m, bundle) {
 async function fetchServerBundle(entry) {
   const res = await fetch(entry.url, { cache: 'no-store' });
   if (!res.ok) throw new Error('download ' + res.status);
+  const version = parseInt(res.headers.get('X-Version') || '1', 10) || 1;
   const blob = new Uint8Array(await res.arrayBuffer());
-  return decryptPhotoBundle(blob, entry.key);
+  const bundle = await decryptPhotoBundle(blob, entry.key);
+  bundle._version = version;
+  return bundle;
+}
+/* サーバーに置く写真を集める。端末内の写真（IndexedDB）と、
+ * QRから読み込んだ写真（data URL）の両方に対応する */
+async function collectServerPhotos(m) {
+  const refs = [];
+  (m.steps || []).forEach((st, si) => stepPhotos(st).forEach((ph) => refs.push({ si, ph })));
+  (m.quality || []).forEach((q, qi) => (q.photos || []).forEach((ph) => refs.push({ qi, ph })));
+  const photos = [];
+  for (const ref of refs) {
+    let bytes = null; let mime = 'image/jpeg';
+    if (ref.ph.src && ref.ph.src.startsWith('data:')) {
+      const hit = /^data:([^;]+);base64,(.*)$/.exec(ref.ph.src);
+      if (!hit) continue;
+      mime = hit[1];
+      const bin = atob(hit[2]);
+      bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    } else {
+      const rec = await photoGet(ref.ph.id).catch(() => null);
+      if (!rec || !rec.full) continue;
+      mime = rec.full.type || 'image/jpeg';
+      bytes = new Uint8Array(await rec.full.arrayBuffer());
+    }
+    photos.push(ref.qi !== undefined
+      ? { quality: ref.qi, mime, data: bytesToB64url(bytes) }
+      : { step: ref.si, mime, data: bytesToB64url(bytes) });
+  }
+  if (photos.length !== refs.length) throw new Error('photo unreadable');
+  return photos;
+}
+function serverDeleteTokens() {
+  try { return JSON.parse(localStorage.getItem('katagaePhotoDeleteTokens') || '{}'); }
+  catch (e) { return {}; }
+}
+function lastServerQrEntry(manualId) {
+  const list = serverQrRegistry().filter((x) => x.manualId === manualId);
+  return list[list.length - 1] || null;
+}
+/* 作った人の端末から、同じIDのままサーバー側を書き換える。
+ * 戻り値: 'none'（QR未作成）/ 'ok' / 'conflict'（サーバー側が新しい）/ 'failed' */
+async function syncServerManual(m, opts) {
+  const entry = lastServerQrEntry(m && m.id);
+  const token = entry && serverDeleteTokens()[entry.id];
+  if (!entry || !token) return 'none';
+  try {
+    const photos = await collectServerPhotos(m);
+    const { blob } = await encryptPhotoBundle(photos, serverManualOf(m), entry.key);
+    const headers = { 'X-Delete-Token': token };
+    if (!(opts && opts.force) && entry.version) headers['X-Base-Version'] = String(entry.version);
+    const verifier = await pwVerifierOf(m);
+    if (verifier !== null) headers['X-Edit-Verifier'] = verifier;
+    const res = await fetch(photoServerBase() + '/p/' + entry.id, { method: 'PUT', body: blob, headers });
+    if (res.status === 409) return 'conflict';
+    if (!res.ok) return 'failed';
+    const out = await res.json().catch(() => ({}));
+    rememberServerQr({ ...entry, title: m.title || '', at: nowISO(), version: out.version || entry.version || 1 });
+    return 'ok';
+  } catch (e) {
+    return 'failed';
+  }
 }
 async function makeServerQrUrl(m, printSize) {
   const base = photoServerBase();
   if (!base) return null;
+  /* 編集パスワード付きなら、QRから編集できる形で作るため先に確認する */
+  if (m.pw && !(await ensurePwEditToken(m))) throw new Error('pw-cancel');
   const refs = [];
   (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
   (m.quality || []).forEach((q, qi) => (q.photos || []).forEach((ph) => refs.push({ qi, ph })));
@@ -4882,20 +5135,32 @@ async function makeServerQrUrl(m, printSize) {
   qrPhotoInfo.overflowText = headInfo.overflow;
   qrPhotoInfo.qrChars = qrCharCount(headInfo.head);
   qrPhotoInfo.totalChars = qrCharCount(m);
-  const photos = [];
-  for (const ref of refs) {
-    try {
-      const rec = await photoGet(ref.ph.id);
-      if (!rec || !rec.full) continue;
-      const bytes = new Uint8Array(await rec.full.arrayBuffer());
-      photos.push(ref.qi !== undefined
-        ? { quality: ref.qi, mime: rec.full.type || 'image/jpeg', data: bytesToB64url(bytes) }
-        : { step: ref.si, mime: rec.full.type || 'image/jpeg', data: bytesToB64url(bytes) });
-    } catch (e) { /* 読めない写真は入れない */ }
+  const photos = await collectServerPhotos(m);
+  /* 前に作ったQRがあれば、同じ番号・同じ鍵のまま中身だけ書き換える。
+   * 貼ってあるQRコードはそのまま使える */
+  const prev = lastServerQrEntry(m.id);
+  if (prev && serverDeleteTokens()[prev.id]) {
+    let r = await syncServerManual(m);
+    if (r === 'conflict') {
+      const ok = await ask('サーバー側の内容が新しくなっています（QRから編集された可能性があります）。\n今この端末の内容で上書きしますか？', { ok: '上書きする', cancel: 'やめる' });
+      if (!ok) throw new Error('pw-cancel');
+      r = await syncServerManual(m, { force: true });
+    }
+    if (r === 'ok') {
+      const serverLine = serverQrLine(base, prev.id, prev.key);
+      const url = plainQrUrlOf(headInfo.head, null, { serverLine });
+      if (qrBitsOf(url) > targetBits) return null;
+      qrPhotoInfo.included = photos.length;
+      qrPhotoInfo.editable = !!m.pw;
+      return url;
+    }
+    /* サーバー側が消えている等で書き換えられない時は、新しく作る */
   }
-  if (photos.length !== refs.length) throw new Error('photo unreadable');
   const { blob, keyText } = await encryptPhotoBundle(photos, serverManualOf(m));
-  const res = await fetch(base + '/upload', { method: 'POST', body: blob });
+  const upHeaders = {};
+  const verifier = await pwVerifierOf(m);
+  if (verifier && verifier !== 'none') upHeaders['X-Edit-Verifier'] = verifier;
+  const res = await fetch(base + '/upload', { method: 'POST', body: blob, headers: upHeaders });
   if (!res.ok) throw new Error('upload ' + res.status);
   const out = await res.json();
   if (!out || !out.ok || !out.id) throw new Error('upload response');
@@ -4906,7 +5171,8 @@ async function makeServerQrUrl(m, printSize) {
     map[out.id] = out.deleteToken;
     localStorage.setItem(key, JSON.stringify(map));
   } catch (e) { /* noop */ }
-  rememberServerQr({ id: out.id, key: keyText, title: m.title || '', manualId: m.id, at: nowISO() });
+  rememberServerQr({ id: out.id, key: keyText, title: m.title || '', manualId: m.id, at: nowISO(), version: out.version || 1 });
+  qrPhotoInfo.editable = !!m.pw;
   const serverLine = serverQrLine(base, out.id, keyText);
   const url = plainQrUrlOf(headInfo.head, null, { serverLine });
   if (qrBitsOf(url) > targetBits) return null;
@@ -4932,6 +5198,64 @@ function editRequestTarget(m) {
   const list = serverQrRegistry().filter((x) => x.manualId === (m && m.id));
   const last = list[list.length - 1];
   return last ? { id: last.id, key: last.key, base: photoServerBase() } : null;
+}
+/* QRから編集：編集パスワードが合えば、その場で編集画面に入れる。
+ * 編集した内容は同じIDのままサーバーに保存され、同じQRに反映される */
+async function unlockQrEdit() {
+  const m = manualById(state.guideId);
+  if (!m || !m.photoServer) return;
+  busy(true, '読み込んでいます…');
+  try {
+    /* まず最新を読み直す（古い内容を上書きしないため） */
+    const okDl = await downloadServerPhotos(m);
+    if (!okDl) { toast('ネット接続を確認してください。編集にはネットが必要です'); return; }
+  } finally { busy(false); }
+  if (!m.qrPwSalt) {
+    toast('このQRは編集パスワード付きで作られていないため、編集できません。作った人が編集パスワードを設定してQRを作り直してください');
+    return;
+  }
+  const pw = await pwAsk('編集パスワード', '「' + (displayTitle(m) || '無題の手順') + '」を編集するにはパスワードが要ります。', false);
+  if (pw === null) return;
+  const id = serverIdOfUrl(m.photoServer.url);
+  let base = photoServerBase();
+  try { base = new URL(m.photoServer.url).origin; } catch (e) { /* noop */ }
+  busy(true, '確認しています…');
+  try {
+    const token = await pwEditToken(pw, m.qrPwSalt);
+    const res = await fetch(base + '/p/' + id + '/check', { method: 'POST', headers: { 'X-Edit-Token': token } });
+    if (res.status === 403) { toast('パスワードが違います'); return; }
+    if (res.status === 404) { toast('このQRは編集パスワード付きで作られていないため、編集できません。作った人がQRを作り直してください'); return; }
+    if (!res.ok) { toast('確認できませんでした。ネット接続を確認してください'); return; }
+    const out = await res.json().catch(() => ({}));
+    /* 写真を端末側に写して、編集画面・線引きでそのまま使えるようにする */
+    const imported = [];
+    const importPhoto = async (ph) => {
+      if (!ph.src) return ph;
+      const blob = await (await fetch(ph.src)).blob();
+      const rec = { id: uid('ph_'), full: blob, thumb: blob, orig: null, origThumb: null, w: ph.w || 0, h: ph.h || 0, ts: Date.now() };
+      await photoPut(rec);
+      imported.push(rec.id);
+      return { id: rec.id, w: rec.w, h: rec.h };
+    };
+    for (const st of m.steps || []) {
+      const list = [];
+      for (const ph of stepPhotos(st)) list.push(await importPhoto(ph));
+      setStepPhotos(st, list);
+    }
+    for (const q of m.quality || []) {
+      const list = [];
+      for (const ph of q.photos || []) list.push(await importPhoto(ph));
+      q.photos = list;
+    }
+    state.qrImportedPhotoIds = imported;
+    state.qrEdit = { id, key: m.photoServer.key, base, token, version: out.version || m.serverVersion || 1 };
+    m.qrEdit = true;
+    pwUnlocked.add(m.id);
+    syncEditLock();
+    await openEditor(m.id);
+  } catch (e) {
+    toast('確認できませんでした。ネット接続を確認してください');
+  } finally { busy(false); }
 }
 function openEditRequest() {
   const m = manualById(state.guideId);
@@ -5003,6 +5327,7 @@ async function downloadServerPhotos(m) {
   try {
     const bundle = await fetchServerBundle(entry);
     const added = applyServerBundle(m, bundle);
+    m.serverVersion = bundle._version || 1;
     m.offlineNote = '';
     if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
     toast('全文と写真を表示しました（写真' + added + '枚）');
@@ -5144,6 +5469,13 @@ async function openQr(id, mode) {
   const builtinQr = false; /* 基本の型替えもサーバー方式。編集依頼と品質基準がQR先に届く */
   const photoTotal = (m.steps || []).reduce((sum, st) => sum + stepPhotos(st).length, 0);
   /* 選択肢は出さない。ボタン1回で、写真は強制的にサーバー方式にしてQRを表示する */
+  /* 編集パスワードが無いと、QRからは見るだけになる。
+   * 作る時に設定を促す（設定しない選択もできる） */
+  if (!m.pw && !m.builtin) {
+    const ok = await ask('編集パスワードを設定しますか？\n設定すると、パスワードを知っている人がQRコードから編集できます。作った人がこのカードを消しても、QRから直せます。',
+      { ok: '設定する', cancel: '設定しない' });
+    if (ok) await setEditPassword(id);
+  }
   qrCurrentId = id;
   qrPrintSize = '4cm';
   qrCurrentMode = builtinQr ? 'text' : 'server';
@@ -5157,7 +5489,9 @@ async function openQr(id, mode) {
     busy(false);
     toast(e && e.message === 'photo unreadable'
       ? '写真が読めないため、QRを作れませんでした'
-      : 'サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
+      : e && e.message === 'pw-cancel'
+        ? 'QRコードを作るのをやめました'
+        : 'サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
     return;
   }
   busy(false);
@@ -5206,7 +5540,12 @@ async function openQr(id, mode) {
     });
   });
   const hint = $('#qrHint');
-  if (hint) { hint.textContent = ''; hint.hidden = true; }
+  if (hint) {
+    hint.textContent = qrPhotoInfo.editable
+      ? '編集パスワードを知っている人は、QRから編集できます'
+      : '編集パスワードが無いため、QRからは見るだけです';
+    hint.hidden = false;
+  }
   $('#qrModal').hidden = false;
 }
 function saveQrImage() {
@@ -5440,14 +5779,16 @@ function openMenu() {
       if (state.screen === 'guide') renderGuide();
     }));
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
-      b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
-      b.appendChild(sheetItem((editManual() || {}).pw ? '編集パスワードを変更' : '編集パスワードを設定', () => setEditPassword(state.editingId)));
-      if ((editManual() || {}).pw) b.appendChild(sheetItem('編集パスワードを外す', () => removeEditPassword(state.editingId)));
-      b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
-      b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
+      if (!state.qrEdit) {
+        b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
+        b.appendChild(sheetItem((editManual() || {}).pw ? '編集パスワードを変更' : '編集パスワードを設定', () => setEditPassword(state.editingId)));
+        if ((editManual() || {}).pw) b.appendChild(sheetItem('編集パスワードを外す', () => removeEditPassword(state.editingId)));
+        b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
+        b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
+      }
       b.appendChild(sheetItem('共有の手順', openShareGuide));
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
-      b.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
+      if (!state.qrEdit) b.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
     })));
   } else {
     const locked = editLockOn();
@@ -5455,6 +5796,9 @@ function openMenu() {
     if (!state.qrView) {
       box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
       box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
+    }
+    if (state.qrView && (manualById(state.guideId) || {}).photoServer) {
+      box.appendChild(sheetItem('編集パスワードで編集', unlockQrEdit));
     }
     if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
@@ -7434,6 +7778,7 @@ function bindEvents() {
   }, { passive: true });
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btnEditRequest')) openEditRequest();
+    if (e.target.closest('#btnQrEdit')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
     if (e.target.closest('#gPageNext')) guidePageJump(1);
     if (e.target.closest('#gPagePrev')) guidePageJump(-1);
   });
@@ -7657,7 +8002,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
