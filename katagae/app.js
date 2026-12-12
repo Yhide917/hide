@@ -383,6 +383,22 @@ function normalizeChangeLog(log) {
     note: String((e && e.note) || '')
   }));
 }
+/* 金型温度：選択式（10〜100℃・5℃単位）＋カスタム入力 */
+const MOLD_TEMP_CHOICES = [10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100];
+function moldTempVal(v) {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 && n <= 200 ? n : null;
+}
+function moldTempText(m) {
+  const sp = (m && m.specs) || {};
+  if (sp.moldTempMode === 'split') {
+    const parts = [];
+    if (moldTempVal(sp.moldTempFixed)) parts.push('固定 ' + sp.moldTempFixed + '℃');
+    if (moldTempVal(sp.moldTempMoving)) parts.push('可動 ' + sp.moldTempMoving + '℃');
+    return parts.length ? '金型温度 ' + parts.join('・') : '';
+  }
+  return moldTempVal(sp.moldTempBoth) ? '金型温度 両側 ' + sp.moldTempBoth + '℃' : '';
+}
 function normalizeManual(m) {
   m = m || {};
   return {
@@ -412,7 +428,11 @@ function normalizeManual(m) {
       ? {
         core: !!m.specs.core, valve: !!m.specs.valve, hot: !!m.specs.hot,
         clamp: m.specs.clamp === 'auto' ? 'auto' : 'hand',
-        clampWidth: Number(m.specs.clampWidth) > 0 ? Number(m.specs.clampWidth) : null
+        clampWidth: Number(m.specs.clampWidth) > 0 ? Number(m.specs.clampWidth) : null,
+        moldTempMode: m.specs.moldTempMode === 'split' ? 'split' : 'both',
+        moldTempBoth: moldTempVal(m.specs.moldTempBoth),
+        moldTempFixed: moldTempVal(m.specs.moldTempFixed),
+        moldTempMoving: moldTempVal(m.specs.moldTempMoving)
       }
       : null
   };
@@ -684,6 +704,7 @@ function haystack(m) {
     const cm = clampMode(m);
     parts.push(cm.label, cm.short, cm.note);
     ['core', 'valve', 'hot'].forEach((k) => { if (m.specs[k]) parts.push(SPEC_LABEL[k]); });
+    parts.push(moldTempText(m));
   }
   (m.steps || []).forEach((s) => {
     parts.push(s.title, s.desc, s.other, s.warn, s.standard);
@@ -858,6 +879,44 @@ function renderEditClamp() {
   setSpec('#editSpecCore', sp.core);
   setSpec('#editSpecHot', sp.hot);
   setSpec('#editSpecValve', sp.valve);
+  renderEditMoldTemp(sp);
+}
+function fillMoldTempSelect(sel) {
+  if (!sel || sel.options.length) return;
+  sel.innerHTML = '<option value="">選択してください</option>' +
+    MOLD_TEMP_CHOICES.map((t) => `<option value="${t}">${t}℃</option>`).join('') +
+    '<option value="custom">カスタム</option>';
+}
+function setMoldTempField(selId, customId, wrapId, value) {
+  const sel = $(selId), custom = $(customId), wrap = $(wrapId);
+  if (!sel) return;
+  fillMoldTempSelect(sel);
+  const v = moldTempVal(value);
+  if (v && MOLD_TEMP_CHOICES.includes(v)) {
+    sel.value = String(v);
+    if (wrap) wrap.hidden = true;
+    if (custom) custom.value = '';
+  } else if (v) {
+    sel.value = 'custom';
+    if (wrap) wrap.hidden = false;
+    if (custom) custom.value = String(v);
+  } else {
+    /* カスタムを選んだ直後（まだ未入力）は選択を保つ */
+    if (sel.value !== 'custom') sel.value = '';
+    if (wrap) wrap.hidden = sel.value !== 'custom';
+    if (custom && sel.value !== 'custom') custom.value = '';
+  }
+}
+function renderEditMoldTemp(sp) {
+  const mode = sp && sp.moldTempMode === 'split' ? 'split' : 'both';
+  $$('input[name="editMoldTempMode"]').forEach((r) => { r.checked = r.value === mode; });
+  const bothWrap = $('#editMoldTempBothWrap');
+  const splitWrap = $('#editMoldTempSplitWrap');
+  if (bothWrap) bothWrap.hidden = mode !== 'both';
+  if (splitWrap) splitWrap.hidden = mode !== 'split';
+  setMoldTempField('#editMoldTempBoth', '#editMoldTempBothCustom', '#editMoldTempBothCustomWrap', sp && sp.moldTempBoth);
+  setMoldTempField('#editMoldTempFixed', '#editMoldTempFixedCustom', '#editMoldTempFixedCustomWrap', sp && sp.moldTempFixed);
+  setMoldTempField('#editMoldTempMoving', '#editMoldTempMovingCustom', '#editMoldTempMovingCustomWrap', sp && sp.moldTempMoving);
 }
 
 function openEditor(id, isNew) {
@@ -2139,8 +2198,9 @@ function clampBarHTML(m) {
   const width = cm.key === 'auto' && m.specs && m.specs.clampWidth ? ' ・ 幅 ' + m.specs.clampWidth + 'mm' : '';
   const cond = conditionLineHTML(m);
   const spec = specChipsText(m);
+  const temp = moldTempText(m);
   return `<div class="g-clamp ${cm.key}">
-    <span class="g-clamp-body"><b>クランプ方式：${esc(cm.label)}${width}</b>${spec ? `<small>金型の仕様：${esc(spec)}</small>` : ''}${cond ? `<small>${esc(cond)}</small>` : ''}<small>${esc(cm.note)}</small></span>
+    <span class="g-clamp-body"><b>クランプ方式：${esc(cm.label)}${width}</b>${spec ? `<small>金型の仕様：${esc(spec)}</small>` : ''}${temp ? `<small>${esc(temp)}</small>` : ''}${cond ? `<small>${esc(cond)}</small>` : ''}<small>${esc(cm.note)}</small></span>
   </div>`;
 }
 
@@ -2788,7 +2848,8 @@ function qrPayloadOf(m) {
         .map((x) => [qrEncodeText(String(x.text).trim()), (x.red ? 1 : 0) | (x.bold ? 2 : 0) | (x.warn ? 4 : 0)]),
       qrEncodeText(s.other || '')
     ]),
-    (m.specs && m.specs.core ? 1 : 0) | (m.specs && m.specs.hot ? 2 : 0) | (m.specs && m.specs.valve ? 4 : 0)];
+    (m.specs && m.specs.core ? 1 : 0) | (m.specs && m.specs.hot ? 2 : 0) | (m.specs && m.specs.valve ? 4 : 0),
+    m.specs ? [m.specs.moldTempMode === 'split' ? 1 : 0, moldTempVal(m.specs.moldTempBoth) || 0, moldTempVal(m.specs.moldTempFixed) || 0, moldTempVal(m.specs.moldTempMoving) || 0] : null];
 }
 function manualFromQrPayload(a) {
   if (!Array.isArray(a)) return null;
@@ -2798,7 +2859,7 @@ function manualFromQrPayload(a) {
       title: qrDecodeText(a[1] || ''),
       moldingCondition: qrDecodeText(a[2] || ''),
       takeoutCondition: qrDecodeText(a[3] || ''),
-      specs: (a[4] || a[7]) ? { core: !!(a[7] & 1), hot: !!(a[7] & 2), valve: !!(a[7] & 4), clamp: a[4] === 'auto' ? 'auto' : 'hand', clampWidth: Number(a[5]) > 0 ? Number(a[5]) : null } : null,
+      specs: (a[4] || a[7] || a[8]) ? { core: !!(a[7] & 1), hot: !!(a[7] & 2), valve: !!(a[7] & 4), clamp: a[4] === 'auto' ? 'auto' : 'hand', clampWidth: Number(a[5]) > 0 ? Number(a[5]) : null, moldTempMode: a[8] && a[8][0] ? 'split' : 'both', moldTempBoth: a[8] ? moldTempVal(a[8][1]) : null, moldTempFixed: a[8] ? moldTempVal(a[8][2]) : null, moldTempMoving: a[8] ? moldTempVal(a[8][3]) : null } : null,
       steps: (Array.isArray(a[6]) ? a[6] : []).map((st) => normalizeStep({
         title: qrDecodeText((st && st[0]) || ''),
         descItems: (Array.isArray(st && st[1]) ? st[1] : []).map((x) => ({
@@ -3555,9 +3616,12 @@ function specChipsText(m) {
 }
 function specChipsHTML(m) {
   if (!m || !m.specs) return '';
-  return [['core', '中子'], ['hot', 'ホットランナー'], ['valve', 'バルブゲート']]
+  const chips = [['core', '中子'], ['hot', 'ホットランナー'], ['valve', 'バルブゲート']]
     .filter(([k]) => m.specs[k])
-    .map(([, label]) => `<span class="clamp-chip spec">${esc(label)}</span>`).join('');
+    .map(([, label]) => `<span class="clamp-chip spec">${esc(label)}</span>`);
+  const temp = moldTempText(m);
+  if (temp) chips.push(`<span class="clamp-chip spec">${esc(temp)}</span>`);
+  return chips.join('');
 }
 function clampChipHTML(m) {
   if (!m || !m.specs) return '';
@@ -4396,7 +4460,7 @@ function bindEvents() {
     r.addEventListener('change', () => {
       const m = editManual();
       if (!m || !r.checked) return;
-      m.specs = { core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: r.value === 'auto' ? 'auto' : 'hand', clampWidth: (m.specs && m.specs.clampWidth) || null };
+      m.specs = { ...(m.specs || {}), core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: r.value === 'auto' ? 'auto' : 'hand', clampWidth: (m.specs && m.specs.clampWidth) || null };
       renderEditClamp();
       touch(m);
       scheduleSave();
@@ -4407,7 +4471,7 @@ function bindEvents() {
     const m = editManual();
     if (!m) return;
     const v = Number(clampWidthEl.value);
-    m.specs = { core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: clampKey(m.specs), clampWidth: v > 0 ? v : null };
+    m.specs = { ...(m.specs || {}), core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: clampKey(m.specs), clampWidth: v > 0 ? v : null };
     touch(m);
     scheduleSave();
   });
@@ -4418,10 +4482,44 @@ function bindEvents() {
       const m = editManual();
       if (!m) return;
       m.specs = {
+        ...(m.specs || {}),
         core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot),
         clamp: clampKey(m.specs), clampWidth: (m.specs && m.specs.clampWidth) || null
       };
       m.specs[key] = el.checked;
+      touch(m);
+      scheduleSave();
+    });
+  });
+  $$('input[name="editMoldTempMode"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      const m = editManual();
+      if (!m || !r.checked) return;
+      m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs), moldTempMode: r.value === 'split' ? 'split' : 'both' };
+      renderEditMoldTemp(m.specs);
+      touch(m);
+      scheduleSave();
+    });
+  });
+  [['#editMoldTempBoth', '#editMoldTempBothCustom', 'moldTempBoth'],
+   ['#editMoldTempFixed', '#editMoldTempFixedCustom', 'moldTempFixed'],
+   ['#editMoldTempMoving', '#editMoldTempMovingCustom', 'moldTempMoving']].forEach(([selId, customId, key]) => {
+    const sel = $(selId), custom = $(customId);
+    if (sel) sel.addEventListener('change', () => {
+      const m = editManual();
+      if (!m) return;
+      m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs) };
+      m.specs[key] = sel.value === 'custom' ? moldTempVal(custom && custom.value) : moldTempVal(sel.value);
+      renderEditMoldTemp(m.specs);
+      if (sel.value === 'custom' && custom) custom.focus();
+      touch(m);
+      scheduleSave();
+    });
+    if (custom) custom.addEventListener('input', () => {
+      const m = editManual();
+      if (!m) return;
+      m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs) };
+      m.specs[key] = moldTempVal(custom.value);
       touch(m);
       scheduleSave();
     });

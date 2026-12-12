@@ -2002,6 +2002,11 @@ body { font-size: 19px; line-height: 1.8; }
 .qr-hint { text-align: left; }
 .edit-spec-row { flex-direction: row; flex-wrap: wrap; margin-top: 8px; }
 .edit-spec-row label { flex: 1 1 28%; justify-content: center; text-align: center; padding: 10px 6px; font-size: 15px; }
+.mold-temp-fields { margin-top: 10px; }
+.mold-temp-fields.split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mold-temp-fields.split[hidden] { display: none; }
+.mold-temp-fields .fl { margin: 0; }
+.mold-temp-custom { margin-top: 8px; }
 .card-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .desc-row.is-warn .desc-no, .g-desc-item.is-warn .g-desc-no { color: var(--danger); }
 
