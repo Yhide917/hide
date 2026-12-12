@@ -411,6 +411,16 @@ function setStepMemoText(s, text) {
 
 /* ステップの写真は複数枚。旧データの photo 1枚も photos に取り込む。
  * photo は先頭1枚を指す互換用（古い表示・書き出し先のため） */
+/* 写真として表示してよい形だけを通す。
+ * 細工したQR・サーバー内容の写真データで、勝手な処理を実行させないため。
+ * JPEG・PNG・WebP・GIF の base64 だけを受け付け、それ以外は捨てる */
+function safePhotoSrc(src) {
+  const t = String(src || '');
+  const hit = t.match(/^data:image\/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/);
+  if (!hit) return '';
+  if (hit[2].length % 4 !== 0) return '';
+  return t;
+}
 function normalizeStepPhotos(s) {
   const out = [];
   const seen = new Set();
@@ -422,7 +432,7 @@ function normalizeStepPhotos(s) {
     if (seen.has(id)) return;
     seen.add(id);
     const item = { id, w: +ph.w || 0, h: +ph.h || 0 };
-    if (typeof ph.src === 'string' && ph.src.startsWith('data:image/')) item.src = ph.src;
+    if (typeof ph.src === 'string' && safePhotoSrc(ph.src)) item.src = safePhotoSrc(ph.src);
     out.push(item);
   });
   return out;
@@ -1094,8 +1104,7 @@ async function qrOwnerExit() {
   const pw = await pwAsk('編集パスワード', 'ホームへ戻るには、作った人の編集パスワードが要ります。', false);
   if (pw === null) return;
   const id = serverIdOfUrl(m.photoServer.url);
-  let base = photoServerBase();
-  try { base = new URL(m.photoServer.url).origin; } catch (e) { /* noop */ }
+  const base = photoServerBase();
   busy(true, '確認しています…');
   try {
     const token = await pwEditToken(pw, salt);
@@ -1988,6 +1997,16 @@ function ensureViewUnlock(m) {
       }
       else if (res.status === 404) return true; /* サーバー側が無い時は今まで通り */
     } catch (e) { meta = null; }
+    /* 閲覧できる時間を過ぎていたら、パスワード入力の前に止める。
+     * 作った人の端末（削除トークンあり）は対象外 */
+    const ownerToken = serverDeleteTokens()[target.id];
+    if (meta && meta.viewExpired && !ownerToken) {
+      m.viewLocked = true;
+      m.viewExpired = true;
+      if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+      toast('閲覧できる時間が過ぎました。明日また表示できます');
+      return false;
+    }
     if (meta && !meta.hasView) { m.viewLocked = false; m.viewExpired = false; return true; }
     if (!meta) {
       /* ネットが無い時：8時間以内の入力が残っていれば表示する。
@@ -2008,6 +2027,10 @@ function ensureViewUnlock(m) {
         const res = await fetch(target.base + '/p/' + target.id + '/view-check',
           { method: 'POST', headers: { 'X-View-Token': token } });
         if (res.status === 429) return 'rate';
+        if (res.status === 403) {
+          const out = await res.json().catch(() => ({}));
+          if (out && out.error === 'view-expired') return 'expired';
+        }
         return res.ok;
       } catch (e) { return false; }
     };
@@ -2019,6 +2042,7 @@ function ensureViewUnlock(m) {
     }
     if (cached) viewUnlockClear(target.id);
     m.viewLocked = true;
+    /* 期限切れはパスワードを聞かずに止める */
     if (state.guideId === m.id && state.screen === 'guide') renderGuide();
     const pw = await pwAsk('閲覧パスワード',
       'この手順を見るにはパスワードが要ります。入力したら8時間は再入力が要りません。', false);
@@ -2026,7 +2050,10 @@ function ensureViewUnlock(m) {
     const token = await pwViewToken(pw, salt);
     const verified = await verify(token);
     if (verified !== true) {
-      toast(verified === 'rate' ? 'パスワードの試しすぎのため、しばらく待ってください' : 'パスワードが違います');
+      if (verified === 'expired') m.viewExpired = true;
+      toast(verified === 'rate' ? 'パスワードの試しすぎのため、しばらく待ってください'
+        : verified === 'expired' ? '閲覧できる時間が過ぎました。明日また表示できます'
+        : 'パスワードが違います');
       if (state.guideId === m.id && state.screen === 'guide') renderGuide();
       return false;
     }
@@ -2111,6 +2138,21 @@ function startViewTimer(m) {
   if (isBasicManual(m) || m.sample) return;
   const minutes = viewMinutesOf(m);
   if (!minutes) { m.viewDeadline = null; return; }
+  /* サーバーが決めた期限があれば、それに合わせる。
+   * 作った人・編集できる人・対象外の手順は期限なし（0）で返る */
+  if (m.serverFetched) {
+    if (!m.serverViewDeadline) { m.viewDeadline = null; return; }
+    m.viewDeadline = m.serverViewDeadline;
+    m.viewUnlockedAt = m.viewDeadline - minutes * 60 * 1000;
+    viewSessionSet(m, m.viewUnlockedAt, m.viewDeadline, minutes);
+    m.qrFreshReset = false;
+    const remainMs = m.viewDeadline - Date.now();
+    if (remainMs <= 0) { expireView(m); return; }
+    viewLockTimer = setTimeout(() => {
+      if (state.qrView && state.guideId === m.id) expireView(m);
+    }, remainMs);
+    return;
+  }
   /* 最初に表示した時刻を引き継ぐ。読み直し・開き直し・再開で数え直さない。
    * QRを読み直した時（期限切れ後の qrFreshReset）だけ新しく始まる */
   const stored = viewSessionGet(m);
@@ -2387,7 +2429,7 @@ async function commitQrEdit(m, silent) {
     const { blob } = await encryptPhotoBundle(photos, serverManualOf(m), session.key);
     const res = await fetch(session.base + '/p/' + session.id, {
       method: 'PUT', body: blob,
-      headers: { 'X-Edit-Token': session.token, 'X-Base-Version': String(session.version || 1) }
+      headers: { 'X-Edit-Token': session.token, 'X-Base-Version': String(session.version || 1), ...serverMetaHeaders(m, false) }
     });
     if (res.status === 409) {
       rollbackRev();
@@ -2684,15 +2726,15 @@ function stepCard(s, i, total) {
   const photos = stepPhotos(s);
   const photoBlock = `<div class="photo-list">
       ${photos.map((ph, pi) => `<div class="photo-wrap">
-         <button class="photo-frame" type="button" data-act="annotate" data-photo="${ph.id}" aria-label="写真${pi + 1}に線を引く">
-           <img class="step-img" data-img="${ph.id}" data-size="full" alt="ステップの写真${pi + 1}">
+         <button class="photo-frame" type="button" data-act="annotate" data-photo="${esc(ph.id)}" aria-label="写真${pi + 1}に線を引く">
+           <img class="step-img" data-img="${esc(ph.id)}" data-size="full" alt="ステップの写真${pi + 1}">
          </button>
-         <button class="photo-del-x" type="button" data-act="photo-del" data-photo="${ph.id}" aria-label="この写真を1枚消す">✕</button>
+         <button class="photo-del-x" type="button" data-act="photo-del" data-photo="${esc(ph.id)}" aria-label="この写真を1枚消す">✕</button>
          <div class="photo-tools">
            <span class="photo-count">${pi + 1}枚目</span>
-           <button class="btn tiny" type="button" data-act="annotate" data-photo="${ph.id}">線を引く</button>
-           <button class="btn tiny danger" type="button" data-act="photo-del" data-photo="${ph.id}">写真を削除</button>
-           <button class="btn tiny" type="button" data-act="photo-reset" data-photo="${ph.id}" hidden>線なしに戻す</button>
+           <button class="btn tiny" type="button" data-act="annotate" data-photo="${esc(ph.id)}">線を引く</button>
+           <button class="btn tiny danger" type="button" data-act="photo-del" data-photo="${esc(ph.id)}">写真を削除</button>
+           <button class="btn tiny" type="button" data-act="photo-reset" data-photo="${esc(ph.id)}" hidden>線なしに戻す</button>
          </div>
        </div>`).join('')}
       <div class="photo-add">
@@ -2771,14 +2813,14 @@ function qualityCard(q) {
   const photoBlock = photos.length
     ? `<div class="q-photos">${photos.map((p) => `
         <figure class="q-photo">
-          <button class="photo-frame" type="button" data-act="q-zoom" data-photo="${p.id}" aria-label="写真を拡大">
-            <img class="step-img" data-img="${p.id}" data-size="full" alt="不良サンプル・品質基準の写真">
+          <button class="photo-frame" type="button" data-act="q-zoom" data-photo="${esc(p.id)}" aria-label="写真を拡大">
+            <img class="step-img" data-img="${esc(p.id)}" data-size="full" alt="不良サンプル・品質基準の写真">
           </button>
-          <button class="photo-del-x" type="button" data-act="q-photo-del" data-photo="${p.id}" aria-label="この写真を1枚消す">✕</button>
+          <button class="photo-del-x" type="button" data-act="q-photo-del" data-photo="${esc(p.id)}" aria-label="この写真を1枚消す">✕</button>
           <figcaption class="q-photo-tools">
-            <button class="btn tiny" type="button" data-act="q-annotate" data-photo="${p.id}">線を引く</button>
-            <button class="btn tiny danger" type="button" data-act="q-photo-del" data-photo="${p.id}">写真を削除</button>
-            <button class="btn tiny" type="button" data-act="q-reset" data-photo="${p.id}" hidden>印なしに戻す</button>
+            <button class="btn tiny" type="button" data-act="q-annotate" data-photo="${esc(p.id)}">線を引く</button>
+            <button class="btn tiny danger" type="button" data-act="q-photo-del" data-photo="${esc(p.id)}">写真を削除</button>
+            <button class="btn tiny" type="button" data-act="q-reset" data-photo="${esc(p.id)}" hidden>印なしに戻す</button>
           </figcaption>
         </figure>`).join('')}
       </div>`
@@ -4078,8 +4120,8 @@ function renderQualityView(m) {
       <span class="q-badge ${t.key}">${esc(t.label)}</span>
       ${q.title ? `<h3 class="qv-title">${esc(q.title)}</h3>` : ''}
       ${photos.length
-        ? `<div class="qv-photos">${photos.map((p) => `<button class="qv-photo" type="button" data-zoom="${p.id}" aria-label="写真を拡大">
-            <img data-img="${p.id}" data-size="full" alt="${esc(q.title || t.label)}の写真"></button>`).join('')}</div>`
+        ? `<div class="qv-photos">${photos.map((p) => `<button class="qv-photo" type="button" data-zoom="${esc(p.id)}" aria-label="写真を拡大">
+            <img data-img="${esc(p.id)}" data-size="full" alt="${esc(q.title || t.label)}の写真"></button>`).join('')}</div>`
         : '<p class="qv-nophoto">写真なし（文章の基準のみ）</p>'}
       ${q.criteria ? `<p class="qv-criteria">${nl2br(q.criteria)}</p>` : ''}
     </article>`;
@@ -4300,8 +4342,7 @@ function confirmBlockHTML(m) {
 }
 function confirmTarget(m) {
   if (m && m.photoServer) {
-    let base = photoServerBase();
-    try { base = new URL(m.photoServer.url).origin; } catch (e) { /* noop */ }
+    const base = photoServerBase();
     return { id: serverIdOfUrl(m.photoServer.url), key: m.photoServer.key, base };
   }
   const list = serverQrRegistry().filter((x) => x.manualId === (m && m.id));
@@ -4542,8 +4583,8 @@ function stepHTML(m, s, i, readOnly) {
     <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
     ${powerChips(s)}
     ${stepMemoLines(s).length ? `<div class="g-memo">${stepMemoLines(s).map((x, xi, arr) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}">${arr.length > 1 ? `<span class="g-memo-no">${xi + 1}.</span>` : ''}<span class="g-memo-text">${esc(stripMemoNumber(x.text, xi))}</span></p>`).join('')}</div>` : ''}
-    ${stepPhotos(s).length ? `${samplePhoto ? '<p class="g-photo-count">見本写真</p>' : ''}<div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${ph.id}" aria-label="写真${pi + 1}を拡大">
-        <img ${ph.src ? `src="${ph.src}"` : `data-img="${ph.id}" data-size="full"`} alt="ステップの写真${pi + 1}"></button>`).join('')}</div>` : ''}
+    ${stepPhotos(s).length ? `${samplePhoto ? '<p class="g-photo-count">見本写真</p>' : ''}<div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${esc(ph.id)}" aria-label="写真${pi + 1}を拡大">
+        <img ${ph.src ? `src="${esc(ph.src)}"` : `data-img="${esc(ph.id)}" data-size="full"`} alt="ステップの写真${pi + 1}"></button>`).join('')}</div>` : ''}
     ${hazardsBlock(s)}
     ${checks.length ? `<div class="g-confirm"><b>確認</b><ul>${checks.map((c) => `<li>・${esc(c.label)}</li>`).join('')}</ul></div>` : ''}
     ${readOnly ? '' : firstArticleBlock(m, s)}
@@ -5095,15 +5136,44 @@ const QR_BASE = 'https://katagae-photos.pages.dev/view';
 /* 写真置き場サーバー（Cloudflare Workers + KV）。
  * 写真は暗号化して置き、復号の鍵はQRの中だけに入れる。
  * サーバー側では中身を読めず、URLと鍵が両方ないと開けない。
- * デプロイ後にここへWorkerのURLを入れる。空の間はサーバー方式は使えない。
- * テスト時は localStorage の katagaePhotoServer で上書きできる。 */
+ * 送り先はここに固定する。QRの中に書かれた別のサーバーへは、
+ * パスワードの確認も依頼文も一切送らない（細工したQRで
+ * パスワードを盗まれないため）。localStorageでの上書きは、
+ * 自分のパソコンでのテスト（localhost）の時だけ効く。 */
 const PHOTO_SERVER_DEFAULT = 'https://katagae-photos.pages.dev';
 function photoServerBase() {
   try {
-    const override = localStorage.getItem('katagaePhotoServer');
-    if (override) return override.replace(/\/$/, '');
+    const host = location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      const override = localStorage.getItem('katagaePhotoServer');
+      if (override) return override.replace(/\/$/, '');
+    }
   } catch (e) { /* noop */ }
   return PHOTO_SERVER_DEFAULT.replace(/\/$/, '');
+}
+/* QRに書かれた写真置き場のURLは、決まったサーバーの /p/<番号> の形だけ受け付ける。
+ * それ以外は無効として、QRの中の文字だけを表示する */
+function safePhotoServerUrl(url) {
+  try {
+    const u = new URL(String(url || ''));
+    if (u.origin !== PHOTO_SERVER_DEFAULT) return null;
+    const hit = u.pathname.match(/^\/p\/([A-Za-z0-9_-]{8,64})$/);
+    if (!hit) return null;
+    return PHOTO_SERVER_DEFAULT + '/p/' + hit[1];
+  } catch (e) { return null; }
+}
+/* サーバーへ伝える手順ごとの設定：閲覧できる時間、対象外かどうか、
+ * 編集依頼の送り先、編集パスワードの塩。
+ * 閲覧できる時間はサーバー側でも数える（端末側だけの約束にしない） */
+function serverMetaHeaders(m, includeEmail) {
+  const h = { 'X-View-Minutes': String(viewMinutesOf(m)) };
+  h['X-View-Exempt'] = (isBasicManual(m) || (m && m.sample) || (m && m.toolsOnly)) ? '1' : '0';
+  try {
+    const email = includeEmail === false ? '' : (localStorage.getItem('katagaeRequestEmail') || '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) h['X-Request-Email'] = email;
+  } catch (e) { /* noop */ }
+  if (m && m.pw && m.pw.salt) h['X-Edit-Salt'] = m.pw.salt;
+  return h;
 }
 let qrCurrentUrl = '';
 let qrCurrentTitle = '';
@@ -5772,7 +5842,10 @@ function manualFromPlainQrText(text) {
       lastOther = null;
     }
     else if ((hit = /^写真置き場:(https?:\/\/\S+?)#([A-Za-z0-9_-]+)$/.exec(line))) {
-      photoServer = { url: hit[1], key: hit[2] };
+      /* 決まったサーバー以外は受け付けない（細工QRでパスワードを盗ませない）。
+       * 受け付けない時はQRの中の文字だけを表示する */
+      const url = safePhotoServerUrl(hit[1]);
+      if (url) photoServer = { url, key: hit[2] };
       lastOther = null;
     }
     else if ((hit = /^写真:([A-Za-z0-9_-]{16,64})#([A-Za-z0-9_-]+)$/.exec(line))) {
@@ -5816,14 +5889,15 @@ function isQrHash() {
  * ホーム画面アプリでQRを開いた時は別ページへ送り直す（#以降はそのまま渡す）。
  * 別ページの中（iframe）や通常のブラウザタブでは送らない（無限ループ防止）。
  * オフライン時は別ページを開けないため送らず、このアプリで文字を表示する。 */
+/* QRは毎回、別ブラウザページで開く。
+ * ホーム画面アプリで開かれたかどうか（standalone判定）は端末や
+ * 開き方で外れることがあるため、判定には頼らない。
+ * アプリのページ自体を最上位でQR付きで開いたら、ネットがある時は
+ * 必ず別ページへ送り直す。別ページの中（iframe）では送らない。
+ * ネットが無い時は送らず、QRの中の文字をそのまま表示する。 */
 function bounceQrToSeparatePage() {
   if (!isQrHash()) return false;
   if (window.top !== window.self) return false;
-  const standalone = (window.matchMedia &&
-    ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay']
-      .some((mode) => window.matchMedia('(display-mode: ' + mode + ')').matches)) ||
-    navigator.standalone === true;
-  if (!standalone) return false;
   if (navigator.onLine === false) return false;
   const base = location.hash === '#dougu'
     ? 'https://katagae-photos.pages.dev/dougu' : QR_BASE;
@@ -6234,9 +6308,16 @@ function applyServerBundle(m, bundle) {
   (m.steps || []).forEach((st) => { st.photos = []; st.photo = null; });
   (m.quality || []).forEach((q) => { q.photos = []; });
   ((bundle && bundle.photos) || []).forEach((ph, i) => {
-    if (!ph.data) return;
-    const b64 = b64Pad(String(ph.data).replace(/-/g, '+').replace(/_/g, '/'));
-    const item = { id: 'server-photo-' + i, src: 'data:' + (ph.mime || 'image/jpeg') + ';base64,' + b64 };
+    if (!ph || !ph.data) return;
+    /* 細工した内容で勝手な処理を実行させない。写真の種類と中身の形を確かめる */
+    const mime = String(ph.mime || 'image/jpeg');
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(mime)) return;
+    const data = String(ph.data);
+    if (!/^[A-Za-z0-9_-]+$/.test(data)) return;
+    const b64 = b64Pad(data.replace(/-/g, '+').replace(/_/g, '/'));
+    const src = safePhotoSrc('data:' + mime + ';base64,' + b64);
+    if (!src) return;
+    const item = { id: 'server-photo-' + i, src };
     if (ph.quality !== undefined && ph.quality !== null) {
       const q = (m.quality || [])[ph.quality];
       if (!q) return;
@@ -6254,14 +6335,27 @@ function applyServerBundle(m, bundle) {
   return added;
 }
 /* 必要な時に読み込むだけ。スマホには保存しない。 */
-async function fetchServerBundle(entry, viewToken) {
-  const headers = viewToken ? { 'X-View-Token': viewToken } : undefined;
-  const res = await fetch(entry.url, { cache: 'no-store', headers });
-  if (!res.ok) { const err = new Error('download ' + res.status); err.status = res.status; throw err; }
+async function fetchServerBundle(entry, viewToken, extraHeaders) {
+  /* 決まったサーバー以外へは取りに行かない（細工QR対策） */
+  const url = safePhotoServerUrl(entry && entry.url);
+  if (!url) { const err = new Error('bad server url'); err.status = 0; throw err; }
+  const headers = { ...(extraHeaders || {}) };
+  if (viewToken) headers['X-View-Token'] = viewToken;
+  const res = await fetch(url, { cache: 'no-store', headers });
+  if (!res.ok) {
+    const err = new Error('download ' + res.status);
+    err.status = res.status;
+    if (res.status === 403) {
+      const out = await res.json().catch(() => ({}));
+      if (out && out.error === 'view-expired') err.code = 'view-expired';
+    }
+    throw err;
+  }
   const version = parseInt(res.headers.get('X-Version') || '1', 10) || 1;
   const blob = new Uint8Array(await res.arrayBuffer());
   const bundle = await decryptPhotoBundle(blob, entry.key);
   bundle._version = version;
+  bundle._viewDeadline = parseInt(res.headers.get('X-View-Deadline') || '0', 10) || 0;
   return bundle;
 }
 /* サーバーに置く写真を集める。端末内の写真（IndexedDB）と、
@@ -6310,7 +6404,7 @@ async function syncServerManual(m, opts) {
   try {
     const photos = await collectServerPhotos(m);
     const { blob } = await encryptPhotoBundle(photos, serverManualOf(m), entry.key);
-    const headers = { 'X-Delete-Token': token };
+    const headers = { 'X-Delete-Token': token, ...serverMetaHeaders(m) };
     if (!(opts && opts.force) && entry.version) headers['X-Base-Version'] = String(entry.version);
     const verifier = await pwVerifierOf(m);
     if (verifier !== null) headers['X-Edit-Verifier'] = verifier;
@@ -6405,7 +6499,7 @@ async function makeServerQrUrl(m, printSize) {
     await fetchConfirmLog(m).catch(() => false);
   }
   const { blob, keyText } = await encryptPhotoBundle(photos, serverManualOf(m));
-  const upHeaders = {};
+  const upHeaders = { ...serverMetaHeaders(m) };
   const verifier = await pwVerifierOf(m);
   if (verifier && verifier !== 'none') upHeaders['X-Edit-Verifier'] = verifier;
   const viewVerifier = await viewVerifierOf(m);
@@ -6465,30 +6559,48 @@ function editRequestTarget(m) {
 async function unlockQrEdit() {
   const m = manualById(state.guideId);
   if (!m || !m.photoServer) return;
+  const id = serverIdOfUrl(m.photoServer.url);
+  const base = photoServerBase();
   busy(true, '読み込んでいます…');
+  let meta = null;
   try {
-    /* まず最新を読み直す（古い内容を上書きしないため） */
-    const okDl = await downloadServerPhotos(m);
-    if (!okDl) { toast('ネット接続を確認してください。編集にはネットが必要です'); return; }
-  } finally { busy(false); }
-  if (!m.qrPwSalt) {
+    const res = await fetch(base + '/p/' + id + '/meta', { cache: 'no-store' });
+    if (res.ok) meta = await res.json().catch(() => null);
+  } catch (e) { meta = null; } finally { busy(false); }
+  if (meta && meta.hasEdit === false) {
+    toast('このQRは編集パスワード付きで作られていないため、編集できません。作った人が編集パスワードを設定してQRを作り直してください');
+    return;
+  }
+  let salt = (meta && meta.editSalt) || m.qrPwSalt || '';
+  if (!salt) {
+    /* 古いQRで塩がサーバーに無い時は、先に最新を読み込む */
+    busy(true, '読み込んでいます…');
+    try {
+      const okDl = await downloadServerPhotos(m);
+      if (!okDl) { toast('ネット接続を確認してください。編集にはネットが必要です'); return; }
+    } finally { busy(false); }
+    salt = m.qrPwSalt || '';
+  }
+  if (!salt) {
     toast('このQRは編集パスワード付きで作られていないため、編集できません。作った人が編集パスワードを設定してQRを作り直してください');
     return;
   }
   const pw = await pwAsk('編集パスワード', '「' + (displayTitle(m) || '無題の手順') + '」を編集するにはパスワードが要ります。', false);
   if (pw === null) return;
-  const id = serverIdOfUrl(m.photoServer.url);
-  let base = photoServerBase();
-  try { base = new URL(m.photoServer.url).origin; } catch (e) { /* noop */ }
   busy(true, '確認しています…');
   try {
-    const token = await pwEditToken(pw, m.qrPwSalt);
+    const token = await pwEditToken(pw, salt);
     const res = await fetch(base + '/p/' + id + '/check', { method: 'POST', headers: { 'X-Edit-Token': token } });
     if (res.status === 429) { toast('パスワードの試しすぎのため、しばらく待ってください'); return; }
     if (res.status === 403) { toast('パスワードが違います'); return; }
     if (res.status === 404) { toast('このQRは編集パスワード付きで作られていないため、編集できません。作った人がQRを作り直してください'); return; }
     if (!res.ok) { toast('確認できませんでした。ネット接続を確認してください'); return; }
     const out = await res.json().catch(() => ({}));
+    /* 最新を読み直す（古い内容を上書きしないため。閲覧時間の対象外） */
+    const okDl = await downloadServerPhotos(m, { 'X-Edit-Token': token });
+    if (!okDl) { toast('ネット接続を確認してください。編集にはネットが必要です'); return; }
+    m.viewLocked = false;
+    m.viewExpired = false;
     /* 写真を端末側に写して、編集画面・線引きでそのまま使えるようにする */
     const imported = [];
     const importPhoto = async (ph) => {
@@ -6519,24 +6631,9 @@ async function unlockQrEdit() {
     toast('確認できませんでした。ネット接続を確認してください');
   } finally { busy(false); }
 }
-/* サーバー経由のメールが制限で送れない時の直接送信。
- * 名前・メールアドレスは含めない（匿名） */
-async function sendRequestMailDirect(email, subject, title, text) {
-  try {
-    const res = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(email), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        _subject: subject, _template: 'box', _captcha: 'false',
-        '手順名': title || '手順', '編集依頼': text, '送信者': '匿名',
-        '送信日時': nowISO(),
-      }),
-    });
-    const out = await res.json().catch(() => ({}));
-    if (/activation|activate/i.test(String(out.message || ''))) return 'activation';
-    return (res.ok && (out.success === true || out.success === 'true')) ? 'sent' : 'failed';
-  } catch (e) { return 'failed'; }
-}
+/* 編集依頼のメールはサーバー側だけで送る。
+ * 送り先アドレスをスマホやQR側に出すと、QRを読んだ人に
+ * アドレスが知られてしまうため、直接送信はしない */
 function openEditRequest() {
   const m = manualById(state.guideId);
   const target = editRequestTarget(m);
@@ -6569,17 +6666,7 @@ function openEditRequest() {
       });
       if (!res.ok) throw new Error('send ' + res.status);
       const out = await res.json().catch(() => ({}));
-      let mail = out.mail;
-      if (mail === 'failed') {
-        /* サーバー経由が制限に当たった時は、スマホから直接送る */
-        try {
-          const toRes = await fetch(target.base + '/req/' + target.id + '/mail-to', { cache: 'no-store' });
-          const to = toRes.ok ? (await toRes.json()).email : '';
-          if (to) mail = await sendRequestMailDirect(to,
-            '【型替えメモリー】編集依頼：' + (displayTitle(m) || '手順'),
-            displayTitle(m) || m.title || '', text);
-        } catch (e) { /* アプリ内には残っている */ }
-      }
+      const mail = out.mail;
       $('#reqModal').hidden = true;
       toast(mail === 'sent'
         ? '編集依頼を匿名でメールに送りました'
@@ -6698,20 +6785,25 @@ const email = ($('#reqEmail').value || '').trim();
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('メールアドレスを正しく入れてください');
 busy(true, '変更中…');
 try {
-const e0 = verifiedEntries[0];
+/* 送り先は手順ごとに持つ。確認できた自分の手順すべてに反映し、
+ * これから作るQRにも使うため端末にも覚える */
+let okCount = 0;
+let mail = '';
+for (const entry of verifiedEntries) {
+try {
 const res = await fetch(photoServerBase() + '/config/request-email', {
 method: 'PUT',
-headers: { 'Content-Type': 'application/json', 'X-Delete-Token': tokens[e0.id], 'X-Edit-Token': verified.get(e0.id)},
-body: JSON.stringify({ id: e0.id, email}),
+headers: { 'Content-Type': 'application/json', 'X-Delete-Token': tokens[entry.id], 'X-Edit-Token': verified.get(entry.id)},
+body: JSON.stringify({ id: entry.id, email}),
 });
-if (!res.ok) throw new Error('save ' + res.status);
+if (!res.ok) continue;
 const out = await res.json().catch(() => ({}));
-let mail = out.mail;
-if (mail === 'failed') {
-mail = await sendRequestMailDirect(email,
-'【型替えメモリー】編集依頼の送り先を変更しました', '送り先の確認',
-'編集依頼の送り先をこのメールアドレスに変更しました。今後の編集依頼は、匿名でこのアドレスに届きます。');
+okCount++;
+if (!mail) mail = out.mail || '';
+} catch (e) { /* 次の手順へ */ }
 }
+if (!okCount) throw new Error('save failed');
+try { localStorage.setItem('katagaeRequestEmail', email); } catch (e) { /* noop */ }
 toast(mail === 'activation'
 ? '送り先を変更しました。確認メール内のリンクを押してください'
 : mail === 'sent'
@@ -6725,14 +6817,22 @@ toast('変更できませんでした。ネット接続を確認してくださ�
 /* QRから開いた手順の全文と写真を表示する。
  * 必要な時にサーバーから読み込むだけ。スマホには保存しない。
  * ネットが無い時はQR内の文字だけ表示する。 */
-async function downloadServerPhotos(m) {
+async function downloadServerPhotos(m, extraHeaders) {
   if (!m || !m.photoServer) return false;
-  /* 閲覧パスワードが合うまでは、全文と写真を読み込まない */
-  if (!(await ensureViewUnlock(m))) return false;
+  /* 閲覧パスワードが合うまでは、全文と写真を読み込まない。
+   * 編集パスワードで入る時（extraHeadersあり）は、その確認を先にする */
+  if (!extraHeaders && !(await ensureViewUnlock(m))) return false;
   const id = serverIdOfUrl(m.photoServer.url);
   const entry = { id, url: m.photoServer.url, key: m.photoServer.key, title: m.title || '' };
+  const headers = { ...(extraHeaders || {}) };
+  /* 作った人の端末では閲覧時間の対象外にする */
+  if (!headers['X-Edit-Token'] && serverDeleteTokens()[id]) {
+    headers['X-Delete-Token'] = serverDeleteTokens()[id];
+  }
   try {
-    const bundle = await fetchServerBundle(entry, viewTokenFor(m));
+    const bundle = await fetchServerBundle(entry, viewTokenFor(m), headers);
+    m.serverFetched = true;
+    m.serverViewDeadline = bundle._viewDeadline || 0;
     const added = applyServerBundle(m, bundle);
     m.serverVersion = bundle._version || 1;
     m.qrOldUnavailable = false;
@@ -6751,6 +6851,14 @@ async function downloadServerPhotos(m) {
       m.offlineNote = '';
       if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
       toast('古いQRコードです。QRコードの中の文字だけ表示しています');
+      return false;
+    }
+    if (e && e.code === 'view-expired') {
+      /* 閲覧できる時間はサーバー側で数えている。読み直しても今日は表示しない */
+      m.viewLocked = true;
+      m.viewExpired = true;
+      if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+      toast('閲覧できる時間が過ぎました。明日また表示できます');
       return false;
     }
     if (e && e.status === 403) {

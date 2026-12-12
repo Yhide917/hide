@@ -6,6 +6,7 @@
 <title>型替えメモリー</title>
 <meta name="description" content="型替えの手順を写真つきで作って、自分のスマホの中だけに保存できるメモアプリ。">
 <meta name="theme-color" content="#f3f2ee">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -70,7 +71,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=218">
+<link rel="stylesheet" href="style.css?v=219">
 </head>
 <body>
 
@@ -647,7 +648,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=218"></script>
+<script src="app.js?v=219"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
