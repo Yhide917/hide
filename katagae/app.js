@@ -2650,32 +2650,33 @@ function specChipsTopHTML(m) {
   });
   return chips.join('');
 }
-function clampBarHTML(m) {
-  /* 表示の一番上：クランプ方法は両方並べて、設定された方だけ囲む。他は項目ごとに色の違う箱 */
-  if (!m) return '';
-  const sp = m.specs || {};
+function clampMethodHTML(m, compact) {
+  const sp = (m && m.specs) || {};
   const cm = clampMode(m);
   const width = sp.clampWidth ? ' ' + sp.clampWidth + 'mm' : '';
   const hand = cm.key === 'hand';
-  const clampHTML = `<div class="clamp-method"><b>クランプ方法</b><span class="clamp-opts">`
+  return `<span class="clamp-method${compact ? ' compact' : ''}"><b>クランプ方法</b><span class="clamp-opts">`
     + `<span class="clamp-opt-name${hand ? ' selected hand' : ''}">手締め</span>`
     + `<span class="clamp-opt-name${!hand ? ' selected auto' : ''}">オートクランプ${!hand ? esc(width) : ''}</span>`
-    + '</span></div>';
+    + '</span></span>';
+}
+function clampBarHTML(m) {
+  /* 表示の一番上：クランプ方法は両方並べて、設定された方だけ囲む。他は項目ごとに色の違う箱 */
+  if (!m) return '';
+  const clampHTML = clampMethodHTML(m, false);
   const cond = conditionLineHTML(m);
   return `<div class="g-clamp">${clampHTML}<span class="g-clamp-chips">${specChipsTopHTML(m)}</span>${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
 }
 function cardChipsHTML(m) {
   if (!m || !m.specs) return '';
-  const cm = clampMode(m);
-  const width = cm.key === 'auto' && m.specs.clampWidth ? ' ' + m.specs.clampWidth + 'mm' : '';
-  const chips = [`<span class="clamp-chip ${cm.key}">${esc(cm.short)}${esc(width)}</span>`];
+  const chips = [];
   const temp = moldTempText(m);
   if (temp) chips.push(`<span class="clamp-chip temp">${esc(temp)}</span>`);
   specDetailLines(m).forEach((d) => {
     const value = d.name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
     chips.push(`<span class="clamp-chip ${SPEC_CHIP_CLASS[d.name]}">${esc(d.name)} ${esc(value)}</span>`);
   });
-  return `<span class="card-chips">${chips.join('')}</span>`;
+  return `<span class="card-spec">${clampMethodHTML(m, true)}${chips.length ? `<span class="card-chips">${chips.join('')}</span>` : ''}</span>`;
 }
 
 function completedCount(m) {

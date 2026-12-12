@@ -2445,3 +2445,14 @@ html[data-theme="dark"] .clamp-chip.valve { background: #042f2e; color: #5eead4;
 html[data-theme="dark"] .clamp-chip.temp { background: #172554; color: #93c5fd; }
 html[data-theme="dark"] .clamp-chip.hand { background: #431407; color: #fdba74; }
 html[data-theme="dark"] .clamp-chip.auto { background: #2e1065; color: #c4b5fd; }
+
+/* v129: カードも手順表示と同じ形。コンパクトに、大きな空白を作らない */
+.clamp-method { display: block; }
+.card-spec { display: block; margin: 2px 0 6px; }
+.clamp-method.compact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
+.clamp-method.compact > b { display: inline; font-size: 13px; margin: 0; }
+.clamp-method.compact .clamp-opts { gap: 4px 12px; }
+.clamp-method.compact .clamp-opt-name { font-size: 15px; padding: 3px 2px; }
+.clamp-method.compact .clamp-opt-name.selected { padding: 3px 12px; }
+.card-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.card-chips .clamp-chip { max-width: 100%; overflow-wrap: anywhere; white-space: normal; text-align: left; }
