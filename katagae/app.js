@@ -3458,7 +3458,7 @@ function renderGuide() {
 
   if (!total) {
     body.innerHTML = safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
-      <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>` + failuresBlockHTML(m) + qualityBarHTML(m);
+      <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>` + failuresBlockHTML(m) + (qrScroll ? qrBasicCardHTML(m) : '') + qualityBarHTML(m);
     setGuidePageNav(nav);
     return;
   }
@@ -3473,6 +3473,7 @@ function renderGuide() {
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       failuresBlockHTML(m) +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>` +
+      qrBasicCardHTML(m) +
       (m.photoServer ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '') +
       `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
     hydrateImages(body);
@@ -3509,6 +3510,43 @@ function failuresBlockHTML(m) {
   const text = String((m && m.failures) || '').trim();
   if (!text) return '';
   return `<div class="g-failures"><b>過去の失敗例</b><p>${nl2br(text)}</p></div>`;
+}
+
+/* QR表示の下に出す基本の型替えカード：アプリの中にある基本の型替えを
+ * そのまま出すだけなので、QRコードの中にも文字数カウントにも入らない。
+ * カードを押すと、その場で基本の型替えの手順が開く（QR表示は終わらない）。
+ * QR自体が基本の型替えの時は、同じものを重ねて出さない */
+function qrBasicManual(m) {
+  const own = state.manuals.find((x) => x && !x.qrView && !x.qrEdit && x.id !== (m && m.id) && isBasicManual(x));
+  if (own) return own;
+  try { return seedTemplates()[0] || null; } catch (e) { return null; }
+}
+function qrBasicCardHTML(m) {
+  if (!m || isBasicManual(m)) return '';
+  const basic = qrBasicManual(m);
+  if (!basic || !(basic.steps || []).length) return '';
+  const steps = basic.steps.map((s, i) =>
+    stepHTML(basic, s, i, true).replace(`id="gstep-${i}"`, `id="gstep-basic-${i}"`)).join('');
+  return `<section class="g-basic-card-wrap" aria-label="基本の型替え">
+    <article class="card g-basic-card">
+      <button class="card-main" type="button" data-basic-toggle aria-expanded="false">
+        <span class="card-body">
+          <span class="card-title">${esc(displayTitle(basic)) || '基本の型替え'}</span>
+          ${cardChipsHTML(basic)}
+        </span>
+      </button>
+      <div class="card-actions">
+        <button type="button" class="mini-btn go" data-basic-toggle aria-expanded="false">見る</button>
+      </div>
+    </article>
+    <div class="g-basic-body" hidden>
+      ${safetyBlock(basic)}${clampBarHTML(basic)}${guideTargetHtml(basic)}
+      <div class="g-scroll-steps">${steps}</div>
+      ${failuresBlockHTML(basic)}
+      <p class="g-scroll-end">基本の型替えはここまでです（全${basic.steps.length}ステップ）</p>
+      <button class="btn wide" type="button" data-basic-toggle aria-expanded="true">基本の型替えを閉じる</button>
+    </div>
+  </section>`;
 }
 function guideTargetHtml(m) {
   if (!m.sample && !m.target) return '';
@@ -7886,6 +7924,22 @@ function bindEvents() {
     if (id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
   });
   $('#guideBody').addEventListener('click', (e) => {
+    const bt = e.target.closest('[data-basic-toggle]');
+    if (bt) {
+      const wrap = bt.closest('.g-basic-card-wrap');
+      const bodyEl = wrap && wrap.querySelector('.g-basic-body');
+      if (wrap && bodyEl) {
+        const open = bodyEl.hidden;
+        bodyEl.hidden = !open;
+        wrap.querySelectorAll('[data-basic-toggle]').forEach((b) => {
+          b.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (b.classList.contains('mini-btn')) b.textContent = open ? '閉じる' : '見る';
+        });
+        if (open) hydrateImages(bodyEl);
+        else wrap.scrollIntoView({ block: 'start' });
+      }
+      return;
+    }
     const q = e.target.closest('[data-quality-open]');
     if (q) return openQualityView();
     const z = e.target.closest('[data-zoom]');

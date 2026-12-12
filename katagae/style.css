@@ -2930,3 +2930,9 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
   background: rgba(20, 20, 20, .72); color: #fff;
   font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer;
 }
+
+/* v184: QR表示の下の基本の型替えカード。押すとその場で手順が開く */
+.g-basic-card-wrap { margin: 18px 0; }
+.g-basic-card .card-main { padding-right: 18px; }
+.g-basic-body { margin-top: 16px; }
+.g-basic-body[hidden] { display: none; }
