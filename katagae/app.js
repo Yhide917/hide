@@ -2657,7 +2657,7 @@ function renderGuide() {
        確認ボタン・チェック必須は出さない */
     const targetHtml = guideTargetHtml(m);
     const safetyHtml = isBasicManual(m) ? '' : safetyBlock(m);
-    body.innerHTML = targetHtml + clampBarHTML(m) + guideTocHTML(m) + qualityBarHTML(m) + safetyHtml +
+    body.innerHTML = targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>`;
@@ -2686,8 +2686,8 @@ function renderGuide() {
   const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
     `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>`;
   body.innerHTML = isBasicManual(m)
-    ? targetHtml + clampBarHTML(m) + guideTocHTML(m) + qualityBarHTML(m) + stepsHtml + safetyBlock(m)
-    : targetHtml + clampBarHTML(m) + guideTocHTML(m) + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
+    ? targetHtml + clampBarHTML(m) + qualityBarHTML(m) + stepsHtml + safetyBlock(m)
+    : targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
   hydrateImages(body);
   nav.hidden = false;
   nav.innerHTML = `<button class="btn primary grow" type="button" id="gNext">完了</button>`;
@@ -2701,11 +2701,6 @@ function guideTargetHtml(m) {
     return `<div class="g-target"><b>見本</b>です。コピーして自分の現場用に編集してください。</div>`;
   }
   return `<div class="g-target">${m.sample ? '<b>見本</b>' : ''}${m.sample && m.target ? ' ・ ' : ''}${m.target ? esc(m.target) : ''}</div>`;
-}
-function guideTocHTML(m) {
-  if (!m.steps || m.steps.length < 2) return '';
-  return `<nav class="g-toc" aria-label="目次"><b>目次</b><div class="g-toc-list">${m.steps.map((st, i) =>
-    `<button type="button" class="g-toc-item" data-goto-step="${i}">${i + 1}. ${esc(st.title || 'ステップ' + (i + 1))}</button>`).join('')}</div></nav>`;
 }
 function stepHTML(m, s, i, readOnly) {
   const rec = (m.progress && m.progress[s.id]) || {};
@@ -5694,7 +5689,7 @@ async function importSamplePhotos() {
   if (!window.KATAGAE_SAMPLE_PHOTOS) {
     await new Promise((res) => {
       const sc = document.createElement('script');
-      sc.src = './sample-photos.js?v=102';
+      sc.src = './sample-photos.js?v=103';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -6195,6 +6190,82 @@ function bindEvents() {
     if (state.screen === 'editor') { commitEdit(); return; }
     if (state.screen === 'guide') { goHome(); return; }
   });
+  /* 表示（モーダル・シート）の閉じ方を統一する：
+   * 下にスワイプで閉じる／✕・閉じるボタン／端から横スワイプで戻る。
+   * 中身をスクロールしている時（先頭でない時）は閉じない。
+   * 描く画面（annModal）は操作を邪魔するので除く */
+  let modalSwipe = null;
+  document.addEventListener('touchstart', (e) => {
+    const modal = e.target.closest('.modal');
+    if (!modal || modal.hidden || modal.id === 'annModal') { modalSwipe = null; return; }
+    const panel = modal.querySelector('.dialog, .sheet-panel, .zoom-wrap') || modal.firstElementChild;
+    if (!panel) { modalSwipe = null; return; }
+    const t = e.touches && e.touches[0];
+    if (!t) { modalSwipe = null; return; }
+    /* スクロールできる中身が先頭にある時だけ、下スワイプで閉じる */
+    let scroller = e.target;
+    let atTop = true;
+    while (scroller && scroller !== modal) {
+      if (scroller.scrollHeight > scroller.clientHeight + 4 && scroller.scrollTop > 2) { atTop = false; break; }
+      scroller = scroller.parentElement;
+    }
+    if (panel.scrollHeight > panel.clientHeight + 4 && panel.scrollTop > 2) atTop = false;
+    modalSwipe = atTop ? { modal, panel, x: t.clientX, y: t.clientY, dy: 0 } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!modalSwipe) return;
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    const dy = t.clientY - modalSwipe.y;
+    const dx = Math.abs(t.clientX - modalSwipe.x);
+    if (dy > 0 && dy > dx) {
+      modalSwipe.dy = dy;
+      modalSwipe.panel.style.transform = 'translateY(' + Math.min(dy, 240) + 'px)';
+      modalSwipe.panel.style.transition = 'none';
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!modalSwipe) return;
+    const { modal, panel, dy } = modalSwipe;
+    modalSwipe = null;
+    panel.style.transition = 'transform .18s ease';
+    if (dy > 90) {
+      panel.style.transform = 'translateY(110%)';
+      setTimeout(() => {
+        if (modal.id === 'confirmModal') closeConfirm(false);
+        else modal.hidden = true;
+        panel.style.transform = '';
+        panel.style.transition = '';
+      }, 180);
+    } else {
+      panel.style.transform = '';
+      setTimeout(() => { panel.style.transition = ''; }, 200);
+    }
+  }, { passive: true });
+  /* 表示が開いている時は裏のページを固定する。閉じたら元の位置に戻る */
+  let modalLockY = null;
+  const syncModalLock = () => {
+    const anyOpen = Array.from(document.querySelectorAll('.modal')).some((m) => !m.hidden);
+    if (anyOpen && modalLockY === null) {
+      modalLockY = window.scrollY || 0;
+      document.body.style.position = 'fixed';
+      document.body.style.top = '-' + modalLockY + 'px';
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+      document.body.style.width = '100%';
+    } else if (!anyOpen && modalLockY !== null) {
+      const y = modalLockY;
+      modalLockY = null;
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      document.body.style.width = '';
+      window.scrollTo(0, y);
+    }
+  };
+  new MutationObserver(syncModalLock).observe(document.body,
+    { attributes: true, attributeFilter: ['hidden'], subtree: true });
   $('#btnTheme').addEventListener('click', toggleTheme);
   $('#btnMenu').addEventListener('click', openMenu);
   $('#sheetClose').addEventListener('click', () => { $('#sheetModal').hidden = true; });

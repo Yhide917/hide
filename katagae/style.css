@@ -2302,10 +2302,6 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .card-actions .mini-btn.qr { flex: 1 1 100%; font-weight: 700; }
 .photo-add-btns { display: flex; gap: 8px; }
 .photo-add-btns .photo-btn { flex: 1; }
-.g-toc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
-.g-toc b { display: block; margin-bottom: 8px; }
-.g-toc-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.g-toc-item { border: 1px solid var(--line); background: var(--fill); color: var(--ink); border-radius: 999px; padding: 7px 11px; font-size: 13px; text-align: left; }
 .g-step { scroll-margin-top: 90px; }
 .qr-dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
 .qr-dialog .qr-box canvas { max-width: min(62vw, 340px); height: auto; }
@@ -2342,3 +2338,10 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .req-item p { margin: 6px 0 0; }
 #reqText { margin-bottom: 12px; }
 #btnEditRequest { margin: 16px 0 8px; }
+
+/* v103: 表示は下スワイプで閉じられる。つまみを見せる */
+.modal .dialog { position: relative; }
+.modal .dialog::before {
+  content: ''; display: block; width: 40px; height: 4px; border-radius: 999px;
+  background: var(--line-2); margin: -8px auto 14px;
+}
