@@ -537,7 +537,7 @@ function specDetailLines(m) {
     lines.push({ name: 'ホットランナー', value: ts.length ? ts.join('　') : 'あり' });
   }
   if (sp.valve) {
-    let t = sp.valveCount ? sp.valveCount + 'つ' : 'あり';
+    let t = sp.valveCount ? sp.valveCount + 'ヶ所' : 'あり';
     if (posNum(sp.valveOpenSec)) t += '・開 ' + sp.valveOpenSec + '秒';
     if (posNum(sp.valveCloseSec)) t += '・閉 ' + sp.valveCloseSec + '秒';
     lines.push({ name: 'バルブゲート', value: t });
@@ -3617,7 +3617,7 @@ function specChipsTopHTML(m) {
     if (d) {
       const value = name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
       if (name === 'バルブゲート') {
-        /* バルブゲート　4つ／開 2秒・閉 2.5秒 の2行 */
+        /* バルブゲート　4ヶ所／開 2秒・閉 2.5秒 の2行 */
         const seg = value.split('・');
         const rest = seg.slice(1).join('・');
         chips.push(`<span class="clamp-chip big valve chip-lines"><b>${esc(name)}　<span class="chip-head-val">${esc(seg[0])}</span></b>${rest ? `<span>${chipValueHTML(name, rest)}</span>` : ''}</span>`);
@@ -3663,8 +3663,8 @@ function cardChipsHTML(m) {
       const rest = seg.slice(1).join('・');
       chips.push(`<span class="clamp-chip valve chip-lines"><b>${esc(d.name)}　<span class="chip-head-val">${esc(seg[0])}</span></b>${rest ? `<span>${chipValueHTML(d.name, rest)}</span>` : ''}</span>`);
     } else {
-      /* 中子・バルブゲートの「〇つ」は大きく出す */
-      const v = esc(value).replace(/^(\d+(?:\.\d+)?(?:セット|つ))/, '<span class="chip-count">$1</span>');
+      /* 中子の「〇セット」は大きく出す */
+      const v = esc(value).replace(/^(\d+(?:\.\d+)?(?:セット|ヶ所|つ))/, '<span class="chip-count">$1</span>');
       chips.push(`<span class="clamp-chip ${SPEC_CHIP_CLASS[d.name]}">${esc(d.name)} ${v}</span>`);
     }
   });
@@ -5280,7 +5280,7 @@ function manualFromPlainQrText(text) {
       specs.valve = hit[1].indexOf('バルブゲート') >= 0;
       const cc = /中子\s*(\d+(?:\.\d+)?)(?:セット|つ)/.exec(hit[1]);
       if (cc) specs.coreCount = Number(cc[1]);
-      const vc = /バルブゲート\s*(\d+(?:\.\d+)?)つ/.exec(hit[1]);
+      const vc = /バルブゲート\s*(\d+(?:\.\d+)?)(?:ヶ所|つ)/.exec(hit[1]);
       if (vc) specs.valveCount = Number(vc[1]);
       const vo = /開\s*(\d+(?:\.\d+)?)秒/.exec(hit[1]);
       if (vo) specs.valveOpenSec = Number(vo[1]);
