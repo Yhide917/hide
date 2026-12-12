@@ -2485,3 +2485,11 @@ html[data-theme="dark"] .clamp-chip.big.off { background: #2c2c2a; color: #9c9a9
 .g-clamp-chips .clamp-chip.core { flex: 2 1 170px; }
 .g-clamp-chips .clamp-chip.temp { flex: 1 1 190px; }
 .card-chips .clamp-chip.core { flex: 1 1 130px; justify-content: center; }
+
+/* v131: クランプ方法の所だけ背景を少し濃くして見やすくする */
+.clamp-selected { border-radius: 999px; padding: 4px 22px 6px; }
+.clamp-selected.hand { background: #4d443a; color: #ffffff; }
+.clamp-selected.auto { background: #43404f; color: #ffffff; }
+.clamp-method.compact .clamp-selected { padding: 2px 16px 4px; }
+html[data-theme="dark"] .clamp-selected.hand { background: #5d5347; color: #ffffff; }
+html[data-theme="dark"] .clamp-selected.auto { background: #514d61; color: #ffffff; }
