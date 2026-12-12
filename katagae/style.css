@@ -2071,3 +2071,42 @@ body { font-size: 19px; line-height: 1.8; }
   font-weight: 700;
   color: #d92d20;
 }
+
+/* =========================================================================
+   下部固定ボタン統一：編集画面とガイド画面で位置をそろえる
+   画面下から14px（＋セーフエリア）浮かせ、左右16px空け、
+   枠の余白10px・ボタン高さ56px・間隔10pxを共通にする。
+   編集画面はQRゲージがボタンの上に付く分だけ枠が高くなるが、
+   ボタンの下端の位置はガイド画面と一致する
+   ========================================================================= */
+:root {
+  --bottom-bar-offset: calc(14px + env(safe-area-inset-bottom));
+  --bottom-bar-inset: 16px;
+  --bottom-bar-pad: 10px;
+  --bottom-bar-btn-h: 56px;
+  --bottom-bar-gap: 10px;
+}
+.edit-actions {
+  bottom: var(--bottom-bar-offset);
+  width: min(688px, calc(100% - var(--bottom-bar-inset) * 2));
+  gap: var(--bottom-bar-gap);
+  padding: var(--bottom-bar-pad);
+  border-top: 0;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.edit-action-btns { gap: var(--bottom-bar-gap); }
+#screenEditor { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
+.guide-nav {
+  bottom: var(--bottom-bar-offset);
+  gap: var(--bottom-bar-gap);
+  padding: var(--bottom-bar-pad);
+}
+.edit-actions .btn,
+.guide-nav .btn {
+  min-height: var(--bottom-bar-btn-h);
+  font-size: 18px;
+}
