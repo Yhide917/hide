@@ -5550,7 +5550,7 @@ async function importSamplePhotos() {
   if (!window.KATAGAE_SAMPLE_PHOTOS) {
     await new Promise((res) => {
       const sc = document.createElement('script');
-      sc.src = './sample-photos.js?v=97';
+      sc.src = './sample-photos.js?v=98';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -6014,6 +6014,35 @@ function bindEvents() {
     if (state.screen === 'editor') commitEdit();
     else goHome();
   });
+  /* 横スワイプで戻る：画面の端から横へ大きくスワイプした時だけ。
+   * 縦スワイプ（読み取り）や写真の操作は邪魔しない */
+  let swipeBackStart = null;
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches && e.touches[0];
+    if (!t) { swipeBackStart = null; return; }
+    const edge = 28;
+    const fromLeft = t.clientX <= edge;
+    const fromRight = t.clientX >= window.innerWidth - edge;
+    swipeBackStart = (fromLeft || fromRight)
+      ? { x: t.clientX, y: t.clientY, dir: fromLeft ? 1 : -1, at: Date.now() }
+      : null;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!swipeBackStart) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    const st = swipeBackStart;
+    swipeBackStart = null;
+    if (!t || Date.now() - st.at > 800) return;
+    const dx = (t.clientX - st.x) * st.dir;
+    const dy = Math.abs(t.clientY - st.y);
+    if (dx < 70 || dy > 60 || dx < dy * 1.5) return;
+    const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal'];
+    const open = modals.find((sel) => !$(sel).hidden);
+    if (!$('#confirmModal').hidden) { closeConfirm(false); return; }
+    if (open) { $(open).hidden = true; return; }
+    if (state.screen === 'editor') commitEdit();
+    else if (state.screen === 'guide') goHome();
+  }, { passive: true });
   window.addEventListener('popstate', () => {
     const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal'];
     const open = modals.find((sel) => !$(sel).hidden);

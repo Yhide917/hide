@@ -2310,3 +2310,15 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .qr-dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
 .qr-dialog .qr-box canvas { max-width: min(62vw, 340px); height: auto; }
 #qrSave, #qrCopy { position: sticky; bottom: 0; }
+/* v98: QR表示のバランス（正方形・間隔） */
+.qr-dialog { padding: 22px 20px 18px; }
+.qr-dialog h2 { margin: 0 0 6px; }
+.qr-name { margin: 0 0 14px; }
+.qr-box { display: grid; place-items: center; padding: 12px; margin: 0 auto 14px; width: fit-content; max-width: 100%; }
+.qr-box canvas, .qr-dialog .qr-box canvas {
+  width: min(68vw, 320px); max-width: 100%; height: auto; aspect-ratio: 1 / 1;
+  margin: 0 auto; object-fit: contain;
+}
+.qr-hint { margin: 0 2px 14px; line-height: 1.6; text-align: center; }
+.qr-dialog #qrSave, .qr-dialog #qrCopy { margin-top: 8px; }
+.qr-dialog .dialog-btns { margin-top: 10px; }
