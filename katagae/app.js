@@ -729,6 +729,54 @@ async function makePhoto(file) {
 /* =========================================================================
    画面の切り替え
    ========================================================================= */
+/* リロードしても開いていた手順に戻る（このタブの中だけ覚える。
+ * 閉じてホームに戻ったら消すので、閉じたQR手順が復活することはない） */
+const RESUME_KEY = 'katagae.resume';
+function saveResume() {
+  try {
+    if (state.screen !== 'guide' || !state.guideId) return;
+    const m = manualById(state.guideId);
+    const data = { guideId: state.guideId, qrView: !!state.qrView, scrollY: Math.round(window.scrollY || 0) };
+    if (state.qrView && m) {
+      try { data.qrManual = JSON.parse(JSON.stringify(m)); }
+      catch (e) { data.qrManual = null; }
+    }
+    try { sessionStorage.setItem(RESUME_KEY, JSON.stringify(data)); }
+    catch (e) {
+      /* 写真入りで大きすぎる時は、文字とサーバー情報だけ残す */
+      if (data.qrManual && m) {
+        data.qrManual = { ...serverManualOf(m), id: m.id, qrView: true, photoServer: m.photoServer || null };
+        try { sessionStorage.setItem(RESUME_KEY, JSON.stringify(data)); } catch (e2) { /* noop */ }
+      }
+    }
+  } catch (e) { /* noop */ }
+}
+function clearResume() {
+  try { sessionStorage.removeItem(RESUME_KEY); } catch (e) { /* noop */ }
+}
+async function restoreResume() {
+  let data = null;
+  try { data = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null'); } catch (e) { data = null; }
+  if (!data || !data.guideId) return false;
+  if (data.qrView && data.qrManual) {
+    const m = normalizeManual(data.qrManual);
+    m.qrView = true;
+    if (data.qrManual.photoServer) m.photoServer = data.qrManual.photoServer;
+    state.qrView = true;
+    state.manuals = state.manuals.filter((x) => !x.qrView);
+    state.manuals.push(m);
+    syncEditLock();
+    await openGuide(m.id);
+    if (m.photoServer) downloadServerPhotos(m);
+  } else if (manualById(data.guideId)) {
+    await openGuide(data.guideId);
+  } else {
+    clearResume();
+    return false;
+  }
+  if (data.scrollY > 0) setTimeout(() => window.scrollTo(0, data.scrollY), 60);
+  return true;
+}
 function showScreen(name) {
   state.screen = name;
   $('#screenHome').hidden = name !== 'home';
@@ -742,6 +790,7 @@ function showScreen(name) {
   window.scrollTo(0, 0);
 }
 function goHome() {
+  clearResume();
   state.editingId = null;
   state.guideId = null;
   showScreen('home');
@@ -2469,6 +2518,7 @@ async function openGuide(id) {
   $('#topSub').textContent = `${m.steps.length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
   showScreen('guide');
   renderGuide();
+  saveResume();
 }
 
 const DEFAULT_FIRST_STANDARD =
@@ -2657,6 +2707,22 @@ function resetGuideNav() {
 }
 
 /* 手袋でも押しやすいページ送り：1画面分ずつ進む／戻る。スワイプ読みもそのまま */
+/* 次／前のステップの頭から表示する（途中で止まってズレない） */
+function guidePageJump(dir) {
+  const steps = Array.from(document.querySelectorAll('.g-step'));
+  if (!steps.length) return;
+  const y = window.scrollY || 0;
+  const tops = steps.map((el) => el.getBoundingClientRect().top + y - 8);
+  let target = null;
+  if (dir > 0) {
+    target = tops.find((t) => t > y + 10);
+    if (target === undefined) target = document.documentElement.scrollHeight;
+  } else {
+    const before = tops.filter((t) => t < y - 10);
+    target = before.length ? before[before.length - 1] : 0;
+  }
+  window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+}
 function setGuidePageNav(nav) {
   nav.hidden = false;
   nav.classList.remove('nav-hidden');
@@ -4692,6 +4758,7 @@ async function openFromQrHash() {
   }
 }
 function exitQrView() {
+  clearResume();
   clearQrHash();
   location.reload();
 }
@@ -6636,11 +6703,12 @@ function bindEvents() {
     });
     const pt = $('#progText');
     if (pt) pt.textContent = `ステップ ${cur} / ${m.steps.length}`;
+    saveResume();
   }, { passive: true });
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btnEditRequest')) openEditRequest();
-    if (e.target.closest('#gPageNext')) window.scrollBy({ top: Math.round(window.innerHeight * 0.85), behavior: 'smooth' });
-    if (e.target.closest('#gPagePrev')) window.scrollBy({ top: -Math.round(window.innerHeight * 0.85), behavior: 'smooth' });
+    if (e.target.closest('#gPageNext')) guidePageJump(1);
+    if (e.target.closest('#gPagePrev')) guidePageJump(-1);
   });
   $('#reqClose').addEventListener('click', () => { $('#reqModal').hidden = true; });
   $('#qrSave').addEventListener('click', saveQrImage);
@@ -6697,7 +6765,8 @@ function init() {
   renderHome();
   detectQrPhotoMode();
   /* QRコードから開いた時は、その手順のガイドを編集ロックONで開く */
-  openFromQrHash();
+  if (isQrHash()) openFromQrHash();
+  else restoreResume();
   /* アプリが開いたまま別のQRが読み取られた場合も、その手順を表示する。
    * QR表示直後にアドレスの#以降は消してあるので、リロードでは復活しない。
    * 別のQRを開くと#以降が新しく付くため、ここで開き直す */
