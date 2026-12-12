@@ -555,18 +555,19 @@
 <div id="dataModal" class="modal center" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
     <h2 id="dataTitle">⚠ データ保存と版管理</h2>
-    <p class="data-text"><strong>※これをしないと消えます！</strong>データはこのブラウザの中にだけ保存され、外部に送信されません。次のどれかを行うと、保存した手順・写真は消えます／引き継がれません。</p>
+    <p class="data-text"><strong>※書き出しておかないと消えます！</strong><br>手順と写真は、このブラウザの中に保存されます。<br>QRコードを作った手順だけ、暗号化したコピーがサーバーにも置かれます（サーバー側では読めません）。</p>
     <div class="data-box">
       消える・引き継がれない例：
       <ul>
-        <li>ブラウザの<strong>「閲覧履歴・サイトデータの削除」</strong>（キャッシュ削除でも消えることがあります）</li>
+        <li>ブラウザの<strong>「閲覧履歴・サイトデータの削除」</strong></li>
         <li><strong>シークレットモード（プライベート）</strong>での利用（閉じると消えます）</li>
         <li><strong>別のブラウザでの起動</strong>（LINE内ブラウザとChrome など。保存場所が別です）</li>
         <li><strong>機種変更・端末の初期化・アプリ（ブラウザ）の削除</strong></li>
       </ul>
     </div>
-    <p class="data-text"><strong>対策：</strong>大事な手順を作ったら、必ず「⋯ → その他 → 全手順を書き出す（JSON）」でスマホや会社のPCにファイル保存してください。書き出したJSONは、別のスマホの「⋯ → その他 → ファイルから読み込む」で復元できます（写真も入っています）。</p>
-    <p class="data-text">版番号は「確定して戻る」で内容に変更があったときに自動で1つ上がり、変更履歴に更新日・変更した人・古い内容が残り、前の内容に戻せます。変更を破棄した場合は版は上がりません。</p>
+    <p class="data-text">スマホ内の手順が消えても、<strong>貼ったQRコードはそのまま読めます。</strong></p>
+    <p class="data-text"><strong>対策：</strong>大事な手順を作ったら、必ず書き出して、スマホや会社のPCにファイル保存してください。<br>「⋯ → その他 → 全手順を書き出す（JSON）」<br>書き出したファイルは、別のスマホで「⋯ → その他 → ファイルから読み込む」と復元できます（写真も入っています）。</p>
+    <p class="data-text"><strong>版番号：</strong>「確定して戻る」で内容が変わった時だけ、版が1つ上がります。<br>変更履歴に更新日・変更した人・古い内容が残り、前の内容に戻せます。<br>変更を破棄した時は、版は上がりません。</p>
     <div class="dialog-btns"><button class="btn primary" id="dataClose" type="button">閉じる</button></div>
   </div>
 </div>
