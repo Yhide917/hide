@@ -2902,7 +2902,7 @@ function setGuidePageNav(nav) {
    * （下にスワイプで出て、上にスワイプで隠れる） */
   nav.hidden = false;
   nav.classList.remove('nav-hidden');
-  const closeBtn = '<button class="btn ghost grow page-btn" type="button" id="gClose">閉じる</button>';
+  const closeBtn = '<button class="btn primary grow page-btn" type="button" id="gClose">閉じる</button>';
   nav.innerHTML = pageButtonsOn()
     ? '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前へ</button>' + closeBtn +
       '<button class="btn primary grow page-btn" type="button" id="gPageNext">次へ ▼</button>'
