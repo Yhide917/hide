@@ -4091,43 +4091,57 @@ async function markChecked() {
   } finally { checkedBusy = false; }
 }
 
-/* 基本の型替えの機械の選択：成形機・取り出し機・温調機かチラーか。
+/* 基本の型替えの機械の選択：成形機A／B・取り出し機スター／ユーシン・
+ * 冷却は温調機とチラーの両方（両方選べる）。
  * 選んだ機械に合わせて、対応が変わるステップだけを差し替えて表示する。
  * 選択はこの端末にだけ保存し、手順の保存内容・QR・文字数には入れない。
  * 既に端末に入っている基本の型替えにも効くよう、表示の時に組み立てる */
 function basicMachineSel() {
-  const def = { molding: 'electric', takeout: 'yes', cooling: 'temp' };
+  const def = { molding: 'A', takeout: 'star', cooling: ['temp', 'chiller'] };
   try {
     const raw = JSON.parse(localStorage.getItem('katagae.basicMachines.v1') || 'null');
     if (!raw || typeof raw !== 'object') return def;
+    const cooling = Array.isArray(raw.cooling)
+      ? ['temp', 'chiller'].filter((v) => raw.cooling.includes(v))
+      : def.cooling;
     return {
-      molding: raw.molding === 'hydraulic' ? 'hydraulic' : 'electric',
-      takeout: raw.takeout === 'no' ? 'no' : 'yes',
-      cooling: raw.cooling === 'chiller' ? 'chiller' : 'temp'
+      molding: raw.molding === 'B' ? 'B' : 'A',
+      takeout: raw.takeout === 'yushin' ? 'yushin' : 'star',
+      cooling: cooling.length ? cooling : def.cooling
     };
   } catch (e) { return def; }
 }
 function setBasicMachineSel(key, value) {
   const sel = basicMachineSel();
-  sel[key] = value;
+  if (key === 'cooling') {
+    /* 冷却は温調機とチラーを両方選べる。最後の1つは外せない */
+    if (sel.cooling.includes(value)) {
+      if (sel.cooling.length > 1) sel.cooling = sel.cooling.filter((v) => v !== value);
+    } else {
+      sel.cooling = ['temp', 'chiller'].filter((v) => v === value || sel.cooling.includes(v));
+    }
+  } else {
+    sel[key] = value;
+  }
   try { localStorage.setItem('katagae.basicMachines.v1', JSON.stringify(sel)); } catch (e) { /* noop */ }
   return sel;
 }
 function basicMachineSelectorHTML() {
   const sel = basicMachineSel();
   const groups = [
-    ['成形機', 'molding', [['electric', '電動式'], ['hydraulic', '油圧式']]],
-    ['取り出し機', 'takeout', [['yes', 'あり'], ['no', 'なし']]],
+    ['成形機', 'molding', [['A', 'A'], ['B', 'B']]],
+    ['取り出し機', 'takeout', [['star', 'スター'], ['yushin', 'ユーシン']]],
     ['冷却', 'cooling', [['temp', '温調機'], ['chiller', 'チラー']]]
   ];
+  const isOn = (key, value) => key === 'cooling' ? sel.cooling.includes(value) : sel[key] === value;
   return `<div class="g-machine-sel" aria-label="機械の選択">
     <b class="g-machine-title">扱う機械</b>
     ${groups.map(([label, key, opts]) => `<div class="g-machine-row">
       <span class="g-machine-label">${esc(label)}</span>
       <span class="g-machine-opts">${opts.map(([value, text]) =>
-        `<button type="button" class="g-machine-btn${sel[key] === value ? ' is-on' : ''}" data-basic-machine="${key}:${value}" aria-pressed="${sel[key] === value ? 'true' : 'false'}">${esc(text)}</button>`).join('')}</span>
+        `<button type="button" class="g-machine-btn${isOn(key, value) ? ' is-on' : ''}" data-basic-machine="${key}:${value}" aria-pressed="${isOn(key, value) ? 'true' : 'false'}">${esc(text)}</button>`).join('')}</span>
     </div>`).join('')}
-    <small class="g-machine-note">選んだ機械に合わせて手順が変わります</small>
+    <small class="g-machine-note">選んだ機械に合わせて手順が変わります（冷却は両方選べます）</small>
   </div>`;
 }
 function basicMachineStep(title, desc, warn, checks, tag) {
@@ -4143,36 +4157,35 @@ function basicMachineSteps(m) {
     const idx = steps.findIndex((s) => String(s.title || '').includes(anchor));
     steps.splice(idx >= 0 ? idx + 1 : Math.min(fallback, steps.length), 0, step);
   };
-  /* 成形機：動力遮断の対応が変わる（ゼロエネルギー確認の後） */
-  insertAfter('ゼロエネルギー確認', sel.molding === 'hydraulic'
-    ? basicMachineStep('成形機（油圧式）の残圧を抜く',
-      '油圧ポンプを止め、指定の方法で残圧を抜く\n圧力計が0で、型開閉・エジェクタが動かないことを確認する',
-      'アキュムレータがある機械は残圧が残る。指定の残圧抜きを行う。',
-      ['油圧停止・残圧抜き完了', '圧力計0・可動部が動かない'], '成形機・油圧式')
-    : basicMachineStep('成形機（電動式）の動力遮断を確認する',
-      'サーボ電源を遮断し、指定の放電待ち時間後に検電する\n型開閉・エジェクタが動かないことを確認する',
-      '放電が終わる前に電気盤・モーター部に触らない。自社の決まりに従う。',
-      ['サーボ電源遮断・放電待ち完了', '検電済み・可動部が動かない'], '成形機・電動式'), 2);
-  /* 温調機かチラーか：水抜きの方法が少し変わる（冷却水を止めるステップの後） */
-  insertAfter('冷却水を止め', sel.cooling === 'chiller'
-    ? basicMachineStep('水抜き（チラー）',
-      'チラーの循環を止めて元バルブを閉め、金型側のホースを外して水を抜く\n冷たい水と結露で床が濡れるので、受け皿を用意して拭き取る',
-      '床の水で滑らない。電気部品に水を落とさない。',
-      ['チラー循環停止・元バルブ閉', 'ホース内の水を抜き、床を拭いた'], 'チラー・水抜き')
-    : basicMachineStep('水抜き（温調機）',
+  /* 成形機A／B：選んだ成形機の動力遮断を確認する（ゼロエネルギー確認の後） */
+  insertAfter('ゼロエネルギー確認',
+    basicMachineStep(`成形機（${sel.molding}）の動力遮断を確認する`,
+      `成形機${sel.molding}の動力遮断を、自社の決まりで確認する\n型開閉・エジェクタが動かないことを確認する`,
+      '動力遮断が終わる前に可動部に触らない。自社の決まりに従う。',
+      ['動力遮断完了', '可動部が動かない'], `成形機・${sel.molding}`), 2);
+  /* 冷却：温調機とチラーの両方を選べる。選んだ方の水抜きを入れる
+   * （冷却水を止めるステップの後、温調機→チラーの順） */
+  const coolingSteps = [];
+  if (sel.cooling.includes('temp')) {
+    coolingSteps.push(basicMachineStep('水抜き（温調機）',
       '温調機を止めて元バルブを閉め、金型側のホースを外して水を抜く\n熱い水が出ることがあるので、受け皿を用意して少しずつ緩める',
       '高温の水で火傷しない。圧が残ったまま一気に外さない。',
-      ['温調機停止・元バルブ閉', 'ホース内の水を抜いた'], '温調機・水抜き'), 3);
-  /* 取り出し機：試し成形の前に、あり／なしで対応が変わる */
-  const takeoutStep = sel.takeout === 'no'
-    ? basicMachineStep('取り出し機なし：手取りの段取りを確認する',
-      'エジェクタで製品が出る位置を確認し、手で取る段取りを決める\n落下・挟まれを防ぐため、型が開き切ってから取る',
-      '可動部が止まる前に手を入れない。',
-      ['エジェクタ位置OK', '手取りの段取りを決めた'], '取り出し機なし')
-    : basicMachineStep('取り出し機を原点に戻し、チャックを確認する',
-      '取り出し機を原点位置に戻し、チャックの向き・吸着／把持を確認する\n低速で1回動かし、金型・製品に当たらないことを確認する',
-      '取り出し機が動く範囲に手を入れない。干渉したら止めて報告する。',
-      ['原点復帰OK', 'チャック向き・吸着OK', '低速で干渉なし'], '取り出し機あり');
+      ['温調機停止・元バルブ閉', 'ホース内の水を抜いた'], '温調機・水抜き'));
+  }
+  if (sel.cooling.includes('chiller')) {
+    coolingSteps.push(basicMachineStep('水抜き（チラー）',
+      'チラーの循環を止めて元バルブを閉め、金型側のホースを外して水を抜く\n冷たい水と結露で床が濡れるので、受け皿を用意して拭き取る',
+      '床の水で滑らない。電気部品に水を落とさない。',
+      ['チラー循環停止・元バルブ閉', 'ホース内の水を抜き、床を拭いた'], 'チラー・水抜き'));
+  }
+  const coolIdx = steps.findIndex((s) => String(s.title || '').includes('冷却水を止め'));
+  steps.splice(coolIdx >= 0 ? coolIdx + 1 : Math.min(3, steps.length), 0, ...coolingSteps);
+  /* 取り出し機スター／ユーシン：試し成形の前に原点とチャックを確認する */
+  const takeoutName = sel.takeout === 'yushin' ? 'ユーシン' : 'スター';
+  const takeoutStep = basicMachineStep(`取り出し機（${takeoutName}）を原点に戻し、チャックを確認する`,
+    `取り出し機（${takeoutName}）を原点位置に戻し、チャックの向き・吸着／把持を確認する\n低速で1回動かし、金型・製品に当たらないことを確認する`,
+    '取り出し機が動く範囲に手を入れない。干渉したら止めて報告する。',
+    ['原点復帰OK', 'チャック向き・吸着OK', '低速で干渉なし'], `取り出し機・${takeoutName}`);
   const trialIdx = steps.findIndex((s) => String(s.title || '').includes('試し成形'));
   if (trialIdx >= 0) steps.splice(trialIdx, 0, takeoutStep);
   else steps.push(takeoutStep);
