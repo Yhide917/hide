@@ -2270,7 +2270,7 @@ async function cancelEdit() {
   const m = editManual();
   if (!m || ((m.qrView || state.qrView) && !(state.qrEdit && m.qrEdit))) return goHome();
   if (editDirty()) {
-    const ok = await ask('この画面で変えた内容を破棄して、開いた時点に戻しますか？\n（自動保存された分も元に戻り、版も上がりません）', { ok: '開いた時点に戻す', danger: true });
+    const ok = await ask('この画面で変えた内容を破棄して、開いた時点に戻しますか？\n（自動保存された分も元に戻り、版も上がりません）', { ok: 'やめる', danger: true });
     if (!ok) return;
   }
   discardEdit();
