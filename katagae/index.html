@@ -189,7 +189,11 @@
     <h2>ステップ</h2>
     <span id="stepCount" class="badge"></span>
   </div>
-  <p class="hint">文字数が多いとQRコードが発行できません</p>
+  <div class="qr-gauge" id="qrGauge">
+    <div class="qr-gauge-head"><span>QRコード</span><span id="qrCount">0 / 200</span></div>
+    <div class="qr-gauge-bar" id="qrGaugeBar" role="progressbar" aria-label="QRコードの文字数" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0"><i id="qrGaugeFill"></i></div>
+    <p class="qr-gauge-warn" id="qrGaugeWarn" hidden>※文字数が多いためQRコードに出来ません。</p>
+  </div>
 
 
   <div id="stepList" class="steps"></div>

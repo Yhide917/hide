@@ -460,6 +460,7 @@ function loadState() {
 
 let saveTimer = null;
 function scheduleSave() {
+  renderQrGauge();
   const el = $('#saveState');
   if (el) el.textContent = '保存中…';
   clearTimeout(saveTimer);
@@ -652,6 +653,36 @@ function visibleManuals() {
 }
 function editManual() {
   return manualById(state.editingId);
+}
+
+/* QRコード化可能カウント：QRに入る文字を全部数える。200を超えたら赤くする */
+const QR_CHAR_LIMIT = 200;
+function qrCharCount(m) {
+  if (!m) return 0;
+  const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.safety, m.target];
+  (m.steps || []).forEach((s) => {
+    parts.push(s.title, s.other, s.warn, s.standard, s.tag, s.kind);
+    descItemsOf(s).forEach((x) => parts.push(x.text));
+    (s.hazards || []).forEach((x) => parts.push(x));
+    (s.checks || []).forEach((c) => parts.push(c && c.label));
+  });
+  return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
+}
+function renderQrGauge() {
+  const gauge = $('#qrGauge');
+  const fill = $('#qrGaugeFill');
+  const count = $('#qrCount');
+  const warn = $('#qrGaugeWarn');
+  const bar = $('#qrGaugeBar');
+  const m = editManual();
+  if (!gauge || !fill || !count || !warn || !bar || !m) return;
+  const n = qrCharCount(m);
+  const over = n > QR_CHAR_LIMIT;
+  count.textContent = `${n} / ${QR_CHAR_LIMIT}`;
+  fill.style.width = `${Math.min(100, (n / QR_CHAR_LIMIT) * 100)}%`;
+  gauge.classList.toggle('over', over);
+  warn.hidden = !over;
+  bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
 }
 function findStep(id) {
   const m = editManual();
@@ -979,6 +1010,7 @@ function powerEditorHTML(s) {
 function renderSteps() {
   const m = editManual();
   if (!m) return;
+  renderQrGauge();
   $('#stepCount').textContent = `${m.steps.length}`;
   const wrap = $('#stepList');
   wrap.innerHTML = '';
