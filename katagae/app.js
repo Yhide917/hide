@@ -38,7 +38,7 @@ function applyTheme(t, persist) {
   if (meta) meta.setAttribute('content', dark ? '#0f1216' : '#ffffff');
   const b = $('#btnTheme');
   if (b) {
-    b.textContent = dark ? '明' : '暗';
+    b.textContent = dark ? '☀' : '☾';
     b.setAttribute('aria-label', dark ? 'ライトモードに切り替える' : 'ダークモードに切り替える');
   }
   if (persist) {
@@ -270,8 +270,8 @@ function normalizeHazards(h) {
 }
 
 /* 手順は番号付き項目（デフォルト3つ、追加ボタンで増やす）。その下に「その他」の自由枠があり、そこだけ書いてもよい。
- * 各項目で赤字・太字を選べる。注意点は warn:true で、番号の代わりに「！」を付けて手順の下に出す。
- * desc は検索・書き出し用のプレーン文字として同期する（注意点は「！」付き）。 */
+ * 各項目で赤字・太字を選べる。注意点は warn:true で、番号の代わりに「⚠」を付けて手順の下に出す。
+ * desc は検索・書き出し用のプレーン文字として同期する（注意点は「⚠」付き）。 */
 function stripDescNumber(line) {
   return String(line || '')
     .replace(/^\s*[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s*/, '')
@@ -308,7 +308,7 @@ function normalizeDescItems(s) {
 function descPlainText(items) {
   return (items || [])
     .filter((x) => x && String(x.text || '').trim())
-    .map((x) => (x.warn ? '！ ' : '') + String(x.text).trim())
+    .map((x) => (x.warn ? '⚠ ' : '') + String(x.text).trim())
     .join('\n');
 }
 function syncDesc(s) {
@@ -999,7 +999,7 @@ function descRowsHtml(s) {
     // 削除ボタンは入力済み・注意点・追加した空き番号だけに出す（デフォルトの空き1〜3は保存で消える）
     const canDel = !!String(item.text || '').trim() || item.warn || di >= 3;
     html += `<div class="desc-row${item.warn ? ' is-warn' : ''}">
-      <span class="desc-no" title="長押しで順番を変える">${item.warn ? '！' : no + '.'}</span>
+      <span class="desc-no" title="長押しで順番を変える">${item.warn ? '⚠' : no + '.'}</span>
       <textarea class="inp desc-inp${item.red ? ' is-red' : ''}${item.bold ? ' is-bold' : ''}" data-desc-item="${di}" rows="1" maxlength="300" placeholder="${item.warn ? '注意点' : '手順' + no}"></textarea>
       <button class="icon-btn sm danger desc-del" type="button" data-act="del-desc" data-desc-del="${di}" aria-label="${item.warn ? 'この注意点を削除' : 'この手順を削除'}"${canDel ? '' : ' hidden'}>✕</button>
     </div>`;
@@ -1041,7 +1041,7 @@ function stepCard(s, i, total) {
     <div class="desc-items${state.fmtArm && state.fmtArm.stepId === s.id ? ' fmt-armed' : ''}">${descRowsHtml(s)}</div>
     <div class="desc-add-row">
       <button class="btn ghost desc-add" type="button" data-act="add-desc">＋ 手順を追加</button>
-      <button class="btn ghost desc-add desc-add-warn" type="button" data-act="add-warn">！ 注意点を追加</button>
+      <button class="btn ghost desc-add desc-add-warn" type="button" data-act="add-warn">⚠ 注意点を追加</button>
     </div>
     <label class="fl other-fl">その他
       <textarea class="inp other-inp" data-f="other" rows="2" maxlength="600" placeholder="ここだけ書いてもOK"></textarea>
@@ -1966,7 +1966,7 @@ function bulkCreateSteps(text) {
 const AI_PROMPT_HEAD =
   '以下の型替えメモを、新人向けに分かりやすい手順と安全注意点に整理してください。\n' +
   '・1ステップ1動作で「① ② ③」の箇条書きにする\n' +
-  '・危険なところは「！」で分けて書く\n' +
+  '・危険なところは「⚠」で分けて書く\n' +
   '・専門用語には短い補足をつける\n' +
   '※会社名や機密情報は伏せて貼り付けてください。\n\n【型替えメモ】\n';
 
@@ -2061,7 +2061,7 @@ const DEFAULT_FIRST_STANDARD =
 
 function safetyBlock(m) {
   if (!m.safety) return '';
-  return `<div class="g-safety"><b>事前安全確認</b><p>${nl2br(m.safety)}</p></div>`;
+  return `<div class="g-safety"><b>⚠ 事前安全確認</b><p>${nl2br(m.safety)}</p></div>`;
 }
 
 /* ガイド上部：クランプ方式（手締め／オートクランプ）を一目でわかるように */
@@ -2095,7 +2095,7 @@ function stepCheckState(m, s) {
 function hazardsBlock(s) {
   const list = (s.hazards || []).filter(Boolean);
   if (!list.length) return '';
-  return `<div class="g-danger"><b>危険・立入禁止</b><ul>${list.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div>`;
+  return `<div class="g-danger"><b>× 危険・立入禁止</b><ul>${list.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div>`;
 }
 function firstArticleBlock(m, s) {
   if (!s.first) return '';
@@ -2250,10 +2250,10 @@ function stepHTML(m, s, i) {
         <img data-img="${s.photo.id}" data-size="full" alt="ステップの写真"></button>` : ''}
     ${s.title ? `<h2 class="g-title">${esc(s.title)}</h2>` : ''}
     ${powerChips(s)}
-    ${descItemsOf(s).filter((x) => String(x.text || '').trim()).length ? `<div class="g-desc-list">${descItemsOf(s).filter((x) => String(x.text || '').trim()).map((x, xi, arr) => `<div class="g-desc-item${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-desc-no">${x.warn ? '！' : (arr.slice(0, xi + 1).filter((y) => !y.warn).length) + '.'}</span><span>${esc(String(x.text).trim())}</span></div>`).join('')}</div>` : ''}
+    ${descItemsOf(s).filter((x) => String(x.text || '').trim()).length ? `<div class="g-desc-list">${descItemsOf(s).filter((x) => String(x.text || '').trim()).map((x, xi, arr) => `<div class="g-desc-item${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-desc-no">${x.warn ? '⚠' : (arr.slice(0, xi + 1).filter((y) => !y.warn).length) + '.'}</span><span>${esc(String(x.text).trim())}</span></div>`).join('')}</div>` : ''}
     ${String(s.other || '').trim() ? `<div class="g-other"><b>その他</b><p>${nl2br(String(s.other).trim())}</p></div>` : ''}
     ${hazardsBlock(s)}
-    ${s.warn ? `<div class="g-warn"><b>安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
+    ${s.warn ? `<div class="g-warn"><b>⚠ 安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
     ${checks.length ? `<ul class="g-checks">${checks.map((c) => `
       <li><label><input type="checkbox" data-step="${s.id}" data-check="${c.id}" ${rec.checks && rec.checks[c.id] ? 'checked' : ''}><span>${esc(c.label)}</span></label></li>`).join('')}</ul>` : ''}
     ${firstArticleBlock(m, s)}
@@ -2270,7 +2270,7 @@ function listStepHTML(m, s, i) {
     <span class="g-row-body">
       <span class="g-row-title">${esc(s.title) || `ステップ${i + 1}`}</span>
       ${(s.desc || s.other) ? `<span class="g-row-desc">${esc(String(s.desc || s.other).split('\n')[0])}</span>` : ''}
-      ${hz ? `<span class="g-row-warn">！ ${esc(hz)}</span>` : (s.warn ? `<span class="g-row-warn">！ ${esc(s.warn.split('\n')[0])}</span>` : '')}
+      ${hz ? `<span class="g-row-warn">× ${esc(hz)}</span>` : (s.warn ? `<span class="g-row-warn">⚠ ${esc(s.warn.split('\n')[0])}</span>` : '')}
       ${powerText(s) ? `<span class="g-row-power">${esc(powerText(s))}</span>` : ''}
     </span>
     ${s.photo ? `<span class="g-row-thumb"><img data-img="${s.photo.id}" data-size="thumb" alt=""></span>` : ''}
@@ -2935,7 +2935,7 @@ function openMenu() {
     toggleStrictLock
   );
   const themeItem = () => sheetItem(
-    currentTheme() === 'dark' ? 'ライトモードにする' : 'ダークモードにする',
+    currentTheme() === 'dark' ? '☀ ライトモードにする' : '☾ ダークモードにする',
     toggleTheme
   );
   /* 編集ロックは間違えて押さないよう「その他」の中だけ。押すと「はい／いいえ」の確認が出る */
@@ -2963,7 +2963,7 @@ function openMenu() {
       b.appendChild(sheetItem('共有の手順', openShareGuide));
       b.appendChild(lockItem());
       b.appendChild(editLockItem());
-      b.appendChild(sheetItem('データ保存と版管理', openDataNote));
+      b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
       b.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
     })));
   } else if (state.screen === 'editor') {
@@ -2979,7 +2979,7 @@ function openMenu() {
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
       b.appendChild(sheetItem('共有の手順', openShareGuide));
       b.appendChild(lockItem());
-      b.appendChild(sheetItem('データ保存と版管理', openDataNote));
+      b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
       b.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
     })));
   } else {
@@ -2998,7 +2998,7 @@ function openMenu() {
       b.appendChild(sheetItem('共有の手順', openShareGuide));
       b.appendChild(lockItem());
       b.appendChild(editLockItem());
-      b.appendChild(sheetItem('データ保存と版管理', openDataNote));
+      b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
     })));
   }
   $('#sheetModal').hidden = false;
@@ -4051,7 +4051,7 @@ function bindReorder() {
       if (from < 0) return null;
       return {
         item: drow,
-        label: (cur.warn ? '！ ' : '') + String(cur.text).trim(),
+        label: (cur.warn ? '⚠ ' : '') + String(cur.text).trim(),
         items: filledRows,
         onDrop: (to) => {
           // 空の番号を詰めてから並べ替える（番号は自動で振り直される）
@@ -4319,7 +4319,7 @@ function bindEvents() {
     if (!txt) return toast('メモを書いてから押してください');
     const n = bulkCreateSteps(txt);
     $('#bulkModal').hidden = true;
-    if (n) toast(`${n}ステップ作りました（安全メモも自動でわけました）`);
+    if (n) toast(`${n}ステップ作りました（⚠安全メモも自動でわけました）`);
     else toast('ステップを作れませんでした');
   });
 
