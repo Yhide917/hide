@@ -1150,6 +1150,17 @@ function renderEditClamp() {
   };
   setNum('#editCoreCount', sp.coreCount);
   for (let i = 1; i <= 10; i++) setNum('#editHotTemp' + i, (sp.hotTemps || [])[i - 1]);
+  /* ホットランナーはデフォルト1番だけ。「追加」で増やす */
+  let hotShow = 1;
+  (sp.hotTemps || []).forEach((t, i) => { if (posNum(t)) hotShow = Math.max(hotShow, i + 1); });
+  hotShow = Math.max(hotShow, Number(document.body.dataset.hotShow || 1));
+  document.body.dataset.hotShow = String(Math.min(10, hotShow));
+  for (let i = 1; i <= 10; i++) {
+    const sel = $('#editHotTemp' + i);
+    if (sel && sel.parentElement) sel.parentElement.hidden = i > hotShow;
+  }
+  const addBtn = $('#btnAddHotTemp');
+  if (addBtn) addBtn.hidden = hotShow >= 10;
   setNum('#editValveCount', sp.valveCount);
   setNum('#editValveOpenSec', sp.valveOpenSec);
   setNum('#editValveCloseSec', sp.valveCloseSec);
@@ -6577,6 +6588,11 @@ function bindEvents() {
     });
     if (cu) cu.addEventListener('input', () => save(cu.value));
   };
+  const addHot = $('#btnAddHotTemp');
+  if (addHot) addHot.addEventListener('click', () => {
+    document.body.dataset.hotShow = String(Math.min(10, Number(document.body.dataset.hotShow || 1) + 1));
+    renderEditClamp();
+  });
   specNum('#editCoreCount', (sp, v) => { sp.coreCount = v; });
   for (let i = 1; i <= 10; i++) {
     specNum('#editHotTemp' + i, (sp, v) => {
