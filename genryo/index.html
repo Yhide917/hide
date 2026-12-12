@@ -39,16 +39,20 @@ input[type=text],textarea{width:100%;font-size:19px;padding:14px;border:2px soli
 </head>
 <body>
 <h1>原料コード</h1>
-<p class="sub">名前で探すと、6桁コードが出ます。データはこのスマホの中だけです。</p>
-<input class="search" id="search" type="text" placeholder="原料の名前・コードで探す" autocomplete="off">
+<p class="sub">製品名・原料名で探すと、6桁コードが出ます。データはこのスマホの中だけです。</p>
+<input class="search" id="search" type="text" placeholder="製品名・原料名・コードで探す" autocomplete="off">
 <div id="list"></div>
 <div class="addbar"><button class="primary" id="addBtn">＋ 原料を追加</button></div>
 <div class="toast" id="toast"></div>
 
 <dialog id="editDlg">
   <h2 id="dlgTitle">原料を追加</h2>
-  <label for="nameInput">原料の名前</label>
+  <label for="productInput">製品名</label>
+  <input type="text" id="productInput" placeholder="例：バイザー RH" autocomplete="off">
+  <label for="nameInput">原料名</label>
   <input type="text" id="nameInput" placeholder="例：PP 黒" autocomplete="off">
+  <label for="kgInput">何kg</label>
+  <input type="text" id="kgInput" inputmode="decimal" placeholder="例：25" autocomplete="off">
   <label for="codeInput">6桁コード</label>
   <input type="text" id="codeInput" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
   <label for="noteInput">メモ（なくてもいい）</label>
@@ -81,11 +85,11 @@ function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";set
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){
   const q=$("search").value.trim().toLowerCase();
-  const list=items.filter(it=>!q||it.name.toLowerCase().includes(q)||it.code.includes(q)||(it.note||"").toLowerCase().includes(q));
+  const list=items.filter(it=>!q||(it.product||'').toLowerCase().includes(q)||it.name.toLowerCase().includes(q)||it.code.includes(q)||String(it.kg||'').includes(q)||(it.note||"").toLowerCase().includes(q));
   if(!items.length){$("list").innerHTML='<div class="empty">まだ何もありません。<br>下のボタンで原料を追加してください。</div>';return}
   if(!list.length){$("list").innerHTML='<div class="empty">見つかりませんでした。</div>';return}
   $("list").innerHTML=list.map(it=>
-    '<div class="card"><div class="name">'+esc(it.name)+'</div>'+
+    '<div class="card">'+(it.product?'<div class="note">'+esc(it.product)+'</div>':'')+'<div class="name">'+esc(it.name)+(it.kg?'　'+esc(it.kg)+'kg':'')+'</div>'+
     '<div class="code">'+esc(it.code)+'</div>'+
     (it.note?'<div class="note">'+esc(it.note)+'</div>':'')+
     (it.photo?'<img class="photo" src="'+it.photo+'" alt="">':'')+
@@ -102,7 +106,9 @@ function openEdit(id){
   editingId=id||null;
   const it=items.find(x=>x.id===id);
   $("dlgTitle").textContent=it?"原料を直す":"原料を追加";
+  $("productInput").value=it?(it.product||""):"";
   $("nameInput").value=it?it.name:"";
+  $("kgInput").value=it?(it.kg||""):"";
   $("codeInput").value=it?it.code:"";
   $("noteInput").value=it?(it.note||""):"";
   pendingPhoto=it?(it.photo||null):null;
@@ -138,9 +144,9 @@ $("photoDelBtn").onclick=()=>{pendingPhoto=null;updatePhoto()};
 $("codeInput").addEventListener("input",e=>{e.target.value=e.target.value.replace(/[^0-9]/g,"").slice(0,6)});
 $("saveBtn").onclick=()=>{
   const name=$("nameInput").value.trim(),code=$("codeInput").value.trim();
-  if(!name){toast("原料の名前を入れてください");return}
+  if(!name){toast("原料名を入れてください");return}
   if(!/^\d{6}$/.test(code)){toast("6桁コードを入れてください");return}
-  const data={name,code,note:$("noteInput").value.trim(),photo:pendingPhoto};
+  const data={product:$("productInput").value.trim(),name,kg:$("kgInput").value.trim().replace(/[^0-9.]/g,""),code,note:$("noteInput").value.trim(),photo:pendingPhoto};
   if(editingId){Object.assign(items.find(x=>x.id===editingId),data)}
   else{items.unshift(Object.assign({id:Date.now().toString(36)},data))}
   if(save()){$("editDlg").close();render();toast("保存しました")}
