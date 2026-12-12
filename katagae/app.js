@@ -643,7 +643,7 @@ function normalizeManual(m) {
     /* 閲覧パスワード：QRコードを読み取った時に必要になる（編集パスワードとは別） */
     viewPw: (m.viewPw && m.viewPw.salt && m.viewPw.hash) ? { salt: String(m.viewPw.salt), hash: String(m.viewPw.hash) } : null,
     /* 閲覧できる時間（分）。0は制限なし、未設定は30分 */
-    viewMinutes: [0, 5, 10, 30, 60].includes(Number(m.viewMinutes)) && m.viewMinutes !== undefined && m.viewMinutes !== null
+    viewMinutes: [0, 5, 10, 30, 60, 120, 180].includes(Number(m.viewMinutes)) && m.viewMinutes !== undefined && m.viewMinutes !== null
       ? Number(m.viewMinutes) : null,
     specs: m.specs && typeof m.specs === 'object'
       ? {
@@ -1857,15 +1857,15 @@ function ensureViewUnlock(m) {
 
 /* 閲覧できる時間：QRコードを読み込んだ後、設定した時間が過ぎると
  * 強制的に見られなくなる。作った人が手順ごとに設定できる
- * （なし・5分・10分・30分・1時間。未設定は30分）。
+ * （なし・5分・10分・30分・1時間・2時間・3時間。未設定は30分）。
  * 閲覧パスワードがある手順は、時間切れで保持も消えるので再入力が要る */
-const VIEW_MINUTES_OPTIONS = [5, 10, 30, 60, 0];
+const VIEW_MINUTES_OPTIONS = [5, 10, 30, 60, 120, 180, 0];
 function viewMinutesOf(m) {
   if (!m || m.viewMinutes === undefined || m.viewMinutes === null) return 30;
   return Number(m.viewMinutes) || 0;
 }
 function viewMinutesOptionLabel(n) {
-  return n === 0 ? '制限なし' : (n === 60 ? '1時間' : n + '分');
+  return n === 0 ? '制限なし' : (n >= 60 ? (n / 60) + '時間' : n + '分');
 }
 function viewMinutesLabel(m) {
   return viewMinutesOptionLabel(viewMinutesOf(m));
