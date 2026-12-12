@@ -2763,3 +2763,25 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
   line-height: 1.35;
 }
 .toast-act { padding: 3px 10px; font-size: 12px; }
+
+/* v166: 手順・QR表示の写真は最初から画面幅いっぱい。タップしなくても見える */
+.g-photos,
+.g-photos.single {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  /* 画面の余白16px＋カードの余白22pxを打ち消して、左右いっぱいに広げる */
+  margin-left: calc(50% - min(50vw, 450px));
+  margin-right: calc(50% - min(50vw, 450px));
+  width: min(100vw, 900px);
+}
+.g-photos .g-photo { border-radius: 0; }
+.g-photos .g-photo img,
+.g-photos.single .g-photo img {
+  width: 100%;
+  height: auto;
+  max-height: 92dvh;
+  object-fit: contain;
+}
+/* 品質基準・不良サンプルの写真も同じく大きく */
+.qv-photos { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.qv-photo img { width: 100%; height: auto; max-height: 92dvh; object-fit: contain; }
