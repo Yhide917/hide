@@ -2547,7 +2547,7 @@ function clampBarHTML(m) {
   const temp = moldTempText(m) || '金型温度 未設定';
   const cond = conditionLineHTML(m);
   const chips = [`<span class="clamp-chip big ${cm.key}">${esc(cm.short)}${width}</span>`];
-  if (detail.length) detail.forEach((d) => chips.push(`<span class="clamp-chip big spec">${esc(d)}</span>`));
+  if (detail.length) detail.forEach((d) => chips.push(`<span class="clamp-chip big set">${esc(d)}</span>`));
   else chips.push('<span class="clamp-chip big off">中子なし</span><span class="clamp-chip big off">ホットランナーなし</span><span class="clamp-chip big off">バルブゲートなし</span>');
   chips.push(`<span class="clamp-chip big spec">${esc(temp)}</span>`);
   return `<div class="g-clamp ${cm.key}"><span class="g-clamp-chips">${chips.join('')}</span>${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
