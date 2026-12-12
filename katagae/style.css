@@ -2011,6 +2011,9 @@ body { font-size: 19px; line-height: 1.8; }
 
 /* QRコード */
 .qr-dialog { text-align: center; }
+.qr-mode { margin: 0 0 12px; }
+.qr-mode .btn { margin-top: 8px; }
+.qr-mode .btn:first-child { margin-top: 0; }
 .qr-name { margin: 0 0 12px; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
 .qr-box { background: #fff; border-radius: 18px; padding: 14px; }
 .qr-box canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }

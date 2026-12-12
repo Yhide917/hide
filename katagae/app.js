@@ -726,7 +726,7 @@ function qrTextBytes(m) {
  * ブラウザのJPEGが標準の表でなくても、自前で作るので写真5枚入る。 */
 let qrPhotoMode = 'unknown';
 function qrPhotoClaimText() {
-  return '500文字までなら写真5枚まで同時にQR1つに入ります';
+  return 'QRは文字だけがおすすめです（500文字以内なら読み取りやすい）。写真入りも選べますが、QRが細かくなり写真もぼやけます。写真は5枚まで入ります';
 }
 function renderQrGauge() {
   const gauge = $('#qrGauge');
@@ -738,7 +738,7 @@ function renderQrGauge() {
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
   if (label) {
-    label.textContent = 'QRコード化可能（500文字＋写真5枚まで同時OK）';
+    label.textContent = 'QRコード化可能（500文字以内・文字だけがおすすめ）';
   }
   const n = qrCharCount(m);
   const bytes = qrTextBytes(m);
@@ -751,8 +751,8 @@ function renderQrGauge() {
   warn.hidden = !over;
   if (over) {
     warn.textContent = overChars
-      ? '※500文字を超えると、写真5枚と同時には入らないことがあります。QRも細かくなります。'
-      : '※ステップや見出しが多いため、500文字以内でも写真5枚と同時には入らないことがあります。ステップを減らすか文字を短くしてください。';
+      ? '※500文字を超えるとQRが細かくなり、読み取りにくくなります。写真も入らないことがあります。'
+      : '※ステップや見出しが多いため、500文字以内でもQRが細かくなります。ステップを減らすか文字を短くしてください。';
   }
   bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
 }
@@ -3586,35 +3586,73 @@ async function detectQrPhotoMode() {
   renderQrGauge();
   if (state.screen === 'editor') renderSteps();
 }
+/* WebPの余分な情報（色の情報など）を削る。
+ * ブラウザが作るWebPは、小さい画像でも余分な情報が約500バイト付くことがあり、
+ * そのままだと写真がQRに入らなくなる。画像そのものは変えない。 */
+function webpStripMetadata(bytes) {
+  try {
+    const tag = (o) => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+    if (bytes.length < 20 || tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return bytes;
+    const keep = [];
+    let off = 12;
+    while (off + 8 <= bytes.length) {
+      const name = tag(off);
+      const size = bytes[off + 4] | (bytes[off + 5] << 8) | (bytes[off + 6] << 16) | (bytes[off + 7] << 24);
+      const total = 8 + size + (size % 2);
+      if (off + total > bytes.length) return bytes;
+      if (name !== 'ICCP' && name !== 'EXIF' && name !== 'XMP ') {
+        const chunk = bytes.slice(off, off + total);
+        if (name === 'VP8X' && chunk.length > 8) chunk[8] &= ~(0x20 | 0x08 | 0x04);
+        keep.push(chunk);
+      }
+      off += total;
+    }
+    if (!keep.length) return bytes;
+    const bodyLen = keep.reduce((sum, x) => sum + x.length, 0);
+    const out = new Uint8Array(12 + bodyLen);
+    out.set(bytes.slice(0, 12), 0);
+    const riffSize = 4 + bodyLen;
+    out[4] = riffSize & 255; out[5] = (riffSize >> 8) & 255;
+    out[6] = (riffSize >> 16) & 255; out[7] = (riffSize >> 24) & 255;
+    let pos = 12;
+    keep.forEach((chunk) => { out.set(chunk, pos); pos += chunk.length; });
+    return out;
+  } catch (e) { return bytes; }
+}
 /* 写真1枚をQR用の小さい画像データにする。
- * Android等はWebP、iPhone等（WebPが作れない）は自前のJPEG化。
+ * WebP（余分な情報を削ったもの）と自前のJPEG化の両方を作り、小さい方を使う。
  * ブラウザのJPEGは表が標準と違うことがあり、ヘッダを削れないと
  * 写真1枚でQRがいっぱいになるため、ブラウザのJPEGには頼らない。 */
 async function encodeQrPhoto(img, side, quality) {
   const c = drawScaled(img, side);
+  let best = null;
+  let bestSize = Infinity;
   const blob = await canvasBlobType(c, 'image/webp', quality);
   if (blob && blob.type === 'image/webp') {
-    return [0, new Uint8Array(await blob.arrayBuffer())];
+    const bytes = webpStripMetadata(new Uint8Array(await blob.arrayBuffer()));
+    best = [0, bytes];
+    bestSize = bytes.length;
   }
   try {
     const ctx = c.getContext('2d');
     const imageData = ctx.getImageData(0, 0, c.width, c.height);
     const enc = jpegEncodeScan(imageData, Math.round(quality * 100));
-    return [2, enc.meta, enc.scan];
-  } catch (e) {
-    const jpeg = await canvasBlobType(c, 'image/jpeg', quality);
-    if (!jpeg) return null;
-    const bytes = new Uint8Array(await jpeg.arrayBuffer());
-    const stripped = jpegStripHeader(bytes);
-    return stripped ? [2, stripped.meta, stripped.scan] : [1, bytes];
-  }
+    const size = (enc.meta ? enc.meta.length : 0) + (enc.scan ? enc.scan.length : 0);
+    if (size < bestSize) { best = [2, enc.meta, enc.scan]; bestSize = size; }
+  } catch (e) { /* WebP側があればそれを使う */ }
+  if (best) return best;
+  const jpeg = await canvasBlobType(c, 'image/jpeg', quality);
+  if (!jpeg) return null;
+  const bytes = new Uint8Array(await jpeg.arrayBuffer());
+  const stripped = jpegStripHeader(bytes);
+  return stripped ? [2, stripped.meta, stripped.scan] : [1, bytes];
 }
 function qrBitsOf(url) {
   if (typeof katagaeQR === 'function' && katagaeQR.bitLength) return katagaeQR.bitLength(url, 'L');
   return qrByteLength(url) * 8;
 }
-async function makeQrUrl(m) {
-  qrPhotoInfo = { included: 0, total: 0, plain: true, side: 0 };
+async function makeQrUrl(m, includePhotos) {
+  qrPhotoInfo = { included: 0, total: 0, plain: true, side: 0, textOnly: !includePhotos };
   const refs = [];
   (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
   qrPhotoInfo.total = refs.length;
@@ -3630,7 +3668,8 @@ async function makeQrUrl(m) {
   const targetBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
     ? katagaeQR.capacityBits(37, 'L') : maxBits;
   if (qrBitsOf(plainTextOnly) > maxBits) return null;
-  if (!refs.length) return plainTextOnly;
+  /* 文字だけQR（おすすめ）：写真は入れない。手順自体の写真は消さない */
+  if (!includePhotos || !refs.length) return plainTextOnly;
   const loaded = [];
   for (const ref of refs) {
     try {
@@ -3687,7 +3726,9 @@ async function makeQrUrl(m) {
   return plainTextOnly;
 }
 
-async function openQr(id) {
+let qrCurrentId = '';
+let qrCurrentMode = 'text';
+async function openQr(id, mode) {
   const m = manualById(id);
   if (!m) return;
   if (m.sample && !isBasicManual(m)) return toast('見本はQRコードを作れません。コピーして編集してください');
@@ -3697,8 +3738,12 @@ async function openQr(id) {
    * 編集した基本の型替えと、自分で作った手順（製品名が「基本の型替え」でも）は
    * 内容そのものをQRに入れる */
   const builtinQr = isPristineBasicForQr(m);
+  const photoTotal = (m.steps || []).reduce((sum, st) => sum + stepPhotos(st).length, 0);
+  /* おすすめは文字だけ。写真が付いていても、最初は文字だけで作る */
+  qrCurrentId = id;
+  qrCurrentMode = builtinQr ? 'text' : (mode === 'photo' && photoTotal ? 'photo' : 'text');
   busy(true, 'QRコードを作っています…');
-  const url = builtinQr ? QR_BASE + '#builtin' : await makeQrUrl(m);
+  const url = builtinQr ? QR_BASE + '#builtin' : await makeQrUrl(m, qrCurrentMode === 'photo');
   busy(false);
   if (!url) {
     toast(isBasicManual(m)
@@ -3717,6 +3762,21 @@ async function openQr(id) {
   qrCurrentUrl = url;
   qrCurrentTitle = m.title || '型替えメモリー';
   $('#qrName').textContent = qrCurrentTitle;
+  const modeSeg = $('#qrModeSeg');
+  if (modeSeg) {
+    modeSeg.hidden = builtinQr || !photoTotal;
+    const textBtn = $('#qrModeText');
+    const photoBtn = $('#qrModePhoto');
+    if (textBtn) {
+      textBtn.className = 'btn wide ' + (qrCurrentMode === 'text' ? 'primary' : 'ghost');
+      textBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'text'));
+    }
+    if (photoBtn) {
+      photoBtn.className = 'btn wide ' + (qrCurrentMode === 'photo' ? 'primary' : 'ghost');
+      photoBtn.textContent = `写真入りで作る（${photoTotal}枚）`;
+      photoBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'photo'));
+    }
+  }
   const canvas = $('#qrCanvas');
   const quiet = 4;
   const scale = Math.max(2, Math.floor(1440 / (qr.size + quiet * 2)));
@@ -3735,10 +3795,13 @@ async function openQr(id) {
   if (hint) {
     /* 印刷サイズの目安：1マス0.55mm以上になる大きさ（余白込み）。小さすぎると読めない */
     const printMm = Math.max(30, Math.ceil((qr.size + quiet * 2) * 0.55 / 5) * 5);
-    const printNote = `印刷する時は横${printMm}mm以上を目安に大きくしてください（このQRは${qr.size}マスあります。小さく印刷すると読み取れないことがあります）。`;
+    const printNote = `印刷する時は横${printMm}mm以上を目安に大きくしてください（このQRは${qr.size}マスあります。最大15cmまで大きく印刷できると読み取りやすくなります。小さく印刷すると読み取れないことがあります）。`;
+    const compareNote = '文字500文字以内・文字だけなら101マス級・印刷目安60mm程度で読み取りやすいです。写真を入れると161マス級まで細かくなり、写真もぼやけます。ただし161マスでも横15cmで印刷すれば1マス約0.9mmあるので、大きく印刷できるなら読み取れる可能性は上がります。';
     hint.innerHTML = builtinQr
       ? `読み取ると、基本の型替えがスクロールで順番に見られます。<b>編集はできません。</b>基本の型替えは文字が多いため、QRには文字を入れずアプリ内の内容を開きます。印刷して金型に貼れます。${printNote}`
-      : `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています${qrPhotoInfo.side ? `（最大${qrPhotoInfo.side}pxの小さい画像）` : ''}。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。文字を短くすると入ります。</b>' : ''}` : ''}文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。${printNote}`;
+      : qrCurrentMode === 'photo'
+        ? `<b>写真入りQRです。</b>写真は${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています${qrPhotoInfo.side ? `（最大${qrPhotoInfo.side}pxの小さい画像）` : ''}。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。文字を短くすると入ります。</b>' : ''}このQRは${qr.size}マスで細かく、写真もぼやけます。読み取りやすさでは<b>文字だけがおすすめ</b>です。${compareNote}読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。${printNote}`
+        : `<b>おすすめは文字だけです。</b>このQRは${qr.size}マスで、印刷目安は横${printMm}mm以上です。${compareNote}${photoTotal ? '<b>写真はこのQRに入りません</b>（手順自体の写真は消えません）。' : ''}読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。`;
   }
   $('#qrModal').hidden = false;
 }
@@ -5541,6 +5604,10 @@ function bindEvents() {
 
   // QRコード
   $('#qrClose').addEventListener('click', () => { $('#qrModal').hidden = true; });
+  const qrModeText = $('#qrModeText');
+  if (qrModeText) qrModeText.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'text'); });
+  const qrModePhoto = $('#qrModePhoto');
+  if (qrModePhoto) qrModePhoto.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'photo'); });
   $('#qrModal').addEventListener('click', (e) => { if (e.target.id === 'qrModal') $('#qrModal').hidden = true; });
   $('#qrSave').addEventListener('click', saveQrImage);
   $('#qrCopy').addEventListener('click', copyQrUrl);
