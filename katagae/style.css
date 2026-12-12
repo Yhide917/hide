@@ -2100,11 +2100,25 @@ body { font-size: 19px; line-height: 1.8; }
 }
 .edit-action-btns { gap: var(--bottom-bar-gap); }
 #screenEditor { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
+/* ガイド側は sticky だと内容が短いページで自然位置に止まり、
+   ページごとにボタンの高さが変わる。編集画面と同じ fixed にして
+   どのステップでも画面下端から同じ位置に固定する */
 .guide-nav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: var(--bottom-bar-offset);
+  z-index: 40;
+  width: min(688px, calc(100% - var(--bottom-bar-inset) * 2));
+  margin: 0;
   gap: var(--bottom-bar-gap);
   padding: var(--bottom-bar-pad);
+  border-top: 0;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
 }
+#screenGuide { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
 .edit-actions .btn,
 .guide-nav .btn {
   min-height: var(--bottom-bar-btn-h);
