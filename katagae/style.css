@@ -2375,3 +2375,7 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 html[data-theme="dark"] .clamp-chip.big.set { background: #052e16; color: #86efac; border-color: #22c55e; }
 .clamp-chip.big.spec { border-width: 2px; }
 .clamp-chip.big.off { border-width: 2px; }
+
+.clamp-chip.chip-lines { flex-direction: column; align-items: flex-start; gap: 0; border-radius: 16px; }
+.clamp-chip.chip-lines b { font-size: 14px; }
+.clamp-chip.chip-lines span { font-size: 18px; font-weight: 800; }

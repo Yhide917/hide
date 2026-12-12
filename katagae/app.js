@@ -439,16 +439,16 @@ function posNum(v) {
 function specDetailLines(m) {
   const sp = (m && m.specs) || {};
   const lines = [];
-  if (sp.core) lines.push('中子 ' + (sp.coreCount ? sp.coreCount + 'つ（イン・アウトで1つ）' : 'あり'));
+  if (sp.core) lines.push({ name: '中子', value: sp.coreCount ? sp.coreCount + 'つ（イン・アウトで1つ）' : 'あり' });
   if (sp.hot) {
     const ts = (sp.hotTemps || []).map((t, i) => posNum(t) ? (i + 1) + '番 ' + t + '℃' : null).filter(Boolean);
-    lines.push('ホットランナー' + (ts.length ? ' ' + ts.join('・') : ' あり'));
+    lines.push({ name: 'ホットランナー', value: ts.length ? ts.join('　') : 'あり' });
   }
   if (sp.valve) {
-    let t = 'バルブゲート ' + (sp.valveCount ? sp.valveCount + 'つ' : 'あり');
+    let t = sp.valveCount ? sp.valveCount + 'つ' : 'あり';
     if (posNum(sp.valveOpenSec)) t += '・開 ' + sp.valveOpenSec + '秒';
     if (posNum(sp.valveCloseSec)) t += '・閉じ ' + sp.valveCloseSec + '秒';
-    lines.push(t);
+    lines.push({ name: 'バルブゲート', value: t });
   }
   return lines;
 }
@@ -2558,9 +2558,9 @@ function clampBarHTML(m) {
   const temp = moldTempText(m) || '金型温度 未設定';
   const cond = conditionLineHTML(m);
   const chips = [`<span class="clamp-chip big ${cm.key}">${esc(cm.short)}${width}</span>`];
-  if (detail.length) detail.forEach((d) => chips.push(`<span class="clamp-chip big set">${esc(d)}</span>`));
+  if (detail.length) detail.forEach((d) => chips.push(`<span class="clamp-chip big set chip-lines"><b>${esc(d.name)}</b><span>${esc(d.value)}</span></span>`));
   else chips.push('<span class="clamp-chip big off">中子なし</span><span class="clamp-chip big off">ホットランナーなし</span><span class="clamp-chip big off">バルブゲートなし</span>');
-  chips.push(`<span class="clamp-chip big spec">${esc(temp)}</span>`);
+  chips.push(`<span class="clamp-chip big spec chip-lines"><b>金型温度</b><span>${esc(temp.replace(/^金型温度\s*/, ''))}</span></span>`);
   return `<div class="g-clamp ${cm.key}"><span class="g-clamp-chips">${chips.join('')}</span>${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
 }
 
@@ -3719,7 +3719,7 @@ function plainQrUrlOf(m, photoData, opts) {
     lines.push('クランプ:' + (sp.clamp === 'auto'
       ? 'オート' + (sp.clampWidth ? sp.clampWidth + 'mm' : '')
       : '手締め'));
-    const specText = specDetailLines(m).join('・');
+    const specText = specDetailLines(m).map((d) => d.name + ' ' + d.value.replace(/　/g, '・')).join('・');
     if (specText) lines.push('仕様:' + qrPlainEscape(specText));
     const temp = moldTempText(m);
     if (temp) lines.push(qrPlainEscape(temp.replace('金型温度 ', '温度:').replace(/ /g, '')));
