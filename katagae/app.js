@@ -2636,8 +2636,14 @@ const SPEC_CHIP_CLASS = { '中子': 'core', 'ホットランナー': 'hot', 'バ
 /* 改行は意味の切れ目でだけ起きるようにする（例：4番／205℃と割れない） */
 function chipValueHTML(name, value) {
   if (name === 'ホットランナー') {
-    return (String(value).match(/\S+ \S+|\S+/g) || [])
-      .map((t) => `<span class="chip-tok">${esc(t)}</span>`).join(' ');
+    /* 温度は3つずつで改行する（例：1〜3番／4番・8番） */
+    const toks = String(value).match(/\S+ \S+|\S+/g) || [];
+    const rows = [];
+    for (let i = 0; i < toks.length; i += 3) {
+      rows.push('<span class="chip-row">' + toks.slice(i, i + 3)
+        .map((t) => `<span class="chip-tok">${esc(t)}</span>`).join('　') + '</span>');
+    }
+    return rows.join('');
   }
   return String(value).split('・')
     .map((t) => `<span class="chip-tok">${esc(t.trim())}</span>`).join('・');
@@ -2657,6 +2663,8 @@ function specChipsTopHTML(m) {
         const seg = value.split('・');
         const rest = seg.slice(1).join('・');
         chips.push(`<span class="clamp-chip big valve chip-lines"><b>${esc(name)}　<span class="chip-head-val">${esc(seg[0])}</span></b>${rest ? `<span>${chipValueHTML(name, rest)}</span>` : ''}</span>`);
+      } else if (name === '中子') {
+        chips.push(`<span class="clamp-chip big core chip-lines"><b>${esc(name)}</b><span class="chip-count">${esc(value)}</span></span>`);
       } else {
         chips.push(`<span class="clamp-chip big ${SPEC_CHIP_CLASS[name]} chip-lines"><b>${esc(name)}</b><span>${chipValueHTML(name, value)}</span></span>`);
       }
@@ -2688,7 +2696,13 @@ function cardChipsHTML(m) {
   if (temp) chips.push(`<span class="clamp-chip temp">${esc(temp)}</span>`);
   specDetailLines(m).forEach((d) => {
     const value = d.name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
-    chips.push(`<span class="clamp-chip ${SPEC_CHIP_CLASS[d.name]}">${esc(d.name)} ${esc(value)}</span>`);
+    if (d.name === 'ホットランナー') {
+      chips.push(`<span class="clamp-chip hot chip-lines"><b>${esc(d.name)}</b><span>${chipValueHTML(d.name, value)}</span></span>`);
+    } else {
+      /* 中子・バルブゲートの「〇つ」は大きく出す */
+      const v = esc(value).replace(/^(\d+(?:\.\d+)?つ)/, '<span class="chip-count">$1</span>');
+      chips.push(`<span class="clamp-chip ${SPEC_CHIP_CLASS[d.name]}">${esc(d.name)} ${v}</span>`);
+    }
   });
   return `<span class="card-spec">${clampMethodHTML(m, true)}${chips.length ? `<span class="card-chips">${chips.join('')}</span>` : ''}</span>`;
 }

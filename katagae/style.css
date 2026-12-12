@@ -2538,3 +2538,10 @@ body { font-size: 20px; }
 .g-clamp-chips .clamp-chip.valve > b { display: flex; align-items: baseline; width: 100%; }
 .g-clamp-chips .clamp-chip.valve .chip-head-val { flex: 1; text-align: center; }
 .card-chips .clamp-chip.core { justify-content: center; text-align: center; }
+
+/* v135: 中子・バルブゲートの「〇つ」は大きく。ホットランナーは3つずつ改行 */
+.g-clamp-chips .clamp-chip .chip-count,
+.g-clamp-chips .clamp-chip.valve .chip-head-val { font-size: 28px; font-weight: 800; line-height: 1.2; }
+.card-chips .clamp-chip .chip-count { font-size: 24px; font-weight: 800; line-height: 1.2; }
+.chip-row { display: block; white-space: nowrap; }
+.card-chips .clamp-chip.hot.chip-lines { align-items: flex-start; }
