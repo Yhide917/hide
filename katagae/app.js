@@ -2633,17 +2633,26 @@ function conditionLineHTML(m) {
 }
 /* 一番上の情報：箱の形。項目ごとに違う薄い色。線は使わず色の塗りつぶし */
 const SPEC_CHIP_CLASS = { '中子': 'core', 'ホットランナー': 'hot', 'バルブゲート': 'valve' };
+/* 改行は意味の切れ目でだけ起きるようにする（例：4番／205℃と割れない） */
+function chipValueHTML(name, value) {
+  if (name === 'ホットランナー') {
+    return (String(value).match(/\S+ \S+|\S+/g) || [])
+      .map((t) => `<span class="chip-tok">${esc(t)}</span>`).join(' ');
+  }
+  return String(value).split('・')
+    .map((t) => `<span class="chip-tok">${esc(t.trim())}</span>`).join('・');
+}
 function specChipsTopHTML(m) {
   const detail = specDetailLines(m);
   const chips = [];
   const tempFirst = moldTempText(m);
-  if (tempFirst) chips.push(`<span class="clamp-chip big temp chip-lines"><b>金型温度</b><span>${esc(tempFirst.replace(/^金型温度\s*/, ''))}</span></span>`);
+  if (tempFirst) chips.push(`<span class="clamp-chip big temp chip-lines"><b>金型温度</b><span>${chipValueHTML('金型温度', tempFirst.replace(/^金型温度\s*/, ''))}</span></span>`);
   else chips.push('<span class="clamp-chip big off chip-lines"><b>金型温度</b><span>未設定</span></span>');
   ['中子', 'ホットランナー', 'バルブゲート'].forEach((name) => {
     const d = detail.find((x) => x.name === name);
     if (d) {
       const value = name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
-      chips.push(`<span class="clamp-chip big ${SPEC_CHIP_CLASS[name]} chip-lines"><b>${esc(name)}</b><span>${esc(value)}</span></span>`);
+      chips.push(`<span class="clamp-chip big ${SPEC_CHIP_CLASS[name]} chip-lines"><b>${esc(name)}</b><span>${chipValueHTML(name, value)}</span></span>`);
     } else {
       chips.push(`<span class="clamp-chip big off chip-lines"><b>${esc(name)}</b><span>なし</span></span>`);
     }
