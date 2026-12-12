@@ -154,12 +154,16 @@ function busy(on, text) {
 
 /* ---------- 確認ダイアログ ---------- */
 let confirmResolve = null;
+let confirmDismiss = false; /* 外側タッチ等で閉じた時の値。3択の時は編集に戻る */
 function ask(message, opts = {}) {
   $('#cfTitle').textContent = opts.title || '確認';
   $('#cfMsg').textContent = message;
   $('#cfOk').textContent = opts.ok || 'OK';
   $('#cfCancel').textContent = opts.cancel || 'キャンセル';
   $('#cfOk').className = 'btn ' + (opts.danger ? 'danger' : 'primary');
+  const third = $('#cfThird');
+  if (third) { third.hidden = !opts.third; third.textContent = opts.third || ''; }
+  confirmDismiss = opts.third ? 'third' : false;
   $('#confirmModal').hidden = false;
   return new Promise((resolve) => { confirmResolve = resolve; });
 }
@@ -1443,6 +1447,22 @@ async function cancelEdit() {
     const ok = await ask('この画面で変えた内容を破棄して、開いた時点に戻しますか？\n（自動保存された分も元に戻り、版も上がりません）', { ok: '開いた時点に戻す', danger: true });
     if (!ok) return;
   }
+  discardEdit();
+}
+/* v147: 保存せずに戻ろうとしたら「保存しますか？」を出す */
+async function leaveEdit() {
+  const m = editManual();
+  if (!m) return goHome();
+  m.steps.forEach((st) => syncDesc(st));
+  if (!editDirty()) return commitEdit();
+  const r = await ask('変更した内容があります。', { title: '保存しますか？', ok: '保存する', cancel: '保存しない', third: '編集に戻る' });
+  if (r === true) return commitEdit();
+  if (r === false) return discardEdit();
+  /* 編集に戻る：何もしない */
+}
+function discardEdit() {
+  const m = editManual();
+  if (!m) return goHome();
   (state.pendingPhotoAdd || new Set()).forEach((id) => { photoDel(id); bustUrl(id); });
   if (state.editIsNew) {
     state.manuals = state.manuals.filter((x) => x.id !== m.id);
@@ -6451,7 +6471,7 @@ function bindReorder() {
 function bindEvents() {
   // トップバー
   $('#btnBack').addEventListener('click', () => {
-    if (state.screen === 'editor') commitEdit();
+    if (state.screen === 'editor') leaveEdit();
     else goHome();
   });
   const closeModalBySel = (sel) => {
@@ -6482,17 +6502,17 @@ function bindEvents() {
     if (dx < 70 || dy > 60 || dx < dy * 1.5) return;
     const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
     const open = modals.find((sel) => !$(sel).hidden);
-    if (!$('#confirmModal').hidden) { closeConfirm(false); return; }
+    if (!$('#confirmModal').hidden) { closeConfirm(confirmDismiss); return; }
     if (open) { closeModalBySel(open); return; }
-    if (state.screen === 'editor') commitEdit();
+    if (state.screen === 'editor') leaveEdit();
     else if (state.screen === 'guide') goHome();
   }, { passive: true });
   window.addEventListener('popstate', () => {
     const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
     const open = modals.find((sel) => !$(sel).hidden);
-    if (!$('#confirmModal').hidden) { closeConfirm(false); pushBackGuard(); return; }
+    if (!$('#confirmModal').hidden) { closeConfirm(confirmDismiss); pushBackGuard(); return; }
     if (open) { closeModalBySel(open); pushBackGuard(); return; }
-    if (state.screen === 'editor') { commitEdit(); return; }
+    if (state.screen === 'editor') { leaveEdit(); pushBackGuard(); return; }
     if (state.screen === 'guide') { goHome(); return; }
   });
   /* 表示（モーダル・シート）の閉じ方を統一する：
@@ -6610,7 +6630,7 @@ function bindEvents() {
     if (!cancelled && (dy > 70 || (dy > 35 && vel > 0.45))) {
       panel.style.transform = 'translateY(110%)';
       setTimeout(() => {
-        if (modal.id === 'confirmModal') closeConfirm(false);
+        if (modal.id === 'confirmModal') closeConfirm(confirmDismiss);
         else if (modal.id === 'pwModal' && pwCancelFn) pwCancelFn();
         else modal.hidden = true;
         panel.style.transform = '';
@@ -6665,7 +6685,9 @@ function bindEvents() {
   // 確認ダイアログ
   $('#cfOk').addEventListener('click', () => closeConfirm(true));
   $('#cfCancel').addEventListener('click', () => closeConfirm(false));
-  $('#confirmModal').addEventListener('click', (e) => { if (e.target.id === 'confirmModal') closeConfirm(false); });
+  const cfThird = $('#cfThird');
+  if (cfThird) cfThird.addEventListener('click', () => closeConfirm('third'));
+  $('#confirmModal').addEventListener('click', (e) => { if (e.target.id === 'confirmModal') closeConfirm(confirmDismiss); });
 
   // ホーム
   $('#btnNew').addEventListener('click', () => {
@@ -7087,7 +7109,7 @@ function bindEvents() {
     if (!$('#pwModal').hidden && pwCancelFn) { pwCancelFn(); return; }
     ['#annModal', '#zoomModal', '#helpModal', '#shareModal', '#bulkModal', '#dataModal', '#qualityModal', '#qrModal', '#builderModal', '#reqModal', '#sheetModal', '#pickerModal'].forEach((sel) => { $(sel).hidden = true; });
     $('#sheetModal').hidden = true;
-    if (!$('#confirmModal').hidden) closeConfirm(false);
+    if (!$('#confirmModal').hidden) closeConfirm(confirmDismiss);
   });
 }
 
@@ -7139,8 +7161,17 @@ function bindKbNav() {
       }
     }
     bar.style.bottom = bottom + 'px';
+    syncKbGauge();
     bar.hidden = false;
   }
+  function syncKbGauge() {
+    const count = $('#qrCount'), fill = $('#qrGaugeFill'), gauge = $('#qrGauge');
+    const kbCount = $('#kbCount'), kbFill = $('#kbGaugeFill');
+    if (count && kbCount) kbCount.textContent = count.textContent;
+    if (fill && kbFill) kbFill.style.width = fill.style.width || '0%';
+    bar.classList.toggle('over', !!(gauge && gauge.classList.contains('over')));
+  }
+  document.addEventListener('input', () => { if (!bar.hidden) setTimeout(syncKbGauge, 30); });
   function move(dir) {
     const cur = current();
     if (!cur) return;

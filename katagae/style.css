@@ -2622,3 +2622,13 @@ html[data-theme="dark"] .g-safety-one { color: #ff8a80; border-color: #ff8a80; b
 .kb-nav button:active { opacity: .65; }
 .kb-nav button:disabled { opacity: .35; }
 .kb-nav #kbNext { background: #2563eb; color: #fff; }
+
+/* v147: 入力中はキーボードの上のバーに文字数ゲージと文字数も出す */
+.kb-nav { left: 16px; align-items: center; border-radius: 22px; }
+.kb-gauge { flex: 1; min-width: 0; padding: 0 4px 0 10px; }
+.kb-gauge span { display: block; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+.kb-gauge-bar { height: 6px; margin-top: 3px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.kb-gauge-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: #16a34a; transition: width .2s ease; }
+.kb-nav.over .kb-gauge span { color: #d92d20; }
+.kb-nav.over .kb-gauge-bar i { background: #d92d20; }
+.kb-nav button { min-width: 68px; padding: 8px 14px; }
