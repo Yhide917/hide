@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=116">
+<link rel="stylesheet" href="style.css?v=117">
 </head>
 <body>
 
@@ -141,30 +141,8 @@
     <input id="mTitle" class="inp big" type="text" maxlength="120" placeholder="例：〇〇型">
   </div>
 
-  <div class="field" hidden>
-    <label class="fl" for="mTarget">対象メモ</label>
-    <textarea id="mTarget" class="inp" rows="2" maxlength="300" placeholder="型式・材料・金型など"></textarea>
-  </div>
-
-  <div class="field" hidden>
-    <label class="fl warn-fl" for="mSafety">⚠ 事前安全確認</label>
-    <textarea id="mSafety" class="inp" rows="3" maxlength="600" placeholder="保護具（ヘルメット・手袋）／周囲の安全／非常停止の位置"></textarea>
-    <p class="hint">ここは「作業開始前」の確認です。元電源OFF・ロックアウト（電源・モーター・ヒーター・油圧・エアの遮断）は、パージ後の金型着脱前のステップに書きます。</p>
-  </div>
-
-  <div class="section-head">
-    <h2>ステップ</h2>
-    <span id="stepCount" class="badge"></span>
-  </div>
-
-
-  <div id="stepList" class="steps"></div>
-
-  <button class="btn ghost wide" id="btnAddStep" type="button">＋ ステップを追加</button>
-  <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからステップを作る</button>
-
-  <details class="editor-settings-fold">
-    <summary>クランプ・仕様・金型温度・条件（必要な時だけ）</summary>
+  <div class="editor-settings-top">
+    <p class="clamp-pick-label" style="font-size:16px;font-weight:800">クランプ・仕様・金型温度・条件</p>
   <div class="clamp-pick">
     <p class="clamp-pick-label">クランプ方式</p>
     <div class="clamp-row" role="radiogroup" aria-label="クランプ方式">
@@ -292,7 +270,30 @@
     <input id="mTakeoutCondition" class="inp" type="text" maxlength="120" placeholder="例：No.12">
   </div>
 
-  </details>
+  </div>
+
+  <div class="field" hidden>
+    <label class="fl" for="mTarget">対象メモ</label>
+    <textarea id="mTarget" class="inp" rows="2" maxlength="300" placeholder="型式・材料・金型など"></textarea>
+  </div>
+
+  <div class="field" hidden>
+    <label class="fl warn-fl" for="mSafety">⚠ 事前安全確認</label>
+    <textarea id="mSafety" class="inp" rows="3" maxlength="600" placeholder="保護具（ヘルメット・手袋）／周囲の安全／非常停止の位置"></textarea>
+    <p class="hint">ここは「作業開始前」の確認です。元電源OFF・ロックアウト（電源・モーター・ヒーター・油圧・エアの遮断）は、パージ後の金型着脱前のステップに書きます。</p>
+  </div>
+
+  <div class="section-head">
+    <h2>ステップ</h2>
+    <span id="stepCount" class="badge"></span>
+  </div>
+
+
+  <div id="stepList" class="steps"></div>
+
+  <button class="btn ghost wide" id="btnAddStep" type="button">＋ ステップを追加</button>
+  <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからステップを作る</button>
+
 
   <div class="section-head" hidden>
     <h2>品質基準・不良サンプル</h2>
@@ -557,6 +558,6 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=116"></script>
+<script src="app.js?v=117"></script>
 </body>
 </html>
