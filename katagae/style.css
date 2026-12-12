@@ -2853,3 +2853,42 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
 
 /* v174: flexが効かない環境でも空くよう、QR可否表示自体に左余白を持たせる */
 .kb-gauge .kb-count-row .qr-ok { margin-left: 12px; }
+
+/* v175: ダークモードの色だけ見やすく調整（ライトは変更なし）。
+   青ボタンは少し深くして白文字との差をはっきりさせ、まぶしさを下げる。
+   赤・緑の小さい文字と「なし」表示は明るくして暗い背景でも読めるようにする */
+html[data-theme="dark"] {
+  --ink: #f5f7fa;
+  --ink-2: #e6ebf2;
+  --muted: #ccd4df;
+  --line: #525b6e;
+  --line-2: #6b768c;
+  --placeholder: #bcc6d4;
+  --accent: #4a6fe0;
+  --accent-ink: #b9ccff;
+  --chip-off-ink: #e6ebf2;
+}
+html[data-theme="dark"] .btn.primary:active { background: #3f66d4; }
+html[data-theme="dark"] .g-no { color: #93aaff; }
+html[data-theme="dark"] .qr-ok { color: #4ade80; }
+html[data-theme="dark"] .qr-ok.ng,
+html[data-theme="dark"] .kb-nav.over .kb-gauge span,
+html[data-theme="dark"] .g-memo-line.is-red { color: #ff9d9d; }
+html[data-theme="dark"] .kb-nav.over .kb-gauge-bar i { background: #ff7b72; }
+html[data-theme="dark"] .clamp-chip.big.off { background: #33322e; color: #d8d4c8; }
+html[data-theme="dark"] .clamp-chip.hand { color: #e3cda3; }
+html[data-theme="dark"] .clamp-chip.auto { color: #c9c3e3; }
+html[data-theme="dark"] .clamp-chip.temp { color: #bcd4ea; }
+html[data-theme="dark"] .clamp-chip.core { color: #c2d8b6; }
+html[data-theme="dark"] .clamp-chip.hot { color: #e2beb4; }
+html[data-theme="dark"] .clamp-chip.valve { color: #b5d8cc; }
+html[data-theme="dark"] .inp,
+html[data-theme="dark"] #searchInput,
+html[data-theme="dark"] select.inp { border-color: #59637a; }
+html[data-theme="dark"] .dialog,
+html[data-theme="dark"] .sheet-panel,
+html[data-theme="dark"] .picker-panel { border: 1px solid var(--line); }
+html[data-theme="dark"] .sheet-item { background: var(--fill); }
+html[data-theme="dark"] .sheet-grab { background: #6b768c; }
+html[data-theme="dark"] .zoom-nav-btn { background: rgba(58, 64, 78, .95); color: #f5f7fa; }
+html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; color: #ffffff; }
