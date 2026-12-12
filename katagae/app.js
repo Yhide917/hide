@@ -2539,18 +2539,19 @@ function conditionLineHTML(m) {
   return parts.join(' ・ ');
 }
 function clampBarHTML(m) {
-  /* 表示の一番上：クランプ方式・中子/ホットランナー/バルブゲートの有無・金型温度を常に出す */
+  /* 表示の一番上：一番心配な情報（クランプ・仕様・金型温度）を大きく色付きで出す */
   if (!m) return '';
   const sp = m.specs || {};
   const cm = clampMode(m);
-  const width = cm.key === 'auto' && sp.clampWidth ? '（幅 ' + sp.clampWidth + 'mm）' : '';
-  const yn = (v) => v ? 'あり' : 'なし';
+  const width = cm.key === 'auto' && sp.clampWidth ? ' ' + sp.clampWidth + 'mm' : '';
   const detail = specDetailLines(m);
   const temp = moldTempText(m) || '金型温度 未設定';
   const cond = conditionLineHTML(m);
-  return `<div class="g-clamp ${cm.key}">
-    <span class="g-clamp-body"><b>${esc(cm.label)}${width}</b>${detail.length ? detail.map((d) => `<small>${esc(d)}</small>`).join('') : `<small>中子 ${yn(sp.core)} ・ ホットランナー ${yn(sp.hot)} ・ バルブゲート ${yn(sp.valve)}</small>`}<small>${esc(temp)}</small>${cond ? `<small>${esc(cond)}</small>` : ''}</span>
-  </div>`;
+  const chips = [`<span class="clamp-chip big ${cm.key}">${esc(cm.short)}${width}</span>`];
+  if (detail.length) detail.forEach((d) => chips.push(`<span class="clamp-chip big spec">${esc(d)}</span>`));
+  else chips.push('<span class="clamp-chip big off">中子なし</span><span class="clamp-chip big off">ホットランナーなし</span><span class="clamp-chip big off">バルブゲートなし</span>');
+  chips.push(`<span class="clamp-chip big spec">${esc(temp)}</span>`);
+  return `<div class="g-clamp ${cm.key}"><span class="g-clamp-chips">${chips.join('')}</span>${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
 }
 
 function completedCount(m) {
