@@ -2336,3 +2336,9 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 
 #pwModal .inp { margin-top: 10px; }
 #pwMsg { text-align: left; }
+
+.req-item { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.req-item small { display: block; color: var(--muted); }
+.req-item p { margin: 6px 0 0; }
+#reqText { margin-bottom: 12px; }
+#btnEditRequest { margin: 16px 0 8px; }

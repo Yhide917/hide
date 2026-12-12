@@ -2660,7 +2660,7 @@ function renderGuide() {
     body.innerHTML = targetHtml + clampBarHTML(m) + guideTocHTML(m) + qualityBarHTML(m) + safetyHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
-      `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>`;
+      `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>`;
     hydrateImages(body);
     return;
   }
@@ -2684,7 +2684,7 @@ function renderGuide() {
    * チェック必須ONの時は、全部チェックするまで「完了」を押せない */
   const targetHtml = guideTargetHtml(m);
   const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
-    `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>`;
+    `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>`;
   body.innerHTML = isBasicManual(m)
     ? targetHtml + clampBarHTML(m) + guideTocHTML(m) + qualityBarHTML(m) + stepsHtml + safetyBlock(m)
     : targetHtml + clampBarHTML(m) + guideTocHTML(m) + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
@@ -4280,11 +4280,92 @@ async function makeServerQrUrl(m, printSize) {
     map[out.id] = out.deleteToken;
     localStorage.setItem(key, JSON.stringify(map));
   } catch (e) { /* noop */ }
+  rememberServerQr({ id: out.id, key: keyText, title: m.title || '', manualId: m.id, at: nowISO() });
   const serverLine = serverQrLine(base, out.id, keyText);
   const url = plainQrUrlOf(headInfo.head, null, { serverLine });
   if (qrBitsOf(url) > targetBits) return null;
   qrPhotoInfo.included = photos.length;
   return url;
+}
+/* 編集依頼：見るだけの人が、間違いや直してほしい所を送れる。
+ * 依頼文はQRの鍵で暗号化してサーバーに置き、サーバー側では読めない。
+ * 読めるのは、QRを作った端末（削除トークンを持つ端末）だけ。 */
+async function encryptWithKeyText(obj, keyText) {
+  const key = await crypto.subtle.importKey('raw', b64urlToBytes(keyText), 'AES-GCM', false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plain = new TextEncoder().encode(JSON.stringify(obj));
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+  const blob = new Uint8Array(iv.length + cipher.length);
+  blob.set(iv); blob.set(cipher, iv.length);
+  return blob;
+}
+function editRequestTarget(m) {
+  if (m && m.photoServer) {
+    return { id: serverIdOfUrl(m.photoServer.url), key: m.photoServer.key, base: photoServerBase() };
+  }
+  const list = serverQrRegistry().filter((x) => x.manualId === (m && m.id));
+  const last = list[list.length - 1];
+  return last ? { id: last.id, key: last.key, base: photoServerBase() } : null;
+}
+function openEditRequest() {
+  const m = manualById(state.guideId);
+  const target = editRequestTarget(m);
+  const body = $('#reqBody');
+  if (!target || !target.id) {
+    body.innerHTML = '<p class="hint">この手順はまだQRコードが作られていないため、依頼を送れません。作った人がQRコードを作ると送れるようになります。</p>';
+    $('#reqModal').hidden = false;
+    return;
+  }
+  body.innerHTML = `<p class="hint">間違いや、直してほしい所を書いて送ってください。作った人がアプリで見られます。</p>
+    <textarea id="reqText" class="inp" rows="4" maxlength="500" placeholder="例：ステップ3の温度は60℃ではなく65℃です"></textarea>
+    <button class="btn primary wide" id="reqSend" type="button">編集依頼を送る</button>`;
+  $('#reqModal').hidden = false;
+  setTimeout(() => { const t = $('#reqText'); if (t) t.focus(); }, 60);
+  $('#reqSend').onclick = async () => {
+    const text = ($('#reqText').value || '').trim();
+    if (!text) return toast('依頼内容を書いてください');
+    busy(true, '送信中…');
+    try {
+      const blob = await encryptWithKeyText(
+        { text, title: m.title || '', at: nowISO() }, target.key);
+      const res = await fetch(target.base + '/req/' + target.id, { method: 'POST', body: blob });
+      if (!res.ok) throw new Error('send ' + res.status);
+      $('#reqModal').hidden = true;
+      toast('編集依頼を送りました');
+    } catch (e) {
+      toast('送れませんでした。ネット接続を確認してください');
+    } finally { busy(false); }
+  };
+}
+async function openEditRequests() {
+  const body = $('#reqBody');
+  body.innerHTML = '<p class="hint">読み込み中…</p>';
+  $('#reqModal').hidden = false;
+  let tokens = {};
+  try { tokens = JSON.parse(localStorage.getItem('katagaePhotoDeleteTokens') || '{}'); } catch (e) {}
+  const entries = serverQrRegistry().filter((x) => tokens[x.id]);
+  const items = [];
+  for (const entry of entries) {
+    try {
+      const res = await fetch(photoServerBase() + '/req/' + entry.id,
+        { headers: { 'X-Delete-Token': tokens[entry.id] }, cache: 'no-store' });
+      if (!res.ok) continue;
+      const out = await res.json();
+      for (const r of (out.requests || [])) {
+        try {
+          const bin = atob(r.data);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const obj = await decryptPhotoBundle(bytes, entry.key);
+          items.push({ title: obj.title || entry.title || '', text: obj.text || '', at: obj.at || '' });
+        } catch (e) { /* 読めない依頼は飛ばす */ }
+      }
+    } catch (e) { /* ネットなしは飛ばす */ }
+  }
+  items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  body.innerHTML = items.length
+    ? items.map((x) => `<div class="req-item"><b>${esc(x.title || '手順')}</b><small>${esc(dstr(x.at))}</small><p>${nl2br(x.text)}</p></div>`).join('')
+    : '<p class="hint">編集依頼はまだありません。QRコードを作った手順への依頼が、ここに表示されます。</p>';
 }
 /* QRから開いた手順の全文と写真を表示する。
  * 必要な時にサーバーから読み込むだけ。スマホには保存しない。
@@ -4707,6 +4788,7 @@ function openMenu() {
       b.appendChild(sheetItem('共有の手順', openShareGuide));
       b.appendChild(lockItem());
       b.appendChild(editLockItem());
+      b.appendChild(sheetItem('編集依頼を見る', openEditRequests));
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
       b.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
     })));
@@ -5612,7 +5694,7 @@ async function importSamplePhotos() {
   if (!window.KATAGAE_SAMPLE_PHOTOS) {
     await new Promise((res) => {
       const sc = document.createElement('script');
-      sc.src = './sample-photos.js?v=101';
+      sc.src = './sample-photos.js?v=102';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -6443,6 +6525,10 @@ function bindEvents() {
     const bar = $('#progBar');
     if (bar) bar.style.width = Math.round((cur / m.steps.length) * 100) + '%';
   }, { passive: true });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#btnEditRequest')) openEditRequest();
+  });
+  $('#reqClose').addEventListener('click', () => { $('#reqModal').hidden = true; });
   $('#qrSave').addEventListener('click', saveQrImage);
   $('#qrCopy').addEventListener('click', copyQrUrl);
 
