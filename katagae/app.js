@@ -5551,7 +5551,38 @@ async function openQr(id, mode) {
 function saveQrImage() {
   const canvas = $('#qrCanvas');
   if (!canvas || !qrCurrentUrl) return;
-  canvas.toBlob((blob) => {
+  /* 保存した画像にも、QRコードの上に製品名（空なら成形条件名）を入れる。
+   * 貼った後で、どの金型のQRか見て分かるようにするため */
+  const title = qrCurrentTitle || '型替えメモリー';
+  const out = document.createElement('canvas');
+  const fontSize = Math.max(40, Math.round(canvas.width / 16));
+  const lineHeight = Math.round(fontSize * 1.3);
+  const pad = Math.round(canvas.width / 24);
+  const meas = document.createElement('canvas').getContext('2d');
+  meas.font = 'bold ' + fontSize + 'px "Noto Sans JP", sans-serif';
+  const lines = [];
+  let line = '';
+  for (const ch of title) {
+    if (line && meas.measureText(line + ch).width > canvas.width - pad * 2) {
+      lines.push(line);
+      line = ch;
+    } else line += ch;
+  }
+  if (line) lines.push(line);
+  out.width = canvas.width;
+  out.height = canvas.height + pad + lines.length * lineHeight;
+  const octx = out.getContext('2d');
+  octx.fillStyle = '#ffffff';
+  octx.fillRect(0, 0, out.width, out.height);
+  octx.fillStyle = '#000000';
+  octx.font = meas.font;
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+  lines.forEach((ln, i) => {
+    octx.fillText(ln, out.width / 2, pad / 2 + lineHeight * (i + 0.5));
+  });
+  octx.drawImage(canvas, 0, pad + lines.length * lineHeight);
+  out.toBlob((blob) => {
     if (!blob) return toast('画像を保存できませんでした');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
