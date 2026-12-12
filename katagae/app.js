@@ -222,6 +222,9 @@ const state = {
   qrView: false, // QRコードから開いた表示中（編集ロックON・手順は保存しない）
   qrGuideId: null, // QR表示中の手順ID（これ以外を開いたらQR表示を終わる）
   qrEdit: null, // QRからパスワードで開いた編集（{ id, key, base, token, version }。メモリだけ）
+  qrSession: false, // QRから開いたタブ（閉じてもホームを出さない）
+  qrSessionStartedAt: 0,
+  qrEnded: false, // QR表示を終わった画面（タブを閉じる案内）
   qrImportedPhotoIds: [] // QR編集のために端末へ写した写真（終わったら消す）
 };
 
@@ -904,6 +907,75 @@ async function makePhoto(file) {
  * 閉じてホームに戻ったら両方消すので、閉じたQR手順が復活することはない */
 const RESUME_KEY = 'katagae.resume';
 const QR_RESUME_KEY = 'katagae.qrResume.v1';
+/* QRから開いたタブの印（sessionStorage＝このタブだけ）。
+ * 閉じる・戻る・端スワイプ・メニューのどれでもホームを出さず、
+ * 「タブを閉じてください」の画面にする。作った人は編集パスワードでだけ戻れる。
+ * タブを閉じて普通に開き直した時は新しいタブなので、ホームが出る。 */
+const QR_SESSION_KEY = 'katagae.qrSession.v1';
+function qrSessionData() {
+  try { return JSON.parse(sessionStorage.getItem(QR_SESSION_KEY) || 'null'); } catch (e) { return null; }
+}
+function qrSessionActive() {
+  return !!(state.qrSession || state.qrView || qrSessionData());
+}
+function markQrSession(ended) {
+  const prev = qrSessionData();
+  state.qrSession = true;
+  if (!state.qrSessionStartedAt) state.qrSessionStartedAt = (prev && prev.at) || Date.now();
+  try {
+    sessionStorage.setItem(QR_SESSION_KEY, JSON.stringify({
+      at: state.qrSessionStartedAt, ended: !!ended,
+    }));
+  } catch (e) { /* noop */ }
+}
+function clearQrSession() {
+  state.qrSession = false;
+  state.qrSessionStartedAt = 0;
+  state.qrEnded = false;
+  try { sessionStorage.removeItem(QR_SESSION_KEY); } catch (e) { /* noop */ }
+}
+/* 閲覧できる時間の期限（端末に残す）。読み直し・開き直し・再開でも
+ * 最初に表示した時刻から数え直さない。期限が過ぎた後の再表示は、
+ * QRコードを読み直した時だけ新しく始まる。 */
+const VIEW_SESSION_KEY = 'katagae.viewSession.v1';
+function viewSessionMap() {
+  try { return JSON.parse(localStorage.getItem(VIEW_SESSION_KEY) || '{}'); } catch (e) { return {}; }
+}
+function viewSessionKey(m) {
+  if (!m) return '';
+  if (m.photoServer) {
+    const id = serverIdOfUrl(m.photoServer.url);
+    if (id) return 'srv:' + id;
+  }
+  const text = [m.title || '', m.moldingCondition || '',
+    ...(m.steps || []).map((st) => (st.title || '') + '|' + descItemsOf(st).map((x) => x.text || '').join('|'))].join('\n');
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'txt:' + (h >>> 0).toString(36) + ':' + text.length;
+}
+function viewSessionGet(m) {
+  const key = viewSessionKey(m);
+  const e = key ? viewSessionMap()[key] : null;
+  return e && e.unlockedAt ? e : null;
+}
+function viewSessionSet(m, unlockedAt, deadline, minutes) {
+  const key = viewSessionKey(m);
+  if (!key) return;
+  try {
+    const map = viewSessionMap();
+    map[key] = { unlockedAt, deadline, minutes };
+    /* 古い記録は掃除する（期限から7日過ぎたもの） */
+    Object.keys(map).forEach((k) => {
+      if (!map[k] || !(map[k].deadline > Date.now() - 7 * 24 * 60 * 60 * 1000)) delete map[k];
+    });
+    localStorage.setItem(VIEW_SESSION_KEY, JSON.stringify(map));
+  } catch (e) { /* noop */ }
+}
+function viewSessionExpired(m) {
+  if (!m || isBasicManual(m) || m.sample) return false;
+  const e = viewSessionGet(m);
+  return !!(e && e.deadline && Date.now() >= e.deadline);
+}
 function qrResumeData(m, scrollY, zoomId) {
   /* 基本の型替えの旧QR（#builtin）は端末内の基本の型替えを開く形。
    * その手順自体をQR手順として保存すると、自分の基本の型替えと
@@ -924,7 +996,12 @@ function qrResumeData(m, scrollY, zoomId) {
       qrOldUnavailable: !!m.qrOldUnavailable
     },
     scrollY: scrollY || 0,
-    zoomId: zoomId || null
+    zoomId: zoomId || null,
+    /* 再開記録にも期限を付ける。期限を過ぎた記録では表示を復活させない */
+    viewUnlockedAt: (m && m.viewUnlockedAt) || null,
+    viewDeadline: (m && m.viewDeadline) || null,
+    resumeExpiresAt: (m && m.viewDeadline) ||
+      ((state.qrSessionStartedAt || Date.now()) + 5 * 60 * 60 * 1000)
   };
 }
 function saveResume() {
@@ -969,7 +1046,79 @@ function endQrView() {
   state.manuals = state.manuals.filter((x) => !x.qrView && !x.qrEdit);
   syncEditLock();
 }
+/* QR表示を終わった画面。ホームは出さない。
+ * もう一度見るのは期限内だけ。作った人は編集パスワードでだけホームへ戻れる。 */
+function showQrEnded() {
+  clearTimeout(viewLockTimer);
+  viewLockTimer = null;
+  markQrSession(true);
+  state.qrEnded = true;
+  state.editingId = null;
+  const m = manualById(state.guideId);
+  const expired = !!(m && (m.viewExpired || viewSessionExpired(m)));
+  const canRedisplay = !!(m && !expired && !m.viewLocked);
+  const canOwnerExit = !!(m && m.photoServer && qrOwnerSalt(m));
+  $('#topTitle').textContent = '型替えメモリー';
+  $('#topSub').textContent = '';
+  showScreen('guide');
+  const head = $('.guide-head');
+  if (head) head.hidden = true;
+  $('#guideNav').hidden = true;
+  $('#guideNav').innerHTML = '';
+  $('#guideBody').innerHTML = `<div class="g-checked g-view-lock">
+    <b class="g-checked-title">表示を終わりました</b>
+    <p class="g-checked-last">このタブを閉じてください。</p>
+    <p class="g-checked-last">${expired
+      ? '閲覧できる時間が過ぎています。もう一度見るには、QRコードを読み直してください。'
+      : 'もう一度見るには、下のボタンを押してください。'}</p>
+    ${canRedisplay ? '<button class="btn primary wide" type="button" id="btnQrRedisplay">もう一度表示</button>' : ''}
+    ${canOwnerExit ? '<button class="btn wide" type="button" id="btnQrOwnerExit">編集パスワードでホームへ戻る</button>' : ''}
+  </div>`;
+  syncEditLock();
+}
+/* 作った人の端末では、閲覧パスワードで止まっていて全文を読めていない時でも、
+ * 端末内の手順・登録簿に残っている塩で編集パスワードを確認できる */
+function qrOwnerSalt(m) {
+  if (!m) return '';
+  if (m.qrPwSalt) return m.qrPwSalt;
+  const id = m.photoServer ? serverIdOfUrl(m.photoServer.url) : '';
+  const entry = serverQrRegistry().find((x) => x.id === id);
+  if (entry && entry.pwSalt) return entry.pwSalt;
+  const local = entry && entry.manualId ? manualById(entry.manualId) : null;
+  return (local && local.pw && local.pw.salt) || '';
+}
+async function qrOwnerExit() {
+  const m = manualById(state.guideId);
+  const salt = qrOwnerSalt(m);
+  if (!m || !m.photoServer || !salt) return;
+  const pw = await pwAsk('編集パスワード', 'ホームへ戻るには、作った人の編集パスワードが要ります。', false);
+  if (pw === null) return;
+  const id = serverIdOfUrl(m.photoServer.url);
+  let base = photoServerBase();
+  try { base = new URL(m.photoServer.url).origin; } catch (e) { /* noop */ }
+  busy(true, '確認しています…');
+  try {
+    const token = await pwEditToken(pw, salt);
+    const res = await fetch(base + '/p/' + id + '/check', { method: 'POST', headers: { 'X-Edit-Token': token } });
+    if (res.status === 429) { toast('パスワードの試しすぎのため、しばらく待ってください'); return; }
+    if (!res.ok) { toast('パスワードが違います'); return; }
+    clearQrSession();
+    clearResume();
+    endQrView();
+    goHome(true);
+  } catch (e) {
+    toast('確認できませんでした。ネット接続を確認してください');
+  } finally { busy(false); }
+}
 async function restoreResume() {
+  /* 表示を終わったQRタブのリロードでは、手順を復活させず終わった画面のままにする */
+  const sess = qrSessionData();
+  if (sess && sess.ended) {
+    state.qrSession = true;
+    state.qrSessionStartedAt = sess.at || Date.now();
+    showQrEnded();
+    return true;
+  }
   let data = null;
   try { data = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null'); } catch (e) { data = null; }
   if (!data || !data.qrView) {
@@ -979,8 +1128,18 @@ async function restoreResume() {
       if (qrData && qrData.qrView) data = qrData;
     } catch (e) { /* noop */ }
   }
-  if (!data || !data.guideId) return false;
+  if (!data || !data.guideId) {
+    /* QRのタブで表示を終わった後のリロードでも、ホームは出さない */
+    const sess = qrSessionData();
+    if (sess && sess.ended) { state.qrSession = true; state.qrSessionStartedAt = sess.at || Date.now(); showQrEnded(); return true; }
+    return false;
+  }
   if (data.qrView) {
+    /* 期限を過ぎた再開記録：新しいタブ（普通に開き直した時）では復活させず、
+     * 同じQRタブのリロードでは時間切れの画面にする */
+    const resumeExpired = !!(data.resumeExpiresAt && Date.now() >= data.resumeExpiresAt);
+    if (resumeExpired && !qrSessionData()) { clearResume(); return false; }
+    markQrSession(false);
     state.editingId = null;
     state.editSnapshot = null;
     if (data.qrBuiltin) {
@@ -999,6 +1158,9 @@ async function restoreResume() {
       if (data.qrManual.pwSalt) m.qrPwSalt = data.qrManual.pwSalt;
       if (data.qrManual.viewPwSalt) { m.qrViewPwSalt = data.qrManual.viewPwSalt; m.viewLocked = true; }
       if (data.qrManual.manualId) m.qrManualId = data.qrManual.manualId;
+      if (data.viewUnlockedAt) m.viewUnlockedAt = data.viewUnlockedAt;
+      if (data.viewDeadline) m.viewDeadline = data.viewDeadline;
+      if (resumeExpired || viewSessionExpired(m)) { m.viewLocked = true; m.viewExpired = true; }
       /* 品質基準の写真（サーバーから読み込んだ分）は normalize で src が落ちるので戻す */
       (data.qrManual.quality || []).forEach((q, i) => {
         if (m.quality[i] && Array.isArray(q.photos)) {
@@ -1015,9 +1177,10 @@ async function restoreResume() {
       if (m.photoServer) downloadServerPhotos(m);
     } else {
       /* QR表示だったのに中身が残っていない時は、自分の手順を
-       * 代わりに開いて編集できる状態にしない。ホームに戻す */
+       * 代わりに開いて編集できる状態にしない。終わった画面にする */
       clearResume();
-      return false;
+      showQrEnded();
+      return true;
     }
   } else if (data.guideId !== 'qr-view' && manualById(data.guideId) && !manualById(data.guideId).qrView) {
     await openGuide(data.guideId);
@@ -1114,14 +1277,15 @@ function showScreen(name) {
   }
   window.scrollTo(0, 0);
 }
-function goHome() {
+function goHome(force) {
+  /* QRから開いたタブでは、閉じてもホームを出さない。
+   * force は編集パスワードで確認できた作った人だけが使う */
+  if (!force && qrSessionActive()) { showQrEnded(); return; }
   clearTimeout(viewLockTimer);
   viewLockTimer = null;
   clearResume();
-  /* QR表示を閉じてホームに戻ったら、QR表示は終わり。
-   * QR手順を消してから自分のホームを出す（編集ロックが残ったまま
-   * 自分の手順が見える中途半端な状態にしない） */
   if (state.qrView) endQrView();
+  state.qrEnded = false;
   state.editingId = null;
   state.guideId = null;
   showScreen('home');
@@ -1796,7 +1960,15 @@ const viewUnlockInFlight = new Map();
  * 閲覧パスワードが無い手順はそのまま表示する。
  * 合うまでは m.viewLocked にして、手順の中身を出さない */
 function ensureViewUnlock(m) {
-  if (!m || !m.photoServer) return Promise.resolve(true);
+  if (!m) return Promise.resolve(true);
+  /* 期限切れは、読み直し・開き直しでは戻らない（QRを読み直した時だけ新しく始まる） */
+  if (state.qrView && !m.qrFreshReset && viewSessionExpired(m)) {
+    m.viewLocked = true;
+    m.viewExpired = true;
+    if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+    return Promise.resolve(false);
+  }
+  if (!m.photoServer) return Promise.resolve(true);
   const target = confirmTarget(m);
   if (!target || !target.id) return Promise.resolve(true);
   if (viewUnlockInFlight.has(target.id)) return viewUnlockInFlight.get(target.id);
@@ -1835,10 +2007,11 @@ function ensureViewUnlock(m) {
       try {
         const res = await fetch(target.base + '/p/' + target.id + '/view-check',
           { method: 'POST', headers: { 'X-View-Token': token } });
+        if (res.status === 429) return 'rate';
         return res.ok;
       } catch (e) { return false; }
     };
-    if (cached && await verify(cached.token)) {
+    if (cached && (await verify(cached.token)) === true) {
       m.viewToken = cached.token;
       m.viewLocked = false;
       m.viewExpired = false;
@@ -1851,8 +2024,9 @@ function ensureViewUnlock(m) {
       'この手順を見るにはパスワードが要ります。入力したら8時間は再入力が要りません。', false);
     if (pw === null) return false;
     const token = await pwViewToken(pw, salt);
-    if (!(await verify(token))) {
-      toast('パスワードが違います');
+    const verified = await verify(token);
+    if (verified !== true) {
+      toast(verified === 'rate' ? 'パスワードの試しすぎのため、しばらく待ってください' : 'パスワードが違います');
       if (state.guideId === m.id && state.screen === 'guide') renderGuide();
       return false;
     }
@@ -1860,7 +2034,7 @@ function ensureViewUnlock(m) {
     m.viewToken = token;
     m.viewLocked = false;
     m.viewExpired = false;
-    m.viewUnlockedAt = Date.now();
+    if (!viewSessionGet(m) || m.qrFreshReset) m.viewUnlockedAt = Date.now();
     if (state.guideId === m.id && state.screen === 'guide') renderGuide();
     return true;
   })();
@@ -1919,6 +2093,7 @@ function openViewMinutesPicker(id) {
 let viewLockTimer = null;
 function expireView(m) {
   if (!m) return;
+  /* 期限の記録は残す。読み直しても期限切れのままになる */
   const target = confirmTarget(m);
   if (target && target.id) viewUnlockClear(target.id);
   m.viewToken = '';
@@ -1936,8 +2111,14 @@ function startViewTimer(m) {
   if (isBasicManual(m) || m.sample) return;
   const minutes = viewMinutesOf(m);
   if (!minutes) { m.viewDeadline = null; return; }
+  /* 最初に表示した時刻を引き継ぐ。読み直し・開き直し・再開で数え直さない。
+   * QRを読み直した時（期限切れ後の qrFreshReset）だけ新しく始まる */
+  const stored = viewSessionGet(m);
+  if (stored && !m.qrFreshReset) m.viewUnlockedAt = stored.unlockedAt;
   if (!m.viewUnlockedAt) m.viewUnlockedAt = Date.now();
   m.viewDeadline = m.viewUnlockedAt + minutes * 60 * 1000;
+  viewSessionSet(m, m.viewUnlockedAt, m.viewDeadline, minutes);
+  m.qrFreshReset = false;
   const remain = m.viewDeadline - Date.now();
   if (remain <= 0) { expireView(m); return; }
   viewLockTimer = setTimeout(() => {
@@ -3670,10 +3851,11 @@ async function openGuide(id) {
   const m = manualById(id);
   if (!m) return;
   /* QR手順を開く時は、必ずQR表示として開く（編集ロックON） */
-  if (m.qrView) { state.qrView = true; state.qrGuideId = id; }
-  /* QR表示中に別の手順を開いたら、QR表示は終わらせる。
-   * QR手順の表示が自分の手順に混ざらないようにする */
-  else if (state.qrView && id !== state.qrGuideId) { clearResume(); endQrView(); }
+  if (m.qrView) { state.qrView = true; state.qrGuideId = id; markQrSession(false); }
+  /* QRのタブでは、別の手順（自分の手順）を開けない */
+  else if (qrSessionActive() && id !== state.qrGuideId) { showQrEnded(); return; }
+  state.qrEnded = false;
+  if (state.qrView && !m.qrFreshReset && viewSessionExpired(m)) { m.viewLocked = true; m.viewExpired = true; }
   state.guideId = id;
   /* 手順は一覧のみ。全ステップを上から下に並べてスクロールで見る */
   state.guideMode = 'list';
@@ -4019,9 +4201,9 @@ function renderGuide() {
     body.innerHTML = `<div class="g-checked g-view-lock">
       <b class="g-checked-title">${m.viewExpired ? '閲覧できる時間が過ぎました' : '閲覧パスワードが必要です'}</b>
       <p class="g-checked-last">${m.viewExpired
-        ? 'もう一度見るには、読み直してください。閲覧パスワードがある手順は、再入力が必要です。'
+        ? 'もう一度見るには、QRコードを読み直してください。閲覧パスワードがある手順は、再入力が必要です。'
         : 'この手順を見るにはパスワードが要ります。入力したら8時間は再入力が要りません。'}</p>
-      <button class="btn primary wide" type="button" id="btnViewUnlock">${m.viewExpired ? 'もう一度表示' : 'パスワードを入力'}</button>
+      ${m.viewExpired ? '' : '<button class="btn primary wide" type="button" id="btnViewUnlock">パスワードを入力</button>'}
     </div>`;
     setGuidePageNav(nav);
     return;
@@ -6118,7 +6300,7 @@ async function syncServerManual(m, opts) {
     if (res.status === 409) return 'conflict';
     if (!res.ok) return 'failed';
     const out = await res.json().catch(() => ({}));
-    rememberServerQr({ ...entry, title: m.title || '', at: nowISO(), version: out.version || entry.version || 1 });
+    rememberServerQr({ ...entry, title: m.title || '', manualId: m.id, pwSalt: m.pw ? m.pw.salt : (entry.pwSalt || null), at: nowISO(), version: out.version || entry.version || 1 });
     return 'ok';
   } catch (e) {
     return 'failed';
@@ -6219,7 +6401,7 @@ async function makeServerQrUrl(m, printSize) {
     map[out.id] = out.deleteToken;
     localStorage.setItem(key, JSON.stringify(map));
   } catch (e) { /* noop */ }
-  rememberServerQr({ id: out.id, key: keyText, title: m.title || '', manualId: m.id, at: nowISO(), version: out.version || 1 });
+  rememberServerQr({ id: out.id, key: keyText, title: m.title || '', manualId: m.id, pwSalt: m.pw ? m.pw.salt : null, at: nowISO(), version: out.version || 1 });
   qrPhotoInfo.editable = !!m.pw;
   const serverLine = serverQrLine(base, out.id, keyText);
   const url = plainQrUrlOf(headInfo.head, null, { serverLine });
@@ -6279,6 +6461,7 @@ async function unlockQrEdit() {
   try {
     const token = await pwEditToken(pw, m.qrPwSalt);
     const res = await fetch(base + '/p/' + id + '/check', { method: 'POST', headers: { 'X-Edit-Token': token } });
+    if (res.status === 429) { toast('パスワードの試しすぎのため、しばらく待ってください'); return; }
     if (res.status === 403) { toast('パスワードが違います'); return; }
     if (res.status === 404) { toast('このQRは編集パスワード付きで作られていないため、編集できません。作った人がQRを作り直してください'); return; }
     if (!res.ok) { toast('確認できませんでした。ネット接続を確認してください'); return; }
@@ -6383,79 +6566,138 @@ function openEditRequest() {
     } finally { busy(false); }
   };
 }
+/* 編集依頼を見る・送り先を変えるには、編集パスワードの確認が要る。
+* 端末を触れるだけの人が、作った人として依頼を読んだり送り先を
+* 変えたりできないようにする。サーバー側でも、編集パスワード付きの
+* 手順は削除トークンだけでは依頼を渡さない。
+* 編集パスワードが無い手順の依頼はアプリでは開けない（メールでは届く）。
+* 開くには、編集パスワードを設定してQRコードを作り直す。 */
+async function verifyEditRequestEntry(entry) {
+const local = entry.manualId? manualById(entry.manualId): null;
+const salt = (local && local.pw && local.pw.salt) || entry.pwSalt || '';
+if (!salt) return { ok: false, reason: 'no-pw'};
+const title = (local && displayTitle(local)) || entry.title || '手順';
+const pw = await pwAsk('編集パスワード',
+'編集依頼を見るには、「' + title + '」の編集パスワードが要ります。', false);
+if (pw === null) return { ok: false, reason: 'cancel'};
+const token = await pwEditToken(pw, salt);
+try {
+const res = await fetch(photoServerBase() + '/p/' + entry.id + '/check',
+{ method: 'POST', headers: { 'X-Edit-Token': token}});
+if (res.status === 429) { toast('パスワードの試しすぎのため、しばらく待ってください'); return { ok: false, reason: 'rate'};}
+if (!res.ok) { toast('パスワードが違います'); return { ok: false, reason: 'wrong'};}
+} catch (e) {
+toast('確認できませんでした。ネット接続を確認してください');
+return { ok: false, reason: 'net'};
+}
+if (local) { pwUnlocked.add(local.id); pwEditTokens.set(local.id, token);}
+return { ok: true, token};
+}
 async function openEditRequests() {
-  const body = $('#reqBody');
-  body.innerHTML = '<p class="hint">読み込み中…</p>';
-  $('#reqModal').hidden = false;
-  let tokens = {};
-  try { tokens = JSON.parse(localStorage.getItem('katagaePhotoDeleteTokens') || '{}'); } catch (e) {}
-  const entries = serverQrRegistry().filter((x) => tokens[x.id]);
-  const items = [];
-  for (const entry of entries) {
-    try {
-      const res = await fetch(photoServerBase() + '/req/' + entry.id,
-        { headers: { 'X-Delete-Token': tokens[entry.id] }, cache: 'no-store' });
-      if (!res.ok) continue;
-      const out = await res.json();
-      for (const r of (out.requests || [])) {
-        try {
-          const bin = atob(r.data);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const obj = await decryptPhotoBundle(bytes, entry.key);
-          items.push({ title: obj.title || entry.title || '', text: obj.text || '', at: obj.at || '' });
-        } catch (e) { /* 読めない依頼は飛ばす */ }
-      }
-    } catch (e) { /* ネットなしは飛ばす */ }
-  }
-  items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  /* 編集依頼メールの送り先。あとから変更できる。
-   * 変更できるのはQRを作った端末だけ（削除トークンで確認する） */
-  let currentEmail = '';
-  if (entries.length) {
-    try {
-      const res = await fetch(photoServerBase() + '/config/request-email?id=' + encodeURIComponent(entries[0].id),
-        { headers: { 'X-Delete-Token': tokens[entries[0].id] }, cache: 'no-store' });
-      if (res.ok) currentEmail = (await res.json()).email || '';
-    } catch (e) { /* 読めない時は空欄 */ }
-  }
-  const emailHtml = entries.length
-    ? `<div class="req-item"><b>編集依頼の送り先メールアドレス</b>
-        <p class="hint">編集依頼は匿名で、このアドレスにメールで届きます。あとから変更できます。</p>
-        <input id="reqEmail" class="inp" type="email" inputmode="email" autocomplete="email" value="${esc(currentEmail)}" placeholder="メールアドレス">
-        <button class="btn wide" id="reqEmailSave" type="button">送り先を変更する</button></div>`
-    : '<p class="hint">QRコードを作ると、編集依頼の送り先メールアドレスをここで変更できるようになります。</p>';
-  body.innerHTML = emailHtml + (items.length
-    ? items.map((x) => `<div class="req-item"><b>${esc(x.title || '手順')}</b><small>${esc(dstr(x.at))}</small><p>${nl2br(x.text)}</p></div>`).join('')
-    : '<p class="hint">編集依頼はまだありません。QRコードを作った手順への依頼が、ここに表示されます。</p>');
-  const saveBtn = $('#reqEmailSave');
-  if (saveBtn) saveBtn.onclick = async () => {
-    const email = ($('#reqEmail').value || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('メールアドレスを正しく入れてください');
-    busy(true, '変更中…');
-    try {
-      const res = await fetch(photoServerBase() + '/config/request-email', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Delete-Token': tokens[entries[0].id] },
-        body: JSON.stringify({ id: entries[0].id, email }),
-      });
-      if (!res.ok) throw new Error('save ' + res.status);
-      const out = await res.json().catch(() => ({}));
-      let mail = out.mail;
-      if (mail === 'failed') {
-        mail = await sendRequestMailDirect(email,
-          '【型替えメモリー】編集依頼の送り先を変更しました', '送り先の確認',
-          '編集依頼の送り先をこのメールアドレスに変更しました。今後の編集依頼は、匿名でこのアドレスに届きます。');
-      }
-      toast(mail === 'activation'
-        ? '送り先を変更しました。確認メール内のリンクを押してください'
-        : mail === 'sent'
-          ? '送り先を変更しました。確認メールを送りました'
-          : '送り先を変更しました。確認メールは送れませんでした');
-    } catch (e) {
-      toast('変更できませんでした。ネット接続を確認してください');
-    } finally { busy(false); }
-  };
+if (qrSessionActive()) return toast('QRから開いているため、編集依頼は見られません');
+const body = $('#reqBody');
+let tokens = {};
+try { tokens = JSON.parse(localStorage.getItem('katagaePhotoDeleteTokens') || '{}');} catch (e) {}
+const entries = serverQrRegistry().filter((x) => tokens[x.id]);
+if (!entries.length) {
+body.innerHTML = '<p class="hint">QRコードを作ると、編集依頼がここに表示されます。見る時と送り先を変える時は、編集パスワードの確認が要ります。</p>';
+$('#reqModal').hidden = false;
+return;
+}
+/* 手順ごとに編集パスワードを確認する（同じ手順のQRが複数あっても1回だけ） */
+const verified = new Map(); /* entry.id -> edit token */
+const askedSalt = new Map(); /* salt -> token or null */
+let lockedNoPw = 0;
+for (const entry of entries) {
+const local = entry.manualId? manualById(entry.manualId): null;
+const salt = (local && local.pw && local.pw.salt) || entry.pwSalt || '';
+if (!salt) { lockedNoPw++; continue;}
+if (askedSalt.has(salt)) {
+const t = askedSalt.get(salt);
+if (t) verified.set(entry.id, t);
+continue;
+}
+const r = await verifyEditRequestEntry(entry);
+askedSalt.set(salt, r.ok? r.token: null);
+if (r.ok) verified.set(entry.id, r.token);
+}
+body.innerHTML = '<p class="hint">読み込み中…</p>';
+$('#reqModal').hidden = false;
+const items = [];
+for (const entry of entries) {
+if (!verified.has(entry.id)) continue;
+try {
+const res = await fetch(photoServerBase() + '/req/' + entry.id,
+{ headers: { 'X-Delete-Token': tokens[entry.id], 'X-Edit-Token': verified.get(entry.id)}, cache: 'no-store'});
+if (!res.ok) continue;
+const out = await res.json();
+for (const r of (out.requests || [])) {
+try {
+const bin = atob(r.data);
+const bytes = new Uint8Array(bin.length);
+for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+const obj = await decryptPhotoBundle(bytes, entry.key);
+items.push({ title: obj.title || entry.title || '', text: obj.text || '', at: obj.at || ''});
+} catch (e) { /* 読めない依頼は飛ばす */}
+}
+} catch (e) { /* ネットなしは飛ばす */}
+}
+items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+/* 編集依頼メールの送り先。あとから変更できる。
+* 変更できるのは、編集パスワードで確認できた作った人だけ */
+const verifiedEntries = entries.filter((x) => verified.has(x.id));
+let currentEmail = '';
+if (verifiedEntries.length) {
+try {
+const e0 = verifiedEntries[0];
+const res = await fetch(photoServerBase() + '/config/request-email?id=' + encodeURIComponent(e0.id),
+{ headers: { 'X-Delete-Token': tokens[e0.id], 'X-Edit-Token': verified.get(e0.id)}, cache: 'no-store'});
+if (res.ok) currentEmail = (await res.json()).email || '';
+} catch (e) { /* 読めない時は空欄 */}
+}
+const lockedNote = lockedNoPw
+? '<p class="hint">編集パスワードが設定されていない手順への依頼は、ここでは開けません（メールでは届きます）。開くには、編集パスワードを設定してQRコードを作り直してください。</p>'
+: '';
+const emailHtml = verifiedEntries.length
+? `<div class="req-item"><b>編集依頼の送り先メールアドレス</b>
+<p class="hint">編集依頼は匿名で、このアドレスにメールで届きます。あとから変更できます。</p>
+<input id="reqEmail" class="inp" type="email" inputmode="email" autocomplete="email" value="${esc(currentEmail)}" placeholder="メールアドレス">
+<button class="btn wide" id="reqEmailSave" type="button">送り先を変更する</button></div>`
+: '<p class="hint">編集パスワードで確認できていないため、編集依頼と送り先は表示できません。</p>';
+body.innerHTML = lockedNote + emailHtml + (verifiedEntries.length
+? (items.length
+? items.map((x) => `<div class="req-item"><b>${esc(x.title || '手順')}</b><small>${esc(dstr(x.at))}</small><p>${nl2br(x.text)}</p></div>`).join('')
+: '<p class="hint">編集依頼はまだありません。QRコードを作った手順への依頼が、ここに表示されます。</p>')
+: '');
+const saveBtn = $('#reqEmailSave');
+if (saveBtn) saveBtn.onclick = async () => {
+const email = ($('#reqEmail').value || '').trim();
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('メールアドレスを正しく入れてください');
+busy(true, '変更中…');
+try {
+const e0 = verifiedEntries[0];
+const res = await fetch(photoServerBase() + '/config/request-email', {
+method: 'PUT',
+headers: { 'Content-Type': 'application/json', 'X-Delete-Token': tokens[e0.id], 'X-Edit-Token': verified.get(e0.id)},
+body: JSON.stringify({ id: e0.id, email}),
+});
+if (!res.ok) throw new Error('save ' + res.status);
+const out = await res.json().catch(() => ({}));
+let mail = out.mail;
+if (mail === 'failed') {
+mail = await sendRequestMailDirect(email,
+'【型替えメモリー】編集依頼の送り先を変更しました', '送り先の確認',
+'編集依頼の送り先をこのメールアドレスに変更しました。今後の編集依頼は、匿名でこのアドレスに届きます。');
+}
+toast(mail === 'activation'
+? '送り先を変更しました。確認メール内のリンクを押してください'
+: mail === 'sent'
+? '送り先を変更しました。確認メールを送りました'
+: '送り先を変更しました。確認メールは送れませんでした');
+} catch (e) {
+toast('変更できませんでした。ネット接続を確認してください');
+} finally { busy(false);}
+};
 }
 /* QRから開いた手順の全文と写真を表示する。
  * 必要な時にサーバーから読み込むだけ。スマホには保存しない。
@@ -6809,12 +7051,29 @@ function toolsOnlyManual() {
   return m;
 }
 
+/* QRを読み直した時：期限が過ぎていれば、新しい閲覧時間を始める準備をする。
+ * 期限内なら、残り時間はそのまま引き継ぐ（読み直しで延びない） */
+function prepareFreshQrManual(m) {
+  markQrSession(false);
+  state.qrEnded = false;
+  if (m && viewSessionExpired(m)) {
+    m.qrFreshReset = true;
+    m.viewExpired = false;
+    m.viewLocked = false;
+    m.viewUnlockedAt = null;
+    m.viewDeadline = null;
+    const target = confirmTarget(m);
+    if (target && target.id) viewUnlockClear(target.id);
+    m.viewToken = '';
+  }
+  return m;
+}
 /* QRコードから開いた時：ガイドを開き、編集ロックON（外せない）にする */
 async function openFromQrHash() {
   if (location.hash === '#dougu') {
     /* 道具だけ（試し）：道具名と置き場だけのガイドを開く（編集はできない） */
     clearQrHash();
-    const m = toolsOnlyManual();
+    const m = prepareFreshQrManual(toolsOnlyManual());
     state.qrView = true;
     state.qrGuideId = m.id;
     state.editingId = null;
@@ -6831,7 +7090,7 @@ async function openFromQrHash() {
     state.qrView = true;
     state.editingId = null;
     state.editSnapshot = null;
-    const basic = ensureDefaultManual();
+    const basic = prepareFreshQrManual(ensureDefaultManual());
     state.qrGuideId = basic.id;
     syncEditLock();
     await openGuide(basic.id);
@@ -6842,7 +7101,7 @@ async function openFromQrHash() {
   if (plainText.indexOf('型替えメモリー\n') === 0 || plainText === '型替えメモリー') {
     clearQrHash();
     try {
-      const m = manualFromPlainQrText(plainText);
+      const m = prepareFreshQrManual(manualFromPlainQrText(plainText));
       if (!m) throw new Error('plain');
       state.qrView = true;
       state.qrGuideId = m.id;
@@ -6869,7 +7128,7 @@ async function openFromQrHash() {
       bytes = await inflateBytes(bytes);
       if (!bytes) throw new Error('inflate');
     }
-    const m = manualFromQrPayload(JSON.parse(new TextDecoder().decode(bytes)));
+    const m = prepareFreshQrManual(manualFromQrPayload(JSON.parse(new TextDecoder().decode(bytes))));
     if (!m) throw new Error('payload');
     state.qrView = true;
     state.qrGuideId = m.id;
@@ -6888,7 +7147,7 @@ async function openFromQrHash() {
 }
 function exitQrView() {
   clearQrHash();
-  goHome();
+  showQrEnded();
 }
 
 /* =========================================================================
@@ -6978,6 +7237,12 @@ async function resetManualChecks(id) {
 function openMenu() {
   const box = $('#sheetItems');
   box.innerHTML = '';
+  if (state.qrEnded) {
+    box.appendChild(sheetItem('使い方', () => { $('#helpModal').hidden = false; }));
+    box.appendChild(sheetItem(currentTheme() === 'dark' ? '☀ ライトモードにする' : '☾ ダークモードにする', toggleTheme));
+    $('#sheetModal').hidden = false;
+    return;
+  }
   const help = () => { $('#helpModal').hidden = false; };
   const themeItem = () => sheetItem(
     currentTheme() === 'dark' ? '☀ ライトモードにする' : '☾ ダークモードにする',
@@ -6992,7 +7257,7 @@ function openMenu() {
   if (state.screen === 'home') {
     const locked = editLockOn();
     if (locked) box.appendChild(sheetLockNote());
-    if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
+    if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
@@ -7048,7 +7313,7 @@ function openMenu() {
     if (state.qrView && (manualById(state.guideId) || {}).photoServer) {
       box.appendChild(sheetItem('編集パスワードで編集', unlockQrEdit));
     }
-    if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
+    if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
@@ -8434,7 +8699,7 @@ function bindEvents() {
     if (!$('#confirmModal').hidden) { closeConfirm(confirmDismiss); pushBackGuard(); return; }
     if (open) { closeModalBySel(open); pushBackGuard(); return; }
     if (state.screen === 'editor') { leaveEdit(); pushBackGuard(); return; }
-    if (state.screen === 'guide') { goHome(); return; }
+    if (state.screen === 'guide') { goHome(); if (qrSessionActive()) pushBackGuard(); return; }
   });
   /* 表示（モーダル・シート）の閉じ方を統一する：
    * 下にスワイプで閉じる（写真の拡大だけは上にスワイプで閉じる）／
@@ -9133,14 +9398,17 @@ function bindEvents() {
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btnViewUnlock')) {
       const gm = manualById(state.guideId);
-      if (gm) {
-        gm.viewExpired = false;
-        gm.viewUnlockedAt = null;
+      if (gm && !gm.viewExpired) {
         ensureViewUnlock(gm).then((ok) => {
           if (ok) { startViewTimer(gm); renderGuide(); downloadServerPhotos(gm); fetchConfirmLog(gm); }
         });
       }
     }
+    if (e.target.closest('#btnQrRedisplay')) {
+      const gm = manualById(state.guideId);
+      if (gm) { state.qrEnded = false; markQrSession(false); openGuide(gm.id); }
+    }
+    if (e.target.closest('#btnQrOwnerExit')) qrOwnerExit();
     if (e.target.closest('#btnChecked')) markChecked();
     if (e.target.closest('#btnEditRequest')) openEditRequest();
     if (e.target.closest('#btnQrEdit')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
@@ -9353,8 +9621,15 @@ function init() {
   bindPicker();
   bindKbNav();
   bindReorder();
-  showScreen('home');
-  renderHome();
+  const qrSess = qrSessionData();
+  if (qrSess && qrSess.ended && !isQrHash()) {
+    state.qrSession = true;
+    state.qrSessionStartedAt = qrSess.at || Date.now();
+    showQrEnded();
+  } else {
+    showScreen('home');
+    renderHome();
+  }
   detectQrPhotoMode();
   /* QRコードから開いた時は、その手順のガイドを編集ロックONで開く */
   if (isQrHash()) openFromQrHash();
