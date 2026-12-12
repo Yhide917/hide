@@ -790,7 +790,7 @@ function manualCard(m, q) {
     </button>
     <button class="card-menu" type="button" data-act="menu" aria-label="この手順のメニュー">⋯</button>
     <div class="card-actions">
-      <button type="button" class="mini-btn go" data-act="guide">ガイドを開く</button>
+      <button type="button" class="mini-btn go" data-act="guide">見る</button>
       ${m.builtin ? '<button type="button" class="mini-btn edit" data-act="copy">コピー</button>' : '<button type="button" class="mini-btn edit" data-act="edit">編集</button>'}
     </div>`;
   if (pid) {
@@ -812,7 +812,7 @@ function openCardMenu(id) {
   const locked = editLockOn();
   const box = $('#sheetItems');
   box.innerHTML = '';
-  box.appendChild(sheetItem('ガイドを開く', () => openGuide(id)));
+  box.appendChild(sheetItem('見る', () => openGuide(id)));
   if (!m.sample || isBasicManual(m)) box.appendChild(sheetItem('QRコードを作る', () => openQr(id)));
   if (locked) box.appendChild(sheetLockNote());
   if (!m.builtin) box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
