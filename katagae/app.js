@@ -3501,7 +3501,7 @@ function sampleIllustration(n, info) {
   }
 
   const title = step.title || '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif">
   ${svgBase()}
   ${over}
   <circle cx="96" cy="96" r="58" fill="#0f172a"/>
@@ -3544,7 +3544,7 @@ function sampleQualityIllustration(kind) {
     mark = `${svgCircle(640, 420, 160, 120)}${svgArrow(900, 240, 770, 350)}${svgTag(600, 60, '不良の例')}`;
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif">
   ${frame}
   ${body}
   ${mark}
