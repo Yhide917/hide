@@ -5994,8 +5994,7 @@ function normalizePlainQrText(text) {
   }
   return t;
 }
-function plainQrTextFromHash() {
-  const raw = String(location.hash || '').replace(/^#/, '');
+function decodeQrPayloadRaw(raw) {
   if (!raw) return '';
   let t = raw;
   try { t = decodeURIComponent(raw); } catch (e) {
@@ -6013,9 +6012,25 @@ function plainQrTextFromHash() {
   }
   return normalizePlainQrText(t);
 }
+function plainQrTextFromHash() {
+  return decodeQrPayloadRaw(String(location.hash || '').replace(/^#/, ''));
+}
+/* QRの読み取り経路（画像からの読み取り等）によっては、#以降が
+ * ブラウザに届かないことがある。その場合に備え、?以降（クエリ）に
+ * 入ったQRの文字も受け取る。?q=... と ?型替えメモリー... の両方。 */
+function plainQrTextFromSearch() {
+  let raw = String(location.search || '').replace(/^\?/, '');
+  if (raw.indexOf('q=') === 0) raw = raw.slice(2);
+  return decodeQrPayloadRaw(raw);
+}
+function plainQrText() {
+  const fromHash = plainQrTextFromHash();
+  if (fromHash.indexOf('型替えメモリー') === 0) return fromHash;
+  return plainQrTextFromSearch();
+}
 function isQrHash() {
   return /^(#qr=|#builtin$|#dougu$)/.test(location.hash || '') ||
-    plainQrTextFromHash().indexOf('型替えメモリー') === 0;
+    plainQrText().indexOf('型替えメモリー') === 0;
 }
 
 /* 古いQR（行き先が yhide917.github.io/hide/katagae/ のもの）は、
@@ -6058,11 +6073,12 @@ function bounceQrToSeparatePage() {
   const base = location.hash === '#dougu'
     ? 'https://katagae-photos.pages.dev/dougu' : QR_BASE;
   const hash = location.hash;
+  const search = location.search || '';
   /* 確認している間、ホーム画面を見せない */
   try { busy(true, '開いています…'); } catch (e) { /* noop */ }
   separatePageReachable().then((ok) => {
     if (ok) {
-      location.replace(base + hash);
+      location.replace(base + search + hash);
     } else {
       try { busy(false); } catch (e) { /* noop */ }
       /* 届かない時は送らず、この場で内容を表示する */
@@ -7372,7 +7388,7 @@ async function openFromQrHash() {
     return await openFromQrHashInner();
   } catch (e) {
     /* 何が起きてもホームには戻さない。QRの中の文字を表示する */
-    showQrTextFallback(plainQrTextFromHash());
+    showQrTextFallback(plainQrText());
     return false;
   }
 }
@@ -7404,7 +7420,7 @@ async function openFromQrHashInner() {
     toast('QRから開いています。編集はできません');
     return true;
   }
-  const plainText = plainQrTextFromHash();
+  const plainText = plainQrText();
   if (plainText.indexOf('型替えメモリー') === 0) {
     clearQrHash();
     try {
