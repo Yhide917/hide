@@ -2848,15 +2848,13 @@ function updateNextLock() {
   }
 }
 
-/* 完了ボタンの出し入れ：上にスワイプ（下へスクロール）で隠し、
+/* 閉じるボタンの出し入れ：上にスワイプ（下へスクロール）で隠し、
  * 下にスワイプ（上へスクロール）と一番下・一番上では出す */
 let guideNavLastY = 0;
 function updateGuideNavOnScroll() {
   const nav = $('#guideNav');
   const screen = $('#screenGuide');
   if (!nav || !screen || screen.hidden || nav.hidden) return;
-  /* 隠すのは「完了」ボタンが出ている時だけ（完了後の編集ボタンは常に出す） */
-  if (!$('#gNext')) { nav.classList.remove('nav-hidden'); return; }
   const y = Math.max(0, window.scrollY || 0);
   const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const delta = y - guideNavLastY;
@@ -2900,11 +2898,15 @@ function pageButtonsOn() {
   try { return localStorage.getItem(PAGE_BTN_KEY) === 'on'; } catch (e) { return false; }
 }
 function setGuidePageNav(nav) {
-  if (!pageButtonsOn()) { nav.hidden = true; nav.innerHTML = ''; return; }
+  /* 閉じるボタンは常に入れる。出入りはスクロール方向で決める
+   * （下にスワイプで出て、上にスワイプで隠れる） */
   nav.hidden = false;
   nav.classList.remove('nav-hidden');
-  nav.innerHTML = '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前のページへ</button>' +
-    '<button class="btn primary grow page-btn" type="button" id="gPageNext">次のページへ ▼</button>';
+  const closeBtn = '<button class="btn ghost grow page-btn" type="button" id="gClose">閉じる</button>';
+  nav.innerHTML = pageButtonsOn()
+    ? '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前へ</button>' + closeBtn +
+      '<button class="btn primary grow page-btn" type="button" id="gPageNext">次へ ▼</button>'
+    : closeBtn;
 }
 function renderGuide() {
   const m = manualById(state.guideId);
@@ -2926,6 +2928,7 @@ function renderGuide() {
   if (!total) {
     body.innerHTML = safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
       <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>` + qualityBarHTML(m);
+    setGuidePageNav(nav);
     return;
   }
 
@@ -6972,6 +6975,7 @@ function bindEvents() {
     const id = e.target.id;
     const m = manualById(state.guideId);
     if (!id || !m) return;
+    if (id === 'gClose') goHome();
     if (id === 'gNext') guideNext();
     if (id === 'gEditFromDone') { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }
     if (id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
