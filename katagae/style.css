@@ -2420,3 +2420,28 @@ html[data-theme="dark"] .spec-row-line.temp .spec-value { color: #93c5fd; }
 .spec-list.compact .spec-row-line + .spec-row-line { border-top: 0; }
 .spec-list.compact .spec-name { flex-basis: 7.2em; font-size: 13px; }
 .spec-list.compact .spec-value { font-size: 16px; }
+
+/* v127: 一番上は箱の形。項目ごとに違う薄い色。クランプ方法は両方並べて選択側だけ囲む */
+.g-clamp { display: block; background: #f6f3ec; border: 0; border-radius: 22px; padding: 16px 18px; box-shadow: none; }
+html[data-theme="dark"] .g-clamp { background: var(--surface); }
+.clamp-method { margin-bottom: 12px; }
+.clamp-method > b { display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.clamp-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.clamp-opt-name { font-size: 20px; font-weight: 700; color: var(--muted); opacity: .6; padding: 6px 2px; }
+.clamp-opt-name.selected { opacity: 1; border-radius: 999px; padding: 6px 18px; }
+.clamp-opt-name.selected.hand { background: #ffedd5; color: #9a3412; }
+.clamp-opt-name.selected.auto { background: #ede9fe; color: #5b21b6; }
+html[data-theme="dark"] .clamp-opt-name.selected.hand { background: #431407; color: #fdba74; }
+html[data-theme="dark"] .clamp-opt-name.selected.auto { background: #2e1065; color: #c4b5fd; }
+.clamp-chip.core { background: #dcfce7; color: #166534; border: 0; }
+.clamp-chip.hot { background: #ffe4e6; color: #9f1239; border: 0; }
+.clamp-chip.valve { background: #ccfbf1; color: #115e59; border: 0; }
+.clamp-chip.temp { background: #dbeafe; color: #1d4ed8; border: 0; }
+.clamp-chip.hand { background: #ffedd5; color: #9a3412; border: 0; }
+.clamp-chip.auto { background: #ede9fe; color: #5b21b6; border: 0; }
+html[data-theme="dark"] .clamp-chip.core { background: #052e16; color: #86efac; }
+html[data-theme="dark"] .clamp-chip.hot { background: #4c0519; color: #fda4af; }
+html[data-theme="dark"] .clamp-chip.valve { background: #042f2e; color: #5eead4; }
+html[data-theme="dark"] .clamp-chip.temp { background: #172554; color: #93c5fd; }
+html[data-theme="dark"] .clamp-chip.hand { background: #431407; color: #fdba74; }
+html[data-theme="dark"] .clamp-chip.auto { background: #2e1065; color: #c4b5fd; }
