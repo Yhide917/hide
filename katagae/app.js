@@ -406,7 +406,7 @@ function normalizeStepPhotos(s) {
     if (typeof ph.src === 'string' && ph.src.startsWith('data:image/')) item.src = ph.src;
     out.push(item);
   });
-  return out.slice(0, 12);
+  return out;
 }
 function stepPhotos(s) {
   if (!s) return [];
@@ -467,7 +467,7 @@ function normalizeQualityPhotos(q) {
     seen.add(id);
     out.push({ id, w: +p.w || 0, h: +p.h || 0 });
   });
-  return out.slice(0, 12);
+  return out;
 }
 function normalizeQuality(q) {
   q = q || {};
@@ -1114,7 +1114,7 @@ function renderQrGauge() {
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
   if (label) {
-    label.textContent = '文字数（500文字・写真5枚まで）';
+    label.textContent = '文字数（500文字まで）';
   }
   const n = qrCharCount(m);
   const bytes = qrTextBytes(m);
@@ -2528,7 +2528,7 @@ async function onPhotoPicked(input) {
     if (!q) return;
     busy(true, '写真を軽くしています…');
     try {
-      const use = files.slice(0, 8);
+      const use = files;
       let added = 0;
       for (const file of use) {
         try {
@@ -2560,12 +2560,7 @@ async function onPhotoPicked(input) {
   if (!s) return;
   busy(true, '写真を軽くしています…');
   try {
-    const room = Math.max(0, 12 - stepPhotos(s).length);
-    if (!room) {
-      toast('写真は1つのステップに12枚までです');
-      return;
-    }
-    const use = files.slice(0, room);
+    const use = files;
     let added = 0;
     let firstId = '';
     for (const file of use) {
@@ -3759,7 +3754,7 @@ async function importFromFile(file) {
           checks: Array.isArray(rs.checks) ? rs.checks.map((label) => ({ label: String(label || '') })) : []
         });
         const stepPhotoSrcs = Array.isArray(rs.photos) && rs.photos.length ? rs.photos : (rs.photo ? [rs.photo] : []);
-        for (const rp of stepPhotoSrcs.slice(0, 12)) {
+        for (const rp of stepPhotoSrcs) {
           if (!rp || !rp.dataUrl) continue;
           try {
             const blob = dataUrlToBlob(rp.dataUrl);
