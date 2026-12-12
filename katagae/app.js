@@ -2636,6 +2636,9 @@ const SPEC_CHIP_CLASS = { '中子': 'core', 'ホットランナー': 'hot', 'バ
 function specChipsTopHTML(m) {
   const detail = specDetailLines(m);
   const chips = [];
+  const tempFirst = moldTempText(m);
+  if (tempFirst) chips.push(`<span class="clamp-chip big temp chip-lines"><b>金型温度</b><span>${esc(tempFirst.replace(/^金型温度\s*/, ''))}</span></span>`);
+  else chips.push('<span class="clamp-chip big off chip-lines"><b>金型温度</b><span>未設定</span></span>');
   ['中子', 'ホットランナー', 'バルブゲート'].forEach((name) => {
     const d = detail.find((x) => x.name === name);
     if (d) {
@@ -2645,9 +2648,6 @@ function specChipsTopHTML(m) {
       chips.push(`<span class="clamp-chip big off chip-lines"><b>${esc(name)}</b><span>なし</span></span>`);
     }
   });
-  const temp = moldTempText(m);
-  if (temp) chips.push(`<span class="clamp-chip big temp chip-lines"><b>金型温度</b><span>${esc(temp.replace(/^金型温度\s*/, ''))}</span></span>`);
-  else chips.push('<span class="clamp-chip big off chip-lines"><b>金型温度</b><span>未設定</span></span>');
   return chips.join('');
 }
 function clampBarHTML(m) {
@@ -2669,12 +2669,12 @@ function cardChipsHTML(m) {
   const cm = clampMode(m);
   const width = cm.key === 'auto' && m.specs.clampWidth ? ' ' + m.specs.clampWidth + 'mm' : '';
   const chips = [`<span class="clamp-chip ${cm.key}">${esc(cm.short)}${esc(width)}</span>`];
+  const temp = moldTempText(m);
+  if (temp) chips.push(`<span class="clamp-chip temp">${esc(temp)}</span>`);
   specDetailLines(m).forEach((d) => {
     const value = d.name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
     chips.push(`<span class="clamp-chip ${SPEC_CHIP_CLASS[d.name]}">${esc(d.name)} ${esc(value)}</span>`);
   });
-  const temp = moldTempText(m);
-  if (temp) chips.push(`<span class="clamp-chip temp">${esc(temp)}</span>`);
   return `<span class="card-chips">${chips.join('')}</span>`;
 }
 
