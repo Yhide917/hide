@@ -3764,10 +3764,19 @@ async function copyQrUrl() {
   toast(ok ? 'URLをコピーしました' : 'コピーできませんでした');
 }
 
+/* QRのデータ（#以降）をアドレスから消す。
+ * 残したままだと、リロードするたびにQRの手順が再び出てきてしまう。
+ * 手順は読み取り済みで画面の中にあるので、消しても表示は変わらない。
+ * 履歴は増やさず、今のアドレスを書き換えるだけにする（戻るボタンでQRに戻らない）。 */
+function clearQrHash() {
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* noop */ }
+}
+
 /* QRコードから開いた時：ガイドを開き、編集ロックON（外せない）にする */
 async function openFromQrHash() {
   if (location.hash === '#builtin') {
     /* 基本の型替えのQR：このアプリを開いて、基本の型替えのガイドを開く（編集はできない） */
+    clearQrHash();
     state.qrView = true;
     const basic = ensureDefaultManual();
     syncEditLock();
@@ -3777,6 +3786,7 @@ async function openFromQrHash() {
   }
   const plainText = plainQrTextFromHash();
   if (plainText.indexOf('型替えメモリー\n') === 0 || plainText === '型替えメモリー') {
+    clearQrHash();
     try {
       const m = manualFromPlainQrText(plainText);
       if (!m) throw new Error('plain');
@@ -3794,6 +3804,7 @@ async function openFromQrHash() {
   }
   const hit = /^#qr=([01])\.([A-Za-z0-9_-]+)$/.exec(location.hash || '');
   if (!hit) return false;
+  clearQrHash();
   try {
     let bytes = b64urlToBytes(hit[2]);
     if (hit[1] === '1') {
@@ -3815,7 +3826,7 @@ async function openFromQrHash() {
   }
 }
 function exitQrView() {
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* noop */ }
+  clearQrHash();
   location.reload();
 }
 
