@@ -2723,7 +2723,13 @@ function guidePageJump(dir) {
   }
   window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
 }
+/* ページボタン表示の設定（デフォルトOFF＝スワイプで閲覧） */
+const PAGE_BTN_KEY = 'katagae.pageButtons';
+function pageButtonsOn() {
+  try { return localStorage.getItem(PAGE_BTN_KEY) === 'on'; } catch (e) { return false; }
+}
 function setGuidePageNav(nav) {
+  if (!pageButtonsOn()) { nav.hidden = true; nav.innerHTML = ''; return; }
   nav.hidden = false;
   nav.classList.remove('nav-hidden');
   nav.innerHTML = '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前のページへ</button>' +
@@ -4866,6 +4872,11 @@ function openMenu() {
     if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
+    box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
+      try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
+      toast(pageButtonsOn() ? '次のページボタンを表示します' : 'スワイプで閲覧します');
+      if (state.screen === 'guide') renderGuide();
+    }));
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
       b.appendChild(sheetItem('見本テンプレートを追加', addTemplates, false, locked));
@@ -4884,6 +4895,11 @@ function openMenu() {
     box.appendChild(sheetItem('ガイドで見る', () => openGuide(state.editingId)));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
+    box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
+      try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
+      toast(pageButtonsOn() ? '次のページボタンを表示します' : 'スワイプで閲覧します');
+      if (state.screen === 'guide') renderGuide();
+    }));
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
       b.appendChild(sheetItem((editManual() || {}).pw ? '編集パスワードを変更' : '編集パスワードを設定', () => setEditPassword(state.editingId)));
@@ -4904,6 +4920,11 @@ function openMenu() {
     if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
+    box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
+      try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
+      toast(pageButtonsOn() ? '次のページボタンを表示します' : 'スワイプで閲覧します');
+      if (state.screen === 'guide') renderGuide();
+    }));
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
