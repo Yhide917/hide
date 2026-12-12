@@ -2204,3 +2204,10 @@ html[data-theme="dark"] .qr-gauge-bar i { background: #4ade80; }
 html[data-theme="dark"] .qr-gauge.over .qr-gauge-bar i { background: #ff7b72; }
 html[data-theme="dark"] .qr-gauge.over .qr-gauge-head,
 html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
+
+/* ステップ写真：複数枚を縦に並べる */
+.photo-list { display: grid; gap: 14px; }
+.photo-list .photo-wrap { margin-bottom: 0; }
+.photo-count { align-self: center; font-size: 14px; font-weight: 700; color: var(--muted); }
+.g-photos { display: grid; gap: 12px; margin-bottom: 16px; }
+.g-photos .g-photo { margin: 0; }

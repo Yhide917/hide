@@ -313,9 +313,39 @@ function descItemsOf(s) {
   return s.descItems;
 }
 
+/* ステップの写真は複数枚。旧データの photo 1枚も photos に取り込む。
+ * photo は先頭1枚を指す互換用（古い表示・書き出し先のため） */
+function normalizeStepPhotos(s) {
+  const out = [];
+  const seen = new Set();
+  const src = Array.isArray(s && s.photos) ? s.photos.slice() : [];
+  if (s && s.photo && s.photo.id && !src.some((x) => x && String(x.id) === String(s.photo.id))) src.unshift(s.photo);
+  src.forEach((ph) => {
+    if (!ph || !ph.id) return;
+    const id = String(ph.id);
+    if (seen.has(id)) return;
+    seen.add(id);
+    const item = { id, w: +ph.w || 0, h: +ph.h || 0 };
+    if (typeof ph.src === 'string' && ph.src.startsWith('data:image/')) item.src = ph.src;
+    out.push(item);
+  });
+  return out.slice(0, 12);
+}
+function stepPhotos(s) {
+  if (!s) return [];
+  if (!Array.isArray(s.photos)) s.photos = normalizeStepPhotos(s);
+  s.photo = s.photos[0] || null;
+  return s.photos;
+}
+function setStepPhotos(s, list) {
+  s.photos = normalizeStepPhotos({ photos: list || [] });
+  s.photo = s.photos[0] || null;
+  return s.photos;
+}
 function normalizeStep(s) {
   s = s || {};
   const descItems = normalizeDescItems(s);
+  const photos = normalizeStepPhotos(s);
   return {
     id: s.id || uid('s_'),
     title: String(s.title || ''),
@@ -323,7 +353,8 @@ function normalizeStep(s) {
     descItems,
     other: String(s.other || ''),
     warn: String(s.warn || ''),
-    photo: s.photo && s.photo.id ? { id: String(s.photo.id), w: +s.photo.w || 0, h: +s.photo.h || 0 } : null,
+    photos,
+    photo: photos[0] || null,
     kind: String(s.kind || ''),
     power: normalizePower(s.power),
     hazards: normalizeHazards(s.hazards),
@@ -765,8 +796,8 @@ function renderHome() {
 }
 
 function firstPhotoId(m) {
-  const s = (m.steps || []).find((x) => x.photo && x.photo.id);
-  if (s) return s.photo.id;
+  const s = (m.steps || []).find((x) => stepPhotos(x).length);
+  if (s) return stepPhotos(s)[0].id;
   const q = (m.quality || []).find((x) => (x.photos || []).length);
   return q ? q.photos[0].id : '';
 }
@@ -830,7 +861,7 @@ function isEmptyStep(s) {
   const checks = (s.checks || []).some((c) => String((c && c.label) || '').trim());
   const power = s.power && Object.keys(s.power).length;
   return !String(s.title || '').trim() && !String(s.desc || '').trim() && !String(s.other || '').trim() &&
-    !String(s.warn || '').trim() && !s.photo && !checks && !power &&
+    !String(s.warn || '').trim() && !stepPhotos(s).length && !checks && !power &&
     !(s.hazards || []).length && !String(s.standard || '').trim() && !s.first;
 }
 /* 何も書かれていない手順か（製品名・条件・ステップ・写真が全部空） */
@@ -1100,16 +1131,16 @@ function renderSteps() {
   hydrateImages(wrap);
   $$('textarea.inp', wrap).forEach(autoGrow);
   m.steps.forEach((s) => {
-    if (s.photo) hydrateResetButton(s);
+    stepPhotos(s).forEach((ph) => hydrateResetButton(s, ph.id));
   });
 }
 
-async function hydrateResetButton(s) {
+async function hydrateResetButton(s, photoId) {
   const card = $(`.step-card[data-step="${s.id}"]`);
   if (!card) return;
-  const btn = card.querySelector('[data-act="photo-reset"]');
+  const btn = card.querySelector(`[data-act="photo-reset"][data-photo="${photoId}"]`);
   if (!btn) return;
-  const rec = await photoGet(s.photo.id);
+  const rec = await photoGet(photoId);
   btn.hidden = !(rec && rec.orig);
 }
 
@@ -1137,23 +1168,25 @@ function stepCard(s, i, total) {
   card.className = 'step-card';
   card.dataset.step = s.id;
 
-  const photoBlock = s.photo
-    ? `<div class="photo-wrap">
-         <button class="photo-frame" type="button" data-act="annotate" aria-label="写真に〇をつける">
-           <img class="step-img" data-img="${s.photo.id}" data-size="full" alt="ステップの写真">
+  const photos = stepPhotos(s);
+  const photoBlock = `<div class="photo-list">
+      ${photos.map((ph, pi) => `<div class="photo-wrap">
+         <button class="photo-frame" type="button" data-act="annotate" data-photo="${ph.id}" aria-label="写真${pi + 1}に〇をつける">
+           <img class="step-img" data-img="${ph.id}" data-size="full" alt="ステップの写真${pi + 1}">
          </button>
          <div class="photo-tools">
-           <button class="btn tiny" type="button" data-act="annotate">〇をつける</button>
-           <button class="btn tiny" type="button" data-act="pick-album">写真を変更</button>
-           <button class="btn tiny danger" type="button" data-act="photo-del">写真を削除</button>
-           <button class="btn tiny" type="button" data-act="photo-reset" hidden>〇なしに戻す</button>
+           <span class="photo-count">${pi + 1}枚目</span>
+           <button class="btn tiny" type="button" data-act="annotate" data-photo="${ph.id}">〇をつける</button>
+           <button class="btn tiny danger" type="button" data-act="photo-del" data-photo="${ph.id}">写真を削除</button>
+           <button class="btn tiny" type="button" data-act="photo-reset" data-photo="${ph.id}" hidden>〇なしに戻す</button>
          </div>
-       </div>`
-    : `<div class="photo-add">
-         <button class="btn photo-btn" type="button" data-act="quick-photo">写真を追加</button>
-         <p class="photo-hint">写真はQRに入りません</p>
-       </div>`;
-  const photoNote = s.photo ? '<p class="photo-hint">写真はQRに入りません</p>' : '';
+       </div>`).join('')}
+      <div class="photo-add">
+         <button class="btn photo-btn" type="button" data-act="quick-photo">${photos.length ? '写真をもう1枚追加' : '写真を追加'}</button>
+         <p class="photo-hint">写真は複数枚貼れます。QRには小さい画像で入ります${photos.length ? `（今${photos.length}枚）` : ''}</p>
+       </div>
+    </div>`;
+  const photoNote = '';
 
   card.innerHTML = `
     <div class="step-head">
@@ -1554,7 +1587,7 @@ async function stepClickHandler(e) {
   if (btn.dataset.act === 'quick-photo') return openPhotoSheet(btn.closest('.step-card').dataset.step);
   if (btn.dataset.act === 'quick-mark') {
     const st = findStep(btn.closest('.step-card').dataset.step);
-    return openAnnotator(st && st.photo ? st.photo.id : '');
+    return openAnnotator(st && stepPhotos(st).length ? stepPhotos(st)[0].id : '');
   }
   if (btn.dataset.act === 'focus-desc' || btn.dataset.act === 'focus-warn') {
     const c = btn.closest('.step-card');
@@ -1577,7 +1610,7 @@ async function stepClickHandler(e) {
     const idx = m.steps.findIndex((x) => x.id === id);
     const ok = await ask(`ステップ${idx + 1}を削除しますか？（写真も消えます）`, { ok: '削除', danger: true });
     if (!ok) return;
-    if (s && s.photo) state.pendingPhotoDel.add(s.photo.id);
+    if (s) stepPhotos(s).forEach((ph) => state.pendingPhotoDel.add(ph.id));
     m.steps.splice(idx, 1);
     touch(m);
     saveNow();
@@ -1587,12 +1620,14 @@ async function stepClickHandler(e) {
 
   if (act === 'pick-camera') return pickPhoto(id, 'camera');
   if (act === 'pick-album') return pickPhoto(id, 'album');
-  if (act === 'annotate') return openAnnotator(s && s.photo ? s.photo.id : '');
+  if (act === 'annotate') return openAnnotator(btn.dataset.photo || (s && stepPhotos(s).length ? stepPhotos(s)[0].id : ''));
   if (act === 'photo-del') {
     const ok = await ask('この写真を削除しますか？', { ok: '削除', danger: true });
     if (!ok) return;
-    if (s && s.photo) state.pendingPhotoDel.add(s.photo.id);
-    s.photo = null;
+    if (s && btn.dataset.photo) {
+      state.pendingPhotoDel.add(btn.dataset.photo);
+      setStepPhotos(s, stepPhotos(s).filter((ph) => ph.id !== btn.dataset.photo));
+    }
     touch(editManual());
     saveNow();
     renderSteps();
@@ -1601,7 +1636,7 @@ async function stepClickHandler(e) {
   if (act === 'photo-reset') {
     const ok = await ask('写真を、印をつける前の状態に戻しますか？', { ok: '元に戻す' });
     if (!ok) return;
-    const rec = await photoGet(s.photo.id);
+    const rec = await photoGet(btn.dataset.photo || (stepPhotos(s)[0] || {}).id);
     if (!rec || !rec.orig) return toast('元の写真が残っていません');
     const next = { ...rec, full: rec.orig, thumb: rec.origThumb || rec.thumb, orig: null, origThumb: null };
     await photoPut(next);
@@ -1659,7 +1694,7 @@ function openPhotoSheet(stepId) {
   const box = $('#sheetItems');
   box.innerHTML = '';
   box.appendChild(sheetItem('カメラで撮る', () => pickPhoto(stepId, 'camera')));
-  box.appendChild(sheetItem('アルバムから選ぶ', () => pickPhoto(stepId, 'album')));
+  box.appendChild(sheetItem('アルバムから選ぶ（複数OK）', () => pickPhoto(stepId, 'album')));
   $('#sheetModal').hidden = false;
 }
 
@@ -1676,7 +1711,7 @@ let pendingPick = null;
 function pickPhotoFor(kind, id, mode) {
   pendingPick = { kind, id };
   const input = mode === 'camera' ? $('#inpCamera') : $('#inpAlbum');
-  input.multiple = kind === 'quality' && mode === 'album';
+  input.multiple = mode === 'album';
   input.value = '';
   input.click();
 }
@@ -1732,15 +1767,34 @@ async function onPhotoPicked(input) {
   if (!s) return;
   busy(true, '写真を軽くしています…');
   try {
-    const rec = await makePhoto(files[0]);
-    if (s.photo && s.photo.id) state.pendingPhotoDel.add(s.photo.id);
-    await photoPut(rec);
-    if (state.pendingPhotoAdd) state.pendingPhotoAdd.add(rec.id);
-    s.photo = { id: rec.id, w: rec.w, h: rec.h };
+    const room = Math.max(0, 12 - stepPhotos(s).length);
+    if (!room) {
+      toast('写真は1つのステップに12枚までです');
+      return;
+    }
+    const use = files.slice(0, room);
+    let added = 0;
+    let firstId = '';
+    for (const file of use) {
+      try {
+        const rec = await makePhoto(file);
+        await photoPut(rec);
+        if (state.pendingPhotoAdd) state.pendingPhotoAdd.add(rec.id);
+        setStepPhotos(s, stepPhotos(s).concat([{ id: rec.id, w: rec.w, h: rec.h }]));
+        if (!firstId) firstId = rec.id;
+        added++;
+      } catch (err) {
+        console.warn('写真を読み込めませんでした', err);
+      }
+    }
+    if (!added) {
+      toast('この写真は読み込めませんでした（別の写真で試してください）');
+      return;
+    }
     touch(editManual());
     saveNow();
     renderSteps();
-    toast('写真を追加しました。「印をつける」で赤丸・矢印が入ります', '印をつける', () => openAnnotator(rec.id));
+    toast(`写真を${added}枚追加しました（全部で${stepPhotos(s).length}枚）。「〇をつける」で印が入ります`, '〇をつける', () => openAnnotator(firstId));
   } catch (e) {
     console.error(e);
     toast('この写真は読み込めませんでした（別の写真で試してください）');
@@ -2065,6 +2119,7 @@ function bulkCreateSteps(text) {
       title: it.length > 16 ? it.slice(0, 16) : it,
       desc: it,
       warn: '',
+      photos: [],
       photo: null,
       checks: []
     };
@@ -2417,8 +2472,8 @@ function stepHTML(m, s, i, readOnly) {
   const descItems = descItemsOf(s).filter((x) => String(x.text || '').trim() && !(basic && x.warn));
   return `<article class="g-step">
     <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
-    ${s.photo ? `<button class="g-photo" type="button" data-zoom="${s.photo.id}" aria-label="写真を拡大">
-        <img data-img="${s.photo.id}" data-size="full" alt="ステップの写真"></button>` : ''}
+    ${stepPhotos(s).length ? `<div class="g-photos">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${ph.id}" aria-label="写真${pi + 1}を拡大">
+        <img ${ph.src ? `src="${ph.src}"` : `data-img="${ph.id}" data-size="full"`} alt="ステップの写真${pi + 1}"></button>`).join('')}</div>` : ''}
     ${s.title ? `<h2 class="g-title">${esc(s.title)}</h2>` : ''}
     ${powerChips(s)}
     ${descItems.length ? `<div class="g-desc-list">${descItems.map((x, xi, arr) => `<div class="g-desc-item${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-desc-no">${x.warn ? '⚠' : (arr.slice(0, xi + 1).filter((y) => !y.warn).length) + '.'}</span><span>${esc(String(x.text).trim())}</span></div>`).join('')}</div>` : ''}
@@ -2445,7 +2500,7 @@ function listStepHTML(m, s, i) {
       ${hz ? `<span class="g-row-warn">× ${esc(hz)}</span>` : (s.warn ? `<span class="g-row-warn">⚠ ${esc(s.warn.split('\n')[0])}</span>` : '')}
       ${powerText(s) ? `<span class="g-row-power">${esc(powerText(s))}</span>` : ''}
     </span>
-    ${s.photo ? `<span class="g-row-thumb"><img data-img="${s.photo.id}" data-size="thumb" alt=""></span>` : ''}
+    ${stepPhotos(s).length ? `<span class="g-row-thumb"><img ${stepPhotos(s)[0].src ? `src="${stepPhotos(s)[0].src}"` : `data-img="${stepPhotos(s)[0].id}" data-size="thumb"`} alt=""></span>` : ''}
   </button>`;
 }
 
@@ -2486,6 +2541,13 @@ async function resetGuideChecks() {
 }
 
 function openZoom(photoId) {
+  const gm = manualById(state.guideId);
+  const qrPhoto = gm ? gm.steps.flatMap((st) => stepPhotos(st)).find((ph) => ph.id === photoId && ph.src) : null;
+  if (qrPhoto) {
+    $('#zoomImg').src = qrPhoto.src;
+    $('#zoomModal').hidden = false;
+    return;
+  }
   photoUrl(photoId, 'full').then((u) => {
     if (!u) return;
     $('#zoomImg').src = u;
@@ -2535,19 +2597,19 @@ async function exportManuals(list, filename) {
         quality: []
       };
       for (const s of m.steps) {
-        let photo = null;
-        if (s.photo && s.photo.id) {
-          const rec = await photoGet(s.photo.id);
-          if (rec && rec.full) {
-            photo = {
-              mime: 'image/jpeg',
-              w: rec.w || 0,
-              h: rec.h || 0,
-              marked: !!rec.orig,
-              dataUrl: await blobToDataUrl(rec.full)
-            };
-          }
+        const photos = [];
+        for (const ph of stepPhotos(s)) {
+          const rec = await photoGet(ph.id);
+          if (!rec || !rec.full) continue;
+          photos.push({
+            mime: 'image/jpeg',
+            w: rec.w || 0,
+            h: rec.h || 0,
+            marked: !!rec.orig,
+            dataUrl: await blobToDataUrl(rec.full)
+          });
         }
+        const photo = photos[0] || null;
         dm.steps.push({
           title: s.title,
           desc: s.desc,
@@ -2562,7 +2624,8 @@ async function exportManuals(list, filename) {
           ill: !!s.ill,
           tag: s.tag || '',
           checks: (s.checks || []).map((c) => c.label).filter((x) => x.trim()),
-          photo
+          photo,
+          photos
         });
       }
       for (const q of m.quality || []) {
@@ -2657,16 +2720,18 @@ async function importFromFile(file) {
           tag: rs.tag || '',
           checks: Array.isArray(rs.checks) ? rs.checks.map((label) => ({ label: String(label || '') })) : []
         });
-        if (rs.photo && rs.photo.dataUrl) {
+        const stepPhotoSrcs = Array.isArray(rs.photos) && rs.photos.length ? rs.photos : (rs.photo ? [rs.photo] : []);
+        for (const rp of stepPhotoSrcs.slice(0, 12)) {
+          if (!rp || !rp.dataUrl) continue;
           try {
-            const blob = dataUrlToBlob(rs.photo.dataUrl);
+            const blob = dataUrlToBlob(rp.dataUrl);
             const img = await loadImage(blob);
             const fullC = drawScaled(img, MAX_FULL);
             const full = await canvasBlob(fullC, 0.88);
             const thumb = await canvasBlob(drawScaled(fullC, MAX_THUMB), 0.82);
             const rec = { id: uid('ph_'), full: full || blob, thumb: thumb || blob, orig: null, origThumb: null, w: fullC.width, h: fullC.height, ts: Date.now() };
             await photoPut(rec);
-            st.photo = { id: rec.id, w: rec.w, h: rec.h };
+            setStepPhotos(st, stepPhotos(st).concat([{ id: rec.id, w: rec.w, h: rec.h }]));
           } catch (e) {
             console.warn('写真の読み込みをスキップ', e);
           }
@@ -2745,13 +2810,12 @@ async function duplicateManual(id, openAfter) {
         first: s.first, standard: s.standard, ill: s.ill, tag: s.tag,
         checks: s.checks.map((c) => ({ label: c.label }))
       });
-      if (s.photo && s.photo.id) {
-        const rec = await photoGet(s.photo.id);
-        if (rec) {
-          const nrec = { ...rec, id: uid('ph_'), ts: Date.now() };
-          await photoPut(nrec);
-          st.photo = { id: nrec.id, w: nrec.w, h: nrec.h };
-        }
+      for (const ph of stepPhotos(s)) {
+        const rec = await photoGet(ph.id);
+        if (!rec) continue;
+        const nrec = { ...rec, id: uid('ph_'), ts: Date.now() };
+        await photoPut(nrec);
+        setStepPhotos(st, stepPhotos(st).concat([{ id: nrec.id, w: nrec.w, h: nrec.h }]));
       }
       copy.steps.push(st);
     }
@@ -2795,7 +2859,7 @@ async function deleteManual(id) {
   busy(true, '削除中…');
   try {
     for (const s of m.steps) {
-      if (s.photo && s.photo.id) { await photoDel(s.photo.id); bustUrl(s.photo.id); }
+      for (const ph of stepPhotos(s)) { await photoDel(ph.id); bustUrl(ph.id); }
     }
     for (const q of m.quality || []) {
       for (const p of q.photos || []) { await photoDel(p.id); bustUrl(p.id); }
@@ -2832,7 +2896,7 @@ async function deleteAll() {
   busy(true, '削除中…');
   try {
     for (const m of state.manuals) {
-      for (const s of m.steps) if (s.photo) bustUrl(s.photo.id);
+      for (const s of m.steps) stepPhotos(s).forEach((ph) => bustUrl(ph.id));
       for (const q of m.quality || []) (q.photos || []).forEach((p) => bustUrl(p.id));
     }
     await photoClear();
@@ -2851,7 +2915,7 @@ async function deleteAll() {
 
 /* =========================================================================
    QRコード（金型に貼る用）
-   - 手順の文字をURLの中に入れてQRにする（写真は入らない）
+   - 手順の文字と、写真の小さい画像をURLの中に入れてQRにする
    - 読み取るとその手順のガイドが開き、編集ロックONで編集できない
    - QRから開いた手順は端末に保存しない
    ========================================================================= */
@@ -2890,21 +2954,22 @@ async function inflateBytes(bytes) {
  * 編集画面に見えている文字だけ入れる。安全文・確認チェックなど
  * 編集画面に出ていない文字は入れない（ゲージの数え方と合わせる）。
  * 辞書の言葉は1文字の記号に置き換える。 */
-function qrPayloadOf(m) {
-  return [2, qrEncodeText(m.title || ''), qrEncodeText(m.moldingCondition || ''), qrEncodeText(m.takeoutCondition || ''),
+function qrPayloadOf(m, photoData) {
+  return [photoData ? 3 : 2, qrEncodeText(m.title || ''), qrEncodeText(m.moldingCondition || ''), qrEncodeText(m.takeoutCondition || ''),
     m.specs ? clampKey(m.specs) : '', (m.specs && m.specs.clampWidth) || 0,
-    (m.steps || []).map((s) => [
+    (m.steps || []).map((s, si) => [
       qrEncodeText(s.title || ''),
       descItemsOf(s).filter((x) => String(x.text || '').trim())
         .map((x) => [qrEncodeText(String(x.text).trim()), (x.red ? 1 : 0) | (x.bold ? 2 : 0) | (x.warn ? 4 : 0)]),
-      qrEncodeText(s.other || '')
+      qrEncodeText(s.other || ''),
+      photoData ? (photoData[si] || []) : undefined
     ]),
     (m.specs && m.specs.core ? 1 : 0) | (m.specs && m.specs.hot ? 2 : 0) | (m.specs && m.specs.valve ? 4 : 0),
     m.specs ? [m.specs.moldTempMode === 'split' ? 1 : 0, moldTempVal(m.specs.moldTempBoth) || 0, moldTempVal(m.specs.moldTempFixed) || 0, moldTempVal(m.specs.moldTempMoving) || 0] : null];
 }
 function manualFromQrPayload(a) {
   if (!Array.isArray(a)) return null;
-  if (a[0] === 2) {
+  if (a[0] === 2 || a[0] === 3) {
     const m2 = normalizeManual({
       id: 'qr-view',
       title: qrDecodeText(a[1] || ''),
@@ -2917,7 +2982,11 @@ function manualFromQrPayload(a) {
           text: qrDecodeText((x && x[0]) || ''),
           red: !!((x && x[1]) & 1), bold: !!((x && x[1]) & 2), warn: !!((x && x[1]) & 4)
         })),
-        other: qrDecodeText((st && st[2]) || '')
+        other: qrDecodeText((st && st[2]) || ''),
+        photos: (Array.isArray(st && st[3]) ? st[3] : []).map((ph, pi) => ({
+          id: `qr-photo-${pi}-${String((ph && ph[1]) || '').slice(0, 12)}`,
+          src: `data:${ph && ph[0] === 1 ? 'image/jpeg' : 'image/webp'};base64,${String((ph && ph[1]) || '').replace(/-/g, '+').replace(/_/g, '/')}`
+        })).filter((ph) => ph.src.length > 30)
       }))
     });
     m2.qrView = true;
@@ -2953,11 +3022,69 @@ function manualFromQrPayload(a) {
   return m;
 }
 
-async function makeQrUrl(m) {
-  const raw = new TextEncoder().encode(JSON.stringify(qrPayloadOf(m)));
+let qrPhotoInfo = { included: 0, total: 0 };
+async function qrUrlFromPayload(payload) {
+  const raw = new TextEncoder().encode(JSON.stringify(payload));
   const packed = await deflateBytes(raw);
   if (packed && packed.length < raw.length) return QR_BASE + '#qr=1.' + bytesToB64url(packed);
   return QR_BASE + '#qr=0.' + bytesToB64url(raw);
+}
+function canvasBlobType(canvas, type, q) {
+  return new Promise((res) => canvas.toBlob(res, type, q));
+}
+async function makeQrUrl(m) {
+  qrPhotoInfo = { included: 0, total: 0 };
+  const refs = [];
+  (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
+  qrPhotoInfo.total = refs.length;
+  if (!refs.length) return qrUrlFromPayload(qrPayloadOf(m));
+  /* 写真そのもののURLは無いので、小さい画像にして同じQRのURLの中に入れる。
+   * QR最大容量（L・2953バイト）に収まるまで、少しずつ小さくする。
+   * それでも入らない時は、後ろの写真から外す（文字は優先する）。 */
+  const loaded = [];
+  for (const ref of refs) {
+    try {
+      const rec = await photoGet(ref.ph.id);
+      if (!rec || !rec.full) continue;
+      loaded.push({ si: ref.si, img: await loadImage(rec.full) });
+    } catch (e) { /* 読めない写真はQRに入れない */ }
+  }
+  if (!loaded.length) return qrUrlFromPayload(qrPayloadOf(m));
+  const levels = [[256, .52], [224, .46], [192, .4], [160, .35], [128, .3], [96, .25], [80, .2]];
+  let minData = null;
+  for (const [side, quality] of levels) {
+    const photoData = (m.steps || []).map(() => []);
+    for (const item of loaded) {
+      const c = drawScaled(item.img, side);
+      let blob = await canvasBlobType(c, 'image/webp', quality);
+      let mimeCode = 0;
+      if (!blob || blob.type !== 'image/webp') {
+        blob = await canvasBlobType(c, 'image/jpeg', quality);
+        mimeCode = 1;
+      }
+      if (!blob) continue;
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      photoData[item.si].push([mimeCode, bytesToB64url(bytes)]);
+    }
+    minData = photoData;
+    const url = await qrUrlFromPayload(qrPayloadOf(m, photoData));
+    if (url.length <= 2900) {
+      qrPhotoInfo.included = loaded.length;
+      return url;
+    }
+  }
+  const flat = [];
+  minData.forEach((list, si) => list.forEach((ph) => flat.push({ si, ph })));
+  for (let keep = flat.length - 1; keep >= 1; keep--) {
+    const photoData = (m.steps || []).map(() => []);
+    flat.slice(0, keep).forEach((x) => photoData[x.si].push(x.ph));
+    const url = await qrUrlFromPayload(qrPayloadOf(m, photoData));
+    if (url.length <= 2900) {
+      qrPhotoInfo.included = keep;
+      return url;
+    }
+  }
+  return qrUrlFromPayload(qrPayloadOf(m));
 }
 
 async function openQr(id) {
@@ -2967,8 +3094,10 @@ async function openQr(id) {
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
   /* 基本の型替えはどの端末のアプリにも入っているので、内容は入れず
    * このアプリを開いて基本の型替えのガイドが開くQRにする */
+  busy(true, 'QRコードを作っています…');
   const url = isBasicManual(m) ? QR_BASE + '#builtin' : await makeQrUrl(m);
-  const qr = katagaeQR(url);
+  busy(false);
+  const qr = katagaeQR(url, url.length > 666 ? 'L' : 'M');
   if (!qr) {
     toast('文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください');
     return;
@@ -2978,7 +3107,7 @@ async function openQr(id) {
   $('#qrName').textContent = qrCurrentTitle;
   const canvas = $('#qrCanvas');
   const quiet = 4;
-  const scale = Math.max(2, Math.floor(720 / (qr.size + quiet * 2)));
+  const scale = Math.max(2, Math.floor(1440 / (qr.size + quiet * 2)));
   canvas.width = (qr.size + quiet * 2) * scale;
   canvas.height = canvas.width;
   const ctx = canvas.getContext('2d');
@@ -2990,6 +3119,14 @@ async function openQr(id) {
       if (dark) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
     });
   });
+  const hint = $('#qrHint');
+  if (hint) {
+    hint.innerHTML = isBasicManual(m)
+      ? '読み取ると、基本の型替えがスクロールで順番に見られます。<b>編集はできません。</b>印刷して金型に貼れます。読み取りやすいよう、大きめに印刷してください。'
+      : qrPhotoInfo.total
+        ? `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。QRが細かいので、大きめに印刷してください。`
+        : '読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>印刷して金型に貼れます。読み取りやすいよう、大きめに印刷してください。';
+  }
   $('#qrModal').hidden = false;
 }
 function saveQrImage() {
@@ -3994,7 +4131,7 @@ function applyDefaultBasic(had) {
   if (flag && had) return;
   const removed = state.manuals.filter((m) => m.sample && !isBasicManual(m));
   for (const m of removed) {
-    for (const st of m.steps) if (st.photo) { photoDel(st.photo.id).catch(() => {}); bustUrl(st.photo.id); }
+    for (const st of m.steps) stepPhotos(st).forEach((ph) => { photoDel(ph.id).catch(() => {}); bustUrl(ph.id); });
     for (const q of m.quality || []) for (const ph of q.photos || []) { photoDel(ph.id).catch(() => {}); bustUrl(ph.id); }
   }
   state.manuals = state.manuals.filter((m) => !(m.sample && !isBasicManual(m)));
@@ -4064,7 +4201,7 @@ async function migrateSampleTemplates() {
     );
     if (!t) continue;
     for (const s of m.steps) {
-      if (s.photo) { photoDel(s.photo.id).catch(() => {}); bustUrl(s.photo.id); }
+      stepPhotos(s).forEach((ph) => { photoDel(ph.id).catch(() => {}); bustUrl(ph.id); });
     }
     m.title = t.title;
     m.safety = t.safety;
@@ -4093,13 +4230,13 @@ async function attachSampleImages() {
   for (const m of targets) {
     for (let i = 0; i < m.steps.length; i++) {
       const s = m.steps[i];
-      if (!s.ill || s.photo) continue;
+      if (!s.ill || stepPhotos(s).length) continue;
       try {
         const made = await svgToImage(sampleIllustration(i + 1, { title: s.title, kind: s.kind || 'mold', tag: s.tag }), 1024, 640);
         if (!made.full) continue;
         const rec = { id: uid('ph_'), full: made.full, thumb: made.thumb || made.full, orig: null, origThumb: null, w: made.w, h: made.h, ts: Date.now() };
         await photoPut(rec);
-        s.photo = { id: rec.id, w: made.w, h: made.h };
+        setStepPhotos(s, [{ id: rec.id, w: made.w, h: made.h }]);
         if (state.screen === 'home') renderHome();
       } catch (e) {
         console.warn('見本イラストを作れませんでした', e);

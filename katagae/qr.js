@@ -1,44 +1,47 @@
 'use strict';
-/* 型替えメモリー用 QRコード生成（バイトモード・誤り訂正レベルM・バージョン1〜20）
+/* 型替えメモリー用 QRコード生成（バイトモード・誤り訂正レベルM/L・バージョン1〜40）
  * 外部ライブラリなしで、オフラインでもQRを作れるようにするための最小実装。
- * 使い方: katagaeQR(text) -> { version, size, modules } / 入りきらなければ null
- * modules[y][x] が true のマスを黒く塗る（余白は含まない）。 */
+ * 使い方: katagaeQR(text, 'M'|'L') -> { version, size, modules } / 入りきらなければ null
+ * modules[y][x] が true のマスを黒く塗る（余白は含まない）。
+ * 写真入りの長いURLはL（最大2953バイト）、通常はM（最大2331バイト）。
+ * 誤り訂正の定数はQR規格の表（Project NayukiのMIT実装でも使われている値）。 */
 (function (global) {
-  /* [総コードワード数, ブロックあたり誤り訂正コードワード数,
-   *  [グループ1のブロック数, グループ1のデータコードワード数],
-   *  [グループ2のブロック数, グループ2のデータコードワード数]] */
-  var TABLE_M = [
-    null,
-    [26, 10, [1, 16], [0, 0]],
-    [44, 16, [1, 28], [0, 0]],
-    [70, 26, [1, 44], [0, 0]],
-    [100, 18, [2, 32], [0, 0]],
-    [134, 24, [2, 43], [0, 0]],
-    [172, 16, [4, 27], [0, 0]],
-    [196, 18, [4, 31], [0, 0]],
-    [242, 22, [2, 38], [2, 39]],
-    [292, 22, [3, 36], [2, 37]],
-    [346, 26, [4, 43], [1, 44]],
-    [404, 30, [1, 50], [4, 51]],
-    [466, 22, [6, 36], [2, 37]],
-    [532, 22, [8, 37], [1, 38]],
-    [581, 24, [4, 40], [5, 41]],
-    [655, 24, [5, 41], [5, 42]],
-    [733, 28, [7, 45], [3, 46]],
-    [815, 28, [10, 46], [1, 47]],
-    [901, 26, [9, 43], [4, 44]],
-    [991, 26, [3, 44], [11, 45]],
-    [1085, 26, [3, 41], [13, 42]]
-  ];
-  var ALIGN = [
-    null, [],
-    [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
-    [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
-    [6, 30, 54], [6, 32, 58], [6, 34, 62],
-    [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74],
-    [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]
-  ];
-  var REMAINDER = [0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3];
+  var ECC_PER_BLOCK = {
+    L: [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    M: [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28]
+  };
+  var NUM_BLOCKS = {
+    L: [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    M: [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49]
+  };
+  function numRawDataModules(ver) {
+    var result = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) {
+      var numAlign = Math.floor(ver / 7) + 2;
+      result -= (25 * numAlign - 10) * numAlign - 55;
+      if (ver >= 7) result -= 36;
+    }
+    return result;
+  }
+  function tableFor(version, level) {
+    var raw = Math.floor(numRawDataModules(version) / 8);
+    var ecLen = ECC_PER_BLOCK[level][version];
+    var numBlocks = NUM_BLOCKS[level][version];
+    var numShort = numBlocks - raw % numBlocks;
+    var shortLen = Math.floor(raw / numBlocks);
+    return [raw, ecLen,
+      [numShort, shortLen - ecLen],
+      [numBlocks - numShort, shortLen - ecLen + 1]];
+  }
+  function alignCenters(version) {
+    if (version === 1) return [];
+    var size = version * 4 + 17;
+    var numAlign = Math.floor(version / 7) + 2;
+    var step = Math.floor((version * 8 + numAlign * 3 + 5) / (numAlign * 4 - 4)) * 2;
+    var result = [6];
+    for (var pos = size - 7; result.length < numAlign; pos -= step) result.splice(1, 0, pos);
+    return result;
+  }
 
   /* GF(256) 演算（原始多項式 0x11d） */
   var EXP = new Array(512);
@@ -84,18 +87,18 @@
     return res;
   }
 
-  function dataCapacity(version) {
-    var t = TABLE_M[version];
+  function dataCapacity(version, level) {
+    var t = tableFor(version, level || 'M');
     return t[2][0] * t[2][1] + t[3][0] * t[3][1];
   }
-  function byteCapacity(version) {
-    var bits = dataCapacity(version) * 8;
+  function byteCapacity(version, level) {
+    var bits = dataCapacity(version, level) * 8;
     var header = 4 + (version >= 10 ? 16 : 8);
     return Math.floor((bits - header) / 8);
   }
 
-  function encodeData(bytes, version) {
-    var cap = dataCapacity(version);
+  function encodeData(bytes, version, level) {
+    var cap = dataCapacity(version, level);
     var bits = [];
     function push(val, len) {
       for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
@@ -118,8 +121,8 @@
     return out;
   }
 
-  function interleave(data, version) {
-    var t = TABLE_M[version];
+  function interleave(data, version, level) {
+    var t = tableFor(version, level || 'M');
     var ecLen = t[1];
     var blocks = [];
     var pos = 0;
@@ -141,8 +144,8 @@
     return out;
   }
 
-  function formatBits(mask) {
-    var data = mask; /* 誤り訂正レベルM = 00 */
+  function formatBits(mask, level) {
+    var data = ((level === 'L' ? 1 : 0) << 3) | mask; /* 誤り訂正レベル L=01 / M=00 */
     var d = data << 10;
     var g = 0x537;
     for (var i = 14; i >= 10; i--) {
@@ -159,7 +162,7 @@
     return ((version << 12) | d) & 0x3ffff;
   }
 
-  function buildMatrix(version, codewords, mask) {
+  function buildMatrix(version, codewords, mask, level) {
     var size = version * 4 + 17;
     var mod = [];
     var fn = []; /* 機能パターン（データで上書きしない） */
@@ -189,7 +192,7 @@
       if (!fn[i][6]) set(6, i, i % 2 === 0);
     }
     /* 位置合わせ */
-    var centers = ALIGN[version];
+    var centers = alignCenters(version);
     centers.forEach(function (cy) {
       centers.forEach(function (cx) {
         var corner = (cx === centers[0] && cy === centers[0]) ||
@@ -227,7 +230,7 @@
     codewords.forEach(function (cw) {
       for (var b = 7; b >= 0; b--) bits.push((cw >>> b) & 1);
     });
-    for (var r = 0; r < REMAINDER[version]; r++) bits.push(0);
+    for (var r = 0; r < numRawDataModules(version) % 8; r++) bits.push(0);
     var idx = 0;
     var upward = true;
     for (var col = size - 1; col > 0; col -= 2) {
@@ -246,7 +249,7 @@
       upward = !upward;
     }
     /* 形式情報 */
-    var fb = formatBits(mask);
+    var fb = formatBits(mask, level);
     var pos1 = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
       [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
     for (var p1 = 0; p1 < 15; p1++) {
@@ -330,24 +333,27 @@
     return score;
   }
 
-  function katagaeQR(text) {
+  function katagaeQR(text, level) {
+    level = level === 'L' ? 'L' : 'M';
     var bytes = Array.from(new TextEncoder().encode(String(text)));
     var version = 0;
-    for (var v = 1; v <= 20; v++) {
-      if (bytes.length <= byteCapacity(v)) { version = v; break; }
+    for (var v = 1; v <= 40; v++) {
+      if (bytes.length <= byteCapacity(v, level)) { version = v; break; }
     }
     if (!version) return null;
-    var codewords = interleave(encodeData(bytes, version), version);
+    var codewords = interleave(encodeData(bytes, version, level), version, level);
     var best = null;
     var bestScore = Infinity;
     for (var mask = 0; mask < 8; mask++) {
-      var mod = buildMatrix(version, codewords, mask);
+      var mod = buildMatrix(version, codewords, mask, level);
       var s = penalty(mod);
       if (s < bestScore) { bestScore = s; best = mod; }
     }
-    return { version: version, size: best.length, modules: best, byteLength: bytes.length, capacity: byteCapacity(version) };
+    return { version: version, size: best.length, modules: best, byteLength: bytes.length, capacity: byteCapacity(version, level), level: level };
   }
-  katagaeQR.maxBytes = byteCapacity(20);
+  katagaeQR.maxBytes = byteCapacity(40, 'M');
+  katagaeQR.maxBytesL = byteCapacity(40, 'L');
+  katagaeQR.byteCapacity = byteCapacity;
 
   global.katagaeQR = katagaeQR;
   if (typeof module !== 'undefined' && module.exports) module.exports = katagaeQR;
