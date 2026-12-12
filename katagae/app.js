@@ -690,7 +690,7 @@ function editManual() {
 /* QRコード化可能カウント：編集画面に見えている文字だけ数える。200を超えたら赤くする。
  * 見本をコピーした時の安全文・確認チェックなど、編集画面に出ていない文字は
  * QRにも入れないので数えない。辞書の言葉は1文字として数える。 */
-const QR_CHAR_LIMIT = 200;
+const QR_CHAR_LIMIT = 800;
 function qrCharCount(m) {
   if (!m) return 0;
   const parts = [m.title, m.moldingCondition, m.takeoutCondition];
@@ -698,7 +698,7 @@ function qrCharCount(m) {
     parts.push(s.title, s.other);
     descItemsOf(s).forEach((x) => parts.push(x.text));
   });
-  return parts.reduce((sum, x) => sum + qrCountText(x), 0);
+  return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
 }
 function renderQrGauge() {
   const gauge = $('#qrGauge');
@@ -1156,7 +1156,7 @@ function descRowsHtml(s) {
     const canDel = !!String(item.text || '').trim() || item.warn || (!item.warn && no > 1);
     html += `<div class="desc-row${item.warn ? ' is-warn' : ''}">
       <span class="desc-no" title="長押しで順番を変える">${item.warn ? '⚠' : no + '.'}</span>
-      <textarea class="inp desc-inp${item.red ? ' is-red' : ''}${item.bold ? ' is-bold' : ''}" data-desc-item="${di}" rows="1" maxlength="300" placeholder="${item.warn ? '注意点' : '手順' + no}"></textarea>
+      <textarea class="inp desc-inp${item.red ? ' is-red' : ''}${item.bold ? ' is-bold' : ''}" data-desc-item="${di}" rows="1" maxlength="1000" placeholder="${item.warn ? '注意点' : '手順' + no}"></textarea>
       <button class="icon-btn sm danger desc-del" type="button" data-act="del-desc" data-desc-del="${di}" aria-label="${item.warn ? 'この注意点を削除' : 'この手順を削除'}"${canDel ? '' : ' hidden'}>✕</button>
     </div>`;
   }
@@ -1204,7 +1204,7 @@ function stepCard(s, i, total) {
       <button class="btn ghost desc-add desc-add-warn" type="button" data-act="add-warn">⚠ 注意点を追加</button>
     </div>
     <label class="fl other-fl">その他
-      <textarea class="inp other-inp" data-f="other" rows="2" maxlength="600" placeholder="ここだけ書いてもOK"></textarea>
+      <textarea class="inp other-inp" data-f="other" rows="2" maxlength="2000" placeholder="ここだけ書いてもOK"></textarea>
     </label>
     <div class="fmt-bar">
       <button class="fmt-mini fmt-red${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="red" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? 'true' : 'false'}">赤字</button>
@@ -2950,6 +2950,144 @@ async function inflateBytes(bytes) {
   } catch (e) { return null; }
 }
 
+
+/* 読める文字のまま入れるQR：
+ * URLの後ろ（#から先）に手順の文字をそのまま入れる。
+ * アプリがなくなっても、QRを読み取った画面で文字だけは読める。
+ * 写真は小さい画像のデータ（data:image/...）として文字の後ろに入れる。
+ * 1つのQRに入るのは最大2953バイトまでなので、
+ * 入りきらない時だけ下の圧縮形式に切り替える。 */
+function qrByteLength(text) {
+  return new TextEncoder().encode(String(text || '')).length;
+}
+function qrPlainEscape(text) {
+  return String(text || '').replace(/%/g, '%25').replace(/ /g, '%20').replace(/\r\n|\r|\n/g, '%0A');
+}
+function plainQrUrlOf(m, photoData) {
+  const lines = ['型替えメモリー'];
+  const add = (label, value) => {
+    const v = String(value || '').trim();
+    if (v) lines.push(label + ':' + qrPlainEscape(v));
+  };
+  add('製品名', m.title);
+  add('成形条件', m.moldingCondition);
+  add('取り出し機', m.takeoutCondition);
+  const sp = m.specs || {};
+  if (m.specs) {
+    lines.push('クランプ:' + (sp.clamp === 'auto'
+      ? 'オートクランプ' + (sp.clampWidth ? sp.clampWidth + 'mm' : '')
+      : '手締め'));
+    const specText = specChipsText(m).replace(moldTempText(m), '').replace(/^・|・$/g, '');
+    if (specText) lines.push('仕様:' + qrPlainEscape(specText));
+    const temp = moldTempText(m);
+    if (temp) lines.push(qrPlainEscape(temp.replace(' ', ':')));
+  }
+  (m.steps || []).forEach((st, si) => {
+    lines.push('ステップ' + (si + 1) + ':' + qrPlainEscape(String(st.title || '').trim()));
+    let no = 0;
+    descItemsOf(st).filter((x) => String(x.text || '').trim()).forEach((x) => {
+      const marks = [x.red ? '赤字' : '', x.bold ? '太字' : ''].filter(Boolean).join('・');
+      const body = (marks ? '(' + marks + ')' : '') + qrPlainEscape(String(x.text).trim());
+      if (x.warn) lines.push('注意:' + body);
+      else lines.push((++no) + '.' + body);
+    });
+    add('その他', st.other);
+  });
+  if (photoData) {
+    photoData.forEach((list, si) => (list || []).forEach((ph) => {
+      const b64 = String((ph && ph[1]) || '').replace(/-/g, '+').replace(/_/g, '/');
+      lines.push('写真:ステップ' + (si + 1) + ':data:' + (ph && ph[0] === 1 ? 'image/jpeg' : 'image/webp') + ';base64,' + b64);
+    }));
+  }
+  return QR_BASE + '#' + lines.join('%0A');
+}
+function manualFromPlainQrText(text) {
+  const lines = String(text || '').split('\n');
+  if (!lines.length || lines[0].trim() !== '型替えメモリー') return null;
+  const data = { title: '', moldingCondition: '', takeoutCondition: '', steps: [] };
+  const specs = { clamp: 'hand', clampWidth: null, core: false, hot: false, valve: false,
+    moldTempMode: 'both', moldTempBoth: null, moldTempFixed: null, moldTempMoving: null };
+  let hasSpecs = false;
+  let step = null;
+  let lastOther = null;
+  const ensureStep = (n) => {
+    while (data.steps.length < n) data.steps.push({ title: '', descItems: [], other: '', photos: [] });
+    return data.steps[n - 1];
+  };
+  lines.slice(1).forEach((line) => {
+    let hit;
+    if ((hit = /^製品名:(.*)$/.exec(line))) { data.title = hit[1]; lastOther = null; }
+    else if ((hit = /^成形条件:(.*)$/.exec(line))) { data.moldingCondition = hit[1]; lastOther = null; }
+    else if ((hit = /^取り出し機:(.*)$/.exec(line))) { data.takeoutCondition = hit[1]; lastOther = null; }
+    else if ((hit = /^クランプ:(.*)$/.exec(line))) {
+      hasSpecs = true;
+      specs.clamp = hit[1].indexOf('オート') >= 0 ? 'auto' : 'hand';
+      const w = /(\d+(?:\.\d+)?)mm/.exec(hit[1]);
+      specs.clampWidth = w ? Number(w[1]) : null;
+      lastOther = null;
+    }
+    else if ((hit = /^仕様:(.*)$/.exec(line))) {
+      hasSpecs = true;
+      specs.core = hit[1].indexOf('中子') >= 0;
+      specs.hot = hit[1].indexOf('ホットランナー') >= 0;
+      specs.valve = hit[1].indexOf('バルブゲート') >= 0;
+      lastOther = null;
+    }
+    else if ((hit = /^金型温度:(.*)$/.exec(line))) {
+      hasSpecs = true;
+      const fixed = /固定\s*(\d+(?:\.\d+)?)/.exec(hit[1]);
+      const moving = /可動\s*(\d+(?:\.\d+)?)/.exec(hit[1]);
+      const both = /両側\s*(\d+(?:\.\d+)?)/.exec(hit[1]);
+      if (fixed || moving) {
+        specs.moldTempMode = 'split';
+        specs.moldTempFixed = fixed ? moldTempVal(fixed[1]) : null;
+        specs.moldTempMoving = moving ? moldTempVal(moving[1]) : null;
+      } else if (both) specs.moldTempBoth = moldTempVal(both[1]);
+      lastOther = null;
+    }
+    else if ((hit = /^ステップ(\d+):(.*)$/.exec(line))) {
+      step = ensureStep(Number(hit[1]));
+      step.title = hit[2];
+      lastOther = null;
+    }
+    else if ((hit = /^写真:ステップ(\d+):(data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/=]+)$/.exec(line))) {
+      const target = ensureStep(Number(hit[1]));
+      target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[2].slice(-12), src: hit[2] });
+      lastOther = null;
+    }
+    else if ((hit = /^注意:(?:\((赤字|太字|赤字・太字)\))?(.*)$/.exec(line)) && step) {
+      step.descItems.push({ text: hit[2], warn: true, red: !!(hit[1] && hit[1].indexOf('赤字') >= 0), bold: !!(hit[1] && hit[1].indexOf('太字') >= 0) });
+      lastOther = null;
+    }
+    else if ((hit = /^\d+\.(?:\((赤字|太字|赤字・太字)\))?(.*)$/.exec(line)) && step) {
+      step.descItems.push({ text: hit[2], warn: false, red: !!(hit[1] && hit[1].indexOf('赤字') >= 0), bold: !!(hit[1] && hit[1].indexOf('太字') >= 0) });
+      lastOther = null;
+    }
+    else if ((hit = /^その他:(.*)$/.exec(line)) && step) {
+      step.other = hit[1];
+      lastOther = step;
+    }
+    else if (lastOther && line) {
+      lastOther.other += '\n' + line;
+    }
+  });
+  if (!data.steps.length) data.steps.push({ title: '', descItems: [], other: '', photos: [] });
+  const m = normalizeManual({ id: 'qr-view', title: data.title, moldingCondition: data.moldingCondition,
+    takeoutCondition: data.takeoutCondition, specs: hasSpecs ? specs : null, steps: data.steps });
+  m.qrView = true;
+  return m;
+}
+function plainQrTextFromHash() {
+  const raw = String(location.hash || '').replace(/^#/, '');
+  if (!raw) return '';
+  try { return decodeURIComponent(raw); } catch (e) { return raw; }
+}
+function isQrHash() {
+  return /^(#qr=|#builtin$)/.test(location.hash || '') ||
+    plainQrTextFromHash().indexOf('型替えメモリー\n') === 0 ||
+    plainQrTextFromHash() === '型替えメモリー';
+}
+
 /* QRに入れる形（短くするため配列で持つ）
  * 編集画面に見えている文字だけ入れる。安全文・確認チェックなど
  * 編集画面に出ていない文字は入れない（ゲージの数え方と合わせる）。
@@ -3022,7 +3160,7 @@ function manualFromQrPayload(a) {
   return m;
 }
 
-let qrPhotoInfo = { included: 0, total: 0 };
+let qrPhotoInfo = { included: 0, total: 0, plain: false };
 async function qrUrlFromPayload(payload) {
   const raw = new TextEncoder().encode(JSON.stringify(payload));
   const packed = await deflateBytes(raw);
@@ -3033,11 +3171,15 @@ function canvasBlobType(canvas, type, q) {
   return new Promise((res) => canvas.toBlob(res, type, q));
 }
 async function makeQrUrl(m) {
-  qrPhotoInfo = { included: 0, total: 0 };
+  qrPhotoInfo = { included: 0, total: 0, plain: false };
   const refs = [];
   (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
   qrPhotoInfo.total = refs.length;
-  if (!refs.length) return qrUrlFromPayload(qrPayloadOf(m));
+  if (!refs.length) {
+    const plain = plainQrUrlOf(m);
+    if (qrByteLength(plain) <= 2900) { qrPhotoInfo.plain = true; return plain; }
+    return qrUrlFromPayload(qrPayloadOf(m));
+  }
   /* 写真そのもののURLは無いので、小さい画像にして同じQRのURLの中に入れる。
    * QR最大容量（L・2953バイト）に収まるまで、少しずつ小さくする。
    * それでも入らない時は、後ろの写真から外す（文字は優先する）。 */
@@ -3049,8 +3191,12 @@ async function makeQrUrl(m) {
       loaded.push({ si: ref.si, img: await loadImage(rec.full) });
     } catch (e) { /* 読めない写真はQRに入れない */ }
   }
-  if (!loaded.length) return qrUrlFromPayload(qrPayloadOf(m));
-  const levels = [[256, .52], [224, .46], [192, .4], [160, .35], [128, .3], [96, .25], [80, .2]];
+  if (!loaded.length) {
+    const plain = plainQrUrlOf(m);
+    if (qrByteLength(plain) <= 2900) { qrPhotoInfo.plain = true; return plain; }
+    return qrUrlFromPayload(qrPayloadOf(m));
+  }
+  const levels = [[256, .52], [224, .46], [192, .4], [160, .35], [128, .3], [96, .25], [80, .2], [64, .18], [48, .15]];
   let minData = null;
   for (const [side, quality] of levels) {
     const photoData = (m.steps || []).map(() => []);
@@ -3067,7 +3213,18 @@ async function makeQrUrl(m) {
       photoData[item.si].push([mimeCode, bytesToB64url(bytes)]);
     }
     minData = photoData;
-    const url = await qrUrlFromPayload(qrPayloadOf(m, photoData));
+    /* 文字が読める形式を優先する。写真を小さくしてでも、
+     * アプリがなくなった時に文字だけ読める形を残す */
+    const plain = plainQrUrlOf(m, photoData);
+    if (qrByteLength(plain) <= 2900) {
+      qrPhotoInfo.included = loaded.length;
+      qrPhotoInfo.plain = true;
+      return plain;
+    }
+  }
+  /* 読める形式に入りきらない時は圧縮形式で、文字と写真をできるだけ入れる */
+  {
+    const url = await qrUrlFromPayload(qrPayloadOf(m, minData));
     if (url.length <= 2900) {
       qrPhotoInfo.included = loaded.length;
       return url;
@@ -3078,12 +3235,20 @@ async function makeQrUrl(m) {
   for (let keep = flat.length - 1; keep >= 1; keep--) {
     const photoData = (m.steps || []).map(() => []);
     flat.slice(0, keep).forEach((x) => photoData[x.si].push(x.ph));
+    const plain = plainQrUrlOf(m, photoData);
+    if (qrByteLength(plain) <= 2900) {
+      qrPhotoInfo.included = keep;
+      qrPhotoInfo.plain = true;
+      return plain;
+    }
     const url = await qrUrlFromPayload(qrPayloadOf(m, photoData));
     if (url.length <= 2900) {
       qrPhotoInfo.included = keep;
       return url;
     }
   }
+  const plain = plainQrUrlOf(m);
+  if (qrByteLength(plain) <= 2900) { qrPhotoInfo.plain = true; return plain; }
   return qrUrlFromPayload(qrPayloadOf(m));
 }
 
@@ -3097,7 +3262,7 @@ async function openQr(id) {
   busy(true, 'QRコードを作っています…');
   const url = isBasicManual(m) ? QR_BASE + '#builtin' : await makeQrUrl(m);
   busy(false);
-  const qr = katagaeQR(url, url.length > 666 ? 'L' : 'M');
+  const qr = katagaeQR(url, qrByteLength(url) > 666 ? 'L' : 'M');
   if (!qr) {
     toast('文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください');
     return;
@@ -3123,9 +3288,9 @@ async function openQr(id) {
   if (hint) {
     hint.innerHTML = isBasicManual(m)
       ? '読み取ると、基本の型替えがスクロールで順番に見られます。<b>編集はできません。</b>印刷して金型に貼れます。読み取りやすいよう、大きめに印刷してください。'
-      : qrPhotoInfo.total
-        ? `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。QRが細かいので、大きめに印刷してください。`
-        : '読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>印刷して金型に貼れます。読み取りやすいよう、大きめに印刷してください。';
+      : qrPhotoInfo.plain
+        ? `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。` : ''}アプリがなくなっても、読み取り画面で文字だけは読めます。QRが細かいので、大きめに印刷してください。`
+        : `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。` : ''}文字・写真が多いため圧縮形式です。アプリがなくなると文字は読めません。QRが細かいので、大きめに印刷してください。`;
   }
   $('#qrModal').hidden = false;
 }
@@ -3161,6 +3326,23 @@ async function openFromQrHash() {
     await openGuide(basic.id);
     toast('QRから開いています。編集はできません');
     return true;
+  }
+  const plainText = plainQrTextFromHash();
+  if (plainText.indexOf('型替えメモリー\n') === 0 || plainText === '型替えメモリー') {
+    try {
+      const m = manualFromPlainQrText(plainText);
+      if (!m) throw new Error('plain');
+      state.qrView = true;
+      state.manuals = state.manuals.filter((x) => !x.qrView);
+      state.manuals.push(m);
+      syncEditLock();
+      await openGuide(m.id);
+      toast('QRから開いています。編集はできません');
+      return true;
+    } catch (e) {
+      toast('QRコードを読み込めませんでした');
+      return false;
+    }
   }
   const hit = /^#qr=([01])\.([A-Za-z0-9_-]+)$/.exec(location.hash || '');
   if (!hit) return false;
@@ -4924,7 +5106,7 @@ function init() {
   /* QRコードから開いた時は、その手順のガイドを編集ロックONで開く */
   openFromQrHash();
   window.addEventListener('hashchange', () => {
-    if (/^(#qr=|#builtin$)/.test(location.hash || '') && !state.qrView) location.reload();
+    if (isQrHash() && !state.qrView) location.reload();
   });
   registerSW();
   if (navigator.storage && navigator.storage.persist) {
@@ -4938,7 +5120,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, qrPayloadOf, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, qrPayloadOf, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, descProcRows, MAX_DESC_ITEMS
   };
 }
 

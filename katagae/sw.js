@@ -3,7 +3,7 @@
  *  - オフラインのときだけキャッシュから返す
  *  - 写真とメモは端末内（IndexedDB / localStorage）にあり、Service Worker は触らない
  */
-const CACHE = 'katagae-v73';
+const CACHE = 'katagae-v74';
 /* フォント専用キャッシュ：アプリを更新しても消さない。
  * 消すと更新のたびにNoto Sans JPを再ダウンロードする間、
  * 標準フォントと混ざって見えるため */
@@ -11,9 +11,9 @@ const FONT_CACHE = 'katagae-font-v1';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=73',
-  './app.js?v=73',
-  './qr.js?v=73',
+  './style.css?v=74',
+  './app.js?v=74',
+  './qr.js?v=74',
   './manifest.json',
   './icon.svg',
   './icon-maskable.svg'
@@ -82,10 +82,19 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith(
     fetch(req, { cache: 'no-store' })
-      .then((res) => {
+      .then(async (res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          return res;
+        }
+        /* アプリがサーバーから消えて404になっても、一度開いた端末では
+         * キャッシュした画面でQRの手順を表示できるようにする */
+        const hit = await caches.match(req);
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          const shell = await caches.match('./index.html');
+          if (shell) return shell;
         }
         return res;
       })
