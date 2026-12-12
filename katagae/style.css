@@ -2990,3 +2990,15 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
 
 /* v186: 変更履歴から前の内容に戻すボタン */
 .log-restore { margin-top: 8px; }
+
+/* v196: 写真追加ボタンは写真グリッドの1列に押し込めず、横いっぱいに広げる */
+.photo-list .photo-add { grid-column: 1 / -1; margin-bottom: 4px; }
+.photo-add-btns { gap: 10px; }
+.photo-add-btns .photo-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px 8px;
+  white-space: nowrap;
+}
+.photo-add .photo-warn { margin-top: 8px; }
