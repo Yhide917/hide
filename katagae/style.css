@@ -2545,3 +2545,24 @@ body { font-size: 20px; }
 .card-chips .clamp-chip .chip-count { font-size: 24px; font-weight: 800; line-height: 1.2; }
 .chip-row { display: block; white-space: nowrap; }
 .card-chips .clamp-chip.hot.chip-lines { align-items: flex-start; }
+
+/* v136: クランプ方法はめっちゃ大きく。オートクランプは幅(mm)までしっかり大きく */
+.clamp-method { display: block; margin-bottom: 12px; }
+.clamp-method > b { display: block; margin: 0 0 8px; }
+.clamp-selected {
+  display: block; text-align: center;
+  font-size: clamp(56px, 17vw, 76px); font-weight: 800; line-height: 1.15;
+  letter-spacing: .04em; border-radius: 28px; padding: 14px 12px 18px;
+}
+.clamp-selected.auto { font-size: clamp(42px, 12.5vw, 56px); letter-spacing: .01em; }
+.clamp-selected .clamp-width { display: block; font-size: clamp(48px, 14vw, 64px); line-height: 1.15; letter-spacing: .02em; }
+/* カード側も統一。カードは少しだけ控えめに、幅は同じ行に大きく */
+.clamp-method.compact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
+.clamp-method.compact > b { display: inline; margin: 0; }
+.clamp-method.compact .clamp-selected {
+  display: inline-block; text-align: center;
+  font-size: 34px; line-height: 1.2; letter-spacing: .02em;
+  border-radius: 999px; padding: 6px 24px 9px;
+}
+.clamp-method.compact .clamp-selected.auto { font-size: 28px; }
+.clamp-method.compact .clamp-selected .clamp-width { display: inline; font-size: 30px; margin-left: .35em; }

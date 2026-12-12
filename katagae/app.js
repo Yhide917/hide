@@ -2678,9 +2678,10 @@ function clampMethodHTML(m, compact) {
   /* クランプ方法は設定された方だけを大きな文字で出す */
   const sp = (m && m.specs) || {};
   const cm = clampMode(m);
-  const width = cm.key === 'auto' && sp.clampWidth ? ' ' + sp.clampWidth + 'mm' : '';
+  const width = cm.key === 'auto' && sp.clampWidth
+    ? `<span class="clamp-width">${esc(sp.clampWidth)}mm</span>` : '';
   return `<span class="clamp-method${compact ? ' compact' : ''}"><b>クランプ方法</b>`
-    + `<span class="clamp-selected ${cm.key}">${esc(cm.short)}${esc(width)}</span></span>`;
+    + `<span class="clamp-selected ${cm.key}">${esc(cm.short)}${width}</span></span>`;
 }
 function clampBarHTML(m) {
   /* 表示の一番上：クランプ方法は両方並べて、設定された方だけ囲む。他は項目ごとに色の違う箱 */
