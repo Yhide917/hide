@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=158">
+<link rel="stylesheet" href="style.css?v=159">
 </head>
 <body>
 
@@ -187,17 +187,18 @@
       </select>
     </label>
     <p class="clamp-pick-label" style="margin-top:16px">金型の仕様</p>
-    <div class="spec-row edit-spec-row">
-      <label><input type="checkbox" id="editSpecCore"><span>中子</span></label>
-      <label><input type="checkbox" id="editSpecHot"><span>ホット<br>ランナー</span></label>
-      <label><input type="checkbox" id="editSpecValve"><span>バルブゲート</span></label>
-    </div>
-    <div id="editSpecCoreDetail" hidden>
+    <div class="edit-spec-list">
+      <div class="edit-spec-item">
+        <label class="edit-spec-check"><input type="checkbox" id="editSpecCore"><span>中子</span></label>
+    <div id="editSpecCoreDetail" class="edit-spec-detail" hidden>
       <label class="fl" style="margin-top:10px">中子はいくつ使いますか（イン・アウトで1つ）
         <select id="editCoreCount" class="inp"><option value="">—</option><option value="1">1つ</option><option value="2">2つ</option><option value="3">3つ</option><option value="4">4つ</option><option value="5">5つ</option><option value="6">6つ</option><option value="7">7つ</option><option value="8">8つ</option><option value="9">9つ</option><option value="10">10つ</option><option value="custom">カスタム</option></select><input id="editCoreCountCustom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden>
       </label>
     </div>
-    <div id="editSpecHotDetail" hidden>
+      </div>
+      <div class="edit-spec-item">
+        <label class="edit-spec-check"><input type="checkbox" id="editSpecHot"><span>ホットランナー</span></label>
+    <div id="editSpecHotDetail" class="edit-spec-detail" hidden>
       <p class="clamp-pick-label" style="margin-top:12px">ホットランナーの温度（℃）</p>
       <div class="hot-temp-grid">
         <label>1番<select id="editHotTemp1" class="inp"><option value="">—</option><option value="180">180℃</option><option value="185">185℃</option><option value="190">190℃</option><option value="195">195℃</option><option value="200">200℃</option><option value="205">205℃</option><option value="210">210℃</option><option value="215">215℃</option><option value="220">220℃</option><option value="225">225℃</option><option value="230">230℃</option><option value="235">235℃</option><option value="240">240℃</option><option value="245">245℃</option><option value="250">250℃</option><option value="255">255℃</option><option value="260">260℃</option><option value="265">265℃</option><option value="270">270℃</option><option value="275">275℃</option><option value="280">280℃</option><option value="285">285℃</option><option value="290">290℃</option><option value="295">295℃</option><option value="300">300℃</option><option value="custom">カスタム</option></select><input id="editHotTemp1Custom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
@@ -216,13 +217,18 @@
         <button class="btn ghost" type="button" id="btnDelHotTemp">消す</button>
       </div>
     </div>
-    <div id="editSpecValveDetail" hidden>
+      </div>
+      <div class="edit-spec-item">
+        <label class="edit-spec-check"><input type="checkbox" id="editSpecValve"><span>バルブゲート</span></label>
+    <div id="editSpecValveDetail" class="edit-spec-detail" hidden>
       <label class="fl" style="margin-top:10px">バルブゲートはいくつありますか
         <select id="editValveCount" class="inp"><option value="">—</option><option value="1">1つ</option><option value="2">2つ</option><option value="3">3つ</option><option value="4">4つ</option><option value="5">5つ</option><option value="6">6つ</option><option value="7">7つ</option><option value="8">8つ</option><option value="9">9つ</option><option value="10">10つ</option><option value="custom">カスタム</option></select><input id="editValveCountCustom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden>
       </label>
       <div class="mold-temp-fields split">
         <label class="fl">開くまで（秒）<select id="editValveOpenSec" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveOpenSecCustom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
         <label class="fl">閉じるまで（秒）<select id="editValveCloseSec" class="inp"><option value="">—</option><option value="0.5">0.5秒</option><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="2.5">2.5秒</option><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="custom">カスタム</option></select><input id="editValveCloseSecCustom" class="inp" type="number" inputmode="decimal" placeholder="カスタム入力" hidden></label>
+      </div>
+    </div>
       </div>
     </div>
     <label class="fl" for="editMoldTemp" style="margin-top:14px">金型温度
@@ -571,7 +577,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=158"></script>
+<script src="app.js?v=159"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

@@ -2018,8 +2018,11 @@ body { font-size: 19px; line-height: 1.8; }
 .qr-box { background: #fff; border-radius: 18px; padding: 14px; }
 .qr-box canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .qr-hint { text-align: left; }
-.edit-spec-row { flex-direction: row; flex-wrap: wrap; margin-top: 8px; }
-.edit-spec-row label { flex: 1 1 28%; justify-content: center; text-align: center; padding: 10px 6px; font-size: 15px; }
+.edit-spec-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.edit-spec-check { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border-radius: 20px; background: var(--fill-2); font-size: 16px; font-weight: 500; cursor: pointer; }
+.edit-spec-check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
+.edit-spec-check:has(input:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.edit-spec-detail { padding: 0 2px 4px; }
 .mold-temp-fields { margin-top: 10px; }
 .mold-temp-fields.split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mold-temp-fields.split[hidden] { display: none; }
@@ -2205,9 +2208,9 @@ html[data-theme="dark"] .seg button.on { background: #454d5e; color: #ffffff; }
 html[data-theme="dark"] .clamp-row { background: var(--fill); border: 1px solid var(--line); }
 html[data-theme="dark"] .clamp-opt:has(input:checked) { background: #454d5e; color: #ffffff; }
 html[data-theme="dark"] .spec-row label,
-html[data-theme="dark"] .edit-spec-row label { border: 1px solid var(--line); }
+html[data-theme="dark"] .edit-spec-check { border: 1px solid var(--line); }
 html[data-theme="dark"] .spec-row label:has(input:checked),
-html[data-theme="dark"] .edit-spec-row label:has(input:checked) {
+html[data-theme="dark"] .edit-spec-check:has(input:checked) {
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 2px #8fa9ff;
 }
