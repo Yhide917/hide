@@ -25,14 +25,14 @@
   })();
 </script>
 <style>
-  /* フォントがそろうまで本文を出さない（標準フォントと丸ゴシックが混ざって見えるのを防ぐ） */
+  /* フォントがそろうまで本文を出さない（標準フォントとNoto Sans JPが混ざって見えるのを防ぐ） */
   html { background: #ffffff; }
   html[data-theme="dark"] { background: #09090b; }
   html.fonts-loading body { visibility: hidden; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=block">
 <!-- フォント読み込み待ちは、フォントのCSSより後で実行する -->
 <script>
   (function () {
@@ -49,8 +49,8 @@
     setTimeout(reveal, 4000);
     var sample = '型替えメモリー手順製品名成形条件取り出し機金型仕様中子';
     Promise.all([
-      document.fonts.load('500 16px "Zen Maru Gothic"', sample),
-      document.fonts.load('700 16px "Zen Maru Gothic"', sample)
+      document.fonts.load('500 16px "Noto Sans JP"', sample),
+      document.fonts.load('700 16px "Noto Sans JP"', sample)
     ]).then(function () {
       /* 最初の画面に出る文字（手順名など）もそろうまで待つ */
       return new Promise(function (resolve) {
@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
 
@@ -479,7 +479,7 @@
 <div id="toast" class="toast" hidden></div>
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
-<script src="qr.js?v=62"></script>
-<script src="app.js?v=62"></script>
+<script src="qr.js?v=63"></script>
+<script src="app.js?v=63"></script>
 </body>
 </html>

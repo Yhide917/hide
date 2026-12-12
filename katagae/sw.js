@@ -3,17 +3,17 @@
  *  - オフラインのときだけキャッシュから返す
  *  - 写真とメモは端末内（IndexedDB / localStorage）にあり、Service Worker は触らない
  */
-const CACHE = 'katagae-v62';
+const CACHE = 'katagae-v63';
 /* フォント専用キャッシュ：アプリを更新しても消さない。
- * 消すと更新のたびに丸ゴシックを再ダウンロードする間、
+ * 消すと更新のたびにNoto Sans JPを再ダウンロードする間、
  * 標準フォントと混ざって見えるため */
 const FONT_CACHE = 'katagae-font-v1';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=62',
-  './app.js?v=62',
-  './qr.js?v=62',
+  './style.css?v=63',
+  './app.js?v=63',
+  './qr.js?v=63',
   './manifest.json',
   './icon.svg',
   './icon-maskable.svg'
@@ -60,7 +60,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  /* 丸ゴシックのWebフォントは、一度読み込んだらキャッシュして
+  /* Noto Sans JPのWebフォントは、一度読み込んだらキャッシュして
    * オフラインでも同じ書体で表示できるようにする */
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     e.respondWith(
