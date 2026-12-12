@@ -2457,14 +2457,16 @@ function conditionLineHTML(m) {
   return parts.join(' ・ ');
 }
 function clampBarHTML(m) {
-  if (!m || (!m.specs && !conditionLineHTML(m))) return '';
+  /* 表示の一番上：クランプ方式・中子/ホットランナー/バルブゲートの有無・金型温度を常に出す */
+  if (!m) return '';
+  const sp = m.specs || {};
   const cm = clampMode(m);
-  const width = cm.key === 'auto' && m.specs && m.specs.clampWidth ? ' ・ 幅 ' + m.specs.clampWidth + 'mm' : '';
+  const width = cm.key === 'auto' && sp.clampWidth ? '（幅 ' + sp.clampWidth + 'mm）' : '';
+  const yn = (v) => v ? 'あり' : 'なし';
+  const temp = moldTempText(m) || '金型温度 未設定';
   const cond = conditionLineHTML(m);
-  const spec = specChipsText(m);
-  const temp = moldTempText(m);
   return `<div class="g-clamp ${cm.key}">
-    <span class="g-clamp-body"><b>クランプ方式：${esc(cm.label)}${width}</b>${spec ? `<small>金型の仕様：${esc(spec)}</small>` : ''}${temp ? `<small>${esc(temp)}</small>` : ''}${cond ? `<small>${esc(cond)}</small>` : ''}<small>${esc(cm.note)}</small></span>
+    <span class="g-clamp-body"><b>${esc(cm.label)}${width}</b><small>中子 ${yn(sp.core)} ・ ホットランナー ${yn(sp.hot)} ・ バルブゲート ${yn(sp.valve)}</small><small>${esc(temp)}</small>${cond ? `<small>${esc(cond)}</small>` : ''}</span>
   </div>`;
 }
 
@@ -2645,7 +2647,7 @@ function renderGuide() {
        確認ボタン・チェック必須は出さない */
     const targetHtml = guideTargetHtml(m);
     const safetyHtml = safetyBlock(m);
-    body.innerHTML = targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyHtml +
+    body.innerHTML = clampBarHTML(m) + targetHtml + qualityBarHTML(m) + safetyHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>`;
@@ -2659,8 +2661,8 @@ function renderGuide() {
   const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
     `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>`;
   body.innerHTML = isBasicManual(m)
-    ? targetHtml + clampBarHTML(m) + safetyBlock(m) + qualityBarHTML(m) + stepsHtml
-    : targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
+    ? clampBarHTML(m) + targetHtml + safetyBlock(m) + qualityBarHTML(m) + stepsHtml
+    : clampBarHTML(m) + targetHtml + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
   hydrateImages(body);
   nav.hidden = true;
   nav.innerHTML = '';
