@@ -735,6 +735,7 @@ const RESUME_KEY = 'katagae.resume';
 function saveResume() {
   try {
     if (state.screen !== 'guide' || !state.guideId) return;
+    if (document.body.style.position === 'fixed') return;
     const m = manualById(state.guideId);
     const data = { guideId: state.guideId, qrView: !!state.qrView, scrollY: Math.round(window.scrollY || 0) };
     if (state.qrView && m) {
@@ -6369,7 +6370,8 @@ function bindEvents() {
       document.body.style.left = '';
       document.body.style.right = '';
       document.body.style.width = '';
-      window.scrollTo(0, y);
+      window.scrollTo({ top: y, behavior: 'instant' });
+      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
     }
   };
   new MutationObserver(syncModalLock).observe(document.body,
