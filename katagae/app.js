@@ -1106,7 +1106,14 @@ function renderEditClamp() {
   show('#editSpecCoreDetail', sp.core);
   show('#editSpecHotDetail', sp.hot);
   show('#editSpecValveDetail', sp.valve);
-  const setNum = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = posNum(v) || ''; };
+  const setNum = (id, v) => {
+    const el = $(id); const cu = $(id + 'Custom');
+    if (!el) return;
+    const n = posNum(v);
+    if (!n) { el.value = ''; if (cu) cu.hidden = true; return; }
+    if (el.querySelector(`option[value="${n}"]`)) { el.value = String(n); if (cu) cu.hidden = true; }
+    else { el.value = 'custom'; if (cu) { cu.hidden = false; if (document.activeElement !== cu) cu.value = n; } }
+  };
   setNum('#editCoreCount', sp.coreCount);
   for (let i = 1; i <= 10; i++) setNum('#editHotTemp' + i, (sp.hotTemps || [])[i - 1]);
   setNum('#editValveCount', sp.valveCount);
@@ -6519,16 +6526,22 @@ function bindEvents() {
     });
   });
   const specNum = (id, apply) => {
-    const el = $(id);
+    const el = $(id); const cu = $(id + 'Custom');
     if (!el) return;
-    el.addEventListener('input', () => {
+    const save = (v) => {
       const m = editManual();
       if (!m) return;
       m.specs = { ...(m.specs || {}) };
-      apply(m.specs, posNum(el.value));
+      apply(m.specs, posNum(v));
       touch(m);
       scheduleSave();
+    };
+    el.addEventListener('change', () => {
+      if (el.value === 'custom') { if (cu) { cu.hidden = false; cu.focus(); } return; }
+      if (cu) cu.hidden = true;
+      save(el.value);
     });
+    if (cu) cu.addEventListener('input', () => save(cu.value));
   };
   specNum('#editCoreCount', (sp, v) => { sp.coreCount = v; });
   for (let i = 1; i <= 10; i++) {
