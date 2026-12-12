@@ -1288,7 +1288,7 @@ h1, h2, h3 { letter-spacing: .01em; }
 .swatch { flex: none; width: 30px; height: 30px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .45); background: var(--c); }
 .swatch.on { border-color: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, .25); }
 
-.ann-stage {
+.ann-stage { padding-bottom: calc(12px + env(safe-area-inset-bottom));
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -1308,13 +1308,6 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: #000;
 }
 #annDraw { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-.ann-bottom {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
-  color: #fff;
-}
 .ann-hint { flex: 1; font-size: 11px; color: rgba(255, 255, 255, .6); text-align: right; line-height: 1.4; }
 
 /* ---------- トースト・処理中 ---------- */

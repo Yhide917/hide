@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=155">
+<link rel="stylesheet" href="style.css?v=156">
 </head>
 <body>
 
@@ -303,7 +303,7 @@
     <h2>品質基準・不良サンプル</h2>
     <span id="qualityCount" class="badge"></span>
   </div>
-  <p class="hint" hidden>「ショート・バリの不良サンプル」「外観の基準」「OK見本」を、初品確認で見たい写真つきで登録できます。写真はカメラ／アルバムから何枚でも追加でき、赤丸・矢印で「ここが不良」と描き込めます（写真なしでもOK）。</p>
+  <p class="hint" hidden>「ショート・バリの不良サンプル」「外観の基準」「OK見本」を、初品確認で見たい写真つきで登録できます。写真はカメラ／アルバムから何枚でも追加でき、線で「ここが不良」と描き込めます（写真なしでもOK）。</p>
   <div id="qualityList" class="q-list" hidden></div>
   <button class="btn ghost wide" id="btnAddQuality" type="button" hidden>＋ 品質基準・不良サンプルを追加</button>
 
@@ -418,27 +418,23 @@
     <span class="ann-title">写真に印をつける</span>
     <button class="btn primary sm" id="annSave" type="button">保存</button>
   </div>
-  <div class="ann-tools" role="toolbar" aria-label="ペンと色">
-    <button class="tool on" type="button" data-tool="circle">丸</button>
-    <button class="tool" type="button" data-tool="arrow">矢印</button>
-    <button class="tool" type="button" data-tool="pen">太線</button>
-    <button class="tool" type="button" data-tool="crop">切り取り</button>
+  <div class="ann-tools" role="toolbar" aria-label="線と色">
+    <button class="tool on" type="button" data-tool="pen">線</button>
     <span class="tools-sep"></span>
     <button class="swatch on" type="button" data-color="#e11d48" style="--c:#e11d48" aria-label="赤"></button>
     <button class="swatch" type="button" data-color="#f59e0b" style="--c:#f59e0b" aria-label="黄"></button>
     <button class="swatch" type="button" data-color="#ffffff" style="--c:#ffffff" aria-label="白"></button>
     <button class="swatch" type="button" data-color="#38bdf8" style="--c:#38bdf8" aria-label="水色"></button>
+    <span class="tools-sep"></span>
+    <button class="btn dark sm" id="annUndo" type="button">戻す</button>
+    <button class="btn dark sm" id="annClear" type="button">全消去</button>
+    <span id="annHintText" class="ann-hint">線：指でなぞって線を引く</span>
   </div>
   <div class="ann-stage">
     <div class="ann-fit">
       <canvas id="annBase"></canvas>
       <canvas id="annDraw"></canvas>
     </div>
-  </div>
-  <div class="ann-bottom">
-    <button class="btn dark sm" id="annUndo" type="button">戻す</button>
-    <button class="btn dark sm" id="annClear" type="button">全消去</button>
-    <span id="annHintText" class="ann-hint">丸：囲みたい範囲をドラッグ</span>
   </div>
 </div>
 
@@ -573,7 +569,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=155"></script>
+<script src="app.js?v=156"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

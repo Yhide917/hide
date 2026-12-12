@@ -2313,7 +2313,7 @@ async function onPhotoPicked(input) {
       touch(editManual());
       saveNow();
       renderQuality();
-      toast(`写真を${added}枚追加しました。「印をつける」で赤丸・矢印が入ります`);
+      toast(`写真を${added}枚追加しました。「印をつける」で線が入ります`);
     } finally {
       busy(false);
     }
@@ -2361,14 +2361,14 @@ async function onPhotoPicked(input) {
 }
 
 /* =========================================================================
-   写真に印をつける（赤丸・矢印・太線）
+   写真に印をつける（線）
    ========================================================================= */
 const ann = {
   photoId: '',
   img: null,
   w: 0,
   h: 0,
-  tool: 'circle',
+  tool: 'pen',
   color: '#ff2d2d',
   strokes: [],
   cur: null,
@@ -2407,7 +2407,7 @@ async function openAnnotator(photoId) {
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
     redrawAnn();
-    setAnnTool('circle');
+    setAnnTool('pen');
     setAnnColor('#ff2d2d');
     $('#annModal').hidden = false;
     busy(false);
@@ -2421,11 +2421,7 @@ async function openAnnotator(photoId) {
 function setAnnTool(tool) {
   ann.tool = tool;
   $$('#annModal .tool').forEach((b) => b.classList.toggle('on', b.dataset.tool === tool));
-  $('#annHintText').textContent =
-    tool === 'circle' ? '丸：囲みたい範囲をドラッグ' :
-    tool === 'arrow' ? '矢印：始点から終点へドラッグ' :
-    tool === 'crop' ? '切り取り：残したい範囲をドラッグ（保存するとその範囲だけになります。QRでも大きく見えます）' :
-    '太線：指でなぞって線を引く';
+  $('#annHintText').textContent = '線：指でなぞって線を引く';
 }
 function setAnnColor(c) {
   ann.color = c;
