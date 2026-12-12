@@ -2520,12 +2520,6 @@ function firstArticleBlock(m, s) {
     <b>初品確認の判定基準</b>
     <p>${nl2br(s.standard || DEFAULT_FIRST_STANDARD)}</p>
     ${(m.quality || []).length ? `<button class="q-inline" type="button" data-quality-open>品質基準・不良サンプルを見る（${m.quality.length}件）</button>` : ''}
-    <label class="fl">検査記録（外観・寸法・ゲート処理・重量）
-      <textarea class="inp" rows="3" maxlength="600" data-first-record="${s.id}" placeholder="例：外観OK／寸法 12.34mm／ゲート処理OK／重量 8.2g">${esc(rec.record || '')}</textarea>
-    </label>
-    <label class="fl">責任者・承認者
-      <input class="inp" type="text" maxlength="30" data-first-approver="${s.id}" value="${esc(rec.approver || '')}" placeholder="例：〇〇リーダー">
-    </label>
   </div>`;
 }
 
@@ -2630,14 +2624,8 @@ function renderGuide() {
   const qrScroll = !!state.qrView;
   const guideHead = $('.guide-head');
   if (guideHead) guideHead.hidden = qrScroll;
-  const lockToggle = $('#lockToggle');
-  if (lockToggle) lockToggle.hidden = qrScroll;
-  syncLockToggle();
 
   const total = m.steps.length;
-  const done = completedCount(m);
-  const pct = total ? Math.round((done / total) * 100) : 0;
-  $('#progBar').style.width = pct + '%';
   $('#progText').textContent = total ? `ステップ 1 / ${total}` : '';
 
   const body = $('#guideBody');
@@ -2665,21 +2653,6 @@ function renderGuide() {
     return;
   }
 
-  if (state.guideIndex >= total) {
-    body.innerHTML = `<div class="done-card">
-      <h2>おつかれさまでした</h2>
-      <p>${String(m.title || '').trim() ? `${esc(String(m.title).trim())} の手順はここまでです。` : '手順はここまでです。'}</p>
-      <p class="done-hint">閉じて開き直すと、チェックは最初に戻ります。</p>
-      <div class="done-btns">
-        <button class="btn primary" type="button" id="gRestart">最初から見る</button>
-        ${(m.quality || []).length ? '<button class="btn ghost" type="button" data-quality-open>品質基準を見る</button>' : ''}
-      </div>
-    </div>`;
-    nav.hidden = false;
-    nav.innerHTML = `<button class="btn ghost grow" type="button" id="gEditFromDone">${m.builtin ? 'コピーして編集' : 'この手順を編集'}</button>`;
-    return;
-  }
-
   /* 一覧のみ：全ステップを上から下に並べ、スクロールで見られる。
    * チェック必須ONの時は、全部チェックするまで「完了」を押せない */
   const targetHtml = guideTargetHtml(m);
@@ -2689,9 +2662,8 @@ function renderGuide() {
     ? targetHtml + clampBarHTML(m) + qualityBarHTML(m) + stepsHtml + safetyBlock(m)
     : targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
   hydrateImages(body);
-  nav.hidden = false;
-  nav.innerHTML = `<button class="btn primary grow" type="button" id="gNext">完了</button>`;
-  updateNextLock();
+  nav.hidden = true;
+  nav.innerHTML = '';
 }
 
 /* ガイド上部の見本表示：「見本・見本です」と重ならないようにする */
@@ -2719,12 +2691,9 @@ function stepHTML(m, s, i, readOnly) {
     ${String(s.other || '').trim() ? `<div class="g-other"><b>その他</b><p>${nl2br(String(s.other).trim())}</p></div>` : ''}
     ${basic ? '' : hazardsBlock(s)}
     ${!basic && s.warn ? `<div class="g-warn"><b>⚠ 安全・注意</b><p>${nl2br(s.warn)}</p></div>` : ''}
-    ${!readOnly && checks.length ? `<ul class="g-checks">${checks.map((c) => `
-      <li><label><input type="checkbox" data-step="${s.id}" data-check="${c.id}" ${rec.checks && rec.checks[c.id] ? 'checked' : ''}><span>${esc(c.label)}</span></label></li>`).join('')}</ul>` : ''}
+    ${checks.length ? `<div class="g-confirm"><b>確認</b><ul>${checks.map((c) => `<li>・${esc(c.label)}</li>`).join('')}</ul></div>` : ''}
     ${readOnly ? '' : firstArticleBlock(m, s)}
     ${cautionsBottomBlock(m, s, i)}
-    ${readOnly ? '' : '<p class="g-lock" hidden></p>'}
-    ${!readOnly && rec.done ? `<div class="g-done-mark">✓ ${esc(dstr(rec.done))} に確認済み</div>` : ''}
   </article>`;
 }
 
@@ -4754,10 +4723,6 @@ function openMenu() {
   const box = $('#sheetItems');
   box.innerHTML = '';
   const help = () => { $('#helpModal').hidden = false; };
-  const lockItem = () => sheetItem(
-    `チェック必須：${strictLockOn() ? 'ON' : 'OFF'}`,
-    toggleStrictLock
-  );
   const themeItem = () => sheetItem(
     currentTheme() === 'dark' ? '☀ ライトモードにする' : '☾ ダークモードにする',
     toggleTheme
@@ -4781,7 +4746,6 @@ function openMenu() {
       b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
       b.appendChild(sheetItem('共有の手順', openShareGuide));
-      b.appendChild(lockItem());
       b.appendChild(editLockItem());
       b.appendChild(sheetItem('編集依頼を見る', openEditRequests));
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
@@ -4797,11 +4761,9 @@ function openMenu() {
       b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
       b.appendChild(sheetItem((editManual() || {}).pw ? '編集パスワードを変更' : '編集パスワードを設定', () => setEditPassword(state.editingId)));
       if ((editManual() || {}).pw) b.appendChild(sheetItem('編集パスワードを外す', () => removeEditPassword(state.editingId)));
-      b.appendChild(sheetItem('チェックをリセット', () => resetManualChecks(state.editingId)));
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
       b.appendChild(sheetItem('共有の手順', openShareGuide));
-      b.appendChild(lockItem());
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
       b.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
     })));
@@ -4809,7 +4771,6 @@ function openMenu() {
     const locked = editLockOn();
     if (locked) box.appendChild(sheetLockNote());
     if (!state.qrView) {
-      box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
       box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
       box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
     }
@@ -4821,7 +4782,6 @@ function openMenu() {
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
       b.appendChild(sheetItem('共有の手順', openShareGuide));
-      b.appendChild(lockItem());
       b.appendChild(editLockItem());
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
     })));
@@ -6570,7 +6530,7 @@ function bindEvents() {
   $('#helpModal').addEventListener('click', (e) => { if (e.target.id === 'helpModal') $('#helpModal').hidden = true; });
 
   // チェック必須
-  $('#lockToggle').addEventListener('click', toggleStrictLock);
+  const lt = $('#lockToggle'); if (lt) lt.addEventListener('click', toggleStrictLock);
 
   // QRコード
   $('#qrClose').addEventListener('click', () => { $('#qrModal').hidden = true; });
@@ -6593,8 +6553,6 @@ function bindEvents() {
     });
     const pt = $('#progText');
     if (pt) pt.textContent = `ステップ ${cur} / ${m.steps.length}`;
-    const bar = $('#progBar');
-    if (bar) bar.style.width = Math.round((cur / m.steps.length) * 100) + '%';
   }, { passive: true });
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btnEditRequest')) openEditRequest();
