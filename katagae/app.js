@@ -202,8 +202,8 @@ const WORD_CHIPS = {
   stepDesc: ['水を抜く', 'エアーで飛ばす', 'ボルトをゆるめる', 'ボルトを締める', '安全ブロックを入れる', '指差し確認', '漏れ確認', '異物確認', 'エジェクター確認', '中子確認', '温度確認', '火傷注意'],
   stepOther: ['袋を準備する', 'ウエスを準備する', '工具を準備する', '予備を準備する', '写真を見る', 'いつもと違う', '忘れやすい', '間違えやすい']
 };
-/* QR用の辞書：ボタンで選べる言葉は、QRの中では1文字の記号に置き換える。
- * だからボタンで選んだ文字は、QRの文字数をほとんど増やさない。
+/* QR用の辞書：よく使う言葉は、QRの中では1文字の記号に置き換える。
+ * だからその言葉は、QRの文字数をほとんど増やさない。
  * ※並び順は発行済みQRの読み取りに使うので、消したり並べ替えたりしない。追加は末尾だけ。 */
 const QR_WORDS = [];
 Object.values(WORD_CHIPS).forEach((words) => words.forEach((w) => { if (!QR_WORDS.includes(w)) QR_WORDS.push(w); }));
@@ -222,7 +222,7 @@ function qrDecodeText(text) {
     return w === undefined ? code : w;
   });
 }
-/* ゲージの数え方：ボタン言葉は1文字として数える */
+/* ゲージの数え方：辞書の言葉は1文字として数える */
 function qrCountText(text) {
   return Array.from(qrEncodeText(String(text || '').trim())).length;
 }
@@ -687,7 +687,7 @@ function editManual() {
 
 /* QRコード化可能カウント：編集画面に見えている文字だけ数える。200を超えたら赤くする。
  * 見本をコピーした時の安全文・確認チェックなど、編集画面に出ていない文字は
- * QRにも入れないので数えない。ボタンで選んだ言葉は1文字として数える。 */
+ * QRにも入れないので数えない。辞書の言葉は1文字として数える。 */
 const QR_CHAR_LIMIT = 200;
 function qrCharCount(m) {
   if (!m) return 0;
@@ -1160,27 +1160,15 @@ function stepCard(s, i, total) {
     <label class="fl">項目
       <input class="inp" data-f="title" type="text" maxlength="60" placeholder="例：金型を吊り出す">
     </label>
-    <details class="pick-fold">
-      <summary>ボタンで選ぶ</summary>
-      <div class="word-chips pick-chips" aria-label="項目をボタンで選ぶ">${wordChipsHtml('stepTitle')}</div>
-    </details>
     <div class="fl">手順</div>
     <div class="desc-items${state.fmtArm && state.fmtArm.stepId === s.id ? ' fmt-armed' : ''}">${descRowsHtml(s)}</div>
     <div class="desc-add-row">
       ${descProcRows(s) < MAX_DESC_ITEMS ? '<button class="btn ghost desc-add" type="button" data-act="add-desc">＋ 手順を追加</button>' : '' }
       <button class="btn ghost desc-add desc-add-warn" type="button" data-act="add-warn">⚠ 注意点を追加</button>
     </div>
-    <details class="pick-fold">
-      <summary>ボタンで選ぶ</summary>
-      <div class="word-chips pick-chips" aria-label="手順をボタンで選ぶ">${wordChipsHtml('stepDesc')}</div>
-    </details>
     <label class="fl other-fl">その他
       <textarea class="inp other-inp" data-f="other" rows="2" maxlength="600" placeholder="ここだけ書いてもOK"></textarea>
     </label>
-    <details class="pick-fold">
-      <summary>ボタンで選ぶ</summary>
-      <div class="word-chips pick-chips" aria-label="その他をボタンで選ぶ">${wordChipsHtml('stepOther')}</div>
-    </details>
     <div class="fmt-bar">
       <button class="fmt-mini fmt-red${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="red" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? 'true' : 'false'}">赤字</button>
       <button class="fmt-mini fmt-bold${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="bold" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? 'true' : 'false'}">太字</button>
@@ -2853,7 +2841,7 @@ async function inflateBytes(bytes) {
 /* QRに入れる形（短くするため配列で持つ）
  * 編集画面に見えている文字だけ入れる。安全文・確認チェックなど
  * 編集画面に出ていない文字は入れない（ゲージの数え方と合わせる）。
- * ボタンで選べる言葉は1文字の記号に置き換える。 */
+ * 辞書の言葉は1文字の記号に置き換える。 */
 function qrPayloadOf(m) {
   return [2, qrEncodeText(m.title || ''), qrEncodeText(m.moldingCondition || ''), qrEncodeText(m.takeoutCondition || ''),
     m.specs ? clampKey(m.specs) : '', (m.specs && m.specs.clampWidth) || 0,
