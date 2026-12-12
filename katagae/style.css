@@ -2639,3 +2639,6 @@ textarea.inp { overflow: hidden; resize: none; }
 /* v149: 編集依頼ボタンはグレーにして、青い閉じるボタンと見分ける */
 .btn.req-btn { background: #e5e7eb; color: #4b5563; box-shadow: none; }
 html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
+
+/* v151: 入力中（キーボード表示中）は確定／戻すボタンを隠し、誤タップを防ぐ */
+.edit-actions.kb-hidden { display: none; }

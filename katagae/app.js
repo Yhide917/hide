@@ -7140,6 +7140,7 @@ function bindEvents() {
  * Androidはキーボードで画面自体が縮む／iPhoneは画面に重なる、の両方に対応する */
 function bindKbNav() {
   const bar = $('#kbNav'), prev = $('#kbPrev'), next = $('#kbNext');
+  const actions = document.querySelector('.edit-actions');
   if (!bar || !prev || !next) return;
   const vv = window.visualViewport || null;
   let baseH = Math.max(window.innerHeight, vv ? vv.height : 0);
@@ -7163,22 +7164,17 @@ function bindKbNav() {
     const shrunk = baseH - vh;
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     const kbOpen = !!cur && (kbOverlay > 80 || shrunk > 120 || coarse);
+    /* v151: 入力中は「確定して戻る／開いた時点に戻す」を隠す。
+     * 以前はこのバーを下部固定バーの上に積んでいたため、「次へ」のすぐ下に
+     * 「確定して戻る」が並び、間違えて押しやすかった */
+    if (actions) actions.classList.toggle('kb-hidden', kbOpen);
     if (!kbOpen) { bar.hidden = true; return; }
     const list = fields();
     const i = list.indexOf(cur);
     prev.disabled = i <= 0;
     next.textContent = i >= list.length - 1 ? '完了' : '次へ';
-    /* 下部固定バー（ゲージ＋確定ボタン）がキーボードの上に見えている時は、その上に置く */
-    let bottom = kbOverlay + 8;
-    const actions = document.querySelector('.edit-actions');
-    if (actions) {
-      const r = actions.getBoundingClientRect();
-      const vvBottom = (vv ? vv.offsetTop + vv.height : window.innerHeight);
-      if (r.height && r.bottom <= vvBottom + 4 && r.top < vvBottom) {
-        bottom = Math.max(bottom, window.innerHeight - r.top + 8);
-      }
-    }
-    bar.style.bottom = bottom + 'px';
+    /* ゲージ＋前へ／次へはキーボードのすぐ上に出す */
+    bar.style.bottom = (kbOverlay + 8) + 'px';
     syncKbGauge();
     bar.hidden = false;
   }
