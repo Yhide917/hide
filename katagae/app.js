@@ -866,7 +866,7 @@ function qrTextBytes(m) {
  * ブラウザのJPEGが標準の表でなくても、自前で作るので写真5枚入る。 */
 let qrPhotoMode = 'unknown';
 function qrPhotoClaimText() {
-  return 'QRは「QRコードを作る」ボタンを押すだけで作れます。写真と全文は暗号化してサーバーに置き、QRには大事な文字（約100文字）と番号・鍵を入れます。4cm QRでも500文字と写真5枚が表示されます。機械の細部は「切り取り」で重要部分だけ残すと大きく見えます';
+  return '写真はQRを読むと表示されます。';
 }
 function renderQrGauge() {
   const gauge = $('#qrGauge');
@@ -894,14 +894,8 @@ function renderQrGauge() {
   fill.style.width = `${Math.min(100, Math.max(n / QR_CHAR_LIMIT, bytes / QR_TEXT_BYTE_BUDGET) * 100)}%`;
   gauge.classList.toggle('over', over);
   gauge.classList.toggle('info', !over && over4cm);
-  warn.hidden = !(over || over4cm);
-  if (over || over4cm) {
-    warn.textContent = n > QR_CHAR_LIMIT
-      ? '※500文字を超えています。QRには大事な文字（約100文字）だけ入り、全文と写真はサーバーに置かれます。500文字以内がおすすめです。'
-      : overBytes
-        ? '※ステップや見出しが多いため、文字数以内でもQRが細かくなります。ステップを減らすか文字を短くしてください。'
-        : '※QRには大事な文字（約100文字）だけ入り、全文と写真は暗号化してサーバーに置かれます。4cm QRを1回読むだけで全文と写真が表示されます。';
-  }
+  warn.hidden = !over;
+  if (over) warn.textContent = '※500文字を超えています。500文字以内がおすすめです。';
   bar.setAttribute('aria-valuemax', String(QR_CHAR_LIMIT));
   bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
 }
