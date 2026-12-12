@@ -2892,3 +2892,6 @@ html[data-theme="dark"] .sheet-item { background: var(--fill); }
 html[data-theme="dark"] .sheet-grab { background: #6b768c; }
 html[data-theme="dark"] .zoom-nav-btn { background: rgba(58, 64, 78, .95); color: #f5f7fa; }
 html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; color: #ffffff; }
+
+/* v177: 注意点・その他の「整理する」ボタン */
+.memo-tidy-row { display: flex; justify-content: flex-end; margin-top: 8px; }

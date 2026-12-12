@@ -1993,6 +1993,7 @@ function stepCard(s, i, total) {
     <label class="fl">注意点・その他
       <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="クセや注意点を書く（改行で番号が付きます）"></textarea></span>
     </label>
+    <div class="memo-tidy-row"><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button></div>
     ${photoBlock}${photoNote}`;
 
   const memo = card.querySelector('[data-f="memo"]');
@@ -2439,6 +2440,7 @@ async function stepClickHandler(e) {
     toast('元の写真に戻しました');
     return;
   }
+  if (act === 'memo-tidy') return tidyMemo(id);
   if (act === 'tidy') return tidyStep(id);
   if (act === 'prompt') return copyPrompt(id);
 
@@ -2907,6 +2909,52 @@ function mergeSafety(existing, lines) {
   if (!add.length) return existing || '';
   const head = ex.length ? ex.join('\n') + '\n' : '';
   return head + add.map((l) => '・' + l.replace(/^[・\-－*]\s*/, '')).join('\n');
+}
+
+/* v177: 注意点・その他の「整理する」。外部へ送らず、端末の中だけで整える。
+ * 決まった直し方だけをする。意味が分からない文は、そのまま残す。 */
+function tidyMemoSegment(seg) {
+  let t = String(seg || '').trim().replace(/^[・\-－*●○■□\s]+/, '').replace(/[。．、,]+$/, '').trim();
+  if (!t) return '';
+  if (/^(イン|IN)(と|・|\/)?(アウト|OUT)は?逆(に付ける|にする)?$/.test(t)) return 'INとOUTは逆に付ける。';
+  const count = t.match(/^(\d+)(本|個|枚|つ|セット)$/);
+  if (count) return `${count[1]}${count[2]}ある。`;
+  const through = t.match(/^(.+?)を(.*?)(固定|可動)(側)?へ通す$/);
+  if (through) return `${through[1]}は${through[2]}${through[3]}側へ通す。`;
+  t = t.replace(/固定へ/g, '固定側へ').replace(/可動へ/g, '可動側へ');
+  t = t.replace(/イン側/g, 'IN側').replace(/アウト側/g, 'OUT側')
+    .replace(/インとアウト/g, 'INとOUT').replace(/イン\/アウト/g, 'IN/OUT');
+  if (!/[。！？]$/.test(t)) t += '。';
+  return t;
+}
+function tidyMemoText(text) {
+  const out = [];
+  String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach((line) => {
+    const warn = /^\s*[⚠！]/.test(line);
+    const body = line.replace(/^\s*[⚠！]\s*/, '')
+      .replace(/(\d)\.(\d)/g, '$1\u0001$2').replace(/(\d),(\d)/g, '$1\u0002$2');
+    const segs = body.split(/[。、,]/).map((x) => x.trim()).filter(Boolean);
+    segs.forEach((seg, i) => {
+      const fixed = tidyMemoSegment(seg.replace(/\u0001/g, '.').replace(/\u0002/g, ','));
+      if (fixed) out.push((warn && i === 0 ? '⚠ ' : '') + fixed);
+    });
+  });
+  return out.join('\n');
+}
+async function tidyMemo(stepId) {
+  const s = findStep(stepId);
+  if (!s) return;
+  const src = stepMemoText(s).trim();
+  if (!src) return toast('注意点・その他に書いてから押してください');
+  const after = tidyMemoText(src);
+  if (!after || after === src) return toast('整理する所がありませんでした');
+  const ok = await ask(`元の文\n${src}\n\n整理後\n${after}`, { title: '整理の確認', ok: '使う', cancel: 'やめる' });
+  if (!ok) return;
+  setStepMemoText(s, after);
+  touch(editManual());
+  saveNow();
+  renderSteps();
+  toast('整理しました');
 }
 
 function tidyStep(stepId) {
