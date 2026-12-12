@@ -7202,6 +7202,11 @@ function bindKbNav() {
   if (!bar || !prev || !next) return;
   const vv = window.visualViewport || null;
   let baseH = Math.max(window.innerHeight, vv ? vv.height : 0);
+  /* v153: 「完了」で閉じる最中は、同じ欄への再フォーカスを止める。
+   * 押した瞬間にバーが消えると、指を離したタップや画面のずれで
+   * 同じ欄に再びフォーカスが戻り、キーボードが開き直していた（3回押すと閉じる） */
+  let closingUntil = 0;
+  let closingField = null;
   const fields = () => Array.from(document.querySelectorAll('#screenEditor input, #screenEditor textarea'))
     .filter((el) => {
       if (el.disabled || el.readOnly) return false;
@@ -7244,6 +7249,8 @@ function bindKbNav() {
     return (el.getAttribute('aria-label') || el.placeholder || '').replace(/^例：/, '').slice(0, 8);
   };
   function update() {
+    /* 閉じる最中はバーをその場に残し、タップを受け止める */
+    if (Date.now() < closingUntil) { bar.hidden = false; return; }
     const cur = state.screen === 'editor' ? current() : null;
     const vh = vv ? vv.height : window.innerHeight;
     if (!cur) baseH = Math.max(baseH, window.innerHeight, vh);
@@ -7282,7 +7289,19 @@ function bindKbNav() {
     const list = fields();
     const i = list.indexOf(cur);
     const target = list[i + dir];
-    if (!target) { if (dir > 0) cur.blur(); return; }
+    if (!target) {
+      if (dir > 0) {
+        closingField = cur;
+        closingUntil = Date.now() + 700;
+        cur.blur();
+        /* キーボードが閉じる間の再フォーカスも止め、終わったら下部ボタンを戻す */
+        [120, 300, 550].forEach((ms) => setTimeout(() => {
+          if (document.activeElement === closingField) closingField.blur();
+        }, ms));
+        setTimeout(() => { closingField = null; update(); }, 720);
+      }
+      return;
+    }
     target.focus({ preventScroll: true });
     setTimeout(() => {
       target.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -7294,7 +7313,20 @@ function bindKbNav() {
     btn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!btn.disabled) move(dir); });
     btn.addEventListener('click', (e) => e.preventDefault());
   });
-  document.addEventListener('focusin', () => setTimeout(update, 80));
+  document.addEventListener('focusin', (e) => {
+    if (Date.now() < closingUntil && e.target === closingField) {
+      setTimeout(() => { if (document.activeElement === closingField) closingField.blur(); }, 0);
+      return;
+    }
+    setTimeout(update, 80);
+  });
+  /* 閉じる最中のタップが下の入力欄に当たって開き直さないよう受け止める */
+  document.addEventListener('click', (e) => {
+    if (Date.now() < closingUntil && !bar.contains(e.target)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
   document.addEventListener('focusout', () => setTimeout(update, 80));
   if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
   window.addEventListener('resize', update);
