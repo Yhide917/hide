@@ -2975,7 +2975,7 @@ function renderGuide() {
        確認ボタン・チェック必須は出さない */
     const targetHtml = guideTargetHtml(m);
     const safetyHtml = safetyBlock(m);
-    body.innerHTML = clampBarHTML(m) + targetHtml + safetyHtml +
+    body.innerHTML = safetyHtml + clampBarHTML(m) + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
@@ -2989,7 +2989,7 @@ function renderGuide() {
   const targetHtml = guideTargetHtml(m);
   const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
     `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
-  body.innerHTML = clampBarHTML(m) + targetHtml + safetyBlock(m) + stepsHtml;
+  body.innerHTML = safetyBlock(m) + clampBarHTML(m) + targetHtml + stepsHtml;
   hydrateImages(body);
   setGuidePageNav(nav);
 }
