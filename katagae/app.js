@@ -1124,27 +1124,15 @@ function renderHome() {
   }
 }
 
-function firstPhotoId(m) {
-  const s = (m.steps || []).find((x) => stepPhotos(x).length);
-  if (s) return stepPhotos(s)[0].id;
-  const q = (m.quality || []).find((x) => (x.photos || []).length);
-  return q ? q.photos[0].id : '';
-}
-
 function manualCard(m, q) {
   const card = document.createElement('article');
   card.className = 'card';
   card.dataset.id = m.id;
-  const pid = firstPhotoId(m);
   card.innerHTML = `
     <button class="card-main" type="button" data-act="guide">
-      ${pid ? '<span class="thumb"></span>' : ''}
       <span class="card-body">
         <span class="card-title">${esc(displayTitle(m)) || '（無題の手順）'}</span>
         ${cardChipsHTML(m)}
-        ${conditionLineHTML(m) ? `<span class="card-target">${esc(conditionLineHTML(m))}</span>` : ''}
-        <span class="card-meta">${m.steps.length}ステップ ・ 更新 ${esc(dstr(m.updated))}${m.builtin ? ' ・ 消せません' : m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ 品質基準・不良サンプル${m.quality.length}件` : ''}</span>
-        ${m.target && !m.builtin && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
       </span>
     </button>
     <button class="card-menu" type="button" data-act="menu" aria-label="この手順のメニュー">⋯</button>
@@ -1153,15 +1141,6 @@ function manualCard(m, q) {
       ${m.builtin ? '<button type="button" class="mini-btn edit" data-act="copy">コピー</button>' : '<button type="button" class="mini-btn edit" data-act="edit">編集</button>'}
       <button type="button" class="mini-btn qr" data-act="qr">QRコードを作る</button>
     </div>`;
-  if (pid) {
-    const holder = card.querySelector('.thumb');
-    const img = document.createElement('img');
-    img.alt = '';
-    img.dataset.img = pid;
-    img.dataset.size = 'thumb';
-    img.className = 'thumb-img';
-    holder.appendChild(img);
-  }
   return card;
 }
 
@@ -2917,6 +2896,11 @@ function cardChipsHTML(m) {
     const value = d.name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
     if (d.name === 'ホットランナー') {
       chips.push(`<span class="clamp-chip hot chip-lines"><b>${esc(d.name)}</b><span>${chipValueHTML(d.name, value)}</span></span>`);
+    } else if (d.name === 'バルブゲート') {
+      /* カードでも手順表示と同じ2行。言葉の途中で改行しない */
+      const seg = value.split('・');
+      const rest = seg.slice(1).join('・');
+      chips.push(`<span class="clamp-chip valve chip-lines"><b>${esc(d.name)}　<span class="chip-head-val">${esc(seg[0])}</span></b>${rest ? `<span>${chipValueHTML(d.name, rest)}</span>` : ''}</span>`);
     } else {
       /* 中子・バルブゲートの「〇つ」は大きく出す */
       const v = esc(value).replace(/^(\d+(?:\.\d+)?つ)/, '<span class="chip-count">$1</span>');

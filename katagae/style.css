@@ -2705,3 +2705,18 @@ html[data-theme="dark"] .btn.req-btn { background: #374151; color: #d1d5db; }
   line-height: 1.6;
   margin-bottom: 18px;
 }
+
+/* v161: ホームのカードは写真なし。ホットランナーが枠からはみ出さず、
+   バルブゲートは言葉の途中で改行しない */
+.card-chips .clamp-chip.hot .chip-row {
+  font-size: min(17px, calc((100vw - 146px) / 16.2));
+}
+.card-chips .clamp-chip.valve { flex: 0 1 auto; align-items: flex-start; }
+.card-chips .clamp-chip.valve > b {
+  display: flex; align-items: baseline; width: 100%; white-space: nowrap;
+}
+.card-chips .clamp-chip.valve .chip-head-val {
+  flex: 1; text-align: center; font-size: 24px; font-weight: 800; line-height: 1.2;
+}
+.card-chips .clamp-chip.valve > span { white-space: nowrap; }
+.card-title { font-size: 28px; font-weight: 700; line-height: 1.3; }
