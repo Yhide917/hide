@@ -956,6 +956,23 @@ h1, h2, h3 { letter-spacing: .01em; }
 .g-failures b { display: block; font-size: 17px; font-weight: 700; color: var(--warn-ink); margin-bottom: 8px; }
 .g-failures p { margin: 0; font-size: 18px; line-height: 1.75; }
 
+/* 確認記録：手順の下に、最後の確認と名前入力・ボタンを出す */
+.g-checked {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 20px;
+  margin-top: 18px;
+  margin-bottom: 16px;
+}
+.g-checked-title { display: block; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.g-checked-last { margin: 0 0 6px; font-size: 18px; line-height: 1.6; }
+.g-checked-stale { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--danger); line-height: 1.6; }
+.g-checked-row { display: flex; gap: 10px; align-items: stretch; margin-top: 10px; }
+.g-checked-name { flex: 1; min-width: 0; font-size: 18px; }
+.g-checked-btn { flex: 0 0 auto; white-space: nowrap; }
+.g-checked-note { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; }
+
 /* 危険（立入禁止など）: 太字で強く */
 .g-danger {
   background: var(--danger-soft);
