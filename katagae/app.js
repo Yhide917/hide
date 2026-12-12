@@ -269,7 +269,16 @@ function normalizeHazards(h) {
   return [];
 }
 
-/* 手順は番号付き項目（デフォルト3つ、追加ボタンで増やす）。その下に「その他」の自由枠があり、そこだけ書いてもよい。
+/* 手順は番号付き項目で3つまで（注意点は別）。その下に「その他」の自由枠があり、そこだけ書いてもよい。
+ * 既に4つ以上ある手順は消さずにそのまま残し、追加だけ止める。 */
+const MAX_DESC_ITEMS = 3;
+function descProcRows(s) {
+  const items = descItemsOf(s);
+  const warns = items.filter((x) => x.warn).length;
+  const rows = Math.max(MAX_DESC_ITEMS, items.length, state.descRowCounts[s.id] || 0);
+  return rows - warns;
+}
+/*
  * 各項目で赤字・太字を選べる。注意点は warn:true で、番号の代わりに「⚠」を付けて手順の下に出す。
  * desc は検索・書き出し用のプレーン文字として同期する（注意点は「⚠」付き）。 */
 function stripDescNumber(line) {
@@ -407,6 +416,7 @@ function normalizeManual(m) {
     created: m.created || nowISO(),
     updated: m.updated || nowISO(),
     sample: !!m.sample,
+    builtin: !!m.builtin,
     imagesSeeded: !!m.imagesSeeded,
     illVersion: parseInt(m.illVersion, 10) || 0,
     seedVersion: parseInt(m.seedVersion, 10) || 0,
@@ -729,14 +739,14 @@ function manualCard(m, q) {
         <span class="card-title">${esc(m.title) || '（無題の手順）'}</span>
         ${(clampChipHTML(m) || specChipsHTML(m)) ? `<span class="card-chips">${clampChipHTML(m)}${specChipsHTML(m)}</span>` : ''}
         ${conditionLineHTML(m) ? `<span class="card-target">${esc(conditionLineHTML(m))}</span>` : ''}
-        <span class="card-meta">${m.steps.length}ステップ ・ 更新 ${esc(dstr(m.updated))}${m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}</span>
-        ${m.target && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
+        <span class="card-meta">${m.steps.length}ステップ ・ 更新 ${esc(dstr(m.updated))}${m.builtin ? ' ・ 消せません' : m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}</span>
+        ${m.target && !m.builtin && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
       </span>
     </button>
     <button class="card-menu" type="button" data-act="menu" aria-label="この手順のメニュー">⋯</button>
     <div class="card-actions">
       <button type="button" class="mini-btn go" data-act="guide">ガイドを開く</button>
-      <button type="button" class="mini-btn edit" data-act="edit">編集</button>
+      ${m.builtin ? '<button type="button" class="mini-btn edit" data-act="copy">コピー</button>' : '<button type="button" class="mini-btn edit" data-act="edit">編集</button>'}
     </div>`;
   if (pid) {
     const holder = card.querySelector('.thumb');
@@ -760,9 +770,9 @@ function openCardMenu(id) {
   box.appendChild(sheetItem('ガイドを開く', () => openGuide(id)));
   box.appendChild(sheetItem('QRコードを作る', () => openQr(id)));
   if (locked) box.appendChild(sheetLockNote());
-  box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
-  box.appendChild(sheetItem(m.sample ? 'コピーして編集' : '複製', () => duplicateManual(id, !!m.sample), false, locked));
-  box.appendChild(sheetItem('削除', () => deleteManual(id), true, locked));
+  if (!m.builtin) box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
+  box.appendChild(sheetItem((m.sample || m.builtin) ? 'コピーして編集' : '複製', () => duplicateManual(id, !!(m.sample || m.builtin)), false, locked));
+  if (!m.builtin) box.appendChild(sheetItem('削除', () => deleteManual(id), true, locked));
   $('#sheetModal').hidden = false;
 }
 
@@ -805,6 +815,7 @@ function openEditor(id, isNew) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
+  if (m.builtin) return toast('通常型替えは編集できません。コピーして編集してください');
   state.editingId = id;
   state.screen = 'editor';
   state.editIsNew = !!isNew;
@@ -1040,7 +1051,7 @@ function stepCard(s, i, total) {
     <div class="fl">手順</div>
     <div class="desc-items${state.fmtArm && state.fmtArm.stepId === s.id ? ' fmt-armed' : ''}">${descRowsHtml(s)}</div>
     <div class="desc-add-row">
-      <button class="btn ghost desc-add" type="button" data-act="add-desc">＋ 手順を追加</button>
+      ${descProcRows(s) < MAX_DESC_ITEMS ? '<button class="btn ghost desc-add" type="button" data-act="add-desc">＋ 手順を追加</button>' : '' }
       <button class="btn ghost desc-add desc-add-warn" type="button" data-act="add-warn">⚠ 注意点を追加</button>
     </div>
     <label class="fl other-fl">その他
@@ -1421,6 +1432,7 @@ async function stepClickHandler(e) {
       return;
     }
     if (btn.dataset.act === 'add-desc') {
+      if (descProcRows(st) >= MAX_DESC_ITEMS) return toast('手順は3つまでです。入り切らないことは「その他」に書いてください');
       const cur = Math.max(3, descItemsOf(st).length, state.descRowCounts[st.id] || 0);
       state.descRowCounts[st.id] = cur + 1;
       renderSteps();
@@ -2222,7 +2234,7 @@ function renderGuide() {
     </div>`;
     nav.hidden = false;
     nav.innerHTML = `<button class="btn ghost" type="button" id="gToList">一覧へ</button>
-      <button class="btn ghost grow" type="button" id="gEditFromDone">この手順を編集</button>`;
+      <button class="btn ghost grow" type="button" id="gEditFromDone">${m.builtin ? 'コピーして編集' : 'この手順を編集'}</button>`;
     return;
   }
 
@@ -2430,7 +2442,7 @@ async function exportManuals(list, filename) {
 }
 function exportAll() {
   const stamp = new Date().toISOString().slice(0, 10);
-  return exportManuals(visibleManuals(), `katagae-all-${stamp}.json`);
+  return exportManuals(visibleManuals().filter((m) => !m.builtin), `katagae-all-${stamp}.json`);
 }
 function exportOne(id) {
   const m = manualById(id);
@@ -2553,7 +2565,7 @@ async function duplicateManual(id, openAfter) {
   let newId = '';
   try {
     const copy = normalizeManual({
-      title: m.sample
+      title: (m.sample || m.builtin)
         ? (m.title || '').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\s*/u, '').replace(/^【サンプル】/, '').trim() + '（自分用）'
         : (m.title || '無題') + ' のコピー',
       moldingCondition: m.moldingCondition,
@@ -2597,6 +2609,8 @@ async function duplicateManual(id, openAfter) {
     }
     copy.qualitySeeded = true;
     copy.sample = false;
+    copy.builtin = false;
+    copy.sortOrder = null;
     copy.imagesSeeded = true;
     state.manuals.push(copy);
     newId = copy.id;
@@ -2615,6 +2629,7 @@ async function deleteManual(id) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
+  if (m.builtin) return toast('通常型替えは消せません');
   const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n写真もこの端末から消えます。`, { ok: '削除', danger: true });
   if (!ok) return;
   busy(true, '削除中…');
@@ -2651,8 +2666,8 @@ async function addTemplates() {
 
 async function deleteAll() {
   if (editLockOn()) return editLockedToast();
-  if (!state.manuals.length) return toast('手順がありません');
-  const ok = await ask('すべての手順と写真をこの端末から削除します。元に戻せません。', { ok: 'すべて削除', danger: true });
+  if (!state.manuals.some((m) => !m.builtin)) return toast('消せる手順がありません（通常型替えは消せません）');
+  const ok = await ask('通常型替え以外のすべての手順と写真をこの端末から削除します。元に戻せません。', { ok: 'すべて削除', danger: true });
   if (!ok) return;
   busy(true, '削除中…');
   try {
@@ -2662,7 +2677,8 @@ async function deleteAll() {
     }
     await photoClear();
     urlCache.clear();
-    state.manuals = [];
+    state.manuals = state.manuals.filter((m) => m.builtin);
+    ensureDefaultManual();
     state.search = '';
     $('#searchInput').value = '';
     saveNow();
@@ -2986,7 +3002,7 @@ function openMenu() {
     const locked = editLockOn();
     if (locked) box.appendChild(sheetLockNote());
     box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
-    box.appendChild(sheetItem('この手順を編集する', () => openEditor(state.guideId), false, locked));
+    box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
     box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
     if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
@@ -3748,6 +3764,49 @@ function qualitySamplesFor(key) {
   return (ng ? [ng] : []).concat([appearance]);
 }
 
+
+/* デフォルトの通常型替え（10ステップ）。消せない・編集できない。コピーして自分用にする。
+ * 起動のたびに中身をこの形に戻すので、間違えて消しても・変えても復活する（確認チェックだけ残す）。 */
+const DEFAULT_MANUAL_ID = 'builtin-normal-katagae';
+function defaultManual() {
+  const steps = [
+    ['準備と安全確認', ['保護具を着ける（ヘルメット・手袋）', '次の金型・材料・工具を準備する', '原料のグレード・色番・ロットを照合する'], '非常停止・安全ドア・インターロックを作動確認する。'],
+    ['生産停止とパージ', ['生産を止め、最終ショットを確認する', '原料を止め、ホッパーを抜く', 'パージしてシリンダー内を空にする'], '出てくる樹脂は高温。手袋を着けて片付ける。'],
+    ['ロックアウト', ['元電源OFF・動力を遮断して施錠する', 'ゼロエネルギー確認（圧力計0・起動しても動かない）'], '鍵は作業者本人が持つ。残圧抜きも行う。'],
+    ['配管・配線を外す', ['冷却水を止め、ホース内の水を抜く', '冷却水・電気・油圧・エアを外して養生する'], '通電・残圧が残ったまま外さない。'],
+    ['古い金型を吊り出す', ['クレーンで玉掛けし、軽く張って支持する', 'クランプを外す（安全ブロックを設置）', 'まっすぐ引き出し、置き場へ下ろす'], '吊荷の下に入らない。合図は指名1人だけ。'],
+    ['次の金型を吊り込む', ['吊り込み、位置決めして仮止めする', 'クランプで固定し、緩みがないか確認する', '固定を確認して玉掛けを外す'], '金型の下・プラテン間に手や体を入れない。'],
+    ['配管・配線を接続する', ['IN/OUTを間違えずに接続する', '通水し、水漏れを確認する（昇温の前）', '可動部との干渉を確認する'], ''],
+    ['動力復帰と動作確認', ['周囲を確認し、声出ししてロックアウトを解除する', '型厚を調整し、型締力を確認する', '低速で型開閉・エジェクタを確認する（中子があれば中子を先に）'], '安全ドア・非常停止で止まることを確認する。'],
+    ['昇温・原料投入・試し成形', ['金型温度を上げ、安定するのを待つ', '原料を照合して投入する', '試し成形し、離型・エジェクタを見る'], '高温の金型に素手で触らない。'],
+    ['初品確認と生産開始', ['外観・寸法・重量・ゲートを確認する', '記録して、承認をもらう', '初品OKなら生産を始める'], 'NGは止めて報告・隔離する。承認前に生産しない。']
+  ];
+  return normalizeManual({
+    id: DEFAULT_MANUAL_ID,
+    title: '通常型替え',
+    builtin: true,
+    target: 'いつもの型替えの流れです。消せません。金型ごとのクセは、別の手順に書いてください。',
+    safety: BASE_SAFETY,
+    sortOrder: -999,
+    created: '2026-12-12T00:00:00.000Z',
+    updated: '2026-12-12T00:00:00.000Z',
+    steps: steps.map((st, i) => normalizeStep({
+      id: 'builtin-s' + (i + 1),
+      title: st[0],
+      descItems: st[1].map((text) => ({ text })),
+      warn: st[2]
+    }))
+  });
+}
+function ensureDefaultManual() {
+  const fresh = defaultManual();
+  const idx = state.manuals.findIndex((m) => m.builtin || m.id === DEFAULT_MANUAL_ID);
+  if (idx < 0) { state.manuals.unshift(fresh); return fresh; }
+  fresh.progress = state.manuals[idx].progress || {};
+  state.manuals[idx] = fresh;
+  return fresh;
+}
+
 function seedTemplates() {
   return templateList().map((t) => normalizeManual({
     title: t.title,
@@ -4197,7 +4256,7 @@ function bindEvents() {
     if (!card) return;
     const id = card.dataset.id;
     const act = btn.dataset.act;
-    const sample = (manualById(id) || {}).sample;
+    const sample = !!((manualById(id) || {}).sample || (manualById(id) || {}).builtin);
     if (act === 'guide') openGuide(id);
     else if (act === 'menu') openCardMenu(id);
     else if (act === 'edit') openEditor(id);
@@ -4380,7 +4439,7 @@ function bindEvents() {
     if (id === 'gPrev') { state.guideIndex = Math.max(0, state.guideIndex - 1); renderGuide(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     if (id === 'gNext') guideNext();
     if (id === 'gToList') { state.guideMode = 'list'; renderGuide(); }
-    if (id === 'gEditFromDone') openEditor(state.guideId);
+    if (id === 'gEditFromDone') { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }
     if (id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
     if (id === 'gResetChecks') resetGuideChecks();
   });
@@ -4486,10 +4545,9 @@ function registerSW() {
 function init() {
   applyTheme(currentTheme(), false);
   const had = loadState();
-  if (!had) {
-    state.manuals = seedTemplates();
-    saveNow();
-  }
+  if (!had) state.manuals = seedTemplates();
+  ensureDefaultManual();
+  saveNow();
   bindEvents();
   bindReorder();
   showScreen('home');
@@ -4511,7 +4569,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, qrPayloadOf
+    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, qrPayloadOf, ensureDefaultManual, defaultManual, descProcRows, MAX_DESC_ITEMS
   };
 }
 
