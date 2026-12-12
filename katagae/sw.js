@@ -3,7 +3,7 @@
  *  - オフラインのときだけキャッシュから返す
  *  - 写真とメモは端末内（IndexedDB / localStorage）にあり、Service Worker は触らない
  */
-const CACHE = 'katagae-v61';
+const CACHE = 'katagae-v62';
 /* フォント専用キャッシュ：アプリを更新しても消さない。
  * 消すと更新のたびに丸ゴシックを再ダウンロードする間、
  * 標準フォントと混ざって見えるため */
@@ -11,9 +11,9 @@ const FONT_CACHE = 'katagae-font-v1';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=61',
-  './app.js?v=61',
-  './qr.js?v=61',
+  './style.css?v=62',
+  './app.js?v=62',
+  './qr.js?v=62',
   './manifest.json',
   './icon.svg',
   './icon-maskable.svg'

@@ -700,7 +700,7 @@ function renderHome() {
   syncEditLock();
   const q = state.search.trim().toLowerCase();
   const visible = visibleManuals();
-  /* 通常型替えは並び替えの対象にせず、常時ホームの一番上に固定する */
+  /* 旧版の消せない手順は出さない（デフォルトは基本の型替えだけ） */
   const builtin = visible.find((m) => m.builtin) || null;
   const all = visible.filter((m) => !m.builtin).slice().sort((a, b) => {
     const ao = Number.isFinite(a.sortOrder) ? a.sortOrder : null;
@@ -792,7 +792,7 @@ function openCardMenu(id) {
   const box = $('#sheetItems');
   box.innerHTML = '';
   box.appendChild(sheetItem('ガイドを開く', () => openGuide(id)));
-  if (!m.sample) box.appendChild(sheetItem('QRコードを作る', () => openQr(id)));
+  if (!m.sample || isBasicManual(m)) box.appendChild(sheetItem('QRコードを作る', () => openQr(id)));
   if (locked) box.appendChild(sheetLockNote());
   if (!m.builtin) box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
   box.appendChild(sheetItem((m.sample || m.builtin) ? 'コピーして編集' : '複製', () => duplicateManual(id, !!(m.sample || m.builtin)), false, locked));
@@ -864,7 +864,7 @@ function openEditor(id, isNew) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
-  if (m.builtin) return toast('通常型替えは編集できません。コピーして編集してください');
+  if (m.builtin) return toast('この手順は編集できません。コピーして編集してください');
   state.editingId = id;
   state.screen = 'editor';
   state.editIsNew = !!isNew;
@@ -2678,7 +2678,7 @@ async function deleteManual(id) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
-  if (m.builtin) return toast('通常型替えは消せません');
+  if (m.builtin) return toast('この手順は消せません');
   const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n写真もこの端末から消えます。`, { ok: '削除', danger: true });
   if (!ok) return;
   busy(true, '削除中…');
@@ -2702,7 +2702,7 @@ async function deleteManual(id) {
 
 async function addTemplates() {
   if (editLockOn()) return editLockedToast();
-  const ok = await ask('見本テンプレート4件を写真つきで追加します。今ある手順は残ります。', { ok: '追加する' });
+  const ok = await ask('見本テンプレート「基本の型替え」を写真つきで追加します。今ある手順は残ります。', { ok: '追加する' });
   if (!ok) return;
   const fresh = seedTemplates();
   state.manuals.push(...fresh);
@@ -2715,8 +2715,8 @@ async function addTemplates() {
 
 async function deleteAll() {
   if (editLockOn()) return editLockedToast();
-  if (!state.manuals.some((m) => !m.builtin)) return toast('消せる手順がありません（通常型替えは消せません）');
-  const ok = await ask('通常型替え以外のすべての手順と写真をこの端末から削除します。元に戻せません。', { ok: 'すべて削除', danger: true });
+  if (!state.manuals.length) return toast('消せる手順がありません');
+  const ok = await ask('すべての手順と写真をこの端末から削除します。基本の型替えだけ残ります。元に戻せません。', { ok: 'すべて削除', danger: true });
   if (!ok) return;
   busy(true, '削除中…');
   try {
@@ -2726,7 +2726,7 @@ async function deleteAll() {
     }
     await photoClear();
     urlCache.clear();
-    state.manuals = state.manuals.filter((m) => m.builtin);
+    state.manuals = [];
     ensureDefaultManual();
     state.search = '';
     $('#searchInput').value = '';
@@ -2851,11 +2851,11 @@ async function makeQrUrl(m) {
 async function openQr(id) {
   const m = manualById(id);
   if (!m) return;
-  if (m.sample) return toast('見本はQRコードを作れません。コピーして編集してください');
+  if (m.sample && !isBasicManual(m)) return toast('見本はQRコードを作れません。コピーして編集してください');
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
-  /* 通常型替えはどの端末のアプリにも入っているので、内容は入れず
-   * このアプリを開いて通常型替えのガイドが開くQRにする */
-  const url = m.builtin ? QR_BASE + '#builtin' : await makeQrUrl(m);
+  /* 基本の型替えはどの端末のアプリにも入っているので、内容は入れず
+   * このアプリを開いて基本の型替えのガイドが開くQRにする */
+  const url = isBasicManual(m) ? QR_BASE + '#builtin' : await makeQrUrl(m);
   const qr = katagaeQR(url);
   if (!qr) {
     toast('文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください');
@@ -2905,11 +2905,11 @@ async function copyQrUrl() {
 /* QRコードから開いた時：ガイドを開き、編集ロックON（外せない）にする */
 async function openFromQrHash() {
   if (location.hash === '#builtin') {
-    /* 通常型替えのQR：このアプリを開いて、通常型替えのガイドを開く（編集はできない） */
+    /* 基本の型替えのQR：このアプリを開いて、基本の型替えのガイドを開く（編集はできない） */
     state.qrView = true;
-    ensureDefaultManual();
+    const basic = ensureDefaultManual();
     syncEditLock();
-    await openGuide(DEFAULT_MANUAL_ID);
+    await openGuide(basic.id);
     toast('QRから開いています。編集はできません');
     return true;
   }
@@ -3070,7 +3070,7 @@ function openMenu() {
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
-      if (!(editManual() || {}).sample) b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
+      if (!(editManual() || {}).sample || isBasicManual(editManual())) b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
       b.appendChild(sheetItem('チェックをリセット', () => resetManualChecks(state.editingId)));
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
@@ -3084,7 +3084,7 @@ function openMenu() {
     if (locked) box.appendChild(sheetLockNote());
     box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
     box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
-    if (!(manualById(state.guideId) || {}).sample) box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
+    if (!(manualById(state.guideId) || {}).sample || isBasicManual(manualById(state.guideId))) box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
     if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
@@ -3796,15 +3796,10 @@ function stepsFromDefs(defs) {
 }
 
 function templateList() {
+  /* 見本テンプレートは「基本の型替え」だけ（中子・バルブゲート・ホットランナーの見本は出さない） */
   const basic = buildSteps({ clamp: 'hand' });
-  const core = buildSteps({ core: true, clamp: 'hand' });
-  const valve = buildSteps({ valve: true, clamp: 'hand' });
-  const hot = buildSteps({ hot: true, clamp: 'hand' });
   return [
-    { key: 'basic', specs: { clamp: 'hand' }, title: '基本の型替え手順', safety: safetyFor({ clamp: 'hand' }), steps: basic, quality: qualitySamplesFor('basic') },
-    { key: 'core', specs: { core: true, clamp: 'hand' }, title: '中子（スライドコア）有り', safety: safetyFor({ core: true, clamp: 'hand' }), steps: core, quality: qualitySamplesFor('core') },
-    { key: 'valve', specs: { valve: true, clamp: 'hand' }, title: 'バルブゲート仕様', safety: safetyFor({ valve: true, clamp: 'hand' }), steps: valve, quality: qualitySamplesFor('valve') },
-    { key: 'hot', specs: { hot: true, clamp: 'hand' }, title: 'ホットランナー仕様', safety: safetyFor({ hot: true, clamp: 'hand' }), steps: hot, quality: qualitySamplesFor('hot') }
+    { key: 'basic', specs: { clamp: 'hand' }, title: '基本の型替え', safety: safetyFor({ clamp: 'hand' }), steps: basic, quality: qualitySamplesFor('basic') }
   ];
 }
 
@@ -3846,46 +3841,56 @@ function qualitySamplesFor(key) {
 }
 
 
-/* デフォルトの通常型替え（10ステップ）。消せない・編集できない。コピーして自分用にする。
- * 起動のたびに中身をこの形に戻すので、間違えて消しても・変えても復活する（確認チェックだけ残す）。 */
-const DEFAULT_MANUAL_ID = 'builtin-normal-katagae';
-function defaultManual() {
-  const steps = [
-    ['準備と安全確認', ['保護具を着ける（ヘルメット・手袋）', '次の金型・材料・工具を準備する', '原料のグレード・色番・ロットを照合する'], '非常停止・安全ドア・インターロックを作動確認する。'],
-    ['生産停止とパージ', ['生産を止め、最終ショットを確認する', '原料を止め、ホッパーを抜く', 'パージしてシリンダー内を空にする'], '出てくる樹脂は高温。手袋を着けて片付ける。'],
-    ['ロックアウト', ['元電源OFF・動力を遮断して施錠する', 'ゼロエネルギー確認（圧力計0・起動しても動かない）'], '鍵は作業者本人が持つ。残圧抜きも行う。'],
-    ['配管・配線を外す', ['冷却水を止め、ホース内の水を抜く', '冷却水・電気・油圧・エアを外して養生する'], '通電・残圧が残ったまま外さない。'],
-    ['古い金型を吊り出す', ['クレーンで玉掛けし、軽く張って支持する', 'クランプを外す（安全ブロックを設置）', 'まっすぐ引き出し、置き場へ下ろす'], '吊荷の下に入らない。合図は指名1人だけ。'],
-    ['次の金型を吊り込む', ['吊り込み、位置決めして仮止めする', 'クランプで固定し、緩みがないか確認する', '固定を確認して玉掛けを外す'], '金型の下・プラテン間に手や体を入れない。'],
-    ['配管・配線を接続する', ['IN/OUTを間違えずに接続する', '通水し、水漏れを確認する（昇温の前）', '可動部との干渉を確認する'], ''],
-    ['動力復帰と動作確認', ['周囲を確認し、声出ししてロックアウトを解除する', '型厚を調整し、型締力を確認する', '低速で型開閉・エジェクタを確認する（中子があれば中子を先に）'], '安全ドア・非常停止で止まることを確認する。'],
-    ['昇温・原料投入・試し成形', ['金型温度を上げ、安定するのを待つ', '原料を照合して投入する', '試し成形し、離型・エジェクタを見る'], '高温の金型に素手で触らない。'],
-    ['初品確認と生産開始', ['外観・寸法・重量・ゲートを確認する', '記録して、承認をもらう', '初品OKなら生産を始める'], 'NGは止めて報告・隔離する。承認前に生産しない。']
-  ];
-  return normalizeManual({
-    id: DEFAULT_MANUAL_ID,
-    title: '通常型替え',
-    builtin: true,
-    target: 'いつもの型替えの流れです。消せません。金型ごとのクセは、別の手順に書いてください。',
-    safety: BASE_SAFETY,
-    sortOrder: -999,
-    created: '2026-12-12T00:00:00.000Z',
-    updated: '2026-12-12T00:00:00.000Z',
-    steps: steps.map((st, i) => normalizeStep({
-      id: 'builtin-s' + (i + 1),
-      title: st[0],
-      descItems: st[1].map((text) => ({ text })),
-      warn: st[2]
-    }))
-  });
+/* デフォルトは「基本の型替え」だけ。通常型替えと他の見本はデフォルトで出さない。
+ * 基本の型替えは見本テンプレートと同じ中身で、消したり編集したりできる。
+ * 消した後は「その他 → 見本テンプレートを追加」で戻せる（毎回勝手には戻さない）。 */
+const DEFAULT_MANUAL_ID = 'default-basic-katagae';
+const DEFAULT_BASIC_FLAG = 'katagae.defaultBasic.v1';
+function isBasicManual(m) {
+  if (!m) return false;
+  const t = String(m.title || '');
+  return m.id === DEFAULT_MANUAL_ID || t === '基本の型替え' || t === '基本の型替え手順' ||
+    (m.sample && t.includes('基本の型替え'));
 }
+function defaultManual() {
+  const m = seedTemplates()[0];
+  m.id = DEFAULT_MANUAL_ID;
+  m.sortOrder = -999;
+  return m;
+}
+/* 基本の型替えが無ければ1件だけ入れる（QR・全削除の後など） */
 function ensureDefaultManual() {
-  const fresh = defaultManual();
-  const idx = state.manuals.findIndex((m) => m.builtin || m.id === DEFAULT_MANUAL_ID);
-  if (idx < 0) { state.manuals.unshift(fresh); return fresh; }
-  fresh.progress = state.manuals[idx].progress || {};
-  state.manuals[idx] = fresh;
-  return fresh;
+  state.manuals = state.manuals.filter((m) => !m.builtin);
+  let basic = state.manuals.find(isBasicManual);
+  if (!basic) {
+    basic = defaultManual();
+    state.manuals.unshift(basic);
+  }
+  return basic;
+}
+/* 起動時のデフォルト整え（1回だけ）：
+ * - 通常型替え（消せない10ステップ）は出さない
+ * - 基本以外の見本（中子・バルブゲート・ホットランナー）は出さない
+ * - 基本の型替えが無ければ入れる。自分で作った手順は触らない */
+function applyDefaultBasic(had) {
+  state.manuals = state.manuals.filter((m) => !m.builtin);
+  let flag = false;
+  try { flag = !!localStorage.getItem(DEFAULT_BASIC_FLAG); } catch (e) {}
+  if (flag && had) return;
+  const removed = state.manuals.filter((m) => m.sample && !isBasicManual(m));
+  for (const m of removed) {
+    for (const st of m.steps) if (st.photo) { photoDel(st.photo.id).catch(() => {}); bustUrl(st.photo.id); }
+    for (const q of m.quality || []) for (const ph of q.photos || []) { photoDel(ph.id).catch(() => {}); bustUrl(ph.id); }
+  }
+  state.manuals = state.manuals.filter((m) => !(m.sample && !isBasicManual(m)));
+  const basic = state.manuals.find(isBasicManual);
+  if (basic) {
+    if (basic.sample) basic.title = '基本の型替え';
+    if (!Number.isFinite(basic.sortOrder)) basic.sortOrder = -999;
+  } else {
+    state.manuals.unshift(defaultManual());
+  }
+  try { localStorage.setItem(DEFAULT_BASIC_FLAG, '1'); } catch (e) {}
 }
 
 function seedTemplates() {
@@ -3897,6 +3902,7 @@ function seedTemplates() {
     specs: t.specs,
     rev: 1,
     seedVersion: SEED_VERSION,
+    sortOrder: -999,
     steps: stepsFromDefs(t.steps),
     quality: (t.quality || []).map((q) => normalizeQuality(q)),
     qualitySeeded: false
@@ -3924,7 +3930,7 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 2;
-const SEED_VERSION = 8;
+const SEED_VERSION = 9;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
@@ -4620,9 +4626,9 @@ function registerSW() {
 function init() {
   applyTheme(currentTheme(), false);
   const had = loadState();
-  /* 見本4件は最初から出さない（必要な人は「その他 → 見本テンプレートを追加」） */
+  /* デフォルトは基本の型替えだけ（通常型替えと他の見本は出さない） */
   if (!had) state.manuals = [];
-  ensureDefaultManual();
+  applyDefaultBasic(had);
   saveNow();
   bindEvents();
   bindReorder();
@@ -4645,7 +4651,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, qrPayloadOf, ensureDefaultManual, defaultManual, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, qrPayloadOf, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, descProcRows, MAX_DESC_ITEMS
   };
 }
 
