@@ -1170,6 +1170,16 @@ function qrCharCount(m) {
   });
   return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
 }
+/* v202: 500文字を超えた通常手順は、表示だけでなくQR作成自体を止める。
+ * アプリ内蔵の基本の型替え（1549文字）とサンプル型替え（502文字）は、
+ * 従来どおりQRを作れる例外にする。コピーした手順は通常手順として止める。 */
+function qrCharLimitExceeded(m) {
+  if (!m || qrCharCount(m) <= QR_CHAR_LIMIT) return false;
+  try {
+    if (isBasicManual(m)) return false;
+  } catch (e) { /* noop */ }
+  return !(m.sample && m.id === 'sample-katagae-v1');
+}
 function qrTextBytes(m) {
   try {
     const url = plainQrUrlOf(m);
@@ -1205,12 +1215,13 @@ function renderQrGauge() {
   const textBits = bytes * 8;
   const over4cm = textBits > cap4cmBits;
   const overBytes = bytes > QR_TEXT_BYTE_BUDGET;
-  const over = n > QR_CHAR_LIMIT || overBytes;
+  const overLimit = qrCharLimitExceeded(m);
+  const over = overLimit || overBytes;
   count.textContent = `${n} / ${QR_CHAR_LIMIT}`;
   const qrOk = $('#qrOk');
   if (qrOk) {
-    qrOk.textContent = n > QR_CHAR_LIMIT ? 'QRコード発行できません' : 'QRコード発行可能';
-    qrOk.classList.toggle('ng', n > QR_CHAR_LIMIT);
+    qrOk.textContent = overLimit ? 'QRコード発行できません' : 'QRコード発行可能';
+    qrOk.classList.toggle('ng', overLimit);
   }
   /* v197: ゲージの長さは文字数（n / 500）だけに合わせる。
    * 以前はQRに入る文字全体のバイト数でも伸ばしていたため、
@@ -1220,8 +1231,8 @@ function renderQrGauge() {
   gauge.classList.toggle('over', over);
   gauge.classList.toggle('info', !over && over4cm);
   warn.hidden = !over;
-  if (over) warn.textContent = n > QR_CHAR_LIMIT
-    ? '※500文字を超えています。500文字以内がおすすめです。'
+  if (over) warn.textContent = overLimit
+    ? '※500文字を超えているため、QRコードは発行できません。500文字以内に短くしてください。'
     : '※文字が多く、QRに入りきらない可能性があります。短くしてください。';
   bar.setAttribute('aria-valuemax', String(QR_CHAR_LIMIT));
   bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
@@ -6074,6 +6085,7 @@ function forgetServerQr(id) {
   } catch (e) { /* noop */ }
 }
 async function makeServerQrUrl(m, printSize) {
+  if (qrCharLimitExceeded(m)) return null;
   const base = photoServerBase();
   if (!base) return null;
   /* 編集パスワード付きなら、QRから編集できる形で作るため先に確認する */
@@ -6356,6 +6368,7 @@ async function downloadServerPhotos(m) {
   }
 }
 async function makeQrUrl(m, mode, printSize) {
+  if (qrCharLimitExceeded(m)) return null;
   /* mode: 'text'（文字だけ）/ 'photo'（写真入り）/ 'photoOnly'（写真だけ）。
    * 旧呼び出しの true は写真入りとして扱う */
   const qrMode = mode === true ? 'photo' : (mode || 'text');
@@ -6477,6 +6490,9 @@ function syncQrSegButtons() { /* QR作成の選択肢はなくした。ボタン
 async function openQr(id, mode) {
   const m = manualById(id);
   if (!m || m.qrView || state.qrView) return toast('QRから開いているため、QRコードは作れません');
+  if (qrCharLimitExceeded(m)) {
+    return toast(`文字数が${qrCharCount(m)}文字で500文字を超えているため、QRコードは作れません。500文字以内に短くしてください`);
+  }
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
   /* 未編集の基本の型替えはどの端末のアプリにも入っているので、内容は入れず
    * このアプリを開いて基本の型替えのガイドが開くQRにする。
@@ -9172,7 +9188,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
