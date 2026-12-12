@@ -1994,7 +1994,7 @@ function stepCard(s, i, total) {
     <label class="fl">注意点・その他
       <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="クセや注意点を書く（改行で番号が付きます）"></textarea></span>
     </label>
-    <div class="memo-tidy-row"><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button></div>
+    <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button></div>
     ${photoBlock}${photoNote}`;
 
   const memo = card.querySelector('[data-f="memo"]');
@@ -2219,6 +2219,7 @@ function stepInputHandler(e) {
 
   const f = e.target.dataset.f;
   if (f === 'memo') {
+    e.target.dataset.memoTouched = '1';
     setStepMemoText(s, e.target.value);
     autoGrow(e.target);
     touch(editManual());
@@ -2311,7 +2312,11 @@ function fmtDescPointerHandler(e) {
 
 async function stepClickHandler(e) {
   const btn = e.target.closest('button');
-  if (!btn) return;
+  if (!btn) {
+    const memo = e.target.closest ? e.target.closest('[data-f="memo"]') : null;
+    if (memo) memo.dataset.memoTouched = '1';
+    return;
+  }
 
   if (btn.dataset.act === 'fmt-arm') {
     const c = btn.closest('.step-card');
@@ -2442,6 +2447,7 @@ async function stepClickHandler(e) {
     toast('元の写真に戻しました');
     return;
   }
+  if (act === 'memo-del-one') return deleteMemoOneLine(id);
   if (act === 'memo-tidy') return tidyMemo(id);
   if (act === 'tidy') return tidyStep(id);
   if (act === 'prompt') return copyPrompt(id);
@@ -2942,6 +2948,36 @@ function tidyMemoText(text) {
     });
   });
   return out.join('\n');
+}
+/* v179: 「整理する」の左の「1個消す」。注意点・その他を1行だけ消す。
+ * 文を触った後ならカーソルのある行、触っていなければ最後の行が対象。
+ * 消す前に、その行を見せて確認する。 */
+async function deleteMemoOneLine(stepId) {
+  const s = findStep(stepId);
+  if (!s) return;
+  const card = $(`.step-card[data-step="${stepId}"]`);
+  const ta = card ? card.querySelector('[data-f="memo"]') : null;
+  const lines = String(ta ? ta.value : stepMemoText(s)).replace(/\r\n?/g, '\n').split('\n');
+  const filled = lines.map((line, i) => (line.trim() ? i : -1)).filter((i) => i >= 0);
+  if (!filled.length) return toast('消す文がありません');
+  let target = filled[filled.length - 1];
+  if (ta && ta.dataset.memoTouched === '1' && typeof ta.selectionStart === 'number') {
+    const cursorLine = ta.value.slice(0, ta.selectionStart).split('\n').length - 1;
+    if (lines[cursorLine] && lines[cursorLine].trim()) {
+      target = cursorLine;
+    } else {
+      const before = filled.filter((i) => i < cursorLine);
+      target = before.length ? before[before.length - 1] : filled[0];
+    }
+  }
+  const ok = await ask(`この1行を消しますか？\n「${lines[target].trim()}」`, { title: '1個消す', ok: '消す', cancel: 'やめる', danger: true });
+  if (!ok) return;
+  lines.splice(target, 1);
+  setStepMemoText(s, lines.join('\n'));
+  touch(editManual());
+  saveNow();
+  renderSteps();
+  toast('1行消しました');
 }
 async function tidyMemo(stepId) {
   const s = findStep(stepId);
