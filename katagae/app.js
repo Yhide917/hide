@@ -2656,6 +2656,13 @@ function resetGuideNav() {
   guideNavLastY = Math.max(0, window.scrollY || 0);
 }
 
+/* 手袋でも押しやすいページ送り：1画面分ずつ進む／戻る。スワイプ読みもそのまま */
+function setGuidePageNav(nav) {
+  nav.hidden = false;
+  nav.classList.remove('nav-hidden');
+  nav.innerHTML = '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前のページへ</button>' +
+    '<button class="btn primary grow page-btn" type="button" id="gPageNext">次のページへ ▼</button>';
+}
 function renderGuide() {
   const m = manualById(state.guideId);
   if (!m) return goHome();
@@ -2689,6 +2696,7 @@ function renderGuide() {
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn primary wide" type="button" id="btnEditRequest">編集依頼を送る</button>`;
     hydrateImages(body);
+    setGuidePageNav(nav);
     return;
   }
 
@@ -2701,8 +2709,7 @@ function renderGuide() {
     ? clampBarHTML(m) + targetHtml + safetyBlock(m) + qualityBarHTML(m) + stepsHtml
     : clampBarHTML(m) + targetHtml + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
   hydrateImages(body);
-  nav.hidden = true;
-  nav.innerHTML = '';
+  setGuidePageNav(nav);
 }
 
 /* ガイド上部の見本表示：「見本・見本です」と重ならないようにする */
@@ -6632,6 +6639,8 @@ function bindEvents() {
   }, { passive: true });
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btnEditRequest')) openEditRequest();
+    if (e.target.closest('#gPageNext')) window.scrollBy({ top: Math.round(window.innerHeight * 0.85), behavior: 'smooth' });
+    if (e.target.closest('#gPagePrev')) window.scrollBy({ top: -Math.round(window.innerHeight * 0.85), behavior: 'smooth' });
   });
   $('#reqClose').addEventListener('click', () => { $('#reqModal').hidden = true; });
   $('#qrSave').addEventListener('click', saveQrImage);

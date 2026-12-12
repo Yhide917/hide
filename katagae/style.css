@@ -2353,3 +2353,6 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 
 .hot-temp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .hot-temp-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+
+.guide-body { padding-bottom: 110px; }
+.guide-nav .page-btn { min-height: 64px; font-size: 18px; font-weight: 700; }
