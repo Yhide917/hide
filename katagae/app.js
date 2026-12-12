@@ -690,7 +690,8 @@ function editManual() {
 /* QRコード化可能カウント：編集画面に見えている文字だけ数える。200を超えたら赤くする。
  * 見本をコピーした時の安全文・確認チェックなど、編集画面に出ていない文字は
  * QRにも入れないので数えない。辞書の言葉は1文字として数える。 */
-const QR_CHAR_LIMIT = 800;
+/* 500文字までなら、写真5枚までと同時にQR1つに入る（写真は自動で小さくする） */
+const QR_CHAR_LIMIT = 500;
 function qrCharCount(m) {
   if (!m) return 0;
   const parts = [m.title, m.moldingCondition, m.takeoutCondition];
@@ -1183,7 +1184,7 @@ function stepCard(s, i, total) {
        </div>`).join('')}
       <div class="photo-add">
          <button class="btn photo-btn" type="button" data-act="quick-photo">${photos.length ? '写真をもう1枚追加' : '写真を追加'}</button>
-         <p class="photo-hint">写真は複数枚貼れます。QRには小さい画像で入ります${photos.length ? `（今${photos.length}枚）` : ''}</p>
+         <p class="photo-hint">写真は複数枚貼れます。QRには小さい画像で入ります。500文字までなら写真5枚まで同時にQR1つに入ります${photos.length ? `（今${photos.length}枚）` : ''}</p>
        </div>
     </div>`;
   const photoNote = '';
@@ -3196,7 +3197,13 @@ async function makeQrUrl(m) {
     if (qrByteLength(plain) <= 2900) { qrPhotoInfo.plain = true; return plain; }
     return qrUrlFromPayload(qrPayloadOf(m));
   }
-  const levels = [[256, .52], [224, .46], [192, .4], [160, .35], [128, .3], [96, .25], [80, .2], [64, .18], [48, .15]];
+  /* 500文字まで＋写真5枚までは、必ず全部をQR1つに入れる。
+   * 写真は高画質でなくてよいので、入りきるまで自動で小さく・低画質にする
+   * （最小16px。ここまで小さくすれば、500文字＋5枚は必ず収まる）。
+   * 大きい写真から試し、同じ大きさなら文字が読める形式を優先する。
+   * 読める形式で入らない大きさでも、圧縮形式で入るならそちらを使う
+   * （写真を必要以上に小さくしないため）。 */
+  const levels = [[256, .52], [224, .46], [192, .4], [160, .35], [128, .3], [112, .27], [96, .25], [80, .2], [64, .18], [56, .16], [48, .15], [40, .12], [36, .1], [32, .1], [28, .08], [24, .06], [20, .05], [16, .04]];
   let minData = null;
   for (const [side, quality] of levels) {
     const photoData = (m.steps || []).map(() => []);
@@ -3213,18 +3220,13 @@ async function makeQrUrl(m) {
       photoData[item.si].push([mimeCode, bytesToB64url(bytes)]);
     }
     minData = photoData;
-    /* 文字が読める形式を優先する。写真を小さくしてでも、
-     * アプリがなくなった時に文字だけ読める形を残す */
     const plain = plainQrUrlOf(m, photoData);
     if (qrByteLength(plain) <= 2900) {
       qrPhotoInfo.included = loaded.length;
       qrPhotoInfo.plain = true;
       return plain;
     }
-  }
-  /* 読める形式に入りきらない時は圧縮形式で、文字と写真をできるだけ入れる */
-  {
-    const url = await qrUrlFromPayload(qrPayloadOf(m, minData));
+    const url = await qrUrlFromPayload(qrPayloadOf(m, photoData));
     if (url.length <= 2900) {
       qrPhotoInfo.included = loaded.length;
       return url;
