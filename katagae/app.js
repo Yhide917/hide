@@ -6364,9 +6364,13 @@ async function decryptPhotoBundle(blob, keyText) {
 /* QRに入れる写真置き場の行。既定の置き場では住所を省いて短くする
  * （その分を文字に回す）。別の置き場の時だけ住所も入れる */
 function serverQrLine(base, id, keyText) {
+  /* 番号と鍵の間の#は %23 にする。QRの中に#が2つあると、読み取り経路
+   * （画像からの読み取り等）で2つ目の#以降が切れたり、#以降全体が
+   * 落ちたりする恐れがあるため。読む時は %23 が#に戻ってから解釈する。
+   * 既存QR（生の#）も今まで通り読める */
   return base === PHOTO_SERVER_DEFAULT
-    ? '写真:' + id + '#' + keyText
-    : '写真置き場:' + base + '/p/' + id + '#' + keyText;
+    ? '写真:' + id + '%23' + keyText
+    : '写真置き場:' + base + '/p/' + id + '%23' + keyText;
 }
 
 /* サーバーに置く全文（写真の実データは photos 側に分ける）。
