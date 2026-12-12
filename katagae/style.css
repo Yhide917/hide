@@ -3042,3 +3042,21 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
   box-shadow: none;
   cursor: pointer;
 }
+
+/* v207: バルブゲート番号ごとの秒数が多い時、箱からはみ出さず番号の切れ目で改行する */
+.card-chips .clamp-chip.valve,
+.g-clamp-chips .clamp-chip.valve {
+  flex: 1 1 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.card-chips .clamp-chip.valve > span,
+.g-clamp-chips .clamp-chip.valve > span {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
