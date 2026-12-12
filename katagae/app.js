@@ -3716,6 +3716,22 @@ function chipValueHTML(name, value) {
   return String(value).split('・')
     .map((t) => `<span class="chip-tok">${esc(t.trim())}</span>`).join('・');
 }
+/* バルブゲート表示：番号ごとに1行（例：1 開3秒　閉3秒／2 開3秒　閉3秒）。
+ * 表示だけの形で、QRの中の文字や保存形式は変えない */
+function valveChipHTML(m, big) {
+  const sp = (m && m.specs) || {};
+  const show = valveShowCount(sp);
+  const items = valveItemsOf(sp).slice(0, show);
+  const rows = items.some((it) => it.open || it.close)
+    ? items.map((it, i) => {
+        const parts = [];
+        if (it.open) parts.push('開' + it.open + '秒');
+        if (it.close) parts.push('閉' + it.close + '秒');
+        return `<span class="chip-row">${esc((i + 1) + (parts.length ? ' ' + parts.join('　') : ''))}</span>`;
+      }).join('')
+    : '';
+  return `<span class="clamp-chip${big ? ' big' : ''} valve chip-lines"><b>バルブゲート　<span class="chip-head-val">${show}ヶ所</span></b>${rows ? `<span>${rows}</span>` : ''}</span>`;
+}
 function specChipsTopHTML(m) {
   const detail = specDetailLines(m);
   const chips = [];
@@ -3727,10 +3743,7 @@ function specChipsTopHTML(m) {
     if (d) {
       const value = name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
       if (name === 'バルブゲート') {
-        /* バルブゲート　4ヶ所／開 2秒・閉 2.5秒 の2行 */
-        const seg = value.split('・');
-        const rest = seg.slice(1).join('・');
-        chips.push(`<span class="clamp-chip big valve chip-lines"><b>${esc(name)}　<span class="chip-head-val">${esc(seg[0])}</span></b>${rest ? `<span>${chipValueHTML(name, rest)}</span>` : ''}</span>`);
+        chips.push(valveChipHTML(m, true));
       } else if (name === '中子') {
         chips.push(`<span class="clamp-chip big core chip-lines"><b>${esc(name)}</b><span class="chip-count">${esc(value)}</span></span>`);
       } else {
@@ -3768,10 +3781,8 @@ function cardChipsHTML(m) {
     if (d.name === 'ホットランナー') {
       chips.push(`<span class="clamp-chip hot chip-lines"><b>${esc(d.name)}</b><span>${chipValueHTML(d.name, value)}</span></span>`);
     } else if (d.name === 'バルブゲート') {
-      /* カードでも手順表示と同じ2行。言葉の途中で改行しない */
-      const seg = value.split('・');
-      const rest = seg.slice(1).join('・');
-      chips.push(`<span class="clamp-chip valve chip-lines"><b>${esc(d.name)}　<span class="chip-head-val">${esc(seg[0])}</span></b>${rest ? `<span>${chipValueHTML(d.name, rest)}</span>` : ''}</span>`);
+      /* カードでも手順表示と同じく番号ごとに1行 */
+      chips.push(valveChipHTML(m, false));
     } else {
       /* 中子の「〇セット」は大きく出す */
       const v = esc(value).replace(/^(\d+(?:\.\d+)?(?:セット|ヶ所|つ))/, '<span class="chip-count">$1</span>');
