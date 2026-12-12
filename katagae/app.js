@@ -267,7 +267,9 @@ function descProcRows(s) {
 function stripDescNumber(line) {
   return String(line || '')
     .replace(/^\s*[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s*/, '')
-    .replace(/^\s*\d+\s*[.)．、:：]\s*/, '')
+    /* 番号の「1.」だけ外す。「1.5mm」のような小数・寸法は絶対に削らない
+     * （区切りの直後に数字が続く場合は番号ではなく数値として残す） */
+    .replace(/^\s*\d+\s*[.)．、:：](?!\d)\s*/, '')
     .trim();
 }
 function stripWarnMark(text) {
@@ -446,6 +448,11 @@ function normalizeManual(m) {
     updated: m.updated || nowISO(),
     sample: !!m.sample,
     builtin: !!m.builtin,
+    /* 基本の型替え本体かどうかは名前ではなくこの印とIDで判定する。
+     * 自分で作った手順の製品名を「基本の型替え」にしても本体にはならない */
+    basicDefault: !!m.basicDefault,
+    /* 基本の型替えを編集したかどうか（旧データは未設定のまま残し、内容比較で判定する） */
+    basicEdited: m.basicEdited === true ? true : (m.basicEdited === false ? false : undefined),
     imagesSeeded: !!m.imagesSeeded,
     illVersion: parseInt(m.illVersion, 10) || 0,
     seedVersion: parseInt(m.seedVersion, 10) || 0,
@@ -687,11 +694,15 @@ function editManual() {
   return manualById(state.editingId);
 }
 
-/* QRコード化可能カウント：編集画面に見えている文字だけ数える。200を超えたら赤くする。
+/* QRコード化可能カウント：編集画面に見えている文字を数える。
  * 見本をコピーした時の安全文・確認チェックなど、編集画面に出ていない文字は
- * QRにも入れないので数えない。辞書の言葉は1文字として数える。 */
+ * QRにも入れないので数えない。
+ * あわせて、QRに入る文字全体（製品名:・ステップ1:・クランプ:等の見出し行も含む）の
+ * バイト数も見て、ステップが多い時に500文字以内でも写真が入らなくなるのを警告する。 */
 /* 500文字までなら、写真5枚までと同時にQR1つに入る（写真は自動で小さくする） */
 const QR_CHAR_LIMIT = 500;
+/* 写真5枚分の余地を残すための、文字側のバイト目安（QR上限2900バイトから写真分を引いた値） */
+const QR_TEXT_BYTE_BUDGET = 1950;
 function qrCharCount(m) {
   if (!m) return 0;
   const parts = [m.title, m.moldingCondition, m.takeoutCondition];
@@ -701,20 +712,46 @@ function qrCharCount(m) {
   });
   return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
 }
+function qrTextBytes(m) {
+  try { return qrByteLength(plainQrUrlOf(m)); } catch (e) { return 0; }
+}
+/* この端末で写真をどれだけ小さくできるか（起動時に実測して決める）。
+ * webp: Android等 / jpeg-strip: iPhone等（JPEGのヘッダを削って入れる）/
+ * jpeg-full: どちらもできない端末（写真は1枚程度しか入らない） */
+let qrPhotoMode = 'unknown';
+function qrPhotoClaimText() {
+  return qrPhotoMode === 'jpeg-full'
+    ? 'この端末では写真を小さくできないため、QRに入る写真は1枚程度です'
+    : '500文字までなら写真5枚まで同時にQR1つに入ります';
+}
 function renderQrGauge() {
   const gauge = $('#qrGauge');
   const fill = $('#qrGaugeFill');
   const count = $('#qrCount');
   const warn = $('#qrGaugeWarn');
   const bar = $('#qrGaugeBar');
+  const label = $('#qrGaugeLabel');
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
+  if (label) {
+    label.textContent = qrPhotoMode === 'jpeg-full'
+      ? 'QRコード化可能（この端末では写真は1枚程度）'
+      : 'QRコード化可能（500文字＋写真5枚まで同時OK）';
+  }
   const n = qrCharCount(m);
-  const over = n > QR_CHAR_LIMIT;
+  const bytes = qrTextBytes(m);
+  const overChars = n > QR_CHAR_LIMIT;
+  const overBytes = bytes > QR_TEXT_BYTE_BUDGET;
+  const over = overChars || overBytes;
   count.textContent = `${n} / ${QR_CHAR_LIMIT}`;
-  fill.style.width = `${Math.min(100, (n / QR_CHAR_LIMIT) * 100)}%`;
+  fill.style.width = `${Math.min(100, Math.max(n / QR_CHAR_LIMIT, bytes / QR_TEXT_BYTE_BUDGET) * 100)}%`;
   gauge.classList.toggle('over', over);
   warn.hidden = !over;
+  if (over) {
+    warn.textContent = overChars
+      ? '※500文字を超えると、写真5枚と同時には入らないことがあります。QRも細かくなります。'
+      : '※ステップや見出しが多いため、500文字以内でも写真5枚と同時には入らないことがあります。ステップを減らすか文字を短くしてください。';
+  }
   bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
 }
 function findStep(id) {
@@ -723,7 +760,10 @@ function findStep(id) {
   return m.steps.find((s) => s.id === id) || null;
 }
 function touch(m) {
-  if (m) m.updated = nowISO();
+  if (!m) return;
+  m.updated = nowISO();
+  /* 基本の型替えを編集したら印を付ける（QRで未編集の基本の型替えを開く扱いにしない） */
+  try { if (isBasicManual(m)) m.basicEdited = true; } catch (e) { /* noop */ }
 }
 
 /* =========================================================================
@@ -1014,6 +1054,8 @@ function contentKey(m) {
   const c = JSON.parse(JSON.stringify(m));
   c.steps = (c.steps || []).filter((s) => !isEmptyStep(s));
   delete c.updated;
+  delete c.basicEdited;
+  delete c.basicDefault;
   return JSON.stringify(c);
 }
 function editDirty() {
@@ -1052,6 +1094,7 @@ function commitEdit(silent) {
   const note = (noteInput && noteInput.value || '').trim();
   if (dirty) {
     if (m.sample) m.sample = false;
+    try { if (isBasicManual(m)) m.basicEdited = true; } catch (e) { /* noop */ }
     m.rev = (m.rev || 1) + 1;
     m.updated = nowISO();
     m.changeLog = (m.changeLog || []).concat([{
@@ -1184,7 +1227,7 @@ function stepCard(s, i, total) {
        </div>`).join('')}
       <div class="photo-add">
          <button class="btn photo-btn" type="button" data-act="quick-photo">${photos.length ? '写真をもう1枚追加' : '写真を追加'}</button>
-         <p class="photo-hint">写真は複数枚貼れます。QRには小さい画像で入ります。500文字までなら写真5枚まで同時にQR1つに入ります${photos.length ? `（今${photos.length}枚）` : ''}</p>
+         <p class="photo-hint">写真は複数枚貼れます。QRには小さい画像で入ります。${qrPhotoClaimText()}${photos.length ? `（今${photos.length}枚）` : ''}</p>
          <p class="photo-warn">注意！<br>ネット上からアプリが削除されたり、オフラインの時は写真が見えません。<br>文字だけは残るため、写真だけ残すのは注意してください。</p>
        </div>
     </div>`;
@@ -2966,6 +3009,132 @@ function qrByteLength(text) {
 function qrPlainEscape(text) {
   return String(text || '').replace(/%/g, '%25').replace(/ /g, '%20').replace(/\r\n|\r|\n/g, '%0A');
 }
+
+/* iPhone等（canvasでWebPが作れない端末）でも写真5枚入れるための工夫：
+ * JPEGはどんなに小さくしても、表（量子化・ハフマン）などのヘッダが約600バイトある。
+ * その表は標準の表なので、QRには画像データ本体（SOSから先）だけを入れ、
+ * 読み取る時に標準の表を付け直して元のJPEGに戻す。
+ * 端末のJPEGが標準の表を使っていない場合は、削らずにそのまま入れる（壊れない）。 */
+const JPEG_DHT_HEX = [
+  '0000010501010101010100000000000000000102030405060708090a0b',
+  '100002010303020403050504040000017d01020300041105122131410613516107227114328191a1082342b1c11552d1f02433627282090a161718191a25262728292a3435363738393a434445464748494a535455565758595a636465666768696a737475767778797a838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae1e2e3e4e5e6e7e8e9eaf1f2f3f4f5f6f7f8f9fa',
+  '0100030101010101010101010000000000000102030405060708090a0b',
+  '1100020102040403040705040400010277000102031104052131061241510761711322328108144291a1b1c109233352f0156272d10a162434e125f11718191a262728292a35363738393a434445464748494a535455565758595a636465666768696a737475767778797a82838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae2e3e4e5e6e7e8e9eaf2f3f4f5f6f7f8f9fa'
+];
+const JPEG_DQT_BASE_HEX = [
+  '100b0c0e0c0a100e0d0e1211101318281a181616183123251d283a333d3c3933383740485c4e404457453738506d51575f626768673e4d71797064785c656763',
+  '1112121815182f1a1a2f634238426363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363'
+];
+function hexToBytes(hex) {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  return out;
+}
+function bytesToHex(bytes) {
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function jpegScaledDqt(baseHex, quality) {
+  const base = hexToBytes(baseHex);
+  const q = Math.max(1, Math.min(100, quality));
+  const scale = q < 50 ? Math.floor(5000 / q) : 200 - q * 2;
+  return base.map((v) => Math.max(1, Math.min(255, Math.floor((v * scale + 50) / 100))));
+}
+/* JPEGのヘッダを削る。標準の表と一致した時だけ削り、それ以外はnull（削らない） */
+function jpegStripHeader(bytes) {
+  try {
+    if (!bytes || bytes.length < 100 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) return null;
+    const dqt = {};
+    const dht = [];
+    let sof = null;
+    let sosAt = -1;
+    let i = 2;
+    while (i + 3 < bytes.length) {
+      if (bytes[i] !== 0xFF) return null;
+      const marker = bytes[i + 1];
+      if (marker === 0xDA) { sosAt = i; break; }
+      const len = (bytes[i + 2] << 8) + bytes[i + 3];
+      if (len < 2 || i + 2 + len > bytes.length) return null;
+      const data = bytes.slice(i + 4, i + 2 + len);
+      if (marker === 0xDB) {
+        let p = 0;
+        while (p + 65 <= data.length) {
+          if (data[p] > 1) return null;
+          dqt[data[p]] = data.slice(p + 1, p + 65);
+          p += 65;
+        }
+        if (p !== data.length) return null;
+      } else if (marker === 0xC4) {
+        let p = 0;
+        while (p < data.length) {
+          const counts = data.slice(p + 1, p + 17);
+          const n = counts.reduce((a, b) => a + b, 0);
+          if (p + 17 + n > data.length) return null;
+          dht.push(bytesToHex(data.slice(p, p + 17 + n)));
+          p += 17 + n;
+        }
+      } else if (marker === 0xC0) {
+        sof = data;
+      } else if (marker !== 0xE0 && marker !== 0xE1 && marker !== 0xDD) {
+        return null;
+      }
+      i += 2 + len;
+    }
+    if (sosAt < 0 || !sof || sof.length !== 15 || sof[0] !== 8 || sof[5] !== 3) return null;
+    const h = (sof[1] << 8) + sof[2];
+    const w = (sof[3] << 8) + sof[4];
+    if (!w || !h || w > 999 || h > 999) return null;
+    const comps = [0, 1, 2].map((k) => [sof[6 + k * 3], sof[7 + k * 3], sof[8 + k * 3]]);
+    if (comps[0][0] !== 1 || comps[1][0] !== 2 || comps[2][0] !== 3) return null;
+    if (comps[0][2] !== 0 || comps[1][2] !== 1 || comps[2][2] !== 1) return null;
+    const stdDht = JPEG_DHT_HEX.slice().sort().join(',');
+    if (dht.slice().sort().join(',') !== stdDht) return null;
+    if (!dqt[0] || !dqt[1]) return null;
+    let quality = 0;
+    for (let q = 1; q <= 100; q++) {
+      if (bytesToHex(jpegScaledDqt(JPEG_DQT_BASE_HEX[0], q)) === bytesToHex(dqt[0]) &&
+          bytesToHex(jpegScaledDqt(JPEG_DQT_BASE_HEX[1], q)) === bytesToHex(dqt[1])) { quality = q; break; }
+    }
+    if (!quality) return null;
+    const sampling = comps.map((c) => c[1].toString(16).padStart(2, '0')).join('');
+    return { meta: `${w}x${h}q${quality}s${sampling}`, scan: bytes.slice(sosAt) };
+  } catch (e) { return null; }
+}
+/* 削ったJPEGに標準の表を付け直して、元のJPEGに戻す */
+function jpegRestoreHeader(meta, scan) {
+  try {
+    const hit = /^(\d+)x(\d+)q(\d+)s([0-9a-f]{6})$/.exec(String(meta || ''));
+    if (!hit || !scan || scan.length < 10 || scan[0] !== 0xFF || scan[1] !== 0xDA) return null;
+    const w = Number(hit[1]);
+    const h = Number(hit[2]);
+    const q = Number(hit[3]);
+    const sampling = hexToBytes(hit[4]);
+    const seg = (marker, data) => {
+      const out = new Uint8Array(4 + data.length);
+      out[0] = 0xFF; out[1] = marker;
+      out[2] = (data.length + 2) >> 8; out[3] = (data.length + 2) & 255;
+      out.set(data, 4);
+      return out;
+    };
+    const parts = [new Uint8Array([0xFF, 0xD8])];
+    parts.push(seg(0xE0, hexToBytes('4a46494600010100000100010000')));
+    [0, 1].forEach((id) => {
+      const table = jpegScaledDqt(JPEG_DQT_BASE_HEX[id], q);
+      const data = new Uint8Array(65);
+      data[0] = id;
+      data.set(table, 1);
+      parts.push(seg(0xDB, data));
+    });
+    parts.push(seg(0xC0, new Uint8Array([8, h >> 8, h & 255, w >> 8, w & 255, 3,
+      1, sampling[0], 0, 2, sampling[1], 1, 3, sampling[2], 1])));
+    JPEG_DHT_HEX.forEach((hex) => parts.push(seg(0xC4, hexToBytes(hex))));
+    parts.push(scan);
+    const total = parts.reduce((a, p) => a + p.length, 0);
+    const out = new Uint8Array(total);
+    let at = 0;
+    parts.forEach((p) => { out.set(p, at); at += p.length; });
+    return out;
+  } catch (e) { return null; }
+}
 function plainQrUrlOf(m, photoData) {
   const lines = ['型替えメモリー'];
   const add = (label, value) => {
@@ -2998,7 +3167,12 @@ function plainQrUrlOf(m, photoData) {
   });
   if (photoData) {
     photoData.forEach((list, si) => (list || []).forEach((ph) => {
-      lines.push('写真:ステップ' + (si + 1) + ':' + (ph && ph[0] === 1 ? 'jpeg' : 'webp') + ':' + String((ph && ph[1]) || ''));
+      if (ph && ph[0] === 2) {
+        /* ヘッダを削ったJPEG（iPhone等でも写真5枚入れるため） */
+        lines.push('写真:ステップ' + (si + 1) + ':jpeg2:' + String(ph[1] || '') + ':' + String(ph[2] || ''));
+      } else {
+        lines.push('写真:ステップ' + (si + 1) + ':' + (ph && ph[0] === 1 ? 'jpeg' : 'webp') + ':' + String((ph && ph[1]) || ''));
+      }
     }));
   }
   return QR_BASE + '#' + lines.join('%0A');
@@ -3050,6 +3224,15 @@ function manualFromPlainQrText(text) {
     else if ((hit = /^ステップ(\d+):(.*)$/.exec(line))) {
       step = ensureStep(Number(hit[1]));
       step.title = hit[2];
+      lastOther = null;
+    }
+    else if ((hit = /^写真:ステップ(\d+):jpeg2:([0-9xqs a-f]+):([A-Za-z0-9_-]+)$/.exec(line))) {
+      const target = ensureStep(Number(hit[1]));
+      const restored = jpegRestoreHeader(hit[2].replace(/ /g, ''), b64urlToBytes(hit[3]));
+      if (restored) {
+        target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[3].slice(-12),
+          src: 'data:image/jpeg;base64,' + bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/') });
+      }
       lastOther = null;
     }
     else if ((hit = /^写真:ステップ(\d+):(webp|jpeg):([A-Za-z0-9_-]+)$/.exec(line))) {
@@ -3158,6 +3341,31 @@ let qrPhotoInfo = { included: 0, total: 0, plain: false };
 function canvasBlobType(canvas, type, q) {
   return new Promise((res) => canvas.toBlob(res, type, q));
 }
+/* この端末で写真をQRに入る大きさまで小さくできるか、小さい画像で実際に試す */
+async function detectQrPhotoMode() {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 24; c.height = 18;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 24, 18);
+    grad.addColorStop(0, '#c0392b'); grad.addColorStop(0.5, '#f1c40f'); grad.addColorStop(1, '#2471a3');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 24, 18);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(4, 4, 7, 5);
+    const webp = await canvasBlobType(c, 'image/webp', 0.15);
+    if (webp && webp.type === 'image/webp') qrPhotoMode = 'webp';
+    else {
+      const jpeg = await canvasBlobType(c, 'image/jpeg', 0.15);
+      const bytes = jpeg ? new Uint8Array(await jpeg.arrayBuffer()) : null;
+      qrPhotoMode = (bytes && jpegStripHeader(bytes)) ? 'jpeg-strip' : 'jpeg-full';
+    }
+  } catch (e) {
+    qrPhotoMode = 'unknown';
+  }
+  renderQrGauge();
+  if (state.screen === 'editor') renderSteps();
+}
 async function makeQrUrl(m) {
   qrPhotoInfo = { included: 0, total: 0, plain: true };
   const refs = [];
@@ -3187,14 +3395,19 @@ async function makeQrUrl(m) {
     for (const item of loaded) {
       const c = drawScaled(item.img, side);
       let blob = await canvasBlobType(c, 'image/webp', quality);
-      let mimeCode = 0;
-      if (!blob || blob.type !== 'image/webp') {
-        blob = await canvasBlobType(c, 'image/jpeg', quality);
-        mimeCode = 1;
+      if (blob && blob.type === 'image/webp') {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        photoData[item.si].push([0, bytesToB64url(bytes)]);
+        continue;
       }
+      /* iPhone等はWebPが作れないのでJPEGにする。ヘッダ（標準の表）を削れば
+       * 写真5枚でもQR1つに入る。削れないJPEGはそのまま入れる */
+      blob = await canvasBlobType(c, 'image/jpeg', quality);
       if (!blob) continue;
       const bytes = new Uint8Array(await blob.arrayBuffer());
-      photoData[item.si].push([mimeCode, bytesToB64url(bytes)]);
+      const stripped = jpegStripHeader(bytes);
+      if (stripped) photoData[item.si].push([2, stripped.meta, bytesToB64url(stripped.scan)]);
+      else photoData[item.si].push([1, bytesToB64url(bytes)]);
     }
     minData = photoData;
     const plain = plainQrUrlOf(m, photoData);
@@ -3222,13 +3435,18 @@ async function openQr(id) {
   if (!m) return;
   if (m.sample && !isBasicManual(m)) return toast('見本はQRコードを作れません。コピーして編集してください');
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
-  /* 基本の型替えはどの端末のアプリにも入っているので、内容は入れず
-   * このアプリを開いて基本の型替えのガイドが開くQRにする */
+  /* 未編集の基本の型替えはどの端末のアプリにも入っているので、内容は入れず
+   * このアプリを開いて基本の型替えのガイドが開くQRにする。
+   * 編集した基本の型替えと、自分で作った手順（製品名が「基本の型替え」でも）は
+   * 内容そのものをQRに入れる */
+  const builtinQr = isPristineBasicForQr(m);
   busy(true, 'QRコードを作っています…');
-  const url = isBasicManual(m) ? QR_BASE + '#builtin' : await makeQrUrl(m);
+  const url = builtinQr ? QR_BASE + '#builtin' : await makeQrUrl(m);
   busy(false);
   if (!url) {
-    toast('文字が多すぎてQRコードに入りません。文字は読める形のまま入れるため、短くしてください');
+    toast(isBasicManual(m)
+      ? '編集した基本の型替えは文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください'
+      : '文字が多すぎてQRコードに入りません。文字は読める形のまま入れるため、短くしてください');
     return;
   }
   const qr = katagaeQR(url, qrByteLength(url) > 666 ? 'L' : 'M');
@@ -3255,9 +3473,12 @@ async function openQr(id) {
   });
   const hint = $('#qrHint');
   if (hint) {
-    hint.innerHTML = isBasicManual(m)
-      ? '読み取ると、基本の型替えがスクロールで順番に見られます。<b>編集はできません。</b>基本の型替えは文字が多いため、QRには文字を入れずアプリ内の内容を開きます。印刷して金型に貼れます。読み取りやすいよう、大きめに印刷してください。'
-      : `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。` : ''}文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。QRが細かいので、大きめに印刷してください。`;
+    /* 印刷サイズの目安：1マス0.55mm以上になる大きさ（余白込み）。小さすぎると読めない */
+    const printMm = Math.max(30, Math.ceil((qr.size + quiet * 2) * 0.55 / 5) * 5);
+    const printNote = `印刷する時は横${printMm}mm以上を目安に大きくしてください（このQRは${qr.size}マスあります。小さく印刷すると読み取れないことがあります）。`;
+    hint.innerHTML = builtinQr
+      ? `読み取ると、基本の型替えがスクロールで順番に見られます。<b>編集はできません。</b>基本の型替えは文字が多いため、QRには文字を入れずアプリ内の内容を開きます。印刷して金型に貼れます。${printNote}`
+      : `読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>${qrPhotoInfo.total ? `写真は小さい画像で${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています。` : ''}文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。${printNote}`;
   }
   $('#qrModal').hidden = false;
 }
@@ -4247,16 +4468,43 @@ function qualitySamplesFor(key) {
  * 消した後は「その他 → 見本テンプレートを追加」で戻せる（毎回勝手には戻さない）。 */
 const DEFAULT_MANUAL_ID = 'default-basic-katagae';
 const DEFAULT_BASIC_FLAG = 'katagae.defaultBasic.v1';
+/* 基本の型替え本体の判定は名前ではしない（自分で作った手順の製品名を
+ * 「基本の型替え」にしても本体扱いにしない）。ID・印・見本の印で判定する */
 function isBasicManual(m) {
   if (!m) return false;
+  if (m.id === DEFAULT_MANUAL_ID || m.basicDefault) return true;
   const t = String(m.title || '');
-  return m.id === DEFAULT_MANUAL_ID || t === '基本の型替え' || t === '基本の型替え手順' ||
-    (m.sample && t.includes('基本の型替え'));
+  return !!(m.sample && (t === '基本の型替え' || t === '基本の型替え手順' || t.includes('基本の型替え')));
+}
+function basicContentKey(m) {
+  const steps = (m.steps || []).map((s) => ({
+    title: s.title,
+    descItems: descItemsOf(s).map((x) => [x.text, !!x.red, !!x.bold, !!x.warn]),
+    other: s.other || '', warn: s.warn || '', hazards: s.hazards || [],
+    checks: (s.checks || []).map((c) => c.label),
+    standard: s.standard || '', first: !!s.first, power: s.power || {}, tag: s.tag || '', kind: s.kind || ''
+  }));
+  return JSON.stringify({
+    moldingCondition: m.moldingCondition || '', takeoutCondition: m.takeoutCondition || '',
+    safety: m.safety || '', specs: m.specs || null, steps,
+    quality: (m.quality || []).map((q) => [q.type, q.title, q.criteria])
+  });
+}
+/* QRを「基本の型替えを開くだけ」にしてよいのは、未編集の本体だけ。
+ * 編集した基本の型替えは、編集内容そのものをQRに入れる（入らない時は作らない） */
+function isPristineBasicForQr(m) {
+  if (!isBasicManual(m)) return false;
+  if (m.basicEdited === true) return false;
+  if (m.basicEdited === false) return true;
+  /* 旧データ（編集の印が無い）は、内容が未編集の基本の型替えと同じかで判定する */
+  try { return basicContentKey(m) === basicContentKey(seedTemplates()[0]); } catch (e) { return false; }
 }
 function defaultManual() {
   const m = seedTemplates()[0];
   m.id = DEFAULT_MANUAL_ID;
   m.sortOrder = -999;
+  m.basicDefault = true;
+  m.basicEdited = false;
   return m;
 }
 /* 基本の型替えが無ければ1件だけ入れる（QR・全削除の後など） */
@@ -4300,6 +4548,8 @@ function seedTemplates() {
     target: SAMPLE_TARGET,
     safety: t.safety,
     sample: true,
+    basicDefault: true,
+    basicEdited: false,
     specs: t.specs,
     rev: 1,
     seedVersion: SEED_VERSION,
@@ -4359,6 +4609,8 @@ async function migrateSampleTemplates() {
     m.quality = (t.quality || []).map((q) => normalizeQuality(q));
     m.qualitySeeded = false;
     m.imagesSeeded = false;
+    m.basicDefault = true;
+    m.basicEdited = false;
     m.illVersion = 0;
     m.seedVersion = SEED_VERSION;
     m.updated = nowISO();
@@ -5070,6 +5322,7 @@ function init() {
   bindReorder();
   showScreen('home');
   renderHome();
+  detectQrPhotoMode();
   /* QRコードから開いた時は、その手順のガイドを編集ロックONで開く */
   openFromQrHash();
   window.addEventListener('hashchange', () => {
@@ -5087,7 +5340,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
