@@ -2603,3 +2603,22 @@ body { font-size: 20px; }
 .clamp-chip.hot .chip-row { font-size: min(19.5px, 4.7vw); letter-spacing: 0; }
 .card-chips .clamp-chip.hot .chip-row { font-size: min(17px, 4.4vw); }
 html[data-theme="dark"] .g-safety-one { color: #ff8a80; border-color: #ff8a80; background: rgba(255,138,128,.08); }
+
+/* v146: 入力中はキーボードの上に「前へ／次へ」を出す */
+.kb-nav {
+  position: fixed; right: 16px; z-index: 60;
+  display: flex; gap: 8px;
+  padding: 6px; border-radius: 999px;
+  background: var(--surface); box-shadow: var(--shadow-lg);
+}
+.kb-nav[hidden] { display: none; }
+.kb-nav button {
+  min-width: 76px; min-height: 44px; padding: 8px 18px;
+  border: 0; border-radius: 999px;
+  background: var(--fill, rgba(0,0,0,.06)); color: var(--ink);
+  font-size: 16px; font-weight: 700; font-family: inherit;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.kb-nav button:active { opacity: .65; }
+.kb-nav button:disabled { opacity: .35; }
+.kb-nav #kbNext { background: #2563eb; color: #fff; }

@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=145">
+<link rel="stylesheet" href="style.css?v=146">
 </head>
 <body>
 
@@ -319,6 +319,11 @@
     </div>
   </div>
 
+  <div id="kbNav" class="kb-nav" hidden>
+    <button type="button" id="kbPrev">前へ</button>
+    <button type="button" id="kbNext">次へ</button>
+  </div>
+
   <div class="save-note">入力はこのスマホに自動保存されます。「確定して戻る」で版が上がります <span id="saveState" class="save-state"></span></div>
 </main>
 
@@ -563,7 +568,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=145"></script>
+<script src="app.js?v=146"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

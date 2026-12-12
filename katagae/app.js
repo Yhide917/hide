@@ -7094,6 +7094,78 @@ function bindEvents() {
 /* =========================================================================
    起動
    ========================================================================= */
+
+/* v146: 入力中はキーボードの上に「前へ／次へ」を出す。
+ * キーボードが出ていない時（パソコン等）は出さない。
+ * Androidはキーボードで画面自体が縮む／iPhoneは画面に重なる、の両方に対応する */
+function bindKbNav() {
+  const bar = $('#kbNav'), prev = $('#kbPrev'), next = $('#kbNext');
+  if (!bar || !prev || !next) return;
+  const vv = window.visualViewport || null;
+  let baseH = Math.max(window.innerHeight, vv ? vv.height : 0);
+  const fields = () => Array.from(document.querySelectorAll('#screenEditor input, #screenEditor textarea'))
+    .filter((el) => {
+      if (el.disabled || el.readOnly) return false;
+      const t = (el.type || 'text').toLowerCase();
+      if (['radio', 'checkbox', 'file', 'hidden', 'button', 'submit'].includes(t)) return false;
+      if (!el.getClientRects().length) return false;
+      return !el.closest('[hidden]');
+    });
+  const current = () => {
+    const a = document.activeElement;
+    return a && fields().includes(a) ? a : null;
+  };
+  function update() {
+    const cur = state.screen === 'editor' ? current() : null;
+    const vh = vv ? vv.height : window.innerHeight;
+    if (!cur) baseH = Math.max(baseH, window.innerHeight, vh);
+    const kbOverlay = Math.max(0, window.innerHeight - vh - (vv ? vv.offsetTop : 0));
+    const shrunk = baseH - vh;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const kbOpen = !!cur && (kbOverlay > 80 || shrunk > 120 || coarse);
+    if (!kbOpen) { bar.hidden = true; return; }
+    const list = fields();
+    const i = list.indexOf(cur);
+    prev.disabled = i <= 0;
+    next.textContent = i >= list.length - 1 ? '完了' : '次へ';
+    /* 下部固定バー（ゲージ＋確定ボタン）がキーボードの上に見えている時は、その上に置く */
+    let bottom = kbOverlay + 8;
+    const actions = document.querySelector('.edit-actions');
+    if (actions) {
+      const r = actions.getBoundingClientRect();
+      const vvBottom = (vv ? vv.offsetTop + vv.height : window.innerHeight);
+      if (r.height && r.bottom <= vvBottom + 4 && r.top < vvBottom) {
+        bottom = Math.max(bottom, window.innerHeight - r.top + 8);
+      }
+    }
+    bar.style.bottom = bottom + 'px';
+    bar.hidden = false;
+  }
+  function move(dir) {
+    const cur = current();
+    if (!cur) return;
+    const list = fields();
+    const i = list.indexOf(cur);
+    const target = list[i + dir];
+    if (!target) { if (dir > 0) cur.blur(); return; }
+    target.focus({ preventScroll: true });
+    setTimeout(() => {
+      target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      update();
+    }, 60);
+  }
+  /* タップで入力欄からフォーカスが外れてキーボードが閉じないよう、押した時点で動かす */
+  [[prev, -1], [next, 1]].forEach(([btn, dir]) => {
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!btn.disabled) move(dir); });
+    btn.addEventListener('click', (e) => e.preventDefault());
+  });
+  document.addEventListener('focusin', () => setTimeout(update, 80));
+  document.addEventListener('focusout', () => setTimeout(update, 80));
+  if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
+  window.addEventListener('resize', update);
+  window.addEventListener('orientationchange', () => { baseH = 0; setTimeout(update, 300); });
+}
+
 function registerSW() {
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW登録なし', e));
@@ -7109,6 +7181,7 @@ function init() {
   seedSampleManuals();
   bindEvents();
   bindPicker();
+  bindKbNav();
   bindReorder();
   showScreen('home');
   renderHome();
