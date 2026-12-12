@@ -488,7 +488,9 @@ function normalizeChangeLog(log) {
     at: String((e && e.at) || ''),
     rev: Math.max(1, parseInt(e && e.rev, 10) || 1),
     by: String((e && e.by) || ''),
-    note: String((e && e.note) || '')
+    note: String((e && e.note) || ''),
+    /* 編集前の古い内容（文字だけ。写真は入れない） */
+    old: String((e && e.old) || '').slice(0, 6000)
   }));
 }
 /* 金型温度：クランプ幅と同じ選択式（10〜100℃・5℃単位）＋カスタム入力（固定・可動） */
@@ -1597,6 +1599,52 @@ async function openEditor(id, isNew) {
 }
 
 /* ---------- 版・承認・変更履歴 ---------- */
+/* 変更履歴の更新日：日付と時刻まで出す */
+function dtimeStr(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+}
+/* 編集前の古い内容を、履歴に残す文字にする（写真は入れない） */
+function historySnapshotText(old) {
+  if (!old || typeof old !== 'object') return '';
+  const lines = [];
+  if (old.title) lines.push(`製品名：${old.title}`);
+  if (old.moldingCondition) lines.push(`成形条件：${old.moldingCondition}`);
+  if (old.takeoutCondition) lines.push(`取り出し機：${old.takeoutCondition}`);
+  if (old.specs) {
+    const cm = clampMode(old);
+    lines.push(`クランプ方法：${cm.short}${cm.key === 'auto' && old.specs.clampWidth ? ' ' + old.specs.clampWidth + 'mm' : ''}`);
+    const temp = moldTempText(old);
+    if (temp) lines.push(temp);
+    specDetailLines(old).forEach((d) => lines.push(`${d.name}：${d.value}`));
+  }
+  const steps = (old.steps || []).filter((s) => !isEmptyStep(s));
+  if (steps.length) {
+    lines.push('手順：');
+    steps.forEach((s, i) => {
+      const text = stepMemoText(s).trim();
+      if (text) lines.push(`${i + 1}. ${text.replace(/\n/g, '\n　')}`);
+      const photoCount = stepPhotos(s).length;
+      if (photoCount) lines.push(`　（写真${photoCount}枚）`);
+    });
+  }
+  if (String(old.failures || '').trim()) lines.push(`過去の失敗例：\n${String(old.failures).trim()}`);
+  const quality = (old.quality || []).filter((q) => q && (q.title || q.criteria));
+  if (quality.length) {
+    lines.push('品質基準・不良サンプル：');
+    quality.forEach((q) => lines.push(`・${q.title || ''}${q.criteria ? '\n　' + String(q.criteria).trim().replace(/\n/g, '\n　') : ''}`));
+  }
+  return lines.join('\n').slice(0, 6000);
+}
+function historyOldText() {
+  try {
+    if (!state.editSnapshot) return '';
+    return historySnapshotText(JSON.parse(state.editSnapshot));
+  } catch (e) { return ''; }
+}
 function renderMeta() {
   const m = editManual();
   if (!m) return;
@@ -1622,7 +1670,8 @@ function renderMeta() {
   log.forEach((e) => {
     const d = document.createElement('div');
     d.className = 'log-item';
-    d.innerHTML = `<b>Rev.${e.rev}</b> ・ ${esc(dstr(e.at))}${e.by ? ' ・ ' + esc(e.by) : ''}<br>${esc(e.note || '内容を更新')}`;
+    d.innerHTML = `<b>Rev.${e.rev}</b> ・ 更新日 ${esc(dtimeStr(e.at))}${e.by ? ' ・ ' + esc(e.by) : ''}<br>${esc(e.note || '内容を更新')}` +
+      (e.old ? `<details class="log-old"><summary>古い内容を見る</summary><div class="log-old-body">${nl2br(e.old)}</div></details>` : '');
     box.appendChild(d);
   });
 }
@@ -1666,7 +1715,7 @@ async function commitQrEdit(m, silent) {
   m.rev = (m.rev || 1) + 1;
   m.updated = nowISO();
   m.changeLog = (m.changeLog || []).concat([{
-    at: m.updated, rev: m.rev, by: m.updatedBy || '', note: note || 'QRから編集'
+    at: m.updated, rev: m.rev, by: m.updatedBy || '', note: note || 'QRから編集', old: historyOldText()
   }]).slice(-30);
   busy(true, 'サーバーに保存しています…');
   try {
@@ -1754,7 +1803,7 @@ async function commitEdit(silent) {
     m.rev = (m.rev || 1) + 1;
     m.updated = nowISO();
     m.changeLog = (m.changeLog || []).concat([{
-      at: m.updated, rev: m.rev, by: m.updatedBy || '', note: note || '内容を更新'
+      at: m.updated, rev: m.rev, by: m.updatedBy || '', note: note || '内容を更新', old: historyOldText()
     }]).slice(-30);
   }
   state.editSnapshot = JSON.stringify(m);
@@ -3149,7 +3198,7 @@ async function openGuide(id) {
   requestWakeLock();
   pushBackGuard();
   $('#topTitle').textContent = displayTitle(m) || '型替えメモリー';
-  $('#topSub').textContent = `${m.steps.length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
+  $('#topSub').textContent = `${basicMachineSteps(m).length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
   showScreen('guide');
   renderGuide();
   saveResume();
@@ -3447,7 +3496,9 @@ function renderGuide() {
   const guideHead = $('.guide-head');
   if (guideHead) guideHead.hidden = qrScroll;
 
-  const total = m.steps.length;
+  /* 基本の型替えは、選んだ機械に合わせた表示用ステップで出す */
+  const displaySteps = basicMachineSteps(m);
+  const total = displaySteps.length;
   $('#progText').textContent = total ? `ステップ 1 / ${total}` : '';
 
   const body = $('#guideBody');
@@ -3468,9 +3519,10 @@ function renderGuide() {
        確認ボタン・チェック必須は出さない */
     const targetHtml = guideTargetHtml(m);
     const safetyHtml = safetyBlock(m);
-    body.innerHTML = safetyHtml + oldQrHtml(m) + clampBarHTML(m) + targetHtml +
+    body.innerHTML = safetyHtml + oldQrHtml(m) + clampBarHTML(m) +
+      (isBasicManual(m) ? basicMachineSelectorHTML() : '') + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
-      `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
+      `<div class="g-scroll-steps">${displaySteps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       failuresBlockHTML(m) +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>` +
       qrBasicCardHTML(m) +
@@ -3484,10 +3536,11 @@ function renderGuide() {
   /* 一覧のみ：全ステップを上から下に並べ、スクロールで見られる。
    * チェック必須ONの時は、全部チェックするまで「完了」を押せない */
   const targetHtml = guideTargetHtml(m);
-  const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
+  const stepsHtml = `<div class="g-scroll-steps">${displaySteps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
     failuresBlockHTML(m) +
     `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p><button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m);
-  body.innerHTML = safetyBlock(m) + clampBarHTML(m) + targetHtml + stepsHtml;
+  body.innerHTML = safetyBlock(m) + clampBarHTML(m) +
+    (isBasicManual(m) ? basicMachineSelectorHTML() : '') + targetHtml + stepsHtml;
   hydrateImages(body);
   setGuidePageNav(nav);
 }
@@ -3512,6 +3565,94 @@ function failuresBlockHTML(m) {
   return `<div class="g-failures"><b>過去の失敗例</b><p>${nl2br(text)}</p></div>`;
 }
 
+/* 基本の型替えの機械の選択：成形機・取り出し機・温調機かチラーか。
+ * 選んだ機械に合わせて、対応が変わるステップだけを差し替えて表示する。
+ * 選択はこの端末にだけ保存し、手順の保存内容・QR・文字数には入れない。
+ * 既に端末に入っている基本の型替えにも効くよう、表示の時に組み立てる */
+function basicMachineSel() {
+  const def = { molding: 'electric', takeout: 'yes', cooling: 'temp' };
+  try {
+    const raw = JSON.parse(localStorage.getItem('katagae.basicMachines.v1') || 'null');
+    if (!raw || typeof raw !== 'object') return def;
+    return {
+      molding: raw.molding === 'hydraulic' ? 'hydraulic' : 'electric',
+      takeout: raw.takeout === 'no' ? 'no' : 'yes',
+      cooling: raw.cooling === 'chiller' ? 'chiller' : 'temp'
+    };
+  } catch (e) { return def; }
+}
+function setBasicMachineSel(key, value) {
+  const sel = basicMachineSel();
+  sel[key] = value;
+  try { localStorage.setItem('katagae.basicMachines.v1', JSON.stringify(sel)); } catch (e) { /* noop */ }
+  return sel;
+}
+function basicMachineSelectorHTML() {
+  const sel = basicMachineSel();
+  const groups = [
+    ['成形機', 'molding', [['electric', '電動式'], ['hydraulic', '油圧式']]],
+    ['取り出し機', 'takeout', [['yes', 'あり'], ['no', 'なし']]],
+    ['冷却', 'cooling', [['temp', '温調機'], ['chiller', 'チラー']]]
+  ];
+  return `<div class="g-machine-sel" aria-label="機械の選択">
+    <b class="g-machine-title">扱う機械</b>
+    ${groups.map(([label, key, opts]) => `<div class="g-machine-row">
+      <span class="g-machine-label">${esc(label)}</span>
+      <span class="g-machine-opts">${opts.map(([value, text]) =>
+        `<button type="button" class="g-machine-btn${sel[key] === value ? ' is-on' : ''}" data-basic-machine="${key}:${value}" aria-pressed="${sel[key] === value ? 'true' : 'false'}">${esc(text)}</button>`).join('')}</span>
+    </div>`).join('')}
+    <small class="g-machine-note">選んだ機械に合わせて手順が変わります</small>
+  </div>`;
+}
+function basicMachineStep(title, desc, warn, checks, tag) {
+  return normalizeStep({ title, desc, warn, checks: checks.map((label) => ({ label })), tag, kind: 'check' });
+}
+/* 選んだ機械のステップを、対応する場所の後ろに入れた表示用ステップ一覧。
+ * 元の手順は書き換えない */
+function basicMachineSteps(m) {
+  const steps = ((m && m.steps) || []).slice();
+  if (!isBasicManual(m) || !steps.length) return steps;
+  const sel = basicMachineSel();
+  const insertAfter = (anchor, step, fallback) => {
+    const idx = steps.findIndex((s) => String(s.title || '').includes(anchor));
+    steps.splice(idx >= 0 ? idx + 1 : Math.min(fallback, steps.length), 0, step);
+  };
+  /* 成形機：動力遮断の対応が変わる（ゼロエネルギー確認の後） */
+  insertAfter('ゼロエネルギー確認', sel.molding === 'hydraulic'
+    ? basicMachineStep('成形機（油圧式）の残圧を抜く',
+      '油圧ポンプを止め、指定の方法で残圧を抜く\n圧力計が0で、型開閉・エジェクタが動かないことを確認する',
+      'アキュムレータがある機械は残圧が残る。指定の残圧抜きを行う。',
+      ['油圧停止・残圧抜き完了', '圧力計0・可動部が動かない'], '成形機・油圧式')
+    : basicMachineStep('成形機（電動式）の動力遮断を確認する',
+      'サーボ電源を遮断し、指定の放電待ち時間後に検電する\n型開閉・エジェクタが動かないことを確認する',
+      '放電が終わる前に電気盤・モーター部に触らない。自社の決まりに従う。',
+      ['サーボ電源遮断・放電待ち完了', '検電済み・可動部が動かない'], '成形機・電動式'), 2);
+  /* 温調機かチラーか：水抜きの方法が少し変わる（冷却水を止めるステップの後） */
+  insertAfter('冷却水を止め', sel.cooling === 'chiller'
+    ? basicMachineStep('水抜き（チラー）',
+      'チラーの循環を止めて元バルブを閉め、金型側のホースを外して水を抜く\n冷たい水と結露で床が濡れるので、受け皿を用意して拭き取る',
+      '床の水で滑らない。電気部品に水を落とさない。',
+      ['チラー循環停止・元バルブ閉', 'ホース内の水を抜き、床を拭いた'], 'チラー・水抜き')
+    : basicMachineStep('水抜き（温調機）',
+      '温調機を止めて元バルブを閉め、金型側のホースを外して水を抜く\n熱い水が出ることがあるので、受け皿を用意して少しずつ緩める',
+      '高温の水で火傷しない。圧が残ったまま一気に外さない。',
+      ['温調機停止・元バルブ閉', 'ホース内の水を抜いた'], '温調機・水抜き'), 3);
+  /* 取り出し機：試し成形の前に、あり／なしで対応が変わる */
+  const takeoutStep = sel.takeout === 'no'
+    ? basicMachineStep('取り出し機なし：手取りの段取りを確認する',
+      'エジェクタで製品が出る位置を確認し、手で取る段取りを決める\n落下・挟まれを防ぐため、型が開き切ってから取る',
+      '可動部が止まる前に手を入れない。',
+      ['エジェクタ位置OK', '手取りの段取りを決めた'], '取り出し機なし')
+    : basicMachineStep('取り出し機を原点に戻し、チャックを確認する',
+      '取り出し機を原点位置に戻し、チャックの向き・吸着／把持を確認する\n低速で1回動かし、金型・製品に当たらないことを確認する',
+      '取り出し機が動く範囲に手を入れない。干渉したら止めて報告する。',
+      ['原点復帰OK', 'チャック向き・吸着OK', '低速で干渉なし'], '取り出し機あり');
+  const trialIdx = steps.findIndex((s) => String(s.title || '').includes('試し成形'));
+  if (trialIdx >= 0) steps.splice(trialIdx, 0, takeoutStep);
+  else steps.push(takeoutStep);
+  return steps;
+}
+
 /* QR表示の下に出す基本の型替えカード：アプリの中にある基本の型替えを
  * そのまま出すだけなので、QRコードの中にも文字数カウントにも入らない。
  * カードを押すと、その場で基本の型替えの手順が開く（QR表示は終わらない）。
@@ -3525,7 +3666,8 @@ function qrBasicCardHTML(m) {
   if (!m || isBasicManual(m)) return '';
   const basic = qrBasicManual(m);
   if (!basic || !(basic.steps || []).length) return '';
-  const steps = basic.steps.map((s, i) =>
+  const basicSteps = basicMachineSteps(basic);
+  const steps = basicSteps.map((s, i) =>
     stepHTML(basic, s, i, true).replace(`id="gstep-${i}"`, `id="gstep-basic-${i}"`)).join('');
   return `<section class="g-basic-card-wrap" aria-label="基本の型替え">
     <article class="card g-basic-card">
@@ -3540,10 +3682,10 @@ function qrBasicCardHTML(m) {
       </div>
     </article>
     <div class="g-basic-body" hidden>
-      ${safetyBlock(basic)}${clampBarHTML(basic)}${guideTargetHtml(basic)}
+      ${safetyBlock(basic)}${clampBarHTML(basic)}${basicMachineSelectorHTML()}${guideTargetHtml(basic)}
       <div class="g-scroll-steps">${steps}</div>
       ${failuresBlockHTML(basic)}
-      <p class="g-scroll-end">基本の型替えはここまでです（全${basic.steps.length}ステップ）</p>
+      <p class="g-scroll-end">基本の型替えはここまでです（全${basicSteps.length}ステップ）</p>
       <button class="btn wide" type="button" data-basic-toggle aria-expanded="true">基本の型替えを閉じる</button>
     </div>
   </section>`;
@@ -7924,6 +8066,30 @@ function bindEvents() {
     if (id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
   });
   $('#guideBody').addEventListener('click', (e) => {
+    const machineBtn = e.target.closest('[data-basic-machine]');
+    if (machineBtn) {
+      const [key, value] = String(machineBtn.dataset.basicMachine || '').split(':');
+      if (!key || !value) return;
+      /* QR表示の下の基本の型替えカードの中で選んだ時は、カードを開いたまま戻す */
+      const wrap = machineBtn.closest('.g-basic-card-wrap');
+      const wasOpen = !!(wrap && wrap.querySelector('.g-basic-body') && !wrap.querySelector('.g-basic-body').hidden);
+      const y = window.scrollY || 0;
+      setBasicMachineSel(key, value);
+      renderGuide();
+      if (wasOpen) {
+        const bodyEl = document.querySelector('.g-basic-card-wrap .g-basic-body');
+        if (bodyEl) {
+          bodyEl.hidden = false;
+          document.querySelectorAll('.g-basic-card-wrap [data-basic-toggle]').forEach((b) => {
+            b.setAttribute('aria-expanded', 'true');
+            if (b.classList.contains('mini-btn')) b.textContent = '閉じる';
+          });
+          hydrateImages(bodyEl);
+        }
+      }
+      window.scrollTo(0, y);
+      return;
+    }
     const bt = e.target.closest('[data-basic-toggle]');
     if (bt) {
       const wrap = bt.closest('.g-basic-card-wrap');
@@ -8246,7 +8412,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, dtimeStr, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 

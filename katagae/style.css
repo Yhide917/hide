@@ -2936,3 +2936,32 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
 .g-basic-card .card-main { padding-right: 18px; }
 .g-basic-body { margin-top: 16px; }
 .g-basic-body[hidden] { display: none; }
+
+/* v185: 基本の型替えの機械の選択（成形機・取り出し機・温調機かチラーか） */
+.g-machine-sel {
+  display: block; background: var(--surface); border: 0; border-radius: 22px;
+  padding: 16px 18px; box-shadow: var(--shadow); margin: 14px 0;
+}
+.g-machine-title { display: block; font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+.g-machine-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.g-machine-label { flex: 0 0 84px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.g-machine-opts {
+  flex: 1; display: flex; gap: 4px; padding: 4px;
+  background: var(--fill); border-radius: 999px;
+}
+.g-machine-btn {
+  flex: 1; border: 0; border-radius: 999px; padding: 10px 6px;
+  background: transparent; color: var(--ink-2);
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.g-machine-btn.is-on { background: var(--accent); color: var(--on-accent); }
+.g-machine-note { display: block; margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+/* v185: 変更履歴の古い内容 */
+.log-old { margin-top: 4px; }
+.log-old summary { cursor: pointer; color: var(--accent-ink); font-weight: 700; }
+.log-old-body {
+  margin-top: 6px; padding: 10px 12px; border-radius: 12px;
+  background: var(--fill); color: var(--ink-2);
+  font-size: 13px; line-height: 1.7; white-space: normal; word-break: break-word;
+}
