@@ -2532,3 +2532,9 @@ body { font-size: 20px; }
 .card-chips .clamp-chip.temp { flex: 1 1 auto; }
 .card-chips .clamp-chip.core { flex: 1 1 104px; justify-content: flex-start; }
 .card-chips .clamp-chip.hot { flex: 1 1 100%; }
+.chip-head-val { font-size: 19.5px; font-weight: 800; }
+/* 「〇つ」は枠の真ん中に置く */
+.g-clamp-chips .clamp-chip.core { align-items: center; text-align: center; }
+.g-clamp-chips .clamp-chip.valve > b { display: flex; align-items: baseline; width: 100%; }
+.g-clamp-chips .clamp-chip.valve .chip-head-val { flex: 1; text-align: center; }
+.card-chips .clamp-chip.core { justify-content: center; text-align: center; }

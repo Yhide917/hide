@@ -447,7 +447,7 @@ function specDetailLines(m) {
   if (sp.valve) {
     let t = sp.valveCount ? sp.valveCount + 'つ' : 'あり';
     if (posNum(sp.valveOpenSec)) t += '・開 ' + sp.valveOpenSec + '秒';
-    if (posNum(sp.valveCloseSec)) t += '・閉じ ' + sp.valveCloseSec + '秒';
+    if (posNum(sp.valveCloseSec)) t += '・閉 ' + sp.valveCloseSec + '秒';
     lines.push({ name: 'バルブゲート', value: t });
   }
   return lines;
@@ -2652,7 +2652,14 @@ function specChipsTopHTML(m) {
     const d = detail.find((x) => x.name === name);
     if (d) {
       const value = name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
-      chips.push(`<span class="clamp-chip big ${SPEC_CHIP_CLASS[name]} chip-lines"><b>${esc(name)}</b><span>${chipValueHTML(name, value)}</span></span>`);
+      if (name === 'バルブゲート') {
+        /* バルブゲート　4つ／開 2秒・閉 2.5秒 の2行 */
+        const seg = value.split('・');
+        const rest = seg.slice(1).join('・');
+        chips.push(`<span class="clamp-chip big valve chip-lines"><b>${esc(name)}　<span class="chip-head-val">${esc(seg[0])}</span></b>${rest ? `<span>${chipValueHTML(name, rest)}</span>` : ''}</span>`);
+      } else {
+        chips.push(`<span class="clamp-chip big ${SPEC_CHIP_CLASS[name]} chip-lines"><b>${esc(name)}</b><span>${chipValueHTML(name, value)}</span></span>`);
+      }
     } else {
       chips.push(`<span class="clamp-chip big off chip-lines"><b>${esc(name)}</b><span>なし</span></span>`);
     }
