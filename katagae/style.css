@@ -2039,3 +2039,40 @@ body { font-size: 19px; line-height: 1.8; }
 .edit-spec-row label { flex: 1 1 28%; justify-content: center; text-align: center; padding: 10px 6px; font-size: 15px; }
 .card-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .desc-row.is-warn .desc-no, .g-desc-item.is-warn .g-desc-no { color: var(--danger); }
+
+/* ボタンで選ぶ：普段は閉じておき、押した時だけ候補を出す */
+.pick-fold { margin: 2px 0 10px; }
+.pick-fold > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  list-style: none;
+  box-shadow: 0 3px 0 var(--accent);
+}
+.pick-fold > summary::-webkit-details-marker { display: none; }
+.pick-fold > summary::after { content: " ›"; font-weight: 900; }
+.pick-fold[open] > summary::after { content: " ⌄"; }
+.pick-fold > summary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent); }
+.pick-chips { flex-wrap: wrap; overflow-x: visible; padding-top: 10px; }
+.pick-chips .word-chip {
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-weight: 900;
+  box-shadow: 0 3px 0 var(--accent);
+}
+.pick-chips .word-chip::before { content: "＋ "; font-weight: 900; }
+.pick-chips .word-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}

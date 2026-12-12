@@ -198,7 +198,9 @@ const state = {
  * 毎回同じような入力を、打たずにタップで入れられるようにする。 */
 const WORD_CHIPS = {
   title: ['型替え手順', 'RH', 'LH'],
-  stepDesc: ['水を抜く', 'エアーで飛ばす', 'ボルトをゆるめる', 'ボルトを締める', '火傷注意', '安全ブロックを入れる', '指差し確認', '漏れ確認', '異物確認', 'エジェクター確認', '中子確認', '温度確認']
+  stepTitle: ['型替え準備', 'アンクランプ', '金型を吊り出す', '金型を吊り込む', 'クランプ', '配管・配線', '水回り', '成形条件', '取り出し機', '初品確認'],
+  stepDesc: ['水を抜く', 'エアーで飛ばす', 'ボルトをゆるめる', 'ボルトを締める', '安全ブロックを入れる', '指差し確認', '漏れ確認', '異物確認', 'エジェクター確認', '中子確認', '温度確認', '火傷注意'],
+  stepOther: ['袋を準備する', 'ウエスを準備する', '工具を準備する', '予備を準備する', '写真を見る', 'いつもと違う', '忘れやすい', '間違えやすい']
 };
 function pastWords(kind) {
   const seen = new Set();
@@ -236,7 +238,7 @@ function insertWord(input, word, kind) {
   const after = input.value.slice(end);
   let sep = '';
   if (before && !/[・、／/.\s]$/.test(before)) {
-    if (kind === 'stepDesc') sep = /[。]$/.test(before) ? '' : '、';
+    if (kind === 'stepDesc' || kind === 'stepOther') sep = /[。]$/.test(before) ? '' : '、';
     else sep = '・';
   }
   const text = sep + word;
@@ -1048,15 +1050,27 @@ function stepCard(s, i, total) {
     <label class="fl">項目
       <input class="inp" data-f="title" type="text" maxlength="60" placeholder="例：金型を吊り出す">
     </label>
+    <details class="pick-fold">
+      <summary>ボタンで選ぶ</summary>
+      <div class="word-chips pick-chips" aria-label="項目をボタンで選ぶ">${wordChipsHtml('stepTitle')}</div>
+    </details>
     <div class="fl">手順</div>
     <div class="desc-items${state.fmtArm && state.fmtArm.stepId === s.id ? ' fmt-armed' : ''}">${descRowsHtml(s)}</div>
     <div class="desc-add-row">
       ${descProcRows(s) < MAX_DESC_ITEMS ? '<button class="btn ghost desc-add" type="button" data-act="add-desc">＋ 手順を追加</button>' : '' }
       <button class="btn ghost desc-add desc-add-warn" type="button" data-act="add-warn">⚠ 注意点を追加</button>
     </div>
+    <details class="pick-fold">
+      <summary>ボタンで選ぶ</summary>
+      <div class="word-chips pick-chips" aria-label="手順をボタンで選ぶ">${wordChipsHtml('stepDesc')}</div>
+    </details>
     <label class="fl other-fl">その他
       <textarea class="inp other-inp" data-f="other" rows="2" maxlength="600" placeholder="ここだけ書いてもOK"></textarea>
     </label>
+    <details class="pick-fold">
+      <summary>ボタンで選ぶ</summary>
+      <div class="word-chips pick-chips" aria-label="その他をボタンで選ぶ">${wordChipsHtml('stepOther')}</div>
+    </details>
     <div class="fmt-bar">
       <button class="fmt-mini fmt-red${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="red" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'red' ? 'true' : 'false'}">赤字</button>
       <button class="fmt-mini fmt-bold${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? ' on' : ''}" type="button" data-act="fmt-arm" data-fmt="bold" aria-pressed="${state.fmtArm && state.fmtArm.stepId === s.id && state.fmtArm.kind === 'bold' ? 'true' : 'false'}">太字</button>
@@ -1373,6 +1387,7 @@ async function stepClickHandler(e) {
   if (btn.dataset.act === 'word-chip') {
     const c = btn.closest('.step-card');
     let f = c && c.querySelector('[data-f="title"]');
+    if (btn.dataset.kind === 'stepOther' && c) f = c.querySelector('[data-f="other"]');
     if (btn.dataset.kind === 'stepDesc' && c) {
       const st0 = findStep(c.dataset.step);
       const items0 = st0 ? descItemsOf(st0) : [];
