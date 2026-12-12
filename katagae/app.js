@@ -531,7 +531,7 @@ function posNum(v) {
 function specDetailLines(m) {
   const sp = (m && m.specs) || {};
   const lines = [];
-  if (sp.core) lines.push({ name: '中子', value: sp.coreCount ? sp.coreCount + 'つ（イン・アウトで1つ）' : 'あり' });
+  if (sp.core) lines.push({ name: '中子', value: sp.coreCount ? sp.coreCount + 'セット（イン・アウトで1セット）' : 'あり' });
   if (sp.hot) {
     const ts = (sp.hotTemps || []).map((t, i) => posNum(t) ? (i + 1) + '番 ' + t + '℃' : null).filter(Boolean);
     lines.push({ name: 'ホットランナー', value: ts.length ? ts.join('　') : 'あり' });
@@ -3664,7 +3664,7 @@ function cardChipsHTML(m) {
       chips.push(`<span class="clamp-chip valve chip-lines"><b>${esc(d.name)}　<span class="chip-head-val">${esc(seg[0])}</span></b>${rest ? `<span>${chipValueHTML(d.name, rest)}</span>` : ''}</span>`);
     } else {
       /* 中子・バルブゲートの「〇つ」は大きく出す */
-      const v = esc(value).replace(/^(\d+(?:\.\d+)?つ)/, '<span class="chip-count">$1</span>');
+      const v = esc(value).replace(/^(\d+(?:\.\d+)?(?:セット|つ))/, '<span class="chip-count">$1</span>');
       chips.push(`<span class="clamp-chip ${SPEC_CHIP_CLASS[d.name]}">${esc(d.name)} ${v}</span>`);
     }
   });
@@ -5278,7 +5278,7 @@ function manualFromPlainQrText(text) {
       specs.core = hit[1].indexOf('中子') >= 0;
       specs.hot = hit[1].indexOf('ホットランナー') >= 0;
       specs.valve = hit[1].indexOf('バルブゲート') >= 0;
-      const cc = /中子\s*(\d+(?:\.\d+)?)つ/.exec(hit[1]);
+      const cc = /中子\s*(\d+(?:\.\d+)?)(?:セット|つ)/.exec(hit[1]);
       if (cc) specs.coreCount = Number(cc[1]);
       const vc = /バルブゲート\s*(\d+(?:\.\d+)?)つ/.exec(hit[1]);
       if (vc) specs.valveCount = Number(vc[1]);
