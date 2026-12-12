@@ -726,7 +726,7 @@ function qrTextBytes(m) {
  * ブラウザのJPEGが標準の表でなくても、自前で作るので写真5枚入る。 */
 let qrPhotoMode = 'unknown';
 function qrPhotoClaimText() {
-  return 'QRは文字だけがおすすめです（500文字以内なら読み取りやすい）。写真入りも選べますが、QRが細かくなり写真もぼやけます。写真は5枚まで入ります';
+  return 'QRは文字だけがおすすめです。写真入りは5枚まで入りますが、QRが細かくなります';
 }
 function renderQrGauge() {
   const gauge = $('#qrGauge');
@@ -857,7 +857,7 @@ function manualCard(m, q) {
         <span class="card-title">${esc(m.title) || '（無題の手順）'}</span>
         ${(clampChipHTML(m) || specChipsHTML(m)) ? `<span class="card-chips">${clampChipHTML(m)}${specChipsHTML(m)}</span>` : ''}
         ${conditionLineHTML(m) ? `<span class="card-target">${esc(conditionLineHTML(m))}</span>` : ''}
-        <span class="card-meta">${m.steps.length}ステップ ・ 更新 ${esc(dstr(m.updated))}${m.builtin ? ' ・ 消せません' : m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ ${m.quality.length}件` : ''}</span>
+        <span class="card-meta">${m.steps.length}ステップ ・ 更新 ${esc(dstr(m.updated))}${m.builtin ? ' ・ 消せません' : m.sample ? ' ・ 見本' : ''}${(m.quality || []).length ? ` ・ 品質基準・不良サンプル${m.quality.length}件` : ''}</span>
         ${m.target && !m.builtin && !(m.sample && m.target === SAMPLE_TARGET) ? `<span class="card-target">${esc(m.target)}</span>` : ''}
       </span>
     </button>
@@ -1041,7 +1041,7 @@ function renderMeta() {
   const box = $('#mLogList');
   box.innerHTML = '';
   if (!log.length) {
-    box.innerHTML = '<p class="log-empty">まだ変更履歴はありません。「保存して戻る」で内容に変更があると、ここに残ります。</p>';
+    box.innerHTML = '<p class="log-empty">まだ変更履歴はありません。「確定して戻る」で内容に変更があると、ここに残ります。</p>';
     return;
   }
   log.forEach((e) => {
@@ -1108,14 +1108,14 @@ function commitEdit(silent) {
   state.editIsNew = false;
   saveNow();
   goHome();
-  if (!silent) toast(dirty ? '保存しました' : '保存しました（変更なし）');
+  if (!silent) toast(dirty ? '確定しました' : '確定しました（変更なし）');
   return m;
 }
 async function cancelEdit() {
   const m = editManual();
   if (!m) return goHome();
   if (editDirty()) {
-    const ok = await ask('編集した内容を破棄して戻りますか？\n（この画面で変えた内容は元に戻り、版も上がりません）', { ok: '破棄して戻る', danger: true });
+    const ok = await ask('この画面で変えた内容を破棄して、開いた時点に戻しますか？\n（自動保存された分も元に戻り、版も上がりません）', { ok: '開いた時点に戻す', danger: true });
     if (!ok) return;
   }
   (state.pendingPhotoAdd || new Set()).forEach((id) => { photoDel(id); bustUrl(id); });
@@ -2460,7 +2460,7 @@ function renderGuide() {
   if (qrScroll) {
     /* QR表示：全ステップを上から順に並べ、スクロールだけで最後まで見られる。
        確認ボタン・チェック必須・1つずつ／一覧の切り替えは出さない */
-    const targetHtml = (m.sample || m.target) ? `<div class="g-target">${m.sample ? '<b>見本</b>' : ''}${m.sample && m.target ? ' ・ ' : ''}${m.target ? esc(m.target) : ''}</div>` : '';
+    const targetHtml = guideTargetHtml(m);
     const safetyHtml = isBasicManual(m) ? '' : safetyBlock(m);
     body.innerHTML = targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyHtml +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
@@ -2499,7 +2499,7 @@ function renderGuide() {
   const safetyHtml = state.guideIndex === 0 && !isBasicManual(m) ? safetyBlock(m) : '';
   const clampHtml = state.guideIndex === 0 ? clampBarHTML(m) : '';
   const qbar = s.first ? qualityBarHTML(m) : '';
-  const targetHtml = (m.sample || m.target) ? `<div class="g-target">${m.sample ? '<b>見本</b>' : ''}${m.sample && m.target ? ' ・ ' : ''}${m.target ? esc(m.target) : ''}</div>` : '';
+  const targetHtml = guideTargetHtml(m);
   body.innerHTML = targetHtml + clampHtml + qbar + safetyHtml + stepHTML(m, s, state.guideIndex);
   hydrateImages(body);
 
@@ -2510,6 +2510,14 @@ function renderGuide() {
   updateNextLock();
 }
 
+/* ガイド上部の見本表示：「見本・見本です」と重ならないようにする */
+function guideTargetHtml(m) {
+  if (!m.sample && !m.target) return '';
+  if (m.sample && m.target === SAMPLE_TARGET) {
+    return `<div class="g-target"><b>見本</b>です。コピーして自分の現場用に編集してください。</div>`;
+  }
+  return `<div class="g-target">${m.sample ? '<b>見本</b>' : ''}${m.sample && m.target ? ' ・ ' : ''}${m.target ? esc(m.target) : ''}</div>`;
+}
 function stepHTML(m, s, i, readOnly) {
   const rec = (m.progress && m.progress[s.id]) || {};
   const checks = (s.checks || []).filter((c) => c.label.trim());
@@ -2589,9 +2597,9 @@ async function resetGuideChecks() {
 function showZoom(src) {
   const img = $('#zoomImg');
   img.onload = () => {
-    /* 小さい画像（QRの写真）を画面いっぱいに引き伸ばしてぼやけさせない。
-       元の大きさの3倍までを上限にする */
-    const maxW = img.naturalWidth ? img.naturalWidth * 3 : 0;
+    /* 小さい画像（QRの写真）は、認識しやすい大きさまで広げるが
+       引き伸ばしすぎてぼやけさせない。元の大きさの4倍までを上限にする */
+    const maxW = img.naturalWidth ? img.naturalWidth * 4 : 0;
     img.style.width = maxW ? `min(92vw, ${maxW}px)` : '';
   };
   img.src = src;
@@ -3367,14 +3375,15 @@ function plainQrUrlOf(m, photoData) {
   if (photoData) {
     photoData.forEach((list, si) => (list || []).forEach((ph) => {
       if (!ph) return;
+      /* 写真の行は短くする（その分を写真の画質に回す）。
+       * 旧形式（写真:ステップ1:JPEG2:…）も読み取り側で受け付ける */
       if (ph[0] === 2) {
-        /* ヘッダなしJPEG（自前JPEG化・iPhone等でも写真5枚入れるため） */
-        const meta = String(ph[1] || '').toUpperCase();
-        lines.push('写真:ステップ' + (si + 1) + ':JPEG2:' + meta + ':' + ph[2].length + ':' + bytesToQrPhotoText(ph[2]));
+        const meta = String(ph[1] || '').toUpperCase().replace(/S221111$/, '');
+        lines.push('写真:' + (si + 1) + ':J2:' + meta + ':' + ph[2].length + ':' + bytesToQrPhotoText(ph[2]));
       } else if (ph[0] === 1) {
-        lines.push('写真:ステップ' + (si + 1) + ':JPEG1:' + ph[1].length + ':' + bytesToQrPhotoText(ph[1]));
+        lines.push('写真:' + (si + 1) + ':J1:' + ph[1].length + ':' + bytesToQrPhotoText(ph[1]));
       } else {
-        lines.push('写真:ステップ' + (si + 1) + ':WEBP2:' + ph[1].length + ':' + bytesToQrPhotoText(ph[1]));
+        lines.push('写真:' + (si + 1) + ':W2:' + ph[1].length + ':' + bytesToQrPhotoText(ph[1]));
       }
     }));
   }
@@ -3427,6 +3436,27 @@ function manualFromPlainQrText(text) {
     else if ((hit = /^ステップ(\d+):(.*)$/.exec(line))) {
       step = ensureStep(Number(hit[1]));
       step.title = hit[2];
+      lastOther = null;
+    }
+    else if ((hit = /^写真:(\d+):J2:([0-9]+X[0-9]+Q[0-9]+(?:S[0-9A-F]+)?):(\d+):([0-9A-Z$*+\-.\/:]+)$/.exec(line))) {
+      const target = ensureStep(Number(hit[1]));
+      const scan = qrPhotoTextToBytes(hit[4], Number(hit[3]));
+      const meta = /S[0-9A-F]+$/.test(hit[2]) ? hit[2] : hit[2] + 'S221111';
+      const restored = scan ? jpegRestoreHeader(meta.toLowerCase(), scan) : null;
+      if (restored) {
+        target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[4].slice(-12),
+          src: 'data:image/jpeg;base64,' + bytesToB64url(restored).replace(/-/g, '+').replace(/_/g, '/') });
+      }
+      lastOther = null;
+    }
+    else if ((hit = /^写真:(\d+):(W2|J1):(\d+):([0-9A-Z$*+\-.\/:]+)$/.exec(line))) {
+      const target = ensureStep(Number(hit[1]));
+      const bytes = qrPhotoTextToBytes(hit[4], Number(hit[3]));
+      if (bytes) {
+        const mime = hit[2] === 'W2' ? 'image/webp' : 'image/jpeg';
+        target.photos.push({ id: 'qr-photo-' + target.photos.length + '-' + hit[4].slice(-12),
+          src: 'data:' + mime + ';base64,' + bytesToB64url(bytes).replace(/-/g, '+').replace(/_/g, '/') });
+      }
       lastOther = null;
     }
     else if ((hit = /^写真:ステップ(\d+):JPEG2:([0-9]+X[0-9]+Q[0-9]+S[0-9A-F]+):(\d+):([0-9A-Z$*+\-.\/:]+)$/.exec(line))) {
@@ -3622,8 +3652,66 @@ function webpStripMetadata(bytes) {
  * WebP（余分な情報を削ったもの）と自前のJPEG化の両方を作り、小さい方を使う。
  * ブラウザのJPEGは表が標準と違うことがあり、ヘッダを削れないと
  * 写真1枚でQRがいっぱいになるため、ブラウザのJPEGには頼らない。 */
+/* QR用写真の下ごしらえ：段階的に縮小して輪郭を残し、
+ * コントラストと色を少し強めて、小さい写真でも何が写っているか分かるようにする */
+function drawScaledForQr(img, side) {
+  let src = img;
+  let [w, h] = dims(src);
+  while (Math.max(w, h) > side * 2) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w / 2));
+    c.height = Math.max(1, Math.round(h / 2));
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    src = c; w = c.width; h = c.height;
+  }
+  const c = drawScaled(src, side);
+  try {
+    const ctx = c.getContext('2d');
+    const id = ctx.getImageData(0, 0, c.width, c.height);
+    const d = id.data;
+    const contrast = 1.12;
+    const sat = 1.18;
+    for (let i = 0; i < d.length; i += 4) {
+      let r = d[i], g = d[i + 1], b = d[i + 2];
+      const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = gray + (r - gray) * sat;
+      g = gray + (g - gray) * sat;
+      b = gray + (b - gray) * sat;
+      d[i] = Math.max(0, Math.min(255, (r - 128) * contrast + 128));
+      d[i + 1] = Math.max(0, Math.min(255, (g - 128) * contrast + 128));
+      d[i + 2] = Math.max(0, Math.min(255, (b - 128) * contrast + 128));
+    }
+    ctx.putImageData(id, 0, 0);
+    /* 軽いシャープネス（輪郭だけ少し立てる。強すぎると容量が増える） */
+    const srcId = ctx.getImageData(0, 0, c.width, c.height);
+    const sd = srcId.data;
+    const out = ctx.createImageData(c.width, c.height);
+    const od = out.data;
+    const W = c.width, H = c.height;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const at = (y * W + x) * 4;
+        for (let ch = 0; ch < 3; ch++) {
+          const center = sd[at + ch];
+          const up = sd[Math.max(0, y - 1) * W * 4 + x * 4 + ch];
+          const down = sd[Math.min(H - 1, y + 1) * W * 4 + x * 4 + ch];
+          const left = sd[y * W * 4 + Math.max(0, x - 1) * 4 + ch];
+          const right = sd[y * W * 4 + Math.min(W - 1, x + 1) * 4 + ch];
+          const v = center + (center * 4 - up - down - left - right) * 0.18;
+          od[at + ch] = Math.max(0, Math.min(255, v));
+        }
+        od[at + 3] = 255;
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+  } catch (e) { /* 下ごしらえに失敗しても元の縮小画像を使う */ }
+  return c;
+}
 async function encodeQrPhoto(img, side, quality) {
-  const c = drawScaled(img, side);
+  const c = drawScaledForQr(img, side);
   let best = null;
   let bestSize = Infinity;
   const blob = await canvasBlobType(c, 'image/webp', quality);
@@ -3661,11 +3749,10 @@ async function makeQrUrl(m, includePhotos) {
   const plainTextOnly = plainQrUrlOf(m);
   const maxBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
     ? katagaeQR.capacityBits(40, 'L') : 2900 * 8;
-  /* QRを細かくしすぎない目標：バージョン37（165マス）まで。
-   * 500文字＋写真5枚はこの範囲に入るよう写真の大きさを決める。
-   * 文字が多い等で目標に入らない時は、最大（バージョン40）まで許す。 */
-  const targetBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
-    ? katagaeQR.capacityBits(37, 'L') : maxBits;
+  /* 写真入りQRは容量いっぱい（バージョン40・177マス）まで使い、
+   * 写真をできるだけ大きく・認識できる画質にする。
+   * 印刷は最大15cmまで可能という前提（177マスでも1マス約0.8mm）。 */
+  const targetBits = maxBits;
   if (qrBitsOf(plainTextOnly) > maxBits) return null;
   /* 文字だけQR（おすすめ）：写真は入れない。手順自体の写真は消さない */
   if (!includePhotos || !refs.length) return plainTextOnly;
@@ -3678,32 +3765,51 @@ async function makeQrUrl(m, includePhotos) {
     } catch (e) { /* 読めない写真はQRに入れない */ }
   }
   if (!loaded.length) return plainTextOnly;
-  const allLevels = [[192, .42], [160, .38], [128, .34], [112, .32], [96, .3], [88, .28], [80, .26], [72, .24], [64, .22], [56, .2], [48, .18], [40, .15], [36, .13], [32, .11], [28, .09], [24, .07], [20, .05], [16, .04], [12, .03], [10, .02]];
+  /* 大きい写真・高画質から順に試し、容量いっぱいに収まる最初の組み合わせを使う。
+   * 刻みを細かくして、容量の余りをできるだけ写真の画質に回す */
+  /* 同じ容量なら、小さい写真を高画質にするより、大きい写真を低画質にした方が
+   * 何が写っているか認識しやすい（実写真で比較済み）。中間の画質は低めに寄せる */
+  const allLevels = [
+    [320, .5], [288, .47], [256, .44], [224, .41], [192, .38], [176, .35],
+    [160, .32], [144, .29], [136, .27], [128, .25], [120, .23], [112, .21],
+    [104, .19], [96, .17], [88, .15], [80, .13], [72, .11], [64, .1],
+    [56, .09], [48, .08], [40, .07], [32, .06], [24, .05], [16, .04], [10, .03]
+  ];
   /* 明らかに入らない大きい写真から試すと遅いので、残り容量から開始サイズを決める */
   const textBits = qrBitsOf(plainTextOnly);
-  const perPhotoBytes = Math.max(40, ((targetBits - textBits) / loaded.length - 200) / 8.5);
-  const sideEstimate = Math.sqrt(perPhotoBytes / 0.09) * 1.4;
-  const levels = allLevels.filter(([side]) => side <= Math.max(48, sideEstimate));
+  const perPhotoBytes = Math.max(40, ((targetBits - textBits) / loaded.length - 160) / 8.5);
+  const sideEstimate = Math.sqrt(perPhotoBytes / 0.055) * 1.5;
+  const levels = allLevels.filter(([side]) => side <= Math.max(64, sideEstimate));
   if (!levels.length) levels.push(allLevels[allLevels.length - 1]);
   let minData = null;
   let minSide = 0;
   let fallback = null;
-  for (const [side, quality] of levels) {
+  const encodeAt = async (side, quality) => {
     const photoData = (m.steps || []).map(() => []);
     for (const item of loaded) {
       const enc = await encodeQrPhoto(item.img, side, quality);
       if (enc) photoData[item.si].push(enc);
     }
-    minData = photoData;
-    minSide = side;
     const plain = plainQrUrlOf(m, photoData);
-    const bits = qrBitsOf(plain);
-    if (bits <= targetBits) {
+    return { photoData, plain, bits: qrBitsOf(plain) };
+  };
+  for (const [side, quality] of levels) {
+    const got = await encodeAt(side, quality);
+    minData = got.photoData;
+    minSide = side;
+    if (got.bits <= targetBits) {
+      /* 容量が余っている分は画質を上げて使い切る */
+      let best = got;
+      for (let q = quality + 0.025; q <= 0.65; q += 0.025) {
+        const up = await encodeAt(side, Math.round(q * 100) / 100);
+        if (up.bits > targetBits) break;
+        best = up;
+      }
       qrPhotoInfo.included = loaded.length;
       qrPhotoInfo.side = side;
-      return plain;
+      return best.plain;
     }
-    if (bits <= maxBits && !fallback) fallback = { plain, side };
+    if (got.bits <= maxBits && !fallback) fallback = { plain: got.plain, side };
   }
   if (fallback) {
     qrPhotoInfo.included = loaded.length;
@@ -3794,13 +3900,12 @@ async function openQr(id, mode) {
   if (hint) {
     /* 印刷サイズの目安：1マス0.55mm以上になる大きさ（余白込み）。小さすぎると読めない */
     const printMm = Math.max(30, Math.ceil((qr.size + quiet * 2) * 0.55 / 5) * 5);
-    const printNote = `印刷する時は横${printMm}mm以上を目安に大きくしてください（このQRは${qr.size}マスあります。最大15cmまで大きく印刷できると読み取りやすくなります。小さく印刷すると読み取れないことがあります）。`;
-    const compareNote = '文字500文字以内・文字だけなら101マス級・印刷目安60mm程度で読み取りやすいです。写真を入れると161マス級まで細かくなり、写真もぼやけます。ただし161マスでも横15cmで印刷すれば1マス約0.9mmあるので、大きく印刷できるなら読み取れる可能性は上がります。';
+    const printNote = `印刷は横${printMm}mm以上が目安です（このQRは${qr.size}マス）。`;
     hint.innerHTML = builtinQr
-      ? `読み取ると、基本の型替えがスクロールで順番に見られます。<b>編集はできません。</b>基本の型替えは文字が多いため、QRには文字を入れずアプリ内の内容を開きます。印刷して金型に貼れます。${printNote}`
+      ? `読み取ると基本の型替えが開きます。<b>編集はできません。</b>${printNote}`
       : qrCurrentMode === 'photo'
-        ? `<b>写真入りQRです。</b>写真は${qrPhotoInfo.included}/${qrPhotoInfo.total}枚入っています${qrPhotoInfo.side ? `（最大${qrPhotoInfo.side}pxの小さい画像）` : ''}。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。文字を短くすると入ります。</b>' : ''}このQRは${qr.size}マスで細かく、写真もぼやけます。読み取りやすさでは<b>文字だけがおすすめ</b>です。${compareNote}読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。${printNote}`
-        : `<b>おすすめは文字だけです。</b>このQRは${qr.size}マスで、印刷目安は横${printMm}mm以上です。${compareNote}${photoTotal ? '<b>写真はこのQRに入りません</b>（手順自体の写真は消えません）。' : ''}読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>文字は読める形のままQRの中に入っているので、アプリがなくなっても読み取り画面で文字だけは一生読めます。`;
+        ? `<b>写真入りQR</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。</b>' : ''}${printNote}大きく印刷するほど読み取りやすくなります（最大15cm）。文字はアプリがなくなっても読めます。`
+        : `<b>文字だけQR（おすすめ）</b>。${printNote}文字500文字以内なら105マス・65mm程度で読み取りやすいです。${photoTotal ? '写真は入りません（手順の写真は消えません）。' : ''}文字はアプリがなくなっても読めます。`;
   }
   $('#qrModal').hidden = false;
 }
@@ -4002,11 +4107,7 @@ function openMenu() {
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
       b.appendChild(sheetItem('見本テンプレートを追加', addTemplates, false, locked));
-      b.appendChild(sheetItem('複合仕様ビルダーへ', () => {
-        const fold = $('#builderFold');
-        if (fold) fold.open = true;
-        $('#builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }));
+      b.appendChild(sheetItem('複合仕様ビルダー', () => { $('#builderModal').hidden = false; }));
       b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
       b.appendChild(sheetItem('共有の手順', openShareGuide));
@@ -4016,8 +4117,8 @@ function openMenu() {
       b.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
     })));
   } else if (state.screen === 'editor') {
-    box.appendChild(sheetItem('保存して戻る', () => commitEdit()));
-    box.appendChild(sheetItem('変更を破棄して戻る', cancelEdit));
+    box.appendChild(sheetItem('確定して戻る', () => commitEdit()));
+    box.appendChild(sheetItem('開いた時点に戻して戻る', cancelEdit));
     box.appendChild(sheetItem('ガイドで見る', () => openGuide(state.editingId)));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
@@ -4034,9 +4135,11 @@ function openMenu() {
   } else {
     const locked = editLockOn();
     if (locked) box.appendChild(sheetLockNote());
-    box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
-    box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
-    if (!(manualById(state.guideId) || {}).sample || isBasicManual(manualById(state.guideId))) box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
+    if (!state.qrView) {
+      box.appendChild(sheetItem('チェックをリセットして最初から', resetGuideChecks));
+      box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
+      if (!(manualById(state.guideId) || {}).sample || isBasicManual(manualById(state.guideId))) box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
+    }
     if (state.qrView) box.appendChild(sheetItem('QR表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(themeItem());
@@ -4070,182 +4173,182 @@ const BASE_STEPS = [
     title: '保護具を着けて安全を確認する',
     desc: '保護具を着け、周囲と非常停止の位置を確認する。',
     warn: '非常停止・安全ドアの作動確認は、作業前と試打ち前に必ず行う。',
-    checks: ['保護具を着けた', '周囲の安全・立入禁止を確認', '非常停止の位置を確認', '安全ドア・インターロック作動OK'],
+    checks: ['保護具を着け、周囲・立入禁止を確認', '非常停止の位置・安全ドア・インターロック作動OK'],
     kind: 'prep', power: { power: 'on' }, ill: true, tag: '保護具・非常停止'
   },
   {
     title: '次の金型・材料・工具を準備し、原料を照合する',
     desc: '金型・材料・工具を揃え、原料のグレード・色番・ロットを照合する。',
     warn: '原料の違いは不良・異材混入になる。声出しで照合する。',
-    checks: ['金型・材料・工具が揃った', '置き場を確認', 'グレード・色番・ロットを照合'],
+    checks: ['原料のグレード・色番・ロットを照合'],
     kind: 'prep', power: { power: 'on' }
   },
   {
     title: '次の原料を乾燥し、完了を判定する',
     desc: '指定の温度・時間で乾燥し、露点／水分が基準内か確認する。',
     warn: '温度・時間の片方だけで完了にしない。基準外なら延長する。',
-    checks: ['乾燥温度・時間をセット', 'タイマー完了を確認', '露点／水分が基準内'],
+    checks: ['乾燥温度・時間をセット', 'タイマー完了・露点／水分が基準内'],
     kind: 'prep', power: { power: 'on', heater: 'on' }
   },
   {
     title: '生産を止め、型を開いて可動部を止める',
     desc: '生産を止め、最終ショットを取り出して可動部を止める。',
     warn: '',
-    checks: ['最終ショットを確認', '生産数を記録', '可動部が止まった', '安全カバー・安全ドアを閉じた'],
+    checks: ['最終ショットを確認し生産数を記録', '可動部が止まった'],
     kind: 'stop', power: { power: 'on' }
   },
   {
     title: '前の原料を止め、ホッパーを抜く',
     desc: '原料バルブを閉め、ホッパーとフィーダーを空にする。',
     warn: '',
-    checks: ['原料バルブを閉めた', 'ホッパー・フィーダーを空にした', '残りロットを記録'],
+    checks: ['原料バルブを閉め、ホッパーを空にした'],
     kind: 'stop', power: { power: 'on' }
   },
   {
     title: 'パージしてシリンダー内を空にする',
     desc: '次の材料に合わせてパージし、筒内の樹脂を入れ替える。',
     warn: '出てくる樹脂は高温。手袋を着けて片付ける。',
-    checks: ['パージ材を片付けた', 'シリンダー内を空にした', '手袋を着けた'],
+    checks: ['シリンダー内を空にし、パージ材を片付けた'],
     kind: 'stop', power: { power: 'on', heater: 'on' }, hazards: [HZ_HOT], ill: true, tag: 'パージ'
   },
   {
     title: '次の金型の条件を呼び出す',
     desc: '型名・製品名・金型Revが現品と一致することを確認して呼び出す。',
     warn: '一致しない条件は呼び出さない。不明ならリーダーに確認。',
-    checks: ['条件番号・型名・製品名を照合', '金型Rev・条件Revが一致', '一致しなければ呼び出さない'],
+    checks: ['条件番号・型名・金型Revが現品と一致'],
     kind: 'mold', power: { power: 'on' }
   },
   {
     title: 'ロックアウト：元電源OFF・動力を遮断',
     desc: '元電源をOFFし、モーター・ヒーター・油圧・エアを遮断して施錠する。',
     warn: '可動部が完全に止まってから。鍵は作業者本人が持つ。',
-    checks: ['元電源OFF', 'モーター・ヒーター・油圧・エアを遮断', 'ロックアウト施錠と表示札', '鍵は本人が持つ'],
+    checks: ['元電源OFF・モーター・ヒーター・油圧・エアを遮断', 'ロックアウト施錠・表示札、鍵は本人が持つ'],
     kind: 'lockout', power: OFF_ALL, hazards: ['通電したまま配線・ヒーターに触れない（感電・火傷）'], ill: true, tag: 'ロックアウト（動力遮断）'
   },
   {
     title: 'ゼロエネルギー確認',
     desc: '圧力計0と、起動操作で動かないことを確認する。',
     warn: '圧力計0でも残圧が残ることがある。指定の残圧抜きを行う。',
-    checks: ['油圧・エアの圧力計が0', '残圧抜き完了', '起動操作で動かない', 'ロックアウト表示を確認'],
+    checks: ['圧力計0・残圧抜き完了', '起動操作で動かない'],
     kind: 'check', power: OFF_ALL, hazards: ['ゼロエネルギー確認前に配管・配線・クランプを外さない']
   },
   {
     title: '冷却水を止め、ホース内の水を抜く',
     desc: '元バルブを閉め、ホースを外して水を抜く。',
     warn: '水が飛ぶので周囲を確認。熱い水に注意する。',
-    checks: ['元バルブを閉じた', 'ホース内の水を抜いた'],
+    checks: ['元バルブを閉め、ホース内の水を抜いた'],
     kind: 'water', power: OFF_ALL
   },
   {
     title: '冷却水配管・電気・油圧・エアを外す',
     desc: 'ゼロエネルギー確認後に配管・配線を外し、口を養生する。',
     warn: '通電・残圧が残ったまま外さない。吊り荷に引っかからない位置へ。',
-    checks: ['ゼロエネルギー・検電済み', '配管・配線を外した', '外した口を養生した'],
+    checks: ['ゼロエネルギー・検電済み', '配管・配線を外して口を養生'],
     kind: 'water', power: OFF_ALL, hazards: ['吊った状態で通電・配管外しをしない（必ず外してから吊る）']
   },
   {
     title: 'クレーンで玉掛けし、軽く張って支持する',
     desc: '重量・重心を確認し、定格内の吊り具で指定吊り点に玉掛けして張る。',
     warn: '有資格者が行い、合図は指名1人だけ。吊荷の下に入らない。',
-    checks: ['重量・重心・定格を確認', '運転・玉掛け資格者を確認', '指名合図者・立入禁止を確認', '外れ止め点検・軽く張った'],
+    checks: ['重量・重心・定格を確認', '資格者・指名合図者・立入禁止を確認', '外れ止め点検・軽く張った'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER], ill: true, tag: 'クレーン玉掛け'
   },
   {
     title: '手締めクランプ（ボルト）を外す',
     desc: '玉掛けで支持したことを確認し、手締めクランプの指定本数のボルトを対角線順に緩めて外す。',
     warn: '安全ブロックを所定位置に設置してから手を入れる。',
-    checks: ['玉掛けで支持した', '安全ブロックを設置', '指定本数のボルトを対角線順に緩めて外した', 'クランプの緩み・落下なし'],
+    checks: ['玉掛けで支持・安全ブロック設置', '指定本数のボルトを対角線順に外した'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: '手締めクランプ外し'
   },
   {
     title: '古い金型を吊り出し、置き場へ下ろす',
     desc: 'まっすぐ引き出し、決められた置き場へ静かに下ろす。',
     warn: '吊荷の下に人は入れない。足元と周囲を確認する。',
-    checks: ['進路に人がいない', '置き場を確認', '安全ブロックを外した'],
+    checks: ['進路・吊荷の下に人がいない', '決められた置き場に下ろした'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER], ill: true, tag: '金型の吊り出し'
   },
   {
     title: '次の金型を吊り込み、仮止めする',
     desc: '吊り込み、位置決めしてボルトで仮止めする。配管はまだしない。',
     warn: '金型の下・プラテン間に手や体を入れない。',
-    checks: ['重量・重心・定格を確認', '位置決めして仮止め', '安全ブロックを設置', '配管・配線はまだしない'],
+    checks: ['重量・重心・定格を確認', '位置決め・仮止め・安全ブロック設置'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: '金型の吊り込み'
   },
   {
     title: '手締めクランプ（ボルト）で金型を固定する',
     desc: '手締めクランプの指定本数を対角線順に、規定トルクで均等に本締めする。',
     warn: '締め忘れを声出し確認。締める前に手を出さない。',
-    checks: ['指定本数を対角線順に規定トルクで本締め', '緩みなしを確認（増し締め）', '締め忘れを声出し確認', '安全ブロックを撤去した'],
+    checks: ['指定本数を対角線順に規定トルクで本締め', '緩み・締め忘れを声出し確認', '安全ブロックを撤去'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_PLATEN], ill: true, tag: '手締めクランプ固定'
   },
   {
     title: '金型固定を確認して玉掛けを外す',
     desc: 'クランプの締め付けと安全ブロックの撤去を確認して外す。',
     warn: '金型が落下しないことを確認してから外す。',
-    checks: ['クランプ指定本数の緩みなしを確認', '安全ブロックを撤去した', '玉掛けを外して片付けた'],
+    checks: ['金型固定・安全ブロック撤去を確認して玉掛けを外した'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER]
   },
   {
     title: '冷却水・電気・油圧・エアを接続する',
     desc: 'IN/OUTを間違えずに接続し、可動部との干渉を確認する。',
     warn: '接続前に異物を確認。動力は遮断したまま行う。',
-    checks: ['IN/OUTを確認', '配管・配線を接続', '可動部に干渉しない'],
+    checks: ['IN/OUTを間違えずに接続', '可動部に干渉しない'],
     kind: 'water', power: OFF_ALL, ill: true, tag: '配管・配線の接続'
   },
   {
     title: '昇温の前に通水し、水漏れを確認する',
     desc: '通水し、接続部・金型・マニホールドの水漏れを確認する。',
     warn: '昇温後の漏れは見つけにくい。必ず昇温前に確認する。',
-    checks: ['通水した', '接続部・金型の水漏れなし', '漏れは止めて増し締め'],
+    checks: ['通水し、水漏れなし（漏れは止めて増し締め）'],
     kind: 'water', power: OFF_ALL, hazards: ['水漏れを電気部品の上に落とさない']
   },
   {
     title: 'ロックアウトを解除し、動力を復帰する',
     desc: '周囲と安全カバーを確認してから、ロックを外し動力を戻す。',
     warn: '復帰は本人が行い、必ず「動かすよ」と声出しする。',
-    checks: ['周囲に人がいない', '安全カバー・安全ドアを閉じた', '表示札・ロックを外した'],
+    checks: ['周囲に人がいない・安全カバーを閉じた', '声出しして表示札・ロックを外した'],
     kind: 'check', power: { power: 'on', heater: 'off', hydraulic: 'on', air: 'on' }, hazards: ['動力復帰前に可動部へ手を入れない']
   },
   {
     title: '型厚を調整し、型締力を確認する',
     desc: 'タッチ位置まで型厚を調整し、型締力が基準内か確認する。',
     warn: '型を閉じる前に手を出す。過負荷なら止めて報告する。',
-    checks: ['エジェクタ後退・中子位置・型内異物なし', 'タッチ位置を確認', '型締力が基準内', '過負荷・異音なし'],
+    checks: ['エジェクタ後退・中子位置・型内異物なし', '型締力が基準内・過負荷なし'],
     kind: 'mold', power: { power: 'on', hydraulic: 'on' }
   },
   {
     title: '型開閉・エジェクタ・インターロックを確認する',
     desc: '低速で型開閉・エジェクタを作動し、異音と停止を確認する。',
     warn: '可動部に手を出さない。安全ドアで停止することを確認する。',
-    checks: ['低速で型開閉した', 'エジェクタ作動・異音なし', '安全ドア・非常停止で停止'],
+    checks: ['低速で型開閉・エジェクタ作動、異音なし', '安全ドア・非常停止で停止'],
     kind: 'check', power: { power: 'on', hydraulic: 'on' }, hazards: ['可動部（プラテン間）に手を入れない']
   },
   {
     title: '金型温度を上げる',
     desc: '設定温度まで昇温し、温度が安定するのを待つ。',
     warn: '高温の金型に素手で触らない。',
-    checks: ['水漏れ確認済み', '設定温度に到達', '温度が安定'],
+    checks: ['設定温度に到達し、温度が安定'],
     kind: 'water', power: { power: 'on', heater: 'on', hydraulic: 'on' }, hazards: [HZ_HOT]
   },
   {
     title: '原料を投入し、グレード・色番・ロットを照合する',
     desc: 'グレード・色番・ロットを照合してからホッパーへ投入する。',
     warn: '違う原料は不良・異材混入になる。声出しで照合する。',
-    checks: ['グレード・色番・ロットを照合', '乾燥状態・残量を確認', '清掃済みのホッパーへ投入'],
+    checks: ['グレード・色番・ロットを照合', '乾燥状態を確認して投入'],
     kind: 'prep', power: { power: 'on', heater: 'on' }
   },
   {
     title: '試し成形をする',
     desc: '数ショット成形し、離型・エジェクタの状態を見る。',
     warn: '安全カバーを閉め、非常停止・インターロックを確認してから。',
-    checks: ['安全カバーを閉じた', '非常停止・インターロック作動確認', '数ショット成形した', '離型・エジェクタOK'],
+    checks: ['安全カバー・非常停止・インターロック確認', '離型・エジェクタOK'],
     kind: 'check', power: ON_ALL, ill: true, tag: '試運転・試打ち'
   },
   {
     title: '初品を確認し、記録と承認をもらう',
     desc: '外観・寸法・ゲート・重量を確認し、記録して承認をもらう。',
     warn: '異常は止めて報告する。承認前に生産を始めない。',
-    checks: ['外観OK', '寸法・重量OK', 'ゲート処理OK', 'NG時は止めて報告・隔離', '検査記録を記入', '責任者・承認者が確認'],
+    checks: ['外観OK', '寸法・重量・ゲート処理OK', '検査記録を記入', '責任者・承認者が確認（NGは止めて報告）'],
     kind: 'check', power: ON_ALL, first: true,
     standard: '【判定基準の例】\n・外観：キズ・バリ・ヒケ・色ムラ・異物なし\n・寸法：図面・検査基準の公差内\n・ゲート処理：糸引き・突起なし\n・重量：許容範囲内'
   },
@@ -4253,7 +4356,7 @@ const BASE_STEPS = [
     title: '生産開始',
     desc: '初品OKと承認を確認してから本生産に入る。',
     warn: '生産開始前にも非常停止・インターロックを作動確認する。',
-    checks: ['初品OKと承認を確認', '非常停止・インターロック作動確認', '生産数記録開始'],
+    checks: ['初品OKと承認を確認して生産開始'],
     kind: 'check', power: ON_ALL
   }
 ];
@@ -4550,7 +4653,7 @@ function coreDisconnectStep() {
     title: '中子（スライドコア）の配管・信号線を外す',
     desc: '中子の油圧・エア配管と信号線を、番号を控えて外して養生する。',
     warn: '中子が動かないよう、ゼロエネルギー確認をしてから外す。',
-    checks: ['ゼロエネルギー確認済み', '油圧・エア配管を外した', '信号線の番号を控えて養生'],
+    checks: ['ゼロエネルギー確認済み', '配管・信号線を番号を控えて外し養生'],
     kind: 'water', power: OFF_ALL, hazards: ['ゼロエネルギー確認前に配管・配線を外さない'], ill: true, tag: '中子の配管外し'
   };
 }
@@ -4559,7 +4662,7 @@ function coreConnectStep() {
     title: '中子の配管・信号線を接続する',
     desc: '控えた番号どおりに、配管・信号線・リミットスイッチを接続する。',
     warn: '接続違いは誤動作の原因。番号を声出し確認する。',
-    checks: ['油圧・エア配管を接続', '信号線を番号どおり接続', 'リミットスイッチを接続'],
+    checks: ['配管・信号線・リミットスイッチを番号どおり接続'],
     kind: 'water', power: OFF_ALL, ill: true, tag: '中子の配線接続'
   };
 }
@@ -4568,7 +4671,7 @@ function coreInterlockStep() {
     title: '中子の原点とインターロックを確認する',
     desc: '低速で中子を原点復帰し、型開閉・安全ドアとの連動を確認する。',
     warn: 'インターロックを外したまま運転しない。',
-    checks: ['ロックアウト解除・動力復帰済み', '中子の原点復帰OK', '型開閉とのインターロックOK', '安全ドアとのインターロックOK'],
+    checks: ['中子の原点復帰OK', '型開閉・安全ドアとのインターロックOK'],
     kind: 'check', power: { power: 'on', hydraulic: 'on', air: 'on' },
     hazards: ['中子・可動部に手を入れない'], ill: true, tag: '中子の動作確認'
   };
@@ -4578,7 +4681,7 @@ function valveDisconnectStep() {
     title: 'バルブゲートのホース・配線を外す',
     desc: 'エア・油圧ホースと配線を、番号を控えて外して養生する。',
     warn: '残圧が抜けるまでホースを外さない。電源遮断・検電を行う。',
-    checks: ['ゼロエネルギー確認済み', 'エア・油圧ホースを外した', '配線の番号を控えて養生した'],
+    checks: ['ゼロエネルギー・残圧抜き済み', 'ホース・配線を番号を控えて外し養生'],
     kind: 'water', power: OFF_ALL, hazards: [HZ_ELEC], ill: true, tag: 'バルブゲート配管'
   };
 }
@@ -4596,7 +4699,7 @@ function valveHeatStep() {
     title: 'マニホールドを昇温し、温度安定を確認する',
     desc: '設定温度まで昇温し、各ゾーンの温度が安定するのを待つ。',
     warn: '冷間で無理にピンを作動させない。昇温後に確認する。',
-    checks: ['設定温度に到達', '各ゾーンの温度が安定', '冷間での無理なピン作動なし'],
+    checks: ['各ゾーンが設定温度で安定'],
     kind: 'check', power: { power: 'on', heater: 'on', hydraulic: 'on' }, hazards: [HZ_HOT], ill: true, tag: 'マニホールド昇温'
   };
 }
@@ -4605,7 +4708,7 @@ function valvePinStep() {
     title: 'バルブゲートのピン開閉動作を確認する',
     desc: '昇温・温度安定後に、ピンの開閉タイミングと動きを低速で確認する。',
     warn: 'ピン開閉中はゲート部に手を入れない。',
-    checks: ['ピン開閉OK', '開閉タイミングOK', 'ゲート部に漏れなし'],
+    checks: ['ピン開閉・タイミングOK', 'ゲート部に漏れなし'],
     kind: 'check', power: ON_ALL
   };
 }
@@ -4614,7 +4717,7 @@ function valveGateStep() {
     title: 'ゲート部の樹脂漏れ・糸引きを確認する',
     desc: 'ゲート部の漏れ、糸引き、色ムラを初品で確認する。',
     warn: '漏れや糸引きが続くときは、条件を見直して報告する。',
-    checks: ['漏れなし', '糸引きなし', '色ムラなし'],
+    checks: ['漏れ・糸引き・色ムラなし'],
     kind: 'check', power: ON_ALL
   };
 }
@@ -4632,7 +4735,7 @@ function hotDisconnectStep() {
     title: 'ホットランナーのヒーター・TC配線を外す',
     desc: 'パージ済みを確認し、電源遮断・検電してからTC番号を控えて外す。',
     warn: '電源遮断・検電・火傷対策をしてから外す。',
-    checks: ['パージ済みを確認', '温調の電源OFF・検電', 'TC番号を控えた', '火傷対策（手袋）をした'],
+    checks: ['パージ済み・電源OFF・検電', 'TC番号を控えて外した'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_HOT, HZ_ELEC], ill: true, tag: 'ヒーター・TC配線'
   };
 }
@@ -4641,7 +4744,7 @@ function hotConnectStep() {
     title: 'ホットランナーのヒーター・TC配線を接続する',
     desc: '配線を控えた番号どおりに接続し、温調の表示を確認する。',
     warn: 'TCの番号違いは温度制御の異常になる。電源遮断のまま接続。',
-    checks: ['ヒーター配線を接続', 'TCを番号どおり接続', '温調表示を確認'],
+    checks: ['ヒーター・TCを番号どおり接続', '温調表示を確認'],
     kind: 'mold', power: OFF_ALL, ill: true, tag: 'ヒーター・TC配線'
   };
 }
@@ -4650,7 +4753,7 @@ function hotHeatStep() {
     title: 'ホットランナーを昇温し、温度安定を確認する',
     desc: '設定温度まで上げ、各ゾーンの温度が安定するのを待つ。',
     warn: '昇温中はマニホールド・ノズルに触らない。',
-    checks: ['設定温度に到達', '各ゾーンの温度が安定', '冷間での無理なピン作動なし'],
+    checks: ['各ゾーンが設定温度で安定'],
     kind: 'check', power: { power: 'on', heater: 'on', hydraulic: 'on' }, hazards: [HZ_HOT], ill: true, tag: 'ホットランナー昇温'
   };
 }
@@ -4659,7 +4762,7 @@ function hotPurgeStep() {
     title: 'ノズル・マニホールドの漏れを確認し、パージする',
     desc: 'ノズル・マニホールドの漏れを確認し、必要ならパージする。',
     warn: '高温の樹脂が飛ぶことがある。手袋を着ける。',
-    checks: ['漏れなし', 'パージした', '樹脂の色・状態OK'],
+    checks: ['漏れなし・パージ済み', '樹脂の色・状態OK'],
     kind: 'stop', power: ON_ALL, hazards: [HZ_HOT], ill: true, tag: '漏れ確認・パージ'
   };
 }
@@ -4679,7 +4782,7 @@ function autoUnclampStep() {
     title: 'オートクランプを解除する（油圧・自動）',
     desc: 'ロックランプとクランプ油圧を確認し、オートクランプを解除する。近接スイッチで「開」を確認する。',
     warn: '残圧が残ったまま解除しない。ロックアウト中は指定の手動解除手順（残圧抜き・解除バルブ）で行い、解除後も玉掛けで支持しておく。',
-    checks: ['玉掛けで支持した', '安全ブロックを設置', '指定の手動解除手順で残圧を抜いた', 'ロックランプの解除を確認', '近接スイッチで「開」を確認'],
+    checks: ['玉掛けで支持・安全ブロック設置', '手動解除手順で残圧を抜いた', 'ロックランプ解除・近接スイッチ「開」'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: 'オートクランプ解除'
   };
 }
@@ -4688,7 +4791,7 @@ function autoClampStep() {
     title: 'オートクランプで金型を固定する（油圧・自動）',
     desc: '位置決め・仮止めのあと、クランプ作動のため油圧を復帰し、オートクランプで固定する。ロックランプ・近接スイッチで全数を確認したら、もう一度ロックアウトする。',
     warn: '作動前に安全ドアとプラテン間に人がいないことを確認する。固定を確認したら必ず動力をもう一度遮断する。',
-    checks: ['位置決め・仮止めOK', '周囲・プラテン間に人がいない', '油圧を復帰してクランプ作動', 'クランプ油圧が規定内', 'ロックランプが全数点灯', '近接スイッチで「閉」を確認', '再度ロックアウトした'],
+    checks: ['位置決め・仮止めOK', '周囲・プラテン間に人がいない', 'クランプ油圧規定内・ロックランプ全数点灯・近接「閉」', '再度ロックアウトした'],
     kind: 'mold', power: { power: 'on', hydraulic: 'on' }, hazards: [HZ_PLATEN], ill: true, tag: 'オートクランプ固定'
   };
 }
@@ -4697,7 +4800,7 @@ function autoClampCheckStep() {
     title: '金型固定を確認して玉掛けを外す',
     desc: 'オートクランプの固定（ロックランプ・クランプ油圧）と安全ブロックの撤去を確認して外す。',
     warn: '金型が落下しないことを確認してから外す。',
-    checks: ['ロックランプ全数点灯を確認', 'クランプ油圧が規定内', '安全ブロックを撤去した', '玉掛けを外して片付けた'],
+    checks: ['ロックランプ全数・油圧規定内・安全ブロック撤去を確認して玉掛けを外した'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER]
   };
 }
@@ -4914,7 +5017,7 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 2;
-const SEED_VERSION = 9;
+const SEED_VERSION = 10;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
@@ -5313,6 +5416,7 @@ function bindEvents() {
       clamp: clampEl ? clampEl.value : 'hand'
     };
     const m = buildManualFromSpecs(specs);
+    $('#builderModal').hidden = true;
     state.manuals.push(m);
     saveNow();
     state.search = ''; $('#searchInput').value = '';
@@ -5320,6 +5424,8 @@ function bindEvents() {
     toast(`${m.steps.length}ステップの手順を作りました`, 'ガイドで見る', () => openGuide(m.id));
   });
   $('#btnDataNote').addEventListener('click', openDataNote);
+  $('#builderClose').addEventListener('click', () => { $('#builderModal').hidden = true; });
+  $('#builderModal').addEventListener('click', (e) => { if (e.target.id === 'builderModal') $('#builderModal').hidden = true; });
   $('#dataClose').addEventListener('click', () => { $('#dataModal').hidden = true; });
   $('#dataModal').addEventListener('click', (e) => { if (e.target.id === 'dataModal') $('#dataModal').hidden = true; });
   const onCardClick = (e) => {
@@ -5551,8 +5657,25 @@ function bindEvents() {
     if (z) return openZoom(z.dataset.zoom);
     const jump = e.target.closest('[data-jump]');
     if (jump) {
+      const target = +jump.dataset.jump;
+      const gm = manualById(state.guideId);
+      /* チェック必須ONの時は、未チェックのステップを飛ばして先へ行けない */
+      if (strictLockOn() && gm) {
+        const firstOpen = gm.steps.findIndex((st) => {
+          const c = stepCheckState(gm, st);
+          return c.total > 0 && c.done < c.total;
+        });
+        if (firstOpen >= 0 && target > firstOpen) {
+          toast(`チェック必須ONです。ステップ${firstOpen + 1}の未チェックを先に入れてください`);
+          state.guideMode = 'step';
+          state.guideIndex = firstOpen;
+          renderGuide();
+          window.scrollTo(0, 0);
+          return;
+        }
+      }
       state.guideMode = 'step';
-      state.guideIndex = +jump.dataset.jump;
+      state.guideIndex = target;
       renderGuide();
       window.scrollTo(0, 0);
       return;
@@ -5632,7 +5755,7 @@ function bindEvents() {
   // Escでモーダルを閉じる
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    ['#annModal', '#zoomModal', '#helpModal', '#shareModal', '#bulkModal', '#dataModal', '#qualityModal', '#qrModal'].forEach((sel) => { $(sel).hidden = true; });
+    ['#annModal', '#zoomModal', '#helpModal', '#shareModal', '#bulkModal', '#dataModal', '#qualityModal', '#qrModal', '#builderModal'].forEach((sel) => { $(sel).hidden = true; });
     $('#sheetModal').hidden = true;
     if (!$('#confirmModal').hidden) closeConfirm(false);
   });
@@ -5660,8 +5783,11 @@ function init() {
   detectQrPhotoMode();
   /* QRコードから開いた時は、その手順のガイドを編集ロックONで開く */
   openFromQrHash();
+  /* アプリが開いたまま別のQRが読み取られた場合も、その手順を表示する。
+   * QR表示直後にアドレスの#以降は消してあるので、リロードでは復活しない。
+   * 別のQRを開くと#以降が新しく付くため、ここで開き直す */
   window.addEventListener('hashchange', () => {
-    if (isQrHash() && !state.qrView) location.reload();
+    if (isQrHash()) openFromQrHash();
   });
   registerSW();
   if (navigator.storage && navigator.storage.persist) {

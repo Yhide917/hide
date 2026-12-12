@@ -70,7 +70,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=82">
+<link rel="stylesheet" href="style.css?v=83">
 </head>
 <body>
 
@@ -104,47 +104,9 @@
   </div>
 
   <div class="home-foot">
-    <details class="home-fold" id="builderFold">
-      <summary>複合仕様ビルダー</summary>
-    <section class="builder" id="builder">
-      <div class="builder-head">
-        <h2>複合仕様ビルダー</h2>
-        <span class="builder-tag">組み合わせOK</span>
-      </div>
-      <p class="hint">型の仕様を選ぶと、安全順序を組み込んだ手順を自動で作ります（複数選択できます）。</p>
-      <div class="clamp-pick">
-        <p class="clamp-pick-label">クランプ方式</p>
-        <div class="clamp-row" role="radiogroup" aria-label="クランプ方式">
-          <label class="clamp-opt">
-            <input type="radio" name="clampMode" value="hand" checked>
-            <span class="clamp-opt-body"><b>手締め</b><small>ボルト・標準</small></span>
-          </label>
-          <label class="clamp-opt">
-            <input type="radio" name="clampMode" value="auto">
-            <span class="clamp-opt-body"><b>オートクランプ</b><small>油圧・自動</small></span>
-          </label>
-        </div>
-        <p class="clamp-pick-note">選んだ方式で、クランプ外し・固定のステップとチェック項目が変わります。</p>
-      </div>
-      <div class="spec-row">
-        <label><input type="checkbox" id="spCore"><span>中子有り<small>スライドコアの配管・信号線・インターロック確認を追加</small></span></label>
-        <label><input type="checkbox" id="spValve"><span>バルブゲート<small>ピン作動とマニホールド昇温の確認を追加</small></span></label>
-        <label><input type="checkbox" id="spHot"><span>ホットランナー<small>固化を防ぐ温度手順・ヒーター/TC配線を追加</small></span></label>
-      </div>
-      <button class="btn ghost wide" id="btnBuild" type="button">この仕様で手順を作る</button>
-    </section>
-    </details>
-
-    <details class="home-fold">
-      <summary>⚠ データ保存について</summary>
-    <div class="data-note">
-      <button type="button" id="btnDataNote">データ保存について見る</button>
-    </div>
-    </details>
-
+    <button type="button" class="btn ghost wide" id="btnDataNote">⚠ データ保存について</button>
     <!-- 編集ロックのボタンは、間違えて押さないよう「⋯ → その他」の中だけに置く。ここは表示だけ -->
     <p class="editlock-note" id="editLockNote" hidden>編集できません：追加・編集・コピー・削除はできません</p>
-
   </div>
 </main>
 
@@ -190,6 +152,19 @@
     <p class="hint">ここは「作業開始前」の確認です。元電源OFF・ロックアウト（電源・モーター・ヒーター・油圧・エアの遮断）は、パージ後の金型着脱前のステップに書きます。</p>
   </div>
 
+  <div class="section-head">
+    <h2>ステップ</h2>
+    <span id="stepCount" class="badge"></span>
+  </div>
+
+
+  <div id="stepList" class="steps"></div>
+
+  <button class="btn ghost wide" id="btnAddStep" type="button">＋ ステップを追加</button>
+  <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからステップを作る</button>
+
+  <details class="editor-settings-fold">
+    <summary>クランプ・仕様・金型温度・条件（必要な時だけ）</summary>
   <div class="clamp-pick">
     <p class="clamp-pick-label">クランプ方式</p>
     <div class="clamp-row" role="radiogroup" aria-label="クランプ方式">
@@ -288,16 +263,7 @@
     <input id="mTakeoutCondition" class="inp" type="text" maxlength="120" placeholder="例：No.12">
   </div>
 
-  <div class="section-head">
-    <h2>ステップ</h2>
-    <span id="stepCount" class="badge"></span>
-  </div>
-
-
-  <div id="stepList" class="steps"></div>
-
-  <button class="btn ghost wide" id="btnAddStep" type="button">＋ ステップを追加</button>
-  <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからステップを作る</button>
+  </details>
 
   <div class="section-head" hidden>
     <h2>品質基準・不良サンプル</h2>
@@ -314,12 +280,12 @@
       <p class="qr-gauge-warn" id="qrGaugeWarn" hidden>※500文字を超えるとQRが細かくなり、読み取りにくくなります。写真も入らないことがあります。</p>
     </div>
     <div class="edit-action-btns">
-      <button class="btn discard wide" id="btnCancelEdit" type="button">破棄して戻る</button>
-      <button class="btn primary wide" id="btnSaveBack" type="button">保存して戻る</button>
+      <button class="btn discard wide" id="btnCancelEdit" type="button">開いた時点に戻す</button>
+      <button class="btn primary wide" id="btnSaveBack" type="button">確定して戻る</button>
     </div>
   </div>
 
-  <div class="save-note">このスマホに自動保存されます <span id="saveState" class="save-state"></span></div>
+  <div class="save-note">入力はこのスマホに自動保存されます。「確定して戻る」で版が上がります <span id="saveState" class="save-state"></span></div>
 </main>
 
 <!-- ガイド（閲覧・実施） -->
@@ -349,6 +315,40 @@
     <div class="sheet-grab"></div>
     <div id="sheetItems" class="sheet-items"></div>
     <button class="btn quiet wide" id="sheetClose" type="button">閉じる</button>
+  </div>
+</div>
+
+<!-- 複合仕様ビルダー（その他の中から開く） -->
+<div id="builderModal" class="modal center" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="builderTitle">
+    <section class="builder" id="builder">
+      <div class="builder-head">
+        <h2 id="builderTitle">複合仕様ビルダー</h2>
+        <span class="builder-tag">組み合わせOK</span>
+      </div>
+      <p class="hint">型の仕様を選ぶと、安全順序を組み込んだ手順を自動で作ります（複数選択できます）。</p>
+      <div class="clamp-pick">
+        <p class="clamp-pick-label">クランプ方式</p>
+        <div class="clamp-row" role="radiogroup" aria-label="クランプ方式">
+          <label class="clamp-opt">
+            <input type="radio" name="clampMode" value="hand" checked>
+            <span class="clamp-opt-body"><b>手締め</b><small>ボルト・標準</small></span>
+          </label>
+          <label class="clamp-opt">
+            <input type="radio" name="clampMode" value="auto">
+            <span class="clamp-opt-body"><b>オートクランプ</b><small>油圧・自動</small></span>
+          </label>
+        </div>
+        <p class="clamp-pick-note">選んだ方式で、クランプ外し・固定のステップとチェック項目が変わります。</p>
+      </div>
+      <div class="spec-row">
+        <label><input type="checkbox" id="spCore"><span>中子有り<small>スライドコアの配管・信号線・インターロック確認を追加</small></span></label>
+        <label><input type="checkbox" id="spValve"><span>バルブゲート<small>ピン作動とマニホールド昇温の確認を追加</small></span></label>
+        <label><input type="checkbox" id="spHot"><span>ホットランナー<small>固化を防ぐ温度手順・ヒーター/TC配線を追加</small></span></label>
+      </div>
+      <button class="btn ghost wide" id="btnBuild" type="button">この仕様で手順を作る</button>
+    </section>
+    <div class="dialog-btns"><button class="btn ghost" id="builderClose" type="button">閉じる</button></div>
   </div>
 </div>
 
@@ -433,11 +433,11 @@
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
       <li>デフォルトは「基本の型替え」だけです。「＋ 新しい型替え手順を追加」を押すと自分の手順を作れます。直したい手順は、カードの「編集」を押します。カードを長押しすると順番を変えられます。</li>
-      <li>製品名を入れ、手締め／オートクランプを選びます。金型温度はクランプ幅と同じく一覧から温度を選べます。カスタムでは固定・可動を別々に入力できます。成形条件名と、取り出し機の条件番号・名前も入れられます。</li>
+      <li>製品名を入れて、すぐ下のステップにクセや注意を書きます。クランプ・仕様・金型温度・成形条件名・取り出し機は、下の「クランプ・仕様・金型温度・条件」を開くと入れられます。</li>
       <li>ステップは最初1つだけです。増やす時は下の「＋ ステップを追加」を押します。ステップの項目を入れます。</li>
       <li>手順は最初1つで、「＋ 手順を追加」で3つまで増やせます。1番だけでも、その他だけでも大丈夫です。入り切らないことは「その他」に書きます。何も書いていない手順は保存されません。文字数が多いとQRコードが発行できません。よく使う言葉は、QRの文字数をほとんど増やしません。</li>
-      <li>気を付けることは「⚠ 注意点を追加」、写真は「写真を追加」で付けられます。写真は複数枚貼れます。QRは文字だけがおすすめです。文字500文字以内・文字だけなら101マス級・印刷目安60mm程度で読み取りやすいです。写真入りも選べますが、161マス級まで細かくなり、写真もぼやけます（写真は5枚まで入ります。161マスでも横15cmで印刷すれば1マス約0.9mmです）。文字だけQRでは写真は入りませんが、手順自体の写真は消えません。QRから開くと写真は一覧で見られます。文字は読める形のままQRの中に入るので、アプリがなくなっても文字だけは一生読めます。写真は入りきる分だけ入ります。赤字・太字は、下のボタンを押してから文字をタッチします。<br>注意！<br>ネット上からアプリが削除されたり、オフラインの時は写真が見えません。<br>文字だけは残るため、写真だけ残すのは注意してください。</li>
-      <li>終わったら「保存して戻る」を押します。見る時はカードの「見る」を押します。閉じて開き直すと、チェックも最初に戻って最初から開きます。カードの「⋯」→「QRコードを作る」で、金型に貼るQRコードも作れます。基本の型替えのQRは、このアプリを開いて基本の型替えが開きます。QRから開いた時は、全ステップをスクロールで順番に見られます。編集できません。文字と写真が多いQRは細かくなるので、QR作成画面に出る目安サイズ以上で大きく印刷してください。</li>
+      <li>写真は複数枚貼れます。QRは文字だけがおすすめです（500文字以内なら105マス・65mm程度）。写真入りは5枚まで入りますがQRが細かくなります。文字はアプリがなくなっても読めます。<br>注意！<br>ネット上からアプリが削除されたり、オフラインの時は写真が見えません。<br>文字だけは残るため、写真だけ残すのは注意してください。</li>
+      <li>入力は自動保存されます。終わったら「確定して戻る」を押します。QRはカードの「⋯」→「QRコードを作る」から作れます。</li>
     </ol>
     <div class="dialog-btns"><button class="btn primary" id="helpClose" type="button">閉じる</button></div>
   </div>
@@ -458,7 +458,7 @@
       </ul>
     </div>
     <p class="data-text"><strong>対策：</strong>大事な手順を作ったら、必ず「⋯ → その他 → 全手順を書き出す（JSON）」でスマホや会社のPCにファイル保存してください。書き出したJSONは、別のスマホの「⋯ → その他 → ファイルから読み込む」で復元できます（写真も入っています）。</p>
-    <p class="data-text">版番号は「保存して戻る」で内容に変更があったときに自動で1つ上がり、変更履歴に残ります。変更を破棄した場合は版は上がりません。</p>
+    <p class="data-text">版番号は「確定して戻る」で内容に変更があったときに自動で1つ上がり、変更履歴に残ります。変更を破棄した場合は版は上がりません。</p>
     <div class="dialog-btns"><button class="btn primary" id="dataClose" type="button">閉じる</button></div>
   </div>
 </div>
@@ -520,7 +520,7 @@
 <div id="toast" class="toast" hidden></div>
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
-<script src="qr.js?v=82"></script>
-<script src="app.js?v=82"></script>
+<script src="qr.js?v=83"></script>
+<script src="app.js?v=83"></script>
 </body>
 </html>
