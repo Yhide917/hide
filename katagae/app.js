@@ -158,7 +158,7 @@ function toast(msg, actionLabel, actionFn) {
   toastTimer = setTimeout(() => { t.hidden = true; }, actionLabel ? 4200 : 2400);
 }
 
-/* v203: 大事な警告は画面の真ん中に赤い背景で大きく出す。タップで消える */
+/* v205: 大事な警告は画面の下に赤い背景で大きく出す。タップで消える */
 function bigAlert(msg) {
   const t = $('#toast');
   t.innerHTML = '';
