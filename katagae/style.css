@@ -2578,3 +2578,13 @@ body { font-size: 20px; }
 .clamp-selected.auto { font-size: clamp(34px, 9.5vw, 40px); }
 .clamp-method.compact .clamp-selected { font-size: 27px; padding: 5px 22px 8px; }
 .clamp-method.compact .clamp-selected.auto { font-size: 25px; }
+
+/* v139: 開いた表示の閉じるボタンは一番下に固定。スクロールしても見える */
+.modal .dialog .dialog-btns {
+  position: sticky; bottom: -26px; z-index: 2;
+  background: var(--surface);
+  margin: 16px -24px -26px; padding: 12px 24px calc(14px + env(safe-area-inset-bottom));
+}
+.sheet-panel #sheetClose {
+  position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); z-index: 2;
+}
