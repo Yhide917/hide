@@ -6767,8 +6767,11 @@ function clearQrHash() {
 }
 
 /* 道具だけバージョン（試し）：使用する道具と置き場だけを残す形の見本。
- * 別ページ（../dougu/）から開くと、ホーム画面のアプリではなく
- * ブラウザの別ページで同じアプリが開く。道具名と置き場は見本。 */
+ * 別ドメインの別ページ（katagae-photos.pages.dev/dougu）から開くと、
+ * ホーム画面のアプリではなくブラウザの別ページで同じアプリが開く。
+ * （成形クイズのホーム画面アプリが /hide/ 全体を取り込むため、
+ *   /hide/dougu/ ではホーム画面のアプリで開いてしまう）
+ * 道具名と置き場は見本。 */
 function toolsOnlyManual() {
   const m = normalizeManual({
     id: 'qr-view',
