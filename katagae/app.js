@@ -180,7 +180,7 @@ const state = {
   screen: 'home',
   editingId: null,
   guideId: null,
-  guideMode: 'step',
+  guideMode: 'list',
   guideIndex: 0,
   search: '',
   editSnapshot: null,
@@ -788,7 +788,7 @@ function qrTextBytes(m) {
  * ブラウザのJPEGが標準の表でなくても、自前で作るので写真5枚入る。 */
 let qrPhotoMode = 'unknown';
 function qrPhotoClaimText() {
-  return 'QRの文字は1000文字までが目安です（大きく印刷・横10cm以上。500文字なら横7cm以上）。4cm印刷なら文字だけ130文字以内、写真はサーバー方式なら100文字以内が目安です。写真を元の画質で見せたい時は「写真はサーバーで作る」、QRの中に写真を入れてハッキリ見せたい時は「写真だけで作る」（5枚まで）・大きく印刷（最大15cm）がおすすめです。機械の細部は「切り取り」で重要部分だけ残すと大きく見えます';
+  return 'QRは「QRコードを作る」ボタンを押すだけで作れます。写真と全文は暗号化してサーバーに置き、QRには大事な文字（約100文字）と番号・鍵を入れます。4cm QRでも500文字と写真5枚が表示されます。機械の細部は「切り取り」で重要部分だけ残すと大きく見えます';
 }
 function renderQrGauge() {
   const gauge = $('#qrGauge');
@@ -800,7 +800,7 @@ function renderQrGauge() {
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
   if (label) {
-    label.textContent = 'QRコード化可能（4cm印刷なら文字だけ130文字／写真はサーバーで500文字＋写真5枚表示・大きく印刷なら1000文字まで）';
+    label.textContent = 'QRコード化可能（ボタン1回で作成・写真はサーバー・4cm印刷）';
   }
   const n = qrCharCount(m);
   const bytes = qrTextBytes(m);
@@ -819,10 +819,10 @@ function renderQrGauge() {
   warn.hidden = !(over || over4cm);
   if (over || over4cm) {
     warn.textContent = n > QR_CHAR_LIMIT
-      ? '※1000文字を超えるとQRが細かくなり、読み取りにくくなります。大きく印刷（最大15cm）なら約1500文字まで入る場合がありますが、確実に読める目安は1000文字以内です。写真入り（QR内）では写真が小さくなります。'
+      ? '※1000文字を超えています。QRには大事な文字（約100文字）だけ入り、全文と写真はサーバーに置かれます。'
       : overBytes
         ? '※ステップや見出しが多いため、文字数以内でもQRが細かくなります。ステップを減らすか文字を短くしてください。'
-        : '※この文字数では4cm印刷の文字だけQRに入りません（文字だけ130文字以内が目安）。「写真はサーバーで作る」なら4cmでも500文字＋写真5枚が表示されます（QR内は大事な文字約100文字、全文はサーバーと端末保存）。大きく印刷（横10cm以上）なら1000文字までQRに入ります。';
+        : '※QRには大事な文字（約100文字）だけ入り、全文と写真は暗号化してサーバーに置かれます。4cm QRを1回読むだけで全文と写真が表示されます。';
   }
   bar.setAttribute('aria-valuemax', String(QR_CHAR_LIMIT));
   bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
@@ -2351,8 +2351,8 @@ async function openGuide(id) {
   const m = manualById(id);
   if (!m) return;
   state.guideId = id;
-  /* QRから開いた時は、1つずつ押す形ではなく全ステップをスクロールで順番に見る */
-  state.guideMode = state.qrView ? 'scroll' : 'step';
+  /* 手順は一覧のみ。全ステップを上から下に並べてスクロールで見る */
+  state.guideMode = 'list';
   /* ガイドは閉じて開き直したら最初から。チェック済み表示も最初に戻す */
   if (m.progress && Object.keys(m.progress).length) { m.progress = {}; saveNow(); }
   state.guideIndex = 0;
@@ -2503,36 +2503,34 @@ function renderQualityView(m) {
 function updateNextLock() {
   const m = manualById(state.guideId);
   if (!m) return;
-  const s = m.steps[state.guideIndex];
   const btn = $('#gNext');
-  const msg = $('#gLockMsg');
-  if (!s || !btn) return;
-  const st = stepCheckState(m, s);
-  const isLast = state.guideIndex >= m.steps.length - 1;
-  const rest = st.total - st.done;
-  if (strictLockOn() && st.total > 0 && rest > 0) {
+  if (!btn) return;
+  let total = 0, done = 0;
+  (m.steps || []).forEach((st) => { const c = stepCheckState(m, st); total += c.total; done += c.done; });
+  const rest = total - done;
+  const msgs = $$('.g-lock');
+  if (strictLockOn() && total > 0 && rest > 0) {
     btn.disabled = true;
     btn.textContent = `未チェック ${rest}件`;
-    if (msg) {
+    msgs.forEach((msg) => {
       msg.hidden = false;
-      msg.textContent = `安全・確認チェックをすべて入れると「${isLast ? '完了' : '確認した →'}」が押せます（残り ${rest}件）`;
-    }
+      msg.textContent = `チェック必須ONです。安全・確認チェックをすべて入れると「完了」が押せます（残り ${rest}件）`;
+    });
   } else {
     btn.disabled = false;
-    btn.textContent = isLast ? '完了' : '確認した →';
-    if (msg) msg.hidden = true;
+    btn.textContent = '完了';
+    msgs.forEach((msg) => { msg.hidden = true; });
   }
 }
 
 function renderGuide() {
   const m = manualById(state.guideId);
   if (!m) return goHome();
-  const qrScroll = state.qrView || state.guideMode === 'scroll';
+  const qrScroll = !!state.qrView;
   const guideHead = $('.guide-head');
   if (guideHead) guideHead.hidden = qrScroll;
   const lockToggle = $('#lockToggle');
   if (lockToggle) lockToggle.hidden = qrScroll;
-  $$('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === state.guideMode));
   syncLockToggle();
 
   const total = m.steps.length;
@@ -2555,22 +2553,13 @@ function renderGuide() {
 
   if (qrScroll) {
     /* QR表示：全ステップを上から順に並べ、スクロールだけで最後まで見られる。
-       確認ボタン・チェック必須・1つずつ／一覧の切り替えは出さない */
+       確認ボタン・チェック必須は出さない */
     const targetHtml = guideTargetHtml(m);
     const safetyHtml = isBasicManual(m) ? '' : safetyBlock(m);
     body.innerHTML = targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${m.steps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>`;
-    hydrateImages(body);
-    return;
-  }
-
-  if (state.guideMode === 'list') {
-    /* 基本の型替えは事前安全確認も一覧の下にまとめる */
-    body.innerHTML = isBasicManual(m)
-      ? clampBarHTML(m) + qualityBarHTML(m) + m.steps.map((s, i) => listStepHTML(m, s, i)).join('') + safetyBlock(m)
-      : clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + m.steps.map((s, i) => listStepHTML(m, s, i)).join('');
     hydrateImages(body);
     return;
   }
@@ -2586,24 +2575,21 @@ function renderGuide() {
       </div>
     </div>`;
     nav.hidden = false;
-    nav.innerHTML = `<button class="btn ghost" type="button" id="gToList">一覧へ</button>
-      <button class="btn ghost grow" type="button" id="gEditFromDone">${m.builtin ? 'コピーして編集' : 'この手順を編集'}</button>`;
+    nav.innerHTML = `<button class="btn ghost grow" type="button" id="gEditFromDone">${m.builtin ? 'コピーして編集' : 'この手順を編集'}</button>`;
     return;
   }
 
-  const s = m.steps[state.guideIndex];
-  /* 基本の型替えは事前安全確認をステップ1の下の注意に含める（上には出さない） */
-  const safetyHtml = state.guideIndex === 0 && !isBasicManual(m) ? safetyBlock(m) : '';
-  const clampHtml = state.guideIndex === 0 ? clampBarHTML(m) : '';
-  const qbar = s.first ? qualityBarHTML(m) : '';
+  /* 一覧のみ：全ステップを上から下に並べ、スクロールで見られる。
+   * チェック必須ONの時は、全部チェックするまで「完了」を押せない */
   const targetHtml = guideTargetHtml(m);
-  body.innerHTML = targetHtml + clampHtml + qbar + safetyHtml + stepHTML(m, s, state.guideIndex);
+  const stepsHtml = `<div class="g-scroll-steps">${m.steps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
+    `<p class="g-scroll-end">ここまでです（全${total}ステップ）</p>`;
+  body.innerHTML = isBasicManual(m)
+    ? targetHtml + clampBarHTML(m) + qualityBarHTML(m) + stepsHtml + safetyBlock(m)
+    : targetHtml + clampBarHTML(m) + qualityBarHTML(m) + safetyBlock(m) + stepsHtml;
   hydrateImages(body);
-
-  const isLast = state.guideIndex >= total - 1;
   nav.hidden = false;
-  nav.innerHTML = `<button class="btn ghost" type="button" id="gPrev" ${state.guideIndex === 0 ? 'disabled' : ''}>‹ 前へ</button>
-    <button class="btn primary grow" type="button" id="gNext">${isLast ? '完了' : '確認した →'}</button>`;
+  nav.innerHTML = `<button class="btn primary grow" type="button" id="gNext">完了</button>`;
   updateNextLock();
 }
 
@@ -2635,44 +2621,29 @@ function stepHTML(m, s, i, readOnly) {
       <li><label><input type="checkbox" data-step="${s.id}" data-check="${c.id}" ${rec.checks && rec.checks[c.id] ? 'checked' : ''}><span>${esc(c.label)}</span></label></li>`).join('')}</ul>` : ''}
     ${readOnly ? '' : firstArticleBlock(m, s)}
     ${cautionsBottomBlock(m, s, i)}
-    ${readOnly ? '' : '<p class="g-lock" id="gLockMsg" hidden></p>'}
+    ${readOnly ? '' : '<p class="g-lock" hidden></p>'}
     ${!readOnly && rec.done ? `<div class="g-done-mark">✓ ${esc(dstr(rec.done))} に確認済み</div>` : ''}
   </article>`;
-}
-
-function listStepHTML(m, s, i) {
-  const rec = (m.progress && m.progress[s.id]) || {};
-  const hz = (s.hazards || [])[0] || '';
-  return `<button class="g-row ${rec.done ? 'done' : ''}" type="button" data-jump="${i}">
-    <span class="g-row-no">${rec.done ? '✓' : i + 1}</span>
-    <span class="g-row-body">
-      <span class="g-row-title">${esc(s.title) || `ステップ${i + 1}`}</span>
-      ${(s.desc || s.other) ? `<span class="g-row-desc">${esc(String(s.desc || s.other).split('\n')[0])}</span>` : ''}
-      ${hz ? `<span class="g-row-warn">× ${esc(hz)}</span>` : (s.warn ? `<span class="g-row-warn">⚠ ${esc(s.warn.split('\n')[0])}</span>` : '')}
-      ${powerText(s) ? `<span class="g-row-power">${esc(powerText(s))}</span>` : ''}
-    </span>
-    ${stepPhotos(s).length ? `<span class="g-row-thumb"><img ${stepPhotos(s)[0].src ? `src="${stepPhotos(s)[0].src}"` : `data-img="${stepPhotos(s)[0].id}" data-size="thumb"`} alt=""></span>` : ''}
-  </button>`;
 }
 
 function guideNext() {
   const m = manualById(state.guideId);
   if (!m) return;
-  const s = m.steps[state.guideIndex];
-  if (s) {
-    const st = stepCheckState(m, s);
-    if (strictLockOn() && st.total > 0 && st.done < st.total) {
-      toast(`安全・確認チェックがまだ ${st.total - st.done}件 あります`);
-      updateNextLock();
-      return;
-    }
-    m.progress = m.progress || {};
-    const rec = m.progress[s.id] || {};
-    rec.done = nowISO();
-    m.progress[s.id] = rec;
-    scheduleSave();
+  let total = 0, done = 0;
+  (m.steps || []).forEach((st) => { const c = stepCheckState(m, st); total += c.total; done += c.done; });
+  if (strictLockOn() && total > 0 && done < total) {
+    toast(`安全・確認チェックがまだ ${total - done}件 あります`);
+    updateNextLock();
+    return;
   }
-  state.guideIndex = Math.min(state.guideIndex + 1, m.steps.length);
+  m.progress = m.progress || {};
+  (m.steps || []).forEach((st) => {
+    const rec = m.progress[st.id] || {};
+    rec.done = nowISO();
+    m.progress[st.id] = rec;
+  });
+  scheduleSave();
+  state.guideIndex = m.steps.length;
   renderGuide();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -2684,7 +2655,7 @@ async function resetGuideChecks() {
   if (!ok) return;
   m.progress = {};
   state.guideIndex = 0;
-  state.guideMode = 'step';
+  state.guideMode = 'list';
   saveNow();
   renderGuide();
   window.scrollTo(0, 0);
@@ -4157,7 +4128,6 @@ async function makeServerQrUrl(m, printSize) {
   const refs = [];
   (m.steps || []).forEach((s, si) => stepPhotos(s).forEach((ph) => refs.push({ si, ph })));
   qrPhotoInfo = { included: 0, total: refs.length, plain: true, side: 0, textOnly: false, photoOnly: false, server: true };
-  if (!refs.length) return null;
   /* アップロードする前に、QRに入るか確かめる。
    * 番号（22文字）と鍵（22文字）は長さが決まっているので、
    * 同じ長さの仮の行で判定できる。入らないのにアップロードして
@@ -4188,7 +4158,7 @@ async function makeServerQrUrl(m, printSize) {
       photos.push({ step: ref.si, mime: rec.full.type || 'image/jpeg', data: bytesToB64url(bytes) });
     } catch (e) { /* 読めない写真は入れない */ }
   }
-  if (!photos.length) return null;
+  if (photos.length !== refs.length) throw new Error('photo unreadable');
   const { blob, keyText } = await encryptPhotoBundle(photos, serverManualOf(m));
   const res = await fetch(base + '/upload', { method: 'POST', body: blob });
   if (!res.ok) throw new Error('upload ' + res.status);
@@ -4346,50 +4316,7 @@ async function makeQrUrl(m, mode, printSize) {
 let qrCurrentId = '';
 let qrCurrentMode = 'text';
 let qrPrintSize = '4cm';
-function syncQrSegButtons(builtinQr, photoTotal) {
-  const modeSeg = $('#qrModeSeg');
-  if (modeSeg) {
-    modeSeg.hidden = builtinQr || !photoTotal;
-    const textBtn = $('#qrModeText');
-    const photoBtn = $('#qrModePhoto');
-    const photoOnlyBtn = $('#qrModePhotoOnly');
-    if (textBtn) {
-      textBtn.className = 'btn wide ' + (qrCurrentMode === 'text' ? 'primary' : 'ghost');
-      textBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'text'));
-    }
-    if (photoBtn) {
-      photoBtn.className = 'btn wide ' + (qrCurrentMode === 'photo' ? 'primary' : 'ghost');
-      photoBtn.textContent = `写真入りで作る（${photoTotal}枚）`;
-      photoBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'photo'));
-    }
-    if (photoOnlyBtn) {
-      photoOnlyBtn.className = 'btn wide ' + (qrCurrentMode === 'photoOnly' ? 'primary' : 'ghost');
-      photoOnlyBtn.textContent = `写真だけで作る（${photoTotal}枚・大きく見える）`;
-      photoOnlyBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'photoOnly'));
-    }
-    const serverBtn = $('#qrModeServer');
-    if (serverBtn) {
-      serverBtn.hidden = !photoServerBase();
-      serverBtn.className = 'btn wide ' + (qrCurrentMode === 'server' ? 'primary' : 'ghost');
-      serverBtn.textContent = `写真はサーバーで作る（${photoTotal}枚・元の画質）`;
-      serverBtn.setAttribute('aria-pressed', String(qrCurrentMode === 'server'));
-    }
-  }
-  const sizeSeg = $('#qrSizeSeg');
-  if (sizeSeg) {
-    sizeSeg.hidden = !!builtinQr;
-    const b4 = $('#qrSize4cm');
-    const bl = $('#qrSizeLarge');
-    if (b4) {
-      b4.className = 'btn wide ' + (qrPrintSize === '4cm' ? 'primary' : 'ghost');
-      b4.setAttribute('aria-pressed', String(qrPrintSize === '4cm'));
-    }
-    if (bl) {
-      bl.className = 'btn wide ' + (qrPrintSize === 'large' ? 'primary' : 'ghost');
-      bl.setAttribute('aria-pressed', String(qrPrintSize === 'large'));
-    }
-  }
-}
+function syncQrSegButtons() { /* QR作成の選択肢はなくした。ボタン1回でサーバー方式のQRを表示する */ }
 async function openQr(id, mode) {
   const m = manualById(id);
   if (!m) return;
@@ -4401,11 +4328,11 @@ async function openQr(id, mode) {
    * 内容そのものをQRに入れる */
   const builtinQr = isPristineBasicForQr(m);
   const photoTotal = (m.steps || []).reduce((sum, st) => sum + stepPhotos(st).length, 0);
-  /* おすすめは文字だけ。写真が付いていても、最初は文字だけで作る */
+  /* 選択肢は出さない。ボタン1回で、写真は強制的にサーバー方式にしてQRを表示する */
   qrCurrentId = id;
-  qrCurrentMode = builtinQr ? 'text'
-    : ((mode === 'photo' || mode === 'photoOnly' || mode === 'server') && photoTotal ? mode : 'text');
-  busy(true, qrCurrentMode === 'server' ? '写真を暗号化してアップロードしています…' : 'QRコードを作っています…');
+  qrPrintSize = '4cm';
+  qrCurrentMode = builtinQr ? 'text' : 'server';
+  busy(true, photoTotal ? '写真を暗号化してアップロードしています…' : 'QRコードを作っています…');
   let url = null;
   try {
     url = builtinQr ? QR_BASE + '#builtin'
@@ -4413,12 +4340,14 @@ async function openQr(id, mode) {
       : await makeQrUrl(m, qrCurrentMode, qrPrintSize);
   } catch (e) {
     busy(false);
-    toast('写真をアップロードできませんでした。ネット接続を確認してください');
+    toast(e && e.message === 'photo unreadable'
+      ? '写真が読めないため、QRを作れませんでした'
+      : 'サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
     return;
   }
   busy(false);
   if (!url) {
-    /* 4cmに収まらない時は、大きく印刷への切替ができるよう画面を開いたまま知らせる */
+    /* 作れない時は画面を開いたまま理由を知らせる */
     qrCurrentUrl = '';
     $('#qrName').textContent = m.title || '型替えメモリー';
     syncQrSegButtons(builtinQr, photoTotal);
@@ -4426,11 +4355,7 @@ async function openQr(id, mode) {
     $('#qrSave').hidden = true;
     $('#qrCopy').hidden = true;
     const hint0 = $('#qrHint');
-    if (hint0) hint0.innerHTML = qrPrintSize === '4cm'
-      ? (qrCurrentMode === 'server'
-        ? '<b>QRを作れませんでした。</b>写真が読めないか、製品名などが長すぎます。文字を短くするか、「大きく印刷」を選んでください。'
-        : '<b>4cm印刷には入りません。</b>文字が多すぎます（4cmなら文字だけ130文字以内、写真はサーバー方式で100文字以内が目安）。「大きく印刷」を選ぶか、文字を短くしてください。大きく印刷なら1000文字まで入ります。')
-      : '<b>文字が多すぎてQRコードに入りません。</b>大きく印刷（最大15cm）でも約1500文字が上限です。文字は読める形のまま入れるため、1000文字以内を目安に短くしてください。';
+    if (hint0) hint0.innerHTML = '<b>QRを作れませんでした。</b>製品名などが長すぎます。文字を短くして、もう一度押してください。';
     $('#qrModal').hidden = false;
     return;
   }
@@ -4472,15 +4397,7 @@ async function openQr(id, mode) {
     const printMm = Math.max(40, Math.ceil((qr.size + quiet * 2) * 0.55 / 5) * 5);
     hint.innerHTML = builtinQr
       ? `読み取ると基本の型替えが開きます。<b>編集はできません。</b>このQRは${qr.size}マスで、4cm印刷でも読み取れます。`
-      : qrCurrentMode === 'server'
-        ? `<b>写真はサーバーQR</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚・元の画質）。このQRは${qr.size}マスです。${qrPrintSize === '4cm' ? `4cm印刷で読み取れます（1マス${moduleMm4cm}mm。周りの白い余白も取ってください）。` : `横${printMm}mm以上で印刷してください（1000文字までが目安です）。`}${qrPhotoInfo.overflowText ? `QRには大事な文字（${qrPhotoInfo.qrChars}文字）だけ入り、全文（${qrPhotoInfo.totalChars}文字）と写真は暗号化してサーバーに置いてあります。` : '文字はQRの中に読める形で残ります。写真は暗号化してサーバーに置いてあり、'}読み取るとダウンロードして表示します。<b>注意：会社の写真が外部サーバーに置かれます（暗号化済みで、サーバー側では読めません）。QRを撮られた人は写真も見られます。サーバーが消えたら写真は見えなくなりますが、文字だけは残ります。スマホに保存はしません。必要な時にQRを読むと、全文と写真を読み込んで表示します。ネットが無い時は、QRの中の文字だけ読めます。QRに入り切らなかった文字はサーバー側にだけあるため、サーバーが消えるとその文字は読めません。大事な文字はQR内に入る分（4cmなら約100文字）に残してください。サーバーやアカウントが50年もつ保証はありません。長持ちさせるには、ラミネートして直射日光・熱・油・水を避けてください。</b>`
-        : qrPrintSize === '4cm'
-        ? (qrCurrentMode !== 'text'
-          ? `<b>${qrCurrentMode === 'photoOnly' ? '写真だけQR' : '写真入りQR'}（4cm印刷）</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。このQRは${qr.size}マス（4cmで1マス${moduleMm4cm}mm）で読み取れますが、<b>4cmでは写真はかなり小さく粗くなります</b>。写真をハッキリ見せたい時は、「写真だけで作る」＋「大きく印刷（最大15cm）」がおすすめです。`
-          : `<b>文字だけQR（おすすめ）</b>。このQRは${qr.size}マス（4cmで1マス${moduleMm4cm}mm）で、4cm印刷で読み取れます。${photoTotal ? '写真は入りません（手順の写真は消えません）。' : ''}文字はアプリがなくなっても読めます。`)
-        : (qrCurrentMode !== 'text'
-          ? `<b>${qrCurrentMode === 'photoOnly' ? '写真だけQR' : '写真入りQR'}（大きく印刷）</b>（写真${qrPhotoInfo.included}/${qrPhotoInfo.total}枚${qrPhotoInfo.side ? `・最大${qrPhotoInfo.side}px` : ''}）。${qrPhotoInfo.included < qrPhotoInfo.total ? '<b>入りきらなかった写真があります。</b>' : ''}このQRは${qr.size}マスです。横${printMm}mm以上で印刷してください（4cmでは読み取れません）。${qrCurrentMode === 'photoOnly' ? '文字を入れない分、写真を一番大きくできます。製品名とステップ名だけ残ります。' : '300文字＋写真3枚まで、写真だけなら5枚まで写真がハッキリ見えます。文字はアプリがなくなっても読めます。'}`
-          : `<b>文字だけQR（大きく印刷）</b>。このQRは${qr.size}マスです。横${printMm}mm以上で印刷してください（4cmでは読み取りにくくなります）。${photoTotal ? '写真は入りません（手順の写真は消えません）。' : ''}文字はアプリがなくなっても読めます。`);
+      : `<b>QRコードができました</b>（写真${qrPhotoInfo.included}枚・元の画質）。このQRは${qr.size}マスで、4cm印刷で読み取れます（1マス${moduleMm4cm}mm。周りの白い余白も取ってください）。読み取ると全文（${qrPhotoInfo.totalChars}文字）と写真が表示されます。写真と全文は暗号化して外部サーバーに置いてあります（サーバー側では読めません）。<b>注意：QRを撮られた人は写真も見られます。サーバーが消えたら全文と写真は見えなくなりますが、QRの中の大事な文字（${qrPhotoInfo.qrChars}文字）は残ります。ネットが無い時は、QRの中の文字だけ読めます。</b>`;
   }
   $('#qrModal').hidden = false;
 }
@@ -4649,7 +4566,7 @@ async function resetManualChecks(id) {
   saveNow();
   if (state.screen === 'guide') {
     state.guideIndex = 0;
-    state.guideMode = 'step';
+    state.guideMode = 'list';
     renderGuide();
     window.scrollTo(0, 0);
   }
@@ -6335,23 +6252,11 @@ function bindEvents() {
   stage.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ガイド
-  $('.seg').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-mode]');
-    if (!b) return;
-    state.guideMode = b.dataset.mode;
-    if (state.guideMode === 'step' && state.guideIndex >= (manualById(state.guideId) || { steps: [] }).steps.length) {
-      state.guideIndex = 0;
-    }
-    renderGuide();
-    window.scrollTo(0, 0);
-  });
   $('#guideNav').addEventListener('click', (e) => {
     const id = e.target.id;
     const m = manualById(state.guideId);
     if (!id || !m) return;
-    if (id === 'gPrev') { state.guideIndex = Math.max(0, state.guideIndex - 1); renderGuide(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     if (id === 'gNext') guideNext();
-    if (id === 'gToList') { state.guideMode = 'list'; renderGuide(); }
     if (id === 'gEditFromDone') { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }
     if (id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
   });
@@ -6360,31 +6265,6 @@ function bindEvents() {
     if (q) return openQualityView();
     const z = e.target.closest('[data-zoom]');
     if (z) return openZoom(z.dataset.zoom);
-    const jump = e.target.closest('[data-jump]');
-    if (jump) {
-      const target = +jump.dataset.jump;
-      const gm = manualById(state.guideId);
-      /* チェック必須ONの時は、未チェックのステップを飛ばして先へ行けない */
-      if (strictLockOn() && gm) {
-        const firstOpen = gm.steps.findIndex((st) => {
-          const c = stepCheckState(gm, st);
-          return c.total > 0 && c.done < c.total;
-        });
-        if (firstOpen >= 0 && target > firstOpen) {
-          toast(`チェック必須ONです。ステップ${firstOpen + 1}の未チェックを先に入れてください`);
-          state.guideMode = 'step';
-          state.guideIndex = firstOpen;
-          renderGuide();
-          window.scrollTo(0, 0);
-          return;
-        }
-      }
-      state.guideMode = 'step';
-      state.guideIndex = target;
-      renderGuide();
-      window.scrollTo(0, 0);
-      return;
-    }
     if (e.target.id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
   });
   $('#guideBody').addEventListener('change', (e) => {
@@ -6429,19 +6309,6 @@ function bindEvents() {
 
   // QRコード
   $('#qrClose').addEventListener('click', () => { $('#qrModal').hidden = true; });
-  const qrModeText = $('#qrModeText');
-  if (qrModeText) qrModeText.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'text'); });
-  const qrModePhoto = $('#qrModePhoto');
-  if (qrModePhoto) qrModePhoto.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'photo'); });
-  const qrModePhotoOnly = $('#qrModePhotoOnly');
-  if (qrModePhotoOnly) qrModePhotoOnly.addEventListener('click', () => { qrPrintSize = 'large'; if (qrCurrentId) openQr(qrCurrentId, 'photoOnly'); });
-  const qrModeServer = $('#qrModeServer');
-  /* サーバー方式も4cmで作れる（100文字以内が目安）ので、印刷サイズは選んだままにする */
-  if (qrModeServer) qrModeServer.addEventListener('click', () => { if (qrCurrentId) openQr(qrCurrentId, 'server'); });
-  const qrSize4cm = $('#qrSize4cm');
-  if (qrSize4cm) qrSize4cm.addEventListener('click', () => { qrPrintSize = '4cm'; if (qrCurrentId) openQr(qrCurrentId, qrCurrentMode); });
-  const qrSizeLarge = $('#qrSizeLarge');
-  if (qrSizeLarge) qrSizeLarge.addEventListener('click', () => { qrPrintSize = 'large'; if (qrCurrentId) openQr(qrCurrentId, qrCurrentMode); });
   $('#qrModal').addEventListener('click', (e) => { if (e.target.id === 'qrModal') $('#qrModal').hidden = true; });
   $('#qrSave').addEventListener('click', saveQrImage);
   $('#qrCopy').addEventListener('click', copyQrUrl);
@@ -6516,7 +6383,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
-    editLockOn, toggleEditLock, syncEditLock, openQr, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, applyDefaultBasic, isBasicManual, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 

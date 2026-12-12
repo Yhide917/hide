@@ -275,7 +275,7 @@
 
   <div class="edit-actions">
     <div class="qr-gauge" id="qrGauge">
-      <div class="qr-gauge-head"><span id="qrGaugeLabel">QRコード化可能（4cm印刷なら文字だけ130文字／写真はサーバーで100文字まで・大きく印刷なら1000文字まで）</span><span id="qrCount">0 / 1000</span></div>
+      <div class="qr-gauge-head"><span id="qrGaugeLabel">QRコード化可能（ボタン1回で作成・写真はサーバー・4cm印刷）</span><span id="qrCount">0 / 1000</span></div>
       <div class="qr-gauge-bar" id="qrGaugeBar" role="progressbar" aria-label="QRコードの文字数" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0"><i id="qrGaugeFill"></i></div>
       <p class="qr-gauge-warn" id="qrGaugeWarn" hidden>※1000文字を超えるとQRが細かくなり、読み取りにくくなります。1000文字以内がおすすめです。</p>
     </div>
@@ -294,10 +294,6 @@
     <div class="progress">
       <div class="bar"><i id="progBar"></i></div>
       <span id="progText" class="prog-text"></span>
-    </div>
-    <div class="seg" role="tablist" aria-label="表示の切り替え">
-      <button type="button" data-mode="step" role="tab">1つずつ</button>
-      <button type="button" data-mode="list" role="tab">一覧</button>
     </div>
   </div>
   <button type="button" id="lockToggle" class="lock-toggle" role="switch" aria-checked="false">
@@ -437,7 +433,7 @@
       <li>製品名を入れて、すぐ下のステップにクセや注意を書きます。クランプ・仕様・金型温度・成形条件名・取り出し機は、下の「クランプ・仕様・金型温度・条件」を開くと入れられます。</li>
       <li>ステップは最初1つだけです。増やす時は下の「＋ ステップを追加」を押します。ステップの項目を入れます。</li>
       <li>手順は最初1つで、「＋ 手順を追加」で3つまで増やせます。1番だけでも、その他だけでも大丈夫です。入り切らないことは「その他」に書きます。何も書いていない手順は保存されません。文字数が多いとQRコードが発行できません。よく使う言葉は、QRの文字数をほとんど増やしません。</li>
-      <li>写真は複数枚貼れます。QRの文字は1000文字までが目安です（大きく印刷・横10cm以上。500文字なら横7cm以上）。4cm印刷なら文字だけ130文字以内、写真はサーバー方式で100文字以内が目安です（QRの周りの白い余白も取ってください）。1000文字を超えても大きく印刷（最大15cm）なら約1500文字まで入る場合がありますが、QRが細かくなり読み取りにくくなります。写真を元の画質で見せたい時は「写真はサーバーで作る」、QRの中に写真を入れてハッキリ見せたい時は、「写真だけで作る」（5枚まで）で大きく印刷（最大15cm）するのがおすすめです。300文字＋写真3枚までもハッキリ見えます。機械の細部は「切り取り」で重要部分だけ残すと大きく見えます。500文字＋写真5枚もQRの中に入りますが、写真は小さく粗くなります。文字はアプリがなくなっても読めます。「写真はサーバーで作る」では、全文と写真を元の画質のまま暗号化して外部サーバーに置き、QRには大事な文字と番号・鍵を入れます。4cm QRでも、スマホで1回読むだけで500文字と写真5枚が表示されます。スマホに保存はしません。必要な時にQRを読むと、全文と写真を読み込んで表示します。ネットが無い時は、QRの中の文字だけ読めます。会社の写真が外部に置かれるため、暗号化してサーバー側では読めない形にしていますが、QRを撮られた人は写真も見られます。QRに入り切らなかった文字はサーバー側にだけあるため、サーバーが消えるとその文字と写真は見えなくなります。大事な文字はQR内に入る分（4cmなら約100文字）に残してください。<br>注意！<br>ネット上からアプリが削除されたり、ネットが無い時は、全文と写真が見えません。<br>文字だけは残るため、写真だけ残すのは注意してください。</li>
+      <li>写真は複数枚貼れます。QRは「QRコードを作る」ボタンを押すだけで作れます。写真と全文は暗号化して外部サーバーに置き、QRには大事な文字（約100文字）と番号・鍵を入れます。4cm QRでも、スマホで1回読むだけで500文字と写真5枚が表示されます。スマホに保存はしません。必要な時にQRを読むと、全文と写真を読み込んで表示します。ネットが無い時は、QRの中の文字だけ読めます。会社の写真が外部に置かれるため、暗号化してサーバー側では読めない形にしていますが、QRを撮られた人は写真も見られます。サーバーが消えたら、全文と写真は見えなくなります。大事な文字はQR内に入る分（約100文字）に残してください。<br>注意！<br>ネット上からアプリが削除されたり、ネットが無い時は、全文と写真が見えません。<br>文字だけは残るため、写真だけ残すのは注意してください。</li>
       <li>50年もたせるには：文字はQRの中に読める形で入っているので、アプリやサーバーがなくなっても、読み取り画面で文字だけは読めます。これが一番長持ちします。ただし印刷したQR自体が色あせたり傷ついたりすると読めなくなります。ラミネート（つや消しが読み取りやすい）して、直射日光・熱・油・水を避け、折り曲げないでください。文字が少ないほどQRは粗くなり、長く読めます。たまに読み取れるか確かめて、読めなくなる前に刷り直すのが確実です。大事な手順は「全手順を書き出す（JSON）」でも保存しておいてください。サーバーやアカウントが50年もつ保証はありません。サーバー側の文字と写真は見えなくなることがありますが、QRの中の文字は残ります。50年残したい大事なことは、QR内に入る約100文字（4cm）に書いてください。残りの文字は便利さのためのもので、長持ちの保証はありません。</li>
       <li>入力は自動保存されます。終わったら「確定して戻る」を押します。QRはカードの「⋯」→「QRコードを作る」から作れます。</li>
     </ol>
@@ -503,18 +499,8 @@
   <div class="dialog qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
     <h2 id="qrTitle">QRコード</h2>
     <p class="qr-name" id="qrName"></p>
-    <div class="qr-mode" id="qrModeSeg" hidden>
-      <button class="btn primary wide" id="qrModeText" type="button" aria-pressed="true">文字だけで作る（おすすめ）</button>
-      <button class="btn ghost wide" id="qrModePhoto" type="button" aria-pressed="false">写真入りで作る</button>
-      <button class="btn ghost wide" id="qrModePhotoOnly" type="button" aria-pressed="false">写真だけで作る（大きく見える）</button>
-      <button class="btn ghost wide" id="qrModeServer" type="button" aria-pressed="false" hidden>写真はサーバーで作る（元の画質）</button>
-    </div>
-    <div class="qr-mode" id="qrSizeSeg">
-      <button class="btn primary wide" id="qrSize4cm" type="button" aria-pressed="true">4cm印刷（想定）</button>
-      <button class="btn ghost wide" id="qrSizeLarge" type="button" aria-pressed="false">大きく印刷（最大15cm）</button>
-    </div>
     <div class="qr-box"><canvas id="qrCanvas" width="640" height="640" aria-label="手順のQRコード"></canvas></div>
-    <p class="hint qr-hint" id="qrHint">読み取ると、この手順がスクロールで順番に見られます。<b>編集はできません。</b>写真は小さい画像でQRに入ります。印刷して金型に貼れます。読み取りやすいよう、大きめに印刷してください。</p>
+    <p class="hint qr-hint" id="qrHint">読み取ると、全文と写真が表示されます。<b>編集はできません。</b>4cmで印刷して金型に貼れます。周りの白い余白も取ってください。</p>
     <button class="btn primary wide" id="qrSave" type="button">画像を保存する</button>
     <button class="btn ghost wide" id="qrCopy" type="button">URLをコピーする</button>
     <div class="dialog-btns"><button class="btn ghost" id="qrClose" type="button">閉じる</button></div>
@@ -529,6 +515,6 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=93"></script>
+<script src="app.js?v=94"></script>
 </body>
 </html>
