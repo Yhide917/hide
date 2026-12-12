@@ -861,7 +861,7 @@ function isEmptyStep(s) {
     !String(s.warn || '').trim() && !s.photo && !checks && !power &&
     !(s.hazards || []).length && !String(s.standard || '').trim() && !s.first;
 }
-/* 何も書かれていない手順か（手順名・条件・ステップ・写真が全部空） */
+/* 何も書かれていない手順か（製品名・条件・ステップ・写真が全部空） */
 function isEmptyManual(m) {
   if (!m || m.builtin || m.sample) return false;
   if (String(m.title || '').trim() || String(m.moldingCondition || '').trim() ||
@@ -2130,7 +2130,7 @@ async function copyPrompt(stepId) {
 async function copyManualPrompt(id) {
   const m = manualById(id);
   if (!m) return;
-  const parts = [`手順名：${m.title || '（無題）'}`];
+  const parts = [`製品名：${m.title || '（無題）'}`];
   if (m.target) parts.push(`対象：${m.target}`);
   if (m.safety) parts.push(`事前安全確認：${m.safety}`);
   m.steps.forEach((s, i) => {

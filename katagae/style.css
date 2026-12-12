@@ -1839,7 +1839,7 @@ body.reordering * { user-select: none !important; -webkit-user-select: none !imp
 }
 .word-chip:active { transform: scale(.96); background: var(--accent-soft); }
 .step-card .word-chip { box-shadow: none; }
-/* 手順名の下のチップは、押せるボタンだと分かる見た目に */
+/* 製品名の下のチップは、押せるボタンだと分かる見た目に */
 .word-chips[data-word-chips="title"] .word-chip {
   min-height: 52px;
   padding: 12px 20px;
