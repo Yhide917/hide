@@ -6472,19 +6472,23 @@ function bindEvents() {
     if (panel.scrollHeight > panel.clientHeight + 4 && panel.scrollTop > 2) atTop = false;
     modalSwipe = atTop ? { modal, panel, x: t.clientX, y: t.clientY, dy: 0 } : null;
   }, { passive: true });
+  /* passive:false が大事。スクロールできる表示では、ブラウザが
+   * 下スワイプをスクロールとして奪ってしまい、閉じる動きが消える。
+   * 下向きと分かった時点でスクロールを止めて、表示を指に追従させる */
   document.addEventListener('touchmove', (e) => {
     if (!modalSwipe) return;
     const t = e.touches && e.touches[0];
     if (!t) return;
     const dy = t.clientY - modalSwipe.y;
     const dx = Math.abs(t.clientX - modalSwipe.x);
-    if (dy > 0 && dy > dx) {
+    if (dy > 8 && dy > dx) {
+      if (e.cancelable) e.preventDefault();
       modalSwipe.dy = dy;
       modalSwipe.panel.style.transform = 'translateY(' + Math.min(dy, 240) + 'px)';
       modalSwipe.panel.style.transition = 'none';
     }
-  }, { passive: true });
-  document.addEventListener('touchend', () => {
+  }, { passive: false });
+  const endModalSwipe = () => {
     if (!modalSwipe) return;
     const { modal, panel, dy } = modalSwipe;
     modalSwipe = null;
@@ -6501,7 +6505,9 @@ function bindEvents() {
       panel.style.transform = '';
       setTimeout(() => { panel.style.transition = ''; }, 200);
     }
-  }, { passive: true });
+  };
+  document.addEventListener('touchend', endModalSwipe, { passive: true });
+  document.addEventListener('touchcancel', endModalSwipe, { passive: true });
   /* 表示が開いている時は裏のページを固定する。閉じたら元の位置に戻る */
   let modalLockY = null;
   const syncModalLock = () => {
