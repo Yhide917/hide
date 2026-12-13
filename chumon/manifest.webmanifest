@@ -1,0 +1,25 @@
+{
+  "name": "注文メモリー",
+  "short_name": "注文メモリー",
+  "description": "QRコードを読み込むと注文メモリーが開き、部品を選んで注文依頼を送れます。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf6ec",
+  "theme_color": "#fdf6ec",
+  "icons": [
+    {
+      "src": "https://chumon-memory.pages.dev/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://chumon-memory.pages.dev/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
