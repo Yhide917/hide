@@ -399,6 +399,7 @@
         <option value="注文可能">注文可能</option>
       </select>
       <p class="sub">「注文可能」の時だけ、承認後に業者へ送ります。</p>
+      <p class="sub">業者へ伝えてください。「初めて注文メールを送る前に、確認メールが届きます。お手数ですが、メール内のリンクを1回押してください。次回からは注文内容がそのまま届きます。」</p>
       <button class="big-btn" id="btn-register-vendor" type="button">業者を登録する</button>
       <button class="big-btn hidden" id="btn-cancel-vendor" type="button"
         style="background:#e7ecf2;color:#41506a;box-shadow:none;font-size:18px;padding:15px 0">編集をやめる</button>
@@ -1938,21 +1939,120 @@ function groupUrl(id) {
 async function loadQrLib() {
   return window.qrcode;
 }
+var qrLogoImage = null;
+var qrLogoReady = null;
+function loadQrLogo() {
+  if (!qrLogoReady) {
+    qrLogoReady = new Promise(function (resolve) {
+      var source = document.querySelector('header .icon');
+      if (!source || !source.src) { resolve(false); return; }
+      var img = new Image();
+      img.onload = function () {
+        if (img.naturalWidth && img.naturalHeight) {
+          qrLogoImage = img;
+          resolve(true);
+        } else {
+          resolve(false);
+        }
+      };
+      img.onerror = function () { resolve(false); };
+      img.src = source.src;
+      if (img.complete && img.naturalWidth && img.naturalHeight) {
+        qrLogoImage = img;
+        resolve(true);
+      }
+    });
+  }
+  return qrLogoReady;
+}
+async function renderQrWithLogo(url) {
+  if (!(await loadQrLogo()) || !qrLogoImage) {
+    throw new Error('qr-logo-unavailable');
+  }
+  var qrcode = await loadQrLib();
+  if (typeof qrcode !== 'function') throw new Error('qr-library-unavailable');
+
+  /* 真ん中のロゴで隠れる分を補うため、誤り訂正は一番強いHにする。
+   * Hに入らない場合だけQにし、それでも入らなければロゴなしでは出さない。 */
+  var qr = null;
+  var levels = ['H', 'Q'];
+  for (var i = 0; i < levels.length && !qr; i++) {
+    try {
+      var candidate = qrcode(0, levels[i]);
+      candidate.addData(url);
+      candidate.make();
+      qr = candidate;
+    } catch (e) { /* 次の誤り訂正レベルを試す */ }
+  }
+  if (!qr) throw new Error('qr-data-too-long');
+
+  var moduleCount = qr.getModuleCount();
+  var quiet = 4;
+  var scale = Math.max(2, Math.floor(1440 / (moduleCount + quiet * 2)));
+  var canvas = document.createElement('canvas');
+  canvas.width = (moduleCount + quiet * 2) * scale;
+  canvas.height = canvas.width;
+  canvas.style.width = '240px';
+  canvas.style.height = '240px';
+  canvas.style.maxWidth = '100%';
+  canvas.style.display = 'block';
+  canvas.style.margin = '0 auto';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', '真ん中に注文メモリーのロゴが入ったQRコード');
+
+  var ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('qr-canvas-unavailable');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#111111';
+  for (var y = 0; y < moduleCount; y++) {
+    for (var x = 0; x < moduleCount; x++) {
+      if (qr.isDark(y, x)) {
+        ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+      }
+    }
+  }
+
+  /* 型替えメモリーと同じ考え方：QRの一辺に対して白い正方形は340/1200、
+   * ロゴはその88%以内に収める。 */
+  var qrPx = moduleCount * scale;
+  var box = qrPx * 340 / 1200;
+  var boxX = (canvas.width - box) / 2;
+  var boxY = (canvas.height - box) / 2;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(boxX, boxY, box, box);
+  var max = box * 0.88;
+  /* アイコン画像の余白を除き、ロゴ自体が小さくならないようにする。 */
+  var sourceX = qrLogoImage.naturalWidth * 0.15;
+  var sourceY = qrLogoImage.naturalHeight * 0.18;
+  var sourceWidth = qrLogoImage.naturalWidth * 0.70;
+  var sourceHeight = qrLogoImage.naturalHeight * 0.65;
+  var ratio = Math.min(max / sourceWidth, max / sourceHeight);
+  var logoWidth = sourceWidth * ratio;
+  var logoHeight = sourceHeight * ratio;
+  ctx.drawImage(
+    qrLogoImage,
+    sourceX,
+    sourceY,
+    sourceWidth,
+    sourceHeight,
+    (canvas.width - logoWidth) / 2,
+    (canvas.height - logoHeight) / 2,
+    logoWidth,
+    logoHeight
+  );
+  return canvas;
+}
 async function showGroupQr(id, name) {
   var url = groupUrl(id);
   $('group-qr-box').classList.remove('hidden');
   $('group-qr-name').textContent = name;
   $('group-qr-url').textContent = url;
+  $('group-qr').textContent = '';
   try {
-    var qrcode = await loadQrLib();
-    var qr = qrcode(0, 'M');
-    qr.addData(url);
-    qr.make();
-    $('group-qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
-    var svg = $('group-qr').querySelector('svg');
-    if (svg) { svg.style.width = '240px'; svg.style.height = '240px'; }
+    $('group-qr').appendChild(await renderQrWithLogo(url));
   } catch (e) {
-    $('group-qr').textContent = 'QRコードを作れませんでした。下のアドレスを使ってください。';
+    $('group-qr').textContent = 'ロゴ入りのQRコードを作れませんでした。下のアドレスを使ってください。';
   }
   $('group-qr-box').scrollIntoView({ block: 'center' });
 }
