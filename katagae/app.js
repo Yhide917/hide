@@ -5752,7 +5752,10 @@ function plainQrUrlOf(m, photoData, opts) {
     lines.push('クランプ:' + (sp.clamp === 'auto'
       ? 'オート' + (sp.clampWidth ? sp.clampWidth + 'mm' : '')
       : '手締め'));
-    const specText = specDetailLines(m).map((d) => d.name + ' ' + d.value.replace(/　/g, '・')).join('・');
+    /* QR内では短くする（「中子 2セット（イン・アウトで1セット）」→「中子2セット」）。
+     * その分、注意点などの大事な文字を残せる。読み取り側は今まで通り読める */
+    const specText = specDetailLines(m).map((d) => d.name + ' ' + d.value.replace(/　/g, '・'))
+      .join('・').replace(/中子 (\d+)セット（イン・アウトで1セット）/g, '中子$1セット');
     if (specText) lines.push('仕様:' + qrPlainEscape(specText));
     const temp = moldTempText(m);
     if (temp) lines.push(qrPlainEscape(temp.replace('金型温度 ', '温度:').replace(/ /g, '')));
@@ -5766,9 +5769,12 @@ function plainQrUrlOf(m, photoData, opts) {
       return;
     }
     /* 「注意点・その他」の文章をそのまま入れる。1行目はステップ行、
-     * 2行目以降は「・」を付けて、読み取り時に同じ文章へ戻す */
-    lines.push((si + 1) + ':' + qrPlainEscape(memoLines.length ? memoLines[0].text : ''));
-    memoLines.slice(1).forEach((x) => {
+     * 2行目以降は「・」を付けて、読み取り時に同じ文章へ戻す。
+     * ステップ名が空で注意点だけの時は、注意点をステップ名にせず
+     * 「・」の行として残す（要約で注意点だけ残した場合など） */
+    const hasHead = memoLines.length && memoLines[0].head;
+    lines.push((si + 1) + ':' + qrPlainEscape(hasHead ? memoLines[0].text : ''));
+    (hasHead ? memoLines.slice(1) : memoLines).forEach((x) => {
       const marks = [x.red ? '赤字' : '', x.bold ? '太字' : ''].filter(Boolean).join('・');
       const body = (marks ? '(' + marks + ')' : '') + qrPlainEscape(x.text);
       lines.push('・' + body);
@@ -6487,53 +6493,199 @@ function cloneManualForQr(m) {
   return normalizeManual(JSON.parse(JSON.stringify(serverManualOf(m))));
 }
 /* 4cm等、QRに入り切らない時は、大事な順に文字を残した要約を作る。
- * 製品名・条件・仕様・温度・ステップ名を先に残し、注意点を優先して入れる。
+ * QRの中の約100文字が、オフライン・アプリ消滅時に残る大事な文字なので、
+ * 全欄記入でも 製品名・クランプ・温度・中子・注意点の要点 が切れずに入るよう、
+ * まずその最小限だけを入れてから、条件・仕様の詳細・ステップ名・その他の順に
+ * 入る分だけ足していく。長い文章は要点（先頭）だけを「…」付きで残し、
  * 入り切らなかった文字はサーバー側の全文にだけある（案内で正直に伝える）。 */
 function qrHeadManual(m, qrOpts, targetBits) {
   const full = cloneManualForQr(m);
   const fits = (x) => qrBitsOf(plainQrUrlOf(x, null, qrOpts || {})) <= targetBits;
   if (fits(full)) return { head: full, overflow: false };
   const head = cloneManualForQr(m);
-  head.steps.forEach((st) => { st.descItems = []; st.other = ''; st.warn = ''; st.checks = []; });
+  const chars = (t) => Array.from(String(t || ''));
+  /* 短くして入れた欄は、後で余りがあれば優先順に伸ばし直す */
+  const expanders = [];
+  const addField = (get, set, text, cap, minLen) => {
+    const t = String(text || '').trim();
+    if (!t) return false;
+    const total = chars(t).length;
+    const put = (n) => {
+      set(chars(t).slice(0, n).join('') + (n < total ? '…' : ''));
+      return fits(head);
+    };
+    const want = Math.min(total, cap || total);
+    if (put(want)) {
+      if (want < total) expanders.push({ get, set, text: t });
+      return true;
+    }
+    let lo = minLen || 1;
+    let hi = want - 1;
+    let best = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (put(mid)) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    if (best) {
+      put(best);
+      expanders.push({ get, set, text: t });
+      return true;
+    }
+    set('');
+    return false;
+  };
+  const expandAll = () => {
+    for (const ex of expanders) {
+      const total = chars(ex.text).length;
+      const cur = String(ex.get() || '');
+      const curLen = chars(cur).length - (cur.endsWith('…') ? 1 : 0);
+      if (curLen >= total) continue;
+      const put = (n) => {
+        ex.set(chars(ex.text).slice(0, n).join('') + (n < total ? '…' : ''));
+        return fits(head);
+      };
+      let lo = curLen + 1;
+      let hi = total;
+      let best = curLen;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (put(mid)) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+      }
+      put(best);
+    }
+  };
+  const blankStep = (st) => {
+    const s = normalizeStep(JSON.parse(JSON.stringify(st || {})));
+    s.title = ''; s.descItems = []; s.desc = ''; s.other = ''; s.warn = '';
+    s.checks = []; s.photos = []; s.photo = null;
+    return s;
+  };
+  const ensureStep = (si) => {
+    while (head.steps.length <= si) head.steps.push(blankStep(full.steps[head.steps.length]));
+    return head.steps[si];
+  };
+  const addDesc = (si, item, cap, minLen) => {
+    const step = ensureStep(si);
+    const obj = { text: '', warn: !!item.warn, red: !!item.red, bold: !!item.bold };
+    step.descItems.push(obj);
+    /* stepMemoLines は注意点に「⚠ 」を付けているので、外してから入れる（二重防止） */
+    return addField(() => obj.text, (v) => { obj.text = v; syncDesc(step); },
+      stripWarnMark(item.text), cap, minLen);
+  };
+  const pruneTrailingEmptySteps = () => {
+    while (head.steps.length > 1) {
+      const last = head.steps[head.steps.length - 1];
+      if (String(last.title || '').trim() || descItemsOf(last).length) break;
+      head.steps.pop();
+    }
+  };
+
+  /* 最小限：製品名・クランプ・温度・中子だけ先に入れる。
+   * ホットランナー・バルブゲートの詳細は後で入る分だけ足す */
+  head.moldingCondition = '';
+  head.takeoutCondition = '';
   head.failures = '';
-  /* 製品名自体が長すぎる時だけ、QR内では短くする（全文はサーバー側に残る） */
-  while (!fits(head) && Array.from(head.title).length > 8) {
-    head.title = Array.from(head.title).slice(0, -4).join('');
+  const fullSpecs = head.specs ? JSON.parse(JSON.stringify(head.specs)) : null;
+  if (head.specs && !head.toolsOnly) { head.specs.hot = false; head.specs.valve = false; }
+  head.steps = (full.steps || []).length ? [blankStep(full.steps[0])] : [];
+  if (!addField(() => head.title, (v) => { head.title = v; }, full.title, 16, 8)) {
+    head.title = chars(full.title).slice(0, 8).join('');
   }
-  if (!fits(head)) {
-    head.moldingCondition = ''; head.takeoutCondition = '';
-    head.steps = head.steps.slice(0, 1);
-    if (head.steps[0]) head.steps[0].title = Array.from(head.steps[0].title).slice(0, 12).join('');
+  if (!fits(head) && head.specs && head.specs.coreCount) head.specs.coreCount = null;
+
+  if (head.toolsOnly) {
+    /* 置き場：道具名と置き場を組で残す */
+    (full.steps || []).forEach((st, si) => {
+      const step = ensureStep(si);
+      const lines = stepMemoLines(st);
+      if (lines.length) {
+        addField(() => step.title, (v) => { step.title = v; }, lines[0].text, 20, 4);
+        lines.slice(1).forEach((x) => addDesc(si, x, 20, 4));
+      }
+    });
+    expandAll();
+    pruneTrailingEmptySteps();
+    return { head, overflow: true };
   }
-  const candidates = [];
+
+  /* 注意点の要点を最優先で入れる（長い注意点も先頭の要点は残す） */
+  let warnCount = 0;
   (full.steps || []).forEach((st, si) => {
-    descItemsOf(st).filter((x) => x.warn).forEach((x) => candidates.push({ si, item: x }));
+    stepMemoLines(st).filter((x) => x.warn && !x.head).forEach((x) => {
+      const cap = warnCount === 0 ? 36 : 24;
+      const minLen = warnCount === 0 ? 10 : 8;
+      if (!addDesc(si, x, cap, minLen) && si > 0) addDesc(0, x, cap, minLen);
+      warnCount++;
+    });
   });
-  /* 過去の失敗例は、注意点の次に大事な文字として入れる */
+  /* 条件の要点 */
+  addField(() => head.moldingCondition, (v) => { head.moldingCondition = v; }, full.moldingCondition, 18, 6);
+  addField(() => head.takeoutCondition, (v) => { head.takeoutCondition = v; }, full.takeoutCondition, 12, 6);
+  /* 手順の骨格としてステップ名を次に入れる */
+  (full.steps || []).forEach((st, si) => {
+    const lines = stepMemoLines(st);
+    if (!lines.length) return;
+    const step = ensureStep(si);
+    addField(() => step.title, (v) => { step.title = v; }, lines[0].text, 12, 4);
+  });
+  /* 過去の失敗例も大事な文字として入れる */
   String(full.failures || '').split('\n').map((line) => line.trim()).filter(Boolean)
-    .forEach((line) => candidates.push({ failureLine: line }));
-  (full.steps || []).forEach((st, si) => {
-    descItemsOf(st).filter((x) => !x.warn).forEach((x) => candidates.push({ si, item: x }));
-    if (String(st.other || '').trim()) candidates.push({ si, other: st.other });
-    if (String(st.warn || '').trim()) candidates.push({ si, warn: st.warn });
-  });
-  for (const c of candidates) {
-    if (c.failureLine) {
-      const beforeF = head.failures;
-      head.failures = beforeF ? beforeF + '\n' + c.failureLine : c.failureLine;
-      if (!fits(head)) head.failures = beforeF;
-      continue;
+    .forEach((line) => {
+      const base = head.failures;
+      addField(
+        () => (base ? head.failures.slice(base.length + 1) : head.failures),
+        (v) => { head.failures = v ? (base ? base + '\n' + v : v) : base; },
+        line, 20, 8
+      );
+    });
+  /* 仕様の詳細（ホットランナー温度・バルブゲート秒数）は入る分だけ足す */
+  if (fullSpecs && head.specs) {
+    const trySpecs = (mut) => {
+      const before = JSON.stringify(head.specs);
+      mut(head.specs);
+      if (fits(head)) return true;
+      head.specs = JSON.parse(before);
+      return false;
+    };
+    if (fullSpecs.hot) {
+      let done = trySpecs((s) => { s.hot = true; s.hotTemps = fullSpecs.hotTemps; });
+      for (let keep = 9; keep >= 1 && !done; keep--) {
+        done = trySpecs((s) => {
+          s.hot = true;
+          s.hotTemps = Array.from({ length: 10 }, (_, i) => (i < keep ? (fullSpecs.hotTemps || [])[i] : null));
+        });
+      }
+      if (!done) trySpecs((s) => { s.hot = true; s.hotTemps = Array(10).fill(null); });
     }
-    if (!head.steps[c.si]) continue;
-    const before = JSON.stringify(head.steps[c.si]);
-    if (c.item) head.steps[c.si].descItems.push(c.item);
-    else if (c.warn) head.steps[c.si].warn = c.warn;
-    else head.steps[c.si].other = c.other;
-    syncDesc(head.steps[c.si]);
-    if (!fits(head)) {
-      head.steps[c.si] = normalizeStep(JSON.parse(before));
+    if (fullSpecs.valve) {
+      let done = trySpecs((s) => {
+        s.valve = true; s.valveItems = fullSpecs.valveItems; s.valveShow = fullSpecs.valveShow;
+      });
+      for (let keep = 9; keep >= 1 && !done; keep--) {
+        done = trySpecs((s) => {
+          s.valve = true;
+          s.valveShow = Math.min(keep, fullSpecs.valveShow || keep);
+          s.valveItems = Array.from({ length: 10 }, (_, i) => (i < keep
+            ? (fullSpecs.valveItems || [])[i] || { open: null, close: null }
+            : { open: null, close: null }));
+        });
+      }
+      if (!done) {
+        trySpecs((s) => {
+          s.valve = true;
+          s.valveShow = fullSpecs.valveShow || 1;
+          s.valveItems = Array.from({ length: 10 }, () => ({ open: null, close: null }));
+        });
+      }
     }
   }
+  /* その他の文章を最後に足す */
+  (full.steps || []).forEach((st, si) => {
+    stepMemoLines(st).filter((x) => !x.warn && !x.head)
+      .forEach((x) => addDesc(si, x, 24, 6));
+  });
+  expandAll();
+  pruneTrailingEmptySteps();
   return { head, overflow: true };
 }
 function serverIdOfUrl(url) {
@@ -10097,9 +10249,17 @@ function bindKbNav() {
 }
 
 function registerSW() {
-  /* 別ページ（pages.dev）では登録しない。ホーム画面アプリ化・取り込みを避ける */
-  if (window.__katagaeSeparatePage) return;
   if (!('serviceWorker' in navigator)) return;
+  /* 別ページ（pages.dev）では、画面を端末に保存する専用の
+   * Service Worker を登録する。一度オンラインで開いた端末では、
+   * 次からネットが無くてもQRの中の文字が表示される。
+   * manifest は外したままなので、ホーム画面アプリには取り込まれない */
+  if (window.__katagaeSeparatePage) {
+    if (location.hostname === 'katagae-photos.pages.dev') {
+      navigator.serviceWorker.register('/katagae-sw.js').catch(() => {});
+    }
+    return;
+  }
   navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW登録なし', e));
 }
 
