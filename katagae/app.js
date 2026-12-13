@@ -9634,8 +9634,8 @@ function bindEvents() {
     title.className = 'sheet-title';
     title.textContent = 'どちらを作りますか？';
     box.appendChild(title);
-    const create = async (toolsOnly) => {
-      const m = normalizeManual({ title: '', toolsOnly, steps: [normalizeStep({})] });
+    const create = async (toolsOnly, name) => {
+      const m = normalizeManual({ title: name || '', toolsOnly, steps: [normalizeStep({})] });
       state.manuals.push(m);
       saveNow();
       state.search = '';
@@ -9652,8 +9652,40 @@ function bindEvents() {
         openEditor(m.id, true);
       }
     };
+    /* 置き場は名前だけ先に入力してからQRコードを作る。
+     * QRコードの画像に名前が入るため、名前が無いとどれのQRか分からない。
+     * 内容（道具名と置き場）はあとから入れる今の仕組みのまま */
+    const askOkibaName = () => {
+      box.innerHTML = '';
+      const t = document.createElement('p');
+      t.className = 'sheet-title';
+      t.textContent = '名前を入力';
+      box.appendChild(t);
+      const inp = document.createElement('input');
+      inp.className = 'inp big';
+      inp.type = 'text';
+      inp.autocomplete = 'off';
+      inp.placeholder = '例：工具置き場';
+      box.appendChild(inp);
+      const ok = document.createElement('button');
+      ok.type = 'button';
+      ok.className = 'btn primary wide';
+      ok.textContent = 'QRコードを作る';
+      const submit = () => {
+        const name = inp.value.trim();
+        if (!name) { toast('名前を入力してください'); inp.focus(); return; }
+        $('#sheetModal').hidden = true;
+        create(true, name);
+      };
+      ok.addEventListener('click', submit);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+      box.appendChild(ok);
+      box.appendChild(sheetItem('やめる', () => {}));
+      $('#sheetModal').hidden = false;
+      setTimeout(() => inp.focus(), 60);
+    };
     box.appendChild(sheetItem('型替え', () => create(false)));
-    box.appendChild(sheetItem('置き場', () => create(true)));
+    box.appendChild(sheetItem('置き場', askOkibaName));
     $('#sheetModal').hidden = false;
   });
   $('#btnBuild').addEventListener('click', () => {
