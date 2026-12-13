@@ -9667,6 +9667,11 @@ function bindEvents() {
       inp.autocomplete = 'off';
       inp.placeholder = '例：工具置き場';
       box.appendChild(inp);
+      /* 内容はあとから入れる形なので、編集パスワードが無いとQRから入れられない */
+      const warn = document.createElement('p');
+      warn.className = 'photo-warn';
+      warn.textContent = '編集パスワードを設定しないと、QRコードから編集できません。';
+      box.appendChild(warn);
       const ok = document.createElement('button');
       ok.type = 'button';
       ok.className = 'btn primary wide';
