@@ -136,6 +136,7 @@ let toastTimer = null;
 function toast(msg, actionLabel, actionFn) {
   const t = $('#toast');
   t.classList.remove('toast-big');
+  t.classList.remove('toast-red');
   t.onclick = null;
   t.innerHTML = '';
   const span = document.createElement('span');
@@ -158,9 +159,16 @@ function toast(msg, actionLabel, actionFn) {
   toastTimer = setTimeout(() => { t.hidden = true; }, actionLabel ? 4200 : 2400);
 }
 
+/* パスワードが違う時は「パスワードが違います」を赤字で出す */
+function toastWrongPassword() {
+  toast('パスワードが違います');
+  $('#toast').classList.add('toast-red');
+}
+
 /* v205: 大事な警告は画面の下に赤い背景で大きく出す。タップで消える */
 function bigAlert(msg) {
   const t = $('#toast');
+  t.classList.remove('toast-red');
   t.innerHTML = '';
   const span = document.createElement('span');
   span.textContent = msg;
@@ -1251,7 +1259,7 @@ async function qrOwnerExit() {
     const token = await pwEditToken(pw, salt);
     const res = await fetch(base + '/p/' + id + '/check', { method: 'POST', headers: { 'X-Edit-Token': token } });
     if (res.status === 429) { toast('パスワードの試しすぎのため、しばらく待ってください'); return; }
-    if (!res.ok) { toast('パスワードが違います'); return; }
+    if (!res.ok) { toastWrongPassword(); return; }
     clearQrSession();
     clearResume();
     endQrView();
@@ -1913,14 +1921,46 @@ function pwAsk(title, msg, confirmTwice) {
     if (showBtn) showBtn.onclick = () => { setPwVisible(inp.type === 'password'); inp.focus(); };
     modal.hidden = false;
     setTimeout(() => inp.focus(), 60);
-    const done = (v) => { modal.hidden = true; setPwVisible(false); pwCancelFn = null; $('#pwOk').onclick = null; $('#pwCancel').onclick = null; if (showBtn) showBtn.onclick = null; resolve(v); };
-    pwCancelFn = () => done(null);
-    $('#pwCancel').onclick = () => done(null);
-    $('#pwOk').onclick = () => {
+    /* キーボードの上に「完了」を出す。押したら次の入力へ、また押したら完了して開く */
+    const kbBar = $('#pwKbBar');
+    const vv = window.visualViewport || null;
+    const placeKbBar = () => {
+      if (!kbBar || kbBar.hidden) return;
+      const kbOverlay = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      kbBar.style.bottom = (kbOverlay + 8) + 'px';
+    };
+    if (kbBar) { kbBar.hidden = false; placeKbBar(); }
+    if (vv) { vv.addEventListener('resize', placeKbBar); vv.addEventListener('scroll', placeKbBar); }
+    const submit = () => {
       if (!inp.value) return toast('パスワードを入力してください');
       if (confirmTwice && inp.value !== inp2.value) return toast('パスワードが合いません');
       done(inp.value);
     };
+    const doneNext = () => {
+      if (confirmTwice && document.activeElement !== inp2) { inp2.focus(); return; }
+      submit();
+    };
+    const doneBtn = $('#pwDone');
+    if (doneBtn) {
+      doneBtn.onpointerdown = (e) => e.preventDefault(); /* キーボードを閉じない */
+      doneBtn.onclick = doneNext;
+    }
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); doneNext(); } };
+    inp2.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+    const done = (v) => {
+      modal.hidden = true;
+      if (kbBar) kbBar.hidden = true;
+      if (vv) { vv.removeEventListener('resize', placeKbBar); vv.removeEventListener('scroll', placeKbBar); }
+      setPwVisible(false); pwCancelFn = null;
+      $('#pwOk').onclick = null; $('#pwCancel').onclick = null;
+      if (showBtn) showBtn.onclick = null;
+      if (doneBtn) { doneBtn.onclick = null; doneBtn.onpointerdown = null; }
+      inp.onkeydown = null; inp2.onkeydown = null;
+      resolve(v);
+    };
+    pwCancelFn = () => done(null);
+    $('#pwCancel').onclick = () => done(null);
+    $('#pwOk').onclick = submit;
   });
 }
 async function pwHash(pw, salt) {
@@ -1954,7 +1994,7 @@ async function ensurePwEditToken(m) {
   const pw = await pwAsk('編集パスワード',
     'QRコードから編集できるようにするため、「' + (m.title || '無題の手順') + '」の編集パスワードを入力してください。', false);
   if (pw === null) return null;
-  if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toast('パスワードが違います'); return null; }
+  if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toastWrongPassword(); return null; }
   pwUnlocked.add(m.id);
   pwEditTokens.set(m.id, await pwEditToken(pw, m.pw.salt));
   return pwEditTokens.get(m.id);
@@ -1964,7 +2004,7 @@ async function requireEditPassword(m) {
   if (pwUnlocked.has(m.id) && pwEditTokens.has(m.id)) return true;
   const pw = await pwAsk('編集パスワード', '「' + (m.title || '無題の手順') + '」を編集するにはパスワードが要ります。', false);
   if (pw === null) return false;
-  if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toast('パスワードが違います'); return false; }
+  if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toastWrongPassword(); return false; }
   pwUnlocked.add(m.id);
   pwEditTokens.set(m.id, await pwEditToken(pw, m.pw.salt));
   return true;
@@ -2028,7 +2068,7 @@ async function ensurePwViewToken(m) {
   const pw = await pwAsk('閲覧パスワード',
     'QRコードを読み取った時に必要になるようにするため、「' + (m.title || '無題の手順') + '」の閲覧パスワードを入力してください。', false);
   if (pw === null) return null;
-  if (await pwHash(pw, m.viewPw.salt) !== m.viewPw.hash) { toast('パスワードが違います'); return null; }
+  if (await pwHash(pw, m.viewPw.salt) !== m.viewPw.hash) { toastWrongPassword(); return null; }
   pwViewTokens.set(m.id, await pwViewToken(pw, m.viewPw.salt));
   return pwViewTokens.get(m.id);
 }
@@ -2037,7 +2077,7 @@ async function requireViewPassword(m) {
   if (pwViewTokens.has(m.id)) return true;
   const pw = await pwAsk('閲覧パスワード', '「' + (m.title || '無題の手順') + '」の閲覧パスワードを入力してください。', false);
   if (pw === null) return false;
-  if (await pwHash(pw, m.viewPw.salt) !== m.viewPw.hash) { toast('パスワードが違います'); return false; }
+  if (await pwHash(pw, m.viewPw.salt) !== m.viewPw.hash) { toastWrongPassword(); return false; }
   pwViewTokens.set(m.id, await pwViewToken(pw, m.viewPw.salt));
   return true;
 }
@@ -2192,9 +2232,9 @@ function ensureViewUnlock(m) {
     const verified = await verify(token);
     if (verified !== true) {
       if (verified === 'expired') m.viewExpired = true;
-      toast(verified === 'rate' ? 'パスワードの試しすぎのため、しばらく待ってください'
-        : verified === 'expired' ? '閲覧できる時間が過ぎました。明日また表示できます'
-        : 'パスワードが違います');
+      if (verified === 'rate') toast('パスワードの試しすぎのため、しばらく待ってください');
+      else if (verified === 'expired') toast('閲覧できる時間が過ぎました。明日また表示できます');
+      else toastWrongPassword();
       if (state.guideId === m.id && state.screen === 'guide') renderGuide();
       return false;
     }
@@ -7095,7 +7135,7 @@ async function unlockQrEdit() {
     const token = await pwEditToken(pw, salt);
     const res = await fetch(base + '/p/' + id + '/check', { method: 'POST', headers: { 'X-Edit-Token': token } });
     if (res.status === 429) { toast('パスワードの試しすぎのため、しばらく待ってください'); return; }
-    if (res.status === 403) { toast('パスワードが違います'); return; }
+    if (res.status === 403) { toastWrongPassword(); return; }
     if (res.status === 404) { toast('このQRは編集パスワード付きで作られていないため、編集できません。作った人がQRを作り直してください'); return; }
     if (!res.ok) { toast('確認できませんでした。ネット接続を確認してください'); return; }
     const out = await res.json().catch(() => ({}));
@@ -7198,7 +7238,7 @@ try {
 const res = await fetch(photoServerBase() + '/p/' + entry.id + '/check',
 { method: 'POST', headers: { 'X-Edit-Token': token}});
 if (res.status === 429) { toast('パスワードの試しすぎのため、しばらく待ってください'); return { ok: false, reason: 'rate'};}
-if (!res.ok) { toast('パスワードが違います'); return { ok: false, reason: 'wrong'};}
+if (!res.ok) { toastWrongPassword(); return { ok: false, reason: 'wrong'};}
 } catch (e) {
 toast('確認できませんでした。ネット接続を確認してください');
 return { ok: false, reason: 'net'};
