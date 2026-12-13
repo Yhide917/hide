@@ -4308,6 +4308,8 @@ function setGuidePageNav(nav) {
 function renderGuide() {
   const m = manualById(state.guideId);
   if (!m) return goHome();
+  /* 全文を読み込んだ後に題名が変わる場合（新形式QRで要約が落ちた時）も追随する */
+  try { $('#topTitle').textContent = displayTitle(m) || '型替えメモリー'; } catch (e) { /* noop */ }
   resetGuideNav();
   const qrScroll = !!state.qrView || !!m.qrView;
   if (qrScroll && !state.qrView) { state.qrView = true; state.qrGuideId = m.id; syncEditLock(); }
@@ -4326,8 +4328,14 @@ function renderGuide() {
   nav.hidden = true;
 
   if (!total) {
-    body.innerHTML = safetyBlock(m) + `<div class="empty"><p class="empty-title">ステップがありません</p>
-      <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>` + failuresBlockHTML(m) + confirmBlockHTML(m) + (qrScroll ? qrBasicCardHTML(m) : '') + qualityBarHTML(m);
+    /* 新形式QRで要約が落ち、全文をまだ読み込めていない時は、
+     * 編集の案内ではなく読み込み中／ネット案内を出す */
+    const emptyHtml = m.qrView
+      ? `<div class="empty"><p class="empty-title">${m.offlineNote ? 'まだ表示できません' : '読み込んでいます…'}</p>
+        <p class="empty-text">${esc(m.offlineNote || '全文と写真を読み込んでいます。少し待ってください。')}</p></div>`
+      : `<div class="empty"><p class="empty-title">ステップがありません</p>
+      <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>`;
+    body.innerHTML = (m.toolsOnly ? '' : safetyBlock(m)) + emptyHtml + failuresBlockHTML(m) + confirmBlockHTML(m) + (qrScroll ? qrBasicCardHTML(m) : '') + qualityBarHTML(m);
     setGuidePageNav(nav);
     if (qrScroll) signalQrShown();
     return;
@@ -5685,6 +5693,14 @@ function jpegEncodeScan(imageData, quality, tuned) {
 function plainQrUrlOf(m, photoData, opts) {
   const photoOnly = !!(opts && opts.photoOnly);
   const serverLine = (opts && opts.serverLine) || '';
+  /* 新形式（v230）：番号と鍵と版はパスの英数字部分に入れる。
+   * 「画像から」QRを読み取る経路では #以降がブラウザに届かないことが
+   * 実機で確定したため、オンライン表示に必要な番号と鍵を # に依存させない。
+   * #以降には今まで通り読める要約文字を残す（オフライン・アプリ消滅時用）。
+   * 鍵はパスに入るため読み取り時にサーバーへ送られるが、サーバーには
+   * 保存しない。別ページは Referrer-Policy: no-referrer で、鍵入りの
+   * アドレスが外部（github.io・フォント等）へ漏れないようにしている */
+  const serverRef = (opts && opts.serverRef) || null;
   const lines = ['型替えメモリー'];
   /* 置き場モードの印。オフラインでQR内の文字だけでも置き場の形で表示できる */
   if (m.toolsOnly) lines.push('置き場');
@@ -5739,6 +5755,7 @@ function plainQrUrlOf(m, photoData, opts) {
    * 作り直したQRには新しい版が入るので警告は出ない */
   if (serverLine) lines.push('版:' + Math.max(1, parseInt(m.rev, 10) || 1));
   if (serverLine) lines.push(serverLine);
+  /* 新形式では版・番号・鍵はパス側にあるので、#側の文字には入れない */
   if (photoData) {
     photoData.forEach((list, si) => (list || []).forEach((ph) => {
       if (!ph) return;
@@ -5758,7 +5775,30 @@ function plainQrUrlOf(m, photoData, opts) {
       }
     }));
   }
+  if (serverRef) {
+    const rev = Math.max(1, parseInt(m.rev, 10) || 1);
+    return QR_BASE + '/' + serverRef.id + '.' + serverRef.key + '.' + rev +
+      '#' + lines.join('%0A');
+  }
   return QR_BASE + '#' + lines.join('%0A');
+}
+/* 新形式QRのパス（/view/<番号>.<鍵>.<版>）から番号と鍵を取り出す。
+ * ?i=<番号>&k=<鍵>&r=<版> の形も受け取る（読み取り経路の違いに備える）。
+ * 番号と鍵は英数字だけなので、画像からの読み取りでも落ちにくい */
+function serverQrRefFromLocation() {
+  try {
+    const hit = /^\/(?:view|dougu)\/([A-Za-z0-9_-]{16,64})\.([A-Za-z0-9_-]{16,64})(?:\.(\d+))?\/?$/
+      .exec(location.pathname || '');
+    if (hit) return { id: hit[1], key: hit[2], rev: hit[3] ? parseInt(hit[3], 10) : null };
+    const q = new URLSearchParams(location.search || '');
+    const id = q.get('i') || '';
+    const key = q.get('k') || '';
+    if (/^[A-Za-z0-9_-]{16,64}$/.test(id) && /^[A-Za-z0-9_-]{16,64}$/.test(key)) {
+      const r = parseInt(q.get('r') || '', 10);
+      return { id, key, rev: r > 0 ? r : null };
+    }
+  } catch (e) { /* noop */ }
+  return null;
 }
 function manualFromPlainQrText(text) {
   const lines = normalizePlainQrText(text).split('\n');
@@ -6030,7 +6070,8 @@ function plainQrText() {
 }
 function isQrHash() {
   return /^(#qr=|#builtin$|#dougu$)/.test(location.hash || '') ||
-    plainQrText().indexOf('型替えメモリー') === 0;
+    plainQrText().indexOf('型替えメモリー') === 0 ||
+    !!serverQrRefFromLocation();
 }
 
 /* 古いQR（行き先が yhide917.github.io/hide/katagae/ のもの）は、
@@ -6070,10 +6111,13 @@ function bounceQrToSeparatePage() {
   if (window.__katagaeSeparatePage) return false;
   if (window.top !== window.self) return false;
   if (navigator.onLine === false) return false;
+  const ref = serverQrRefFromLocation();
   const base = location.hash === '#dougu'
-    ? 'https://katagae-photos.pages.dev/dougu' : QR_BASE;
+    ? 'https://katagae-photos.pages.dev/dougu'
+    : ref ? QR_BASE + '/' + ref.id + '.' + ref.key + (ref.rev ? '.' + ref.rev : '')
+    : QR_BASE;
   const hash = location.hash;
-  const search = location.search || '';
+  const search = ref ? '' : (location.search || '');
   /* 確認している間、ホーム画面を見せない */
   try { busy(true, '開いています…'); } catch (e) { /* noop */ }
   separatePageReachable().then((ok) => {
@@ -6411,9 +6455,9 @@ function cloneManualForQr(m) {
 /* 4cm等、QRに入り切らない時は、大事な順に文字を残した要約を作る。
  * 製品名・条件・仕様・温度・ステップ名を先に残し、注意点を優先して入れる。
  * 入り切らなかった文字はサーバー側の全文にだけある（案内で正直に伝える）。 */
-function qrHeadManual(m, serverLine, targetBits) {
+function qrHeadManual(m, qrOpts, targetBits) {
   const full = cloneManualForQr(m);
-  const fits = (x) => qrBitsOf(plainQrUrlOf(x, null, { serverLine })) <= targetBits;
+  const fits = (x) => qrBitsOf(plainQrUrlOf(x, null, qrOpts || {})) <= targetBits;
   if (fits(full)) return { head: full, overflow: false };
   const head = cloneManualForQr(m);
   head.steps.forEach((st) => { st.descItems = []; st.other = ''; st.warn = ''; st.checks = []; });
@@ -6645,10 +6689,15 @@ async function makeServerQrUrl(m, printSize) {
       ? katagaeQR.capacityBits(QR_4CM_VERSION, 'L') : maxBits);
   /* 実際の番号・鍵は小文字混じりで英数字モードに入らないため、
    * 仮の行も小文字で作って容量を甘く見積もらない */
-  const dummyLine = serverQrLine(base, 'a'.repeat(22), 'b'.repeat(22));
+  /* 本番サーバーでは新形式（パスに番号と鍵、#に読める要約）。
+   * ローカルテスト用の別サーバーでは今まで通りの行形式にする */
+  const usePathRef = base === PHOTO_SERVER_DEFAULT;
+  const dummyOpts = usePathRef
+    ? { serverRef: { id: 'a'.repeat(22), key: 'b'.repeat(22) } }
+    : { serverLine: serverQrLine(base, 'a'.repeat(22), 'b'.repeat(22)) };
   /* 4cmでも500文字＋写真5枚を表示できるよう、QRには大事な文字だけ残し、
    * 全文は暗号化してサーバーに置く。必要な時にQRを読んで読み込む。 */
-  const headInfo = qrHeadManual(m, dummyLine, targetBits);
+  const headInfo = qrHeadManual(m, dummyOpts, targetBits);
   qrPhotoInfo.overflowText = headInfo.overflow;
   qrPhotoInfo.qrChars = qrCharCount(headInfo.head);
   qrPhotoInfo.totalChars = qrCharCount(m);
@@ -6665,8 +6714,9 @@ async function makeServerQrUrl(m, printSize) {
       r = await syncServerManual(m, { force: true });
     }
     if (r === 'ok') {
-      const serverLine = serverQrLine(base, prev.id, prev.key);
-      const url = plainQrUrlOf(headInfo.head, null, { serverLine });
+      const url = plainQrUrlOf(headInfo.head, null, usePathRef
+        ? { serverRef: { id: prev.id, key: prev.key } }
+        : { serverLine: serverQrLine(base, prev.id, prev.key) });
       if (qrBitsOf(url) > targetBits) return null;
       qrPhotoInfo.included = photos.length;
       qrPhotoInfo.editable = !!m.pw;
@@ -6707,8 +6757,9 @@ async function makeServerQrUrl(m, printSize) {
   } catch (e) { /* noop */ }
   rememberServerQr({ id: out.id, key: keyText, title: m.title || '', manualId: m.id, pwSalt: m.pw ? m.pw.salt : null, at: nowISO(), version: out.version || 1 });
   qrPhotoInfo.editable = !!m.pw;
-  const serverLine = serverQrLine(base, out.id, keyText);
-  const url = plainQrUrlOf(headInfo.head, null, { serverLine });
+  const url = plainQrUrlOf(headInfo.head, null, usePathRef
+    ? { serverRef: { id: out.id, key: keyText } }
+    : { serverLine: serverQrLine(base, out.id, keyText) });
   if (qrBitsOf(url) > targetBits) {
     /* 新しいQRが作れない時は、新しく置いた分を消し、古いQRはそのまま使えるようにする */
     await fetch(base + '/p/' + out.id, { method: 'DELETE', headers: { 'X-Delete-Token': out.deleteToken } }).catch(() => null);
@@ -7057,9 +7108,11 @@ async function downloadServerPhotos(m, extraHeaders) {
       toast('閲覧パスワードが変わっています。入力し直してください');
       return false;
     }
-    m.offlineNote = 'ネットがないため、QRの中の文字だけ表示しています。ネットがある時に読み直すと、全文と写真が表示されます。';
+    m.offlineNote = m.qrPathOnly
+      ? 'ネットがないため、まだ表示できません。ネットがある時にQRコードを読み直すと、全文と写真が表示されます。'
+      : 'ネットがないため、QRの中の文字だけ表示しています。ネットがある時に読み直すと、全文と写真が表示されます。';
     if (state.guideId === m.id && state.screen === 'guide') renderGuide();
-    toast('QRの中の文字だけ表示しています');
+    toast(m.qrPathOnly ? 'ネット接続を確認してください' : 'QRの中の文字だけ表示しています');
     return false;
   }
 }
@@ -7342,7 +7395,18 @@ async function copyQrUrl() {
  * 手順は読み取り済みで画面の中にあるので、消しても表示は変わらない。
  * 履歴は増やさず、今のアドレスを書き換えるだけにする（戻るボタンでQRに戻らない）。 */
 function clearQrHash() {
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* noop */ }
+  try {
+    /* 新形式QRはパスに番号と鍵が入っているため、読み込み後はアドレスから消す。
+     * ?i=&k= の形も同じ。履歴に鍵を残さない */
+    let path = location.pathname || '/';
+    if (/^\/(?:view|dougu)\/[A-Za-z0-9_-]{16,64}\.[A-Za-z0-9_-]{16,64}(?:\.\d+)?\/?$/.test(path)) {
+      path = path.startsWith('/dougu') ? '/dougu' : '/view';
+    }
+    const q = new URLSearchParams(location.search || '');
+    q.delete('i'); q.delete('k'); q.delete('r'); q.delete('q');
+    const qs = q.toString();
+    history.replaceState(null, '', path + (qs ? '?' + qs : ''));
+  } catch (e) { /* noop */ }
 }
 
 /* 道具だけバージョン（試し）：使用する道具と置き場だけを残す形の見本。
@@ -7425,11 +7489,17 @@ async function openFromQrHashInner() {
     return true;
   }
   const plainText = plainQrText();
+  const pathRef = serverQrRefFromLocation();
   if (plainText.indexOf('型替えメモリー') === 0) {
     clearQrHash();
     try {
       const m = prepareFreshQrManual(manualFromPlainQrText(plainText));
       if (!m) throw new Error('plain');
+      /* 新形式QR：番号と鍵はパス側にある。要約文字だけでは全文を取りに行けないため付ける */
+      if (!m.photoServer && pathRef) {
+        m.photoServer = { url: PHOTO_SERVER_DEFAULT + '/p/' + pathRef.id, key: pathRef.key };
+        if (pathRef.rev) m.qrRev = pathRef.rev;
+      }
       state.qrView = true;
       state.qrGuideId = m.id;
       state.editingId = null;
@@ -7443,6 +7513,34 @@ async function openFromQrHashInner() {
       return true;
     } catch (e) {
       showQrTextFallback(plainText);
+      return false;
+    }
+  }
+  if (pathRef) {
+    /* #以降（要約文字）が読み取り経路で落ちても、パス側の番号と鍵で
+     * 全文と写真を取りに行く。これが新形式QRの本命の経路 */
+    clearQrHash();
+    try {
+      const m = prepareFreshQrManual(normalizeManual({
+        id: 'qr-view', title: '読み込んでいます…', steps: []
+      }));
+      m.qrView = true;
+      m.qrPathOnly = true;
+      m.photoServer = { url: PHOTO_SERVER_DEFAULT + '/p/' + pathRef.id, key: pathRef.key };
+      if (pathRef.rev) m.qrRev = pathRef.rev;
+      state.qrView = true;
+      state.qrGuideId = m.id;
+      state.editingId = null;
+      state.editSnapshot = null;
+      state.manuals = state.manuals.filter((x) => !x.qrView && x.id !== m.id);
+      state.manuals.push(m);
+      syncEditLock();
+      await openGuide(m.id);
+      toast('QRから開いています。編集はできません');
+      downloadServerPhotos(m);
+      return true;
+    } catch (e) {
+      showQrTextFallback('');
       return false;
     }
   }
@@ -10006,7 +10104,7 @@ function init() {
   window.__katagae = {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
-    updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor,
+    updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
     editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
