@@ -182,6 +182,9 @@
   .status.pending { background: #fff3d6; color: #7a5a00; }
   .status.ordered { background: #dcf5e3; color: #177245; }
   .status.bad { background: #ffe4e4; color: #b3261e; }
+  .status.rejected { background: #ffe4e4; color: #d32f2f; }
+  .history-actions { display: flex; flex-direction: column; gap: 8px; flex: none; }
+  .history-note { color: #b3261e; font-weight: 800; margin-top: 4px; }
   .sub-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   .sub-btn {
     border: 0; cursor: pointer; font: inherit; font-size: 18px; font-weight: 800;
@@ -288,6 +291,7 @@
       <div class="spacer"></div>
     </div>
     <div class="card" id="history-list"></div>
+    <div class="error" id="history-error"></div>
   </main>
 
   <!-- 設定 -->
@@ -413,6 +417,7 @@
       <p class="sub" id="mail-status">確認しています…</p>
       <p class="sub">注文依頼は受け取る人にだけ届きます。業者登録済みの部品は、メールを確認して、承認ボタンを押すだけで業者へ届きます。業者未登録の部品は業者へ届かず、受け取る人への注文依頼だけです。
         登録は最初に1回だけです。名前は業者へのメールに「担当者」として入ります。
+        承認・却下・取り消しのどれかをするまで、7日ごとに新しい承認リンク入りのメールを送ります。新しいメールを送るたびに古いリンクは使えなくなります。
         アドレスはQRコードやこのページには表示されません。</p>
       <div class="field-label">受け取る人の名前</div>
       <input type="text" id="receiver-name" placeholder="受け取る人の名前" autocomplete="off">
@@ -491,7 +496,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v8</div>
+  <div class="version">注文メモリー QR注文ページ v10</div>
 </div>
 
 <!-- 確認 -->
@@ -596,7 +601,7 @@ var GROUP_ID = (function () {
   } catch (e) { return 'main'; }
 })();
 var groupName = GROUP_ID === 'main' ? '最初のグループ' : '';
-var CACHE_KEY = 'chumon-memory-shared-cache-v8-' + GROUP_ID;
+var CACHE_KEY = 'chumon-memory-shared-cache-v10-' + GROUP_ID;
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
@@ -661,12 +666,17 @@ function validState(s) {
 }
 // ホーム画面を先に表示するため、前回の共通データを端末に残しておく。
 // 本物はサーバーの共通データで、開いた直後に最新へ合わせる。
+function hideRejectedOrderer(history) {
+  return (history || []).map(function (r) {
+    return r && r.status === '却下' ? Object.assign({}, r, { orderer: '' }) : r;
+  });
+}
 function loadCache() {
   try {
     var raw = localStorage.getItem(CACHE_KEY);
     if (raw) {
       var s = JSON.parse(raw);
-      if (validState(s)) return s;
+      if (validState(s)) { s.history = hideRejectedOrderer(s.history); return s; }
     }
   } catch (e) { /* 読めなければ見本から始める */ }
   return sampleState();
@@ -716,7 +726,7 @@ function applyShared(shared) {
     parts: shared.parts,
     genres: shared.genres,
     names: shared.names,
-    history: shared.history,
+    history: hideRejectedOrderer(shared.history),
     historyTotal: typeof shared.historyTotal === 'number'
       ? shared.historyTotal : shared.history.length,
     lastOrders: shared.lastOrders || {},
@@ -1296,6 +1306,33 @@ async function sendOrder() {
 }
 
 /* ---------- 注文履歴 ---------- */
+async function cancelHistoryOrder(record, button) {
+  if (!window.confirm('この注文をキャンセルしますか？\n承認リンクも使えなくなります。再送メールも止まります。')) return;
+  button.disabled = true;
+  showError('history-error', '');
+  try {
+    var res = await fetch(SERVER + '/shared/history/cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ groupId: GROUP_ID, historyId: record.id })
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (out.shared) applyShared(out.shared);
+    if (res.ok && out.status === '取り消し') {
+      renderHistory();
+      return;
+    }
+    await fetchShared();
+    showError('history-error', out.status === '注文済み' || out.status === '送信中' ||
+      out.status === '要確認'
+      ? '業者へ送信済み（または送信中）のため、アプリではキャンセルできません。'
+      : 'この注文はすでに処理されているため、キャンセルできません。');
+  } catch (e) {
+    showError('history-error', 'キャンセルできませんでした。インターネットにつながっているか確認してください。');
+  }
+  button.disabled = false;
+}
 function renderHistory() {
   var box = $('history-list');
   box.innerHTML = '';
@@ -1318,14 +1355,26 @@ function renderHistory() {
     var statusClass = status === '確認待ち' || status === '送信中' || status === '要確認'
       ? ' pending'
       : status === '注文済み' ? ' ordered'
-      : status === '却下' || status === '取り消し' || status === '期限切れ' ||
+      : status === '却下' ? ' rejected'
+      : status === '取り消し' || status === '期限切れ' ||
         status === '送信失敗' ? ' bad' : '';
     var dateLabel = status === '注文済み' ? '注文した日' : '日付';
+    var historyNote = status === '注文済み'
+      ? '業者へ送信済みのため、アプリではキャンセルできません'
+      : status === '送信中'
+        ? '業者へ送信中のため、アプリではキャンセルできません'
+        : status === '要確認'
+          ? '業者へ送れたか分からないため、アプリではキャンセルできません'
+          : '';
     row.innerHTML = '<div class="grow"><div class="name">' + esc(r.name) +
       '<span class="status' + statusClass + '">' + esc(status) + '</span></div>' +
       '<div class="meta">' + histMeta.join('　') +
       (r.other ? '<br>その他：' + esc(r.other) : '') +
-      '<br>' + dateLabel + '：' + esc(r.date) + '</div></div>';
+      '<br>' + dateLabel + '：' + esc(r.date) +
+      (historyNote ? '<div class="history-note">' + historyNote + '</div>' : '') +
+      '</div></div>';
+    var actions = document.createElement('div');
+    actions.className = 'history-actions';
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'mini';
@@ -1340,7 +1389,16 @@ function renderHistory() {
       openOrder(current || { name: r.name, number: r.number, size: r.size || '', packQty: r.packQty || 0 },
         '追加注文', r.quantity, r.other || '');
     };
-    row.appendChild(b);
+    actions.appendChild(b);
+    if (status === '確認待ち' && r.id) {
+      var cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'mini danger';
+      cancel.textContent = 'キャンセル';
+      cancel.onclick = function () { cancelHistoryOrder(r, cancel); };
+      actions.appendChild(cancel);
+    }
+    row.appendChild(actions);
     box.appendChild(row);
   });
   // 古い履歴は下の方に置き、必要な分だけ読み込む。履歴はずっと残る。
@@ -2405,7 +2463,7 @@ function renderApproval(order) {
   if (!waiting) {
     var done = $('approval-done');
     done.textContent = order.status === '注文済み'
-      ? '業者へ注文済みです。'
+      ? '業者へ注文済みです。アプリではキャンセルできません。'
       : 'この注文は「' + order.status + '」です。';
     done.style.display = 'block';
   }
