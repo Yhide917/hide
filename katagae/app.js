@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v255';
+const APP_VERSION = 'v256';
 
 /* =========================================================================
    型替えメモリー
@@ -222,6 +222,7 @@ function suspendBusy() {
 /* ---------- 確認ダイアログ ---------- */
 let confirmResolve = null;
 let confirmDismiss = false; /* 外側タッチ等で閉じた時の値。3択の時は編集に戻る */
+let confirmNoDismiss = false; /* 周りを押しても決めない確認（ボタンでだけ選ぶ） */
 let confirmResumeBusy = null; /* 確認表示中はbusyを止める（キューが続く間は止めたまま） */
 const confirmQueue = [];
 function showConfirm(job) {
@@ -237,6 +238,7 @@ function showConfirm(job) {
   const btns = $('#confirmModal .dialog-btns');
   if (btns) btns.classList.toggle('has-third', !!opts.third);
   confirmDismiss = opts.third ? 'third' : false;
+  confirmNoDismiss = !!opts.noDismiss;
   confirmResolve = job.resolve;
   raiseInputModal($('#confirmModal'));
   $('#confirmModal').hidden = false;
@@ -252,6 +254,7 @@ function ask(message, opts = {}) {
 function closeConfirm(v) {
   const r = confirmResolve;
   confirmResolve = null;
+  confirmNoDismiss = false;
   if (r) r(v);
   const next = confirmQueue.shift();
   if (next) showConfirm(next);
@@ -259,6 +262,14 @@ function closeConfirm(v) {
     $('#confirmModal').hidden = true;
     if (confirmResumeBusy) { const resume = confirmResumeBusy; confirmResumeBusy = null; resume(); }
   }
+}
+/* 周りを押す・スワイプ・戻る等で確認を閉じる。
+ * noDismiss の確認は閉じず、そのまま選んでもらう
+ * （周りを押しただけで「設定しない」等に決まらないように） */
+function dismissConfirm() {
+  if (confirmNoDismiss) return false;
+  closeConfirm(confirmDismiss);
+  return true;
 }
 
 /* =========================================================================
@@ -8763,17 +8774,21 @@ async function openQr(id, mode) {
   const photoTotal = (m.steps || []).reduce((sum, st) => sum + stepPhotos(st).length, 0);
   /* 選択肢は出さない。ボタン1回で、写真は強制的にサーバー方式にしてQRを表示する */
   /* 編集パスワードが無いと、QRからは見るだけになる。
-   * 作る時に設定を促す（設定しない選択もできる） */
+   * 作る時に設定を促す（設定しない選択もできる）。
+   * 「やめる」でQR作成自体をやめる。周りを押しても「設定しない」に決まらない */
   if (!m.pw && !m.builtin) {
     const ok = await ask('編集パスワードを設定しますか？\n設定すると、パスワードを知っている人がQRコードから編集できます。作った人がこのカードを消しても、QRから直せます。',
-      { ok: '設定する', cancel: '設定しない' });
+      { ok: '設定する', cancel: '設定しない', third: 'やめる', noDismiss: true });
+    if (ok === 'third') return toast('QRコードを作るのをやめました');
     if (ok) await setEditPassword(id);
   }
   /* 閲覧パスワードが無いと、QRコードを読み取った人は誰でも見られる。
-   * 作る時に設定を促す（設定しない選択もできる） */
+   * 作る時に設定を促す（設定しない選択もできる）。
+   * 「やめる」でQR作成自体をやめる。周りを押しても「設定しない」に決まらない */
   if (!m.viewPw && !m.builtin) {
     const ok = await ask('閲覧パスワードを設定しますか？\n設定すると、QRコードを読み取った時にパスワードが必要になります。入力したら8時間は再入力が要りません。',
-      { ok: '設定する', cancel: '設定しない' });
+      { ok: '設定する', cancel: '設定しない', third: 'やめる', noDismiss: true });
+    if (ok === 'third') return toast('QRコードを作るのをやめました');
     if (ok) await setViewPassword(id);
   }
   qrCurrentId = id;
@@ -10860,7 +10875,7 @@ function bindEvents() {
     if (dx < 70 || dy > 60 || dx < dy * 1.5) return;
     const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
     const open = modals.find((sel) => !$(sel).hidden);
-    if (!$('#confirmModal').hidden) { closeConfirm(confirmDismiss); return; }
+    if (!$('#confirmModal').hidden) { dismissConfirm(); return; }
     if (open) { closeModalBySel(open); return; }
     if (state.screen === 'editor') leaveEdit();
     else if (state.screen === 'guide') goHome();
@@ -10868,7 +10883,7 @@ function bindEvents() {
   window.addEventListener('popstate', () => {
     const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
     const open = modals.find((sel) => !$(sel).hidden);
-    if (!$('#confirmModal').hidden) { closeConfirm(confirmDismiss); pushBackGuard(); return; }
+    if (!$('#confirmModal').hidden) { dismissConfirm(); pushBackGuard(); return; }
     if (open) { closeModalBySel(open); pushBackGuard(); return; }
     if (state.screen === 'editor') { leaveEdit(); pushBackGuard(); return; }
     if (state.screen === 'guide') { goHome(); if (qrSessionActive()) pushBackGuard(); return; }
@@ -10997,13 +11012,14 @@ function bindEvents() {
     }
     const { modal, panel, dy, vel } = ms;
     panel.style.transition = 'transform .18s ease';
-    const closeIt = ms.up
-      ? (dy < -70 || (dy < -35 && vel < -0.45))
-      : (dy > 70 || (dy > 35 && vel > 0.45));
+    const closeIt = (modal.id === 'confirmModal' && confirmNoDismiss) ? false
+      : ms.up
+        ? (dy < -70 || (dy < -35 && vel < -0.45))
+        : (dy > 70 || (dy > 35 && vel > 0.45));
     if (!cancelled && closeIt) {
       panel.style.transform = ms.up ? 'translateY(-110%)' : 'translateY(110%)';
       setTimeout(() => {
-        if (modal.id === 'confirmModal') closeConfirm(confirmDismiss);
+        if (modal.id === 'confirmModal') dismissConfirm();
         else if (modal.id === 'pwModal' && pwCancelFn) pwCancelFn();
         else if (modal.id === 'qrModal') closeQrModal();
         else modal.hidden = true;
@@ -11061,7 +11077,7 @@ function bindEvents() {
   $('#cfCancel').addEventListener('click', () => closeConfirm(false));
   const cfThird = $('#cfThird');
   if (cfThird) cfThird.addEventListener('click', () => closeConfirm('third'));
-  $('#confirmModal').addEventListener('click', (e) => { if (e.target.id === 'confirmModal') closeConfirm(confirmDismiss); });
+  $('#confirmModal').addEventListener('click', (e) => { if (e.target.id === 'confirmModal') dismissConfirm(); });
 
   // ホーム
   $('#btnNew').addEventListener('click', () => {
@@ -11661,7 +11677,7 @@ function bindEvents() {
     if (!$('#pwModal').hidden && pwCancelFn) { pwCancelFn(); return; }
     ['#annModal', '#zoomModal', '#helpModal', '#shareModal', '#bulkModal', '#dataModal', '#qualityModal', '#qrModal', '#builderModal', '#reqModal', '#sheetModal', '#pickerModal'].forEach((sel) => { $(sel).hidden = true; });
     $('#sheetModal').hidden = true;
-    if (!$('#confirmModal').hidden) closeConfirm(confirmDismiss);
+    if (!$('#confirmModal').hidden) dismissConfirm();
   });
 }
 
