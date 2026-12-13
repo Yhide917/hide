@@ -515,7 +515,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v13</div>
+  <div class="version">注文メモリー QR注文ページ v14</div>
 </div>
 
 <!-- 確認 -->
@@ -620,7 +620,7 @@ var GROUP_ID = (function () {
   } catch (e) { return 'main'; }
 })();
 var groupName = GROUP_ID === 'main' ? '最初のグループ' : '';
-var CACHE_KEY = 'chumon-memory-shared-cache-v13-' + GROUP_ID;
+var CACHE_KEY = 'chumon-memory-shared-cache-v14-' + GROUP_ID;
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
@@ -1246,6 +1246,46 @@ function deviceId() {
   }
 }
 var pendingRequestId = '';
+/* サーバーからメールが送れなかった時だけ、このブラウザから送り直す。
+ * 宛先は画面に出さない。結果はサーバーへ報告して履歴の状態を直す。 */
+async function relayMail(task) {
+  if (!task) return null;
+  var result = 'failed';
+  try {
+    var to = atob(task.toB64);
+    var payload = {
+      _subject: task.subject, _template: 'box', _captcha: 'false',
+      _url: 'https://yhide917.github.io/hide/chumon/'
+    };
+    payload[task.label || '注文依頼'] = task.body;
+    var res = await fetch('https://formsubmit.co/ajax/' + to, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (res.ok && (out.success === true || out.success === 'true')) result = 'sent';
+    else if (/activat/i.test(String(out.message || ''))) result = 'activation';
+    else if (res.status >= 500) result = 'unknown';
+  } catch (e) {
+    result = 'unknown';
+  }
+  try {
+    var rep = await fetch(SERVER + '/mail-report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ historyId: task.historyId,
+        reportToken: task.reportToken, result: result, groupId: GROUP_ID })
+    });
+    var repOut = {};
+    try { repOut = await rep.json(); } catch (e) { /* 無視 */ }
+    if (repOut.shared) applyShared(repOut.shared);
+    return { result: result, orderStatus: repOut.orderStatus || '' };
+  } catch (e) {
+    return { result: result, orderStatus: '' };
+  }
+}
 async function sendOrder() {
   var btn = $('btn-confirm-send');
   btn.disabled = true;
@@ -1272,6 +1312,15 @@ async function sendOrder() {
     });
     var out = {};
     try { out = await res.json(); } catch (e) { /* JSONでない返事は失敗扱い */ }
+    if (out.mailTask) {
+      var relayed = await relayMail(out.mailTask);
+      if (relayed && relayed.result === 'sent') {
+        out.status = out.mailTask.kind === 'approval' ? 'pending' : 'sent';
+        out.orderStatus = relayed.orderStatus || out.orderStatus;
+      } else if (relayed && relayed.result === 'activation') {
+        out.status = 'activation';
+      }
+    }
     $('overlay-confirm').classList.remove('show');
     if (out.cancelToken && out.historyEntry && out.historyEntry.id) {
       try {
@@ -1360,6 +1409,11 @@ async function cancelHistoryOrder(record, button) {
     });
     var out = {};
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (out.mailTask) {
+      var relayed2 = await relayMail(out.mailTask);
+      if (relayed2 && relayed2.result === 'sent') out.status = '注文済み';
+      else if (relayed2 && relayed2.result === 'activation') out.status = '送信失敗';
+    }
     if (out.shared) applyShared(out.shared);
     if (res.ok && out.status === '取り消し') {
       renderHistory();
