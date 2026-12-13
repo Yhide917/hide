@@ -4439,9 +4439,13 @@ function renderGuide() {
       + (emptyToolsQr ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '')
       + (m.toolsOnly ? '' : failuresBlockHTML(m) + confirmBlockHTML(m)) + (qrScroll ? qrBasicCardHTML(m) : '') + (m.toolsOnly ? '' : qualityBarHTML(m));
     setGuidePageNav(nav);
-    /* 中身が空の画面では「表示できた」と知らせない。
-     * 知らせると別ページ側の文字表示の受け皿まで止まってしまう */
-    if (qrScroll && !m.qrPathOnly) signalQrShown();
+    /* 読み込み中・まだ表示できない画面でも「アプリは動いている」と知らせる。
+     * 知らせないと、別ページ側の受け皿が3.5秒後に「QRコードの中の文字が
+     * 届いていません」という診断画面を重ねてしまい、読み込み中画面も
+     * パスワード画面も隠れて最初から開けなくなる（実機で発生）。
+     * 要約文字が届いている場合はアプリ自身が要約を表示するので、
+     * 受け皿を止めても作った内容は見える */
+    if (qrScroll) signalQrShown();
     return;
   }
 
@@ -4455,6 +4459,9 @@ function renderGuide() {
       ${m.viewExpired ? '' : '<button class="btn primary wide" type="button" id="btnViewUnlock">パスワードを入力</button>'}
     </div>`;
     setGuidePageNav(nav);
+    /* パスワード入力画面も「表示できた」と知らせる。知らせないと
+     * 別ページ側の診断画面が入力欄を覆い、入力できないまま止まる */
+    signalQrShown();
     return;
   }
 
@@ -9634,63 +9641,17 @@ function bindEvents() {
     title.className = 'sheet-title';
     title.textContent = 'どちらを作りますか？';
     box.appendChild(title);
-    const create = async (toolsOnly, name) => {
-      const m = normalizeManual({ title: name || '', toolsOnly, steps: [normalizeStep({})] });
+    const create = (toolsOnly) => {
+      const m = normalizeManual({ title: '', toolsOnly, steps: [normalizeStep({})] });
       state.manuals.push(m);
       saveNow();
       state.search = '';
       $('#searchInput').value = '';
-      if (toolsOnly) {
-        /* 置き場はQRコードを先に作る。よく変わる置き場・空箱向けに、
-         * 先に貼っておいて、内容はあとから入れる（完全オンライン前提）。
-         * QRの画面を閉じたら、そのまま内容の入力へ進む。
-         * 見た目と画面は今まで通りで、順番だけ変える */
-        state.qrFirstEditId = m.id;
-        await openQr(m.id);
-        if ($('#qrModal').hidden) { state.qrFirstEditId = ''; openEditor(m.id, true); }
-      } else {
-        openEditor(m.id, true);
-      }
-    };
-    /* 置き場は名前だけ先に入力してからQRコードを作る。
-     * QRコードの画像に名前が入るため、名前が無いとどれのQRか分からない。
-     * 内容（道具名と置き場）はあとから入れる今の仕組みのまま */
-    const askOkibaName = () => {
-      box.innerHTML = '';
-      const t = document.createElement('p');
-      t.className = 'sheet-title';
-      t.textContent = '名前を入力';
-      box.appendChild(t);
-      const inp = document.createElement('input');
-      inp.className = 'inp big';
-      inp.type = 'text';
-      inp.autocomplete = 'off';
-      inp.placeholder = '例：工具置き場';
-      box.appendChild(inp);
-      /* 内容はあとから入れる形なので、編集パスワードが無いとQRから入れられない */
-      const warn = document.createElement('p');
-      warn.className = 'photo-warn';
-      warn.textContent = '編集パスワードを設定しないと、QRコードから編集できません。';
-      box.appendChild(warn);
-      const ok = document.createElement('button');
-      ok.type = 'button';
-      ok.className = 'btn primary wide';
-      ok.textContent = 'QRコードを作る';
-      const submit = () => {
-        const name = inp.value.trim();
-        if (!name) { toast('名前を入力してください'); inp.focus(); return; }
-        $('#sheetModal').hidden = true;
-        create(true, name);
-      };
-      ok.addEventListener('click', submit);
-      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-      box.appendChild(ok);
-      box.appendChild(sheetItem('やめる', () => {}));
-      $('#sheetModal').hidden = false;
-      setTimeout(() => inp.focus(), 60);
+      /* 置き場も型替えも、内容を入力してからQRコードを作る */
+      openEditor(m.id, true);
     };
     box.appendChild(sheetItem('型替え', () => create(false)));
-    box.appendChild(sheetItem('置き場', askOkibaName));
+    box.appendChild(sheetItem('置き場', () => create(true)));
     $('#sheetModal').hidden = false;
   });
   $('#btnBuild').addEventListener('click', () => {
