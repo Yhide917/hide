@@ -159,10 +159,13 @@ function toast(msg, actionLabel, actionFn) {
   toastTimer = setTimeout(() => { t.hidden = true; }, actionLabel ? 4200 : 2400);
 }
 
-/* パスワードが違う時は「パスワードが違います」を赤字で出す */
+/* パスワードが違う時は「パスワードが違います」を大きい赤字で出す */
 function toastWrongPassword() {
   toast('パスワードが違います');
-  $('#toast').classList.add('toast-red');
+  const t = $('#toast');
+  t.classList.add('toast-red');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
 }
 
 /* v205: 大事な警告は画面の下に赤い背景で大きく出す。タップで消える */
@@ -1214,7 +1217,9 @@ function showQrEnded() {
   state.editingId = null;
   const m = manualById(state.guideId);
   const expired = !!(m && (m.viewExpired || viewSessionExpired(m)));
-  const canRedisplay = !!(m && !expired && !m.viewLocked);
+  /* パスワード入力ミスの後（viewLocked）でもボタンを出す。
+   * ボタンが無いのに「下のボタンを押してください」と出る状態にしない */
+  const canRedisplay = !!(m && !expired);
   const canOwnerExit = !!(m && m.photoServer && qrOwnerSalt(m));
   $('#topTitle').textContent = '型替えメモリー';
   $('#topSub').textContent = '';
@@ -1228,8 +1233,10 @@ function showQrEnded() {
     <p class="g-checked-last">このタブを閉じてください。</p>
     <p class="g-checked-last">${expired
       ? '閲覧できる時間が過ぎています。もう一度見るには、QRコードを読み直してください。'
-      : 'もう一度見るには、下のボタンを押してください。'}</p>
-    ${canRedisplay ? '<button class="btn primary wide" type="button" id="btnQrRedisplay">もう一度表示</button>' : ''}
+      : canRedisplay
+        ? 'もう一度見るには、下のボタンを押してください。'
+        : 'もう一度見るには、QRコードを読み直してください。'}</p>
+    ${canRedisplay ? `<button class="btn primary wide" type="button" id="btnQrRedisplay">${m.viewLocked ? 'パスワードを入力' : 'もう一度表示'}</button>` : ''}
     ${canOwnerExit ? '<button class="btn wide" type="button" id="btnQrOwnerExit">編集パスワードでホームへ戻る</button>' : ''}
   </div>`;
   syncEditLock();
@@ -1904,7 +1911,10 @@ function pwAsk(title, msg, confirmTwice) {
   return new Promise((resolve) => {
     const modal = $('#pwModal');
     $('#pwTitle').textContent = title;
-    $('#pwMsg').textContent = msg;
+    const pwMsgEl = $('#pwMsg');
+    pwMsgEl.textContent = msg;
+    /* パスワードが違う時は、入力画面の中でも大きい赤字で出す */
+    pwMsgEl.classList.toggle('pw-msg-wrong', String(msg || '').startsWith('パスワードが違います'));
     const inp = $('#pwInput'); const inp2 = $('#pwInput2');
     inp.value = ''; inp2.value = ''; inp2.hidden = !confirmTwice;
     /* 打っている文字は「表示」ボタンで見られる。開くたび隠した状態に戻す */
@@ -2225,18 +2235,35 @@ function ensureViewUnlock(m) {
     m.viewLocked = true;
     /* 期限切れはパスワードを聞かずに止める */
     if (state.guideId === m.id && state.screen === 'guide') renderGuide();
-    const pw = await pwAsk('閲覧パスワード',
-      'この手順を見るにはパスワードが要ります。入力したら8時間は再入力が要りません。', false);
-    if (pw === null) return false;
-    const token = await pwViewToken(pw, salt);
-    const verified = await verify(token);
-    if (verified !== true) {
-      if (verified === 'expired') m.viewExpired = true;
-      if (verified === 'rate') toast('パスワードの試しすぎのため、しばらく待ってください');
-      else if (verified === 'expired') toast('閲覧できる時間が過ぎました。明日また表示できます');
-      else toastWrongPassword();
-      if (state.guideId === m.id && state.screen === 'guide') renderGuide();
-      return false;
+    /* パスワード入力ミスで終わり画面にしない。その場で入れ直せるようにする。
+     * キャンセルした時は、パスワード入力ボタンがある画面に戻る */
+    let token = '';
+    let wrongOnce = false;
+    while (true) {
+      const pw = await pwAsk('閲覧パスワード',
+        wrongOnce
+          ? 'パスワードが違います。もう一度入力してください。'
+          : 'この手順を見るにはパスワードが要ります。入力したら8時間は再入力が要りません。', false);
+      if (pw === null) {
+        if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+        return false;
+      }
+      token = await pwViewToken(pw, salt);
+      const verified = await verify(token);
+      if (verified === true) break;
+      if (verified === 'expired') {
+        m.viewExpired = true;
+        toast('閲覧できる時間が過ぎました。明日また表示できます');
+        if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+        return false;
+      }
+      if (verified === 'rate') {
+        toast('パスワードの試しすぎのため、しばらく待ってください');
+        if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+        return false;
+      }
+      wrongOnce = true;
+      toastWrongPassword();
     }
     viewUnlockSet(target.id, token, salt);
     m.viewToken = token;
