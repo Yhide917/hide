@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=246">
+<link rel="stylesheet" href="style.css?v=247">
 </head>
 <body>
 
@@ -339,7 +339,7 @@
 
   <div class="field" id="safetyField">
     <label class="fl warn-fl" for="mSafety">⚠ 事前安全確認</label>
-    <textarea id="mSafety" class="inp" rows="3" maxlength="600" placeholder="保護具（ヘルメット・手袋）／周囲の安全／非常停止の位置"></textarea>
+    <textarea id="mSafety" class="inp" rows="3" maxlength="600" placeholder="周囲の安全／非常停止の位置／立入禁止"></textarea>
     <p class="hint">ここは「作業開始前」の確認です。元電源OFF・ロックアウト（電源・モーター・ヒーター・油圧・エアの遮断）は、パージ後の金型着脱前のステップに書きます。</p>
   </div>
 
@@ -373,7 +373,7 @@
 
   <div class="edit-actions">
     <div class="qr-gauge" id="qrGauge">
-      <div class="qr-gauge-head"><span id="qrGaugeLabel">文字数（500文字まで）</span><span class="qr-count-wrap"><span id="qrCount">0 / 500</span><span id="qrOk" class="qr-ok">QRコード発行可能</span></span></div>
+      <div class="qr-gauge-head"><span id="qrGaugeLabel">文字数（QR発行は500文字まで）</span><span class="qr-count-wrap"><span id="qrCount">0 / 500</span><span id="qrOk" class="qr-ok">QRコード発行可能</span></span></div>
       <div class="qr-gauge-bar" id="qrGaugeBar" role="progressbar" aria-label="QRコードの文字数" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><i id="qrGaugeFill"></i></div>
       <p class="qr-gauge-warn" id="qrGaugeWarn" hidden>※500文字を超えています。500文字以内がおすすめです。</p>
     </div>
@@ -537,13 +537,14 @@
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
       <li>「＋ 新しい型替え手順を追加」を押して、「型替え」か「置き場」を選びます。置き場は、道具・部品の名前と置き場だけを残す形です。内容を入力してから、カードの「QRコードを作る」でQRコードを作ります。</li>
-      <li>内容を書いて、写真を貼ります。文字は500文字までです。入力は自動保存され、終わったら「確定して戻る」を押します。</li>
+      <li>内容を書いて、写真を貼ります。QRコードを発行できるのは500文字までです（500文字を超えるとQRコードは発行できません。手順自体は保存できます。基本・見本は例外です）。入力は自動保存され、終わったら「確定して戻る」を押します。</li>
       <li>「QRコードを作る」でQRを作って貼ります。読むと全文と写真が出ます。※ネットが無い時は、QRの中の文字（約100文字）だけが表示されます。ただし、その端末で一度もQRを開いたことがないと、ネットが無い時は表示できません。先に一度、ネットがある所でQRを開いておいてください。ブラウザのデータを消すとオフライン表示も消えるため、ネットがある所で一度開き直してください。写真と全文は、ネットがある時に読み直すと出ます。</li>
-      <li>QRを撮られた人は見られます。見せたくない時は、閲覧パスワードと閲覧できる時間（1・3・5時間）を設定してください。</li>
+      <li>QRを撮られた人は見られます。見せたくない時は、閲覧パスワードと閲覧できる時間（1・3・5時間）を設定してください。閲覧できる時間を設定していない場合は5時間です。</li>
       <li>編集パスワードを設定すると、QRから編集できます。編集してもQRの貼り替えは要りません。パスワードを忘れると編集できなくなります。</li>
       <li>内容を更新した後に古いQRを読むと「古いQRコードです」と警告が出ます。全文と写真は最新が表示され、貼り替えは要りません。QRの中の文字だけ古いままなので、ネットがない時は古い文字が表示されます。</li>
       <li>手順の一番下で「確認しました」と編集依頼が送れます。</li>
       <li>大事な手順は「⋯ → その他 → 全手順を書き出す（JSON）」で保存しておいてください。スマホのデータが消えると手順も消えます（貼ったQRは読めます）。</li>
+      <li>不具合を見つけたら、画面右上の「⋯」メニューの一番下にある「不具合を報告」から送ってください。編集依頼の送り先メールアドレスに、匿名で届きます。</li>
     </ol>
     <div class="dialog-btns"><button class="btn primary" id="helpClose" type="button">閉じる</button></div>
   </div>
@@ -656,7 +657,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=246"></script>
+<script src="app.js?v=247"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
