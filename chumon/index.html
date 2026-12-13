@@ -178,6 +178,11 @@
     <button class="pill" id="btn-settings" type="button">設定</button>
   </header>
 
+  <div class="notice hidden" id="shared-notice">
+    共通データを読み込めませんでした。<br>
+    表示はこの端末に残っていたものです。インターネットにつながると最新になります。
+  </div>
+
   <div class="notice hidden" id="setup-notice">
     送信設定がまだです。<br>
     設定で「上司のメール」を最初に1回だけ登録してください。登録するまで注文依頼は送れません。
@@ -252,6 +257,18 @@
     </div>
 
     <div class="card">
+      <div class="label">設定パスワード</div>
+      <p class="sub" id="password-status">確認しています…</p>
+      <p class="sub hidden" id="migration-note" style="font-weight:800;color:#1d4ed8">
+        この端末に残っている部品・名前・注文履歴があります。パスワードを開くと、消さずに共通へ移します。</p>
+      <div class="field-label">設定パスワード</div>
+      <input type="password" id="settings-password" placeholder="設定パスワード" autocomplete="off">
+      <button class="big-btn" id="btn-unlock" type="button">開く</button>
+      <div class="error" id="unlock-error"></div>
+      <p class="sub" id="unlock-done" style="display:none;color:#1e8e4f;font-weight:800"></p>
+    </div>
+
+    <div class="card">
       <div class="label">部品を登録する</div>
       <div class="field-label">名前</div>
       <input type="text" id="reg-name" autocomplete="off">
@@ -274,6 +291,7 @@
       <div class="custom-row" id="new-genre-row">
         <input type="text" id="new-genre" placeholder="新しいジャンルの名前" autocomplete="off">
       </div>
+      <div id="settings-genre-list" style="margin-top:6px"></div>
       <button class="big-btn" id="btn-register" type="button">登録する</button>
       <div class="error" id="reg-error"></div>
     </div>
@@ -289,6 +307,7 @@
       <div class="field-label">名前</div>
       <input type="text" id="reg-orderer" autocomplete="off">
       <button class="big-btn" id="btn-register-orderer" type="button">登録する</button>
+      <div class="error" id="name-error"></div>
       <div id="settings-name-list" style="margin-top:10px"></div>
     </div>
 
@@ -317,7 +336,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v2</div>
+  <div class="version">注文メモリー QR注文ページ v3</div>
 </div>
 
 <!-- 確認 -->
@@ -337,6 +356,7 @@
   <div class="modal">
     <h3 id="delete-title">削除しますか？</h3>
     <div class="summary" id="delete-summary" style="text-align:center"></div>
+    <div class="error" id="delete-error"></div>
     <div class="modal-btns">
       <button class="btn-cancel" id="btn-delete-cancel" type="button">やめる</button>
       <button class="btn-danger" id="btn-delete-yes" type="button">削除する</button>
@@ -348,16 +368,18 @@
 'use strict';
 var SERVER = 'https://chumon-memory.pages.dev';
 var PAGE_URL = 'https://yhide917.github.io/hide/chumon/';
-var STORE_KEY = 'chumon-memory-web-v1';
+var STORE_KEY = 'chumon-memory-web-v1'; // v2までの端末ごとの保存（共通へ移す元）
+var CACHE_KEY = 'chumon-memory-shared-cache-v3';
+var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
-  { name: '手袋', number: 'No.101', genre: '保護具', alias: '' },
-  { name: 'ヘルメット', number: 'No.102', genre: '保護具', alias: '' },
-  { name: '離型剤', number: 'No.201', genre: '消耗品', alias: '' },
-  { name: 'ウエス', number: 'No.202', genre: '消耗品', alias: '' },
-  { name: '空箱', number: 'No.301', genre: '箱・ラベル', alias: '' },
-  { name: 'ラベル', number: 'No.302', genre: '箱・ラベル', alias: '' },
-  { name: 'インシュロック', number: 'No.401', genre: '部品', alias: '結束バンド' }
+  { id: 'sample-1', name: '手袋', number: 'No.101', genre: '保護具', alias: '' },
+  { id: 'sample-2', name: 'ヘルメット', number: 'No.102', genre: '保護具', alias: '' },
+  { id: 'sample-3', name: '離型剤', number: 'No.201', genre: '消耗品', alias: '' },
+  { id: 'sample-4', name: 'ウエス', number: 'No.202', genre: '消耗品', alias: '' },
+  { id: 'sample-5', name: '空箱', number: 'No.301', genre: '箱・ラベル', alias: '' },
+  { id: 'sample-6', name: 'ラベル', number: 'No.302', genre: '箱・ラベル', alias: '' },
+  { id: 'sample-7', name: 'インシュロック', number: 'No.401', genre: '部品', alias: '結束バンド' }
 ];
 var SAMPLE_GENRES = ['保護具', '消耗品', '箱・ラベル', '部品'];
 var SAMPLE_NAMES = ['ヒデユキ', 'マサユキ', 'ヨシユキ'];
@@ -373,32 +395,178 @@ var SYNONYMS = [
   ['ゴーグル', '保護メガネ', 'ほごめがね']
 ];
 
-var state = load();
+var state = loadCache();
+var legacyLocal = loadLegacy();
+var pendingMigration = legacyLocal && !isMigrated() && hasCustomLocal(legacyLocal)
+  ? legacyLocal : null;
 var selectedPart = null;
 var genreFilter = '全部';
 var qtyMain = 1, qtyOrder = 1;
 var orderPart = null;      // 注文画面の部品 {name, number}
 var mailConfigured = null; // null=確認中 true/false
-var deleteTarget = null;   // {kind:'part'|'name', index, label}
+var passwordSet = null;    // null=確認中 true/false
+var settingsPassword = ''; // この画面を開いている間だけ持つ。保存しない。
+var unlocked = false;
+var deleteTarget = null;   // {kind:'part'|'name'|'genre', id, label}
+var editingPartId = null;
+var editingName = null;
+var editingGenre = null;
+var fetchingShared = false;
 
-function load() {
-  try {
-    var raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      var s = JSON.parse(raw);
-      if (s && Array.isArray(s.parts) && Array.isArray(s.genres) &&
-          Array.isArray(s.names) && Array.isArray(s.history)) return s;
-    }
-  } catch (e) { /* 読めなければ見本から始める */ }
+function sampleState() {
   return {
     parts: SAMPLE_PARTS.slice(),
     genres: SAMPLE_GENRES.slice(),
     names: SAMPLE_NAMES.slice(),
-    history: []
+    history: [], historyTotal: 0, lastOrders: {}, rev: 0
   };
 }
-function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* 保存できなくても画面は続ける */ }
+function validState(s) {
+  return s && Array.isArray(s.parts) && Array.isArray(s.genres) &&
+    Array.isArray(s.names) && Array.isArray(s.history);
+}
+// ホーム画面を先に表示するため、前回の共通データを端末に残しておく。
+// 本物はサーバーの共通データで、開いた直後に最新へ合わせる。
+function loadCache() {
+  try {
+    var raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (validState(s)) return s;
+    }
+  } catch (e) { /* 読めなければ見本から始める */ }
+  return sampleState();
+}
+function saveCache() {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch (e) { /* 続ける */ }
+}
+function loadLegacy() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (validState(s)) return s;
+    }
+  } catch (e) { /* なし */ }
+  return null;
+}
+function isMigrated() {
+  try { return localStorage.getItem(MIGRATED_KEY) === '1'; } catch (e) { return false; }
+}
+function hasCustomLocal(s) {
+  if (s.history.length) return true;
+  var sampleKeys = SAMPLE_PARTS.map(function (p) {
+    return [p.name, p.number, p.genre, p.alias].join('\n');
+  });
+  var partKeys = s.parts.map(function (p) {
+    return [p.name, p.number, p.genre, p.alias || ''].join('\n');
+  });
+  if (partKeys.length !== sampleKeys.length) return true;
+  if (partKeys.some(function (k) { return sampleKeys.indexOf(k) < 0; })) return true;
+  if (s.genres.some(function (g) { return SAMPLE_GENRES.indexOf(g) < 0; })) return true;
+  if (s.names.length !== SAMPLE_NAMES.length) return true;
+  if (s.names.some(function (n) { return SAMPLE_NAMES.indexOf(n) < 0; })) return true;
+  return false;
+}
+function applyShared(shared) {
+  if (!validState(shared)) return;
+  var selectedId = selectedPart ? selectedPart.id : null;
+  state = {
+    parts: shared.parts,
+    genres: shared.genres,
+    names: shared.names,
+    history: shared.history,
+    historyTotal: typeof shared.historyTotal === 'number'
+      ? shared.historyTotal : shared.history.length,
+    lastOrders: shared.lastOrders || {},
+    rev: shared.rev || 0
+  };
+  selectedPart = null;
+  if (selectedId) {
+    for (var i = 0; i < state.parts.length; i++) {
+      if (state.parts[i].id === selectedId) selectedPart = state.parts[i];
+    }
+  }
+  saveCache();
+  renderGenres();
+  renderParts();
+  renderSettingsParts();
+  renderSettingsNames();
+  renderSettingsGenres();
+  renderHistory();
+}
+async function fetchShared() {
+  if (fetchingShared) return;
+  fetchingShared = true;
+  try {
+    var res = await fetch(SERVER + '/shared', { cache: 'no-store' });
+    var out = await res.json();
+    if (res.ok && out.shared) {
+      applyShared(out.shared);
+      $('shared-notice').classList.add('hidden');
+    } else {
+      $('shared-notice').classList.remove('hidden');
+    }
+  } catch (e) {
+    $('shared-notice').classList.remove('hidden');
+  } finally {
+    fetchingShared = false;
+  }
+}
+function requireUnlocked(errorId) {
+  if (unlocked) return true;
+  showError(errorId, '先に上の「設定パスワード」を開いてください。' +
+    '見ることと注文はパスワードなしでできます。');
+  $('settings-password').focus();
+  window.scrollTo(0, 0);
+  return false;
+}
+async function apiUpdate(action, extra, errorId) {
+  var payload = { password: settingsPassword, action: action };
+  Object.keys(extra || {}).forEach(function (k) { payload[k] = extra[k]; });
+  try {
+    var res = await fetch(SERVER + '/shared/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (res.ok && out.shared) {
+      applyShared(out.shared);
+      return true;
+    }
+    if (out.error === 'bad-password' || out.error === 'password-not-set') {
+      unlocked = false;
+      settingsPassword = '';
+      renderPasswordStatus();
+      showError(errorId, '設定パスワードが違います。もう一度開いてください。');
+    } else if (out.error === 'genre-in-use') {
+      showError(errorId, 'このジャンルの部品があるので削除できません。先に部品のジャンルを変えてください。');
+    } else if (out.error === 'already-exists') {
+      showError(errorId, '同じ名前がすでにあります。');
+    } else {
+      showError(errorId, 'できませんでした。もう一度試してください。');
+    }
+    return false;
+  } catch (e) {
+    showError(errorId, 'できませんでした。インターネットにつながっているか確認してください。');
+    return false;
+  }
+}
+async function migrateLegacyIfNeeded() {
+  if (!pendingMigration || !unlocked) return true;
+  var ok = await apiUpdate('migrate', { local: pendingMigration }, 'unlock-error');
+  if (ok) {
+    try {
+      localStorage.setItem(STORE_KEY + '-backup', JSON.stringify(pendingMigration));
+      localStorage.removeItem(STORE_KEY);
+      localStorage.setItem(MIGRATED_KEY, '1');
+    } catch (e) { /* サーバー側で重複は防ぐ */ }
+    pendingMigration = null;
+    renderPasswordStatus();
+  }
+  return ok;
 }
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -450,6 +618,9 @@ function searchParts(query) {
   });
 }
 function lastOrderDate(part) {
+  if (state.lastOrders && state.lastOrders[part.name + '\n' + part.number]) {
+    return state.lastOrders[part.name + '\n' + part.number];
+  }
   for (var i = 0; i < state.history.length; i++) {
     var r = state.history[i];
     if (r.name === part.name && r.number === part.number) return r.date;
@@ -617,16 +788,20 @@ async function sendOrder() {
     try { out = await res.json(); } catch (e) { /* JSONでない返事は失敗扱い */ }
     $('overlay-confirm').classList.remove('show');
     if (res.ok && out.status === 'sent') {
-      var now = new Date();
-      var date = now.getFullYear() + '/' +
-        String(now.getMonth() + 1).padStart(2, '0') + '/' +
-        String(now.getDate()).padStart(2, '0');
-      state.history.unshift({
-        date: date, name: payload.name, number: payload.number,
-        quantity: payload.quantity, orderer: payload.orderer
-      });
-      state.history = state.history.slice(0, 100);
-      save();
+      if (out.shared) {
+        applyShared(out.shared);
+      } else {
+        var now = new Date();
+        var date = now.getFullYear() + '/' +
+          String(now.getMonth() + 1).padStart(2, '0') + '/' +
+          String(now.getDate()).padStart(2, '0');
+        state.history.unshift({
+          date: date, name: payload.name, number: payload.number,
+          quantity: payload.quantity, other: payload.other, orderer: payload.orderer
+        });
+        state.historyTotal = (state.historyTotal || 0) + 1;
+        saveCache();
+      }
       $('done-body').textContent =
         payload.name + '（' + payload.number + '）\n個数：' + payload.quantity +
         (payload.other ? '\nその他：' + payload.other : '') +
@@ -667,67 +842,202 @@ function renderHistory() {
     row.className = 'list-row';
     row.innerHTML = '<div class="grow"><div class="name">' + esc(r.name) + '</div>' +
       '<div class="meta">' + esc(r.number) + '　個数：' + esc(r.quantity) +
+      (r.other ? '<br>その他：' + esc(r.other) : '') +
       '<br>最後に注文した日：' + esc(r.date) + '</div></div>';
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'mini';
     b.textContent = '追加注文';
     b.onclick = function () {
-      openOrder({ name: r.name, number: r.number }, '追加注文', r.quantity, '');
+      openOrder({ name: r.name, number: r.number }, '追加注文', r.quantity, r.other || '');
     };
     row.appendChild(b);
     box.appendChild(row);
   });
+  // 古い履歴は下の方に置き、必要な分だけ読み込む。履歴はずっと残る。
+  if ((state.historyTotal || 0) > state.history.length) {
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'big-btn';
+    more.style.background = '#dbeafe';
+    more.style.color = '#1d4ed8';
+    more.style.boxShadow = 'none';
+    more.style.fontSize = '18px';
+    more.textContent = 'もっと見る';
+    more.onclick = async function () {
+      more.disabled = true;
+      more.textContent = '読み込んでいます…';
+      try {
+        var res = await fetch(SERVER + '/shared/history?offset=' +
+          state.history.length + '&limit=30', { cache: 'no-store' });
+        var out = await res.json();
+        if (res.ok && out.shared) {
+          var seen = {};
+          state.history.forEach(function (r) { if (r.id) seen[r.id] = true; });
+          out.shared.history.forEach(function (r) {
+            if (!r.id || !seen[r.id]) state.history.push(r);
+          });
+          state.historyTotal = out.shared.historyTotal;
+          saveCache();
+          renderHistory();
+          return;
+        }
+      } catch (e) { /* 下で戻す */ }
+      more.disabled = false;
+      more.textContent = 'もっと見る';
+    };
+    box.appendChild(more);
+  }
 }
 
 /* ---------- 設定 ---------- */
 function renderSettingsParts() {
   var box = $('settings-part-list');
+  if (!box) return;
   box.innerHTML = '';
   if (!state.parts.length) {
     box.innerHTML = '<div class="empty">登録済みの部品がありません</div>';
     return;
   }
-  state.parts.forEach(function (p, i) {
+  state.parts.forEach(function (part) {
     var row = document.createElement('div');
     row.className = 'list-row';
-    row.innerHTML = '<div class="grow"><div class="name">' + esc(p.name) + '</div>' +
-      '<div class="meta">' + esc(p.number) + '　' + esc(p.genre) +
-      (p.alias ? '　呼び方：' + esc(p.alias) : '') + '</div></div>';
+    row.innerHTML = '<div class="grow"><div class="name">' + esc(part.name) + '</div>' +
+      '<div class="meta">' + esc(part.number) + '　' + esc(part.genre) +
+      (part.alias ? '　呼び方：' + esc(part.alias) : '') + '</div></div>';
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'mini';
+    edit.textContent = '編集';
+    edit.onclick = function () {
+      if (!requireUnlocked('reg-error')) return;
+      editingPartId = part.id;
+      $('reg-name').value = part.name;
+      $('reg-number').value = part.number === '―' ? '' : part.number;
+      $('reg-alias').value = part.alias || '';
+      renderGenres();
+      $('reg-genre').value = part.genre;
+      $('btn-register').textContent = '変更する';
+      showError('reg-error', '');
+      window.scrollTo(0, 0);
+    };
     var del = document.createElement('button');
     del.type = 'button';
     del.className = 'mini danger';
     del.textContent = '削除';
     del.onclick = function () {
-      deleteTarget = { kind: 'part', index: i, label: p.name + '（' + p.number + '）' };
+      if (!requireUnlocked('reg-error')) return;
+      deleteTarget = { kind: 'part', id: part.id, label: part.name + '（' + part.number + '）' };
       $('delete-title').textContent = 'この部品を削除しますか？';
       $('delete-summary').textContent = deleteTarget.label;
+      showError('delete-error', '');
       $('overlay-delete').classList.add('show');
     };
+    row.appendChild(edit);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+function renderSettingsGenres() {
+  var box = $('settings-genre-list');
+  if (!box) return;
+  box.innerHTML = '';
+  state.genres.forEach(function (genre) {
+    var row = document.createElement('div');
+    row.className = 'list-row';
+    row.innerHTML = '<div class="grow"><div class="name">' + esc(genre) + '</div></div>';
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'mini';
+    edit.textContent = '編集';
+    edit.onclick = function () {
+      if (!requireUnlocked('reg-error')) return;
+      editingGenre = genre;
+      $('new-genre-row').classList.add('show');
+      $('new-genre').value = genre;
+      $('btn-add-genre').textContent = 'ジャンル名を変更する';
+      $('new-genre').focus();
+    };
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'mini danger';
+    del.textContent = '削除';
+    del.onclick = function () {
+      if (!requireUnlocked('reg-error')) return;
+      deleteTarget = { kind: 'genre', id: genre, label: genre };
+      $('delete-title').textContent = 'このジャンルを削除しますか？';
+      $('delete-summary').textContent = genre;
+      showError('delete-error', '');
+      $('overlay-delete').classList.add('show');
+    };
+    row.appendChild(edit);
     row.appendChild(del);
     box.appendChild(row);
   });
 }
 function renderSettingsNames() {
   var box = $('settings-name-list');
+  if (!box) return;
   box.innerHTML = '';
-  state.names.forEach(function (n, i) {
+  state.names.forEach(function (name) {
     var row = document.createElement('div');
     row.className = 'list-row';
-    row.innerHTML = '<div class="grow"><div class="name">' + esc(n) + '</div></div>';
+    row.innerHTML = '<div class="grow"><div class="name">' + esc(name) + '</div></div>';
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'mini';
+    edit.textContent = '編集';
+    edit.onclick = function () {
+      if (!requireUnlocked('name-error')) return;
+      editingName = name;
+      $('reg-orderer').value = name;
+      $('btn-register-orderer').textContent = '変更する';
+      $('reg-orderer').focus();
+    };
     var del = document.createElement('button');
     del.type = 'button';
     del.className = 'mini danger';
     del.textContent = '削除';
     del.onclick = function () {
-      deleteTarget = { kind: 'name', index: i, label: n };
+      if (!requireUnlocked('name-error')) return;
+      deleteTarget = { kind: 'name', id: name, label: name };
       $('delete-title').textContent = 'この名前を削除しますか？';
-      $('delete-summary').textContent = n;
+      $('delete-summary').textContent = name;
+      showError('delete-error', '');
       $('overlay-delete').classList.add('show');
     };
+    row.appendChild(edit);
     row.appendChild(del);
     box.appendChild(row);
   });
+}
+function renderPasswordStatus() {
+  var el = $('password-status');
+  var btn = $('btn-unlock');
+  if (!el || !btn) return;
+  $('migration-note').classList.toggle('hidden', !pendingMigration);
+  if (unlocked) {
+    el.textContent = '開いています。部品・ジャンル・名前の登録、削除、変更ができます。' +
+      'このページを閉じると、またパスワードが要ります。';
+    btn.textContent = '開いています';
+    btn.disabled = true;
+    $('settings-password').value = '';
+  } else if (passwordSet === null) {
+    el.textContent = '確認しています…';
+    btn.textContent = '開く';
+    btn.disabled = false;
+  } else if (!passwordSet) {
+    el.textContent = '最初に設定パスワードを決めてください。' +
+      '部品・ジャンル・名前の登録、削除、変更と、上司のメールの登録に使います。' +
+      '見ることと注文はパスワードなしでできます。';
+    btn.textContent = '決める';
+    btn.disabled = false;
+  } else {
+    el.textContent = '登録、削除、変更をする時は設定パスワードを入れてください。' +
+      '見ることと注文はパスワードなしでできます。';
+    btn.textContent = '開く';
+    btn.disabled = false;
+  }
 }
 function renderMailStatus(masked) {
   var el = $('mail-status');
@@ -749,9 +1059,13 @@ async function checkMailStatus() {
     var res = await fetch(SERVER + '/status', { cache: 'no-store' });
     var out = await res.json();
     mailConfigured = !!out.configured;
+    passwordSet = !!out.passwordSet;
     renderMailStatus(out.bossEmailMasked || '');
+    renderPasswordStatus();
   } catch (e) {
     mailConfigured = false;
+    passwordSet = false;
+    renderPasswordStatus();
     $('mail-status').textContent = '送信設定を確認できませんでした。インターネットにつながっているか確認してください。';
     $('setup-notice').classList.remove('hidden');
     updateSendButton();
@@ -760,12 +1074,20 @@ async function checkMailStatus() {
 
 /* ---------- 操作 ---------- */
 $('search').addEventListener('input', renderParts);
-$('btn-history').onclick = function () { renderHistory(); show('history'); };
+$('btn-history').onclick = function () {
+  renderHistory();
+  show('history');
+  fetchShared();
+};
 $('btn-settings').onclick = function () {
   renderSettingsParts();
   renderSettingsNames();
+  renderSettingsGenres();
   renderGenres();
+  renderPasswordStatus();
   show('settings');
+  fetchShared();
+  checkMailStatus();
 };
 document.querySelectorAll('[data-back]').forEach(function (b) {
   b.onclick = function () { renderParts(); show('main'); };
@@ -811,26 +1133,50 @@ $('btn-delete-cancel').onclick = function () {
   $('overlay-delete').classList.remove('show');
   deleteTarget = null;
 };
-$('btn-delete-yes').onclick = function () {
+$('btn-delete-yes').onclick = async function () {
   if (!deleteTarget) return;
-  if (deleteTarget.kind === 'part') {
-    var removed = state.parts.splice(deleteTarget.index, 1)[0];
-    if (selectedPart === removed) selectedPart = null;
-    renderSettingsParts();
-    renderParts();
-  } else {
-    state.names.splice(deleteTarget.index, 1);
-    renderSettingsNames();
+  if (!unlocked) {
+    showError('delete-error', '設定パスワードが開いていません。');
+    return;
   }
-  save();
-  $('overlay-delete').classList.remove('show');
-  deleteTarget = null;
+  var btn = $('btn-delete-yes');
+  btn.disabled = true;
+  var action = deleteTarget.kind === 'part' ? 'delete-part'
+    : deleteTarget.kind === 'genre' ? 'delete-genre' : 'delete-name';
+  var extra = deleteTarget.kind === 'part' ? { id: deleteTarget.id }
+    : deleteTarget.kind === 'genre' ? { genre: deleteTarget.id }
+    : { name: deleteTarget.id };
+  var ok = await apiUpdate(action, extra, 'delete-error');
+  btn.disabled = false;
+  if (ok) {
+    $('overlay-delete').classList.remove('show');
+    deleteTarget = null;
+  }
 };
-$('btn-add-genre').onclick = function () {
+$('btn-add-genre').onclick = async function () {
+  if (editingGenre) {
+    if (!requireUnlocked('reg-error')) return;
+    var to = $('new-genre').value.trim();
+    if (!to || to === '全部') {
+      showError('reg-error', 'ジャンルの名前を入力してください。');
+      return;
+    }
+    var ok = await apiUpdate('rename-genre',
+      { from: editingGenre, to: to }, 'reg-error');
+    if (ok) {
+      editingGenre = null;
+      $('new-genre').value = '';
+      $('new-genre-row').classList.remove('show');
+      $('btn-add-genre').textContent = '＋ 新しいジャンルを追加';
+      showError('reg-error', '');
+    }
+    return;
+  }
   $('new-genre-row').classList.add('show');
   $('new-genre').focus();
 };
-$('btn-register').onclick = function () {
+$('btn-register').onclick = async function () {
+  if (!requireUnlocked('reg-error')) return;
   var name = $('reg-name').value.trim();
   if (!name) {
     showError('reg-error', '名前を入力してください。');
@@ -838,39 +1184,97 @@ $('btn-register').onclick = function () {
   }
   var genre = $('reg-genre').value || '部品';
   var newGenre = $('new-genre').value.trim();
-  if (newGenre && newGenre !== '全部') {
-    if (state.genres.indexOf(newGenre) < 0) state.genres.push(newGenre);
-    genre = newGenre;
-  }
-  state.parts.push({
+  if (newGenre && newGenre !== '全部' && !editingGenre) genre = newGenre;
+  var part = {
     name: name,
     number: $('reg-number').value.trim() || '―',
     genre: genre,
     alias: $('reg-alias').value.trim()
-  });
-  save();
+  };
+  var btn = $('btn-register');
+  btn.disabled = true;
+  var ok = editingPartId
+    ? await apiUpdate('update-part', { id: editingPartId, part: part }, 'reg-error')
+    : await apiUpdate('add-part', { part: part }, 'reg-error');
+  btn.disabled = false;
+  if (!ok) return;
+  editingPartId = null;
+  btn.textContent = '登録する';
   $('reg-name').value = '';
   $('reg-number').value = '';
   $('reg-alias').value = '';
   $('new-genre').value = '';
   $('new-genre-row').classList.remove('show');
   showError('reg-error', '');
-  renderGenres();
-  $('reg-genre').value = genre;
-  renderSettingsParts();
-  renderParts();
+  if (state.genres.indexOf(genre) >= 0) $('reg-genre').value = genre;
 };
-$('btn-register-orderer').onclick = function () {
+$('btn-register-orderer').onclick = async function () {
+  if (!requireUnlocked('name-error')) return;
   var name = $('reg-orderer').value.trim();
-  if (!name) return;
-  if (state.names.indexOf(name) < 0) state.names.push(name);
-  save();
+  if (!name) {
+    showError('name-error', '名前を入力してください。');
+    return;
+  }
+  var btn = $('btn-register-orderer');
+  btn.disabled = true;
+  var ok = editingName
+    ? await apiUpdate('rename-name', { from: editingName, to: name }, 'name-error')
+    : await apiUpdate('add-name', { name: name }, 'name-error');
+  btn.disabled = false;
+  if (!ok) return;
+  editingName = null;
+  btn.textContent = '登録する';
   $('reg-orderer').value = '';
-  renderSettingsNames();
+  showError('name-error', '');
+};
+$('btn-unlock').onclick = async function () {
+  var password = $('settings-password').value;
+  $('unlock-done').style.display = 'none';
+  if (password.length < 4) {
+    showError('unlock-error', '設定パスワードは4文字以上にしてください。');
+    return;
+  }
+  var btn = $('btn-unlock');
+  btn.disabled = true;
+  try {
+    var res = await fetch(SERVER + '/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: password })
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (res.ok && out.ok) {
+      settingsPassword = password;
+      unlocked = true;
+      passwordSet = true;
+      showError('unlock-error', '');
+      renderPasswordStatus();
+      var migrated = await migrateLegacyIfNeeded();
+      var done = $('unlock-done');
+      done.textContent = out.created
+        ? '設定パスワードを決めました。忘れないようにしてください。'
+        : '開きました。';
+      if (migrated && !pendingMigration) {
+        done.textContent += '部品・名前・注文履歴は、どの端末から開いても同じです。';
+      }
+      done.style.display = 'block';
+      fetchShared();
+    } else if (out.error === 'bad-password') {
+      showError('unlock-error', '設定パスワードが違います。');
+    } else {
+      showError('unlock-error', '開けませんでした。もう一度試してください。');
+    }
+  } catch (e) {
+    showError('unlock-error', '開けませんでした。インターネットにつながっているか確認してください。');
+  } finally {
+    btn.disabled = unlocked;
+    if (!unlocked) renderPasswordStatus();
+  }
 };
 $('btn-setup').onclick = async function () {
   var email = $('boss-email').value.trim();
-  var password = $('setup-password').value;
+  var password = $('setup-password').value || settingsPassword;
   $('setup-done').style.display = 'none';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showError('setup-error', '上司のメールアドレスを正しく入力してください。');
@@ -892,6 +1296,11 @@ $('btn-setup').onclick = async function () {
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
     if (res.ok && out.ok) {
       mailConfigured = true;
+      passwordSet = true;
+      settingsPassword = password;
+      unlocked = true;
+      renderPasswordStatus();
+      await migrateLegacyIfNeeded();
       renderMailStatus(out.bossEmailMasked || '');
       $('boss-email').value = '';
       $('setup-password').value = '';
@@ -914,10 +1323,21 @@ $('btn-setup').onclick = async function () {
 };
 
 /* ---------- 最初に表示する画面 ---------- */
+// ホーム画面を先に表示し、共通データは後から最新に合わせる（読み込みを長くしない）。
 renderGenres();
 renderParts();
 renderQtyMain();
+renderPasswordStatus();
+fetchShared();
 checkMailStatus();
+// 別の端末で登録・注文されても、開き直さずにすぐ見えるようにする。
+setInterval(function () {
+  if (document.visibilityState === 'visible') fetchShared();
+}, 30000);
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible') fetchShared();
+});
+window.addEventListener('focus', fetchShared);
 
 </script>
 </body>
