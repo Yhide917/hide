@@ -795,6 +795,20 @@ function confirmSummary() {
     '注文者：' + $('orderer').value;
 }
 
+function deviceId() {
+  try {
+    var id = localStorage.getItem('chumon-device-id-v1');
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : 'd-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      localStorage.setItem('chumon-device-id-v1', id);
+    }
+    return id;
+  } catch (e) {
+    return '';
+  }
+}
 async function sendOrder() {
   var btn = $('btn-confirm-send');
   btn.disabled = true;
@@ -805,7 +819,8 @@ async function sendOrder() {
     size: orderPart.size,
     quantity: qtyValue('order'),
     other: $('other-order').value.trim(),
-    orderer: $('orderer').value
+    orderer: $('orderer').value,
+    deviceId: deviceId()
   };
   try {
     var res = await fetch(SERVER + '/order', {
@@ -848,7 +863,7 @@ async function sendOrder() {
       renderMailStatus();
       showError('order-error', '送信設定がまだです。設定で「上司のメール」を登録してください。');
     } else if (out.error === 'rate-limit') {
-      showError('order-error', '今日はたくさん送ったので止めています。明日もう一度送ってください。');
+      showError('order-error', '少し待ってから送ってください。');
     } else {
       showError('order-error', '送れませんでした。電波の良いところでもう一度送ってください。');
     }
