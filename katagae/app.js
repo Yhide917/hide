@@ -839,13 +839,45 @@ function bustUrl(id) {
   }
 }
 
+/* 見本写真（sample-photo-*）は端末内（IndexedDB）への取り込みが終わる前に
+ * 表示されることがある。別ページ（pages.dev）は保存場所が通常ページと別で、
+ * 初回は取り込み前なので、そのままでは壊れた画像になる。
+ * 取り込みを待たず、見本写真データから直接表示する。 */
+let samplePhotoDataPromise = null;
+function loadSamplePhotoData() {
+  if (window.KATAGAE_SAMPLE_PHOTOS) return Promise.resolve(window.KATAGAE_SAMPLE_PHOTOS);
+  if (!samplePhotoDataPromise) {
+    samplePhotoDataPromise = new Promise((res) => {
+      const sc = document.createElement('script');
+      sc.src = (window.__katagaeSeparatePage
+        ? 'https://yhide917.github.io/hide/katagae/sample-photos.js?v=103'
+        : './sample-photos.js?v=103');
+      sc.onload = () => res(window.KATAGAE_SAMPLE_PHOTOS || null);
+      sc.onerror = () => { samplePhotoDataPromise = null; res(null); };
+      document.head.appendChild(sc);
+    });
+  }
+  return samplePhotoDataPromise;
+}
+async function samplePhotoSrc(id) {
+  if (!String(id || '').startsWith('sample-photo-')) return '';
+  const data = await loadSamplePhotoData().catch(() => null);
+  const file = String(id).slice('sample-photo-'.length) + '.jpg';
+  const src = data && data[file];
+  return (typeof src === 'string' && src.startsWith('data:image/')) ? src : '';
+}
 function hydrateImages(root) {
   $$('[data-img]', root || document).forEach(async (el) => {
     const id = el.dataset.img;
     if (!id || el.dataset.hydrated === '1') return;
     el.dataset.hydrated = '1';
-    const url = await photoUrl(id, el.dataset.size || 'thumb');
-    if (url) el.src = url;
+    let url = '';
+    try { url = await photoUrl(id, el.dataset.size || 'thumb'); } catch (e) { url = ''; }
+    if (!url) url = await samplePhotoSrc(id).catch(() => '');
+    if (url) { el.src = url; return; }
+    /* 表示できなかった時は「表示済み」にしない。
+     * 取り込みが終わった後や、カードを開き直した時に再試行できるようにする */
+    el.dataset.hydrated = '';
   });
 }
 function refreshPhotoEls(id) {
@@ -4853,7 +4885,9 @@ function openZoom(photoId, keepList) {
     syncZoomNav();
     return;
   }
-  photoUrl(photoId, 'full').then((u) => {
+  photoUrl(photoId, 'full').then(async (u) => {
+    /* 見本写真は端末内への取り込み前でも拡大表示できるようにする */
+    if (!u) u = await samplePhotoSrc(photoId).catch(() => '');
     if (!u || zoomPhotoId !== photoId) return;
     showZoom(u);
     syncZoomNav();
@@ -8615,36 +8649,47 @@ function attachBasicSamplePhotos(m) {
   }
   return changed;
 }
-async function importSamplePhotos() {
-  const files = ['hose.jpg', 'clamp.jpg', 'temp.jpg', 'ejector.jpg', 'plate.jpg', 'product.jpg'];
-  if (!window.KATAGAE_SAMPLE_PHOTOS) {
-    await new Promise((res) => {
-      const sc = document.createElement('script');
-      sc.src = (window.__katagaeSeparatePage
-        ? 'https://yhide917.github.io/hide/katagae/sample-photos.js?v=103'
-        : './sample-photos.js?v=103');
-      sc.onload = res; sc.onerror = res;
-      document.head.appendChild(sc);
-    });
+let importSamplePhotosPromise = null;
+function importSamplePhotos() {
+  if (!importSamplePhotosPromise) {
+    importSamplePhotosPromise = (async () => {
+      const files = ['hose.jpg', 'clamp.jpg', 'temp.jpg', 'ejector.jpg', 'plate.jpg', 'product.jpg'];
+      const missing = [];
+      for (const f of files) {
+        const id = 'sample-photo-' + f.replace('.jpg', '');
+        try { if (!(await photoGet(id))) missing.push(f); } catch (e) { missing.push(f); }
+      }
+      if (!missing.length) return true;
+      const data = await loadSamplePhotoData().catch(() => null);
+      let ok = true;
+      for (const f of missing) {
+        const id = 'sample-photo-' + f.replace('.jpg', '');
+        try {
+          const src = data && data[f];
+          if (!src) { ok = false; continue; }
+          const res = await fetch(src);
+          if (!res.ok) { ok = false; continue; }
+          const rec = await makePhoto(await res.blob());
+          rec.id = id;
+          await photoPut(rec);
+        } catch (e) { ok = false; /* 写真が取れなくても文字は使える。次回起動で再試行 */ }
+      }
+      /* 取り込み前に表示を試みて失敗した画像を、もう一度表示する */
+      hydrateImages();
+      return ok;
+    })().finally(() => { importSamplePhotosPromise = null; });
   }
-  for (const f of files) {
-    const id = 'sample-photo-' + f.replace('.jpg', '');
-    try {
-      if (await photoGet(id)) continue;
-      const src = window.KATAGAE_SAMPLE_PHOTOS && window.KATAGAE_SAMPLE_PHOTOS[f];
-      if (!src) continue;
-      const res = await fetch(src);
-      if (!res.ok) continue;
-      const rec = await makePhoto(await res.blob());
-      rec.id = id;
-      await photoPut(rec);
-    } catch (e) { /* 写真が取れなくても文字は使える。次回起動で再試行 */ }
-  }
+  return importSamplePhotosPromise;
 }
 async function seedSampleManuals(force) {
   let done = false;
   try { done = !!localStorage.getItem(SAMPLE_MANUALS_FLAG); } catch (e) {}
-  if (done && !force) return;
+  if (done && !force) {
+    /* 済み印があっても、見本写真だけ消えている／取り込みに失敗していた
+     * 場合は取り直す（印だけで諦めると壊れた画像のままになる） */
+    importSamplePhotos().catch(() => {});
+    return;
+  }
   let changed = false;
   /* 旧「通常の型替え」は消す（自分で作った手順・コピーは id が違うので消えない） */
   const before = state.manuals.length;
@@ -8676,8 +8721,12 @@ async function seedSampleManuals(force) {
   /* 基本の型替えにサンプル写真を組み込む */
   if (attachBasicSamplePhotos(state.manuals.find(isBasicManual))) changed = true;
   /* サンプル写真を端末内に取り込む（元の画質のままサーバー方式でも使える） */
-  await importSamplePhotos();
-  try { localStorage.setItem(SAMPLE_MANUALS_FLAG, '1'); } catch (e) {}
+  const photosOk = await importSamplePhotos().catch(() => false);
+  /* 取り込みに失敗した時は済み印を付けず、次回起動で再試行する */
+  try {
+    if (photosOk) localStorage.setItem(SAMPLE_MANUALS_FLAG, '1');
+    else localStorage.removeItem(SAMPLE_MANUALS_FLAG);
+  } catch (e) {}
   if (changed) { saveNow(); if (state.screen === 'home') renderHome(); }
 }
 /* ===== サンプル手順ここまで ===== */
