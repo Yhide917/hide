@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=245">
+<link rel="stylesheet" href="style.css?v=246">
 </head>
 <body>
 
@@ -125,7 +125,7 @@
         <input id="mUpdatedBy" class="inp" type="text" maxlength="30" placeholder="例：ひで">
       </label>
       <label class="fl">承認者
-        <input id="mApprover" class="inp" type="text" maxlength="30" placeholder="例：〇〇リーダー">
+        <input id="mApprover" class="inp" type="text" maxlength="30" placeholder="例：リーダー名">
       </label>
     </div>
     <div class="meta-note">
@@ -541,7 +541,7 @@
       <li>「QRコードを作る」でQRを作って貼ります。読むと全文と写真が出ます。※ネットが無い時は、QRの中の文字（約100文字）だけが表示されます。ただし、その端末で一度もQRを開いたことがないと、ネットが無い時は表示できません。先に一度、ネットがある所でQRを開いておいてください。ブラウザのデータを消すとオフライン表示も消えるため、ネットがある所で一度開き直してください。写真と全文は、ネットがある時に読み直すと出ます。</li>
       <li>QRを撮られた人は見られます。見せたくない時は、閲覧パスワードと閲覧できる時間（1・3・5時間）を設定してください。</li>
       <li>編集パスワードを設定すると、QRから編集できます。編集してもQRの貼り替えは要りません。パスワードを忘れると編集できなくなります。</li>
-      <li>内容を更新した後に古いQRを読むと「古いQRコードです」と警告が出ます。新しいQRに貼り替えてください。</li>
+      <li>内容を更新した後に古いQRを読むと「古いQRコードです」と警告が出ます。全文と写真は最新が表示され、貼り替えは要りません。QRの中の文字だけ古いままなので、ネットがない時は古い文字が表示されます。</li>
       <li>手順の一番下で「確認しました」と編集依頼が送れます。</li>
       <li>大事な手順は「⋯ → その他 → 全手順を書き出す（JSON）」で保存しておいてください。スマホのデータが消えると手順も消えます（貼ったQRは読めます）。</li>
     </ol>
@@ -610,6 +610,15 @@
     <p class="qr-name" id="qrName"></p>
     <div class="qr-box"><canvas id="qrCanvas" width="640" height="640" aria-label="手順のQRコード"></canvas></div>
     <p class="hint qr-hint" id="qrHint" hidden></p>
+    <div class="qr-view-minutes" id="qrViewMinutes" hidden>
+      <p class="hint">閲覧できる時間（読み取った人が見られる時間）</p>
+      <div class="qr-view-minutes-btns" role="group" aria-label="閲覧できる時間">
+        <button class="btn ghost sm" type="button" data-view-minutes="60">1時間</button>
+        <button class="btn ghost sm" type="button" data-view-minutes="180">3時間</button>
+        <button class="btn ghost sm" type="button" data-view-minutes="300">5時間</button>
+      </div>
+      <p class="hint">ここで変えると、そのまま反映されます。QRコードの作り直しは要りません。</p>
+    </div>
     <button class="btn primary wide" id="qrSave" type="button">画像を保存する</button>
     <button class="btn ghost wide" id="qrCopy" type="button">URLをコピーする</button>
     <div class="dialog-btns"><button class="btn ghost" id="qrClose" type="button">閉じる</button></div>
@@ -647,7 +656,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=245"></script>
+<script src="app.js?v=246"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

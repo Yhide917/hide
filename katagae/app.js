@@ -1732,8 +1732,8 @@ function renderHome() {
     if (ao !== null && bo === null) return 1;
     return String(b.updated).localeCompare(String(a.updated));
   });
-  const builtinItems = builtin && (!qTerms.length || matches(builtin)) ? [builtin] : [];
-  const items = qTerms.length ? all.filter(matches) : all;
+  const builtinItems = builtin && (!q || matches(builtin)) ? [builtin] : [];
+  const items = q ? all.filter(matches) : all;
   const shownCount = builtinItems.length + items.length;
 
   // ヘッダーの件数：検索中は「検索結果 X件 / 全Y件」で実際の件数に合わせる
@@ -2006,6 +2006,19 @@ function renderEditMoldTemp(sp) {
  * 忘れたら編集できない（見ることはできる）。 */
 const pwUnlocked = new Set();
 const pwEditTokens = new Map(); /* 手順ID→編集トークン（メモリだけ。保存しない） */
+/* この画面を開いている間に入力したパスワード（メモリだけ。保存しない）。
+ * 同じパスワードの手順が複数あっても、全手順JSON書き出し等で
+ * 手順ごとに毎回聞かれないよう、まずこれで照合を試す */
+const pwSessionList = [];
+function rememberSessionPw(pw) {
+  if (pw && !pwSessionList.includes(pw)) pwSessionList.push(pw);
+}
+async function trySessionPw(hash, salt) {
+  for (const pw of pwSessionList) {
+    if (await pwHash(pw, salt) === hash) return pw;
+  }
+  return null;
+}
 let pwCancelFn = null; /* 下スワイプ・外側タッチで閉じた時に待ち受けを終わらせる */
 function pwAsk(title, msg, confirmTwice) {
   /* 重ねて呼ばれたら、先の待ちはキャンセル扱いで終わらせる
@@ -2110,10 +2123,17 @@ async function pwVerifierOf(m) {
 async function ensurePwEditToken(m) {
   if (!m || !m.pw) return null;
   if (pwEditTokens.has(m.id)) return pwEditTokens.get(m.id);
+  const sessionPw = await trySessionPw(m.pw.hash, m.pw.salt);
+  if (sessionPw) {
+    pwUnlocked.add(m.id);
+    pwEditTokens.set(m.id, await pwEditToken(sessionPw, m.pw.salt));
+    return pwEditTokens.get(m.id);
+  }
   const pw = await pwAsk('編集パスワード',
     'QRコードから編集できるようにするため、「' + (m.title || '無題の手順') + '」の編集パスワードを入力してください。', false);
   if (pw === null) return null;
   if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toastWrongPassword(); return null; }
+  rememberSessionPw(pw);
   pwUnlocked.add(m.id);
   pwEditTokens.set(m.id, await pwEditToken(pw, m.pw.salt));
   return pwEditTokens.get(m.id);
@@ -2121,9 +2141,16 @@ async function ensurePwEditToken(m) {
 async function requireEditPassword(m) {
   if (!m || !m.pw) return true;
   if (pwUnlocked.has(m.id) && pwEditTokens.has(m.id)) return true;
+  const sessionPw = await trySessionPw(m.pw.hash, m.pw.salt);
+  if (sessionPw) {
+    pwUnlocked.add(m.id);
+    pwEditTokens.set(m.id, await pwEditToken(sessionPw, m.pw.salt));
+    return true;
+  }
   const pw = await pwAsk('編集パスワード', '「' + (m.title || '無題の手順') + '」を編集するにはパスワードが要ります。', false);
   if (pw === null) return false;
   if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toastWrongPassword(); return false; }
+  rememberSessionPw(pw);
   pwUnlocked.add(m.id);
   pwEditTokens.set(m.id, await pwEditToken(pw, m.pw.salt));
   return true;
@@ -2139,6 +2166,7 @@ async function setEditPassword(id) {
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
     .map((b) => b.toString(16).padStart(2, '0')).join('');
   m.pw = { salt, hash: await pwHash(pw, salt) };
+  rememberSessionPw(pw);
   pwUnlocked.add(m.id);
   pwEditTokens.set(m.id, await pwEditToken(pw, salt));
   saveNow();
@@ -2184,19 +2212,31 @@ async function viewVerifierOf(m) {
 async function ensurePwViewToken(m) {
   if (!m || !m.viewPw) return null;
   if (pwViewTokens.has(m.id)) return pwViewTokens.get(m.id);
+  const sessionPw = await trySessionPw(m.viewPw.hash, m.viewPw.salt);
+  if (sessionPw) {
+    pwViewTokens.set(m.id, await pwViewToken(sessionPw, m.viewPw.salt));
+    return pwViewTokens.get(m.id);
+  }
   const pw = await pwAsk('閲覧パスワード',
     'QRコードを読み取った時に必要になるようにするため、「' + (m.title || '無題の手順') + '」の閲覧パスワードを入力してください。', false);
   if (pw === null) return null;
   if (await pwHash(pw, m.viewPw.salt) !== m.viewPw.hash) { toastWrongPassword(); return null; }
+  rememberSessionPw(pw);
   pwViewTokens.set(m.id, await pwViewToken(pw, m.viewPw.salt));
   return pwViewTokens.get(m.id);
 }
 async function requireViewPassword(m) {
   if (!m || !m.viewPw) return true;
   if (pwViewTokens.has(m.id)) return true;
+  const sessionPw = await trySessionPw(m.viewPw.hash, m.viewPw.salt);
+  if (sessionPw) {
+    pwViewTokens.set(m.id, await pwViewToken(sessionPw, m.viewPw.salt));
+    return true;
+  }
   const pw = await pwAsk('閲覧パスワード', '「' + (m.title || '無題の手順') + '」の閲覧パスワードを入力してください。', false);
   if (pw === null) return false;
   if (await pwHash(pw, m.viewPw.salt) !== m.viewPw.hash) { toastWrongPassword(); return false; }
+  rememberSessionPw(pw);
   pwViewTokens.set(m.id, await pwViewToken(pw, m.viewPw.salt));
   return true;
 }
@@ -2211,6 +2251,7 @@ async function setViewPassword(id) {
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
     .map((b) => b.toString(16).padStart(2, '0')).join('');
   m.viewPw = { salt, hash: await pwHash(pw, salt) };
+  rememberSessionPw(pw);
   pwViewTokens.set(m.id, await pwViewToken(pw, salt));
   saveNow();
   toast('閲覧パスワードを設定しました');
@@ -4784,7 +4825,10 @@ function renderGuide() {
  * 新しければ、編集で内容が更新された後に古いQRを読み取っている。
  * ネットが無くてサーバー側を読めていない時は比べられないので警告しない */
 function isOldQr(m) {
-  return !!(m && m.qrRev && m.rev && m.rev > m.qrRev);
+  /* サーバーから最新を読み込めた時だけ古いと判定する。
+   * オフライン再読込・再開記録だけでは最新かどうか分からないため、
+   * 未編集のQRでも「古いQRコードです」と誤判定しない */
+  return !!(m && m.serverFetched && m.qrRev && m.rev && m.rev > m.qrRev);
 }
 function oldQrHtml(m) {
   if (m && m.qrOldUnavailable) {
@@ -4793,7 +4837,7 @@ function oldQrHtml(m) {
   }
   if (!isOldQr(m)) return '';
   return '<div class="g-warn g-oldqr" role="alert"><b>⚠ 古いQRコードです</b>' +
-    '<p>内容が更新されています。表示している全文と写真は最新ですが、QRコードの中の文字は古いままです。新しいQRコードに貼り替えてください。</p></div>';
+    '<p>内容が更新されています。表示している全文と写真は最新で、このQRコードのまま使えます（貼り替えは要りません）。QRコードの中の文字だけ古いままなので、ネットがない時は古い文字が表示されます。</p></div>';
 }
 
 /* ガイド上部の見本表示：「見本・見本です」と重ならないようにする */
@@ -7739,6 +7783,8 @@ body.innerHTML = '<p class="hint">QRコードを作ると、編集依頼がこ�
 $('#reqModal').hidden = false;
 return;
 }
+body.innerHTML = '<p class="hint">読み込み中…</p>';
+$('#reqModal').hidden = false;
 /* 手順ごとに編集パスワードを確認する（同じ手順のQRが複数あっても1回だけ） */
 const verified = new Map(); /* entry.id -> edit token */
 const askedSalt = new Map(); /* salt -> token or null */
@@ -8056,10 +8102,29 @@ let qrCurrentId = '';
 let qrCurrentMode = 'text';
 let qrPrintSize = '4cm';
 function syncQrSegButtons() { /* QR作成の選択肢はなくした。ボタン1回でサーバー方式のQRを表示する */ }
+/* QR作成画面で閲覧できる時間を変えられるようにする。
+ * 変えたらサーバー側へそのまま反映するので、QRの作り直しは要らない。
+ * 基本・見本・置き場は閲覧時間の対象外なので出さない */
+function syncQrViewMinutes(m) {
+  const box = $('#qrViewMinutes');
+  if (!box) return;
+  const exempt = !m || m.builtin || m.sample || m.toolsOnly || isBasicManual(m);
+  box.hidden = exempt;
+  if (exempt) return;
+  const cur = viewMinutesOf(m);
+  box.querySelectorAll('[data-view-minutes]').forEach((b) => {
+    const on = Number(b.dataset.viewMinutes) === cur;
+    b.classList.toggle('primary', on);
+    b.classList.toggle('ghost', !on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 async function openQr(id, mode) {
   const m = manualById(id);
   if (!m || m.qrView || state.qrView) return toast('QRから開いているため、QRコードは作れません');
   if (qrCharLimitExceeded(m)) {
+    qrCurrentUrl = ''; /* 前に作ったQRのURLを残さない */
+    qrCurrentId = '';
     return bigAlert(`文字数が500文字を超えています（${qrCharCount(m)}文字）。QRコードは作れません。500文字以内に短くしてください`);
   }
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
@@ -8111,6 +8176,7 @@ async function openQr(id, mode) {
     $('#qrCanvas').hidden = true;
     $('#qrSave').hidden = true;
     $('#qrCopy').hidden = true;
+    syncQrViewMinutes(null);
     const hint0 = $('#qrHint');
     if (hint0) hint0.textContent = 'QRを作れませんでした。文字を短くしてください。'; hint0.hidden = false;
     $('#qrModal').hidden = false;
@@ -8155,6 +8221,7 @@ async function openQr(id, mode) {
       (m.viewPw ? '。見る時も閲覧パスワードが必要です（入力後8時間は再入力なし）' : '');
     hint.hidden = false;
   }
+  syncQrViewMinutes(m);
   $('#qrModal').hidden = false;
 }
 /* QRの画面を閉じる。置き場をQR先行で作った時は、閉じたら内容の入力へ進む */
@@ -10749,6 +10816,13 @@ function bindEvents() {
   $('#reqClose').addEventListener('click', () => { $('#reqModal').hidden = true; });
   $('#reqModal').addEventListener('click', (e) => { if (e.target.id === 'reqModal') $('#reqModal').hidden = true; });
   $('#pwModal').addEventListener('click', (e) => { if (e.target.id === 'pwModal' && pwCancelFn) pwCancelFn(); });
+  document.querySelectorAll('#qrViewMinutes [data-view-minutes]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      if (!qrCurrentId) return;
+      await setViewMinutes(qrCurrentId, Number(b.dataset.viewMinutes));
+      syncQrViewMinutes(manualById(qrCurrentId));
+    });
+  });
   $('#qrSave').addEventListener('click', saveQrImage);
   $('#qrCopy').addEventListener('click', copyQrUrl);
 

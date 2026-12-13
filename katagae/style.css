@@ -3181,3 +3181,17 @@ html[data-theme="dark"] #pwMsg.pw-msg-wrong { color: #ff9a9a; }
 .pw-kb-bar { z-index: 111; }
 .toast { z-index: 1000; }
 .toast.toast-big { z-index: 1001; }
+
+/* 文字切れ・崩れ対策（スマホ幅）：
+   確認した人の入力欄／承認者欄／500文字ゲージが切れないようにする */
+.g-checked-row { flex-wrap: wrap; }
+.g-checked-name { flex: 1 1 170px; }
+.meta-grid .fl { min-width: 0; }
+.meta-grid .inp { width: 100%; min-width: 0; box-sizing: border-box; font-size: 17px; }
+.qr-gauge-head { flex-wrap: wrap; gap: 2px 10px; }
+.qr-count-wrap { white-space: nowrap; }
+.kb-gauge .kb-count-row { flex-wrap: wrap; }
+.qr-view-minutes { margin: 10px 0 4px; text-align: left; }
+.qr-view-minutes .hint { margin: 4px 0; }
+.qr-view-minutes-btns { display: flex; gap: 8px; }
+.qr-view-minutes-btns .btn { flex: 1 1 0; min-width: 0; }
