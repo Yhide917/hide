@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v247';
+const APP_VERSION = 'v248';
 
 /* =========================================================================
    型替えメモリー
@@ -323,11 +323,12 @@ function qrDecodeText(text) {
 function qrCountText(text) {
   return Array.from(qrEncodeText(String(text || '').trim())).length;
 }
-/* 動力状態：電源・ヒーター・油圧・エア（'' = 未設定 / on / off / warn） */
+/* 動力状態：電源・ヒーター・駆動・エア（'' = 未設定 / on / off / warn）
+ * 駆動の保存キー hydraulic は旧データ互換のためそのまま（表示名だけ今の機械向けに変更） */
 const POWER_AXES = [
   { key: 'power', name: '電源' },
   { key: 'heater', name: 'ヒーター' },
-  { key: 'hydraulic', name: '油圧' },
+  { key: 'hydraulic', name: '駆動' },
   { key: 'air', name: 'エア' }
 ];
 const POWER_STATES = ['on', 'off', 'warn'];
@@ -1587,7 +1588,7 @@ function qrCharCount(m) {
   return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
 }
 /* v202: 500文字を超えた通常手順は、表示だけでなくQR作成自体を止める。
- * アプリ内蔵の基本の型替え（1549文字）とサンプル型替え（502文字）は、
+ * アプリ内蔵の基本の型替え（詳細版・約3150文字）とサンプル型替え（502文字）は、
  * 従来どおりQRを作れる例外にする。コピーした手順は通常手順として止める。 */
 function qrLimitExempt(m) {
   if (!m) return false;
@@ -2341,6 +2342,25 @@ function viewTokenFor(m) {
   return cached ? cached.token : '';
 }
 const viewUnlockInFlight = new Map();
+/* 閲覧できる時間は端末ごとに数える。先に見た人が他の人を締め出せないよう、
+ * この端末だけのランダムIDをサーバーへ送る（名前や端末情報は含めない） */
+function viewViewerId() {
+  try {
+    let id = localStorage.getItem('katagae.viewerId.v1') || '';
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(id)) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+        .map((b) => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem('katagae.viewerId.v1', id);
+    }
+    return id;
+  } catch (e) { return ''; }
+}
+function viewViewerHeaders(extra) {
+  const headers = { ...(extra || {}) };
+  const id = viewViewerId();
+  if (id) headers['X-View-Viewer'] = id;
+  return headers;
+}
 /* QR表示の前に閲覧パスワードを確認する。
  * 閲覧パスワードが無い手順はそのまま表示する。
  * 合うまでは m.viewLocked にして、手順の中身を出さない */
@@ -2362,7 +2382,7 @@ function ensureViewUnlock(m) {
     let meta = null;
     let metaStatus = 0;
     try {
-      const res = await fetch(target.base + '/p/' + target.id + '/meta', { cache: 'no-store' });
+      const res = await fetch(target.base + '/p/' + target.id + '/meta', { cache: 'no-store', headers: viewViewerHeaders() });
       metaStatus = res.status;
       if (res.ok) meta = await res.json();
       else if (res.status === 410) {
@@ -2415,7 +2435,7 @@ function ensureViewUnlock(m) {
     const verify = async (token) => {
       try {
         const res = await fetch(target.base + '/p/' + target.id + '/view-check',
-          { method: 'POST', headers: { 'X-View-Token': token } });
+          { method: 'POST', headers: viewViewerHeaders({ 'X-View-Token': token }) });
         if (res.status === 429) return 'rate';
         if (res.status === 403) {
           const out = await res.json().catch(() => ({}));
@@ -4829,9 +4849,11 @@ function renderGuide() {
     body.innerHTML = `<div class="g-checked g-view-lock">
       <b class="g-checked-title">${m.viewExpired ? '閲覧できる時間が過ぎました' : '閲覧パスワードが必要です'}</b>
       <p class="g-checked-last">${m.viewExpired
-        ? 'もう一度見るには、QRコードを読み直してください。閲覧パスワードがある手順は、再入力が必要です。'
+        ? 'この端末で見られる時間が過ぎました。明日また表示できます。編集パスワードを知っている人は、下のボタンから開けます。'
         : 'この手順を見るにはパスワードが要ります。入力したら8時間は再入力が要りません。'}</p>
-      ${m.viewExpired ? '' : '<button class="btn primary wide" type="button" id="btnViewUnlock">パスワードを入力</button>'}
+      ${m.viewExpired
+        ? '<button class="btn primary wide" type="button" id="btnQrEdit">編集パスワードで開く</button>'
+        : '<button class="btn primary wide" type="button" id="btnViewUnlock">パスワードを入力</button>'}
     </div>`;
     setGuidePageNav(nav);
     signalQrShown();
@@ -4990,7 +5012,7 @@ async function fetchConfirmLog(m) {
   try {
     const vt = viewTokenFor(m);
     const res = await fetch(target.base + '/confirm/' + target.id,
-      { cache: 'no-store', headers: vt ? { 'X-View-Token': vt } : undefined });
+      { cache: 'no-store', headers: viewViewerHeaders(vt ? { 'X-View-Token': vt } : null) });
     if (res.status === 410) qrSummaryCacheRemove(target.id);
     if (!res.ok) return false;
     const out = await res.json();
@@ -5038,7 +5060,7 @@ async function markChecked() {
         const blob = await encryptWithKeyText(entry, target.key);
         const vt = viewTokenFor(m);
         const res = await fetch(target.base + '/confirm/' + target.id,
-          { method: 'POST', body: blob, headers: vt ? { 'X-View-Token': vt } : undefined });
+          { method: 'POST', body: blob, headers: viewViewerHeaders(vt ? { 'X-View-Token': vt } : null) });
         if (res.status === 410) qrSummaryCacheRemove(target.id);
         if (!res.ok) throw new Error('confirm ' + res.status);
       } catch (e) {
@@ -7494,7 +7516,7 @@ async function fetchServerBundle(entry, viewToken, extraHeaders) {
   /* 決まったサーバー以外へは取りに行かない（細工QR対策） */
   const url = safePhotoServerUrl(entry && entry.url);
   if (!url) { const err = new Error('bad server url'); err.status = 0; throw err; }
-  const headers = { ...(extraHeaders || {}) };
+  const headers = viewViewerHeaders(extraHeaders);
   if (viewToken) headers['X-View-Token'] = viewToken;
   const res = await fetch(url, { cache: 'no-store', headers });
   if (!res.ok) {
@@ -7672,6 +7694,7 @@ async function makeServerQrUrl(m, printSize) {
     upHeaders['X-View-Salt'] = m.viewPw.salt;
   }
   const res = await fetch(base + '/upload', { method: 'POST', body: blob, headers: upHeaders });
+  if (res.status === 429) throw new Error('upload-limit');
   if (!res.ok) throw new Error('upload ' + res.status);
   const out = await res.json();
   if (!out || !out.ok || !out.id) throw new Error('upload response');
@@ -8359,7 +8382,9 @@ async function openQr(id, mode) {
       ? '写真が読めないため、QRを作れませんでした'
       : e && e.message === 'pw-cancel'
         ? 'QRコードを作るのをやめました'
-        : 'サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
+        : e && e.message === 'upload-limit'
+          ? '保存できる上限に達しました。しばらく待ってから、もう一度押してください'
+          : 'サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
     return;
   }
   busy(false);
@@ -8888,155 +8913,199 @@ const HZ_ELEC = '配線を脱着する時は、必ず電源遮断（ロックア
 const OFF_ALL = { power: 'off', heater: 'off', hydraulic: 'off', air: 'off' };
 const ON_ALL = { power: 'on', heater: 'on', hydraulic: 'on', air: 'on' };
 
-/* 手順の基本ステップ（標準）。電力・ヒーター・油圧・エアの状態もここで持つ。
- * ill: ガイド用の図を付ける工程（視覚図が役立つ工程だけ） */
+/* 手順の基本ステップ（標準・詳細版）。電源・ヒーター・駆動・エアの状態もここで持つ。
+ * 電動式など今の成形機向けの一般手順。会社固有の数値・条件は入れず、
+ * 「自社の決まり」「基準内」等の一般表現にする。
+ * ill: ガイド用の図を付ける工程（主要工程） */
 const BASE_STEPS = [
   {
-    title: '保護具を着けて安全を確認する',
-    desc: '保護具を着け、周囲と非常停止の位置を確認する。',
-    warn: '非常停止・安全ドアの作動確認は、作業前と試打ち前に必ず行う。',
-    checks: ['保護具を着け、周囲・立入禁止を確認', '非常停止の位置・安全ドア・インターロック作動OK'],
-    kind: 'prep', power: { power: 'on' }, ill: true, tag: '保護具・非常停止'
+    title: '事前安全確認をする',
+    desc: '周囲と立入禁止範囲を確認し、非常停止の位置を確かめる。\n安全ドアとインターロックが働くか確認する。\n使うクレーンと吊り具を点検する。',
+    warn: '非常停止・安全ドアの作動確認は、作業前と試し成形前に必ず行う。',
+    checks: ['周囲・立入禁止範囲を確認', '非常停止の位置を確認', '安全ドア・インターロック作動OK', 'クレーン・吊り具を点検'],
+    kind: 'prep', power: { power: 'on' }, ill: true, tag: '事前安全確認'
   },
   {
-    title: '次の金型・材料・工具を準備し、原料を乾燥する',
-    desc: '金型・材料・工具を揃え、原料のグレード・色番・ロットを照合して乾燥する。',
-    warn: '原料の違いは不良・異材混入になる。声出しで照合する。乾燥は温度・時間の片方だけで完了にしない。',
-    checks: ['原料のグレード・色番・ロットを照合', '乾燥温度・時間をセット', 'タイマー完了・露点／水分が基準内'],
-    kind: 'prep', power: { power: 'on', heater: 'on' }
+    title: '次の金型・材料・工具を準備し、照合する',
+    desc: '銘板の型番・製品名が指示と合っているか照合する。\n成形条件・取り出し条件・金型温度の設定を確認する。\n原料のグレード・色番・ロットと、工具・クランプ・ボルト・吊り具を揃える。',
+    warn: '似た型・似た原料の取り違えに注意し、声出しで照合する。合わないものは使わない。',
+    checks: ['銘板の型番・製品名を照合', '成形条件・取り出し条件を確認', '原料のグレード・色番・ロットを照合', '工具・クランプ・ボルト・吊り具を揃えた', '古い金型の置き場を確保'],
+    kind: 'prep', power: { power: 'on' }, ill: true, tag: '準備・照合'
   },
   {
-    title: '生産を止め、前の原料を抜く',
-    desc: '生産を止め、最終ショットを取り出して可動部を止める。原料バルブを閉め、ホッパーを空にする。',
-    warn: '',
-    checks: ['最終ショットを確認し生産数を記録', '可動部が止まった', '原料バルブを閉め、ホッパーを空にした'],
-    kind: 'stop', power: { power: 'on' }
+    title: '原料を乾燥する',
+    desc: '乾燥機を清掃し、異材が残っていないか確認して原料を入れる。\n自社の決まりの乾燥温度・時間を設定する。',
+    warn: '乾燥は温度・時間の片方だけで完了にしない。違う原料を混ぜない。',
+    checks: ['乾燥機の清掃・異材なしを確認', '乾燥温度・時間をセット', 'タイマー完了・露点／水分が基準内'],
+    kind: 'prep', power: { power: 'on', heater: 'on' }, ill: true, tag: '原料乾燥'
+  },
+  {
+    title: '生産を止め、最終ショットを確認する',
+    desc: '生産を止め、最終ショットを取り出して生産数を記録する。\n可動部が止まったことを確認し、原料バルブを閉めてホッパーを空にする。\n製品・ランナーを片付ける。',
+    warn: '可動部が止まる前に金型の周りに手を入れない。',
+    checks: ['最終ショットを確認し生産数を記録', '可動部が止まった', '原料バルブを閉め、ホッパーを空にした', '製品・ランナーを片付けた'],
+    kind: 'stop', power: { power: 'on' }, ill: true, tag: '生産停止'
   },
   {
     title: 'パージしてシリンダー内を空にする',
-    desc: '次の材料に合わせてパージし、筒内の樹脂を入れ替える。',
-    warn: '出てくる樹脂は高温。手袋を着けて片付ける。',
-    checks: ['シリンダー内を空にし、パージ材を片付けた'],
+    desc: '次の材料に合わせてパージし、筒内の樹脂を入れ替える。\nノズル先端の樹脂を取り除き、パージ材を片付ける。',
+    warn: '出てくる樹脂は高温。手袋を着けて片付ける。顔や手をノズルの前に出さない。',
+    checks: ['シリンダー内を空にした／入れ替え完了', 'ノズル先端を清掃', 'パージ材を片付けた'],
     kind: 'stop', power: { power: 'on', heater: 'on' }, hazards: [HZ_HOT], ill: true, tag: 'パージ'
   },
   {
     title: '次の金型の条件を呼び出す',
-    desc: '型名・製品名・金型Revが現品と一致することを確認して呼び出す。',
-    warn: '一致しない条件は呼び出さない。不明ならリーダーに確認。',
-    checks: ['条件番号・型名・金型Revが現品と一致'],
-    kind: 'mold', power: { power: 'on' }
+    desc: '型名・製品名・金型の版数が現品と一致することを確認して呼び出す。\n成形条件・取り出し条件・金型温度の設定が呼び出せたか確認する。',
+    warn: '一致しない条件は呼び出さない。不明ならリーダーに確認する。',
+    checks: ['条件番号・型名・版数が現品と一致', '成形条件・取り出し条件・金型温度設定を確認'],
+    kind: 'mold', power: { power: 'on' }, ill: true, tag: '条件呼び出し'
   },
   {
-    title: 'ロックアウト：元電源OFF・動力を遮断',
-    desc: '元電源をOFFし、モーター・ヒーター・油圧・エアを遮断して施錠する。',
-    warn: '可動部が完全に止まってから。鍵は作業者本人が持つ。',
-    checks: ['元電源OFF・モーター・ヒーター・油圧・エアを遮断', 'ロックアウト施錠・表示札、鍵は本人が持つ'],
+    title: '取り出し機・周辺機器を退避し、干渉をなくす',
+    desc: '取り出し機を原点／退避位置に戻し、チャックの向きを確認する。\nコンベア等の周辺機器が型替えの範囲に干渉しない位置へ動かす。',
+    warn: '取り出し機が動く範囲に手を入れない。干渉したら止めて報告する。',
+    checks: ['取り出し機を原点／退避位置に戻した', 'チャックの向きを確認', '周辺機器が型替え範囲に干渉しない'],
+    kind: 'check', power: { power: 'on', air: 'on' }, ill: true, tag: '取り出し機の退避'
+  },
+  {
+    title: 'ロックアウト：元電源OFF・動力を遮断する',
+    desc: '元電源をOFFし、サーボ／モーター・ヒーター・エア等の動力を遮断して施錠する。\n表示札を付け、鍵は作業者本人が持つ。\n蓄圧・残圧（エア・ばね・重力・高温）が残る所を確認する。',
+    warn: '可動部が完全に止まってから行う。遮断が終わる前に可動部に触らない。',
+    checks: ['元電源OFF・サーボ／モーター・ヒーター・エアを遮断', 'ロックアウト施錠・表示札、鍵は本人が持つ', '蓄圧・残圧が残る所を確認'],
     kind: 'lockout', power: OFF_ALL, hazards: ['通電したまま配線・ヒーターに触れない（感電・火傷）'], ill: true, tag: 'ロックアウト（動力遮断）'
   },
   {
-    title: 'ゼロエネルギー確認',
-    desc: '圧力計0と、起動操作で動かないことを確認する。',
-    warn: '圧力計0でも残圧が残ることがある。指定の残圧抜きを行う。',
-    checks: ['圧力計0・残圧抜き完了', '起動操作で動かない'],
-    kind: 'check', power: OFF_ALL, hazards: ['ゼロエネルギー確認前に配管・配線・クランプを外さない']
+    title: 'ゼロエネルギー確認をする',
+    desc: '起動操作をしても動かないことを確認する。\n検電し、エア等の残圧・蓄圧を自社の決まりで抜く。\n表示・圧が自社の基準どおり下がったか確認する。',
+    warn: '表示が下がっても残圧が残ることがある。指定の残圧抜きを行う。',
+    checks: ['起動操作で動かない', '検電済み', '残圧・蓄圧抜き完了', '可動部停止・落下防止を確認'],
+    kind: 'check', power: OFF_ALL, hazards: ['ゼロエネルギー確認前に配管・配線・クランプを外さない'], ill: true, tag: 'ゼロエネルギー確認'
   },
   {
-    title: '冷却水を止め、配管・電気・油圧・エアを外す',
-    desc: '元バルブを閉めてホース内の水を抜き、ゼロエネルギー確認後に配管・配線を外して口を養生する。',
-    warn: '通電・残圧が残ったまま外さない。水が飛ぶので周囲を確認し、熱い水に注意する。',
-    checks: ['元バルブを閉め、ホース内の水を抜いた', 'ゼロエネルギー・検電済み', '配管・配線を外して口を養生'],
-    kind: 'water', power: OFF_ALL, hazards: ['吊った状態で通電・配管外しをしない（必ず外してから吊る）']
+    title: '冷却水を止め、ホース内の水を抜く',
+    desc: '元バルブを閉め、受け皿を用意してホース内の水を抜く。\nホースの番号・IN／OUTを控える。',
+    warn: '熱い水が出ることがある。圧が残ったまま一気に外さない。床の水で滑らない。',
+    checks: ['元バルブを閉めた', 'ホース内の水を抜いた', 'ホースの番号・IN／OUTを控えた', '床の水を拭き取った'],
+    kind: 'water', power: OFF_ALL, ill: true, tag: '冷却水を止める'
+  },
+  {
+    title: '配線・エア配管を外し、口を養生する',
+    desc: '検電済みを確認し、コネクタ・配管の番号を控えて外す。\nエアの残圧を抜き、外した口にキャップ等の養生をする。\nケーブル・ホースが吊り出しの邪魔にならない位置へ寄せる。',
+    warn: '通電・残圧が残ったまま外さない。コネクタを無理に引っ張らない。',
+    checks: ['ゼロエネルギー・検電済み', 'コネクタ・配管を番号を控えて外した', 'エア残圧抜き・口を養生', 'ケーブル・ホースを寄せた'],
+    kind: 'water', power: OFF_ALL, hazards: [HZ_ELEC, '吊った状態で配管・配線外しをしない（必ず外してから吊る）'], ill: true, tag: '配線・エア外し'
   },
   {
     title: 'クレーンで玉掛けし、軽く張って支持する',
-    desc: '重量・重心を確認し、定格内の吊り具で指定吊り点に玉掛けして張る。',
+    desc: '金型の重量・重心を確認し、定格内の吊り具で指定吊り点に玉掛けする。\n軽く張って、金型が支持できているか確認する。',
     warn: '有資格者が行い、合図は指名1人だけ。吊荷の下に入らない。',
     checks: ['重量・重心・定格を確認', '資格者・指名合図者・立入禁止を確認', '外れ止め点検・軽く張った'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER], ill: true, tag: 'クレーン玉掛け'
   },
   {
     title: '手締めクランプ（ボルト）を外す',
-    desc: '玉掛けで支持したことを確認し、手締めクランプの指定本数のボルトを対角線順に緩めて外す。',
+    desc: '玉掛けで支持したことを確認し、手締めクランプの指定本数のボルトを対角線順に緩めて外す。\n外したボルト・クランプを決められた場所へ置く。',
     warn: '安全ブロックを所定位置に設置してから手を入れる。',
-    checks: ['玉掛けで支持・安全ブロック設置', '指定本数のボルトを対角線順に外した'],
+    checks: ['玉掛けで支持・安全ブロック設置', '指定本数のボルトを対角線順に外した', 'ボルト・クランプを置き場へ置いた'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: '手締めクランプ外し'
   },
   {
     title: '古い金型を吊り出し、置き場へ下ろす',
-    desc: 'まっすぐ引き出し、決められた置き場へ静かに下ろす。',
+    desc: '進路と吊荷の下に人がいないことを確認し、まっすぐ引き出す。\n決められた置き場へ静かに下ろし、養生する。\nプラテン面と金型の取り付け面の傷・異物を確認する。',
     warn: '吊荷の下に人は入れない。足元と周囲を確認する。',
-    checks: ['進路・吊荷の下に人がいない', '決められた置き場に下ろした'],
+    checks: ['進路・吊荷の下に人がいない', '決められた置き場に下ろし養生した', 'プラテン面・取り付け面に傷・異物なし'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER], ill: true, tag: '金型の吊り出し'
   },
   {
-    title: '次の金型を吊り込み、仮止めする',
-    desc: '吊り込み、位置決めしてボルトで仮止めする。配管はまだしない。',
+    title: '次の金型を吊り込み、位置決めして仮止めする',
+    desc: '重量・重心・定格を確認して吊り込む。\nロケートリング等の位置決めを合わせ、ノズル中心とのずれがないか確認する。\nボルトで仮止めする。配管・配線はまだしない。',
     warn: '金型の下・プラテン間に手や体を入れない。',
-    checks: ['重量・重心・定格を確認', '位置決め・仮止め・安全ブロック設置'],
+    checks: ['重量・重心・定格を確認', '位置決め・ノズル中心を確認', '仮止め・安全ブロック設置'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: '金型の吊り込み'
   },
   {
     title: '手締めクランプ（ボルト）で金型を固定する',
-    desc: '手締めクランプの指定本数を対角線順に、規定トルクで均等に本締めする。',
-    warn: '締め忘れを声出し確認。締める前に手を出さない。',
-    checks: ['指定本数を対角線順に規定トルクで本締め', '緩み・締め忘れを声出し確認', '安全ブロックを撤去', '金型が落下しないことを確認して玉掛けを外した'],
+    desc: '手締めクランプの指定本数を対角線順に、規定トルクで均等に本締めする。\n緩み・締め忘れを声出し確認し、安全ブロックを撤去する。\n金型が落下しないことを確認して玉掛けとクレーンのフックを外す。',
+    warn: '締め忘れを声出し確認する。固定を確認する前にフックを外さない。',
+    checks: ['指定本数を対角線順に規定トルクで本締め', '緩み・締め忘れを声出し確認', '安全ブロックを撤去', '落下しないことを確認して玉掛け・フックを外した'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_PLATEN, HZ_UNDER], ill: true, tag: '手締めクランプ固定'
   },
   {
-    title: '冷却水・電気・油圧・エアを接続し、水漏れを確認する',
-    desc: 'IN/OUTを間違えずに接続し、昇温の前に通水して水漏れを確認する。',
-    warn: '接続前に異物を確認。動力は遮断したまま行う。昇温後の漏れは見つけにくいので、必ず昇温前に確認する。',
-    checks: ['IN/OUTを間違えずに接続', '可動部に干渉しない', '通水し、水漏れなし（漏れは止めて増し締め）'],
+    title: '冷却水・配線・エアを接続し、漏れを確認する',
+    desc: '控えた番号どおりにIN／OUTを間違えずに接続する。\nコネクタ・エア配管を接続し、昇温の前に通水して漏れを確認する。\nホース・ケーブルが可動部に干渉・挟み込まれないか確認する。',
+    warn: '接続前に口の異物を確認する。動力は遮断したまま行う。昇温後の漏れは見つけにくいので、必ず昇温前に確認する。',
+    checks: ['IN／OUT・番号どおりに接続', 'コネクタ・エア配管を接続', '通水し、水漏れ・エア漏れなし（漏れは止めて増し締め）', '可動部に干渉・挟み込みなし'],
     kind: 'water', power: OFF_ALL, hazards: ['水漏れを電気部品の上に落とさない'], ill: true, tag: '配管・配線の接続'
   },
   {
+    title: '工具・不要物を取り除き、周囲を片付ける',
+    desc: 'プラテン間・型内・機械の上に工具や不要物が残っていないか確認する。\n工具の数を確認し、ボルト・ウエス等を片付ける。\n安全カバーを閉める。',
+    warn: '型内に物を残したまま型を閉じると金型が破損する。',
+    checks: ['プラテン間・型内に異物なし', '工具の数を確認し片付けた', '安全カバーを閉めた'],
+    kind: 'check', power: OFF_ALL, ill: true, tag: '片付け・異物確認'
+  },
+  {
     title: 'ロックアウトを解除し、動力を復帰する',
-    desc: '周囲と安全カバーを確認してから、ロックを外し動力を戻す。',
-    warn: '復帰は本人が行い、必ず「動かすよ」と声出しする。',
-    checks: ['周囲に人がいない・安全カバーを閉じた', '声出しして表示札・ロックを外した'],
-    kind: 'check', power: { power: 'on', heater: 'off', hydraulic: 'on', air: 'on' }, hazards: ['動力復帰前に可動部へ手を入れない']
+    desc: '周囲に人がいないことと安全カバーを確認してから、表示札とロックを外す。\n電源・駆動・エアを自社の決まりの順で復帰し、異常表示がないか確認する。',
+    warn: '復帰は施錠した本人が行い、必ず「動かすよ」と声出しする。',
+    checks: ['周囲に人がいない・安全カバーを閉じた', '声出しして表示札・ロックを外した', '電源・駆動・エアを復帰し異常表示なし'],
+    kind: 'check', power: { power: 'on', heater: 'off', hydraulic: 'on', air: 'on' }, hazards: ['動力復帰前に可動部へ手を入れない'], ill: true, tag: '動力復帰'
+  },
+  {
+    title: '金型を取り付けたら最初に確認する',
+    desc: 'クレーンのフックを外す。そのあとはエジェクターが出るか確認する。中子がある場合は、まず中子の動きを見る。\n異音・引っかかりがないか低速で確認する。',
+    warn: '型を閉じる前に確認する。可動部に手を入れない。',
+    checks: ['クレーンのフックを外した', '中子がある場合は中子の動きを先に確認', 'エジェクターが出るか確認', '異音・引っかかりなし'],
+    kind: 'check', power: { power: 'on', hydraulic: 'on', air: 'on' }, hazards: ['可動部（プラテン間）に手を入れない'], ill: true, tag: '取り付け後の最初確認'
   },
   {
     title: '型厚を調整し、型締力を確認する',
-    desc: 'タッチ位置まで型厚を調整し、型締力が基準内か確認する。',
-    warn: '型を閉じる前に手を出す。過負荷なら止めて報告する。',
-    checks: ['エジェクタ後退・中子位置・型内異物なし', '型締力が基準内・過負荷なし'],
-    kind: 'mold', power: { power: 'on', hydraulic: 'on' }
+    desc: 'エジェクタ後退・中子位置・型内異物なしを確認してから型を閉じる。\nタッチ位置まで型厚を調整し、型締力が基準内か確認する。',
+    warn: '型を閉じる前に手を出す。過負荷・型保護アラームが出たら止めて報告する。',
+    checks: ['エジェクタ後退・中子位置・型内異物なし', '型厚調整・タッチ位置OK', '型締力が基準内・過負荷なし'],
+    kind: 'mold', power: { power: 'on', hydraulic: 'on' }, ill: true, tag: '型厚・型締力'
   },
   {
     title: '型開閉・エジェクタ・インターロックを確認する',
-    desc: '低速で型開閉・エジェクタを作動し、異音と停止を確認する。',
-    warn: '可動部に手を出さない。安全ドアで停止することを確認する。',
-    checks: ['低速で型開閉・エジェクタ作動、異音なし', '安全ドア・非常停止で停止'],
-    kind: 'check', power: { power: 'on', hydraulic: 'on' }, hazards: ['可動部（プラテン間）に手を入れない']
+    desc: '低速で型開閉・エジェクタを作動し、ストローク・速度・停止位置を確認する。\n安全ドアを開けると止まること、非常停止で止まることを確認する。',
+    warn: '可動部に手を出さない。インターロックを外したまま運転しない。',
+    checks: ['低速で型開閉・エジェクタ作動、異音なし', 'ストローク・速度・停止位置OK', '安全ドア・非常停止で停止'],
+    kind: 'check', power: { power: 'on', hydraulic: 'on', air: 'on' }, hazards: ['可動部（プラテン間）に手を入れない'], ill: true, tag: '型開閉・エジェクタ確認'
   },
   {
-    title: '金型温度を上げる',
-    desc: '設定温度まで昇温し、温度が安定するのを待つ。',
+    title: '金型温度を上げ、安定させる',
+    desc: '設定温度まで昇温し、温度が安定するのを待つ。\n温調機・チラーの流量と、ホースの漏れ・干渉をもう一度確認する。',
     warn: '高温の金型に素手で触らない。',
-    checks: ['設定温度に到達し、温度が安定'],
-    kind: 'water', power: { power: 'on', heater: 'on', hydraulic: 'on' }, hazards: [HZ_HOT]
+    checks: ['設定温度に到達し、温度が安定', '流量OK・漏れなし', 'ホースの干渉なし'],
+    kind: 'water', power: { power: 'on', heater: 'on', hydraulic: 'on' }, hazards: [HZ_HOT], ill: true, tag: '金型温度'
   },
   {
-    title: '照合済みの原料を投入する',
-    desc: '準備で照合した原料を、乾燥状態を確認してホッパーへ投入する。',
+    title: 'シリンダー温度を確認し、照合済みの原料を投入する',
+    desc: 'シリンダー温度が設定どおり安定しているか確認する。\n準備で照合した原料の色番を声出し確認し、乾燥状態を確かめてホッパーへ投入する。',
     warn: '違う原料は不良・異材混入になる。投入前に色番を声出し確認する。',
-    checks: ['色番を声出し確認', '乾燥状態を確認して投入'],
-    kind: 'prep', power: { power: 'on', heater: 'on' }
+    checks: ['シリンダー温度が安定', '色番を声出し確認', '乾燥状態を確認して投入'],
+    kind: 'prep', power: { power: 'on', heater: 'on' }, ill: true, tag: '原料投入'
+  },
+  {
+    title: '取り出し機の位置・チャックを確認する',
+    desc: '取り出し条件・プログラムが次の金型のものか確認する。\n原点位置に戻し、チャックの向き・吸着／把持を確認する。\n低速で1回動かし、金型・製品に当たらないことを確認する。',
+    warn: '取り出し機が動く範囲に手を入れない。干渉したら止めて報告する。',
+    checks: ['取り出し条件・プログラムを確認', '原点復帰OK', 'チャック向き・吸着／把持OK', '低速で干渉なし'],
+    kind: 'check', power: { power: 'on', hydraulic: 'on', air: 'on' }, ill: true, tag: '取り出し機確認'
   },
   {
     title: '試し成形をする',
-    desc: '数ショット成形し、離型・エジェクタの状態を見る。',
-    warn: '安全カバーを閉め、非常停止・インターロックを確認してから。',
-    checks: ['安全カバー・非常停止・インターロック確認', '離型・エジェクタOK'],
+    desc: '安全カバーを閉め、非常停止・インターロックを確認してから数ショット成形する。\n離型・エジェクタ・取り出しの状態と、ショート・バリ等の不良を見る。',
+    warn: '異常音・型保護アラームが出たら止めて報告する。',
+    checks: ['安全カバー・非常停止・インターロック確認', '離型・エジェクタ・取り出しOK', 'ショート・バリ等の大きな不良なし'],
     kind: 'check', power: ON_ALL, ill: true, tag: '試運転・試打ち'
   },
   {
-    title: '初品を確認し、承認をもらって生産開始',
-    desc: '外観・寸法・ゲート・重量を確認し、記録して承認をもらう。',
+    title: '初品を確認し、承認をもらって生産開始する',
+    desc: '外観・寸法・ゲート・重量を確認し、検査記録に記入する。\n責任者・承認者の確認を受け、初品を自社の決まりで保管する。',
     warn: '異常は止めて報告する。承認前に生産を始めない。',
     checks: ['外観OK', '寸法・重量・ゲート処理OK', '検査記録を記入', '責任者・承認者が確認（NGは止めて報告）', '初品OKと承認を確認して生産開始'],
-    kind: 'check', power: ON_ALL, first: true,
+    kind: 'check', power: ON_ALL, ill: true, tag: '初品確認・承認', first: true,
     standard: '【判定基準の例】\n・外観：キズ・バリ・ヒケ・色ムラ・異物なし\n・寸法：図面・検査基準の公差内\n・ゲート処理：糸引き・突起なし\n・重量：許容範囲内'
   }
 ];
@@ -9251,7 +9320,8 @@ async function svgToImage(svg, w = 1280, h = 800) {
 const BASE_SAFETY =
   '・周囲の安全・立入禁止を確認\n' +
   '・非常停止・安全ドア・インターロックを作動確認\n' +
-  '・ロックアウト（動力遮断）は金型着脱前に行う';
+  '・ロックアウト（動力遮断）は金型着脱前に行う\n' +
+  '・吊荷の下に入らない';
 
 const SAMPLE_TARGET = '見本です。コピーして自分の現場用に編集してください。';
 
@@ -9262,7 +9332,7 @@ const SPEC_SAFETY = {
   hot: '・ホットランナーは指定温度でパージしてから外す（冷やすと固化する）'
 };
 
-/* クランプ方式：hand = 手締め（ボルト・標準）／auto = オートクランプ（油圧・自動）
+/* クランプ方式：hand = 手締め（ボルト・標準）／auto = オートクランプ（自動）
  *  手順（specs）に clamp を持たせ、カード・ガイド・ステップの表示と中身を切り替える。
  *  古いデータや specs のない手順は手締めとして扱う（既存の手順を壊さない）。 */
 const CLAMP_MODES = {
@@ -9271,8 +9341,8 @@ const CLAMP_MODES = {
     note: '指定本数のボルトを対角線順に規定トルクで本締め／緩みなし確認'
   },
   auto: {
-    key: 'auto', label: 'オートクランプ（油圧・自動）', short: 'オートクランプ',
-    note: '油圧で自動クランプ・解除／ロックランプ・近接スイッチ・クランプ油圧確認'
+    key: 'auto', label: 'オートクランプ（自動）', short: 'オートクランプ',
+    note: '自動でクランプ・解除／ロックランプ・近接スイッチ・クランプ状態確認'
   }
 };
 function clampKey(specs) {
@@ -9302,7 +9372,7 @@ function clampChipHTML(m) {
   return `<span class="clamp-chip ${cm.key}">${esc(cm.short)}${cm.key === 'auto' && m.specs.clampWidth ? ' ' + m.specs.clampWidth + 'mm' : ''}</span>`;
 }
 const CLAMP_SAFETY = {
-  auto: '・オートクランプは油圧で作動する（作動中はプラテン間に手を入れない）'
+  auto: '・オートクランプの作動中はプラテン間に手を入れない'
 };
 
 function safetyFor(specs) {
@@ -9330,7 +9400,7 @@ function insertSpecStep(out, anchor, step) {
 function coreDisconnectStep() {
   return {
     title: '中子（スライドコア）の配管・信号線を外す',
-    desc: '中子の油圧・エア配管と信号線を、番号を控えて外して養生する。',
+    desc: '中子の駆動用配管（エア等）と信号線を、番号を控えて外して養生する。',
     warn: '中子が動かないよう、ゼロエネルギー確認をしてから外す。',
     checks: ['ゼロエネルギー確認済み', '配管・信号線を番号を控えて外し養生'],
     kind: 'water', power: OFF_ALL, hazards: ['ゼロエネルギー確認前に配管・配線を外さない'], ill: true, tag: '中子の配管外し'
@@ -9358,7 +9428,7 @@ function coreInterlockStep() {
 function valveDisconnectStep() {
   return {
     title: 'バルブゲートのホース・配線を外す',
-    desc: 'エア・油圧ホースと配線を、番号を控えて外して養生する。',
+    desc: 'エア等のホースと配線を、番号を控えて外して養生する。',
     warn: '残圧が抜けるまでホースを外さない。電源遮断・検電を行う。',
     checks: ['ゼロエネルギー・残圧抜き済み', 'ホース・配線を番号を控えて外し養生'],
     kind: 'water', power: OFF_ALL, hazards: [HZ_ELEC], ill: true, tag: 'バルブゲート配管'
@@ -9369,7 +9439,7 @@ function valveConnectStep() {
     title: 'バルブゲートのホース・配線を接続する',
     desc: 'ホースと配線を、控えた番号どおりに接続する。',
     warn: '接続違いはピン動作の不具合につながる。',
-    checks: ['エア・油圧ホースを接続', '配線を番号どおり接続'],
+    checks: ['エア等のホースを接続', '配線を番号どおり接続'],
     kind: 'water', power: OFF_ALL, ill: true, tag: 'バルブゲート配線'
   };
 }
@@ -9454,32 +9524,32 @@ function hotGateStep() {
   };
 }
 
-/* ---------- オートクランプ（油圧・自動）版のクランプ工程 ----------
+/* ---------- オートクランプ（自動）版のクランプ工程 ----------
  * 手締め（ボルト）版と同じ位置のステップを、中身ごと入れ替える。 */
 function autoUnclampStep() {
   return {
-    title: 'オートクランプを解除する（油圧・自動）',
-    desc: 'ロックランプとクランプ油圧を確認し、オートクランプを解除する。近接スイッチで「開」を確認する。',
-    warn: '残圧が残ったまま解除しない。ロックアウト中は指定の手動解除手順（残圧抜き・解除バルブ）で行い、解除後も玉掛けで支持しておく。',
-    checks: ['玉掛けで支持・安全ブロック設置', '手動解除手順で残圧を抜いた', 'ロックランプ解除・近接スイッチ「開」'],
+    title: 'オートクランプを解除する',
+    desc: 'ロックランプとクランプ状態を確認し、自社の決まりの手順でオートクランプを解除する。近接スイッチで「開」を確認する。',
+    warn: '残圧・蓄圧が残ったまま解除しない。ロックアウト中は指定の手動解除手順で行い、解除後も玉掛けで支持しておく。',
+    checks: ['玉掛けで支持・安全ブロック設置', '手動解除手順で残圧・蓄圧を抜いた', 'ロックランプ解除・近接スイッチ「開」'],
     kind: 'mold', power: OFF_ALL, hazards: [HZ_UNDER, HZ_PLATEN], ill: true, tag: 'オートクランプ解除'
   };
 }
 function autoClampStep() {
   return {
-    title: 'オートクランプで金型を固定する（油圧・自動）',
-    desc: '位置決め・仮止めのあと、クランプ作動のため油圧を復帰し、オートクランプで固定する。ロックランプ・近接スイッチで全数を確認したら、もう一度ロックアウトする。',
+    title: 'オートクランプで金型を固定する',
+    desc: '位置決め・仮止めのあと、クランプ作動のため駆動源を復帰し、オートクランプで固定する。ロックランプ・近接スイッチで全数を確認したら、もう一度ロックアウトする。',
     warn: '作動前に安全ドアとプラテン間に人がいないことを確認する。固定を確認したら必ず動力をもう一度遮断する。',
-    checks: ['位置決め・仮止めOK', '周囲・プラテン間に人がいない', 'クランプ油圧規定内・ロックランプ全数点灯・近接「閉」', '再度ロックアウトした'],
+    checks: ['位置決め・仮止めOK', '周囲・プラテン間に人がいない', 'クランプ状態正常・ロックランプ全数点灯・近接「閉」', '再度ロックアウトした'],
     kind: 'mold', power: { power: 'on', hydraulic: 'on' }, hazards: [HZ_PLATEN], ill: true, tag: 'オートクランプ固定'
   };
 }
 function autoClampCheckStep() {
   return {
     title: '金型固定を確認して玉掛けを外す',
-    desc: 'オートクランプの固定（ロックランプ・クランプ油圧）と安全ブロックの撤去を確認して外す。',
+    desc: 'オートクランプの固定（ロックランプ・クランプ状態）と安全ブロックの撤去を確認して外す。',
     warn: '金型が落下しないことを確認してから外す。',
-    checks: ['ロックランプ全数・油圧規定内・安全ブロック撤去を確認して玉掛けを外した'],
+    checks: ['ロックランプ全数・クランプ状態正常・安全ブロック撤去を確認して玉掛けを外した'],
     kind: 'crane', power: OFF_ALL, hazards: [HZ_UNDER]
   };
 }
@@ -9502,21 +9572,21 @@ function buildSteps(specs) {
     power: Object.assign({}, st.power || {})
   }));
   if (sp.core) {
-    insertSpecStep(out, '冷却水配管・電気', coreDisconnectStep());
-    insertSpecStep(out, '冷却水・電気・油圧・エアを接続', coreConnectStep());
+    insertSpecStep(out, '配線・エア配管を外し', coreDisconnectStep());
+    insertSpecStep(out, '冷却水・配線・エアを接続', coreConnectStep());
     insertSpecStep(out, '型厚を調整', coreInterlockStep());
   }
   if (sp.valve) {
-    insertSpecStep(out, '冷却水配管・電気', valveDisconnectStep());
-    insertSpecStep(out, '冷却水・電気・油圧・エアを接続', valveConnectStep());
+    insertSpecStep(out, '配線・エア配管を外し', valveDisconnectStep());
+    insertSpecStep(out, '冷却水・配線・エアを接続', valveConnectStep());
     insertSpecStep(out, '型厚を調整', valveHeatStep());
     insertSpecStep(out, '型開閉・エジェクタ', valvePinStep());
     insertSpecStep(out, '試し成形をする', valveGateStep());
   }
   if (sp.hot) {
     insertSpecStep(out, '次の金型の条件を呼び出す', hotPurgeBeforeStep());
-    insertSpecStep(out, '冷却水配管・電気', hotDisconnectStep());
-    insertSpecStep(out, '冷却水・電気・油圧・エアを接続', hotConnectStep());
+    insertSpecStep(out, '配線・エア配管を外し', hotDisconnectStep());
+    insertSpecStep(out, '冷却水・配線・エアを接続', hotConnectStep());
     insertSpecStep(out, '型厚を調整', hotHeatStep());
     insertSpecStep(out, '原料を投入', hotPurgeStep());
     insertSpecStep(out, '試し成形をする', hotGateStep());
@@ -9713,12 +9783,12 @@ function sampleManualDefs() {
 }
 /* サンプル写真を「基本の型替え」の適切なステップに組み込む対応表 */
 const BASIC_PHOTO_MAP = [
-  ['次の金型・材料・工具を準備し、原料を乾燥する', 'plate.jpg'],
-  ['冷却水を止め、配管・電気・油圧・エアを外す', 'hose.jpg'],
+  ['次の金型・材料・工具を準備し、照合する', 'plate.jpg'],
+  ['冷却水を止め、ホース内の水を抜く', 'hose.jpg'],
   ['手締めクランプ（ボルト）で金型を固定する', 'clamp.jpg'],
   ['型開閉・エジェクタ・インターロックを確認する', 'ejector.jpg'],
-  ['金型温度を上げる', 'temp.jpg'],
-  ['初品を確認し、承認をもらって生産開始', 'product.jpg']
+  ['金型温度を上げ、安定させる', 'temp.jpg'],
+  ['初品を確認し、承認をもらって生産開始する', 'product.jpg']
 ];
 function attachBasicSamplePhotos(m) {
   if (!m) return false;
@@ -9860,19 +9930,31 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 2;
-const SEED_VERSION = 11;
+const SEED_VERSION = 12;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
+/* 旧版（v247・21ステップ）の未編集の基本の型替えの内容ハッシュ。
+ * 編集の印が無い旧データでも、このハッシュと完全一致する時だけ未編集とみなす。
+ * 1文字でも違えば編集済みとして触らない */
+const OLD_BASIC_CONTENT_HASHES = ['96caf7d9'];
+function basicContentHash(m) {
+  const key = basicContentKey(m);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
 async function migrateSampleTemplates() {
   /* 編集した基本の型替えは絶対に既定の基本へ置き換えない。
-   * 編集の印が無い旧データも、内容が今の見本と違えば編集済みとして触らない */
+   * 編集の印が無い旧データも、内容が今の見本か旧版未編集と完全一致しない限り触らない */
   const freshKey = (() => { try { return basicContentKey(seedTemplates()[0]); } catch (e) { return ''; } })();
   const oldSamples = state.manuals.filter((m) => {
     if (!m.sample || m.seedVersion === SEED_VERSION) return false;
     if (m.basicEdited === true) return false;
     if (m.basicEdited === undefined && isBasicManual(m)) {
-      try { if (basicContentKey(m) !== freshKey) return false; } catch (e) { return false; }
+      try {
+        if (basicContentKey(m) !== freshKey && !OLD_BASIC_CONTENT_HASHES.includes(basicContentHash(m))) return false;
+      } catch (e) { return false; }
     }
     return true;
   });
@@ -9889,7 +9971,9 @@ async function migrateSampleTemplates() {
     );
     if (!t) continue;
     for (const s of m.steps) {
-      stepPhotos(s).forEach((ph) => { photoDel(ph.id).catch(() => {}); bustUrl(ph.id); });
+      /* 見本写真（sample-photo-*）はサンプル型替えと共有なので消さない */
+      stepPhotos(s).filter((ph) => !String(ph.id).startsWith('sample-photo-'))
+        .forEach((ph) => { photoDel(ph.id).catch(() => {}); bustUrl(ph.id); });
     }
     m.title = t.title;
     m.safety = t.safety;
@@ -9910,7 +9994,7 @@ async function migrateSampleTemplates() {
     }]).slice(-30);
     changed++;
   }
-  if (changed) saveNow();
+  if (changed) { saveNow(); importSamplePhotos().catch(() => {}); }
   return changed;
 }
 
@@ -11274,7 +11358,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
     haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
     duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,
