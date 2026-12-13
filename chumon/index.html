@@ -352,7 +352,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v3</div>
+  <div class="version">注文メモリー QR注文ページ v4</div>
 </div>
 
 <!-- 確認 -->
@@ -385,7 +385,7 @@
 var SERVER = 'https://chumon-memory.pages.dev';
 var PAGE_URL = 'https://yhide917.github.io/hide/chumon/';
 var STORE_KEY = 'chumon-memory-web-v1'; // v2までの端末ごとの保存（共通へ移す元）
-var CACHE_KEY = 'chumon-memory-shared-cache-v4'; // 見本が残った古い表示を使わない
+var CACHE_KEY = 'chumon-memory-shared-cache-v5'; // 古い初期ジャンルの表示を使わない
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
@@ -397,7 +397,8 @@ var SAMPLE_PARTS = [
   { id: 'sample-6', name: 'ラベル', number: 'No.302', genre: '箱・ラベル', alias: '' },
   { id: 'sample-7', name: 'インシュロック', number: 'No.401', genre: '部品', alias: '結束バンド' }
 ];
-var SAMPLE_GENRES = ['保護具', '消耗品', '箱・ラベル', '部品'];
+var DEFAULT_GENRES = ['部品', '消耗品'];
+var LEGACY_GENRES = ['保護具', '消耗品', '箱・ラベル', '箱', 'ラベル', '部品'];
 var SAMPLE_NAMES = ['ヒデユキ', 'マサユキ', 'ヨシユキ'];
 var SYNONYMS = [
   ['結束バンド', 'けっそくばんど', 'インシュロック', 'タイラップ', 'ケーブルタイ'],
@@ -433,7 +434,7 @@ function sampleState() {
   // 見本の部品・名前は置かない。最初は空で、設定から登録する。
   return {
     parts: [],
-    genres: SAMPLE_GENRES.slice(),
+    genres: DEFAULT_GENRES.slice(),
     names: [],
     history: [], historyTotal: 0, lastOrders: {}, rev: 0
   };
@@ -480,7 +481,7 @@ function hasCustomLocal(s) {
   });
   if (partKeys.length !== sampleKeys.length) return true;
   if (partKeys.some(function (k) { return sampleKeys.indexOf(k) < 0; })) return true;
-  if (s.genres.some(function (g) { return SAMPLE_GENRES.indexOf(g) < 0; })) return true;
+  if (s.genres.some(function (g) { return LEGACY_GENRES.indexOf(g) < 0; })) return true;
   if (s.names.length !== SAMPLE_NAMES.length) return true;
   if (s.names.some(function (n) { return SAMPLE_NAMES.indexOf(n) < 0; })) return true;
   return false;
