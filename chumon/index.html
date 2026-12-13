@@ -1305,11 +1305,21 @@ async function sendOrder() {
     groupId: GROUP_ID
   };
   try {
-    var res = await fetch(SERVER + '/order', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+    var res;
+    try {
+      res = await fetch(SERVER + '/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {
+      // 通信が切れた時は、同じ送信番号でもう一度だけ確かめる（二重注文にはならない）
+      res = await fetch(SERVER + '/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
     var out = {};
     try { out = await res.json(); } catch (e) { /* JSONでない返事は失敗扱い */ }
     if (out.mailTask) {
