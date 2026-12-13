@@ -192,7 +192,7 @@
 
   <div class="notice hidden" id="setup-notice">
     送信設定がまだです。<br>
-    設定で「上司のメール」を最初に1回だけ登録してください。登録するまで注文依頼は送れません。
+    設定で「受け取る人のメール」を最初に1回だけ登録してください。登録するまで注文依頼は送れません。
   </div>
 
   <!-- メイン画面：部品を選ぶ -->
@@ -321,12 +321,12 @@
     </div>
 
     <div class="card">
-      <div class="label">上司のメール</div>
+      <div class="label">受け取る人のメール</div>
       <p class="sub" id="mail-status">確認しています…</p>
-      <p class="sub">注文依頼は上司にだけ届きます。上司はメールを受け取るだけです。
+      <p class="sub">注文依頼は受け取る人にだけ届きます。受け取る側は、メールを確認して注文手続きをするだけです。
         登録は最初に1回だけで、アドレスはQRコードやこのページには表示されません。</p>
-      <div class="field-label">上司のメール</div>
-      <input type="email" id="boss-email" placeholder="上司のメールアドレス" autocomplete="off">
+      <div class="field-label">受け取る人のメール</div>
+      <input type="email" id="boss-email" placeholder="受け取る人のメールアドレス" autocomplete="off">
       <div class="field-label">設定パスワード</div>
       <input type="password" id="setup-password" placeholder="あとで変更する時に使います" autocomplete="off">
       <button class="big-btn" id="btn-setup" type="button">登録する</button>
@@ -352,7 +352,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v4</div>
+  <div class="version">注文メモリー QR注文ページ v5</div>
 </div>
 
 <!-- 確認 -->
@@ -857,12 +857,12 @@ async function sendOrder() {
       show('done');
     } else if (out.status === 'activation') {
       showError('order-error',
-        'まだ届いていません。最初に1回だけ、上司のメールに確認メールが届きます。' +
-        '上司に確認メールのリンクを押してもらってから、もう一度送ってください。');
+        'まだ届いていません。最初に1回だけ、受け取る人のメールに確認メールが届きます。' +
+        '受け取る人に確認メールのリンクを押してもらってから、もう一度送ってください。');
     } else if (out.error === 'not-configured') {
       mailConfigured = false;
       renderMailStatus();
-      showError('order-error', '送信設定がまだです。設定で「上司のメール」を登録してください。');
+      showError('order-error', '送信設定がまだです。設定で「受け取る人のメール」を登録してください。');
     } else if (out.error === 'rate-limit') {
       showError('order-error', '少し待ってから送ってください。');
     } else {
@@ -1091,7 +1091,7 @@ function renderPasswordStatus() {
     btn.disabled = false;
   } else if (!passwordSet) {
     el.textContent = '最初に設定パスワードを決めてください。' +
-      '部品・ジャンル・名前の登録、削除、変更と、上司のメールの登録に使います。' +
+      '部品・ジャンル・名前の登録、削除、変更と、受け取る人のメールの登録に使います。' +
       '見ることと注文はパスワードなしでできます。';
     btn.textContent = '決める';
     btn.disabled = false;
@@ -1342,7 +1342,7 @@ $('btn-setup').onclick = async function () {
   var password = $('setup-password').value || settingsPassword;
   $('setup-done').style.display = 'none';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    showError('setup-error', '上司のメールアドレスを正しく入力してください。');
+    showError('setup-error', '受け取る人のメールアドレスを正しく入力してください。');
     return;
   }
   if (password.length < 4) {
@@ -1371,8 +1371,8 @@ $('btn-setup').onclick = async function () {
       $('setup-password').value = '';
       showError('setup-error', '');
       var done = $('setup-done');
-      done.textContent = '登録しました。注文依頼は上司にだけ届きます。' +
-        '最初に注文した時だけ、上司のメールに確認メールが届くので、リンクを1回押してもらってください。';
+      done.textContent = '登録しました。注文依頼は受け取る人にだけ届きます。' +
+        '最初に注文した時だけ、受け取る人のメールに確認メールが届くので、リンクを1回押してもらってください。';
       done.style.display = 'block';
     } else if (out.error === 'already-configured') {
       showError('setup-error',
