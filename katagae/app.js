@@ -1601,7 +1601,7 @@ function touch(m) {
    ========================================================================= */
 function haystack(m) {
   const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.target, m.safety, m.failures, m.updatedBy, m.approver];
-  if (m.specs && !photoOnly) {
+  if (m.specs) {
     const cm = clampMode(m);
     parts.push(cm.label, cm.short, cm.note);
     ['core', 'valve', 'hot'].forEach((k) => { if (m.specs[k]) parts.push(SPEC_LABEL[k]); });
@@ -4467,6 +4467,12 @@ function renderGuide() {
   if (!m) return goHome();
   /* 全文を読み込んだ後に題名が変わる場合（新形式QRで要約が落ちた時）も追随する */
   try { $('#topTitle').textContent = displayTitle(m) || '型替えメモリー'; } catch (e) { /* noop */ }
+  /* 見出しのステップ数も追随する。要約が落ちた読み取りでは開いた時点で
+   * 0ステップのため、全文読み込み後に直さないと本文と食い違う */
+  try {
+    $('#topSub').textContent = m.toolsOnly ? `${basicMachineSteps(m).length}件`
+      : `${basicMachineSteps(m).length}ステップ${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
+  } catch (e) { /* noop */ }
   resetGuideNav();
   const qrScroll = !!state.qrView || !!m.qrView;
   if (qrScroll && !state.qrView) { state.qrView = true; state.qrGuideId = m.id; syncEditLock(); }
@@ -9862,7 +9868,7 @@ function bindEvents() {
       let num = posNum(v);
       if (num !== null) {
         if (id.includes('HotTemp')) num = Math.min(400, num);
-        else if (id.includes('Sec')) num = Math.min(60, num);
+        else if (id.includes('Sec') || id.includes('Valve')) num = Math.min(60, num);
         else num = Math.min(99, Math.round(num));
       }
       apply(m.specs, num);
