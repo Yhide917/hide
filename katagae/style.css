@@ -2088,6 +2088,10 @@ body { font-size: 19px; line-height: 1.8; }
 .qr-mode .btn:first-child { margin-top: 0; }
 .qr-name { margin: 0 0 10px; font-size: 20px; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
 .qr-caption { margin: 10px 0 0; font-size: 15px; line-height: 1.4; font-weight: 700; }
+.qr-title-preview { margin-top: 10px; text-align: center; }
+.qr-title-preview-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.qr-title-preview-box { width: min(300px, 100%); margin: 0 auto; padding: 12px 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.qr-title-preview-text { color: #202a33; font-weight: 800; line-height: 1.2045; white-space: pre-line; overflow-wrap: anywhere; }
 .qr-box { background: #fff; border-radius: 18px; padding: 14px; }
 .qr-box canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .qr-hint { text-align: left; }
@@ -2388,8 +2392,8 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 .qr-name { margin: 0 0 14px; }
 .qr-box { display: grid; place-items: center; padding: 12px; margin: 0 auto 14px; width: fit-content; max-width: 100%; }
 .qr-box canvas, .qr-dialog .qr-box canvas {
-  /* 注文メモリーのQR表示幅240pxに合わせる。上の文字と下の文字もキャンバス内 */
-  width: 240px; max-width: 100%; height: auto;
+  /* 注文メモリーのQR表示幅300pxに合わせる。上の文字と下の文字もキャンバス内 */
+  width: 300px; max-width: 100%; height: auto;
   margin: 0 auto; object-fit: contain;
 }
 .qr-hint { margin: 0 2px 14px; line-height: 1.6; text-align: center; }
