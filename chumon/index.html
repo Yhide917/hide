@@ -383,7 +383,7 @@
 var SERVER = 'https://chumon-memory.pages.dev';
 var PAGE_URL = 'https://yhide917.github.io/hide/chumon/';
 var STORE_KEY = 'chumon-memory-web-v1'; // v2までの端末ごとの保存（共通へ移す元）
-var CACHE_KEY = 'chumon-memory-shared-cache-v3';
+var CACHE_KEY = 'chumon-memory-shared-cache-v4'; // 見本が残った古い表示を使わない
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
@@ -428,10 +428,11 @@ var editingGenre = null;
 var fetchingShared = false;
 
 function sampleState() {
+  // 見本の部品・名前は置かない。最初は空で、設定から登録する。
   return {
-    parts: SAMPLE_PARTS.slice(),
+    parts: [],
     genres: SAMPLE_GENRES.slice(),
-    names: SAMPLE_NAMES.slice(),
+    names: [],
     history: [], historyTotal: 0, lastOrders: {}, rev: 0
   };
 }
@@ -677,7 +678,9 @@ function renderParts() {
   var box = $('part-list');
   box.innerHTML = '';
   if (!list.length) {
-    box.innerHTML = '<div class="empty">見つかりませんでした</div>';
+    box.innerHTML = state.parts.length
+      ? '<div class="empty">見つかりませんでした</div>'
+      : '<div class="empty">部品がまだありません。<br>設定から登録してください。</div>';
     return;
   }
   if (!selectedPart || list.indexOf(selectedPart) < 0) selectedPart = list[0];
@@ -910,7 +913,7 @@ function renderSettingsParts() {
   if (!box) return;
   box.innerHTML = '';
   if (!state.parts.length) {
-    box.innerHTML = '<div class="empty">登録済みの部品がありません</div>';
+    box.innerHTML = '<div class="empty">部品がまだありません。<br>上の「部品を登録する」から登録してください。</div>';
     return;
   }
   state.parts.forEach(function (part) {
@@ -993,6 +996,10 @@ function renderSettingsNames() {
   var box = $('settings-name-list');
   if (!box) return;
   box.innerHTML = '';
+  if (!state.names.length) {
+    box.innerHTML = '<div class="empty">名前がまだありません。<br>上の「名前を登録する」から登録してください。</div>';
+    return;
+  }
   state.names.forEach(function (name) {
     var row = document.createElement('div');
     row.className = 'list-row';
