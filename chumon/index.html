@@ -611,6 +611,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 'use strict';
 var SERVER = 'https://chumon-memory.pages.dev';
+function fetchWithTimeout(url, options, timeoutMs) {
+  options = options || {};
+  if (typeof AbortController === 'undefined') return fetch(url, options);
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, timeoutMs || 20000);
+  options.signal = controller.signal;
+  return fetch(url, options).finally(function () { clearTimeout(timer); });
+}
 var PAGE_URL = 'https://yhide917.github.io/hide/chumon/';
 var STORE_KEY = 'chumon-memory-web-v1'; // v2までの端末ごとの保存（共通へ移す元）
 var GROUP_ID = (function () {
@@ -771,7 +779,7 @@ async function fetchShared() {
   if (fetchingShared) return;
   fetchingShared = true;
   try {
-    var res = await fetch(SERVER + '/shared?groupId=' + encodeURIComponent(GROUP_ID), { cache: 'no-store' });
+    var res = await fetchWithTimeout(SERVER + '/shared?groupId=' + encodeURIComponent(GROUP_ID), { cache: 'no-store' });
     var out = await res.json();
     if (res.ok && out.shared) {
       applyShared(out.shared);
@@ -798,7 +806,7 @@ async function apiUpdate(action, extra, errorId) {
   var payload = { password: settingsPassword, action: action, groupId: GROUP_ID };
   Object.keys(extra || {}).forEach(function (k) { payload[k] = extra[k]; });
   try {
-    var res = await fetch(SERVER + '/shared/update', {
+    var res = await fetchWithTimeout(SERVER + '/shared/update', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -834,7 +842,7 @@ async function apiVendor(action, extra, errorId) {
   var payload = { password: settingsPassword, action: action, groupId: GROUP_ID };
   Object.keys(extra || {}).forEach(function (k) { payload[k] = extra[k]; });
   try {
-    var res = await fetch(SERVER + '/vendors', {
+    var res = await fetchWithTimeout(SERVER + '/vendors', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -1246,6 +1254,37 @@ function deviceId() {
   }
 }
 var pendingRequestId = '';
+var pendingRequestFingerprint = '';
+function requestIdForOrder(payload) {
+  var fingerprint = JSON.stringify([GROUP_ID, payload.partId, payload.quantity,
+    payload.other, payload.orderer]);
+  var key = 'chumon-pending-request-' + GROUP_ID;
+  try {
+    var saved = JSON.parse(localStorage.getItem(key) || 'null');
+    if (saved && saved.fingerprint === fingerprint && saved.requestId) {
+      pendingRequestId = saved.requestId;
+      pendingRequestFingerprint = fingerprint;
+      return pendingRequestId;
+    }
+  } catch (e) { /* 保存できない端末では画面内だけ保持 */ }
+  if (!pendingRequestId || pendingRequestFingerprint !== fingerprint) {
+    pendingRequestId = 'r-' + Date.now().toString(36) + '-' +
+      Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    pendingRequestFingerprint = fingerprint;
+  }
+  try {
+    localStorage.setItem(key, JSON.stringify({
+      fingerprint: fingerprint, requestId: pendingRequestId
+    }));
+  } catch (e) { /* 続ける */ }
+  return pendingRequestId;
+}
+function clearPendingRequest() {
+  pendingRequestId = '';
+  pendingRequestFingerprint = '';
+  try { localStorage.removeItem('chumon-pending-request-' + GROUP_ID); }
+  catch (e) { /* 続ける */ }
+}
 /* サーバーからメールが送れなかった時だけ、このブラウザから送り直す。
  * 宛先は画面に出さない。結果はサーバーへ報告して履歴の状態を直す。 */
 async function relayMail(task) {
@@ -1259,14 +1298,16 @@ async function relayMail(task) {
     };
     payload[task.label || '注文依頼'] = task.body;
     var sendOnce = function () {
-      return fetch('https://formsubmit.co/ajax/' + to, {
+      return fetchWithTimeout('https://formsubmit.co/ajax/' + to, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
       });
     };
     var res = await sendOnce();
-    if (res.status >= 500) {
+    // 5xxは、実際は届いていた可能性があるため送り直さない（二重注文防止）。
+    // 429だけは受け付けられていないので、少し待って1回だけ送り直す。
+    if (res.status === 429) {
       await new Promise(function (r) { setTimeout(r, 3000); });
       res = await sendOnce();
     }
@@ -1279,7 +1320,7 @@ async function relayMail(task) {
     result = 'unknown';
   }
   try {
-    var rep = await fetch(SERVER + '/mail-report', {
+    var rep = await fetchWithTimeout(SERVER + '/mail-report', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ historyId: task.historyId,
@@ -1306,22 +1347,21 @@ async function sendOrder() {
     other: $('other-order').value.trim(),
     orderer: $('orderer').value,
     deviceId: deviceId(),
-    requestId: pendingRequestId || (pendingRequestId =
-      'r-' + Date.now().toString(36) + '-' +
-      Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)),
+    requestId: '',
     groupId: GROUP_ID
   };
+  payload.requestId = requestIdForOrder(payload);
   try {
     var res;
     try {
-      res = await fetch(SERVER + '/order', {
+      res = await fetchWithTimeout(SERVER + '/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
     } catch (e) {
       // 通信が切れた時は、同じ送信番号でもう一度だけ確かめる（二重注文にはならない）
-      res = await fetch(SERVER + '/order', {
+      res = await fetchWithTimeout(SERVER + '/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -1382,7 +1422,7 @@ async function sendOrder() {
           : out.status === 'check'
             ? '\n\n送れたかどうか分かりません。履歴の「要確認」を見て、受け取る人に確認してください。'
             : '');
-      pendingRequestId = '';
+      clearPendingRequest();
       show('done');
     } else if (out.status === 'activation') {
       showError('order-error',
@@ -1412,7 +1452,7 @@ async function cancelHistoryOrder(record, button) {
   button.disabled = true;
   showError('history-error', '');
   try {
-    var res = await fetch(SERVER + '/shared/history/cancel', {
+    var res = await fetchWithTimeout(SERVER + '/shared/history/cancel', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ groupId: GROUP_ID, historyId: record.id,
@@ -1536,7 +1576,7 @@ function renderHistory() {
       more.disabled = true;
       more.textContent = '読み込んでいます…';
       try {
-        var res = await fetch(SERVER + '/shared/history?groupId=' + encodeURIComponent(GROUP_ID) + '&offset=' +
+        var res = await fetchWithTimeout(SERVER + '/shared/history?groupId=' + encodeURIComponent(GROUP_ID) + '&offset=' +
           state.history.length + '&limit=30', { cache: 'no-store' });
         var out = await res.json();
         if (res.ok && out.shared) {
@@ -1744,7 +1784,7 @@ function renderMailStatus(masked) {
 }
 async function checkMailStatus() {
   try {
-    var res = await fetch(SERVER + '/status?groupId=' + encodeURIComponent(GROUP_ID), { cache: 'no-store' });
+    var res = await fetchWithTimeout(SERVER + '/status?groupId=' + encodeURIComponent(GROUP_ID), { cache: 'no-store' });
     var out = await res.json();
     mailConfigured = !!out.configured;
     passwordSet = !!out.passwordSet;
@@ -2038,7 +2078,7 @@ $('btn-unlock').onclick = async function () {
   var btn = $('btn-unlock');
   btn.disabled = true;
   try {
-    var res = await fetch(SERVER + '/password', {
+    var res = await fetchWithTimeout(SERVER + '/password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: password, groupId: GROUP_ID })
@@ -2097,7 +2137,7 @@ $('btn-setup').onclick = async function () {
   var btn = $('btn-setup');
   btn.disabled = true;
   try {
-    var res = await fetch(SERVER + '/setup', {
+    var res = await fetchWithTimeout(SERVER + '/setup', {
       method: mailConfigured ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ bossEmail: email, receiverName: receiverName, password: password, groupId: GROUP_ID })
@@ -2371,7 +2411,7 @@ $('btn-rename-group').onclick = async function () {
   var btn = $('btn-rename-group');
   btn.disabled = true;
   try {
-    var res = await fetch(SERVER + '/groups/rename', {
+    var res = await fetchWithTimeout(SERVER + '/groups/rename', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ groupId: GROUP_ID, password: settingsPassword, name: name })
@@ -2414,7 +2454,7 @@ $('btn-create-group').onclick = async function () {
   var btn = $('btn-create-group');
   btn.disabled = true;
   try {
-    var res = await fetch(SERVER + '/groups/create', {
+    var res = await fetchWithTimeout(SERVER + '/groups/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ groupId: GROUP_ID, password: settingsPassword, name: name, newPassword: newPassword })
@@ -2452,7 +2492,7 @@ async function renderGroupList() {
     return;
   }
   try {
-    var res = await fetch(SERVER + '/groups/list', {
+    var res = await fetchWithTimeout(SERVER + '/groups/list', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ groupId: GROUP_ID, password: settingsPassword })
@@ -2486,7 +2526,7 @@ async function openGroupSwitch(g) {
   $('group-switch-note').textContent = '切り替え先の設定パスワードを入れてください。';
   $('overlay-group-switch').classList.add('show');
   try {
-    var res = await fetch(SERVER + '/status?groupId=' + encodeURIComponent(g.id),
+    var res = await fetchWithTimeout(SERVER + '/status?groupId=' + encodeURIComponent(g.id),
       { cache: 'no-store' });
     var out = await res.json();
     if (!out.passwordSet) {
@@ -2510,7 +2550,7 @@ $('btn-group-switch-yes').onclick = async function () {
   var btn = $('btn-group-switch-yes');
   btn.disabled = true;
   try {
-    var res = await fetch(SERVER + '/password', {
+    var res = await fetchWithTimeout(SERVER + '/password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: password, groupId: switchTarget.id })
@@ -2759,7 +2799,10 @@ function renderApproval(order) {
   $('approval-other').value = order.other || '';
   var waiting = order.status === '確認待ち' || order.status === '送信失敗';
   $('approval-form').classList.toggle('hidden', !waiting);
-  $('btn-approve').disabled = order.vendorReadyStatus !== '注文可能';
+  $('btn-approve').disabled = !waiting ||
+    order.vendorReadyStatus !== '注文可能';
+  $('btn-reject').disabled = !waiting;
+  $('btn-cancel-order').disabled = !waiting;
   if (!waiting) {
     var done = $('approval-done');
     done.textContent = order.status === '注文済み'
@@ -2771,7 +2814,7 @@ function renderApproval(order) {
 async function loadApproval() {
   show('approve');
   try {
-    var res = await fetch(SERVER + '/approval/view', {
+    var res = await fetchWithTimeout(SERVER + '/approval/view', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: approvalToken, groupId: GROUP_ID })
@@ -2811,7 +2854,7 @@ async function decideApproval(action) {
   });
   showError('approval-error', '');
   try {
-    var res = await fetch(SERVER + '/approval/decide', {
+    var res = await fetchWithTimeout(SERVER + '/approval/decide', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -2824,6 +2867,17 @@ async function decideApproval(action) {
     });
     var out = {};
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (out.mailTask) {
+      var relayed = await relayMail(out.mailTask);
+      if (relayed && relayed.result === 'sent') {
+        out.status = '注文済み';
+      } else if (relayed && relayed.result === 'unknown') {
+        out.status = '要確認';
+      } else if (relayed && relayed.result === 'activation') {
+        out.status = '送信失敗';
+        out.activation = true;
+      }
+    }
     if (out.shared) applyShared(out.shared);
     if (out.status === '注文済み' || out.status === '却下' ||
         out.status === '取り消し' || out.status === '期限切れ' ||
@@ -2838,8 +2892,9 @@ async function decideApproval(action) {
         showError('approval-error',
           '業者へ送れたかどうか分かりません。自動では再送しません。業者へ確認してください。');
       } else if (out.status === '送信失敗') {
-        showError('approval-error',
-          '業者へ送れませんでした。業者のメール確認が終わっているか確認して、もう一度承認してください。');
+        showError('approval-error', out.activation
+          ? 'まだ業者へ届いていません。業者に確認メールのリンクを1回押してもらってから、もう一度承認してください。'
+          : '業者へ送れませんでした。少し待ってから、もう一度承認してください。');
       }
       return;
     }
@@ -2854,7 +2909,9 @@ async function decideApproval(action) {
     }
   } catch (e) {
     showError('approval-error',
-      '結果が分かりません。もう一度押さず、履歴と業者へ確認してください。');
+      '結果が分かりません。もう一度押さず、現在の状態を確認しています。');
+    await loadApproval();
+    return;
   }
   ['btn-reject', 'btn-cancel-order'].forEach(function (id) { $(id).disabled = false; });
   $('btn-approve').disabled = !approvalOrder ||
