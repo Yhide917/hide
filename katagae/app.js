@@ -4639,14 +4639,14 @@ function basicMachineSteps(m) {
 /* QR表示の下に出す基本の型替えカード：アプリの中にある基本の型替えを
  * そのまま出すだけなので、QRコードの中にも文字数カウントにも入らない。
  * カードを押すと、その場で基本の型替えの手順が開く（QR表示は終わらない）。
- * QR自体が基本の型替えの時は、同じものを重ねて出さない */
+ * QR自体が基本の型替えの時と、置き場の時は出さない */
 function qrBasicManual(m) {
   const own = state.manuals.find((x) => x && !x.qrView && !x.qrEdit && x.id !== (m && m.id) && isBasicManual(x));
   if (own) return own;
   try { return seedTemplates()[0] || null; } catch (e) { return null; }
 }
 function qrBasicCardHTML(m) {
-  if (!m || isBasicManual(m)) return '';
+  if (!m || m.toolsOnly || isBasicManual(m)) return '';
   const basic = qrBasicManual(m);
   if (!basic || !(basic.steps || []).length) return '';
   const basicSteps = basicMachineSteps(basic);
