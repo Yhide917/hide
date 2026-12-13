@@ -438,7 +438,10 @@
       <p class="sub">今のグループ：<b id="settings-group-name">最初のグループ</b></p>
       <p class="sub">部品・名前・履歴・受け取る人・業者はグループごとに分かれています。</p>
       <div class="field-label">グループ名を変更する</div>
-      <input type="text" id="rename-group-name" autocomplete="off">
+      <input type="text" id="rename-group-name" maxlength="50" autocomplete="off">
+      <div class="field-label">QRコードの上の名前（プレビュー）</div>
+      <div id="rename-group-qr-preview" style="background:#ffffff;border-radius:16px;width:300px;max-width:100%;margin:8px auto;padding:18px 8px;text-align:center;color:#202a33;font-weight:800;box-sizing:border-box"></div>
+      <p class="sub">保存するQRコード画像と同じ改行です。長い名前は最大2行で、文字が少し小さくなります。QRコードの大きさは変わりません。</p>
       <button class="big-btn" id="btn-rename-group" type="button"
         style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
         グループ名を変更する</button>
@@ -457,7 +460,10 @@
       <p class="sub">アプリの中で切り替える時は、切り替え先の設定パスワードが必要です。QRコードから開く時と注文する時はパスワードは要りません。</p>
       <div id="group-list"></div>
       <div class="field-label">新しいグループ名</div>
-      <input type="text" id="new-group-name" autocomplete="off">
+      <input type="text" id="new-group-name" maxlength="50" autocomplete="off">
+      <div class="field-label">QRコードの上の名前（プレビュー）</div>
+      <div id="new-group-qr-preview" style="background:#ffffff;border-radius:16px;width:300px;max-width:100%;margin:8px auto;padding:18px 8px;text-align:center;color:#202a33;font-weight:800;box-sizing:border-box"></div>
+      <p class="sub">保存するQRコード画像と同じ改行です。長い名前は最大2行で、文字が少し小さくなります。QRコードの大きさは変わりません。</p>
       <div class="field-label">新しいグループの設定パスワード</div>
       <input type="password" id="new-group-password" autocomplete="new-password">
       <button class="big-btn" id="btn-create-group" type="button">新しいグループを作る</button>
@@ -509,7 +515,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v12</div>
+  <div class="version">注文メモリー QR注文ページ v13</div>
 </div>
 
 <!-- 確認 -->
@@ -614,7 +620,7 @@ var GROUP_ID = (function () {
   } catch (e) { return 'main'; }
 })();
 var groupName = GROUP_ID === 'main' ? '最初のグループ' : '';
-var CACHE_KEY = 'chumon-memory-shared-cache-v12-' + GROUP_ID;
+var CACHE_KEY = 'chumon-memory-shared-cache-v13-' + GROUP_ID;
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
@@ -732,7 +738,7 @@ function setGroupName(name) {
   var el = $('settings-group-name');
   if (el) el.textContent = name;
   var rename = $('rename-group-name');
-  if (rename && document.activeElement !== rename) rename.value = name;
+  if (rename && document.activeElement !== rename) { rename.value = name; if (typeof updateQrTitlePreview === 'function') updateQrTitlePreview('rename-group-name', 'rename-group-qr-preview'); }
 }
 function applyShared(shared) {
   if (!validState(shared)) return;
@@ -2093,6 +2099,46 @@ function loadQrLogo() {
   }
   return qrLogoReady;
 }
+function qrTitleLayout(title) {
+  var text = String(title || '注文メモリー').trim() || '注文メモリー';
+  var measure = document.createElement('canvas').getContext('2d');
+  var sizes = [88, 80, 72, 64, 56, 48, 40];
+  for (var i = 0; i < sizes.length; i++) {
+    var fontSize = sizes[i];
+    measure.font = '800 ' + fontSize + 'px sans-serif';
+    var lines = [];
+    var line = '';
+    Array.from(text).forEach(function (ch) {
+      if (line && measure.measureText(line + ch).width > 1100) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line += ch;
+      }
+    });
+    if (line) lines.push(line);
+    if (lines.length <= 2 || i === sizes.length - 1) {
+      return { title: text, lines: lines.slice(0, 2), fontSize: fontSize,
+        lineHeight: Math.round(fontSize * 1.2) };
+    }
+  }
+}
+function updateQrTitlePreview(inputId, previewId) {
+  var input = $(inputId);
+  var preview = $(previewId);
+  if (!input || !preview) return;
+  var layout = qrTitleLayout(input.value || '注文メモリー');
+  preview.textContent = '';
+  preview.style.fontSize = (layout.fontSize / 4) + 'px';
+  preview.style.lineHeight = (layout.lineHeight / 4) + 'px';
+  layout.lines.forEach(function (line) {
+    var div = document.createElement('div');
+    div.textContent = line;
+    preview.appendChild(div);
+  });
+  preview.setAttribute('data-lines', layout.lines.join('\n'));
+  preview.setAttribute('data-font-size', String(layout.fontSize));
+}
 async function renderQrWithLogo(url, groupName) {
   if (!(await loadQrLogo()) || !qrLogoImage) {
     throw new Error('qr-logo-unavailable');
@@ -2121,28 +2167,16 @@ async function renderQrWithLogo(url, groupName) {
   var canvasWidth = 1200;
   var qrPx = 760;
   var qrX = (canvasWidth - qrPx) / 2;
-  var title = String(groupName || '注文メモリー').trim() || '注文メモリー';
-  var titleFontSize = 88;
+  var layout = qrTitleLayout(groupName);
+  var title = layout.title;
+  var titleLines = layout.lines;
+  var titleFontSize = layout.fontSize;
+  var titleLineHeight = layout.lineHeight;
   var footerFontSize = 50;
-  var titleLineHeight = 106;
-  var measure = document.createElement('canvas').getContext('2d');
-  if (!measure) throw new Error('qr-canvas-unavailable');
-  measure.font = '800 ' + titleFontSize + 'px sans-serif';
-  var titleLines = [];
-  var titleLine = '';
-  Array.from(title).forEach(function (ch) {
-    if (titleLine && measure.measureText(titleLine + ch).width > 1100) {
-      titleLines.push(titleLine);
-      titleLine = ch;
-    } else {
-      titleLine += ch;
-    }
-  });
-  if (titleLine) titleLines.push(titleLine);
-  var qrY = 350 + (titleLines.length - 1) * titleLineHeight;
+  var qrY = 350;
   var canvas = document.createElement('canvas');
   canvas.width = canvasWidth;
-  canvas.height = 1500 + (titleLines.length - 1) * titleLineHeight;
+  canvas.height = 1500;
   canvas.style.width = '300px';
   canvas.style.height = 'auto';
   canvas.style.maxWidth = '100%';
@@ -2161,7 +2195,7 @@ async function renderQrWithLogo(url, groupName) {
   ctx.textBaseline = 'middle';
   ctx.font = '800 ' + titleFontSize + 'px sans-serif';
   titleLines.forEach(function (line, index) {
-    ctx.fillText(line, canvas.width / 2, 215 + index * titleLineHeight);
+    ctx.fillText(line, canvas.width / 2, 215 + (index - (titleLines.length - 1) / 2) * titleLineHeight);
   });
   ctx.font = '800 ' + footerFontSize + 'px sans-serif';
   ctx.fillText('注文はこちらから', canvas.width / 2,
@@ -2248,6 +2282,14 @@ $('btn-save-group-qr').onclick = function () {
     save(currentQrCanvas.toDataURL('image/png'));
   }
 };
+$('rename-group-name').addEventListener('input', function () {
+  updateQrTitlePreview('rename-group-name', 'rename-group-qr-preview');
+});
+$('new-group-name').addEventListener('input', function () {
+  updateQrTitlePreview('new-group-name', 'new-group-qr-preview');
+});
+updateQrTitlePreview('rename-group-name', 'rename-group-qr-preview');
+updateQrTitlePreview('new-group-name', 'new-group-qr-preview');
 $('btn-rename-group').onclick = async function () {
   if (!requireUnlocked('group-error')) return;
   var name = $('rename-group-name').value.trim();
