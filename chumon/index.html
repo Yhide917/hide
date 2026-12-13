@@ -199,7 +199,7 @@
   <main id="screen-main">
     <div class="search-row">
       <div class="label">検索</div>
-      <input type="text" id="search" placeholder="名前・番号・呼び方" autocomplete="off">
+      <input type="text" id="search" placeholder="名前・番号・サイズ・呼び方" autocomplete="off">
     </div>
     <div class="chips" id="genre-chips"></div>
     <div id="part-list"></div>
@@ -285,10 +285,12 @@
           <input type="text" id="reg-number" autocomplete="off">
         </div>
         <div>
-          <div class="field-label">呼び方（検索用）</div>
-          <input type="text" id="reg-alias" autocomplete="off">
+          <div class="field-label">サイズ</div>
+          <input type="text" id="reg-size" autocomplete="off">
         </div>
       </div>
+      <div class="field-label">呼び方（検索用）</div>
+      <input type="text" id="reg-alias" autocomplete="off">
       <div class="note">※検索したときに表示されます</div>
       <div class="field-label">ジャンル</div>
       <select id="reg-genre"></select>
@@ -628,17 +630,18 @@ function searchParts(query) {
   return state.parts.filter(function (p) {
     if (genreFilter !== '全部' && p.genre !== genreFilter) return false;
     if (!terms.length) return true;
-    var hay = normalize(p.name) + '\n' + normalize(p.number) + '\n' + normalize(p.alias);
+    var hay = normalize(p.name) + '\n' + normalize(p.number) + '\n' +
+      normalize(p.size) + '\n' + normalize(p.alias);
     return terms.some(function (t) { return hay.indexOf(t) >= 0; });
   });
 }
 function lastOrderDate(part) {
-  if (state.lastOrders && state.lastOrders[part.name + '\n' + part.number]) {
-    return state.lastOrders[part.name + '\n' + part.number];
-  }
+  var lastKey = part.name + '\n' + (part.number || '') + '\n' + (part.size || '');
+  if (state.lastOrders && state.lastOrders[lastKey]) return state.lastOrders[lastKey];
   for (var i = 0; i < state.history.length; i++) {
     var r = state.history[i];
-    if (r.name === part.name && r.number === part.number) return r.date;
+    if (r.name === part.name && (r.number || '') === (part.number || '') &&
+        (r.size || '') === (part.size || '')) return r.date;
   }
   return '';
 }
@@ -689,9 +692,12 @@ function renderParts() {
     b.type = 'button';
     b.className = 'part' + (p === selectedPart ? ' on' : '');
     var last = lastOrderDate(p);
+    var meta = [];
+    if (p.number) meta.push(esc(p.number));
+    if (p.size) meta.push('サイズ：' + esc(p.size));
+    if (last) meta.push('最後に注文：' + esc(last));
     b.innerHTML = '<div class="name">' + esc(p.name) + '</div>' +
-      '<div class="no">' + esc(p.number) +
-      (last ? '　最後に注文：' + esc(last) : '') + '</div>';
+      (meta.length ? '<div class="no">' + meta.join('　') + '</div>' : '');
     b.onclick = function () { selectedPart = p; renderParts(); };
     box.appendChild(b);
   });
@@ -753,10 +759,14 @@ function updateSendButton() {
   $('btn-send').disabled = !$('orderer').value || mailConfigured === false;
 }
 function openOrder(part, title, qty, other) {
-  orderPart = { name: part.name, number: part.number || '―' };
+  orderPart = { name: part.name, number: part.number || '', size: part.size || '' };
   $('order-title').textContent = title;
   $('order-name').textContent = orderPart.name;
-  $('order-no').textContent = orderPart.number;
+  var orderMeta = [];
+  if (orderPart.number) orderMeta.push(orderPart.number);
+  if (orderPart.size) orderMeta.push('サイズ：' + orderPart.size);
+  $('order-no').textContent = orderMeta.join('　');
+  $('order-no').style.display = orderMeta.length ? '' : 'none';
   if (qty >= 1 && qty <= 5) {
     qtyOrder = qty;
     $('custom-order-row').classList.remove('show');
@@ -778,7 +788,8 @@ function openOrder(part, title, qty, other) {
 function confirmSummary() {
   var other = $('other-order').value.trim();
   return '部品名：' + orderPart.name + '\n' +
-    '番号：' + orderPart.number + '\n' +
+    (orderPart.number ? '番号：' + orderPart.number + '\n' : '') +
+    (orderPart.size ? 'サイズ：' + orderPart.size + '\n' : '') +
     '個数：' + qtyValue('order') + '\n' +
     (other ? 'その他：' + other + '\n' : '') +
     '注文者：' + $('orderer').value;
@@ -791,6 +802,7 @@ async function sendOrder() {
   var payload = {
     name: orderPart.name,
     number: orderPart.number,
+    size: orderPart.size,
     quantity: qtyValue('order'),
     other: $('other-order').value.trim(),
     orderer: $('orderer').value
@@ -813,14 +825,17 @@ async function sendOrder() {
           String(now.getMonth() + 1).padStart(2, '0') + '/' +
           String(now.getDate()).padStart(2, '0');
         state.history.unshift({
-          date: date, name: payload.name, number: payload.number,
+          date: date, name: payload.name, number: payload.number, size: payload.size,
           quantity: payload.quantity, other: payload.other, orderer: payload.orderer
         });
         state.historyTotal = (state.historyTotal || 0) + 1;
         saveCache();
       }
       $('done-body').textContent =
-        payload.name + '（' + payload.number + '）\n個数：' + payload.quantity +
+        payload.name +
+        (payload.number ? '（' + payload.number + '）' : '') +
+        (payload.size ? '\nサイズ：' + payload.size : '') +
+        '\n個数：' + payload.quantity +
         (payload.other ? '\nその他：' + payload.other : '') +
         '\n注文者：' + payload.orderer;
       show('done');
@@ -857,8 +872,12 @@ function renderHistory() {
   state.history.forEach(function (r) {
     var row = document.createElement('div');
     row.className = 'list-row';
+    var histMeta = [];
+    if (r.number) histMeta.push(esc(r.number));
+    if (r.size) histMeta.push('サイズ：' + esc(r.size));
+    histMeta.push('個数：' + esc(r.quantity));
     row.innerHTML = '<div class="grow"><div class="name">' + esc(r.name) + '</div>' +
-      '<div class="meta">' + esc(r.number) + '　個数：' + esc(r.quantity) +
+      '<div class="meta">' + histMeta.join('　') +
       (r.other ? '<br>その他：' + esc(r.other) : '') +
       '<br>最後に注文した日：' + esc(r.date) + '</div></div>';
     var b = document.createElement('button');
@@ -866,7 +885,7 @@ function renderHistory() {
     b.className = 'mini';
     b.textContent = '追加注文';
     b.onclick = function () {
-      openOrder({ name: r.name, number: r.number }, '追加注文', r.quantity, r.other || '');
+      openOrder({ name: r.name, number: r.number, size: r.size || '' }, '追加注文', r.quantity, r.other || '');
     };
     row.appendChild(b);
     box.appendChild(row);
@@ -919,9 +938,13 @@ function renderSettingsParts() {
   state.parts.forEach(function (part) {
     var row = document.createElement('div');
     row.className = 'list-row';
+    var setMeta = [];
+    if (part.number) setMeta.push(esc(part.number));
+    if (part.size) setMeta.push('サイズ：' + esc(part.size));
+    setMeta.push(esc(part.genre));
+    if (part.alias) setMeta.push('呼び方：' + esc(part.alias));
     row.innerHTML = '<div class="grow"><div class="name">' + esc(part.name) + '</div>' +
-      '<div class="meta">' + esc(part.number) + '　' + esc(part.genre) +
-      (part.alias ? '　呼び方：' + esc(part.alias) : '') + '</div></div>';
+      '<div class="meta">' + setMeta.join('　') + '</div></div>';
     var edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'mini';
@@ -930,7 +953,8 @@ function renderSettingsParts() {
       if (!requireUnlocked('reg-error')) return;
       editingPartId = part.id;
       $('reg-name').value = part.name;
-      $('reg-number').value = part.number === '―' ? '' : part.number;
+      $('reg-number').value = part.number || '';
+      $('reg-size').value = part.size || '';
       $('reg-alias').value = part.alias || '';
       renderGenres();
       $('reg-genre').value = part.genre;
@@ -944,7 +968,9 @@ function renderSettingsParts() {
     del.textContent = '削除';
     del.onclick = function () {
       if (!requireUnlocked('reg-error')) return;
-      deleteTarget = { kind: 'part', id: part.id, label: part.name + '（' + part.number + '）' };
+      deleteTarget = { kind: 'part', id: part.id, label: part.name +
+        (part.number ? '（' + part.number + '）' : '') +
+        (part.size ? ' サイズ：' + part.size : '') };
       $('delete-title').textContent = 'この部品を削除しますか？';
       $('delete-summary').textContent = deleteTarget.label;
       showError('delete-error', '');
@@ -1208,7 +1234,8 @@ $('btn-register').onclick = async function () {
   if (newGenre && newGenre !== '全部' && !editingGenre) genre = newGenre;
   var part = {
     name: name,
-    number: $('reg-number').value.trim() || '―',
+    number: $('reg-number').value.trim(),
+    size: $('reg-size').value.trim(),
     genre: genre,
     alias: $('reg-alias').value.trim()
   };
@@ -1223,6 +1250,7 @@ $('btn-register').onclick = async function () {
   btn.textContent = '登録する';
   $('reg-name').value = '';
   $('reg-number').value = '';
+  $('reg-size').value = '';
   $('reg-alias').value = '';
   $('new-genre').value = '';
   $('new-genre-row').classList.remove('show');
