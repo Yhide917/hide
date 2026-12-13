@@ -3149,3 +3149,35 @@ html[data-theme="dark"] .fmt-mini.fmt-red { color: #ff8a80; }
 @media (max-width: 340px) {
   .g-machine-opts-cooling .g-machine-btn { font-size: 13px; letter-spacing: -.02em; }
 }
+
+/* v244: 狭い画面・:has非対応・ダーク赤字 */
+#confirmModal .dialog-btns.has-third .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+html[data-theme="dark"] .desc-add-warn { color: #ff9a9a; }
+html[data-theme="dark"] #pwMsg.pw-msg-wrong { color: #ff9a9a; }
+@media (max-width: 380px) {
+  #confirmModal .dialog-btns.has-third { gap: 6px; }
+  #confirmModal .dialog-btns.has-third .btn { font-size: 15.5px; }
+}
+@media (max-width: 340px) {
+  #confirmModal .dialog-btns.has-third .btn { font-size: 12.5px; padding: 0 2px; }
+  .g-machine-sel { padding: 10px; }
+  .g-machine-opts-cooling .g-machine-btn { font-size: 12px; padding: 10px 1px; letter-spacing: -.03em; }
+  .g-checked-row { flex-wrap: wrap; }
+  .g-checked-name { flex: 1 1 100%; }
+  .g-checked-btn { flex: 1 1 100%; }
+}
+
+/* v245: 入力待ちモーダル（パスワード・確認）は処理中表示（busy z95）より上に。
+   busyは入力中一時停止するが、重なってもタップできるよう二重に守る。
+   他のモーダルは処理中の二重操作を防ぐため今まで通りbusyの下。
+   トーストもbusyの下に隠れてエラーが見えないことがないよう上に置く */
+#pwModal, #confirmModal { z-index: 110; }
+.pw-kb-bar { z-index: 111; }
+.toast { z-index: 1000; }
+.toast.toast-big { z-index: 1001; }
