@@ -248,7 +248,7 @@
     </div>
 
     <div class="label">その他</div>
-    <textarea id="other-main" placeholder="自由に書けます"></textarea>
+    <textarea id="other-main" maxlength="500" placeholder="自由に書けます"></textarea>
 
     <button class="big-btn" id="btn-to-name" type="button">注文依頼</button>
     <div class="error" id="main-error"></div>
@@ -274,7 +274,7 @@
     </div>
 
     <div class="label">その他</div>
-    <textarea id="other-order" placeholder="自由に書けます"></textarea>
+    <textarea id="other-order" maxlength="500" placeholder="自由に書けます"></textarea>
 
     <div class="label">名前</div>
     <select id="orderer"></select>
@@ -310,6 +310,9 @@
       <div class="field-label">設定パスワード</div>
       <input type="password" id="settings-password" placeholder="設定パスワード" autocomplete="off">
       <button class="big-btn" id="btn-unlock" type="button">開く</button>
+      <button class="big-btn hidden" id="btn-lock" type="button"
+        style="background:#e5e7eb;color:#374151;box-shadow:none;font-size:18px;padding:15px 0">
+        設定を閉じる</button>
       <div class="error" id="unlock-error"></div>
       <p class="sub" id="unlock-done" style="display:none;color:#1e8e4f;font-weight:800"></p>
     </div>
@@ -434,19 +437,29 @@
       <div class="label">グループ</div>
       <p class="sub">今のグループ：<b id="settings-group-name">最初のグループ</b></p>
       <p class="sub">部品・名前・履歴・受け取る人・業者はグループごとに分かれています。</p>
+      <div class="field-label">グループ名を変更する</div>
+      <input type="text" id="rename-group-name" autocomplete="off">
+      <button class="big-btn" id="btn-rename-group" type="button"
+        style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
+        グループ名を変更する</button>
+      <p class="sub">変更できるのは、設定パスワードを入れた人だけです。QRコードの行き先は変わりません。すでに保存・印刷したQRコードの文字は変わらないので、名前を変えたらQRコードを作り直してください。</p>
       <button class="big-btn" id="btn-group-qr" type="button"
         style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
         このグループのQRコードを出す</button>
       <div id="group-qr-box" class="hidden" style="text-align:center;margin:14px 0">
         <div id="group-qr"></div>
-        <p class="sub" id="group-qr-name" style="font-weight:800;font-size:18px"></p>
         <p class="sub" id="group-qr-url" style="word-break:break-all"></p>
+        <button class="big-btn hidden" id="btn-save-group-qr" type="button"
+          style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
+          QRコード画像を保存する</button>
       </div>
       <div class="field-label">グループを切り替える</div>
       <p class="sub">アプリの中で切り替える時は、切り替え先の設定パスワードが必要です。QRコードから開く時と注文する時はパスワードは要りません。</p>
       <div id="group-list"></div>
       <div class="field-label">新しいグループ名</div>
       <input type="text" id="new-group-name" autocomplete="off">
+      <div class="field-label">新しいグループの設定パスワード</div>
+      <input type="password" id="new-group-password" autocomplete="new-password">
       <button class="big-btn" id="btn-create-group" type="button">新しいグループを作る</button>
       <p class="sub">作れるのは、設定パスワードを開いた人だけです。作った後はQRコードが出ます。</p>
       <div class="error" id="group-error"></div>
@@ -474,7 +487,7 @@
         <div class="field-label">個数</div>
         <input type="number" id="approval-qty" min="1" max="9999" inputmode="numeric">
         <div class="field-label">その他</div>
-        <textarea id="approval-other" placeholder="自由に書けます"></textarea>
+        <textarea id="approval-other" maxlength="500" placeholder="自由に書けます"></textarea>
         <button class="big-btn" id="btn-approve" type="button">承認して業者へ送る</button>
         <div class="sub-btns">
           <button class="sub-btn danger" id="btn-reject" type="button">却下する</button>
@@ -496,7 +509,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v10</div>
+  <div class="version">注文メモリー QR注文ページ v11</div>
 </div>
 
 <!-- 確認 -->
@@ -601,7 +614,7 @@ var GROUP_ID = (function () {
   } catch (e) { return 'main'; }
 })();
 var groupName = GROUP_ID === 'main' ? '最初のグループ' : '';
-var CACHE_KEY = 'chumon-memory-shared-cache-v10-' + GROUP_ID;
+var CACHE_KEY = 'chumon-memory-shared-cache-v11-' + GROUP_ID;
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
@@ -718,6 +731,8 @@ function setGroupName(name) {
   $('group-name').textContent = name;
   var el = $('settings-group-name');
   if (el) el.textContent = name;
+  var rename = $('rename-group-name');
+  if (rename && document.activeElement !== rename) rename.value = name;
 }
 function applyShared(shared) {
   if (!validState(shared)) return;
@@ -954,7 +969,7 @@ function showError(id, msg) {
 /* ---------- 検索（名前・番号・呼び方・別の呼び方） ---------- */
 function normalize(s) {
   var out = '';
-  var str = String(s || '').trim();
+  var str = String(s || '').normalize('NFKC').trim();
   for (var i = 0; i < str.length; i++) {
     var c = str[i], code = str.charCodeAt(i);
     if (code >= 0x3041 && code <= 0x3093) c = String.fromCharCode(code + 0x60);
@@ -963,7 +978,7 @@ function normalize(s) {
     else if (code >= 0xFF10 && code <= 0xFF19) c = String.fromCharCode(code - 0xFF10 + 0x30);
     else if (c >= 'A' && c <= 'Z') c = c.toLowerCase();
     if (c === ' ' || c === '　' || c === '・' || c === '-' || c === 'ー' ||
-        c === '、' || c === ',') continue;
+        c === '、' || c === ',' || c === '.' || c === '．') continue;
     out += c;
   }
   return out;
@@ -1224,6 +1239,7 @@ function deviceId() {
     return '';
   }
 }
+var pendingRequestId = '';
 async function sendOrder() {
   var btn = $('btn-confirm-send');
   btn.disabled = true;
@@ -1237,6 +1253,9 @@ async function sendOrder() {
     other: $('other-order').value.trim(),
     orderer: $('orderer').value,
     deviceId: deviceId(),
+    requestId: pendingRequestId || (pendingRequestId =
+      'r-' + Date.now().toString(36) + '-' +
+      Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)),
     groupId: GROUP_ID
   };
   try {
@@ -1248,6 +1267,15 @@ async function sendOrder() {
     var out = {};
     try { out = await res.json(); } catch (e) { /* JSONでない返事は失敗扱い */ }
     $('overlay-confirm').classList.remove('show');
+    if (out.cancelToken && out.historyEntry && out.historyEntry.id) {
+      try {
+        var cancelTokens = JSON.parse(localStorage.getItem(
+          'chumon-cancel-tokens-' + GROUP_ID) || '{}');
+        cancelTokens[out.historyEntry.id] = out.cancelToken;
+        localStorage.setItem('chumon-cancel-tokens-' + GROUP_ID,
+          JSON.stringify(cancelTokens));
+      } catch (e) { /* 保存できない端末では設定パスワードで取り消す */ }
+    }
     if ((res.ok && (out.status === 'sent' || out.status === 'pending')) ||
         out.status === 'check') {
       if (out.shared) {
@@ -1282,6 +1310,7 @@ async function sendOrder() {
           : out.status === 'check'
             ? '\n\n送れたかどうか分かりません。履歴の「要確認」を見て、受け取る人に確認してください。'
             : '');
+      pendingRequestId = '';
       show('done');
     } else if (out.status === 'activation') {
       showError('order-error',
@@ -1314,7 +1343,14 @@ async function cancelHistoryOrder(record, button) {
     var res = await fetch(SERVER + '/shared/history/cancel', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ groupId: GROUP_ID, historyId: record.id })
+      body: JSON.stringify({ groupId: GROUP_ID, historyId: record.id,
+        cancelToken: (function () {
+          try {
+            return JSON.parse(localStorage.getItem(
+              'chumon-cancel-tokens-' + GROUP_ID) || '{}')[record.id] || '';
+          } catch (e) { return ''; }
+        })(),
+        password: settingsPassword })
     });
     var out = {};
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
@@ -1324,10 +1360,12 @@ async function cancelHistoryOrder(record, button) {
       return;
     }
     await fetchShared();
-    showError('history-error', out.status === '注文済み' || out.status === '送信中' ||
-      out.status === '要確認'
-      ? '業者へ送信済み（または送信中）のため、アプリではキャンセルできません。'
-      : 'この注文はすでに処理されているため、キャンセルできません。');
+    showError('history-error', out.error === 'forbidden'
+      ? 'キャンセルできるのは、注文した端末か、設定パスワードを開いた人だけです。'
+      : out.status === '注文済み' || out.status === '送信中' ||
+        out.status === '要確認'
+        ? '業者へ送信済み（または送信中）のため、アプリではキャンセルできません。'
+        : 'この注文はすでに処理されているため、キャンセルできません。');
   } catch (e) {
     showError('history-error', 'キャンセルできませんでした。インターネットにつながっているか確認してください。');
   }
@@ -1348,6 +1386,8 @@ function renderHistory() {
     if (r.size) histMeta.push('サイズ：' + esc(r.size));
     if (r.packQty) histMeta.push('入り数：' + esc(r.packQty));
     histMeta.push('個数：' + esc(r.quantity));
+    if (r.orderer) histMeta.push('注文者：' + esc(r.orderer));
+    if (r.orderNumber) histMeta.push('注文番号：' + esc(r.orderNumber));
     if (r.originalQuantity && r.originalQuantity !== r.quantity) {
       histMeta.push('最初の個数：' + esc(r.originalQuantity));
     }
@@ -1386,11 +1426,15 @@ function renderHistory() {
         if (part.name === r.name && (part.number || '') === (r.number || '') &&
             (part.size || '') === (r.size || '')) current = part;
       }
-      openOrder(current || { name: r.name, number: r.number, size: r.size || '', packQty: r.packQty || 0 },
-        '追加注文', r.quantity, r.other || '');
+      if (!current) {
+        showError('history-error',
+          'この部品は登録から消えているため、追加注文できません。設定で登録し直してください。');
+        return;
+      }
+      openOrder(current, '追加注文', r.quantity, r.other || '');
     };
     actions.appendChild(b);
-    if (status === '確認待ち' && r.id) {
+    if ((status === '確認待ち' || status === '送信失敗') && r.id) {
       var cancel = document.createElement('button');
       cancel.type = 'button';
       cancel.className = 'mini danger';
@@ -1582,6 +1626,7 @@ function renderPasswordStatus() {
   var btn = $('btn-unlock');
   if (!el || !btn) return;
   $('migration-note').classList.toggle('hidden', !pendingMigration);
+  $('btn-lock').classList.toggle('hidden', !unlocked);
   if (unlocked) {
     el.textContent = '開いています。部品・ジャンル・名前・業者の登録、削除、変更ができます。' +
       'このページを閉じると、またパスワードが要ります。';
@@ -1752,7 +1797,7 @@ $('btn-add-genre').onclick = async function () {
 };
 var pendingRegistration = null;
 function cleanBarcodeInput(v) {
-  return String(v || '').replace(/[\s-]/g, '').trim();
+  return String(v || '').normalize('NFKC').replace(/[\s-]/g, '').trim();
 }
 $('btn-register').onclick = function () {
   if (!requireUnlocked('reg-error')) return;
@@ -1772,6 +1817,12 @@ $('btn-register').onclick = function () {
     showError('reg-error', 'このバーコードは別の部品・サイズに登録されています。登録できません。');
     return;
   }
+  var packText = $('reg-pack').value.trim();
+  var packQty = packText ? Number(packText) : 0;
+  if (packText && (!Number.isInteger(packQty) || packQty < 1 || packQty > 99999)) {
+    showError('reg-error', '入り数は1から99999までの整数で入力してください。');
+    return;
+  }
   var part = {
     name: name,
     number: $('reg-number').value.trim(),
@@ -1779,7 +1830,7 @@ $('btn-register').onclick = function () {
     genre: genre,
     alias: $('reg-alias').value.trim(),
     barcode: barcode,
-    packQty: parseInt($('reg-pack').value, 10) || 0
+    packQty: packQty
   };
   pendingRegistration = { part: part, vendorId: $('reg-vendor').value || '', genre: genre };
   $('reg-confirm-summary').textContent =
@@ -1787,6 +1838,9 @@ $('btn-register').onclick = function () {
     'サイズ：' + (part.size || 'なし') + '\n' +
     '番号：' + (part.number || 'なし') + '\n' +
     '入り数：' + (part.packQty || 'なし') + '\n' +
+    'ジャンル：' + part.genre + '\n' +
+    '呼び方：' + (part.alias || 'なし') + '\n' +
+    '業者：' + ((vendorById($('reg-vendor').value) || {}).name || '業者なし') + '\n' +
     'バーコードの末尾：' + (barcode ? barcode.slice(-4) : 'なし');
   showError('reg-confirm-error', '');
   showError('reg-error', '');
@@ -1884,6 +1938,19 @@ $('btn-register-orderer').onclick = async function () {
   $('reg-orderer').value = '';
   showError('name-error', '');
 };
+var lockTimer = null;
+function scheduleAutoLock() {
+  if (lockTimer) clearTimeout(lockTimer);
+  lockTimer = setTimeout(function () { $('btn-lock').click(); }, 10 * 60 * 1000);
+}
+$('btn-lock').onclick = function () {
+  unlocked = false;
+  settingsPassword = '';
+  if (lockTimer) clearTimeout(lockTimer);
+  renderPasswordStatus();
+  renderGroupList();
+  showError('unlock-error', '設定を閉じました。');
+};
 $('btn-unlock').onclick = async function () {
   var password = $('settings-password').value;
   $('unlock-done').style.display = 'none';
@@ -1904,6 +1971,7 @@ $('btn-unlock').onclick = async function () {
     if (res.ok && out.ok) {
       settingsPassword = password;
       unlocked = true;
+      scheduleAutoLock();
       passwordSet = true;
       showError('unlock-error', '');
       renderPasswordStatus();
@@ -1918,6 +1986,7 @@ $('btn-unlock').onclick = async function () {
         done.textContent += '部品・名前・注文履歴は、どの端末から開いても同じです。';
       }
       done.style.display = 'block';
+      renderGroupList();
       fetchShared();
     } else if (out.error === 'bad-password') {
       showError('unlock-error', '設定パスワードが違います。');
@@ -1963,6 +2032,7 @@ $('btn-setup').onclick = async function () {
       passwordSet = true;
       settingsPassword = password;
       unlocked = true;
+      scheduleAutoLock();
       renderPasswordStatus();
       await apiVendor('list', {}, 'vendor-error');
       await migrateLegacyIfNeeded();
@@ -1992,7 +2062,7 @@ $('btn-setup').onclick = async function () {
 
 /* ---------- グループ ---------- */
 function groupUrl(id) {
-  return PAGE_URL + '?g=' + encodeURIComponent(id);
+  return id === 'main' ? PAGE_URL : PAGE_URL + '?g=' + encodeURIComponent(id);
 }
 async function loadQrLib() {
   return window.qrcode;
@@ -2023,7 +2093,7 @@ function loadQrLogo() {
   }
   return qrLogoReady;
 }
-async function renderQrWithLogo(url) {
+async function renderQrWithLogo(url, groupName) {
   if (!(await loadQrLogo()) || !qrLogoImage) {
     throw new Error('qr-logo-unavailable');
   }
@@ -2047,26 +2117,60 @@ async function renderQrWithLogo(url) {
   var moduleCount = qr.getModuleCount();
   var quiet = 4;
   var scale = Math.max(2, Math.floor(1440 / (moduleCount + quiet * 2)));
+  var qrSize = (moduleCount + quiet * 2) * scale;
+  var title = String(groupName || '注文メモリー').trim() || '注文メモリー';
+  var titleFontSize = Math.round(qrSize * 0.078);
+  var footerFontSize = Math.round(qrSize * 0.052);
+  var titleLineHeight = Math.round(titleFontSize * 1.28);
+  var measure = document.createElement('canvas').getContext('2d');
+  if (!measure) throw new Error('qr-canvas-unavailable');
+  measure.font = '800 ' + titleFontSize + 'px sans-serif';
+  var titleLines = [];
+  var titleLine = '';
+  Array.from(title).forEach(function (ch) {
+    if (titleLine && measure.measureText(titleLine + ch).width > qrSize * 0.92) {
+      titleLines.push(titleLine);
+      titleLine = ch;
+    } else {
+      titleLine += ch;
+    }
+  });
+  if (titleLine) titleLines.push(titleLine);
+  var headerHeight = Math.round(qrSize * 0.055) + titleLines.length * titleLineHeight;
+  var footerHeight = Math.round(qrSize * 0.045) + Math.round(footerFontSize * 1.35);
   var canvas = document.createElement('canvas');
-  canvas.width = (moduleCount + quiet * 2) * scale;
-  canvas.height = canvas.width;
+  canvas.width = qrSize;
+  canvas.height = headerHeight + qrSize + footerHeight;
   canvas.style.width = '240px';
-  canvas.style.height = '240px';
+  canvas.style.height = 'auto';
   canvas.style.maxWidth = '100%';
   canvas.style.display = 'block';
   canvas.style.margin = '0 auto';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', '真ん中に注文メモリーのロゴが入ったQRコード');
+  canvas.setAttribute('aria-label',
+    title + '。真ん中に注文メモリーのロゴが入ったQRコード。注文はこちらから');
 
   var ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('qr-canvas-unavailable');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#1f2937';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 ' + titleFontSize + 'px sans-serif';
+  titleLines.forEach(function (line, index) {
+    ctx.fillText(line, canvas.width / 2,
+      Math.round(qrSize * 0.055) + titleLineHeight * (index + 0.5));
+  });
+  ctx.font = '800 ' + footerFontSize + 'px sans-serif';
+  ctx.fillText('注文はこちらから', canvas.width / 2,
+    headerHeight + qrSize + Math.round(qrSize * 0.045) + footerFontSize * 0.675);
   ctx.fillStyle = '#111111';
   for (var y = 0; y < moduleCount; y++) {
     for (var x = 0; x < moduleCount; x++) {
       if (qr.isDark(y, x)) {
-        ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+        ctx.fillRect((x + quiet) * scale,
+          headerHeight + (y + quiet) * scale, scale, scale);
       }
     }
   }
@@ -2076,7 +2180,7 @@ async function renderQrWithLogo(url) {
   var qrPx = moduleCount * scale;
   var box = qrPx * 340 / 1200;
   var boxX = (canvas.width - box) / 2;
-  var boxY = (canvas.height - box) / 2;
+  var boxY = headerHeight + (qrSize - box) / 2;
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(boxX, boxY, box, box);
   var max = box * 0.88;
@@ -2095,37 +2199,67 @@ async function renderQrWithLogo(url) {
     sourceWidth,
     sourceHeight,
     (canvas.width - logoWidth) / 2,
-    (canvas.height - logoHeight) / 2,
+    headerHeight + (qrSize - logoHeight) / 2,
     logoWidth,
     logoHeight
   );
   return canvas;
 }
+var currentQrCanvas = null;
+var currentQrTitle = '';
 async function showGroupQr(id, name) {
   var url = groupUrl(id);
+  var title = id === 'main' && name === '最初のグループ' ? '注文メモリー' : name;
   $('group-qr-box').classList.remove('hidden');
-  $('group-qr-name').textContent = name;
   $('group-qr-url').textContent = url;
   $('group-qr').textContent = '';
+  $('btn-save-group-qr').classList.add('hidden');
+  currentQrCanvas = null;
+  currentQrTitle = title;
   try {
-    $('group-qr').appendChild(await renderQrWithLogo(url));
+    currentQrCanvas = await renderQrWithLogo(url, title);
+    $('group-qr').appendChild(currentQrCanvas);
+    $('btn-save-group-qr').classList.remove('hidden');
   } catch (e) {
     $('group-qr').textContent = 'ロゴ入りのQRコードを作れませんでした。下のアドレスを使ってください。';
   }
   $('group-qr-box').scrollIntoView({ block: 'center' });
 }
 $('btn-group-qr').onclick = function () { showGroupQr(GROUP_ID, groupName); };
-$('btn-create-group').onclick = async function () {
+$('btn-save-group-qr').onclick = function () {
+  if (!currentQrCanvas) return;
+  var fileName = (currentQrTitle || '注文メモリー')
+    .replace(/[\\/:*?"<>|]/g, '') + '-注文メモリーQR.png';
+  var save = function (href) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  if (currentQrCanvas.toBlob) {
+    currentQrCanvas.toBlob(function (blob) {
+      if (!blob) { save(currentQrCanvas.toDataURL('image/png')); return; }
+      var href = URL.createObjectURL(blob);
+      save(href);
+      setTimeout(function () { URL.revokeObjectURL(href); }, 10000);
+    }, 'image/png');
+  } else {
+    save(currentQrCanvas.toDataURL('image/png'));
+  }
+};
+$('btn-rename-group').onclick = async function () {
   if (!requireUnlocked('group-error')) return;
-  var name = $('new-group-name').value.trim();
+  var name = $('rename-group-name').value.trim();
   if (!name) {
-    showError('group-error', '新しいグループ名を入れてください。');
+    showError('group-error', 'グループ名を入れてください。');
     return;
   }
-  var btn = $('btn-create-group');
+  var btn = $('btn-rename-group');
   btn.disabled = true;
   try {
-    var res = await fetch(SERVER + '/groups/create', {
+    var res = await fetch(SERVER + '/groups/rename', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ groupId: GROUP_ID, password: settingsPassword, name: name })
@@ -2134,7 +2268,51 @@ $('btn-create-group').onclick = async function () {
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
     if (res.ok && out.group) {
       showError('group-error', '');
+      setGroupName(out.group.name);
+      var done = $('group-done');
+      done.textContent = 'グループ名を「' + out.group.name + '」に変更しました。QRコードの行き先は変わりません。すでに保存・印刷したQRコードの文字は変わらないので、QRコードを作り直してください。';
+      done.style.display = 'block';
+      await showGroupQr(GROUP_ID, out.group.name);
+      renderGroupList();
+    } else if (out.error === 'already-exists') {
+      showError('group-error', '同じ名前のグループがすでにあります。');
+    } else if (out.error === 'bad-password') {
+      showError('group-error', '設定パスワードが違います。');
+    } else {
+      showError('group-error', '変更できませんでした。もう一度試してください。');
+    }
+  } catch (e) {
+    showError('group-error', '変更できませんでした。インターネットにつながっているか確認してください。');
+  } finally {
+    btn.disabled = false;
+  }
+};
+$('btn-create-group').onclick = async function () {
+  if (!requireUnlocked('group-error')) return;
+  var name = $('new-group-name').value.trim();
+  var newPassword = $('new-group-password').value;
+  if (!name) {
+    showError('group-error', '新しいグループ名を入れてください。');
+    return;
+  }
+  if (newPassword.length < 4) {
+    showError('group-error', '新しいグループの設定パスワードは4文字以上にしてください。');
+    return;
+  }
+  var btn = $('btn-create-group');
+  btn.disabled = true;
+  try {
+    var res = await fetch(SERVER + '/groups/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ groupId: GROUP_ID, password: settingsPassword, name: name, newPassword: newPassword })
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (res.ok && out.group) {
+      showError('group-error', '');
       $('new-group-name').value = '';
+      $('new-group-password').value = '';
       var done = $('group-done');
       done.textContent = '「' + out.group.name + '」を作りました。このQRコードを読み込むと、そのグループのホームが開きます。';
       done.style.display = 'block';
@@ -2157,9 +2335,16 @@ var switchTarget = null;
 async function renderGroupList() {
   var box = $('group-list');
   if (!box) return;
+  if (!settingsPassword) {
+    box.innerHTML = '<div class="empty">設定パスワードを開くと、グループを切り替えられます。</div>';
+    return;
+  }
   try {
-    var res = await fetch(SERVER + '/groups?groupId=' + encodeURIComponent(GROUP_ID),
-      { cache: 'no-store' });
+    var res = await fetch(SERVER + '/groups/list', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ groupId: GROUP_ID, password: settingsPassword })
+    });
     var out = await res.json();
     box.innerHTML = '';
     (out.groups || []).forEach(function (g) {
@@ -2409,6 +2594,8 @@ $('btn-barcode-new').onclick = function () {
   $('reg-pack').value = '';
   $('reg-alias').value = '';
   $('reg-barcode').value = pendingBarcode;
+  $('reg-vendor').value = '';
+  if (state.genres.indexOf('部品') >= 0) $('reg-genre').value = '部品';
   $('barcode-choice').classList.add('hidden');
   $('reg-name').focus();
 };
@@ -2425,6 +2612,7 @@ $('btn-barcode-add-size').onclick = function () {
   $('reg-alias').value = base.alias || '';
   $('reg-barcode').value = pendingBarcode;
   if (base.genre) $('reg-genre').value = base.genre;
+  $('reg-vendor').value = '';
   $('barcode-choice').classList.add('hidden');
   $('reg-size').focus();
 };
@@ -2457,7 +2645,7 @@ function renderApproval(order) {
   $('approval-summary').textContent = approvalSummary(order);
   $('approval-qty').value = order.quantity;
   $('approval-other').value = order.other || '';
-  var waiting = order.status === '確認待ち';
+  var waiting = order.status === '確認待ち' || order.status === '送信失敗';
   $('approval-form').classList.toggle('hidden', !waiting);
   $('btn-approve').disabled = order.vendorReadyStatus !== '注文可能';
   if (!waiting) {
@@ -2495,6 +2683,12 @@ async function loadApproval() {
   }
 }
 async function decideApproval(action) {
+  var confirmText = action === 'approve'
+    ? '承認して業者へ注文メールを送りますか？'
+    : action === 'reject'
+      ? 'この注文を却下しますか？業者へは送られません。'
+      : 'この注文を取り消しますか？業者へは送られません。';
+  if (!window.confirm(confirmText)) return;
   var quantity = parseInt($('approval-qty').value, 10);
   if (!(quantity >= 1 && quantity <= 9999)) {
     showError('approval-error', '個数を入力してください。');
@@ -2533,7 +2727,7 @@ async function decideApproval(action) {
           '業者へ送れたかどうか分かりません。自動では再送しません。業者へ確認してください。');
       } else if (out.status === '送信失敗') {
         showError('approval-error',
-          '業者へ送れませんでした。業者のメール確認が終わっているか確認してください。');
+          '業者へ送れませんでした。業者のメール確認が終わっているか確認して、もう一度承認してください。');
       }
       return;
     }
