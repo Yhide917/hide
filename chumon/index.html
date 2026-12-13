@@ -1258,11 +1258,18 @@ async function relayMail(task) {
       _url: 'https://yhide917.github.io/hide/chumon/'
     };
     payload[task.label || '注文依頼'] = task.body;
-    var res = await fetch('https://formsubmit.co/ajax/' + to, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+    var sendOnce = function () {
+      return fetch('https://formsubmit.co/ajax/' + to, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    };
+    var res = await sendOnce();
+    if (res.status >= 500) {
+      await new Promise(function (r) { setTimeout(r, 3000); });
+      res = await sendOnce();
+    }
     var out = {};
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
     if (res.ok && (out.success === true || out.success === 'true')) result = 'sent';
