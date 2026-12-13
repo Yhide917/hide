@@ -174,6 +174,23 @@
   .btn-danger { background: #d32f2f; color: #fff; }
   .hidden { display: none !important; }
   .version { text-align: center; color: #8a97a8; font-size: 12.5px; margin-top: 22px; }
+  .status {
+    display: inline-block; font-size: 14px; font-weight: 800; border-radius: 999px;
+    padding: 4px 11px; margin-left: 8px; vertical-align: 2px;
+    background: #e7ecf2; color: #41506a;
+  }
+  .status.pending { background: #fff3d6; color: #7a5a00; }
+  .status.ordered { background: #dcf5e3; color: #177245; }
+  .status.bad { background: #ffe4e4; color: #b3261e; }
+  .sub-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .sub-btn {
+    border: 0; cursor: pointer; font: inherit; font-size: 18px; font-weight: 800;
+    border-radius: 999px; padding: 16px 0; background: rgba(255,255,255,.9);
+    color: #41506a; box-shadow: 0 3px 10px rgba(60,80,110,.10);
+  }
+  .sub-btn.danger { background: #ffe4e4; color: #b3261e; }
+  .sub-btn:disabled { opacity: .55; cursor: default; }
+  .approval-summary { font-size: 19px; line-height: 1.85; white-space: pre-wrap; word-break: break-all; }
 </style>
 </head>
 <body>
@@ -294,6 +311,9 @@
       <div class="note">※検索したときに表示されます</div>
       <div class="field-label">ジャンル</div>
       <select id="reg-genre"></select>
+      <div class="field-label">業者</div>
+      <select id="reg-vendor"><option value="">業者なし</option></select>
+      <p class="sub">業者を選ぶと、受け取る人の承認後に業者へ注文メールを送ります。注文する人には業者名もメールも見えません。</p>
       <button class="big-btn" id="btn-add-genre" type="button"
         style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
         ＋ 新しいジャンルを追加</button>
@@ -321,10 +341,40 @@
     </div>
 
     <div class="card">
-      <div class="label">受け取る人のメール</div>
+      <div class="label">業者を登録する</div>
+      <p class="sub">部品ごとに業者を選べます。業者のメールは伏せて表示し、注文する人には見せません。</p>
+      <div class="field-label">業者名</div>
+      <input type="text" id="vendor-name" autocomplete="off">
+      <div class="field-label">業者のメール</div>
+      <input type="email" id="vendor-email" placeholder="業者のメールアドレス" autocomplete="off">
+      <p class="sub hidden" id="vendor-email-note">変更する時だけ、新しいアドレスを入れてください。空のままなら今のアドレスを使います。</p>
+      <div class="field-label">納品先</div>
+      <input type="text" id="vendor-delivery" autocomplete="off">
+      <div class="field-label">固定文</div>
+      <textarea id="vendor-fixed" placeholder="会社名、担当者、電話番号、顧客番号など"></textarea>
+      <div class="field-label">注文できる状態</div>
+      <select id="vendor-ready">
+        <option value="未確認">未確認</option>
+        <option value="確認待ち">確認待ち</option>
+        <option value="注文可能">注文可能</option>
+      </select>
+      <p class="sub">「注文可能」の時だけ、承認後に業者へ送ります。</p>
+      <button class="big-btn" id="btn-register-vendor" type="button">業者を登録する</button>
+      <button class="big-btn hidden" id="btn-cancel-vendor" type="button"
+        style="background:#e7ecf2;color:#41506a;box-shadow:none;font-size:18px;padding:15px 0">編集をやめる</button>
+      <div class="error" id="vendor-error"></div>
+      <p class="sub" id="vendor-done" style="display:none;color:#1e8e4f;font-weight:800"></p>
+      <div id="settings-vendor-list" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">受け取る人の名前とメール</div>
       <p class="sub" id="mail-status">確認しています…</p>
-      <p class="sub">注文依頼は受け取る人にだけ届きます。受け取る側は、メールを確認して注文手続きをするだけです。
-        登録は最初に1回だけで、アドレスはQRコードやこのページには表示されません。</p>
+      <p class="sub">注文依頼は受け取る人にだけ届きます。業者登録済みの部品は、メールを確認して、承認ボタンを押すだけで業者へ届きます。業者未登録の部品は業者へ届かず、受け取る人への注文依頼だけです。
+        登録は最初に1回だけです。名前は業者へのメールに「担当者」として入ります。
+        アドレスはQRコードやこのページには表示されません。</p>
+      <div class="field-label">受け取る人の名前</div>
+      <input type="text" id="receiver-name" placeholder="受け取る人の名前" autocomplete="off">
       <div class="field-label">受け取る人のメール</div>
       <input type="email" id="boss-email" placeholder="受け取る人のメールアドレス" autocomplete="off">
       <div class="field-label">設定パスワード</div>
@@ -342,6 +392,31 @@
     </div>
   </main>
 
+  <!-- 承認画面：受け取る人がメールから開く -->
+  <main id="screen-approve" class="hidden">
+    <div class="back-row">
+      <div class="spacer"></div>
+      <h2>注文の確認</h2>
+      <div class="spacer"></div>
+    </div>
+    <div class="card">
+      <div class="approval-summary" id="approval-summary">読み込んでいます…</div>
+      <div id="approval-form">
+        <div class="field-label">個数</div>
+        <input type="number" id="approval-qty" min="1" max="9999" inputmode="numeric">
+        <div class="field-label">その他</div>
+        <textarea id="approval-other" placeholder="自由に書けます"></textarea>
+        <button class="big-btn" id="btn-approve" type="button">承認して業者へ送る</button>
+        <div class="sub-btns">
+          <button class="sub-btn danger" id="btn-reject" type="button">却下する</button>
+          <button class="sub-btn" id="btn-cancel-order" type="button">取り消す</button>
+        </div>
+      </div>
+      <div class="error" id="approval-error"></div>
+      <p class="sub" id="approval-done" style="display:none;color:#1e8e4f;font-weight:800;font-size:18px"></p>
+    </div>
+  </main>
+
   <!-- 注文完了 -->
   <main id="screen-done" class="hidden">
     <div class="card">
@@ -352,7 +427,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v5</div>
+  <div class="version">注文メモリー QR注文ページ v6</div>
 </div>
 
 <!-- 確認 -->
@@ -385,7 +460,7 @@
 var SERVER = 'https://chumon-memory.pages.dev';
 var PAGE_URL = 'https://yhide917.github.io/hide/chumon/';
 var STORE_KEY = 'chumon-memory-web-v1'; // v2までの端末ごとの保存（共通へ移す元）
-var CACHE_KEY = 'chumon-memory-shared-cache-v5'; // 古い初期ジャンルの表示を使わない
+var CACHE_KEY = 'chumon-memory-shared-cache-v6'; // 履歴の状態つき
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
@@ -428,6 +503,11 @@ var deleteTarget = null;   // {kind:'part'|'name'|'genre', id, label}
 var editingPartId = null;
 var editingName = null;
 var editingGenre = null;
+var vendors = [];
+var partVendors = {};
+var editingVendorId = null;
+var approvalToken = '';
+var approvalOrder = null;
 var fetchingShared = false;
 
 function sampleState() {
@@ -552,7 +632,7 @@ async function apiUpdate(action, extra, errorId) {
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
     if (res.ok && out.shared) {
       applyShared(out.shared);
-      return true;
+      return out;
     }
     if (out.error === 'bad-password' || out.error === 'password-not-set') {
       unlocked = false;
@@ -572,6 +652,123 @@ async function apiUpdate(action, extra, errorId) {
     return false;
   }
 }
+
+async function apiVendor(action, extra, errorId) {
+  var payload = { password: settingsPassword, action: action };
+  Object.keys(extra || {}).forEach(function (k) { payload[k] = extra[k]; });
+  try {
+    var res = await fetch(SERVER + '/vendors', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (res.ok && out.ok) {
+      vendors = out.vendors || [];
+      partVendors = out.partVendors || {};
+      renderVendors();
+      renderSettingsParts();
+      return out;
+    }
+    if (out.error === 'bad-password' || out.error === 'password-not-set') {
+      unlocked = false;
+      settingsPassword = '';
+      renderPasswordStatus();
+      showError(errorId, '設定パスワードが違います。もう一度開いてください。');
+    } else if (out.error === 'bad-vendor') {
+      showError(errorId, '業者名と業者のメールを正しく入力してください。');
+    } else {
+      showError(errorId, 'できませんでした。もう一度試してください。');
+    }
+    return null;
+  } catch (e) {
+    showError(errorId, 'できませんでした。インターネットにつながっているか確認してください。');
+    return null;
+  }
+}
+function vendorById(id) {
+  for (var i = 0; i < vendors.length; i++) {
+    if (vendors[i].id === id) return vendors[i];
+  }
+  return null;
+}
+function renderVendors() {
+  var sel = $('reg-vendor');
+  if (sel) {
+    var keep = sel.value;
+    sel.innerHTML = '<option value="">業者なし</option>';
+    vendors.forEach(function (vendor) {
+      var o = document.createElement('option');
+      o.value = vendor.id;
+      o.textContent = vendor.name + '（' + vendor.readyStatus + '）';
+      sel.appendChild(o);
+    });
+    if (vendorById(keep)) sel.value = keep;
+  }
+  var box = $('settings-vendor-list');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!vendors.length) {
+    box.innerHTML = unlocked
+      ? '<div class="empty">業者がまだありません。</div>'
+      : '<div class="empty">設定パスワードを開くと、業者が見えます。</div>';
+    return;
+  }
+  vendors.forEach(function (vendor) {
+    var row = document.createElement('div');
+    row.className = 'list-row';
+    var meta = [esc(vendor.emailMasked), esc(vendor.readyStatus)];
+    if (vendor.deliveryAddress) meta.push('納品先：' + esc(vendor.deliveryAddress));
+    row.innerHTML = '<div class="grow"><div class="name">' + esc(vendor.name) + '</div>' +
+      '<div class="meta">' + meta.join('　') + '</div></div>';
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'mini';
+    edit.textContent = '編集';
+    edit.onclick = function () {
+      if (!requireUnlocked('vendor-error')) return;
+      editingVendorId = vendor.id;
+      $('vendor-name').value = vendor.name;
+      $('vendor-email').value = '';
+      $('vendor-email-note').classList.remove('hidden');
+      $('vendor-delivery').value = vendor.deliveryAddress || '';
+      $('vendor-fixed').value = vendor.fixedText || '';
+      $('vendor-ready').value = vendor.readyStatus || '未確認';
+      $('btn-register-vendor').textContent = '業者を変更する';
+      $('btn-cancel-vendor').classList.remove('hidden');
+      showError('vendor-error', '');
+      $('vendor-name').focus();
+    };
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'mini danger';
+    del.textContent = '削除';
+    del.onclick = function () {
+      if (!requireUnlocked('vendor-error')) return;
+      deleteTarget = { kind: 'vendor', id: vendor.id, label: vendor.name };
+      $('delete-title').textContent = 'この業者を削除しますか？';
+      $('delete-summary').textContent = vendor.name;
+      showError('delete-error', '');
+      $('overlay-delete').classList.add('show');
+    };
+    row.appendChild(edit);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+function resetVendorForm() {
+  editingVendorId = null;
+  $('vendor-name').value = '';
+  $('vendor-email').value = '';
+  $('vendor-email-note').classList.add('hidden');
+  $('vendor-delivery').value = '';
+  $('vendor-fixed').value = '';
+  $('vendor-ready').value = '未確認';
+  $('btn-register-vendor').textContent = '業者を登録する';
+  $('btn-cancel-vendor').classList.add('hidden');
+}
+
 async function migrateLegacyIfNeeded() {
   if (!pendingMigration || !unlocked) return true;
   var ok = await apiUpdate('migrate', { local: pendingMigration }, 'unlock-error');
@@ -641,7 +838,8 @@ function lastOrderDate(part) {
   if (state.lastOrders && state.lastOrders[lastKey]) return state.lastOrders[lastKey];
   for (var i = 0; i < state.history.length; i++) {
     var r = state.history[i];
-    if (r.name === part.name && (r.number || '') === (part.number || '') &&
+    if (r.status === '注文済み' && r.name === part.name &&
+        (r.number || '') === (part.number || '') &&
         (r.size || '') === (part.size || '')) return r.date;
   }
   return '';
@@ -649,7 +847,7 @@ function lastOrderDate(part) {
 
 /* ---------- 画面の切り替え ---------- */
 function show(screen) {
-  ['main', 'order', 'history', 'settings', 'done'].forEach(function (s) {
+  ['main', 'order', 'history', 'settings', 'approve', 'done'].forEach(function (s) {
     $('screen-' + s).classList.toggle('hidden', s !== screen);
   });
   window.scrollTo(0, 0);
@@ -760,7 +958,7 @@ function updateSendButton() {
   $('btn-send').disabled = !$('orderer').value || mailConfigured === false;
 }
 function openOrder(part, title, qty, other) {
-  orderPart = { name: part.name, number: part.number || '', size: part.size || '' };
+  orderPart = { id: part.id || '', name: part.name, number: part.number || '', size: part.size || '' };
   $('order-title').textContent = title;
   $('order-name').textContent = orderPart.name;
   var orderMeta = [];
@@ -815,6 +1013,7 @@ async function sendOrder() {
   btn.disabled = true;
   btn.textContent = '送っています…';
   var payload = {
+    partId: orderPart.id || '',
     name: orderPart.name,
     number: orderPart.number,
     size: orderPart.size,
@@ -832,7 +1031,8 @@ async function sendOrder() {
     var out = {};
     try { out = await res.json(); } catch (e) { /* JSONでない返事は失敗扱い */ }
     $('overlay-confirm').classList.remove('show');
-    if (res.ok && out.status === 'sent') {
+    if ((res.ok && (out.status === 'sent' || out.status === 'pending')) ||
+        out.status === 'check') {
       if (out.shared) {
         applyShared(out.shared);
       } else {
@@ -842,18 +1042,29 @@ async function sendOrder() {
           String(now.getDate()).padStart(2, '0');
         state.history.unshift({
           date: date, name: payload.name, number: payload.number, size: payload.size,
-          quantity: payload.quantity, other: payload.other, orderer: payload.orderer
+          quantity: payload.quantity, originalQuantity: payload.quantity,
+          other: payload.other, orderer: payload.orderer,
+          status: out.orderStatus || '業者未登録'
         });
         state.historyTotal = (state.historyTotal || 0) + 1;
         saveCache();
       }
+      document.querySelector('#screen-done .done-title').textContent =
+        out.status === 'pending' ? '注文依頼を送りました'
+        : out.status === 'check' ? '送信結果を確認してください'
+        : '注文依頼を送りました';
       $('done-body').textContent =
         payload.name +
         (payload.number ? '（' + payload.number + '）' : '') +
         (payload.size ? '\nサイズ：' + payload.size : '') +
         '\n個数：' + payload.quantity +
         (payload.other ? '\nその他：' + payload.other : '') +
-        '\n注文者：' + payload.orderer;
+        '\n注文者：' + payload.orderer +
+        (out.status === 'pending'
+          ? '\n\n受け取る人の確認待ちです。承認されると業者へ注文されます。'
+          : out.status === 'check'
+            ? '\n\n送れたかどうか分かりません。履歴の「要確認」を見て、受け取る人に確認してください。'
+            : '');
       show('done');
     } else if (out.status === 'activation') {
       showError('order-error',
@@ -892,16 +1103,34 @@ function renderHistory() {
     if (r.number) histMeta.push(esc(r.number));
     if (r.size) histMeta.push('サイズ：' + esc(r.size));
     histMeta.push('個数：' + esc(r.quantity));
-    row.innerHTML = '<div class="grow"><div class="name">' + esc(r.name) + '</div>' +
+    if (r.originalQuantity && r.originalQuantity !== r.quantity) {
+      histMeta.push('最初の個数：' + esc(r.originalQuantity));
+    }
+    var status = r.status || '業者未登録';
+    var statusClass = status === '確認待ち' || status === '送信中' || status === '要確認'
+      ? ' pending'
+      : status === '注文済み' ? ' ordered'
+      : status === '却下' || status === '取り消し' || status === '期限切れ' ||
+        status === '送信失敗' ? ' bad' : '';
+    var dateLabel = status === '注文済み' ? '注文した日' : '日付';
+    row.innerHTML = '<div class="grow"><div class="name">' + esc(r.name) +
+      '<span class="status' + statusClass + '">' + esc(status) + '</span></div>' +
       '<div class="meta">' + histMeta.join('　') +
       (r.other ? '<br>その他：' + esc(r.other) : '') +
-      '<br>最後に注文した日：' + esc(r.date) + '</div></div>';
+      '<br>' + dateLabel + '：' + esc(r.date) + '</div></div>';
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'mini';
     b.textContent = '追加注文';
     b.onclick = function () {
-      openOrder({ name: r.name, number: r.number, size: r.size || '' }, '追加注文', r.quantity, r.other || '');
+      var current = null;
+      for (var i = 0; i < state.parts.length; i++) {
+        var part = state.parts[i];
+        if (part.name === r.name && (part.number || '') === (r.number || '') &&
+            (part.size || '') === (r.size || '')) current = part;
+      }
+      openOrder(current || { name: r.name, number: r.number, size: r.size || '' },
+        '追加注文', r.quantity, r.other || '');
     };
     row.appendChild(b);
     box.appendChild(row);
@@ -959,6 +1188,8 @@ function renderSettingsParts() {
     if (part.size) setMeta.push('サイズ：' + esc(part.size));
     setMeta.push(esc(part.genre));
     if (part.alias) setMeta.push('呼び方：' + esc(part.alias));
+    var partVendor = vendorById(partVendors[part.id]);
+    if (partVendor) setMeta.push('業者：' + esc(partVendor.name));
     row.innerHTML = '<div class="grow"><div class="name">' + esc(part.name) + '</div>' +
       '<div class="meta">' + setMeta.join('　') + '</div></div>';
     var edit = document.createElement('button');
@@ -973,7 +1204,9 @@ function renderSettingsParts() {
       $('reg-size').value = part.size || '';
       $('reg-alias').value = part.alias || '';
       renderGenres();
+      renderVendors();
       $('reg-genre').value = part.genre;
+      $('reg-vendor').value = partVendors[part.id] || '';
       $('btn-register').textContent = '変更する';
       showError('reg-error', '');
       window.scrollTo(0, 0);
@@ -1080,7 +1313,7 @@ function renderPasswordStatus() {
   if (!el || !btn) return;
   $('migration-note').classList.toggle('hidden', !pendingMigration);
   if (unlocked) {
-    el.textContent = '開いています。部品・ジャンル・名前の登録、削除、変更ができます。' +
+    el.textContent = '開いています。部品・ジャンル・名前・業者の登録、削除、変更ができます。' +
       'このページを閉じると、またパスワードが要ります。';
     btn.textContent = '開いています';
     btn.disabled = true;
@@ -1091,7 +1324,7 @@ function renderPasswordStatus() {
     btn.disabled = false;
   } else if (!passwordSet) {
     el.textContent = '最初に設定パスワードを決めてください。' +
-      '部品・ジャンル・名前の登録、削除、変更と、受け取る人のメールの登録に使います。' +
+      '部品・ジャンル・名前・業者の登録、削除、変更と、受け取る人のメールの登録に使います。' +
       '見ることと注文はパスワードなしでできます。';
     btn.textContent = '決める';
     btn.disabled = false;
@@ -1147,6 +1380,7 @@ $('btn-settings').onclick = function () {
   renderSettingsNames();
   renderSettingsGenres();
   renderGenres();
+  renderVendors();
   renderPasswordStatus();
   show('settings');
   fetchShared();
@@ -1204,12 +1438,18 @@ $('btn-delete-yes').onclick = async function () {
   }
   var btn = $('btn-delete-yes');
   btn.disabled = true;
-  var action = deleteTarget.kind === 'part' ? 'delete-part'
-    : deleteTarget.kind === 'genre' ? 'delete-genre' : 'delete-name';
-  var extra = deleteTarget.kind === 'part' ? { id: deleteTarget.id }
-    : deleteTarget.kind === 'genre' ? { genre: deleteTarget.id }
-    : { name: deleteTarget.id };
-  var ok = await apiUpdate(action, extra, 'delete-error');
+  var ok;
+  if (deleteTarget.kind === 'vendor') {
+    ok = await apiVendor('delete-vendor', { id: deleteTarget.id }, 'delete-error');
+    if (ok && editingVendorId === deleteTarget.id) resetVendorForm();
+  } else {
+    var action = deleteTarget.kind === 'part' ? 'delete-part'
+      : deleteTarget.kind === 'genre' ? 'delete-genre' : 'delete-name';
+    var extra = deleteTarget.kind === 'part' ? { id: deleteTarget.id }
+      : deleteTarget.kind === 'genre' ? { genre: deleteTarget.id }
+      : { name: deleteTarget.id };
+    ok = await apiUpdate(action, extra, 'delete-error');
+  }
   btn.disabled = false;
   if (ok) {
     $('overlay-delete').classList.remove('show');
@@ -1255,11 +1495,17 @@ $('btn-register').onclick = async function () {
     genre: genre,
     alias: $('reg-alias').value.trim()
   };
+  var vendorId = $('reg-vendor').value || '';
   var btn = $('btn-register');
   btn.disabled = true;
-  var ok = editingPartId
+  var result = editingPartId
     ? await apiUpdate('update-part', { id: editingPartId, part: part }, 'reg-error')
     : await apiUpdate('add-part', { part: part }, 'reg-error');
+  var ok = !!result;
+  if (ok && result.partId) {
+    ok = !!(await apiVendor('set-part-vendor',
+      { partId: result.partId, vendorId: vendorId }, 'reg-error'));
+  }
   btn.disabled = false;
   if (!ok) return;
   editingPartId = null;
@@ -1268,11 +1514,47 @@ $('btn-register').onclick = async function () {
   $('reg-number').value = '';
   $('reg-size').value = '';
   $('reg-alias').value = '';
+  $('reg-vendor').value = '';
   $('new-genre').value = '';
   $('new-genre-row').classList.remove('show');
   showError('reg-error', '');
   if (state.genres.indexOf(genre) >= 0) $('reg-genre').value = genre;
 };
+
+$('btn-register-vendor').onclick = async function () {
+  if (!requireUnlocked('vendor-error')) return;
+  var vendor = {
+    name: $('vendor-name').value.trim(),
+    email: $('vendor-email').value.trim(),
+    deliveryAddress: $('vendor-delivery').value.trim(),
+    fixedText: $('vendor-fixed').value.trim(),
+    readyStatus: $('vendor-ready').value
+  };
+  if (!vendor.name || (!editingVendorId &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vendor.email)) ||
+      (vendor.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vendor.email))) {
+    showError('vendor-error', '業者名と業者のメールを正しく入力してください。');
+    return;
+  }
+  var btn = $('btn-register-vendor');
+  btn.disabled = true;
+  $('vendor-done').style.display = 'none';
+  var result = editingVendorId
+    ? await apiVendor('update-vendor', { id: editingVendorId, vendor: vendor }, 'vendor-error')
+    : await apiVendor('add-vendor', { vendor: vendor }, 'vendor-error');
+  btn.disabled = false;
+  if (!result) return;
+  resetVendorForm();
+  showError('vendor-error', '');
+  var done = $('vendor-done');
+  done.textContent = '業者を保存しました。部品の登録・編集で業者を選べます。';
+  done.style.display = 'block';
+};
+$('btn-cancel-vendor').onclick = function () {
+  resetVendorForm();
+  showError('vendor-error', '');
+};
+
 $('btn-register-orderer').onclick = async function () {
   if (!requireUnlocked('name-error')) return;
   var name = $('reg-orderer').value.trim();
@@ -1315,6 +1597,8 @@ $('btn-unlock').onclick = async function () {
       passwordSet = true;
       showError('unlock-error', '');
       renderPasswordStatus();
+      if (out.receiverName) $('receiver-name').value = out.receiverName;
+      await apiVendor('list', {}, 'vendor-error');
       var migrated = await migrateLegacyIfNeeded();
       var done = $('unlock-done');
       done.textContent = out.created
@@ -1338,9 +1622,14 @@ $('btn-unlock').onclick = async function () {
   }
 };
 $('btn-setup').onclick = async function () {
+  var receiverName = $('receiver-name').value.trim();
   var email = $('boss-email').value.trim();
   var password = $('setup-password').value || settingsPassword;
   $('setup-done').style.display = 'none';
+  if (!receiverName) {
+    showError('setup-error', '受け取る人の名前を入力してください。');
+    return;
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showError('setup-error', '受け取る人のメールアドレスを正しく入力してください。');
     return;
@@ -1355,7 +1644,7 @@ $('btn-setup').onclick = async function () {
     var res = await fetch(SERVER + '/setup', {
       method: mailConfigured ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bossEmail: email, password: password })
+      body: JSON.stringify({ bossEmail: email, receiverName: receiverName, password: password })
     });
     var out = {};
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
@@ -1365,6 +1654,7 @@ $('btn-setup').onclick = async function () {
       settingsPassword = password;
       unlocked = true;
       renderPasswordStatus();
+      await apiVendor('list', {}, 'vendor-error');
       await migrateLegacyIfNeeded();
       renderMailStatus(out.bossEmailMasked || '');
       $('boss-email').value = '';
@@ -1387,14 +1677,150 @@ $('btn-setup').onclick = async function () {
   }
 };
 
+
+/* ---------- 承認画面 ---------- */
+function approvalSummary(order) {
+  var lines = ['部品名：' + order.name];
+  if (order.number) lines.push('番号：' + order.number);
+  if (order.size) lines.push('サイズ：' + order.size);
+  lines.push('個数：' + order.quantity);
+  if (order.originalQuantity !== order.quantity) {
+    lines.push('最初の個数：' + order.originalQuantity);
+  }
+  if (order.other) lines.push('その他：' + order.other);
+  lines.push('注文者：' + order.orderer);
+  if (order.receiverName) lines.push('担当者：' + order.receiverName);
+  lines.push('業者：' + order.vendorName);
+  if (order.deliveryAddress) lines.push('納品先：' + order.deliveryAddress);
+  lines.push('注文番号：' + order.orderNumber);
+  lines.push('状態：' + order.status);
+  if (order.vendorReadyStatus !== '注文可能') {
+    lines.push('業者の状態：' + order.vendorReadyStatus +
+      '（注文可能になるまで業者へ送れません）');
+  }
+  return lines.join('\n');
+}
+function renderApproval(order) {
+  approvalOrder = order;
+  $('approval-summary').textContent = approvalSummary(order);
+  $('approval-qty').value = order.quantity;
+  $('approval-other').value = order.other || '';
+  var waiting = order.status === '確認待ち';
+  $('approval-form').classList.toggle('hidden', !waiting);
+  $('btn-approve').disabled = order.vendorReadyStatus !== '注文可能';
+  if (!waiting) {
+    var done = $('approval-done');
+    done.textContent = order.status === '注文済み'
+      ? '業者へ注文済みです。'
+      : 'この注文は「' + order.status + '」です。';
+    done.style.display = 'block';
+  }
+}
+async function loadApproval() {
+  show('approve');
+  try {
+    var res = await fetch(SERVER + '/approval/view', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: approvalToken })
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (res.ok && out.order) {
+      renderApproval(out.order);
+    } else if (out.error === 'rate-limit') {
+      $('approval-summary').textContent = '少し待ってから開いてください。';
+      $('approval-form').classList.add('hidden');
+    } else {
+      $('approval-summary').textContent = 'この承認リンクは使えません。';
+      $('approval-form').classList.add('hidden');
+    }
+  } catch (e) {
+    $('approval-summary').textContent =
+      '読み込めませんでした。インターネットにつながっているか確認してください。';
+    $('approval-form').classList.add('hidden');
+  }
+}
+async function decideApproval(action) {
+  var quantity = parseInt($('approval-qty').value, 10);
+  if (!(quantity >= 1 && quantity <= 9999)) {
+    showError('approval-error', '個数を入力してください。');
+    return;
+  }
+  ['btn-approve', 'btn-reject', 'btn-cancel-order'].forEach(function (id) {
+    $(id).disabled = true;
+  });
+  showError('approval-error', '');
+  try {
+    var res = await fetch(SERVER + '/approval/decide', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        token: approvalToken,
+        action: action,
+        quantity: quantity,
+        other: $('approval-other').value.trim()
+      })
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (out.shared) applyShared(out.shared);
+    if (out.status === '注文済み' || out.status === '却下' ||
+        out.status === '取り消し' || out.status === '期限切れ' ||
+        out.status === '送信失敗' || out.status === '要確認') {
+      if (approvalOrder) {
+        approvalOrder.status = out.status;
+        approvalOrder.quantity = quantity;
+        approvalOrder.other = $('approval-other').value.trim();
+        renderApproval(approvalOrder);
+      }
+      if (out.status === '要確認') {
+        showError('approval-error',
+          '業者へ送れたかどうか分かりません。自動では再送しません。業者へ確認してください。');
+      } else if (out.status === '送信失敗') {
+        showError('approval-error',
+          '業者へ送れませんでした。業者のメール確認が終わっているか確認してください。');
+      }
+      return;
+    }
+    if (out.error === 'vendor-not-ready') {
+      showError('approval-error', '業者が「注文可能」になるまで送れません。');
+    } else if (out.error === 'already-decided') {
+      showError('approval-error', 'この注文はすでに処理されています。');
+      loadApproval();
+      return;
+    } else {
+      showError('approval-error', 'できませんでした。もう一度試してください。');
+    }
+  } catch (e) {
+    showError('approval-error',
+      '結果が分かりません。もう一度押さず、履歴と業者へ確認してください。');
+  }
+  ['btn-reject', 'btn-cancel-order'].forEach(function (id) { $(id).disabled = false; });
+  $('btn-approve').disabled = !approvalOrder ||
+    approvalOrder.vendorReadyStatus !== '注文可能';
+}
+$('btn-approve').onclick = function () { decideApproval('approve'); };
+$('btn-reject').onclick = function () { decideApproval('reject'); };
+$('btn-cancel-order').onclick = function () { decideApproval('cancel'); };
+
 /* ---------- 最初に表示する画面 ---------- */
 // ホーム画面を先に表示し、共通データは後から最新に合わせる（読み込みを長くしない）。
 renderGenres();
 renderParts();
 renderQtyMain();
+renderVendors();
 renderPasswordStatus();
 fetchShared();
 checkMailStatus();
+var approvalMatch = String(window.location.hash || '').match(/^#approve=([a-f0-9]+)$/);
+if (approvalMatch) {
+  approvalToken = approvalMatch[1];
+  try {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  } catch (e) { /* そのまま続ける */ }
+  loadApproval();
+}
 // 別の端末で登録・注文されても、開き直さずにすぐ見えるようにする。
 setInterval(function () {
   if (document.visibilityState === 'visible') fetchShared();
