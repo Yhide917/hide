@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v250';
+const APP_VERSION = 'v251';
 
 /* =========================================================================
    型替えメモリー
@@ -1667,7 +1667,7 @@ function qrCharCount(m) {
   return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
 }
 /* v202: 500文字を超えた通常手順は、表示だけでなくQR作成自体を止める。
- * アプリ内蔵の基本の型替え（詳細版・約3150文字）とサンプル型替え（502文字）は、
+ * アプリ内蔵の基本の型替え（最低限版・12ステップ・約1300文字）とサンプル型替え（502文字）は、
  * 従来どおりQRを作れる例外にする。コピーした手順は通常手順として止める。 */
 function qrLimitExempt(m) {
   if (!m) return false;
@@ -5234,15 +5234,9 @@ function basicMachineSelectorHTML() {
   </div>`;
 }
 function basicMachineStep(title, desc, warn, checks, tag, kind, power) {
-  const st = normalizeStep({ title, desc, warn, checks: checks.map((label) => ({ label })), tag, kind: kind || 'check', power, ill: true });
-  /* 他ステップと揃えて見本イラストを付ける。番号は焼き込まない
-   * （機械選択で表示番号が変わるため）。表示専用で保存・QRには入らない */
-  try {
-    const svg = sampleIllustration(0, { title, kind: st.kind, tag });
-    st.photos = [{ id: 'machine-ill-' + tag, w: 1280, h: 800, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) }];
-    st.photo = st.photos[0];
-  } catch (e) { /* イラストが作れなくても文字は表示する */ }
-  return st;
+  /* 基本の型替えは最低限のシンプルな内容にするため、差し込み分にも
+   * イラストは付けない。表示専用で保存・QRには入らない */
+  return normalizeStep({ title, desc, warn, checks: checks.map((label) => ({ label })), tag, kind: kind || 'check', power, ill: false });
 }
 /* 選んだ機械のステップを、対応する場所の後ろに入れた表示用ステップ一覧。
  * 元の手順は書き換えない */
@@ -5283,8 +5277,8 @@ function basicMachineSteps(m) {
   const moldingPos = clampPos(zeroIdx >= 0 ? zeroIdx + 1 : Math.ceil(origLen * 0.35), 0);
   steps.splice(moldingPos, 0,
     basicMachineStep(`成形機（${sel.molding}）の遮断箇所を確認する`,
-      `成形機${sel.molding}側の遮断箇所が、自社の決まり通りの位置・状態になっているか確認する\nロックアウトとゼロエネルギー確認は前のステップで済んでいるので、ここでは成形機${sel.molding}の箇所だけ見る`,
-      '遮断が終わる前に可動部に触らない。自社の決まりに従う。',
+      `成形機${sel.molding}側の遮断箇所が、自社の決まり通りの状態か確認する。`,
+      '遮断が終わる前に可動部に触らない。',
       [`成形機${sel.molding}の遮断箇所OK`], `成形機・${sel.molding}`, 'lockout',
       { power: 'off', heater: 'off', hydraulic: 'off', air: 'off' }));
   /* 冷却：温調機とチラーの両方を選べる。選んだ方の水抜きを入れる
@@ -5292,16 +5286,16 @@ function basicMachineSteps(m) {
   const coolingSteps = [];
   if (sel.cooling.includes('temp')) {
     coolingSteps.push(basicMachineStep('水抜き（温調機）',
-      '温調機の循環を止め、温調機側の元バルブを閉める\n金型側ホースの水抜きは前のステップと合わせて行い、熱い水は受け皿で受けて少しずつ緩める',
-      '高温の水で火傷しない。圧が残ったまま一気に外さない。',
+      '温調機の循環を止め、温調機側の元バルブを閉める。',
+      '熱い水に注意し、圧が残ったまま一気に外さない。',
       ['温調機停止・温調機側の元バルブ閉'], '温調機・水抜き', 'water',
       { power: 'off', heater: 'off', hydraulic: 'off', air: 'off' }));
   }
   if (sel.cooling.includes('chiller')) {
     coolingSteps.push(basicMachineStep('水抜き（チラー）',
-      'チラーの循環を止め、チラー側の元バルブを閉める\n金型側ホースの水抜きは前のステップと合わせて行い、冷たい水と結露で濡れた床は拭き取る',
-      '床の水で滑らない。電気部品に水を落とさない。',
-      ['チラー循環停止・チラー側の元バルブ閉', '床を拭いた'], 'チラー・水抜き', 'water',
+      'チラーの循環を止め、チラー側の元バルブを閉める。',
+      '床の水を拭き取り、電気部品に水を落とさない。',
+      ['チラー停止・元バルブ閉・床を拭いた'], 'チラー・水抜き', 'water',
       { power: 'off', heater: 'off', hydraulic: 'off', air: 'off' }));
   }
   const coolIdx = findAnchor(['冷却水を止め', '元バルブを閉め、ホース内の水を抜いた'], false);
@@ -5310,8 +5304,8 @@ function basicMachineSteps(m) {
   /* 取り出し機スター／ユーシン：試し成形の前に原点とチャックを確認する */
   const takeoutName = sel.takeout === 'yushin' ? 'ユーシン' : 'スター';
   const takeoutStep = basicMachineStep(`取り出し機（${takeoutName}）の原点復帰を確認する`,
-    `${takeoutName}側で原点復帰が完了していることを確認する\nチャックの向き・干渉の確認は前の「取り出し機の位置・チャックを確認する」で済んでいるので、ここでは原点だけ見る`,
-    '取り出し機が動く範囲に手を入れない。干渉したら止めて報告する。',
+    `${takeoutName}の原点復帰が完了していることを確認する。`,
+    '取り出し機が動く範囲に手を入れない。',
     ['原点復帰OK'], `取り出し機・${takeoutName}`, 'check',
     { power: 'on', hydraulic: 'on', air: 'on' });
   const trialIdx = findAnchor(['試し成形', '試運転・試打ち'], true);
@@ -9778,16 +9772,120 @@ function stepsFromDefs(defs) {
   }));
 }
 
+/* 基本の型替えは最低限のシンプルな内容にする（12ステップ）。
+ * 仕様から作る手順（buildSteps／BASE_STEPSの詳細版）は変えない。
+ * 機械選択の差し込み先になる見出し（ゼロエネルギー確認・冷却水を止め・
+ * 試し成形）は、basicMachineSteps のアンカーとして残す。
+ * 数値は会社固有のものを入れず「自社の決まり／基準内」と書く。 */
+const BASIC_SAFETY =
+  '・周囲・立入禁止・非常停止を確認\n' +
+  '・ロックアウト（動力遮断）は金型着脱前に行う\n' +
+  '・吊荷の下に入らない';
+const BASIC_STEPS = [
+  {
+    title: '次の金型・材料・工具を準備し、照合する',
+    desc: '銘板の型番・製品名が指示と合うか確認する。\n材料・工具・条件を揃える。原料は自社の決まりで乾燥する。',
+    warn: '似た型・似た材料の取り違えに注意する。',
+    checks: ['銘板を照合', '材料・工具・条件を確認'],
+    kind: 'prep', power: { power: 'on' }, tag: '準備・照合'
+  },
+  {
+    title: '生産を止め、パージする',
+    desc: '最終ショットを確認して止め、次の材料に合わせてパージする。\n取り出し機・周辺機器を退避する。',
+    warn: '高温の樹脂に注意。ノズルの前に顔・手を出さない。',
+    checks: ['最終ショット・生産数を確認', 'パージ・ノズル清掃', '取り出し機を退避'],
+    kind: 'stop', power: { power: 'on', heater: 'on' }, tag: '生産停止・パージ'
+  },
+  {
+    title: 'ロックアウトし、ゼロエネルギー確認をする',
+    desc: '元電源をOFFし、動力を遮断して施錠する。表示札を付け、鍵は本人が持つ。\n起動しても動かないこと、検電、残圧抜きを確認する。',
+    warn: '確認が終わる前に可動部・配管・配線に触らない。',
+    checks: ['動力遮断・施錠・表示札', '動かない・検電・残圧抜き'],
+    kind: 'lockout', power: OFF_ALL, hazards: ['ゼロエネルギー確認前に配管・配線・クランプを外さない'], tag: 'ゼロエネルギー確認'
+  },
+  {
+    title: '冷却水を止め、ホース内の水を抜く',
+    desc: '元バルブを閉め、受け皿を用意して水を抜く。番号・IN／OUTを控える。',
+    warn: '熱い水に注意し、圧が残ったまま一気に外さない。',
+    checks: ['元バルブを閉め、水を抜いた', '番号・IN／OUTを控えた'],
+    kind: 'water', power: OFF_ALL, tag: '冷却水を止める'
+  },
+  {
+    title: '配線・エア配管を外す',
+    desc: '番号を控えて外し、口を養生する。ケーブル・ホースを寄せる。',
+    warn: '通電・残圧が残ったまま外さない。',
+    checks: ['番号を控えて外し、口を養生', 'ケーブル・ホースを寄せた'],
+    kind: 'water', power: OFF_ALL, tag: '配線・エア外し'
+  },
+  {
+    title: 'クレーンで玉掛けし、クランプを外して古い金型を出す',
+    desc: '重量・重心・定格を確認し、玉掛けして軽く張る。\n安全ブロックを置き、クランプを対角線順に外す。\n吊荷の下に人がいないことを確認し、置き場へ下ろして養生する。',
+    warn: '吊荷の下に入らない。合図は指名1人だけ。',
+    checks: ['玉掛けで支持・安全ブロック設置', 'クランプを外した', '置き場へ下ろし養生'],
+    kind: 'crane', power: OFF_ALL, tag: '玉掛け・吊り出し'
+  },
+  {
+    title: '次の金型を吊り込み、位置決めして固定する',
+    desc: '吊り込み、位置決め・ノズル中心を合わせて仮止めする。\n指定本数を対角線順に規定トルクで本締めし、締め忘れを声出し確認する。\n安全ブロックを撤去し、落下しないことを確認する。',
+    warn: '固定を確認する前にフックを外さない。プラテン間に手・体を入れない。',
+    checks: ['位置決め・仮止め', '本締め・締め忘れなし', '安全ブロック撤去・落下なし'],
+    kind: 'mold', power: OFF_ALL, tag: '吊り込み・固定'
+  },
+  {
+    title: '冷却水・配線・エアを接続し、漏れを確認する',
+    desc: '控えた番号どおりに接続する。\n昇温前に通水し、漏れ・干渉がないことを確認する。',
+    warn: '動力は遮断したまま行う。電気部品に水を落とさない。',
+    checks: ['番号どおりに接続', '通水し漏れ・干渉なし'],
+    kind: 'water', power: OFF_ALL, tag: '配管・配線の接続'
+  },
+  {
+    title: '工具・不要物を取り除き、動力を復帰する',
+    desc: '型内・プラテン間に異物がなく、工具の数が合うことを確認し、安全カバーを閉める。\n周囲を確認し、声出ししてロックを解除する。動力を自社の決まりの順で復帰する。',
+    warn: '復帰は施錠した本人が行う。異常表示があれば止めて報告する。',
+    checks: ['異物なし・工具の数を確認', '声出しして復帰・異常表示なし'],
+    kind: 'check', power: { power: 'on', heater: 'off', hydraulic: 'on', air: 'on' }, tag: '片付け・動力復帰'
+  },
+  {
+    title: '金型を取り付けたら最初に確認する',
+    desc: 'クレーンのフックを外す。そのあとはエジェクターが出るか確認する。中子がある場合は、まず中子の動きを見る。\n異音・引っかかりを低速で確認し、型厚を調整して型締力が基準内か確認する。',
+    warn: '型を閉じる前に手を出す。可動部に手を入れない。',
+    checks: ['クレーンのフックを外した', '中子がある場合は中子の動きを先に確認', 'エジェクターが出る', '型厚・型締力が基準内'],
+    kind: 'check', power: { power: 'on', hydraulic: 'on', air: 'on' }, hazards: ['可動部（プラテン間）に手を入れない'], tag: '取り付け後の最初確認'
+  },
+  {
+    title: '型開閉・温度・取り出し機を確認する',
+    desc: '低速で型開閉・エジェクタを作動し、安全ドア・非常停止で止まることを確認する。\n金型・シリンダー温度が安定し漏れがないことを確認して、照合した原料を投入する。\n取り出し機の原点・チャック・干渉を低速で確認する。',
+    warn: '高温の金型に素手で触らない。干渉したら止めて報告する。',
+    checks: ['型開閉・安全ドア・非常停止OK', '温度安定・漏れなし・原料投入', '取り出し機の干渉なし'],
+    kind: 'check', power: { power: 'on', heater: 'on', hydraulic: 'on', air: 'on' }, tag: '動作・温度確認'
+  },
+  {
+    title: '試し成形をし、初品を確認する',
+    desc: '安全カバーを閉めて数ショット成形し、離型・取り出しと大きな不良を見る。\n初品を確認して記録し、承認をもらってから生産を開始する。',
+    warn: '異常は止めて報告する。承認前に生産を始めない。',
+    checks: ['試し成形OK', '初品OK・記録', '承認後に生産開始'],
+    kind: 'check', power: ON_ALL, tag: '試し成形・初品確認', first: true,
+    standard: '【判定基準の例】外観：キズ・バリ・ヒケ・色ムラ・異物なし／寸法・重量：基準内／ゲート：糸引き・突起なし'
+  }
+];
+
 function templateList() {
   /* 見本テンプレートは「基本の型替え」だけ（中子・バルブゲート・ホットランナーの見本は出さない） */
-  const basic = buildSteps({ clamp: 'hand' });
   return [
-    { key: 'basic', specs: { clamp: 'hand' }, title: '基本の型替え', safety: safetyFor({ clamp: 'hand' }), steps: basic, quality: qualitySamplesFor('basic') }
+    { key: 'basic', specs: { clamp: 'hand' }, title: '基本の型替え', safety: BASIC_SAFETY, steps: BASIC_STEPS, quality: qualitySamplesFor('basic') }
   ];
 }
 
 /* 見本の品質基準・不良サンプル（汎用・会社情報ゼロ） */
 function qualitySamplesFor(key) {
+  if (key === 'basic') {
+    return [{
+      type: 'standard',
+      title: '初品の基準（例）',
+      criteria: '【OK】キズ・バリ・ヒケ・色ムラ・異物なし。寸法・重量は基準内。\n【NG】1つでもあれば止めて報告する。',
+      ill: ''
+    }];
+  }
   const appearance = {
     type: 'standard',
     title: '外観・ゲート処理の基準（例）',
@@ -9968,10 +10066,8 @@ function sampleManualDefs() {
 const BASIC_PHOTO_MAP = [
   ['次の金型・材料・工具を準備し、照合する', 'plate.jpg'],
   ['冷却水を止め、ホース内の水を抜く', 'hose.jpg'],
-  ['手締めクランプ（ボルト）で金型を固定する', 'clamp.jpg'],
-  ['型開閉・エジェクタ・インターロックを確認する', 'ejector.jpg'],
-  ['金型温度を上げ、安定させる', 'temp.jpg'],
-  ['初品を確認し、承認をもらって生産開始する', 'product.jpg']
+  ['金型を取り付けたら最初に確認する', 'ejector.jpg'],
+  ['試し成形をし、初品を確認する', 'product.jpg']
 ];
 function attachBasicSamplePhotos(m) {
   if (!m) return false;
@@ -10085,14 +10181,15 @@ function buildManualFromSpecs(specs) {
 }
 
 const ILL_VERSION = 3;
-const SEED_VERSION = 12;
+const SEED_VERSION = 13;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
  * 自分で作った手順・コピー（sample=false）は一切触らない。 */
-/* 旧版（v247・21ステップ）の未編集の基本の型替えの内容ハッシュ。
- * 編集の印が無い旧データでも、このハッシュと完全一致する時だけ未編集とみなす。
+/* 旧版（v247・21ステップ／v250・27ステップ詳細版）の未編集の基本の型替えの
+ * 内容ハッシュ。編集の印が無い旧データでも、このハッシュと完全一致する
+ * 時だけ未編集とみなして新しい基本へ置き換える。
  * 1文字でも違えば編集済みとして触らない */
-const OLD_BASIC_CONTENT_HASHES = ['96caf7d9'];
+const OLD_BASIC_CONTENT_HASHES = ['96caf7d9', 'c1c1e88f'];
 function basicContentHash(m) {
   const key = basicContentKey(m);
   let h = 0x811c9dc5;
@@ -10145,7 +10242,7 @@ async function migrateSampleTemplates() {
     m.updated = nowISO();
     m.rev = (m.rev || 1) + 1;
     m.changeLog = (m.changeLog || []).concat([{
-      at: m.updated, rev: m.rev, by: '', note: '見本を安全順序の最新版に更新'
+      at: m.updated, rev: m.rev, by: '', note: '基本の型替えを最低限の内容に更新'
     }]).slice(-30);
     changed++;
   }
