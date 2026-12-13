@@ -3104,3 +3104,48 @@ html[data-theme="dark"] .zoom-nav-btn.zoom-close-bottom { background: #4a6fe0; c
   #confirmModal .dialog-btns:has(#cfThird:not([hidden])) { gap: 6px; }
   #confirmModal .dialog-btns:has(#cfThird:not([hidden])) .btn { font-size: 15.5px; }
 }
+
+/* v243: 狭い画面のはみ出し・ダークモードの赤字・事前安全確認の表示 */
+/* 事前安全確認（m.safety）：固定の安全注意の下に出す */
+.g-safety-detail {
+  margin: 10px 0 14px; padding: 12px 16px; border-radius: 16px;
+  background: var(--warn-bg); color: var(--warn-ink);
+}
+.g-safety-detail b { display: block; font-size: 16px; margin-bottom: 4px; }
+.g-safety-detail ul { margin: 0; padding-left: 1.2em; font-size: 16px; line-height: 1.7; font-weight: 600; }
+/* ダークモードで手順の赤字が暗くて読めないのを直す */
+html[data-theme="dark"] .g-memo-line.is-red,
+html[data-theme="dark"] .desc-inp.is-red,
+html[data-theme="dark"] .g-desc-item.is-red,
+html[data-theme="dark"] .fmt-mini.fmt-red { color: #ff8a80; }
+/* 冷却3択：狭い画面ではラベルの下に横いっぱいで出す（文字はみ出し防止） */
+@media (max-width: 430px) {
+  .g-machine-sel { padding: 14px; }
+  .g-machine-row { gap: 8px; }
+  .g-machine-label { flex-basis: 72px; font-size: 14px; }
+  .g-machine-row-cooling { flex-wrap: wrap; }
+  .g-machine-row-cooling .g-machine-label { flex: 0 0 auto; }
+  .g-machine-row-cooling .g-machine-opts { flex: 1 1 100%; }
+  .g-machine-opts-cooling .g-machine-btn { font-size: 15px; padding: 10px 2px; }
+}
+/* ページボタン：320px以下でも縦書き状に折れないように */
+@media (max-width: 380px) {
+  .guide-nav .page-btn {
+    min-width: 0; padding: 0 4px; font-size: 16px; white-space: nowrap;
+  }
+}
+/* 確認3ボタン：280pxでもはみ出さないように */
+@media (max-width: 340px) {
+  #confirmModal.modal.center { padding: 12px; }
+  #confirmModal .dialog { padding: 20px 14px; }
+  #confirmModal .modal .dialog .dialog-btns,
+  #confirmModal .dialog .dialog-btns {
+    margin: 16px -14px -20px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); gap: 6px;
+  }
+  #confirmModal .dialog-btns:has(#cfThird:not([hidden])) .btn {
+    font-size: 13.5px; padding: 0 2px;
+  }
+}
+@media (max-width: 340px) {
+  .g-machine-opts-cooling .g-machine-btn { font-size: 13px; letter-spacing: -.02em; }
+}
