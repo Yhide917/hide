@@ -4417,15 +4417,27 @@ function renderGuide() {
   nav.innerHTML = '';
   nav.hidden = true;
 
-  if (!total) {
+  /* 置き場はQRコードを先に作るため、内容がまだ空のままQRで開かれることがある。
+   * 全文を読み込んだ後で中身が空なら、読み込み中ではなく
+   * 「まだ内容がありません」と編集ボタンを出す（あとから内容を入れるため） */
+  const blankSteps = displaySteps.every((s) => !String(s.title || '').trim()
+    && !descItemsOf(s).some((x) => String(x.text || '').trim())
+    && !stepPhotos(s).length);
+  const emptyToolsQr = !!(m.toolsOnly && qrScroll && m.photoServer && m.serverFetched && blankSteps);
+  if (!total || emptyToolsQr) {
     /* 新形式QRで要約が落ち、全文をまだ読み込めていない時は、
      * 編集の案内ではなく読み込み中／ネット案内を出す */
-    const emptyHtml = m.qrView
+    const emptyHtml = emptyToolsQr
+      ? `<div class="empty"><p class="empty-title">まだ内容がありません</p>
+        <p class="empty-text">編集パスワードで編集すると、道具名と置き場を入れられます。入れた内容はこのQRコードにそのまま反映されます。</p></div>`
+      : m.qrView
       ? `<div class="empty"><p class="empty-title">${m.offlineNote ? 'まだ表示できません' : '読み込んでいます…'}</p>
         <p class="empty-text">${esc(m.offlineNote || '全文と写真を読み込んでいます。少し待ってください。')}</p></div>`
       : `<div class="empty"><p class="empty-title">ステップがありません</p>
       <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>`;
-    body.innerHTML = (m.toolsOnly ? '' : safetyBlock(m)) + emptyHtml + failuresBlockHTML(m) + confirmBlockHTML(m) + (qrScroll ? qrBasicCardHTML(m) : '') + qualityBarHTML(m);
+    body.innerHTML = (m.toolsOnly ? '' : safetyBlock(m)) + emptyHtml
+      + (emptyToolsQr ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '')
+      + (m.toolsOnly ? '' : failuresBlockHTML(m) + confirmBlockHTML(m)) + (qrScroll ? qrBasicCardHTML(m) : '') + (m.toolsOnly ? '' : qualityBarHTML(m));
     setGuidePageNav(nav);
     /* 中身が空の画面では「表示できた」と知らせない。
      * 知らせると別ページ側の文字表示の受け皿まで止まってしまう */
@@ -7590,6 +7602,15 @@ async function openQr(id, mode) {
   }
   $('#qrModal').hidden = false;
 }
+/* QRの画面を閉じる。置き場をQR先行で作った時は、閉じたら内容の入力へ進む */
+function closeQrModal() {
+  $('#qrModal').hidden = true;
+  if (state.qrFirstEditId) {
+    const id = state.qrFirstEditId;
+    state.qrFirstEditId = '';
+    if (manualById(id)) openEditor(id, true);
+  }
+}
 function saveQrImage() {
   const canvas = $('#qrCanvas');
   if (!canvas || !qrCurrentUrl) return;
@@ -9373,6 +9394,7 @@ function bindEvents() {
   });
   const closeModalBySel = (sel) => {
     if (sel === '#pwModal' && pwCancelFn) { pwCancelFn(); return; }
+    if (sel === '#qrModal') { closeQrModal(); return; }
     $(sel).hidden = true;
   };
   /* 横スワイプで戻る：画面の端から横へ大きくスワイプした時だけ。
@@ -9544,6 +9566,7 @@ function bindEvents() {
       setTimeout(() => {
         if (modal.id === 'confirmModal') closeConfirm(confirmDismiss);
         else if (modal.id === 'pwModal' && pwCancelFn) pwCancelFn();
+        else if (modal.id === 'qrModal') closeQrModal();
         else modal.hidden = true;
         panel.style.transform = '';
         panel.style.transition = '';
@@ -9611,13 +9634,23 @@ function bindEvents() {
     title.className = 'sheet-title';
     title.textContent = 'どちらを作りますか？';
     box.appendChild(title);
-    const create = (toolsOnly) => {
+    const create = async (toolsOnly) => {
       const m = normalizeManual({ title: '', toolsOnly, steps: [normalizeStep({})] });
       state.manuals.push(m);
       saveNow();
-      openEditor(m.id, true);
       state.search = '';
       $('#searchInput').value = '';
+      if (toolsOnly) {
+        /* 置き場はQRコードを先に作る。よく変わる置き場・空箱向けに、
+         * 先に貼っておいて、内容はあとから入れる（完全オンライン前提）。
+         * QRの画面を閉じたら、そのまま内容の入力へ進む。
+         * 見た目と画面は今まで通りで、順番だけ変える */
+        state.qrFirstEditId = m.id;
+        await openQr(m.id);
+        if ($('#qrModal').hidden) { state.qrFirstEditId = ''; openEditor(m.id, true); }
+      } else {
+        openEditor(m.id, true);
+      }
     };
     box.appendChild(sheetItem('型替え', () => create(false)));
     box.appendChild(sheetItem('置き場', () => create(true)));
@@ -10100,8 +10133,8 @@ function bindEvents() {
   const lt = $('#lockToggle'); if (lt) lt.addEventListener('click', toggleStrictLock);
 
   // QRコード
-  $('#qrClose').addEventListener('click', () => { $('#qrModal').hidden = true; });
-  $('#qrModal').addEventListener('click', (e) => { if (e.target.id === 'qrModal') $('#qrModal').hidden = true; });
+  $('#qrClose').addEventListener('click', () => { closeQrModal(); });
+  $('#qrModal').addEventListener('click', (e) => { if (e.target.id === 'qrModal') closeQrModal(); });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-goto-step]');
     if (!b) return;
