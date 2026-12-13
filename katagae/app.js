@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v251';
+const APP_VERSION = 'v252';
 
 /* =========================================================================
    型替えメモリー
@@ -8503,6 +8503,18 @@ function syncQrViewMinutes(m) {
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
 }
+/* QRコードを作った直後に、QRの行き先を別タブで強制的に開く。
+ * 一度オンラインで開いた端末でないと、オフラインで約100文字が
+ * 表示されないため、開き忘れをなくす（確認作業も兼ねる）。
+ * ブラウザにブロックされた時は false を返し、画面のボタンで開いてもらう */
+function forceOpenQrPage(url) {
+  try {
+    const w = window.open(url, '_blank');
+    if (!w) return false;
+    try { w.opener = null; } catch (e) { /* noop */ }
+    return true;
+  } catch (e) { return false; }
+}
 async function openQr(id, mode) {
   const m = manualById(id);
   if (!m || m.qrView || state.qrView) return toast('QRから開いているため、QRコードは作れません');
@@ -8567,6 +8579,7 @@ async function openQr(id, mode) {
     syncQrSegButtons(builtinQr, photoTotal);
     $('#qrCanvas').hidden = true;
     $('#qrSave').hidden = true;
+    if ($('#qrOpenCheck')) $('#qrOpenCheck').hidden = true;
     $('#qrCopy').hidden = true;
     syncQrViewMinutes(null);
     const hint0 = $('#qrHint');
@@ -8576,6 +8589,7 @@ async function openQr(id, mode) {
   }
   $('#qrCanvas').hidden = false;
   $('#qrSave').hidden = false;
+  if ($('#qrOpenCheck')) $('#qrOpenCheck').hidden = false;
   $('#qrCopy').hidden = false;
   /* 誤り訂正Mで作ってもマス数がほぼ増えない時はM、増える時はLで粗くする */
   let qr = katagaeQR(url, 'L');
@@ -8615,6 +8629,15 @@ async function openQr(id, mode) {
   }
   syncQrViewMinutes(m);
   $('#qrModal').hidden = false;
+  /* 作った直後に強制的に開く。QRの画面は残すので、戻れば画像を保存できる。
+   * ブロックされた時は、ボタンで開くよう知らせる */
+  const opened = forceOpenQrPage(url);
+  if (hint) {
+    hint.textContent += opened
+      ? '。確認のため別タブで開きました。この端末では、ネットが無くても約100文字が表示されます'
+      : '。下の「開いて確認する」を押してください。押さないと、この端末ではネットが無い時に表示されません';
+    hint.hidden = false;
+  }
 }
 /* QRの画面を閉じる。置き場をQR先行で作った時は、閉じたら内容の入力へ進む */
 function closeQrModal() {
@@ -11375,6 +11398,9 @@ function bindEvents() {
     });
   });
   $('#qrSave').addEventListener('click', saveQrImage);
+  if ($('#qrOpenCheck')) $('#qrOpenCheck').addEventListener('click', () => {
+    if (qrCurrentUrl) forceOpenQrPage(qrCurrentUrl);
+  });
   $('#qrCopy').addEventListener('click', copyQrUrl);
 
   // 共有の手順
@@ -11626,7 +11652,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, forceOpenQrPage, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
     haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
     duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,
