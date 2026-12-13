@@ -1052,6 +1052,9 @@ function saveResume() {
     if (document.body.style.position === 'fixed' && !zoomPhotoId) return;
     const m = manualById(state.guideId);
     const scrollY = Math.round(window.scrollY || 0);
+    /* 要約も全文も届いていない空の画面では、残っている再開記録を
+     * 空の内容で上書き消去しない */
+    if (state.qrView && m && m.qrPathOnly && !(m.steps || []).length) return;
     if (state.qrView && m) {
       const slim = qrResumeData(m, scrollY, zoomPhotoId || null);
       /* まず小さい形を両方に確実に残す（写真入りで容量を超えても消えない） */
@@ -1097,6 +1100,61 @@ function signalQrShown() {
     if (window.top !== window.self) {
       window.parent.postMessage({ type: 'katagae-qr-shown' }, '*');
     }
+  } catch (e) { /* noop */ }
+}
+/* QRの要約（約100文字）を番号ごとに端末へ保存する。
+ * 画像からQRを読み取る経路では #以降（要約）がブラウザに届かないことが
+ * 実機で確定している。オンラインで一度開いた時に要約を保存しておけば、
+ * 次にオフラインで #が落ちた読み取りをしても、パスの番号から要約を出せる。
+ * 保存するのはQRを読んだ誰でも見られる要約だけ。全文・写真・鍵は保存しない
+ * （閲覧パスワード・閲覧時間の迂回にならないようにするため） */
+const QR_SUMMARY_CACHE_KEY = 'katagae.qrSummaryCache.v1';
+function qrSummaryCacheAll() {
+  try {
+    const map = JSON.parse(localStorage.getItem(QR_SUMMARY_CACHE_KEY) || '{}');
+    return (map && typeof map === 'object' && !Array.isArray(map)) ? map : {};
+  } catch (e) { return {}; }
+}
+function qrSummaryCacheSave(id, text, rev) {
+  try {
+    if (!id || !text || String(text).indexOf('型替えメモリー') !== 0) return;
+    /* 写真の行など、要約以外の行は保存しない */
+    const clean = String(text).split('\n')
+      .filter((l) => !/^(版|写真|写真置き場)[:：]/.test(l.trim())).join('\n');
+    if (clean.indexOf('型替えメモリー') !== 0) return;
+    const map = qrSummaryCacheAll();
+    map[id] = { text: clean, at: Date.now(), rev: rev || null };
+    /* 古い物から消して、直近200件までにする */
+    const ids = Object.keys(map).sort((a, b) => (map[a].at || 0) - (map[b].at || 0));
+    while (ids.length > 200) delete map[ids.shift()];
+    localStorage.setItem(QR_SUMMARY_CACHE_KEY, JSON.stringify(map));
+  } catch (e) { /* 保存できなくても表示は続ける */ }
+}
+function qrSummaryCacheGet(id) {
+  const hit = id ? qrSummaryCacheAll()[id] : null;
+  return (hit && hit.text) ? hit : null;
+}
+function qrSummaryCacheRemove(id) {
+  try {
+    const map = qrSummaryCacheAll();
+    if (id && map[id]) {
+      delete map[id];
+      localStorage.setItem(QR_SUMMARY_CACHE_KEY, JSON.stringify(map));
+    }
+  } catch (e) { /* noop */ }
+}
+/* 全文を表示できた手順から、QRに入る形の要約文字を作って保存する */
+function qrSummaryCacheSaveManual(m) {
+  try {
+    if (!m || !m.photoServer) return;
+    const id = serverIdOfUrl(m.photoServer.url);
+    if (!id) return;
+    const targetBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
+      ? katagaeQR.capacityBits(QR_4CM_VERSION, 'L') : 2900 * 8;
+    const head = qrHeadManual(m, { serverRef: { id, key: m.photoServer.key } }, targetBits).head;
+    const url = plainQrUrlOf(head, null, { serverRef: { id, key: m.photoServer.key } });
+    const text = decodeQrPayloadRaw(url.slice(url.indexOf('#') + 1));
+    qrSummaryCacheSave(id, text, m.rev || null);
   } catch (e) { /* noop */ }
 }
 /* QRの内容を通常の画面で開けなかった時の最後の受け皿。
@@ -4369,7 +4427,9 @@ function renderGuide() {
       <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>`;
     body.innerHTML = (m.toolsOnly ? '' : safetyBlock(m)) + emptyHtml + failuresBlockHTML(m) + confirmBlockHTML(m) + (qrScroll ? qrBasicCardHTML(m) : '') + qualityBarHTML(m);
     setGuidePageNav(nav);
-    if (qrScroll) signalQrShown();
+    /* 中身が空の画面では「表示できた」と知らせない。
+     * 知らせると別ページ側の文字表示の受け皿まで止まってしまう */
+    if (qrScroll && !m.qrPathOnly) signalQrShown();
     return;
   }
 
@@ -7261,6 +7321,9 @@ async function downloadServerPhotos(m, extraHeaders) {
     m.serverVersion = bundle._version || 1;
     m.qrOldUnavailable = false;
     m.offlineNote = '';
+    m.qrPathOnly = false;
+    /* 次にオフラインで #が落ちた読み取りをしても要約が出るよう保存する */
+    qrSummaryCacheSaveManual(m);
     /* サーバー側の閲覧できる時間で、タイマーを合わせ直す */
     startViewTimer(m);
     if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
@@ -7270,6 +7333,8 @@ async function downloadServerPhotos(m, extraHeaders) {
     return true;
   } catch (e) {
     if (e && e.status === 410) {
+      /* 無効化されたQRがオフラインで復活しないよう、保存した要約も消す */
+      qrSummaryCacheRemove(id);
       /* 以前に無効化された古いQRでも、警告のみにしてQRの中の文字を表示する */
       m.qrOldUnavailable = true;
       m.offlineNote = '';
@@ -7296,7 +7361,9 @@ async function downloadServerPhotos(m, extraHeaders) {
     }
     m.offlineNote = m.qrPathOnly
       ? 'ネットがないため、まだ表示できません。ネットがある時にQRコードを読み直すと、全文と写真が表示されます。'
-      : 'ネットがないため、QRの中の文字だけ表示しています。ネットがある時に読み直すと、全文と写真が表示されます。';
+      : m.qrSummaryCachedAt
+        ? 'ネットがないため、端末に保存した要約だけ表示しています。ネットがある時に読み直すと、全文と写真が表示されます。'
+        : 'ネットがないため、QRの中の文字だけ表示しています。ネットがある時に読み直すと、全文と写真が表示されます。';
     if (state.guideId === m.id && state.screen === 'guide') renderGuide();
     toast(m.qrPathOnly ? 'ネット接続を確認してください' : 'QRの中の文字だけ表示しています');
     return false;
@@ -7686,6 +7753,10 @@ async function openFromQrHashInner() {
         m.photoServer = { url: PHOTO_SERVER_DEFAULT + '/p/' + pathRef.id, key: pathRef.key };
         if (pathRef.rev) m.qrRev = pathRef.rev;
       }
+      /* 要約が届いた時は、次に #が落ちた読み取りでも出せるよう保存する */
+      if (m.photoServer) {
+        qrSummaryCacheSave(serverIdOfUrl(m.photoServer.url), plainText, m.qrRev || m.rev || null);
+      }
       state.qrView = true;
       state.qrGuideId = m.id;
       state.editingId = null;
@@ -7707,11 +7778,23 @@ async function openFromQrHashInner() {
      * 全文と写真を取りに行く。これが新形式QRの本命の経路 */
     clearQrHash();
     try {
-      const m = prepareFreshQrManual(normalizeManual({
-        id: 'qr-view', title: '読み込んでいます…', steps: []
-      }));
+      /* オンラインで一度開いた時に保存した要約があれば、先にそれを表示する。
+       * オフラインでも約100文字が出るのはこの保存のおかげ */
+      const cached = qrSummaryCacheGet(pathRef.id);
+      let m = null;
+      if (cached) {
+        try { m = manualFromPlainQrText(cached.text); } catch (e) { m = null; }
+      }
+      if (m) {
+        m = prepareFreshQrManual(m);
+        m.qrSummaryCachedAt = cached.at || null;
+      } else {
+        m = prepareFreshQrManual(normalizeManual({
+          id: 'qr-view', title: '読み込んでいます…', steps: []
+        }));
+        m.qrPathOnly = true;
+      }
       m.qrView = true;
-      m.qrPathOnly = true;
       m.photoServer = { url: PHOTO_SERVER_DEFAULT + '/p/' + pathRef.id, key: pathRef.key };
       if (pathRef.rev) m.qrRev = pathRef.rev;
       state.qrView = true;
@@ -10314,7 +10397,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS
   };
 }
 
