@@ -1,21 +1,28 @@
 'use strict';
-/* 型替えメモリー用 QRコード生成（数字・英数字・バイト・漢字モードの最適分割・誤り訂正レベルM/L・バージョン1〜40）
+/* 型替えメモリー用 QRコード生成（数字・英数字・バイト・漢字モードの最適分割・誤り訂正レベルL/M/Q/H・バージョン1〜40）
  * 日本語は漢字モード（1文字13ビット）で入れるので、UTF-8バイトモード（1文字24ビット）より
  * QRが粗くなる。読み取った文字列は元の日本語のまま戻る（文字は読める形で残る）。
  * 外部ライブラリなしで、オフラインでもQRを作れるようにするための最小実装。
- * 使い方: katagaeQR(text, 'M'|'L') -> { version, size, modules } / 入りきらなければ null
+ * 使い方: katagaeQR(text, 'L'|'M'|'Q'|'H') -> { version, size, modules } / 入りきらなければ null
  * modules[y][x] が true のマスを黒く塗る（余白は含まない）。
- * 写真入りの長いURLはL（最大2953バイト）、通常はM（最大2331バイト）。
+ * 中央にロゴを入れるQRはH（最大1273バイト）を使う。
  * 誤り訂正の定数はQR規格の表（Project NayukiのMIT実装でも使われている値）。 */
 (function (global) {
   var ECC_PER_BLOCK = {
     L: [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
-    M: [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28]
+    M: [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    Q: [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    H: [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]
   };
   var NUM_BLOCKS = {
     L: [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
-    M: [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49]
+    M: [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+    Q: [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+    H: [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]
   };
+  function normalizeLevel(level) {
+    return ['L', 'M', 'Q', 'H'].indexOf(level) >= 0 ? level : 'M';
+  }
   function numRawDataModules(ver) {
     var result = (16 * ver + 128) * ver + 64;
     if (ver >= 2) {
@@ -90,7 +97,7 @@
   }
 
   function dataCapacity(version, level) {
-    var t = tableFor(version, level || 'M');
+    var t = tableFor(version, normalizeLevel(level));
     return t[2][0] * t[2][1] + t[3][0] * t[3][1];
   }
   function byteCapacity(version, level) {
@@ -108,7 +115,7 @@
   };
   var MODE_BITS = { numeric: 1, alnum: 2, byte: 4, kanji: 8 };
   function versionGroup(version) { return version <= 9 ? 0 : (version <= 26 ? 1 : 2); }
-  function capacityBits(version, level) { return dataCapacity(version, level) * 8; }
+  function capacityBits(version, level) { return dataCapacity(version, normalizeLevel(level)) * 8; }
 
   /* 漢字モード用の対応表：Shift_JISの2バイトを復号して逆引きを作る。
    * 漢字モードで表せる範囲（0x8140-0x9FFC, 0xE040-0xEBBF）だけを対象にする。 */
@@ -204,7 +211,7 @@
 
   /* その文字列がQRの中で何ビットになるか（バージョンも一緒に返す） */
   function measure(text, level) {
-    level = level === 'L' ? 'L' : 'M';
+    level = normalizeLevel(level);
     /* 明らかに入らない長い文字列は、分割計算をせず下限だけで判定する（速くするため） */
     var chars = Array.from(String(text));
     if (chars.length > 3200) {
@@ -292,7 +299,7 @@
   }
 
   function interleave(data, version, level) {
-    var t = tableFor(version, level || 'M');
+    var t = tableFor(version, normalizeLevel(level));
     var ecLen = t[1];
     var blocks = [];
     var pos = 0;
@@ -315,7 +322,8 @@
   }
 
   function formatBits(mask, level) {
-    var data = ((level === 'L' ? 1 : 0) << 3) | mask; /* 誤り訂正レベル L=01 / M=00 */
+    var levelBits = { L: 1, M: 0, Q: 3, H: 2 }[normalizeLevel(level)];
+    var data = (levelBits << 3) | mask; /* 誤り訂正レベル L=01 / M=00 / Q=11 / H=10 */
     var d = data << 10;
     var g = 0x537;
     for (var i = 14; i >= 10; i--) {
@@ -504,7 +512,7 @@
   }
 
   function katagaeQR(text, level) {
-    level = level === 'L' ? 'L' : 'M';
+    level = normalizeLevel(level);
     var m = measure(text, level);
     if (!m.version) return null;
     var codewords = interleave(encodeSegments(m.segments, m.version, level), m.version, level);
@@ -523,6 +531,8 @@
   }
   katagaeQR.maxBytes = byteCapacity(40, 'M');
   katagaeQR.maxBytesL = byteCapacity(40, 'L');
+  katagaeQR.maxBytesQ = byteCapacity(40, 'Q');
+  katagaeQR.maxBytesH = byteCapacity(40, 'H');
   katagaeQR.byteCapacity = byteCapacity;
   katagaeQR.capacityBits = capacityBits;
   katagaeQR.measure = measure;

@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v253';
+const APP_VERSION = 'v254';
 
 /* =========================================================================
    型替えメモリー
@@ -8559,6 +8559,154 @@ async function makeQrUrl(m, mode, printSize) {
 let qrCurrentId = '';
 let qrCurrentMode = 'text';
 let qrPrintSize = '4cm';
+/* 作成するQRコードは全部、サンプル2と同じデザインにする。
+ * 真ん中にアイコン、正方形の白い太い枠、少し小さめで確実に読み取れる大きさ。
+ * アイコンは別ページでも欠けないよう、アプリの中に埋め込む */
+const QR_LOGO_SRC = 'data:image/webp;base64,' +
+  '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';
+let qrLogoImage = null;
+let qrLogoReady = null;
+function loadQrLogo() {
+  if (!qrLogoReady) {
+    qrLogoReady = new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => { qrLogoImage = img; resolve(true); };
+      img.onerror = () => resolve(false);
+      img.src = QR_LOGO_SRC;
+      if (img.complete && img.naturalWidth) { qrLogoImage = img; resolve(true); }
+    });
+  }
+  return qrLogoReady;
+}
+loadQrLogo();
+function drawQrLogo(ctx, canvas, qr, quiet, scale) {
+  if (!qrLogoImage) return false;
+  const qrPx = qr.size * scale;
+  /* サンプル2：QRの一辺1200に対して白い正方形340、アイコンはその88%以内 */
+  const box = qrPx * 340 / 1200;
+  const boxX = (canvas.width - box) / 2;
+  const boxY = (canvas.height - box) / 2;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(boxX, boxY, box, box);
+  const max = box * 0.88;
+  const ratio = Math.min(max / qrLogoImage.naturalWidth, max / qrLogoImage.naturalHeight);
+  const w = qrLogoImage.naturalWidth * ratio;
+  const h = qrLogoImage.naturalHeight * ratio;
+  ctx.drawImage(qrLogoImage, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+  return true;
+}
 function syncQrSegButtons() { /* QR作成の選択肢はなくした。ボタン1回でサーバー方式のQRを表示する */ }
 /* QR作成画面で閲覧できる時間を変えられるようにする。
  * 変えたらサーバー側へそのまま反映するので、QRの作り直しは要らない。
@@ -8606,6 +8754,7 @@ async function openQr(id, mode) {
     return bigAlert(`文字数が500文字を超えています（${qrCharCount(m)}文字）。QRコードは作れません。500文字以内に短くしてください`);
   }
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
+  if (!(await loadQrLogo())) return toast('QRコードを作れませんでした');
   /* 未編集の基本の型替えはどの端末のアプリにも入っているので、内容は入れず
    * このアプリを開いて基本の型替えのガイドが開くQRにする。
    * 編集した基本の型替えと、自分で作った手順（製品名が「基本の型替え」でも）は
@@ -8673,12 +8822,9 @@ async function openQr(id, mode) {
   $('#qrSave').hidden = false;
   if ($('#qrOpenCheck')) $('#qrOpenCheck').hidden = false;
   $('#qrCopy').hidden = false;
-  /* 誤り訂正Mで作ってもマス数がほぼ増えない時はM、増える時はLで粗くする */
-  let qr = katagaeQR(url, 'L');
-  const qrM = katagaeQR(url, 'M');
-  /* 4cm印刷では73マスを超えない範囲でのみ誤り訂正Mにする */
-  if (qrM && qr && qrM.version <= qr.version + 1
-    && (builtinQr || qrPrintSize === 'large' || qrM.size <= 73)) qr = qrM;
+  /* 真ん中のアイコンで隠れる分を補うため、誤り訂正は一番強いHにする。
+   * Hに入らない長い内容だけQにし、それでも入らなければ作らない */
+  const qr = katagaeQR(url, 'H') || katagaeQR(url, 'Q');
   if (!qr) {
     toast('文字が多すぎてQRコードに入りません。短くするか、JSONで渡してください');
     return;
@@ -8695,12 +8841,13 @@ async function openQr(id, mode) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#000000';
+  ctx.fillStyle = '#111111';
   qr.modules.forEach((row, y) => {
     row.forEach((dark, x) => {
       if (dark) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
     });
   });
+  drawQrLogo(ctx, canvas, qr, quiet, scale);
   const hint = $('#qrHint');
   if (hint) {
     hint.textContent = (qrPhotoInfo.editable
@@ -11735,7 +11882,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, loadQrLogo, drawQrLogo, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
     haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
     duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,
