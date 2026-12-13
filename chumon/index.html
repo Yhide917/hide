@@ -515,7 +515,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v14</div>
+  <div class="version">注文メモリー QR注文ページ v16</div>
 </div>
 
 <!-- 確認 -->
@@ -1419,10 +1419,12 @@ async function sendOrder() {
         '\n注文者：' + payload.orderer +
         (out.status === 'pending'
           ? '\n\n受け取る人の確認待ちです。承認されると業者へ注文されます。'
-          : out.status === 'check'
+          : out.mailRelayInFlight
+            ? '\n\n同じ注文を送信中です。二重に送らないよう、履歴で確認してください。'
+            : out.status === 'check'
             ? '\n\n送れたかどうか分かりません。履歴の「要確認」を見て、受け取る人に確認してください。'
             : '');
-      clearPendingRequest();
+      if (!out.mailRelayInFlight) clearPendingRequest();
       show('done');
     } else if (out.status === 'activation') {
       showError('order-error',
@@ -2892,7 +2894,9 @@ async function decideApproval(action) {
         showError('approval-error',
           '業者へ送れたかどうか分かりません。自動では再送しません。業者へ確認してください。');
       } else if (out.status === '送信失敗') {
-        showError('approval-error', out.activation
+        showError('approval-error', out.mailRelayInFlight
+          ? '同じ注文を送信中です。二重に送らないよう、少し待ってから履歴で確認してください。'
+          : out.activation
           ? 'まだ業者へ届いていません。業者に確認メールのリンクを1回押してもらってから、もう一度承認してください。'
           : '業者へ送れませんでした。少し待ってから、もう一度承認してください。');
       }
