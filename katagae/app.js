@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v248';
+const APP_VERSION = 'v249';
 
 /* =========================================================================
    型替えメモリー
@@ -1100,20 +1100,99 @@ function qrResumeData(m, scrollY, zoomId) {
    * その手順自体をQR手順として保存すると、自分の基本の型替えと
    * IDがぶつかって編集できる側が開く恐れがあるので、印だけ残す */
   const builtin = !!(m && !m.photoServer && typeof isBasicManual === 'function' && isBasicManual(m));
+  /* 再開記録には全文を残さない（全文キャッシュはしない決まり）。
+   * QRの中の約100文字要約だけ残し、全文と写真はリロード後に
+   * サーバーから読み直す。オフラインでは要約だけ表示される */
+  let summary = null;
+  if (m && !builtin) {
+    try {
+      const targetBits = (typeof katagaeQR === 'function' && katagaeQR.capacityBits)
+        ? katagaeQR.capacityBits(QR_4CM_VERSION, 'L') : 2900 * 8;
+      const id = m.photoServer ? serverIdOfUrl(m.photoServer.url) : '';
+      const opts = id ? { serverRef: { id, key: m.photoServer.key } } : {};
+      summary = serverManualOf(qrHeadManual(m, opts, targetBits).head);
+    } catch (e) { summary = null; }
+    if (!summary) {
+      const t = String(m.title || '');
+      summary = {
+        title: Array.from(t).length > 32 ? Array.from(t).slice(0, 32).join('') + '…' : t,
+        moldingCondition: '', takeoutCondition: '',
+        specs: m.specs || null, target: '', safety: '', failures: '',
+        toolsOnly: !!m.toolsOnly, basicDefault: !!m.basicDefault, sample: !!m.sample,
+        rev: m.rev || 1, steps: [], quality: []
+      };
+    }
+    /* 再開記録に残すのはQRの中の要約文字と、サーバーから読み直すための
+     * 番号・鍵・塩だけにする。品質基準・目標・標準・危険・変更履歴・
+     * 確認記録など、QRに入らない全文側の欄はここで明示的に落とす
+     * （qrHeadManualの容量判定はQR内文字だけを見るため、そのまま
+     * 広げると全文の一部が端末に残ってしまう）。全文はリロード後に
+     * downloadServerPhotos がサーバーから読み直して戻す */
+    /* 仕様は意味のある値だけ残す（空の温度・秒数の配列まで残すと、
+     * 要約文字より記録の方が長くなる。復元時の normalizeManual が
+     * 足りない欄を既定値で補う） */
+    const slimSpecs = (() => {
+      const sp = summary.specs;
+      if (!sp) return null;
+      const out = { clamp: sp.clamp === 'auto' ? 'auto' : 'hand' };
+      if (sp.clampWidth) out.clampWidth = sp.clampWidth;
+      if (sp.core) { out.core = true; if (sp.coreCount) out.coreCount = sp.coreCount; }
+      if (sp.hot) {
+        out.hot = true;
+        if ((sp.hotTemps || []).some((t) => t)) out.hotTemps = sp.hotTemps;
+        if (sp.hotShow > 1) out.hotShow = sp.hotShow;
+        if (sp.hotOmitted) out.hotOmitted = true;
+      }
+      if (sp.valve) {
+        out.valve = true;
+        if ((sp.valveItems || []).some((it) => it && (it.open || it.close))) out.valveItems = sp.valveItems;
+        if (sp.valveShow) out.valveShow = sp.valveShow;
+        if (sp.valveOmitted) out.valveOmitted = true;
+      }
+      if (sp.moldTempMode === 'split') {
+        out.moldTempMode = 'split';
+        if (sp.moldTempFixed) out.moldTempFixed = sp.moldTempFixed;
+        if (sp.moldTempMoving) out.moldTempMoving = sp.moldTempMoving;
+      } else if (sp.moldTempBoth) out.moldTempBoth = sp.moldTempBoth;
+      return out;
+    })();
+    summary = {
+      title: summary.title || '',
+      moldingCondition: summary.moldingCondition || '',
+      takeoutCondition: summary.takeoutCondition || '',
+      specs: slimSpecs,
+      target: '', safety: summary.safety || '', failures: summary.failures || '',
+      toolsOnly: !!summary.toolsOnly,
+      basicDefault: !!summary.basicDefault,
+      sample: !!summary.sample,
+      updatedBy: '', approver: '',
+      rev: summary.rev || 1, changeLog: [], confirmLog: [],
+      quality: [],
+      steps: (summary.steps || []).map((st) => ({
+        title: st.title || '',
+        descItems: (st.descItems || []).map((x) => ({
+          text: String(x.text || ''), warn: !!x.warn, red: !!x.red, bold: !!x.bold
+        })),
+        other: st.other || '', warn: st.warn || '',
+        kind: '', power: null, hazards: [], first: false,
+        standard: '', ill: false, tag: '', checks: []
+      })),
+      id: m.id, qrView: true,
+      pwSalt: m.pw ? m.pw.salt : (m.qrPwSalt || null),
+      viewPwSalt: m.viewPw ? m.viewPw.salt : (m.qrViewPwSalt || null),
+      viewMinutes: (m.viewMinutes === undefined ? null : m.viewMinutes),
+      manualId: m.qrManualId || null,
+      photoServer: m.photoServer
+        ? { url: m.photoServer.url || '', key: m.photoServer.key || '' } : null,
+      qrRev: m.qrRev || null,
+      qrOldUnavailable: !!m.qrOldUnavailable
+    };
+  }
   return {
     guideId: m ? m.id : state.guideId,
     qrView: true,
     qrBuiltin: builtin,
-    qrManual: builtin ? null : {
-      ...serverManualOf(m), id: m.id, qrView: true,
-      /* 品質基準の写真も実データは入れない。サーバーから読み直す */
-      quality: (m.quality || []).map((q) => ({
-        type: q.type, title: q.title || '', criteria: q.criteria || '', photos: []
-      })),
-      photoServer: m.photoServer || null,
-      qrRev: m.qrRev || null,
-      qrOldUnavailable: !!m.qrOldUnavailable
-    },
+    qrManual: builtin ? null : summary,
     scrollY: scrollY || 0,
     zoomId: zoomId || null,
     /* 再開記録にも期限を付ける。期限を過ぎた記録では表示を復活させない */
@@ -1134,16 +1213,10 @@ function saveResume() {
     if (state.qrView && m && m.qrPathOnly && !(m.steps || []).length) return;
     if (state.qrView && m) {
       const slim = qrResumeData(m, scrollY, zoomPhotoId || null);
-      /* まず小さい形を両方に確実に残す（写真入りで容量を超えても消えない） */
+      /* 要約だけを両方に残す。全文・写真は端末に残さず、
+       * リロード後にサーバーから読み直す */
       try { localStorage.setItem(QR_RESUME_KEY, JSON.stringify(slim)); } catch (e) { /* noop */ }
       try { sessionStorage.setItem(RESUME_KEY, JSON.stringify(slim)); } catch (e) { /* noop */ }
-      /* 同じタブのリロードでは写真もそのまま戻せるよう、全体も試す */
-      if (!slim.qrBuiltin) {
-        try {
-          const full = { ...slim, qrManual: JSON.parse(JSON.stringify(m)) };
-          sessionStorage.setItem(RESUME_KEY, JSON.stringify(full));
-        } catch (e) { /* 小さい形が残っているので、全文と写真はサーバーから読み直す */ }
-      }
       return;
     }
     try { localStorage.removeItem(QR_RESUME_KEY); } catch (e) { /* noop */ }
@@ -1406,7 +1479,13 @@ async function restoreResume() {
       state.manuals.push(m);
       syncEditLock();
       await openGuide(m.id);
-      if (m.photoServer) downloadServerPhotos(m);
+      if (m.photoServer) {
+        /* 要約だけの表示は短いので、全文が届いてからスクロール位置を戻す */
+        const wantY = data.scrollY || 0;
+        downloadServerPhotos(m).then(() => {
+          if (wantY > 0) window.scrollTo(0, wantY);
+        }).catch(() => {});
+      }
     } else {
       /* QR表示だったのに中身が残っていない時は、自分の手順を
        * 代わりに開いて編集できる状態にしない。終わった画面にする */
@@ -1696,7 +1775,7 @@ function searchNorm(text) {
 function haystackParts(m) {
   const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.target, m.safety, m.failures, m.updatedBy, m.approver];
   if (m.toolsOnly) parts.push('置き場', '道具', '部品');
-  if (isBasicManual(m)) parts.push('基本の型替え');
+  if (isBasicManual(m)) parts.push('基本の型替え', '成形機 A B', '取り出し機 スター ユーシン', '温調機 チラー 冷却');
   if (m.sample) parts.push('見本', 'サンプル');
   if (m.specs) {
     const cm = clampMode(m);
@@ -1710,7 +1789,7 @@ function haystackParts(m) {
     });
   }
   (m.steps || []).forEach((s) => {
-    parts.push(s.title, s.desc, s.other, s.warn, s.standard);
+    parts.push(s.title, s.desc, s.other, s.warn, s.standard, s.tag);
     (s.hazards || []).forEach((h) => parts.push(h));
     (s.checks || []).forEach((c) => parts.push(c.label));
   });
@@ -1838,7 +1917,7 @@ function openCardMenu(id) {
   if (!m.builtin) box.appendChild(sheetItem(m.viewPw ? '閲覧パスワードを変更' : '閲覧パスワードを設定', () => setViewPassword(id), false, locked));
   if (!m.builtin && m.viewPw) box.appendChild(sheetItem('閲覧パスワードを外す', () => removeViewPassword(id), false, locked));
   if (!m.builtin) box.appendChild(sheetItem('閲覧できる時間：' + viewMinutesLabel(m) + '（タップで選ぶ）', () => openViewMinutesPicker(id), false, locked));
-  if (!m.builtin) box.appendChild(sheetItem('削除', () => deleteManual(id), true, locked));
+  if (!m.builtin && !isProtectedBasicManual(m)) box.appendChild(sheetItem('削除', () => deleteManual(id), true, locked));
   box.appendChild(sheetItem('不具合を報告', openBugReport));
   $('#sheetModal').hidden = false;
 }
@@ -2933,8 +3012,8 @@ async function commitQrEdit(m, silent) {
     return m;
   } catch (e) {
     rollbackRev();
-    toast(e && e.message === 'photo unreadable'
-      ? '写真が読めないため保存できませんでした'
+    toast(e && String(e.message || '').startsWith('photo unreadable')
+      ? photoUnreadableText(e, '保存')
       : '保存できませんでした。ネット接続を確認して、もう一度確定してください');
     return null;
   } finally { busy(false); }
@@ -2973,7 +3052,7 @@ async function commitEdit(silent) {
     if (!state.editIsNew && snapshotWasNonEmpty) {
       ensureOneStep(m);
       renderSteps();
-      toast('空の手順にはできません。消す場合は「この手順を削除」を使ってください');
+      toast(isProtectedBasicManual(m) ? '空の手順にはできません。基本の型替えは消せません' : '空の手順にはできません。消す場合は「この手順を削除」を使ってください');
       return null;
     }
     /* 新規の空の手順は保存しない */
@@ -3171,7 +3250,18 @@ function renderSteps() {
   const m = editManual();
   if (!m) return;
   renderQrGauge();
-  $('#stepCount').textContent = `${m.steps.length}`;
+  const basicNote = $('#basicMachineNote');
+  if (isBasicManual(m)) {
+    const shown = basicMachineSteps(m).length;
+    $('#stepCount').textContent = `${m.steps.length}（表示${shown}）`;
+    if (basicNote) {
+      basicNote.hidden = false;
+      basicNote.textContent = `表示では、選んだ機械（成形機・冷却・取り出し機）の確認が差し込まれて全${shown}ステップになります。ここで編集できるのは元の${m.steps.length}ステップで、差し込み分は編集できません。機械の選択は表示画面の「扱う機械」で変えられます。`;
+    }
+  } else {
+    $('#stepCount').textContent = `${m.steps.length}`;
+    if (basicNote) basicNote.hidden = true;
+  }
   const wrap = $('#stepList');
   wrap.innerHTML = '';
   m.steps.forEach((s, i) => {
@@ -3222,7 +3312,7 @@ function stepCard(s, i, total) {
   const photoBlock = `<div class="photo-list">
       ${photos.map((ph, pi) => `<div class="photo-wrap">
          <button class="photo-frame" type="button" data-act="annotate" data-photo="${esc(ph.id)}" aria-label="写真${pi + 1}に線を引く">
-           <img class="step-img" data-img="${esc(ph.id)}" data-size="full" alt="ステップの写真${pi + 1}">
+           <img class="step-img" data-img="${esc(ph.id)}" data-size="full" alt="${(editManual() && editManual().toolsOnly) ? '道具・部品' : 'ステップ'}の写真${pi + 1}">
          </button>
          <button class="photo-del-x" type="button" data-act="photo-del" data-photo="${esc(ph.id)}" aria-label="この写真を1枚消す">✕</button>
          <div class="photo-tools">
@@ -3246,7 +3336,7 @@ function stepCard(s, i, total) {
     <div class="step-head">
       <span class="step-no" title="長押しで順番を変える">${i + 1}</span>
       <span class="spacer"></span>
-      <button class="icon-btn sm danger" type="button" data-act="del" aria-label="このステップを削除">✕</button>
+      <button class="icon-btn sm danger" type="button" data-act="del" aria-label="${(editManual() && editManual().toolsOnly) ? 'この道具・部品を削除' : 'このステップを削除'}">✕</button>
     </div>
     <label class="fl">${(editManual() && editManual().toolsOnly) ? '道具名と置き場' : '注意点・その他'}
       <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="${(editManual() && editManual().toolsOnly) ? '例：六角レンチセット&#10;置き場：工具棚の上段' : '注意点を書く&#10;（改行で番号が付きます）'}"></textarea></span>
@@ -3666,7 +3756,7 @@ async function stepClickHandler(e) {
   if (act === 'del') {
     const m = editManual();
     const idx = m.steps.findIndex((x) => x.id === id);
-    const ok = await ask(`ステップ${idx + 1}を削除しますか？（写真も消えます）`, { ok: '削除', danger: true });
+    const ok = await ask(m.toolsOnly ? `道具・部品${idx + 1}を削除しますか？（写真も消えます）` : `ステップ${idx + 1}を削除しますか？（写真も消えます）`, { ok: '削除', danger: true });
     if (!ok) return;
     if (s) stepPhotos(s).forEach((ph) => state.pendingPhotoDel.add(ph.id));
     m.steps.splice(idx, 1);
@@ -3867,7 +3957,7 @@ const ann = {
   w: 0,
   h: 0,
   tool: 'pen',
-  color: '#ff2d2d',
+  color: '#e11d48',
   strokes: [],
   cur: null,
   drag: false,
@@ -3934,7 +4024,7 @@ async function openAnnotator(photoId) {
     ctx.drawImage(img, 0, 0, w, h);
     redrawAnn();
     setAnnTool('pen');
-    setAnnColor('#ff2d2d');
+    setAnnColor('#e11d48');
     $('#annModal').hidden = false;
     busy(false);
   } catch (e) {
@@ -4825,7 +4915,7 @@ function renderGuide() {
     ? basicMachineSteps(m).filter((st) => !isBlankDisplayStep(st))
     : basicMachineSteps(m);
   const total = displaySteps.length;
-  $('#progText').textContent = total ? `ステップ 1 / ${total}` : '';
+  $('#progText').textContent = total ? (m.toolsOnly ? `1 / ${total}件` : `ステップ 1 / ${total}`) : '';
 
   const body = $('#guideBody');
   const nav = $('#guideNav');
@@ -4873,9 +4963,10 @@ function renderGuide() {
       : m.qrView
       ? `<div class="empty"><p class="empty-title">${m.offlineNote ? 'まだ表示できません' : '読み込んでいます…'}</p>
         <p class="empty-text">${esc(m.offlineNote || '全文と写真を読み込んでいます。少し待ってください。')}</p></div>`
-      : `<div class="empty"><p class="empty-title">ステップがありません</p>
+      : `<div class="empty"><p class="empty-title">${m.toolsOnly ? '道具・部品がありません' : 'ステップがありません'}</p>
       <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>`;
-    body.innerHTML = (m.toolsOnly || unknownKind ? '' : safetyBlock(m)) + emptyHtml
+    body.innerHTML = (isBasicManual(m) && !unknownKind ? basicMachineSelectorHTML() : '')
+      + (m.toolsOnly || unknownKind ? '' : safetyBlock(m) + clampBarHTML(m) + guideTargetHtml(m)) + emptyHtml
       + (emptyFetchedQr ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '')
       + (m.toolsOnly || unknownKind || m.qrOldUnavailable ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
       + (qrScroll && !unknownKind && !m.qrOldUnavailable ? qrBasicCardHTML(m) : '')
@@ -4897,8 +4988,8 @@ function renderGuide() {
     const targetHtml = guideTargetHtml(m);
     const toolsOnly = !!m.toolsOnly;
     const safetyHtml = toolsOnly ? '' : safetyBlock(m);
-    body.innerHTML = safetyHtml + oldQrHtml(m) + (toolsOnly ? '' : clampBarHTML(m)) +
-      (isBasicManual(m) ? basicMachineSelectorHTML() : '') + targetHtml +
+    body.innerHTML = (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
+      safetyHtml + oldQrHtml(m) + (toolsOnly ? '' : clampBarHTML(m)) + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${displaySteps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       (toolsOnly ? '' : failuresBlockHTML(m)) +
@@ -4921,8 +5012,8 @@ function renderGuide() {
     `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ステップ'}）</p>` +
     (toolsOnly ? '' : confirmBlockHTML(m) +
     `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m));
-  body.innerHTML = (toolsOnly ? '' : safetyBlock(m) + clampBarHTML(m)) +
-    (isBasicManual(m) ? basicMachineSelectorHTML() : '') + targetHtml + stepsHtml;
+  body.innerHTML = (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
+    (toolsOnly ? '' : safetyBlock(m) + clampBarHTML(m)) + targetHtml + stepsHtml;
   hydrateImages(body);
   setGuidePageNav(nav);
   if (qrScroll) signalQrShown();
@@ -5142,8 +5233,16 @@ function basicMachineSelectorHTML() {
     <small class="g-machine-note">選んだ機械に合わせて手順が変わります（冷却は「のみ」か「両方」を選べます）</small>
   </div>`;
 }
-function basicMachineStep(title, desc, warn, checks, tag) {
-  return normalizeStep({ title, desc, warn, checks: checks.map((label) => ({ label })), tag, kind: 'check' });
+function basicMachineStep(title, desc, warn, checks, tag, kind, power) {
+  const st = normalizeStep({ title, desc, warn, checks: checks.map((label) => ({ label })), tag, kind: kind || 'check', power, ill: true });
+  /* 他ステップと揃えて見本イラストを付ける。番号は焼き込まない
+   * （機械選択で表示番号が変わるため）。表示専用で保存・QRには入らない */
+  try {
+    const svg = sampleIllustration(0, { title, kind: st.kind, tag });
+    st.photos = [{ id: 'machine-ill-' + tag, w: 1280, h: 800, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) }];
+    st.photo = st.photos[0];
+  } catch (e) { /* イラストが作れなくても文字は表示する */ }
+  return st;
 }
 /* 選んだ機械のステップを、対応する場所の後ろに入れた表示用ステップ一覧。
  * 元の手順は書き換えない */
@@ -5183,34 +5282,38 @@ function basicMachineSteps(m) {
   const zeroIdx = findAnchor(['ゼロエネルギー確認', '圧力計0'], false);
   const moldingPos = clampPos(zeroIdx >= 0 ? zeroIdx + 1 : Math.ceil(origLen * 0.35), 0);
   steps.splice(moldingPos, 0,
-    basicMachineStep(`成形機（${sel.molding}）の動力遮断を確認する`,
-      `成形機${sel.molding}の動力遮断を、自社の決まりで確認する\n型開閉・エジェクタが動かないことを確認する`,
-      '動力遮断が終わる前に可動部に触らない。自社の決まりに従う。',
-      ['動力遮断完了', '可動部が動かない'], `成形機・${sel.molding}`));
+    basicMachineStep(`成形機（${sel.molding}）の遮断箇所を確認する`,
+      `成形機${sel.molding}側の遮断箇所が、自社の決まり通りの位置・状態になっているか確認する\nロックアウトとゼロエネルギー確認は前のステップで済んでいるので、ここでは成形機${sel.molding}の箇所だけ見る`,
+      '遮断が終わる前に可動部に触らない。自社の決まりに従う。',
+      [`成形機${sel.molding}の遮断箇所OK`], `成形機・${sel.molding}`, 'lockout',
+      { power: 'off', heater: 'off', hydraulic: 'off', air: 'off' }));
   /* 冷却：温調機とチラーの両方を選べる。選んだ方の水抜きを入れる
    * （冷却水を止めるステップの後、温調機→チラーの順） */
   const coolingSteps = [];
   if (sel.cooling.includes('temp')) {
     coolingSteps.push(basicMachineStep('水抜き（温調機）',
-      '温調機を止めて元バルブを閉め、金型側のホースを外して水を抜く\n熱い水が出ることがあるので、受け皿を用意して少しずつ緩める',
+      '温調機の循環を止め、温調機側の元バルブを閉める\n金型側ホースの水抜きは前のステップと合わせて行い、熱い水は受け皿で受けて少しずつ緩める',
       '高温の水で火傷しない。圧が残ったまま一気に外さない。',
-      ['温調機停止・元バルブ閉', 'ホース内の水を抜いた'], '温調機・水抜き'));
+      ['温調機停止・温調機側の元バルブ閉'], '温調機・水抜き', 'water',
+      { power: 'off', heater: 'off', hydraulic: 'off', air: 'off' }));
   }
   if (sel.cooling.includes('chiller')) {
     coolingSteps.push(basicMachineStep('水抜き（チラー）',
-      'チラーの循環を止めて元バルブを閉め、金型側のホースを外して水を抜く\n冷たい水と結露で床が濡れるので、受け皿を用意して拭き取る',
+      'チラーの循環を止め、チラー側の元バルブを閉める\n金型側ホースの水抜きは前のステップと合わせて行い、冷たい水と結露で濡れた床は拭き取る',
       '床の水で滑らない。電気部品に水を落とさない。',
-      ['チラー循環停止・元バルブ閉', 'ホース内の水を抜き、床を拭いた'], 'チラー・水抜き'));
+      ['チラー循環停止・チラー側の元バルブ閉', '床を拭いた'], 'チラー・水抜き', 'water',
+      { power: 'off', heater: 'off', hydraulic: 'off', air: 'off' }));
   }
   const coolIdx = findAnchor(['冷却水を止め', '元バルブを閉め、ホース内の水を抜いた'], false);
   const coolingPos = clampPos(coolIdx >= 0 ? coolIdx + 1 : Math.ceil(origLen * 0.45) + 1, moldingPos + 1);
   steps.splice(coolingPos, 0, ...coolingSteps);
   /* 取り出し機スター／ユーシン：試し成形の前に原点とチャックを確認する */
   const takeoutName = sel.takeout === 'yushin' ? 'ユーシン' : 'スター';
-  const takeoutStep = basicMachineStep(`取り出し機（${takeoutName}）を原点に戻し、チャックを確認する`,
-    `取り出し機（${takeoutName}）を原点位置に戻し、チャックの向き・吸着／把持を確認する\n低速で1回動かし、金型・製品に当たらないことを確認する`,
+  const takeoutStep = basicMachineStep(`取り出し機（${takeoutName}）の原点復帰を確認する`,
+    `${takeoutName}側で原点復帰が完了していることを確認する\nチャックの向き・干渉の確認は前の「取り出し機の位置・チャックを確認する」で済んでいるので、ここでは原点だけ見る`,
     '取り出し機が動く範囲に手を入れない。干渉したら止めて報告する。',
-    ['原点復帰OK', 'チャック向き・吸着OK', '低速で干渉なし'], `取り出し機・${takeoutName}`);
+    ['原点復帰OK'], `取り出し機・${takeoutName}`, 'check',
+    { power: 'on', hydraulic: 'on', air: 'on' });
   const trialIdx = findAnchor(['試し成形', '試運転・試打ち'], true);
   const takeoutPos = clampPos(trialIdx >= 0 ? trialIdx : Math.max(steps.length - 1, coolingPos + coolingSteps.length),
     coolingPos + coolingSteps.length);
@@ -5250,7 +5353,7 @@ function qrBasicCardHTML(m) {
       </div>
     </article>
     <div class="g-basic-body" hidden>
-      ${safetyBlock(basic)}${clampBarHTML(basic)}${basicMachineSelectorHTML()}${guideTargetHtml(basic)}
+      ${basicMachineSelectorHTML()}${safetyBlock(basic)}${clampBarHTML(basic)}${guideTargetHtml(basic)}
       <div class="g-scroll-steps">${steps}</div>
       ${failuresBlockHTML(basic)}
       <p class="g-scroll-end">基本の型替えはここまでです（全${basicSteps.length}ステップ）</p>
@@ -5276,7 +5379,7 @@ function stepHTML(m, s, i, readOnly) {
     ${powerChips(s)}
     ${stepMemoLines(s).length ? `<div class="g-memo">${stepMemoLines(s).map((x, xi, arr) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}">${arr.length > 1 ? `<span class="g-memo-no">${xi + 1}.</span>` : ''}<span class="g-memo-text">${esc(stripMemoNumber(x.text, xi))}</span></p>`).join('')}</div>` : ''}
     ${stepPhotos(s).length ? `${samplePhoto ? '<p class="g-photo-count">見本写真</p>' : ''}<div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${esc(ph.id)}" aria-label="写真${pi + 1}を拡大">
-        <img ${ph.src ? `src="${esc(ph.src)}"` : `data-img="${esc(ph.id)}" data-size="full"`} alt="ステップの写真${pi + 1}"></button>`).join('')}</div>` : ''}
+        <img ${ph.src ? `src="${esc(ph.src)}"` : `data-img="${esc(ph.id)}" data-size="full"`} alt="${m.toolsOnly ? '道具・部品' : 'ステップ'}の写真${pi + 1}"></button>`).join('')}</div>` : ''}
     ${hazardsBlock(s)}
     ${checks.length ? `<div class="g-confirm"><b>確認</b><ul>${checks.map((c) => `<li>・${esc(c.label)}</li>`).join('')}</ul></div>` : ''}
     ${readOnly ? '' : firstArticleBlock(m, s)}
@@ -5328,19 +5431,30 @@ let zoomIndex = 0;
  * QR表示でも通常表示でも同じ。1枚だけの時はボタンを出さない */
 function collectZoomPhotos(photoId) {
   const m = manualById(state.guideId) || editManual();
-  const list = [];
-  const seen = new Set();
-  const add = (ph) => {
-    if (!ph || !ph.id || seen.has(ph.id)) return;
-    seen.add(ph.id);
-    list.push(ph);
-  };
-  if (m) {
-    (m.steps || []).forEach((st) => stepPhotos(st).forEach(add));
-    (m.quality || []).forEach((q) => (q.photos || []).forEach(add));
-  }
-  if (!list.some((ph) => ph.id === photoId)) return [{ id: photoId }];
-  return list;
+  if (!m) return [{ id: photoId, label: '' }];
+  /* ステップの写真と品質基準・不良サンプルの写真は混ぜない。
+   * 開いた写真がどちら側かで、前後移動の範囲をその側だけにする */
+  const stepList = [];
+  const qualityList = [];
+  const seenStep = new Set();
+  const seenQuality = new Set();
+  basicMachineSteps(m).forEach((st, i) => {
+    stepPhotos(st).forEach((ph) => {
+      if (!ph || !ph.id || seenStep.has(ph.id)) return;
+      seenStep.add(ph.id);
+      stepList.push({ ...ph, label: `${m.toolsOnly ? '道具・部品' : 'ステップ'}${i + 1}${st.title ? '：' + st.title : ''}` });
+    });
+  });
+  (m.quality || []).forEach((q) => {
+    (q.photos || []).forEach((ph) => {
+      if (!ph || !ph.id || seenQuality.has(ph.id)) return;
+      seenQuality.add(ph.id);
+      qualityList.push({ ...ph, label: `品質基準・不良サンプル${q.title ? '：' + q.title : ''}` });
+    });
+  });
+  if (stepList.some((ph) => ph.id === photoId)) return stepList;
+  if (qualityList.some((ph) => ph.id === photoId)) return qualityList;
+  return [{ id: photoId, label: '' }];
 }
 function syncZoomNav() {
   const nav = $('#zoomNav');
@@ -5352,7 +5466,19 @@ function syncZoomNav() {
   $('#zoomCount').hidden = !many;
   $('#zoomPrev').hidden = !many;
   $('#zoomNext').hidden = !many;
+  const cap0 = $('#zoomCaption');
+  if (cap0) {
+    const label0 = (zoomList[zoomIndex] && zoomList[zoomIndex].label) || '';
+    cap0.textContent = label0;
+    cap0.hidden = !label0;
+  }
   if (!many) return;
+  const cap = $('#zoomCaption');
+  if (cap) {
+    const label = (zoomList[zoomIndex] && zoomList[zoomIndex].label) || '';
+    cap.textContent = label;
+    cap.hidden = !label;
+  }
   $('#zoomCount').textContent = `${zoomIndex + 1} / ${zoomList.length}`;
   $('#zoomPrev').disabled = zoomIndex <= 0;
   $('#zoomNext').disabled = zoomIndex >= zoomList.length - 1;
@@ -5482,6 +5608,7 @@ async function exportManuals(list, filename) {
   busy(true, '書き出し中…');
   try {
     const out = { format: 'katagae-manual-note', version: 3, exportedAt: nowISO(), editLock: editLockOn(), manuals: [] };
+    let missingPhotos = 0;
     for (const m of list) {
       const dm = {
         title: m.title,
@@ -5507,8 +5634,8 @@ async function exportManuals(list, filename) {
       for (const s of m.steps) {
         const photos = [];
         for (const ph of stepPhotos(s)) {
-          const rec = await photoGet(ph.id);
-          if (!rec || !rec.full) continue;
+          const rec = await photoGet(ph.id).catch(() => null);
+          if (!rec || !rec.full) { missingPhotos++; continue; }
           photos.push({
             mime: 'image/jpeg',
             w: rec.w || 0,
@@ -5539,8 +5666,8 @@ async function exportManuals(list, filename) {
       for (const q of m.quality || []) {
         const dq = { type: q.type, title: q.title, criteria: q.criteria, ill: q.ill || '', photos: [] };
         for (const p of q.photos || []) {
-          const rec = await photoGet(p.id);
-          if (!rec || !rec.full) continue;
+          const rec = await photoGet(p.id).catch(() => null);
+          if (!rec || !rec.full) { missingPhotos++; continue; }
           dq.photos.push({
             mime: 'image/jpeg',
             w: rec.w || 0,
@@ -5563,7 +5690,7 @@ async function exportManuals(list, filename) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast(`${list.length}件の手順を書き出しました`);
+    toast(missingPhotos ? `${list.length}件の手順を書き出しました（読めない写真${missingPhotos}枚は含まれていません）` : `${list.length}件の手順を書き出しました`);
   } catch (e) {
     console.error(e);
     toast('書き出しに失敗しました');
@@ -5769,6 +5896,7 @@ async function duplicateManual(id, openAfter) {
   }
   busy(true, '複製中…');
   let newId = '';
+  let missingPhotos = 0;
   const copiedPhotoIds = [];
   try {
     const copy = normalizeManual({
@@ -5796,8 +5924,8 @@ async function duplicateManual(id, openAfter) {
         checks: s.checks.map((c) => ({ label: c.label }))
       });
       for (const ph of stepPhotos(s)) {
-        const rec = await photoGet(ph.id);
-        if (!rec) continue;
+        const rec = await photoGet(ph.id).catch(() => null);
+        if (!rec || !rec.full) { missingPhotos++; continue; }
         const nrec = { ...rec, id: uid('ph_'), ts: Date.now() };
         await photoPut(nrec);
         copiedPhotoIds.push(nrec.id);
@@ -5809,8 +5937,8 @@ async function duplicateManual(id, openAfter) {
       const nq = normalizeQuality({ type: q.type, title: q.title, criteria: q.criteria, ill: q.ill });
       nq.photos = [];
       for (const p of q.photos || []) {
-        const rec = await photoGet(p.id);
-        if (!rec) continue;
+        const rec = await photoGet(p.id).catch(() => null);
+        if (!rec || !rec.full) { missingPhotos++; continue; }
         const nrec = { ...rec, id: uid('ph_'), ts: Date.now() };
         await photoPut(nrec);
         copiedPhotoIds.push(nrec.id);
@@ -5833,7 +5961,7 @@ async function duplicateManual(id, openAfter) {
     saveNow();
     renderHome();
     if (openAfter) openEditor(newId);
-    else toast('複製しました。新しい金型用にどうぞ');
+    else toast(missingPhotos ? `複製しました（読めない写真${missingPhotos}枚はコピーできていません）` : '複製しました。新しい金型用にどうぞ');
   } catch (e) {
     for (const pid of copiedPhotoIds) { await photoDel(pid).catch(() => {}); bustUrl(pid); }
     toast('複製に失敗しました');
@@ -5847,8 +5975,8 @@ async function deleteManual(id) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m || m.qrView) return editLockedToast();
+  if (m.builtin || isProtectedBasicManual(m)) return toast('基本の型替えは消せません');
   if (!(await requireEditPassword(m))) return;
-  if (m.builtin) return toast('この手順は消せません');
   const hasQr = !!lastServerQrEntry(m.id);
   const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n写真もこの端末から消えます。${hasQr ? '\nQRコードはそのまま使えて、編集パスワードを知っている人はQRから編集できます。' : ''}`, { ok: '削除', danger: true });
   if (!ok) return;
@@ -7216,8 +7344,22 @@ function cloneManualForQr(m) {
 function qrHeadManual(m, qrOpts, targetBits) {
   const full = cloneManualForQr(m);
   const fits = (x) => qrBitsOf(plainQrUrlOf(x, null, qrOpts || {})) <= targetBits;
-  if (fits(full)) return { head: full, overflow: false };
-  const head = cloneManualForQr(m);
+  /* 要約（head）はQRの中の文字だけにする。品質基準・目標・標準・危険・
+   * 変更履歴・確認記録などQRに入らない欄は、容量判定（QR内文字だけを
+   * 見る）の対象外なので、ここで落とさないと再開記録などheadを
+   * そのまま保存する側へ全文が漏れる。全文はサーバー側にだけ置く */
+  const stripNonQrFields = (x) => {
+    x.target = ''; x.updatedBy = ''; x.approver = '';
+    x.changeLog = []; x.confirmLog = []; x.quality = [];
+    (x.steps || []).forEach((st) => {
+      st.kind = ''; st.power = null; st.hazards = []; st.first = false;
+      st.standard = ''; st.ill = false; st.tag = ''; st.checks = [];
+      st.photos = []; st.photo = null;
+    });
+    return x;
+  };
+  if (fits(full)) return { head: stripNonQrFields(full), overflow: false };
+  const head = stripNonQrFields(cloneManualForQr(m));
   const chars = (t) => Array.from(String(t || ''));
   /* 短くして入れた欄は、後で余りがあれば優先順に伸ばし直す */
   const expanders = [];
@@ -7273,6 +7415,9 @@ function qrHeadManual(m, qrOpts, targetBits) {
     const s = normalizeStep(JSON.parse(JSON.stringify(st || {})));
     s.title = ''; s.descItems = []; s.desc = ''; s.other = ''; s.warn = '';
     s.checks = []; s.photos = []; s.photo = null;
+    /* QRに入らない欄も残さない（全文が要約へ漏れないように） */
+    s.kind = ''; s.power = null; s.hazards = []; s.first = false;
+    s.standard = ''; s.ill = false; s.tag = '';
     return s;
   };
   const ensureStep = (si) => {
@@ -7538,6 +7683,19 @@ async function fetchServerBundle(entry, viewToken, extraHeaders) {
 }
 /* サーバーに置く写真を集める。端末内の写真（IndexedDB）と、
  * QRから読み込んだ写真（data URL）の両方に対応する */
+function photoUnreadableText(e, action) {
+  const hit = /^photo unreadable:(\d+)\/(\d+)$/.exec(String((e && e.message) || ''));
+  const n = hit ? hit[1] : '';
+  return `読めない写真が${n ? n + '枚' : ''}あるため${action}できませんでした。壊れた写真を削除するか、写真を入れ直してからもう一度試してください`;
+}
+function uploadLimitText(e) {
+  const hit = /^upload-limit:(\d+)$/.exec(String((e && e.message) || ''));
+  const sec = hit ? Number(hit[1]) : 0;
+  if (sec > 3600) return `保存できる1日の上限に達しました。明日また試してください（約${Math.ceil(sec / 3600)}時間後から作れます）`;
+  if (sec > 60) return `保存できる上限に達しました。約${Math.ceil(sec / 60)}分待ってから、もう一度押してください`;
+  if (sec > 0) return `保存できる上限に達しました。約${sec}秒待ってから、もう一度押してください`;
+  return '保存できる上限に達しました。しばらく待ってから、もう一度押してください';
+}
 async function collectServerPhotos(m) {
   const refs = [];
   (m.steps || []).forEach((st, si) => stepPhotos(st).forEach((ph) => refs.push({ si, ph })));
@@ -7562,7 +7720,7 @@ async function collectServerPhotos(m) {
       ? { quality: ref.qi, mime, data: bytesToB64url(bytes) }
       : { step: ref.si, mime, data: bytesToB64url(bytes) });
   }
-  if (photos.length !== refs.length) throw new Error('photo unreadable');
+  if (photos.length !== refs.length) throw new Error('photo unreadable:' + (refs.length - photos.length) + '/' + refs.length);
   return photos;
 }
 function serverDeleteTokens() {
@@ -7694,7 +7852,10 @@ async function makeServerQrUrl(m, printSize) {
     upHeaders['X-View-Salt'] = m.viewPw.salt;
   }
   const res = await fetch(base + '/upload', { method: 'POST', body: blob, headers: upHeaders });
-  if (res.status === 429) throw new Error('upload-limit');
+  if (res.status === 429) {
+    const out429 = await res.json().catch(() => ({}));
+    throw new Error('upload-limit:' + (Number(out429.retryAfter) || 0));
+  }
   if (!res.ok) throw new Error('upload ' + res.status);
   const out = await res.json();
   if (!out || !out.ok || !out.id) throw new Error('upload response');
@@ -7923,19 +8084,19 @@ function openBugReport() {
     ${target ? '' : '<p class="hint">この端末ではまだQRコードが作られていないため、メールでは送れません。内容をコピーして、作った人に別の方法で渡してください。</p><button class="btn wide" id="bugCopy" type="button">内容をコピーする</button>'}`;
   $('#reqModal').hidden = false;
   setTimeout(() => { const t = $('#bugText'); if (t) t.focus(); }, 60);
-  const bugTextOf = () => {
+  const bugTextOf = (withPrefix) => {
     const text = (($('#bugText') || {}).value || '').trim();
     if (!text) return '';
-    /* サーバー側の件名は「編集依頼：…」固定のため、題名と本文の先頭で
-     * 不具合報告と分かる形にする（サーバー変更なしで区別できる形） */
-    return '【不具合報告】\n' + text +
+    /* 題名側に【不具合報告】を付けるので、本文には付けない（二重表示防止）。
+     * コピー用だけ、題名が無いので本文の先頭に付ける */
+    return (withPrefix ? '【不具合報告】\n' : '') + text +
       '\n\n（画面：' + screenLabel +
       (manualLabel ? '／手順：' + manualLabel : '') +
       '／アプリ：' + APP_VERSION + '）';
   };
   const copyBtn = $('#bugCopy');
   if (copyBtn) copyBtn.onclick = async () => {
-    const text = bugTextOf();
+    const text = bugTextOf(true);
     if (!text) return toast('不具合の内容を書いてください');
     toast(await copyText(text) ? '内容をコピーしました' : 'コピーできませんでした');
   };
@@ -8060,7 +8221,7 @@ const lockedNote = lockedNoPw
 : '';
 const emailHtml = verifiedEntries.length
 ? `<div class="req-item"><b>編集依頼の送り先メールアドレス</b>
-<p class="hint">編集依頼は匿名で、このアドレスにメールで届きます。あとから変更できます。</p>
+<p class="hint">${currentEmail ? '編集依頼は匿名で、このアドレスにメールで届きます。あとから変更できます。' : '送り先はまだ設定されていません。未設定の間は既定の送り先に届きます。変える場合はアドレスを入れてください。'}</p>
 <input id="reqEmail" class="inp" type="email" inputmode="email" autocomplete="email" value="${esc(currentEmail)}" placeholder="メールアドレス">
 <button class="btn wide" id="reqEmailSave" type="button">送り先を変更する</button></div>`
 : '<p class="hint">編集パスワードで確認できていないため、編集依頼と送り先は表示できません。</p>';
@@ -8370,6 +8531,12 @@ async function openQr(id, mode) {
   qrCurrentId = id;
   qrPrintSize = '4cm';
   qrCurrentMode = builtinQr ? 'text' : 'server';
+  /* パスワード入力を先に終わらせる。ローディングを出してから聞くと
+   * 入力画面にローディングが被さってしまうため */
+  if (qrCurrentMode === 'server') {
+    if (m.pw && !(await ensurePwEditToken(m))) return toast('QRコードを作るのをやめました');
+    if (m.viewPw && !(await ensurePwViewToken(m))) return toast('QRコードを作るのをやめました');
+  }
   busy(true, photoTotal ? '写真を暗号化してアップロードしています…' : 'QRコードを作っています…');
   let url = null;
   try {
@@ -8378,12 +8545,12 @@ async function openQr(id, mode) {
       : await makeQrUrl(m, qrCurrentMode, qrPrintSize);
   } catch (e) {
     busy(false);
-    toast(e && e.message === 'photo unreadable'
-      ? '写真が読めないため、QRを作れませんでした'
+    toast(e && String(e.message || '').startsWith('photo unreadable')
+      ? photoUnreadableText(e, 'QRを作ることが')
       : e && e.message === 'pw-cancel'
         ? 'QRコードを作るのをやめました'
-        : e && e.message === 'upload-limit'
-          ? '保存できる上限に達しました。しばらく待ってから、もう一度押してください'
+        : e && String(e.message || '').startsWith('upload-limit')
+          ? uploadLimitText(e)
           : 'サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
     return;
   }
@@ -8866,7 +9033,7 @@ function openMenu() {
       }
       b.appendChild(sheetItem('共有の手順', openShareGuide));
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
-      if (!state.qrEdit) b.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
+      if (!state.qrEdit && !isProtectedBasicManual(editManual())) b.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
     })));
   } else {
     const locked = editLockOn();
@@ -9245,10 +9412,8 @@ function sampleIllustration(n, info) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif">
   ${svgBase()}
   ${over}
-  <circle cx="96" cy="96" r="58" fill="#0f172a"/>
-  <text x="96" y="118" text-anchor="middle" font-size="62" font-weight="700" fill="#ffffff">${n}</text>
   <rect x="0" y="716" width="1280" height="84" fill="#0f172a"/>
-  <text x="34" y="768" font-size="30" font-weight="700" fill="#ffffff">${n}. ${esc(title)}</text>
+  <text x="34" y="768" font-size="30" font-weight="700" fill="#ffffff">${esc(title)}</text>
   </svg>`;
 }
 
@@ -9661,6 +9826,13 @@ function isBasicManual(m) {
   const t = String(m.title || '');
   return !!(m.sample && (t === '基本の型替え' || t === '基本の型替え手順' || t.includes('基本の型替え')));
 }
+/* 基本の型替え本体は通常操作で消せない。コピー（自分用）・読み込み分は消せる */
+function isProtectedBasicManual(m) {
+  if (!m || m.qrView || !isBasicManual(m)) return false;
+  return m.id === DEFAULT_MANUAL_ID
+    || String(m.title || '').trim() === '基本の型替え'
+    || m.basicEdited !== true;
+}
 function basicContentKey(m) {
   const steps = (m.steps || []).map((s) => ({
     title: s.title,
@@ -9837,48 +10009,20 @@ function importSamplePhotos() {
   return importSamplePhotosPromise;
 }
 async function seedSampleManuals(force) {
-  let done = false;
-  try { done = !!localStorage.getItem(SAMPLE_MANUALS_FLAG); } catch (e) {}
-  if (done && !force) {
-    /* 済み印があっても、見本写真だけ消えている／取り込みに失敗していた
-     * 場合は取り直す（印だけで諦めると壊れた画像のままになる） */
-    importSamplePhotos().catch(() => {});
-    return;
-  }
+  /* サンプル型替え（見本）は廃止。既存端末のホームからも消す。
+   * 編集して自分の手順にした分（sample が外れたもの）は消さない。
+   * 見本写真は基本の型替えでも使うので消さない。
+   * サンプルQR自体はサーバー側の内容で開ける（ここでは触らない） */
   let changed = false;
-  /* 旧「通常の型替え」は消す（自分で作った手順・コピーは id が違うので消えない） */
   const before = state.manuals.length;
-  state.manuals = state.manuals.filter((m) => m.id !== 'sample-normal-v1');
+  state.manuals = state.manuals.filter((m) => !(
+    (m.id === 'sample-katagae-v1' && m.sample) || m.id === 'sample-normal-v1'));
   if (state.manuals.length !== before) changed = true;
-  const existSample = state.manuals.find((m) => m.id === 'sample-katagae-v1');
-  if (existSample && !(existSample.steps || []).some((st) => String(st.title || '').includes('ロックアウト'))) {
-    existSample.steps.unshift(normalizeStep({
-      title: 'ロックアウト：元電源OFF・動力を遮断',
-      desc: '元電源をOFFし、モーター・ヒーター・油圧・エアを遮断して施錠する\n圧力計0と、起動操作で動かないことを確認する',
-      other: '見本です。実際の安全手順は自社の決まりに従ってください。鍵は作業者本人が持つ。',
-      checks: [], photos: []
-    }));
-    changed = true;
-  }
-  const defs = sampleManualDefs();
-  for (const def of defs) {
-    if (state.manuals.some((m) => m.id === def.id)) continue;
-    const m = normalizeManual({
-      ...def,
-      seedVersion: SEED_VERSION,
-      imagesSeeded: true,
-      qualitySeeded: true,
-      steps: def.steps.map((s) => normalizeStep(s))
-    });
-    state.manuals.push(m);
-    changed = true;
-  }
   /* 基本の型替えにサンプル写真を組み込む（編集した基本には勝手に足さない） */
   const basicForPhotos = state.manuals.find((m) => isBasicManual(m) && m.basicEdited !== true);
   if (basicForPhotos && attachBasicSamplePhotos(basicForPhotos)) changed = true;
   /* サンプル写真を端末内に取り込む（元の画質のままサーバー方式でも使える） */
   const photosOk = await importSamplePhotos().catch(() => false);
-  /* 取り込みに失敗した時は済み印を付けず、次回起動で再試行する */
   try {
     if (photosOk) localStorage.setItem(SAMPLE_MANUALS_FLAG, '1');
     else localStorage.removeItem(SAMPLE_MANUALS_FLAG);
@@ -9929,7 +10073,7 @@ function buildManualFromSpecs(specs) {
   });
 }
 
-const ILL_VERSION = 2;
+const ILL_VERSION = 3;
 const SEED_VERSION = 12;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
@@ -10000,26 +10144,37 @@ async function migrateSampleTemplates() {
 
 async function attachSampleImages() {
   // 図は「視覚図が役立つ工程」だけに付ける（すべてのステップには付けない）
-  const targets = state.manuals.filter((m) => m.sample && !m.imagesSeeded && m.basicEdited !== true);
+  // illVersion が古い見本は、番号が焼き込まれた旧イラストを番号なしに作り直す
+  const targets = state.manuals.filter((m) => m.sample && m.basicEdited !== true
+    && (!m.imagesSeeded || (m.illVersion || 0) < ILL_VERSION));
   if (!targets.length) return;
   for (const m of targets) {
+    const regen = (m.illVersion || 0) < ILL_VERSION;
     for (let i = 0; i < m.steps.length; i++) {
       const s = m.steps[i];
-      if (!s.ill || stepPhotos(s).length) continue;
+      if (!s.ill) continue;
+      const existing = stepPhotos(s);
+      /* 見本写真（sample-photo-*）はそのまま。旧イラストだけ作り直す */
+      if (existing.length && (!regen || existing.some((ph) => String(ph.id || '').startsWith('sample-photo-')))) continue;
       try {
         const made = await svgToImage(sampleIllustration(i + 1, { title: s.title, kind: s.kind || 'mold', tag: s.tag }), 1024, 640);
         if (!made.full) continue;
         const rec = { id: uid('ph_'), full: made.full, thumb: made.thumb || made.full, orig: null, origThumb: null, w: made.w, h: made.h, ts: Date.now() };
         await photoPut(rec);
+        const oldIll = existing.filter((ph) => !String(ph.id || '').startsWith('sample-photo-'));
         setStepPhotos(s, [{ id: rec.id, w: made.w, h: made.h }]);
+        oldIll.forEach((ph) => { photoDel(ph.id).catch(() => {}); bustUrl(ph.id); });
         if (state.screen === 'home') renderHome();
       } catch (e) {
+        m._illRegenFailed = true;
         console.warn('見本イラストを作れませんでした', e);
       }
     }
-    /* 全部付けられた時だけ完了にする。失敗したら次回起動で再試行 */
+    /* 全部付けられた時だけ完了にする。失敗したら次回起動で再試行。
+     * 作り直しに失敗したステップが残る間は illVersion を上げない */
     m.imagesSeeded = m.steps.every((st) => !st.ill || stepPhotos(st).length);
-    if (m.imagesSeeded) m.illVersion = ILL_VERSION;
+    if (m.imagesSeeded && !m._illRegenFailed) m.illVersion = ILL_VERSION;
+    delete m._illRegenFailed;
   }
   saveNow();
   if (state.screen === 'home') renderHome();
@@ -10273,7 +10428,7 @@ function bindReorder() {
     const from = m.steps.indexOf(s);
     return {
       item: card,
-      label: `ステップ${from + 1} ${s.title || ''}`.trim(),
+      label: `${m.toolsOnly ? '道具・部品' : 'ステップ'}${from + 1} ${s.title || ''}`.trim(),
       items: () => $$('#stepList .step-card'),
       onDrop: (to) => {
         if (!moveInArray(m.steps, from, to)) return;
@@ -10282,7 +10437,7 @@ function bindReorder() {
         renderSteps();
         const el = $(`.step-card[data-step="${s.id}"]`);
         if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        toast('ステップの順番を変えました');
+        toast(m.toolsOnly ? '道具・部品の順番を変えました' : 'ステップの順番を変えました');
       }
     };
   });
@@ -10906,6 +11061,9 @@ function bindEvents() {
     if (ann.legacy) toast('前に保存した印は1つずつ消せません。全消去で元の写真に戻ります');
   });
   $('#annClear').addEventListener('click', async () => {
+    if (!ann.strokes.length && !ann.legacy) return toast('消す線がありません');
+    const okClear = await ask('引いた線を全部消しますか？', { ok: '全部消す', danger: true });
+    if (!okClear) return;
     ann.strokes = [];
     ann.cur = null;
     if (ann.legacy && ann.origBlob) {
@@ -11063,14 +11221,16 @@ function bindEvents() {
     if (!m || !m.steps.length) return;
     /* 基本の型替えは差し込みステップを含めた表示数で数える
      * （21ステップの本体＋差し込み4つ＝25と食い違わないように） */
-    const totalSteps = basicMachineSteps(m).length;
+    const totalSteps = m.toolsOnly
+      ? basicMachineSteps(m).filter((st) => !isBlankDisplayStep(st)).length
+      : basicMachineSteps(m).length;
     let cur = 1;
     for (let i = 0; i < totalSteps; i++) {
       const el = document.getElementById('gstep-' + i);
       if (el && el.getBoundingClientRect().top <= 160) cur = i + 1;
     }
     const pt = $('#progText');
-    if (pt) pt.textContent = `ステップ ${cur} / ${totalSteps}`;
+    if (pt) pt.textContent = m.toolsOnly ? `${cur} / ${totalSteps}件` : `ステップ ${cur} / ${totalSteps}`;
     saveResume();
   }, { passive: true });
   document.addEventListener('input', (e) => {

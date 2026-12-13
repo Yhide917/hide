@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=248">
+<link rel="stylesheet" href="style.css?v=249">
 </head>
 <body>
 
@@ -347,6 +347,7 @@
     <h2 id="stepsHead">ステップ</h2>
     <span id="stepCount" class="badge"></span>
   </div>
+  <p class="hint" id="basicMachineNote" hidden></p>
 
 
   <div id="stepList" class="steps"></div>
@@ -521,6 +522,7 @@
 <div id="zoomModal" class="modal zoom" hidden>
   <button class="zoom-close" id="zoomClose" type="button" aria-label="閉じる">✕</button>
   <img id="zoomImg" alt="写真の拡大表示">
+  <div class="zoom-caption" id="zoomCaption" hidden></div>
   <div class="zoom-nav" id="zoomNav" hidden>
     <button class="zoom-nav-btn" id="zoomPrev" type="button">‹ 前へ</button>
     <span class="zoom-nav-center">
@@ -657,7 +659,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=88"></script>
-<script src="app.js?v=248"></script>
+<script src="app.js?v=249"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
