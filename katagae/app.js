@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v252';
+const APP_VERSION = 'v253';
 
 /* =========================================================================
    型替えメモリー
@@ -1252,6 +1252,80 @@ function signalQrShown() {
     }
   } catch (e) { /* noop */ }
 }
+/* QRコードを作った直後に確認のため自動で開いた別ページかどうか。
+ * 開く時に ?check=1 を付け、アドレスから消えた後・再読み込み後も
+ * このタブの間だけ覚えておく（通常のQR読み取りでは出さない） */
+const QR_CHECK_KEY = 'katagae.qrCheckOpen';
+let qrCheckMode = false;
+try {
+  const initSearch = (window.__katagaeInitial && window.__katagaeInitial.search) || location.search || '';
+  if (new URLSearchParams(initSearch).get('check') === '1') {
+    qrCheckMode = true;
+    sessionStorage.setItem(QR_CHECK_KEY, '1');
+  } else if (window.__katagaeSeparatePage && sessionStorage.getItem(QR_CHECK_KEY) === '1') {
+    qrCheckMode = true;
+  }
+} catch (e) { /* noop */ }
+/* 確認のため開いた別ページの上に出す表示。
+ * 「別ページで開いている／オフラインで約100文字表示可能／
+ * このページを閉じても大丈夫」と分かり、QRコードのページへ戻れる */
+function qrCheckBannerHTML(m) {
+  if (!qrCheckMode) return '';
+  setTimeout(() => updateQrCheckBanner(m), 0);
+  return `<div class="g-check-open" role="status">
+    <b>別ページで開いています</b>
+    <p id="qrCheckOffline">オフラインで約100文字を表示できるよう、準備しています…</p>
+    <p>このページを閉じても大丈夫です。</p>
+    <button class="btn primary wide" type="button" id="btnQrCheckReturn">QRコードのページに戻る</button>
+  </div>`;
+}
+async function qrCheckShellReady() {
+  /* 別ページでない所（手元の確認など）では、要約の保存だけを見る */
+  if (!window.__katagaeSeparatePage) return true;
+  try {
+    if (!window.caches || !navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
+    const keys = (await caches.keys()).filter((k) => k.indexOf('katagae-separate-') === 0);
+    const lists = await Promise.all(keys.map(async (k) => {
+      const c = await caches.open(k);
+      return (await c.keys()).map((r) => r.url);
+    }));
+    const urls = lists.flat();
+    return urls.some((u) => /\/(?:view|dougu)$/.test(u))
+      && urls.some((u) => /app\.js/.test(u))
+      && urls.some((u) => /style\.css/.test(u))
+      && urls.some((u) => /qr\.js/.test(u));
+  } catch (e) { return false; }
+}
+async function updateQrCheckBanner(m) {
+  if (!qrCheckMode) return;
+  for (let i = 0; i < 24; i++) {
+    const el = document.getElementById('qrCheckOffline');
+    if (!el) return;
+    const summaryReady = !m || !m.photoServer
+      || !!qrSummaryCacheGet(serverIdOfUrl(m.photoServer.url));
+    if (summaryReady && await qrCheckShellReady()) {
+      el.textContent = 'オフラインで約100文字表示可能です。この端末では、ネットが無くても約100文字が表示されます。';
+      const box = el.closest('.g-check-open');
+      if (box) box.classList.add('is-ready');
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  const el = document.getElementById('qrCheckOffline');
+  if (el) el.textContent = 'オフライン表示の準備が終わりませんでした。少し待ってから、このページを閉じてください。';
+}
+/* 別ページを閉じて、QRコードのページ（開いた元のタブ）へ戻る。
+ * ブラウザに閉じるのを止められた時は、閉じ方を知らせる */
+function returnToQrPage() {
+  try { sessionStorage.removeItem(QR_CHECK_KEY); } catch (e) { /* noop */ }
+  try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) { /* noop */ }
+  window.close();
+  setTimeout(() => {
+    const el = document.getElementById('qrCheckOffline');
+    if (el) el.textContent = 'このタブを閉じると、QRコードのページに戻ります。';
+    toast('このタブを閉じると、QRコードのページに戻ります');
+  }, 700);
+}
 /* QRの要約（約100文字）を番号ごとに端末へ保存する。
  * 画像からQRを読み取る経路では #以降（要約）がブラウザに届かないことが
  * 実機で確定している。オンラインで一度開いた時に要約を保存しておけば、
@@ -1333,7 +1407,7 @@ function showQrTextFallback(text) {
     if (head) head.hidden = true;
     $('#guideNav').hidden = true;
     $('#guideNav').innerHTML = '';
-    $('#guideBody').innerHTML = `<div class="g-checked">
+    $('#guideBody').innerHTML = qrCheckBannerHTML(null) + `<div class="g-checked">
       ${body.length
         ? body.map((l) => `<p class="g-checked-last" style="font-size:19px;line-height:1.7">${esc(l)}</p>`).join('')
         : '<p class="g-checked-last">QRコードの中の文字を読み取れませんでした。QRコードを読み直してください。</p>'}
@@ -1367,7 +1441,7 @@ function showQrEnded() {
   if (head) head.hidden = true;
   $('#guideNav').hidden = true;
   $('#guideNav').innerHTML = '';
-  $('#guideBody').innerHTML = `<div class="g-checked g-view-lock">
+  $('#guideBody').innerHTML = qrCheckBannerHTML(m) + `<div class="g-checked g-view-lock">
     <b class="g-checked-title">表示を終わりました</b>
     <p class="g-checked-last">このタブを閉じてください。</p>
     <p class="g-checked-last">${expired
@@ -4936,7 +5010,7 @@ function renderGuide() {
    * パスワードをキャンセル・期限切れ・403の時に「読み込んでいます…」へ
    * 張り付かず、専用文面とパスワード入力ボタンを出すため */
   if (qrScroll && m.viewLocked) {
-    body.innerHTML = `<div class="g-checked g-view-lock">
+    body.innerHTML = qrCheckBannerHTML(m) + `<div class="g-checked g-view-lock">
       <b class="g-checked-title">${m.viewExpired ? '閲覧できる時間が過ぎました' : '閲覧パスワードが必要です'}</b>
       <p class="g-checked-last">${m.viewExpired
         ? 'この端末で見られる時間が過ぎました。明日また表示できます。編集パスワードを知っている人は、下のボタンから開けます。'
@@ -4965,7 +5039,7 @@ function renderGuide() {
         <p class="empty-text">${esc(m.offlineNote || '全文と写真を読み込んでいます。少し待ってください。')}</p></div>`
       : `<div class="empty"><p class="empty-title">${m.toolsOnly ? '道具・部品がありません' : 'ステップがありません'}</p>
       <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>`;
-    body.innerHTML = (isBasicManual(m) && !unknownKind ? basicMachineSelectorHTML() : '')
+    body.innerHTML = qrCheckBannerHTML(m) + (isBasicManual(m) && !unknownKind ? basicMachineSelectorHTML() : '')
       + (m.toolsOnly || unknownKind ? '' : safetyBlock(m) + clampBarHTML(m) + guideTargetHtml(m)) + emptyHtml
       + (emptyFetchedQr ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '')
       + (m.toolsOnly || unknownKind || m.qrOldUnavailable ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
@@ -4988,7 +5062,7 @@ function renderGuide() {
     const targetHtml = guideTargetHtml(m);
     const toolsOnly = !!m.toolsOnly;
     const safetyHtml = toolsOnly ? '' : safetyBlock(m);
-    body.innerHTML = (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
+    body.innerHTML = qrCheckBannerHTML(m) + (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
       safetyHtml + oldQrHtml(m) + (toolsOnly ? '' : clampBarHTML(m)) + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${displaySteps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
@@ -8509,9 +8583,17 @@ function syncQrViewMinutes(m) {
  * ブラウザにブロックされた時は false を返し、画面のボタンで開いてもらう */
 function forceOpenQrPage(url) {
   try {
-    const w = window.open(url, '_blank');
+    /* 確認のため開いた別ページだと分かる印を付ける（QR自体の行き先は変えない）。
+     * 別ページ側で「別ページで開いている／オフラインで約100文字表示可能／
+     * このページを閉じても大丈夫」と表示し、戻るボタンも出すため。
+     * 戻るボタンで元のタブへ戻れるよう、opener は残す（行き先は自分の別ページ） */
+    const hashAt = String(url).indexOf('#');
+    const base = hashAt >= 0 ? String(url).slice(0, hashAt) : String(url);
+    const hash = hashAt >= 0 ? String(url).slice(hashAt) : '';
+    const checkUrl = /[?&]check=/.test(base) ? url
+      : base + (base.indexOf('?') >= 0 ? '&' : '?') + 'check=1' + hash;
+    const w = window.open(checkUrl, '_blank');
     if (!w) return false;
-    try { w.opener = null; } catch (e) { /* noop */ }
     return true;
   } catch (e) { return false; }
 }
@@ -8634,7 +8716,7 @@ async function openQr(id, mode) {
   const opened = forceOpenQrPage(url);
   if (hint) {
     hint.textContent += opened
-      ? '。確認のため別タブで開きました。この端末では、ネットが無くても約100文字が表示されます'
+      ? '。確認のため別ページで開きました。別ページに「オフラインで約100文字表示可能」と出たら、このページに戻って画像を保存してください'
       : '。下の「開いて確認する」を押してください。押さないと、この端末ではネットが無い時に表示されません';
     hint.hidden = false;
   }
@@ -8719,7 +8801,7 @@ function clearQrHash() {
       path = path.startsWith('/dougu') ? '/dougu' : '/view';
     }
     const q = new URLSearchParams(location.search || '');
-    q.delete('i'); q.delete('k'); q.delete('r'); q.delete('q');
+    q.delete('i'); q.delete('k'); q.delete('r'); q.delete('q'); q.delete('check');
     const qs = q.toString();
     history.replaceState(null, '', path + (qs ? '?' + qs : ''));
   } catch (e) { /* noop */ }
@@ -11380,6 +11462,7 @@ function bindEvents() {
       const gm = manualById(state.guideId);
       if (gm) { state.qrEnded = false; markQrSession(false); openGuide(gm.id); }
     }
+    if (e.target.closest('#btnQrCheckReturn')) returnToQrPage();
     if (e.target.closest('#btnQrOwnerExit')) qrOwnerExit();
     if (e.target.closest('#btnChecked')) markChecked();
     if (e.target.closest('#btnEditRequest')) openEditRequest();
@@ -11652,7 +11735,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, forceOpenQrPage, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
     haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
     duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,

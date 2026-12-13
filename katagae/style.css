@@ -944,6 +944,18 @@ h1, h2, h3 { letter-spacing: .01em; }
 .g-oldqr b { font-size: 20px; font-weight: 700; color: var(--danger); }
 .g-oldqr p { font-size: 17px; font-weight: 500; }
 
+/* QR作成直後に確認のため開いた別ページの表示 */
+.g-check-open {
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+  border-radius: 22px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.g-check-open b { display: block; font-size: 20px; font-weight: 700; color: var(--accent-ink); margin-bottom: 8px; }
+.g-check-open p { margin: 0 0 8px; font-size: 17px; font-weight: 500; line-height: 1.7; }
+.g-check-open .btn { margin-top: 8px; }
+
 /* 過去の失敗例：手順の下に、注意色の箱で出す */
 .g-failures {
   background: var(--warn-bg);
@@ -3197,3 +3209,21 @@ html[data-theme="dark"] #pwMsg.pw-msg-wrong { color: #ff9a9a; }
 .qr-view-minutes-btns .btn { flex: 1 1 0; min-width: 0; }
 
 .zoom-caption { position: fixed; left: 50%; transform: translateX(-50%); bottom: 76px; max-width: 92vw; background: rgba(15, 23, 42, .82); color: #fff; font-size: 14px; line-height: 1.4; padding: 6px 12px; border-radius: 999px; text-align: center; z-index: 5; pointer-events: none; }
+
+/* 写真拡大のページ数（20 / 27など）は左上。下だと説明文と重なるため */
+.zoom-count {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 12px;
+  z-index: 6;
+  min-width: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
