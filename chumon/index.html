@@ -509,7 +509,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v11</div>
+  <div class="version">注文メモリー QR注文ページ v12</div>
 </div>
 
 <!-- 確認 -->
@@ -614,7 +614,7 @@ var GROUP_ID = (function () {
   } catch (e) { return 'main'; }
 })();
 var groupName = GROUP_ID === 'main' ? '最初のグループ' : '';
-var CACHE_KEY = 'chumon-memory-shared-cache-v11-' + GROUP_ID;
+var CACHE_KEY = 'chumon-memory-shared-cache-v12-' + GROUP_ID;
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
@@ -2115,20 +2115,23 @@ async function renderQrWithLogo(url, groupName) {
   if (!qr) throw new Error('qr-data-too-long');
 
   var moduleCount = qr.getModuleCount();
-  var quiet = 4;
-  var scale = Math.max(2, Math.floor(1440 / (moduleCount + quiet * 2)));
-  var qrSize = (moduleCount + quiet * 2) * scale;
+  /* 型替えメモリーと共通の寸法：
+   * 画像1200×1500、QR760×760、白枠はQRの28.3%、ロゴは白枠の88%以内、
+   * 上の文字88、下の文字50。長い名前だけ行数を増やして高さを伸ばす。 */
+  var canvasWidth = 1200;
+  var qrPx = 760;
+  var qrX = (canvasWidth - qrPx) / 2;
   var title = String(groupName || '注文メモリー').trim() || '注文メモリー';
-  var titleFontSize = Math.round(qrSize * 0.078);
-  var footerFontSize = Math.round(qrSize * 0.052);
-  var titleLineHeight = Math.round(titleFontSize * 1.28);
+  var titleFontSize = 88;
+  var footerFontSize = 50;
+  var titleLineHeight = 106;
   var measure = document.createElement('canvas').getContext('2d');
   if (!measure) throw new Error('qr-canvas-unavailable');
   measure.font = '800 ' + titleFontSize + 'px sans-serif';
   var titleLines = [];
   var titleLine = '';
   Array.from(title).forEach(function (ch) {
-    if (titleLine && measure.measureText(titleLine + ch).width > qrSize * 0.92) {
+    if (titleLine && measure.measureText(titleLine + ch).width > 1100) {
       titleLines.push(titleLine);
       titleLine = ch;
     } else {
@@ -2136,12 +2139,11 @@ async function renderQrWithLogo(url, groupName) {
     }
   });
   if (titleLine) titleLines.push(titleLine);
-  var headerHeight = Math.round(qrSize * 0.055) + titleLines.length * titleLineHeight;
-  var footerHeight = Math.round(qrSize * 0.045) + Math.round(footerFontSize * 1.35);
+  var qrY = 350 + (titleLines.length - 1) * titleLineHeight;
   var canvas = document.createElement('canvas');
-  canvas.width = qrSize;
-  canvas.height = headerHeight + qrSize + footerHeight;
-  canvas.style.width = '240px';
+  canvas.width = canvasWidth;
+  canvas.height = 1500 + (titleLines.length - 1) * titleLineHeight;
+  canvas.style.width = '300px';
   canvas.style.height = 'auto';
   canvas.style.maxWidth = '100%';
   canvas.style.display = 'block';
@@ -2154,33 +2156,30 @@ async function renderQrWithLogo(url, groupName) {
   if (!ctx) throw new Error('qr-canvas-unavailable');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#1f2937';
+  ctx.fillStyle = '#202a33';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '800 ' + titleFontSize + 'px sans-serif';
   titleLines.forEach(function (line, index) {
-    ctx.fillText(line, canvas.width / 2,
-      Math.round(qrSize * 0.055) + titleLineHeight * (index + 0.5));
+    ctx.fillText(line, canvas.width / 2, 215 + index * titleLineHeight);
   });
   ctx.font = '800 ' + footerFontSize + 'px sans-serif';
   ctx.fillText('注文はこちらから', canvas.width / 2,
-    headerHeight + qrSize + Math.round(qrSize * 0.045) + footerFontSize * 0.675);
+    qrY + qrPx + 135);
   ctx.fillStyle = '#111111';
+  var moduleScale = qrPx / moduleCount;
   for (var y = 0; y < moduleCount; y++) {
     for (var x = 0; x < moduleCount; x++) {
       if (qr.isDark(y, x)) {
-        ctx.fillRect((x + quiet) * scale,
-          headerHeight + (y + quiet) * scale, scale, scale);
+        ctx.fillRect(qrX + x * moduleScale, qrY + y * moduleScale,
+          moduleScale + 0.5, moduleScale + 0.5);
       }
     }
   }
 
-  /* 型替えメモリーと同じ考え方：QRの一辺に対して白い正方形は340/1200、
-   * ロゴはその88%以内に収める。 */
-  var qrPx = moduleCount * scale;
-  var box = qrPx * 340 / 1200;
+  var box = Math.round(qrPx * 0.283);
   var boxX = (canvas.width - box) / 2;
-  var boxY = headerHeight + (qrSize - box) / 2;
+  var boxY = qrY + (qrPx - box) / 2;
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(boxX, boxY, box, box);
   var max = box * 0.88;
@@ -2199,7 +2198,7 @@ async function renderQrWithLogo(url, groupName) {
     sourceWidth,
     sourceHeight,
     (canvas.width - logoWidth) / 2,
-    headerHeight + (qrSize - logoHeight) / 2,
+    qrY + (qrPx - logoHeight) / 2,
     logoWidth,
     logoHeight
   );
