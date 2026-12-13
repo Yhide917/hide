@@ -273,6 +273,9 @@
       <input type="number" id="custom-order" min="1" max="9999" inputmode="numeric" placeholder="個数を入力">
     </div>
 
+    <div class="label">納入希望日</div>
+    <input type="date" id="delivery-date-order" required>
+
     <div class="label">その他</div>
     <textarea id="other-order" maxlength="500" placeholder="自由に書けます"></textarea>
 
@@ -492,6 +495,8 @@
       <div id="approval-form">
         <div class="field-label">個数</div>
         <input type="number" id="approval-qty" min="1" max="9999" inputmode="numeric">
+        <div class="field-label">納入希望日</div>
+        <input type="date" id="approval-delivery-date" required>
         <div class="field-label">その他</div>
         <textarea id="approval-other" maxlength="500" placeholder="自由に書けます"></textarea>
         <button class="big-btn" id="btn-approve" type="button">承認して業者へ送る</button>
@@ -515,7 +520,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v16</div>
+  <div class="version">注文メモリー QR注文ページ v17</div>
 </div>
 
 <!-- 確認 -->
@@ -1064,9 +1069,35 @@ function renderGenres() {
 function variantsOf(name) {
   return state.parts.filter(function (p) { return p.name === name; });
 }
+/* 納入希望日。保存は YYYY/MM/DD、日付選択は YYYY-MM-DD。 */
+function todayLocal() {
+  // サーバーと同じ日本時間の今日を基準にする（端末の時計設定に左右されない）。
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date());
+}
+function deliveryDateInputValue(v) {
+  return /^\d{4}\/\d{2}\/\d{2}$/.test(String(v || ''))
+    ? String(v).replaceAll('/', '-') : '';
+}
+function deliveryDateValue(inputId) {
+  var v = $(inputId).value;
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.replaceAll('-', '/') : '';
+}
+function deliveryDateValid(inputId) {
+  var v = $(inputId).value;
+  // 空・過去の日付では送れない。今日は可。
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= todayLocal();
+}
+/* 規格はサイズ・番号・入り数をまとめ、欠けているものは「未登録」と分かるようにする。 */
+function specText(p) {
+  return '規格：サイズ：' + (p.size || '未登録') +
+    '／番号：' + (p.number || '未登録') +
+    '／入り数：' + (p.packQty || '未登録');
+}
 function partMeta(p) {
   var meta = [];
-  if (p.number) meta.push(esc(p.number));
+  if (p.number) meta.push('番号：' + esc(p.number));
   if (p.size) meta.push('サイズ：' + esc(p.size));
   if (p.packQty) meta.push('入り数：' + esc(p.packQty));
   var last = lastOrderDate(p);
@@ -1176,9 +1207,10 @@ function renderNames() {
   updateSendButton();
 }
 function updateSendButton() {
-  $('btn-send').disabled = !$('orderer').value || mailConfigured === false;
+  $('btn-send').disabled = !$('orderer').value || mailConfigured === false ||
+    !deliveryDateValid('delivery-date-order');
 }
-function openOrder(part, title, qty, other) {
+function openOrder(part, title, qty, other, deliveryDate) {
   orderPart = { id: part.id || '', name: part.name, number: part.number || '',
     size: part.size || '', packQty: part.packQty || 0, barcode: part.barcode || '' };
   $('order-title').textContent = title;
@@ -1196,6 +1228,12 @@ function openOrder(part, title, qty, other) {
     $('custom-order-row').classList.remove('show');
   }
   renderQtyOrder();
+  // 納入希望日は毎回選ぶ。追加注文で以前の日付は引き継がない。
+  // メイン画面へ戻って開き直した時だけ、選んだ日付（今日以降）を残す。
+  var dateInput = $('delivery-date-order');
+  dateInput.min = todayLocal();
+  var keep = deliveryDateInputValue(deliveryDate);
+  dateInput.value = keep && keep >= todayLocal() ? keep : '';
   $('other-order').value = other || '';
   renderNames();
   showError('order-error', '');
@@ -1203,12 +1241,8 @@ function openOrder(part, title, qty, other) {
 }
 
 function renderOrderPart() {
-  var orderMeta = [];
-  if (orderPart.number) orderMeta.push(orderPart.number);
-  if (orderPart.size) orderMeta.push('サイズ：' + orderPart.size);
-  if (orderPart.packQty) orderMeta.push('入り数：' + orderPart.packQty);
-  $('order-no').textContent = orderMeta.join('　');
-  $('order-no').style.display = orderMeta.length ? '' : 'none';
+  $('order-no').textContent = specText(orderPart);
+  $('order-no').style.display = '';
   var box = $('order-sizes');
   box.innerHTML = '';
   var variants = variantsOf(orderPart.name);
@@ -1231,10 +1265,9 @@ function renderOrderPart() {
 function confirmSummary() {
   var other = $('other-order').value.trim();
   return '部品名：' + orderPart.name + '\n' +
-    (orderPart.number ? '番号：' + orderPart.number + '\n' : '') +
-    (orderPart.size ? 'サイズ：' + orderPart.size + '\n' : '') +
-    (orderPart.packQty ? '入り数：' + orderPart.packQty + '\n' : '') +
+    specText(orderPart) + '\n' +
     '個数：' + qtyValue('order') + '\n' +
+    '納入希望日：' + deliveryDateValue('delivery-date-order') + '\n' +
     (other ? 'その他：' + other + '\n' : '') +
     '注文者：' + $('orderer').value;
 }
@@ -1257,7 +1290,7 @@ var pendingRequestId = '';
 var pendingRequestFingerprint = '';
 function requestIdForOrder(payload) {
   var fingerprint = JSON.stringify([GROUP_ID, payload.partId, payload.quantity,
-    payload.other, payload.orderer]);
+    payload.other, payload.orderer, payload.deliveryDate]);
   var key = 'chumon-pending-request-' + GROUP_ID;
   try {
     var saved = JSON.parse(localStorage.getItem(key) || 'null');
@@ -1344,6 +1377,7 @@ async function sendOrder() {
     number: orderPart.number,
     size: orderPart.size,
     quantity: qtyValue('order'),
+    deliveryDate: deliveryDateValue('delivery-date-order'),
     other: $('other-order').value.trim(),
     orderer: $('orderer').value,
     deviceId: deviceId(),
@@ -1400,6 +1434,9 @@ async function sendOrder() {
         state.history.unshift({
           date: date, name: payload.name, number: payload.number, size: payload.size,
           quantity: payload.quantity, originalQuantity: payload.quantity,
+          deliveryDate: payload.deliveryDate,
+          originalDeliveryDate: payload.deliveryDate,
+          packQty: orderPart.packQty || 0,
           other: payload.other, orderer: payload.orderer,
           status: out.orderStatus || '業者未登録'
         });
@@ -1412,9 +1449,9 @@ async function sendOrder() {
         : '注文依頼を送りました';
       $('done-body').textContent =
         payload.name +
-        (payload.number ? '（' + payload.number + '）' : '') +
-        (payload.size ? '\nサイズ：' + payload.size : '') +
+        '\n' + specText(orderPart) +
         '\n個数：' + payload.quantity +
+        '\n納入希望日：' + payload.deliveryDate +
         (payload.other ? '\nその他：' + payload.other : '') +
         '\n注文者：' + payload.orderer +
         (out.status === 'pending'
@@ -1434,6 +1471,10 @@ async function sendOrder() {
       mailConfigured = false;
       renderMailStatus();
       showError('order-error', '送信設定がまだです。設定で「受け取る人のメール」を登録してください。');
+    } else if (out.error === 'bad-delivery-date') {
+      showError('order-error',
+        '納入希望日を選んでください。過去の日付では送れません。画面が古い場合は開き直してください。');
+      updateSendButton();
     } else if (out.error === 'rate-limit') {
       showError('order-error', '少し待ってから送ってください。');
     } else {
@@ -1501,10 +1542,13 @@ function renderHistory() {
     var row = document.createElement('div');
     row.className = 'list-row';
     var histMeta = [];
-    if (r.number) histMeta.push(esc(r.number));
-    if (r.size) histMeta.push('サイズ：' + esc(r.size));
-    if (r.packQty) histMeta.push('入り数：' + esc(r.packQty));
+    histMeta.push(esc(specText(r)));
     histMeta.push('個数：' + esc(r.quantity));
+    histMeta.push('納入希望日：' + esc(r.deliveryDate || '未登録（旧注文）'));
+    if (r.originalDeliveryDate && r.deliveryDate &&
+        r.originalDeliveryDate !== r.deliveryDate) {
+      histMeta.push('最初の納入希望日：' + esc(r.originalDeliveryDate));
+    }
     if (r.orderer) histMeta.push('注文者：' + esc(r.orderer));
     if (r.orderNumber) histMeta.push('注文番号：' + esc(r.orderNumber));
     if (r.originalQuantity && r.originalQuantity !== r.quantity) {
@@ -1550,7 +1594,8 @@ function renderHistory() {
           'この部品は登録から消えているため、追加注文できません。設定で登録し直してください。');
         return;
       }
-      openOrder(current, '追加注文', r.quantity, r.other || '');
+      // 以前の納入希望日は引き継がない。開いた画面で選び直す。
+      openOrder(current, '追加注文', r.quantity, r.other || '', '');
     };
     actions.appendChild(b);
     if ((status === '確認待ち' || status === '送信失敗') && r.id) {
@@ -1841,12 +1886,19 @@ $('btn-to-name').onclick = function () {
     return;
   }
   showError('main-error', '');
-  openOrder(selectedPart, '注文依頼', qtyValue('main'), $('other-main').value);
+  openOrder(selectedPart, '注文依頼', qtyValue('main'), $('other-main').value,
+    deliveryDateValue('delivery-date-order'));
 };
 $('orderer').addEventListener('change', updateSendButton);
+$('delivery-date-order').addEventListener('change', updateSendButton);
+$('delivery-date-order').addEventListener('input', updateSendButton);
 $('btn-send').onclick = function () {
   if (!qtyValue('order')) {
     showError('order-error', '個数を入力してください。');
+    return;
+  }
+  if (!deliveryDateValid('delivery-date-order')) {
+    showError('order-error', '納入希望日を選んでください。過去の日付では送れません。');
     return;
   }
   showError('order-error', '');
@@ -2774,10 +2826,13 @@ $('btn-barcode-add-size').onclick = function () {
 /* ---------- 承認画面 ---------- */
 function approvalSummary(order) {
   var lines = ['部品名：' + order.name];
-  if (order.number) lines.push('番号：' + order.number);
-  if (order.size) lines.push('サイズ：' + order.size);
-  if (order.packQty) lines.push('入り数：' + order.packQty);
+  lines.push(specText(order));
   lines.push('個数：' + order.quantity);
+  lines.push('納入希望日：' + (order.deliveryDate || '未登録（旧注文）'));
+  if (order.originalDeliveryDate && order.deliveryDate &&
+      order.originalDeliveryDate !== order.deliveryDate) {
+    lines.push('最初の納入希望日：' + order.originalDeliveryDate);
+  }
   if (order.originalQuantity !== order.quantity) {
     lines.push('最初の個数：' + order.originalQuantity);
   }
@@ -2798,6 +2853,12 @@ function renderApproval(order) {
   approvalOrder = order;
   $('approval-summary').textContent = approvalSummary(order);
   $('approval-qty').value = order.quantity;
+  var approvalDate = $('approval-delivery-date');
+  approvalDate.min = todayLocal();
+  // 過去・未登録の日付はそのまま出さず、承認前に選び直してもらう。
+  var approvalDateValue = deliveryDateInputValue(order.deliveryDate);
+  approvalDate.value = approvalDateValue && approvalDateValue >= todayLocal()
+    ? approvalDateValue : '';
   $('approval-other').value = order.other || '';
   var waiting = order.status === '確認待ち' || order.status === '送信失敗';
   $('approval-form').classList.toggle('hidden', !waiting);
@@ -2845,12 +2906,17 @@ async function decideApproval(action) {
     : action === 'reject'
       ? 'この注文を却下しますか？業者へは送られません。'
       : 'この注文を取り消しますか？業者へは送られません。';
-  if (!window.confirm(confirmText)) return;
   var quantity = parseInt($('approval-qty').value, 10);
   if (!(quantity >= 1 && quantity <= 9999)) {
     showError('approval-error', '個数を入力してください。');
     return;
   }
+  if (action === 'approve' && !deliveryDateValid('approval-delivery-date')) {
+    showError('approval-error',
+      '納入希望日を選んでください。過去の日付では業者へ送れません。');
+    return;
+  }
+  if (!window.confirm(confirmText)) return;
   ['btn-approve', 'btn-reject', 'btn-cancel-order'].forEach(function (id) {
     $(id).disabled = true;
   });
@@ -2864,6 +2930,7 @@ async function decideApproval(action) {
         action: action,
         groupId: GROUP_ID,
         quantity: quantity,
+        deliveryDate: deliveryDateValue('approval-delivery-date'),
         other: $('approval-other').value.trim()
       })
     });
@@ -2886,8 +2953,12 @@ async function decideApproval(action) {
         out.status === '送信失敗' || out.status === '要確認') {
       if (approvalOrder) {
         approvalOrder.status = out.status;
-        approvalOrder.quantity = quantity;
-        approvalOrder.other = $('approval-other').value.trim();
+        if (action === 'approve') {
+          approvalOrder.quantity = quantity;
+          approvalOrder.deliveryDate =
+            deliveryDateValue('approval-delivery-date');
+          approvalOrder.other = $('approval-other').value.trim();
+        }
         renderApproval(approvalOrder);
       }
       if (out.status === '要確認') {
@@ -2902,7 +2973,10 @@ async function decideApproval(action) {
       }
       return;
     }
-    if (out.error === 'vendor-not-ready') {
+    if (out.error === 'bad-delivery-date') {
+      showError('approval-error',
+        '納入希望日を選んでください。過去の日付では業者へ送れません。');
+    } else if (out.error === 'vendor-not-ready') {
       showError('approval-error', '業者が「注文可能」になるまで送れません。');
     } else if (out.error === 'already-decided') {
       showError('approval-error', 'この注文はすでに処理されています。');
