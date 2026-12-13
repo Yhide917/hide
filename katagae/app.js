@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v249';
+const APP_VERSION = 'v250';
 
 /* =========================================================================
    型替えメモリー
@@ -7712,9 +7712,20 @@ async function collectServerPhotos(m) {
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     } else {
       const rec = await photoGet(ref.ph.id).catch(() => null);
-      if (!rec || !rec.full) continue;
-      mime = rec.full.type || 'image/jpeg';
-      bytes = new Uint8Array(await rec.full.arrayBuffer());
+      if (rec && rec.full) {
+        mime = rec.full.type || 'image/jpeg';
+        bytes = new Uint8Array(await rec.full.arrayBuffer());
+      } else {
+        /* 見本写真（基本の型替え）が端末内へ取り込まれる前でもQRを作れるよう、
+         * 表示と同じく見本写真データから直接取る */
+        const src = await samplePhotoSrc(ref.ph.id).catch(() => '');
+        const hit = /^data:([^;]+);base64,(.*)$/.exec(src || '');
+        if (!hit) continue;
+        mime = hit[1];
+        const bin = atob(hit[2]);
+        bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      }
     }
     photos.push(ref.qi !== undefined
       ? { quality: ref.qi, mime, data: bytesToB64url(bytes) }
