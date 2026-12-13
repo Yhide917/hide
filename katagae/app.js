@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v256';
+const APP_VERSION = 'v257';
 
 /* =========================================================================
    型替えメモリー
@@ -6188,6 +6188,8 @@ function serverMetaHeaders(m, includeEmail) {
 }
 let qrCurrentUrl = '';
 let qrCurrentTitle = '';
+let qrCurrentCaption = '注意点はこちらから';
+function qrCaptionOf(m) { return m && m.toolsOnly ? '置き場はこちらから' : '注意点はこちらから'; }
 
 function bytesToB64url(bytes) {
   let bin = '';
@@ -8702,20 +8704,20 @@ function loadQrLogo() {
   return qrLogoReady;
 }
 loadQrLogo();
-function drawQrLogo(ctx, canvas, qr, quiet, scale) {
+function drawQrLogo(ctx, canvas, qr, quiet, scale, top, qrSize) {
   if (!qrLogoImage) return false;
   const qrPx = qr.size * scale;
-  /* サンプル2：QRの一辺1200に対して白い正方形340、アイコンはその88%以内 */
+  /* 注文メモリーと合わせる：QRの一辺1200に対して白い正方形340、アイコンはその88%以内 */
   const box = qrPx * 340 / 1200;
   const boxX = (canvas.width - box) / 2;
-  const boxY = (canvas.height - box) / 2;
+  const boxY = top + (qrSize - box) / 2;
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(boxX, boxY, box, box);
   const max = box * 0.88;
   const ratio = Math.min(max / qrLogoImage.naturalWidth, max / qrLogoImage.naturalHeight);
   const w = qrLogoImage.naturalWidth * ratio;
   const h = qrLogoImage.naturalHeight * ratio;
-  ctx.drawImage(qrLogoImage, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+  ctx.drawImage(qrLogoImage, (canvas.width - w) / 2, top + (qrSize - h) / 2, w, h);
   return true;
 }
 function syncQrSegButtons() { /* QR作成の選択肢はなくした。ボタン1回でサーバー方式のQRを表示する */ }
@@ -8822,8 +8824,12 @@ async function openQr(id, mode) {
     /* 作れない時は画面を開いたまま理由を知らせる */
     qrCurrentUrl = '';
     $('#qrName').textContent = displayTitle(m) || '型替えメモリー';
+    $('#qrName').hidden = false;
+    qrCurrentCaption = qrCaptionOf(m);
+    if ($('#qrCaption')) $('#qrCaption').textContent = qrCurrentCaption;
     syncQrSegButtons(builtinQr, photoTotal);
     $('#qrCanvas').hidden = true;
+    if ($('#qrCaption')) $('#qrCaption').hidden = true;
     $('#qrSave').hidden = true;
     if ($('#qrOpenCheck')) $('#qrOpenCheck').hidden = true;
     $('#qrCopy').hidden = true;
@@ -8834,6 +8840,8 @@ async function openQr(id, mode) {
     return;
   }
   $('#qrCanvas').hidden = false;
+  $('#qrName').hidden = true;
+  if ($('#qrCaption')) $('#qrCaption').hidden = true;
   $('#qrSave').hidden = false;
   if ($('#qrOpenCheck')) $('#qrOpenCheck').hidden = false;
   $('#qrCopy').hidden = false;
@@ -8846,23 +8854,56 @@ async function openQr(id, mode) {
   }
   qrCurrentUrl = url;
   qrCurrentTitle = displayTitle(m) || '型替えメモリー';
+  qrCurrentCaption = qrCaptionOf(m);
   $('#qrName').textContent = qrCurrentTitle;
+  if ($('#qrCaption')) $('#qrCaption').textContent = qrCurrentCaption;
   syncQrSegButtons(builtinQr, photoTotal);
   const canvas = $('#qrCanvas');
   const quiet = 4;
   const scale = Math.max(2, Math.floor(1440 / (qr.size + quiet * 2)));
-  canvas.width = (qr.size + quiet * 2) * scale;
-  canvas.height = canvas.width;
+  const qrSize = (qr.size + quiet * 2) * scale;
+  /* 注文メモリーと、QR・真ん中ロゴ・上の文字・下の文字の大きさの割合を合わせる。
+   * 画面表示と保存画像で同じキャンバスを使うため、見た目もそろう */
+  const titleFontSize = Math.round(qrSize * 0.078);
+  const captionFontSize = Math.round(qrSize * 0.052);
+  const titleLineHeight = Math.round(titleFontSize * 1.28);
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = '800 ' + titleFontSize + 'px "Noto Sans JP", sans-serif';
+  const titleLines = [];
+  let titleLine = '';
+  for (const ch of qrCurrentTitle) {
+    if (titleLine && measure.measureText(titleLine + ch).width > qrSize * 0.92) {
+      titleLines.push(titleLine);
+      titleLine = ch;
+    } else titleLine += ch;
+  }
+  if (titleLine) titleLines.push(titleLine);
+  const headerHeight = Math.round(qrSize * 0.055) + titleLines.length * titleLineHeight;
+  const footerHeight = Math.round(qrSize * 0.045) + Math.round(captionFontSize * 1.35);
+  canvas.width = qrSize;
+  canvas.height = headerHeight + qrSize + footerHeight;
+  canvas.setAttribute('aria-label', qrCurrentTitle + '。真ん中に型替えメモリーのロゴが入ったQRコード。' + qrCurrentCaption);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#1f2937';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = measure.font;
+  titleLines.forEach((line, index) => {
+    ctx.fillText(line, canvas.width / 2,
+      Math.round(qrSize * 0.055) + titleLineHeight * (index + 0.5));
+  });
+  ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
+  ctx.fillText(qrCurrentCaption, canvas.width / 2,
+    headerHeight + qrSize + Math.round(qrSize * 0.045) + captionFontSize * 0.675);
   ctx.fillStyle = '#111111';
   qr.modules.forEach((row, y) => {
     row.forEach((dark, x) => {
-      if (dark) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+      if (dark) ctx.fillRect((x + quiet) * scale, headerHeight + (y + quiet) * scale, scale, scale);
     });
   });
-  drawQrLogo(ctx, canvas, qr, quiet, scale);
+  drawQrLogo(ctx, canvas, qr, quiet, scale, headerHeight, qrSize);
   const hint = $('#qrHint');
   if (hint) {
     hint.textContent = (qrPhotoInfo.editable
@@ -8895,38 +8936,10 @@ function closeQrModal() {
 function saveQrImage() {
   const canvas = $('#qrCanvas');
   if (!canvas || !qrCurrentUrl) return;
-  /* 保存した画像にも、QRコードの上に製品名（空なら成形条件名）を入れる。
-   * 貼った後で、どの金型のQRか見て分かるようにするため */
-  const title = qrCurrentTitle || '型替えメモリー';
-  const out = document.createElement('canvas');
-  const fontSize = Math.max(40, Math.round(canvas.width / 16));
-  const lineHeight = Math.round(fontSize * 1.3);
-  const pad = Math.round(canvas.width / 24);
-  const meas = document.createElement('canvas').getContext('2d');
-  meas.font = 'bold ' + fontSize + 'px "Noto Sans JP", sans-serif';
-  const lines = [];
-  let line = '';
-  for (const ch of title) {
-    if (line && meas.measureText(line + ch).width > canvas.width - pad * 2) {
-      lines.push(line);
-      line = ch;
-    } else line += ch;
-  }
-  if (line) lines.push(line);
-  out.width = canvas.width;
-  out.height = canvas.height + pad + lines.length * lineHeight;
-  const octx = out.getContext('2d');
-  octx.fillStyle = '#ffffff';
-  octx.fillRect(0, 0, out.width, out.height);
-  octx.fillStyle = '#000000';
-  octx.font = meas.font;
-  octx.textAlign = 'center';
-  octx.textBaseline = 'middle';
-  lines.forEach((ln, i) => {
-    octx.fillText(ln, out.width / 2, pad / 2 + lineHeight * (i + 0.5));
-  });
-  octx.drawImage(canvas, 0, pad + lines.length * lineHeight);
-  out.toBlob((blob) => {
+  /* 画面のQRキャンバスには、上の製品名または名前、真ん中ロゴ、
+   * 下の「注意点はこちらから」または「置き場はこちらから」が入っている。
+   * そのまま保存し、注文メモリーと大きさの割合をそろえる */
+  canvas.toBlob((blob) => {
     if (!blob) return toast('画像を保存できませんでした');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

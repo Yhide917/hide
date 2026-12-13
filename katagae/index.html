@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=256">
+<link rel="stylesheet" href="style.css?v=257">
 </head>
 <body>
 
@@ -612,6 +612,7 @@
     <h2 id="qrTitle">QRコード</h2>
     <p class="qr-name" id="qrName"></p>
     <div class="qr-box"><canvas id="qrCanvas" width="640" height="640" aria-label="手順のQRコード"></canvas></div>
+    <p class="qr-caption" id="qrCaption" hidden>注意点はこちらから</p>
     <p class="hint qr-hint" id="qrHint" hidden></p>
     <div class="qr-view-minutes" id="qrViewMinutes" hidden>
       <p class="hint">閲覧できる時間（読み取った人が見られる時間）</p>
@@ -660,7 +661,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=256"></script>
+<script src="app.js?v=257"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
