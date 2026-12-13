@@ -191,6 +191,21 @@
   .sub-btn.danger { background: #ffe4e4; color: #b3261e; }
   .sub-btn:disabled { opacity: .55; cursor: default; }
   .approval-summary { font-size: 19px; line-height: 1.85; white-space: pre-wrap; word-break: break-all; }
+  .size-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; width: 100%; }
+  .part { border-radius: 28px !important; text-align: left; }
+  .size-chip { border: 2px solid #c9d6e8; background: #fff; color: #24344d; font: inherit;
+    font-size: 17px; font-weight: 800; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+  .size-chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .scan-btn { width: 100%; border: 0; cursor: pointer; font: inherit; font-size: 20px;
+    font-weight: 800; border-radius: 999px; padding: 17px 0; margin: 0 0 14px;
+    background: #dcf5e3; color: #177245; box-shadow: 0 3px 10px rgba(60,80,110,.10); }
+  .scan-wrap { position: relative; background: #111; border-radius: 20px; overflow: hidden;
+    aspect-ratio: 4 / 3; margin: 12px 0; }
+  .scan-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scan-frame { position: absolute; left: 8%; right: 8%; top: 30%; height: 40%;
+    border: 4px solid #22c55e; border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+  .scan-note { text-align: center; font-size: 16px; color: #41506a; line-height: 1.6; }
+  header { flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -198,6 +213,7 @@
   <header>
     <img class="icon" src="data:image/png;base64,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" alt="">
     <h1>注文メモリー</h1>
+    <span class="pill" id="group-name" style="font-size:14px;padding:7px 12px">最初のグループ</span>
     <button class="pill" id="btn-history" type="button">注文履歴</button>
     <button class="pill" id="btn-settings" type="button">設定</button>
   </header>
@@ -216,8 +232,9 @@
   <main id="screen-main">
     <div class="search-row">
       <div class="label">検索</div>
-      <input type="text" id="search" placeholder="名前・番号・サイズ・呼び方" autocomplete="off">
+      <input type="text" id="search" placeholder="名前・番号・サイズ・呼び方・バーコード" autocomplete="off">
     </div>
+    <button class="scan-btn" id="btn-scan-home" type="button">バーコードを読み取る</button>
     <div class="chips" id="genre-chips"></div>
     <div id="part-list"></div>
 
@@ -244,6 +261,7 @@
     <div class="card order-part">
       <div class="name" id="order-name"></div>
       <div class="no" id="order-no"></div>
+      <div class="size-chips" id="order-sizes"></div>
     </div>
 
     <div class="label">個数</div>
@@ -294,6 +312,18 @@
 
     <div class="card">
       <div class="label">部品を登録する</div>
+      <button class="scan-btn" id="btn-scan-settings" type="button">バーコードを読み取って登録</button>
+      <div id="barcode-choice" class="hidden">
+        <p class="sub" id="barcode-choice-text" style="font-weight:800;color:#1d4ed8"></p>
+        <button class="big-btn" id="btn-barcode-new" type="button"
+          style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
+          新しい部品として登録する</button>
+        <div class="field-label">登録済みの部品名を選んでサイズを追加</div>
+        <select id="barcode-existing-name"></select>
+        <button class="big-btn" id="btn-barcode-add-size" type="button"
+          style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
+          この部品名にサイズを追加する</button>
+      </div>
       <div class="field-label">名前</div>
       <input type="text" id="reg-name" autocomplete="off">
       <div class="row2">
@@ -304,6 +334,16 @@
         <div>
           <div class="field-label">サイズ</div>
           <input type="text" id="reg-size" autocomplete="off">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <div class="field-label">入り数</div>
+          <input type="number" id="reg-pack" min="1" max="99999" inputmode="numeric" autocomplete="off">
+        </div>
+        <div>
+          <div class="field-label">バーコード</div>
+          <input type="text" id="reg-barcode" inputmode="numeric" autocomplete="off">
         </div>
       </div>
       <div class="field-label">呼び方（検索用）</div>
@@ -385,6 +425,29 @@
     </div>
 
     <div class="card">
+      <div class="label">グループ</div>
+      <p class="sub">今のグループ：<b id="settings-group-name">最初のグループ</b></p>
+      <p class="sub">部品・名前・履歴・受け取る人・業者はグループごとに分かれています。</p>
+      <button class="big-btn" id="btn-group-qr" type="button"
+        style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
+        このグループのQRコードを出す</button>
+      <div id="group-qr-box" class="hidden" style="text-align:center;margin:14px 0">
+        <div id="group-qr"></div>
+        <p class="sub" id="group-qr-name" style="font-weight:800;font-size:18px"></p>
+        <p class="sub" id="group-qr-url" style="word-break:break-all"></p>
+      </div>
+      <div class="field-label">グループを切り替える</div>
+      <p class="sub">アプリの中で切り替える時は、切り替え先の設定パスワードが必要です。QRコードから開く時と注文する時はパスワードは要りません。</p>
+      <div id="group-list"></div>
+      <div class="field-label">新しいグループ名</div>
+      <input type="text" id="new-group-name" autocomplete="off">
+      <button class="big-btn" id="btn-create-group" type="button">新しいグループを作る</button>
+      <p class="sub">作れるのは、設定パスワードを開いた人だけです。作った後はQRコードが出ます。</p>
+      <div class="error" id="group-error"></div>
+      <p class="sub" id="group-done" style="display:none;color:#1e8e4f;font-weight:800"></p>
+    </div>
+
+    <div class="card">
       <div class="label">ホーム画面に追加</div>
       <p class="sub">スマホのホーム画面に「注文メモリー」のアイコンを置けます。アプリのインストールではありません。アイコンから開くとホーム画面が開きます。</p>
       <p class="sub">iPhone：Safariの共有ボタン →「ホーム画面に追加」</p>
@@ -427,7 +490,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v6</div>
+  <div class="version">注文メモリー QR注文ページ v8</div>
 </div>
 
 <!-- 確認 -->
@@ -438,6 +501,61 @@
     <div class="modal-btns">
       <button class="btn-cancel" id="btn-confirm-cancel" type="button">やめる</button>
       <button class="btn-send" id="btn-confirm-send" type="button">送る</button>
+    </div>
+  </div>
+</div>
+
+<!-- グループ切り替え -->
+<div class="overlay" id="overlay-group-switch">
+  <div class="modal">
+    <h3 id="group-switch-title">グループを切り替える</h3>
+    <p class="sub" id="group-switch-note"></p>
+    <div class="field-label">設定パスワード</div>
+    <input type="password" id="group-switch-password" autocomplete="off">
+    <div class="error" id="group-switch-error"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="btn-group-switch-cancel" type="button">やめる</button>
+      <button class="btn-send" id="btn-group-switch-yes" type="button">切り替える</button>
+    </div>
+  </div>
+</div>
+
+<!-- バーコード読み取り -->
+<div class="overlay" id="overlay-scan">
+  <div class="modal">
+    <h3>バーコードを読み取る</h3>
+    <div class="scan-wrap">
+      <video id="scan-video" playsinline muted></video>
+      <div class="scan-frame"></div>
+    </div>
+    <p class="scan-note" id="scan-status">緑の枠の中にバーコードを入れてください。<br>近くの別のバーコードが枠に入らないようにしてください。</p>
+    <div id="scan-read" class="hidden">
+      <div class="summary" id="scan-read-summary"></div>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="btn-scan-retry" type="button">読み直す</button>
+        <button class="btn-send" id="btn-scan-use" type="button">この内容で進む</button>
+      </div>
+    </div>
+    <div class="field-label">バーコードの数字を手で入れる</div>
+    <input type="text" id="scan-manual" inputmode="numeric" autocomplete="off">
+    <button class="big-btn" id="btn-scan-manual" type="button"
+      style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
+      手入力した番号で進む</button>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="btn-scan-close" type="button">やめる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 登録の確認 -->
+<div class="overlay" id="overlay-reg-confirm">
+  <div class="modal">
+    <h3>この内容で登録しますか？</h3>
+    <div class="summary" id="reg-confirm-summary"></div>
+    <div class="error" id="reg-confirm-error"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="btn-reg-confirm-cancel" type="button">戻る</button>
+      <button class="btn-send" id="btn-reg-confirm-yes" type="button">登録する</button>
     </div>
   </div>
 </div>
@@ -456,11 +574,28 @@
 </div>
 
 <script>
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+</script>
+<script>
 'use strict';
 var SERVER = 'https://chumon-memory.pages.dev';
 var PAGE_URL = 'https://yhide917.github.io/hide/chumon/';
 var STORE_KEY = 'chumon-memory-web-v1'; // v2までの端末ごとの保存（共通へ移す元）
-var CACHE_KEY = 'chumon-memory-shared-cache-v6'; // 履歴の状態つき
+var GROUP_ID = (function () {
+  try {
+    var g = new URLSearchParams(window.location.search).get('g') || 'main';
+    return /^[A-Za-z0-9_-]{1,40}$/.test(g) ? g : 'main';
+  } catch (e) { return 'main'; }
+})();
+var groupName = GROUP_ID === 'main' ? '最初のグループ' : '';
+var CACHE_KEY = 'chumon-memory-shared-cache-v8-' + GROUP_ID;
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
 var SAMPLE_PARTS = [
@@ -489,7 +624,7 @@ var SYNONYMS = [
 
 var state = loadCache();
 var legacyLocal = loadLegacy();
-var pendingMigration = legacyLocal && !isMigrated() && hasCustomLocal(legacyLocal)
+var pendingMigration = GROUP_ID === 'main' && legacyLocal && !isMigrated() && hasCustomLocal(legacyLocal)
   ? legacyLocal : null;
 var selectedPart = null;
 var genreFilter = '全部';
@@ -566,6 +701,13 @@ function hasCustomLocal(s) {
   if (s.names.some(function (n) { return SAMPLE_NAMES.indexOf(n) < 0; })) return true;
   return false;
 }
+function setGroupName(name) {
+  if (!name) return;
+  groupName = name;
+  $('group-name').textContent = name;
+  var el = $('settings-group-name');
+  if (el) el.textContent = name;
+}
 function applyShared(shared) {
   if (!validState(shared)) return;
   var selectedId = selectedPart ? selectedPart.id : null;
@@ -597,10 +739,11 @@ async function fetchShared() {
   if (fetchingShared) return;
   fetchingShared = true;
   try {
-    var res = await fetch(SERVER + '/shared', { cache: 'no-store' });
+    var res = await fetch(SERVER + '/shared?groupId=' + encodeURIComponent(GROUP_ID), { cache: 'no-store' });
     var out = await res.json();
     if (res.ok && out.shared) {
       applyShared(out.shared);
+      if (out.group) setGroupName(out.group.name);
       $('shared-notice').classList.add('hidden');
     } else {
       $('shared-notice').classList.remove('hidden');
@@ -620,7 +763,7 @@ function requireUnlocked(errorId) {
   return false;
 }
 async function apiUpdate(action, extra, errorId) {
-  var payload = { password: settingsPassword, action: action };
+  var payload = { password: settingsPassword, action: action, groupId: GROUP_ID };
   Object.keys(extra || {}).forEach(function (k) { payload[k] = extra[k]; });
   try {
     var res = await fetch(SERVER + '/shared/update', {
@@ -641,6 +784,8 @@ async function apiUpdate(action, extra, errorId) {
       showError(errorId, '設定パスワードが違います。もう一度開いてください。');
     } else if (out.error === 'genre-in-use') {
       showError(errorId, 'このジャンルの部品があるので削除できません。先に部品のジャンルを変えてください。');
+    } else if (out.error === 'duplicate-barcode') {
+      showError(errorId, 'このバーコードは別の部品・サイズに登録されています。登録できません。');
     } else if (out.error === 'already-exists') {
       showError(errorId, '同じ名前がすでにあります。');
     } else {
@@ -654,7 +799,7 @@ async function apiUpdate(action, extra, errorId) {
 }
 
 async function apiVendor(action, extra, errorId) {
-  var payload = { password: settingsPassword, action: action };
+  var payload = { password: settingsPassword, action: action, groupId: GROUP_ID };
   Object.keys(extra || {}).forEach(function (k) { payload[k] = extra[k]; });
   try {
     var res = await fetch(SERVER + '/vendors', {
@@ -829,7 +974,8 @@ function searchParts(query) {
     if (genreFilter !== '全部' && p.genre !== genreFilter) return false;
     if (!terms.length) return true;
     var hay = normalize(p.name) + '\n' + normalize(p.number) + '\n' +
-      normalize(p.size) + '\n' + normalize(p.alias);
+      normalize(p.size) + '\n' + normalize(p.alias) + '\n' +
+      normalize(p.barcode) + '\n' + normalize(p.packQty);
     return terms.some(function (t) { return hay.indexOf(t) >= 0; });
   });
 }
@@ -875,6 +1021,23 @@ function renderGenres() {
   });
   if (state.genres.indexOf(keep) >= 0) sel.value = keep;
 }
+function variantsOf(name) {
+  return state.parts.filter(function (p) { return p.name === name; });
+}
+function partMeta(p) {
+  var meta = [];
+  if (p.number) meta.push(esc(p.number));
+  if (p.size) meta.push('サイズ：' + esc(p.size));
+  if (p.packQty) meta.push('入り数：' + esc(p.packQty));
+  var last = lastOrderDate(p);
+  if (last) meta.push('最後に注文：' + esc(last));
+  return meta;
+}
+function sizeLabel(p) {
+  var label = p.size || 'サイズなし';
+  if (p.packQty) label += '（入り数' + p.packQty + '）';
+  return label;
+}
 function renderParts() {
   var list = searchParts($('search').value);
   var box = $('part-list');
@@ -886,19 +1049,37 @@ function renderParts() {
     return;
   }
   if (!selectedPart || list.indexOf(selectedPart) < 0) selectedPart = list[0];
+  var seen = {};
   list.forEach(function (p) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'part' + (p === selectedPart ? ' on' : '');
-    var last = lastOrderDate(p);
-    var meta = [];
-    if (p.number) meta.push(esc(p.number));
-    if (p.size) meta.push('サイズ：' + esc(p.size));
-    if (last) meta.push('最後に注文：' + esc(last));
-    b.innerHTML = '<div class="name">' + esc(p.name) + '</div>' +
+    if (seen[p.name]) return;
+    seen[p.name] = true;
+    var variants = variantsOf(p.name);
+    var current = variants.indexOf(selectedPart) >= 0 ? selectedPart : p;
+    var card = document.createElement('div');
+    card.className = 'part' + (variants.indexOf(selectedPart) >= 0 ? ' on' : '');
+    card.style.cursor = 'pointer';
+    var meta = partMeta(current);
+    card.innerHTML = '<div class="name">' + esc(p.name) + '</div>' +
       (meta.length ? '<div class="no">' + meta.join('　') + '</div>' : '');
-    b.onclick = function () { selectedPart = p; renderParts(); };
-    box.appendChild(b);
+    card.onclick = function () { selectedPart = current; renderParts(); };
+    if (variants.length > 1) {
+      var chips = document.createElement('div');
+      chips.className = 'size-chips';
+      variants.forEach(function (v) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'size-chip' + (v === selectedPart ? ' on' : '');
+        chip.textContent = sizeLabel(v);
+        chip.onclick = function (e) {
+          e.stopPropagation();
+          selectedPart = v;
+          renderParts();
+        };
+        chips.appendChild(chip);
+      });
+      card.appendChild(chips);
+    }
+    box.appendChild(card);
   });
 }
 function renderQty(boxId, current, onPick) {
@@ -958,14 +1139,11 @@ function updateSendButton() {
   $('btn-send').disabled = !$('orderer').value || mailConfigured === false;
 }
 function openOrder(part, title, qty, other) {
-  orderPart = { id: part.id || '', name: part.name, number: part.number || '', size: part.size || '' };
+  orderPart = { id: part.id || '', name: part.name, number: part.number || '',
+    size: part.size || '', packQty: part.packQty || 0, barcode: part.barcode || '' };
   $('order-title').textContent = title;
   $('order-name').textContent = orderPart.name;
-  var orderMeta = [];
-  if (orderPart.number) orderMeta.push(orderPart.number);
-  if (orderPart.size) orderMeta.push('サイズ：' + orderPart.size);
-  $('order-no').textContent = orderMeta.join('　');
-  $('order-no').style.display = orderMeta.length ? '' : 'none';
+  renderOrderPart();
   if (qty >= 1 && qty <= 5) {
     qtyOrder = qty;
     $('custom-order-row').classList.remove('show');
@@ -984,11 +1162,38 @@ function openOrder(part, title, qty, other) {
   show('order');
 }
 
+function renderOrderPart() {
+  var orderMeta = [];
+  if (orderPart.number) orderMeta.push(orderPart.number);
+  if (orderPart.size) orderMeta.push('サイズ：' + orderPart.size);
+  if (orderPart.packQty) orderMeta.push('入り数：' + orderPart.packQty);
+  $('order-no').textContent = orderMeta.join('　');
+  $('order-no').style.display = orderMeta.length ? '' : 'none';
+  var box = $('order-sizes');
+  box.innerHTML = '';
+  var variants = variantsOf(orderPart.name);
+  if (variants.length > 1) {
+    variants.forEach(function (v) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'size-chip' + (v.id === orderPart.id ? ' on' : '');
+      chip.textContent = sizeLabel(v);
+      chip.onclick = function () {
+        orderPart = { id: v.id || '', name: v.name, number: v.number || '',
+          size: v.size || '', packQty: v.packQty || 0, barcode: v.barcode || '' };
+        selectedPart = v;
+        renderOrderPart();
+      };
+      box.appendChild(chip);
+    });
+  }
+}
 function confirmSummary() {
   var other = $('other-order').value.trim();
   return '部品名：' + orderPart.name + '\n' +
     (orderPart.number ? '番号：' + orderPart.number + '\n' : '') +
     (orderPart.size ? 'サイズ：' + orderPart.size + '\n' : '') +
+    (orderPart.packQty ? '入り数：' + orderPart.packQty + '\n' : '') +
     '個数：' + qtyValue('order') + '\n' +
     (other ? 'その他：' + other + '\n' : '') +
     '注文者：' + $('orderer').value;
@@ -1020,7 +1225,8 @@ async function sendOrder() {
     quantity: qtyValue('order'),
     other: $('other-order').value.trim(),
     orderer: $('orderer').value,
-    deviceId: deviceId()
+    deviceId: deviceId(),
+    groupId: GROUP_ID
   };
   try {
     var res = await fetch(SERVER + '/order', {
@@ -1102,6 +1308,7 @@ function renderHistory() {
     var histMeta = [];
     if (r.number) histMeta.push(esc(r.number));
     if (r.size) histMeta.push('サイズ：' + esc(r.size));
+    if (r.packQty) histMeta.push('入り数：' + esc(r.packQty));
     histMeta.push('個数：' + esc(r.quantity));
     if (r.originalQuantity && r.originalQuantity !== r.quantity) {
       histMeta.push('最初の個数：' + esc(r.originalQuantity));
@@ -1129,7 +1336,7 @@ function renderHistory() {
         if (part.name === r.name && (part.number || '') === (r.number || '') &&
             (part.size || '') === (r.size || '')) current = part;
       }
-      openOrder(current || { name: r.name, number: r.number, size: r.size || '' },
+      openOrder(current || { name: r.name, number: r.number, size: r.size || '', packQty: r.packQty || 0 },
         '追加注文', r.quantity, r.other || '');
     };
     row.appendChild(b);
@@ -1149,7 +1356,7 @@ function renderHistory() {
       more.disabled = true;
       more.textContent = '読み込んでいます…';
       try {
-        var res = await fetch(SERVER + '/shared/history?offset=' +
+        var res = await fetch(SERVER + '/shared/history?groupId=' + encodeURIComponent(GROUP_ID) + '&offset=' +
           state.history.length + '&limit=30', { cache: 'no-store' });
         var out = await res.json();
         if (res.ok && out.shared) {
@@ -1186,6 +1393,8 @@ function renderSettingsParts() {
     var setMeta = [];
     if (part.number) setMeta.push(esc(part.number));
     if (part.size) setMeta.push('サイズ：' + esc(part.size));
+    if (part.packQty) setMeta.push('入り数：' + esc(part.packQty));
+    if (part.barcode) setMeta.push('バーコード末尾：' + esc(String(part.barcode).slice(-4)));
     setMeta.push(esc(part.genre));
     if (part.alias) setMeta.push('呼び方：' + esc(part.alias));
     var partVendor = vendorById(partVendors[part.id]);
@@ -1202,6 +1411,8 @@ function renderSettingsParts() {
       $('reg-name').value = part.name;
       $('reg-number').value = part.number || '';
       $('reg-size').value = part.size || '';
+      $('reg-pack').value = part.packQty || '';
+      $('reg-barcode').value = part.barcode || '';
       $('reg-alias').value = part.alias || '';
       renderGenres();
       renderVendors();
@@ -1352,10 +1563,11 @@ function renderMailStatus(masked) {
 }
 async function checkMailStatus() {
   try {
-    var res = await fetch(SERVER + '/status', { cache: 'no-store' });
+    var res = await fetch(SERVER + '/status?groupId=' + encodeURIComponent(GROUP_ID), { cache: 'no-store' });
     var out = await res.json();
     mailConfigured = !!out.configured;
     passwordSet = !!out.passwordSet;
+    if (out.group) setGroupName(out.group.name);
     renderMailStatus(out.bossEmailMasked || '');
     renderPasswordStatus();
   } catch (e) {
@@ -1382,6 +1594,7 @@ $('btn-settings').onclick = function () {
   renderGenres();
   renderVendors();
   renderPasswordStatus();
+  renderGroupList();
   show('settings');
   fetchShared();
   checkMailStatus();
@@ -1478,7 +1691,11 @@ $('btn-add-genre').onclick = async function () {
   $('new-genre-row').classList.add('show');
   $('new-genre').focus();
 };
-$('btn-register').onclick = async function () {
+var pendingRegistration = null;
+function cleanBarcodeInput(v) {
+  return String(v || '').replace(/[\s-]/g, '').trim();
+}
+$('btn-register').onclick = function () {
   if (!requireUnlocked('reg-error')) return;
   var name = $('reg-name').value.trim();
   if (!name) {
@@ -1488,35 +1705,69 @@ $('btn-register').onclick = async function () {
   var genre = $('reg-genre').value || '部品';
   var newGenre = $('new-genre').value.trim();
   if (newGenre && newGenre !== '全部' && !editingGenre) genre = newGenre;
+  var barcode = cleanBarcodeInput($('reg-barcode').value);
+  var dup = barcode && state.parts.some(function (p) {
+    return p.barcode === barcode && p.id !== editingPartId;
+  });
+  if (dup) {
+    showError('reg-error', 'このバーコードは別の部品・サイズに登録されています。登録できません。');
+    return;
+  }
   var part = {
     name: name,
     number: $('reg-number').value.trim(),
     size: $('reg-size').value.trim(),
     genre: genre,
-    alias: $('reg-alias').value.trim()
+    alias: $('reg-alias').value.trim(),
+    barcode: barcode,
+    packQty: parseInt($('reg-pack').value, 10) || 0
   };
-  var vendorId = $('reg-vendor').value || '';
-  var btn = $('btn-register');
+  pendingRegistration = { part: part, vendorId: $('reg-vendor').value || '', genre: genre };
+  $('reg-confirm-summary').textContent =
+    '部品名：' + part.name + '\n' +
+    'サイズ：' + (part.size || 'なし') + '\n' +
+    '番号：' + (part.number || 'なし') + '\n' +
+    '入り数：' + (part.packQty || 'なし') + '\n' +
+    'バーコードの末尾：' + (barcode ? barcode.slice(-4) : 'なし');
+  showError('reg-confirm-error', '');
+  showError('reg-error', '');
+  $('overlay-reg-confirm').classList.add('show');
+};
+$('btn-reg-confirm-cancel').onclick = function () {
+  $('overlay-reg-confirm').classList.remove('show');
+  pendingRegistration = null;
+};
+$('btn-reg-confirm-yes').onclick = async function () {
+  if (!pendingRegistration) return;
+  var part = pendingRegistration.part;
+  var genre = pendingRegistration.genre;
+  var vendorId = pendingRegistration.vendorId;
+  var btn = $('btn-reg-confirm-yes');
   btn.disabled = true;
   var result = editingPartId
-    ? await apiUpdate('update-part', { id: editingPartId, part: part }, 'reg-error')
-    : await apiUpdate('add-part', { part: part }, 'reg-error');
+    ? await apiUpdate('update-part', { id: editingPartId, part: part }, 'reg-confirm-error')
+    : await apiUpdate('add-part', { part: part }, 'reg-confirm-error');
   var ok = !!result;
   if (ok && result.partId) {
     ok = !!(await apiVendor('set-part-vendor',
-      { partId: result.partId, vendorId: vendorId }, 'reg-error'));
+      { partId: result.partId, vendorId: vendorId }, 'reg-confirm-error'));
   }
   btn.disabled = false;
   if (!ok) return;
+  $('overlay-reg-confirm').classList.remove('show');
+  pendingRegistration = null;
   editingPartId = null;
-  btn.textContent = '登録する';
+  $('btn-register').textContent = '登録する';
   $('reg-name').value = '';
   $('reg-number').value = '';
   $('reg-size').value = '';
+  $('reg-pack').value = '';
+  $('reg-barcode').value = '';
   $('reg-alias').value = '';
   $('reg-vendor').value = '';
   $('new-genre').value = '';
   $('new-genre-row').classList.remove('show');
+  $('barcode-choice').classList.add('hidden');
   showError('reg-error', '');
   if (state.genres.indexOf(genre) >= 0) $('reg-genre').value = genre;
 };
@@ -1587,7 +1838,7 @@ $('btn-unlock').onclick = async function () {
     var res = await fetch(SERVER + '/password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: password })
+      body: JSON.stringify({ password: password, groupId: GROUP_ID })
     });
     var out = {};
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
@@ -1644,7 +1895,7 @@ $('btn-setup').onclick = async function () {
     var res = await fetch(SERVER + '/setup', {
       method: mailConfigured ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bossEmail: email, receiverName: receiverName, password: password })
+      body: JSON.stringify({ bossEmail: email, receiverName: receiverName, password: password, groupId: GROUP_ID })
     });
     var out = {};
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
@@ -1678,11 +1929,354 @@ $('btn-setup').onclick = async function () {
 };
 
 
+
+
+/* ---------- グループ ---------- */
+function groupUrl(id) {
+  return PAGE_URL + '?g=' + encodeURIComponent(id);
+}
+async function loadQrLib() {
+  return window.qrcode;
+}
+async function showGroupQr(id, name) {
+  var url = groupUrl(id);
+  $('group-qr-box').classList.remove('hidden');
+  $('group-qr-name').textContent = name;
+  $('group-qr-url').textContent = url;
+  try {
+    var qrcode = await loadQrLib();
+    var qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    $('group-qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
+    var svg = $('group-qr').querySelector('svg');
+    if (svg) { svg.style.width = '240px'; svg.style.height = '240px'; }
+  } catch (e) {
+    $('group-qr').textContent = 'QRコードを作れませんでした。下のアドレスを使ってください。';
+  }
+  $('group-qr-box').scrollIntoView({ block: 'center' });
+}
+$('btn-group-qr').onclick = function () { showGroupQr(GROUP_ID, groupName); };
+$('btn-create-group').onclick = async function () {
+  if (!requireUnlocked('group-error')) return;
+  var name = $('new-group-name').value.trim();
+  if (!name) {
+    showError('group-error', '新しいグループ名を入れてください。');
+    return;
+  }
+  var btn = $('btn-create-group');
+  btn.disabled = true;
+  try {
+    var res = await fetch(SERVER + '/groups/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ groupId: GROUP_ID, password: settingsPassword, name: name })
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (res.ok && out.group) {
+      showError('group-error', '');
+      $('new-group-name').value = '';
+      var done = $('group-done');
+      done.textContent = '「' + out.group.name + '」を作りました。このQRコードを読み込むと、そのグループのホームが開きます。';
+      done.style.display = 'block';
+      await showGroupQr(out.group.id, out.group.name);
+      renderGroupList();
+    } else if (out.error === 'already-exists') {
+      showError('group-error', '同じ名前のグループがすでにあります。');
+    } else {
+      showError('group-error', '作れませんでした。もう一度試してください。');
+    }
+  } catch (e) {
+    showError('group-error', '作れませんでした。インターネットにつながっているか確認してください。');
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+
+var switchTarget = null;
+async function renderGroupList() {
+  var box = $('group-list');
+  if (!box) return;
+  try {
+    var res = await fetch(SERVER + '/groups?groupId=' + encodeURIComponent(GROUP_ID),
+      { cache: 'no-store' });
+    var out = await res.json();
+    box.innerHTML = '';
+    (out.groups || []).forEach(function (g) {
+      var row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = '<div class="grow"><div class="name">' + esc(g.name) + '</div>' +
+        (g.id === GROUP_ID ? '<div class="meta">今のグループ</div>' : '') + '</div>';
+      if (g.id !== GROUP_ID) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mini';
+        b.textContent = '切り替える';
+        b.onclick = function () { openGroupSwitch(g); };
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+  } catch (e) {
+    box.innerHTML = '<div class="empty">グループを読み込めませんでした。</div>';
+  }
+}
+async function openGroupSwitch(g) {
+  switchTarget = g;
+  $('group-switch-title').textContent = '「' + g.name + '」に切り替える';
+  $('group-switch-password').value = '';
+  showError('group-switch-error', '');
+  $('group-switch-note').textContent = '切り替え先の設定パスワードを入れてください。';
+  $('overlay-group-switch').classList.add('show');
+  try {
+    var res = await fetch(SERVER + '/status?groupId=' + encodeURIComponent(g.id),
+      { cache: 'no-store' });
+    var out = await res.json();
+    if (!out.passwordSet) {
+      $('group-switch-note').textContent =
+        'このグループの設定パスワードがまだありません。ここで決めてください。';
+    }
+  } catch (e) { /* そのまま入力してもらう */ }
+  $('group-switch-password').focus();
+}
+$('btn-group-switch-cancel').onclick = function () {
+  $('overlay-group-switch').classList.remove('show');
+  switchTarget = null;
+};
+$('btn-group-switch-yes').onclick = async function () {
+  if (!switchTarget) return;
+  var password = $('group-switch-password').value;
+  if (password.length < 4) {
+    showError('group-switch-error', '設定パスワードは4文字以上にしてください。');
+    return;
+  }
+  var btn = $('btn-group-switch-yes');
+  btn.disabled = true;
+  try {
+    var res = await fetch(SERVER + '/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: password, groupId: switchTarget.id })
+    });
+    var out = {};
+    try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
+    if (res.ok && out.ok) {
+      window.location.href = window.location.pathname + '?g=' +
+        encodeURIComponent(switchTarget.id);
+      return;
+    }
+    showError('group-switch-error', '設定パスワードが違います。切り替えできません。');
+  } catch (e) {
+    showError('group-switch-error', '切り替えできませんでした。インターネットにつながっているか確認してください。');
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+/* ---------- バーコード ---------- */
+var scanMode = 'home';
+var scanStream = null;
+var scanTimer = null;
+var scanReader = null;
+var pendingBarcode = '';
+function findByBarcode(code) {
+  code = cleanBarcodeInput(code);
+  for (var i = 0; i < state.parts.length; i++) {
+    if (state.parts[i].barcode && state.parts[i].barcode === code) return state.parts[i];
+  }
+  return null;
+}
+function stopScanner() {
+  if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+  if (scanReader) {
+    try { scanReader.reset(); } catch (e) { /* 止まっていればよい */ }
+    scanReader = null;
+  }
+  if (scanStream) {
+    scanStream.getTracks().forEach(function (t) { t.stop(); });
+    scanStream = null;
+  }
+  $('scan-video').srcObject = null;
+}
+function showReadCode(code) {
+  pendingBarcode = cleanBarcodeInput(code);
+  stopScanner();
+  $('scan-read-summary').textContent =
+    '読み取ったバーコード：' + pendingBarcode + '\n末尾：' + pendingBarcode.slice(-4);
+  $('scan-read').classList.remove('hidden');
+  $('scan-status').textContent = '内容を確認してから進んでください。';
+}
+async function loadZxing() {
+  if (window.ZXingBrowser) return window.ZXingBrowser;
+  await new Promise(function (resolve, reject) {
+    var script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js';
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+  return window.ZXingBrowser;
+}
+async function startScanner() {
+  $('scan-read').classList.add('hidden');
+  $('scan-status').textContent = '緑の枠の中にバーコードを入れてください。近くの別のバーコードが枠に入らないようにしてください。';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('scan-status').textContent = 'カメラが使えません。バーコードの数字を手で入れるか、検索で探してください。';
+    return;
+  }
+  try {
+    if ('BarcodeDetector' in window) {
+      var detector = new BarcodeDetector({
+        formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf']
+      });
+      scanStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }, audio: false
+      });
+      $('scan-video').srcObject = scanStream;
+      await $('scan-video').play();
+      scanTimer = setInterval(async function () {
+        try {
+          var codes = await detector.detect($('scan-video'));
+          if (codes.length && codes[0].rawValue) showReadCode(codes[0].rawValue);
+        } catch (e) { /* 次の読み取りで試す */ }
+      }, 350);
+    } else {
+      // iPhoneなどブラウザ標準の読み取りがない場合は別の仕組みを使う
+      var ZXingBrowser = await loadZxing();
+      scanReader = new ZXingBrowser.BrowserMultiFormatReader();
+      await scanReader.decodeFromVideoDevice(undefined, $('scan-video'),
+        function (result) {
+          if (result) showReadCode(result.getText());
+        });
+    }
+  } catch (e) {
+    stopScanner();
+    $('scan-status').textContent = 'カメラで読み取れませんでした。バーコードの数字を手で入れるか、検索で探してください。';
+  }
+}
+function openScanner(mode) {
+  scanMode = mode;
+  pendingBarcode = '';
+  $('scan-manual').value = '';
+  $('overlay-scan').classList.add('show');
+  startScanner();
+}
+function closeScanner() {
+  stopScanner();
+  $('overlay-scan').classList.remove('show');
+}
+function handleBarcode(code) {
+  code = cleanBarcodeInput(code);
+  closeScanner();
+  if (!code) return;
+  var part = findByBarcode(code);
+  if (scanMode === 'home') {
+    if (part) {
+      selectedPart = part;
+      renderParts();
+      openOrder(part, '注文依頼', 1, '');
+    } else {
+      show('main');
+      showError('main-error', '登録されていないバーコードです（末尾：' + code.slice(-4) +
+        '）。名前・番号・サイズ・呼び方で検索してください。設定パスワードなしでは登録できません。');
+      $('search').focus();
+    }
+    return;
+  }
+  // 設定での登録
+  if (!unlocked) {
+    showError('reg-error', '設定パスワードなしでは登録できません。先に設定パスワードを開いてください。');
+    return;
+  }
+  if (part) {
+    editingPartId = part.id;
+    $('reg-name').value = part.name;
+    $('reg-number').value = part.number || '';
+    $('reg-size').value = part.size || '';
+    $('reg-pack').value = part.packQty || '';
+    $('reg-barcode').value = part.barcode || '';
+    $('reg-alias').value = part.alias || '';
+    renderGenres();
+    renderVendors();
+    $('reg-genre').value = part.genre;
+    $('reg-vendor').value = partVendors[part.id] || '';
+    $('btn-register').textContent = '変更する';
+    $('barcode-choice').classList.add('hidden');
+    showError('reg-error', '登録済みのバーコードです。その部品とサイズを開きました。');
+    window.scrollTo(0, 0);
+    return;
+  }
+  pendingBarcode = code;
+  $('barcode-choice-text').textContent = '登録されていないバーコードです（末尾：' +
+    code.slice(-4) + '）。どう登録しますか？';
+  var sel = $('barcode-existing-name');
+  sel.innerHTML = '';
+  var names = [];
+  state.parts.forEach(function (p) {
+    if (names.indexOf(p.name) < 0) names.push(p.name);
+  });
+  names.forEach(function (name) {
+    var o = document.createElement('option');
+    o.value = name;
+    o.textContent = name;
+    sel.appendChild(o);
+  });
+  $('barcode-choice').classList.remove('hidden');
+  $('barcode-choice').scrollIntoView({ block: 'center' });
+}
+$('btn-scan-home').onclick = function () { openScanner('home'); };
+$('btn-scan-settings').onclick = function () {
+  if (!requireUnlocked('reg-error')) return;
+  openScanner('settings');
+};
+$('btn-scan-close').onclick = closeScanner;
+$('btn-scan-retry').onclick = function () { startScanner(); };
+$('btn-scan-use').onclick = function () { handleBarcode(pendingBarcode); };
+$('btn-scan-manual').onclick = function () {
+  var code = cleanBarcodeInput($('scan-manual').value);
+  if (!code) {
+    $('scan-status').textContent = 'バーコードの数字を入れてください。';
+    return;
+  }
+  showReadCode(code);
+};
+$('btn-barcode-new').onclick = function () {
+  editingPartId = null;
+  $('btn-register').textContent = '登録する';
+  $('reg-name').value = '';
+  $('reg-number').value = '';
+  $('reg-size').value = '';
+  $('reg-pack').value = '';
+  $('reg-alias').value = '';
+  $('reg-barcode').value = pendingBarcode;
+  $('barcode-choice').classList.add('hidden');
+  $('reg-name').focus();
+};
+$('btn-barcode-add-size').onclick = function () {
+  var name = $('barcode-existing-name').value;
+  if (!name) return;
+  var base = variantsOf(name)[0] || {};
+  editingPartId = null;
+  $('btn-register').textContent = '登録する';
+  $('reg-name').value = name;
+  $('reg-number').value = '';
+  $('reg-size').value = '';
+  $('reg-pack').value = '';
+  $('reg-alias').value = base.alias || '';
+  $('reg-barcode').value = pendingBarcode;
+  if (base.genre) $('reg-genre').value = base.genre;
+  $('barcode-choice').classList.add('hidden');
+  $('reg-size').focus();
+};
+
 /* ---------- 承認画面 ---------- */
 function approvalSummary(order) {
   var lines = ['部品名：' + order.name];
   if (order.number) lines.push('番号：' + order.number);
   if (order.size) lines.push('サイズ：' + order.size);
+  if (order.packQty) lines.push('入り数：' + order.packQty);
   lines.push('個数：' + order.quantity);
   if (order.originalQuantity !== order.quantity) {
     lines.push('最初の個数：' + order.originalQuantity);
@@ -1722,11 +2316,12 @@ async function loadApproval() {
     var res = await fetch(SERVER + '/approval/view', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: approvalToken })
+      body: JSON.stringify({ token: approvalToken, groupId: GROUP_ID })
     });
     var out = {};
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
     if (res.ok && out.order) {
+      if (out.group) setGroupName(out.group.name);
       renderApproval(out.order);
     } else if (out.error === 'rate-limit') {
       $('approval-summary').textContent = '少し待ってから開いてください。';
@@ -1758,6 +2353,7 @@ async function decideApproval(action) {
       body: JSON.stringify({
         token: approvalToken,
         action: action,
+        groupId: GROUP_ID,
         quantity: quantity,
         other: $('approval-other').value.trim()
       })
