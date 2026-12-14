@@ -719,7 +719,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v26</div>
+  <div class="version">注文メモリー QR注文ページ v27</div>
 </div>
 
 <!-- 確認 -->
@@ -1234,11 +1234,17 @@ function normalize(s) {
 function searchParts(query) {
   var q = normalize(query);
   var terms = [];
+  // バーコードの数字で探す時は、ジャンルの絞り込みで隠れないようにする。
+  var barcodeQuery = /^\d{4,}$/.test(q) ? cleanBarcodeInput(q) : '';
   if (q) {
     terms.push(q);
     // UPC（12桁）とEAN-13（先頭0の13桁）は同じバーコードとして探す。
     if (/^\d{12}$/.test(q)) terms.push('0' + q);
     if (/^0\d{12}$/.test(q)) terms.push(q.slice(1));
+    if (barcodeQuery) {
+      terms.push(barcodeQuery);
+      terms.push(barcodeQuery.replace(/^0+/, ''));
+    }
     SYNONYMS.forEach(function (group) {
       var hit = group.some(function (w) {
         var n = normalize(w);
@@ -1248,9 +1254,10 @@ function searchParts(query) {
     });
   }
   return state.parts.filter(function (p) {
-    if (genreFilter !== '全部' && p.genre !== genreFilter) return false;
+    if (!barcodeQuery && genreFilter !== '全部' && p.genre !== genreFilter) return false;
     if (!terms.length) return true;
     var hay = normalize(p.name) + '\n' + normalize(p.number) + '\n' +
+      normalize(cleanBarcodeInput(p.number)) + '\n' +
       normalize(p.size) + '\n' + normalize(p.alias) + '\n' +
       normalize(cleanBarcodeInput(p.barcode)) + '\n' + normalize(p.packQty);
     return terms.some(function (t) { return hay.indexOf(t) >= 0; });
@@ -2379,6 +2386,22 @@ $('btn-add-genre').onclick = async function () {
 var pendingRegistration = null;
 function cleanBarcodeInput(v) {
   var code = String(v || '').normalize('NFKC').replace(/[\s-]/g, '').trim();
+  // UPC-E（短い8桁）は、元のUPC（12桁）の形に戻してから比べる。
+  // 登録した時と読み取った時で形が違っても、同じバーコードとして当たる。
+  if (/^[01]\d{7}$/.test(code)) {
+    var n = code[0], x = code.slice(1, 7), check = code[7], last = x[5];
+    var maker, product;
+    if (last === '0' || last === '1' || last === '2') {
+      maker = x.slice(0, 2) + last + '00'; product = '00' + x.slice(2, 5);
+    } else if (last === '3') {
+      maker = x.slice(0, 3) + '00'; product = '000' + x.slice(3, 5);
+    } else if (last === '4') {
+      maker = x.slice(0, 4) + '0'; product = '0000' + x[4];
+    } else {
+      maker = x.slice(0, 5); product = '0000' + last;
+    }
+    code = n + maker + product + check;
+  }
   // UPC（12桁）と、先頭に0を付けたEAN-13（13桁）は同じバーコード。
   return /^\d{12}$/.test(code) ? '0' + code : code;
 }
@@ -3212,6 +3235,11 @@ function findByBarcode(code) {
   code = cleanBarcodeInput(code);
   for (var i = 0; i < state.parts.length; i++) {
     if (state.parts[i].barcode && cleanBarcodeInput(state.parts[i].barcode) === code) return state.parts[i];
+  }
+  // バーコードの数字を「番号」の欄に入れて登録した部品も、読み取りで当てる。
+  for (var j = 0; j < state.parts.length; j++) {
+    var num = cleanBarcodeInput(state.parts[j].number);
+    if (/^\d{8,}$/.test(num) && num === code) return state.parts[j];
   }
   return null;
 }
