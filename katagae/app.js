@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v266';
+const APP_VERSION = 'v267';
 
 /* =========================================================================
    型替えメモリー
@@ -9781,6 +9781,8 @@ function showQrFailure(m, message) {
   }
   $('#qrCanvas').hidden = true;
   $('#qrSave').hidden = true;
+  if ($('#qrSave9')) $('#qrSave9').hidden = true;
+  if ($('#qrSave9Hint')) $('#qrSave9Hint').hidden = true;
   if ($('#qrOpenCheck')) $('#qrOpenCheck').hidden = true;
   $('#qrCopy').hidden = true;
   if ($('#qrPrintHint')) $('#qrPrintHint').hidden = true;
@@ -9866,6 +9868,8 @@ async function openQr(id, mode) {
   $('#qrName').hidden = true;
   if ($('#qrCaption')) $('#qrCaption').hidden = true;
   $('#qrSave').hidden = false;
+  if ($('#qrSave9')) $('#qrSave9').hidden = false;
+  if ($('#qrSave9Hint')) $('#qrSave9Hint').hidden = false;
   if ($('#qrOpenCheck')) $('#qrOpenCheck').hidden = false;
   $('#qrCopy').hidden = false;
   /* 真ん中のアイコンで隠れる分を補うため、誤り訂正は一番強いH固定にする。
@@ -9977,6 +9981,45 @@ function saveQrImage() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     toast('QRコードの画像を保存しました');
+  }, 'image/png');
+}
+/* A4（2480×3508）に同じQR画像を3×3で並べたシートを作る。
+ * QR部分（元画像760px）が約580px＝A4印刷で約4.9cmになる倍率で描く。
+ * 名前が切れないよう元画像全体を描き、左右の背景だけ隣と重なる */
+function makeQrSheet9(src) {
+  const sheet = document.createElement('canvas');
+  sheet.width = 2480; sheet.height = 3508;
+  const ctx = sheet.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, sheet.width, sheet.height);
+  const scale = 580 / 760;
+  const w = src.width * scale, h = src.height * scale;
+  const cellW = sheet.width / 3, cellH = sheet.height / 3;
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
+    }
+  }
+  return sheet;
+}
+function saveQrSheet9() {
+  const canvas = $('#qrCanvas');
+  if (!canvas || !qrCurrentUrl) return;
+  makeQrSheet9(canvas).toBlob((blob) => {
+    if (!blob) return toast('画像を保存できませんでした');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    let fileBase = qrCurrentTitle.replace(/[\\/:*?"<>|\r\n]/g, '').trim() || 'katagae';
+    while (new TextEncoder().encode(fileBase).length > 180) {
+      fileBase = Array.from(fileBase).slice(0, -1).join('');
+    }
+    a.download = fileBase + '-QR-9個-A4.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('9個並べた画像を保存しました。A4にそのまま印刷するとQRが約5cmになります');
   }, 'image/png');
 }
 async function copyQrUrl() {
@@ -12784,6 +12827,7 @@ function bindEvents() {
     });
   });
   $('#qrSave').addEventListener('click', saveQrImage);
+  if ($('#qrSave9')) $('#qrSave9').addEventListener('click', saveQrSheet9);
   if ($('#qrOpenCheck')) $('#qrOpenCheck').addEventListener('click', () => {
     if (qrCurrentUrl) forceOpenQrPage(qrCurrentUrl);
   });

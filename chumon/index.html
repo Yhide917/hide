@@ -779,6 +779,10 @@
         <button class="big-btn hidden" id="btn-save-group-qr" type="button"
           style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
           QRコード画像を保存する</button>
+        <button class="big-btn hidden" id="btn-save-group-qr-9" type="button"
+          style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
+          9個並べて保存する（A4印刷用）</button>
+        <p class="sub hidden" id="group-qr-9-hint">A4にそのまま印刷するとQRが約5cmになります。切って貼れます。</p>
       </div>
       <div class="field-label">グループを切り替える</div>
       <p class="sub">アプリの中で切り替える時は、切り替え先の設定パスワードが必要です。QRコードから開く時と注文する時はパスワードは要りません。</p>
@@ -856,7 +860,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v41</div>
+  <div class="version">注文メモリー QR注文ページ v42</div>
 </div>
 
 <!-- 確認 -->
@@ -3922,12 +3926,16 @@ async function showGroupQr(id, name) {
   $('group-qr-url').textContent = url;
   $('group-qr').textContent = '';
   $('btn-save-group-qr').classList.add('hidden');
+  $('btn-save-group-qr-9').classList.add('hidden');
+  $('group-qr-9-hint').classList.add('hidden');
   currentQrCanvas = null;
   currentQrTitle = title;
   try {
     currentQrCanvas = await renderQrWithLogo(url, title);
     $('group-qr').appendChild(currentQrCanvas);
     $('btn-save-group-qr').classList.remove('hidden');
+    $('btn-save-group-qr-9').classList.remove('hidden');
+    $('group-qr-9-hint').classList.remove('hidden');
   } catch (e) {
     $('group-qr').textContent = 'ロゴ入りのQRコードを作れませんでした。下のアドレスを使ってください。';
   }
@@ -3955,6 +3963,48 @@ $('btn-save-group-qr').onclick = function () {
     }, 'image/png');
   } else {
     save(currentQrCanvas.toDataURL('image/png'));
+  }
+};
+/* A4（2480×3508）に同じQR画像を3×3で並べたシートを作る。
+ * QR部分（元画像760px）が約580px＝A4印刷で約4.9cmになる倍率で描く */
+function makeQrSheet9(src) {
+  var sheet = document.createElement('canvas');
+  sheet.width = 2480; sheet.height = 3508;
+  var ctx = sheet.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, sheet.width, sheet.height);
+  var scale = 580 / 760;
+  var w = src.width * scale, h = src.height * scale;
+  var cellW = sheet.width / 3, cellH = sheet.height / 3;
+  for (var r = 0; r < 3; r++) {
+    for (var c = 0; c < 3; c++) {
+      ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
+    }
+  }
+  return sheet;
+}
+$('btn-save-group-qr-9').onclick = function () {
+  if (!currentQrCanvas) return;
+  var fileName = (currentQrTitle || '注文メモリー')
+    .replace(/[\\/:*?"<>|]/g, '') + '-注文メモリーQR-9個-A4.png';
+  var sheet = makeQrSheet9(currentQrCanvas);
+  var save = function (href) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  if (sheet.toBlob) {
+    sheet.toBlob(function (blob) {
+      if (!blob) { save(sheet.toDataURL('image/png')); return; }
+      var href = URL.createObjectURL(blob);
+      save(href);
+      setTimeout(function () { URL.revokeObjectURL(href); }, 10000);
+    }, 'image/png');
+  } else {
+    save(sheet.toDataURL('image/png'));
   }
 };
 $('rename-group-name').addEventListener('input', function () {
