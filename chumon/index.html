@@ -760,13 +760,13 @@
   <main id="screen-done" class="hidden">
     <div class="card">
       <div class="done-mark">✓</div>
-      <div class="done-title">注文依頼を送りました</div>
+      <div class="done-title">受け付けました！</div>
       <div class="done-body" id="done-body"></div>
       <button class="big-btn" id="btn-done-back" type="button">メインに戻る</button>
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v34</div>
+  <div class="version">注文メモリー QR注文ページ v35</div>
 </div>
 
 <!-- 確認 -->
@@ -1734,6 +1734,7 @@ function deviceId() {
 }
 var pendingRequestId = '';
 var pendingRequestFingerprint = '';
+var backgroundMailSending = false;
 function requestIdForOrder(payload) {
   var fingerprint = JSON.stringify([GROUP_ID, payload.partId, payload.quantity,
     payload.other, payload.orderer, payload.deliveryDate,
@@ -1767,7 +1768,7 @@ function clearPendingRequest() {
 }
 /* サーバーからメールが送れなかった時だけ、このブラウザから送り直す。
  * 宛先は画面に出さない。結果はサーバーへ報告して履歴の状態を直す。 */
-async function relayMail(task) {
+async function relayMail(task, leaveNeedsCheck) {
   if (!task) return null;
   // 送る前に開始を知らせる。知らせが通らなければ送らない（二重送信防止）。
   try {
@@ -1815,12 +1816,16 @@ async function relayMail(task) {
   } catch (e) {
     result = 'unknown';
   }
+  // 注文依頼／承認依頼の最後の再送でも送れなかった時は、履歴に
+  // 「要確認」を残す。業者メールではこの指定を使わない（二重注文防止）。
+  var reportResult = (leaveNeedsCheck && result === 'failed')
+    ? 'unknown' : result;
   try {
     var rep = await fetchWithTimeout(SERVER + '/mail-report', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ historyId: task.historyId,
-        reportToken: task.reportToken, result: result, groupId: GROUP_ID })
+        reportToken: task.reportToken, result: reportResult, groupId: GROUP_ID })
     });
     var repOut = {};
     try { repOut = await rep.json(); } catch (e) { /* 無視 */ }
@@ -1830,7 +1835,103 @@ async function relayMail(task) {
     return { result: result, orderStatus: '' };
   }
 }
+function saveCancelToken(out) {
+  if (!out.cancelToken || !out.historyEntry || !out.historyEntry.id) return;
+  try {
+    var cancelTokens = JSON.parse(localStorage.getItem(
+      'chumon-cancel-tokens-' + GROUP_ID) || '{}');
+    cancelTokens[out.historyEntry.id] = out.cancelToken;
+    localStorage.setItem('chumon-cancel-tokens-' + GROUP_ID,
+      JSON.stringify(cancelTokens));
+  } catch (e) { /* 保存できない端末では設定パスワードで取り消す */ }
+}
+function rememberAcceptedOrder(out, payload, part) {
+  if (out.shared) {
+    applyShared(out.shared);
+    return;
+  }
+  var date = todayLocal().replaceAll('-', '/');
+  state.history.unshift({
+    date: date, name: payload.name, number: payload.number, size: payload.size,
+    quantity: payload.quantity, originalQuantity: payload.quantity,
+    deliveryDate: payload.deliveryDate,
+    originalDeliveryDate: payload.deliveryDate,
+    deliveryDateUnset: payload.deliveryDateUnset === true,
+    packQty: part.packQty || 0,
+    other: payload.other, orderer: payload.orderer,
+    status: out.orderStatus || '業者未登録'
+  });
+  state.historyTotal = (state.historyTotal || 0) + 1;
+  saveCache();
+}
+function setDoneNote(note) {
+  var el = $('done-mail-note');
+  if (!el) return;
+  el.textContent = note || '';
+  el.style.display = note ? '' : 'none';
+}
+function showDoneScreen(title, payload, part, note) {
+  document.querySelector('#screen-done .done-title').textContent = title;
+  $('done-body').innerHTML =
+    '<div class="summary-line">' + esc(payload.name) + '</div>' +
+    '<div class="summary-line">' + specHtml(part) + '</div>' +
+    summaryLineHtml('個数：', payload.quantity) +
+    summaryLineHtml('納入希望日：', deliveryDateLabel(
+      payload.deliveryDate, payload.deliveryDateUnset)) +
+    (payload.other ? summaryLineHtml('その他：', payload.other) : '') +
+    summaryLineHtml('注文者：', payload.orderer) +
+    '<div class="summary-line" id="done-mail-note" style="margin-top:14px"></div>';
+  setDoneNote(note);
+  show('done');
+}
+/* 注文依頼／承認依頼のメールだけ、画面を開いている間に合計3回まで
+ * 裏で再送信する。再送は同じ送信番号でサーバーへ確かめ直し、新しい
+ * 送信指示をもらう。結果不明だった注文の再送メールには、サーバーが
+ * 同じ注文番号と重複の注意書きを付ける。業者メールは対象にしない。 */
+async function relayOrderMailWithRetry(firstTask, payload) {
+  var task = firstTask;
+  var waits = [4000, 10000];
+  for (var attempt = 1; attempt <= 3; attempt++) {
+    var relayed = await relayMail(task, attempt === 3);
+    if (!relayed || relayed.result === 'sent' ||
+        relayed.result === 'activation' || relayed.result === 'blocked' ||
+        attempt === 3) {
+      return relayed;
+    }
+    setDoneNote('メールを送れませんでした。もう一度送っています。' +
+      'ホームに戻っても大丈夫ですが、アプリは閉じないでください。');
+    await new Promise(function (r) { setTimeout(r, waits[attempt - 1]); });
+    var out = null;
+    try {
+      var res = await fetchWithTimeout(SERVER + '/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }, 15000);
+      try { out = await res.json(); } catch (e) { out = null; }
+    } catch (e) {
+      out = null;
+    }
+    if (!out || !out.mailTask) {
+      return {
+        result: 'check',
+        orderStatus: (out && out.orderStatus) || relayed.orderStatus || '',
+        mailRelayInFlight: !!(out && out.mailRelayInFlight)
+      };
+    }
+    if (out.shared) applyShared(out.shared);
+    saveCancelToken(out);
+    task = out.mailTask;
+  }
+  return null;
+}
 async function sendOrder() {
+  if (backgroundMailSending) {
+    $('overlay-confirm').classList.remove('show');
+    showError('order-error',
+      '前の注文のメールを送信中です。少し待ってから送ってください。');
+    return;
+  }
   var btn = $('btn-confirm-send');
   btn.disabled = true;
   btn.textContent = '送っています…';
@@ -1877,72 +1978,67 @@ async function sendOrder() {
       break;
     }
     if (!res) throw new Error('order-network');
+    var partSnapshot = { name: payload.name, number: payload.number,
+      size: payload.size, packQty: orderPart.packQty || 0 };
     if (out.mailTask) {
-      var relayed = await relayMail(out.mailTask);
-      if (relayed && relayed.result === 'sent') {
-        out.status = out.mailTask.kind === 'approval' ? 'pending' : 'sent';
-        out.orderStatus = relayed.orderStatus || out.orderStatus;
-      } else if (relayed && relayed.result === 'activation') {
-        out.status = 'activation';
-      } else if (relayed && relayed.result === 'blocked') {
-        out.status = 'check';
-        out.mailRelayInFlight = true;
-      } else if (relayed && relayed.result === 'unknown') {
-        // 届いたか分からない時は、送り直しを促さず確認画面にする。
-        out.status = 'check';
-        out.orderStatus = relayed.orderStatus || out.orderStatus;
-      }
+      // サーバーに注文を保存できた時点で「受け付けました！」を出す。
+      // メール到着はまだ確定していないので、完了とは言わない。
+      // メール送信と再送信は裏で続け、結果で表示を直す。
+      $('overlay-confirm').classList.remove('show');
+      saveCancelToken(out);
+      rememberAcceptedOrder(out, payload, partSnapshot);
+      showDoneScreen('受け付けました！', payload, partSnapshot,
+        'メールを送っています。ホームに戻っても大丈夫ですが、アプリは閉じないでください。');
+      backgroundMailSending = true;
+      var mailKind = out.mailTask.kind;
+      relayOrderMailWithRetry(out.mailTask, payload).then(function (relayed) {
+        backgroundMailSending = false;
+        if (relayed && relayed.result === 'sent') {
+          document.querySelector('#screen-done .done-title').textContent =
+            '注文依頼を送りました';
+          setDoneNote(mailKind === 'approval'
+            ? '受け取る人の確認待ちです。承認されると業者へ注文されます。' : '');
+          clearPendingRequest();
+        } else if (relayed && relayed.result === 'activation') {
+          document.querySelector('#screen-done .done-title').textContent =
+            '確認が必要です';
+          setDoneNote('まだ届いていません。最初に1回だけ、受け取る人のメールに確認メールが届きます。' +
+            '受け取る人に確認メールのリンクを押してもらってから、もう一度送ってください。');
+        } else if (relayed && relayed.result === 'blocked') {
+          setDoneNote('同じ注文を送信中です。二重に送らないよう、履歴で確認してください。');
+        } else {
+          document.querySelector('#screen-done .done-title').textContent =
+            '送信結果を確認してください';
+          setDoneNote('メールを送れませんでした。履歴の「要確認」を見て、受け取る人に確認してください。');
+          if (!(relayed && relayed.mailRelayInFlight)) clearPendingRequest();
+        }
+      }, function () {
+        backgroundMailSending = false;
+        document.querySelector('#screen-done .done-title').textContent =
+          '送信結果を確認してください';
+        setDoneNote('メールを送れませんでした。履歴の「要確認」を見て、受け取る人に確認してください。');
+      });
+      return;
     }
     $('overlay-confirm').classList.remove('show');
-    if (out.cancelToken && out.historyEntry && out.historyEntry.id) {
-      try {
-        var cancelTokens = JSON.parse(localStorage.getItem(
-          'chumon-cancel-tokens-' + GROUP_ID) || '{}');
-        cancelTokens[out.historyEntry.id] = out.cancelToken;
-        localStorage.setItem('chumon-cancel-tokens-' + GROUP_ID,
-          JSON.stringify(cancelTokens));
-      } catch (e) { /* 保存できない端末では設定パスワードで取り消す */ }
-    }
+    saveCancelToken(out);
     if ((res.ok && (out.status === 'sent' || out.status === 'pending')) ||
         out.status === 'check') {
-      if (out.shared) {
-        applyShared(out.shared);
-      } else {
-        var date = todayLocal().replaceAll('-', '/');
-        state.history.unshift({
-          date: date, name: payload.name, number: payload.number, size: payload.size,
-          quantity: payload.quantity, originalQuantity: payload.quantity,
-          deliveryDate: payload.deliveryDate,
-          originalDeliveryDate: payload.deliveryDate,
-          deliveryDateUnset: payload.deliveryDateUnset === true,
-          packQty: orderPart.packQty || 0,
-          other: payload.other, orderer: payload.orderer,
-          status: out.orderStatus || '業者未登録'
-        });
-        state.historyTotal = (state.historyTotal || 0) + 1;
-        saveCache();
-      }
-      document.querySelector('#screen-done .done-title').textContent =
-        out.status === 'pending' ? '注文依頼を送りました'
-        : out.status === 'check' ? '送信結果を確認してください'
-        : '注文依頼を送りました';
-      $('done-body').innerHTML =
-        '<div class="summary-line">' + esc(payload.name) + '</div>' +
-        '<div class="summary-line">' + specHtml(orderPart) + '</div>' +
-        summaryLineHtml('個数：', payload.quantity) +
-        summaryLineHtml('納入希望日：', deliveryDateLabel(
-          payload.deliveryDate, payload.deliveryDateUnset)) +
-        (payload.other ? summaryLineHtml('その他：', payload.other) : '') +
-        summaryLineHtml('注文者：', payload.orderer) +
-        (out.status === 'pending'
-          ? '<div class="summary-line" style="margin-top:14px">受け取る人の確認待ちです。承認されると業者へ注文されます。</div>'
+      rememberAcceptedOrder(out, payload, partSnapshot);
+      showDoneScreen(
+        out.status === 'check' && !out.mailRelayInFlight
+          ? '送信結果を確認してください'
+          : out.status === 'check' ? '受け付けました！'
+          : '注文依頼を送りました',
+        payload, partSnapshot,
+        out.status === 'pending'
+          ? '受け取る人の確認待ちです。承認されると業者へ注文されます。'
           : out.mailRelayInFlight
-            ? '<div class="summary-line" style="margin-top:14px">同じ注文を送信中です。二重に送らないよう、履歴で確認してください。</div>'
+            ? '同じ注文を送信中です。二重に送らないよう、履歴で確認してください。'
             : out.status === 'check'
-            ? '<div class="summary-line" style="margin-top:14px">送れたかどうか分かりません。履歴の「要確認」を見て、受け取る人に確認してください。自動では再送しません。</div>'
-            : '');
+              ? '送れたかどうか分かりません。履歴の「要確認」を見て、受け取る人に確認してください。'
+              : '');
       if (!out.mailRelayInFlight) clearPendingRequest();
-      show('done');
     } else if (out.status === 'activation') {
       showError('order-error',
         'まだ届いていません。最初に1回だけ、受け取る人のメールに確認メールが届きます。' +
@@ -2410,6 +2506,11 @@ $('btn-date-unset').onclick = function () {
   updateSendButton();
 };
 $('btn-send').onclick = function () {
+  if (backgroundMailSending) {
+    showError('order-error',
+      '前の注文のメールを送信中です。少し待ってから送ってください。');
+    return;
+  }
   if (!orderPart) {
     showError('order-error', '部品を選んでください。');
     return;
