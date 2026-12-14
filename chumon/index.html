@@ -57,7 +57,7 @@
   .label { font-size: 18px; font-weight: 800; margin: 18px 4px 10px; }
   .label:first-child { margin-top: 0; }
   .sub { font-size: 14px; color: #5b6a7d; margin: 6px 4px 0; line-height: 1.6; }
-  input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"],
   textarea, select {
     width: 100%; font: inherit; font-size: 18px; color: #1c2430;
     background: rgba(255,255,255,.92); border: 1.5px solid rgba(120,140,165,.35);
@@ -88,8 +88,8 @@
     padding: 16px 26px; margin-bottom: 12px;
     box-shadow: 0 4px 14px rgba(60,80,110,.08);
   }
-  .part .name { font-size: 27px; font-weight: 800; line-height: 1.25; word-break: break-all; }
-  .part .no { font-size: 16px; color: #5b6a7d; margin-top: 2px; }
+  .part .name { font-size: 27px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+  .part .no { font-size: 16px; color: #5b6a7d; margin-top: 2px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
   .part.on { background: #dbeafe; border-color: #2563eb; }
   .empty { text-align: center; color: #5b6a7d; font-size: 16px; padding: 22px 0 8px; }
   .qty { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -125,8 +125,8 @@
   .back-row h2 { font-size: 27px; font-weight: 800; margin: 0; flex: 1; text-align: center; }
   .back-row .spacer { width: 84px; flex: none; }
   .order-part { text-align: left; }
-  .order-part .name { font-size: 34px; font-weight: 800; line-height: 1.3; word-break: break-all; }
-  .order-part .no { font-size: 18px; color: #5b6a7d; margin-top: 4px; }
+  .order-part .name { font-size: 34px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+  .order-part .no { font-size: 18px; color: #5b6a7d; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 2px 8px; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .field-label { font-size: 15px; font-weight: 700; color: #41506a; margin: 14px 6px 8px; }
   .note { font-size: 13.5px; color: #5b6a7d; margin: 7px 6px 0; text-align: right; }
@@ -136,11 +136,11 @@
   }
   .list-row:last-child { border-bottom: 0; }
   .list-row .grow { flex: 1; min-width: 0; }
-  .list-row .name { font-size: 21px; font-weight: 800; word-break: break-all; }
-  .list-row .meta { font-size: 15px; color: #5b6a7d; margin-top: 2px; line-height: 1.55; }
+  .list-row .name { font-size: 21px; font-weight: 800; overflow-wrap: anywhere; }
+  .list-row .meta { font-size: 15px; color: #5b6a7d; margin-top: 2px; line-height: 1.55; display: flex; flex-wrap: wrap; gap: 2px 14px; }
   .mini {
     flex: none; border: 0; cursor: pointer; font: inherit; font-weight: 800; font-size: 15.5px;
-    border-radius: 999px; padding: 11px 17px; background: #dbeafe; color: #1d4ed8;
+    border-radius: 999px; padding: 11px 17px; background: #dbeafe; color: #1d4ed8; white-space: nowrap;
   }
   .mini.danger { background: #ffe4e4; color: #c62828; }
   .mini:active { transform: scale(.96); }
@@ -150,7 +150,7 @@
     display: flex; align-items: center; justify-content: center;
   }
   .done-title { text-align: center; font-size: 27px; font-weight: 800; margin: 10px 0 6px; }
-  .done-body { text-align: center; font-size: 17px; color: #41506a; line-height: 1.8; white-space: pre-wrap; word-break: break-all; }
+  .done-body { text-align: center; font-size: 17px; color: #41506a; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
   .overlay {
     position: fixed; inset: 0; background: rgba(30, 42, 60, .42);
     display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50;
@@ -163,7 +163,7 @@
     box-shadow: 0 18px 44px rgba(30,42,60,.28);
   }
   .modal h3 { font-size: 23px; font-weight: 800; margin: 0 0 14px; text-align: center; }
-  .modal .summary { font-size: 18px; line-height: 1.9; white-space: pre-wrap; word-break: break-all; }
+  .modal .summary { font-size: 18px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
   .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
   .modal-btns button {
     border: 0; cursor: pointer; font: inherit; font-size: 19px; font-weight: 800;
@@ -176,7 +176,7 @@
   .version { text-align: center; color: #8a97a8; font-size: 12.5px; margin-top: 22px; }
   .status {
     display: inline-block; font-size: 14px; font-weight: 800; border-radius: 999px;
-    padding: 4px 11px; margin-left: 8px; vertical-align: 2px;
+    padding: 4px 11px; margin-left: 8px; vertical-align: 2px; white-space: nowrap;
     background: #e7ecf2; color: #41506a;
   }
   .status.pending { background: #fff3d6; color: #7a5a00; }
@@ -193,11 +193,16 @@
   }
   .sub-btn.danger { background: #ffe4e4; color: #b3261e; }
   .sub-btn:disabled { opacity: .55; cursor: default; }
-  .approval-summary { font-size: 19px; line-height: 1.85; white-space: pre-wrap; word-break: break-all; }
+  .approval-summary { font-size: 19px; line-height: 1.85; overflow-wrap: anywhere; }
+  .meta-item { white-space: nowrap; max-width: 100%; }
+  .meta-item .value { white-space: normal; overflow-wrap: anywhere; }
+  .approval-line { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+  #search { min-width: 0; flex: 1; }
+  #search::placeholder { font-size: 16px; }
   .size-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; width: 100%; }
   .part { border-radius: 28px !important; text-align: left; }
   .size-chip { border: 2px solid #c9d6e8; background: #fff; color: #24344d; font: inherit;
-    font-size: 17px; font-weight: 800; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+    font-size: 17px; font-weight: 800; border-radius: 999px; padding: 9px 16px; cursor: pointer; white-space: nowrap; }
   .size-chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
   .scan-btn { width: 100%; border: 0; cursor: pointer; font: inherit; font-size: 20px;
     font-weight: 800; border-radius: 999px; padding: 17px 0; margin: 0 0 14px;
@@ -235,7 +240,7 @@
   <main id="screen-main">
     <div class="search-row">
       <div class="label">検索</div>
-      <input type="text" id="search" placeholder="名前・番号・サイズ・呼び方・バーコード" autocomplete="off">
+      <input type="text" id="search" placeholder="名前・番号・サイズで検索" autocomplete="off">
     </div>
     <button class="scan-btn" id="btn-scan-home" type="button">バーコードを読み取る</button>
     <div class="chips" id="genre-chips"></div>
@@ -520,7 +525,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v17</div>
+  <div class="version">注文メモリー QR注文ページ v18</div>
 </div>
 
 <!-- 確認 -->
@@ -820,6 +825,12 @@ async function apiUpdate(action, extra, errorId) {
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
     if (res.ok && out.shared) {
       applyShared(out.shared);
+      if (out.vendors || out.partVendors) {
+        vendors = out.vendors || [];
+        partVendors = out.partVendors || {};
+        renderVendors();
+        renderSettingsParts();
+      }
       return out;
     }
     if (out.error === 'bad-password' || out.error === 'password-not-set') {
@@ -831,6 +842,10 @@ async function apiUpdate(action, extra, errorId) {
       showError(errorId, 'このジャンルの部品があるので削除できません。先に部品のジャンルを変えてください。');
     } else if (out.error === 'duplicate-barcode') {
       showError(errorId, 'このバーコードは別の部品・サイズに登録されています。登録できません。');
+    } else if (out.error === 'duplicate-part') {
+      showError(errorId, '同じ名前・番号・サイズの部品がすでに登録されています。');
+    } else if (out.error === 'vendor-not-found') {
+      showError(errorId, '選んだ業者が見つかりません。業者を選び直してください。');
     } else if (out.error === 'already-exists') {
       showError(errorId, '同じ名前がすでにあります。');
     } else {
@@ -908,10 +923,13 @@ function renderVendors() {
   vendors.forEach(function (vendor) {
     var row = document.createElement('div');
     row.className = 'list-row';
-    var meta = [esc(vendor.emailMasked), esc(vendor.readyStatus)];
-    if (vendor.deliveryAddress) meta.push('納品先：' + esc(vendor.deliveryAddress));
+    var meta = [metaItem('', vendor.emailMasked),
+      metaItem('', vendor.readyStatus)];
+    if (vendor.deliveryAddress) {
+      meta.push(metaItem('納品先：', vendor.deliveryAddress));
+    }
     row.innerHTML = '<div class="grow"><div class="name">' + esc(vendor.name) + '</div>' +
-      '<div class="meta">' + meta.join('　') + '</div></div>';
+      '<div class="meta">' + meta.join('') + '</div></div>';
     var edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'mini';
@@ -1007,6 +1025,9 @@ function searchParts(query) {
   var terms = [];
   if (q) {
     terms.push(q);
+    // UPC（12桁）とEAN-13（先頭0の13桁）は同じバーコードとして探す。
+    if (/^\d{12}$/.test(q)) terms.push('0' + q);
+    if (/^0\d{12}$/.test(q)) terms.push(q.slice(1));
     SYNONYMS.forEach(function (group) {
       var hit = group.some(function (w) {
         var n = normalize(w);
@@ -1020,7 +1041,7 @@ function searchParts(query) {
     if (!terms.length) return true;
     var hay = normalize(p.name) + '\n' + normalize(p.number) + '\n' +
       normalize(p.size) + '\n' + normalize(p.alias) + '\n' +
-      normalize(p.barcode) + '\n' + normalize(p.packQty);
+      normalize(cleanBarcodeInput(p.barcode)) + '\n' + normalize(p.packQty);
     return terms.some(function (t) { return hay.indexOf(t) >= 0; });
   });
 }
@@ -1084,10 +1105,21 @@ function deliveryDateValue(inputId) {
   var v = $(inputId).value;
   return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.replaceAll('-', '/') : '';
 }
+function deliveryDateMax() {
+  var d = new Date(todayLocal() + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + 366);
+  return d.toISOString().slice(0, 10);
+}
 function deliveryDateValid(inputId) {
   var v = $(inputId).value;
-  // 空・過去の日付では送れない。今日は可。
-  return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= todayLocal();
+  // 空・過去の日付では送れない。今日は可。1年より先も不可。
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+    v >= todayLocal() && v <= deliveryDateMax();
+}
+function fmtDate(v) {
+  var m = String(v || '').match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if (!m) return String(v || '');
+  return m[1] + '/' + m[2].padStart(2, '0') + '/' + m[3].padStart(2, '0');
 }
 /* 規格はサイズ・番号・入り数をまとめ、欠けているものは「未登録」と分かるようにする。 */
 function specText(p) {
@@ -1095,13 +1127,22 @@ function specText(p) {
     '／番号：' + (p.number || '未登録') +
     '／入り数：' + (p.packQty || '未登録');
 }
+function metaItem(label, value) {
+  return '<span class="meta-item">' + esc(label) +
+    '<span class="value">' + esc(value) + '</span></span>';
+}
+function specHtml(p) {
+  return metaItem('規格：サイズ：', p.size || '未登録') +
+    metaItem('／番号：', p.number || '未登録') +
+    metaItem('／入り数：', p.packQty || '未登録');
+}
 function partMeta(p) {
   var meta = [];
-  if (p.number) meta.push('番号：' + esc(p.number));
-  if (p.size) meta.push('サイズ：' + esc(p.size));
-  if (p.packQty) meta.push('入り数：' + esc(p.packQty));
+  if (p.number) meta.push(metaItem('番号：', p.number));
+  if (p.size) meta.push(metaItem('サイズ：', p.size));
+  if (p.packQty) meta.push(metaItem('入り数：', p.packQty));
   var last = lastOrderDate(p);
-  if (last) meta.push('最後に注文：' + esc(last));
+  if (last) meta.push(metaItem('最後に注文：', fmtDate(last)));
   return meta;
 }
 function sizeLabel(p) {
@@ -1131,7 +1172,7 @@ function renderParts() {
     card.style.cursor = 'pointer';
     var meta = partMeta(current);
     card.innerHTML = '<div class="name">' + esc(p.name) + '</div>' +
-      (meta.length ? '<div class="no">' + meta.join('　') + '</div>' : '');
+      (meta.length ? '<div class="no">' + meta.join('') + '</div>' : '');
     card.onclick = function () { selectedPart = current; renderParts(); };
     if (variants.length > 1) {
       var chips = document.createElement('div');
@@ -1232,6 +1273,7 @@ function openOrder(part, title, qty, other, deliveryDate) {
   // メイン画面へ戻って開き直した時だけ、選んだ日付（今日以降）を残す。
   var dateInput = $('delivery-date-order');
   dateInput.min = todayLocal();
+  dateInput.max = deliveryDateMax();
   var keep = deliveryDateInputValue(deliveryDate);
   dateInput.value = keep && keep >= todayLocal() ? keep : '';
   $('other-order').value = other || '';
@@ -1241,7 +1283,7 @@ function openOrder(part, title, qty, other, deliveryDate) {
 }
 
 function renderOrderPart() {
-  $('order-no').textContent = specText(orderPart);
+  $('order-no').innerHTML = specHtml(orderPart);
   $('order-no').style.display = '';
   var box = $('order-sizes');
   box.innerHTML = '';
@@ -1322,6 +1364,22 @@ function clearPendingRequest() {
  * 宛先は画面に出さない。結果はサーバーへ報告して履歴の状態を直す。 */
 async function relayMail(task) {
   if (!task) return null;
+  // 送る前に開始を知らせる。知らせが通らなければ送らない（二重送信防止）。
+  try {
+    var startRes = await fetchWithTimeout(SERVER + '/mail-start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ historyId: task.historyId,
+        reportToken: task.reportToken, groupId: GROUP_ID })
+    });
+    var startOut = {};
+    try { startOut = await startRes.json(); } catch (e) { /* 失敗扱い */ }
+    if (!startRes.ok || !startOut.ok) {
+      return { result: 'blocked', orderStatus: '' };
+    }
+  } catch (e) {
+    return { result: 'blocked', orderStatus: '' };
+  }
   var result = 'failed';
   try {
     var to = atob(task.toB64);
@@ -1410,6 +1468,9 @@ async function sendOrder() {
         out.orderStatus = relayed.orderStatus || out.orderStatus;
       } else if (relayed && relayed.result === 'activation') {
         out.status = 'activation';
+      } else if (relayed && relayed.result === 'blocked') {
+        out.status = 'check';
+        out.mailRelayInFlight = true;
       }
     }
     $('overlay-confirm').classList.remove('show');
@@ -1427,10 +1488,7 @@ async function sendOrder() {
       if (out.shared) {
         applyShared(out.shared);
       } else {
-        var now = new Date();
-        var date = now.getFullYear() + '/' +
-          String(now.getMonth() + 1).padStart(2, '0') + '/' +
-          String(now.getDate()).padStart(2, '0');
+        var date = todayLocal().replaceAll('-', '/');
         state.history.unshift({
           date: date, name: payload.name, number: payload.number, size: payload.size,
           quantity: payload.quantity, originalQuantity: payload.quantity,
@@ -1473,7 +1531,7 @@ async function sendOrder() {
       showError('order-error', '送信設定がまだです。設定で「受け取る人のメール」を登録してください。');
     } else if (out.error === 'bad-delivery-date') {
       showError('order-error',
-        '納入希望日を選んでください。過去の日付では送れません。画面が古い場合は開き直してください。');
+        '納入希望日を選んでください。過去の日付と、1年より先の日付では送れません。画面が古い場合は開き直してください。');
       updateSendButton();
     } else if (out.error === 'rate-limit') {
       showError('order-error', '少し待ってから送ってください。');
@@ -1520,7 +1578,10 @@ async function cancelHistoryOrder(record, button) {
       return;
     }
     await fetchShared();
-    showError('history-error', out.error === 'forbidden'
+    showError('history-error', out.error === 'mail-sending' ||
+        out.error === 'reminder-sending'
+      ? 'メールを送信中です。少し待ってから履歴で確認してください。'
+      : out.error === 'forbidden'
       ? 'キャンセルできるのは、注文した端末か、設定パスワードを開いた人だけです。'
       : out.status === '注文済み' || out.status === '送信中' ||
         out.status === '要確認'
@@ -1542,17 +1603,19 @@ function renderHistory() {
     var row = document.createElement('div');
     row.className = 'list-row';
     var histMeta = [];
-    histMeta.push(esc(specText(r)));
-    histMeta.push('個数：' + esc(r.quantity));
-    histMeta.push('納入希望日：' + esc(r.deliveryDate || '未登録（旧注文）'));
+    histMeta.push(specHtml(r));
+    histMeta.push(metaItem('個数：', r.quantity));
+    histMeta.push(metaItem('納入希望日：',
+      r.deliveryDate ? fmtDate(r.deliveryDate) : '未登録（旧注文）'));
     if (r.originalDeliveryDate && r.deliveryDate &&
         r.originalDeliveryDate !== r.deliveryDate) {
-      histMeta.push('最初の納入希望日：' + esc(r.originalDeliveryDate));
+      histMeta.push(metaItem('最初の納入希望日：',
+        fmtDate(r.originalDeliveryDate)));
     }
-    if (r.orderer) histMeta.push('注文者：' + esc(r.orderer));
-    if (r.orderNumber) histMeta.push('注文番号：' + esc(r.orderNumber));
+    if (r.orderer) histMeta.push(metaItem('注文者：', r.orderer));
+    if (r.orderNumber) histMeta.push(metaItem('注文番号：', r.orderNumber));
     if (r.originalQuantity && r.originalQuantity !== r.quantity) {
-      histMeta.push('最初の個数：' + esc(r.originalQuantity));
+      histMeta.push(metaItem('最初の個数：', r.originalQuantity));
     }
     var status = r.status || '業者未登録';
     var statusClass = status === '確認待ち' || status === '送信中' || status === '要確認'
@@ -1571,11 +1634,12 @@ function renderHistory() {
           : '';
     row.innerHTML = '<div class="grow"><div class="name">' + esc(r.name) +
       '<span class="status' + statusClass + '">' + esc(status) + '</span></div>' +
-      '<div class="meta">' + histMeta.join('　') +
-      (r.other ? '<br>その他：' + esc(r.other) : '') +
-      '<br>' + dateLabel + '：' + esc(r.date) +
+      '<div class="meta">' + histMeta.join('') +
+      metaItem(dateLabel + '：', fmtDate(r.date)) + '</div>' +
+      (r.other ? '<div class="meta">' +
+        metaItem('その他：', r.other) + '</div>' : '') +
       (historyNote ? '<div class="history-note">' + historyNote + '</div>' : '') +
-      '</div></div>';
+      '</div>';
     var actions = document.createElement('div');
     actions.className = 'history-actions';
     var b = document.createElement('button');
@@ -1658,16 +1722,19 @@ function renderSettingsParts() {
     var row = document.createElement('div');
     row.className = 'list-row';
     var setMeta = [];
-    if (part.number) setMeta.push(esc(part.number));
-    if (part.size) setMeta.push('サイズ：' + esc(part.size));
-    if (part.packQty) setMeta.push('入り数：' + esc(part.packQty));
-    if (part.barcode) setMeta.push('バーコード末尾：' + esc(String(part.barcode).slice(-4)));
-    setMeta.push(esc(part.genre));
-    if (part.alias) setMeta.push('呼び方：' + esc(part.alias));
+    if (part.number) setMeta.push(metaItem('', part.number));
+    if (part.size) setMeta.push(metaItem('サイズ：', part.size));
+    if (part.packQty) setMeta.push(metaItem('入り数：', part.packQty));
+    if (part.barcode) {
+      setMeta.push(metaItem('バーコード末尾：',
+        String(cleanBarcodeInput(part.barcode)).slice(-4)));
+    }
+    setMeta.push(metaItem('', part.genre));
+    if (part.alias) setMeta.push(metaItem('呼び方：', part.alias));
     var partVendor = vendorById(partVendors[part.id]);
-    if (partVendor) setMeta.push('業者：' + esc(partVendor.name));
+    if (partVendor) setMeta.push(metaItem('業者：', partVendor.name));
     row.innerHTML = '<div class="grow"><div class="name">' + esc(part.name) + '</div>' +
-      '<div class="meta">' + setMeta.join('　') + '</div></div>';
+      '<div class="meta">' + setMeta.join('') + '</div></div>';
     var edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'mini';
@@ -1898,7 +1965,7 @@ $('btn-send').onclick = function () {
     return;
   }
   if (!deliveryDateValid('delivery-date-order')) {
-    showError('order-error', '納入希望日を選んでください。過去の日付では送れません。');
+    showError('order-error', '納入希望日を選んでください。過去の日付と、1年より先の日付では送れません。');
     return;
   }
   showError('order-error', '');
@@ -1968,7 +2035,49 @@ $('btn-add-genre').onclick = async function () {
 };
 var pendingRegistration = null;
 function cleanBarcodeInput(v) {
-  return String(v || '').normalize('NFKC').replace(/[\s-]/g, '').trim();
+  var code = String(v || '').normalize('NFKC').replace(/[\s-]/g, '').trim();
+  // UPC（12桁）と、先頭に0を付けたEAN-13（13桁）は同じバーコード。
+  return /^\d{12}$/.test(code) ? '0' + code : code;
+}
+function partIdentityKey(p) {
+  var norm = function (v) {
+    return String(v || '').normalize('NFKC').replace(/\s+/g, '')
+      .toLowerCase();
+  };
+  return [norm(p.name), norm(p.number), norm(p.size)].join('\n');
+}
+function registrationIdFor(part, vendorId) {
+  var fingerprint = JSON.stringify([part, vendorId || '']);
+  var key = 'chumon-pending-registration-' + GROUP_ID;
+  try {
+    var saved = JSON.parse(localStorage.getItem(key) || 'null');
+    if (saved && saved.fingerprint === fingerprint && saved.registrationId) {
+      return saved.registrationId;
+    }
+  } catch (e) { /* 画面内だけでも続ける */ }
+  var registrationId = 'reg-' + Date.now().toString(36) + '-' +
+    Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  try {
+    localStorage.setItem(key, JSON.stringify({
+      fingerprint: fingerprint, registrationId: registrationId
+    }));
+  } catch (e) { /* 続ける */ }
+  return registrationId;
+}
+function hasSavedRegistration(part, vendorId) {
+  try {
+    var saved = JSON.parse(localStorage.getItem(
+      'chumon-pending-registration-' + GROUP_ID) || 'null');
+    return !!(saved && saved.registrationId &&
+      saved.fingerprint === JSON.stringify([part, vendorId || '']));
+  } catch (e) {
+    return false;
+  }
+}
+function clearSavedRegistration() {
+  try {
+    localStorage.removeItem('chumon-pending-registration-' + GROUP_ID);
+  } catch (e) { /* 続ける */ }
 }
 $('btn-register').onclick = function () {
   if (!requireUnlocked('reg-error')) return;
@@ -1982,7 +2091,7 @@ $('btn-register').onclick = function () {
   if (newGenre && newGenre !== '全部' && !editingGenre) genre = newGenre;
   var barcode = cleanBarcodeInput($('reg-barcode').value);
   var dup = barcode && state.parts.some(function (p) {
-    return p.barcode === barcode && p.id !== editingPartId;
+    return cleanBarcodeInput(p.barcode) === barcode && p.id !== editingPartId;
   });
   if (dup) {
     showError('reg-error', 'このバーコードは別の部品・サイズに登録されています。登録できません。');
@@ -2003,7 +2112,17 @@ $('btn-register').onclick = function () {
     barcode: barcode,
     packQty: packQty
   };
-  pendingRegistration = { part: part, vendorId: $('reg-vendor').value || '', genre: genre };
+  var vendorId = $('reg-vendor').value || '';
+  var duplicatePart = state.parts.some(function (p) {
+    return p.id !== editingPartId &&
+      partIdentityKey(p) === partIdentityKey(part);
+  });
+  if (duplicatePart && !hasSavedRegistration(part, vendorId)) {
+    showError('reg-error', '同じ名前・番号・サイズの部品がすでに登録されています。');
+    return;
+  }
+  pendingRegistration = { part: part, vendorId: vendorId, genre: genre,
+    registrationId: editingPartId ? '' : registrationIdFor(part, vendorId) };
   $('reg-confirm-summary').textContent =
     '部品名：' + part.name + '\n' +
     'サイズ：' + (part.size || 'なし') + '\n' +
@@ -2028,18 +2147,21 @@ $('btn-reg-confirm-yes').onclick = async function () {
   var vendorId = pendingRegistration.vendorId;
   var btn = $('btn-reg-confirm-yes');
   btn.disabled = true;
+  // 部品と業者は1回の送信で登録する。途中で止まっても再試行で重複しない。
   var result = editingPartId
-    ? await apiUpdate('update-part', { id: editingPartId, part: part }, 'reg-confirm-error')
-    : await apiUpdate('add-part', { part: part }, 'reg-confirm-error');
+    ? await apiUpdate('update-part',
+        { id: editingPartId, part: part, vendorId: vendorId },
+        'reg-confirm-error')
+    : await apiUpdate('add-part',
+        { part: part, vendorId: vendorId,
+          registrationId: pendingRegistration.registrationId },
+        'reg-confirm-error');
   var ok = !!result;
-  if (ok && result.partId) {
-    ok = !!(await apiVendor('set-part-vendor',
-      { partId: result.partId, vendorId: vendorId }, 'reg-confirm-error'));
-  }
   btn.disabled = false;
   if (!ok) return;
   $('overlay-reg-confirm').classList.remove('show');
   pendingRegistration = null;
+  clearSavedRegistration();
   editingPartId = null;
   $('btn-register').textContent = '登録する';
   $('reg-name').value = '';
@@ -2633,7 +2755,7 @@ var pendingBarcode = '';
 function findByBarcode(code) {
   code = cleanBarcodeInput(code);
   for (var i = 0; i < state.parts.length; i++) {
-    if (state.parts[i].barcode && state.parts[i].barcode === code) return state.parts[i];
+    if (state.parts[i].barcode && cleanBarcodeInput(state.parts[i].barcode) === code) return state.parts[i];
   }
   return null;
 }
@@ -2824,54 +2946,71 @@ $('btn-barcode-add-size').onclick = function () {
 };
 
 /* ---------- 承認画面 ---------- */
-function approvalSummary(order) {
-  var lines = ['部品名：' + order.name];
-  lines.push(specText(order));
-  lines.push('個数：' + order.quantity);
-  lines.push('納入希望日：' + (order.deliveryDate || '未登録（旧注文）'));
+function approvalSummaryHtml(order) {
+  var lines = [];
+  var line = function (label, value) {
+    lines.push('<div class="approval-line">' + metaItem(label, value) + '</div>');
+  };
+  line('部品名：', order.name);
+  lines.push('<div class="approval-line">' + specHtml(order) + '</div>');
+  line('個数：', order.quantity);
+  line('納入希望日：',
+    order.deliveryDate ? fmtDate(order.deliveryDate) : '未登録（旧注文）');
   if (order.originalDeliveryDate && order.deliveryDate &&
       order.originalDeliveryDate !== order.deliveryDate) {
-    lines.push('最初の納入希望日：' + order.originalDeliveryDate);
+    line('最初の納入希望日：', fmtDate(order.originalDeliveryDate));
   }
   if (order.originalQuantity !== order.quantity) {
-    lines.push('最初の個数：' + order.originalQuantity);
+    line('最初の個数：', order.originalQuantity);
   }
-  if (order.other) lines.push('その他：' + order.other);
-  lines.push('注文者：' + order.orderer);
-  if (order.receiverName) lines.push('担当者：' + order.receiverName);
-  lines.push('業者：' + order.vendorName);
-  if (order.deliveryAddress) lines.push('納品先：' + order.deliveryAddress);
-  lines.push('注文番号：' + order.orderNumber);
-  lines.push('状態：' + order.status);
-  if (order.vendorReadyStatus !== '注文可能') {
-    lines.push('業者の状態：' + order.vendorReadyStatus +
+  if (order.other) line('その他：', order.other);
+  if (order.orderer) line('注文者：', order.orderer);
+  if (order.receiverName) line('担当者：', order.receiverName);
+  line('業者：', order.vendorName + (order.vendorDeleted ? '（削除済み）' : ''));
+  if (order.deliveryAddress) line('納品先：', order.deliveryAddress);
+  line('注文番号：', order.orderNumber);
+  line('状態：', order.status);
+  if (order.vendorDeleted) {
+    line('業者の状態：', '削除済み（業者へ送れません）');
+  } else if (order.vendorReadyStatus !== '注文可能') {
+    line('業者の状態：', order.vendorReadyStatus +
       '（注文可能になるまで業者へ送れません）');
   }
-  return lines.join('\n');
+  if (order.expired) {
+    line('期限：', '切れています。新しい承認リンクを送ります。');
+  }
+  return lines.join('');
 }
 function renderApproval(order) {
   approvalOrder = order;
-  $('approval-summary').textContent = approvalSummary(order);
+  $('approval-summary').innerHTML = approvalSummaryHtml(order);
   $('approval-qty').value = order.quantity;
   var approvalDate = $('approval-delivery-date');
   approvalDate.min = todayLocal();
-  // 過去・未登録の日付はそのまま出さず、承認前に選び直してもらう。
+  approvalDate.max = deliveryDateMax();
+  // 過去・未登録・1年より先の日付はそのまま出さず、承認前に選び直してもらう。
   var approvalDateValue = deliveryDateInputValue(order.deliveryDate);
-  approvalDate.value = approvalDateValue && approvalDateValue >= todayLocal()
-    ? approvalDateValue : '';
+  approvalDate.value = approvalDateValue &&
+    approvalDateValue >= todayLocal() &&
+    approvalDateValue <= deliveryDateMax() ? approvalDateValue : '';
   $('approval-other').value = order.other || '';
-  var waiting = order.status === '確認待ち' || order.status === '送信失敗';
+  var waiting = !order.expired &&
+    (order.status === '確認待ち' || order.status === '送信失敗');
   $('approval-form').classList.toggle('hidden', !waiting);
   $('btn-approve').disabled = !waiting ||
-    order.vendorReadyStatus !== '注文可能';
+    order.vendorReadyStatus !== '注文可能' || order.vendorDeleted;
   $('btn-reject').disabled = !waiting;
   $('btn-cancel-order').disabled = !waiting;
+  var done = $('approval-done');
   if (!waiting) {
-    var done = $('approval-done');
-    done.textContent = order.status === '注文済み'
-      ? '業者へ注文済みです。アプリではキャンセルできません。'
-      : 'この注文は「' + order.status + '」です。';
+    done.textContent = order.expired
+      ? 'この承認リンクは期限切れです。新しい承認リンク入りのメールを送ります。'
+      : order.status === '注文済み'
+        ? '業者へ注文済みです。アプリではキャンセルできません。'
+        : 'この注文は「' + order.status + '」です。';
     done.style.display = 'block';
+  } else {
+    done.style.display = 'none';
   }
 }
 async function loadApproval() {
@@ -2913,7 +3052,7 @@ async function decideApproval(action) {
   }
   if (action === 'approve' && !deliveryDateValid('approval-delivery-date')) {
     showError('approval-error',
-      '納入希望日を選んでください。過去の日付では業者へ送れません。');
+      '納入希望日を選んでください。過去の日付と、1年より先の日付では業者へ送れません。');
     return;
   }
   if (!window.confirm(confirmText)) return;
@@ -2945,6 +3084,9 @@ async function decideApproval(action) {
       } else if (relayed && relayed.result === 'activation') {
         out.status = '送信失敗';
         out.activation = true;
+      } else if (relayed && relayed.result === 'blocked') {
+        out.status = '送信失敗';
+        out.mailRelayInFlight = true;
       }
     }
     if (out.shared) applyShared(out.shared);
@@ -2973,11 +3115,25 @@ async function decideApproval(action) {
       }
       return;
     }
-    if (out.error === 'bad-delivery-date') {
+    if (out.error === 'expired') {
+      if (approvalOrder) {
+        approvalOrder.status = '期限切れ';
+        approvalOrder.expired = true;
+        renderApproval(approvalOrder);
+      }
       showError('approval-error',
-        '納入希望日を選んでください。過去の日付では業者へ送れません。');
+        'この承認リンクは期限切れです。新しい承認リンク入りのメールを送ります。');
+    } else if (out.error === 'mail-sending' ||
+        out.error === 'reminder-sending') {
+      showError('approval-error',
+        'メールを送信中です。二重に送らないよう、少し待ってから開き直してください。');
+    } else if (out.error === 'bad-delivery-date') {
+      showError('approval-error',
+        '納入希望日を選んでください。過去の日付と、1年より先の日付では業者へ送れません。');
     } else if (out.error === 'vendor-not-ready') {
       showError('approval-error', '業者が「注文可能」になるまで送れません。');
+      loadApproval();
+      return;
     } else if (out.error === 'already-decided') {
       showError('approval-error', 'この注文はすでに処理されています。');
       loadApproval();
@@ -2991,9 +3147,7 @@ async function decideApproval(action) {
     await loadApproval();
     return;
   }
-  ['btn-reject', 'btn-cancel-order'].forEach(function (id) { $(id).disabled = false; });
-  $('btn-approve').disabled = !approvalOrder ||
-    approvalOrder.vendorReadyStatus !== '注文可能';
+  if (approvalOrder) renderApproval(approvalOrder);
 }
 $('btn-approve').onclick = function () { decideApproval('approve'); };
 $('btn-reject').onclick = function () { decideApproval('reject'); };
