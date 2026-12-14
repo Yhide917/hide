@@ -3371,3 +3371,19 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
   text-align: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.35);
 }
 .save-error-banner[hidden] { display: none; }
+
+/* v260: 通常トーストは表示中も下のボタンのタップを妨げない。
+   320px幅で「＋新しい型替え手順を追加」の上部に重なっても、
+   タップはボタンへ通る。アクションボタン付きの時だけ、そのボタンは押せる。
+   大きい警告（toast-big）はタップで消す・中でスクロールするため今まで通り押せる */
+.toast { pointer-events: none; }
+.toast .toast-act { pointer-events: auto; }
+.toast.toast-big { pointer-events: auto; }
+@media (max-width: 360px) {
+  /* 320pxで「アルバムから選ぶ」の左右余白を確保する（文字は切らない） */
+  .photo-add-btns .photo-btn {
+    padding-left: 6px;
+    padding-right: 6px;
+    font-size: 13px;
+  }
+}
