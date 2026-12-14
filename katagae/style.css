@@ -3233,3 +3233,141 @@ html[data-theme="dark"] #pwMsg.pw-msg-wrong { color: #ff9a9a; }
   text-align: center;
   pointer-events: none;
 }
+
+/* =========================================================================
+   小さい画面・見た目（整理・検索・カスタム入力と同時の修正分）
+   既存の上書き構造の末尾に1ブロックで置く。通常幅（390/768px）の
+   見た目は変えず、狭い画面のはみ出しと可読性だけを直す
+   ========================================================================= */
+/* 上部バーは不透明にし、ぼかしを外して細い影だけにする。
+   プレースホルダーはライトで #6b7280 に戻す（ダークは可読性のため現行維持） */
+:root {
+  --topbar: #f3f2ee;
+  --placeholder: #6b7280;
+}
+html[data-theme="dark"] {
+  --topbar: #0e1014;
+}
+.topbar {
+  background: var(--topbar);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 0 var(--line), 0 6px 18px rgba(32, 36, 42, .06);
+}
+html[data-theme="dark"] .topbar {
+  box-shadow: 0 1px 0 var(--line), 0 6px 18px rgba(0, 0, 0, .35);
+}
+/* 長い名前の上部タイトルは最大2行＋省略（全文は title 属性）。
+   アイコンボタンは縮めない */
+.top-title { flex: 1 1 auto; min-width: 0; }
+.topbar .icon-btn { flex: 0 0 auto; }
+.top-title h1,
+.top-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+/* 安全文：各行を span で分け、行の中でバランスよく折る。⚠は1つ・中央寄せ維持 */
+.g-safety-one { text-wrap: balance; }
+.g-safety-line { display: block; text-wrap: balance; }
+@media (max-width: 340px) {
+  .g-safety-one {
+    font-size: 17.5px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+/* 編集下部バー／キーボード上のゲージ：nowrap を外して内部で折れるようにする */
+.qr-gauge,
+.qr-gauge-head,
+.qr-count-wrap,
+.kb-gauge,
+.kb-count-row { min-width: 0; }
+.qr-gauge-head { flex-wrap: wrap; }
+.qr-count-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  white-space: normal;
+}
+.qr-ok { white-space: normal; overflow-wrap: anywhere; }
+#qrGaugeLabel { overflow-wrap: anywhere; }
+.kb-gauge .kb-count-row { flex-wrap: wrap; }
+@media (max-width: 430px) {
+  /* ラベルとカウントを縦2段にする（320pxでもはみ出さない） */
+  .qr-gauge-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .qr-count-wrap { display: flex; }
+  .kb-gauge .kb-count-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .kb-gauge .qr-ok { margin-left: 0; }
+}
+/* 機械選択：全行折り返し可。選択肢は 11em を目安に下へ回る */
+.g-machine-row { flex-wrap: wrap; }
+.g-machine-opts { flex: 1 1 11em; flex-wrap: wrap; min-width: 0; }
+.g-machine-btn,
+.g-machine-opts-cooling .g-machine-btn {
+  min-width: 0;
+  min-height: 48px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 430px) {
+  /* 冷却3択は今まで通りラベルの下に横いっぱい（通常幅の見た目を変えない） */
+  .g-machine-row-cooling .g-machine-opts { flex: 1 1 100%; }
+}
+/* メタ欄：350px以下は1列にして入力欄を広く使う */
+@media (max-width: 350px) {
+  .meta-grid { grid-template-columns: 1fr; }
+  .meta-card .inp { padding-left: 14px; padding-right: 14px; }
+  .meta-card .inp::placeholder { font-size: 14.5px; }
+}
+/* カスタム入力：丸めが起きる間は赤枠＋注記 */
+.inp.custom-over {
+  border-color: #d92d20;
+  box-shadow: 0 0 0 2px #d92d20;
+}
+html[data-theme="dark"] .inp.custom-over {
+  border-color: #ff8a80;
+  box-shadow: 0 0 0 2px #ff8a80;
+}
+.custom-limit-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #d92d20;
+  overflow-wrap: anywhere;
+}
+.custom-limit-note[hidden] { display: none; }
+html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
+.custom-wrap.has-limit-note .custom-back { top: 30px; }
+/* 大きい警告トースト：下部バーの上に置く（位置はJSで測る）。
+   長くても画面の40%までで、中でスクロールできる */
+.toast.toast-big {
+  max-height: 40dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 保存失敗の永続表示（実装C）：成功するまで消えない帯 */
+.save-state.save-error { color: #d32f2f; font-weight: 700; }
+.save-error-banner {
+  position: fixed; left: 12px; right: 12px; bottom: 88px; z-index: 1002;
+  padding: 14px 16px; border: 0; border-radius: 12px;
+  background: #b71c1c; color: #ffffff; font-size: 15px; font-weight: 700;
+  text-align: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.35);
+}
+.save-error-banner[hidden] { display: none; }
