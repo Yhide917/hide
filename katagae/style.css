@@ -2093,7 +2093,7 @@ body { font-size: 19px; line-height: 1.8; }
 .qr-title-preview-box { width: min(300px, 100%); margin: 0 auto; padding: 12px 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
 .qr-title-preview-text { color: #202a33; font-weight: 800; line-height: 1.2045; white-space: pre-line; overflow-wrap: anywhere; }
 .qr-box { background: #fff; border-radius: 18px; padding: 14px; }
-.qr-box canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.qr-box canvas { display: block; width: 100%; height: auto; image-rendering: auto; }
 .qr-hint { text-align: left; }
 .edit-spec-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .edit-spec-check { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border-radius: 20px; background: var(--fill-2); font-size: 16px; font-weight: 500; cursor: pointer; }

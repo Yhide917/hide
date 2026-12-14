@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v260';
+const APP_VERSION = 'v263';
 
 /* =========================================================================
    型替えメモリー
@@ -9362,9 +9362,15 @@ async function makeQrUrl(m, mode, printSize) {
 let qrCurrentId = '';
 let qrCurrentMode = 'text';
 let qrPrintSize = '4cm';
-/* 作成するQRコードは全部、サンプル2と同じデザインにする。
- * 真ん中にアイコン、正方形の白い太い枠、少し小さめで確実に読み取れる大きさ。
+/* 作成するQRコードは全部、21番の形にする。
+ * 点は半径が1マスの0.43倍で、色は中の四角が明るいオレンジ（#cd5200）、
+ * 外へ急に黒（#111111）になる。3つの目印は黒（#111111）。
+ * 真ん中のアイコンは必須で、読めなければQRを作らない。
  * アイコンは別ページでも欠けないよう、アプリの中に埋め込む */
+const QR_PATTERN21_INNER = [205, 82, 0]; /* #cd5200 */
+const QR_PATTERN21_OUTER = [17, 17, 17]; /* #111111 */
+const QR_PATTERN21_FINDER_COLOR = '#111111';
+const QR_PATTERN21_BG = '#fbfaf7';
 const QR_LOGO_SRC = 'data:image/webp;base64,' +
   'UklGRiwmAABXRUJQVlA4ICAmAABwuwCdASrAAZkBPikSiEKhoSESit2MGAKEs7dHcA2Ac8VD1i1skfRvxb/on/a/zvTe7Dd2vyhy+/wj8N/rH9K/bL+u' +
   '/////94rzAP4B/DP89/Uusp5gP2z/arsR+gB/Ef5j/5OwA9AD94fVq/03/a/2P7////7P/2g/5v+W/f////Rf/j//ZrMvV78Xfhf5F/g/7n/gP8r+4PV' +
@@ -9485,28 +9491,111 @@ function loadQrLogo() {
   if (!qrLogoReady) {
     qrLogoReady = new Promise((resolve) => {
       const img = new Image();
-      img.onload = () => { qrLogoImage = img; resolve(true); };
-      img.onerror = () => resolve(false);
+      img.onload = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          qrLogoImage = img;
+          resolve(true);
+        } else {
+          qrLogoImage = null;
+          resolve(false);
+        }
+      };
+      img.onerror = () => { qrLogoImage = null; resolve(false); };
       img.src = QR_LOGO_SRC;
-      if (img.complete && img.naturalWidth) { qrLogoImage = img; resolve(true); }
+      if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+        qrLogoImage = img;
+        resolve(true);
+      }
     });
   }
   return qrLogoReady;
 }
 loadQrLogo();
 function drawQrLogo(ctx, canvas, qr, top, qrPx) {
-  if (!qrLogoImage) return false;
-  /* 注文メモリーと共通：QR辺に対して白い正方形は28.3%、アイコンはその88%以内 */
+  if (!ctx || !canvas || !qrLogoImage
+      || !(qrLogoImage.naturalWidth > 0) || !(qrLogoImage.naturalHeight > 0)
+      || !(qrPx > 0)) return false;
+  /* QRの一辺（周囲の白い余白を含む）に対して白い正方形は28.3%、
+   * アイコンはその88%以内。アイコン無しのQRは出さない */
   const box = Math.round(qrPx * 0.283);
   const boxX = (canvas.width - box) / 2;
   const boxY = top + (qrPx - box) / 2;
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(boxX, boxY, box, box);
   const max = box * 0.88;
   const ratio = Math.min(max / qrLogoImage.naturalWidth, max / qrLogoImage.naturalHeight);
   const w = qrLogoImage.naturalWidth * ratio;
   const h = qrLogoImage.naturalHeight * ratio;
+  if (!(box > 0) || !(w > 0) || !(h > 0) || !isFinite(w) || !isFinite(h)) return false;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(boxX, boxY, box, box);
   ctx.drawImage(qrLogoImage, (canvas.width - w) / 2, top + (qrPx - h) / 2, w, h);
+  return true;
+}
+function qrRoundedRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.arcTo(x + w, y, x + w, y + radius, radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.arcTo(x + w, y + h, x + w - radius, y + h, radius);
+  ctx.lineTo(x + radius, y + h);
+  ctx.arcTo(x, y + h, x, y + h - radius, radius);
+  ctx.lineTo(x, y + radius);
+  ctx.arcTo(x, y, x + radius, y, radius);
+  ctx.closePath();
+}
+/* 21番：点の半径は1マスの0.43倍。色は中心からの四角い距離
+ * d = max(|x-cx|, |y-cy|) / (N/2) とし、t = max(0, (d - 0.38) / 0.62) を
+ * 0〜1に収めて、明るいオレンジ #cd5200 から黒 #111111 へ混ぜる。
+ * 中の四角は明るいオレンジのまま、外へ急に黒くなる。
+ * 3つの目印は黒 #111111 で、外側の丸い四角の角丸は1.7マス分、
+ * 白い内側は1.2マス分、真ん中の丸は半径1.5マス分。
+ * QRの一辺760pxの中に周囲4マス分の白い余白を含め、誤り訂正Hのまま描く。
+ * 中身・行き先・容量判定は変えず、見た目だけを変える */
+function drawQrPattern21(ctx, qr, left, top, qrPx) {
+  if (!ctx || !qr || !Array.isArray(qr.modules) || !(qr.size > 0) || !(qrPx > 0)) return false;
+  const size = qr.size;
+  if (qr.modules.length !== size
+      || qr.modules.some((row) => !Array.isArray(row) || row.length !== size)) return false;
+  const cell = qrPx / (size + 8);
+  const originX = left + cell * 4;
+  const originY = top + cell * 4;
+  const isFinder = (x, y) => (x < 7 && y < 7)
+    || (x >= size - 7 && y < 7)
+    || (x < 7 && y >= size - 7);
+  const cx = (size - 1) / 2;
+  const cy = (size - 1) / 2;
+  const dotColor = (x, y) => {
+    const d = Math.max(Math.abs(x - cx), Math.abs(y - cy)) / (size / 2);
+    const t = Math.min(1, Math.max(0, (d - 0.38) / 0.62));
+    const rgb = QR_PATTERN21_INNER.map((v, i) =>
+      Math.round(v + (QR_PATTERN21_OUTER[i] - v) * t));
+    return 'rgb(' + rgb.join(',') + ')';
+  };
+  qr.modules.forEach((row, y) => {
+    row.forEach((dark, x) => {
+      if (!dark || isFinder(x, y)) return;
+      ctx.fillStyle = dotColor(x, y);
+      ctx.beginPath();
+      ctx.arc(originX + (x + 0.5) * cell, originY + (y + 0.5) * cell,
+        cell * 0.43, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  });
+  [[0, 0], [size - 7, 0], [0, size - 7]].forEach(([fx, fy]) => {
+    const x0 = originX + fx * cell;
+    const y0 = originY + fy * cell;
+    ctx.fillStyle = QR_PATTERN21_FINDER_COLOR;
+    qrRoundedRectPath(ctx, x0, y0, cell * 7, cell * 7, cell * 1.7);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    qrRoundedRectPath(ctx, x0 + cell, y0 + cell, cell * 5, cell * 5, cell * 1.2);
+    ctx.fill();
+    ctx.fillStyle = QR_PATTERN21_FINDER_COLOR;
+    ctx.beginPath();
+    ctx.arc(x0 + cell * 3.5, y0 + cell * 3.5, cell * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
   return true;
 }
 function syncQrSegButtons() { /* QR作成の選択肢はなくした。ボタン1回でサーバー方式のQRを表示する */ }
@@ -9671,9 +9760,10 @@ async function openQr(id, mode) {
   if ($('#qrCaption')) $('#qrCaption').textContent = qrCurrentCaption;
   syncQrSegButtons(builtinQr, photoTotal);
   const canvas = $('#qrCanvas');
-  /* 注文メモリーと共通の寸法：
-   * 画像1200×1500、QR760×760、白枠はQRの28.3%、ロゴは白枠の88%以内、
-   * 上の文字88、下の文字50。長い名前だけ行数を増やして高さを伸ばす。
+  /* 21番の寸法：
+   * 画像1200×1500、QR760×760（周囲4マス分の白い余白を含む）、
+   * 白枠はQRの28.3%、アイコンは白枠の88%以内、上の文字88、下の文字50。
+   * 長い名前だけ行数を増やして高さを伸ばす。
    * 画面表示と保存画像で同じキャンバスを使うため、見た目もそろう */
   const canvasWidth = 1200;
   const qrPx = 760;
@@ -9688,8 +9778,10 @@ async function openQr(id, mode) {
   canvas.height = 1500 + (titleLines.length - 1) * titleLineHeight;
   canvas.setAttribute('aria-label', qrCurrentTitle + '。真ん中に型替えメモリーのロゴが入ったQRコード。' + qrCurrentCaption);
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = QR_PATTERN21_BG;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(qrX - 28, qrY - 28, qrPx + 56, qrPx + 56);
   ctx.fillStyle = '#202a33';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -9699,21 +9791,13 @@ async function openQr(id, mode) {
   });
   ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
   ctx.fillText(qrCurrentCaption, canvas.width / 2, qrY + qrPx + 135);
-  ctx.fillStyle = '#111111';
-  /* マスは整数ピクセルで描き、QRの枠の中で中央に配置する
-   * （小数ピクセルで描くと印刷・縮小でマスがにじんで読み取りにくくなる） */
-  const moduleScale = Math.max(1, Math.floor(qrPx / qr.size));
-  const qrDrawPx = moduleScale * qr.size;
-  const qrDrawX = qrX + Math.floor((qrPx - qrDrawPx) / 2);
-  const qrDrawY = qrY + Math.floor((qrPx - qrDrawPx) / 2);
-  qr.modules.forEach((row, y) => {
-    row.forEach((dark, x) => {
-      if (dark) ctx.fillRect(qrDrawX + x * moduleScale, qrDrawY + y * moduleScale,
-        moduleScale, moduleScale);
-    });
-  });
-  /* 白枠は描いたQR辺の28.3%、アイコンは白枠内88%（ロゴは小さくしない） */
-  drawQrLogo(ctx, canvas, qr, qrDrawY, qrDrawPx);
+  /* アイコンが描けない時は、アイコン無しのQRを表示・保存させない */
+  if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx)
+      || !drawQrLogo(ctx, canvas, qr, qrY, qrPx)) {
+    syncQrSegButtons(builtinQr, photoTotal);
+    showQrFailure(m, 'QRを作れませんでした。真ん中のアイコンを読み取れませんでした。');
+    return;
+  }
   const printHint = $('#qrPrintHint');
   if (printHint) {
     printHint.textContent = qrPrintGuideText(qr.size);
@@ -9751,9 +9835,9 @@ function closeQrModal() {
 function saveQrImage() {
   const canvas = $('#qrCanvas');
   if (!canvas || !qrCurrentUrl) return;
-  /* 画面のQRキャンバスには、上の製品名または名前、真ん中ロゴ、
-   * 下の「注意点はこちらから」または「置き場はこちらから」が入っている。
-   * そのまま保存し、注文メモリーと大きさの割合をそろえる */
+  /* 画面のQRキャンバスには、上の製品名または名前、21番QR、
+   * 真ん中のアイコン、下の「注意点はこちらから」または「置き場はこちらから」が
+   * 入っている。そのまま保存し、画面表示と保存画像を同じ形にする */
   canvas.toBlob((blob) => {
     if (!blob) return toast('画像を保存できませんでした');
     const url = URL.createObjectURL(blob);
@@ -12755,7 +12839,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, updateQrTitlePreview, loadQrLogo, drawQrLogo, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, updateQrTitlePreview, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
     haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
     duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,

@@ -564,7 +564,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v19</div>
+  <div class="version">注文メモリー QR注文ページ v22</div>
 </div>
 
 <!-- 確認 -->
@@ -2446,7 +2446,8 @@ function loadQrLogo() {
 function qrTitleLayout(title) {
   var text = String(title || '注文メモリー').trim() || '注文メモリー';
   var measure = document.createElement('canvas').getContext('2d');
-  var sizes = [88, 80, 72, 64, 56, 48, 40];
+  /* 長いグループ名（最大50文字）でも2行に収め、文字を落とさない。 */
+  var sizes = [88, 80, 72, 64, 56, 48, 40, 36, 32, 28, 24];
   for (var i = 0; i < sizes.length; i++) {
     var fontSize = sizes[i];
     measure.font = '800 ' + fontSize + 'px sans-serif';
@@ -2462,7 +2463,8 @@ function qrTitleLayout(title) {
     });
     if (line) lines.push(line);
     if (lines.length <= 2 || i === sizes.length - 1) {
-      return { title: text, lines: lines.slice(0, 2), fontSize: fontSize,
+      /* 名前の後半を黙って落とさない。想定内の長さでは最大2行に収まる。 */
+      return { title: text, lines: lines, fontSize: fontSize,
         lineHeight: Math.round(fontSize * 1.2) };
     }
   }
@@ -2483,6 +2485,54 @@ function updateQrTitlePreview(inputId, previewId) {
   preview.setAttribute('data-lines', layout.lines.join('\n'));
   preview.setAttribute('data-font-size', String(layout.fontSize));
 }
+/* 21番QR用：角丸四角（古いブラウザでも同じ形になるよう自前で描く）。 */
+function qrRoundRectPath(ctx, x, y, width, height, radius) {
+  var r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + width - r, y);
+  ctx.arcTo(x + width, y, x + width, y + r, r);
+  ctx.lineTo(x + width, y + height - r);
+  ctx.arcTo(x + width, y + height, x + width - r, y + height, r);
+  ctx.lineTo(x + r, y + height);
+  ctx.arcTo(x, y + height, x, y + height - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+/* アイコン画像の白い余白を除いた範囲。読めなければnullを返し、QRは作らない。 */
+function qrIconCrop(image) {
+  try {
+    var probe = document.createElement('canvas');
+    probe.width = image.naturalWidth;
+    probe.height = image.naturalHeight;
+    var probeCtx = probe.getContext('2d', { willReadFrequently: true });
+    if (!probeCtx) return null;
+    probeCtx.drawImage(image, 0, 0);
+    var pixels = probeCtx.getImageData(0, 0, probe.width, probe.height).data;
+    var minX = probe.width;
+    var minY = probe.height;
+    var maxX = -1;
+    var maxY = -1;
+    for (var y = 0; y < probe.height; y++) {
+      for (var x = 0; x < probe.width; x++) {
+        var i = (y * probe.width + x) * 4;
+        /* 見本と同じく、白に近い部分（明るさ245以上）は余白とみなす。 */
+        var light = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+        if (pixels[i + 3] > 0 && light < 245) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < minX || maxY < minY) return null;
+    return { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
+  } catch (e) {
+    return null;
+  }
+}
 async function renderQrWithLogo(url, groupName) {
   if (!(await loadQrLogo()) || !qrLogoImage) {
     throw new Error('qr-logo-unavailable');
@@ -2490,24 +2540,24 @@ async function renderQrWithLogo(url, groupName) {
   var qrcode = await loadQrLib();
   if (typeof qrcode !== 'function') throw new Error('qr-library-unavailable');
 
-  /* 真ん中のロゴで隠れる分を補うため、誤り訂正は一番強いHにする。
-   * Hに入らない場合だけQにし、それでも入らなければロゴなしでは出さない。 */
+  /* 真ん中のアイコンで隠れる分を補うため、誤り訂正は一番強いHだけを使う。
+   * Hに入らない時は弱い形で出さず、QRを作らない（呼び出し側で知らせる）。 */
   var qr = null;
-  var levels = ['H', 'Q'];
-  for (var i = 0; i < levels.length && !qr; i++) {
-    try {
-      var candidate = qrcode(0, levels[i]);
-      candidate.addData(url);
-      candidate.make();
-      qr = candidate;
-    } catch (e) { /* 次の誤り訂正レベルを試す */ }
+  try {
+    qr = qrcode(0, 'H');
+    qr.addData(url);
+    qr.make();
+  } catch (e) {
+    throw new Error('qr-data-too-long');
   }
-  if (!qr) throw new Error('qr-data-too-long');
+  var iconCrop = qrIconCrop(qrLogoImage);
+  if (!iconCrop) throw new Error('qr-logo-unavailable');
 
   var moduleCount = qr.getModuleCount();
-  /* 型替えメモリーと共通の寸法：
-   * 画像1200×1500、QR760×760、白枠はQRの28.3%、ロゴは白枠の88%以内、
-   * 上の文字88、下の文字50。長い名前だけ行数を増やして高さを伸ばす。 */
+  /* 21番（中の四角は明るい緑、外へ急に黒。見本build_chumon_qr_gradient_v1.pyの21番）：
+   * 画像1200×1500、QR760×760（周囲4モジュール分の白い余白を含む）、
+   * 点の半径は1モジュールの0.43倍、真ん中の白枠はQR一辺の28.3%、
+   * アイコンは白枠の88%以内、上の文字88、下の文字50。 */
   var canvasWidth = 1200;
   var qrPx = 760;
   var qrX = (canvasWidth - qrPx) / 2;
@@ -2532,7 +2582,7 @@ async function renderQrWithLogo(url, groupName) {
 
   var ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('qr-canvas-unavailable');
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#fbfaf7';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#202a33';
   ctx.textAlign = 'center';
@@ -2541,19 +2591,61 @@ async function renderQrWithLogo(url, groupName) {
   titleLines.forEach(function (line, index) {
     ctx.fillText(line, canvas.width / 2, 215 + (index - (titleLines.length - 1) / 2) * titleLineHeight);
   });
+  /* QRの周りの白い台紙（見本と同じく四方28px）。 */
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(qrX - 28, qrY - 28, qrPx + 56, qrPx + 56);
+  ctx.fillStyle = '#202a33';
   ctx.font = '800 ' + footerFontSize + 'px sans-serif';
   ctx.fillText('注文はこちらから', canvas.width / 2,
     qrY + qrPx + 135);
-  ctx.fillStyle = '#111111';
-  var moduleScale = qrPx / moduleCount;
+
+  /* 21番の点：中が明るい緑#008746、外へ黒#111111。
+   * 中心からの四角い距離d=max(|x-cx|,|y-cy|)/(N/2)、
+   * t=max(0,(d-0.38)/0.62)を0〜1に収めて混ぜる（中の四角は明るい緑のまま）。
+   * 周囲4モジュール分の白い余白をQRの中に含める。 */
+  var cell = qrPx / (moduleCount + 8);
+  var originX = qrX + 4 * cell;
+  var originY = qrY + 4 * cell;
+  var dotRadius = cell * 0.43;
+  var centerModule = (moduleCount - 1) / 2;
   for (var y = 0; y < moduleCount; y++) {
     for (var x = 0; x < moduleCount; x++) {
-      if (qr.isDark(y, x)) {
-        ctx.fillRect(qrX + x * moduleScale, qrY + y * moduleScale,
-          moduleScale + 0.5, moduleScale + 0.5);
+      var inFinder = (x < 7 && y < 7) ||
+        (x >= moduleCount - 7 && y < 7) ||
+        (x < 7 && y >= moduleCount - 7);
+      if (!inFinder && qr.isDark(y, x)) {
+        var squareDistance =
+          Math.max(Math.abs(x - centerModule), Math.abs(y - centerModule)) /
+          (moduleCount / 2);
+        var mix = Math.min(1, Math.max(0, (squareDistance - 0.38) / 0.62));
+        var red = Math.round(0 + (17 - 0) * mix);
+        var green = Math.round(135 + (17 - 135) * mix);
+        var blue = Math.round(70 + (17 - 70) * mix);
+        ctx.fillStyle = 'rgb(' + red + ',' + green + ',' + blue + ')';
+        ctx.beginPath();
+        ctx.arc(originX + (x + 0.5) * cell, originY + (y + 0.5) * cell,
+          dotRadius, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
   }
+  /* 三隅の目印は黒#111111。外側の角丸1.7モジュール分、白い内側1.2モジュール分、
+   * 真ん中の丸は半径1.5モジュール分。 */
+  var qrFinderColor = '#111111';
+  [[0, 0], [moduleCount - 7, 0], [0, moduleCount - 7]].forEach(function (corner) {
+    var fx = originX + corner[0] * cell;
+    var fy = originY + corner[1] * cell;
+    ctx.fillStyle = qrFinderColor;
+    qrRoundRectPath(ctx, fx, fy, 7 * cell, 7 * cell, cell * 1.7);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    qrRoundRectPath(ctx, fx + cell, fy + cell, 5 * cell, 5 * cell, cell * 1.2);
+    ctx.fill();
+    ctx.fillStyle = qrFinderColor;
+    ctx.beginPath();
+    ctx.arc(fx + 3.5 * cell, fy + 3.5 * cell, 1.5 * cell, 0, Math.PI * 2);
+    ctx.fill();
+  });
 
   var box = Math.round(qrPx * 0.283);
   var boxX = (canvas.width - box) / 2;
@@ -2561,20 +2653,16 @@ async function renderQrWithLogo(url, groupName) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(boxX, boxY, box, box);
   var max = box * 0.88;
-  /* アイコン画像の余白を除き、ロゴ自体が小さくならないようにする。 */
-  var sourceX = qrLogoImage.naturalWidth * 0.15;
-  var sourceY = qrLogoImage.naturalHeight * 0.18;
-  var sourceWidth = qrLogoImage.naturalWidth * 0.70;
-  var sourceHeight = qrLogoImage.naturalHeight * 0.65;
-  var ratio = Math.min(max / sourceWidth, max / sourceHeight);
-  var logoWidth = sourceWidth * ratio;
-  var logoHeight = sourceHeight * ratio;
+  /* 白い余白を除いたアイコン自体を、白枠の88%以内に収める。 */
+  var ratio = Math.min(max / iconCrop.width, max / iconCrop.height);
+  var logoWidth = iconCrop.width * ratio;
+  var logoHeight = iconCrop.height * ratio;
   ctx.drawImage(
     qrLogoImage,
-    sourceX,
-    sourceY,
-    sourceWidth,
-    sourceHeight,
+    iconCrop.x,
+    iconCrop.y,
+    iconCrop.width,
+    iconCrop.height,
     (canvas.width - logoWidth) / 2,
     qrY + (qrPx - logoHeight) / 2,
     logoWidth,
