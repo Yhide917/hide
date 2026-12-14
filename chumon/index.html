@@ -187,6 +187,20 @@
   .btn-danger { background: #d32f2f; color: #fff; }
   .hidden { display: none !important; }
   .version { text-align: center; color: #8a97a8; font-size: 12.5px; margin-top: 22px; }
+  /* 設定（新規登録）画面：下へスクロールしても閉じられるよう、下に固定する */
+  #screen-settings { padding-bottom: 96px; }
+  .settings-close-bar {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: min(528px, calc(100% - 32px)); z-index: 40;
+  }
+  .settings-close-bar button {
+    display: block; width: 100%; border: 0; cursor: pointer; font: inherit;
+    font-size: 20px; font-weight: 800; color: #fff; background: #2563eb;
+    border-radius: 999px; padding: 17px 18px;
+    box-shadow: 0 10px 26px rgba(37,99,235,.35);
+  }
+  .settings-close-bar button:active { transform: scale(.98); }
   .status {
     display: inline-block; font-size: 14px; font-weight: 800; border-radius: 999px;
     padding: 4px 11px; vertical-align: 2px; white-space: nowrap; flex: none;
@@ -391,6 +405,26 @@
     .part { padding: 15px 18px; }
     .back-row .spacer { width: 64px; }
   }
+  /* 入力中は、キーボードのすぐ上に「完了」を固定する */
+  .keyboard-done-bar {
+    position: fixed; left: 0; right: 0; bottom: var(--keyboard-offset, 0px);
+    z-index: 200; display: flex; justify-content: flex-end;
+    padding: 8px max(16px, env(safe-area-inset-right)) 8px 16px;
+    background: rgba(253, 246, 236, .96);
+    border-top: 1px solid rgba(120, 140, 165, .28);
+    box-shadow: 0 -6px 18px rgba(60, 80, 110, .14);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    opacity: 0; pointer-events: none; transform: translateY(110%);
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .keyboard-done-bar.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .keyboard-done-btn {
+    min-width: 104px; min-height: 50px; border: 0; cursor: pointer; font: inherit;
+    font-size: 19px; font-weight: 800; color: #fff; background: #2563eb;
+    border-radius: 999px; padding: 11px 24px;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, .28);
+  }
+  .keyboard-done-btn:active { transform: scale(.97); }
 </style>
 </head>
 <body>
@@ -670,6 +704,10 @@
       <p class="sub">iPhone：Safariの共有ボタン →「ホーム画面に追加」</p>
       <p class="sub">Android：Chromeのメニュー →「ホーム画面に追加」</p>
     </div>
+
+    <div class="settings-close-bar">
+      <button type="button" data-back>閉じる</button>
+    </div>
   </main>
 
   <!-- 承認画面：受け取る人がメールから開く -->
@@ -719,7 +757,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v28</div>
+  <div class="version">注文メモリー QR注文ページ v30</div>
 </div>
 
 <!-- 確認 -->
@@ -812,6 +850,11 @@
       <button class="btn-danger" id="btn-delete-yes" type="button">削除する</button>
     </div>
   </div>
+</div>
+
+<!-- 入力中の完了ボタン（キーボードの上に固定） -->
+<div class="keyboard-done-bar" id="keyboard-done-bar" aria-hidden="true">
+  <button class="keyboard-done-btn" id="btn-keyboard-done" type="button" tabindex="-1">完了</button>
 </div>
 
 <script>
@@ -3698,6 +3741,52 @@ $('btn-vendor-resend').onclick = function () {
 };
 $('btn-reject').onclick = function () { decideApproval('reject'); };
 $('btn-cancel-order').onclick = function () { decideApproval('cancel'); };
+
+/* ---------- 入力中の「完了」ボタン ---------- */
+(function () {
+  var bar = $('keyboard-done-bar');
+  var button = $('btn-keyboard-done');
+  if (!bar || !button) return;
+  var editableSelector = 'textarea, input[type="text"], input[type="search"], ' +
+    'input[type="email"], input[type="password"], input[type="number"], ' +
+    'input[type="tel"], input[type="url"]';
+  function activeEditable() {
+    var el = document.activeElement;
+    if (!el || !el.matches || !el.matches(editableSelector)) return null;
+    if (el.disabled || el.readOnly) return null;
+    return el;
+  }
+  function updateKeyboardDoneBar() {
+    var show = !!activeEditable();
+    var offset = 0;
+    if (window.visualViewport) {
+      offset = Math.max(0, window.innerHeight -
+        window.visualViewport.height - window.visualViewport.offsetTop);
+    }
+    bar.style.setProperty('--keyboard-offset', offset + 'px');
+    bar.classList.toggle('show', show);
+    bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+  }
+  document.addEventListener('focusin', updateKeyboardDoneBar);
+  document.addEventListener('focusout', function () {
+    window.requestAnimationFrame(updateKeyboardDoneBar);
+  });
+  window.addEventListener('resize', updateKeyboardDoneBar);
+  window.addEventListener('orientationchange', updateKeyboardDoneBar);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateKeyboardDoneBar);
+    window.visualViewport.addEventListener('scroll', updateKeyboardDoneBar);
+  }
+  // ボタンを押しても入力欄のフォーカスを先に外さず、押した時に確実に終える。
+  button.addEventListener('pointerdown', function (event) { event.preventDefault(); });
+  button.addEventListener('mousedown', function (event) { event.preventDefault(); });
+  button.addEventListener('click', function () {
+    var el = activeEditable();
+    if (el) el.blur();
+    updateKeyboardDoneBar();
+  });
+  updateKeyboardDoneBar();
+})();
 
 /* ---------- 最初に表示する画面 ---------- */
 // ホーム画面を先に表示し、共通データは後から最新に合わせる（読み込みを長くしない）。
