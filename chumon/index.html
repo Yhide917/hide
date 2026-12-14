@@ -110,7 +110,7 @@
     cursor: pointer; white-space: nowrap;
   }
   .date-unset-btn.on { background: #2563eb; border-color: #2563eb; color: #fff; }
-  .date-unset-note { font-size: 15px; color: #5b6a7d; margin-top: 8px; font-weight: 700; }
+  .date-unset-note { font-size: clamp(9.3px, 2.92vw, 13px); color: #5b6a7d; margin-top: 8px; font-weight: 700; white-space: nowrap; }
   .custom-row { margin-top: 12px; display: none; }
   .custom-row.show { display: block; }
   .big-btn {
@@ -262,12 +262,8 @@
   .scan-note { text-align: center; font-size: 16px; color: #41506a; line-height: 1.6; }
   header { flex-wrap: wrap; }
   /* 部品一覧はスクロールし、個数と「次へ」だけ下に固定する。
-   * 「その他」は固定せず小さく置く。 */
-  .main-other-block .label { font-size: 15px; margin: 12px 4px 6px; }
-  #other-main {
-    height: 58px; min-height: 58px; padding: 12px 18px; font-size: 16px;
-    scroll-margin-bottom: 300px;
-  }
+   * 「その他」は次のページ（確認画面）の納入希望日の上に置く。 */
+  #other-order { scroll-margin-bottom: 120px; }
   #screen-main { padding-bottom: 250px; }
   .main-bottom-bar {
     position: fixed; left: 50%; transform: translateX(-50%);
@@ -321,8 +317,8 @@
       gap: 30px; align-items: start;
     }
     /* 個数・その他・注文依頼ボタンは右側に出るので、左側では出さない */
-    #screen-main > .label, #qty-main, #other-main, #btn-to-name,
-    .main-bottom-bar, .main-other-block { display: none; }
+    #screen-main > .label, #qty-main, #btn-to-name,
+    .main-bottom-bar { display: none; }
     #custom-main-row { display: none !important; }
     #screen-main { min-width: 0; }
     .search-row .label { font-size: 20px; }
@@ -508,10 +504,6 @@
     <div class="chips" id="genre-chips"></div>
     <div id="part-list"></div>
 
-    <div class="main-other-block">
-      <div class="label">その他</div>
-      <textarea id="other-main" maxlength="500" placeholder="自由に書けます"></textarea>
-    </div>
     <div class="error" id="main-error"></div>
 
     <div class="main-bottom-bar">
@@ -544,18 +536,18 @@
       </div>
     </div>
 
+    <div id="order-other-block">
+      <div class="label">その他</div>
+      <textarea id="other-order" maxlength="500" placeholder="自由に書けます"></textarea>
+    </div>
+
     <div id="order-date-block">
       <div class="label">納入希望日</div>
       <div class="date-row">
         <input type="date" id="delivery-date-order">
         <button class="date-unset-btn" id="btn-date-unset" type="button" aria-pressed="false">設定しない</button>
       </div>
-      <div class="date-unset-note" id="date-unset-note">※分からない場合は<br>納品日を設定せずに注文依頼をしてください。</div>
-    </div>
-
-    <div id="order-other-block">
-      <div class="label">その他</div>
-      <textarea id="other-order" maxlength="500" placeholder="自由に書けます"></textarea>
+      <div class="date-unset-note" id="date-unset-note">※分からない場合は納品日を設定せずに注文依頼をしてください。</div>
     </div>
 
     <div id="order-name-block">
@@ -835,7 +827,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v36</div>
+  <div class="version">注文メモリー QR注文ページ v37</div>
 </div>
 
 <!-- 確認 -->
@@ -1074,7 +1066,7 @@ var approvalOrder = null;
 var fetchingShared = false;
 var pcFollowSelection = true; // パソコン右側を左の選択に合わせるか（追加注文の時は合わせない）
 var orderConfirmOnly = false; // メイン画面の「次へ」の後は確認画面だけ
-var orderStep = 'input'; // 注文画面の段階。入力（個数・その他）→確認（納入日・名前）
+var orderStep = 'input'; // 注文画面の段階。入力（個数）→確認（その他・納入日・名前）
 var orderBaseTitle = '注文依頼';
 var pcOrderSig = '';
 var currentScreen = 'main';
@@ -1696,26 +1688,23 @@ function updateSendButton() {
     mailConfigured === false ||
     (!deliveryDateUnsetOrder && !deliveryDateValid('delivery-date-order'));
 }
-/* 注文は入力（部品・個数・その他）→確認（納入希望日・名前）の2段階。
- * 確認画面では前の段階で選んだ内容を表示だけにし、入力できるのは
- * 納入希望日（「設定しない」含む）と名前だけにする。
+/* 注文は入力（部品・個数）→確認（その他・納入希望日・名前）の2段階。
+ * 確認画面では前の段階で選んだ個数を表示だけにし、入力できるのは
+ * その他・納入希望日（「設定しない」含む）・名前の3つにする。
  * メイン画面の「次へ」は入力段階の代わりなので、確認画面から直接始まる。
  * バーコード・追加注文も入力段階から始める。
  * パソコンは左の一覧と右の注文内容を並べる画面なので、入力欄はそのまま出す。 */
 function renderOrderMode() {
   var confirm = !isPc() && orderStep === 'confirm';
   $('order-qty-block').classList.toggle('hidden', confirm);
-  $('order-other-block').classList.toggle('hidden', confirm);
+  $('order-other-block').classList.toggle('hidden', !isPc() && !confirm);
   $('order-sizes').classList.toggle('hidden', confirm);
   $('order-date-block').classList.toggle('hidden', !isPc() && !confirm);
   $('order-name-block').classList.toggle('hidden', !isPc() && !confirm);
   var lines = $('order-confirm-lines');
   lines.classList.toggle('hidden', !confirm);
   if (confirm && orderPart) {
-    var other = $('other-order').value.trim();
-    lines.innerHTML =
-      summaryLineHtml('個数：', qtyValue('order')) +
-      summaryLineHtml('その他：', other || 'なし');
+    lines.innerHTML = summaryLineHtml('個数：', qtyValue('order'));
   }
   $('order-title').textContent = confirm ? '確認' : orderBaseTitle;
   $('btn-send').textContent = confirm || isPc() ? '注文依頼' : '次へ';
@@ -2626,8 +2615,7 @@ $('btn-order-back').onclick = function () {
   }
   orderConfirmOnly = false;
   orderStep = 'input';
-  // 前のページで入力したその他を残す
-  $('other-main').value = $('other-order').value;
+  // 入力したその他は確認画面に残したままにする
   renderParts();
   show('main');
 };
@@ -2643,7 +2631,7 @@ $('btn-to-name').onclick = function () {
     return;
   }
   showError('main-error', '');
-  openOrder(selectedPart, '注文依頼', qtyValue('main'), $('other-main').value,
+  openOrder(selectedPart, '注文依頼', qtyValue('main'), $('other-order').value,
     deliveryDateValue('delivery-date-order'), deliveryDateUnsetOrder, true);
 };
 $('orderer').addEventListener('change', updateSendButton);
@@ -2701,7 +2689,6 @@ $('btn-confirm-send').onclick = sendOrder;
 $('btn-done-back').onclick = function () {
   orderConfirmOnly = false;
   orderStep = 'input';
-  $('other-main').value = '';
   // 送った内容が右側に残って二重に送れないように空にする。
   $('other-order').value = '';
   $('orderer').value = '';
