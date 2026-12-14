@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; overflow-x: clip; }
   body {
     font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans",
       "Noto Sans JP", sans-serif;
@@ -32,17 +32,18 @@
       linear-gradient(160deg, #fdf6ec 0%, #eef6f1 48%, #e9f1fb 100%);
     background-attachment: fixed;
   }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; min-width: 0; }
   header { display: flex; align-items: center; gap: 9px; margin: 4px 2px 18px; }
   .icon {
     width: 48px; height: 48px; border-radius: 16px; background: #fff;
     box-shadow: 0 4px 14px rgba(60, 80, 110, .14); flex: none; object-fit: cover;
   }
-  h1 { font-size: 23px; white-space: nowrap; font-weight: 800; margin: 0; letter-spacing: .02em; flex: 1; }
+  h1 { font-size: 23px; white-space: nowrap; font-weight: 800; margin: 0; letter-spacing: .02em; flex: 1 1 auto; min-width: 0; }
   .pill {
     border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 16px;
     background: rgba(255,255,255,.78); color: #1c2430; border-radius: 999px;
-    padding: 11px 15px; white-space: nowrap; box-shadow: 0 3px 10px rgba(60,80,110,.10);
+    padding: 11px 15px; white-space: nowrap; max-width: 100%;
+    box-shadow: 0 3px 10px rgba(60,80,110,.10);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
   .pill:active { transform: scale(.97); }
@@ -50,7 +51,7 @@
     background: rgba(255,255,255,.72);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255,255,255,.85);
-    border-radius: 34px; padding: 20px;
+    border-radius: 34px; padding: 20px; min-width: 0; overflow-wrap: anywhere;
     box-shadow: 0 10px 28px rgba(60,80,110,.12);
     margin-bottom: 16px;
   }
@@ -59,7 +60,7 @@
   .sub { font-size: 14px; color: #5b6a7d; margin: 6px 4px 0; line-height: 1.6; }
   input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"],
   textarea, select {
-    width: 100%; font: inherit; font-size: 18px; color: #1c2430;
+    width: 100%; min-width: 0; max-width: 100%; font: inherit; font-size: 18px; color: #1c2430;
     background: rgba(255,255,255,.92); border: 1.5px solid rgba(120,140,165,.35);
     border-radius: 999px; padding: 15px 20px; outline: none;
   }
@@ -78,7 +79,7 @@
   .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    flex: none; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 15px;
+    flex: none; max-width: 86vw; white-space: normal; overflow-wrap: anywhere; text-align: center; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 15px;
     background: rgba(255,255,255,.75); color: #41506a; border-radius: 999px; padding: 9px 16px;
   }
   .chip.on { background: #2563eb; color: #fff; }
@@ -88,7 +89,7 @@
     padding: 16px 26px; margin-bottom: 12px;
     box-shadow: 0 4px 14px rgba(60,80,110,.08);
   }
-  .part .name { font-size: 27px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+  .part .name { font-size: 27px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
   .part .no { font-size: 16px; color: #5b6a7d; margin-top: 2px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
   .part.on { background: #dbeafe; border-color: #2563eb; }
   .empty { text-align: center; color: #5b6a7d; font-size: 16px; padding: 22px 0 8px; }
@@ -105,7 +106,8 @@
   .big-btn {
     display: block; width: 100%; border: 0; cursor: pointer; font: inherit;
     font-size: 22px; font-weight: 800; color: #fff; background: #2563eb;
-    border-radius: 999px; padding: 19px 0; margin-top: 18px;
+    border-radius: 999px; padding: 19px 18px; margin-top: 18px;
+    line-height: 1.45; overflow-wrap: anywhere;
     box-shadow: 0 10px 22px rgba(37,99,235,.32);
   }
   .big-btn:disabled { background: #c3cad4; color: #5b6a7d; box-shadow: none; cursor: default; }
@@ -122,20 +124,21 @@
   }
   .error.show { display: block; }
   .back-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .back-row h2 { font-size: 27px; font-weight: 800; margin: 0; flex: 1; text-align: center; }
+  .back-row h2 { font-size: 27px; font-weight: 800; margin: 0; flex: 1; min-width: 0; text-align: center; overflow-wrap: anywhere; }
   .back-row .spacer { width: 84px; flex: none; }
   .order-part { text-align: left; }
   .order-part .name { font-size: 34px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
   .order-part .no { font-size: 18px; color: #5b6a7d; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 2px 8px; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .row2 > div { min-width: 0; }
   .field-label { font-size: 15px; font-weight: 700; color: #41506a; margin: 14px 6px 8px; }
   .note { font-size: 13.5px; color: #5b6a7d; margin: 7px 6px 0; text-align: right; }
   .list-row {
-    display: flex; align-items: center; gap: 10px; padding: 13px 4px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 13px 4px;
     border-bottom: 1.5px solid rgba(120,140,165,.16);
   }
   .list-row:last-child { border-bottom: 0; }
-  .list-row .grow { flex: 1; min-width: 0; }
+  .list-row .grow { flex: 1 1 170px; min-width: 0; }
   .list-row .name { font-size: 21px; font-weight: 800; overflow-wrap: anywhere; }
   .list-row .meta { font-size: 15px; color: #5b6a7d; margin-top: 2px; line-height: 1.55; display: flex; flex-wrap: wrap; gap: 2px 14px; }
   .mini {
@@ -164,10 +167,10 @@
   }
   .modal h3 { font-size: 23px; font-weight: 800; margin: 0 0 14px; text-align: center; }
   .modal .summary { font-size: 18px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .modal-btns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 20px; }
   .modal-btns button {
     border: 0; cursor: pointer; font: inherit; font-size: 19px; font-weight: 800;
-    border-radius: 999px; padding: 16px 0;
+    border-radius: 999px; padding: 16px 10px; min-width: 0; overflow-wrap: anywhere; line-height: 1.4;
   }
   .btn-cancel { background: #e7ecf2; color: #41506a; }
   .btn-send { background: #2563eb; color: #fff; }
@@ -176,7 +179,7 @@
   .version { text-align: center; color: #8a97a8; font-size: 12.5px; margin-top: 22px; }
   .status {
     display: inline-block; font-size: 14px; font-weight: 800; border-radius: 999px;
-    padding: 4px 11px; margin-left: 8px; vertical-align: 2px; white-space: nowrap;
+    padding: 4px 11px; vertical-align: 2px; white-space: nowrap; flex: none;
     background: #e7ecf2; color: #41506a;
   }
   .status.pending { background: #fff3d6; color: #7a5a00; }
@@ -185,24 +188,41 @@
   .status.rejected { background: #ffe4e4; color: #d32f2f; }
   .history-actions { display: flex; flex-direction: column; gap: 8px; flex: none; }
   .history-note { color: #b3261e; font-weight: 800; margin-top: 4px; }
-  .sub-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .sub-btns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 14px; }
   .sub-btn {
     border: 0; cursor: pointer; font: inherit; font-size: 18px; font-weight: 800;
-    border-radius: 999px; padding: 16px 0; background: rgba(255,255,255,.9);
+    border-radius: 999px; padding: 16px 10px; min-width: 0; overflow-wrap: anywhere; line-height: 1.4;
+    background: rgba(255,255,255,.9);
     color: #41506a; box-shadow: 0 3px 10px rgba(60,80,110,.10);
   }
   .sub-btn.danger { background: #ffe4e4; color: #b3261e; }
   .sub-btn:disabled { opacity: .55; cursor: default; }
   .approval-summary { font-size: 19px; line-height: 1.85; overflow-wrap: anywhere; }
-  .meta-item { white-space: nowrap; max-width: 100%; }
+  /* 1つの単位（ラベル＋値）は途中で割らない。ただし長すぎる既存データは
+     横にはみ出さず、値の中でだけ折り返す。 */
+  .meta-item { white-space: nowrap; max-width: 100%; min-width: 0; }
   .meta-item .value { white-space: normal; overflow-wrap: anywhere; }
-  .approval-line { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+  /* 改行しないハイフンで割らない。入り切らない長さの時だけ値の中で折る。 */
+  .meta-item .value.keep { white-space: normal; overflow-wrap: anywhere; }
+  .spec-line { max-width: 100%; }
+  .spec-unit { display: inline-block; vertical-align: top;
+    white-space: nowrap; max-width: 100%; min-width: 0; }
+  .spec-unit .value { white-space: normal; overflow-wrap: anywhere; }
+  .approval-line { display: flex; flex-wrap: wrap; gap: 2px 8px; max-width: 100%; }
+  .name-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+  .name-row .name-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .name-row .status { margin-top: 3px; }
+  .resolve-note { margin: 16px 0 4px; }
+  .summary-line { max-width: 100%; overflow-wrap: anywhere; }
+  #group-name { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.35; }
+  select { text-overflow: ellipsis; }
   #search { min-width: 0; flex: 1; }
   #search::placeholder { font-size: 16px; }
   .size-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; width: 100%; }
   .part { border-radius: 28px !important; text-align: left; }
   .size-chip { border: 2px solid #c9d6e8; background: #fff; color: #24344d; font: inherit;
-    font-size: 17px; font-weight: 800; border-radius: 999px; padding: 9px 16px; cursor: pointer; white-space: nowrap; }
+    font-size: 17px; font-weight: 800; border-radius: 999px; padding: 9px 16px; cursor: pointer;
+    white-space: normal; overflow-wrap: anywhere; max-width: 100%; line-height: 1.4; }
   .size-chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
   .scan-btn { width: 100%; border: 0; cursor: pointer; font: inherit; font-size: 20px;
     font-weight: 800; border-radius: 999px; padding: 17px 0; margin: 0 0 14px;
@@ -214,6 +234,16 @@
     border: 4px solid #22c55e; border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
   .scan-note { text-align: center; font-size: 16px; color: #41506a; line-height: 1.6; }
   header { flex-wrap: wrap; }
+  @media (max-width: 380px) {
+    .wrap { padding-left: 12px; padding-right: 12px; }
+    .card { padding: 18px 16px; }
+    .search-row { gap: 8px; }
+    .search-row .label { font-size: 16px; }
+    #search { padding: 13px 14px; font-size: 16px; }
+    #search::placeholder { font-size: 14px; letter-spacing: 0; }
+    .part { padding: 15px 18px; }
+    .back-row .spacer { width: 64px; }
+  }
 </style>
 </head>
 <body>
@@ -340,15 +370,15 @@
           この部品名にサイズを追加する</button>
       </div>
       <div class="field-label">名前</div>
-      <input type="text" id="reg-name" autocomplete="off">
+      <input type="text" id="reg-name" maxlength="100" autocomplete="off">
       <div class="row2">
         <div>
           <div class="field-label">番号</div>
-          <input type="text" id="reg-number" autocomplete="off">
+          <input type="text" id="reg-number" maxlength="100" autocomplete="off">
         </div>
         <div>
           <div class="field-label">サイズ</div>
-          <input type="text" id="reg-size" autocomplete="off">
+          <input type="text" id="reg-size" maxlength="100" autocomplete="off">
         </div>
       </div>
       <div class="row2">
@@ -358,11 +388,11 @@
         </div>
         <div>
           <div class="field-label">バーコード</div>
-          <input type="text" id="reg-barcode" inputmode="numeric" autocomplete="off">
+          <input type="text" id="reg-barcode" maxlength="32" inputmode="numeric" autocomplete="off">
         </div>
       </div>
       <div class="field-label">呼び方（検索用）</div>
-      <input type="text" id="reg-alias" autocomplete="off">
+      <input type="text" id="reg-alias" maxlength="200" autocomplete="off">
       <div class="note">※検索したときに表示されます</div>
       <div class="field-label">ジャンル</div>
       <select id="reg-genre"></select>
@@ -373,7 +403,7 @@
         style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
         ＋ 新しいジャンルを追加</button>
       <div class="custom-row" id="new-genre-row">
-        <input type="text" id="new-genre" placeholder="新しいジャンルの名前" autocomplete="off">
+        <input type="text" id="new-genre" maxlength="50" placeholder="新しいジャンルの名前" autocomplete="off">
       </div>
       <div id="settings-genre-list" style="margin-top:6px"></div>
       <button class="big-btn" id="btn-register" type="button">登録する</button>
@@ -389,7 +419,7 @@
       <div class="label">名前を登録する</div>
       <p class="sub">注文する人の名前です。注文する人は登録やログインなしで、名前を選んで送るだけです。</p>
       <div class="field-label">名前</div>
-      <input type="text" id="reg-orderer" autocomplete="off">
+      <input type="text" id="reg-orderer" maxlength="50" autocomplete="off">
       <button class="big-btn" id="btn-register-orderer" type="button">登録する</button>
       <div class="error" id="name-error"></div>
       <div id="settings-name-list" style="margin-top:10px"></div>
@@ -399,14 +429,14 @@
       <div class="label">業者を登録する</div>
       <p class="sub">部品ごとに業者を選べます。業者のメールは伏せて表示し、注文する人には見せません。</p>
       <div class="field-label">業者名</div>
-      <input type="text" id="vendor-name" autocomplete="off">
+      <input type="text" id="vendor-name" maxlength="100" autocomplete="off">
       <div class="field-label">業者のメール</div>
-      <input type="email" id="vendor-email" placeholder="業者のメールアドレス" autocomplete="off">
+      <input type="email" id="vendor-email" maxlength="254" placeholder="業者のメールアドレス" autocomplete="off">
       <p class="sub hidden" id="vendor-email-note">変更する時だけ、新しいアドレスを入れてください。空のままなら今のアドレスを使います。</p>
       <div class="field-label">納品先</div>
-      <input type="text" id="vendor-delivery" autocomplete="off">
+      <input type="text" id="vendor-delivery" maxlength="500" autocomplete="off">
       <div class="field-label">固定文</div>
-      <textarea id="vendor-fixed" placeholder="会社名、担当者、電話番号、顧客番号など"></textarea>
+      <textarea id="vendor-fixed" maxlength="2000" placeholder="会社名、担当者、電話番号、顧客番号など"></textarea>
       <div class="field-label">注文できる状態</div>
       <select id="vendor-ready">
         <option value="未確認">未確認</option>
@@ -431,9 +461,9 @@
         承認・却下・取り消しのどれかをするまで、7日ごとに新しい承認リンク入りのメールを送ります。新しいメールを送るたびに古いリンクは使えなくなります。
         アドレスはQRコードやこのページには表示されません。</p>
       <div class="field-label">受け取る人の名前</div>
-      <input type="text" id="receiver-name" placeholder="受け取る人の名前" autocomplete="off">
+      <input type="text" id="receiver-name" maxlength="80" placeholder="受け取る人の名前" autocomplete="off">
       <div class="field-label">受け取る人のメール</div>
-      <input type="email" id="boss-email" placeholder="受け取る人のメールアドレス" autocomplete="off">
+      <input type="email" id="boss-email" maxlength="254" placeholder="受け取る人のメールアドレス" autocomplete="off">
       <div class="field-label">設定パスワード</div>
       <input type="password" id="setup-password" placeholder="あとで変更する時に使います" autocomplete="off">
       <button class="big-btn" id="btn-setup" type="button">登録する</button>
@@ -504,10 +534,19 @@
         <input type="date" id="approval-delivery-date" required>
         <div class="field-label">その他</div>
         <textarea id="approval-other" maxlength="500" placeholder="自由に書けます"></textarea>
-        <button class="big-btn" id="btn-approve" type="button">承認して業者へ送る</button>
-        <div class="sub-btns">
-          <button class="sub-btn danger" id="btn-reject" type="button">却下する</button>
-          <button class="sub-btn" id="btn-cancel-order" type="button">取り消す</button>
+        <div class="notice resolve-note hidden" id="approval-retry-note"></div>
+        <div id="approval-actions">
+          <button class="big-btn" id="btn-approve" type="button">承認して業者へ送る</button>
+          <div class="sub-btns">
+            <button class="sub-btn danger" id="btn-reject" type="button">却下する</button>
+            <button class="sub-btn" id="btn-cancel-order" type="button">取り消す</button>
+          </div>
+        </div>
+        <div id="approval-resolve" class="hidden">
+          <div class="notice resolve-note" id="approval-resolve-note"></div>
+          <button class="big-btn" id="btn-vendor-delivered" type="button">届いていたので注文済みにする</button>
+          <button class="big-btn" id="btn-vendor-resend" type="button"
+            style="background:#dbeafe;color:#1d4ed8;box-shadow:none">届いていないので送り直す</button>
         </div>
       </div>
       <div class="error" id="approval-error"></div>
@@ -525,7 +564,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v18</div>
+  <div class="version">注文メモリー QR注文ページ v19</div>
 </div>
 
 <!-- 確認 -->
@@ -572,7 +611,7 @@
       </div>
     </div>
     <div class="field-label">バーコードの数字を手で入れる</div>
-    <input type="text" id="scan-manual" inputmode="numeric" autocomplete="off">
+    <input type="text" id="scan-manual" maxlength="32" inputmode="numeric" autocomplete="off">
     <button class="big-btn" id="btn-scan-manual" type="button"
       style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
       手入力した番号で進む</button>
@@ -1122,19 +1161,29 @@ function fmtDate(v) {
   return m[1] + '/' + m[2].padStart(2, '0') + '/' + m[3].padStart(2, '0');
 }
 /* 規格はサイズ・番号・入り数をまとめ、欠けているものは「未登録」と分かるようにする。 */
-function specText(p) {
-  return '規格：サイズ：' + (p.size || '未登録') +
-    '／番号：' + (p.number || '未登録') +
-    '／入り数：' + (p.packQty || '未登録');
-}
-function metaItem(label, value) {
+function metaItem(label, value, keep) {
+  // 注文番号などはハイフンで割らない（表示だけ改行しないハイフンに替える）。
+  var shown = keep ? String(value).replaceAll('-', '\u2011') : value;
   return '<span class="meta-item">' + esc(label) +
-    '<span class="value">' + esc(value) + '</span></span>';
+    '<span class="value' + (keep ? ' keep' : '') + '">' +
+    esc(shown) + '</span></span>';
 }
+/* 規格は「サイズ／番号／入り数」の単位ごとにまとめ、「／」は前の単位の
+ * 末尾に付ける。折り返しても「／」が行頭に来ず、単位の途中でも割れない。
+ * 値が長すぎる既存データだけ、値の中で折り返して横はみ出しを防ぐ。 */
 function specHtml(p) {
-  return metaItem('規格：サイズ：', p.size || '未登録') +
-    metaItem('／番号：', p.number || '未登録') +
-    metaItem('／入り数：', p.packQty || '未登録');
+  var unit = function (label, value, last) {
+    return '<span class="spec-unit meta-item">' + esc(label) +
+      '<span class="value">' + esc(value) + '</span>' +
+      (last ? '' : '<span class="spec-sep">／</span>') + '</span>';
+  };
+  return '<span class="spec-line">' +
+    unit('規格：サイズ：', p.size || '未登録', false) +
+    unit('番号：', p.number || '未登録', false) +
+    unit('入り数：', p.packQty || '未登録', true) + '</span>';
+}
+function summaryLineHtml(label, value, keep) {
+  return '<div class="summary-line">' + metaItem(label, value, keep) + '</div>';
 }
 function partMeta(p) {
   var meta = [];
@@ -1275,7 +1324,8 @@ function openOrder(part, title, qty, other, deliveryDate) {
   dateInput.min = todayLocal();
   dateInput.max = deliveryDateMax();
   var keep = deliveryDateInputValue(deliveryDate);
-  dateInput.value = keep && keep >= todayLocal() ? keep : '';
+  dateInput.value = keep && keep >= todayLocal() &&
+    keep <= deliveryDateMax() ? keep : '';
   $('other-order').value = other || '';
   renderNames();
   showError('order-error', '');
@@ -1304,14 +1354,14 @@ function renderOrderPart() {
     });
   }
 }
-function confirmSummary() {
+function confirmSummaryHtml() {
   var other = $('other-order').value.trim();
-  return '部品名：' + orderPart.name + '\n' +
-    specText(orderPart) + '\n' +
-    '個数：' + qtyValue('order') + '\n' +
-    '納入希望日：' + deliveryDateValue('delivery-date-order') + '\n' +
-    (other ? 'その他：' + other + '\n' : '') +
-    '注文者：' + $('orderer').value;
+  return summaryLineHtml('部品名：', orderPart.name) +
+    '<div class="summary-line">' + specHtml(orderPart) + '</div>' +
+    summaryLineHtml('個数：', qtyValue('order')) +
+    summaryLineHtml('納入希望日：', deliveryDateValue('delivery-date-order')) +
+    (other ? summaryLineHtml('その他：', other) : '') +
+    summaryLineHtml('注文者：', $('orderer').value);
 }
 
 function deviceId() {
@@ -1505,19 +1555,19 @@ async function sendOrder() {
         out.status === 'pending' ? '注文依頼を送りました'
         : out.status === 'check' ? '送信結果を確認してください'
         : '注文依頼を送りました';
-      $('done-body').textContent =
-        payload.name +
-        '\n' + specText(orderPart) +
-        '\n個数：' + payload.quantity +
-        '\n納入希望日：' + payload.deliveryDate +
-        (payload.other ? '\nその他：' + payload.other : '') +
-        '\n注文者：' + payload.orderer +
+      $('done-body').innerHTML =
+        '<div class="summary-line">' + esc(payload.name) + '</div>' +
+        '<div class="summary-line">' + specHtml(orderPart) + '</div>' +
+        summaryLineHtml('個数：', payload.quantity) +
+        summaryLineHtml('納入希望日：', payload.deliveryDate) +
+        (payload.other ? summaryLineHtml('その他：', payload.other) : '') +
+        summaryLineHtml('注文者：', payload.orderer) +
         (out.status === 'pending'
-          ? '\n\n受け取る人の確認待ちです。承認されると業者へ注文されます。'
+          ? '<div class="summary-line" style="margin-top:14px">受け取る人の確認待ちです。承認されると業者へ注文されます。</div>'
           : out.mailRelayInFlight
-            ? '\n\n同じ注文を送信中です。二重に送らないよう、履歴で確認してください。'
+            ? '<div class="summary-line" style="margin-top:14px">同じ注文を送信中です。二重に送らないよう、履歴で確認してください。</div>'
             : out.status === 'check'
-            ? '\n\n送れたかどうか分かりません。履歴の「要確認」を見て、受け取る人に確認してください。'
+            ? '<div class="summary-line" style="margin-top:14px">送れたかどうか分かりません。履歴の「要確認」を見て、受け取る人に確認してください。自動では再送しません。</div>'
             : '');
       if (!out.mailRelayInFlight) clearPendingRequest();
       show('done');
@@ -1613,7 +1663,7 @@ function renderHistory() {
         fmtDate(r.originalDeliveryDate)));
     }
     if (r.orderer) histMeta.push(metaItem('注文者：', r.orderer));
-    if (r.orderNumber) histMeta.push(metaItem('注文番号：', r.orderNumber));
+    if (r.orderNumber) histMeta.push(metaItem('注文番号：', r.orderNumber, true));
     if (r.originalQuantity && r.originalQuantity !== r.quantity) {
       histMeta.push(metaItem('最初の個数：', r.originalQuantity));
     }
@@ -1630,9 +1680,16 @@ function renderHistory() {
       : status === '送信中'
         ? '業者へ送信中のため、アプリではキャンセルできません'
         : status === '要確認'
-          ? '業者へ送れたか分からないため、アプリではキャンセルできません'
-          : '';
-    row.innerHTML = '<div class="grow"><div class="name">' + esc(r.name) +
+          ? (r.checkKind === 'approval' || r.checkKind === 'unregistered'
+            ? '受け取る人へ届いたか分かりません。自動では再送しません。受け取る人に届いているか確認してください。アプリではキャンセルできません'
+            : '業者へ届いたか分かりません。自動では再送しません。受け取る人に、業者へ確認して承認リンクで選ぶよう伝えてください。アプリではキャンセルできません')
+          : status === '送信失敗'
+            ? '前回の送信は失敗しています。受け取る人が承認リンクを開き直して、内容を確認してから送り直してください'
+            : status === '期限切れ'
+              ? '承認リンクの期限が切れています。新しい承認リンク入りのメールを送ります。注文自体は取り消されていません'
+              : '';
+    row.innerHTML = '<div class="grow"><div class="name name-row">' +
+      '<span class="name-text">' + esc(r.name) + '</span>' +
       '<span class="status' + statusClass + '">' + esc(status) + '</span></div>' +
       '<div class="meta">' + histMeta.join('') +
       metaItem(dateLabel + '：', fmtDate(r.date)) + '</div>' +
@@ -1969,7 +2026,7 @@ $('btn-send').onclick = function () {
     return;
   }
   showError('order-error', '');
-  $('confirm-summary').textContent = confirmSummary();
+  $('confirm-summary').innerHTML = confirmSummaryHtml();
   $('overlay-confirm').classList.add('show');
 };
 $('btn-confirm-cancel').onclick = function () {
@@ -2946,6 +3003,13 @@ $('btn-barcode-add-size').onclick = function () {
 };
 
 /* ---------- 承認画面 ---------- */
+function approvalDisplayStatus(order) {
+  // 期限切れは履歴・承認画面とも「期限切れ」でそろえる。
+  // 注文済み・却下・取り消し・要確認は期限で上書きしない。
+  if (order.expired && ['確認待ち', '送信失敗', '期限切れ']
+      .indexOf(order.status) >= 0) return '期限切れ';
+  return order.status;
+}
 function approvalSummaryHtml(order) {
   var lines = [];
   var line = function (label, value) {
@@ -2968,21 +3032,23 @@ function approvalSummaryHtml(order) {
   if (order.receiverName) line('担当者：', order.receiverName);
   line('業者：', order.vendorName + (order.vendorDeleted ? '（削除済み）' : ''));
   if (order.deliveryAddress) line('納品先：', order.deliveryAddress);
-  line('注文番号：', order.orderNumber);
-  line('状態：', order.status);
+  lines.push('<div class="approval-line">' +
+    metaItem('注文番号：', order.orderNumber, true) + '</div>');
+  line('状態：', approvalDisplayStatus(order));
   if (order.vendorDeleted) {
     line('業者の状態：', '削除済み（業者へ送れません）');
   } else if (order.vendorReadyStatus !== '注文可能') {
     line('業者の状態：', order.vendorReadyStatus +
       '（注文可能になるまで業者へ送れません）');
   }
-  if (order.expired) {
-    line('期限：', '切れています。新しい承認リンクを送ります。');
+  if (approvalDisplayStatus(order) === '期限切れ') {
+    line('期限：', '切れています。新しい承認リンク入りのメールを送ります。注文自体は取り消されていません。');
   }
   return lines.join('');
 }
 function renderApproval(order) {
   approvalOrder = order;
+  var status = approvalDisplayStatus(order);
   $('approval-summary').innerHTML = approvalSummaryHtml(order);
   $('approval-qty').value = order.quantity;
   var approvalDate = $('approval-delivery-date');
@@ -2994,20 +3060,49 @@ function renderApproval(order) {
     approvalDateValue >= todayLocal() &&
     approvalDateValue <= deliveryDateMax() ? approvalDateValue : '';
   $('approval-other').value = order.other || '';
-  var waiting = !order.expired &&
-    (order.status === '確認待ち' || order.status === '送信失敗');
-  $('approval-form').classList.toggle('hidden', !waiting);
-  $('btn-approve').disabled = !waiting ||
-    order.vendorReadyStatus !== '注文可能' || order.vendorDeleted;
+  var waiting = status === '確認待ち' || status === '送信失敗';
+  var needsCheck = status === '要確認';
+  // 要確認では通常の承認ボタンは出さない（押すと二重注文になりかねない）。
+  // 内容（個数・納入希望日・その他）は送り直す時のために直せるままにする。
+  $('approval-form').classList.toggle('hidden', !waiting && !needsCheck);
+  $('approval-actions').classList.toggle('hidden', !waiting);
+  $('approval-resolve').classList.toggle('hidden', !needsCheck);
+  var vendorBlocked = order.vendorReadyStatus !== '注文可能' ||
+    order.vendorDeleted;
+  $('btn-approve').disabled = !waiting || vendorBlocked;
   $('btn-reject').disabled = !waiting;
   $('btn-cancel-order').disabled = !waiting;
+  // 「届いていた」は業者の状態によらず選べる。「送り直す」だけ業者確認が要る。
+  $('btn-vendor-delivered').disabled = !needsCheck;
+  $('btn-vendor-resend').disabled = !needsCheck || vendorBlocked ||
+    (order.vendorCheck && order.vendorCheck.canResend === false);
+  var retryNote = $('approval-retry-note');
+  if (status === '送信失敗') {
+    retryNote.textContent = order.activation
+      ? '前回はまだ業者へ届いていません。業者に確認メールのリンクを1回押してもらってから、内容を確認して「承認して業者へ送る」を押してください。押すまでは送りません。'
+      : '前回の送信は失敗として記録されています。内容を確認して、問題なければ「承認して業者へ送る」を押して送り直してください。押すまでは業者へ送りません。';
+    retryNote.classList.remove('hidden');
+  } else {
+    retryNote.textContent = '';
+    retryNote.classList.add('hidden');
+  }
+  if (needsCheck) {
+    $('approval-resolve-note').textContent =
+      (order.vendorCheck && order.vendorCheck.guidance) ||
+      ('業者へ届いたかどうか分かりません。自動では再送しません。' +
+      'まず業者へ、注文番号を伝えて届いているか確認してください。' +
+      '確認できてから、下のどちらかを選んでください。' +
+      (vendorBlocked
+        ? '今は業者が「注文可能」でないため、送り直しは選べません。'
+        : ''));
+  }
   var done = $('approval-done');
-  if (!waiting) {
-    done.textContent = order.expired
-      ? 'この承認リンクは期限切れです。新しい承認リンク入りのメールを送ります。'
-      : order.status === '注文済み'
+  if (!waiting && !needsCheck) {
+    done.textContent = status === '期限切れ'
+      ? 'この承認リンクは期限切れです。新しい承認リンク入りのメールを送ります。注文自体は取り消されていません。'
+      : status === '注文済み'
         ? '業者へ注文済みです。アプリではキャンセルできません。'
-        : 'この注文は「' + order.status + '」です。';
+        : 'この注文は「' + status + '」です。';
     done.style.display = 'block';
   } else {
     done.style.display = 'none';
@@ -3044,19 +3139,25 @@ async function decideApproval(action) {
     ? '承認して業者へ注文メールを送りますか？'
     : action === 'reject'
       ? 'この注文を却下しますか？業者へは送られません。'
-      : 'この注文を取り消しますか？業者へは送られません。';
+      : action === 'vendor-delivered'
+        ? '業者へ届いていたことを確認しましたか？注文済みにして、業者へは送り直しません。'
+        : action === 'vendor-resend'
+          ? '業者へ届いていないことを確認しましたか？同じ注文番号で業者へ送り直します。'
+          : 'この注文を取り消しますか？業者へは送られません。';
   var quantity = parseInt($('approval-qty').value, 10);
   if (!(quantity >= 1 && quantity <= 9999)) {
     showError('approval-error', '個数を入力してください。');
     return;
   }
-  if (action === 'approve' && !deliveryDateValid('approval-delivery-date')) {
+  if ((action === 'approve' || action === 'vendor-resend') &&
+      !deliveryDateValid('approval-delivery-date')) {
     showError('approval-error',
       '納入希望日を選んでください。過去の日付と、1年より先の日付では業者へ送れません。');
     return;
   }
   if (!window.confirm(confirmText)) return;
-  ['btn-approve', 'btn-reject', 'btn-cancel-order'].forEach(function (id) {
+  ['btn-approve', 'btn-reject', 'btn-cancel-order',
+    'btn-vendor-delivered', 'btn-vendor-resend'].forEach(function (id) {
     $(id).disabled = true;
   });
   showError('approval-error', '');
@@ -3095,7 +3196,10 @@ async function decideApproval(action) {
         out.status === '送信失敗' || out.status === '要確認') {
       if (approvalOrder) {
         approvalOrder.status = out.status;
-        if (action === 'approve') {
+        if (out.status === '期限切れ') approvalOrder.expired = true;
+        if (out.status === '注文済み' || out.status === '要確認' ||
+            out.status === '送信失敗') approvalOrder.expired = false;
+        if (action === 'approve' || action === 'vendor-resend') {
           approvalOrder.quantity = quantity;
           approvalOrder.deliveryDate =
             deliveryDateValue('approval-delivery-date');
@@ -3105,7 +3209,7 @@ async function decideApproval(action) {
       }
       if (out.status === '要確認') {
         showError('approval-error',
-          '業者へ送れたかどうか分かりません。自動では再送しません。業者へ確認してください。');
+          '業者へ届いたかどうか分かりません。自動では再送しません。業者へ確認してから、「届いていたので注文済みにする」か「届いていないので送り直す」を選んでください。');
       } else if (out.status === '送信失敗') {
         showError('approval-error', out.mailRelayInFlight
           ? '同じ注文を送信中です。二重に送らないよう、少し待ってから履歴で確認してください。'
@@ -3134,6 +3238,11 @@ async function decideApproval(action) {
       showError('approval-error', '業者が「注文可能」になるまで送れません。');
       loadApproval();
       return;
+    } else if ((action === 'vendor-delivered' ||
+        action === 'vendor-resend') &&
+        (out.error === 'bad-decision' || out.error === 'bad-action')) {
+      showError('approval-error',
+        'この解消操作はまだ使えません。自動では再送していません。業者へ確認した結果を、受け取る人へ伝えてください。');
     } else if (out.error === 'already-decided') {
       showError('approval-error', 'この注文はすでに処理されています。');
       loadApproval();
@@ -3150,6 +3259,12 @@ async function decideApproval(action) {
   if (approvalOrder) renderApproval(approvalOrder);
 }
 $('btn-approve').onclick = function () { decideApproval('approve'); };
+$('btn-vendor-delivered').onclick = function () {
+  decideApproval('vendor-delivered');
+};
+$('btn-vendor-resend').onclick = function () {
+  decideApproval('vendor-resend');
+};
 $('btn-reject').onclick = function () { decideApproval('reject'); };
 $('btn-cancel-order').onclick = function () { decideApproval('cancel'); };
 
