@@ -849,7 +849,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v38</div>
+  <div class="version">注文メモリー QR注文ページ v39</div>
 </div>
 
 <!-- 確認 -->
@@ -2513,9 +2513,23 @@ function renderHistory() {
       histMeta.push(metaItem('最初の個数：', r.originalQuantity));
     }
     var status = r.status || '業者未登録';
-    var statusClass = status === '確認待ち' || status === '送信中' || status === '要確認'
+    // 同じ言葉で色だけ違う表示にしない。状態ごとに言葉を分ける。
+    // 送信失敗（受け取る人向け）= 未送信で自動再送中。
+    // 要確認（受け取る人向け）= 届いたか分からず確認・再送中。
+    // 業者未登録 = 受け取る人への依頼メールは送信済み。
+    var statusLabel = status === '送信失敗'
+      ? (r.checkKind === 'vendor' ? '未送信' : '再送中')
+      : status === '要確認'
+        ? (r.checkKind === 'vendor' ? '確認中' : '届いたか確認中')
+        : status === '送信中' ? '業者へ送信中'
+        : status === '確認待ち' ? '承認待ち'
+        : status === '業者未登録' ? '依頼済み'
+        : status;
+    var statusClass = status === '確認待ち' || status === '送信中' ||
+        status === '要確認' ||
+        (status === '送信失敗' && r.checkKind !== 'vendor')
       ? ' pending'
-      : status === '注文済み' ? ' ordered'
+      : status === '注文済み' || status === '業者未登録' ? ' ordered'
       : status === '却下' ? ' rejected'
       : status === '取り消し' || status === '期限切れ' ||
         status === '送信失敗' ? ' bad' : '';
@@ -2526,9 +2540,6 @@ function renderHistory() {
       : status === '送信失敗' && r.checkKind === 'vendor'
         ? '送れませんでした。受け取る人が確認します。'
         : '';
-    var statusLabel = (status === '送信失敗' && r.checkKind !== 'vendor') ||
-        (status === '要確認' && r.checkKind !== 'vendor')
-      ? '送信中' : status;
     row.innerHTML = '<div class="grow"><div class="name name-row">' +
       '<span class="name-text">' + esc(r.name) +
       (histItems.length > 1 ? ' 他' + (histItems.length - 1) + '品目' : '') + '</span>' +
