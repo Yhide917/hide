@@ -719,7 +719,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v25</div>
+  <div class="version">注文メモリー QR注文ページ v26</div>
 </div>
 
 <!-- 確認 -->
@@ -785,6 +785,18 @@
     <div class="modal-btns">
       <button class="btn-cancel" id="btn-reg-confirm-cancel" type="button">戻る</button>
       <button class="btn-send" id="btn-reg-confirm-yes" type="button">登録する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新規登録の完了 -->
+<div class="overlay" id="overlay-reg-done">
+  <div class="modal">
+    <h3>登録しました</h3>
+    <div class="summary" id="reg-done-summary" style="text-align:center"></div>
+    <div class="modal-btns">
+      <button class="btn-send" id="btn-reg-continue" type="button">続けて登録</button>
+      <button class="btn-cancel" id="btn-reg-home" type="button">ホームに戻る</button>
     </div>
   </div>
 </div>
@@ -2476,6 +2488,7 @@ $('btn-reg-confirm-yes').onclick = async function () {
   var part = pendingRegistration.part;
   var genre = pendingRegistration.genre;
   var vendorId = pendingRegistration.vendorId;
+  var wasEditing = !!editingPartId;
   var btn = $('btn-reg-confirm-yes');
   btn.disabled = true;
   // 部品と業者は1回の送信で登録する。途中で止まっても再試行で重複しない。
@@ -2507,6 +2520,26 @@ $('btn-reg-confirm-yes').onclick = async function () {
   $('barcode-choice').classList.add('hidden');
   showError('reg-error', '');
   if (state.genres.indexOf(genre) >= 0) $('reg-genre').value = genre;
+  if (!wasEditing) {
+    showRegDone(part.name + (part.size ? '\nサイズ：' + part.size : ''),
+      'reg-name');
+  }
+};
+var regDoneFocusId = 'reg-name';
+function showRegDone(summary, focusId) {
+  regDoneFocusId = focusId;
+  $('reg-done-summary').textContent = summary;
+  $('overlay-reg-done').classList.add('show');
+}
+$('btn-reg-continue').onclick = function () {
+  $('overlay-reg-done').classList.remove('show');
+  $(regDoneFocusId).scrollIntoView({ block: 'center' });
+  $(regDoneFocusId).focus({ preventScroll: true });
+};
+$('btn-reg-home').onclick = function () {
+  $('overlay-reg-done').classList.remove('show');
+  renderParts();
+  show('main');
 };
 
 $('btn-register-vendor').onclick = async function () {
@@ -2524,6 +2557,7 @@ $('btn-register-vendor').onclick = async function () {
     showError('vendor-error', '業者名と業者のメールを正しく入力してください。');
     return;
   }
+  var wasEditingVendor = !!editingVendorId;
   var btn = $('btn-register-vendor');
   btn.disabled = true;
   $('vendor-done').style.display = 'none';
@@ -2537,6 +2571,7 @@ $('btn-register-vendor').onclick = async function () {
   var done = $('vendor-done');
   done.textContent = '業者を保存しました。部品の登録・編集で業者を選べます。';
   done.style.display = 'block';
+  if (!wasEditingVendor) showRegDone(vendor.name, 'vendor-name');
 };
 $('btn-cancel-vendor').onclick = function () {
   resetVendorForm();
@@ -2550,6 +2585,7 @@ $('btn-register-orderer').onclick = async function () {
     showError('name-error', '名前を入力してください。');
     return;
   }
+  var wasEditingName = !!editingName;
   var btn = $('btn-register-orderer');
   btn.disabled = true;
   var ok = editingName
@@ -2561,6 +2597,7 @@ $('btn-register-orderer').onclick = async function () {
   btn.textContent = '登録する';
   $('reg-orderer').value = '';
   showError('name-error', '');
+  if (!wasEditingName) showRegDone(name, 'reg-orderer');
 };
 var lockTimer = null;
 function scheduleAutoLock() {
