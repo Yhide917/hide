@@ -860,7 +860,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v42</div>
+  <div class="version">注文メモリー QR注文ページ v43</div>
 </div>
 
 <!-- 確認 -->
@@ -3981,6 +3981,20 @@ function makeQrSheet9(src) {
       ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
     }
   }
+  /* 切り取り線（破線）。QRの左右から約5mm（59px）離し、
+   * 上の名前と下の文字が入る縦長の形にする */
+  ctx.strokeStyle = '#9aa3ab';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([18, 12]);
+  for (var r2 = 0; r2 < 3; r2++) {
+    for (var c2 = 0; c2 < 3; c2++) {
+      var labelX = c2 * cellW + (cellW - w) / 2;
+      var qrLeft = labelX + 220 * scale;
+      var qrRight = qrLeft + 760 * scale;
+      ctx.strokeRect(qrLeft - 59, r2 * cellH + 40, (qrRight + 59) - (qrLeft - 59), cellH - 80);
+    }
+  }
+  ctx.setLineDash([]);
   return sheet;
 }
 $('btn-save-group-qr-9').onclick = function () {

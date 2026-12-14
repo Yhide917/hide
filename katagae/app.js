@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v267';
+const APP_VERSION = 'v268';
 
 /* =========================================================================
    型替えメモリー
@@ -10000,6 +10000,20 @@ function makeQrSheet9(src) {
       ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
     }
   }
+  /* 切り取り線（破線）。QRの左右から約5mm（59px）離し、
+   * 上の名前と下の文字が入る縦長の形にする */
+  ctx.strokeStyle = '#9aa3ab';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([18, 12]);
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const labelX = c * cellW + (cellW - w) / 2;
+      const qrLeft = labelX + 220 * scale;
+      const qrRight = qrLeft + 760 * scale;
+      ctx.strokeRect(qrLeft - 59, r * cellH + 40, (qrRight + 59) - (qrLeft - 59), cellH - 80);
+    }
+  }
+  ctx.setLineDash([]);
   return sheet;
 }
 function saveQrSheet9() {
