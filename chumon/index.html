@@ -213,7 +213,20 @@
   .status.bad { background: #ffe4e4; color: #b3261e; }
   .status.rejected { background: #ffe4e4; color: #d32f2f; }
   .history-actions { display: flex; flex-direction: column; gap: 8px; flex: none; }
-  .history-note { color: #b3261e; font-weight: 800; margin-top: 4px; }
+  .cart-box { background:#eef6ff; border:2px solid #bfdbfe; border-radius:16px; padding:12px 14px; margin:14px 0; }
+  .cart-title { font-weight:800; color:#1d4ed8; margin-bottom:8px; }
+  .cart-row { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #dbeafe; }
+  .cart-row:first-of-type { border-top:0; }
+  .cart-name { flex:1; min-width:0; font-weight:700; overflow-wrap:anywhere; }
+  .cart-qty-btn { width:40px; height:40px; border-radius:12px; border:2px solid #93c5fd; background:#fff; color:#1d4ed8; font-size:20px; font-weight:800; flex:none; }
+  .cart-qty { min-width:34px; text-align:center; font-weight:800; font-size:18px; }
+  .cart-remove { width:40px; height:40px; border-radius:12px; border:0; background:#fee2e2; color:#b3261e; font-size:18px; font-weight:800; flex:none; }
+  .btn-add-cart { background:#dbeafe; color:#1d4ed8; box-shadow:none; }
+  .main-btn-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .main-btn-row .big-btn { font-size:20px; padding-left:8px; padding-right:8px; }
+  .approval-item-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid #e5e7eb; }
+  .approval-item-row input { width:90px; flex:none; }
+  .history-note { color: #6b7280; font-weight: 700; margin-top: 4px; }
   .sub-btns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 14px; }
   .sub-btn {
     border: 0; cursor: pointer; font: inherit; font-size: 18px; font-weight: 800;
@@ -496,6 +509,8 @@
   <div class="pc-layout">
   <!-- メイン画面：部品を選ぶ -->
   <main id="screen-main">
+    <button class="big-btn hidden" id="unsent-banner" type="button"
+      style="background:#f59e0b;color:#fff;margin:0 0 14px">未送信の注文があります！</button>
     <div class="search-row">
       <div class="label">検索</div>
       <input type="text" id="search" placeholder="名前・番号・サイズで検索" autocomplete="off">
@@ -506,13 +521,17 @@
 
     <div class="error" id="main-error"></div>
 
+    <div id="cart-list-main"></div>
     <div class="main-bottom-bar">
       <div class="label">個数</div>
       <div class="qty" id="qty-main"></div>
       <div class="custom-row" id="custom-main-row">
         <input type="number" id="custom-main" min="1" max="9999" inputmode="numeric" placeholder="個数を入力">
       </div>
-      <button class="big-btn" id="btn-to-name" type="button">次へ</button>
+      <div class="main-btn-row">
+        <button class="big-btn btn-add-cart" id="btn-add-cart-main" type="button">注文に追加</button>
+        <button class="big-btn" id="btn-to-name" type="button">次へ</button>
+      </div>
     </div>
   </main>
 
@@ -528,6 +547,7 @@
       <div class="confirm-lines hidden" id="order-confirm-lines"></div>
     </div>
 
+    <div id="cart-list-order"></div>
     <div id="order-qty-block">
       <div class="label">個数</div>
       <div class="qty" id="qty-order"></div>
@@ -536,6 +556,7 @@
       </div>
     </div>
 
+    <button class="big-btn btn-add-cart" id="btn-add-cart-order" type="button">注文に追加</button>
     <div id="order-other-block">
       <div class="label">その他</div>
       <textarea id="other-order" maxlength="500" placeholder="自由に書けます"></textarea>
@@ -791,7 +812,8 @@
       <div class="approval-summary" id="approval-summary">読み込んでいます…</div>
       <div id="approval-form">
         <div class="field-label">個数</div>
-        <input type="number" id="approval-qty" min="1" max="9999" inputmode="numeric">
+        <div id="approval-items"></div>
+        <input type="number" id="approval-qty" min="1" max="9999" inputmode="numeric" class="hidden">
         <div class="field-label">納入希望日</div>
         <input type="date" id="approval-delivery-date" required>
         <div class="date-unset-note hidden" id="approval-date-unset-note">注文者は「設定しない」で送りました。納入希望日を選んでください。</div>
@@ -827,7 +849,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v37</div>
+  <div class="version">注文メモリー QR注文ページ v38</div>
 </div>
 
 <!-- 確認 -->
@@ -1008,6 +1030,7 @@ var selectedPart = null;
 var genreFilter = '全部';
 var qtyMain = 1, qtyOrder = 1;
 var orderPart = null;      // 注文画面の部品 {name, number}
+var cartItems = [];        // 「注文に追加」した品目 [{partId,name,number,size,packQty,quantity}]
 var mailConfigured = null; // null=確認中 true/false
 var passwordSet = null;    // null=確認中 true/false
 var settingsPassword = ''; // この画面を開いている間だけ持つ。保存しない。
@@ -1452,6 +1475,177 @@ function lastOrderDate(part) {
   return '';
 }
 
+/* ---------- 複数注文の一覧 ---------- */
+function cartSnapshot(part, quantity) {
+  return { partId: part.id || part.partId || '', name: part.name,
+    number: part.number || '', size: part.size || '',
+    packQty: part.packQty || 0, quantity: quantity };
+}
+function addToCart(part, quantity) {
+  if (!part || !(quantity >= 1 && quantity <= 9999)) return false;
+  var id = part.id || part.partId || '';
+  for (var i = 0; i < cartItems.length; i++) {
+    if (cartItems[i].partId === id) {
+      cartItems[i].quantity = Math.min(9999, cartItems[i].quantity + quantity);
+      renderCart();
+      return true;
+    }
+  }
+  cartItems.push(cartSnapshot(part, quantity));
+  renderCart();
+  return true;
+}
+function effectiveItems() {
+  if (cartItems.length) return cartItems.slice();
+  if (!orderPart) return [];
+  return [cartSnapshot(orderPart, qtyValue('order') || 1)];
+}
+function cartHtml() {
+  if (!cartItems.length) return '';
+  var html = '<div class="cart-box"><div class="cart-title">注文に追加したもの（' +
+    cartItems.length + '品目）</div>';
+  cartItems.forEach(function (item, i) {
+    html += '<div class="cart-row"><div class="cart-name">' + esc(item.name) +
+      (item.size ? '（' + esc(item.size) + '）' : '') + '</div>' +
+      '<button type="button" class="cart-qty-btn" data-cart-minus="' + i + '">−</button>' +
+      '<div class="cart-qty">' + item.quantity + '</div>' +
+      '<button type="button" class="cart-qty-btn" data-cart-plus="' + i + '">＋</button>' +
+      '<button type="button" class="cart-remove" data-cart-remove="' + i + '" aria-label="取り消す">✕</button></div>';
+  });
+  return html + '</div>';
+}
+function renderCart() {
+  ['cart-list-main', 'cart-list-order'].forEach(function (id) {
+    var box = $(id);
+    if (!box) return;
+    box.innerHTML = cartHtml();
+    box.querySelectorAll('[data-cart-minus]').forEach(function (b) {
+      b.onclick = function () {
+        var i = Number(b.getAttribute('data-cart-minus'));
+        if (cartItems[i].quantity > 1) cartItems[i].quantity--;
+        renderCart();
+      };
+    });
+    box.querySelectorAll('[data-cart-plus]').forEach(function (b) {
+      b.onclick = function () {
+        var i = Number(b.getAttribute('data-cart-plus'));
+        if (cartItems[i].quantity < 9999) cartItems[i].quantity++;
+        renderCart();
+      };
+    });
+    box.querySelectorAll('[data-cart-remove]').forEach(function (b) {
+      b.onclick = function () {
+        cartItems.splice(Number(b.getAttribute('data-cart-remove')), 1);
+        renderCart();
+        renderOrderMode();
+      };
+    });
+  });
+  var next = $('btn-to-name');
+  if (next) next.textContent = cartItems.length ? '次へ（' + cartItems.length + '品目）' : '次へ';
+  saveUiState();
+  if (!restoringUi) prepareSendSoon();
+}
+
+/* ---------- リロードしてもいたページに戻る ----------
+ * パスワード・メールアドレス・承認トークンは保存しない。
+ * 2時間で消し、送信が終わったら消す。 */
+var UI_STATE_KEY = 'chumon-ui-state-' + GROUP_ID;
+var restoringUi = true; // 初期表示で保存済み状態を上書きしない
+function saveUiState() {
+  if (restoringUi) return;
+  try {
+    if (currentScreen === 'done' || currentScreen === 'approve') return;
+    localStorage.setItem(UI_STATE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      screen: currentScreen,
+      orderStep: orderStep,
+      orderConfirmOnly: orderConfirmOnly,
+      orderBaseTitle: orderBaseTitle,
+      selectedPartId: selectedPart ? selectedPart.id : '',
+      orderPart: orderPart,
+      cartItems: cartItems,
+      qtyMain: qtyMain, qtyOrder: qtyOrder,
+      customMain: $('custom-main') ? $('custom-main').value : '',
+      customOrder: $('custom-order') ? $('custom-order').value : '',
+      search: $('search') ? $('search').value : '',
+      genreFilter: genreFilter,
+      other: $('other-order') ? $('other-order').value : '',
+      deliveryDate: $('delivery-date-order') ? $('delivery-date-order').value : '',
+      deliveryDateUnset: deliveryDateUnsetOrder,
+      orderer: $('orderer') ? $('orderer').value : ''
+    }));
+  } catch (e) { /* 保存できない端末ではそのまま */ }
+}
+function clearUiState() {
+  try { localStorage.removeItem(UI_STATE_KEY); } catch (e) { /* 続ける */ }
+}
+function restoreUiState() {
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(UI_STATE_KEY) || 'null'); }
+  catch (e) { saved = null; }
+  if (!saved || !saved.savedAt || Date.now() - saved.savedAt > 2 * 3600 * 1000) {
+    clearUiState();
+    restoringUi = false;
+    return false;
+  }
+  restoringUi = true;
+  try {
+    cartItems = Array.isArray(saved.cartItems) ? saved.cartItems.filter(function (i) {
+      return i && i.partId && i.name && i.quantity >= 1;
+    }) : [];
+    qtyMain = saved.qtyMain || 1;
+    qtyOrder = saved.qtyOrder || 1;
+    if (saved.customMain) $('custom-main').value = saved.customMain;
+    if (saved.customOrder) $('custom-order').value = saved.customOrder;
+    $('custom-main-row').classList.toggle('show', qtyMain === 'custom');
+    $('custom-order-row').classList.toggle('show', qtyOrder === 'custom');
+    genreFilter = saved.genreFilter || '全部';
+    $('search').value = saved.search || '';
+    if (saved.selectedPartId) {
+      var found = state.parts.filter(function (x) {
+        return x.id === saved.selectedPartId;
+      })[0];
+      if (found) selectedPart = found;
+    }
+    renderGenres();
+    renderParts();
+    renderQtyMain();
+    renderQtyOrder();
+    renderCart();
+    if (saved.screen === 'history') { renderHistory(); show('history'); }
+    else if (saved.screen === 'settings') { openSettings(); }
+    else if (saved.screen === 'order' && (saved.orderPart || cartItems.length)) {
+      var part = saved.orderPart || cartItems[0];
+      openOrder(part, saved.orderBaseTitle || '注文依頼',
+        qtyValue('order') || 1, saved.other || '',
+        saved.deliveryDate ? saved.deliveryDate.replaceAll('-', '/') : '',
+        saved.deliveryDateUnset === true, saved.orderConfirmOnly === true);
+      orderStep = saved.orderStep || orderStep;
+      if (saved.orderer) {
+        renderNames();
+        $('orderer').value = saved.orderer;
+      }
+      renderCart();
+      renderOrderMode();
+    } else {
+      show('main');
+    }
+  } catch (e) { /* 戻れなければメインから */ }
+  restoringUi = false;
+  saveUiState();
+  return true;
+}
+function registerBackgroundSync() {
+  try {
+    if ('serviceWorker' in navigator && 'SyncManager' in window) {
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (reg.sync) return reg.sync.register('chumon-mail-wake');
+      }).catch(function () { /* 使えない端末ではサーバー定期実行に任せる */ });
+    }
+  } catch (e) { /* 続ける */ }
+}
+
 /* ---------- 画面の切り替え ---------- */
 function show(screen) {
   currentScreen = screen;
@@ -1463,6 +1657,7 @@ function show(screen) {
   });
   if (both) syncPcOrder();
   renderOrderMode();
+  saveUiState();
   window.scrollTo(0, 0);
 }
 
@@ -1602,6 +1797,7 @@ function renderParts() {
       selectedPart = current;
       pcFollowSelection = true;
       renderParts();
+      prepareSendSoon();
     };
     if (variants.length > 1) {
       var chips = document.createElement('div');
@@ -1616,6 +1812,7 @@ function renderParts() {
           selectedPart = v;
           pcFollowSelection = true;
           renderParts();
+          prepareSendSoon();
         };
         chips.appendChild(chip);
       });
@@ -1654,6 +1851,7 @@ function renderQtyMain() {
     qtyMain = n;
     $('custom-main-row').classList.toggle('show', n === 'custom');
     renderQtyMain();
+    prepareSendSoon();
     if (n === 'custom') $('custom-main').focus();
   });
 }
@@ -1663,6 +1861,7 @@ function renderQtyOrder() {
     $('custom-order-row').classList.toggle('show', n === 'custom');
     renderQtyOrder();
     updateSendButton();
+    prepareSendSoon();
     if (n === 'custom') $('custom-order').focus();
   });
 }
@@ -1684,7 +1883,7 @@ function updateSendButton() {
     $('btn-send').disabled = !orderPart || !qtyValue('order');
     return;
   }
-  $('btn-send').disabled = !orderPart || !$('orderer').value ||
+  $('btn-send').disabled = (!orderPart && !cartItems.length) || !$('orderer').value ||
     mailConfigured === false ||
     (!deliveryDateUnsetOrder && !deliveryDateValid('delivery-date-order'));
 }
@@ -1704,8 +1903,18 @@ function renderOrderMode() {
   var lines = $('order-confirm-lines');
   lines.classList.toggle('hidden', !confirm);
   if (confirm && orderPart) {
-    lines.innerHTML = summaryLineHtml('個数：', qtyValue('order'));
+    lines.innerHTML = effectiveItems().map(function (item) {
+      return summaryLineHtml('部品名：', item.name) +
+        '<div class="summary-line">' + specHtml(item) + '</div>' +
+        summaryLineHtml('個数：', item.quantity);
+    }).join('');
   }
+  var addBtn = $('btn-add-cart-order');
+  if (addBtn) addBtn.classList.toggle('hidden', confirm);
+  var multiConfirm = confirm && cartItems.length > 1;
+  $('cart-list-order').classList.toggle('hidden', multiConfirm);
+  $('order-name').classList.toggle('hidden', multiConfirm);
+  $('order-no').classList.toggle('hidden', multiConfirm);
   $('order-title').textContent = confirm ? '確認' : orderBaseTitle;
   $('btn-send').textContent = confirm || isPc() ? '注文依頼' : '次へ';
   updateSendButton();
@@ -1829,9 +2038,11 @@ function syncPcOrder() {
 }
 function confirmSummaryHtml() {
   var other = $('other-order').value.trim();
-  return summaryLineHtml('部品名：', orderPart.name) +
-    '<div class="summary-line">' + specHtml(orderPart) + '</div>' +
-    summaryLineHtml('個数：', qtyValue('order')) +
+  return effectiveItems().map(function (item) {
+    return summaryLineHtml('部品名：', item.name) +
+      '<div class="summary-line">' + specHtml(item) + '</div>' +
+      summaryLineHtml('個数：', item.quantity);
+  }).join('') +
     summaryLineHtml('納入希望日：', deliveryDateLabel(
       deliveryDateValue('delivery-date-order'), deliveryDateUnsetOrder)) +
     (other ? summaryLineHtml('その他：', other) : '') +
@@ -1856,7 +2067,7 @@ var pendingRequestId = '';
 var pendingRequestFingerprint = '';
 var backgroundMailSending = false;
 function requestIdForOrder(payload) {
-  var fingerprint = JSON.stringify([GROUP_ID, payload.partId, payload.quantity,
+  var fingerprint = JSON.stringify([GROUP_ID, payload.items || payload.partId, payload.quantity,
     payload.other, payload.orderer, payload.deliveryDate,
     payload.deliveryDateUnset === true]);
   var key = 'chumon-pending-request-' + GROUP_ID;
@@ -1895,7 +2106,7 @@ async function relayMail(task, leaveNeedsCheck) {
     var startRes = await fetchWithTimeout(SERVER + '/mail-start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ historyId: task.historyId,
+      body: JSON.stringify({ historyId: task.historyId, kind: task.kind,
         reportToken: task.reportToken, groupId: GROUP_ID })
     });
     var startOut = {};
@@ -1944,7 +2155,7 @@ async function relayMail(task, leaveNeedsCheck) {
     var rep = await fetchWithTimeout(SERVER + '/mail-report', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ historyId: task.historyId,
+      body: JSON.stringify({ historyId: task.historyId, kind: task.kind,
         reportToken: task.reportToken, result: reportResult, groupId: GROUP_ID })
     });
     var repOut = {};
@@ -1973,6 +2184,7 @@ function rememberAcceptedOrder(out, payload, part) {
   var date = todayLocal().replaceAll('-', '/');
   state.history.unshift({
     date: date, name: payload.name, number: payload.number, size: payload.size,
+    items: payload.items || [],
     quantity: payload.quantity, originalQuantity: payload.quantity,
     deliveryDate: payload.deliveryDate,
     originalDeliveryDate: payload.deliveryDate,
@@ -1993,9 +2205,11 @@ function setDoneNote(note) {
 function showDoneScreen(title, payload, part, note) {
   document.querySelector('#screen-done .done-title').textContent = title;
   $('done-body').innerHTML =
-    '<div class="summary-line">' + esc(payload.name) + '</div>' +
-    '<div class="summary-line">' + specHtml(part) + '</div>' +
-    summaryLineHtml('個数：', payload.quantity) +
+    (payload.items && payload.items.length ? payload.items : [payload]).map(function (item) {
+      return '<div class="summary-line">' + esc(item.name) + '</div>' +
+        '<div class="summary-line">' + specHtml(item) + '</div>' +
+        summaryLineHtml('個数：', item.quantity);
+    }).join('') +
     summaryLineHtml('納入希望日：', deliveryDateLabel(
       payload.deliveryDate, payload.deliveryDateUnset)) +
     (payload.other ? summaryLineHtml('その他：', payload.other) : '') +
@@ -2019,7 +2233,7 @@ async function relayOrderMailWithRetry(firstTask, payload) {
       return relayed;
     }
     setDoneNote('メールを送れませんでした。もう一度送っています。' +
-      'ホームに戻っても大丈夫ですが、アプリは閉じないでください。');
+      'アプリを閉じても、サーバーから送り続けます。');
     await new Promise(function (r) { setTimeout(r, waits[attempt - 1]); });
     var out = null;
     try {
@@ -2055,7 +2269,11 @@ async function sendOrder() {
   var btn = $('btn-confirm-send');
   btn.disabled = true;
   btn.textContent = '送っています…';
+  var items = effectiveItems();
   var payload = {
+    items: items.map(function (i) {
+      return { partId: i.partId, quantity: i.quantity };
+    }),
     partId: orderPart.id || '',
     name: orderPart.name,
     number: orderPart.number,
@@ -2067,6 +2285,7 @@ async function sendOrder() {
     other: $('other-order').value.trim(),
     orderer: $('orderer').value,
     deviceId: deviceId(),
+    draftId: draftId,
     requestId: '',
     groupId: GROUP_ID
   };
@@ -2108,8 +2327,12 @@ async function sendOrder() {
       saveCancelToken(out);
       rememberAcceptedOrder(out, payload, partSnapshot);
       showDoneScreen('受け付けました！', payload, partSnapshot,
-        'メールを送っています。ホームに戻っても大丈夫ですが、アプリは閉じないでください。');
+        'メールを送っています。アプリを閉じても、サーバーから送り続けます。');
       backgroundMailSending = true;
+      cartItems = [];
+      clearUiState();
+      try { sessionStorage.removeItem('chumon-draft-' + GROUP_ID); } catch (e) {}
+      registerBackgroundSync();
       var mailKind = out.mailTask.kind;
       relayOrderMailWithRetry(out.mailTask, payload).then(function (relayed) {
         backgroundMailSending = false;
@@ -2144,6 +2367,10 @@ async function sendOrder() {
     saveCancelToken(out);
     if ((res.ok && (out.status === 'sent' || out.status === 'pending')) ||
         out.status === 'check') {
+      cartItems = [];
+      clearUiState();
+      try { sessionStorage.removeItem('chumon-draft-' + GROUP_ID); } catch (e) {}
+      registerBackgroundSync();
       rememberAcceptedOrder(out, payload, partSnapshot);
       showDoneScreen(
         out.status === 'check' && !out.mailRelayInFlight
@@ -2171,6 +2398,11 @@ async function sendOrder() {
       showError('order-error',
         '納入希望日を選ぶか、「設定しない」を押してください。過去の日付と、1年より先の日付では送れません。画面が古い場合は開き直してください。');
       updateSendButton();
+    } else if (out.error === 'draft-mismatch') {
+      showError('order-error', '内容が変わっています。もう一度確認して送ってください。');
+      prepareSendSoon();
+    } else if (out.error === 'duplicate-recent') {
+      showError('order-error', '同じ注文を送ったばかりです。5分ほど待ってから送ってください。');
     } else if (out.error === 'rate-limit') {
       showError('order-error', '少し待ってから送ってください。');
     } else {
@@ -2230,7 +2462,24 @@ async function cancelHistoryOrder(record, button) {
   }
   button.disabled = false;
 }
+function renderUnsentBanner() {
+  var banner = $('unsent-banner');
+  if (!banner) return;
+  var unsent = state.history.filter(function (r) {
+    return r.checkKind === 'vendor' &&
+      (r.status === '要確認' || r.status === '送信失敗');
+  });
+  banner.classList.toggle('hidden', !unsent.length);
+  banner.onclick = function () {
+    renderHistory();
+    show('history');
+    var row = document.querySelector(
+      '#history-list [data-history-id="' + unsent[0].id + '"]');
+    if (row) row.scrollIntoView({ block: 'center' });
+  };
+}
 function renderHistory() {
+  renderUnsentBanner();
   var box = $('history-list');
   box.innerHTML = '';
   if (!state.history.length) {
@@ -2240,7 +2489,13 @@ function renderHistory() {
   state.history.forEach(function (r) {
     var row = document.createElement('div');
     row.className = 'list-row';
+    if (r.id) row.setAttribute('data-history-id', r.id);
     var histMeta = [];
+    var histItems = r.items && r.items.length ? r.items : [r];
+    histItems.forEach(function (item) {
+      histMeta.push(metaItem('部品：', item.name +
+        (item.size ? '（' + item.size + '）' : '') + ' × ' + item.quantity));
+    });
     histMeta.push(specHtml(r));
     histMeta.push(metaItem('個数：', r.quantity));
     histMeta.push(metaItem('納入希望日：',
@@ -2265,22 +2520,19 @@ function renderHistory() {
       : status === '取り消し' || status === '期限切れ' ||
         status === '送信失敗' ? ' bad' : '';
     var dateLabel = status === '注文済み' ? '注文した日' : '日付';
-    var historyNote = status === '注文済み'
-      ? '業者へ送信済みのため、アプリではキャンセルできません'
-      : status === '送信中'
-        ? '業者へ送信中のため、アプリではキャンセルできません'
-        : status === '要確認'
-          ? (r.checkKind === 'approval' || r.checkKind === 'unregistered'
-            ? '受け取る人へ届いたか分かりません。自動では再送しません。受け取る人に届いているか確認してください。アプリではキャンセルできません'
-            : '業者へ届いたか分かりません。自動では再送しません。受け取る人に、業者へ確認して承認リンクで選ぶよう伝えてください。アプリではキャンセルできません')
-          : status === '送信失敗'
-            ? '前回の送信は失敗しています。受け取る人が承認リンクを開き直して、内容を確認してから送り直してください'
-            : status === '期限切れ'
-              ? '承認リンクの期限が切れています。新しい承認リンク入りのメールを送ります。注文自体は取り消されていません'
-              : '';
+    // 送信中・自動再送信中は説明を出さない。送れなかった時だけ短く出す。
+    var historyNote = status === '要確認' && r.checkKind === 'vendor'
+      ? '業者へ届いたか分かりません。受け取る人が確認します。'
+      : status === '送信失敗' && r.checkKind === 'vendor'
+        ? '送れませんでした。受け取る人が確認します。'
+        : '';
+    var statusLabel = (status === '送信失敗' && r.checkKind !== 'vendor') ||
+        (status === '要確認' && r.checkKind !== 'vendor')
+      ? '送信中' : status;
     row.innerHTML = '<div class="grow"><div class="name name-row">' +
-      '<span class="name-text">' + esc(r.name) + '</span>' +
-      '<span class="status' + statusClass + '">' + esc(status) + '</span></div>' +
+      '<span class="name-text">' + esc(r.name) +
+      (histItems.length > 1 ? ' 他' + (histItems.length - 1) + '品目' : '') + '</span>' +
+      '<span class="status' + statusClass + '">' + esc(statusLabel) + '</span></div>' +
       '<div class="meta">' + histMeta.join('') +
       metaItem(dateLabel + '：', fmtDate(r.date)) + '</div>' +
       (r.other ? '<div class="meta">' +
@@ -2294,19 +2546,26 @@ function renderHistory() {
     b.className = 'mini';
     b.textContent = '追加注文';
     b.onclick = function () {
-      var current = null;
-      for (var i = 0; i < state.parts.length; i++) {
-        var part = state.parts[i];
-        if (part.name === r.name && (part.number || '') === (r.number || '') &&
-            (part.size || '') === (r.size || '')) current = part;
+      var resolved = [];
+      for (var j = 0; j < histItems.length; j++) {
+        var item = histItems[j];
+        var current = null;
+        for (var i = 0; i < state.parts.length; i++) {
+          var part = state.parts[i];
+          if (part.name === item.name && (part.number || '') === (item.number || '') &&
+              (part.size || '') === (item.size || '')) current = part;
+        }
+        if (!current) {
+          showError('history-error',
+            'この部品は登録から消えているため、追加注文できません。設定で登録し直してください。');
+          return;
+        }
+        resolved.push(cartSnapshot(current, item.quantity));
       }
-      if (!current) {
-        showError('history-error',
-          'この部品は登録から消えているため、追加注文できません。設定で登録し直してください。');
-        return;
-      }
+      cartItems = histItems.length > 1 ? resolved : [];
       // 以前の納入希望日は引き継がない。開いた画面で選び直す。
-      openOrder(current, '追加注文', r.quantity, r.other || '', '');
+      openOrder(resolved[0], '追加注文', resolved[0].quantity, r.other || '', '');
+      renderCart();
     };
     actions.appendChild(b);
     if ((status === '確認待ち' || status === '送信失敗') && r.id) {
@@ -2573,7 +2832,84 @@ async function checkMailStatus() {
 }
 
 /* ---------- 操作 ---------- */
-$('search').addEventListener('input', renderParts);
+$('search').addEventListener('input', function () {
+  renderParts();
+  saveUiState();
+});
+['other-order', 'delivery-date-order', 'custom-main', 'custom-order']
+  .forEach(function (id) {
+    $(id).addEventListener('input', saveUiState);
+    $(id).addEventListener('change', saveUiState);
+  });
+var prepareTimer = null;
+var draftId = '';
+try {
+  draftId = sessionStorage.getItem('chumon-draft-id-' + GROUP_ID) || '';
+  if (!draftId) {
+    draftId = 'd-' + Date.now().toString(36) + '-' +
+      Math.random().toString(36).slice(2);
+    sessionStorage.setItem('chumon-draft-id-' + GROUP_ID, draftId);
+  }
+} catch (e) {
+  draftId = 'd-' + Date.now().toString(36);
+}
+function prepareItems() {
+  if (cartItems.length) return cartItems.slice();
+  if (currentScreen === 'order' && orderPart) {
+    return [cartSnapshot(orderPart, qtyValue('order') || 1)];
+  }
+  if (selectedPart) return [cartSnapshot(selectedPart, qtyValue('main') || 1)];
+  return [];
+}
+function prepareSend() {
+  // 部品を選んだ時点から準備だけ始める。本送信は「注文依頼」を押した時だけ。
+  var items = prepareItems();
+  if (!items.length) return;
+  saveUiState();
+  return fetchWithTimeout(SERVER + '/order/prepare', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      draftId: draftId,
+      items: items.map(function (i) {
+        return { partId: i.partId, quantity: i.quantity };
+      }),
+      other: $('other-order').value.trim(),
+      deliveryDate: deliveryDateUnsetOrder
+        ? '' : deliveryDateValue('delivery-date-order'),
+      deliveryDateUnset: deliveryDateUnsetOrder,
+      orderer: $('orderer').value,
+      groupId: GROUP_ID
+    })
+  }, 8000).then(function (res) { return res.json(); })
+    .then(function (out) {
+      if (out && typeof out.configured === 'boolean') {
+        mailConfigured = out.configured;
+        updateSendButton();
+      }
+    }).catch(function () { /* 準備が失敗しても本送信で確かめる */ });
+}
+function prepareSendSoon() {
+  clearTimeout(prepareTimer);
+  prepareTimer = setTimeout(prepareSend, 500);
+}
+function clearDraft() {
+  try { sessionStorage.removeItem('chumon-draft-' + GROUP_ID); } catch (e) {}
+  fetchWithTimeout(SERVER + '/order/draft-delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ draftId: draftId, groupId: GROUP_ID })
+  }, 5000).catch(function () { /* 下書きは期限で消える */ });
+}
+$('orderer').addEventListener('change', function () {
+  saveUiState();
+  prepareSend();
+});
+['other-order', 'delivery-date-order'].forEach(function (id) {
+  $(id).addEventListener('input', prepareSendSoon);
+  $(id).addEventListener('change', prepareSendSoon);
+});
+window.addEventListener('beforeunload', saveUiState);
 $('btn-history').onclick = function () {
   renderHistory();
   show('history');
@@ -2619,7 +2955,43 @@ $('btn-order-back').onclick = function () {
   renderParts();
   show('main');
 };
+$('btn-add-cart-main').onclick = function () {
+  if (!selectedPart) {
+    showError('main-error', '部品を選んでください。');
+    return;
+  }
+  if (!qtyValue('main')) {
+    showError('main-error', '個数を入力してください。');
+    return;
+  }
+  showError('main-error', '');
+  addToCart(selectedPart, qtyValue('main'));
+};
+$('btn-add-cart-order').onclick = function () {
+  if (!orderPart) {
+    showError('order-error', '部品を選んでください。');
+    return;
+  }
+  if (!qtyValue('order')) {
+    showError('order-error', '個数を入力してください。');
+    return;
+  }
+  showError('order-error', '');
+  addToCart(orderPart, qtyValue('order'));
+  if (!isPc()) {
+    renderParts();
+    show('main');
+  }
+};
 $('btn-to-name').onclick = function () {
+  if (cartItems.length) {
+    showError('main-error', '');
+    var first = cartItems[0];
+    openOrder(first, '注文依頼', first.quantity, $('other-order').value,
+      deliveryDateValue('delivery-date-order'), deliveryDateUnsetOrder, true);
+    renderCart();
+    return;
+  }
   if (!selectedPart) {
     showError('main-error', '部品を選んでください。');
     $('main-error').scrollIntoView({ block: 'center' });
@@ -2666,11 +3038,11 @@ $('btn-send').onclick = function () {
       '前の注文のメールを送信中です。少し待ってから送ってください。');
     return;
   }
-  if (!orderPart) {
+  if (!orderPart && !cartItems.length) {
     showError('order-error', '部品を選んでください。');
     return;
   }
-  if (!qtyValue('order')) {
+  if (!cartItems.length && !qtyValue('order')) {
     showError('order-error', '個数を入力してください。');
     return;
   }
@@ -2685,8 +3057,15 @@ $('btn-send').onclick = function () {
 $('btn-confirm-cancel').onclick = function () {
   $('overlay-confirm').classList.remove('show');
 };
-$('btn-confirm-send').onclick = sendOrder;
+$('btn-confirm-send').onclick = async function () {
+  await prepareSend();
+  sendOrder();
+};
 $('btn-done-back').onclick = function () {
+  clearDraft();
+  cartItems = [];
+  renderCart();
+  clearUiState();
   orderConfirmOnly = false;
   orderStep = 'input';
   // 送った内容が右側に残って二重に送れないように空にする。
@@ -4011,9 +4390,15 @@ function approvalSummaryHtml(order) {
   var line = function (label, value) {
     lines.push('<div class="approval-line">' + metaItem(label, value) + '</div>');
   };
-  line('部品名：', order.name);
-  lines.push('<div class="approval-line">' + specHtml(order) + '</div>');
-  line('個数：', order.quantity);
+  var approvalItems = order.items && order.items.length ? order.items : [order];
+  approvalItems.forEach(function (item, i) {
+    if (approvalItems.length > 1) line('【' + (i + 1) + '】', '');
+    line('部品名：', item.name);
+    lines.push('<div class="approval-line">' + specHtml(item) + '</div>');
+    line('個数：', item.quantity);
+    if (item.vendorName) line('業者：', item.vendorName);
+    else if (approvalItems.length > 1) line('業者：', '未登録（受け取る人への依頼だけ）');
+  });
   line('納入希望日：', deliveryDateLabel(
     order.deliveryDate, order.deliveryDateUnset === true));
   if (order.deliveryDate && order.deliveryDateUnset === true) {
@@ -4049,6 +4434,13 @@ function renderApproval(order) {
   var status = approvalDisplayStatus(order);
   $('approval-summary').innerHTML = approvalSummaryHtml(order);
   $('approval-qty').value = order.quantity;
+  var approvalItems2 = order.items && order.items.length ? order.items : [order];
+  $('approval-items').innerHTML = approvalItems2.map(function (item, i) {
+    return '<div class="approval-item-row"><div class="cart-name">' +
+      esc(item.name) + (item.size ? '（' + esc(item.size) + '）' : '') +
+      '</div><input type="number" min="1" max="9999" inputmode="numeric" ' +
+      'data-approval-qty="' + i + '" value="' + item.quantity + '"></div>';
+  }).join('');
   var approvalDate = $('approval-delivery-date');
   approvalDate.min = todayLocal();
   approvalDate.max = deliveryDateMax();
@@ -4080,7 +4472,7 @@ function renderApproval(order) {
   if (status === '送信失敗') {
     retryNote.textContent = order.activation
       ? '前回はまだ業者へ届いていません。業者に確認メールのリンクを1回押してもらってから、内容を確認して「承認して業者へ送る」を押してください。押すまでは送りません。'
-      : '前回の送信は失敗として記録されています。内容を確認して、問題なければ「承認して業者へ送る」を押して送り直してください。押すまでは業者へ送りません。';
+      : '送れませんでした。内容を確認して、もう一度承認してください。';
     retryNote.classList.remove('hidden');
   } else {
     retryNote.textContent = '';
@@ -4144,8 +4536,15 @@ async function decideApproval(action) {
         : action === 'vendor-resend'
           ? '業者へ届いていないことを確認しましたか？同じ注文番号で業者へ送り直します。'
           : 'この注文を取り消しますか？業者へは送られません。';
-  var quantity = parseInt($('approval-qty').value, 10);
-  if (!(quantity >= 1 && quantity <= 9999)) {
+  var quantities = Array.prototype.map.call(
+    document.querySelectorAll('[data-approval-qty]'), function (el) {
+      return parseInt(el.value, 10);
+    });
+  var quantity = quantities.length ? quantities[0]
+    : parseInt($('approval-qty').value, 10);
+  if (!quantities.length || quantities.some(function (v) {
+        return !(v >= 1 && v <= 9999);
+      })) {
     showError('approval-error', '個数を入力してください。');
     return;
   }
@@ -4170,24 +4569,33 @@ async function decideApproval(action) {
         action: action,
         groupId: GROUP_ID,
         quantity: quantity,
+        quantities: quantities,
         deliveryDate: deliveryDateValue('approval-delivery-date'),
         other: $('approval-other').value.trim()
       })
     });
     var out = {};
     try { out = await res.json(); } catch (e) { /* 失敗扱い */ }
-    if (out.mailTask) {
-      var relayed = await relayMail(out.mailTask);
-      if (relayed && relayed.result === 'sent') {
+    if (out.mailTask || (out.mailTasks && out.mailTasks.length)) {
+      registerBackgroundSync();
+      var tasks = out.mailTasks && out.mailTasks.length
+        ? out.mailTasks : [out.mailTask];
+      var results = [];
+      for (var ti = 0; ti < tasks.length; ti++) {
+        results.push(await relayMail(tasks[ti]));
+      }
+      if (results.every(function (x) { return x && x.result === 'sent'; })) {
         out.status = '注文済み';
-      } else if (relayed && relayed.result === 'unknown') {
+      } else if (results.some(function (x) { return x && x.result === 'unknown'; })) {
         out.status = '要確認';
-      } else if (relayed && relayed.result === 'activation') {
+      } else if (results.some(function (x) { return x && x.result === 'activation'; })) {
         out.status = '送信失敗';
         out.activation = true;
-      } else if (relayed && relayed.result === 'blocked') {
+      } else if (results.some(function (x) { return x && x.result === 'blocked'; })) {
         out.status = '送信失敗';
         out.mailRelayInFlight = true;
+      } else {
+        out.status = '送信失敗';
       }
     }
     if (out.shared) applyShared(out.shared);
@@ -4325,11 +4733,25 @@ $('btn-cancel-order').onclick = function () { decideApproval('cancel'); };
 renderGenres();
 renderParts();
 renderQtyMain();
+renderCart();
 if (restoreUnlock()) {
   scheduleAutoLock();
   renderPasswordStatus();
 }
-if (isPc()) show('main');
+var restoredUi = false;
+var navType = '';
+try {
+  navType = (performance.getEntriesByType('navigation')[0] || {}).type || '';
+} catch (e) { navType = ''; }
+if (navType !== 'reload') {
+  restoringUi = false;
+  clearUiState();
+} else if (!/^#approve=/.test(String(window.location.hash || ''))) {
+  restoredUi = restoreUiState();
+} else {
+  restoringUi = false;
+}
+if (!restoredUi && isPc()) show('main');
 if (pcQuery.addEventListener) {
   pcQuery.addEventListener('change', function () {
     if (currentScreen === 'main' || currentScreen === 'order') {

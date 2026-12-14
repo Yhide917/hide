@@ -1,5 +1,5 @@
 // 注文メモリー ホーム画面追加用。ネットワーク優先で、古い画面を残さない。
-const CACHE = 'chumon-memory-v37';
+const CACHE = 'chumon-memory-v38';
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
@@ -28,4 +28,15 @@ self.addEventListener('fetch', (event) => {
       throw e;
     }
   })());
+});
+
+// Background Sync（対応端末のみ補助）。サーバー側の定期送信を起こす。
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'chumon-mail-wake') {
+    event.waitUntil(fetch('https://chumon-memory.pages.dev/mail-wake', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: 'wake',
+    }).catch(() => {}));
+  }
 });
