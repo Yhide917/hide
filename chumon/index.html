@@ -456,7 +456,7 @@
       <div class="label">検索</div>
       <input type="text" id="search" placeholder="名前・番号・サイズで検索" autocomplete="off">
     </div>
-    <button class="scan-btn" id="btn-scan-home" type="button">バーコードを読み取る</button>
+    <button class="scan-btn" id="btn-scan-home" type="button">バーコードで検索</button>
     <div class="chips" id="genre-chips"></div>
     <div id="part-list"></div>
 
@@ -766,7 +766,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v33</div>
+  <div class="version">注文メモリー QR注文ページ v34</div>
 </div>
 
 <!-- 確認 -->
@@ -819,6 +819,18 @@
       手入力した番号で進む</button>
     <div class="modal-btns">
       <button class="btn-cancel" id="btn-scan-close" type="button">やめる</button>
+    </div>
+  </div>
+</div>
+
+<!-- バーコードで検索して未登録 -->
+<div class="overlay" id="overlay-barcode-not-found">
+  <div class="modal">
+    <h3>登録されていないバーコードです</h3>
+    <div class="summary" id="barcode-not-found-summary" style="text-align:center"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="btn-barcode-not-found-back" type="button">もどる</button>
+      <button class="btn-send" id="btn-barcode-not-found-new" type="button">新規登録</button>
     </div>
   </div>
 </div>
@@ -2359,7 +2371,13 @@ $('btn-group-qr-top').onclick = function () {
   showGroupQr(GROUP_ID, groupName);
 };
 document.querySelectorAll('[data-back]').forEach(function (b) {
-  b.onclick = function () { renderParts(); show('main'); };
+  b.onclick = function () {
+    if (currentScreen === 'settings') {
+      pendingHomeBarcode = '';
+      pendingHomeBarcodeAwaitingUnlock = false;
+    }
+    renderParts(); show('main');
+  };
 });
 $('btn-order-back').onclick = function () {
   orderConfirmOnly = false;
@@ -2724,6 +2742,8 @@ function scheduleAutoLock() {
 $('btn-lock').onclick = function () {
   unlocked = false;
   settingsPassword = '';
+  pendingHomeBarcode = '';
+  pendingHomeBarcodeAwaitingUnlock = false;
   if (lockTimer) clearTimeout(lockTimer);
   renderPasswordStatus();
   renderGroupList();
@@ -2766,6 +2786,7 @@ $('btn-unlock').onclick = async function () {
       done.style.display = 'block';
       renderGroupList();
       fetchShared();
+      continuePendingHomeBarcodeRegistration();
     } else if (out.error === 'bad-password') {
       showError('unlock-error', '設定パスワードが違います。');
     } else {
@@ -2822,6 +2843,7 @@ $('btn-setup').onclick = async function () {
       done.textContent = '登録しました。注文依頼は受け取る人にだけ届きます。' +
         '最初に注文した時だけ、受け取る人のメールに確認メールが届くので、リンクを1回押してもらってください。';
       done.style.display = 'block';
+      continuePendingHomeBarcodeRegistration();
     } else if (out.error === 'already-configured') {
       showError('setup-error',
         'すでに登録されています。変更するには、登録した時の設定パスワードを入力してください。');
@@ -3325,6 +3347,8 @@ var scanStream = null;
 var scanTimer = null;
 var scanReader = null;
 var pendingBarcode = '';
+var pendingHomeBarcode = '';
+var pendingHomeBarcodeAwaitingUnlock = false;
 function findByBarcode(code) {
   code = cleanBarcodeInput(code);
   for (var i = 0; i < state.parts.length; i++) {
@@ -3416,6 +3440,29 @@ function closeScanner() {
   stopScanner();
   $('overlay-scan').classList.remove('show');
 }
+function startHomeBarcodeRegistration(code) {
+  editingPartId = null;
+  $('btn-register').textContent = '登録する';
+  $('reg-name').value = '';
+  $('reg-number').value = '';
+  $('reg-size').value = '';
+  $('reg-pack').value = '';
+  $('reg-alias').value = '';
+  $('reg-barcode').value = code;
+  $('reg-vendor').value = '';
+  if (state.genres.indexOf('部品') >= 0) $('reg-genre').value = '部品';
+  $('barcode-choice').classList.add('hidden');
+  showError('reg-error', '');
+  $('reg-name').scrollIntoView({ block: 'center' });
+  $('reg-name').focus({ preventScroll: true });
+}
+function continuePendingHomeBarcodeRegistration() {
+  if (!unlocked || !pendingHomeBarcodeAwaitingUnlock || !pendingHomeBarcode) return;
+  var code = pendingHomeBarcode;
+  pendingHomeBarcode = '';
+  pendingHomeBarcodeAwaitingUnlock = false;
+  startHomeBarcodeRegistration(code);
+}
 function handleBarcode(code) {
   code = cleanBarcodeInput(code);
   closeScanner();
@@ -3428,9 +3475,12 @@ function handleBarcode(code) {
       openOrder(part, '注文依頼', 1, '');
     } else {
       show('main');
-      showError('main-error', '登録されていないバーコードです（末尾：' + code.slice(-4) +
-        '）。名前・番号・サイズ・呼び方で検索してください。設定パスワードなしでは登録できません。');
-      $('search').focus();
+      showError('main-error', '');
+      pendingHomeBarcode = code;
+      pendingHomeBarcodeAwaitingUnlock = false;
+      $('barcode-not-found-summary').textContent =
+        'バーコードの末尾：' + code.slice(-4) + '\n新規登録しますか？';
+      $('overlay-barcode-not-found').classList.add('show');
     }
     return;
   }
@@ -3488,6 +3538,30 @@ function handleBarcode(code) {
   $('barcode-choice').scrollIntoView({ block: 'center' });
 }
 $('btn-scan-home').onclick = function () { openScanner('home'); };
+$('btn-barcode-not-found-back').onclick = function () {
+  $('overlay-barcode-not-found').classList.remove('show');
+  pendingHomeBarcode = '';
+  pendingHomeBarcodeAwaitingUnlock = false;
+  show('main');
+};
+$('btn-barcode-not-found-new').onclick = function () {
+  var code = pendingHomeBarcode;
+  $('overlay-barcode-not-found').classList.remove('show');
+  if (!code) return;
+  openSettings();
+  if (unlocked) {
+    pendingHomeBarcode = '';
+    pendingHomeBarcodeAwaitingUnlock = false;
+    startHomeBarcodeRegistration(code);
+  } else {
+    pendingHomeBarcode = code;
+    pendingHomeBarcodeAwaitingUnlock = true;
+    showError('unlock-error',
+      '登録するには設定パスワードを開いてください。読み取ったバーコードは残しています。');
+    $('settings-password').focus();
+    window.scrollTo(0, 0);
+  }
+};
 $('btn-scan-settings').onclick = function () {
   if (!requireUnlocked('reg-error')) return;
   openScanner('settings');
