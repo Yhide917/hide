@@ -3704,3 +3704,62 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
 .qr-pick-row input { width: 24px; height: 24px; flex: none; }
 .qr-pick-row.is-off { opacity: .45; cursor: default; }
 .qr-pick-note { font-size: 13px; }
+
+/* v270: ホーム上部とカード仕様ピルのバランス調整 */
+#screenHome #btnNew { margin-top: 4px; min-height: 60px; font-size: 19px; font-weight: 700; }
+#screenHome #btnQrSheet9 { margin-top: 14px; min-height: 52px; font-size: 16.5px; }
+#screenHome .search-row { margin-top: 14px; margin-bottom: 20px; }
+#screenHome #searchInput { height: 52px; }
+.clamp-method.compact { gap: 6px 12px; margin-bottom: 10px; }
+.clamp-method.compact > b { font-size: 13px; }
+.clamp-method.compact .clamp-selected,
+.clamp-method.compact .clamp-selected.auto { font-size: 22px; padding: 5px 20px 7px; }
+.card-chips { gap: 8px; align-items: stretch; }
+.card-chips .clamp-chip {
+  font-size: 16.5px; font-weight: 700; line-height: 1.35;
+  padding: 8px 16px; min-height: 40px;
+  white-space: nowrap; overflow-wrap: normal;
+}
+.card-chips .clamp-chip.temp,
+.card-chips .clamp-chip.core { flex: 0 1 auto; justify-content: center; text-align: center; }
+.card-chips .clamp-chip .chip-count { font-size: 19px; }
+.card-chips .clamp-chip.hot,
+.card-chips .clamp-chip.valve { flex: 1 1 100%; white-space: normal; }
+.card-chips .clamp-chip.chip-lines b { font-size: 14px; }
+.card-chips .clamp-chip.chip-lines span { font-size: 17px; }
+@media (min-width: 900px) {
+  body.pc-split #screenHome {
+    grid-template-areas:
+      "search new"
+      "qr qr"
+      "builtin builtin"
+      "list list"
+      "empty empty"
+      "foot foot";
+    row-gap: 12px;
+  }
+  body.pc-split #btnQrSheet9 { grid-area: qr; margin: 0; width: 100%; }
+  body.pc-split #screenHome .search-row { margin: 0; }
+}
+@media (min-width: 900px) and (max-width: 1100px) {
+  body.pc-split #screenHome {
+    grid-template-areas:
+      "search search"
+      "new new"
+      "qr qr"
+      "builtin builtin"
+      "list list"
+      "empty empty"
+      "foot foot";
+  }
+}
+.card-chips .clamp-chip { font-size: 15.5px; padding: 7px 14px; }
+.clamp-method.compact .clamp-selected { white-space: nowrap; }
+@media (max-width: 340px) {
+  #screenHome #btnQrSheet9 { font-size: 14.5px; white-space: nowrap; }
+  #screenHome #btnNew { font-size: 17px; white-space: nowrap; }
+  .clamp-method.compact .clamp-selected,
+  .clamp-method.compact .clamp-selected.auto { font-size: 19px; padding: 5px 16px 7px; }
+}
+.card-main { padding-right: 20px; }
+.card-title { padding-right: 52px; }
