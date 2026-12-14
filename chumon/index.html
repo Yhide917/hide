@@ -576,7 +576,10 @@
         </div>
         <div>
           <div class="field-label">バーコード</div>
-          <input type="text" id="reg-barcode" maxlength="32" inputmode="numeric" autocomplete="off">
+          <input type="text" id="reg-barcode" maxlength="32" inputmode="numeric"
+            placeholder="空欄でもOK" autocomplete="off">
+          <button class="scan-btn" id="btn-scan-reg-barcode" type="button"
+            style="font-size:16px;padding:12px 0;margin:10px 0 0">カメラで読み取る</button>
         </div>
       </div>
       <div class="field-label">呼び方（検索用）</div>
@@ -757,7 +760,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v30</div>
+  <div class="version">注文メモリー QR注文ページ v31</div>
 </div>
 
 <!-- 確認 -->
@@ -1803,23 +1806,32 @@ async function sendOrder() {
   };
   payload.requestId = requestIdForOrder(payload);
   try {
-    var res;
-    try {
-      res = await fetchWithTimeout(SERVER + '/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-    } catch (e) {
-      // 通信が切れた時は、同じ送信番号でもう一度だけ確かめる（二重注文にはならない）
-      res = await fetchWithTimeout(SERVER + '/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-    }
+    // 通信が切れた時・サーバーが切り替わる時は、同じ送信番号で
+    // 少し待って何回か確かめる。同じ送信番号なので二重注文にはならない。
+    var res = null;
     var out = {};
-    try { out = await res.json(); } catch (e) { /* JSONでない返事は失敗扱い */ }
+    var waits = [0, 1500, 3000, 5000];
+    for (var attempt = 0; attempt < waits.length; attempt++) {
+      if (waits[attempt]) {
+        await new Promise(function (r) { setTimeout(r, waits[attempt]); });
+      }
+      try {
+        res = await fetchWithTimeout(SERVER + '/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }, 15000);
+      } catch (e) {
+        res = null;
+        continue;
+      }
+      out = {};
+      try { out = await res.json(); } catch (e) { /* JSONでない返事は失敗扱い */ }
+      // 処理中・サーバー側の失敗だけ、待って確かめ直す。
+      if (res.status >= 500 || out.error === 'duplicate-processing') continue;
+      break;
+    }
+    if (!res) throw new Error('order-network');
     if (out.mailTask) {
       var relayed = await relayMail(out.mailTask);
       if (relayed && relayed.result === 'sent') {
@@ -1830,6 +1842,10 @@ async function sendOrder() {
       } else if (relayed && relayed.result === 'blocked') {
         out.status = 'check';
         out.mailRelayInFlight = true;
+      } else if (relayed && relayed.result === 'unknown') {
+        // 届いたか分からない時は、送り直しを促さず確認画面にする。
+        out.status = 'check';
+        out.orderStatus = relayed.orderStatus || out.orderStatus;
       }
     }
     $('overlay-confirm').classList.remove('show');
@@ -3383,6 +3399,18 @@ function handleBarcode(code) {
     }
     return;
   }
+  if (scanMode === 'reg-barcode') {
+    // 新規登録・変更の途中。入力済みの名前などは消さず、バーコード欄だけに入れる。
+    $('reg-barcode').value = code;
+    if (part && part.id !== editingPartId) {
+      showError('reg-error', 'このバーコードは別の部品・サイズに登録されています。登録できません。');
+    } else {
+      showError('reg-error', '');
+    }
+    $('reg-barcode').scrollIntoView({ block: 'center' });
+    $('reg-barcode').focus({ preventScroll: true });
+    return;
+  }
   // 設定での登録
   if (!unlocked) {
     showError('reg-error', '設定パスワードなしでは登録できません。先に設定パスワードを開いてください。');
@@ -3428,6 +3456,10 @@ $('btn-scan-home').onclick = function () { openScanner('home'); };
 $('btn-scan-settings').onclick = function () {
   if (!requireUnlocked('reg-error')) return;
   openScanner('settings');
+};
+$('btn-scan-reg-barcode').onclick = function () {
+  if (!requireUnlocked('reg-error')) return;
+  openScanner('reg-barcode');
 };
 $('btn-scan-close').onclick = closeScanner;
 $('btn-scan-retry').onclick = function () { startScanner(); };
