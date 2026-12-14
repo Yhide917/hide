@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v272';
+const APP_VERSION = 'v273';
 
 /* =========================================================================
    型替えメモリー
@@ -9936,9 +9936,11 @@ function drawQrImageCanvas(canvas, title, caption, url) {
   const titleFontSize = titleLayout.fontSize;
   const titleLineHeight = titleLayout.lineHeight;
   const titleLines = titleLayout.lines;
-  const qrY = 350 + (titleLines.length - 1) * titleLineHeight;
+  /* 名前と下の文字をQRに近づける（間隔は以前の半分程度）。
+   * 名前中心160・QR開始280・下の文字はQR下端から86px・高さ1200 */
+  const qrY = 280 + (titleLines.length - 1) * titleLineHeight;
   canvas.width = canvasWidth;
-  canvas.height = 1500 + (titleLines.length - 1) * titleLineHeight;
+  canvas.height = 1200 + (titleLines.length - 1) * titleLineHeight;
   canvas.setAttribute('aria-label', title + '。真ん中に型替えメモリーのロゴが入ったQRコード。' + caption);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = QR_PATTERN21_BG;
@@ -9950,10 +9952,10 @@ function drawQrImageCanvas(canvas, title, caption, url) {
   ctx.textBaseline = 'middle';
   ctx.font = '800 ' + titleFontSize + 'px "Noto Sans JP", sans-serif';
   titleLines.forEach((line, index) => {
-    ctx.fillText(line, canvas.width / 2, 215 + index * titleLineHeight);
+    ctx.fillText(line, canvas.width / 2, 160 + index * titleLineHeight);
   });
   ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
-  ctx.fillText(caption, canvas.width / 2, qrY + qrPx + 135);
+  ctx.fillText(caption, canvas.width / 2, qrY + qrPx + 86);
   if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx)
       || !drawQrLogo(ctx, canvas, qr, qrY, qrPx)) return null;
   return qr;
