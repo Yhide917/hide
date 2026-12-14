@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=266">
+<link rel="stylesheet" href="style.css?v=269">
 </head>
 <body>
 
@@ -92,6 +92,7 @@
   <div id="builtinList" class="cards builtin-cards"></div>
 
   <button class="btn primary wide btn-new-top" id="btnNew" type="button">＋ 新しい型替え手順を追加</button>
+  <button class="btn ghost wide" id="btnQrSheet9" type="button">QRを9個並べて保存（A4印刷用）</button>
 
   <div class="search-row">
     <svg class="search-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M12.8 12.8 17 17"></path></svg>
@@ -655,6 +656,17 @@
   </div>
 </div>
 
+<div id="qrPickModal" class="modal center" hidden>
+  <div class="dialog qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrPickTitle">
+    <h2 id="qrPickTitle">QRを9個並べて保存</h2>
+    <p class="hint">並べたい手順を最大9個まで選んでください。QR作成済みの手順だけ選べます（まだの手順は、先にカードの「⋯」→「QRコードを作る」で作ってください）。保存する時に、各QRの中身は今の内容に更新されます。A4にそのまま印刷するとQRが約5cmになります。</p>
+    <div id="qrPickList" class="qr-pick-list"></div>
+    <p class="hint" id="qrPickCount"></p>
+    <button class="btn primary wide" id="qrPickSave" type="button">選んだQRを並べて保存する</button>
+    <div class="dialog-btns"><button class="btn ghost" id="qrPickClose" type="button">閉じる</button></div>
+  </div>
+</div>
+
 <input type="file" id="inpCamera" accept="image/*" capture="environment" hidden>
 <input type="file" id="inpAlbum" accept="image/*" hidden>
 <input type="file" id="inpImport" accept="application/json,.json" hidden>
@@ -686,7 +698,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=266"></script>
+<script src="app.js?v=269"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

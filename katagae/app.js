@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v268';
+const APP_VERSION = 'v269';
 
 /* =========================================================================
    型替えメモリー
@@ -9874,12 +9874,6 @@ async function openQr(id, mode) {
   $('#qrCopy').hidden = false;
   /* 真ん中のアイコンで隠れる分を補うため、誤り訂正は一番強いH固定にする。
    * Hに入り切らなければQへ落とさず、生成失敗として分かる表示にする */
-  const qr = katagaeQR(url, QR_TARGET_LEVEL);
-  if (!qr || qr.size > QR_TARGET_MAX_MODULES) {
-    syncQrSegButtons(builtinQr, photoTotal);
-    showQrFailure(m, 'QRを作れませんでした。文字が多すぎてQRに入りきりません。文字を短くしてください。');
-    return;
-  }
   qrCurrentUrl = url;
   qrCurrentTitle = displayTitle(m) || '型替えメモリー';
   qrCurrentCaption = qrCaptionOf(m);
@@ -9887,45 +9881,14 @@ async function openQr(id, mode) {
   if ($('#qrCaption')) $('#qrCaption').textContent = qrCurrentCaption;
   syncQrSegButtons(builtinQr, photoTotal);
   const canvas = $('#qrCanvas');
-  /* 21番の寸法：
-   * 画像1200×1500、QR760×760（周囲4マス分の白い余白を含む）、
-   * 白枠はQRの28.3%、アイコンは白枠の88%以内、上の文字88、下の文字50。
-   * 長い名前だけ行数を増やして高さを伸ばす。
-   * 画面表示と保存画像で同じキャンバスを使うため、見た目もそろう */
-  const canvasWidth = 1200;
-  const qrPx = 760;
-  const qrX = (canvasWidth - qrPx) / 2;
-  const captionFontSize = 50;
-  const titleLayout = qrTitleLayout(qrCurrentTitle);
-  const titleFontSize = titleLayout.fontSize;
-  const titleLineHeight = titleLayout.lineHeight;
-  const titleLines = titleLayout.lines;
-  const qrY = 350 + (titleLines.length - 1) * titleLineHeight;
-  canvas.width = canvasWidth;
-  canvas.height = 1500 + (titleLines.length - 1) * titleLineHeight;
-  canvas.setAttribute('aria-label', qrCurrentTitle + '。真ん中に型替えメモリーのロゴが入ったQRコード。' + qrCurrentCaption);
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = QR_PATTERN21_BG;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(qrX - 28, qrY - 28, qrPx + 56, qrPx + 56);
-  ctx.fillStyle = '#202a33';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '800 ' + titleFontSize + 'px "Noto Sans JP", sans-serif';
-  titleLines.forEach((line, index) => {
-    ctx.fillText(line, canvas.width / 2, 215 + index * titleLineHeight);
-  });
-  ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
-  ctx.fillText(qrCurrentCaption, canvas.width / 2, qrY + qrPx + 135);
-  /* アイコンが描けない時は、アイコン無しのQRを表示・保存させない */
-  if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx)
-      || !drawQrLogo(ctx, canvas, qr, qrY, qrPx)) {
+  const qr = drawQrImageCanvas(canvas, qrCurrentTitle, qrCurrentCaption, url);
+  if (!qr) {
     syncQrSegButtons(builtinQr, photoTotal);
-    showQrFailure(m, 'QRを作れませんでした。真ん中のアイコンを読み取れませんでした。');
+    showQrFailure(m, 'QRを作れませんでした。文字が多すぎてQRに入りきりません。文字を短くしてください。');
     return;
   }
   const printHint = $('#qrPrintHint');
+
   if (printHint) {
     printHint.textContent = qrPrintGuideText(qr.size);
     printHint.hidden = false;
@@ -9959,6 +9922,140 @@ function closeQrModal() {
     if (manualById(id)) openEditor(id, true);
   }
 }
+
+/* QR画像（名前・21番QR・真ん中アイコン・下の文字）をキャンバスに描く。
+ * 1個表示と9個シートで同じ絵を使う。描けなければ null */
+function drawQrImageCanvas(canvas, title, caption, url) {
+  const qr = katagaeQR(url, QR_TARGET_LEVEL);
+  if (!qr || qr.size > QR_TARGET_MAX_MODULES) return null;
+  const canvasWidth = 1200;
+  const qrPx = 760;
+  const qrX = (canvasWidth - qrPx) / 2;
+  const captionFontSize = 50;
+  const titleLayout = qrTitleLayout(title);
+  const titleFontSize = titleLayout.fontSize;
+  const titleLineHeight = titleLayout.lineHeight;
+  const titleLines = titleLayout.lines;
+  const qrY = 350 + (titleLines.length - 1) * titleLineHeight;
+  canvas.width = canvasWidth;
+  canvas.height = 1500 + (titleLines.length - 1) * titleLineHeight;
+  canvas.setAttribute('aria-label', title + '。真ん中に型替えメモリーのロゴが入ったQRコード。' + caption);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = QR_PATTERN21_BG;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(qrX - 28, qrY - 28, qrPx + 56, qrPx + 56);
+  ctx.fillStyle = '#202a33';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 ' + titleFontSize + 'px "Noto Sans JP", sans-serif';
+  titleLines.forEach((line, index) => {
+    ctx.fillText(line, canvas.width / 2, 215 + index * titleLineHeight);
+  });
+  ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
+  ctx.fillText(caption, canvas.width / 2, qrY + qrPx + 135);
+  if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx)
+      || !drawQrLogo(ctx, canvas, qr, qrY, qrPx)) return null;
+  return qr;
+}
+/* 9個シートで選べるか：この端末でQRを作った手順だけ。
+ * 未作成・別端末作成（削除トークン無し）は選べない */
+function qrPickState(m) {
+  const prev = lastServerQrEntry(m.id);
+  if (!prev) return { ok: false, note: 'QR未作成' };
+  if (!serverDeleteTokens()[prev.id]) return { ok: false, note: 'この端末で作ったQRではありません' };
+  if (!qrIssueCheck(m).canIssue) return { ok: false, note: '文字数が多すぎます' };
+  return { ok: true, note: '' };
+}
+function qrPickSelectedIds() {
+  return Array.from(document.querySelectorAll('#qrPickList input[type="checkbox"]:checked'))
+    .map((el) => el.value);
+}
+function syncQrPickCount() {
+  const n = qrPickSelectedIds().length;
+  const el = $('#qrPickCount');
+  if (el) el.textContent = n ? n + '個選んでいます（最大9個）' : 'まだ選んでいません';
+  const btn = $('#qrPickSave');
+  if (btn) btn.disabled = !n;
+}
+function openQrPick() {
+  if (state.qrView) return toast('QRから開いているため、使えません');
+  const list = $('#qrPickList');
+  if (!list) return;
+  list.innerHTML = '';
+  visibleManuals().forEach((m) => {
+    const st = qrPickState(m);
+    const row = document.createElement('label');
+    row.className = 'qr-pick-row' + (st.ok ? '' : ' is-off');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = m.id; cb.disabled = !st.ok;
+    cb.addEventListener('change', () => {
+      if (cb.checked && qrPickSelectedIds().length > 9) {
+        cb.checked = false;
+        toast('最大9個までです');
+      }
+      syncQrPickCount();
+    });
+    const name = document.createElement('span');
+    name.textContent = displayTitle(m) || '（無題の手順）';
+    row.appendChild(cb); row.appendChild(name);
+    if (!st.ok) {
+      const note = document.createElement('span');
+      note.className = 'qr-pick-note';
+      note.textContent = '（' + st.note + '）';
+      row.appendChild(note);
+    }
+    list.appendChild(row);
+  });
+  if (!list.children.length) list.textContent = '手順がありません';
+  syncQrPickCount();
+  $('#qrPickModal').hidden = false;
+}
+async function saveQrPickSheet() {
+  const ids = qrPickSelectedIds().slice(0, 9);
+  if (!ids.length) return toast('手順を選んでください');
+  if (!(await loadQrLogo())) return toast('QRコードを作れませんでした');
+  const canvases = [];
+  busy(true, 'QRを作っています…');
+  try {
+    for (const id of ids) {
+      const m = manualById(id);
+      if (!m) continue;
+      /* 既存QRの同じ番号・鍵のまま中身を今の内容に更新してURLを得る */
+      const url = await makeServerQrUrl(m, '4cm');
+      if (!url) throw new Error('qr-fail:' + (displayTitle(m) || '手順'));
+      const canvas = document.createElement('canvas');
+      if (!drawQrImageCanvas(canvas, displayTitle(m) || '型替えメモリー', qrCaptionOf(m), url)) {
+        throw new Error('qr-fail:' + (displayTitle(m) || '手順'));
+      }
+      canvases.push(canvas);
+    }
+  } catch (e) {
+    busy(false);
+    const msg = String((e && e.message) || '');
+    toast(msg.startsWith('qr-fail:')
+      ? '「' + msg.slice(8) + '」のQRを作れませんでした。文字を短くしてください'
+      : msg === 'pw-cancel'
+        ? 'やめました'
+        : 'サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
+    return;
+  }
+  busy(false);
+  if (!canvases.length) return toast('QRを作れませんでした');
+  makeQrSheet9From(canvases).toBlob((blob) => {
+    if (!blob) return toast('画像を保存できませんでした');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'QR-9個-A4.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    $('#qrPickModal').hidden = true;
+    toast(canvases.length + '個並べた画像を保存しました。A4にそのまま印刷するとQRが約5cmになります');
+  }, 'image/png');
+}
 function saveQrImage() {
   const canvas = $('#qrCanvas');
   if (!canvas || !qrCurrentUrl) return;
@@ -9986,40 +10083,41 @@ function saveQrImage() {
 /* A4（2480×3508）に同じQR画像を3×3で並べたシートを作る。
  * QR部分（元画像760px）が約580px＝A4印刷で約4.9cmになる倍率で描く。
  * 名前が切れないよう元画像全体を描き、左右の背景だけ隣と重なる */
-function makeQrSheet9(src) {
+function makeQrSheet9From(list) {
   const sheet = document.createElement('canvas');
   sheet.width = 2480; sheet.height = 3508;
   const ctx = sheet.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, sheet.width, sheet.height);
   const scale = 580 / 760;
-  const w = src.width * scale, h = src.height * scale;
   const cellW = sheet.width / 3, cellH = sheet.height / 3;
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 3; c++) {
-      ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
-    }
-  }
+  list.slice(0, 9).forEach((src, i) => {
+    const w = src.width * scale, h = src.height * scale;
+    const r = Math.floor(i / 3), c = i % 3;
+    ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
+  });
   /* 切り取り線（破線）。QRの左右から約5mm（59px）離し、
    * 上の名前と下の文字が入る縦長の形にする */
   ctx.strokeStyle = '#9aa3ab';
   ctx.lineWidth = 3;
   ctx.setLineDash([18, 12]);
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 3; c++) {
+  list.slice(0, 9).forEach((src, i) => {
+    const w = src.width * scale;
+    const r = Math.floor(i / 3), c = i % 3;
+    {
       const labelX = c * cellW + (cellW - w) / 2;
       const qrLeft = labelX + 220 * scale;
       const qrRight = qrLeft + 760 * scale;
       ctx.strokeRect(qrLeft - 59, r * cellH + 40, (qrRight + 59) - (qrLeft - 59), cellH - 80);
     }
-  }
+  });
   ctx.setLineDash([]);
   return sheet;
 }
 function saveQrSheet9() {
   const canvas = $('#qrCanvas');
   if (!canvas || !qrCurrentUrl) return;
-  makeQrSheet9(canvas).toBlob((blob) => {
+  makeQrSheet9From(Array(9).fill(canvas)).toBlob((blob) => {
     if (!blob) return toast('画像を保存できませんでした');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -12842,6 +12940,10 @@ function bindEvents() {
   });
   $('#qrSave').addEventListener('click', saveQrImage);
   if ($('#qrSave9')) $('#qrSave9').addEventListener('click', saveQrSheet9);
+  if ($('#btnQrSheet9')) $('#btnQrSheet9').addEventListener('click', openQrPick);
+  if ($('#qrPickSave')) $('#qrPickSave').addEventListener('click', saveQrPickSheet);
+  if ($('#qrPickClose')) $('#qrPickClose').addEventListener('click', () => { $('#qrPickModal').hidden = true; });
+  if ($('#qrPickModal')) $('#qrPickModal').addEventListener('click', (e) => { if (e.target.id === 'qrPickModal') $('#qrPickModal').hidden = true; });
   if ($('#qrOpenCheck')) $('#qrOpenCheck').addEventListener('click', () => {
     if (qrCurrentUrl) forceOpenQrPage(qrCurrentUrl);
   });

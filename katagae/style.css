@@ -3697,3 +3697,10 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
   .pc-guide-btns .btn { padding: 0 15px; font-size: 15.5px; }
   .pc-menu-btn { width: 48px; height: 48px; }
 }
+
+/* QR9個シート：手順を選ぶ一覧 */
+.qr-pick-list { max-height: 46vh; overflow-y: auto; text-align: left; margin: 8px 0; }
+.qr-pick-row { display: flex; align-items: center; gap: 10px; padding: 12px 10px; border-bottom: 1px solid var(--line, #ddd); font-size: 17px; cursor: pointer; }
+.qr-pick-row input { width: 24px; height: 24px; flex: none; }
+.qr-pick-row.is-off { opacity: .45; cursor: default; }
+.qr-pick-note { font-size: 13px; }
