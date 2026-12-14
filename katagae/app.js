@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v271';
+const APP_VERSION = 'v272';
 
 /* =========================================================================
    型替えメモリー
@@ -10091,8 +10091,12 @@ function makeQrSheet9From(list) {
   ctx.fillRect(0, 0, sheet.width, sheet.height);
   const scale = 580 / 760;
   const cellW = sheet.width / 3, cellH = sheet.height / 3;
+  /* 名前が長く画像が高い時は、切り取り線（上下12px内側）に
+   * 名前と下の文字が両方入るよう、そのラベルだけ少し縮める */
+  const fitScale = (src) => Math.min(scale, (cellH - 24) / src.height);
   list.slice(0, 9).forEach((src, i) => {
-    const w = src.width * scale, h = src.height * scale;
+    const sc = fitScale(src);
+    const w = src.width * sc, h = src.height * sc;
     const r = Math.floor(i / 3), c = i % 3;
     ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
   });
@@ -10102,13 +10106,14 @@ function makeQrSheet9From(list) {
   ctx.lineWidth = 3;
   ctx.setLineDash([18, 12]);
   list.slice(0, 9).forEach((src, i) => {
-    const w = src.width * scale;
+    const sc = fitScale(src);
+    const w = src.width * sc;
     const r = Math.floor(i / 3), c = i % 3;
     {
       const labelX = c * cellW + (cellW - w) / 2;
-      const qrLeft = labelX + 220 * scale;
-      const qrRight = qrLeft + 760 * scale;
-      ctx.strokeRect(qrLeft - 59, r * cellH + 40, (qrRight + 59) - (qrLeft - 59), cellH - 80);
+      const qrLeft = labelX + 220 * sc;
+      const qrRight = qrLeft + 760 * sc;
+      ctx.strokeRect(qrLeft - 59, r * cellH + 12, (qrRight + 59) - (qrLeft - 59), cellH - 24);
     }
   });
   ctx.setLineDash([]);
