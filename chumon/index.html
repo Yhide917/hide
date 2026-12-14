@@ -89,6 +89,13 @@
     padding: 16px 26px; margin-bottom: 12px;
     box-shadow: 0 4px 14px rgba(60,80,110,.08);
   }
+  .part-head { display: flex; align-items: flex-start; gap: 12px; }
+  .part-main { flex: 1 1 auto; min-width: 0; }
+  .part .last-order {
+    flex: none; white-space: nowrap; text-align: right; color: #5b6a7d;
+    font-size: 14.5px; font-weight: 700; line-height: 1.45; padding-top: 5px;
+    overflow-wrap: anywhere;
+  }
   .part .name { font-size: 27px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
   .part .no { font-size: 16px; color: #5b6a7d; margin-top: 2px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
   .part.on { background: #dbeafe; border-color: #2563eb; }
@@ -849,7 +856,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v40</div>
+  <div class="version">注文メモリー QR注文ページ v41</div>
 </div>
 
 <!-- 確認 -->
@@ -1463,16 +1470,32 @@ function searchParts(query) {
     return terms.some(function (t) { return hay.indexOf(t) >= 0; });
   });
 }
+/* 前回の注文は、注文依頼が受け付けられた日。
+ * 却下・取り消し・期限切れ・送信失敗は注文になっていないので数えない。 */
+var LAST_ORDER_STATUSES = ['注文済み', '確認待ち', '業者未登録', '要確認', '送信中'];
 function lastOrderDate(part) {
   var lastKey = part.name + '\n' + (part.number || '') + '\n' + (part.size || '');
   if (state.lastOrders && state.lastOrders[lastKey]) return state.lastOrders[lastKey];
   for (var i = 0; i < state.history.length; i++) {
     var r = state.history[i];
-    if (r.status === '注文済み' && r.name === part.name &&
-        (r.number || '') === (part.number || '') &&
-        (r.size || '') === (part.size || '')) return r.date;
+    if (LAST_ORDER_STATUSES.indexOf(r.status) < 0) continue;
+    var items = r.items && r.items.length ? r.items : [r];
+    for (var j = 0; j < items.length; j++) {
+      if (items[j].name === part.name &&
+          (items[j].number || '') === (part.number || '') &&
+          (items[j].size || '') === (part.size || '')) return r.date;
+    }
   }
   return '';
+}
+function lastOrderLabel(part) {
+  var last = lastOrderDate(part);
+  if (!last) return '前回の注文\u3000なし';
+  var m = String(last).match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if (!m) return '前回の注文\u3000' + last;
+  var year = String(new Date().getFullYear());
+  return '前回の注文\u3000' +
+    (m[1] === year ? '' : m[1] + '/') + Number(m[2]) + '/' + Number(m[3]);
 }
 
 /* ---------- 複数注文の一覧 ---------- */
@@ -1760,8 +1783,6 @@ function partMeta(p) {
   if (p.number) meta.push(metaItem('番号：', p.number));
   if (p.size) meta.push(metaItem('サイズ：', p.size));
   if (p.packQty) meta.push(metaItem('入り数：', p.packQty));
-  var last = lastOrderDate(p);
-  if (last) meta.push(metaItem('最後に注文：', fmtDate(last)));
   return meta;
 }
 function sizeLabel(p) {
@@ -1791,8 +1812,11 @@ function renderParts() {
     card.className = 'part' + (variants.indexOf(selectedPart) >= 0 ? ' on' : '');
     card.style.cursor = 'pointer';
     var meta = partMeta(current);
-    card.innerHTML = '<div class="name">' + esc(p.name) + '</div>' +
-      (meta.length ? '<div class="no">' + meta.join('') + '</div>' : '');
+    card.innerHTML = '<div class="part-head"><div class="part-main">' +
+      '<div class="name">' + esc(p.name) + '</div>' +
+      (meta.length ? '<div class="no">' + meta.join('') + '</div>' : '') +
+      '</div><div class="last-order">' + esc(lastOrderLabel(current)) +
+      '</div></div>';
     card.onclick = function () {
       selectedPart = current;
       pcFollowSelection = true;
