@@ -860,7 +860,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v43</div>
+  <div class="version">注文メモリー QR注文ページ v44</div>
 </div>
 
 <!-- 確認 -->
@@ -3804,7 +3804,7 @@ async function renderQrWithLogo(url, groupName) {
   /* 21番（中の四角は明るい緑、外へ急に黒。見本build_chumon_qr_gradient_v1.pyの21番）：
    * 画像1200×1500、QR760×760（周囲4モジュール分の白い余白を含む）、
    * 点の半径は1モジュールの0.43倍、真ん中の白枠はQR一辺の28.3%、
-   * アイコンは白枠の88%以内、上の文字88、下の文字50。 */
+   * アイコンは白枠の88%以内、上の文字88、下の文字75。 */
   var canvasWidth = 1200;
   var qrPx = 760;
   var qrX = (canvasWidth - qrPx) / 2;
@@ -3813,7 +3813,7 @@ async function renderQrWithLogo(url, groupName) {
   var titleLines = layout.lines;
   var titleFontSize = layout.fontSize;
   var titleLineHeight = layout.lineHeight;
-  var footerFontSize = 50;
+  var footerFontSize = 75;
   var qrY = 350;
   var canvas = document.createElement('canvas');
   canvas.width = canvasWidth;

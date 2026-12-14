@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v270';
+const APP_VERSION = 'v271';
 
 /* =========================================================================
    型替えメモリー
@@ -6960,7 +6960,7 @@ let qrCurrentUrl = '';
 let qrCurrentTitle = '';
 let qrCurrentCaption = '注意点はこちらから';
 function qrCaptionOf(m) { return m && m.toolsOnly ? '置き場はこちらから' : '注意点はこちらから'; }
-/* QRコードの上の名前：通常は上88px・下50px。長い名前は極小文字にせず、
+/* QRコードの上の名前：通常は上88px・下75px。長い名前は極小文字にせず、
  * 最小文字サイズ約56pxを守って行数を増やし、画像の高さを伸ばす
  * （QRの大きさは変えない）。入力中のプレビューと保存するQR画像で、
  * 同じ改行・同じ文字の大きさを使う */
@@ -9931,7 +9931,7 @@ function drawQrImageCanvas(canvas, title, caption, url) {
   const canvasWidth = 1200;
   const qrPx = 760;
   const qrX = (canvasWidth - qrPx) / 2;
-  const captionFontSize = 50;
+  const captionFontSize = 75;
   const titleLayout = qrTitleLayout(title);
   const titleFontSize = titleLayout.fontSize;
   const titleLineHeight = titleLayout.lineHeight;
