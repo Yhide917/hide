@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v263';
+const APP_VERSION = 'v264';
 
 /* =========================================================================
    型替えメモリー
@@ -792,6 +792,17 @@ function stripDuplicateSafetyLine(text) {
     .filter((line) => line.trim().replace(/^[・\-－*]\s*/, '') !== DUPLICATE_SAFETY_LINE)
     .join('\n');
 }
+/* 閲覧できる時間（分）：0=オフ、60・180・300=1・3・5時間。
+ * 未設定・不正値は null（5時間扱い）。Number(null) や Number('') は
+ * 0 になるため、未設定をオフと間違えないよう先に除く */
+function viewMinutesValue(v) {
+  if (v === undefined || v === null || v === '' || typeof v === 'boolean') return null;
+  const n = Number(v);
+  return [0, 60, 180, 300].includes(n) ? n : null;
+}
+function viewMinutesIsOff(m) {
+  return !!m && viewMinutesValue(m.viewMinutes) === 0;
+}
 function normalizeManual(m) {
   m = m || {};
   /* ステップIDの再生成・重複一意化に合わせてprogressのキーも付け替える。
@@ -861,9 +872,8 @@ function normalizeManual(m) {
     pw: (m.pw && m.pw.salt && m.pw.hash) ? { salt: String(m.pw.salt), hash: String(m.pw.hash) } : null,
     /* 閲覧パスワード：QRコードを読み取った時に必要になる（編集パスワードとは別） */
     viewPw: (m.viewPw && m.viewPw.salt && m.viewPw.hash) ? { salt: String(m.viewPw.salt), hash: String(m.viewPw.hash) } : null,
-    /* 閲覧できる時間（分）。1・3・5時間だけ、未設定は5時間 */
-    viewMinutes: [60, 180, 300].includes(Number(m.viewMinutes)) && m.viewMinutes !== undefined && m.viewMinutes !== null
-      ? Number(m.viewMinutes) : null,
+    /* 閲覧できる時間（分）。オフ（0）・1・3・5時間、未設定は5時間 */
+    viewMinutes: viewMinutesValue(m.viewMinutes),
     specs: m.specs && typeof m.specs === 'object'
       ? {
         core: !!m.specs.core, valve: !!m.specs.valve, hot: !!m.specs.hot,
@@ -1258,7 +1268,8 @@ function viewSessionSet(m, unlockedAt, deadline, minutes) {
   } catch (e) { /* noop */ }
 }
 function viewSessionExpired(m) {
-  if (!m || isBasicManual(m) || m.sample) return false;
+  /* オフと置き場（対象外）は、古い期限記録が残っていても期限切れにしない */
+  if (!m || isBasicManual(m) || m.sample || m.toolsOnly || viewMinutesIsOff(m)) return false;
   const e = viewSessionGet(m);
   return !!(e && e.deadline && Date.now() >= e.deadline);
 }
@@ -1363,9 +1374,11 @@ function qrResumeData(m, scrollY, zoomId) {
     zoomId: zoomId || null,
     /* 再開記録にも期限を付ける。期限を過ぎた記録では表示を復活させない */
     viewUnlockedAt: (m && m.viewUnlockedAt) || null,
-    viewDeadline: (m && m.viewDeadline) || null,
-    resumeExpiresAt: (m && m.viewDeadline) ||
-      ((state.qrSessionStartedAt || Date.now()) + 5 * 60 * 60 * 1000)
+    viewDeadline: (m && !viewMinutesIsOff(m) && m.viewDeadline) || null,
+    /* オフは再開記録にも期限を付けない（時間で閉じない） */
+    resumeExpiresAt: viewMinutesIsOff(m) ? null
+      : ((m && m.viewDeadline) ||
+        ((state.qrSessionStartedAt || Date.now()) + 5 * 60 * 60 * 1000))
   };
 }
 function saveResume() {
@@ -1594,7 +1607,7 @@ function showQrEnded() {
   state.qrEnded = true;
   state.editingId = null;
   const m = manualById(state.guideId);
-  const expired = !!(m && (m.viewExpired || viewSessionExpired(m)));
+  const expired = !!(m && !viewMinutesIsOff(m) && !m.toolsOnly && (m.viewExpired || viewSessionExpired(m)));
   /* パスワード入力ミスの後（viewLocked）でもボタンを出す。
    * ボタンが無いのに「下のボタンを押してください」と出る状態にしない */
   const canRedisplay = !!(m && !expired);
@@ -1681,7 +1694,8 @@ async function restoreResume() {
   if (data.qrView) {
     /* 期限を過ぎた再開記録：新しいタブ（普通に開き直した時）では復活させず、
      * 同じQRタブのリロードでは時間切れの画面にする */
-    const resumeExpired = !!(data.resumeExpiresAt && Date.now() >= data.resumeExpiresAt);
+    const resumeOff = !!(data.qrManual && viewMinutesValue(data.qrManual.viewMinutes) === 0);
+    const resumeExpired = !resumeOff && !!(data.resumeExpiresAt && Date.now() >= data.resumeExpiresAt);
     if (resumeExpired && !qrSessionData()) { clearResume(); return false; }
     markQrSession(false);
     state.editingId = null;
@@ -2900,7 +2914,7 @@ function ensureViewUnlock(m) {
     /* 閲覧できる時間を過ぎていたら、パスワード入力の前に止める。
      * 作った人の端末（削除トークンあり）は対象外 */
     const ownerToken = serverDeleteTokens()[target.id];
-    if (meta && meta.viewExpired && !ownerToken) {
+    if (meta && meta.viewExpired && !ownerToken && !viewMinutesIsOff(m) && !m.toolsOnly) {
       m.viewLocked = true;
       m.viewExpired = true;
       if (state.guideId === m.id && state.screen === 'guide') renderGuide();
@@ -2968,6 +2982,13 @@ function ensureViewUnlock(m) {
       token = await pwViewToken(pw, salt);
       const verified = await verify(token);
       if (verified === true) break;
+      if (verified === 'expired' && (viewMinutesIsOff(m) || m.toolsOnly)) {
+        /* オフ・置き場では期限切れ表示にしない。確認できていない
+         * パスワードを通すわけにもいかないので、ここで止める */
+        toast('閲覧パスワードを確認できませんでした');
+        if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+        return false;
+      }
       if (verified === 'expired') {
         m.viewExpired = true;
         toast('閲覧できる時間が過ぎました。明日また表示できます');
@@ -2997,15 +3018,16 @@ function ensureViewUnlock(m) {
 
 /* 閲覧できる時間：QRコードを読み込んだ後、設定した時間が過ぎると
  * 強制的に見られなくなる。作った人が手順ごとに設定できる
- * （1時間・3時間・5時間だけ。未設定は5時間）。
+ * （オフ・1時間・3時間・5時間。未設定は5時間。オフは内部値0で、
+ * 箱の置き場など時間で閉じると面倒な使い方向け）。
  * 閲覧パスワードがある手順は、時間切れで保持も消えるので再入力が要る */
-const VIEW_MINUTES_OPTIONS = [60, 180, 300];
+const VIEW_MINUTES_OPTIONS = [0, 60, 180, 300];
 function viewMinutesOf(m) {
-  if (!m || !VIEW_MINUTES_OPTIONS.includes(Number(m.viewMinutes))) return 300;
-  return Number(m.viewMinutes);
+  const v = m ? viewMinutesValue(m.viewMinutes) : null;
+  return v === null ? 300 : v;
 }
 function viewMinutesOptionLabel(n) {
-  return n === 0 ? '制限なし' : (n >= 60 ? (n / 60) + '時間' : n + '分');
+  return n === 0 ? 'オフ' : (n >= 60 ? (n / 60) + '時間' : n + '分');
 }
 function viewMinutesLabel(m) {
   return viewMinutesOptionLabel(viewMinutesOf(m));
@@ -3044,7 +3066,7 @@ function openViewMinutesPicker(id) {
 }
 let viewLockTimer = null;
 function expireView(m) {
-  if (!m) return;
+  if (!m || viewMinutesIsOff(m) || m.toolsOnly) return;
   /* 期限の記録は残す。読み直しても期限切れのままになる */
   const target = confirmTarget(m);
   if (target && target.id) viewUnlockClear(target.id);
@@ -3060,9 +3082,11 @@ function startViewTimer(m) {
   clearTimeout(viewLockTimer);
   viewLockTimer = null;
   if (!m || !state.qrView || m.viewLocked) return;
-  if (isBasicManual(m) || m.sample) return;
+  /* 置き場は従来通り対象外。オフも端末タイマーで閉じない。
+   * 古い期限記録が残っていても期限切れ表示にしない */
+  if (isBasicManual(m) || m.sample || m.toolsOnly) { m.viewDeadline = null; m.viewExpired = false; return; }
   const minutes = viewMinutesOf(m);
-  if (!minutes) { m.viewDeadline = null; return; }
+  if (!minutes) { m.viewDeadline = null; m.viewExpired = false; return; }
   /* サーバーが決めた期限があれば、それに合わせる。
    * 作った人・編集できる人・対象外の手順は期限なし（0）で返る */
   if (m.serverFetched) {
@@ -3100,6 +3124,7 @@ function startViewTimer(m) {
 function checkViewExpiry() {
   const m = manualById(state.guideId);
   if (!m || !state.qrView || m.viewLocked || !m.viewDeadline) return;
+  if (viewMinutesIsOff(m) || m.toolsOnly) return;
   if (Date.now() >= m.viewDeadline) expireView(m);
 }
 async function openEditor(id, isNew) {
@@ -5358,6 +5383,8 @@ function setGuidePageNav(nav) {
 function renderGuide() {
   const m = manualById(state.guideId);
   if (!m) return goHome();
+  /* オフ・置き場では、古い期限切れ印が残っていても期限切れ表示にしない */
+  if (viewMinutesIsOff(m) || m.toolsOnly) m.viewExpired = false;
   /* 全文を読み込んだ後に題名が変わる場合（新形式QRで要約が落ちた時）も追随する */
   try { $('#topTitle').textContent = guideHeadTitleText(m); } catch (e) { /* noop */ }
   /* 見出しのステップ数も追随する。要約が落ちた読み取りでは開いた時点で
@@ -8490,7 +8517,7 @@ function applyServerBundle(m, bundle) {
     m.quality = full.quality || [];
     m.qrPwSalt = bundle.manual.pwSalt || null;
     m.qrViewPwSalt = bundle.manual.viewPwSalt || null;
-    if (bundle.manual.viewMinutes !== undefined) m.viewMinutes = bundle.manual.viewMinutes;
+    if (bundle.manual.viewMinutes !== undefined) m.viewMinutes = full.viewMinutes;
     if (bundle.manual.manualId) m.qrManualId = bundle.manual.manualId;
   }
   let added = 0;
@@ -9212,6 +9239,13 @@ async function downloadServerPhotos(m, extraHeaders) {
       toast('QRコードの内容がサーバーに見つかりませんでした');
       return false;
     }
+    if (e && e.code === 'view-expired' && (viewMinutesIsOff(m) || m.toolsOnly)) {
+      /* オフ・置き場では期限切れ表示にしない。要約はそのまま見せる */
+      m.viewExpired = false;
+      if (state.guideId === m.id && state.screen === 'guide') renderGuide();
+      toast('全文と写真を読み込めませんでした。QRの中の文字だけ表示しています');
+      return false;
+    }
     if (e && e.code === 'view-expired') {
       /* 閲覧できる時間はサーバー側で数えている。読み直しても今日は表示しない */
       m.viewLocked = true;
@@ -9601,11 +9635,12 @@ function drawQrPattern21(ctx, qr, left, top, qrPx) {
 function syncQrSegButtons() { /* QR作成の選択肢はなくした。ボタン1回でサーバー方式のQRを表示する */ }
 /* QR作成画面で閲覧できる時間を変えられるようにする。
  * 変えたらサーバー側へそのまま反映するので、QRの作り直しは要らない。
- * 基本・見本・置き場は閲覧時間の対象外なので出さない */
+ * 基本・見本は閲覧時間の対象外なので出さない。置き場も選べるように
+ * 出す（置き場が対象外で閉じない仕様自体は変えない） */
 function syncQrViewMinutes(m) {
   const box = $('#qrViewMinutes');
   if (!box) return;
-  const exempt = !m || m.builtin || m.sample || m.toolsOnly || isBasicManual(m);
+  const exempt = !m || m.builtin || m.sample || isBasicManual(m);
   box.hidden = exempt;
   if (exempt) return;
   const cur = viewMinutesOf(m);
@@ -12839,7 +12874,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, updateQrTitlePreview, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, updateQrTitlePreview, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, viewMinutesValue, viewMinutesIsOff, viewSessionExpired, qrResumeData, syncQrViewMinutes, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
     haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
     duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,

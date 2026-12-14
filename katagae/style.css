@@ -3212,7 +3212,7 @@ html[data-theme="dark"] #pwMsg.pw-msg-wrong { color: #ff9a9a; }
 .qr-view-minutes { margin: 10px 0 4px; text-align: left; }
 .qr-view-minutes .hint { margin: 4px 0; }
 .qr-view-minutes-btns { display: flex; gap: 8px; }
-.qr-view-minutes-btns .btn { flex: 1 1 0; min-width: 0; }
+.qr-view-minutes-btns .btn { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; }
 
 .zoom-caption { position: fixed; left: 50%; transform: translateX(-50%); bottom: 76px; max-width: 92vw; background: rgba(15, 23, 42, .82); color: #fff; font-size: 14px; line-height: 1.4; padding: 6px 12px; border-radius: 999px; text-align: center; z-index: 5; pointer-events: none; }
 
