@@ -101,6 +101,16 @@
   }
   .qty button.on { background: #dbeafe; color: #1d4ed8; outline: 2px solid #93c5fd; }
   .qty .custom { font-size: 18px; }
+  .date-row { display: flex; gap: 10px; align-items: stretch; }
+  .date-row input[type="date"] { flex: 1; min-width: 0; }
+  .date-row input[type="date"]:disabled { opacity: .45; }
+  .date-unset-btn {
+    border: 2px solid #c9d6e8; background: #fff; color: #24344d; font: inherit;
+    font-size: 17px; font-weight: 800; border-radius: 999px; padding: 10px 18px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .date-unset-btn.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .date-unset-note { font-size: 15px; color: #5b6a7d; margin-top: 8px; font-weight: 700; }
   .custom-row { margin-top: 12px; display: none; }
   .custom-row.show { display: block; }
   .big-btn {
@@ -340,7 +350,7 @@
       box-shadow: 0 18px 46px rgba(60,80,110,.16), inset 0 1px 0 rgba(255,255,255,.9);
     }
     #screen-order .qty button, #screen-order .size-chip,
-    #screen-main .size-chip {
+    #screen-main .size-chip, #screen-order .date-unset-btn {
       background: rgba(255,255,255,.62);
       border: 1px solid rgba(255,255,255,.82);
       backdrop-filter: blur(14px) saturate(1.3);
@@ -348,7 +358,7 @@
       box-shadow: 0 6px 18px rgba(60,80,110,.10), inset 0 1px 0 rgba(255,255,255,.88);
     }
     #screen-order .qty button.on, #screen-order .size-chip.on,
-    #screen-main .size-chip.on {
+    #screen-main .size-chip.on, #screen-order .date-unset-btn.on {
       background: rgba(37,99,235,.9); color: #fff;
     }
     #screen-main input, #screen-order input, #screen-order select {
@@ -448,7 +458,11 @@
     </div>
 
     <div class="label">納入希望日</div>
-    <input type="date" id="delivery-date-order" required>
+    <div class="date-row">
+      <input type="date" id="delivery-date-order">
+      <button class="date-unset-btn" id="btn-date-unset" type="button" aria-pressed="false">設定しない</button>
+    </div>
+    <div class="date-unset-note" id="date-unset-note">※分からない場合は<br>納品日を設定せずに注文依頼をしてください。</div>
 
     <div class="label">その他</div>
     <textarea id="other-order" maxlength="500" placeholder="自由に書けます"></textarea>
@@ -672,6 +686,7 @@
         <input type="number" id="approval-qty" min="1" max="9999" inputmode="numeric">
         <div class="field-label">納入希望日</div>
         <input type="date" id="approval-delivery-date" required>
+        <div class="date-unset-note hidden" id="approval-date-unset-note">注文者は「設定しない」で送りました。納入希望日を選んでください。</div>
         <div class="field-label">その他</div>
         <textarea id="approval-other" maxlength="500" placeholder="自由に書けます"></textarea>
         <div class="notice resolve-note hidden" id="approval-retry-note"></div>
@@ -704,7 +719,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v24</div>
+  <div class="version">注文メモリー QR注文ページ v25</div>
 </div>
 
 <!-- 確認 -->
@@ -1305,6 +1320,19 @@ function deliveryDateValid(inputId) {
   return /^\d{4}-\d{2}-\d{2}$/.test(v) &&
     v >= todayLocal() && v <= deliveryDateMax();
 }
+/* 納入希望日「設定しない」。注文者は分からなければそのまま送れ、
+ * 受け取る人が承認画面で決める。業者へ送る前に日付が決まる。 */
+var deliveryDateUnsetOrder = false;
+function renderDateUnset() {
+  var btn = $('btn-date-unset');
+  btn.classList.toggle('on', deliveryDateUnsetOrder);
+  btn.setAttribute('aria-pressed', deliveryDateUnsetOrder ? 'true' : 'false');
+  $('delivery-date-order').disabled = deliveryDateUnsetOrder;
+}
+function deliveryDateLabel(date, unset) {
+  return date ? fmtDate(date)
+    : unset ? '設定しない' : '未登録（旧注文）';
+}
 function fmtDate(v) {
   var m = String(v || '').match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
   if (!m) return String(v || '');
@@ -1455,9 +1483,10 @@ function renderNames() {
 }
 function updateSendButton() {
   $('btn-send').disabled = !orderPart || !$('orderer').value ||
-    mailConfigured === false || !deliveryDateValid('delivery-date-order');
+    mailConfigured === false ||
+    (!deliveryDateUnsetOrder && !deliveryDateValid('delivery-date-order'));
 }
-function openOrder(part, title, qty, other, deliveryDate) {
+function openOrder(part, title, qty, other, deliveryDate, deliveryUnset) {
   // 追加注文の部品は、左の一覧の選択で勝手に変えない。
   pcFollowSelection = title !== '追加注文';
   pcOrderSig = ''; // 次に左で選び直した時、右側を必ず合わせ直す
@@ -1486,6 +1515,8 @@ function openOrder(part, title, qty, other, deliveryDate) {
   var keep = deliveryDateInputValue(deliveryDate);
   dateInput.value = keep && keep >= todayLocal() &&
     keep <= deliveryDateMax() ? keep : '';
+  deliveryDateUnsetOrder = deliveryUnset === true && !dateInput.value;
+  renderDateUnset();
   $('other-order').value = other || '';
   renderNames();
   showError('order-error', '');
@@ -1571,7 +1602,8 @@ function confirmSummaryHtml() {
   return summaryLineHtml('部品名：', orderPart.name) +
     '<div class="summary-line">' + specHtml(orderPart) + '</div>' +
     summaryLineHtml('個数：', qtyValue('order')) +
-    summaryLineHtml('納入希望日：', deliveryDateValue('delivery-date-order')) +
+    summaryLineHtml('納入希望日：', deliveryDateLabel(
+      deliveryDateValue('delivery-date-order'), deliveryDateUnsetOrder)) +
     (other ? summaryLineHtml('その他：', other) : '') +
     summaryLineHtml('注文者：', $('orderer').value);
 }
@@ -1594,7 +1626,8 @@ var pendingRequestId = '';
 var pendingRequestFingerprint = '';
 function requestIdForOrder(payload) {
   var fingerprint = JSON.stringify([GROUP_ID, payload.partId, payload.quantity,
-    payload.other, payload.orderer, payload.deliveryDate]);
+    payload.other, payload.orderer, payload.deliveryDate,
+    payload.deliveryDateUnset === true]);
   var key = 'chumon-pending-request-' + GROUP_ID;
   try {
     var saved = JSON.parse(localStorage.getItem(key) || 'null');
@@ -1697,7 +1730,9 @@ async function sendOrder() {
     number: orderPart.number,
     size: orderPart.size,
     quantity: qtyValue('order'),
-    deliveryDate: deliveryDateValue('delivery-date-order'),
+    deliveryDate: deliveryDateUnsetOrder
+      ? '' : deliveryDateValue('delivery-date-order'),
+    deliveryDateUnset: deliveryDateUnsetOrder,
     other: $('other-order').value.trim(),
     orderer: $('orderer').value,
     deviceId: deviceId(),
@@ -1756,6 +1791,7 @@ async function sendOrder() {
           quantity: payload.quantity, originalQuantity: payload.quantity,
           deliveryDate: payload.deliveryDate,
           originalDeliveryDate: payload.deliveryDate,
+          deliveryDateUnset: payload.deliveryDateUnset === true,
           packQty: orderPart.packQty || 0,
           other: payload.other, orderer: payload.orderer,
           status: out.orderStatus || '業者未登録'
@@ -1771,7 +1807,8 @@ async function sendOrder() {
         '<div class="summary-line">' + esc(payload.name) + '</div>' +
         '<div class="summary-line">' + specHtml(orderPart) + '</div>' +
         summaryLineHtml('個数：', payload.quantity) +
-        summaryLineHtml('納入希望日：', payload.deliveryDate) +
+        summaryLineHtml('納入希望日：', deliveryDateLabel(
+          payload.deliveryDate, payload.deliveryDateUnset)) +
         (payload.other ? summaryLineHtml('その他：', payload.other) : '') +
         summaryLineHtml('注文者：', payload.orderer) +
         (out.status === 'pending'
@@ -1793,7 +1830,7 @@ async function sendOrder() {
       showError('order-error', '送信設定がまだです。設定で「受け取る人のメール」を登録してください。');
     } else if (out.error === 'bad-delivery-date') {
       showError('order-error',
-        '納入希望日を選んでください。過去の日付と、1年より先の日付では送れません。画面が古い場合は開き直してください。');
+        '納入希望日を選ぶか、「設定しない」を押してください。過去の日付と、1年より先の日付では送れません。画面が古い場合は開き直してください。');
       updateSendButton();
     } else if (out.error === 'rate-limit') {
       showError('order-error', '少し待ってから送ってください。');
@@ -1868,8 +1905,10 @@ function renderHistory() {
     histMeta.push(specHtml(r));
     histMeta.push(metaItem('個数：', r.quantity));
     histMeta.push(metaItem('納入希望日：',
-      r.deliveryDate ? fmtDate(r.deliveryDate) : '未登録（旧注文）'));
-    if (r.originalDeliveryDate && r.deliveryDate &&
+      deliveryDateLabel(r.deliveryDate, r.deliveryDateUnset === true)));
+    if (r.deliveryDate && r.deliveryDateUnset === true) {
+      histMeta.push(metaItem('最初の納入希望日：', '設定しない'));
+    } else if (r.originalDeliveryDate && r.deliveryDate &&
         r.originalDeliveryDate !== r.deliveryDate) {
       histMeta.push(metaItem('最初の納入希望日：',
         fmtDate(r.originalDeliveryDate)));
@@ -2228,11 +2267,18 @@ $('btn-to-name').onclick = function () {
   }
   showError('main-error', '');
   openOrder(selectedPart, '注文依頼', qtyValue('main'), $('other-main').value,
-    deliveryDateValue('delivery-date-order'));
+    deliveryDateValue('delivery-date-order'), deliveryDateUnsetOrder);
 };
 $('orderer').addEventListener('change', updateSendButton);
 $('delivery-date-order').addEventListener('change', updateSendButton);
 $('delivery-date-order').addEventListener('input', updateSendButton);
+$('btn-date-unset').onclick = function () {
+  deliveryDateUnsetOrder = !deliveryDateUnsetOrder;
+  if (deliveryDateUnsetOrder) $('delivery-date-order').value = '';
+  renderDateUnset();
+  showError('order-error', '');
+  updateSendButton();
+};
 $('btn-send').onclick = function () {
   if (!orderPart) {
     showError('order-error', '部品を選んでください。');
@@ -2242,8 +2288,8 @@ $('btn-send').onclick = function () {
     showError('order-error', '個数を入力してください。');
     return;
   }
-  if (!deliveryDateValid('delivery-date-order')) {
-    showError('order-error', '納入希望日を選んでください。過去の日付と、1年より先の日付では送れません。');
+  if (!deliveryDateUnsetOrder && !deliveryDateValid('delivery-date-order')) {
+    showError('order-error', '納入希望日を選ぶか、「設定しない」を押してください。過去の日付と、1年より先の日付では送れません。');
     return;
   }
   showError('order-error', '');
@@ -2260,6 +2306,8 @@ $('btn-done-back').onclick = function () {
   $('other-order').value = '';
   $('orderer').value = '';
   $('delivery-date-order').value = '';
+  deliveryDateUnsetOrder = false;
+  renderDateUnset();
   pcFollowSelection = true;
   renderParts();
   show('main');
@@ -3332,9 +3380,11 @@ function approvalSummaryHtml(order) {
   line('部品名：', order.name);
   lines.push('<div class="approval-line">' + specHtml(order) + '</div>');
   line('個数：', order.quantity);
-  line('納入希望日：',
-    order.deliveryDate ? fmtDate(order.deliveryDate) : '未登録（旧注文）');
-  if (order.originalDeliveryDate && order.deliveryDate &&
+  line('納入希望日：', deliveryDateLabel(
+    order.deliveryDate, order.deliveryDateUnset === true));
+  if (order.deliveryDate && order.deliveryDateUnset === true) {
+    line('最初の納入希望日：', '設定しない');
+  } else if (order.originalDeliveryDate && order.deliveryDate &&
       order.originalDeliveryDate !== order.deliveryDate) {
     line('最初の納入希望日：', fmtDate(order.originalDeliveryDate));
   }
@@ -3373,6 +3423,8 @@ function renderApproval(order) {
   approvalDate.value = approvalDateValue &&
     approvalDateValue >= todayLocal() &&
     approvalDateValue <= deliveryDateMax() ? approvalDateValue : '';
+  $('approval-date-unset-note').classList.toggle('hidden',
+    !(order.deliveryDateUnset === true && !order.deliveryDate));
   $('approval-other').value = order.other || '';
   var waiting = status === '確認待ち' || status === '送信失敗';
   var needsCheck = status === '要確認';
