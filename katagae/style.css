@@ -3387,3 +3387,313 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
     font-size: 13px;
   }
 }
+
+/* =========================================================================
+   v265: パソコン横長レイアウト
+   幅900px以上の時だけ効く。900px未満（スマホ）の見た目は一切変えない。
+   左の三分の一がカード一覧（検索・新規作成・手順カード）、
+   右の三分の二が選んだ手順の大きな表示。編集・QR表示は1列のまま広く使う。
+   QRコード自体の形・大きさ・中身は変えない（モーダルの幅だけ広げる）。
+   ========================================================================= */
+/* 右見出しと「選んでください」はスマホでは出さない */
+.pc-guide-head,
+.pc-guide-empty { display: none; }
+
+@media (min-width: 900px) {
+  /* ---------- 上部バー ---------- */
+  .topbar { padding: 10px 28px; gap: 10px; }
+  .top-title {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    text-align: left;
+  }
+  .top-title h1 { font-size: 22px; font-weight: 700; }
+  .top-sub { font-size: 13.5px; }
+  .icon-btn:hover { background: var(--fill); }
+  .btn:hover, .mini-btn:hover, .sheet-item:hover { filter: brightness(.97); }
+  html[data-theme="dark"] .btn:hover,
+  html[data-theme="dark"] .mini-btn:hover,
+  html[data-theme="dark"] .sheet-item:hover { filter: brightness(1.15); }
+
+  /* ---------- 1列の画面（編集・QR表示など） ---------- */
+  .screen { max-width: 1080px; padding: 32px 40px 80px; }
+  #screenEditor { max-width: 1020px; padding-bottom: 310px; }
+  #screenGuide { padding-bottom: 90px; }
+
+  /* 編集：読みやすい横幅と大きめの文字 */
+  .meta-card, .step-card, .q-card { padding: 26px; }
+  .meta-grid { gap: 16px; }
+  .steps { gap: 18px; }
+  .section-head h2 { font-size: 23px; }
+  .hot-temp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .photo-list { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .photo-list .step-img { height: 220px; }
+  .q-photos { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .q-photo .step-img { height: 220px; }
+  .edit-actions {
+    width: min(1020px, calc(100% - 48px));
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .kb-nav, .pw-kb-bar {
+    left: 50%;
+    right: auto;
+    width: min(1020px, calc(100% - 48px));
+    transform: translateX(-50%);
+  }
+  .save-error-banner {
+    left: 50%;
+    right: auto;
+    width: min(760px, calc(100% - 48px));
+    transform: translateX(-50%);
+  }
+
+  /* 手順表示：文字を大きく、写真は枠の中に収める */
+  .guide-head { margin-bottom: 14px; }
+  .prog-text { font-size: 14px; }
+  .guide-body { padding-bottom: 10px; }
+  .g-step { padding: 28px 32px; }
+  .g-memo-line { font-size: 22px; }
+  .g-memo-line.is-head { font-size: 27px; }
+  .g-safety-one { font-size: 21px; padding: 16px 20px; }
+  .g-safety-line { display: block; }
+  /* 仕様は横に並べた箱で一目で分かる形にする（スマホの大きな表示はそのまま） */
+  .g-clamp {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .g-clamp .clamp-method { margin: 0; }
+  .g-clamp .clamp-method > b { margin: 0 0 6px; font-size: 14px; }
+  .g-clamp .clamp-selected {
+    display: block;
+    padding: 12px 10px;
+    border-radius: 16px;
+    font-size: 24px;
+    text-align: center;
+  }
+  .g-clamp .clamp-selected.auto { font-size: 21px; }
+  .g-clamp-chips { display: contents; }
+  .g-clamp-chips .clamp-chip.big {
+    margin-top: 26px;
+    justify-content: center;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 19px;
+    text-align: center;
+  }
+  .g-clamp-cond { grid-column: 1 / -1; margin: 0; font-size: 15px; }
+  .g-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .g-photos.single {
+    grid-template-columns: minmax(0, 820px);
+    justify-content: center;
+    width: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .g-photos .g-photo { border-radius: 20px; }
+  .g-photos .g-photo img,
+  .g-photos.single .g-photo img { max-height: 72vh; }
+  .g-checked { padding: 24px 26px; }
+  .guide-nav {
+    margin: 24px -40px -80px;
+    padding: 12px 40px 16px;
+  }
+  .guide-nav .btn { min-height: 60px; font-size: 18px; }
+
+  /* モーダル・シート：真ん中に出して広めに。QRコード自体は今の大きさのまま */
+  .dialog { max-width: 640px; max-height: 92dvh; padding: 30px; }
+  .dialog h2 { font-size: 22px; }
+  .dialog.q-view { max-width: 860px; }
+  .qv-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .qv-photo img { height: auto; max-height: 60vh; }
+  .dialog.qr-dialog { max-width: 520px; }
+  .spec-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .modal.sheet { align-items: center; padding: 24px; }
+  .sheet-panel {
+    width: 100%;
+    max-width: 560px;
+    border-radius: 28px;
+    padding: 16px 20px 22px;
+  }
+  .sheet-grab { display: none; }
+  .sheet-item { font-size: 17px; }
+  .picker-panel { width: min(420px, 86vw); }
+  .toast { top: auto; bottom: 24px; max-width: min(86vw, 560px); font-size: 14px; padding: 10px 18px; }
+
+  /* ---------- 分割表示（左1/3一覧・右2/3手順） ---------- */
+  body.pc-split {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) 2fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body.pc-split .topbar { grid-column: 1 / -1; grid-row: 1; }
+  /* 一覧が常に出ているので「戻る」は出さない */
+  body.pc-split #btnBack { display: none !important; }
+  body.pc-split #screenHome,
+  body.pc-split #screenGuide {
+    display: block !important;
+    grid-row: 2;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  body.pc-split #screenHome {
+    grid-column: 1;
+    padding: 20px 18px 28px;
+    border-right: 1px solid var(--line);
+  }
+  body.pc-split #screenGuide {
+    grid-column: 2;
+    padding: 0 36px 36px;
+  }
+  /* 一覧だけの時（戻る直後など）は右に案内だけ出す */
+  body.pc-split[data-screen="home"] .pc-guide-head,
+  body.pc-split[data-screen="home"] .guide-head,
+  body.pc-split[data-screen="home"] #guideBody,
+  body.pc-split[data-screen="home"] #guideNav { display: none !important; }
+  body.pc-split[data-screen="home"] .pc-guide-empty {
+    display: block;
+    margin-top: 18vh;
+    text-align: center;
+    color: var(--muted);
+  }
+  .pc-guide-empty-title {
+    margin: 0 0 10px;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .pc-guide-empty-text { margin: 0; font-size: 17px; line-height: 1.8; }
+
+  /* 左：一番上に検索と新規作成、その下にカード一覧。
+     詳細・設定・履歴などは常時並べず、ボタン（⋯・メニュー）で開く */
+  body.pc-split #screenHome {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "search new"
+      "builtin builtin"
+      "list list"
+      "empty empty"
+      "foot foot";
+    align-content: start;
+    column-gap: 10px;
+  }
+  body.pc-split .search-row { grid-area: search; margin: 0; min-width: 0; }
+  body.pc-split #searchInput { height: 54px; font-size: 17px; }
+  body.pc-split #btnNew {
+    grid-area: new;
+    width: auto;
+    margin: 0;
+    min-height: 54px;
+    padding: 0 18px;
+    white-space: nowrap;
+    /* 見た目だけ短くする。ボタンの名前（読み上げ）は元の文のまま */
+    font-size: 0;
+  }
+  body.pc-split #btnNew::after {
+    content: "＋ 新しく作る";
+    font-size: 16.5px;
+    font-weight: 700;
+  }
+  body.pc-split #builtinList { grid-area: builtin; margin-top: 16px; }
+  body.pc-split #manualList { grid-area: list; margin-top: 14px; }
+  body.pc-split #emptyHome { grid-area: empty; }
+  body.pc-split .home-foot { grid-area: foot; margin-top: 18px; }
+  body.pc-split .cards { gap: 12px; }
+  body.pc-split .card { border-radius: 20px; }
+  body.pc-split .card.is-selected {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+    background: var(--accent-soft);
+  }
+  body.pc-split .card-main { padding: 18px 58px 18px 20px; }
+  body.pc-split .card-title { font-size: 22px; }
+  body.pc-split .card .clamp-method.compact .clamp-selected {
+    padding: 3px 16px 5px;
+    font-size: 20px;
+  }
+  body.pc-split .card .clamp-method.compact .clamp-selected.auto { font-size: 19px; }
+  /* 見る・編集・QRの行は出さない。カードを押せば右に出て、
+     編集・QRコードは右の見出しボタンから開く（一覧をゴチャゴチャさせない） */
+  body.pc-split .card-actions { display: none; }
+  body.pc-split .card:hover { box-shadow: var(--shadow-lg); }
+  body.pc-split .card.is-selected:hover {
+    box-shadow: inset 0 0 0 1.5px var(--accent), var(--shadow-lg);
+  }
+  body.pc-split #btnDataNote { min-height: 54px; font-size: 16px; }
+
+  /* 右：手順名と編集・QRコード・この手順のメニューを上に出したままにする */
+  body.pc-split .pc-guide-head {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 0 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .pc-guide-title-wrap { flex: 1; min-width: 0; }
+  .pc-guide-title {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .pc-guide-sub { margin: 2px 0 0; font-size: 14.5px; color: var(--muted); }
+  .pc-guide-btns { flex: none; display: flex; align-items: center; gap: 10px; }
+  .pc-guide-btns .btn { min-height: 52px; padding: 0 22px; font-size: 16.5px; font-weight: 700; }
+  .pc-menu-btn {
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  body.pc-split .guide-head { margin-top: 14px; }
+  /* 閉じるだけの下バーは出さない（前へ／次へをONにした時だけ出す） */
+  body.pc-split .guide-nav {
+    margin: 20px 0 0;
+    padding: 12px 0 4px;
+    background: transparent;
+    border-top: 0;
+  }
+  body.pc-split .guide-nav.only-close { display: none; }
+  body.pc-split #gClose { display: none; }
+}
+
+@media (min-width: 900px) and (max-width: 1100px) {
+  body.pc-split #screenHome {
+    grid-template-areas:
+      "search search"
+      "new new"
+      "builtin builtin"
+      "list list"
+      "empty empty"
+      "foot foot";
+    row-gap: 10px;
+  }
+  body.pc-split #btnNew { width: 100%; }
+  body.pc-split #screenGuide { padding: 0 24px 32px; }
+  .pc-guide-title { font-size: 26px; }
+  .pc-guide-btns .btn { padding: 0 15px; font-size: 15.5px; }
+  .pc-menu-btn { width: 48px; height: 48px; }
+}

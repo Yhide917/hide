@@ -234,6 +234,71 @@
     border: 4px solid #22c55e; border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
   .scan-note { text-align: center; font-size: 16px; color: #41506a; line-height: 1.6; }
   header { flex-wrap: wrap; }
+  /* パソコン横長用。スマホ（900px未満）は包みを消して今まで通り表示する。 */
+  .pc-layout { display: contents; }
+  .pc-only { display: none; }
+  @media (min-width: 900px) {
+    .wrap { max-width: 1440px; padding: 26px 34px 48px; }
+    header { gap: 14px; margin: 6px 2px 24px; }
+    h1 { font-size: 32px; }
+    .pill { font-size: 18px; padding: 13px 22px; }
+    header .pc-only { display: inline-block; }
+    #group-name { font-size: 16px !important; padding: 10px 16px !important; }
+    .notice { font-size: 17px; }
+    /* 左3分の1が部品一覧、右3分の2が注文内容 */
+    .pc-layout {
+      display: grid; grid-template-columns: minmax(300px, 1fr) 2fr;
+      gap: 30px; align-items: start;
+    }
+    /* 個数・その他・注文依頼ボタンは右側に出るので、左側では出さない */
+    #screen-main > .label, #qty-main, #other-main, #btn-to-name { display: none; }
+    #custom-main-row { display: none !important; }
+    #screen-main { min-width: 0; }
+    .search-row .label { font-size: 20px; }
+    #search { font-size: 20px; padding: 16px 22px; }
+    #search::placeholder { font-size: 18px; }
+    .scan-btn { font-size: 20px; padding: 18px 0; }
+    .chips { flex-wrap: wrap; overflow-x: visible; }
+    .chip { font-size: 17px; padding: 11px 20px; }
+    .part { padding: 20px 26px; margin-bottom: 14px; }
+    .part .name { font-size: 29px; }
+    .part .no { font-size: 17px; }
+    .size-chip { font-size: 18px; padding: 11px 18px; }
+    #screen-order {
+      min-width: 0; position: sticky; top: 22px;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.85);
+      border-radius: 34px; padding: 30px 34px 34px;
+      box-shadow: 0 10px 28px rgba(60,80,110,.12);
+    }
+    #screen-order .back-row { margin-bottom: 6px; }
+    #screen-order .back-row .pill, #screen-order .back-row .spacer { display: none; }
+    #screen-order .back-row h2 { text-align: left; font-size: 21px; color: #177245; }
+    #screen-order .order-part {
+      background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+      border: 0; box-shadow: none; padding: 0; margin-bottom: 6px;
+    }
+    .order-part .name { font-size: 44px; }
+    .order-part .no { font-size: 19px; }
+    #screen-order .label { font-size: 21px; margin: 24px 4px 12px; }
+    #screen-order .qty { grid-template-columns: repeat(6, 1fr); }
+    #screen-order .qty button { font-size: 24px; padding: 19px 0; }
+    #screen-order input, #screen-order textarea, #screen-order select { font-size: 20px; }
+    #screen-order textarea { min-height: 96px; }
+    #screen-order .big-btn { font-size: 25px; padding: 22px 18px; margin-top: 26px; }
+    /* 履歴・設定・承認・完了はボタンで開く画面。横に広がりすぎないようにする */
+    #screen-history, #screen-settings, #screen-approve, #screen-done {
+      max-width: 900px; margin: 0 auto; width: 100%;
+    }
+    #screen-history .label, #screen-settings .label { font-size: 20px; }
+    .modal { max-width: 580px; }
+    .version { font-size: 14px; }
+  }
+  @media (min-width: 900px) and (max-width: 1100px) {
+    #screen-order .qty button { font-size: 20px; }
+    #screen-order .qty .custom { font-size: 17px; white-space: nowrap; }
+  }
   @media (max-width: 380px) {
     .wrap { padding-left: 12px; padding-right: 12px; }
     .card { padding: 18px 16px; }
@@ -254,6 +319,7 @@
     <span class="pill" id="group-name" style="font-size:14px;padding:7px 12px">最初のグループ</span>
     <button class="pill" id="btn-history" type="button">注文履歴</button>
     <button class="pill" id="btn-settings" type="button">設定</button>
+    <button class="pill pc-only" id="btn-group-qr-top" type="button">グループQR</button>
   </header>
 
   <div class="notice hidden" id="shared-notice">
@@ -266,6 +332,7 @@
     設定で「受け取る人のメール」を最初に1回だけ登録してください。登録するまで注文依頼は送れません。
   </div>
 
+  <div class="pc-layout">
   <!-- メイン画面：部品を選ぶ -->
   <main id="screen-main">
     <div class="search-row">
@@ -320,6 +387,7 @@
     <button class="big-btn" id="btn-send" type="button" disabled>注文依頼</button>
     <div class="error" id="order-error"></div>
   </main>
+  </div>
 
   <!-- 注文履歴 -->
   <main id="screen-history" class="hidden">
@@ -564,7 +632,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v22</div>
+  <div class="version">注文メモリー QR注文ページ v23</div>
 </div>
 
 <!-- 確認 -->
@@ -726,6 +794,11 @@ var editingVendorId = null;
 var approvalToken = '';
 var approvalOrder = null;
 var fetchingShared = false;
+var pcFollowSelection = true; // パソコン右側を左の選択に合わせるか（追加注文の時は合わせない）
+var pcOrderSig = '';
+var currentScreen = 'main';
+var pcQuery = window.matchMedia('(min-width: 900px)');
+function isPc() { return pcQuery.matches; }
 
 function sampleState() {
   // 見本の部品・名前は置かない。最初は空で、設定から登録する。
@@ -1098,9 +1171,14 @@ function lastOrderDate(part) {
 
 /* ---------- 画面の切り替え ---------- */
 function show(screen) {
+  currentScreen = screen;
+  // パソコンでは部品一覧（左）と注文内容（右）を最初の画面に並べる。
+  var both = isPc() && (screen === 'main' || screen === 'order');
   ['main', 'order', 'history', 'settings', 'approve', 'done'].forEach(function (s) {
-    $('screen-' + s).classList.toggle('hidden', s !== screen);
+    $('screen-' + s).classList.toggle('hidden',
+      !(s === screen || (both && (s === 'main' || s === 'order'))));
   });
+  if (both) syncPcOrder();
   window.scrollTo(0, 0);
 }
 
@@ -1207,6 +1285,7 @@ function renderParts() {
     box.innerHTML = state.parts.length
       ? '<div class="empty">見つかりませんでした</div>'
       : '<div class="empty">部品がまだありません。<br>設定から登録してください。</div>';
+    syncPcOrder();
     return;
   }
   if (!selectedPart || list.indexOf(selectedPart) < 0) selectedPart = list[0];
@@ -1222,7 +1301,11 @@ function renderParts() {
     var meta = partMeta(current);
     card.innerHTML = '<div class="name">' + esc(p.name) + '</div>' +
       (meta.length ? '<div class="no">' + meta.join('') + '</div>' : '');
-    card.onclick = function () { selectedPart = current; renderParts(); };
+    card.onclick = function () {
+      selectedPart = current;
+      pcFollowSelection = true;
+      renderParts();
+    };
     if (variants.length > 1) {
       var chips = document.createElement('div');
       chips.className = 'size-chips';
@@ -1234,6 +1317,7 @@ function renderParts() {
         chip.onclick = function (e) {
           e.stopPropagation();
           selectedPart = v;
+          pcFollowSelection = true;
           renderParts();
         };
         chips.appendChild(chip);
@@ -1242,6 +1326,7 @@ function renderParts() {
     }
     box.appendChild(card);
   });
+  syncPcOrder();
 }
 function renderQty(boxId, current, onPick) {
   var box = $(boxId);
@@ -1297,10 +1382,13 @@ function renderNames() {
   updateSendButton();
 }
 function updateSendButton() {
-  $('btn-send').disabled = !$('orderer').value || mailConfigured === false ||
-    !deliveryDateValid('delivery-date-order');
+  $('btn-send').disabled = !orderPart || !$('orderer').value ||
+    mailConfigured === false || !deliveryDateValid('delivery-date-order');
 }
 function openOrder(part, title, qty, other, deliveryDate) {
+  // 追加注文の部品は、左の一覧の選択で勝手に変えない。
+  pcFollowSelection = title !== '追加注文';
+  pcOrderSig = ''; // 次に左で選び直した時、右側を必ず合わせ直す
   orderPart = { id: part.id || '', name: part.name, number: part.number || '',
     size: part.size || '', packQty: part.packQty || 0, barcode: part.barcode || '' };
   $('order-title').textContent = title;
@@ -1349,10 +1437,62 @@ function renderOrderPart() {
           size: v.size || '', packQty: v.packQty || 0, barcode: v.barcode || '' };
         selectedPart = v;
         renderOrderPart();
+        if (isPc()) { pcFollowSelection = true; renderParts(); }
       };
       box.appendChild(chip);
     });
   }
+}
+/* パソコン右側の注文内容を左の選択に合わせる。
+ * 個数・納入希望日・名前・その他は入力中のものを消さない。
+ * スマホ（900px未満）では何もしない。 */
+function syncPcOrder() {
+  if (!isPc()) return;
+  var sel = $('orderer');
+  var currentNames = [];
+  for (var i = 1; i < sel.options.length; i++) {
+    currentNames.push(sel.options[i].value);
+  }
+  if (currentNames.join('\n') !== state.names.join('\n')) {
+    var keep = sel.value;
+    sel.innerHTML = '<option value="">ー</option>';
+    state.names.forEach(function (n) {
+      var o = document.createElement('option');
+      o.value = n; o.textContent = n;
+      sel.appendChild(o);
+    });
+    sel.value = state.names.indexOf(keep) >= 0 ? keep : '';
+  }
+  if (!$('qty-order').children.length) renderQtyOrder();
+  var dateInput = $('delivery-date-order');
+  dateInput.min = todayLocal();
+  dateInput.max = deliveryDateMax();
+  if (pcFollowSelection) {
+    if (selectedPart) {
+      var next = { id: selectedPart.id || '', name: selectedPart.name,
+        number: selectedPart.number || '', size: selectedPart.size || '',
+        packQty: selectedPart.packQty || 0,
+        barcode: selectedPart.barcode || '' };
+      var sig = JSON.stringify(next) + '|' + variantsOf(next.name)
+        .map(function (v) { return v.id + ':' + sizeLabel(v); }).join(',');
+      if (sig !== pcOrderSig) {
+        pcOrderSig = sig;
+        orderPart = next;
+        $('order-title').textContent = '注文依頼';
+        $('order-name').textContent = orderPart.name;
+        renderOrderPart();
+      }
+    } else if (orderPart !== null ||
+        $('order-name').textContent !== '部品を選んでください') {
+      pcOrderSig = '';
+      orderPart = null;
+      $('order-title').textContent = '注文依頼';
+      $('order-name').textContent = '部品を選んでください';
+      $('order-no').innerHTML = '';
+      $('order-sizes').innerHTML = '';
+    }
+  }
+  updateSendButton();
 }
 function confirmSummaryHtml() {
   var other = $('other-order').value.trim();
@@ -1979,7 +2119,7 @@ $('btn-history').onclick = function () {
   show('history');
   fetchShared();
 };
-$('btn-settings').onclick = function () {
+function openSettings() {
   renderSettingsParts();
   renderSettingsNames();
   renderSettingsGenres();
@@ -1990,6 +2130,11 @@ $('btn-settings').onclick = function () {
   show('settings');
   fetchShared();
   checkMailStatus();
+}
+$('btn-settings').onclick = openSettings;
+$('btn-group-qr-top').onclick = function () {
+  openSettings();
+  showGroupQr(GROUP_ID, groupName);
 };
 document.querySelectorAll('[data-back]').forEach(function (b) {
   b.onclick = function () { renderParts(); show('main'); };
@@ -2017,6 +2162,10 @@ $('orderer').addEventListener('change', updateSendButton);
 $('delivery-date-order').addEventListener('change', updateSendButton);
 $('delivery-date-order').addEventListener('input', updateSendButton);
 $('btn-send').onclick = function () {
+  if (!orderPart) {
+    showError('order-error', '部品を選んでください。');
+    return;
+  }
   if (!qtyValue('order')) {
     showError('order-error', '個数を入力してください。');
     return;
@@ -2035,6 +2184,11 @@ $('btn-confirm-cancel').onclick = function () {
 $('btn-confirm-send').onclick = sendOrder;
 $('btn-done-back').onclick = function () {
   $('other-main').value = '';
+  // 送った内容が右側に残って二重に送れないように空にする。
+  $('other-order').value = '';
+  $('orderer').value = '';
+  $('delivery-date-order').value = '';
+  pcFollowSelection = true;
   renderParts();
   show('main');
 };
@@ -3361,6 +3515,14 @@ $('btn-cancel-order').onclick = function () { decideApproval('cancel'); };
 renderGenres();
 renderParts();
 renderQtyMain();
+if (isPc()) show('main');
+if (pcQuery.addEventListener) {
+  pcQuery.addEventListener('change', function () {
+    if (currentScreen === 'main' || currentScreen === 'order') {
+      show(currentScreen);
+    }
+  });
+}
 renderVendors();
 renderPasswordStatus();
 fetchShared();

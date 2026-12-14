@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=264">
+<link rel="stylesheet" href="style.css?v=265">
 </head>
 <body>
 
@@ -401,6 +401,23 @@
 
 <!-- ガイド（閲覧・実施） -->
 <main id="screenGuide" class="screen" hidden>
+  <!-- パソコン横長表示（幅900px以上）だけに出す見出し。スマホではCSSで隠す。
+       左の一覧で選んだ手順の名前と、編集・QRコード・この手順のメニューへの入口 -->
+  <div class="pc-guide-head" id="pcGuideHead">
+    <div class="pc-guide-title-wrap">
+      <h2 class="pc-guide-title" id="pcGuideTitle"></h2>
+      <p class="pc-guide-sub" id="pcGuideSub"></p>
+    </div>
+    <div class="pc-guide-btns">
+      <button class="btn ghost" id="pcBtnEdit" type="button">編集</button>
+      <button class="btn primary" id="pcBtnQr" type="button">QRコードを作る</button>
+      <button class="icon-btn pc-menu-btn" id="pcBtnCardMenu" type="button" aria-label="この手順のメニュー">⋯</button>
+    </div>
+  </div>
+  <div class="pc-guide-empty" id="pcGuideEmpty">
+    <p class="pc-guide-empty-title">手順を選んでください</p>
+    <p class="pc-guide-empty-text">左の一覧から手順を選ぶと、ここに大きく表示されます。<br>新しく作る時は、左上の「＋ 新しく作る」を押してください。</p>
+  </div>
   <div class="guide-head">
     <div class="progress">
       <span id="progText" class="prog-text"></span>
@@ -668,7 +685,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=264"></script>
+<script src="app.js?v=265"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

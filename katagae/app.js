@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v264';
+const APP_VERSION = 'v265';
 
 /* =========================================================================
    型替えメモリー
@@ -1386,7 +1386,7 @@ function saveResume() {
     if (state.screen !== 'guide' || !state.guideId) return;
     if (document.body.style.position === 'fixed' && !zoomPhotoId) return;
     const m = manualById(state.guideId);
-    const scrollY = Math.round(window.scrollY || 0);
+    const scrollY = Math.round(guideScrollY());
     /* 要約も全文も届いていない空の画面では、残っている再開記録を
      * 空の内容で上書き消去しない */
     if (state.qrView && m && m.qrPathOnly && !(m.steps || []).length) return;
@@ -1736,7 +1736,7 @@ async function restoreResume() {
         /* 要約だけの表示は短いので、全文が届いてからスクロール位置を戻す */
         const wantY = data.scrollY || 0;
         downloadServerPhotos(m).then(() => {
-          if (wantY > 0) window.scrollTo(0, wantY);
+          if (wantY > 0) setGuideScrollY(wantY);
         }).catch(() => {});
       }
     } else {
@@ -1752,7 +1752,7 @@ async function restoreResume() {
     clearResume();
     return false;
   }
-  if (data.scrollY > 0) setTimeout(() => window.scrollTo(0, data.scrollY), 60);
+  if (data.scrollY > 0) setTimeout(() => setGuideScrollY(data.scrollY), 60);
   if (data.zoomId) {
     let tries = 0;
     const tryZoom = () => {
@@ -1829,19 +1829,89 @@ function bindPicker() {
     if (e.target.id === 'pickerModal' && Date.now() - pickerOpenedAt >= 500) modal.hidden = true;
   });
 }
+/* ---------- パソコン横長表示（v265） ----------
+ * 幅900px以上では、左に手順一覧（検索・新規作成・カード）、
+ * 右に選んだ手順を大きく出す。900px未満（スマホ）は従来通りで、
+ * ここの判定が全部falseになるため見た目も動きも変わらない。
+ * QRから開いたタブでは、他の手順の一覧を絶対に出さない（左を出さない）。 */
+const PC_MQ = (typeof window !== 'undefined' && window.matchMedia)
+  ? window.matchMedia('(min-width: 900px)') : null;
+function pcWide() { return !!(PC_MQ && PC_MQ.matches); }
+/* その手順を右に出す分割表示になるか（開く前の画面が編集でも判定できる形） */
+function pcGuideSplit(m) {
+  return pcWide() && !!m && !m.qrView && !state.qrView && !state.qrEnded && !qrSessionActive();
+}
+function pcSplitActive() {
+  return pcWide() && !state.qrView && !state.qrEnded && !qrSessionActive()
+    && (state.screen === 'home' || state.screen === 'guide');
+}
+/* 右の手順だけがスクロールする分割表示では、スクロール位置は右の枠で数える */
+function guideScrollEl() { return pcSplitActive() ? $('#screenGuide') : null; }
+function guideScrollY() {
+  const el = guideScrollEl();
+  return el ? el.scrollTop : (window.scrollY || 0);
+}
+function setGuideScrollY(y, smooth) {
+  const el = guideScrollEl();
+  if (el) el.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' });
+  else if (smooth) window.scrollTo({ top: y, behavior: 'smooth' });
+  else window.scrollTo(0, y);
+}
+/* 分割表示の上部バーはアプリ名のまま。手順名は右の見出しに出す */
+function syncGuideTopTitle(m) {
+  if (pcGuideSplit(m)) {
+    $('#topTitle').textContent = '型替えメモリー';
+    const n = visibleManuals().length;
+    $('#topSub').textContent = n ? `${n}件の手順` : '';
+  } else {
+    $('#topTitle').textContent = guideHeadTitleText(m);
+    $('#topSub').textContent = guideHeadSubText(m);
+  }
+}
+/* 右の見出し（手順名・編集・QRコード・この手順のメニュー）を今の手順に合わせる */
+function syncPcGuideHead(m) {
+  const title = $('#pcGuideTitle');
+  if (!title) return;
+  title.textContent = m ? (displayTitle(m) || '（無題の手順）') : '';
+  $('#pcGuideSub').textContent = m ? guideHeadSubText(m) : '';
+  $('#pcBtnEdit').textContent = (m && m.builtin) ? 'コピーして編集' : '編集';
+}
+/* パソコンでホームに戻った時は、最初の手順（基本の型替えがあればそれ）を
+ * 右に出して、最初の画面から手順・編集・QRコードへ届くようにする */
+function pcAutoSelect(selectId) {
+  if (!pcWide() || state.screen !== 'home' || state.qrView || state.qrEnded || qrSessionActive()) return;
+  const vis = visibleManuals();
+  if (!vis.length) return;
+  /* 一覧の並び（renderHomeと同じ順）の先頭を出す */
+  const sorted = vis.filter((m) => !m.builtin).slice().sort((a, b) => {
+    const ao = Number.isFinite(a.sortOrder) ? a.sortOrder : null;
+    const bo = Number.isFinite(b.sortOrder) ? b.sortOrder : null;
+    if (ao !== null && bo !== null && ao !== bo) return ao - bo;
+    if (ao === null && bo !== null) return -1;
+    if (ao !== null && bo === null) return 1;
+    return String(b.updated).localeCompare(String(a.updated));
+  });
+  const target = (selectId && vis.find((m) => m.id === selectId))
+    || vis.find((m) => m.builtin) || sorted[0] || vis[0];
+  if (target) openGuide(target.id);
+}
 function showScreen(name) {
   state.screen = name;
   $('#screenHome').hidden = name !== 'home';
   $('#screenEditor').hidden = name !== 'editor';
   $('#screenGuide').hidden = name !== 'guide';
   $('#btnBack').hidden = name === 'home';
+  document.body.dataset.screen = name;
+  document.body.classList.toggle('pc-split', pcSplitActive());
   if (name === 'home') {
     $('#topTitle').textContent = '型替えメモリー';
     $('#topSub').textContent = state.manuals.length ? `${state.manuals.length}件の手順` : '';
   }
   window.scrollTo(0, 0);
+  /* 分割表示で手順を切り替えた時は右の先頭から。左の一覧の位置は保つ */
+  if (name === 'guide' && pcSplitActive()) $('#screenGuide').scrollTop = 0;
 }
-function goHome(force) {
+function goHome(force, pcSelectId, pcNoSelect) {
   /* QRから開いたタブでは、閉じてもホームを出さない。
    * force は編集パスワードで確認できた作った人だけが使う */
   if (!force && qrSessionActive()) { showQrEnded(); return; }
@@ -1855,6 +1925,9 @@ function goHome(force) {
   showScreen('home');
   renderHome();
   syncEditLock();
+  /* パソコンでは右に手順を出したままにする。pcNoSelect は
+   * ブラウザの戻る等で「一覧だけ」にしたい時だけ使う */
+  if (!pcNoSelect) pcAutoSelect(pcSelectId);
 }
 
 /* 製品名が無ければ成形条件名を題名として出す */
@@ -2180,7 +2253,8 @@ function renderHome() {
   const shownCount = builtinItems.length + items.length;
 
   // ヘッダーの件数：検索中は「検索結果 X件 / 全Y件」で実際の件数に合わせる
-  if (state.screen === 'home') {
+  // （パソコン分割表示では手順表示中も左で検索できるので、その時も出す）
+  if (state.screen === 'home' || pcSplitActive()) {
     $('#topSub').textContent = q
       ? `検索結果 ${shownCount}件 / 全${visible.length}件`
       : (visible.length ? `${visible.length}件の手順` : '');
@@ -2211,7 +2285,8 @@ function renderHome() {
 
 function manualCard(m, q) {
   const card = document.createElement('article');
-  card.className = 'card';
+  card.className = 'card' + (state.guideId === m.id ? ' is-selected' : '');
+  if (state.guideId === m.id) card.setAttribute('aria-current', 'true');
   card.dataset.id = m.id;
   card.innerHTML = `
     <button class="card-main" type="button" data-act="guide">
@@ -3548,7 +3623,7 @@ async function commitEdit(silent) {
   /* 保存できなかったら編集画面に留まる。「確定しました」もサーバー同期もしない。
    * 版上げ・履歴は済んでいるので、再確定で二重に上がらない（snapshot更新済み） */
   if (!saveNow()) return null;
-  goHome();
+  goHome(false, m.id);
   if (!silent) toast(dirty ? '確定しました' : '確定しました（変更なし）');
   /* QRを作ったことがある手順は、同じQRのままサーバー側も更新する */
   if (dirty) {
@@ -3625,7 +3700,7 @@ async function discardEdit() {
   state.editIsNew = false;
   state.editingId = null;
   saveNow();
-  goHome();
+  goHome(false, m.id);
   toast('変更を破棄しました');
 }
 
@@ -5013,10 +5088,11 @@ async function openGuide(id) {
   state.guideIndex = 0;
   requestWakeLock();
   pushBackGuard();
-  $('#topTitle').textContent = guideHeadTitleText(m);
-  $('#topSub').textContent = guideHeadSubText(m);
+  syncGuideTopTitle(m);
   showScreen('guide');
   renderGuide();
+  /* パソコン分割表示では左の一覧も出し、選んだカードに印を付ける */
+  if (pcSplitActive()) renderHome();
   saveResume();
   /* QRコードがある手順は、閲覧パスワードを確認してから、
    * サーバーに残っている確認記録も読み込む */
@@ -5308,9 +5384,14 @@ let guideNavJumpUntil = 0;
 function updateGuideNavOnScroll() {
   const nav = $('#guideNav');
   const screen = $('#screenGuide');
-  if (!nav || !screen || screen.hidden || nav.hidden) return;
-  const y = Math.max(0, window.scrollY || 0);
-  const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  if (!nav || !screen || nav.hidden) return;
+  /* パソコン分割表示では右の枠がスクロールする（hiddenでも左と一緒に出ている） */
+  const pane = guideScrollEl();
+  if (!pane && screen.hidden) return;
+  const y = Math.max(0, guideScrollY());
+  const maxY = pane
+    ? Math.max(0, pane.scrollHeight - pane.clientHeight)
+    : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   if (guideNavJumpTargetY !== null) {
     if (Date.now() <= guideNavJumpUntil) {
       nav.classList.remove('nav-hidden');
@@ -5336,33 +5417,37 @@ function updateGuideNavOnScroll() {
 function resetGuideNav() {
   const nav = $('#guideNav');
   if (nav) nav.classList.remove('nav-hidden');
-  guideNavLastY = Math.max(0, window.scrollY || 0);
+  guideNavLastY = Math.max(0, guideScrollY());
   guideNavJumpTargetY = null;
 }
 
 /* 手袋でも押しやすいページ送り：1画面分ずつ進む／戻る。スワイプ読みもそのまま */
 /* 次／前のステップの頭から表示する（途中で止まってズレない） */
 function guidePageJump(dir) {
-  const steps = Array.from(document.querySelectorAll('.g-step'));
+  const steps = Array.from(document.querySelectorAll('#screenGuide .g-step'));
   if (!steps.length) return;
-  const y = window.scrollY || 0;
-  const tops = steps.map((el) => el.getBoundingClientRect().top + y - 76); /* 上部バーの下に頭が隠れないように */
+  const pane = guideScrollEl();
+  const y = guideScrollY();
+  const baseTop = pane ? pane.getBoundingClientRect().top : 0;
+  const tops = steps.map((el) => el.getBoundingClientRect().top - baseTop + y - (pane ? 84 : 76)); /* 上部バーの下に頭が隠れないように */
   let target = null;
   if (dir > 0) {
     target = tops.find((t) => t > y + 10);
-    if (target === undefined) target = document.documentElement.scrollHeight;
+    if (target === undefined) target = pane ? pane.scrollHeight : document.documentElement.scrollHeight;
   } else {
     const before = tops.filter((t) => t < y - 10);
     target = before.length ? before[before.length - 1] : 0;
   }
-  const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const maxY = pane
+    ? Math.max(0, pane.scrollHeight - pane.clientHeight)
+    : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const destY = Math.min(maxY, Math.max(0, target));
   const nav = $('#guideNav');
   if (nav) nav.classList.remove('nav-hidden');
   guideNavLastY = y;
   guideNavJumpTargetY = Math.abs(destY - y) <= 4 ? null : destY;
   guideNavJumpUntil = Date.now() + 1000;
-  window.scrollTo({ top: destY, behavior: 'smooth' });
+  setGuideScrollY(destY, true);
 }
 /* ページボタン表示の設定（デフォルトOFF＝スワイプで閲覧） */
 const PAGE_BTN_KEY = 'katagae.pageButtons';
@@ -5374,6 +5459,7 @@ function setGuidePageNav(nav) {
    * （下にスワイプで出て、上にスワイプで隠れる） */
   nav.hidden = false;
   nav.classList.remove('nav-hidden');
+  nav.classList.toggle('only-close', !pageButtonsOn());
   const closeBtn = '<button class="btn primary grow page-btn" type="button" id="gClose">閉じる</button>';
   nav.innerHTML = pageButtonsOn()
     ? '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前へ</button>' + closeBtn +
@@ -5386,11 +5472,14 @@ function renderGuide() {
   /* オフ・置き場では、古い期限切れ印が残っていても期限切れ表示にしない */
   if (viewMinutesIsOff(m) || m.toolsOnly) m.viewExpired = false;
   /* 全文を読み込んだ後に題名が変わる場合（新形式QRで要約が落ちた時）も追随する */
-  try { $('#topTitle').textContent = guideHeadTitleText(m); } catch (e) { /* noop */ }
+  try { syncGuideTopTitle(m); } catch (e) { /* noop */ }
+  try { syncPcGuideHead(m); } catch (e) { /* noop */ }
   /* 見出しのステップ数も追随する。要約が落ちた読み取りでは開いた時点で
    * 0ステップのため、全文読み込み後に直さないと本文と食い違う。
    * 読み込み中は「0ステップ」と断定せず、空の置き場は「1件」と出さない */
-  try { $('#topSub').textContent = guideHeadSubText(m); } catch (e) { /* noop */ }
+  if (!pcGuideSplit(m)) {
+    try { $('#topSub').textContent = guideHeadSubText(m); } catch (e) { /* noop */ }
+  }
   resetGuideNav();
   const qrScroll = !!state.qrView || !!m.qrView;
   if (qrScroll && !state.qrView) { state.qrView = true; state.qrGuideId = m.id; syncEditLock(); }
@@ -5610,9 +5699,9 @@ async function fetchConfirmLog(m) {
     if (JSON.stringify(m.confirmLog) === before) return false;
     if (!m.qrView && !m.qrEdit) saveNow();
     if (state.guideId === m.id && state.screen === 'guide') {
-      const y = window.scrollY || 0;
+      const y = guideScrollY();
       renderGuide();
-      window.scrollTo(0, y);
+      setGuideScrollY(y);
       saveResume();
     }
     return true;
@@ -5661,9 +5750,9 @@ async function markChecked() {
     state.checkedNameDraft = null;
     rememberChangerName(by);
     if (!m.qrView && !m.qrEdit) saveNow();
-    const y = window.scrollY || 0;
+    const y = guideScrollY();
     renderGuide();
-    window.scrollTo(0, y);
+    setGuideScrollY(y);
     saveResume();
     toast('確認を記録しました（' + dtimeStr(entry.at) + ' ・ ' + by + '）');
   } finally { checkedBusy = false; }
@@ -5888,7 +5977,7 @@ function guideNext() {
   scheduleSave();
   state.guideIndex = m.steps.length;
   renderGuide();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setGuideScrollY(0, true);
 }
 
 async function resetGuideChecks() {
@@ -5902,7 +5991,7 @@ async function resetGuideChecks() {
   state.guideMode = 'list';
   saveNow();
   renderGuide();
-  window.scrollTo(0, 0);
+  setGuideScrollY(0);
   toast('チェックをリセットしました');
 }
 
@@ -10179,7 +10268,7 @@ async function resetManualChecks(id) {
     state.guideIndex = 0;
     state.guideMode = 'list';
     renderGuide();
-    window.scrollTo(0, 0);
+    setGuideScrollY(0);
   }
   toast('チェックをリセットしました');
 }
@@ -10205,7 +10294,40 @@ function openMenu() {
     toggleEditLock
   );
 
-  if (state.screen === 'home') {
+  if (state.screen === 'guide' && pcSplitActive()) {
+    /* パソコン分割表示：最初の画面から、ホームの機能（見本・書き出し・
+     * 読み込み・編集できない等）と、今の手順の機能の両方に届くようにする。
+     * 普段使わないものは「その他」の中に入れて、並べすぎない */
+    const locked = editLockOn();
+    const gm = manualById(state.guideId) || {};
+    if (locked) box.appendChild(sheetLockNote());
+    box.appendChild(sheetItem(gm.builtin ? 'コピーして編集' : 'この手順を編集する', () => {
+      if (gm.builtin) duplicateManual(state.guideId, true);
+      else openEditor(state.guideId);
+    }, false, locked));
+    box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
+    box.appendChild(sheetItem('使い方', help));
+    box.appendChild(themeItem());
+    box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
+      try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
+      toast(pageButtonsOn() ? '次のページボタンを表示します' : 'スワイプで閲覧します');
+      if (state.screen === 'guide') renderGuide();
+    }));
+    box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
+      if (locked) b.appendChild(sheetLockNote());
+      b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
+      b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
+      b.appendChild(sheetItem('見本テンプレートを追加', addTemplates, false, locked));
+      b.appendChild(sheetItem('複合仕様ビルダー', () => { $('#builderModal').hidden = false; }, false, locked));
+      b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
+      b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
+      b.appendChild(sheetItem('共有の手順', openShareGuide));
+      b.appendChild(editLockItem());
+      b.appendChild(sheetItem('編集依頼を見る', openEditRequests));
+      b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
+      b.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
+    })));
+  } else if (state.screen === 'home') {
     const locked = editLockOn();
     if (locked) box.appendChild(sheetLockNote());
     if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
@@ -11814,6 +11936,7 @@ function bindEvents() {
   });
   $('#btnBack').addEventListener('click', () => {
     if (state.screen === 'editor') leaveEdit();
+    else if (pcSplitActive()) goHome(false, null, true);
     else goHome();
   });
   const closeModalBySel = (sel) => {
@@ -11848,7 +11971,10 @@ function bindEvents() {
     if (!$('#confirmModal').hidden) { dismissConfirm(); return; }
     if (open) { closeModalBySel(open); return; }
     if (state.screen === 'editor') leaveEdit();
-    else if (state.screen === 'guide') goHome();
+    else if (state.screen === 'guide') {
+      if (pcSplitActive()) goHome(false, null, true);
+      else goHome();
+    }
   }, { passive: true });
   window.addEventListener('popstate', () => {
     const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
@@ -11856,7 +11982,12 @@ function bindEvents() {
     if (!$('#confirmModal').hidden) { dismissConfirm(); pushBackGuard(); return; }
     if (open) { closeModalBySel(open); pushBackGuard(); return; }
     if (state.screen === 'editor') { leaveEdit(); pushBackGuard(); return; }
-    if (state.screen === 'guide') { goHome(); if (qrSessionActive()) pushBackGuard(); return; }
+    if (state.screen === 'guide') {
+      /* パソコン分割表示では、戻るで一覧だけの画面にする（右を自動で開き直さない） */
+      if (pcSplitActive()) goHome(false, null, true);
+      else { goHome(); if (qrSessionActive()) pushBackGuard(); }
+      return;
+    }
   });
   /* 表示（モーダル・シート）の閉じ方を統一する：
    * 下にスワイプで閉じる（写真の拡大だけは上にスワイプで閉じる）／
@@ -12450,6 +12581,41 @@ function bindEvents() {
 
   // ガイド
   window.addEventListener('scroll', updateGuideNavOnScroll, { passive: true });
+  $('#screenGuide').addEventListener('scroll', updateGuideNavOnScroll, { passive: true });
+
+  // パソコン横長表示の右見出しボタン（スマホでは見出し自体を隠す）
+  $('#pcBtnEdit').addEventListener('click', () => {
+    const m = manualById(state.guideId);
+    if (!m || m.qrView || state.qrView) return;
+    if (m.builtin) duplicateManual(m.id, true);
+    else openEditor(m.id);
+  });
+  $('#pcBtnQr').addEventListener('click', () => {
+    const m = manualById(state.guideId);
+    if (!m || m.qrView || state.qrView) return;
+    openQr(m.id);
+  });
+  $('#pcBtnCardMenu').addEventListener('click', () => {
+    const m = manualById(state.guideId);
+    if (!m || m.qrView || state.qrView) return;
+    openCardMenu(m.id);
+  });
+  /* 幅が900pxをまたいだら、分割表示の印と上部バーを合わせ直す。
+   * パソコン幅になってホームだけの時は、右に最初の手順を出す */
+  if (PC_MQ) {
+    const onPcMqChange = () => {
+      document.body.classList.toggle('pc-split', pcSplitActive());
+      if (state.screen === 'guide') {
+        const m = manualById(state.guideId);
+        if (m) { syncGuideTopTitle(m); syncPcGuideHead(m); }
+        if (pcSplitActive()) renderHome();
+      } else if (state.screen === 'home' && pcWide()) {
+        pcAutoSelect();
+      }
+    };
+    if (PC_MQ.addEventListener) PC_MQ.addEventListener('change', onPcMqChange);
+    else if (PC_MQ.addListener) PC_MQ.addListener(onPcMqChange);
+  }
   /* v223: ボタン移動中に手で触ったら、通常のスワイプ判定に戻す */
   const cancelGuideNavJump = () => { guideNavJumpTargetY = null; };
   window.addEventListener('touchstart', cancelGuideNavJump, { passive: true });
@@ -12458,7 +12624,7 @@ function bindEvents() {
     const id = e.target.id;
     const m = manualById(state.guideId);
     if (!id || !m) return;
-    if (id === 'gClose') goHome();
+    if (id === 'gClose') { if (pcSplitActive()) goHome(false, null, true); else goHome(); }
     if (id === 'gNext') guideNext();
     if (id === 'gEditFromDone') { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }
     if (id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
@@ -12471,7 +12637,7 @@ function bindEvents() {
       /* QR表示の下の基本の型替えカードの中で選んだ時は、カードを開いたまま戻す */
       const wrap = machineBtn.closest('.g-basic-card-wrap');
       const wasOpen = !!(wrap && wrap.querySelector('.g-basic-body') && !wrap.querySelector('.g-basic-body').hidden);
-      const y = window.scrollY || 0;
+      const y = guideScrollY();
       setBasicMachineSel(key, value);
       renderGuide();
       if (wasOpen) {
@@ -12485,7 +12651,7 @@ function bindEvents() {
           hydrateImages(bodyEl);
         }
       }
-      window.scrollTo(0, y);
+      setGuideScrollY(y);
       return;
     }
     const bt = e.target.closest('[data-basic-toggle]');
@@ -12566,9 +12732,9 @@ function bindEvents() {
     const el = document.getElementById('gstep-' + b.dataset.gotoStep);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  window.addEventListener('scroll', () => {
+  const updateGuideProgress = () => {
     const screen = $('#screenGuide');
-    if (!screen || screen.hidden) return;
+    if (!screen || (screen.hidden && !pcSplitActive())) return;
     const m = manualById(state.guideId);
     if (!m || !m.steps.length) return;
     /* 基本の型替えは差し込みステップを含めた表示数で数える
@@ -12576,15 +12742,19 @@ function bindEvents() {
     const totalSteps = m.toolsOnly
       ? basicMachineSteps(m).filter((st) => !isBlankDisplayStep(st)).length
       : basicMachineSteps(m).length;
+    const pane = guideScrollEl();
+    const line = pane ? pane.getBoundingClientRect().top + 110 : 160;
     let cur = 1;
     for (let i = 0; i < totalSteps; i++) {
       const el = document.getElementById('gstep-' + i);
-      if (el && el.getBoundingClientRect().top <= 160) cur = i + 1;
+      if (el && el.getBoundingClientRect().top <= line) cur = i + 1;
     }
     const pt = $('#progText');
     if (pt) pt.textContent = m.toolsOnly ? `${cur} / ${totalSteps}件` : `ステップ ${cur} / ${totalSteps}`;
     saveResume();
-  }, { passive: true });
+  };
+  window.addEventListener('scroll', updateGuideProgress, { passive: true });
+  $('#screenGuide').addEventListener('scroll', updateGuideProgress, { passive: true });
   document.addEventListener('input', (e) => {
     if (e.target && e.target.id === 'checkedName') state.checkedNameDraft = e.target.value;
   });
@@ -12853,7 +13023,13 @@ function init() {
   step(() => detectQrPhotoMode());
   /* QRコードから開いた時は、その手順のガイドを編集ロックONで開く */
   if (isQrHash()) { if (!bouncing) openFromQrHash(); }
-  else step(() => restoreResume());
+  else {
+    const resumed = step(() => restoreResume());
+    /* パソコンでは、再開する手順が無ければ右に最初の手順を出す。
+     * QR表示の再開中は pcAutoSelect 側で止めるので一覧は出ない */
+    if (resumed && resumed.then) resumed.then(() => pcAutoSelect(), () => pcAutoSelect());
+    else pcAutoSelect();
+  }
   /* アプリが開いたまま別のQRが読み取られた場合も、その手順を表示する。
    * QR表示直後にアドレスの#以降は消してあるので、リロードでは復活しない。
    * 別のQRを開くと#以降が新しく付くため、ここで開き直す */
@@ -12875,7 +13051,7 @@ function init() {
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
     editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, updateQrTitlePreview, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, setViewPassword, removeViewPassword, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, viewMinutesValue, viewMinutesIsOff, viewSessionExpired, qrResumeData, syncQrViewMinutes, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
-    haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
+    haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, pcWide, pcSplitActive, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
     duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,
     downloadServerPhotos, markChecked, ask, closeConfirm, saveNow, leaveEdit, IMPORT_LIMITS, safeId
