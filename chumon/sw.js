@@ -1,5 +1,5 @@
 // 注文メモリー ホーム画面追加用。ネットワーク優先で、古い画面を残さない。
-const CACHE = 'chumon-memory-v32';
+const CACHE = 'chumon-memory-v33';
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });

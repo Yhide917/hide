@@ -243,6 +243,7 @@
   #search { min-width: 0; flex: 1; }
   #search::placeholder { font-size: 16px; }
   .size-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; width: 100%; }
+  .confirm-lines { margin-top: 14px; font-size: 20px; line-height: 1.7; font-weight: 700; overflow-wrap: anywhere; }
   .part { border-radius: 28px !important; text-align: left; }
   .size-chip { border: 2px solid #c9d6e8; background: #fff; color: #24344d; font: inherit;
     font-size: 17px; font-weight: 800; border-radius: 999px; padding: 9px 16px; cursor: pointer;
@@ -468,7 +469,7 @@
     <div class="label">その他</div>
     <textarea id="other-main" maxlength="500" placeholder="自由に書けます"></textarea>
 
-    <button class="big-btn" id="btn-to-name" type="button">注文依頼</button>
+    <button class="big-btn" id="btn-to-name" type="button">次へ</button>
     <div class="error" id="main-error"></div>
   </main>
 
@@ -483,12 +484,15 @@
       <div class="name" id="order-name"></div>
       <div class="no" id="order-no"></div>
       <div class="size-chips" id="order-sizes"></div>
+      <div class="confirm-lines hidden" id="order-confirm-lines"></div>
     </div>
 
-    <div class="label">個数</div>
-    <div class="qty" id="qty-order"></div>
-    <div class="custom-row" id="custom-order-row">
-      <input type="number" id="custom-order" min="1" max="9999" inputmode="numeric" placeholder="個数を入力">
+    <div id="order-qty-block">
+      <div class="label">個数</div>
+      <div class="qty" id="qty-order"></div>
+      <div class="custom-row" id="custom-order-row">
+        <input type="number" id="custom-order" min="1" max="9999" inputmode="numeric" placeholder="個数を入力">
+      </div>
     </div>
 
     <div class="label">納入希望日</div>
@@ -498,8 +502,10 @@
     </div>
     <div class="date-unset-note" id="date-unset-note">※分からない場合は<br>納品日を設定せずに注文依頼をしてください。</div>
 
-    <div class="label">その他</div>
-    <textarea id="other-order" maxlength="500" placeholder="自由に書けます"></textarea>
+    <div id="order-other-block">
+      <div class="label">その他</div>
+      <textarea id="other-order" maxlength="500" placeholder="自由に書けます"></textarea>
+    </div>
 
     <div class="label">名前</div>
     <select id="orderer"></select>
@@ -760,7 +766,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v31</div>
+  <div class="version">注文メモリー QR注文ページ v33</div>
 </div>
 
 <!-- 確認 -->
@@ -940,6 +946,8 @@ var approvalToken = '';
 var approvalOrder = null;
 var fetchingShared = false;
 var pcFollowSelection = true; // パソコン右側を左の選択に合わせるか（追加注文の時は合わせない）
+var orderConfirmOnly = false; // 「次へ」の後は確認画面。入力は納入希望日と名前だけ
+var orderBaseTitle = '注文依頼';
 var pcOrderSig = '';
 var currentScreen = 'main';
 var pcQuery = window.matchMedia('(min-width: 900px)');
@@ -1331,6 +1339,7 @@ function show(screen) {
       !(s === screen || (both && (s === 'main' || s === 'order'))));
   });
   if (both) syncPcOrder();
+  renderOrderMode();
   window.scrollTo(0, 0);
 }
 
@@ -1551,9 +1560,30 @@ function updateSendButton() {
     mailConfigured === false ||
     (!deliveryDateUnsetOrder && !deliveryDateValid('delivery-date-order'));
 }
-function openOrder(part, title, qty, other, deliveryDate, deliveryUnset) {
+/* 「次へ」を押した後の確認画面では、前のページで選んだ内容を表示だけにして、
+ * 入力できるのは納入希望日（「設定しない」含む）と名前だけにする。
+ * バーコード・追加注文は前のページで個数・その他を選んでいないので入力できるまま。
+ * パソコンは左の一覧と右の注文内容を並べる画面なので、入力欄はそのまま出す。 */
+function renderOrderMode() {
+  var confirm = orderConfirmOnly && !isPc();
+  $('order-qty-block').classList.toggle('hidden', confirm);
+  $('order-other-block').classList.toggle('hidden', confirm);
+  $('order-sizes').classList.toggle('hidden', confirm);
+  var lines = $('order-confirm-lines');
+  lines.classList.toggle('hidden', !confirm);
+  if (confirm && orderPart) {
+    var other = $('other-order').value.trim();
+    lines.innerHTML =
+      summaryLineHtml('個数：', qtyValue('order')) +
+      summaryLineHtml('その他：', other || 'なし');
+  }
+  $('order-title').textContent = confirm ? '確認' : orderBaseTitle;
+}
+function openOrder(part, title, qty, other, deliveryDate, deliveryUnset, confirmOnly) {
+  orderConfirmOnly = confirmOnly === true;
+  orderBaseTitle = title;
   // 追加注文の部品は、左の一覧の選択で勝手に変えない。
-  pcFollowSelection = title !== '追加注文';
+  pcFollowSelection = title !== '追加注文' && !orderConfirmOnly;
   pcOrderSig = ''; // 次に左で選び直した時、右側を必ず合わせ直す
   orderPart = { id: part.id || '', name: part.name, number: part.number || '',
     size: part.size || '', packQty: part.packQty || 0, barcode: part.barcode || '' };
@@ -1585,6 +1615,7 @@ function openOrder(part, title, qty, other, deliveryDate, deliveryUnset) {
   $('other-order').value = other || '';
   renderNames();
   showError('order-error', '');
+  renderOrderMode();
   show('order');
 }
 
@@ -1646,6 +1677,7 @@ function syncPcOrder() {
       if (sig !== pcOrderSig) {
         pcOrderSig = sig;
         orderPart = next;
+        orderBaseTitle = '注文依頼';
         $('order-title').textContent = '注文依頼';
         $('order-name').textContent = orderPart.name;
         renderOrderPart();
@@ -1654,6 +1686,7 @@ function syncPcOrder() {
         $('order-name').textContent !== '部品を選んでください') {
       pcOrderSig = '';
       orderPart = null;
+      orderBaseTitle = '注文依頼';
       $('order-title').textContent = '注文依頼';
       $('order-name').textContent = '部品を選んでください';
       $('order-no').innerHTML = '';
@@ -2329,6 +2362,7 @@ document.querySelectorAll('[data-back]').forEach(function (b) {
   b.onclick = function () { renderParts(); show('main'); };
 });
 $('btn-order-back').onclick = function () {
+  orderConfirmOnly = false;
   // 前のページで入力したその他を残す
   $('other-main').value = $('other-order').value;
   renderParts();
@@ -2345,7 +2379,7 @@ $('btn-to-name').onclick = function () {
   }
   showError('main-error', '');
   openOrder(selectedPart, '注文依頼', qtyValue('main'), $('other-main').value,
-    deliveryDateValue('delivery-date-order'), deliveryDateUnsetOrder);
+    deliveryDateValue('delivery-date-order'), deliveryDateUnsetOrder, true);
 };
 $('orderer').addEventListener('change', updateSendButton);
 $('delivery-date-order').addEventListener('change', updateSendButton);
@@ -2379,6 +2413,7 @@ $('btn-confirm-cancel').onclick = function () {
 };
 $('btn-confirm-send').onclick = sendOrder;
 $('btn-done-back').onclick = function () {
+  orderConfirmOnly = false;
   $('other-main').value = '';
   // 送った内容が右側に残って二重に送れないように空にする。
   $('other-order').value = '';
