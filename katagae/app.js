@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v265';
+const APP_VERSION = 'v266';
 
 /* =========================================================================
    型替えメモリー
@@ -2299,7 +2299,6 @@ function manualCard(m, q) {
     <div class="card-actions">
       <button type="button" class="mini-btn go" data-act="guide">見る</button>
       ${m.builtin ? '<button type="button" class="mini-btn edit" data-act="copy">コピー</button>' : '<button type="button" class="mini-btn edit" data-act="edit">編集</button>'}
-      <button type="button" class="mini-btn qr" data-act="qr">QRコードを作る</button>
     </div>`;
   return card;
 }
@@ -12589,11 +12588,6 @@ function bindEvents() {
     if (!m || m.qrView || state.qrView) return;
     if (m.builtin) duplicateManual(m.id, true);
     else openEditor(m.id);
-  });
-  $('#pcBtnQr').addEventListener('click', () => {
-    const m = manualById(state.guideId);
-    if (!m || m.qrView || state.qrView) return;
-    openQr(m.id);
   });
   $('#pcBtnCardMenu').addEventListener('click', () => {
     const m = manualById(state.guideId);
