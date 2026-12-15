@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v296';
+const APP_VERSION = 'v297';
 
 /* =========================================================================
    型替えメモリー
@@ -3467,6 +3467,8 @@ function applyEditorMode(m) {
   const tools = !!(m && m.toolsOnly);
   const show = (sel, on) => { const el = $(sel); if (el) el.hidden = !on; };
   show('#editorSettingsTop', !tools);
+  const settingsFold = $('#editorSettingsTop');
+  if (settingsFold) settingsFold.open = !(m && m.qrEdit && state.qrEdit && state.qrEdit.claim);
   show('#failuresHead', !tools);
   show('#failuresField', !tools);
   const label = $('#mTitleLabel');
