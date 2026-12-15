@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v300';
+const APP_VERSION = 'v301';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -3370,15 +3370,24 @@ function rememberChangerName(name) {
   const v = String(name || '').trim();
   if (!v) return;
   try { localStorage.setItem('katagae.changerName', v); } catch (e) { /* noop */ }
+  /* 覚えた名前は登録済みの名前にも入れて、次から選べるようにする。
+   * 以前は覚えた名前だけが残り、名前一覧に入っていないため、
+   * 確認記録で「＋ 新規登録」しか選べない状態になっていた */
+  addRegisteredName(v);
 }
 /* 登録した名前：設定（⋯メニュー）から登録・削除し、名前入力の場面では
  * 選択式＋新規登録で使う。この端末にだけ保存する */
 const NAMES_KEY = 'katagae.names.v1';
 function registeredNames() {
+  let list = [];
   try {
     const a = JSON.parse(localStorage.getItem(NAMES_KEY) || '[]');
-    return Array.isArray(a) ? a.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 50) : [];
-  } catch (e) { return []; }
+    if (Array.isArray(a)) list = a.map((x) => String(x || '').trim()).filter(Boolean);
+  } catch (e) { list = []; }
+  /* 以前に覚えた名前が一覧に入っていない端末でも、その名前を選べるようにする */
+  const cur = changerName().slice(0, 30);
+  if (cur && !list.includes(cur)) list.unshift(cur);
+  return list.slice(0, 50);
 }
 function saveRegisteredNames(list) {
   try { localStorage.setItem(NAMES_KEY, JSON.stringify(list.slice(0, 50))); } catch (e) { /* noop */ }
@@ -3394,15 +3403,24 @@ function addRegisteredName(name) {
 }
 function removeRegisteredName(name) {
   saveRegisteredNames(registeredNames().filter((x) => x !== name));
+  /* 覚えた名前と同じなら、そちらも消さないと一覧に戻ってしまう */
+  if (name === changerName()) {
+    try { localStorage.removeItem('katagae.changerName'); } catch (e) { /* noop */ }
+  }
 }
 /* 名前を選ぶ欄（選択式＋新規登録）。確認記録など名前入力の場面で使う */
 function namePickerHTML() {
   const names = registeredNames();
-  const cur = state.checkedNameDraft !== null ? state.checkedNameDraft : changerName();
-  const isNew = !names.length || (cur && !names.includes(cur));
-  const opts = names.map((n) => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  const draft = state.checkedNameDraft;
+  const cur = draft !== null ? draft : changerName();
+  /* 新規登録の入力欄は、登録済みの名前が無い時と、
+   * 自分で「＋ 新規登録」を選んで入力している時だけ開く。
+   * 以前は覚えた名前が一覧に無いだけで新規登録が初期表示になり、
+   * 登録済みの名前を選べないように見えていた */
+  const isNew = !names.length || (draft !== null && !names.includes(cur));
+  const opts = names.map((n) => `<option value="${esc(n)}"${!isNew && n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
   return `<select id="checkedNameSel" class="inp g-checked-name" aria-label="確認した人の名前">
-        ${names.length && !cur ? '<option value="" selected>名前を選ぶ</option>' : ''}
+        ${names.length && !isNew && !names.includes(cur) ? '<option value="" selected>名前を選ぶ</option>' : ''}
         ${opts}
         <option value="__new__"${isNew ? ' selected' : ''}>＋ 新規登録</option>
       </select>
