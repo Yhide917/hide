@@ -1,8 +1,8 @@
 'use strict';
-const APP_VERSION = 'v297';
+const APP_VERSION = 'v298';
 
 /* =========================================================================
-   型替えメモリー
+   金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
    - 文章 → localStorage / 写真 → IndexedDB（この端末の中だけ・外部送信なし）
    ========================================================================= */
 
@@ -1583,9 +1583,9 @@ function showQrTextFallback(text) {
     state.editingId = null;
     const lines = normalizePlainQrText(text).split('\n')
       .map((l) => l.trim())
-      .filter((l) => l && l !== '型替えメモリー' &&
+      .filter((l) => l && l !== '型替えメモリー' && l !== '金型メモリー' &&
         !/^(版|写真|写真置き場)[:：]/.test(l));
-    let title = '型替えメモリー';
+    let title = '金型メモリー';
     const body = [];
     lines.forEach((l) => {
       if (/^製品[:：]/.test(l)) title = l.replace(/^製品[:：]/, '') || title;
@@ -1626,7 +1626,7 @@ function showQrEnded() {
    * ボタンが無いのに「下のボタンを押してください」と出る状態にしない */
   const canRedisplay = !!(m && !expired);
   const canOwnerExit = !!(m && m.photoServer && qrOwnerSalt(m));
-  $('#topTitle').textContent = '型替えメモリー';
+  $('#topTitle').textContent = '金型メモリー';
   $('#topSub').textContent = '';
   showScreen('guide');
   const head = $('.guide-head');
@@ -1874,7 +1874,7 @@ function setGuideScrollY(y, smooth) {
 /* 分割表示の上部バーはアプリ名のまま。手順名は右の見出しに出す */
 function syncGuideTopTitle(m) {
   if (pcGuideSplit(m)) {
-    $('#topTitle').textContent = '型替えメモリー';
+    $('#topTitle').textContent = '金型メモリー';
     const n = visibleManuals().length;
     $('#topSub').textContent = n ? `${n}件の手順` : '';
   } else {
@@ -1918,7 +1918,7 @@ function showScreen(name) {
   document.body.dataset.screen = name;
   document.body.classList.toggle('pc-split', pcSplitActive());
   if (name === 'home') {
-    $('#topTitle').textContent = '型替えメモリー';
+    $('#topTitle').textContent = '金型メモリー';
     $('#topSub').textContent = state.manuals.length ? `${state.manuals.length}件の手順` : '';
   }
   window.scrollTo(0, 0);
@@ -5414,7 +5414,7 @@ function guideHeadTitleText(m) {
   const t = displayTitle(m);
   /* 読み込み中の仮題名は、読み終わった後・止まった後に残さない */
   if (!t || (t === '読み込んでいます…' && qrLoadSettled(m))) {
-    return '型替えメモリー';
+    return '金型メモリー';
   }
   return t;
 }
@@ -6590,7 +6590,7 @@ async function importFromFile(file) {
     if (!isLegacyArray) {
       if (!data || typeof data !== 'object' || data.format !== 'katagae-manual-note') {
         busy(false);
-        return toast('型替えメモリーの書き出しファイルではありません。読み込めませんでした');
+        return toast('金型メモリーの書き出しファイルではありません。読み込めませんでした');
       }
       if (data.version !== undefined && data.version !== null
         && (!Number.isFinite(Number(data.version)) || Number(data.version) > 3)) {
@@ -7222,7 +7222,7 @@ function qrCaptionOf(m) { return m && m.toolsOnly ? '置き場はこちらから
  * 同じ改行・同じ文字の大きさを使う */
 let qrTitleMeasure = null;
 function qrTitleLayout(title) {
-  const text = String(title || '').trim() || '型替えメモリー';
+  const text = String(title || '').trim() || '金型メモリー';
   if (!qrTitleMeasure) qrTitleMeasure = document.createElement('canvas').getContext('2d');
   const widthAt = (value, fontSize) => {
     qrTitleMeasure.font = '800 ' + fontSize + 'px "Noto Sans JP", sans-serif';
@@ -7340,7 +7340,7 @@ function updateQrTitlePreview() {
   const box = $('#qrTitlePreview');
   const textEl = $('#qrTitlePreviewText');
   if (!box || !textEl) return;
-  const layout = qrTitleLayout(displayTitle(m) || '型替えメモリー');
+  const layout = qrTitleLayout(displayTitle(m) || '金型メモリー');
   textEl.textContent = layout.lines.join('\n');
   const previewWidth = box.querySelector('.qr-title-preview-box')?.clientWidth || 300;
   /* 保存画像（横1200px）と同じ改行・同じ文字の大きさの割合にする */
@@ -9429,7 +9429,7 @@ function openBugReport() {
     }
     busy(true, '送信中…');
     try {
-      const title = '【不具合報告】' + (manualLabel || (target.registryTitle || '型替えメモリー'));
+      const title = '【不具合報告】' + (manualLabel || (target.registryTitle || '金型メモリー'));
       const mail = await sendRequestMessage(target, text, title);
       $('#reqModal').hidden = true;
       toast(mail === 'sent'
@@ -10089,7 +10089,7 @@ function qrPrintGuideText(size) {
 /* QRを作れなかった時は、画面を開いたまま生成失敗と分かる表示にする */
 function showQrFailure(m, message) {
   qrCurrentUrl = ''; /* 前に作ったQRのURLを残さない */
-  $('#qrName').textContent = displayTitle(m) || '型替えメモリー';
+  $('#qrName').textContent = displayTitle(m) || '金型メモリー';
   $('#qrName').hidden = false;
   qrCurrentCaption = qrCaptionOf(m);
   if ($('#qrCaption')) {
@@ -10182,7 +10182,7 @@ async function openQr(id, mode) {
   /* 真ん中のアイコンで隠れる分を補うため、誤り訂正は一番強いH固定にする。
    * Hに入り切らなければQへ落とさず、生成失敗として分かる表示にする */
   qrCurrentUrl = url;
-  qrCurrentTitle = displayTitle(m) || '型替えメモリー';
+  qrCurrentTitle = displayTitle(m) || '金型メモリー';
   qrCurrentCaption = qrCaptionOf(m);
   $('#qrName').textContent = qrCurrentTitle;
   if ($('#qrCaption')) $('#qrCaption').textContent = qrCurrentCaption;
@@ -10250,7 +10250,7 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   const qrY = noTitle ? 120 : 280 + (titleLines.length - 1) * titleLineHeight;
   canvas.width = canvasWidth;
   canvas.height = (noTitle || noCaption ? 1120 : 1200) + Math.max(0, titleLines.length - 1) * titleLineHeight;
-  canvas.setAttribute('aria-label', title + '。真ん中に型替えメモリーのロゴが入ったQRコード。' + (caption || ''));
+  canvas.setAttribute('aria-label', title + '。真ん中に金型メモリーのロゴが入ったQRコード。' + (caption || ''));
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = QR_PATTERN21_BG;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -10338,7 +10338,7 @@ async function saveQrPickSheet() {
       const url = await makeServerQrUrl(m, '4cm');
       if (!url) throw new Error('qr-fail:' + (displayTitle(m) || '手順'));
       const canvas = document.createElement('canvas');
-      if (!drawQrImageCanvas(canvas, displayTitle(m) || '型替えメモリー', qrCaptionOf(m), url)) {
+      if (!drawQrImageCanvas(canvas, displayTitle(m) || '金型メモリー', qrCaptionOf(m), url)) {
         throw new Error('qr-fail:' + (displayTitle(m) || '手順'));
       }
       canvases.push(canvas);
@@ -10392,7 +10392,7 @@ async function issueBulkQr() {
       const url = await makeServerQrUrl(m, '4cm');
       if (!url) throw new Error('qr-fail');
       const canvas = document.createElement('canvas');
-      if (!drawQrImageCanvas(canvas, '型替えメモリー', '', url)) {
+      if (!drawQrImageCanvas(canvas, '金型メモリー', '', url)) {
         throw new Error('qr-fail');
       }
       made.push(m);
@@ -10763,7 +10763,7 @@ function openOtherMenu(build) {
 
 /* ---------- 共有の手順 ---------- */
 const SHARE_GUIDE_TEXT =
-  '【型替えメモリーの受け取り方】\n\n' +
+  '【金型メモリーの受け取り方】\n\n' +
   '① 下のURLを開いてください（スマホ・タブレット・PCどれでもOK）\n' +
   'https://yhide917.github.io/hide/katagae/\n\n' +
   '② 画面右上の「⋯」を押して、「その他」→「ファイルから読み込む」を選びます\n\n' +

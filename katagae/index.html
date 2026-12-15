@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>型替えメモリー</title>
+<title>金型メモリー</title>
 <meta name="description" content="型替えの手順を写真つきで作って、自分のスマホの中だけに保存できるメモアプリ。">
 <meta name="theme-color" content="#f3f2ee">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="型替えメモリー">
+<meta name="apple-mobile-web-app-title" content="金型メモリー">
 <script>
   /* 画面が白く光らないよう、表示前にテーマを決める（保存設定 → OS設定） */
   (function () {
@@ -49,7 +49,7 @@
     /* 遅くても4秒で表示する（電波が悪い所で真っ白のままにしない）。
      * オフライン時はフォントを取りに行けないので、待たずに表示する */
     setTimeout(reveal, navigator.onLine === false ? 300 : 4000);
-    var sample = '型替えメモリー手順製品名成形条件取り出し機金型仕様中子';
+    var sample = '金型メモリー手順製品名成形条件取り出し機金型仕様中子';
     Promise.all([
       document.fonts.load('500 16px "Noto Sans JP"', sample),
       document.fonts.load('700 16px "Noto Sans JP"', sample)
@@ -72,14 +72,14 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=297">
+<link rel="stylesheet" href="style.css?v=298">
 </head>
 <body>
 
 <header class="topbar">
   <button class="icon-btn" id="btnBack" type="button" aria-label="戻る" hidden>‹</button>
   <div class="top-title">
-    <h1 id="topTitle">型替えメモリー</h1>
+    <h1 id="topTitle">金型メモリー</h1>
     <p id="topSub" class="top-sub"></p>
   </div>
   <button class="icon-btn" id="btnTheme" type="button" aria-label="ダークモードに切り替える" title="ライト／ダーク切替">☾</button>
@@ -657,7 +657,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=297"></script>
+<script src="app.js?v=298"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
