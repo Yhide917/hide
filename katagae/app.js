@@ -3537,7 +3537,7 @@ function applyEditorMode(m) {
   const head = $('#stepsHead');
   if (head) head.textContent = tools ? '道具・部品' : 'ポイント';
   const add = $('#btnAddStep');
-  if (add) add.textContent = tools ? '＋ 道具・部品を追加' : '＋ ポイントを追加';
+  if (add) add.textContent = tools ? '＋ 道具・部品を追加' : '＋ ページを追加';
   $('#topTitle').textContent = tools ? '置き場を編集' : '手順を編集';
 }
 function editorTagChipsHTML(m) {
