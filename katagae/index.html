@@ -343,13 +343,6 @@
   <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからポイントを作る</button>
 
 
-  <div class="section-head" hidden>
-    <h2>品質基準・不良サンプル</h2>
-    <span id="qualityCount" class="badge"></span>
-  </div>
-  <p class="hint" hidden>「ショート・バリの不良サンプル」「外観の基準」「OK見本」を、初品確認で見たい写真つきで登録できます。写真はカメラ／アルバムから何枚でも追加でき、線で「ここが不良」と描き込めます（写真なしでもOK）。</p>
-  <div id="qualityList" class="q-list" hidden></div>
-  <button class="btn ghost wide" id="btnAddQuality" type="button" hidden>＋ 品質基準・不良サンプルを追加</button>
 
   <div class="edit-actions">
     <div class="qr-gauge" id="qrGauge">
@@ -498,20 +491,6 @@
   </div>
 </div>
 
-<!-- 品質基準・不良サンプル（ガイドから見る） -->
-<div id="qualityModal" class="modal center" hidden>
-  <div class="dialog q-view" role="dialog" aria-modal="true" aria-labelledby="qualityTitle">
-    <div class="q-view-head">
-      <div>
-        <h2 id="qualityTitle">品質基準・不良サンプル</h2>
-        <p id="qualitySub" class="q-view-sub"></p>
-      </div>
-      <button class="icon-btn sm" id="qualityClose" type="button" aria-label="閉じる">✕</button>
-    </div>
-    <div id="qualityBody" class="q-view-body"></div>
-    <div class="dialog-btns"><button class="btn primary" id="qualityCloseBottom" type="button">閉じる</button></div>
-  </div>
-</div>
 
 <!-- 写真の拡大 -->
 <div id="zoomModal" class="modal zoom" hidden>

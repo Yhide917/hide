@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v293';
+const APP_VERSION = 'v294';
 
 /* =========================================================================
    型替えメモリー
@@ -4901,7 +4901,7 @@ async function saveAnnotated() {
     refreshPhotoEls(rec.id);
     // 編集画面のプレビューも作り直す
     if (state.screen === 'editor') { renderSteps(); renderQuality(); }
-    if (!$('#qualityModal').hidden) {
+    if ($('#qualityModal') && !$('#qualityModal').hidden) {
       const gm = manualById(state.guideId) || editManual();
       if (gm) renderQualityView(gm);
     }
@@ -5441,18 +5441,12 @@ function firstArticleBlock(m, s) {
   return `<div class="g-first">
     <b>初品確認の判定基準</b>
     <p>${nl2br(s.standard || DEFAULT_FIRST_STANDARD)}</p>
-    ${(m.quality || []).length ? `<button class="q-inline" type="button" data-quality-open>品質基準・不良サンプルを見る（${m.quality.length}件）</button>` : ''}
   </div>`;
 }
 
 /* ---------- 品質基準・不良サンプル（ガイドから見る） ---------- */
 function qualityBarHTML(m) {
-  const n = (m.quality || []).length;
-  if (!n) return '';
-  return `<button class="q-bar" type="button" data-quality-open>
-    <span class="q-bar-body"><b>品質基準・不良サンプル</b><span>${n}件 ・ 写真をタップで拡大</span></span>
-    <span class="q-bar-arrow" aria-hidden="true">›</span>
-  </button>`;
+  return ''; /* 品質基準・不良サンプルは表示しない（データは残す） */
 }
 
 function openQualityView() {
@@ -12355,7 +12349,7 @@ function bindEvents() {
     const dx = (t.clientX - st.x) * st.dir;
     const dy = Math.abs(t.clientY - st.y);
     if (dx < 70 || dy > 60 || dx < dy * 1.5) return;
-    const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
+    const modals = ['#annModal','#zoomModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
     const open = modals.find((sel) => !$(sel).hidden);
     if (!$('#confirmModal').hidden) { dismissConfirm(); return; }
     if (open) { closeModalBySel(open); return; }
@@ -12366,7 +12360,7 @@ function bindEvents() {
     }
   }, { passive: true });
   window.addEventListener('popstate', () => {
-    const modals = ['#annModal','#zoomModal','#qualityModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
+    const modals = ['#annModal','#zoomModal','#sheetModal','#bulkModal','#helpModal','#shareModal','#dataModal','#qrModal','#builderModal','#pwModal','#reqModal','#pickerModal'];
     const open = modals.find((sel) => !$(sel).hidden);
     if (!$('#confirmModal').hidden) { dismissConfirm(); pushBackGuard(); return; }
     if (open) { closeModalBySel(open); pushBackGuard(); return; }
@@ -13223,7 +13217,7 @@ function bindEvents() {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!$('#pwModal').hidden && pwCancelFn) { pwCancelFn(); return; }
-    ['#annModal', '#zoomModal', '#helpModal', '#shareModal', '#bulkModal', '#dataModal', '#qualityModal', '#qrModal', '#builderModal', '#reqModal', '#sheetModal', '#pickerModal'].forEach((sel) => { $(sel).hidden = true; });
+    ['#annModal', '#zoomModal', '#helpModal', '#shareModal', '#bulkModal', '#dataModal',  '#qrModal', '#builderModal', '#reqModal', '#sheetModal', '#pickerModal'].forEach((sel) => { $(sel).hidden = true; });
     $('#sheetModal').hidden = true;
     if (!$('#confirmModal').hidden) dismissConfirm();
   });
