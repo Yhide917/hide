@@ -4443,7 +4443,7 @@ function memoFmtRowsHTML(s) {
   const btn = (li, kind, label, on) =>
     `<button type="button" class="memo-fmt-btn${on ? ' on' : ''}" data-act="fmt-set" data-fmt-line="${li}" data-fmt-kind="${kind}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
   return lines.map((x, li) => `<div class="memo-fmt-row">
-      <span class="memo-fmt-text">${esc(x.text)}</span>
+      <span class="memo-fmt-text${x.bold ? ' is-bold' : ''}${x.red ? ' is-red' : ''}${x.warn ? ' is-warn' : ''}">${esc(x.text)}</span>
       <span class="memo-fmt-btns">${btn(li, 'bold', '太字', x.bold)}${btn(li, 'red', '赤字', x.red)}${btn(li, 'warn', '注意', x.warn)}</span>
     </div>`).join('');
 }

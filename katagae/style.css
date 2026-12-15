@@ -4732,6 +4732,12 @@ html[data-theme="dark"] .g-step { background: #111111; }
   flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.45;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* 選んだ装飾は保存を待たず、その場の行の見本にすぐ反映する */
+.memo-fmt-text.is-bold { font-weight: 800; }
+.memo-fmt-text.is-red, .memo-fmt-text.is-warn { color: #d92d20; }
+.memo-fmt-text.is-warn { font-weight: 700; }
+html[data-theme="dark"] .memo-fmt-text.is-red,
+html[data-theme="dark"] .memo-fmt-text.is-warn { color: #ff8a80; }
 .memo-fmt-btns { flex: none; display: flex; gap: 6px; }
 .memo-fmt-btn {
   min-height: 36px; padding: 6px 12px; border: 0; border-radius: 999px;
