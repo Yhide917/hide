@@ -3283,7 +3283,17 @@ html[data-theme="dark"] .topbar {
 /* 長い名前の上部タイトルは最大2行＋省略（全文は title 属性）。
    アイコンボタンは縮めない */
 .top-title { flex: 1 1 auto; min-width: 0; }
-.topbar .icon-btn { flex: 0 0 auto; }
+'.topbar .icon-btn { flex: 0 0 auto; }
+/* 左上の金型メモリーのアイコン（QR中央ロゴと同じ絵） */
+.top-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 36px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+}
 .top-title h1,
 .top-sub {
   display: -webkit-box;
