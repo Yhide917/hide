@@ -7568,12 +7568,46 @@ async function deleteManualInner(id) {
   if (!m || m.qrView) return editLockedToast();
   if (m.builtin || isProtectedBasicManual(m)) return toast('基本の型替えは消せません');
   if (!(await requireEditPassword(m))) return;
-  const hasQr = !!lastServerQrEntry(m.id);
+  /* QRの部屋: 一覧・QR編集のセッション、またはこの端末で発行した記録 */
+  const session = (state.qrEdit && state.editingId === id) ? state.qrEdit : null;
+  const reg = session
+    ? (serverQrRegistry().find((x) => x.id === session.id) || { id: session.id, key: session.key, manualId: id })
+    : lastServerQrEntry(m.id);
+  const delToken = reg ? serverDeleteTokens()[reg.id] : '';
+  const editToken = (session && session.token) || pwEditTokens.get(id) || '';
+  const hasRoom = !!(reg && reg.key && (delToken || editToken));
   const isBasicCopy = isBasicManual(m) || String(m.title || '').trim().startsWith('基本の型替え');
-  const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n写真もこの端末から消えます。${isBasicCopy ? '\nこれは基本の型替え本体ではありません。' : ''}${hasQr ? '\nQRコードはそのまま使えて、編集パスワードを知っている人はQRから編集できます。' : ''}`, { ok: '削除', danger: true, key: 'delete:' + id });
+  const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n内容と写真は消えます。${isBasicCopy ? '\nこれは基本の型替え本体ではありません。' : ''}${hasRoom ? '\nQRコードの部屋は残ります。削除後は空のQRに戻り、同じQRを読み取って新しい手順を登録できます。' : ''}`, { ok: '削除', danger: true, key: 'delete:' + id });
   if (!ok) return;
   busy(true, '削除中…');
   try {
+    if (hasRoom) {
+      /* 部屋を空に戻す: 空の内容で上書きし、編集パスワードを外して
+       * 空QRの印を付け直す。追加分・編集依頼・確認記録・助かった回数は
+       * サーバー側で消え、新しい手順に引き継がない */
+      const empty = normalizeManual({ title: '', emptyQr: true, toolsOnly: !!m.toolsOnly, steps: [normalizeStep({})] });
+      empty.id = m.id;
+      const { blob } = await encryptPhotoBundle([], serverManualOf(empty), reg.key);
+      const headers = { 'X-Edit-Verifier': 'none', 'X-Empty-Claim': '1' };
+      if (delToken) headers['X-Delete-Token'] = delToken;
+      if (editToken) headers['X-Edit-Token'] = editToken;
+      const baseVer = (session && session.version) || reg.version || m.serverVersion || 0;
+      if (baseVer) headers['X-Base-Version'] = String(baseVer);
+      let res = await fetch(photoServerBase() + '/p/' + reg.id, { method: 'PUT', body: blob, headers });
+      if (res.status === 409) {
+        /* サーバー側が新しい時は、今の版を取り直して一度だけやり直す */
+        const metaRes = await fetch(photoServerBase() + '/p/' + reg.id + '/meta', { cache: 'no-store' }).catch(() => null);
+        const meta = metaRes && metaRes.ok ? await metaRes.json().catch(() => null) : null;
+        if (meta && meta.version) {
+          headers['X-Base-Version'] = String(meta.version);
+          res = await fetch(photoServerBase() + '/p/' + reg.id, { method: 'PUT', body: blob, headers });
+        }
+      }
+      if (!res.ok) { toast('削除できませんでした。ネット接続を確認してください'); return; }
+      const out = await res.json().catch(() => ({}));
+      qrSummaryCacheRemove(reg.id);
+      rememberServerQr({ ...reg, title: '', manualId: m.id, pwSalt: null, at: nowISO(), version: out.version || reg.version || 1 });
+    }
     /* 残る手順（変更履歴の中も含む）が参照する写真と見本写真は消さない */
     const keepIds = new Set();
     state.manuals.filter((x) => x.id !== id)
@@ -7581,6 +7615,22 @@ async function deleteManualInner(id) {
     for (const pid of manualPhotoIds(m, true)) {
       if (keepIds.has(pid) || pid.startsWith('sample-photo-')) continue;
       await photoDel(pid); bustUrl(pid);
+    }
+    if (hasRoom) {
+      /* 部屋は残す: 端末内も空のQRとして残し、一覧では空QRとして見える */
+      const keepPhotoServer = m.photoServer || null;
+      Object.assign(m, normalizeManual({ title: '', emptyQr: true, toolsOnly: !!m.toolsOnly, steps: [normalizeStep({})] }));
+      m.id = id;
+      if (keepPhotoServer) m.photoServer = keepPhotoServer;
+      m.qrEdit = false; m.qrView = false;
+      state.qrEdit = null;
+      saveNow();
+      if (listEditReturn) { await returnToListFromEdit(null); toast('削除しました。QRは空のQRに戻りました'); return; }
+      if (state.screen === 'editor' && state.editingId === id) { goHome(); toast('削除しました。QRは空のQRに戻りました'); return; }
+      if (state.screen === 'guide' && state.guideId === id) { goHome(); toast('削除しました。QRは空のQRに戻りました'); return; }
+      renderHome();
+      toast('削除しました。QRは空のQRに戻りました');
+      return;
     }
     state.manuals = state.manuals.filter((x) => x.id !== id);
     saveNow();
