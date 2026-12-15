@@ -10668,7 +10668,7 @@ async function issueBulkQr() {
   }
   busy(false);
   bulkQrBusy = false;
-  makeQrSheet9From(canvases).toBlob((blob) => {
+  makeQrSheet9From(canvases, { compactCut: true }).toBlob((blob) => {
     if (!blob) return toast('画像を保存できませんでした');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -10712,7 +10712,7 @@ function saveQrImage() {
 /* A4（2480×3508）に同じQR画像を3×3で並べたシートを作る。
  * QR部分（元画像760px）が約580px＝A4印刷で約4.9cmになる倍率で描く。
  * 名前が切れないよう元画像全体を描き、左右の背景だけ隣と重なる */
-function makeQrSheet9From(list) {
+function makeQrSheet9From(list, opts) {
   const sheet = document.createElement('canvas');
   sheet.width = 2480; sheet.height = 3508;
   const ctx = sheet.getContext('2d');
@@ -10729,8 +10729,10 @@ function makeQrSheet9From(list) {
     const r = Math.floor(i / 3), c = i % 3;
     ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
   });
-  /* 切り取り線（破線）。QRの左右から約5mm（59px）離し、
-   * 上の名前と下の文字が入る縦長の形にする */
+  /* 切り取り線（破線）。QRの左右から約5mm（59px）離す。
+   * 通常は上の名前と下の文字が入る縦長の形。
+   * まとめて発行の空QRだけ、写真で切り取った形（QRと下の
+   * 「困ったらここ！」だけを囲む、縦の余白が少ない形）にする */
   ctx.strokeStyle = '#9aa3ab';
   ctx.lineWidth = 3;
   ctx.setLineDash([18, 12]);
@@ -10740,9 +10742,17 @@ function makeQrSheet9From(list) {
     const r = Math.floor(i / 3), c = i % 3;
     {
       const labelX = c * cellW + (cellW - w) / 2;
+      const labelY = r * cellH + (cellH - src.height * sc) / 2;
       const qrLeft = labelX + 220 * sc;
       const qrRight = qrLeft + 760 * sc;
-      ctx.strokeRect(qrLeft - 59, r * cellH + 12, (qrRight + 59) - (qrLeft - 59), cellH - 24);
+      if (opts && opts.compactCut) {
+        /* 空QRラベル（1200×1120）：QR上端120px・下の文字の下端約1022px。
+         * 上下もQRと文字から約5mm離して囲む */
+        ctx.strokeRect(qrLeft - 59, labelY + 43 * sc,
+          (qrRight + 59) - (qrLeft - 59), 1022 * sc);
+      } else {
+        ctx.strokeRect(qrLeft - 59, r * cellH + 12, (qrRight + 59) - (qrLeft - 59), cellH - 24);
+      }
     }
   });
   ctx.setLineDash([]);
