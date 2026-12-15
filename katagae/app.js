@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v285';
+const APP_VERSION = 'v286';
 
 /* =========================================================================
    型替えメモリー
@@ -2655,11 +2655,41 @@ function pwAsk(title, msg, confirmTwice) {
     /* パスワードが違う時は、入力画面の中でも大きい赤字で出す */
     pwMsgEl.classList.toggle('pw-msg-wrong', String(msg || '').startsWith('パスワードが違います'));
     const inp = $('#pwInput'); const inp2 = $('#pwInput2');
-    /* 検証時は既存パスワードを壊さないよう1024文字まで許容する。
-     * 新規設定（confirmTwice）の128文字上限は、下のsubmitで明示エラーにする
-     * （maxlengthで黙って切り捨てない） */
-    inp.maxLength = 1024; inp2.maxLength = 1024;
+    /* 編集パスワードは数字4桁。新規設定（confirmTwice）は数字4桁だけ受け付ける。
+     * 検証時は、前に設定した数字以外のパスワードも使えるよう1024文字まで許容し、
+     * 「数字以外のパスワードはこちら」で通常キーボードに切り替えられる */
     inp.value = ''; inp2.value = ''; inp2.hidden = !confirmTwice;
+    const modeBtn = $('#pwMode');
+    let numericMode = true;
+    const applyPwMode = () => {
+      const mode = numericMode ? 'numeric' : 'text';
+      inp.setAttribute('inputmode', mode); inp2.setAttribute('inputmode', mode);
+      if (numericMode) { inp.setAttribute('pattern', '[0-9]*'); inp2.setAttribute('pattern', '[0-9]*'); }
+      else { inp.removeAttribute('pattern'); inp2.removeAttribute('pattern'); }
+      inp.placeholder = numericMode ? '数字4桁' : 'パスワード';
+      inp2.placeholder = 'もう一度（数字4桁）';
+      if (modeBtn) modeBtn.textContent = numericMode ? '数字以外のパスワードはこちら' : '数字キーボードに戻す';
+    };
+    if (confirmTwice) {
+      inp.maxLength = 4; inp2.maxLength = 4;
+      if (modeBtn) modeBtn.hidden = true;
+    } else {
+      inp.maxLength = 1024; inp2.maxLength = 1024;
+      if (modeBtn) modeBtn.hidden = false;
+    }
+    applyPwMode();
+    if (modeBtn) modeBtn.onclick = () => {
+      numericMode = !numericMode;
+      applyPwMode();
+      inp.blur(); setTimeout(() => inp.focus(), 60); /* キーボードを切り替える */
+    };
+    const stripNonDigits = (el) => () => {
+      if (!confirmTwice) return;
+      const v = el.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (v !== el.value) el.value = v;
+    };
+    inp.oninput = stripNonDigits(inp);
+    inp2.oninput = stripNonDigits(inp2);
     /* 打っている文字は「表示」ボタンで見られる。開くたび隠した状態に戻す */
     const showBtn = $('#pwShow');
     const setPwVisible = (visible) => {
@@ -2687,10 +2717,10 @@ function pwAsk(title, msg, confirmTwice) {
     if (vv) { vv.addEventListener('resize', placeKbBar); vv.addEventListener('scroll', placeKbBar); }
     const submit = () => {
       if (!inp.value) return toast('パスワードを入力してください');
-      if (confirmTwice && inp.value.length > 128) {
-        pwMsgEl.textContent = 'パスワードは128文字までです。短くして入力し直してください。';
+      if (confirmTwice && !/^[0-9]{4}$/.test(inp.value)) {
+        pwMsgEl.textContent = 'パスワードは数字4桁で入力してください。';
         pwMsgEl.classList.add('pw-msg-wrong');
-        toast('パスワードは128文字までです');
+        toast('数字4桁で入力してください');
         return;
       }
       if (confirmTwice && inp.value !== inp2.value) return toast('パスワードが合いません');
@@ -2717,6 +2747,8 @@ function pwAsk(title, msg, confirmTwice) {
       setPwVisible(false); pwCancelFn = null;
       $('#pwOk').onclick = null; $('#pwCancel').onclick = null;
       if (showBtn) showBtn.onclick = null;
+      if (modeBtn) modeBtn.onclick = null;
+      inp.oninput = null; inp2.oninput = null;
       if (doneBtn) { doneBtn.onclick = null; doneBtn.onpointerdown = null; }
       inp.onkeydown = null; inp2.onkeydown = null;
       resolve(v);
@@ -2792,7 +2824,7 @@ async function setEditPassword(id) {
   if (!m || m.qrView) return editLockedToast();
   if (m.pw && !(await requireEditPassword(m))) return;
   const pw = await pwAsk('編集パスワードを設定',
-    '見るのはパスワードなしでできます。編集する時だけ必要になります。忘れたら編集できなくなります。', true);
+    '数字4桁で決めてください。見るのはパスワードなしでできます。編集する時だけ必要になります。忘れたら編集できなくなります。', true);
   if (pw === null) return;
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
     .map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -3377,7 +3409,7 @@ async function commitQrEdit(m, silent) {
   let claimHeaders = null;
   if (session.claim) {
     const pw = await pwAsk('編集パスワードを設定',
-      '登録すると、このパスワードが編集パスワードになります。次からは編集する時に必要です。忘れたら編集できなくなります。', true);
+      '数字4桁で決めてください。登録すると、このパスワードが編集パスワードになります。次からは編集する時に必要です。忘れたら編集できなくなります。', true);
     if (pw === null) return null;
     const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
       .map((b) => b.toString(16).padStart(2, '0')).join('');
