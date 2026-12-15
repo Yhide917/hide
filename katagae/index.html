@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=328">
+<link rel="stylesheet" href="style.css?v=329">
 </head>
 <body>
 
@@ -119,10 +119,7 @@
   <div class="field">
     <label class="fl" for="mTitle" id="mTitleLabel">製品名</label>
     <textarea id="mTitle" class="inp big" rows="1" maxlength="120" placeholder="例：〇〇型"></textarea>
-    <div class="qr-title-preview" id="qrTitlePreview" aria-live="polite">
-      <span class="qr-title-preview-label">QRコードではこう表示されます</span>
-      <div class="qr-title-preview-box"><div class="qr-title-preview-text" id="qrTitlePreviewText"></div></div>
-    </div>
+    <p class="qr-title-note">QRコードに表示されます</p>
   </div>
 
   <details class="editor-settings-top editor-settings-fold" id="editorSettingsTop" open>
@@ -350,6 +347,11 @@
       <input id="mTagInput" class="inp sm editor-tag-input" type="text" maxlength="120" placeholder="例：チャック位置" autocomplete="off">
       <button id="btnAddEditorTag" class="btn ghost editor-tag-add" type="button">追加</button>
     </div>
+  </div>
+
+  <div class="qr-title-preview" id="qrTitlePreview" aria-live="polite">
+    <span class="qr-title-preview-label">QRコードではこう表示されます</span>
+    <div class="qr-title-preview-box"><div class="qr-title-preview-text" id="qrTitlePreviewText"></div></div>
   </div>
 
   <div class="edit-actions">
@@ -673,7 +675,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=328"></script>
+<script src="app.js?v=329"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
