@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v298';
+const APP_VERSION = 'v299';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -961,10 +961,13 @@ function saveNow() {
   clearTimeout(saveTimer);
   try {
     /* QRから開いた手順は端末に保存しない */
-    /* QRから開いた手順と、何も書かれていない空の手順は端末に保存しない */
-    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !m.qrEdit && !isEmptyManual(m)) }));
+    /* QRから開いた手順と、何も書かれていない空の手順は端末に保存しない。
+     * ただし、まとめて発行した空のQRは、貼る人が見失わないようホームに残す */
+    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !m.qrEdit && (!isEmptyManual(m) || m.emptyQr)) }));
     const el = $('#saveState');
-    if (el) { el.textContent = '保存しました ✓'; el.classList.remove('save-error'); }
+    /* QRから登録・追加している間は、まだサーバーに保存されていないので
+     * 「保存しました」とは出さない（登録ボタンを押すまで未保存） */
+    if (el) { el.textContent = state.qrEdit ? '' : '保存しました ✓'; el.classList.remove('save-error'); }
     showSaveErrorBanner(false);
     return true;
   } catch (e) {
@@ -2806,8 +2809,12 @@ async function ensurePwEditToken(m) {
     pwEditTokens.set(m.id, await pwEditToken(sessionPw, m.pw.salt));
     return pwEditTokens.get(m.id);
   }
-  const pw = await pwAsk('編集パスワード',
-    'QRコードから編集できるようにするため、「' + (m.title || '無題の手順') + '」の編集パスワードを入力してください。', false);
+  const commonLocal = commonPwLocal();
+  const isCommon = !!(commonLocal && m.pw.salt === commonLocal.salt);
+  const pw = await pwAsk(isCommon ? '共通パスワード' : '編集パスワード',
+    isCommon
+      ? 'QRコードから編集できるようにするため、共通パスワードを入力してください。'
+      : 'QRコードから編集できるようにするため、「' + (m.title || '無題の手順') + '」の編集パスワードを入力してください。', false);
   if (pw === null) return null;
   if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toastWrongPassword(); return null; }
   rememberSessionPw(pw);
@@ -3268,6 +3275,7 @@ async function openEditor(id, isNew) {
     ? 'QRから編集中です。下の「登録する」でサーバーに保存され、同じQRコードに反映されます '
     : '入力はこのスマホに自動保存されます。「確定して戻る」で版が上がります ';
   /* 下に固定のボタン：QRから登録する時は「登録する」 */
+  { const se = $('#saveState'); if (se) { se.textContent = ''; se.classList.remove('save-error'); } }
   const saveBackBtn = $('#btnSaveBack');
   if (saveBackBtn) saveBackBtn.textContent = qrEditing ? '登録する' : '確定して戻る';
   $('#topTitle').textContent = '手順を編集';
@@ -3468,7 +3476,7 @@ function applyEditorMode(m) {
   const show = (sel, on) => { const el = $(sel); if (el) el.hidden = !on; };
   show('#editorSettingsTop', !tools);
   const settingsFold = $('#editorSettingsTop');
-  if (settingsFold) settingsFold.open = !(m && m.qrEdit && state.qrEdit && state.qrEdit.claim);
+  if (settingsFold) settingsFold.open = !(m && m.qrEdit && state.qrEdit && (state.qrEdit.claim || state.qrEdit.addOnly));
   show('#failuresHead', !tools);
   show('#failuresField', !tools);
   const label = $('#mTitleLabel');
@@ -3790,6 +3798,9 @@ async function commitQrEdit(m, silent) {
     if (!res.ok) throw new Error('put ' + res.status);
     const out = await res.json().catch(() => ({}));
     if (session.claim) m.emptyQr = false;
+    /* 今この端末で登録・編集したばかりなので、登録直後の画面で
+     * 「古いQRコードです」と警告しない（QRの中の文字が古いのは承知の上） */
+    m.qrRev = m.rev;
     /* 表示用に写真をdata URLへ戻してから、端末に写した分を消す */
     applyServerBundle(m, { manual: serverManualOf(m), photos });
     m.serverVersion = out.version || (session.version || 1) + 1;
@@ -5776,7 +5787,9 @@ function renderGuide() {
     const unknownKind = !!(qrScroll && m.qrPathOnly && !m.serverFetched);
     const emptyHtml = emptyFetchedQr
       ? `<div class="empty"><p class="empty-title">まだ内容がありません</p>
-        <p class="empty-text">${m.toolsOnly
+        <p class="empty-text">${m.emptyRecheck
+          ? '登録したばかりの場合は、少し待つと内容が出ます。自動で読み直しています…'
+          : m.toolsOnly
           ? '道具名と置き場を入れられます。入れた内容はこのQRコードにそのまま反映されます。'
           : '注意ポイントを入れられます。入れた内容はこのQRコードにそのまま反映されます。'}</p></div>`
       : m.qrOldUnavailable
@@ -5793,9 +5806,9 @@ function renderGuide() {
         ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>'
         : '<button class="btn primary wide" type="button" id="btnQrPhoto">写真で登録</button>'
           + '<button class="btn wide" type="button" id="btnQrNew">新規登録</button>') : '')
-      + (m.toolsOnly || unknownKind || m.qrOldUnavailable ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
-      + (qrScroll && !unknownKind && !m.qrOldUnavailable ? qrBasicCardHTML(m) : '')
-      + (m.toolsOnly || unknownKind ? '' : qualityBarHTML(m));
+      + (m.toolsOnly || unknownKind || m.qrOldUnavailable || emptyFetchedQr ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
+      + (qrScroll && !unknownKind && !m.qrOldUnavailable && !emptyFetchedQr ? qrBasicCardHTML(m) : '')
+      + (m.toolsOnly || unknownKind || emptyFetchedQr ? '' : qualityBarHTML(m));
     setGuidePageNav(nav);
     /* 読み込み中・まだ表示できない画面でも「アプリは動いている」と知らせる。
      * 知らせないと、別ページ側の受け皿が3.5秒後に「QRコードの中の文字が
@@ -5820,7 +5833,7 @@ function renderGuide() {
       (toolsOnly ? '' : failuresBlockHTML(m)) +
       `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
       (toolsOnly || m.qrOldUnavailable ? '' : confirmBlockHTML(m) + qrBasicCardHTML(m)) +
-      (m.photoServer && !m.qrOldUnavailable && !m.qrNotFound ? (state.qrEdit ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>' : '<button class="btn primary wide" type="button" id="btnQrAdd">写真・ポイントを追加</button><button class="btn wide" type="button" id="btnQrEdit">編集パスワードで編集</button>') : '') +
+      (m.photoServer && !m.qrOldUnavailable && !m.qrNotFound ? (state.qrEdit ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>' : '<button class="btn primary wide" type="button" id="btnQrAdd">写真・ポイントを追加</button><button class="btn wide" type="button" id="btnQrEdit">パスワードで編集</button>') : '') +
       (toolsOnly ? '' : ((m.qrOldUnavailable || m.qrNotFound) ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>`) + qualityBarHTML(m));
     hydrateImages(body);
     setGuidePageNav(nav);
@@ -9591,8 +9604,11 @@ toast('変更できませんでした。ネット接続を確認してくださ�
 /* QRから開いた手順の全文と写真を表示する。
  * 必要な時にサーバーから読み込むだけ。スマホには保存しない。
  * ネットが無い時はQR内の文字だけ表示する。 */
-async function downloadServerPhotos(m, extraHeaders) {
+async function downloadServerPhotos(m, extraHeaders, opts) {
   if (!m || !m.photoServer) return false;
+  /* 編集中に読み込みが終わっても、入力中の内容をサーバーの内容で
+   * 上書きしない（登録・追加の画面を開いた後の遅れた読み込み対策） */
+  if (state.qrEdit && state.editingId === m.id) return false;
   /* 閲覧パスワードが合うまでは、全文と写真を読み込まない。
    * 編集パスワードで入る時（extraHeadersあり）は、その確認を先にする */
   if (!extraHeaders && !(await ensureViewUnlock(m))) return false;
@@ -9605,6 +9621,9 @@ async function downloadServerPhotos(m, extraHeaders) {
   }
   try {
     const bundle = await fetchServerBundle(entry, viewTokenFor(m), headers);
+    /* 読み込み中に登録・追加の画面へ進んでいたら、入力中の内容を
+     * サーバーの内容で上書きしない */
+    if (state.qrEdit && state.editingId === m.id) return false;
     m.serverFetched = true;
     m.serverViewDeadline = bundle._viewDeadline || 0;
     const added = applyServerBundle(m, bundle);
@@ -9619,10 +9638,31 @@ async function downloadServerPhotos(m, extraHeaders) {
     qrSummaryCacheSaveManual(m);
     /* サーバー側の閲覧できる時間で、タイマーを合わせ直す */
     startViewTimer(m);
+    /* 登録直後は、サーバー側の反映が遅れて別端末で一度「空」に見えることがある。
+     * 空の内容を受け取ったら、少し待って自動で読み直す（最大3回）。
+     * 本当に空のQRなら、読み直しても空のまま登録画面が出る */
+    const fetchedEmpty = !String(m.title || '').trim() && !String(m.failures || '').trim()
+      && (m.steps || []).every((st) => !String(st.title || '').trim()
+        && !descItemsOf(st).some((x) => String(x.text || '').trim())
+        && !stepPhotos(st).length);
+    const emptyRetry = (opts && opts.emptyRetry) || 0;
+    if (fetchedEmpty && m.qrView && state.guideId === m.id && state.screen === 'guide' && emptyRetry < 3) {
+      m.emptyRecheck = true;
+      if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
+      setTimeout(() => {
+        if (state.guideId === m.id && state.screen === 'guide' && !state.qrEdit) {
+          downloadServerPhotos(m, null, { silent: true, emptyRetry: emptyRetry + 1 }).catch(() => {});
+        }
+      }, [5000, 10000, 20000][emptyRetry]);
+      return true;
+    }
+    m.emptyRecheck = false;
     if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
-    toast(isOldQr(m)
-      ? '古いQRコードです。内容が更新されています'
-      : '全文と写真を表示しました（写真' + (added + addedExtra) + '枚）');
+    if (!(opts && opts.silent) && !fetchedEmpty) {
+      toast(isOldQr(m)
+        ? '古いQRコードです。内容が更新されています'
+        : '全文と写真を表示しました（写真' + (added + addedExtra) + '枚）');
+    }
     return true;
   } catch (e) {
     if (e && e.status === 410) {
@@ -10135,10 +10175,28 @@ async function openQr(id, mode) {
    * 作る時に設定を促す（設定しない選択もできる）。
    * 「やめる」でQR作成自体をやめる。周りを押しても「設定しない」に決まらない */
   if (!m.pw && !m.builtin) {
-    const ok = await ask('編集パスワードを設定しますか？\n設定すると、パスワードを知っている人がQRコードから編集できます。作った人がこのカードを消しても、QRから直せます。',
-      { ok: '設定する', cancel: '設定しない', third: 'やめる', noDismiss: true });
-    if (ok === 'third') return toast('QRコードを作るのをやめました');
-    if (ok) await setEditPassword(id);
+    /* 個別パスワードは聞かない。共通パスワードにそろえる */
+    const common = await fetchCommonPw();
+    if (common) {
+      const ok = await ask('共通パスワードを付けますか？\n付けると、共通パスワードを知っている人がQRコードから編集・削除できます。写真・ポイントの追加はパスワードなしでできます。',
+        { ok: '共通パスワードを入力する', cancel: '付けない', third: 'やめる', noDismiss: true });
+      if (ok === 'third') return toast('QRコードを作るのをやめました');
+      if (ok) {
+        const pw = await pwAsk('共通パスワード', '共通パスワードを入力してください。', false);
+        if (pw === null) return toast('QRコードを作るのをやめました');
+        if (!(await verifyCommonPw(pw, common))) { toastWrongPassword(); return toast('QRコードを作るのをやめました'); }
+        rememberSessionPw(pw);
+        pwUnlocked.add('common');
+        m.pw = { salt: common.salt, hash: await pwHash(pw, common.salt) };
+        pwEditTokens.set(m.id, await pwEditToken(pw, common.salt));
+        saveNow();
+      }
+    } else {
+      const ok = await ask('共通パスワードを設定しますか？\n設定すると、全部の手順で共通のパスワードになり、知っている人がQRコードから編集・削除できます。写真・ポイントの追加はパスワードなしでできます。',
+        { ok: '設定する', cancel: '設定しない', third: 'やめる', noDismiss: true });
+      if (ok === 'third') return toast('QRコードを作るのをやめました');
+      if (ok) await setCommonPassword();
+    }
   }
   qrCurrentId = id;
   qrPrintSize = '4cm';
@@ -10203,8 +10261,8 @@ async function openQr(id, mode) {
   const hint = $('#qrHint');
   if (hint) {
     hint.textContent = (qrPhotoInfo.editable
-      ? '編集パスワードを知っている人は、QRから編集できます'
-      : '編集パスワードが無いため、QRからは見るだけです');
+      ? '共通パスワードを知っている人は、QRから編集・削除できます。追加はパスワードなしでできます'
+      : 'パスワードが無いため、QRからは編集・削除はできません。追加はパスワードなしでできます');
     hint.hidden = false;
   }
   syncQrViewMinutes(m);
@@ -10374,11 +10432,13 @@ async function saveQrPickSheet() {
  * 発行時ではなく、最初に中身を登録する時に設定する（登録した人だけが
  * その後編集できる）。発行した空の手順はホームにも残る */
 let bulkQrBusy = false;
+let bulkQrFailed = false;
 async function issueBulkQr() {
   if (bulkQrBusy) return;
   if (state.qrView) return toast('QRから開いているため、使えません');
   if (editLockOn()) return editLockedToast();
-  const ok = await ask('中身のないQRコードを9個まとめて発行します。\n印刷して貼っておき、あとからQRを読んで中身を入れられます。\n登録する時に共通パスワードが要ります。',
+  bulkQrFailed = false;
+  const ok = await ask('中身のないQRコードを9個まとめて発行します。\n印刷して貼っておき、あとからQRを読んで中身を入れられます。\n登録はパスワードなしでできます。削除・書き換えだけ共通パスワードが要ります。',
     { ok: '発行する', cancel: 'やめる' });
   if (!ok) return;
   if (!(await loadQrLogo())) return toast('QRコードを作れませんでした');
@@ -10399,15 +10459,16 @@ async function issueBulkQr() {
       canvases.push(canvas);
     }
   } catch (e) {
-    /* 途中まで発行できた分はホームに残し、シートもその分だけ保存する */
+    /* 途中まで発行できた分はホームに残し、シートもその分だけ保存する。
+     * 失敗したことは、シート保存の案内で上書きせず最後まで分かる形にする */
+    bulkQrFailed = true;
     made.forEach((m) => state.manuals.push(m));
     if (made.length) { saveNow(); renderHome(); }
-    busy(false);
-    bulkQrBusy = false;
     if (!canvases.length) {
-      return toast('サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
+      busy(false);
+      bulkQrBusy = false;
+      return bigAlert('空のQRを発行できませんでした。サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
     }
-    toast(made.length + '個だけ発行できました。残りはもう一度押してください');
   }
   if (canvases.length === 9) {
     made.forEach((m) => state.manuals.push(m));
@@ -10426,7 +10487,11 @@ async function issueBulkQr() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('空のQRを' + canvases.length + '個発行しました。A4にそのまま印刷するとQRが約5cmになります');
+    if (bulkQrFailed || canvases.length < 9) {
+      bigAlert('9個のうち' + canvases.length + '個だけ発行できました。残りは発行できていません。ネット接続を確認して、もう一度「まとめて発行」を押してください。A4にそのまま印刷するとQRが約5cmになります');
+    } else {
+      toast('空のQRを9個発行しました。A4にそのまま印刷するとQRが約5cmになります');
+    }
   }, 'image/png');
 }
 function saveQrImage() {
@@ -10916,7 +10981,7 @@ function openMenu() {
     }
     const guideManual = manualById(state.guideId) || {};
     if (state.qrView && guideManual.photoServer && !guideManual.qrOldUnavailable && !guideManual.qrNotFound) {
-      box.appendChild(sheetItem('編集パスワードで編集', unlockQrEdit));
+      box.appendChild(sheetItem('パスワードで編集', unlockQrEdit));
     }
     if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
