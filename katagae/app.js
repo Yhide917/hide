@@ -7404,8 +7404,9 @@ function serverMetaHeaders(m, includeEmail) {
 }
 let qrCurrentUrl = '';
 let qrCurrentTitle = '';
-let qrCurrentCaption = '注意点はこちらから';
-function qrCaptionOf(m) { return m && m.toolsOnly ? '置き場はこちらから' : '注意点はこちらから'; }
+let qrCurrentCaption = '困ったらここ';
+/* 通常QRの下の文字は金型・置き場とも「困ったらここ」に統一（空QRと同じ） */
+function qrCaptionOf(m) { return '困ったらここ'; }
 /* メニューのQR表記：1回QRを作った手順（発行記録があり、同じ番号・鍵で
  * 作り直せる状態）は「QRコードを再発行」、初めて作る手順は
  * 「QRコードを作る」。判定は makeServerQrUrl の作り直し判定と同じ */
@@ -10493,8 +10494,8 @@ function closeQrModal() {
  * オフライン要約入り、と見分けられるようにするため）。名前
  * （白・主役。長い名前は最大2行・自動縮小の既存の扱いのまま）、
  * QR（グラデーション案4：中心だけ濃いオレンジ→外側すぐ黒、真ん中アイコン、
- * 白い余白を4マス分残す）、下に字間広め「注意点はこちらから」／
- * 「置き場はこちらから」（空QRの「困ったらここ」と同じ76px・太字にしない）。
+ * 白い余白を4マス分残す）、下に字間広め「困ったらここ」
+ * （金型・置き場とも統一。空QRと同じ76px・太字にしない）。
  * 1個表示・同じQR9個シート・選んだ手順のシートで同じ絵を使う。
  * QR本体（黒い模様の部分）のピクセル数を canvas._qrBlackPx に残し、
  * シート側でA4・100%印刷でQR本体が3.0cmになる倍率にする。描けなければ null */
@@ -10776,7 +10777,7 @@ function saveQrImage() {
   const canvas = $('#qrCanvas');
   if (!canvas || !qrCurrentUrl) return;
   /* 画面のQRキャンバスには、上の製品名または名前、21番QR、
-   * 真ん中のアイコン、下の「注意点はこちらから」または「置き場はこちらから」が
+   * 真ん中のアイコン、下の「困ったらここ」が
    * 入っている。そのまま保存し、画面表示と保存画像を同じ形にする */
   canvas.toBlob((blob) => {
     if (!blob) return toast('画像を保存できませんでした');
