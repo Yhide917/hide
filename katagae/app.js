@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v291';
+const APP_VERSION = 'v292';
 
 /* =========================================================================
    型替えメモリー
@@ -10094,7 +10094,8 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   const qrPx = 760;
   const qrX = (canvasWidth - qrPx) / 2;
   const captionFontSize = (opts && opts.captionSize) || 75;
-  /* 名前なし（空のQR）：上の名前を出さず、QRを上に寄せて下の文字を大きく */
+  const noCaption = !String(caption || '').trim();
+  /* 名前なし：上の名前を出さず、QRを上に寄せる */
   const noTitle = !String(title || '').trim();
   const titleLayout = noTitle ? { fontSize: 0, lineHeight: 0, lines: [] } : qrTitleLayout(title);
   const titleFontSize = titleLayout.fontSize;
@@ -10104,8 +10105,8 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
    * 名前中心160・QR開始280・下の文字はQR下端から86px・高さ1200 */
   const qrY = noTitle ? 120 : 280 + (titleLines.length - 1) * titleLineHeight;
   canvas.width = canvasWidth;
-  canvas.height = noTitle ? 1120 : 1200 + (titleLines.length - 1) * titleLineHeight;
-  canvas.setAttribute('aria-label', title + '。真ん中に型替えメモリーのロゴが入ったQRコード。' + caption);
+  canvas.height = (noTitle || noCaption ? 1120 : 1200) + Math.max(0, titleLines.length - 1) * titleLineHeight;
+  canvas.setAttribute('aria-label', title + '。真ん中に型替えメモリーのロゴが入ったQRコード。' + (caption || ''));
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = QR_PATTERN21_BG;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -10118,8 +10119,10 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   titleLines.forEach((line, index) => {
     ctx.fillText(line, canvas.width / 2, 160 + index * titleLineHeight);
   });
-  ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
-  ctx.fillText(caption, canvas.width / 2, qrY + qrPx + 86);
+  if (!noCaption) {
+    ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
+    ctx.fillText(caption, canvas.width / 2, qrY + qrPx + 86);
+  }
   if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx)
       || !drawQrLogo(ctx, canvas, qr, qrY, qrPx)) return null;
   return qr;
@@ -10245,7 +10248,7 @@ async function issueBulkQr() {
       const url = await makeServerQrUrl(m, '4cm');
       if (!url) throw new Error('qr-fail');
       const canvas = document.createElement('canvas');
-      if (!drawQrImageCanvas(canvas, '', '注意ポイントはここから', url, { captionSize: 80 })) {
+      if (!drawQrImageCanvas(canvas, '型替えメモリー', '', url)) {
         throw new Error('qr-fail');
       }
       made.push(m);
