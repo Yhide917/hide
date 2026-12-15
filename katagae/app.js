@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v290';
+const APP_VERSION = 'v291';
 
 /* =========================================================================
    型替えメモリー
@@ -762,7 +762,7 @@ function specDetailLines(m) {
   }
   return lines;
 }
-/* QRの中に入る仕様の行（見出しと値）。500文字カウントとQR内文字列で
+/* QRの中に入る仕様の行（見出しと値）。1000文字カウントとQR内文字列で
  * 同じ文字列を使うため、ここで一元化する。見出しはカウントに入れない。
  * 通常手順は手締めも「手締め」3文字を数え、置き場は仕様を数えない。
  * 仕様を全部入れた時の最大は280文字目安（クランプ幅・中子数・
@@ -778,7 +778,7 @@ function qrSpecLines(m) {
   }];
   if (m.specs) {
     /* 項目名（中子・ホットランナー・バルブゲート）はアプリ側で固定表示するので
-     * QRの中と500文字カウントには入れない。QRの中は値だけを
+     * QRの中と1000文字カウントには入れない。QRの中は値だけを
      * 「中子の値/ホットランナーの値/バルブゲートの値」の位置で入れる
      * （ない項目は空欄。例：中子とバルブゲートだけなら「5セット//3ヶ所・開0.1秒」）。
      * その分、注意点などの大事な文字を残せる。項目名入りの古いQRも読み取り側で読める */
@@ -1965,12 +1965,12 @@ function editManual() {
  * 共通で、見出し（クランプ:・仕様:・温度:）は数えない。
  * 見本をコピーした時の安全文・確認チェックなど、編集画面に出ていない文字は
  * QRにも入れないので数えない。 */
-/* QR発行は仕様を含めて500文字まで。
+/* QR発行は仕様を含めて1000文字まで。
  * QRの中の約100文字要約の目標容量は、中央ロゴを守るため誤り訂正H固定で、
  * 版20（最大97マス）相当に統一する。容量計算・要約作成・ゲージ・
  * サーバー方式・通常QR・描画はすべてこの目標を使い、Qへは落とさない。
  * 入り切らない時は生成失敗として分かる表示にする。 */
-const QR_CHAR_LIMIT = 500;
+const QR_CHAR_LIMIT = 1000;
 const QR_TARGET_VERSION = 20;
 const QR_TARGET_LEVEL = 'H';
 const QR_TARGET_MAX_MODULES = 97; /* 版20 = 21 + 4 * 19 */
@@ -1992,7 +1992,7 @@ function qrCharCount(m) {
   });
   return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
 }
-/* 500文字を超えた通常手順はQR作成自体を止める。例外は基本の型替え本体と
+/* 1000文字を超えた通常手順はQR作成自体を止める。例外は基本の型替え本体と
  * サンプル本体だけ。基本のコピー・読み込み分は通常手順として止める。 */
 function qrLimitExempt(m) {
   if (!m) return false;
@@ -2056,9 +2056,9 @@ function qrSummaryMinimalFits(m, opts) {
   } catch (e) { return false; }
 }
 let qrIssueCache = { key: '', value: null };
-/* QR発行可否の共通判定：仕様を含めて500文字以内か＋要約が目標容量
+/* QR発行可否の共通判定：仕様を含めて1000文字以内か＋要約が目標容量
  * （H・版20）に入るか。要約で省略がある（全文が入らない）だけでは
- * 発行可能のまま案内を出す。既存QRがある時は、500文字を超えても
+ * 発行可能のまま案内を出す。既存QRがある時は、1000文字を超えても
  * 既存QRの更新（全文同期）は止めず、新規発行だけを止める。 */
 function qrIssueCheck(m) {
   if (!m) return { count: 0, exempt: false, overLimit: false, summaryFits: false, overflow: false, hasExisting: false, canIssue: false };
@@ -2096,7 +2096,7 @@ function renderQrGauge() {
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
   if (label) {
-    label.textContent = '文字数（仕様を含めて500文字まで）';
+    label.textContent = '文字数（仕様を含めて1000文字まで）';
   }
   const check = qrIssueCheck(m);
   const n = check.count;
@@ -2109,7 +2109,7 @@ function renderQrGauge() {
       : (check.exempt && n > QR_CHAR_LIMIT) ? 'QRコード発行可能（基本・見本の例外）' : 'QRコード発行可能';
     qrOk.classList.toggle('ng', over);
   }
-  /* ゲージの長さは文字数（n / 500）だけに合わせる */
+  /* ゲージの長さは文字数（n / 1000）だけに合わせる */
   fill.style.width = `${Math.min(100, (n / QR_CHAR_LIMIT) * 100)}%`;
   gauge.classList.toggle('over', over);
   const info = !over && (check.overflow || (check.exempt && n > QR_CHAR_LIMIT)
@@ -2117,12 +2117,12 @@ function renderQrGauge() {
   gauge.classList.toggle('info', info);
   warn.hidden = !(over || info);
   if (over) warn.textContent = check.overLimit
-    ? '※仕様を含めて500文字を超えているため、QRコードは発行できません。500文字以内に短くしてください。'
+    ? '※仕様を含めて1000文字を超えているため、QRコードは発行できません。1000文字以内に短くしてください。'
     : '※要約もQRに入りきらないため、QRコードは発行できません。名前や仕様を短くしてください。';
   else if (info) warn.textContent = (check.overLimit && check.hasExisting)
-    ? '※仕様を含めて500文字を超えています。新しいQRコードは発行できませんが、既存のQRコードは更新できます。'
+    ? '※仕様を含めて1000文字を超えています。新しいQRコードは発行できませんが、既存のQRコードは更新できます。'
     : (check.exempt && n > QR_CHAR_LIMIT)
-      ? '※基本・見本は仕様を含めて500文字を超えてもQRを作れる例外です。QRの中は要約になり、全文はネットで表示されます。'
+      ? '※基本・見本は仕様を含めて1000文字を超えてもQRを作れる例外です。QRの中は要約になり、全文はネットで表示されます。'
       : '※QRの中は約100文字の要約になります。全文と写真はネットがある時に表示されます。';
   bar.setAttribute('aria-valuemax', String(QR_CHAR_LIMIT));
   bar.setAttribute('aria-valuenow', String(Math.min(n, QR_CHAR_LIMIT)));
@@ -5317,7 +5317,7 @@ function conditionLineHTML(m) {
 const SPEC_CHIP_CLASS = { '中子': 'core', 'ホットランナー': 'hot', 'バルブゲート': 'valve' };
 /* v275: 仕様表示は案145。全体が1つの枠、項目ごとに色分け（薄い背景＋左の色帯）、
  * クランプは大きく1つの枠、番号は丸チップ（白地に色文字）。
- * 表示だけの変更で、QRの中の文字・500文字カウント・保存形式は変えない */
+ * 表示だけの変更で、QRの中の文字・1000文字カウント・保存形式は変えない */
 function specNumChip(n) {
   return `<span class="spec-num">${esc(n)}</span>`;
 }
@@ -5380,7 +5380,7 @@ function specBoxHTML(m, showAll, withCond) {
 function clampBarHTML(m) {
   if (!m) return '';
   /* 成形条件・取り出し条件は枠なし・色背景なし、項目名と値を別の行で大きく太く。
-   * 表示だけの変更で、QRの中の文字・500文字カウントは変えない */
+   * 表示だけの変更で、QRの中の文字・1000文字カウントは変えない */
   let cond = '';
   if (String(m.moldingCondition || '').trim()) {
     cond += `<div class="cond-text"><b>成形条件</b><span>${esc(m.moldingCondition.trim())}</span></div>`;
@@ -7680,7 +7680,7 @@ function plainQrUrlOf(m, photoData, opts) {
     add('条件', m.moldingCondition);
     add('取出し', m.takeoutCondition);
   }
-  /* 仕様の行は500文字カウントと共通（qrSpecLines）。置き場には入れない */
+  /* 仕様の行は1000文字カウントと共通（qrSpecLines）。置き場には入れない */
   qrSpecLines(m).forEach((x) => lines.push(x.label + ':' + qrPlainEscape(x.value)));
   (m.steps || []).forEach((st, si) => {
     /* 写真だけQRでは、手順の文字は入れず製品名とポイント名だけ残す。
@@ -8911,7 +8911,7 @@ function forgetServerQr(id) {
 }
 async function makeServerQrUrl(m, printSize) {
   /* ゲージと同じ共通判定。アップロード・同期の前に容量を確認する。
-   * 既存QRの更新は500文字を超えても止めないが、新規発行は止める */
+   * 既存QRの更新は1000文字を超えても止めないが、新規発行は止める */
   const issue = qrIssueCheck(m);
   if (!issue.canIssue) return null;
   const base = photoServerBase();
@@ -8980,7 +8980,7 @@ async function makeServerQrUrl(m, printSize) {
     } catch (e) { gone = false; }
     if (!gone) throw new Error('upload sync');
   }
-  /* ここから先は新規発行。仕様を含めて500文字を超えていたら止める
+  /* ここから先は新規発行。仕様を含めて1000文字を超えていたら止める
    * （既存QRへの全文同期は syncServerManual 側で止めない） */
   if (issue.overLimit) return null;
   if (prev) {
@@ -9975,7 +9975,7 @@ async function openQr(id, mode) {
     qrCurrentUrl = ''; /* 前に作ったQRのURLを残さない */
     qrCurrentId = '';
     return bigAlert(issue.overLimit
-      ? `文字数が仕様を含めて500文字を超えています（${issue.count}文字）。QRコードは作れません。500文字以内に短くしてください`
+      ? `文字数が仕様を含めて1000文字を超えています（${issue.count}文字）。QRコードは作れません。1000文字以内に短くしてください`
       : '要約もQRに入りきらないため、QRコードは作れません。名前や仕様を短くしてください');
   }
   if (typeof katagaeQR !== 'function') return toast('QRコードを作れませんでした');
