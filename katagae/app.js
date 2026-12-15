@@ -3621,7 +3621,7 @@ async function commitQrAddition(m, session, diff) {
   busy(true, 'サーバーに保存しています…');
   try {
     const photos = await collectServerPhotos({ steps: combined, quality: [] });
-    const payload = { addition: true, targets: targetMeta };
+    const payload = { addition: true, at: nowISO(), targets: targetMeta };
     const { blob } = await encryptPhotoBundle(photos, payload, session.key);
     const res = await fetch(session.base + '/p/' + session.id + '/additions', { method: 'POST', body: blob });
     if (!res.ok) throw new Error('add ' + res.status);
@@ -3656,6 +3656,9 @@ async function fetchAndMergeAdditions(m) {
         const bundle = await decryptPhotoBundle(bytes, m.photoServer.key);
         const frag = bundle && bundle.manual;
         if (!frag || !frag.addition || !Array.isArray(frag.targets)) continue;
+        /* 一覧を新しい順にするため、追加分の日時も覚える（旧追加分は保存日時） */
+        const addedAt = String(frag.at || bundle.createdAt || '');
+        if (addedAt && addedAt > String(m._latestAdditionAt || '')) m._latestAdditionAt = addedAt;
         const photosByTarget = new Map();
         ((bundle.photos) || []).forEach((ph) => {
           if (!ph || !ph.data) return;
@@ -8477,6 +8480,8 @@ function serverManualOf(m) {
     basicDefault: !!m.basicDefault,
     sample: !!m.sample,
     updatedBy: m.updatedBy || '', approver: m.approver || '',
+    /* 一覧を新しい順にするため、作成・更新日時もサーバー全文に残す */
+    created: m.created || '', updated: m.updated || '',
     rev: m.rev || 1, changeLog: m.changeLog || [],
     confirmLog: normalizeConfirmLog(m.confirmLog),
     /* 編集パスワードは塩だけを置く。ハッシュは置かないので、
@@ -8789,6 +8794,11 @@ function applyServerBundle(m, bundle) {
     if (bundle.manual.sample !== undefined) m.sample = !!full.sample;
     else if (bundle.manual.manualId === 'sample-katagae-v1') m.sample = true;
     m.updatedBy = full.updatedBy; m.approver = full.approver;
+    /* 日時が入っていない旧全文は、サーバーへ保存した日時で代用する */
+    if (bundle.manual.created) m.created = String(bundle.manual.created);
+    else if (bundle.createdAt) m.created = String(bundle.createdAt);
+    if (bundle.manual.updated) m.updated = String(bundle.manual.updated);
+    else if (bundle.createdAt) m.updated = String(bundle.createdAt);
     m.rev = full.rev; m.changeLog = full.changeLog;
     /* 確認記録は、サーバー側の確認記録と合わせて新しい方まで残す */
     m.confirmLog = mergeConfirmLogs(m.confirmLog, full.confirmLog);
@@ -10963,6 +10973,14 @@ function listEntryText(m) {
   return lines.join('\n');
 }
 
+/* 一覧の並び順に使う日時。登録・更新・追加・QR発行のうち一番新しいもの */
+function listEntrySortAt(manual, local, reg) {
+  return [
+    manual && manual.updated, manual && manual.created, manual && manual._latestAdditionAt,
+    local && local.updated, local && local.created, reg && reg.at,
+  ].map((v) => String(v || '')).sort().pop() || '';
+}
+
 async function loadListEntries() {
   const body = $('#listBody');
   if (body) body.innerHTML = '<p class="hint">読み込んでいます…</p>';
@@ -10984,7 +11002,7 @@ async function loadListEntries() {
       if (!res.ok) throw Object.assign(new Error('get ' + res.status), { status: res.status });
       const blob = new Uint8Array(await res.arrayBuffer());
       const bundle = await decryptPhotoBundle(blob, reg.key);
-      const clone = normalizeManual({});
+      const clone = normalizeManual(local ? { created: local.created, updated: local.updated } : {});
       clone.id = (local && local.id) || reg.manualId || ('list-' + reg.id);
       clone.photoServer = { url: photoServerBase() + '/p/' + reg.id, key: reg.key };
       applyServerBundle(clone, bundle);
@@ -10993,21 +11011,21 @@ async function loadListEntries() {
       return {
         key, manual: clone, localId: local ? local.id : null, serverId: reg.id,
         status: empty ? '空のQR（まだ中身なし）' : '登録済み',
-        empty,
+        empty, sortAt: listEntrySortAt(clone, local, reg),
       };
     } catch (e) {
       if (local) {
         return {
           key, manual: local, localId: local.id, serverId: reg.id,
           status: e && e.status === 410 ? 'QRは無効（端末内の内容）' : '読み込めませんでした（端末内の内容）',
-          empty: !!local.emptyQr && isEmptyManual(local),
+          empty: !!local.emptyQr && isEmptyManual(local), sortAt: listEntrySortAt(local, local, reg),
         };
       }
       const clone = normalizeManual({ title: reg.title || '' });
       return {
         key, manual: clone, localId: null, serverId: reg.id,
         status: e && e.status === 410 ? 'QRは無効' : '読み込めませんでした',
-        empty: true,
+        empty: true, sortAt: listEntrySortAt(clone, null, reg),
       };
     }
   };
@@ -11018,7 +11036,7 @@ async function loadListEntries() {
       entries.push({
         key: 'm:' + m.id, manual: m, localId: m.id, serverId: null,
         status: m.builtin ? '基本の型替え' : (m.emptyQr && isEmptyManual(m) ? '空のQR（まだ中身なし）' : '端末内'),
-        empty: !!m.emptyQr && isEmptyManual(m),
+        empty: !!m.emptyQr && isEmptyManual(m), sortAt: listEntrySortAt(m, m, null),
       });
     }
   }
@@ -11026,9 +11044,8 @@ async function loadListEntries() {
     if (!usedReg.has(reg.id)) entries.push(await fetchEntry(reg, null));
   }
   for (const reg of regSingles) entries.push(await fetchEntry(reg, null));
-  entries.sort((a, b) => (a.empty === b.empty
-    ? String(b.manual.updated || '').localeCompare(String(a.manual.updated || ''))
-    : (a.empty ? 1 : -1)));
+  /* 新しい順（空のQRも、発行した日時でそのまま並べる） */
+  entries.sort((a, b) => String(b.sortAt || '').localeCompare(String(a.sortAt || '')));
   listState = {
     entries,
     query: '',
@@ -11083,7 +11100,7 @@ function renderListPage() {
     const photos = listEntryPhotos(m);
     const text = listEntryText(m);
     const tags = listTagsOf(e.key);
-    const updated = String(m.updated || '').slice(0, 10);
+    const updated = String(e.sortAt || m.updated || '').slice(0, 10);
     return '<section class="list-entry">' +
       '<div class="list-entry-head">' +
         '<label class="list-check"><input type="checkbox" data-act="select" data-i="' + i + '"' +
@@ -11313,6 +11330,8 @@ function openMenu() {
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
       b.appendChild(sheetItem('一覧', openListPage));
+      b.appendChild(sheetItem('まとめて発行（空のQRを9個）', issueBulkQr));
+      b.appendChild(sheetItem('QRを9個並べて保存（A4印刷用）', openQrPick));
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
       b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
@@ -11339,6 +11358,8 @@ function openMenu() {
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
       b.appendChild(sheetItem('一覧', openListPage));
+      b.appendChild(sheetItem('まとめて発行（空のQRを9個）', issueBulkQr));
+      b.appendChild(sheetItem('QRを9個並べて保存（A4印刷用）', openQrPick));
       b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
       b.appendChild(sheetItem('共有の手順', openShareGuide));
@@ -13860,8 +13881,6 @@ function bindEvents() {
   $('#pwModal').addEventListener('click', (e) => { if (e.target.id === 'pwModal' && pwCancelFn) pwCancelFn(); });
   $('#qrSave').addEventListener('click', saveQrImage);
   if ($('#qrSave9')) $('#qrSave9').addEventListener('click', saveQrSheet9);
-  if ($('#btnBulkQr')) $('#btnBulkQr').addEventListener('click', issueBulkQr);
-  if ($('#btnQrSheet9')) $('#btnQrSheet9').addEventListener('click', openQrPick);
   if ($('#qrPickSave')) $('#qrPickSave').addEventListener('click', saveQrPickSheet);
   if ($('#qrPickClose')) $('#qrPickClose').addEventListener('click', () => { $('#qrPickModal').hidden = true; });
   if ($('#qrPickModal')) $('#qrPickModal').addEventListener('click', (e) => { if (e.target.id === 'qrPickModal') $('#qrPickModal').hidden = true; });

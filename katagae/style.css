@@ -2057,13 +2057,6 @@ body { font-size: 19px; line-height: 1.8; }
 }
 
 /* おじさんでも迷わないホーム：通常型替えが一番上、その下に新規追加を大きく */
-.btn-bulk-qr {
-  margin-top: 0;
-  margin-bottom: 16px;
-  min-height: 64px;
-  font-size: 21px;
-  font-weight: 700;
-}
 .builtin-cards { margin-bottom: 16px; }
 .builtin-cards:empty { display: none; }
 .btn-new-top {
@@ -3737,7 +3730,6 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
 
 /* v270: ホーム上部とカード仕様ピルのバランス調整 */
 #screenHome #btnNew { margin-top: 4px; min-height: 60px; font-size: 19px; font-weight: 700; }
-#screenHome #btnQrSheet9 { margin-top: 14px; min-height: 52px; font-size: 16.5px; }
 #screenHome .search-row { margin-top: 14px; margin-bottom: 20px; }
 #screenHome #searchInput { height: 52px; }
 .clamp-method.compact { gap: 6px 12px; margin-bottom: 10px; }
@@ -3761,14 +3753,12 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
   body.pc-split #screenHome {
     grid-template-areas:
       "search new"
-      "qr qr"
       "builtin builtin"
       "list list"
       "empty empty"
       "foot foot";
     row-gap: 12px;
   }
-  body.pc-split #btnQrSheet9 { grid-area: qr; margin: 0; width: 100%; }
   body.pc-split #screenHome .search-row { margin: 0; }
   /* v274: 後段の #screenHome #btnNew（19px）に負けて元の文と
      「＋ 新しく作る」が二重に出て検索欄を潰していたのを直す */
@@ -3779,7 +3769,6 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
     grid-template-areas:
       "search search"
       "new new"
-      "qr qr"
       "builtin builtin"
       "list list"
       "empty empty"
@@ -3789,7 +3778,6 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
 .card-chips .clamp-chip { font-size: 15.5px; padding: 7px 14px; }
 .clamp-method.compact .clamp-selected { white-space: nowrap; }
 @media (max-width: 340px) {
-  #screenHome #btnQrSheet9 { font-size: 14.5px; white-space: nowrap; }
   #screenHome #btnNew { font-size: 17px; white-space: nowrap; }
   .clamp-method.compact .clamp-selected,
   .clamp-method.compact .clamp-selected.auto { font-size: 19px; padding: 5px 16px 7px; }
