@@ -3859,3 +3859,13 @@ html[data-theme="dark"] .spec-num { background: #f5f7fa; }
   .card-spec .spec-clamp { font-size: 19px; padding: 11px 12px; }
   .card-spec .spec-val { font-size: 17px; }
 }
+
+/* v277: 編集画面の使いやすさ */
+.memo-tidy-row { gap: 8px; margin: 6px 0; }
+.memo-tidy-row .btn { min-height: 34px; padding: 4px 8px; font-size: 13px; }
+.photo-add-btns .photo-btn { min-height: 52px; font-size: 16px; }
+.edit-actions { transform: translateX(-50%) !important; opacity: 1 !important; pointer-events: auto !important; }
+.kb-gauge span { font-size: 15px; }
+.kb-gauge #kbCount { font-size: 26px; font-weight: 800; color: var(--ink); }
+.kb-gauge-bar { height: 10px; }
+#qrCount { font-size: 22px; font-weight: 800; }

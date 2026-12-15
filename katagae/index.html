@@ -345,7 +345,7 @@
 
 
   <div class="section-head">
-    <h2 id="stepsHead">ステップ</h2>
+    <h2 id="stepsHead">ポイント</h2>
     <span id="stepCount" class="badge"></span>
   </div>
   <p class="hint" id="basicMachineNote" hidden></p>
@@ -353,7 +353,7 @@
 
   <div id="stepList" class="steps"></div>
 
-  <button class="btn ghost wide" id="btnAddStep" type="button">＋ ステップを追加</button>
+  <button class="btn ghost wide" id="btnAddStep" type="button">＋ ポイントを追加</button>
 
   <div class="section-head" id="failuresHead">
     <h2>過去の失敗例</h2>
@@ -362,7 +362,7 @@
     <label class="fl" for="mFailures">この金型で前に起きた失敗</label>
     <textarea id="mFailures" class="inp" rows="3" maxlength="2000" placeholder="例：金型の下の油圧ホースを付け忘れたままエジェクターを出してしまい、破損させた。"></textarea>
   </div>
-  <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからステップを作る</button>
+  <button class="btn quiet wide" id="btnBulk" type="button" hidden>雑なメモからポイントを作る</button>
 
 
   <div class="section-head" hidden>
@@ -452,7 +452,7 @@
             <span class="clamp-opt-body"><b>オートクランプ</b></span>
           </label>
         </div>
-        <p class="clamp-pick-note">選んだ方式で、クランプ外し・固定のステップとチェック項目が変わります。</p>
+        <p class="clamp-pick-note">選んだ方式で、クランプ外し・固定のポイントとチェック項目が変わります。</p>
       </div>
       <div class="spec-row">
         <label><input type="checkbox" id="spCore"><span>中子有り<small>スライドコアの配管・信号線・インターロック確認を追加</small></span></label>
@@ -465,15 +465,15 @@
   </div>
 </div>
 
-<!-- まとめてステップ作成 -->
+<!-- まとめてポイント作成 -->
 <div id="bulkModal" class="modal center" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
-    <h2 id="bulkTitle">雑なメモからステップを作る</h2>
-    <p class="hint">「、」「。」「改行」で区切って、1つずつステップにします。安全に関わる言葉は注意欄へ分けます。</p>
+    <h2 id="bulkTitle">雑なメモからポイントを作る</h2>
+    <p class="hint">「、」「。」「改行」で区切って、1つずつポイントにします。安全に関わる言葉は注意欄へ分けます。</p>
     <textarea id="bulkText" class="inp" rows="6" maxlength="20000" placeholder="例：まず水抜いて、エアーで飛ばして、ボルトをゆるめる、火傷注意"></textarea>
     <div class="dialog-btns">
       <button class="btn ghost" id="bulkCancel" type="button">キャンセル</button>
-      <button class="btn primary" id="bulkOk" type="button">ステップを作る</button>
+      <button class="btn primary" id="bulkOk" type="button">ポイントを作る</button>
     </div>
   </div>
 </div>
