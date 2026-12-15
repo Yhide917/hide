@@ -4359,3 +4359,28 @@ html[data-theme="dark"] label[for="mMoldingCondition"],
 html[data-theme="dark"] label[for="mTakeoutCondition"] { color: var(--ink-2); }
 html[data-theme="dark"] #mMoldingCondition,
 html[data-theme="dark"] #mTakeoutCondition { background: #1e2d49; }
+
+/* v324: 安全表示を消し、クランプ両方選択の色と仕様表示を少し大きく */
+.spec-clamp { font-size: 30px; padding: 18px 20px; }
+.spec-clamp.both { background: linear-gradient(90deg, #5b3a1e, #16324f); font-size: 25px; }
+.spec-grid { font-size: 22px; }
+.spec-item > b { font-size: 19px; }
+.spec-val { font-size: 26px; }
+.spec-item.off .spec-val { font-size: 21px; }
+.spec-num { width: 27px; height: 27px; font-size: 16.5px; }
+.cond-text > b { font-size: 21px; }
+.cond-text > span { font-size: 27px; }
+.card-spec .spec-clamp { font-size: 25px; }
+.card-spec .spec-item > b { font-size: 17px; }
+.card-spec .spec-val { font-size: 22px; }
+.card-spec .spec-num { width: 25px; height: 25px; font-size: 15.5px; }
+.clamp-chip.both { background: #e8e2d8; color: #4a3a2a; }
+html[data-theme="dark"] .spec-clamp.both { background: linear-gradient(90deg, #5b3a1e, #16324f); font-size: 25px; }
+.spec-grid { font-size: 22px; }
+html[data-theme="dark"] .clamp-chip.both { background: #38323a; color: #e3d5c3; }
+@media (max-width: 360px) {
+  .spec-clamp { font-size: 23px; }
+  .spec-val { font-size: 20.5px; }
+  .card-spec .spec-clamp { font-size: 21px; }
+  .card-spec .spec-val { font-size: 18.5px; }
+}
