@@ -104,8 +104,8 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="preload" href="app.js?v=350" as="script">
-<link rel="stylesheet" href="style.css?v=350">
+<link rel="preload" href="app.js?v=351" as="script">
+<link rel="stylesheet" href="style.css?v=351">
 </head>
 <body>
 <div id="qrLoading" role="status" aria-label="読み込み中">
@@ -161,7 +161,7 @@
     <p class="qr-title-note">QRコードに表示されます</p>
   </div>
 
-  <details class="editor-settings-top editor-settings-fold" id="editorSettingsTop" open>
+  <details class="editor-settings-top editor-settings-fold" id="editorSettingsTop">
     <summary class="spec-fold-head"><span class="spec-fold-text"><span class="spec-fold-title">クランプ・仕様・金型温度・条件</span><span class="spec-fold-sub">クランプ方法・金型温度・中子・ホットランナー・バルブゲート・成形条件</span></span><span class="spec-fold-state"><span class="spec-fold-state-closed"><b>開く ▼</b></span><span class="spec-fold-state-open"><b>閉じる ▲</b></span></span></summary>
   <div class="spec-fold-page">
   <div class="clamp-pick">
@@ -369,6 +369,9 @@
 
   <button class="btn ghost wide" id="btnAddStep" type="button">＋ ページを追加</button>
 
+  <details class="editor-extra-fold" id="editorExtraFold">
+    <summary class="spec-fold-head"><span class="spec-fold-text"><span class="spec-fold-title">過去の失敗例・タグ</span><span class="spec-fold-sub">空欄でもOK。必要な時だけ開く</span></span><span class="spec-fold-state"><span class="spec-fold-state-closed"><b>開く ▼</b></span><span class="spec-fold-state-open"><b>閉じる ▲</b></span></span></summary>
+  <div class="spec-fold-page">
   <div class="section-head" id="failuresHead">
     <h2>過去の失敗例</h2>
   </div>
@@ -387,6 +390,8 @@
       <button id="btnAddEditorTag" class="btn ghost editor-tag-add" type="button">追加</button>
     </div>
   </div>
+  </div>
+  </details>
 
   <div class="qr-title-preview" id="qrTitlePreview" aria-live="polite">
     <span class="qr-title-preview-label">QRコードではこう表示されます</span>
@@ -395,13 +400,13 @@
 
   <div class="edit-actions">
     <div class="qr-gauge" id="qrGauge">
-      <div class="qr-gauge-head"><span id="qrGaugeLabel">文字数（仕様を含めて1000文字まで）</span><span class="qr-count-wrap"><span id="qrCount">0 / 1000</span><span id="qrOk" class="qr-ok">QRコード発行可能</span></span></div>
+      <div class="qr-gauge-head"><span id="qrGaugeLabel">文字数</span><span class="qr-count-wrap"><span id="qrCount">0 / 1000</span><span id="qrOk" class="qr-ok">QRコード発行可能</span></span></div>
       <div class="qr-gauge-bar" id="qrGaugeBar" role="progressbar" aria-label="QRコードの文字数" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><i id="qrGaugeFill"></i></div>
       <p class="qr-gauge-warn" id="qrGaugeWarn" hidden>※仕様を含めて1000文字を超えています。1000文字以内に短くしてください。</p>
     </div>
     <div class="edit-action-btns">
       <button class="btn discard wide" id="btnCancelEdit" type="button">やめる</button>
-      <button class="btn primary wide" id="btnSaveBack" type="button">確定して戻る</button>
+      <button class="btn primary wide" id="btnSaveBack" type="button">登録する</button>
     </div>
   </div>
 
@@ -412,7 +417,7 @@
     </div>
   </div>
 
-  <div class="save-note">入力はこのスマホに自動保存されます。「確定して戻る」で版が上がります <span id="saveState" class="save-state"></span></div>
+  <div class="save-note">入力はこのスマホに自動保存されます。「登録する」で版が上がります <span id="saveState" class="save-state"></span></div>
 </main>
 
 <!-- ガイド（閲覧・実施） -->
@@ -578,7 +583,7 @@
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
       <li>「＋ 新規メモリー追加」を押して、「金型」か「置き場」を選びます。置き場は、道具・部品の名前と置き場だけを残す形です。内容を入力してから、カードの「⋯」の中の「QRコードを作る」でQRコードを作ります。</li>
-      <li>内容を書いて、写真を貼ります。QRコードを発行できるのは仕様を含めて1000文字までです（仕様を含めて1000文字を超えると新しいQRコードは発行できません。手順自体は保存でき、既存のQRコードは更新できます。基本・見本は例外です）。入力は自動保存され、終わったら「確定して戻る」を押します。</li>
+      <li>内容を書いて、写真を貼ります。QRコードを発行できるのは仕様を含めて1000文字までです（仕様を含めて1000文字を超えると新しいQRコードは発行できません。手順自体は保存でき、既存のQRコードは更新できます。基本・見本は例外です）。入力は自動保存され、終わったら「登録する」を押します。</li>
       <li>「QRコードを作る」でQRを作って貼ります。読むと全文と写真が出ます。QRコードを作ると、確認のため自動で別ページで開きます（開けなかった時は「開いて確認する」を押してください）。別ページに「別ページで開いています」「オフラインで約100文字表示可能」「このページを閉じても大丈夫です」と出ます。「QRコードのページに戻る」を押すと、QRコードのページに戻れます。作った端末では、その後ネットが無くてもQRの中の文字（約100文字）が表示されます。他の端末では、その端末で一度もQRを開いたことがないと、ネットが無い時は表示できません。先に一度、ネットがある所でQRを開いておいてください。ブラウザのデータを消すとオフライン表示も消えるため、ネットがある所で一度開き直してください。写真と全文は、ネットがある時に読み直すと出ます。</li>
       <li>QRを撮られた人は見られます。貼る場所に注意してください。</li>
       <li>編集パスワードを設定すると、QRから編集できます。編集してもQRの貼り替えは要りません。パスワードを忘れると編集できなくなります。</li>
@@ -607,7 +612,7 @@
     </div>
     <p class="data-text">スマホ内の手順が消えても、<strong>貼ったQRコードはそのまま読めます。</strong></p>
     <p class="data-text"><strong>対策：</strong>大事な手順を作ったら、必ず書き出して、スマホや会社のPCにファイル保存してください。<br>「⋯ → その他 → 全手順を書き出す（JSON）」<br>書き出したファイルは、別のスマホで「⋯ → その他 → ファイルから読み込む」と復元できます（写真も入っています）。</p>
-    <p class="data-text"><strong>版番号：</strong>「確定して戻る」で内容が変わった時だけ、版が1つ上がります。<br>変更履歴に更新日・変更した人・古い内容が残り、前の内容に戻せます。<br>変更を破棄した時は、版は上がりません。</p>
+    <p class="data-text"><strong>版番号：</strong>「登録する」で内容が変わった時だけ、版が1つ上がります。<br>変更履歴に更新日・変更した人・古い内容が残り、前の内容に戻せます。<br>変更を破棄した時は、版は上がりません。</p>
     <div class="dialog-btns"><button class="btn primary" id="dataClose" type="button">閉じる</button></div>
   </div>
 </div>
@@ -744,7 +749,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=350"></script>
+<script src="app.js?v=351"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

@@ -2191,7 +2191,7 @@ function renderQrGauge() {
   const m = editManual();
   if (!gauge || !fill || !count || !warn || !bar || !m) return;
   if (label) {
-    label.textContent = '文字数（仕様を含めて1000文字まで）';
+    label.textContent = '文字数';
   }
   const check = qrIssueCheck(m);
   const n = check.count;
@@ -2209,6 +2209,8 @@ function renderQrGauge() {
   gauge.classList.toggle('over', over);
   const info = !over && (check.overflow || (check.exempt && n > QR_CHAR_LIMIT)
     || (check.overLimit && check.hasExisting));
+  /* 普段は「QRコード発行可能」を出さない（目立ちすぎるため）。問題がある時だけ出す */
+  if (qrOk) qrOk.hidden = !(over || info);
   gauge.classList.toggle('info', info);
   warn.hidden = !(over || info);
   if (over) warn.textContent = check.overLimit
@@ -2428,7 +2430,7 @@ function openCardMenu(id) {
   if (!m.builtin) box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword(), false, locked));
   if (!m.builtin && !isProtectedBasicManual(m)) box.appendChild(sheetItem('削除', () => deleteManual(id), true, locked));
   box.appendChild(sheetItem('不具合を報告', openBugReport));
-  $('#sheetModal').hidden = false;
+  showSheetModal();
 }
 
 /* =========================================================================
@@ -2443,6 +2445,14 @@ function isEmptyStep(s) {
   return !String(s.title || '').trim() && !String(s.desc || '').trim() && !String(s.other || '').trim() &&
     !String(s.warn || '').trim() && !stepPhotos(s).length && !checks && !power &&
     !(s.hazards || []).length && !String(s.standard || '').trim() && !s.first;
+}
+/* 中身があるか。名前・仕様・条件・タグだけでは中身とは数えない。
+ * 写真だけ・文字だけは中身として登録できる（名前なし写真だけも可） */
+function hasManualContent(m) {
+  if (!m) return false;
+  if (String(m.failures || '').trim()) return true;
+  if ((m.quality || []).length) return true;
+  return (m.steps || []).some((st) => !isEmptyStep(st));
 }
 /* 何も書かれていない手順か（製品名・条件・ポイント・写真が全部空） */
 function isEmptyManual(m) {
@@ -3270,11 +3280,11 @@ async function openEditorInner(id, isNew, opts) {
   const saveNote = document.querySelector('.save-note');
   if (saveNote) saveNote.firstChild.textContent = qrEditing
     ? 'QRから編集中です。下の「登録する」でサーバーに保存され、同じQRコードに反映されます '
-    : '入力はこのスマホに自動保存されます。「確定して戻る」で版が上がります ';
-  /* 下に固定のボタン：QRから登録する時は「登録する」 */
+    : '入力はこのスマホに自動保存されます。「登録する」で版が上がります ';
+  /* 下に固定のボタン：入口によらず「登録する」にそろえる */
   { const se = $('#saveState'); if (se) { se.textContent = ''; se.classList.remove('save-error'); } }
   const saveBackBtn = $('#btnSaveBack');
-  if (saveBackBtn) saveBackBtn.textContent = qrEditing ? '登録する' : '確定して戻る';
+  if (saveBackBtn) saveBackBtn.textContent = '登録する';
   $('#topTitle').textContent = '手順を編集';
   $('#topSub').textContent = displayTitle(m) || '';
   showScreen('editor');
@@ -3487,7 +3497,7 @@ function openNameSettings() {
     row.append(inp, add);
     box.appendChild(row);
     box.appendChild(sheetItem('‹ 戻る', openMenu));
-    $('#sheetModal').hidden = false;
+    showSheetModal();
   };
   render();
 }
@@ -3563,7 +3573,7 @@ function openTagSettings() {
     row.append(inp, add);
     box.appendChild(row);
     box.appendChild(sheetItem('‹ 戻る', openMenu));
-    $('#sheetModal').hidden = false;
+    showSheetModal();
   };
   render();
 }
@@ -3578,9 +3588,13 @@ function applyEditorMode(m) {
   const show = (sel, on) => { const el = $(sel); if (el) el.hidden = !on; };
   show('#editorSettingsTop', !tools);
   const settingsFold = $('#editorSettingsTop');
-  if (settingsFold) settingsFold.open = !(m && m.qrEdit && state.qrEdit && (state.qrEdit.claim || state.qrEdit.addOnly));
+  /* 新規登録（ホーム・空QRとも）は仕様を閉じて、ポイント・写真をすぐ見せる */
+  if (settingsFold) settingsFold.open = !(state.editIsNew || (m && m.qrEdit && state.qrEdit && (state.qrEdit.claim || state.qrEdit.addOnly)));
   show('#failuresHead', !tools);
   show('#failuresField', !tools);
+  /* 過去の失敗例・タグは折りたたみ。中身がある時だけ最初から開く */
+  const extraFold = $('#editorExtraFold');
+  if (extraFold) extraFold.open = !!(m && (String(m.failures || '').trim() || (m.tags || []).length));
   const label = $('#mTitleLabel');
   if (label) label.textContent = tools ? '名前' : '製品名';
   const titleInp = $('#mTitle');
@@ -3686,7 +3700,7 @@ async function restoreFromHistory(entry) {
   if (state.qrEdit && m.qrEdit) {
     /* QRから編集中は、確定した時にサーバーへ保存される */
     fillEditorInputs(m);
-    toast('前の内容に戻しました。「確定して戻る」で保存されます');
+    toast('前の内容に戻しました。「登録する」で保存されます');
     return;
   }
   m.rev = (m.rev || 1) + 1;
@@ -3725,7 +3739,7 @@ function renderMeta() {
   const box = $('#mLogList');
   box.innerHTML = '';
   if (!log.length) {
-    box.innerHTML = '<p class="log-empty">まだ変更履歴はありません。「確定して戻る」で内容に変更があると、ここに残ります。</p>';
+    box.innerHTML = '<p class="log-empty">まだ変更履歴はありません。「登録する」で内容に変更があると、ここに残ります。</p>';
     return;
   }
   log.forEach((e) => {
@@ -3824,7 +3838,7 @@ async function commitQrAddition(m, session, diff) {
     toast('追加しました。同じQRコードに反映されます');
     return m;
   } catch (e) {
-    toast('保存できませんでした。ネット接続を確認して、もう一度確定してください');
+    toast('保存できませんでした。ネット接続を確認して、もう一度登録してください');
     return null;
   } finally { busy(false); }
 }
@@ -3887,10 +3901,10 @@ async function commitQrEdit(m, silent) {
   pruneEmptySteps(m);
   /* 写真も文字もないものは登録しない。空のポイントを消したままだと
    * 編集画面の入力欄と中身がずれるので、空のポイントを1つ戻す */
-  if (isEmptyManual(m)) {
+  if (!hasManualContent(m)) {
     ensureOneStep(m);
     renderSteps();
-    toast('写真か文字を入れてください。何も入っていないものは登録できません');
+    toast('写真か文字を入れてください。名前だけでは登録できません');
     return null;
   }
   const dirty = editDirty();
@@ -3981,7 +3995,7 @@ async function commitQrEdit(m, silent) {
     rollbackRev();
     toast(e && String(e.message || '').startsWith('photo unreadable')
       ? photoUnreadableText(e, '保存')
-      : '保存できませんでした。ネット接続を確認して、もう一度確定してください');
+      : '保存できませんでした。ネット接続を確認して、もう一度登録してください');
     return null;
   } finally { busy(false); }
 }
@@ -4023,6 +4037,14 @@ async function commitEditInner(silent) {
   if (!m || m.qrView || state.qrView) return goHome();
   m.steps.forEach((s) => syncDesc(s));
   pruneEmptySteps(m);
+  if (!hasManualContent(m) && !m.builtin && !m.sample && !isBasicManual(m)) {
+    /* 中身が空（名前・仕様・タグだけ含む）は登録できない。編集画面に留まる。
+     * 写真だけ・文字だけは登録できる。やめたい時は「やめる」で破棄できる */
+    ensureOneStep(m);
+    renderSteps();
+    toast('写真か文字を入れてください。名前だけでは登録できません');
+    return null;
+  }
   if (isEmptyManual(m)) {
     /* 既存の手順を空にした時は、無言で手順ごと消さない。
      * 消したい場合は削除ボタンを使う（空履歴から戻した場合もここで止まる） */
@@ -4086,7 +4108,7 @@ async function commitEditInner(silent) {
   if (dirty && m.emptyQr && !isEmptyManual(m)) m.emptyQr = false;
   if (!saveNow()) return null;
   goHome(false, m.id);
-  if (!silent) toast(dirty ? '確定しました' : '確定しました（変更なし）');
+  if (!silent) toast(dirty ? '登録しました' : '登録しました（変更なし）');
   /* QRを作ったことがある手順は、同じQRのままサーバー側も更新する */
   if (dirty) {
     syncServerManual(m).then((r) => {
@@ -4330,7 +4352,7 @@ function stepCard(s, i, total) {
       <span class="spacer"></span>
       <button class="icon-btn sm danger" type="button" data-act="del" aria-label="${(editManual() && editManual().toolsOnly) ? 'この道具・部品を削除' : 'このポイントを削除'}">✕</button>
     </div>
-    ${orderRow}
+    ${photos.length ? orderRow : ''}
     ${s.photoFirst ? photoBlock + textBlock : textBlock + photoBlock}${photoNote}`;
 
   const memo = card.querySelector('[data-f="memo"]');
@@ -4851,7 +4873,7 @@ function openPhotoSheet(stepId, opts) {
   box.innerHTML = '';
   box.appendChild(sheetItem('カメラで撮る', () => pickPhoto(stepId, 'camera', { photoRegister })));
   box.appendChild(sheetItem('アルバムから選ぶ（複数OK）', () => pickPhoto(stepId, 'album', { photoRegister })));
-  $('#sheetModal').hidden = false;
+  showSheetModal();
 }
 
 function openQualityPhotoSheet(qid) {
@@ -4859,7 +4881,7 @@ function openQualityPhotoSheet(qid) {
   box.innerHTML = '';
   box.appendChild(sheetItem('カメラで撮る', () => pickQualityPhoto(qid, 'camera')));
   box.appendChild(sheetItem('アルバムから選ぶ（複数OK）', () => pickQualityPhoto(qid, 'album')));
-  $('#sheetModal').hidden = false;
+  showSheetModal();
 }
 
 /* 写真の追加先（ポイント／不良サンプル）を覚えてからファイル選択を開く */
@@ -5921,13 +5943,14 @@ const PAGE_BTN_KEY = 'katagae.pageButtons';
 function pageButtonsOn() {
   try { return localStorage.getItem(PAGE_BTN_KEY) === 'on'; } catch (e) { return false; }
 }
-function setGuidePageNav(nav) {
+function setGuidePageNav(nav, opts) {
   /* 閉じるボタンは常に入れる。出入りはスクロール方向で決める
-   * （下にスワイプで出て、上にスワイプで隠れる） */
+   * （下にスワイプで出て、上にスワイプで隠れる）。
+   * 空QRの登録画面では、登録ボタンが主役なので閉じるは静かにする */
   nav.hidden = false;
   nav.classList.remove('nav-hidden');
   nav.classList.toggle('only-close', !pageButtonsOn());
-  const closeBtn = '<button class="btn primary grow page-btn" type="button" id="gClose">閉じる</button>';
+  const closeBtn = `<button class="btn ${opts && opts.quietClose ? 'quiet' : 'primary'} grow page-btn" type="button" id="gClose">閉じる</button>`;
   nav.innerHTML = pageButtonsOn()
     ? '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前へ</button>' + closeBtn +
       '<button class="btn primary grow page-btn" type="button" id="gPageNext">次へ ▼</button>'
@@ -5981,7 +6004,7 @@ function renderGuide() {
     /* 置き場かどうか分からない読み込み中は、安全注意・基本カード等を出さない */
     const unknownKind = !!(qrScroll && m.qrPathOnly && !m.serverFetched);
     const emptyHtml = emptyFetchedQr
-      ? `<div class="empty"><p class="empty-title">まだ内容がありません</p>
+      ? `<div class="empty qr-empty-panel"><p class="empty-title">まだ内容がありません</p>
         <p class="empty-text">${m.emptyRecheck
           ? '登録したばかりの場合は、少し待つと内容が出ます。自動で読み直しています…'
           : m.toolsOnly
@@ -5999,12 +6022,14 @@ function renderGuide() {
       + (m.toolsOnly || unknownKind ? '' : safetyBlock(m) + (emptyFetchedQr ? '' : clampBarHTML(m) + guideTargetHtml(m))) + emptyHtml
       + (emptyFetchedQr ? (state.qrEdit
         ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>'
-        : '<button class="btn primary wide" type="button" id="btnQrPhoto">写真で登録</button>'
-          + '<button class="btn wide" type="button" id="btnQrNew">新規登録</button>') : '')
+        : '<div class="qr-empty-actions">'
+          + '<button class="btn primary wide qr-empty-choice" type="button" id="btnQrPhoto"><b>写真で登録</b><span>写真を撮って、そのまま残す</span></button>'
+          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>名前と注意点を書いて残す</span></button>'
+          + '<p class="qr-empty-note">困ったらここ。あとから写真も文字も追加できます。</p></div>') : '')
       + (m.toolsOnly || unknownKind || m.qrOldUnavailable || emptyFetchedQr ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
       + (qrScroll && !unknownKind && !m.qrOldUnavailable && !emptyFetchedQr ? qrBasicCardHTML(m) : '')
       + (m.toolsOnly || unknownKind || emptyFetchedQr ? '' : qualityBarHTML(m));
-    setGuidePageNav(nav);
+    setGuidePageNav(nav, { quietClose: emptyFetchedQr });
     /* 読み込み中・まだ表示できない画面でも「アプリは動いている」と知らせる。
      * 知らせないと、別ページ側の受け皿が3.5秒後に「QRコードの中の文字が
      * 届いていません」という診断画面を重ねてしまい、読み込み中画面も
@@ -6564,7 +6589,7 @@ function stepHTML(m, s, i, readOnly, total) {
   const totalCount = total || 0;
   const scrollHint = (totalCount && i < totalCount - 1)
     ? '<p class="g-scroll-hint">下へスクロール</p>' : '';
-  const metaHtml = `<div class="g-hero-meta"><b>${esc(displayTitle(m) || '金型メモリー')}</b><span>${totalCount ? `${totalCount}${m.toolsOnly ? '件' : 'ポイント'}` : ''}</span></div>`;
+  /* 題名とポイント数は上部バーに出ているので、ポイント内では繰り返さない */
   const badgeHtml = `<span class="g-no-badge" aria-label="ポイント${i + 1}">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}`;
   const photoBtn = (ph, pi, cls) => `<button class="g-photo ${cls || ''}" type="button" data-zoom="${esc(ph.id)}" aria-label="写真${pi + 1}を拡大">
         <img class="${cls === 'g-hero-photo' ? 'g-hero-img' : ''}" ${ph.src ? `src="${esc(ph.src)}"` : `data-img="${esc(ph.id)}" data-size="full"`} alt="${m.toolsOnly ? '道具・部品' : 'ポイント'}の写真${pi + 1}"></button>`;
@@ -6580,7 +6605,6 @@ function stepHTML(m, s, i, readOnly, total) {
   if (!photos.length) {
     return `<article class="g-step is-text-only${longText ? ' is-long' : ''}" id="gstep-${i}">
       <div class="g-text-panel">
-        ${metaHtml}
         <div class="g-hero-top">${badgeHtml}</div>
         <div class="g-hero-text">${memoHtml}${scrollHint}</div>
       </div>
@@ -6590,34 +6614,19 @@ function stepHTML(m, s, i, readOnly, total) {
 
   const hero = photos[0];
   const rest = photos.slice(1);
-  /* 写真の向きで表示を切り替える。縦画像は写真いっぱい＋下に文字（案1）、
-     横画像は写真大＋オレンジ線＋下は黒地に特大文字（案2）。
+  /* 写真の向きで画像の高さを切り替える（縦は高く、横は幅いっぱい）。
      大きさが分からない写真は、読み込めた時に向きを直す */
   const known = (hero.w && hero.h) ? (hero.w > hero.h) : photoOrientationById.get(String(hero.id));
   const landscape = !!known;
   const restHtml = rest.length
     ? `${samplePhoto ? '<p class="g-photo-count">見本写真</p>' : ''}<div class="g-photos g-rest-photos">${rest.map((ph, pi) => photoBtn(ph, pi + 1)).join('')}</div>`
     : (samplePhoto ? '<p class="g-photo-count">見本写真</p>' : '');
-  const textBlock = `<div class="g-hero-text">${memoHtml}${scrollHint}</div>`;
-
-  if (landscape) {
-    const photoBlock = `<div class="g-land-photo">${photoBtn(hero, 0, 'g-hero-photo')}${metaHtml}<div class="g-hero-top">${badgeHtml}</div></div>`;
-    const blackBlock = `<div class="g-land-text">${textBlock}</div>`;
-    return `<article class="g-step is-landscape${s.photoFirst ? ' is-photo-first' : ' is-text-first'}${longText ? ' is-long' : ''}" id="gstep-${i}">
-      ${s.photoFirst ? photoBlock + blackBlock : blackBlock + photoBlock}
-      ${restHtml}
-      ${extraBlock}
-    </article>`;
-  }
-
-  return `<article class="g-step is-portrait${s.photoFirst ? ' is-photo-first' : ' is-text-first'}${longText ? ' is-long' : ''}" id="gstep-${i}">
-    <div class="g-hero">
-      ${photoBtn(hero, 0, 'g-hero-photo')}
-      <div class="g-hero-shade" aria-hidden="true"></div>
-      ${metaHtml}
-      <div class="g-hero-top">${badgeHtml}</div>
-      ${textBlock}
-    </div>
+  /* 画像を大きく出し、その下（もしくは上）に文字を出す。
+   * 文字は写真に重ねない。並び選択で上下が決まる */
+  const photoBlock = `<div class="g-main-photo">${photoBtn(hero, 0, 'g-hero-photo')}</div>`;
+  const textBlock = `<div class="g-main-text"><div class="g-hero-top">${badgeHtml}</div><div class="g-hero-text">${memoHtml}${scrollHint}</div></div>`;
+  return `<article class="g-step ${landscape ? 'is-landscape' : 'is-portrait'}${s.photoFirst ? ' is-photo-first' : ' is-text-first'}${longText ? ' is-long' : ''}" id="gstep-${i}">
+    ${s.photoFirst ? photoBlock + textBlock : textBlock + photoBlock}
     ${restHtml}
     ${extraBlock}
   </article>`;
@@ -9603,18 +9612,18 @@ function showPhotoRegisterNext(step, added) {
   tagInp.addEventListener('blur', () => flushEditorTagInput());
   tagRow.append(tagInp, tagAdd);
   box.appendChild(tagRow);
+  const done = sheetItem('この写真で登録する', () => finishPhotoRegister());
+  done.classList.add('primary-action');
+  box.appendChild(done);
   if (count < 10) {
-    box.appendChild(sheetItem('追加する', () => openPhotoSheet(step.id, { photoRegister: true })));
+    box.appendChild(sheetItem('写真をもう1枚追加', () => openPhotoSheet(step.id, { photoRegister: true })));
   }
-  box.appendChild(sheetItem('編集に戻る', () => {
+  box.appendChild(sheetItem('文字も書く（編集に戻る）', () => {
     state.photoRegisterStepId = '';
     const card = $(`.step-card[data-step="${CSS.escape(String(step.id))}"]`);
     if (card) card.scrollIntoView({ block: 'center' });
   }));
-  const done = sheetItem('完了', () => finishPhotoRegister());
-  done.classList.add('primary-action');
-  box.appendChild(done);
-  $('#sheetModal').hidden = false;
+  showSheetModal(false);
 }
 /* 「完了」：登録して「登録しました！」を出す。
  * 「確認する」で内容画面、「閉じる」で画面を閉じる */
@@ -11370,6 +11379,13 @@ function exitQrView() {
 /* =========================================================================
    メニュー
    ========================================================================= */
+/* シートを開く。汎用の「閉じる」は、写真登録シートのように
+ * 選択肢自体が出口になる画面では隠す（迷わないため） */
+function showSheetModal(showClose) {
+  const close = $('#sheetClose');
+  if (close) close.hidden = showClose === false;
+  $('#sheetModal').hidden = false;
+}
 function sheetItem(label, fn, danger, locked) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -11413,7 +11429,7 @@ function openOtherMenu(build) {
   box.appendChild(sheetItem('‹ 戻る', openMenu));
   build(box);
   box.appendChild(sheetItem('不具合を報告', openBugReport));
-  $('#sheetModal').hidden = false;
+  showSheetModal();
 }
 
 /* ---------- 共有の手順 ---------- */
@@ -11949,7 +11965,7 @@ function openMenu() {
     box.appendChild(sheetItem(currentTheme() === 'dark' ? '☀ ライトモードにする' : '☾ ダークモードにする', toggleTheme));
     box.appendChild(sheetItem('不具合を報告', openBugReport));
     box.appendChild(sheetVersionNote());
-    $('#sheetModal').hidden = false;
+    showSheetModal();
     return;
   }
   const help = () => { $('#helpModal').hidden = false; };
@@ -12028,7 +12044,7 @@ function openMenu() {
       b.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
     })));
   } else if (state.screen === 'editor') {
-    box.appendChild(sheetItem('確定して戻る', () => commitEdit()));
+    box.appendChild(sheetItem('登録する', () => commitEdit()));
     box.appendChild(sheetItem('開いた時点に戻して戻る', cancelEdit));
     box.appendChild(sheetItem('ガイドで見る', () => openGuide(state.editingId)));
     box.appendChild(sheetItem('使い方', help));
@@ -12090,7 +12106,7 @@ function openMenu() {
   /* 不具合報告は、どの画面のメニューでも最後の項目にする */
   box.appendChild(sheetItem('不具合を報告', openBugReport));
   box.appendChild(sheetVersionNote());
-  $('#sheetModal').hidden = false;
+  showSheetModal();
 }
 
 /* =========================================================================
@@ -13888,7 +13904,7 @@ function bindEvents() {
     box.appendChild(title);
     box.appendChild(sheetItem('金型', () => openNewTitlePage(false)));
     box.appendChild(sheetItem('置き場', () => openNewTitlePage(true)));
-    $('#sheetModal').hidden = false;
+    showSheetModal();
   });
   /* 新規登録：まず製品名だけの小さいページを開く。周りを押す・スワイプ・
    * Esc・戻るでは閉じない。「やめる」か「次へ」だけで進む。
@@ -14744,7 +14760,7 @@ function bindKbNav() {
   }
   /* v170: キーボードを閉じても入力欄にフォーカスが残ることがある。
    * その時「タッチ端末だからキーボード表示中」と決め付けると、
-   * 下の固定バー（確定して戻る等）が消えたまま戻らない。
+   * 下の固定バー（登録する等）が消えたまま戻らない。
    * 入力が少なく画面が短い時はスクロールも起きないため、特に戻らない。
    * そこで、キーボード表示中かどうかは画面の高さの変化で測る。
    * フォーカス直後だけ、キーボードが開くまでの猶予として隠し、
@@ -14779,7 +14795,7 @@ function bindKbNav() {
     if (wasKbOpen && !kbOpen) scrollHidden = false;
     wasKbOpen = kbOpen;
     if (state.screen !== 'editor') scrollHidden = false;
-    /* キーボード表示中だけ「確定して戻る／開いた時点に戻す」を隠す。
+    /* キーボード表示中だけ「登録する／開いた時点に戻す」を隠す。
      * それ以外はスワイプ方向で出し入れする（nav-hidden） */
     if (actions) {
       /* v277: 保存ボタンは下に固定したまま隠さない */

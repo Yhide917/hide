@@ -4612,3 +4612,79 @@ html[data-theme="dark"] .g-step { background: #111111; }
   .g-land-text { padding-left: 32px; padding-right: 32px; }
   .g-hero-meta, .g-hero-top { padding-left: 32px; padding-right: 32px; }
 }
+
+/* v351: 新規登録まわりの改善＋ガイドは画像大きく・文字は下（上） */
+
+/* 下部バーを小さく：文字数とQR可否は控えめに */
+.edit-actions { padding: 8px; gap: 6px; border-radius: 22px; }
+.edit-actions .btn { min-height: 48px; font-size: 16px; }
+.edit-actions .qr-gauge { padding: 0 4px 2px; }
+.edit-actions .qr-gauge-head { font-size: 11.5px; font-weight: 600; }
+.edit-actions .qr-ok { font-size: 11px; font-weight: 600; }
+.edit-actions .qr-gauge-bar { height: 4px; margin-top: 3px; }
+.edit-actions .qr-gauge-warn { font-size: 12.5px; margin-top: 4px; }
+#screenEditor { padding-bottom: calc(176px + env(safe-area-inset-bottom)); }
+#screenEditor .field, #screenEditor input, #screenEditor textarea,
+#screenEditor select, #screenEditor button { scroll-margin-bottom: 180px; }
+
+/* 過去の失敗例・タグの折りたたみ */
+.editor-extra-fold { margin-top: 18px; }
+.editor-extra-fold .section-head { margin-top: 6px; }
+
+/* ガイド：画像を大きく、その下（もしくは上）に文字。重ねない */
+.g-main-photo { background: #111111; overflow: hidden; }
+.g-main-photo .g-hero-photo {
+  position: static; display: block; width: 100%; height: auto;
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: #111111;
+}
+.g-step.is-portrait .g-main-photo img {
+  display: block; width: 100%; height: 72dvh; max-height: none; object-fit: cover;
+}
+.g-step.is-landscape .g-main-photo img {
+  display: block; width: 100%; height: 52dvh; min-height: 280px; max-height: none; object-fit: cover;
+}
+.g-main-text { background: #111111; color: #ffffff; padding: 20px 20px 30px; }
+.g-step.is-photo-first .g-main-text { border-top: 5px solid #f97316; }
+.g-step.is-text-first .g-main-text { border-bottom: 5px solid #f97316; }
+.g-main-text .g-hero-top { padding: 0 0 14px; }
+.g-main-text .g-hero-text { margin: 0; padding: 0; pointer-events: auto; }
+.g-main-text .g-memo-line { text-shadow: none; }
+.g-step.is-landscape .g-main-text .g-memo-line.is-head { font-size: 38px; }
+.g-step.is-landscape.is-long .g-main-text .g-memo-line.is-head { font-size: 30px; }
+.g-text-panel { min-height: calc(72dvh - 64px); }
+.g-text-panel .g-hero-text { padding-bottom: 30px; }
+@media (min-width: 900px) {
+  .g-main-text { padding-left: 32px; padding-right: 32px; }
+  .g-step.is-portrait .g-main-photo img { height: 76dvh; }
+  .g-step.is-landscape .g-main-photo img { height: 56dvh; }
+}
+
+/* 空QR画面：下半分の空きを埋め、登録の選択肢を主役に */
+.qr-empty-panel { padding: 56px 20px 8px; }
+.qr-empty-panel .empty-title { font-size: 24px; font-weight: 800; color: var(--ink); }
+.qr-empty-panel .empty-text { font-size: 15px; }
+.qr-empty-actions {
+  display: flex; flex-direction: column; gap: 12px;
+  min-height: calc(100dvh - 430px); padding: 18px 4px 8px;
+}
+.qr-empty-choice {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  min-height: 84px; padding: 16px 20px; text-align: left; border-radius: 22px;
+}
+.qr-empty-choice b { font-size: 21px; line-height: 1.3; }
+.qr-empty-choice span { font-size: 14px; font-weight: 500; opacity: .85; }
+.qr-empty-note { margin: auto 0 0; padding-top: 24px; text-align: center; font-size: 13.5px; color: var(--muted); }
+
+/* 写真登録シート：登録ボタンが主役 */
+.sheet-item.primary-action { min-height: 68px; font-size: 18px; }
+.edit-actions #qrCount { font-size: 12px; font-weight: 700; }
+.edit-actions .qr-gauge-head { flex-wrap: nowrap; }
+.g-step.is-portrait .g-main-photo img { height: 62dvh; }
+.g-step.is-landscape .g-main-photo img { height: 46dvh; }
+@media (min-width: 900px) {
+  .g-step.is-portrait .g-main-photo img { height: 70dvh; }
+  .g-step.is-landscape .g-main-photo img { height: 52dvh; }
+}
+@media (max-width: 430px) {
+  .edit-actions .qr-gauge-head { flex-direction: row; align-items: baseline; gap: 8px; }
+}
