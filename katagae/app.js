@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v286';
+const APP_VERSION = 'v287';
 
 /* =========================================================================
    型替えメモリー
@@ -3235,6 +3235,100 @@ function rememberChangerName(name) {
   if (!v) return;
   try { localStorage.setItem('katagae.changerName', v); } catch (e) { /* noop */ }
 }
+/* 登録した名前：設定（⋯メニュー）から登録・削除し、名前入力の場面では
+ * 選択式＋新規登録で使う。この端末にだけ保存する */
+const NAMES_KEY = 'katagae.names.v1';
+function registeredNames() {
+  try {
+    const a = JSON.parse(localStorage.getItem(NAMES_KEY) || '[]');
+    return Array.isArray(a) ? a.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 50) : [];
+  } catch (e) { return []; }
+}
+function saveRegisteredNames(list) {
+  try { localStorage.setItem(NAMES_KEY, JSON.stringify(list.slice(0, 50))); } catch (e) { /* noop */ }
+}
+function addRegisteredName(name) {
+  const v = String(name || '').trim().slice(0, 30);
+  if (!v) return false;
+  const list = registeredNames();
+  if (list.includes(v)) return false;
+  list.push(v);
+  saveRegisteredNames(list);
+  return true;
+}
+function removeRegisteredName(name) {
+  saveRegisteredNames(registeredNames().filter((x) => x !== name));
+}
+/* 名前を選ぶ欄（選択式＋新規登録）。確認記録など名前入力の場面で使う */
+function namePickerHTML() {
+  const names = registeredNames();
+  const cur = state.checkedNameDraft !== null ? state.checkedNameDraft : changerName();
+  const isNew = !names.length || (cur && !names.includes(cur));
+  const opts = names.map((n) => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  return `<select id="checkedNameSel" class="inp g-checked-name" aria-label="確認した人の名前">
+        ${names.length && !cur ? '<option value="" selected>名前を選ぶ</option>' : ''}
+        ${opts}
+        <option value="__new__"${isNew ? ' selected' : ''}>＋ 新規登録</option>
+      </select>
+      <input id="checkedName" class="inp g-checked-name" type="text" maxlength="30" placeholder="新しい名前" value="${esc(isNew ? cur : '')}" autocomplete="name"${isNew ? '' : ' hidden'}>`;
+}
+function pickedName() {
+  const sel = $('#checkedNameSel');
+  if (sel && sel.value && sel.value !== '__new__') return sel.value.trim().slice(0, 30);
+  const input = $('#checkedName');
+  return String((input && input.value) || '').trim().slice(0, 30);
+}
+/* 設定：名前の登録・削除（⋯メニューから開く） */
+function openNameSettings() {
+  const box = $('#sheetItems');
+  const render = () => {
+    box.innerHTML = '';
+    const head = document.createElement('p');
+    head.className = 'sheet-lock-note';
+    head.textContent = '名前を登録しておくと、確認記録の名前を選ぶだけで入れられます。';
+    box.appendChild(head);
+    registeredNames().forEach((n) => {
+      const row = document.createElement('div');
+      row.className = 'name-row';
+      const span = document.createElement('span');
+      span.className = 'name-row-name';
+      span.textContent = n;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn small danger';
+      del.textContent = '削除';
+      del.addEventListener('click', () => { removeRegisteredName(n); render(); });
+      row.append(span, del);
+      box.appendChild(row);
+    });
+    const row = document.createElement('div');
+    row.className = 'name-row';
+    const inp = document.createElement('input');
+    inp.className = 'inp name-row-input';
+    inp.type = 'text';
+    inp.maxLength = 30;
+    inp.placeholder = '名前を入れる';
+    inp.autocomplete = 'name';
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'btn primary small';
+    add.textContent = '登録する';
+    const doAdd = () => {
+      const v = inp.value.trim();
+      if (!v) { toast('名前を入れてください'); inp.focus(); return; }
+      if (!addRegisteredName(v)) { toast('その名前はもう登録されています'); return; }
+      render();
+      toast('「' + v + '」を登録しました');
+    };
+    add.addEventListener('click', doAdd);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+    row.append(inp, add);
+    box.appendChild(row);
+    box.appendChild(sheetItem('‹ 戻る', openMenu));
+    $('#sheetModal').hidden = false;
+  };
+  render();
+}
 function effectiveChangerName(m) {
   const input = (($('#mUpdatedBy') || {}).value || '').trim();
   return input || String((m && m.updatedBy) || '').trim() || changerName();
@@ -5567,10 +5661,10 @@ function confirmBlockHTML(m) {
     <b class="g-checked-title">確認記録</b>
     ${lastHtml}
     <div class="g-checked-row">
-      <input id="checkedName" class="inp g-checked-name" type="text" maxlength="30" placeholder="確認した人の名前" value="${esc(state.checkedNameDraft !== null ? state.checkedNameDraft : changerName())}" autocomplete="name">
+      ${namePickerHTML()}
       <button class="btn primary g-checked-btn" type="button" id="btnChecked">確認しました</button>
     </div>
-    <small class="g-checked-note">名前を入れて押すと、日付と名前が残ります。</small>
+    <small class="g-checked-note">名前を選んで押すと、日付と名前が残ります。新しい名前は「＋ 新規登録」から登録できます。</small>
   </section>`;
 }
 function confirmTarget(m) {
@@ -5626,9 +5720,14 @@ async function markChecked() {
   if (m.qrView && m.photoServer && !m.serverFetched) {
     return toast('全文を読み込んでから確認してください');
   }
-  const input = $('#checkedName');
-  const by = String((input && input.value) || '').trim().slice(0, 30);
-  if (!by) { toast('確認した人の名前を入れてください'); if (input) input.focus(); return; }
+  const by = pickedName();
+  if (!by) {
+    toast('確認した人の名前を選んでください');
+    const input = $('#checkedName');
+    if (input && !input.hidden) input.focus();
+    return;
+  }
+  addRegisteredName(by);
   const entry = { at: nowISO(), by, rev: m.rev || 1 };
   const target = confirmTarget(m);
   checkedBusy = true;
@@ -10458,6 +10557,7 @@ function openMenu() {
     }, false, locked));
     box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
     box.appendChild(sheetItem('使い方', help));
+    box.appendChild(sheetItem('名前を登録', openNameSettings));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
       try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
@@ -10481,6 +10581,7 @@ function openMenu() {
     if (locked) box.appendChild(sheetLockNote());
     if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
+    box.appendChild(sheetItem('名前を登録', openNameSettings));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
       try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
@@ -10502,6 +10603,7 @@ function openMenu() {
     box.appendChild(sheetItem('開いた時点に戻して戻る', cancelEdit));
     box.appendChild(sheetItem('ガイドで見る', () => openGuide(state.editingId)));
     box.appendChild(sheetItem('使い方', help));
+    box.appendChild(sheetItem('名前を登録', openNameSettings));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
       try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
@@ -10534,6 +10636,7 @@ function openMenu() {
     }
     if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
+    box.appendChild(sheetItem('名前を登録', openNameSettings));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
       try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
@@ -12898,6 +13001,15 @@ function bindEvents() {
   $('#screenGuide').addEventListener('scroll', updateGuideProgress, { passive: true });
   document.addEventListener('input', (e) => {
     if (e.target && e.target.id === 'checkedName') state.checkedNameDraft = e.target.value;
+  });
+  document.addEventListener('change', (e) => {
+    if (!e.target || e.target.id !== 'checkedNameSel') return;
+    const input = $('#checkedName');
+    if (!input) return;
+    const isNew = e.target.value === '__new__';
+    input.hidden = !isNew;
+    if (isNew) { state.checkedNameDraft = input.value; input.focus(); }
+    else state.checkedNameDraft = e.target.value;
   });
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btnViewUnlock')) {

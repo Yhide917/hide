@@ -3885,3 +3885,8 @@ html[data-theme="dark"] .spec-num { background: #f5f7fa; }
 /* v284: 文字数表示は下バー1つだけ。キーボード上バーは出さない */
 .kb-nav { display: none !important; }
 #qrCount { font-size: 26px; }
+
+/* 名前登録（設定） */
+.name-row { display: flex; gap: 10px; align-items: center; padding: 8px 4px; }
+.name-row-name { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.name-row-input { flex: 1; min-width: 0; font-size: 18px; }
