@@ -3874,3 +3874,7 @@ html[data-theme="dark"] .spec-num { background: #f5f7fa; }
 .cond-text { margin-top: 14px; }
 .cond-text > b { display: block; font-size: 19px; font-weight: 800; line-height: 1.35; }
 .cond-text > span { display: block; font-size: 24px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+
+/* v284: 文字数表示は下バー1つだけ。キーボード上バーは出さない */
+.kb-nav { display: none !important; }
+#qrCount { font-size: 26px; }

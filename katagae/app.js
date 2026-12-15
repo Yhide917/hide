@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v283';
+const APP_VERSION = 'v284';
 
 /* =========================================================================
    型替えメモリー
@@ -12817,7 +12817,8 @@ function bindEvents() {
    起動
    ========================================================================= */
 
-/* v146/v169: 入力中はキーボードの上に文字数とゲージだけを出す。
+/* v284: 文字数表示は下バー1つだけ。キーボード上バーは出さない。
+ * （旧 v146/v169: 入力中はキーボードの上に文字数とゲージだけを出す。
  * 「前へ／次へ」ボタンは不要とのことで外した（文字数だけ残す）。
  * キーボードが出ていない時（パソコン等）は出さない。
  * Androidはキーボードで画面自体が縮む／iPhoneは画面に重なる、の両方に対応する */
@@ -12893,11 +12894,14 @@ function bindKbNav() {
     if (actions) {
       /* v277: 保存ボタンは下に固定したまま隠さない */
       actions.classList.remove('kb-hidden', 'nav-hidden');
+      /* v284: 文字数表示は下バー（.edit-actions 内のゲージ）1つだけにする。
+       * 以前はキーボード上バーにも同じ文字数を出していたため、v277で
+       * 下バーを常時表示にしたら2つ重なって見えた。キーボード上バーは
+       * 出さず、下バーごとキーボードの上へ上げる（iPhoneの重なる型は
+       * kbOverlay 分、Androidの縮む型はそのままでキーボードの上に付く） */
+      actions.style.bottom = kbOpen && kbOverlay > 0 ? (kbOverlay + 14) + 'px' : '';
     }
-    if (!kbOpen) { bar.hidden = true; return; }
-    bar.style.bottom = (kbOverlay + 8) + 'px';
-    syncKbGauge();
-    bar.hidden = false;
+    bar.hidden = true;
   }
   function markFocus() {
     focusAt = Date.now();
