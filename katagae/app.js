@@ -3199,7 +3199,8 @@ async function openEditorInner(id, isNew) {
   const qrEditing = !!(state.qrEdit && m.qrEdit);
   if ((m.qrView || state.qrView) && !qrEditing) return toast('QRから開いているため、編集はできません');
   if (m.builtin && !qrEditing) return toast('この手順は編集できません。コピーして編集してください');
-  if (!qrEditing && !(await requireEditPassword(m))) return;
+  /* 新規作成ではパスワード入力を求めない（既存の編集・削除は今まで通り） */
+  if (!qrEditing && !isNew && !(await requireEditPassword(m))) return;
   state.editingId = id;
   state.photoRegisterStepId = '';
   state.screen = 'editor';
@@ -13217,7 +13218,7 @@ function bindEvents() {
   // ホーム
   $('#btnNew').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
-    /* 置き場モード：型替えの手順か、道具・部品の置き場だけかを選ぶ */
+    /* 置き場モード：金型の手順か、道具・部品の置き場だけかを選ぶ */
     const box = $('#sheetItems');
     box.innerHTML = '';
     const title = document.createElement('p');
@@ -13230,10 +13231,10 @@ function bindEvents() {
       saveNow();
       state.search = '';
       $('#searchInput').value = '';
-      /* 置き場も型替えも、内容を入力してからQRコードを作る */
+      /* 置き場も金型も、内容を入力してからQRコードを作る */
       openEditor(m.id, true);
     };
-    box.appendChild(sheetItem('型替え', () => create(false)));
+    box.appendChild(sheetItem('金型', () => create(false)));
     box.appendChild(sheetItem('置き場', () => create(true)));
     $('#sheetModal').hidden = false;
   });
