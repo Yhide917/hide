@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v275';
+const APP_VERSION = 'v276';
 
 /* =========================================================================
    型替えメモリー
@@ -1970,7 +1970,7 @@ function qrCharCount(m) {
   /* 置き場は条件・失敗例・仕様を編集画面で出さないため、旧データに残っていても
    * 数えない（数えると減らせないのに発行不可になる） */
   const parts = m.toolsOnly ? [m.title]
-    : [m.title, m.moldingCondition, m.takeoutCondition, m.safety, m.failures,
+    : [m.title, m.moldingCondition, m.takeoutCondition, m.failures,
       ...qrSpecLines(m).map((x) => x.value)];
   (m.steps || []).forEach((s) => {
     parts.push(s.title, s.other, s.warn);
@@ -3329,7 +3329,6 @@ function applyEditorMode(m) {
   show('#editorSettingsTop', !tools);
   show('#failuresHead', !tools);
   show('#failuresField', !tools);
-  show('#safetyField', !tools);
   const label = $('#mTitleLabel');
   if (label) label.textContent = tools ? '名前' : '製品名';
   const titleInp = $('#mTitle');
@@ -3346,7 +3345,6 @@ function fillEditorInputs(m) {
   $('#mMoldingCondition').value = m.moldingCondition || '';
   $('#mTakeoutCondition').value = m.takeoutCondition || '';
   $('#mTarget').value = m.target;
-  $('#mSafety').value = stripDuplicateSafetyLine(m.safety || '');
   $('#mFailures').value = m.failures || '';
   $('#mUpdatedBy').value = m.updatedBy || changerName();
   $('#mApprover').value = m.approver || '';
@@ -4977,10 +4975,6 @@ function bulkCreateSteps(text) {
       last.warn = mergeSafety(last.warn, [it]);
       return;
     }
-    if (safeShort && !last) {
-      m.safety = mergeSafety(m.safety, [it]).slice(0, 600);
-      return;
-    }
     if (count >= 200) { bulkLastTruncated.dropped++; return; }
     if (it.length > 1000) { it = it.slice(0, 1000); bulkLastTruncated.clipped++; }
     const st = {
@@ -5045,7 +5039,6 @@ async function copyManualPrompt(id) {
   if (!m || m.qrView) return toast('QRから開いているため、コピーはできません');
   const parts = [`製品名：${m.title || '（無題）'}`];
   if (m.target) parts.push(`対象：${m.target}`);
-  if (stripDuplicateSafetyLine(m.safety || '')) parts.push(`事前安全確認：${stripDuplicateSafetyLine(m.safety || '')}`);
   m.steps.forEach((s, i) => {
     parts.push(`\nステップ${i + 1}`);
     if (stepMemoText(s)) parts.push(stepMemoText(s));
@@ -5107,15 +5100,7 @@ const DEFAULT_FIRST_STANDARD =
   '※自社の基準に書き換えて使ってください。';
 
 function safetyBlock(m) {
-  /* 安全注意は短く目立つ形で出す。書いてある事前安全確認（m.safety）も
-   * その下に出す（今までガイドに表示されていなかった） */
-  const lines = stripDuplicateSafetyLine((m && m.safety) || '').split('\n')
-    .map((line) => line.trim()).filter(Boolean);
-  const detail = lines.length
-    ? `<div class="g-safety-detail"><b>事前安全確認</b><ul>${lines.map((line) =>
-        `<li>${esc(line.replace(/^[・\-－*]\s*/, ''))}</li>`).join('')}</ul></div>`
-    : '';
-  return '<div class="g-safety-one"><span class="g-safety-line">⚠ ヘルメット、手袋を使用！</span><span class="g-safety-line">使用するクレーンを確認！</span></div>' + detail;
+  return '<div class="g-safety-one"><span class="g-safety-line">⚠ ヘルメット、手袋を使用！</span><span class="g-safety-line">使用するクレーンを確認！</span></div>';
 }
 /* 見出しの件数：置き場は空の1件を数えない。QR読み込み中は断定しない */
 function qrLoadSettled(m) {
@@ -5252,12 +5237,6 @@ function cautionsBottomBlock(m, s, i) {
   if (!isBasicManual(m)) return '';
   const danger = (s.hazards || []).filter(Boolean).map((h) => String(h).trim()).filter(Boolean);
   const notes = [];
-  if (i === 0 && m.safety) {
-    stripDuplicateSafetyLine(m.safety).split('\n').forEach((line) => {
-      const t = line.replace(/^・/, '').trim();
-      if (t) notes.push(t);
-    });
-  }
   if (s.warn) {
     String(s.warn).split('\n').forEach((line) => {
       const t = line.trim();
@@ -7511,9 +7490,6 @@ function plainQrUrlOf(m, photoData, opts) {
   if (!photoOnly && !m.toolsOnly) {
     add('条件', m.moldingCondition);
     add('取出し', m.takeoutCondition);
-    /* 事前安全確認もQRの中の文字に残す（オフライン・アプリ消滅時用） */
-    stripDuplicateSafetyLine(m.safety || '').split('\n').map((line) => line.trim().replace(/^[・\-－*]\s*/, '')).filter(Boolean)
-      .forEach((line, li) => lines.push((li === 0 ? '安全:' : '安全・') + qrPlainEscape(line)));
   }
   /* 仕様の行は500文字カウントと共通（qrSpecLines）。置き場には入れない */
   qrSpecLines(m).forEach((x) => lines.push(x.label + ':' + qrPlainEscape(x.value)));
@@ -8475,11 +8451,6 @@ function qrHeadManual(m, qrOpts, targetBits) {
   }
   /* ホットランナー温度は安全・注意点より先に残す（要約の優先順位） */
   if (!head.toolsOnly) addHotTemps();
-  /* 事前安全確認の要点は、注意点より先に残す */
-  if (!head.toolsOnly) {
-    addField(() => head.safety, (v) => { head.safety = v; }, full.safety,
-      isBasicManual(full) ? 24 : 48, 10);
-  }
   if (!fits(head) && head.specs && head.specs.coreCount) head.specs.coreCount = null;
 
   if (head.toolsOnly) {
@@ -12403,7 +12374,7 @@ function bindEvents() {
   });
 
   // 編集
-  ['mTitle', 'mMoldingCondition', 'mTakeoutCondition', 'mTarget', 'mSafety', 'mFailures'].forEach((id) => {
+  ['mTitle', 'mMoldingCondition', 'mTakeoutCondition', 'mTarget', 'mFailures'].forEach((id) => {
     $('#' + CSS.escape(String(id))).addEventListener('input', () => {
       const m = editManual();
       if (!m) return;
@@ -12411,7 +12382,6 @@ function bindEvents() {
       if (id === 'mMoldingCondition') m.moldingCondition = $('#mMoldingCondition').value;
       if (id === 'mTakeoutCondition') m.takeoutCondition = $('#mTakeoutCondition').value;
       if (id === 'mTarget') m.target = $('#mTarget').value;
-      if (id === 'mSafety') m.safety = stripDuplicateSafetyLine($('#mSafety').value);
       if (id === 'mFailures') m.failures = $('#mFailures').value;
       autoGrow($('#' + CSS.escape(String(id))));
       if (id === 'mTitle' || id === 'mMoldingCondition') updateQrTitlePreview();
