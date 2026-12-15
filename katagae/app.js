@@ -6151,27 +6151,9 @@ function mergeConfirmLogs(a, b) {
   return out.slice(-100);
 }
 function confirmBlockHTML(m) {
-  /* 全文が届く前（要約だけの表示）に旧い版で確認できてしまうのを防ぐ */
-  if (m && m.qrView && m.photoServer && !m.serverFetched && !m.qrOldUnavailable) {
-    return `<section class="g-checked" aria-label="確認記録">
-    <b class="g-checked-title">確認記録</b>
-    <p class="g-checked-last">全文を読み込んでから確認できます。</p>
-  </section>`;
-  }
-  const last = lastConfirmOf(m);
-  const stale = !!(last && m && m.rev && last.rev < m.rev);
-  const lastHtml = last
-    ? `<p class="g-checked-last">最後の確認：<b>${esc(dtimeStr(last.at))}</b> ・ <b>${esc(last.by)}</b>（Rev.${last.rev}）</p>` +
-      (stale ? `<p class="g-checked-stale">その後、内容が更新されています（今はRev.${m.rev}）。もう一度確認してください。</p>` : '')
-    : '<p class="g-checked-last">まだ確認されていません。</p>';
-  return `<section class="g-checked" aria-label="確認記録">
-    <b class="g-checked-title">確認記録</b>
-    ${lastHtml}
-    <div class="g-checked-row">
-      ${namePickerHTML()}
-      <button class="btn primary g-checked-btn" type="button" id="btnChecked">確認しました</button>
-    </div>
-  </section>`;
+  /* 確認記録は画面に出さない（2026-12-16 ユーザー指示「確認いらんな。消して」）。
+   * 既存の確認記録データ自体は消さず、表示だけやめる。 */
+  return '';
 }
 function confirmTarget(m) {
   if (m && m.photoServer) {
