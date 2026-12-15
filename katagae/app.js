@@ -943,6 +943,8 @@ function normalizeManual(m) {
     toolsOnly: !!m.toolsOnly,
     /* まとめて発行した空のQR（まだ中身なし。最初の登録で編集パスワードが付く） */
     emptyQr: !!m.emptyQr,
+    /* QRの部屋の手順（空QR発行・QR登録・一覧編集）。ホームには出さず一覧で見る */
+    qrOrigin: !!m.qrOrigin,
     /* 基本の型替え本体かどうかは名前ではなくこの印とIDで判定する。
      * 自分で作った手順の製品名を「基本の型替え」にしても本体にはならない */
     basicDefault: !!m.basicDefault,
@@ -1044,7 +1046,7 @@ function saveNow() {
   try {
     /* QRから開いた手順は端末に保存しない */
     /* QRから開いた手順と、何も書かれていない空の手順は端末に保存しない。
-     * ただし、まとめて発行した空のQRは、貼る人が見失わないようホームに残す */
+     * ただし、まとめて発行した空のQRは、一覧で見失わないよう端末に残す（ホームには出さない） */
     localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !m.qrEdit && (!isEmptyManual(m) || m.emptyQr)) }));
     const el = $('#saveState');
     /* QRから登録・追加している間は、まだサーバーに保存されていないので
@@ -1991,7 +1993,7 @@ function setGuideScrollY(y, smooth) {
 function syncGuideTopTitle(m) {
   if (pcGuideSplit(m)) {
     $('#topTitle').textContent = '金型メモリー';
-    const n = visibleManuals().filter((m) => !isProtectedBasicManual(m)).length;
+    const n = homeManuals().filter((m) => !isProtectedBasicManual(m)).length;
     $('#topSub').textContent = n ? `${n}件の手順` : '';
   } else {
     $('#topTitle').textContent = guideHeadTitleText(m);
@@ -2010,7 +2012,7 @@ function syncPcGuideHead(m) {
  * 右に出して、最初の画面から手順・編集・QRコードへ届くようにする */
 function pcAutoSelect(selectId) {
   if (!pcWide() || state.screen !== 'home' || state.qrView || state.qrEnded || qrSessionActive()) return;
-  const vis = visibleManuals().filter((m) => !isProtectedBasicManual(m));
+  const vis = homeManuals().filter((m) => !isProtectedBasicManual(m));
   if (!vis.length) return;
   /* 一覧の並び（renderHomeと同じ順）の先頭を出す */
   const sorted = vis.filter((m) => !m.builtin).slice().sort((a, b) => {
@@ -2035,7 +2037,8 @@ function showScreen(name) {
   document.body.classList.toggle('pc-split', pcSplitActive());
   if (name === 'home') {
     $('#topTitle').textContent = '金型メモリー';
-    $('#topSub').textContent = state.manuals.length ? `${state.manuals.length}件の手順` : '';
+    const homeCount = homeManuals().filter((m) => !isProtectedBasicManual(m)).length;
+    $('#topSub').textContent = homeCount ? `${homeCount}件の手順` : '';
   }
   window.scrollTo(0, 0);
   /* 分割表示で手順を切り替えた時は右の先頭から。左の一覧の位置は保つ */
@@ -2070,6 +2073,22 @@ function manualById(id) {
 /* QRから開いた手順は一覧に出さない */
 function visibleManuals() {
   return state.manuals.filter((m) => !m.qrView && !m.qrEdit);
+}
+/* QRの部屋の手順かどうか。空QRとして発行されたもの・QRから登録したもの・
+ * 一覧から編集したQR手順はホームに出さず、一覧で見る・編集する。
+ * 印が付く前に一覧編集でホームへ出てしまった分は、発行記録の題名が
+ * 空（空QRとして発行された）ことで見分けて、開き直しても出さない */
+function isQrOriginManual(m) {
+  if (!m) return false;
+  if (m.qrOrigin || m.emptyQr) return true;
+  if (String(m.id || '').startsWith('list-edit-')) return true;
+  const reg = (typeof serverQrRegistry === 'function')
+    ? serverQrRegistry().find((x) => x && x.manualId === m.id) : null;
+  return !!(reg && !String(reg.title || '').trim());
+}
+/* ホームに出すのはホームで作った手順だけ */
+function homeManuals() {
+  return visibleManuals().filter((m) => !isQrOriginManual(m));
 }
 function editManual() {
   return manualById(state.editingId);
@@ -2370,7 +2389,7 @@ function renderHome() {
     return qTerms.every((t) => h.includes(t));
   };
   /* 基本の型替えは一旦なし：ホームのカードと件数に出さない（データは端末内に残す） */
-  const visible = visibleManuals().filter((m) => !isProtectedBasicManual(m));
+  const visible = homeManuals().filter((m) => !isProtectedBasicManual(m));
   /* 旧版の消せない手順は出さない */
   const builtin = visible.find((m) => m.builtin) || null;
   const all = visible.filter((m) => !m.builtin).slice().sort((a, b) => {
@@ -4017,7 +4036,7 @@ async function commitQrEdit(m, silent) {
     if (res.status === 403) { rollbackRev(); toast('パスワードが変わっているため保存できませんでした'); return null; }
     if (!res.ok) throw new Error('put ' + res.status);
     const out = await res.json().catch(() => ({}));
-    if (session.claim) m.emptyQr = false;
+    if (session.claim) { m.emptyQr = false; m.qrOrigin = true; }
     /* 今この端末で登録・編集したばかりなので、登録直後の画面で
      * 「古いQRコードです」と警告しない（QRの中の文字が古いのは承知の上） */
     m.qrRev = m.rev;
@@ -7585,7 +7604,7 @@ async function deleteManualInner(id) {
       /* 部屋を空に戻す: 空の内容で上書きし、編集パスワードを外して
        * 空QRの印を付け直す。追加分・編集依頼・確認記録・助かった回数は
        * サーバー側で消え、新しい手順に引き継がない */
-      const empty = normalizeManual({ title: '', emptyQr: true, toolsOnly: !!m.toolsOnly, steps: [normalizeStep({})] });
+      const empty = normalizeManual({ title: '', emptyQr: true, qrOrigin: true, toolsOnly: !!m.toolsOnly, steps: [normalizeStep({})] });
       empty.id = m.id;
       const { blob } = await encryptPhotoBundle([], serverManualOf(empty), reg.key);
       const headers = { 'X-Edit-Verifier': 'none', 'X-Empty-Claim': '1' };
@@ -7619,7 +7638,7 @@ async function deleteManualInner(id) {
     if (hasRoom) {
       /* 部屋は残す: 端末内も空のQRとして残し、一覧では空QRとして見える */
       const keepPhotoServer = m.photoServer || null;
-      Object.assign(m, normalizeManual({ title: '', emptyQr: true, toolsOnly: !!m.toolsOnly, steps: [normalizeStep({})] }));
+      Object.assign(m, normalizeManual({ title: '', emptyQr: true, qrOrigin: true, toolsOnly: !!m.toolsOnly, steps: [normalizeStep({})] }));
       m.id = id;
       if (keepPhotoServer) m.photoServer = keepPhotoServer;
       m.qrEdit = false; m.qrView = false;
@@ -11173,7 +11192,7 @@ async function saveQrPickSheet() {
 /* まとめて発行：中身のない別々のQRを9個作ってA4シートで保存する。
  * 先に貼っておき、あとからQRを読んで中身を入れる。編集パスワードは
  * 発行時ではなく、最初に中身を登録する時に設定する（登録した人だけが
- * その後編集できる）。発行した空の手順はホームにも残る */
+ * その後編集できる）。発行した空のQRはホームには出さず、一覧で見る */
 let bulkQrBusy = false;
 let bulkQrFailed = false;
 async function issueBulkQr() {
@@ -11193,7 +11212,7 @@ async function issueBulkQr() {
   try {
     for (let i = 0; i < 9; i++) {
       busy(true, '空のQRを作っています… ' + i + '/9');
-      const m = normalizeManual({ title: '', emptyQr: true, steps: [normalizeStep({})] });
+      const m = normalizeManual({ title: '', emptyQr: true, qrOrigin: true, steps: [normalizeStep({})] });
       const url = await makeServerQrUrl(m, '4cm');
       if (!url) throw new Error('qr-fail');
       const canvas = document.createElement('canvas');
@@ -11204,7 +11223,7 @@ async function issueBulkQr() {
       canvases.push(canvas);
     }
   } catch (e) {
-    /* 途中まで発行できた分はホームに残し、シートもその分だけ保存する。
+    /* 途中まで発行できた分は一覧に残し、シートもその分だけ保存する。
      * 失敗したことは、シート保存の案内で上書きせず最後まで分かる形にする */
     bulkQrFailed = true;
     made.forEach((m) => state.manuals.push(m));
@@ -12222,6 +12241,9 @@ async function openListEntryEditor(entry) {
     await fetchAndMergeAdditions(target);
     target.serverVersion = bundle._version || (meta && meta.version) || 1;
     target.emptyQr = !!claim;
+    /* QRの部屋の手順はホームに出さない。一覧編集で端末内に写っても同じ。
+     * ホームで作ってQRを付けた手順は、発行記録に題名があるので印を付けない */
+    if (!local || isQrOriginManual(local) || claim) target.qrOrigin = true;
     /* 写真を端末側に写して、編集画面・線引きでそのまま使えるようにする。
      * 端末内の手順の場合は、そのまま端末内の写真として残す */
     const imported = [];
