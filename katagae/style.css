@@ -4418,3 +4418,14 @@ body.pc-split .pc-guide-head { background: var(--guide-bg); }
     transform: translateX(-50%);
   }
 }
+
+/* v333: 製品名入力ページで、ダイアログ・入力欄・下のボタン帯・「やめる」が
+ * 同じ色になって重なって見える問題を修正。面ごとに色を分ける（枠線は付けない） */
+.new-title-dialog .inp { background: var(--fill-2); }
+.new-title-dialog .inp:focus { background: var(--fill-2); }
+.new-title-kb-bar { background: #ece9e1; }
+.new-title-kb-bar .btn.ghost { background: #ffffff; color: var(--ink); box-shadow: none; }
+html[data-theme="dark"] .new-title-dialog .inp { background: #20242b; }
+html[data-theme="dark"] .new-title-dialog .inp:focus { background: #20242b; }
+html[data-theme="dark"] .new-title-kb-bar { background: #14171c; }
+html[data-theme="dark"] .new-title-kb-bar .btn.ghost { background: #3a414c; color: var(--ink); box-shadow: none; }
