@@ -6005,6 +6005,7 @@ function renderGuide() {
       `<div class="g-scroll-steps">${displaySteps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
       (toolsOnly ? '' : failuresBlockHTML(m)) +
       `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
+      thanksBlockHTML(m) +
       (toolsOnly || m.qrOldUnavailable ? '' : confirmBlockHTML(m) + qrBasicCardHTML(m)) +
       (m.photoServer && !m.qrOldUnavailable && !m.qrNotFound ? (state.qrEdit ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>' : '<button class="btn primary wide" type="button" id="btnQrAdd">写真・ポイントを追加</button><button class="btn wide" type="button" id="btnQrEdit">パスワードで編集</button>') : '') +
       (toolsOnly ? '' : ((m.qrOldUnavailable || m.qrNotFound) ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>`) + qualityBarHTML(m));
@@ -6021,6 +6022,7 @@ function renderGuide() {
   const stepsHtml = `<div class="g-scroll-steps">${displaySteps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
     (toolsOnly ? '' : failuresBlockHTML(m)) +
     `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
+    thanksBlockHTML(m) +
     (toolsOnly ? '' : confirmBlockHTML(m) +
     `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m));
   body.innerHTML = (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
@@ -6196,6 +6198,157 @@ async function markChecked() {
     saveResume();
     toast('確認を記録しました（' + dtimeStr(entry.at) + ' ・ ' + by + '）');
   } finally { checkedBusy = false; restoreCheckedBtn(); }
+}
+
+
+/* 「助かった！」ボタン：見る側が名前なしで押せて、作った人に
+ * 回数だけが伝わる。回数は手順ごとにサーバーで数える。
+ * 同じ端末からは同じ手順に1日1回まで（端末の記録＋サーバー側の
+ * 匿名端末トークンのハッシュによる判定）。名前・個人情報は集めない。
+ * 空QR（中身なし）と、オフライン表示（QRの中の文字だけ）の時は出さない */
+const THANKS_DEVICE_KEY = 'katagae.thanksDevice.v1';
+const THANKS_PRESSED_KEY = 'katagae.thanksPressed.v1';
+const thanksStateById = new Map();
+function thanksTodayJst() {
+  return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+function thanksDeviceToken() {
+  try {
+    let token = localStorage.getItem(THANKS_DEVICE_KEY) || '';
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) {
+      const buf = new Uint8Array(16);
+      crypto.getRandomValues(buf);
+      token = bytesToB64url(buf);
+      localStorage.setItem(THANKS_DEVICE_KEY, token);
+    }
+    return token;
+  } catch (e) { return ''; }
+}
+function thanksPressedMap() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(THANKS_PRESSED_KEY) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch (e) { return {}; }
+}
+function thanksPressedToday(id) {
+  return thanksPressedMap()[id] === thanksTodayJst();
+}
+function markThanksPressed(id) {
+  try {
+    const map = thanksPressedMap();
+    const today = thanksTodayJst();
+    Object.keys(map).forEach((k) => { if (map[k] !== today) delete map[k]; });
+    map[id] = today;
+    localStorage.setItem(THANKS_PRESSED_KEY, JSON.stringify(map));
+  } catch (e) { /* 端末に残せなくてもサーバー側で止める */ }
+}
+function thanksHasContent(m) {
+  if (!m) return false;
+  if (String(m.target || '').trim() || String(m.failures || '').trim()
+      || String(m.moldingCondition || '').trim() || String(m.takeoutCondition || '').trim()) return true;
+  if ((m.steps || []).some((st) => !isEmptyStep(st))) return true;
+  const sp = m.specs || {};
+  if (moldTempText(m) || sp.core || sp.hot || sp.valve) return true;
+  if (Array.isArray(sp.clampMethods) && sp.clampMethods.length) return true;
+  if (String(sp.clampMethod || '').trim()) return true;
+  return false;
+}
+function thanksTarget(m) {
+  if (!m || m.qrOldUnavailable || m.qrNotFound || m.offlineNote) return null;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+  /* QRから開いて全文がまだ届いていない（オフライン要約だけ）時は出さない */
+  if (m.qrView && m.photoServer && !m.serverFetched) return null;
+  if (!thanksHasContent(m)) return null;
+  const target = confirmTarget(m);
+  return target && target.id ? target : null;
+}
+function thanksStateFor(id) {
+  let st = thanksStateById.get(id);
+  if (!st) {
+    st = { count: null, loading: false, loaded: false, error: false, busy: false, justPressed: false };
+    thanksStateById.set(id, st);
+  }
+  return st;
+}
+function thanksBlockInnerHTML(id) {
+  const st = thanksStateFor(id);
+  const pressed = thanksPressedToday(id) || st.justPressed;
+  const countText = st.count !== null
+    ? '助かった ' + st.count + '回'
+    : st.error ? '助かった回数を読み込めませんでした' : '助かった回数を読み込んでいます…';
+  const note = pressed
+    ? 'ありがとう！今日は押しました。また明日押せます。'
+    : '役に立ったら押してください。名前は残りません。';
+  const disabled = pressed || st.busy;
+  const label = st.busy ? '記録中…' : pressed ? 'ありがとう！' : '助かった！';
+  return '<div class="g-thanks-text"><b>' + esc(countText) + '</b>'
+    + '<small>' + esc(note) + '</small></div>'
+    + '<button class="btn primary g-thanks-btn" type="button" id="btnThanks"'
+    + (disabled ? ' disabled' : '') + '>' + esc(label) + '</button>';
+}
+function updateThanksBlock(id) {
+  const el = document.getElementById('thanksBlock');
+  if (el && el.dataset.thanksId === id) el.innerHTML = thanksBlockInnerHTML(id);
+}
+async function fetchThanksCountById(id) {
+  try {
+    const res = await fetch(photoServerBase() + '/thanks/' + id, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const out = await res.json();
+    return Number.isFinite(Number(out.count)) ? Number(out.count) : null;
+  } catch (e) { return null; }
+}
+function ensureThanksCount(id) {
+  const st = thanksStateFor(id);
+  if (st.loaded || st.loading) return;
+  st.loading = true;
+  fetchThanksCountById(id).then((count) => {
+    st.loading = false;
+    if (count === null) { st.error = true; }
+    else { st.count = count; st.loaded = true; st.error = false; }
+    updateThanksBlock(id);
+  });
+}
+function thanksBlockHTML(m) {
+  const target = thanksTarget(m);
+  if (!target) return '';
+  ensureThanksCount(target.id);
+  return '<section class="g-thanks" id="thanksBlock" data-thanks-id="' + esc(target.id)
+    + '" aria-label="助かったボタン">' + thanksBlockInnerHTML(target.id) + '</section>';
+}
+let thanksBusy = false;
+async function pressThanks() {
+  if (thanksBusy) return;
+  const m = manualById(state.guideId);
+  const target = thanksTarget(m);
+  if (!target) return;
+  if (thanksPressedToday(target.id)) { toast('今日はもう押しています'); return; }
+  const st = thanksStateFor(target.id);
+  thanksBusy = true;
+  st.busy = true;
+  updateThanksBlock(target.id);
+  try {
+    const res = await fetch(target.base + '/thanks/' + target.id, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device: thanksDeviceToken() }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok) throw new Error('thanks ' + res.status);
+    if (Number.isFinite(Number(out.count))) st.count = Number(out.count);
+    st.loaded = true;
+    st.error = false;
+    st.justPressed = true;
+    markThanksPressed(target.id);
+    toast(out.added ? 'ありがとう！助かった回数を記録しました' : '今日はもう押しています');
+  } catch (e) {
+    /* 通信失敗時は回数が増えたように見せない */
+    toast('記録できませんでした。ネット接続を確認してください');
+  } finally {
+    thanksBusy = false;
+    st.busy = false;
+    updateThanksBlock(target.id);
+  }
 }
 
 /* 基本の型替えの機械の選択：成形機A／B・取り出し機スター／ユーシン・
@@ -10036,6 +10189,8 @@ async function makeQrUrl(m, mode, printSize) {
 let qrCurrentId = '';
 let qrCurrentMode = 'text';
 let qrPrintSize = '4cm';
+let qrSheetSizeCm = 3; /* 9個シートのQR本体。3cmか5cm、初期値は3cm */
+let qrCurrentModules = 0;
 /* 作成するQRコードは全部、21番の形にする。
  * 点は半径が1マスの0.43倍で、色は中の四角が明るいオレンジ（#cd5200）、
  * 外へ急に黒（#111111）になる。3つの目印は黒（#111111）。
@@ -10314,12 +10469,40 @@ function forceOpenQrPage(url) {
  * 保つようそれ以上（97マスならQR本体4.5cm以上）。
  * QR本体は保存画像の横約75.8%（65マスの場合910/1200）なので、
  * 画像全体の横幅目安も示す */
-function qrPrintGuideText(size) {
+function qrSheetSizeValue(sizeCm) {
+  return Number(sizeCm) === 5 ? 5 : 3;
+}
+function qrPrintGuideText(size, sizeCm) {
   const modules = Math.max(1, parseInt(size, 10) || 1);
-  const qrCm = Math.max(3, Math.ceil(modules * 0.046 * 2) / 2);
-  const imgCm = Math.ceil((qrCm / 0.758) * 10) / 10;
-  const qrText = Number.isInteger(qrCm) ? String(qrCm) : qrCm.toFixed(1);
-  return `印刷目安（${modules}マス）：QR部分は${qrText}cm以上、保存画像全体の横幅は約${imgCm.toFixed(1)}cm以上にしてください。周りの白い余白は切らないでください。`;
+  const selectedCm = qrSheetSizeValue(sizeCm === undefined ? qrSheetSizeCm : sizeCm);
+  const recommendedCm = Math.max(3, Math.ceil(modules * 0.046 * 2) / 2);
+  const imgCm = Math.ceil((selectedCm / 0.758) * 10) / 10;
+  const recommendedText = Number.isInteger(recommendedCm) ? String(recommendedCm) : recommendedCm.toFixed(1);
+  const caution = selectedCm < recommendedCm
+    ? `このQRは${modules}マスで細かいため、${selectedCm}cmだと読みにくい場合があります。5cmがおすすめです。`
+    : '';
+  return `9個シートはA4に100%で印刷するとQR本体が${selectedCm}cmになります。読み取り目安はQR本体${recommendedText}cm以上です。${caution}1個保存の画像は、QR本体を${selectedCm}cmにするなら全体の横幅は約${imgCm.toFixed(1)}cmです。周りの白い余白は切らないでください。`;
+}
+function syncQrSizeUi() {
+  qrSheetSizeCm = qrSheetSizeValue(qrSheetSizeCm);
+  document.querySelectorAll('[data-qr-size]').forEach((btn) => {
+    const on = Number(btn.dataset.qrSize) === qrSheetSizeCm;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const hint = $('#qrSave9Hint');
+  if (hint) hint.textContent = `A4に100%で印刷するとQR本体が${qrSheetSizeCm}cmになります。切って貼れます。`;
+  const pickHint = $('#qrPickHint');
+  if (pickHint) {
+    pickHint.textContent = `並べたい手順を最大9個まで選んでください。QR作成済みの手順だけ選べます（まだの手順は、先にカードの「⋯」→「QRコードを作る」で作ってください）。保存する時に、各QRの中身は今の内容に更新されます。A4に100%で印刷するとQR本体が${qrSheetSizeCm}cmになります。`;
+  }
+  const printHint = $('#qrPrintHint');
+  if (printHint && qrCurrentModules) printHint.textContent = qrPrintGuideText(qrCurrentModules);
+}
+function setQrSheetSizeCm(sizeCm) {
+  qrSheetSizeCm = qrSheetSizeValue(sizeCm);
+  syncQrSizeUi();
+  return qrSheetSizeCm;
 }
 /* QRを作れなかった時は、画面を開いたまま生成失敗と分かる表示にする */
 function showQrFailure(m, message) {
@@ -10335,6 +10518,7 @@ function showQrFailure(m, message) {
   $('#qrSave').hidden = true;
   if ($('#qrSave9')) $('#qrSave9').hidden = true;
   if ($('#qrSave9Hint')) $('#qrSave9Hint').hidden = true;
+  if ($('#qrSizeRow')) $('#qrSizeRow').hidden = true;
   if ($('#qrOpenCheck')) $('#qrOpenCheck').hidden = true;
   $('#qrCopy').hidden = true;
   if ($('#qrPrintHint')) $('#qrPrintHint').hidden = true;
@@ -10437,6 +10621,7 @@ async function openQrInner(id, mode) {
   $('#qrSave').hidden = false;
   if ($('#qrSave9')) $('#qrSave9').hidden = false;
   if ($('#qrSave9Hint')) $('#qrSave9Hint').hidden = false;
+  if ($('#qrSizeRow')) $('#qrSizeRow').hidden = false;
   if ($('#qrOpenCheck')) $('#qrOpenCheck').hidden = false;
   $('#qrCopy').hidden = false;
   /* 真ん中のアイコンで隠れる分を補うため、誤り訂正は一番強いH固定にする。
@@ -10449,6 +10634,7 @@ async function openQrInner(id, mode) {
   syncQrSegButtons(builtinQr, photoTotal);
   const canvas = $('#qrCanvas');
   const qr = drawQrImageCanvas(canvas, qrCurrentTitle, qrCurrentCaption, url);
+  qrCurrentModules = qr ? qr.size : 0;
   if (!qr) {
     syncQrSegButtons(builtinQr, photoTotal);
     showQrFailure(m, 'QRを作れませんでした。文字が多すぎてQRに入りきりません。文字を短くしてください。');
@@ -10458,6 +10644,7 @@ async function openQrInner(id, mode) {
 
   if (printHint) {
     printHint.textContent = qrPrintGuideText(qr.size);
+    syncQrSizeUi();
     printHint.hidden = false;
   }
   const hint = $('#qrHint');
@@ -10499,12 +10686,23 @@ function closeQrModal() {
  * 1個表示・同じQR9個シート・選んだ手順のシートで同じ絵を使う。
  * QR本体（黒い模様の部分）のピクセル数を canvas._qrBlackPx に残し、
  * シート側でA4・100%印刷でQR本体が3.0cmになる倍率にする。描けなければ null */
+/* QRラベルの外寸は空QR・通常QR（名前1行・2行）とも全部同じ。
+ * QR本体（黒い模様）の幅もマス数によらず910pxにそろえるので、
+ * シートでも外寸とQR本体3.0cmが同時にそろう */
+const QR_LABEL_W = 1200;
+const QR_LABEL_H = 1560;
+const QR_LABEL_QR_Y = 360;
+const QR_LABEL_CAPTION_Y = 1470;
+const QR_LABEL_BLACK_PX = 910;
+function qrLabelGeometry(qr) {
+  const qrPx = QR_LABEL_BLACK_PX * (qr.size + 8) / qr.size; /* 周囲4マス分の白い余白を含む */
+  return { qrPx, qrX: (QR_LABEL_W - qrPx) / 2, qrY: QR_LABEL_QR_Y, blackPx: QR_LABEL_BLACK_PX };
+}
 function drawQrImageCanvas(canvas, title, caption, url, opts) {
   const qr = katagaeQR(url, QR_TARGET_LEVEL);
   if (!qr || qr.size > QR_TARGET_MAX_MODULES) return null;
-  const canvasWidth = 1200;
-  const qrPx = 1022; /* 周囲4マス分の白い余白を含む（空QRラベルと同じ） */
-  const qrX = (canvasWidth - qrPx) / 2;
+  const canvasWidth = QR_LABEL_W;
+  const { qrPx, qrX, qrY, blackPx } = qrLabelGeometry(qr);
   const captionFontSize = (opts && opts.captionSize) || 76;
   const noCaption = !String(caption || '').trim();
   const noTitle = !String(title || '').trim();
@@ -10512,15 +10710,13 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   const titleFontSize = titleLayout.fontSize;
   const titleLineHeight = titleLayout.lineHeight;
   const titleLines = titleLayout.lines;
-  /* 名前の1行目中心118（英字が無い分、上へ寄せる）。
-   * QRは名前の下端から36px空けて始める */
-  const titleFirstY = 118;
-  const qrY = noTitle ? 92
-    : titleFirstY + (titleLines.length - 1) * titleLineHeight + titleFontSize / 2 + 36;
-  const captionY = qrY + qrPx + 88;
+  /* 名前は上部ゾーン（0〜360px）の中央に置く。1行でも2行でも
+   * QRと下の文字の位置は動かない */
+  const titleFirstY = noTitle ? 180
+    : 180 - (titleLines.length - 1) * titleLineHeight / 2;
+  const captionY = QR_LABEL_CAPTION_Y;
   canvas.width = canvasWidth;
-  canvas.height = noCaption ? qrY + qrPx + 70 : captionY + 90;
-  const blackPx = qrPx * qr.size / (qr.size + 8);
+  canvas.height = QR_LABEL_H;
   canvas._qrBlackPx = blackPx;
   canvas.setAttribute('aria-label', title + '。真ん中に金型メモリーのロゴが入ったQRコード。' + (caption || ''));
   const ctx = canvas.getContext('2d');
@@ -10565,18 +10761,15 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
 /* まとめて発行の空QRラベル専用（デザイン案6＋グラデーション案4＋背景案10）。
  * 黒背景、上に小さく字間広めの英字「KANAGATA MEMORY」、QR（白い余白を
  * 4マス分残す）、下に小さく字間広め「困ったらここ」（！なし、太字にしない）。
- * 1200×1380で描き、QR本体（黒い模様の部分）のピクセル数を
+ * 通常QRと同じ1200×1560で描き、QR本体（黒い模様の部分）のピクセル数を
  * canvas._emptyQrBlackPx に残す。9個シート側でこれを使って、
  * A4・100%印刷でQR本体が3.0cmになる倍率にする。描けなければ null */
 function drawEmptyQrLabelCanvas(canvas, url) {
   const qr = katagaeQR(url, QR_TARGET_LEVEL);
   if (!qr || qr.size > QR_TARGET_MAX_MODULES) return null;
-  canvas.width = 1200;
-  canvas.height = 1380;
-  const qrPx = 1022; /* 周囲4マス分の白い余白を含む */
-  const qrX = (canvas.width - qrPx) / 2;
-  const qrY = 170;
-  const blackPx = qrPx * qr.size / (qr.size + 8);
+  canvas.width = QR_LABEL_W;
+  canvas.height = QR_LABEL_H;
+  const { qrPx, qrX, qrY, blackPx } = qrLabelGeometry(qr);
   canvas._emptyQrBlackPx = blackPx;
   canvas.setAttribute('aria-label', '困ったらここ。真ん中に金型メモリーのロゴが入ったQRコード。');
   const ctx = canvas.getContext('2d');
@@ -10599,9 +10792,11 @@ function drawEmptyQrLabelCanvas(canvas, url) {
       x += widths[i] + tracking;
     });
   };
-  fillTrackedText('KANAGATA MEMORY', 88,
-    '500 46px "Noto Sans JP", sans-serif', 16, '#e8e8e8');
-  fillTrackedText('困ったらここ', 1288,
+  /* 英字は通常QRの名前と同じ上部ゾーン中央。少し大きくして
+   * 広い余白の中で浮かないようにする */
+  fillTrackedText('KANAGATA MEMORY', 180,
+    '500 60px "Noto Sans JP", sans-serif', 20, '#e8e8e8');
+  fillTrackedText('困ったらここ', QR_LABEL_CAPTION_Y,
     '500 76px "Noto Sans JP", sans-serif', 16, '#ffffff');
   if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx, { gradient4: true })
       || !drawQrLogo(ctx, canvas, qr, qrY, qrPx, { boxPx: blackPx * 0.245 })) return null;
@@ -10658,6 +10853,7 @@ function openQrPick() {
   });
   if (!list.children.length) list.textContent = '手順がありません';
   syncQrPickCount();
+  syncQrSizeUi();
   $('#qrPickModal').hidden = false;
 }
 async function saveQrPickSheet() {
@@ -10691,18 +10887,18 @@ async function saveQrPickSheet() {
   }
   busy(false);
   if (!canvases.length) return toast('QRを作れませんでした');
-  makeQrSheet9From(canvases).toBlob((blob) => {
+  makeQrSheet9From(canvases, { sizeCm: qrSheetSizeCm }).toBlob((blob) => {
     if (!blob) return toast('画像を保存できませんでした');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'QR-9個-A4.png';
+    a.download = 'QR-9個-A4-' + qrSheetSizeCm + 'cm.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     $('#qrPickModal').hidden = true;
-    toast(canvases.length + '個並べた画像を保存しました。A4に100%で印刷するとQR本体が3cmになります');
+    toast(canvases.length + '個並べた画像を保存しました。A4に100%で印刷するとQR本体が' + qrSheetSizeCm + 'cmになります');
   }, 'image/png');
 }
 /* まとめて発行：中身のない別々のQRを9個作ってA4シートで保存する。
@@ -10716,9 +10912,10 @@ async function issueBulkQr() {
   if (state.qrView) return toast('QRから開いているため、使えません');
   if (editLockOn()) return editLockedToast();
   bulkQrFailed = false;
-  const ok = await ask('中身のないQRコードを9個まとめて発行します。\n印刷して貼っておき、あとからQRを読んで中身を入れられます。\n登録はパスワードなしでできます。削除・書き換えだけ共通パスワードが要ります。',
-    { ok: '発行する', cancel: 'やめる' });
-  if (!ok) return;
+  const choice = await ask('中身のないQRコードを9個まとめて発行します。\nQR本体の大きさを選んでください。A4に100%で印刷した時の大きさです。\n印刷して貼っておき、あとからQRを読んで中身を入れられます。\n登録はパスワードなしでできます。削除・書き換えだけ共通パスワードが要ります。',
+    { ok: '3cmで発行する', cancel: '5cmで発行する', third: 'やめる', noDismiss: true });
+  if (choice === 'third') return;
+  setQrSheetSizeCm(choice ? 3 : 5);
   bulkQrBusy = true;
   const made = [];
   const canvases = [];
@@ -10756,20 +10953,20 @@ async function issueBulkQr() {
   }
   busy(false);
   bulkQrBusy = false;
-  makeQrSheet9From(canvases, { emptyLabel: true }).toBlob((blob) => {
+  makeQrSheet9From(canvases, { emptyLabel: true, sizeCm: qrSheetSizeCm }).toBlob((blob) => {
     if (!blob) return toast('画像を保存できませんでした');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = '空QR-9個-A4.png';
+    a.download = '空QR-9個-A4-' + qrSheetSizeCm + 'cm.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     if (bulkQrFailed || canvases.length < 9) {
-      bigAlert('9個のうち' + canvases.length + '個だけ発行できました。残りは発行できていません。ネット接続を確認して、もう一度「まとめて発行」を押してください。A4に100%で印刷するとQR本体が3cmになります');
+      bigAlert('9個のうち' + canvases.length + '個だけ発行できました。残りは発行できていません。ネット接続を確認して、もう一度「まとめて発行」を押してください。A4に100%で印刷するとQR本体が' + qrSheetSizeCm + 'cmになります');
     } else {
-      toast('空のQRを9個発行しました。A4に100%で印刷するとQR本体が3cmになります');
+      toast('空のQRを9個発行しました。A4に100%で印刷するとQR本体が' + qrSheetSizeCm + 'cmになります');
     }
   }, 'image/png');
 }
@@ -10799,45 +10996,58 @@ function saveQrImage() {
 }
 /* A4（2480×3508、300dpi相当）にQR画像を3×3で並べたシートを作る。
  * 通常QRもまとめて発行の空QR（opts.emptyLabel）も、QR本体
- * （黒い模様の部分）が354px＝A4・100%印刷で3.0cm
- * （1cm=118.11px）になる倍率で描く */
+ * （黒い模様の部分）が選んだ大きさ（3cm＝354px、5cm＝591px。
+ * 1cm=118.11px）になる倍率で描く。黒枠は同じ比率のまま拡大縮小する。
+ * 5cmでもラベルは約779×1013pxで、3×3の各マス（約827×1169px）に収まる */
 function makeQrSheet9From(list, opts) {
+  const sizeCm = qrSheetSizeValue(opts && opts.sizeCm);
+  const targetBlackPx = Math.round(sizeCm * 118.11);
   const sheet = document.createElement('canvas');
   sheet.width = 2480; sheet.height = 3508;
+  sheet._qrSheetSizeCm = sizeCm;
+  sheet._qrBlackPx = targetBlackPx;
   const ctx = sheet.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, sheet.width, sheet.height);
   const cellW = sheet.width / 3, cellH = sheet.height / 3;
   const fitScale = (src) => {
     const blackPx = src._qrBlackPx || src._emptyQrBlackPx;
-    return blackPx ? 354 / blackPx : Math.min(354 / 910, (cellH - 24) / src.height);
+    return blackPx ? targetBlackPx / blackPx : Math.min(targetBlackPx / 910, (cellH - 24) / src.height);
   };
-  list.slice(0, 9).forEach((src, i) => {
+  const items = list.slice(0, 9).map((src, i) => {
     const sc = fitScale(src);
-    const w = src.width * sc, h = src.height * sc;
-    const r = Math.floor(i / 3), c = i % 3;
-    ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
+    return { src, i, w: src.width * sc, h: src.height * sc, r: Math.floor(i / 3), c: i % 3 };
   });
+  /* 5cmでは通常の3等分だと左右の余白が約2mmしかなく、プリンターの
+   * 印刷できない縁で切れる恐れがある。列の間を詰めて左右に約5mm残す */
+  const maxW = Math.max(...items.map((x) => x.w), 0);
+  const maxH = Math.max(...items.map((x) => x.h), 0);
+  const edge = 59; /* 約5mm */
+  const compactX = maxW > cellW - edge * 2;
+  const compactY = maxH > cellH - edge * 2;
+  const gapX = compactX ? Math.max(8, (sheet.width - edge * 2 - maxW * 3) / 2) : 0;
+  const gapY = compactY ? Math.max(8, (sheet.height - edge * 2 - maxH * 3) / 2) : 0;
+  items.forEach((x) => {
+    x.x = compactX ? edge + x.c * (maxW + gapX) + (maxW - x.w) / 2
+      : x.c * cellW + (cellW - x.w) / 2;
+    x.y = compactY ? edge + x.r * (maxH + gapY) + (maxH - x.h) / 2
+      : x.r * cellH + (cellH - x.h) / 2;
+    ctx.drawImage(x.src, x.x, x.y, x.w, x.h);
+  });
+  sheet._qrLabelBoxes = items.map((x) => ({ x: x.x, y: x.y, w: x.w, h: x.h }));
   /* 切り取り線（破線）は黒いラベルの縁に沿わせる。灰色の破線は
    * 黒地でも白地でも見えるので、切り口が分かる */
   ctx.strokeStyle = '#9aa3ab';
   ctx.lineWidth = 3;
   ctx.setLineDash([18, 12]);
-  list.slice(0, 9).forEach((src, i) => {
-    const sc = fitScale(src);
-    const w = src.width * sc;
-    const r = Math.floor(i / 3), c = i % 3;
-    const labelX = c * cellW + (cellW - w) / 2;
-    const labelY = r * cellH + (cellH - src.height * sc) / 2;
-    ctx.strokeRect(labelX, labelY, w, src.height * sc);
-  });
+  items.forEach((x) => ctx.strokeRect(x.x, x.y, x.w, x.h));
   ctx.setLineDash([]);
   return sheet;
 }
 function saveQrSheet9() {
   const canvas = $('#qrCanvas');
   if (!canvas || !qrCurrentUrl) return;
-  makeQrSheet9From(Array(9).fill(canvas)).toBlob((blob) => {
+  makeQrSheet9From(Array(9).fill(canvas), { sizeCm: qrSheetSizeCm }).toBlob((blob) => {
     if (!blob) return toast('画像を保存できませんでした');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -10846,12 +11056,12 @@ function saveQrSheet9() {
     while (new TextEncoder().encode(fileBase).length > 180) {
       fileBase = Array.from(fileBase).slice(0, -1).join('');
     }
-    a.download = fileBase + '-QR-9個-A4.png';
+    a.download = fileBase + '-QR-9個-A4-' + qrSheetSizeCm + 'cm.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('9個並べた画像を保存しました。A4に100%で印刷するとQR本体が3cmになります');
+    toast('9個並べた画像を保存しました。A4に100%で印刷するとQR本体が' + qrSheetSizeCm + 'cmになります');
   }, 'image/png');
 }
 async function copyQrUrl() {
@@ -11383,6 +11593,13 @@ async function loadListEntries() {
   for (let i = entries.length - 1; i >= 0; i--) {
     if (isProtectedBasicManual(entries[i].manual) || entries[i].manual.basicDefault) entries.splice(i, 1);
   }
+  /* 「助かった」回数：中身があるサーバー手順だけ。読めない時は
+   * 0回と嘘を出さず、表示自体を出さない */
+  await Promise.all(entries.map(async (e) => {
+    e.thanksCount = null;
+    if (!e.serverId || e.empty) return;
+    e.thanksCount = await fetchThanksCountById(e.serverId);
+  }));
   /* 新しい順（空のQRも、発行した日時でそのまま並べる） */
   entries.sort((a, b) => String(b.sortAt || '').localeCompare(String(a.sortAt || '')));
   listState = {
@@ -11446,7 +11663,9 @@ function renderListPage() {
           (listState.selected.has(e.key) ? ' checked' : '') + (photos.length ? '' : ' disabled') + '></label>' +
         '<div class="list-entry-title"><b>' + esc(title) + '</b>' +
           '<span class="list-status">' + esc(e.status) + (updated ? '・' + esc(updated) : '') +
-          '・写真' + photos.length + '枚</span></div>' +
+          '・写真' + photos.length + '枚'
+          + (!e.empty && e.thanksCount !== null && e.thanksCount !== undefined
+            ? '・助かった ' + e.thanksCount + '回' : '') + '</span></div>' +
       '</div>' +
       (photos.length
         ? '<div class="list-photos">' + photos.map((ph, pi) =>
@@ -14245,6 +14464,7 @@ function bindEvents() {
     if (e.target.closest('#btnQrCheckReturn')) returnToQrPage();
     if (e.target.closest('#btnQrOwnerExit')) qrOwnerExit();
     if (e.target.closest('#btnChecked')) markChecked();
+    if (e.target.closest('#btnThanks')) pressThanks();
     if (e.target.closest('#btnEditRequest')) openEditRequest();
     if (e.target.closest('#btnQrAdd')) { unlockQrAdd(); }
     if (e.target.closest('#btnQrEdit')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
@@ -14318,6 +14538,10 @@ function bindEvents() {
   });
   $('#reqModal').addEventListener('click', (e) => { if (e.target.id === 'reqModal') $('#reqModal').hidden = true; });
   $('#pwModal').addEventListener('click', (e) => { if (e.target.id === 'pwModal' && pwCancelFn) pwCancelFn(); });
+  document.querySelectorAll('[data-qr-size]').forEach((btn) => {
+    btn.addEventListener('click', () => setQrSheetSizeCm(btn.dataset.qrSize));
+  });
+  syncQrSizeUi();
   $('#qrSave').addEventListener('click', saveQrImage);
   if ($('#qrSave9')) $('#qrSave9').addEventListener('click', saveQrSheet9);
   if ($('#qrPickSave')) $('#qrPickSave').addEventListener('click', saveQrPickSheet);
@@ -14587,9 +14811,9 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, updateQrTitlePreview, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, viewMinutesValue, viewMinutesIsOff, viewSessionExpired, qrResumeData, syncQrViewMinutes, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, updateQrTitlePreview, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, thanksBlockHTML, pressThanks, fetchThanksCountById, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, viewMinutesValue, viewMinutesIsOff, viewSessionExpired, qrResumeData, syncQrViewMinutes, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
     haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, pcWide, pcSplitActive, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
-    duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk, issueBulkQr, drawQrImageCanvas, makeQrSheet9From,
+    duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk, issueBulkQr, drawQrImageCanvas, drawEmptyQrLabelCanvas, makeQrSheet9From, setQrSheetSizeCm, getQrSheetSizeCm: () => qrSheetSizeCm, loadListEntries,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,
     downloadServerPhotos, markChecked, ask, closeConfirm, saveNow, leaveEdit, IMPORT_LIMITS, safeId
   };

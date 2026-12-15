@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=342">
+<link rel="stylesheet" href="style.css?v=343">
 </head>
 <body>
 
@@ -616,6 +616,13 @@
     <p class="hint qr-hint" id="qrHint" hidden></p>
     <p class="hint qr-hint" id="qrPrintHint" hidden></p>
     <button class="btn primary wide" id="qrSave" type="button">画像を保存する</button>
+    <div class="qr-size-row" id="qrSizeRow">
+      <span>QR本体の大きさ</span>
+      <div class="seg qr-size-seg" role="group" aria-label="QR本体の大きさ">
+        <button type="button" data-qr-size="3" class="on" aria-pressed="true">3cm</button>
+        <button type="button" data-qr-size="5" aria-pressed="false">5cm</button>
+      </div>
+    </div>
     <button class="btn ghost wide" id="qrSave9" type="button">9個並べて保存する（A4印刷用）</button>
     <p class="hint" id="qrSave9Hint">A4に100%で印刷するとQR本体が3cmになります。切って貼れます。</p>
     <button class="btn ghost wide" id="qrOpenCheck" type="button">開いて確認する</button>
@@ -627,7 +634,14 @@
 <div id="qrPickModal" class="modal center" hidden>
   <div class="dialog qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrPickTitle">
     <h2 id="qrPickTitle">QRを9個並べて保存</h2>
-    <p class="hint">並べたい手順を最大9個まで選んでください。QR作成済みの手順だけ選べます（まだの手順は、先にカードの「⋯」→「QRコードを作る」で作ってください）。保存する時に、各QRの中身は今の内容に更新されます。A4に100%で印刷するとQR本体が3cmになります。</p>
+    <p class="hint" id="qrPickHint">並べたい手順を最大9個まで選んでください。QR作成済みの手順だけ選べます（まだの手順は、先にカードの「⋯」→「QRコードを作る」で作ってください）。保存する時に、各QRの中身は今の内容に更新されます。A4に100%で印刷するとQR本体が3cmになります。</p>
+    <div class="qr-size-row">
+      <span>QR本体の大きさ</span>
+      <div class="seg qr-size-seg" role="group" aria-label="QR本体の大きさ">
+        <button type="button" data-qr-size="3" class="on" aria-pressed="true">3cm</button>
+        <button type="button" data-qr-size="5" aria-pressed="false">5cm</button>
+      </div>
+    </div>
     <div id="qrPickList" class="qr-pick-list"></div>
     <p class="hint" id="qrPickCount"></p>
     <button class="btn primary wide" id="qrPickSave" type="button">選んだQRを並べて保存する</button>
@@ -691,7 +705,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=342"></script>
+<script src="app.js?v=343"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

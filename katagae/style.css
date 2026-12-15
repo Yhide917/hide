@@ -4435,3 +4435,26 @@ html[data-theme="dark"] .new-title-kb-bar .btn.ghost { background: #3a414c; colo
 .qr-box { background: #111111; }
 .qr-title-preview-box { background: #111111; border-color: #111111; }
 .qr-title-preview-text { color: #ffffff; }
+
+/* 「助かった！」ボタン：手順の最後、確認記録の前に置く。
+   回数とボタンを1行に収め、邪魔にならない大きさにする */
+.g-thanks {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 16px 18px;
+  margin-top: 18px;
+}
+.g-thanks-text { flex: 1; min-width: 0; }
+.g-thanks-text b { display: block; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.g-thanks-text small { display: block; margin-top: 3px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.g-thanks-btn { flex: 0 0 auto; white-space: nowrap; min-height: 52px; padding-left: 22px; padding-right: 22px; font-size: 17px; font-weight: 700; }
+.g-thanks-btn:disabled { opacity: .65; }
+
+/* QR本体の大きさ（3cm／5cm） */
+.qr-size-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 10px; font-weight: 700; white-space: nowrap; }
+.qr-size-seg { flex: 0 0 168px; }
+.qr-size-seg button { flex: 1; font-size: 16px; font-weight: 700; }
