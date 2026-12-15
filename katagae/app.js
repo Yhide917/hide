@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v299';
+const APP_VERSION = 'v300';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -5502,8 +5502,21 @@ function specBoxHTML(m, showAll, withCond) {
   });
   return `<div class="spec-box">${parts.join('')}</div>`;
 }
+/* 仕様が1つでも入っているか。クランプ方法は未入力だと手締め扱いになるため、
+ * オートクランプ・クランプ幅がある時だけ「入っている」とみなす。
+ * 全部空なら仕様の枠自体を出さない（ホームのカードと手順画面の両方） */
+function hasAnySpec(m) {
+  if (!m || m.toolsOnly) return false;
+  const sp = m.specs || {};
+  if (sp.clamp === 'auto' || sp.clampWidth) return true;
+  if (moldTempText(m)) return true;
+  if (specDetailLines(m).length) return true;
+  if (String(m.moldingCondition || '').trim()) return true;
+  if (String(m.takeoutCondition || '').trim()) return true;
+  return false;
+}
 function clampBarHTML(m) {
-  if (!m) return '';
+  if (!m || !hasAnySpec(m)) return '';
   /* 成形条件・取り出し条件は枠なし・色背景なし、項目名と値を別の行で大きく太く。
    * 表示だけの変更で、QRの中の文字・1000文字カウントは変えない */
   let cond = '';
@@ -5517,7 +5530,7 @@ function clampBarHTML(m) {
 }
 function cardChipsHTML(m) {
   if (m && m.toolsOnly) return '<span class="card-spec"><span class="card-chips"><span class="clamp-chip">置き場</span></span></span>';
-  if (!m || !m.specs) return '';
+  if (!m || !m.specs || !hasAnySpec(m)) return '';
   /* ない項目も「項目名＋なし」で固定表示する（文字数は数えない） */
   return `<span class="card-spec">${specBoxHTML(m, true)}</span>`;
 }
