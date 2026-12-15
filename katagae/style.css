@@ -1867,6 +1867,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .sheet-item:active { background: var(--fill); }
 .sheet-lock-note { border-bottom: 0; padding: 6px 6px 2px; }
+.sheet-item.primary-action { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .sheet-title { margin: 0; padding: 2px 6px 6px; font-size: 15px; font-weight: 700; color: var(--text); }
 #zoomImg { border-radius: 20px; }
 .tool { border-radius: 999px; padding: 0 16px; }

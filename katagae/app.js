@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v305';
+const APP_VERSION = 'v306';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -3199,6 +3199,7 @@ async function openEditorInner(id, isNew) {
   if (m.builtin && !qrEditing) return toast('この手順は編集できません。コピーして編集してください');
   if (!qrEditing && !(await requireEditPassword(m))) return;
   state.editingId = id;
+  state.photoRegisterStepId = '';
   state.screen = 'editor';
   state.editIsNew = !!isNew;
   state.editSnapshot = JSON.stringify(m);
@@ -3690,7 +3691,14 @@ async function commitQrEdit(m, silent) {
   const session = state.qrEdit;
   m.steps.forEach((st) => syncDesc(st));
   pruneEmptySteps(m);
-  if (isEmptyManual(m)) { toast('空の手順にはできません'); return null; }
+  /* 写真も文字もないものは登録しない。空のポイントを消したままだと
+   * 編集画面の入力欄と中身がずれるので、空のポイントを1つ戻す */
+  if (isEmptyManual(m)) {
+    ensureOneStep(m);
+    renderSteps();
+    toast('写真か文字を入れてください。何も入っていないものは登録できません');
+    return null;
+  }
   const dirty = editDirty();
   if (!dirty) {
     await finishQrEditToGuide(m, true);
@@ -4741,7 +4749,11 @@ async function onPhotoPicked(input) {
     touch(editManual());
     saveNow();
     renderSteps();
-    toast(`写真を${added}枚追加`, '線を引く', () => openAnnotator(firstId));
+    if (state.photoRegisterStepId && state.photoRegisterStepId === s.id) {
+      showPhotoRegisterNext(s, added);
+    } else {
+      toast(`写真を${added}枚追加`, '線を引く', () => openAnnotator(firstId));
+    }
   } catch (e) {
     console.error(e);
     toast('この写真は読み込めませんでした（別の写真で試してください）');
@@ -9087,7 +9099,45 @@ function editRequestTarget(m) {
 function startPhotoFirst() {
   const m = editManual();
   if (!m || !m.steps || !m.steps.length) return;
+  /* 「写真で登録」の流れ：写真を選んだ後に「追加する」「完了」を出す */
+  state.photoRegisterStepId = m.steps[0].id;
   openPhotoSheet(m.steps[0].id);
+}
+/* 「写真で登録」で写真を選んだ後：次の写真か、登録を終えるかを選ばせる */
+function showPhotoRegisterNext(step, added) {
+  const count = stepPhotos(step).length;
+  const box = $('#sheetItems');
+  box.innerHTML = '';
+  const note = document.createElement('p');
+  note.className = 'sheet-lock-note';
+  note.textContent = `写真を${added}枚追加しました（今${count}枚／10枚まで）`;
+  box.appendChild(note);
+  if (count < 10) {
+    box.appendChild(sheetItem('追加する', () => openPhotoSheet(step.id)));
+  }
+  const done = sheetItem('完了', () => finishPhotoRegister());
+  done.classList.add('primary-action');
+  box.appendChild(done);
+  $('#sheetModal').hidden = false;
+}
+/* 「完了」：登録して「登録しました！」を出す。
+ * 「確認する」で内容画面、「閉じる」で画面を閉じる */
+async function finishPhotoRegister() {
+  const m = await commitEdit();
+  if (!m) return;
+  const t = $('#toast');
+  if (t) t.hidden = true;
+  clearTimeout(toastTimer);
+  const check = await ask('同じQRコードに反映されます。', {
+    title: '登録しました！', ok: '確認する', cancel: '閉じる', noDismiss: true,
+  });
+  if (check) {
+    if (state.screen !== 'guide' || state.guideId !== m.id) await openGuide(m.id);
+  } else if (pcSplitActive()) {
+    goHome(false, null, true);
+  } else {
+    goHome();
+  }
 }
 
 /* 写真・ポイントの追加はパスワードなし。削除・書き換えだけパスワード必須 */
