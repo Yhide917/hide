@@ -617,6 +617,8 @@ function normalizeStep(s) {
     warn: String(s.warn || ''),
     photos,
     photo: photos[0] || null,
+    /* 写真と文字の並び。既存データは文字→写真（false）のまま */
+    photoFirst: !!s.photoFirst,
     kind: String(s.kind || ''),
     power: normalizePower(s.power),
     hazards: normalizeHazards(s.hazards),
@@ -1425,7 +1427,7 @@ function qrResumeData(m, scrollY, zoomId) {
         descItems: (st.descItems || []).map((x) => ({
           text: String(x.text || ''), warn: !!x.warn, red: !!x.red, bold: !!x.bold
         })),
-        other: st.other || '', warn: st.warn || '',
+        other: st.other || '', warn: st.warn || '', photoFirst: !!st.photoFirst,
         kind: '', power: null, hazards: [], first: false,
         standard: '', ill: false, tag: '', checks: []
       })),
@@ -3789,7 +3791,9 @@ function qrAddOnlyDiff(m) {
     const curPhotoIds = new Set(stepPhotos(st).map((ph) => ph.id));
     oldPhotoIds.forEach((id) => { if (!curPhotoIds.has(id)) nonAdditive = true; });
     const added = stepPhotos(st).filter((ph) => !oldPhotoIds.has(ph.id));
-    if (added.length) targets.push({ index: hit.i, fingerprint: stepMemoText(old).slice(0, 80), photos: added });
+    /* 写真と文字の並び変更は追加扱い（パスワードなしで変えられる） */
+    const orderChanged = !!st.photoFirst !== !!old.photoFirst;
+    if (added.length || orderChanged) targets.push({ index: hit.i, fingerprint: stepMemoText(old).slice(0, 80), photos: added, photoFirst: !!st.photoFirst, orderChanged });
   });
   snapSteps.forEach((st) => { if (!seen.has(st.id) && !isEmptyStep(st)) nonAdditive = true; });
   return { nonAdditive, newSteps, targets };
@@ -3797,7 +3801,7 @@ function qrAddOnlyDiff(m) {
 async function commitQrAddition(m, session, diff) {
   const combined = [];
   const targetMeta = [];
-  diff.targets.forEach((t) => { combined.push({ photos: t.photos }); targetMeta.push({ kind: 'existing', index: t.index, fingerprint: t.fingerprint }); });
+  diff.targets.forEach((t) => { combined.push({ photos: t.photos }); targetMeta.push({ kind: 'existing', index: t.index, fingerprint: t.fingerprint, ...(t.orderChanged ? { photoFirst: !!t.photoFirst } : {}) }); });
   const newStepObjs = serverManualOf({ steps: diff.newSteps, quality: [] }).steps;
   diff.newSteps.forEach((st, i) => { combined.push({ photos: stepPhotos(st) }); targetMeta.push({ kind: 'new', step: newStepObjs[i] }); });
   if (!combined.length) { toast('追加する内容がありません'); return null; }
@@ -3867,6 +3871,7 @@ async function fetchAndMergeAdditions(m) {
             if (!st) { st = normalizeStep({}); m.steps.push(st); }
             st.photos = stepPhotos(st).concat(photos);
             st.photo = st.photos[0] || null;
+            if (typeof t.photoFirst === 'boolean') st.photoFirst = t.photoFirst;
           }
         });
       } catch (e) { /* 壊れた追加分は飛ばす */ }
@@ -4166,34 +4171,10 @@ async function discardEdit() {
  * 長い行が折り返しても番号がずれないよう、同じ幅・文字で測って高さを合わせる。 */
 let memoMirror = null;
 function updateMemoNums(el) {
+  /* 番号は普段付けない。「整理する」を押した時だけ文に番号が付く */
   const wrap = el.closest('.memo-wrap');
   const nums = wrap && wrap.querySelector('.memo-nums');
-  if (!nums) return;
-  const lines = String(el.value || '').split('\n');
-  if (lines.length < 2 || !el.clientWidth) { nums.innerHTML = ''; return; }
-  const cs = getComputedStyle(el);
-  const padL = parseFloat(cs.paddingLeft) || 0;
-  const padR = parseFloat(cs.paddingRight) || 0;
-  const borL = parseFloat(cs.borderLeftWidth) || 0;
-  const borR = parseFloat(cs.borderRightWidth) || 0;
-  if (!memoMirror) {
-    memoMirror = document.createElement('div');
-    memoMirror.setAttribute('aria-hidden', 'true');
-    memoMirror.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;';
-    document.body.appendChild(memoMirror);
-  }
-  memoMirror.style.width = Math.max(10, el.clientWidth - padL - padR - borL - borR) + 'px';
-  memoMirror.style.font = cs.font;
-  memoMirror.style.letterSpacing = cs.letterSpacing;
-  memoMirror.innerHTML = lines.map(() => '<div></div>').join('');
-  [...memoMirror.children].forEach((d, i) => { d.textContent = lines[i] || ' '; });
-  const heights = [...memoMirror.children].map((d) => d.offsetHeight);
-  nums.style.top = ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.borderTopWidth) || 0)) + 'px';
-  nums.style.fontSize = cs.fontSize;
-  nums.style.lineHeight = cs.lineHeight;
-  let no = 0;
-  nums.innerHTML = lines.map((line, i) =>
-    `<span style="height:${heights[i] || 0}px">${line.trim() ? (++no) + '.' : ''}</span>`).join('');
+  if (nums) nums.innerHTML = '';
 }
 function autoGrow(el) {
   if (!el || el.tagName !== 'TEXTAREA') return;
@@ -4323,24 +4304,33 @@ function stepCard(s, i, total) {
          <div class="photo-add-btns">
            ${photos.length >= 10
              ? '<p class="photo-warn">写真は10枚までです</p>'
-             : `<button class="btn photo-btn" type="button" data-act="photo-add">${photos.length ? '＋ 写真を追加' : '写真を追加'}</button>`}
+             : `<button class="btn primary photo-btn" type="button" data-act="photo-add">${photos.length ? '＋ 写真を追加' : '＋ 写真を追加'}</button>`}
          </div>
          <p class="photo-warn">写真は10枚まで（今${photos.length}枚）・オフラインでは写真が見えません</p>
        </div>
     </div>`;
   const photoNote = '';
 
+  const textBlock = `
+    <label class="fl">${(editManual() && editManual().toolsOnly) ? '道具名と置き場' : '注意点・その他'}
+      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="${(editManual() && editManual().toolsOnly) ? '例：六角レンチセット&#10;置き場：工具棚の上段' : '注意点を書く&#10;（「整理する」で番号が付きます）'}"></textarea></span>
+    </label>
+    <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button></div>`;
+  const orderRow = `<div class="step-order-row" role="group" aria-label="写真と文字の並び">
+      <span class="step-order-label">並び</span>
+      <div class="seg step-order-seg">
+        <button type="button" data-act="order-text-first" class="${s.photoFirst ? '' : 'on'}" aria-pressed="${s.photoFirst ? 'false' : 'true'}">文字→写真</button>
+        <button type="button" data-act="order-photo-first" class="${s.photoFirst ? 'on' : ''}" aria-pressed="${s.photoFirst ? 'true' : 'false'}">写真→文字</button>
+      </div>
+    </div>`;
   card.innerHTML = `
     <div class="step-head">
       <span class="step-no" title="長押しで順番を変える">${i + 1}</span>
       <span class="spacer"></span>
       <button class="icon-btn sm danger" type="button" data-act="del" aria-label="${(editManual() && editManual().toolsOnly) ? 'この道具・部品を削除' : 'このポイントを削除'}">✕</button>
     </div>
-    <label class="fl">${(editManual() && editManual().toolsOnly) ? '道具名と置き場' : '注意点・その他'}
-      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="${(editManual() && editManual().toolsOnly) ? '例：六角レンチセット&#10;置き場：工具棚の上段' : '注意点を書く&#10;（改行で番号が付きます）'}"></textarea></span>
-    </label>
-    <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button></div>
-    ${photoBlock}${photoNote}`;
+    ${orderRow}
+    ${s.photoFirst ? photoBlock + textBlock : textBlock + photoBlock}${photoNote}`;
 
   const memo = card.querySelector('[data-f="memo"]');
   memo.value = stepMemoText(s);
@@ -4729,6 +4719,17 @@ async function stepClickHandler(e) {
   }
   if (btn.dataset.act === 'insert-after') return insertStepAfter(btn.dataset.step);
   if (btn.dataset.act === 'quick-photo') return openPhotoSheet(btn.closest('.step-card').dataset.step);
+  if (btn.dataset.act === 'order-text-first' || btn.dataset.act === 'order-photo-first') {
+    const st = findStep(btn.closest('.step-card').dataset.step);
+    if (!st) return;
+    const next = btn.dataset.act === 'order-photo-first';
+    if (!!st.photoFirst === next) return;
+    st.photoFirst = next;
+    touch(editManual());
+    scheduleSave();
+    renderSteps();
+    return;
+  }
   if (btn.dataset.act === 'photo-add') return openPhotoSheet(btn.closest('.step-card').dataset.step);
   if (btn.dataset.act === 'quick-mark') {
     const st = findStep(btn.closest('.step-card').dataset.step);
@@ -4838,6 +4839,8 @@ function insertStepAfter(id) {
 }
 
 function openPhotoSheet(stepId) {
+  /* キーボードが出ていると下のシートが隠れるので、先に閉じる */
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const box = $('#sheetItems');
   box.innerHTML = '';
   box.appendChild(sheetItem('カメラで撮る', () => pickPhoto(stepId, 'camera')));
@@ -5379,6 +5382,16 @@ async function tidyMemo(stepId) {
     });
   });
   const savedItems = items.filter((x) => x.text);
+  /* 番号は「整理する」を押した時だけ付ける。既に付いている番号は付け直す */
+  let tidyNo = 0;
+  const numberLine = (text, warn) => {
+    const body = stripMemoNumber(String(text || ''), tidyNo);
+    if (warn) return body;
+    tidyNo += 1;
+    return tidyNo + '. ' + body;
+  };
+  if (hasHead && newTitle) newTitle = numberLine(newTitle, /^\s*(?:⚠️|⚠|！)/.test(newTitle));
+  savedItems.forEach((x) => { x.text = numberLine(x.text, !!x.warn); });
   /* 保存後に stepMemoText で表示される形とまったく同じ文字列 */
   const after = [
     ...(hasHead && newTitle ? [newTitle] : []),
@@ -6046,9 +6059,8 @@ function oldQrHtml(m) {
     return '<div class="g-warn g-oldqr" role="alert"><b>⚠ 古いQRコードです</b>' +
       '<p>QRコードの中の文字だけ表示しています。新しいQRコードを読み取ってください。</p></div>';
   }
-  if (!isOldQr(m)) return '';
-  return '<div class="g-warn g-oldqr" role="alert"><b>⚠ 古いQRコードです</b>' +
-    '<p>内容が更新されています。表示している全文と写真は最新で、このQRコードのまま使えます（貼り替えは要りません）。QRコードの中の文字だけ古いままなので、ネットがない時は古い文字が表示されます。</p></div>';
+  /* 内容が更新された後の再読み込みでは注意を出さない（最新内容が表示される） */
+  return '';
 }
 
 /* ガイド上部の見本表示：「見本・見本です」と重ならないようにする */
@@ -6540,12 +6552,13 @@ function stepHTML(m, s, i, readOnly) {
   const basic = isBasicManual(m);
   /* 基本の型替えは⚠注意点を手順の中に出さず、下の注意にまとめる */
   const samplePhoto = basic && stepPhotos(s).some((ph) => String(ph.id || '').startsWith('sample-photo-'));
+  const memoHtml = stepMemoLines(s).length ? `<div class="g-memo">${stepMemoLines(s).map((x, xi, arr) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-memo-text">${esc(x.text)}</span></p>`).join('')}</div>` : '';
+  const photosHtml = stepPhotos(s).length ? `${samplePhoto ? '<p class="g-photo-count">見本写真</p>' : ''}<div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${esc(ph.id)}" aria-label="写真${pi + 1}を拡大">
+        <img ${ph.src ? `src="${esc(ph.src)}"` : `data-img="${esc(ph.id)}" data-size="full"`} alt="${m.toolsOnly ? '道具・部品' : 'ポイント'}の写真${pi + 1}"></button>`).join('')}</div>` : '';
   return `<article class="g-step" id="gstep-${i}">
     <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
     ${powerChips(s)}
-    ${stepMemoLines(s).length ? `<div class="g-memo">${stepMemoLines(s).map((x, xi, arr) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}">${arr.length > 1 ? `<span class="g-memo-no">${xi + 1}.</span>` : ''}<span class="g-memo-text">${esc(stripMemoNumber(x.text, xi))}</span></p>`).join('')}</div>` : ''}
-    ${stepPhotos(s).length ? `${samplePhoto ? '<p class="g-photo-count">見本写真</p>' : ''}<div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${esc(ph.id)}" aria-label="写真${pi + 1}を拡大">
-        <img ${ph.src ? `src="${esc(ph.src)}"` : `data-img="${esc(ph.id)}" data-size="full"`} alt="${m.toolsOnly ? '道具・部品' : 'ポイント'}の写真${pi + 1}"></button>`).join('')}</div>` : ''}
+    ${s.photoFirst ? photosHtml + memoHtml : memoHtml + photosHtml}
     ${hazardsBlock(s)}
     ${checks.length ? `<div class="g-confirm"><b>確認</b><ul>${checks.map((c) => `<li>・${esc(c.label)}</li>`).join('')}</ul></div>` : ''}
     ${readOnly ? '' : firstArticleBlock(m, s)}
@@ -9461,6 +9474,7 @@ function editRequestTarget(m) {
  * 編集した内容は同じIDのままサーバーに保存され、同じQRに反映される */
 /* 「写真で登録」：編集画面に入ったら、まず写真を撮る／選ぶシートを開く */
 function startPhotoFirst() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const m = editManual();
   if (!m || !m.steps || !m.steps.length) return;
   /* 「写真で登録」の流れ：写真を選んだ後に「追加する」「完了」を出す */
@@ -9469,6 +9483,7 @@ function startPhotoFirst() {
 }
 /* 「写真で登録」で写真を選んだ後：次の写真か、登録を終えるかを選ばせる */
 function showPhotoRegisterNext(step, added) {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const count = stepPhotos(step).length;
   const box = $('#sheetItems');
   box.innerHTML = '';
@@ -9615,7 +9630,7 @@ async function unlockQrEdit(startWithPhoto) {
       state.qrEdit = { id, key: m.photoServer.key, base, token: '', version: meta.version || m.serverVersion || 1, claim: true };
       m.qrEdit = true;
       syncEditLock();
-      await openEditor(m.id);
+      await openEditor(m.id, false, { skipTitleFocus: !!startWithPhoto });
       if (startWithPhoto) startPhotoFirst();
     } catch (e) {
       toast('読み込めませんでした。ネット接続を確認してください');
@@ -9681,7 +9696,7 @@ async function unlockQrEdit(startWithPhoto) {
     m.qrEdit = true;
     pwUnlocked.add(m.id);
     syncEditLock();
-    await openEditor(m.id);
+    await openEditor(m.id, false, { skipTitleFocus: !!startWithPhoto });
     if (startWithPhoto) startPhotoFirst();
   } catch (e) {
     toast('確認できませんでした。ネット接続を確認してください');
@@ -10012,9 +10027,7 @@ async function downloadServerPhotos(m, extraHeaders, opts) {
     m.emptyRecheck = false;
     if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
     if (!(opts && opts.silent) && !fetchedEmpty) {
-      toast(isOldQr(m)
-        ? '古いQRコードです。内容が更新されています'
-        : '全文と写真を表示しました（写真' + (added + addedExtra) + '枚）');
+      toast('全文と写真を表示しました（写真' + (added + addedExtra) + '枚）');
     }
     return true;
   } catch (e) {
@@ -13851,6 +13864,26 @@ function bindEvents() {
     window.visualViewport.addEventListener('resize', placeNewTitleBar);
     window.visualViewport.addEventListener('scroll', placeNewTitleBar);
   }
+  /* キーボードで打っている間は下部固定バー（文字数・やめる／登録する）を隠す。
+   * バーが入力欄に重なって打っている文字が見えなくなるため。
+   * 入力が終わる（フォーカスが外れる／キーボードが閉じる）と戻る */
+  let maxVvHeight = window.visualViewport ? window.visualViewport.height : 0;
+  const syncEditKbBar = () => {
+    const vv = window.visualViewport || null;
+    if (vv) maxVvHeight = Math.max(maxVvHeight, vv.height);
+    const ae = document.activeElement;
+    const editor = $('#screenEditor');
+    const typing = !!(editor && !editor.hidden && ae && editor.contains(ae)
+      && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !/^(checkbox|radio|file|button)$/.test(ae.type || 'text'))));
+    const kbOpen = typing && (!vv || vv.height < maxVvHeight - 120);
+    document.body.classList.toggle('kb-editing', !!kbOpen);
+  };
+  document.addEventListener('focusin', syncEditKbBar);
+  document.addEventListener('focusout', () => setTimeout(syncEditKbBar, 60));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncEditKbBar);
+    window.visualViewport.addEventListener('scroll', syncEditKbBar);
+  }
   /* クランプ方法は手締め・オートクランプの両方選択もできる */
   $('#btnBuild').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
@@ -14467,7 +14500,7 @@ function bindEvents() {
     if (e.target.closest('#btnEditRequest')) openEditRequest();
     if (e.target.closest('#btnQrAdd')) { unlockQrAdd(); }
     if (e.target.closest('#btnQrEdit')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
-    if (e.target.closest('#btnQrPhoto')) { if (state.qrEdit) openEditor(state.guideId).then(() => startPhotoFirst()); else unlockQrEdit(true); }
+    if (e.target.closest('#btnQrPhoto')) { if (state.qrEdit) openEditor(state.guideId, false, { skipTitleFocus: true }).then(() => startPhotoFirst()); else unlockQrEdit(true); }
     if (e.target.closest('#btnQrNew')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
     if (e.target.closest('#gPageNext')) guidePageJump(1);
     if (e.target.closest('#gPagePrev')) guidePageJump(-1);

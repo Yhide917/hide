@@ -4458,3 +4458,13 @@ html[data-theme="dark"] .new-title-kb-bar .btn.ghost { background: #3a414c; colo
 .qr-size-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 10px; font-weight: 700; white-space: nowrap; }
 .qr-size-seg { flex: 0 0 168px; }
 .qr-size-seg button { flex: 1; font-size: 16px; font-weight: 700; }
+
+/* v345: 写真と文字の並び切替／キーボード中の下部バー／番号は整理する時だけ */
+.step-order-row { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.step-order-label { flex: 0 0 auto; font-size: 14px; font-weight: 700; color: var(--muted); }
+.step-order-seg { flex: 1; }
+.step-order-seg button { flex: 1; min-height: 42px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.photo-add-btns .photo-btn { min-height: 56px; font-size: 17px; font-weight: 700; }
+body.kb-editing .edit-actions { display: none !important; }
+.memo-inp { padding-left: 18px; }
+.memo-nums { display: none; }
