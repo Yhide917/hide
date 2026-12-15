@@ -3941,7 +3941,8 @@ html[data-theme="dark"] .spec-num { background: #f5f7fa; }
 
 /* v303: 押した瞬間に反応する。指が触れた時点で見た目を変え、
  * 通信待ちの間はボタン自体が処理中表示になる */
-button, .card-main, .sheet-item, .seg button, summary, .card-menu, .icon-btn {
+button, .card-main, .sheet-item, .seg button, summary, .card-menu, .icon-btn,
+select, .picker-item {
   touch-action: manipulation;
 }
 .btn:active, .btn.is-pressed,

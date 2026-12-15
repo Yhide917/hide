@@ -1847,8 +1847,11 @@ function openPicker(sel) {
     b.type = 'button';
     b.className = 'picker-item' + (opt.value === sel.value ? ' current' : '');
     b.textContent = opt.textContent;
+    /* 自分で押したタップなら、開いてすぐでも選べる（500ms待たせない）。
+       開いたタップの click がそのまま届いた時だけ無視する */
+    b.addEventListener('pointerdown', () => { b._downAt = Date.now(); });
     b.addEventListener('click', () => {
-      if (Date.now() - pickerOpenedAt < 500) return; /* 開いたタップの click で選ばない */
+      if (Date.now() - pickerOpenedAt < 500 && !(b._downAt >= pickerOpenedAt)) return;
       sel.value = opt.value;
       modal.hidden = true;
       sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1866,39 +1869,71 @@ function bindPicker() {
   let down = null;
   let openedAt = 0;
   let swipedAt = 0;
+  let lostTap = null; /* 離した場所がずれて開けなかったタップ（直後のclickで拾う） */
   const selOf = (e) => (e.target.closest ? e.target.closest('select') : null);
   document.addEventListener('pointerdown', (e) => {
     const sel = selOf(e);
-    down = sel ? { sel, x: e.clientX, y: e.clientY } : null;
+    down = sel ? { sel, x: e.clientX, y: e.clientY, id: e.pointerId } : null;
   }, { capture: true, passive: true });
   /* マウスは押した瞬間に標準の選択画面が出るので、それだけ止める（開くのは離した時） */
   document.addEventListener('mousedown', (e) => {
     if (selOf(e)) e.preventDefault();
   }, true);
   document.addEventListener('pointerup', (e) => {
-    const sel = selOf(e);
-    if (!sel || !down || down.sel !== sel) { down = null; return; }
-    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    if (!down || e.pointerId !== down.id) return;
+    const tap = down;
     down = null;
-    if (moved > 12) { swipedAt = Date.now(); return; } /* スワイプしたので開かない。直後のclickでも開かない */
+    const moved = Math.hypot(e.clientX - tap.x, e.clientY - tap.y);
+    /* 本当にスクロールした時は pointercancel が先に来るので、
+       ここまで来た少しの指のずれ（24pxまで）はタップとして開く。
+       キーボードが閉じる・画面がずれる等で離した場所の要素が
+       変わっていても、押した選択欄を開く（ワンタップで反応しない対策） */
+    if (moved > 24) { swipedAt = Date.now(); return; } /* スワイプしたので開かない。直後のclickでも開かない */
     e.preventDefault();
     openedAt = Date.now();
-    openPicker(sel);
+    lostTap = null;
+    openPicker(tap.sel);
   }, true);
   /* スクロールが始まると pointercancel が来る。その時は開かない */
-  document.addEventListener('pointercancel', () => { down = null; }, true);
+  document.addEventListener('pointercancel', (e) => {
+    if (down && e.pointerId === down.id) {
+      lostTap = { sel: down.sel, x: down.x, y: down.y, at: Date.now() };
+      down = null;
+    }
+  }, true);
   document.addEventListener('click', (e) => {
     const sel = selOf(e);
-    if (!sel) return;
+    if (!sel) {
+      /* 押した選択欄と離した場所がずれたタップの click は、共通の親に届く。
+         同じ場所・直後なら、その選択欄を開く */
+      if (lostTap && Date.now() - lostTap.at < 700
+        && Math.hypot(e.clientX - lostTap.x, e.clientY - lostTap.y) <= 24
+        && Date.now() - openedAt >= 500 && Date.now() - swipedAt >= 500) {
+        const target = lostTap.sel;
+        lostTap = null;
+        openedAt = Date.now();
+        openPicker(target);
+      }
+      return;
+    }
     e.preventDefault(); /* 標準の選択画面を出さない */
     if (Date.now() - openedAt < 500 || Date.now() - swipedAt < 500) return; /* 開いた直後／スワイプ直後の click */
+    openedAt = Date.now();
     openPicker(sel); /* キーボード操作など */
   }, true);
   const modal = $('#pickerModal');
-  /* 開いたタップの click が外側タッチとして届いてすぐ閉じるのを防ぐ */
-  if (modal) modal.addEventListener('click', (e) => {
-    if (e.target.id === 'pickerModal' && Date.now() - pickerOpenedAt >= 500) modal.hidden = true;
-  });
+  /* 開いたタップの click が外側タッチとして届いてすぐ閉じるのを防ぐ。
+     自分で外側を押したタップなら、開いてすぐでも閉じられる */
+  if (modal) {
+    let backdropDownAt = 0;
+    modal.addEventListener('pointerdown', (e) => {
+      if (e.target.id === 'pickerModal') backdropDownAt = Date.now();
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target.id === 'pickerModal'
+        && (Date.now() - pickerOpenedAt >= 500 || backdropDownAt >= pickerOpenedAt)) modal.hidden = true;
+    });
+  }
 }
 /* ---------- パソコン横長表示（v265） ----------
  * 幅900px以上では、左に手順一覧（検索・新規作成・カード）、
