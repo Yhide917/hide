@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v294';
+const APP_VERSION = 'v295';
 
 /* =========================================================================
    型替えメモリー
@@ -3610,6 +3610,114 @@ function flushPhotoDeletes() {
   (state.pendingPhotoDel || new Set()).forEach((id) => { photoDel(id); bustUrl(id); });
   state.pendingPhotoDel = new Set();
 }
+
+/* 追加だけの編集か判定する。既存の削除・書き換えはパスワード必須 */
+function qrAddOnlyDiff(m) {
+  let snap = null;
+  try { snap = JSON.parse(state.editSnapshot || 'null'); } catch (e) { snap = null; }
+  if (!snap) return { nonAdditive: true, newSteps: [], targets: [] };
+  const fields = ['title','moldingCondition','takeoutCondition','target','safety','failures','toolsOnly'];
+  let nonAdditive = fields.some((f) => JSON.stringify(m[f] || '') !== JSON.stringify(snap[f] || ''))
+    || JSON.stringify(m.specs || null) !== JSON.stringify(snap.specs || null)
+    || JSON.stringify(m.quality || []) !== JSON.stringify(snap.quality || []);
+  const snapSteps = snap.steps || [];
+  const snapById = new Map(snapSteps.map((st, i) => [st.id, { st, i }]));
+  const newSteps = [];
+  const targets = [];
+  const seen = new Set();
+  (m.steps || []).forEach((st) => {
+    const hit = snapById.get(st.id);
+    if (!hit) { if (!isEmptyStep(st)) newSteps.push(st); return; }
+    seen.add(st.id);
+    const old = hit.st;
+    const textOf = (x) => JSON.stringify({ t: x.title || '', o: x.other || '', w: x.warn || '', d: descItemsOf(x) });
+    if (textOf(st) !== textOf(old)) nonAdditive = true;
+    const oldPhotoIds = new Set(stepPhotos(old).map((ph) => ph.id));
+    const curPhotoIds = new Set(stepPhotos(st).map((ph) => ph.id));
+    oldPhotoIds.forEach((id) => { if (!curPhotoIds.has(id)) nonAdditive = true; });
+    const added = stepPhotos(st).filter((ph) => !oldPhotoIds.has(ph.id));
+    if (added.length) targets.push({ index: hit.i, fingerprint: stepMemoText(old).slice(0, 80), photos: added });
+  });
+  snapSteps.forEach((st) => { if (!seen.has(st.id) && !isEmptyStep(st)) nonAdditive = true; });
+  return { nonAdditive, newSteps, targets };
+}
+async function commitQrAddition(m, session, diff) {
+  const combined = [];
+  const targetMeta = [];
+  diff.targets.forEach((t) => { combined.push({ photos: t.photos }); targetMeta.push({ kind: 'existing', index: t.index, fingerprint: t.fingerprint }); });
+  const newStepObjs = serverManualOf({ steps: diff.newSteps, quality: [] }).steps;
+  diff.newSteps.forEach((st, i) => { combined.push({ photos: stepPhotos(st) }); targetMeta.push({ kind: 'new', step: newStepObjs[i] }); });
+  if (!combined.length) { toast('追加する内容がありません'); return null; }
+  busy(true, 'サーバーに保存しています…');
+  try {
+    const photos = await collectServerPhotos({ steps: combined, quality: [] });
+    const payload = { addition: true, targets: targetMeta };
+    const { blob } = await encryptPhotoBundle(photos, payload, session.key);
+    const res = await fetch(session.base + '/p/' + session.id + '/additions', { method: 'POST', body: blob });
+    if (!res.ok) throw new Error('add ' + res.status);
+    const out = await res.json().catch(() => ({}));
+    m._additionsCount = out.count || ((m._additionsCount || 0) + 1);
+    state.qrEdit = null; m.qrEdit = false; state.editingId = null; state.editSnapshot = null; state.editIsNew = false;
+    (state.pendingPhotoAdd || new Set()).forEach((id) => { photoDel(id).catch(() => {}); bustUrl(id); });
+    state.pendingPhotoAdd = new Set(); state.pendingPhotoDel = new Set();
+    cleanupQrImportedPhotos(); syncEditLock();
+    await downloadServerPhotos(m);
+    await openGuide(m.id);
+    toast('追加しました。同じQRコードに反映されます');
+    return m;
+  } catch (e) {
+    toast('保存できませんでした。ネット接続を確認して、もう一度確定してください');
+    return null;
+  } finally { busy(false); }
+}
+async function fetchAndMergeAdditions(m) {
+  if (!m || !m.photoServer) return 0;
+  const id = serverIdOfUrl(m.photoServer.url);
+  try {
+    const res = await fetch(photoServerBase() + '/p/' + id + '/additions', { cache: 'no-store' });
+    if (!res.ok) return 0;
+    const out = await res.json().catch(() => ({}));
+    const items = Array.isArray(out.items) ? out.items : [];
+    m._additionsCount = items.length;
+    let addedPhotos = 0;
+    for (const item of items) {
+      try {
+        const bytes = b64urlToBytes(item);
+        const bundle = await decryptPhotoBundle(bytes, m.photoServer.key);
+        const frag = bundle && bundle.manual;
+        if (!frag || !frag.addition || !Array.isArray(frag.targets)) continue;
+        const photosByTarget = new Map();
+        ((bundle.photos) || []).forEach((ph) => {
+          if (!ph || !ph.data) return;
+          const mime = String(ph.mime || 'image/jpeg');
+          if (!['image/jpeg','image/png','image/webp','image/gif'].includes(mime)) return;
+          if (!/^[A-Za-z0-9_-]+$/.test(String(ph.data))) return;
+          const b64 = b64Pad(String(ph.data).replace(/-/g, '+').replace(/_/g, '/'));
+          const src = safePhotoSrc('data:' + mime + ';base64,' + b64);
+          if (!src) return;
+          const list = photosByTarget.get(ph.step) || [];
+          list.push({ id: 'add-photo-' + ph.step + '-' + list.length + '-' + String(ph.data).slice(-8), src });
+          photosByTarget.set(ph.step, list);
+        });
+        frag.targets.forEach((t, ti) => {
+          const photos = photosByTarget.get(ti) || [];
+          addedPhotos += photos.length;
+          if (t.kind === 'new' && t.step) {
+            const st = normalizeStep(t.step);
+            st.photos = photos; st.photo = photos[0] || null;
+            m.steps.push(st);
+          } else if (t.kind === 'existing') {
+            let st = (m.steps || []).find((x) => stepMemoText(x).slice(0, 80) === t.fingerprint) || (m.steps || [])[t.index];
+            if (!st) { st = normalizeStep({}); m.steps.push(st); }
+            st.photos = stepPhotos(st).concat(photos);
+            st.photo = st.photos[0] || null;
+          }
+        });
+      } catch (e) { /* 壊れた追加分は飛ばす */ }
+    }
+    return addedPhotos;
+  } catch (e) { return 0; }
+}
 let commitBusy = false;
 async function commitQrEdit(m, silent) {
   const session = state.qrEdit;
@@ -3622,6 +3730,23 @@ async function commitQrEdit(m, silent) {
     if (!silent) toast('変更はありませんでした');
     return m;
   }
+  if (session.addOnly) {
+    const diff = qrAddOnlyDiff(m);
+    if (!diff.nonAdditive) return commitQrAddition(m, session, diff);
+    /* 削除・書き換えは共通パスワード必須 */
+    const pw = await pwAsk('共通パスワード', '削除・書き換えには共通パスワードが要ります。追加だけならパスワードは要りません。', false);
+    if (pw === null) { toast('削除・書き換えはパスワードが必要です'); return null; }
+    let salt = m.qrPwSalt || '';
+    if (!salt) {
+      try { const r = await fetch(session.base + '/p/' + session.id + '/meta', { cache: 'no-store' }); const meta = await r.json().catch(() => null); salt = (meta && meta.editSalt) || ''; } catch (e) { salt = ''; }
+    }
+    if (!salt) { toast('このQRは編集パスワード付きで作られていないため、削除・書き換えはできません'); return null; }
+    const token = await pwEditToken(pw, salt);
+    const chk = await fetch(session.base + '/p/' + session.id + '/check', { method: 'POST', headers: { 'X-Edit-Token': token } }).catch(() => null);
+    if (!chk || !chk.ok) { toastWrongPassword(); return null; }
+    rememberSessionPw(pw); pwUnlocked.add('common');
+    session.token = token; session.addOnly = false;
+  }
   const note = (($('#mNote') || {}).value || '').trim();
   const byName = effectiveChangerName(m);
   if (byName) { m.updatedBy = byName; rememberChangerName(byName); }
@@ -3630,24 +3755,11 @@ async function commitQrEdit(m, silent) {
    * 知っている人だけが編集できる */
   let claimHeaders = null;
   if (session.claim) {
-    /* 空QRの登録は共通パスワード入力で登録する（横取り防止）。
-     * 共通パスワードがまだ無ければ、先に設定してもらう */
-    let common = await fetchCommonPw();
-    if (!common) {
-      await setCommonPassword();
-      common = commonPwLocal();
-      if (!common) return null;
-    }
-    const pw = await pwAsk('共通パスワード', '登録するには共通パスワードが要ります。', false);
-    if (pw === null) return null;
-    if (!(await verifyCommonPw(pw, common))) { toastWrongPassword(); return null; }
-    rememberSessionPw(pw);
-    pwUnlocked.add('common');
-    m.pw = { salt: common.salt, hash: await pwHash(pw, common.salt) };
-    pwUnlocked.add(m.id);
-    const token = await pwEditToken(pw, common.salt);
-    pwEditTokens.set(m.id, token);
-    claimHeaders = { 'X-Edit-Verifier': await sha256HexText(token), 'X-Edit-Salt': common.salt };
+    /* 空QRの最初の登録はパスワードなしでできる。登録後はサーバー側で
+     * 共通パスワードが付き、上書き・削除はパスワード必須になる */
+    claimHeaders = { 'X-Claim-Register': '1' };
+    const common = commonPwLocal();
+    if (common) m.qrPwSalt = common.salt;
   }
   const beforeRev = { rev: m.rev, updated: m.updated, changeLog: m.changeLog };
   const rollbackRev = () => { m.rev = beforeRev.rev; m.updated = beforeRev.updated; m.changeLog = beforeRev.changeLog; };
@@ -3664,7 +3776,7 @@ async function commitQrEdit(m, silent) {
       method: 'PUT', body: blob,
       headers: session.claim
         ? { ...claimHeaders, 'X-Base-Version': String(session.version || 1), ...serverMetaHeaders(m, false) }
-        : { 'X-Edit-Token': session.token, 'X-Base-Version': String(session.version || 1), ...serverMetaHeaders(m, false) }
+        : { 'X-Edit-Token': session.token, 'X-Base-Version': String(session.version || 1), 'X-Includes-Additions': String(m._additionsCount || 0), ...serverMetaHeaders(m, false) }
     });
     if (res.status === 409) {
       rollbackRev();
@@ -4026,11 +4138,11 @@ function stepCard(s, i, total) {
        </div>`).join('')}
       <div class="photo-add">
          <div class="photo-add-btns">
-           ${photos.length >= 5
-             ? '<p class="photo-warn">写真は5枚までです</p>'
+           ${photos.length >= 10
+             ? '<p class="photo-warn">写真は10枚までです</p>'
              : `<button class="btn photo-btn" type="button" data-act="photo-add">${photos.length ? '＋ 写真を追加' : '写真を追加'}</button>`}
          </div>
-         <p class="photo-warn">写真は5枚まで（今${photos.length}枚）・オフラインでは写真が見えません</p>
+         <p class="photo-warn">写真は10枚まで（今${photos.length}枚）・オフラインでは写真が見えません</p>
        </div>
     </div>`;
   const photoNote = '';
@@ -4617,13 +4729,13 @@ async function onPhotoPicked(input) {
 
   const s = pick.id ? findStep(pick.id) : null;
   if (!s) return;
-  /* 写真は1ポイント5枚まで */
-  const room = 5 - stepPhotos(s).length;
-  if (room <= 0) return toast('写真は5枚までです');
+  /* 写真は1ポイント10枚まで */
+  const room = 10 - stepPhotos(s).length;
+  if (room <= 0) return toast('写真は10枚までです');
   busy(true, '写真を軽くしています…');
   try {
     const use = files.slice(0, room);
-    if (files.length > room) toast('写真は5枚までです。' + room + '枚だけ追加します');
+    if (files.length > room) toast('写真は10枚までです。' + room + '枚だけ追加します');
     let added = 0;
     let firstId = '';
     for (const file of use) {
@@ -5706,7 +5818,7 @@ function renderGuide() {
       (toolsOnly ? '' : failuresBlockHTML(m)) +
       `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
       (toolsOnly || m.qrOldUnavailable ? '' : confirmBlockHTML(m) + qrBasicCardHTML(m)) +
-      (m.photoServer && !m.qrOldUnavailable && !m.qrNotFound ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '') +
+      (m.photoServer && !m.qrOldUnavailable && !m.qrNotFound ? (state.qrEdit ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>' : '<button class="btn primary wide" type="button" id="btnQrAdd">写真・ポイントを追加</button><button class="btn wide" type="button" id="btnQrEdit">編集パスワードで編集</button>') : '') +
       (toolsOnly ? '' : ((m.qrOldUnavailable || m.qrNotFound) ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>`) + qualityBarHTML(m));
     hydrateImages(body);
     setGuidePageNav(nav);
@@ -9054,6 +9166,41 @@ function startPhotoFirst() {
   if (!m || !m.steps || !m.steps.length) return;
   openPhotoSheet(m.steps[0].id);
 }
+
+/* 写真・ポイントの追加はパスワードなし。削除・書き換えだけパスワード必須 */
+async function unlockQrAdd() {
+  const m = manualById(state.guideId);
+  if (!m || !m.photoServer) return;
+  if (m.qrOldUnavailable) return toast('古いQRコードのため追加できません。新しいQRコードを読み取ってください');
+  const id = serverIdOfUrl(m.photoServer.url);
+  const base = photoServerBase();
+  busy(true, '読み込んでいます…');
+  try {
+    const okDl = await downloadServerPhotos(m);
+    if (!okDl) { toast('ネット接続を確認してください。追加にはネットが必要です'); return; }
+    const imported = [];
+    const importPhoto = async (ph) => {
+      if (!ph.src) return ph;
+      const blob = await (await fetch(ph.src)).blob();
+      const rec = { id: uid('ph_'), full: blob, thumb: blob, orig: null, origThumb: null, w: ph.w || 0, h: ph.h || 0, ts: Date.now() };
+      await photoPut(rec); imported.push(rec.id);
+      return { id: rec.id, w: rec.w, h: rec.h };
+    };
+    for (const st of m.steps || []) {
+      const list = [];
+      for (const ph of stepPhotos(st)) list.push(await importPhoto(ph));
+      setStepPhotos(st, list);
+    }
+    state.qrImportedPhotoIds = imported;
+    state.qrEdit = { id, key: m.photoServer.key, base, token: '', version: m.serverVersion || 1, addOnly: true };
+    m.qrEdit = true; m.viewLocked = false; m.viewExpired = false;
+    syncEditLock();
+    await openEditor(m.id);
+    toast('写真・ポイントの追加はパスワードなしでできます。削除・書き換えはパスワードが必要です');
+  } catch (e) {
+    toast('読み込めませんでした。ネット接続を確認してください');
+  } finally { busy(false); }
+}
 async function unlockQrEdit(startWithPhoto) {
   const m = manualById(state.guideId);
   if (!m || !m.photoServer) return;
@@ -9459,6 +9606,7 @@ async function downloadServerPhotos(m, extraHeaders) {
     m.serverFetched = true;
     m.serverViewDeadline = bundle._viewDeadline || 0;
     const added = applyServerBundle(m, bundle);
+    const addedExtra = await fetchAndMergeAdditions(m);
     m.serverVersion = bundle._version || 1;
     m.qrOldUnavailable = false;
     m.qrNotFound = false;
@@ -9472,7 +9620,7 @@ async function downloadServerPhotos(m, extraHeaders) {
     if (state.guideId === m.id && state.screen === 'guide') { renderGuide(); saveResume(); }
     toast(isOldQr(m)
       ? '古いQRコードです。内容が更新されています'
-      : '全文と写真を表示しました（写真' + added + '枚）');
+      : '全文と写真を表示しました（写真' + (added + addedExtra) + '枚）');
     return true;
   } catch (e) {
     if (e && e.status === 410) {
@@ -13163,6 +13311,7 @@ function bindEvents() {
     if (e.target.closest('#btnQrOwnerExit')) qrOwnerExit();
     if (e.target.closest('#btnChecked')) markChecked();
     if (e.target.closest('#btnEditRequest')) openEditRequest();
+    if (e.target.closest('#btnQrAdd')) { unlockQrAdd(); }
     if (e.target.closest('#btnQrEdit')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
     if (e.target.closest('#btnQrPhoto')) { if (state.qrEdit) openEditor(state.guideId).then(() => startPhotoFirst()); else unlockQrEdit(true); }
     if (e.target.closest('#btnQrNew')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
