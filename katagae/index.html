@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=304">
+<link rel="stylesheet" href="style.css?v=305">
 </head>
 <body>
 
@@ -515,7 +515,7 @@
       <li>「＋ 新しい型替え手順を追加」を押して、「型替え」か「置き場」を選びます。置き場は、道具・部品の名前と置き場だけを残す形です。内容を入力してから、カードの「⋯」の中の「QRコードを作る」でQRコードを作ります。</li>
       <li>内容を書いて、写真を貼ります。QRコードを発行できるのは仕様を含めて1000文字までです（仕様を含めて1000文字を超えると新しいQRコードは発行できません。手順自体は保存でき、既存のQRコードは更新できます。基本・見本は例外です）。入力は自動保存され、終わったら「確定して戻る」を押します。</li>
       <li>「QRコードを作る」でQRを作って貼ります。読むと全文と写真が出ます。QRコードを作ると、確認のため自動で別ページで開きます（開けなかった時は「開いて確認する」を押してください）。別ページに「別ページで開いています」「オフラインで約100文字表示可能」「このページを閉じても大丈夫です」と出ます。「QRコードのページに戻る」を押すと、QRコードのページに戻れます。作った端末では、その後ネットが無くてもQRの中の文字（約100文字）が表示されます。他の端末では、その端末で一度もQRを開いたことがないと、ネットが無い時は表示できません。先に一度、ネットがある所でQRを開いておいてください。ブラウザのデータを消すとオフライン表示も消えるため、ネットがある所で一度開き直してください。写真と全文は、ネットがある時に読み直すと出ます。</li>
-      <li>QRを撮られた人は見られます。見せたくない時は、閲覧できる時間（オフ・1・3・5時間）を設定してください。閲覧できる時間を設定していない場合は5時間です。オフにすると、時間では閉じません。</li>
+      <li>QRを撮られた人は見られます。貼る場所に注意してください。</li>
       <li>編集パスワードを設定すると、QRから編集できます。編集してもQRの貼り替えは要りません。パスワードを忘れると編集できなくなります。</li>
       <li>内容を更新した後に古いQRを読むと「古いQRコードです」と警告が出ます。全文と写真は最新が表示され、貼り替えは要りません。QRの中の文字だけ古いままなので、ネットがない時は古い文字が表示されます。</li>
       <li>手順の一番下で「確認しました」と編集依頼が送れます。</li>
@@ -589,16 +589,6 @@
     <p class="qr-caption" id="qrCaption" hidden>注意点はこちらから</p>
     <p class="hint qr-hint" id="qrHint" hidden></p>
     <p class="hint qr-hint" id="qrPrintHint" hidden></p>
-    <div class="qr-view-minutes" id="qrViewMinutes" hidden>
-      <p class="hint">閲覧できる時間（読み取った人が見られる時間）</p>
-      <div class="qr-view-minutes-btns" role="group" aria-label="閲覧できる時間">
-        <button class="btn ghost sm" type="button" data-view-minutes="0">オフ</button>
-        <button class="btn ghost sm" type="button" data-view-minutes="60">1時間</button>
-        <button class="btn ghost sm" type="button" data-view-minutes="180">3時間</button>
-        <button class="btn ghost sm" type="button" data-view-minutes="300">5時間</button>
-      </div>
-      <p class="hint">ここで変えると、そのまま反映されます。QRコードの作り直しは要りません。</p>
-    </div>
     <button class="btn primary wide" id="qrSave" type="button">画像を保存する</button>
     <button class="btn ghost wide" id="qrSave9" type="button">9個並べて保存する（A4印刷用）</button>
     <p class="hint" id="qrSave9Hint">A4にそのまま印刷するとQRが約5cmになります。切って貼れます。</p>
@@ -657,7 +647,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=304"></script>
+<script src="app.js?v=305"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
