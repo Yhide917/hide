@@ -36,7 +36,7 @@ function applyTheme(t, persist) {
   const dark = t === 'dark';
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#0b1220' : '#ffffff');
+  if (meta) meta.setAttribute('content', dark ? '#22262d' : '#ffffff');
   const b = $('#btnTheme');
   if (b) {
     b.textContent = dark ? '☀' : '☾';

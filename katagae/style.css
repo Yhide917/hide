@@ -437,7 +437,9 @@ h1, h2, h3 { letter-spacing: .01em; }
   cursor: pointer;
 }
 .clamp-opt input { position: absolute; top: 8px; left: 8px; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.clamp-opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* タップで選択を外した後もフォーカスの青枠が残ると、選んだままに見える。
+ * 枠はキーボード操作の時だけ出す */
+.clamp-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .clamp-opt:has(input:checked) { border-color: var(--line); background: var(--surface); box-shadow: 0 1px 2px rgba(28, 25, 23, .1); }
 .clamp-opt-body { display: block; }
 .clamp-opt-body b { display: block; font-size: 13.5px; font-weight: 500; line-height: 1.45; color: var(--ink-2); }
@@ -4219,42 +4221,42 @@ html[data-theme="dark"] .editor-settings-fold[open] > .spec-fold-page {
   .editor-settings-fold[open] > .spec-fold-page { animation: none; }
 }
 
-/* v323: ダークモードは案3（深い紺）。枠の線なし、仕様項目は色分け */
+/* v326: ダークモードはC案（青灰グレー）。枠の線なし、仕様項目はライトに近い色分け */
 html[data-theme="dark"] {
-  --bg: #0b1220;
-  --surface: #17233a;
-  --surface-2: #1e2d49;
-  --fill: #1e2d49;
-  --fill-2: #142038;
-  --ink: #f4f7ff;
-  --ink-2: #dbe5f5;
-  --muted: #aebbd2;
+  --bg: #22262d;
+  --surface: #30363f;
+  --surface-2: #3a414c;
+  --fill: #3a414c;
+  --fill-2: #272c34;
+  --ink: #f4f6f8;
+  --ink-2: #dde3ea;
+  --muted: #b4bdc9;
   --line: transparent;
   --line-2: transparent;
-  --placeholder: #91a2bd;
-  --accent: #5b8cff;
-  --accent-ink: #bcd2ff;
-  --accent-soft: #22365e;
+  --placeholder: #9aa5b3;
+  --accent: #8fb0e8;
+  --accent-ink: #c7d8f5;
+  --accent-soft: #35445c;
   --on-accent: #ffffff;
   --danger: #ff9a9a;
-  --danger-soft: #3d2436;
+  --danger-soft: #4a3038;
   --danger-line: transparent;
-  --warn-bg: #3d2436;
+  --warn-bg: #4a3038;
   --warn-line: transparent;
   --warn-ink: #ffc2c2;
-  --ok: #bcd2ff;
-  --topbar: #0b1220;
-  --overlay: rgba(3, 7, 17, .62);
-  --busy: rgba(11, 18, 32, .82);
-  --toast-bg: #22365e;
+  --ok: #c7d8f5;
+  --topbar: #22262d;
+  --overlay: rgba(10, 12, 16, .62);
+  --busy: rgba(34, 38, 45, .82);
+  --toast-bg: #3a414c;
   --toast-ink: #ffffff;
-  --chip-on-bg: #22365e;
-  --chip-on-ink: #dbe7ff;
+  --chip-on-bg: #35445c;
+  --chip-on-ink: #e2ebfa;
   --chip-on-line: transparent;
-  --chip-off-bg: #1e2d49;
-  --chip-off-ink: #dbe5f5;
+  --chip-off-bg: #3a414c;
+  --chip-off-ink: #dde3ea;
   --chip-off-line: transparent;
-  --chip-warn-bg: #3d2436;
+  --chip-warn-bg: #4a3038;
   --chip-warn-ink: #ffc2c2;
   --chip-warn-line: transparent;
   --shadow: 0 10px 30px rgba(0, 0, 0, .28);
@@ -4292,15 +4294,15 @@ html[data-theme="dark"] .meta-card .inp,
 html[data-theme="dark"] .dialog .inp,
 html[data-theme="dark"] .g-first .inp,
 html[data-theme="dark"] .spec-fold-page .inp {
-  background: #1e2d49;
+  background: #3a414c;
 }
-html[data-theme="dark"] .btn.primary { background: #5b8cff; color: #ffffff; }
+html[data-theme="dark"] .btn.primary { background: #7ea6e8; color: #ffffff; }
 html[data-theme="dark"] .btn.primary:active,
-html[data-theme="dark"] .btn.primary.is-pressed { background: #4779ec; }
+html[data-theme="dark"] .btn.primary.is-pressed { background: #6f9ce6; }
 html[data-theme="dark"] .seg,
-html[data-theme="dark"] .clamp-row { border: 0; background: #142038; }
+html[data-theme="dark"] .clamp-row { border: 0; background: #272c34; }
 html[data-theme="dark"] .seg button.on,
-html[data-theme="dark"] .clamp-opt:has(input:checked) { background: #2a3f66; color: #ffffff; }
+html[data-theme="dark"] .clamp-opt:has(input:checked) { background: #46505d; color: #ffffff; }
 html[data-theme="dark"] .spec-row label,
 html[data-theme="dark"] .edit-spec-check { border: 0; }
 html[data-theme="dark"] .list-chip,
@@ -4309,7 +4311,7 @@ html[data-theme="dark"] .list-footer { border-top: 0; background: var(--surface)
 html[data-theme="dark"] #listModal.modal.center { background: var(--bg); }
 
 /* 仕様表示：項目ごとに色を分ける（クランプ／温度／中子／ホット／バルブ） */
-html[data-theme="dark"] .spec-box { background: #111c30; border: 0; }
+html[data-theme="dark"] .spec-box { background: #272c34; border: 0; }
 html[data-theme="dark"] .spec-clamp { background: #16324f; color: #ffffff; }
 html[data-theme="dark"] .spec-clamp.hand { background: #5b3a1e; }
 html[data-theme="dark"] .spec-clamp.auto { background: #16324f; }
@@ -4321,29 +4323,29 @@ html[data-theme="dark"] .spec-item.hot { background: #452a27; color: #fff0f0; }
 html[data-theme="dark"] .spec-item.hot::before { background: #d84a3a; }
 html[data-theme="dark"] .spec-item.valve { background: #322a4d; color: #f3efff; }
 html[data-theme="dark"] .spec-item.valve::before { background: #7a4fc9; }
-html[data-theme="dark"] .spec-item.off { background: #1a2740; color: #93a5c2; }
-html[data-theme="dark"] .spec-item.off::before { background: #435675; }
+html[data-theme="dark"] .spec-item.off { background: #343a44; color: #a7b0bc; }
+html[data-theme="dark"] .spec-item.off::before { background: #59636f; }
 html[data-theme="dark"] .spec-item.hot .spec-num { color: #d84a3a; }
 html[data-theme="dark"] .spec-item.valve .spec-num { color: #6d4fc2; }
 html[data-theme="dark"] .cond-text > b { color: var(--ink); }
 
 /* 編集画面の仕様項目も同じ色分けにする */
 html[data-theme="dark"] .editor-settings-fold > summary.spec-fold-head {
-  background: #1d3a68;
+  background: #334f78;
   border: 0;
   box-shadow: none;
 }
 html[data-theme="dark"] .editor-settings-fold[open] > summary.spec-fold-head {
-  background: #24509b;
+  background: #3d6196;
   border: 0;
 }
 html[data-theme="dark"] .editor-settings-fold[open] > .spec-fold-page {
-  background: #111c30;
+  background: #272c34;
   border: 0;
   box-shadow: 0 12px 28px rgba(0, 0, 0, .3);
 }
-html[data-theme="dark"] .spec-fold-state { background: #5b8cff; box-shadow: none; }
-html[data-theme="dark"] .editor-settings-fold[open] .spec-fold-state { background: #ffffff; color: #24509b; }
+html[data-theme="dark"] .spec-fold-state { background: #7ea6e8; box-shadow: none; }
+html[data-theme="dark"] .editor-settings-fold[open] .spec-fold-state { background: #ffffff; color: #3d6196; }
 html[data-theme="dark"] .clamp-pick-label { color: var(--ink-2); }
 html[data-theme="dark"] .edit-spec-item:has(#editSpecCore) .edit-spec-check { background: #1e3d2b; color: #eafff2; }
 html[data-theme="dark"] .edit-spec-item:has(#editSpecCore) input { accent-color: #2e9e4f; }
@@ -4358,7 +4360,7 @@ html[data-theme="dark"] #editMoldTempSplitWrap .inp { background: #1d3552; }
 html[data-theme="dark"] label[for="mMoldingCondition"],
 html[data-theme="dark"] label[for="mTakeoutCondition"] { color: var(--ink-2); }
 html[data-theme="dark"] #mMoldingCondition,
-html[data-theme="dark"] #mTakeoutCondition { background: #1e2d49; }
+html[data-theme="dark"] #mTakeoutCondition { background: #3a414c; }
 
 /* v324: 安全表示を消し、クランプ両方選択の色と仕様表示を少し大きく */
 .spec-clamp { font-size: 30px; padding: 18px 20px; }
@@ -4384,3 +4386,11 @@ html[data-theme="dark"] .clamp-chip.both { background: #38323a; color: #e3d5c3; 
   .card-spec .spec-clamp { font-size: 21px; }
   .card-spec .spec-val { font-size: 18.5px; }
 }
+
+/* v325: カードを開いた画面はホームより暗くして、画面が変わったことが分かるようにする */
+:root { --guide-bg: #e0dacb; --guide-topbar: rgba(224, 218, 203, .92); }
+html[data-theme="dark"] { --guide-bg: #171a1f; --guide-topbar: #171a1f; }
+body[data-screen="guide"]:not(.pc-split) { background: var(--guide-bg); }
+body[data-screen="guide"]:not(.pc-split) .topbar { background: var(--guide-topbar); }
+body.pc-split #screenGuide { background: var(--guide-bg); }
+body.pc-split .pc-guide-head { background: var(--guide-bg); }
