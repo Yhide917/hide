@@ -6159,7 +6159,8 @@ function renderGuide() {
       `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
       thanksBlockHTML(m) +
       (toolsOnly || m.qrOldUnavailable ? '' : confirmBlockHTML(m) + qrBasicCardHTML(m)) +
-      (m.photoServer && !m.qrOldUnavailable && !m.qrNotFound ? (state.qrEdit ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>' : '<button class="btn primary wide" type="button" id="btnQrAdd">写真・ポイントを追加</button><button class="btn wide" type="button" id="btnQrEdit">パスワードで編集</button>') : '') +
+      /* 追加は下固定「＋ 追加」があるので、下の追加・編集ボタンは出さない（編集は一覧から） */
+      (m.photoServer && !m.qrOldUnavailable && !m.qrNotFound && state.qrEdit ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>' : '') +
       (toolsOnly ? '' : ((m.qrOldUnavailable || m.qrNotFound) ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>`) + qualityBarHTML(m));
     hydrateImages(body);
     syncGuidePhotoOrientation(body);
