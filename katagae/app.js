@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v303';
+const APP_VERSION = 'v304';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -7331,10 +7331,9 @@ let qrCurrentUrl = '';
 let qrCurrentTitle = '';
 let qrCurrentCaption = '注意点はこちらから';
 function qrCaptionOf(m) { return m && m.toolsOnly ? '置き場はこちらから' : '注意点はこちらから'; }
-/* QRコードの上の名前：通常は上88px・下75px。長い名前は極小文字にせず、
- * 最小文字サイズ約56pxを守って行数を増やし、画像の高さを伸ばす
- * （QRの大きさは変えない）。入力中のプレビューと保存するQR画像で、
- * 同じ改行・同じ文字の大きさを使う */
+/* QRコードの上の名前：通常は上136px・下75px。長い名前は最大2行までとし、
+ * 2行でも入るよう文字を小さくする（QRの大きさは変えない）。
+ * 入力中のプレビューと保存するQR画像で、同じ改行・同じ文字の大きさを使う */
 let qrTitleMeasure = null;
 function qrTitleLayout(title) {
   const text = String(title || '').trim() || '金型メモリー';
@@ -7344,108 +7343,47 @@ function qrTitleLayout(title) {
     return qrTitleMeasure.measureText(value).width;
   };
   const MAX_W = 1100;
-  const MIN_FONT = 56;
+  const BASE_FONT = 136;
+  const TWO_LINE_MAX_FONT = 124;
+  const MIN_FONT = 12;
   const explicit = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  /* 56pxで入る行数まで増やし、行の長さがそろうよう分ける */
-  const wrapAtMin = (value) => {
-    const chars = Array.from(value);
-    if (!chars.length) return [];
-    const charW = chars.map((c) => widthAt(c, MIN_FONT));
-    const prefix = [0];
-    charW.forEach((w) => prefix.push(prefix[prefix.length - 1] + w));
-    const segW = (a, b) => prefix[b] - prefix[a];
-    /* まず貪欲に詰めて必要な行数を数える */
-    let lineCount = 1;
-    let startAt = 0;
-    for (let i = 1; i <= chars.length; i++) {
-      if (i === chars.length || segW(startAt, i + 1) > MAX_W) {
-        if (i < chars.length) { lineCount++; startAt = i; }
-      }
+  const fitFontSize = (lines, maxFontSize) => {
+    for (let size = maxFontSize; size >= MIN_FONT; size -= 4) {
+      if (lines.every((line) => widthAt(line, size) <= MAX_W)) return size;
     }
-    for (;;) {
-      /* lineCount行に分け、一番長い行が一番短くなる分け方を探す */
-      const INF = Infinity;
-      let dp = new Array(chars.length + 1).fill(INF);
-      dp[0] = 0;
-      const parents = [];
-      for (let l = 1; l <= lineCount; l++) {
-        const next = new Array(chars.length + 1).fill(INF);
-        const parent = new Array(chars.length + 1).fill(-1);
-        for (let end = l; end <= chars.length; end++) {
-          for (let from = l - 1; from < end; from++) {
-            if (!isFinite(dp[from])) continue;
-            const w = segW(from, end);
-            const penalty = (/^[ーゃゅょっャュョッ、。，．）」』]/.test(chars[from] || '') ? 160 : 0);
-            const score = Math.max(dp[from], w + penalty);
-            if (score < next[end]) { next[end] = score; parent[end] = from; }
-          }
-        }
-        parents.push(parent);
-        dp = next;
-      }
-      const lines = [];
-      let end = chars.length;
-      for (let l = lineCount; l >= 1; l--) {
-        const from = parents[l - 1][end];
-        if (from < 0) break;
-        lines.unshift(chars.slice(from, end).join('').trim());
-        end = from;
-      }
-      const usable = lines.filter(Boolean);
-      if (usable.length && usable.every((line) => widthAt(line, MIN_FONT) <= MAX_W)) return usable;
-      lineCount++;
-      if (lineCount > chars.length) return chars;
-    }
+    return MIN_FONT;
   };
-  let lines = null;
-  let fontSize = 88;
-  if (explicit.length >= 2) {
-    for (let size = 80; size >= MIN_FONT; size -= 4) {
-      if (explicit.every((line) => widthAt(line, size) <= MAX_W)) {
-        lines = explicit;
-        fontSize = size;
-        break;
-      }
+  /* 2行に分ける時は、行の長さがそろう分け方を選ぶ */
+  const splitTwoLines = (value) => {
+    const chars = Array.from(value);
+    let best = null;
+    for (let i = 1; i < chars.length; i++) {
+      const left = chars.slice(0, i).join('').trim();
+      const right = chars.slice(i).join('').trim();
+      if (!left || !right) continue;
+      const score = Math.max(widthAt(left, 56), widthAt(right, 56))
+        + (/^[ーゃゅょっャュョッ、。，．）」』]/.test(right) ? 160 : 0);
+      if (!best || score < best.score) best = { lines: [left, right], score };
     }
-    if (!lines) {
-      lines = explicit.flatMap((line) => wrapAtMin(line));
-      fontSize = MIN_FONT;
-    }
+    return best ? best.lines : [value];
+  };
+  let lines;
+  let fontSize;
+  if (explicit.length === 2) {
+    lines = explicit;
+    fontSize = fitFontSize(lines, TWO_LINE_MAX_FONT);
   } else {
+    /* 改行が3つ以上あっても、表示は最大2行に収める */
     const oneLine = explicit.join(' ');
-    if (widthAt(oneLine, 88) <= MAX_W) {
+    if (widthAt(oneLine, BASE_FONT) <= MAX_W) {
       lines = [oneLine];
-      fontSize = 88;
+      fontSize = BASE_FONT;
+    } else if (widthAt(oneLine, 112) <= MAX_W) {
+      lines = [oneLine];
+      fontSize = fitFontSize(lines, BASE_FONT - 4);
     } else {
-      for (let size = 84; size >= 72; size -= 4) {
-        if (widthAt(oneLine, size) <= MAX_W) { lines = [oneLine]; fontSize = size; break; }
-      }
-      if (!lines) {
-        /* 2行で入る間は2行のまま文字を小さくし、56pxでも入らなければ行数を増やす */
-        const chars = Array.from(oneLine);
-        let best = null;
-        for (let i = 1; i < chars.length; i++) {
-          const left = chars.slice(0, i).join('').trim();
-          const right = chars.slice(i).join('').trim();
-          if (!left || !right) continue;
-          const score = Math.max(widthAt(left, MIN_FONT), widthAt(right, MIN_FONT))
-            + (/^[ーゃゅょっャュョッ、。，．）」』]/.test(right) ? 160 : 0);
-          if (!best || score < best.score) best = { lines: [left, right], score };
-        }
-        if (best) {
-          for (let size = 80; size >= MIN_FONT; size -= 4) {
-            if (Math.max(...best.lines.map((line) => widthAt(line, size))) <= MAX_W) {
-              lines = best.lines;
-              fontSize = size;
-              break;
-            }
-          }
-        }
-        if (!lines) {
-          lines = wrapAtMin(oneLine);
-          fontSize = MIN_FONT;
-        }
-      }
+      lines = splitTwoLines(oneLine);
+      fontSize = fitFontSize(lines, TWO_LINE_MAX_FONT);
     }
   }
   return { lines, fontSize, lineHeight: Math.round(fontSize * 106 / 88) };
@@ -10426,13 +10364,20 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   ctx.fillStyle = '#202a33';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  /* 文字の送り幅ではなく、実際に描かれる部分の中心を画像の中心に合わせる */
+  const fillCenteredText = (text, y) => {
+    const metrics = ctx.measureText(text);
+    const x = canvas.width / 2
+      + ((metrics.actualBoundingBoxLeft || 0) - (metrics.actualBoundingBoxRight || 0)) / 2;
+    ctx.fillText(text, x, y);
+  };
   ctx.font = '800 ' + titleFontSize + 'px "Noto Sans JP", sans-serif';
   titleLines.forEach((line, index) => {
-    ctx.fillText(line, canvas.width / 2, 160 + index * titleLineHeight);
+    fillCenteredText(line, 160 + index * titleLineHeight);
   });
   if (!noCaption) {
     ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
-    ctx.fillText(caption, canvas.width / 2, qrY + qrPx + 86);
+    fillCenteredText(caption, qrY + qrPx + 86);
   }
   if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx)
       || !drawQrLogo(ctx, canvas, qr, qrY, qrPx)) return null;
