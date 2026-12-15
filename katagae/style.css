@@ -3740,6 +3740,9 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
   }
   body.pc-split #btnQrSheet9 { grid-area: qr; margin: 0; width: 100%; }
   body.pc-split #screenHome .search-row { margin: 0; }
+  /* v274: 後段の #screenHome #btnNew（19px）に負けて元の文と
+     「＋ 新しく作る」が二重に出て検索欄を潰していたのを直す */
+  body.pc-split #screenHome #btnNew { font-size: 0; margin-top: 0; min-height: 54px; }
 }
 @media (min-width: 900px) and (max-width: 1100px) {
   body.pc-split #screenHome {

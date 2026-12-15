@@ -458,6 +458,8 @@
     }
   }
   @media (min-width: 900px) and (max-width: 1100px) {
+    .part { padding: 16px 18px; }
+    .part .name { font-size: 22px; }
     #screen-order .qty button { font-size: 20px; }
     #screen-order .qty .custom { font-size: 17px; white-space: nowrap; }
   }
@@ -860,7 +862,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v46</div>
+  <div class="version">注文メモリー QR注文ページ v47</div>
 </div>
 
 <!-- 確認 -->
@@ -1656,6 +1658,20 @@ function restoreUiState() {
       renderCart();
       renderOrderMode();
     } else {
+      // パソコンでは注文内容が右側に出たままなので、メイン画面でも
+      // その他・納入希望日・名前を戻す（スマホでも次へで引き継ぐ）。
+      $('other-order').value = saved.other || '';
+      var keepDate = deliveryDateInputValue(
+        saved.deliveryDate ? saved.deliveryDate.replaceAll('-', '/') : '');
+      var dateEl = $('delivery-date-order');
+      dateEl.min = todayLocal();
+      dateEl.max = deliveryDateMax();
+      dateEl.value = keepDate && keepDate >= todayLocal() &&
+        keepDate <= deliveryDateMax() ? keepDate : '';
+      deliveryDateUnsetOrder = saved.deliveryDateUnset === true && !dateEl.value;
+      renderDateUnset();
+      renderNames();
+      if (saved.orderer) $('orderer').value = saved.orderer;
       show('main');
     }
   } catch (e) { /* 戻れなければメインから */ }
@@ -2856,6 +2872,19 @@ async function checkMailStatus() {
   try {
     var res = await fetchWithTimeout(SERVER + '/status?groupId=' + encodeURIComponent(GROUP_ID), { cache: 'no-store' });
     var out = await res.json();
+    if (out && out.error === 'group-not-found') {
+      mailConfigured = false;
+      passwordSet = true;
+      renderPasswordStatus();
+      $('password-status').textContent =
+        'このグループは見つかりませんでした。QRコードやアドレスが正しいか確認してください。' +
+        '新しいグループは、既にあるグループの設定を開いた人が作ります。';
+      $('btn-unlock').disabled = true;
+      $('mail-status').textContent = 'このグループは見つかりませんでした。';
+      $('setup-notice').classList.add('hidden');
+      updateSendButton();
+      return;
+    }
     mailConfigured = !!out.configured;
     passwordSet = !!out.passwordSet;
     if (out.group) setGroupName(out.group.name);
