@@ -5973,10 +5973,10 @@ function setGuidePageNav(nav, opts) {
   nav.classList.remove('nav-hidden');
   nav.classList.toggle('only-close', !pageButtonsOn() && !(opts && opts.showAdd));
   /* 下に固定の「追加」：スクロールしなくても気軽に追加できる。
-   * 追加が主役で押しやすく、「閉じる」は静かに小さくする */
+   * 「閉じる」の方を強調し、「追加」は静かな見た目で押しやすさは保つ */
   const addBtn = (opts && opts.showAdd)
-    ? '<button class="btn primary grow page-btn g-add-btn" type="button" id="gAdd">＋ 追加</button>' : '';
-  const closeBtn = `<button class="btn ${(opts && (opts.quietClose || opts.showAdd)) ? 'quiet' : 'primary'} grow page-btn g-close-btn" type="button" id="gClose">閉じる</button>`;
+    ? '<button class="btn quiet grow page-btn g-add-btn" type="button" id="gAdd">＋ 追加</button>' : '';
+  const closeBtn = `<button class="btn ${(opts && opts.quietClose) ? 'quiet' : 'primary'} grow page-btn g-close-btn" type="button" id="gClose">閉じる</button>`;
   nav.innerHTML = pageButtonsOn()
     ? '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前へ</button>' + addBtn + closeBtn +
       '<button class="btn ghost grow page-btn" type="button" id="gPageNext">次へ ▼</button>'

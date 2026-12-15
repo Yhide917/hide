@@ -4690,9 +4690,9 @@ html[data-theme="dark"] .g-step { background: #111111; }
   .edit-actions .qr-gauge-head { flex-direction: row; align-items: baseline; gap: 8px; }
 }
 
-/* ガイド下固定「追加」は主役で押しやすく、「閉じる」は静かに */
-.guide-nav .g-add-btn { flex: 2; }
-.guide-nav .g-close-btn { flex: 1; }
+/* ガイド下固定は「閉じる」を強調し、「追加」は静かに（押しやすさは保つ） */
+.guide-nav .g-add-btn { flex: 1; }
+.guide-nav .g-close-btn { flex: 2; }
 .edit-actions.nav-hidden {
   transform: translate(-50%, calc(100% + var(--bottom-bar-offset) + 16px)) !important;
   opacity: 0 !important;
