@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v284';
+const APP_VERSION = 'v285';
 
 /* =========================================================================
    型替えメモリー
@@ -861,6 +861,8 @@ function normalizeManual(m) {
     builtin: !!m.builtin,
     /* 道具だけバージョン：道具名と置き場だけを表示し、設定・基本の型替え等は出さない */
     toolsOnly: !!m.toolsOnly,
+    /* まとめて発行した空のQR（まだ中身なし。最初の登録で編集パスワードが付く） */
+    emptyQr: !!m.emptyQr,
     /* 基本の型替え本体かどうかは名前ではなくこの印とIDで判定する。
      * 自分で作った手順の製品名を「基本の型替え」にしても本体にはならない */
     basicDefault: !!m.basicDefault,
@@ -2300,7 +2302,7 @@ function manualCard(m, q) {
   card.innerHTML = `
     <button class="card-main" type="button" data-act="guide">
       <span class="card-body">
-        <span class="card-title">${esc(displayTitle(m)) || '（無題の手順）'}</span>
+        <span class="card-title">${esc(displayTitle(m)) || (m.emptyQr ? '空のQR（まだ中身なし）' : '（無題の手順）')}</span>
         ${cardChipsHTML(m)}
       </span>
     </button>
@@ -3103,8 +3105,11 @@ async function openEditor(id, isNew) {
   pushBackGuard();
   const saveNote = document.querySelector('.save-note');
   if (saveNote) saveNote.firstChild.textContent = qrEditing
-    ? 'QRから編集中です。「確定して戻る」でサーバーに保存され、同じQRコードに反映されます '
+    ? 'QRから編集中です。下の「登録する」でサーバーに保存され、同じQRコードに反映されます '
     : '入力はこのスマホに自動保存されます。「確定して戻る」で版が上がります ';
+  /* 下に固定のボタン：QRから登録する時は「登録する」 */
+  const saveBackBtn = $('#btnSaveBack');
+  if (saveBackBtn) saveBackBtn.textContent = qrEditing ? '登録する' : '確定して戻る';
   $('#topTitle').textContent = '手順を編集';
   $('#topSub').textContent = displayTitle(m) || '';
   showScreen('editor');
@@ -3366,6 +3371,23 @@ async function commitQrEdit(m, silent) {
   const note = (($('#mNote') || {}).value || '').trim();
   const byName = effectiveChangerName(m);
   if (byName) { m.updatedBy = byName; rememberChangerName(byName); }
+  /* 空のQRの最初の登録：登録ボタンを押した今、編集パスワードを設定する。
+   * 設定したパスワードがこのQRの編集パスワードになり、次からは
+   * 知っている人だけが編集できる */
+  let claimHeaders = null;
+  if (session.claim) {
+    const pw = await pwAsk('編集パスワードを設定',
+      '登録すると、このパスワードが編集パスワードになります。次からは編集する時に必要です。忘れたら編集できなくなります。', true);
+    if (pw === null) return null;
+    const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+      .map((b) => b.toString(16).padStart(2, '0')).join('');
+    m.pw = { salt, hash: await pwHash(pw, salt) };
+    rememberSessionPw(pw);
+    pwUnlocked.add(m.id);
+    const token = await pwEditToken(pw, salt);
+    pwEditTokens.set(m.id, token);
+    claimHeaders = { 'X-Edit-Verifier': await sha256HexText(token), 'X-Edit-Salt': salt };
+  }
   const beforeRev = { rev: m.rev, updated: m.updated, changeLog: m.changeLog };
   const rollbackRev = () => { m.rev = beforeRev.rev; m.updated = beforeRev.updated; m.changeLog = beforeRev.changeLog; };
   m.rev = (m.rev || 1) + 1;
@@ -3379,7 +3401,9 @@ async function commitQrEdit(m, silent) {
     const { blob } = await encryptPhotoBundle(photos, serverManualOf(m), session.key);
     const res = await fetch(session.base + '/p/' + session.id, {
       method: 'PUT', body: blob,
-      headers: { 'X-Edit-Token': session.token, 'X-Base-Version': String(session.version || 1), ...serverMetaHeaders(m, false) }
+      headers: session.claim
+        ? { ...claimHeaders, 'X-Base-Version': String(session.version || 1), ...serverMetaHeaders(m, false) }
+        : { 'X-Edit-Token': session.token, 'X-Base-Version': String(session.version || 1), ...serverMetaHeaders(m, false) }
     });
     if (res.status === 409) {
       rollbackRev();
@@ -3390,6 +3414,7 @@ async function commitQrEdit(m, silent) {
     if (res.status === 403) { rollbackRev(); toast('パスワードが変わっているため保存できませんでした'); return null; }
     if (!res.ok) throw new Error('put ' + res.status);
     const out = await res.json().catch(() => ({}));
+    if (session.claim) m.emptyQr = false;
     /* 表示用に写真をdata URLへ戻してから、端末に写した分を消す */
     applyServerBundle(m, { manual: serverManualOf(m), photos });
     m.serverVersion = out.version || (session.version || 1) + 1;
@@ -3498,6 +3523,7 @@ async function commitEdit(silent) {
   state.editIsNew = false;
   /* 保存できなかったら編集画面に留まる。「確定しました」もサーバー同期もしない。
    * 版上げ・履歴は済んでいるので、再確定で二重に上がらない（snapshot更新済み） */
+  if (dirty && m.emptyQr && !isEmptyManual(m)) m.emptyQr = false;
   if (!saveNow()) return null;
   goHome(false, m.id);
   if (!silent) toast(dirty ? '確定しました' : '確定しました（変更なし）');
@@ -3739,9 +3765,11 @@ function stepCard(s, i, total) {
        </div>`).join('')}
       <div class="photo-add">
          <div class="photo-add-btns">
-           <button class="btn photo-btn" type="button" data-act="photo-add">写真を追加</button>
+           ${photos.length >= 5
+             ? '<p class="photo-warn">写真は5枚までです</p>'
+             : `<button class="btn photo-btn" type="button" data-act="photo-add">${photos.length ? '＋ 写真を追加' : '写真を追加'}</button>`}
          </div>
-         <p class="photo-warn">注意：オフラインでは写真が見えません</p>
+         <p class="photo-warn">写真は5枚まで（今${photos.length}枚）・オフラインでは写真が見えません</p>
        </div>
     </div>`;
   const photoNote = '';
@@ -4328,9 +4356,13 @@ async function onPhotoPicked(input) {
 
   const s = pick.id ? findStep(pick.id) : null;
   if (!s) return;
+  /* 写真は1ポイント5枚まで */
+  const room = 5 - stepPhotos(s).length;
+  if (room <= 0) return toast('写真は5枚までです');
   busy(true, '写真を軽くしています…');
   try {
-    const use = files;
+    const use = files.slice(0, room);
+    if (files.length > room) toast('写真は5枚までです。' + room + '枚だけ追加します');
     let added = 0;
     let firstId = '';
     for (const file of use) {
@@ -5376,8 +5408,8 @@ function renderGuide() {
     const emptyHtml = emptyFetchedQr
       ? `<div class="empty"><p class="empty-title">まだ内容がありません</p>
         <p class="empty-text">${m.toolsOnly
-          ? '編集パスワードで編集すると、道具名と置き場を入れられます。入れた内容はこのQRコードにそのまま反映されます。'
-          : '編集パスワードで編集すると、手順を入れられます。入れた内容はこのQRコードにそのまま反映されます。'}</p></div>`
+          ? '道具名と置き場を入れられます。入れた内容はこのQRコードにそのまま反映されます。'
+          : '注意ポイントを入れられます。入れた内容はこのQRコードにそのまま反映されます。'}</p></div>`
       : m.qrOldUnavailable
       ? `<div class="empty"><p class="empty-title">古いQRコードです</p>
         <p class="empty-text">このQRコードの内容はサーバーにありません。新しいQRコードを読み取ってください。</p></div>`
@@ -5387,8 +5419,11 @@ function renderGuide() {
       : `<div class="empty"><p class="empty-title">${m.toolsOnly ? '道具・部品がありません' : 'ポイントがありません'}</p>
       <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>`;
     body.innerHTML = qrCheckBannerHTML(m) + (isBasicManual(m) && !unknownKind ? basicMachineSelectorHTML() : '')
-      + (m.toolsOnly || unknownKind ? '' : safetyBlock(m) + clampBarHTML(m) + guideTargetHtml(m)) + emptyHtml
-      + (emptyFetchedQr ? `<button class="btn wide" type="button" id="btnQrEdit">${state.qrEdit ? '編集に戻る' : '編集パスワードで編集'}</button>` : '')
+      + (m.toolsOnly || unknownKind ? '' : safetyBlock(m) + (emptyFetchedQr ? '' : clampBarHTML(m) + guideTargetHtml(m))) + emptyHtml
+      + (emptyFetchedQr ? (state.qrEdit
+        ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>'
+        : '<button class="btn primary wide" type="button" id="btnQrPhoto">写真で登録</button>'
+          + '<button class="btn wide" type="button" id="btnQrNew">新規登録</button>') : '')
       + (m.toolsOnly || unknownKind || m.qrOldUnavailable ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
       + (qrScroll && !unknownKind && !m.qrOldUnavailable ? qrBasicCardHTML(m) : '')
       + (m.toolsOnly || unknownKind ? '' : qualityBarHTML(m));
@@ -6799,6 +6834,8 @@ function serverMetaHeaders(m, includeEmail) {
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) h['X-Request-Email'] = email;
   } catch (e) { /* noop */ }
   if (m && m.pw && m.pw.salt) h['X-Edit-Salt'] = m.pw.salt;
+  /* 空のQR：最初の登録で編集パスワードを設定できる印 */
+  if (m && m.emptyQr && !m.pw) h['X-Empty-Claim'] = '1';
   return h;
 }
 let qrCurrentUrl = '';
@@ -8125,6 +8162,7 @@ function serverManualOf(m) {
     takeoutCondition: m.takeoutCondition || '', specs: m.specs || null,
     target: m.target || '', safety: stripDuplicateSafetyLine(m.safety || ''), failures: m.failures || '',
     toolsOnly: !!m.toolsOnly,
+    emptyQr: !!m.emptyQr,
     basicDefault: !!m.basicDefault,
     sample: !!m.sample,
     updatedBy: m.updatedBy || '', approver: m.approver || '',
@@ -8750,7 +8788,13 @@ function editRequestTarget(m) {
 }
 /* QRから編集：編集パスワードが合えば、その場で編集画面に入れる。
  * 編集した内容は同じIDのままサーバーに保存され、同じQRに反映される */
-async function unlockQrEdit() {
+/* 「写真で登録」：編集画面に入ったら、まず写真を撮る／選ぶシートを開く */
+function startPhotoFirst() {
+  const m = editManual();
+  if (!m || !m.steps || !m.steps.length) return;
+  openPhotoSheet(m.steps[0].id);
+}
+async function unlockQrEdit(startWithPhoto) {
   const m = manualById(state.guideId);
   if (!m || !m.photoServer) return;
   if (m.qrOldUnavailable) return toast('古いQRコードのため編集できません。新しいQRコードを読み取ってください');
@@ -8782,6 +8826,27 @@ async function unlockQrEdit() {
     }
     if (res.ok) meta = await res.json().catch(() => null);
   } catch (e) { meta = null; } finally { busy(false); }
+  if (meta && meta.hasEdit === false && meta.claimable) {
+    /* 空のQR：パスワードなしで中身を入れる画面へ。編集パスワードは
+     * 登録ボタンを押した時に設定する（commitQrEdit側） */
+    busy(true, '読み込んでいます…');
+    try {
+      /* 全文を読み込み済み（空表示）なら読み直さない */
+      const okDl = m.serverFetched || await downloadServerPhotos(m);
+      if (!okDl) { toast('ネット接続を確認してください。中身を入れるにはネットが必要です'); return; }
+      m.viewLocked = false;
+      m.viewExpired = false;
+      state.qrImportedPhotoIds = [];
+      state.qrEdit = { id, key: m.photoServer.key, base, token: '', version: meta.version || m.serverVersion || 1, claim: true };
+      m.qrEdit = true;
+      syncEditLock();
+      await openEditor(m.id);
+      if (startWithPhoto) startPhotoFirst();
+    } catch (e) {
+      toast('読み込めませんでした。ネット接続を確認してください');
+    } finally { busy(false); }
+    return;
+  }
   if (meta && meta.hasEdit === false) {
     toast('このQRは編集パスワード付きで作られていないため、編集できません。作った人が編集パスワードを設定してQRを作り直してください');
     return;
@@ -8842,6 +8907,7 @@ async function unlockQrEdit() {
     pwUnlocked.add(m.id);
     syncEditLock();
     await openEditor(m.id);
+    if (startWithPhoto) startPhotoFirst();
   } catch (e) {
     toast('確認できませんでした。ネット接続を確認してください');
   } finally { busy(false); }
@@ -9755,22 +9821,24 @@ function closeQrModal() {
 
 /* QR画像（名前・21番QR・真ん中アイコン・下の文字）をキャンバスに描く。
  * 1個表示と9個シートで同じ絵を使う。描けなければ null */
-function drawQrImageCanvas(canvas, title, caption, url) {
+function drawQrImageCanvas(canvas, title, caption, url, opts) {
   const qr = katagaeQR(url, QR_TARGET_LEVEL);
   if (!qr || qr.size > QR_TARGET_MAX_MODULES) return null;
   const canvasWidth = 1200;
   const qrPx = 760;
   const qrX = (canvasWidth - qrPx) / 2;
-  const captionFontSize = 75;
-  const titleLayout = qrTitleLayout(title);
+  const captionFontSize = (opts && opts.captionSize) || 75;
+  /* 名前なし（空のQR）：上の名前を出さず、QRを上に寄せて下の文字を大きく */
+  const noTitle = !String(title || '').trim();
+  const titleLayout = noTitle ? { fontSize: 0, lineHeight: 0, lines: [] } : qrTitleLayout(title);
   const titleFontSize = titleLayout.fontSize;
   const titleLineHeight = titleLayout.lineHeight;
   const titleLines = titleLayout.lines;
   /* 名前と下の文字をQRに近づける（間隔は以前の半分程度）。
    * 名前中心160・QR開始280・下の文字はQR下端から86px・高さ1200 */
-  const qrY = 280 + (titleLines.length - 1) * titleLineHeight;
+  const qrY = noTitle ? 120 : 280 + (titleLines.length - 1) * titleLineHeight;
   canvas.width = canvasWidth;
-  canvas.height = 1200 + (titleLines.length - 1) * titleLineHeight;
+  canvas.height = noTitle ? 1120 : 1200 + (titleLines.length - 1) * titleLineHeight;
   canvas.setAttribute('aria-label', title + '。真ん中に型替えメモリーのロゴが入ったQRコード。' + caption);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = QR_PATTERN21_BG;
@@ -9886,6 +9954,66 @@ async function saveQrPickSheet() {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     $('#qrPickModal').hidden = true;
     toast(canvases.length + '個並べた画像を保存しました。A4にそのまま印刷するとQRが約5cmになります');
+  }, 'image/png');
+}
+/* まとめて発行：中身のない別々のQRを9個作ってA4シートで保存する。
+ * 先に貼っておき、あとからQRを読んで中身を入れる。編集パスワードは
+ * 発行時ではなく、最初に中身を登録する時に設定する（登録した人だけが
+ * その後編集できる）。発行した空の手順はホームにも残る */
+let bulkQrBusy = false;
+async function issueBulkQr() {
+  if (bulkQrBusy) return;
+  if (state.qrView) return toast('QRから開いているため、使えません');
+  if (editLockOn()) return editLockedToast();
+  const ok = await ask('中身のないQRコードを9個まとめて発行します。\n印刷して貼っておき、あとからQRを読んで中身を入れられます。\n編集パスワードは、最初に中身を登録する時に設定します。',
+    { ok: '発行する', cancel: 'やめる' });
+  if (!ok) return;
+  if (!(await loadQrLogo())) return toast('QRコードを作れませんでした');
+  bulkQrBusy = true;
+  const made = [];
+  const canvases = [];
+  busy(true, '空のQRを作っています…');
+  try {
+    for (let i = 0; i < 9; i++) {
+      const m = normalizeManual({ title: '', emptyQr: true, steps: [normalizeStep({})] });
+      const url = await makeServerQrUrl(m, '4cm');
+      if (!url) throw new Error('qr-fail');
+      const canvas = document.createElement('canvas');
+      if (!drawQrImageCanvas(canvas, '', '注意ポイントはここから', url, { captionSize: 80 })) {
+        throw new Error('qr-fail');
+      }
+      made.push(m);
+      canvases.push(canvas);
+    }
+  } catch (e) {
+    /* 途中まで発行できた分はホームに残し、シートもその分だけ保存する */
+    made.forEach((m) => state.manuals.push(m));
+    if (made.length) { saveNow(); renderHome(); }
+    busy(false);
+    bulkQrBusy = false;
+    if (!canvases.length) {
+      return toast('サーバーにアップロードできませんでした。ネット接続を確認して、もう一度押してください');
+    }
+    toast(made.length + '個だけ発行できました。残りはもう一度押してください');
+  }
+  if (canvases.length === 9) {
+    made.forEach((m) => state.manuals.push(m));
+    saveNow();
+    renderHome();
+  }
+  busy(false);
+  bulkQrBusy = false;
+  makeQrSheet9From(canvases).toBlob((blob) => {
+    if (!blob) return toast('画像を保存できませんでした');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '空QR-9個-A4.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('空のQRを' + canvases.length + '個発行しました。A4にそのまま印刷するとQRが約5cmになります');
   }, 'image/png');
 }
 function saveQrImage() {
@@ -12757,6 +12885,8 @@ function bindEvents() {
     if (e.target.closest('#btnChecked')) markChecked();
     if (e.target.closest('#btnEditRequest')) openEditRequest();
     if (e.target.closest('#btnQrEdit')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
+    if (e.target.closest('#btnQrPhoto')) { if (state.qrEdit) openEditor(state.guideId).then(() => startPhotoFirst()); else unlockQrEdit(true); }
+    if (e.target.closest('#btnQrNew')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
     if (e.target.closest('#gPageNext')) guidePageJump(1);
     if (e.target.closest('#gPagePrev')) guidePageJump(-1);
   });
@@ -12772,6 +12902,7 @@ function bindEvents() {
   });
   $('#qrSave').addEventListener('click', saveQrImage);
   if ($('#qrSave9')) $('#qrSave9').addEventListener('click', saveQrSheet9);
+  if ($('#btnBulkQr')) $('#btnBulkQr').addEventListener('click', issueBulkQr);
   if ($('#btnQrSheet9')) $('#btnQrSheet9').addEventListener('click', openQrPick);
   if ($('#qrPickSave')) $('#qrPickSave').addEventListener('click', saveQrPickSheet);
   if ($('#qrPickClose')) $('#qrPickClose').addEventListener('click', () => { $('#qrPickModal').hidden = true; });
@@ -13042,7 +13173,7 @@ function init() {
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
     editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, updateQrTitlePreview, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, viewMinutesValue, viewMinutesIsOff, viewSessionExpired, qrResumeData, syncQrViewMinutes, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
     haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, pcWide, pcSplitActive, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
-    duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk,
+    duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk, issueBulkQr, drawQrImageCanvas, makeQrSheet9From,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,
     downloadServerPhotos, markChecked, ask, closeConfirm, saveNow, leaveEdit, IMPORT_LIMITS, safeId
   };

@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=279">
+<link rel="stylesheet" href="style.css?v=285">
 </head>
 <body>
 
@@ -89,6 +89,8 @@
 
 <!-- ホーム（手順一覧） -->
 <main id="screenHome" class="screen">
+  <button class="btn primary wide btn-bulk-qr" id="btnBulkQr" type="button">まとめて発行（空のQRを9個）</button>
+
   <div id="builtinList" class="cards builtin-cards"></div>
 
   <button class="btn primary wide btn-new-top" id="btnNew" type="button">＋ 新しい型替え手順を追加</button>
@@ -669,7 +671,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=279"></script>
+<script src="app.js?v=285"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

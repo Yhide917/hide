@@ -2033,6 +2033,13 @@ body { font-size: 19px; line-height: 1.8; }
 }
 
 /* おじさんでも迷わないホーム：通常型替えが一番上、その下に新規追加を大きく */
+.btn-bulk-qr {
+  margin-top: 0;
+  margin-bottom: 16px;
+  min-height: 64px;
+  font-size: 21px;
+  font-weight: 700;
+}
 .builtin-cards { margin-bottom: 16px; }
 .builtin-cards:empty { display: none; }
 .btn-new-top {
