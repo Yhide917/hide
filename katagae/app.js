@@ -2326,7 +2326,7 @@ function renderHome() {
     const t = $('#emptyHome');
     if (visible.length === 0) {
       t.innerHTML = `<p class="empty-title">まだ手順がありません</p>
-        <p class="empty-text">「新しいメモリーを追加」から、<br>写真つきのメモリーを登録できます。</p>`;
+        <p class="empty-text">「新規メモリー追加」から、<br>写真つきのメモリーを登録できます。</p>`;
     } else {
       t.innerHTML = `<p class="empty-title">見つかりませんでした</p>
         <p class="empty-text">「${esc(state.search)}」に一致する手順はありません。</p>`;

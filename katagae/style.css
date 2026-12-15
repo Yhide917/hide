@@ -4022,7 +4022,7 @@ button, .card-main, .sheet-item, .seg button, summary, .card-menu, .icon-btn {
 .list-dialog .dialog-btns .btn { min-width: 0; white-space: nowrap; }
 
 
-/* ホーム：新しいメモリーを追加は下に固定 */
+/* ホーム：新規メモリー追加は下に固定 */
 #screenHome { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
 #screenHome #btnNew {
   position: fixed;
