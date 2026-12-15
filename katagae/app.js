@@ -3241,6 +3241,15 @@ async function openEditorInner(id, isNew) {
   $('#topSub').textContent = displayTitle(m) || '';
   showScreen('editor');
   fillEditorInputs(m);
+  /* 編集画面を開いたら製品名（置き場では名前）にキーボードを出す */
+  const titleInput = $('#mTitle');
+  if (titleInput) {
+    titleInput.focus({ preventScroll: true });
+    try {
+      const end = titleInput.value.length;
+      titleInput.setSelectionRange(end, end);
+    } catch (e) { /* noop */ }
+  }
 }
 
 /* ---------- 版・承認・変更履歴 ---------- */
