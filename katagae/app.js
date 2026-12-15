@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v280';
+const APP_VERSION = 'v281';
 
 /* =========================================================================
    型替えメモリー
@@ -3227,7 +3227,7 @@ async function openEditor(id, isNew) {
   state.pendingPhotoDel = new Set();
   state.pendingPhotoAdd = new Set();
   state.fmtArm = null;
-  $('#mNote').value = '';
+  { const n = $('#mNote'); if (n) n.value = ''; }
   pushBackGuard();
   const saveNote = document.querySelector('.save-note');
   if (saveNote) saveNote.firstChild.textContent = qrEditing
@@ -3355,8 +3355,6 @@ function fillEditorInputs(m) {
   $('#mTakeoutCondition').value = m.takeoutCondition || '';
   $('#mTarget').value = m.target;
   $('#mFailures').value = m.failures || '';
-  $('#mUpdatedBy').value = m.updatedBy || changerName();
-  $('#mApprover').value = m.approver || '';
   $('#topSub').textContent = displayTitle(m) || '';
   renderEditClamp();
   renderMeta();
@@ -3423,7 +3421,7 @@ async function restoreFromHistory(entry) {
 }
 function renderMeta() {
   const m = editManual();
-  if (!m) return;
+  if (!m || !$('#mRev')) return; /* Rev・履歴カードは編集画面から削除済み。履歴データ自体は保持する */
   $('#mRev').textContent = `Rev.${m.rev}`;
   const clampEl = $('#mClamp');
   if (clampEl) {
@@ -12412,7 +12410,9 @@ function bindEvents() {
     });
   });
   ['mUpdatedBy', 'mApprover'].forEach((id) => {
-    $('#' + CSS.escape(String(id))).addEventListener('input', () => {
+    const el = $('#' + CSS.escape(String(id)));
+    if (!el) return;
+    el.addEventListener('input', () => {
       const m = editManual();
       if (!m) return;
       if (id === 'mUpdatedBy') { m.updatedBy = $('#mUpdatedBy').value; rememberChangerName(m.updatedBy); }
@@ -12422,8 +12422,8 @@ function bindEvents() {
       scheduleSave();
     });
   });
-  $('#mNote').addEventListener('input', () => { state.editNote = $('#mNote').value; autoGrow($('#mNote')); });
-  $('#mLogList').addEventListener('click', (e) => {
+  { const n = $('#mNote'); if (n) n.addEventListener('input', () => { state.editNote = n.value; autoGrow(n); }); }
+  { const logBox = $('#mLogList'); if (logBox) logBox.addEventListener('click', (e) => {
     const b = e.target.closest('[data-history-restore]');
     if (!b) return;
     const m = editManual();
@@ -12431,7 +12431,7 @@ function bindEvents() {
     const [rev, at] = String(b.dataset.historyRestore || '').split('|');
     const entry = (m.changeLog || []).find((x) => String(x.rev) === rev && String(x.at) === at);
     if (entry) restoreFromHistory(entry);
-  });
+  }); }
   $$('input[name="editClampMode"]').forEach((r) => {
     r.addEventListener('change', () => {
       const m = editManual();
