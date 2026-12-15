@@ -13036,7 +13036,9 @@ function bindEvents() {
   document.addEventListener('touchstart', (e) => {
     if (modalMomentum) { cancelAnimationFrame(modalMomentum); modalMomentum = 0; }
     const modal = e.target.closest('.modal');
-    if (!modal || modal.hidden || modal.id === 'annModal') { modalSwipe = null; return; }
+    /* 描く画面（annModal）と一覧（listModal）は下スワイプで閉じない。
+       一覧はフル画面で、「閉じる」ボタンだけで閉じる（間違えて閉じないため） */
+    if (!modal || modal.hidden || modal.id === 'annModal' || modal.id === 'listModal') { modalSwipe = null; return; }
     if (e.target.closest('input, textarea, select')) { modalSwipe = null; return; }
     const panel = modal.querySelector('.dialog, .sheet-panel, .zoom-wrap, #zoomImg, .picker-panel') || modal.firstElementChild;
     if (!panel) { modalSwipe = null; return; }
