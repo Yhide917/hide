@@ -2418,7 +2418,7 @@ function openCardMenu(id) {
   const box = $('#sheetItems');
   box.innerHTML = '';
   box.appendChild(sheetItem('見る', () => openGuide(id)));
-  if (!m.qrView && !state.qrView) box.appendChild(sheetItem('QRコードを作る', () => openQr(id)));
+  if (!m.qrView && !state.qrView) box.appendChild(sheetItem(qrMenuLabel(id), () => openQr(id)));
   if (locked) box.appendChild(sheetLockNote());
   if (!m.builtin) box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
   box.appendChild(sheetItem((m.sample || m.builtin) ? 'コピーして編集' : '複製', () => duplicateManual(id, !!(m.sample || m.builtin)), false, locked));
@@ -7406,6 +7406,13 @@ let qrCurrentUrl = '';
 let qrCurrentTitle = '';
 let qrCurrentCaption = '注意点はこちらから';
 function qrCaptionOf(m) { return m && m.toolsOnly ? '置き場はこちらから' : '注意点はこちらから'; }
+/* メニューのQR表記：1回QRを作った手順（発行記録があり、同じ番号・鍵で
+ * 作り直せる状態）は「QRコードを再発行」、初めて作る手順は
+ * 「QRコードを作る」。判定は makeServerQrUrl の作り直し判定と同じ */
+function qrMenuLabel(manualId) {
+  const prev = manualId ? lastServerQrEntry(manualId) : null;
+  return (prev && serverDeleteTokens()[prev.id]) ? 'QRコードを再発行' : 'QRコードを作る';
+}
 /* QRコードの上の名前：通常は上136px・下75px。長い名前は最大2行までとし、
  * 2行でも入るよう文字を小さくする（QRの大きさは変えない）。
  * 入力中のプレビューと保存するQR画像で、同じ改行・同じ文字の大きさを使う */
@@ -11648,7 +11655,7 @@ function openMenu() {
       if (gm.builtin) duplicateManual(state.guideId, true);
       else openEditor(state.guideId);
     }, false, locked));
-    box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
+    box.appendChild(sheetItem(qrMenuLabel(state.guideId), () => openQr(state.guideId)));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
     box.appendChild(sheetItem('タグを登録', openTagSettings));
@@ -11718,7 +11725,7 @@ function openMenu() {
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (!state.qrEdit) b.appendChild(sheetItem('一覧', openListPage));
       if (!state.qrEdit) {
-        b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
+        b.appendChild(sheetItem('この手順の' + qrMenuLabel(state.editingId), () => openQr(state.editingId)));
         b.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
         b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
         b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
@@ -11732,7 +11739,7 @@ function openMenu() {
     if (locked) box.appendChild(sheetLockNote());
     if (!state.qrView) {
       box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
-      box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
+      box.appendChild(sheetItem(qrMenuLabel(state.guideId), () => openQr(state.guideId)));
     }
     const guideManual = manualById(state.guideId) || {};
     if (state.qrView && guideManual.photoServer && !guideManual.qrOldUnavailable && !guideManual.qrNotFound) {
