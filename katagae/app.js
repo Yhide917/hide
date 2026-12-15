@@ -4839,13 +4839,18 @@ function insertStepAfter(id) {
   }
 }
 
-function openPhotoSheet(stepId) {
+function openPhotoSheet(stepId, opts) {
+  const photoRegister = !!(opts && opts.photoRegister);
+  /* 編集画面からの追加は「写真で登録」の流れではない。
+   * 以前の流れの印が残っていると、追加後に「完了」シートが出て
+   * 編集が強制的に終わってしまうので、ここで必ず分ける。 */
+  if (!photoRegister) state.photoRegisterStepId = '';
   /* キーボードが出ていると下のシートが隠れるので、先に閉じる */
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const box = $('#sheetItems');
   box.innerHTML = '';
-  box.appendChild(sheetItem('カメラで撮る', () => pickPhoto(stepId, 'camera')));
-  box.appendChild(sheetItem('アルバムから選ぶ（複数OK）', () => pickPhoto(stepId, 'album')));
+  box.appendChild(sheetItem('カメラで撮る', () => pickPhoto(stepId, 'camera', { photoRegister })));
+  box.appendChild(sheetItem('アルバムから選ぶ（複数OK）', () => pickPhoto(stepId, 'album', { photoRegister })));
   $('#sheetModal').hidden = false;
 }
 
@@ -4859,15 +4864,15 @@ function openQualityPhotoSheet(qid) {
 
 /* 写真の追加先（ポイント／不良サンプル）を覚えてからファイル選択を開く */
 let pendingPick = null;
-function pickPhotoFor(kind, id, mode) {
-  pendingPick = { kind, id };
+function pickPhotoFor(kind, id, mode, opts) {
+  pendingPick = { kind, id, photoRegister: !!(opts && opts.photoRegister) };
   const input = mode === 'camera' ? $('#inpCamera') : $('#inpAlbum');
   input.multiple = mode === 'album';
   input.value = '';
   input.click();
 }
-function pickPhoto(stepId, mode) {
-  return pickPhotoFor('step', stepId, mode);
+function pickPhoto(stepId, mode, opts) {
+  return pickPhotoFor('step', stepId, mode, opts);
 }
 function pickQualityPhoto(qid, mode) {
   return pickPhotoFor('quality', qid, mode);
@@ -4944,9 +4949,12 @@ async function onPhotoPicked(input) {
     touch(editManual());
     saveNow();
     renderSteps();
-    if (state.photoRegisterStepId && state.photoRegisterStepId === s.id) {
+    if (pick.photoRegister && state.photoRegisterStepId && state.photoRegisterStepId === s.id) {
       showPhotoRegisterNext(s, added);
     } else {
+      /* 編集画面からの追加：編集画面に戻って、そのまま続けられる */
+      const card = $(`.step-card[data-step="${CSS.escape(String(s.id))}"]`);
+      if (card) card.scrollIntoView({ block: 'center' });
       toast(`写真を${added}枚追加`, '線を引く', () => openAnnotator(firstId));
     }
   } catch (e) {
@@ -9552,7 +9560,7 @@ function startPhotoFirst() {
   if (!m || !m.steps || !m.steps.length) return;
   /* 「写真で登録」の流れ：写真を選んだ後に「追加する」「完了」を出す */
   state.photoRegisterStepId = m.steps[0].id;
-  openPhotoSheet(m.steps[0].id);
+  openPhotoSheet(m.steps[0].id, { photoRegister: true });
 }
 /* 「写真で登録」で写真を選んだ後：次の写真か、登録を終えるかを選ばせる */
 function showPhotoRegisterNext(step, added) {
@@ -9596,8 +9604,13 @@ function showPhotoRegisterNext(step, added) {
   tagRow.append(tagInp, tagAdd);
   box.appendChild(tagRow);
   if (count < 10) {
-    box.appendChild(sheetItem('追加する', () => openPhotoSheet(step.id)));
+    box.appendChild(sheetItem('追加する', () => openPhotoSheet(step.id, { photoRegister: true })));
   }
+  box.appendChild(sheetItem('編集に戻る', () => {
+    state.photoRegisterStepId = '';
+    const card = $(`.step-card[data-step="${CSS.escape(String(step.id))}"]`);
+    if (card) card.scrollIntoView({ block: 'center' });
+  }));
   const done = sheetItem('完了', () => finishPhotoRegister());
   done.classList.add('primary-action');
   box.appendChild(done);
@@ -9608,6 +9621,7 @@ function showPhotoRegisterNext(step, added) {
 async function finishPhotoRegister() {
   const m = await commitEdit();
   if (!m) return;
+  state.photoRegisterStepId = '';
   const t = $('#toast');
   if (t) t.hidden = true;
   clearTimeout(toastTimer);
