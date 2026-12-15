@@ -10480,13 +10480,15 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   const noCaption = !String(caption || '').trim();
   /* 名前なし：上の名前を出さず、QRを上に寄せる */
   const noTitle = !String(title || '').trim();
+  /* 空のQRラベル：名前を少し小さくしてQRの下に出す（QRが先に目に入る） */
+  const titleBelow = !!(opts && opts.titleBelow) && !noTitle;
   const titleLayout = noTitle ? { fontSize: 0, lineHeight: 0, lines: [] } : qrTitleLayout(title);
-  const titleFontSize = titleLayout.fontSize;
+  const titleFontSize = titleBelow ? Math.min(titleLayout.fontSize, 112) : titleLayout.fontSize;
   const titleLineHeight = titleLayout.lineHeight;
   const titleLines = titleLayout.lines;
   /* 名前と下の文字をQRに近づける（間隔は以前の半分程度）。
    * 名前中心160・QR開始280・下の文字はQR下端から86px・高さ1200 */
-  const qrY = noTitle ? 120 : 280 + (titleLines.length - 1) * titleLineHeight;
+  const qrY = (noTitle || titleBelow) ? 120 : 280 + (titleLines.length - 1) * titleLineHeight;
   canvas.width = canvasWidth;
   canvas.height = (noTitle || noCaption ? 1120 : 1200) + Math.max(0, titleLines.length - 1) * titleLineHeight;
   canvas.setAttribute('aria-label', title + '。真ん中に金型メモリーのロゴが入ったQRコード。' + (caption || ''));
@@ -10507,7 +10509,7 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   };
   ctx.font = '800 ' + titleFontSize + 'px "Noto Sans JP", sans-serif';
   titleLines.forEach((line, index) => {
-    fillCenteredText(line, 160 + index * titleLineHeight);
+    fillCenteredText(line, titleBelow ? qrY + qrPx + 86 + index * titleLineHeight : 160 + index * titleLineHeight);
   });
   if (!noCaption) {
     ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
@@ -10641,7 +10643,7 @@ async function issueBulkQr() {
       const url = await makeServerQrUrl(m, '4cm');
       if (!url) throw new Error('qr-fail');
       const canvas = document.createElement('canvas');
-      if (!drawQrImageCanvas(canvas, '金型メモリー', '', url)) {
+      if (!drawQrImageCanvas(canvas, '金型メモリー', '', url, { titleBelow: true })) {
         throw new Error('qr-fail');
       }
       made.push(m);
