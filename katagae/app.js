@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v306';
+const APP_VERSION = 'v307';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -2684,7 +2684,7 @@ async function trySessionPw(hash, salt) {
   return null;
 }
 let pwCancelFn = null; /* 下スワイプ・外側タッチで閉じた時に待ち受けを終わらせる */
-function pwAsk(title, msg, confirmTwice) {
+function pwAsk(title, msg, confirmTwice, opts) {
   /* 重ねて呼ばれたら、先の待ちはキャンセル扱いで終わらせる
    * （先のPromiseが永久に返らなくなるのを防ぐ） */
   if (pwCancelFn) { const prev = pwCancelFn; pwCancelFn = null; prev(); }
@@ -2706,7 +2706,7 @@ function pwAsk(title, msg, confirmTwice) {
     const modeBtn = $('#pwMode');
     const dotsEl = $('#pwDots'); const padEl = $('#pwPad');
     const okBtn = $('#pwOk');
-    let numericMode = true;
+    let numericMode = !(opts && opts.free);
     let digits = ''; let firstDigits = null; let padBusy = false;
     const renderDots = () => {
       if (!dotsEl) return;
@@ -2723,7 +2723,7 @@ function pwAsk(title, msg, confirmTwice) {
       if (modeBtn) modeBtn.textContent = numericMode ? '数字以外のパスワードはこちら' : '数字キーパッドに戻す';
       renderDots();
     };
-    if (modeBtn) modeBtn.hidden = !!confirmTwice;
+    if (modeBtn) modeBtn.hidden = !!confirmTwice || !!(opts && opts.free);
     applyPwMode();
     if (modeBtn) modeBtn.onclick = () => {
       numericMode = !numericMode;
@@ -2744,6 +2744,7 @@ function pwAsk(title, msg, confirmTwice) {
     if (showBtn) showBtn.onclick = () => { setPwVisible(inp.type === 'password'); inp.focus(); };
     const pwZ = raiseInputModal(modal);
     modal.hidden = false;
+    if (!numericMode) setTimeout(() => inp.focus(), 60);
     const kbBar = $('#pwKbBar');
     const vv = window.visualViewport || null;
     const placeKbBar = () => {
@@ -10818,6 +10819,421 @@ async function resetManualChecks(id) {
   toast('チェックをリセットしました');
 }
 
+/* =========================================================================
+   一覧ページ（その他 → 一覧）
+   - 開く時に専用パスワードが必須（共通パスワードとは別。ユーザーが決める。
+     値はコードに書かず、サーバーにはトークンのハッシュと塩だけ置く）
+   - パスワードを知っている人だけ、写真・記録を整理できる
+     （ファイルにまとめる・タグ付けはこのページの中だけ）
+   - この端末の手順と、発行したQRへ登録された最新内容を全部出す
+   ========================================================================= */
+const LIST_TAGS_KEY = 'katagae.listTags.v1';
+let listState = null;
+let listObjectUrls = [];
+
+function listTagsAll() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LIST_TAGS_KEY) || '{}');
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  } catch (e) { return {}; }
+}
+function listTagsOf(key) {
+  const v = listTagsAll()[key];
+  return Array.isArray(v) ? v.map(String).filter(Boolean) : [];
+}
+function listTagsSave(key, tags) {
+  try {
+    const all = listTagsAll();
+    if (tags.length) all[key] = tags; else delete all[key];
+    localStorage.setItem(LIST_TAGS_KEY, JSON.stringify(all));
+  } catch (e) { /* noop */ }
+}
+
+async function fetchListPass() {
+  try {
+    const res = await fetch(photoServerBase() + '/list-pass', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const out = await res.json().catch(() => ({}));
+    return (out.exists && out.salt) ? { salt: out.salt } : null;
+  } catch (e) { return undefined; } /* undefined = 通信できず確認できない */
+}
+async function verifyListPass(pw, info) {
+  try {
+    const token = await pwEditToken(pw, info.salt);
+    const res = await fetch(photoServerBase() + '/list-pass/check', {
+      method: 'POST', headers: { 'X-List-Token': token },
+    });
+    return res.ok;
+  } catch (e) { return false; }
+}
+/* 専用パスワードの設定・変更。文字も使える（四桁制限なし） */
+async function setListPasswordFlow(currentInfo) {
+  let currentToken = '';
+  if (currentInfo) {
+    const cur = await pwAsk('一覧のパスワード', '今の一覧専用パスワードを入力してください。', false, { free: true });
+    if (cur === null) return false;
+    if (!(await verifyListPass(cur, currentInfo))) { toastWrongPassword(); return false; }
+    currentToken = await pwEditToken(cur, currentInfo.salt);
+  }
+  const pw = await pwAsk(currentInfo ? '一覧のパスワードを変更' : '一覧のパスワードを設定',
+    '一覧ページ専用のパスワードを決めてください。文字も使えます（四桁制限なし）。共通パスワードとは別にしてください。忘れたら一覧ページを開けなくなります。',
+    false, { free: true });
+  if (pw === null) return false;
+  const pw2 = await pwAsk('一覧のパスワード', 'もう一度入力してください。', false, { free: true });
+  if (pw2 === null) return false;
+  if (pw2 !== pw) { toast('パスワードが合いません。最初から入力してください'); return false; }
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+  const token = await pwEditToken(pw, salt);
+  try {
+    const res = await fetch(photoServerBase() + '/list-pass', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(currentToken ? { 'X-List-Token': currentToken } : {}) },
+      body: JSON.stringify({ salt, verifier: await sha256HexText(token) }),
+    });
+    if (!res.ok) { toast('パスワードを設定できませんでした。ネット接続を確認してください'); return false; }
+  } catch (e) { toast('パスワードを設定できませんでした。ネット接続を確認してください'); return false; }
+  toast('一覧のパスワードを設定しました');
+  return true;
+}
+
+async function openListPage() {
+  if (state.qrView) return;
+  const info = await fetchListPass();
+  if (info === undefined) { toast('ネット接続を確認してください。一覧ページはパスワード確認が要ります'); return; }
+  if (!info) {
+    const ok = await ask('一覧ページには専用パスワードが要ります。\nまず、パスワードを設定してください。', { ok: '設定する', cancel: 'やめる' });
+    if (!ok) return;
+    if (!(await setListPasswordFlow(null))) return;
+  } else {
+    const pw = await pwAsk('一覧のパスワード', '一覧ページ専用のパスワードを入力してください。', false, { free: true });
+    if (pw === null) return;
+    if (!(await verifyListPass(pw, info))) { toastWrongPassword(); return; }
+  }
+  $('#listModal').hidden = false;
+  await loadListEntries();
+}
+
+function listEntryPhotos(m) {
+  const out = [];
+  (m.steps || []).forEach((st) => stepPhotos(st).forEach((ph) => out.push(ph)));
+  (m.quality || []).forEach((q) => (q.photos || []).forEach((ph) => out.push(ph)));
+  return out;
+}
+function listEntryText(m) {
+  const lines = [];
+  (m.steps || []).forEach((st) => {
+    const t = stepMemoText(st).trim();
+    if (t) lines.push(t);
+  });
+  if (String(m.failures || '').trim()) lines.push('過去の失敗例：' + String(m.failures).trim());
+  return lines.join('\n');
+}
+
+async function loadListEntries() {
+  const body = $('#listBody');
+  if (body) body.innerHTML = '<p class="hint">読み込んでいます…</p>';
+  const locals = visibleManuals();
+  const registry = serverQrRegistry();
+  /* 同じ手順のQRが複数あれば最後に発行したものを使う */
+  const regByManual = new Map();
+  const regSingles = [];
+  registry.forEach((e) => {
+    if (!e || !e.id || !e.key) return;
+    if (e.manualId) regByManual.set(e.manualId, e); else regSingles.push(e);
+  });
+  const entries = [];
+  const usedReg = new Set();
+  const fetchEntry = async (reg, local) => {
+    const key = 's:' + reg.id;
+    try {
+      const res = await fetch(photoServerBase() + '/p/' + reg.id, { cache: 'no-store' });
+      if (!res.ok) throw Object.assign(new Error('get ' + res.status), { status: res.status });
+      const blob = new Uint8Array(await res.arrayBuffer());
+      const bundle = await decryptPhotoBundle(blob, reg.key);
+      const clone = normalizeManual({});
+      clone.id = (local && local.id) || reg.manualId || ('list-' + reg.id);
+      clone.photoServer = { url: photoServerBase() + '/p/' + reg.id, key: reg.key };
+      applyServerBundle(clone, bundle);
+      await fetchAndMergeAdditions(clone);
+      const empty = isEmptyManual(clone) && !listEntryPhotos(clone).length;
+      return {
+        key, manual: clone, localId: local ? local.id : null, serverId: reg.id,
+        status: empty ? '空のQR（まだ中身なし）' : '登録済み',
+        empty,
+      };
+    } catch (e) {
+      if (local) {
+        return {
+          key, manual: local, localId: local.id, serverId: reg.id,
+          status: e && e.status === 410 ? 'QRは無効（端末内の内容）' : '読み込めませんでした（端末内の内容）',
+          empty: !!local.emptyQr && isEmptyManual(local),
+        };
+      }
+      const clone = normalizeManual({ title: reg.title || '' });
+      return {
+        key, manual: clone, localId: null, serverId: reg.id,
+        status: e && e.status === 410 ? 'QRは無効' : '読み込めませんでした',
+        empty: true,
+      };
+    }
+  };
+  for (const m of locals) {
+    const reg = regByManual.get(m.id);
+    if (reg) { usedReg.add(reg.id); entries.push(await fetchEntry(reg, m)); }
+    else {
+      entries.push({
+        key: 'm:' + m.id, manual: m, localId: m.id, serverId: null,
+        status: m.builtin ? '基本の型替え' : (m.emptyQr && isEmptyManual(m) ? '空のQR（まだ中身なし）' : '端末内'),
+        empty: !!m.emptyQr && isEmptyManual(m),
+      });
+    }
+  }
+  for (const reg of regByManual.values()) {
+    if (!usedReg.has(reg.id)) entries.push(await fetchEntry(reg, null));
+  }
+  for (const reg of regSingles) entries.push(await fetchEntry(reg, null));
+  entries.sort((a, b) => (a.empty === b.empty
+    ? String(b.manual.updated || '').localeCompare(String(a.manual.updated || ''))
+    : (a.empty ? 1 : -1)));
+  listState = {
+    entries,
+    query: '',
+    filterTag: '',
+    selected: new Set(entries.filter((e) => listEntryPhotos(e.manual).length).map((e) => e.key)),
+  };
+  const search = $('#listSearch');
+  if (search) search.value = '';
+  renderListPage();
+}
+
+function listAllTags() {
+  const set = new Set();
+  (listState ? listState.entries : []).forEach((e) => listTagsOf(e.key).forEach((t) => set.add(t)));
+  return Array.from(set).sort();
+}
+
+function renderListPage() {
+  if (!listState) return;
+  const chips = $('#listTagChips');
+  if (chips) {
+    const tags = listAllTags();
+    chips.innerHTML = [''].concat(tags).map((t) =>
+      '<button type="button" class="list-chip' + (listState.filterTag === t ? ' on' : '') +
+      '" data-act="filter" data-tag="' + esc(t) + '">' + esc(t || '全部') + '</button>').join('');
+  }
+  const q = listState.query.trim().toLowerCase();
+  const shown = listState.entries.filter((e) => {
+    const tags = listTagsOf(e.key);
+    if (listState.filterTag && !tags.includes(listState.filterTag)) return false;
+    if (!q) return true;
+    const hay = [displayTitle(e.manual), e.status, tags.join(' '), listEntryText(e.manual)].join('\n').toLowerCase();
+    return hay.includes(q);
+  });
+  const countEl = $('#listCount');
+  if (countEl) {
+    countEl.textContent = '登録 ' + listState.entries.length + '件' +
+      (shown.length !== listState.entries.length ? '（表示 ' + shown.length + '件）' : '');
+  }
+  const body = $('#listBody');
+  if (!body) return;
+  listObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+  listObjectUrls = [];
+  if (!shown.length) {
+    body.innerHTML = '<p class="hint">表示するものがありません。</p>';
+    return;
+  }
+  body.innerHTML = shown.map((e) => {
+    const i = listState.entries.indexOf(e);
+    const m = e.manual;
+    const title = displayTitle(m) || (e.empty ? '空のQR（まだ中身なし）' : '（無題）');
+    const photos = listEntryPhotos(m);
+    const text = listEntryText(m);
+    const tags = listTagsOf(e.key);
+    const updated = String(m.updated || '').slice(0, 10);
+    return '<section class="list-entry">' +
+      '<div class="list-entry-head">' +
+        '<label class="list-check"><input type="checkbox" data-act="select" data-i="' + i + '"' +
+          (listState.selected.has(e.key) ? ' checked' : '') + (photos.length ? '' : ' disabled') + '></label>' +
+        '<div class="list-entry-title"><b>' + esc(title) + '</b>' +
+          '<span class="list-status">' + esc(e.status) + (updated ? '・' + esc(updated) : '') +
+          '・写真' + photos.length + '枚</span></div>' +
+      '</div>' +
+      (photos.length
+        ? '<div class="list-photos">' + photos.map((ph, pi) =>
+            '<img class="list-photo" alt="写真" data-list-entry="' + i + '" data-list-photo="' + pi + '">').join('') + '</div>'
+        : '') +
+      (text ? '<p class="list-text">' + esc(text) + '</p>' : '') +
+      '<div class="list-tags">' +
+        tags.map((t) => '<span class="list-tag">' + esc(t) +
+          '<button type="button" data-act="tag-del" data-i="' + i + '" data-tag="' + esc(t) + '" aria-label="タグを消す">×</button></span>').join('') +
+        '<input class="inp list-tag-input" id="listTagInput-' + i + '" type="text" placeholder="タグを追加" maxlength="40">' +
+        '<button type="button" class="btn ghost sm" data-act="tag-add" data-i="' + i + '">追加</button>' +
+      '</div>' +
+    '</section>';
+  }).join('');
+  /* 写真の実データを入れる（端末内はIndexedDB、サーバー分はdata URL） */
+  body.querySelectorAll('img[data-list-photo]').forEach(async (img) => {
+    const e = listState.entries[Number(img.dataset.listEntry)];
+    if (!e) return;
+    const ph = listEntryPhotos(e.manual)[Number(img.dataset.listPhoto)];
+    if (!ph) return;
+    if (ph.src) { img.src = ph.src; return; }
+    const rec = await photoGet(ph.id).catch(() => null);
+    if (rec && rec.full) {
+      const u = URL.createObjectURL(rec.full);
+      listObjectUrls.push(u);
+      img.src = u;
+      return;
+    }
+    const src = await samplePhotoSrc(ph.id).catch(() => '');
+    if (src) img.src = src;
+  });
+}
+
+async function listPhotoBytes(ph) {
+  if (ph.src && ph.src.startsWith('data:')) {
+    const hit = /^data:([^;]+);base64,(.*)$/.exec(ph.src);
+    if (!hit) return null;
+    const bin = atob(hit[2]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return { bytes, mime: hit[1] };
+  }
+  const rec = await photoGet(ph.id).catch(() => null);
+  if (rec && rec.full) {
+    return { bytes: new Uint8Array(await rec.full.arrayBuffer()), mime: rec.full.type || 'image/jpeg' };
+  }
+  const src = await samplePhotoSrc(ph.id).catch(() => '');
+  const hit = /^data:([^;]+);base64,(.*)$/.exec(src || '');
+  if (!hit) return null;
+  const bin = atob(hit[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return { bytes, mime: hit[1] };
+}
+
+/* ZIP（無圧縮）を作る。外部ライブラリなしで画像を1ファイルにまとめる */
+const CRC_TABLE = (() => {
+  const table = new Int32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c;
+  }
+  return table;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZipBlob(files) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2)) & 0xFFFF;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  files.forEach((f) => {
+    const name = enc.encode(f.name);
+    const crc = crc32(f.bytes);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true);
+    head.setUint16(4, 20, true);
+    head.setUint16(6, 0x0800, true); /* ファイル名はUTF-8 */
+    head.setUint16(8, 0, true); /* 無圧縮 */
+    head.setUint16(10, dosTime, true);
+    head.setUint16(12, dosDate, true);
+    head.setUint32(14, crc, true);
+    head.setUint32(18, f.bytes.length, true);
+    head.setUint32(22, f.bytes.length, true);
+    head.setUint16(26, name.length, true);
+    head.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(head.buffer), name, f.bytes);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true);
+    cen.setUint16(4, 20, true);
+    cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true);
+    cen.setUint16(10, 0, true);
+    cen.setUint16(12, dosTime, true);
+    cen.setUint16(14, dosDate, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, f.bytes.length, true);
+    cen.setUint32(24, f.bytes.length, true);
+    cen.setUint16(28, name.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), name);
+    offset += 30 + name.length + f.bytes.length;
+  });
+  const centralSize = central.reduce((n, c) => n + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, offset, true);
+  return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]), { type: 'application/zip' });
+}
+
+async function bundleListImages() {
+  if (!listState) return;
+  const chosen = listState.entries.filter((e) => listState.selected.has(e.key));
+  if (!chosen.length) { toast('まとめるものを選んでください'); return; }
+  busy(true, 'ファイルにまとめています…');
+  try {
+    const files = [];
+    const memo = [];
+    const usedNames = new Set();
+    for (const e of chosen) {
+      const title = displayTitle(e.manual) || '無題';
+      let folder = title.replace(/[\\/:*?"<>|\r\n]/g, '').trim() || '無題';
+      let base = folder; let n = 2;
+      while (usedNames.has(folder)) folder = base + '-' + (n++);
+      usedNames.add(folder);
+      const tags = listTagsOf(e.key);
+      memo.push('■ ' + title + '（' + e.status + '）' + (tags.length ? '\nタグ：' + tags.join('、') : '') +
+        (listEntryText(e.manual) ? '\n' + listEntryText(e.manual) : ''));
+      const photos = listEntryPhotos(e.manual);
+      for (let i = 0; i < photos.length; i++) {
+        const got = await listPhotoBytes(photos[i]);
+        if (!got) continue;
+        const ext = got.mime === 'image/png' ? 'png' : got.mime === 'image/webp' ? 'webp' : got.mime === 'image/gif' ? 'gif' : 'jpg';
+        files.push({
+          name: folder + '/' + String(i + 1).padStart(2, '0') + '.' + ext,
+          bytes: got.bytes,
+        });
+      }
+    }
+    if (!files.length) { toast('まとめられる画像がありません'); return; }
+    files.push({ name: '一覧.txt', bytes: new TextEncoder().encode(memo.join('\n\n') + '\n') });
+    const blob = makeZipBlob(files);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '金型メモリー-画像-' + new Date().toISOString().slice(0, 10) + '.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('画像' + (files.length - 1) + '枚をファイルにまとめました');
+  } catch (err) {
+    console.error(err);
+    toast('ファイルにまとめられませんでした');
+  } finally {
+    busy(false);
+  }
+}
+
+function closeListPage() {
+  $('#listModal').hidden = true;
+  listObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+  listObjectUrls = [];
+  listState = null;
+}
+
 function openMenu() {
   const box = $('#sheetItems');
   box.innerHTML = '';
@@ -10862,6 +11278,7 @@ function openMenu() {
     }));
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
+      b.appendChild(sheetItem('一覧', openListPage));
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
       b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
@@ -10887,6 +11304,7 @@ function openMenu() {
     }));
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
+      b.appendChild(sheetItem('一覧', openListPage));
       b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
       b.appendChild(sheetItem('共有の手順', openShareGuide));
@@ -10909,6 +11327,7 @@ function openMenu() {
       if (state.screen === 'guide') renderGuide();
     }));
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
+      if (!state.qrEdit) b.appendChild(sheetItem('一覧', openListPage));
       if (!state.qrEdit) {
         b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
         b.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
@@ -10942,6 +11361,7 @@ function openMenu() {
     }));
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
+      if (!state.qrView) b.appendChild(sheetItem('一覧', openListPage));
       if (!state.qrView) {
         b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
         b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
@@ -13349,6 +13769,58 @@ function bindEvents() {
     if (e.target.closest('#gPagePrev')) guidePageJump(-1);
   });
   $('#reqClose').addEventListener('click', () => { $('#reqModal').hidden = true; });
+  $('#listClose').addEventListener('click', closeListPage);
+  $('#listBundle').addEventListener('click', bundleListImages);
+  $('#listReload').addEventListener('click', () => loadListEntries());
+  $('#listChangePw').addEventListener('click', async () => {
+    const info = await fetchListPass();
+    if (info === undefined) { toast('ネット接続を確認してください'); return; }
+    await setListPasswordFlow(info || null);
+  });
+  $('#listSearch').addEventListener('input', (e) => {
+    if (!listState) return;
+    listState.query = e.target.value || '';
+    renderListPage();
+  });
+  $('#listTagChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act="filter"]');
+    if (!btn || !listState) return;
+    listState.filterTag = btn.dataset.tag || '';
+    renderListPage();
+  });
+  $('#listBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn || !listState) return;
+    const entry = listState.entries[Number(btn.dataset.i)];
+    if (!entry) return;
+    if (btn.dataset.act === 'tag-add') {
+      const inp = $('#listTagInput-' + btn.dataset.i);
+      const tag = String((inp && inp.value) || '').trim().replace(/\s+/g, ' ');
+      if (!tag) return;
+      const tags = listTagsOf(entry.key);
+      if (!tags.includes(tag)) { tags.push(tag); listTagsSave(entry.key, tags); }
+      renderListPage();
+    } else if (btn.dataset.act === 'tag-del') {
+      listTagsSave(entry.key, listTagsOf(entry.key).filter((t) => t !== btn.dataset.tag));
+      if (listState.filterTag === btn.dataset.tag && !listAllTags().includes(btn.dataset.tag)) listState.filterTag = '';
+      renderListPage();
+    }
+  });
+  $('#listBody').addEventListener('change', (e) => {
+    const box = e.target.closest('[data-act="select"]');
+    if (!box || !listState) return;
+    const entry = listState.entries[Number(box.dataset.i)];
+    if (!entry) return;
+    if (box.checked) listState.selected.add(entry.key); else listState.selected.delete(entry.key);
+  });
+  $('#listBody').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const inp = e.target.closest('.list-tag-input');
+    if (!inp) return;
+    e.preventDefault();
+    const btn = inp.parentElement.querySelector('[data-act="tag-add"]');
+    if (btn) btn.click();
+  });
   $('#reqModal').addEventListener('click', (e) => { if (e.target.id === 'reqModal') $('#reqModal').hidden = true; });
   $('#pwModal').addEventListener('click', (e) => { if (e.target.id === 'pwModal' && pwCancelFn) pwCancelFn(); });
   $('#qrSave').addEventListener('click', saveQrImage);
