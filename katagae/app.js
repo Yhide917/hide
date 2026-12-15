@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v278';
+const APP_VERSION = 'v279';
 
 /* =========================================================================
    型替えメモリー
@@ -5187,7 +5187,7 @@ function valveValueHTML(m) {
   return `<span class="spec-grid">${cells.join('')}</span>`
     + (sp.valveOmitted ? '<span class="spec-note">秒数省略…</span>' : '');
 }
-function specBoxHTML(m, showAll) {
+function specBoxHTML(m, showAll, withCond) {
   const sp = (m && m.specs) || {};
   const cm = clampMode(m);
   const width = cm.key === 'auto' && sp.clampWidth
@@ -5212,12 +5212,21 @@ function specBoxHTML(m, showAll) {
       parts.push(specItemHTML(cls, name, valveValueHTML(m)));
     }
   });
+  /* v279: 成形条件・取り出し機も仕様枠の中で大きく太く（手順画面のみ）。
+   * 表示だけの変更で、QRの中の文字・500文字カウントは変えない */
+  if (withCond) {
+    if (String(m.moldingCondition || '').trim()) {
+      parts.push(specItemHTML('cond', '成形条件', esc(m.moldingCondition.trim())));
+    }
+    if (String(m.takeoutCondition || '').trim()) {
+      parts.push(specItemHTML('takeout', '取り出し機', esc(m.takeoutCondition.trim())));
+    }
+  }
   return `<div class="spec-box">${parts.join('')}</div>`;
 }
 function clampBarHTML(m) {
   if (!m) return '';
-  const cond = conditionLineHTML(m);
-  return `<div class="g-clamp">${specBoxHTML(m, true)}${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
+  return `<div class="g-clamp">${specBoxHTML(m, true, true)}</div>`;
 }
 function cardChipsHTML(m) {
   if (m && m.toolsOnly) return '<span class="card-spec"><span class="card-chips"><span class="clamp-chip">置き場</span></span></span>';
