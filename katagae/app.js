@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v295';
+const APP_VERSION = 'v296';
 
 /* =========================================================================
    型替えメモリー
@@ -9807,7 +9807,7 @@ let qrPrintSize = '4cm';
 const QR_PATTERN21_INNER = [205, 82, 0]; /* #cd5200 */
 const QR_PATTERN21_OUTER = [17, 17, 17]; /* #111111 */
 const QR_PATTERN21_FINDER_COLOR = '#111111';
-const QR_PATTERN21_BG = '#fbfaf7';
+const QR_PATTERN21_BG = '#ffffff';
 const QR_LOGO_SRC = 'data:image/webp;base64,' +
   'UklGRiwmAABXRUJQVlA4ICAmAABwuwCdASrAAZkBPikSiEKhoSESit2MGAKEs7dHcA2Ac8VD1i1skfRvxb/on/a/zvTe7Dd2vyhy+/wj8N/rH9K/bL+u' +
   '/////94rzAP4B/DP89/Uusp5gP2z/arsR+gB/Ef5j/5OwA9AD94fVq/03/a/2P7////7P/2g/5v+W/f////Rf/j//ZrMvV78Xfhf5F/g/7n/gP8r+4PV' +
