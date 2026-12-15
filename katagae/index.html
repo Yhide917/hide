@@ -116,30 +116,6 @@
 
 <!-- 編集モード -->
 <main id="screenEditor" class="screen" hidden>
-  <div class="meta-card">
-    <div class="meta-top">
-      <span class="rev-badge" id="mRev">Rev.1</span>
-      <span class="clamp-chip" id="mClamp" hidden></span>
-      <span class="meta-sub" id="mUpdated"></span>
-    </div>
-    <div class="meta-grid">
-      <label class="fl">変更した人
-        <input id="mUpdatedBy" class="inp" type="text" maxlength="30" placeholder="例：ひで">
-      </label>
-      <label class="fl">承認者
-        <input id="mApprover" class="inp" type="text" maxlength="30" placeholder="例：リーダー名">
-      </label>
-    </div>
-    <div class="meta-note">
-      <label class="fl" for="mNote">今回の更新メモ（保存すると履歴に残ります）</label>
-      <textarea id="mNote" class="inp" rows="1" maxlength="120" placeholder="例：水漏れ確認を昇温の前に移動"></textarea>
-    </div>
-    <details class="meta-log">
-      <summary>変更履歴 <span id="mLogCount"></span></summary>
-      <div id="mLogList" class="log-list"></div>
-    </details>
-  </div>
-
   <div class="field">
     <label class="fl" for="mTitle" id="mTitleLabel">製品名</label>
     <textarea id="mTitle" class="inp big" rows="1" maxlength="120" placeholder="例：〇〇型"></textarea>
@@ -372,6 +348,30 @@
   <p class="hint" hidden>「ショート・バリの不良サンプル」「外観の基準」「OK見本」を、初品確認で見たい写真つきで登録できます。写真はカメラ／アルバムから何枚でも追加でき、線で「ここが不良」と描き込めます（写真なしでもOK）。</p>
   <div id="qualityList" class="q-list" hidden></div>
   <button class="btn ghost wide" id="btnAddQuality" type="button" hidden>＋ 品質基準・不良サンプルを追加</button>
+
+  <div class="meta-card">
+    <div class="meta-top">
+      <span class="rev-badge" id="mRev">Rev.1</span>
+      <span class="clamp-chip" id="mClamp" hidden></span>
+      <span class="meta-sub" id="mUpdated"></span>
+    </div>
+    <div class="meta-grid">
+      <label class="fl">変更した人
+        <input id="mUpdatedBy" class="inp" type="text" maxlength="30" placeholder="例：ひで">
+      </label>
+      <label class="fl">承認者
+        <input id="mApprover" class="inp" type="text" maxlength="30" placeholder="例：リーダー名">
+      </label>
+    </div>
+    <div class="meta-note">
+      <label class="fl" for="mNote">今回の更新メモ（保存すると履歴に残ります）</label>
+      <textarea id="mNote" class="inp" rows="1" maxlength="120" placeholder="例：水漏れ確認を昇温の前に移動"></textarea>
+    </div>
+    <details class="meta-log">
+      <summary>変更履歴 <span id="mLogCount"></span></summary>
+      <div id="mLogList" class="log-list"></div>
+    </details>
+  </div>
 
   <div class="edit-actions">
     <div class="qr-gauge" id="qrGauge">
