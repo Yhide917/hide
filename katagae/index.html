@@ -72,12 +72,13 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=313">
+<link rel="stylesheet" href="style.css?v=314">
 </head>
 <body>
 
 <header class="topbar">
   <button class="icon-btn" id="btnBack" type="button" aria-label="戻る" hidden>‹</button>
+  <img class="top-icon" id="topIcon" alt="" aria-hidden="true" width="40" height="36">
   <div class="top-title">
     <h1 id="topTitle">金型メモリー</h1>
     <p id="topSub" class="top-sub"></p>
@@ -660,7 +661,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=313"></script>
+<script src="app.js?v=314"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

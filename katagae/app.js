@@ -9931,6 +9931,9 @@ const QR_LOGO_SRC = 'data:image/webp;base64,' +
   'RwDe2eMr4Zkp5ij8O5PEcKOza3LZ3tmAE8RSIo+uy6SJV6w1cu9hTpCUexypy0kMbLcUhPbBJGPP1GunyYOZ+6YXbxbkwAMQkJNIUBaNkxFKhYCv6UyZ' +
   '6Ruc/Iu6AvNWu0ukEaDixYrVDzHFtm3mIIxlbPtEkUa/bpBGtD6TWwyze6WyJwaK89Jd75B/9Dwg+mDz6YWe5UkE65xgu8302vI4Ai4KnXTOR6gsgW0N' +
   '6y2HNu2etbD4UfZ5/8LZGMG0ycxCMxmmREQrRhDXGqxAAAAA';
+/* 左上のアイコンにも同じ絵を使う */
+const topIconEl = document.getElementById('topIcon');
+if (topIconEl) topIconEl.src = QR_LOGO_SRC;
 let qrLogoImage = null;
 let qrLogoReady = null;
 function loadQrLogo() {
