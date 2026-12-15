@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v289';
+const APP_VERSION = 'v290';
 
 /* =========================================================================
    型替えメモリー
@@ -164,7 +164,10 @@ function toast(msg, actionLabel, actionFn) {
 }
 
 /* パスワードが違う時は「パスワードが違います」を大きい赤字で出す */
+let pwWrongCount = 0;
 function toastWrongPassword() {
+  pwWrongCount++;
+  if (pwWrongCount >= 5) { bigAlert('パスワードを5回間違えました。ヒデユキに聞いてください'); return; }
   toast('パスワードが違います');
   const t = $('#toast');
   t.classList.add('toast-red');
@@ -2326,8 +2329,7 @@ function openCardMenu(id) {
   if (locked) box.appendChild(sheetLockNote());
   if (!m.builtin) box.appendChild(sheetItem('編集', () => openEditor(id), false, locked));
   box.appendChild(sheetItem((m.sample || m.builtin) ? 'コピーして編集' : '複製', () => duplicateManual(id, !!(m.sample || m.builtin)), false, locked));
-  if (!m.builtin) box.appendChild(sheetItem(m.pw ? '編集パスワードを変更' : '編集パスワードを設定', () => setEditPassword(id), false, locked));
-  if (!m.builtin && m.pw) box.appendChild(sheetItem('編集パスワードを外す', () => removeEditPassword(id), false, locked));
+  if (!m.builtin) box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword(), false, locked));
   if (!m.builtin) box.appendChild(sheetItem('閲覧できる時間：' + viewMinutesLabel(m) + '（タップで選ぶ）', () => openViewMinutesPicker(id), false, locked));
   if (!m.builtin && !isProtectedBasicManual(m)) box.appendChild(sheetItem('削除', () => deleteManual(id), true, locked));
   box.appendChild(sheetItem('不具合を報告', openBugReport));
@@ -2632,6 +2634,7 @@ const pwEditTokens = new Map(); /* 手順ID→編集トークン（メモリだ�
  * 手順ごとに毎回聞かれないよう、まずこれで照合を試す */
 const pwSessionList = [];
 function rememberSessionPw(pw) {
+  pwWrongCount = 0;
   if (pw && !pwSessionList.includes(pw)) pwSessionList.push(pw);
 }
 async function trySessionPw(hash, salt) {
@@ -2812,7 +2815,121 @@ async function ensurePwEditToken(m) {
   pwEditTokens.set(m.id, await pwEditToken(pw, m.pw.salt));
   return pwEditTokens.get(m.id);
 }
+
+/* 共通編集パスワード：全部の手順で共通1つ。ユーザーが設定画面で決める。
+ * 値はサーバーにハッシュ（編集トークンのハッシュ）だけ保存し、
+ * この端末には塩と照合用ハッシュだけ残す。パスワード自体は保存しない。
+ * 設定すると、手順ごとの編集パスワードは共通のものに置き換わる
+ * （古い個別パスワードが分からない手順は、そのまま残して報告する） */
+const COMMON_PW_KEY = 'katagae.commonPw.v1';
+function commonPwLocal() {
+  try { const v = JSON.parse(localStorage.getItem(COMMON_PW_KEY) || 'null'); return (v && v.salt) ? v : null; } catch (e) { return null; }
+}
+function commonPwSaveLocal(salt, hash) {
+  try { localStorage.setItem(COMMON_PW_KEY, JSON.stringify({ salt, hash: hash || '' })); } catch (e) { /* noop */ }
+}
+async function fetchCommonPw() {
+  try {
+    const res = await fetch(photoServerBase() + '/common-edit', { cache: 'no-store' });
+    if (!res.ok) return commonPwLocal();
+    const out = await res.json().catch(() => ({}));
+    if (out.exists && out.salt) {
+      const local = commonPwLocal();
+      if (!local || local.salt !== out.salt) commonPwSaveLocal(out.salt, '');
+      return { salt: out.salt, hash: (local && local.salt === out.salt) ? local.hash : '' };
+    }
+    return null;
+  } catch (e) { return commonPwLocal(); }
+}
+async function verifyCommonPw(pw, info) {
+  if (!info || !info.salt) return false;
+  if (info.hash) return (await pwHash(pw, info.salt)) === info.hash;
+  try {
+    const token = await pwEditToken(pw, info.salt);
+    const res = await fetch(photoServerBase() + '/common-edit/check', {
+      method: 'POST', headers: { 'X-Common-Token': token },
+    });
+    if (res.ok) { commonPwSaveLocal(info.salt, await pwHash(pw, info.salt)); return true; }
+    return false;
+  } catch (e) { return false; }
+}
+async function applyCommonPwToManuals(pw, salt) {
+  const hash = await pwHash(pw, salt);
+  const token = await pwEditToken(pw, salt);
+  let applied = 0; let kept = 0;
+  for (const m of state.manuals) {
+    if (!m || m.builtin || m.qrView) continue;
+    if (m.pw && m.pw.salt !== salt && !(await trySessionPw(m.pw.hash, m.pw.salt))) { kept++; continue; }
+    m.pw = { salt, hash };
+    pwUnlocked.add(m.id);
+    pwEditTokens.set(m.id, token);
+    applied++;
+    syncServerManual(m).catch(() => {});
+  }
+  saveNow();
+  return { applied, kept };
+}
+async function setCommonPassword() {
+  if (editLockOn()) return editLockedToast();
+  const info = await fetchCommonPw();
+  let currentToken = '';
+  if (info) {
+    const cur = await pwAsk('共通パスワード', '今の共通パスワードを入力してください。', false);
+    if (cur === null) return;
+    if (!(await verifyCommonPw(cur, info))) { toastWrongPassword(); return; }
+    rememberSessionPw(cur);
+    currentToken = await pwEditToken(cur, info.salt);
+  }
+  const pw = await pwAsk(info ? '共通パスワードを変更' : '共通パスワードを設定',
+    '数字4桁で決めてください。全部の手順で共通になります。登録・編集する時に必要です。忘れたら編集できなくなります。', true);
+  if (pw === null) return;
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+  const token = await pwEditToken(pw, salt);
+  try {
+    const res = await fetch(photoServerBase() + '/common-edit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(currentToken ? { 'X-Common-Token': currentToken } : {}) },
+      body: JSON.stringify({ salt, verifier: await sha256HexText(token) }),
+    });
+    if (!res.ok) { toast('共通パスワードを設定できませんでした。ネット接続を確認してください'); return; }
+  } catch (e) { toast('共通パスワードを設定できませんでした。ネット接続を確認してください'); return; }
+  commonPwSaveLocal(salt, await pwHash(pw, salt));
+  rememberSessionPw(pw);
+  pwUnlocked.add('common');
+  const r = await applyCommonPwToManuals(pw, salt);
+  toast(r.kept
+    ? '共通パスワードを設定しました。古い個別パスワードの手順が' + r.kept + '件残っています'
+    : '共通パスワードを設定しました');
+}
+
 async function requireEditPassword(m) {
+  const common = commonPwLocal();
+  if (common && m && !m.builtin) {
+    if (pwUnlocked.has('common')) {
+      if (m.pw && m.pw.salt === common.salt && !pwEditTokens.has(m.id)) {
+        const sp = await trySessionPw(m.pw.hash, m.pw.salt);
+        if (sp) pwEditTokens.set(m.id, await pwEditToken(sp, m.pw.salt));
+      }
+      if (!m.pw || m.pw.salt === common.salt) { pwUnlocked.add(m.id); return true; }
+    } else {
+      const pw = await pwAsk('共通パスワード', '登録・編集するには共通パスワードが要ります。', false);
+      if (pw === null) return false;
+      if (!(await verifyCommonPw(pw, common))) { toastWrongPassword(); return false; }
+      rememberSessionPw(pw);
+      pwUnlocked.add('common');
+      if (!m.pw) {
+        m.pw = { salt: common.salt, hash: await pwHash(pw, common.salt) };
+        pwEditTokens.set(m.id, await pwEditToken(pw, common.salt));
+        saveNow();
+      } else if (m.pw.salt === common.salt) {
+        pwEditTokens.set(m.id, await pwEditToken(pw, common.salt));
+      }
+      pwUnlocked.add(m.id);
+      if (!m.pw || m.pw.salt === common.salt) return true;
+      /* 古い個別パスワードが残る手順は、下の個別確認に進む */
+    }
+  }
   if (!m || !m.pw) return true;
   if (pwUnlocked.has(m.id) && pwEditTokens.has(m.id)) return true;
   const sessionPw = await trySessionPw(m.pw.hash, m.pw.salt);
@@ -3513,17 +3630,24 @@ async function commitQrEdit(m, silent) {
    * 知っている人だけが編集できる */
   let claimHeaders = null;
   if (session.claim) {
-    const pw = await pwAsk('編集パスワードを設定',
-      '数字4桁で決めてください。登録すると、このパスワードが編集パスワードになります。次からは編集する時に必要です。忘れたら編集できなくなります。', true);
+    /* 空QRの登録は共通パスワード入力で登録する（横取り防止）。
+     * 共通パスワードがまだ無ければ、先に設定してもらう */
+    let common = await fetchCommonPw();
+    if (!common) {
+      await setCommonPassword();
+      common = commonPwLocal();
+      if (!common) return null;
+    }
+    const pw = await pwAsk('共通パスワード', '登録するには共通パスワードが要ります。', false);
     if (pw === null) return null;
-    const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
-      .map((b) => b.toString(16).padStart(2, '0')).join('');
-    m.pw = { salt, hash: await pwHash(pw, salt) };
+    if (!(await verifyCommonPw(pw, common))) { toastWrongPassword(); return null; }
     rememberSessionPw(pw);
+    pwUnlocked.add('common');
+    m.pw = { salt: common.salt, hash: await pwHash(pw, common.salt) };
     pwUnlocked.add(m.id);
-    const token = await pwEditToken(pw, salt);
+    const token = await pwEditToken(pw, common.salt);
     pwEditTokens.set(m.id, token);
-    claimHeaders = { 'X-Edit-Verifier': await sha256HexText(token), 'X-Edit-Salt': salt };
+    claimHeaders = { 'X-Edit-Verifier': await sha256HexText(token), 'X-Edit-Salt': common.salt };
   }
   const beforeRev = { rev: m.rev, updated: m.updated, changeLog: m.changeLog };
   const rollbackRev = () => { m.rev = beforeRev.rev; m.updated = beforeRev.updated; m.changeLog = beforeRev.changeLog; };
@@ -10107,7 +10231,7 @@ async function issueBulkQr() {
   if (bulkQrBusy) return;
   if (state.qrView) return toast('QRから開いているため、使えません');
   if (editLockOn()) return editLockedToast();
-  const ok = await ask('中身のないQRコードを9個まとめて発行します。\n印刷して貼っておき、あとからQRを読んで中身を入れられます。\n編集パスワードは、最初に中身を登録する時に設定します。',
+  const ok = await ask('中身のないQRコードを9個まとめて発行します。\n印刷して貼っておき、あとからQRを読んで中身を入れられます。\n登録する時に共通パスワードが要ります。',
     { ok: '発行する', cancel: 'やめる' });
   if (!ok) return;
   if (!(await loadQrLogo())) return toast('QRコードを作れませんでした');
@@ -10569,6 +10693,7 @@ function openMenu() {
     box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
+    box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
       try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
@@ -10593,6 +10718,7 @@ function openMenu() {
     if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
+    box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
       try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
@@ -10615,6 +10741,7 @@ function openMenu() {
     box.appendChild(sheetItem('ガイドで見る', () => openGuide(state.editingId)));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
+    box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
       try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
@@ -10624,8 +10751,7 @@ function openMenu() {
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (!state.qrEdit) {
         b.appendChild(sheetItem('この手順のQRコードを作る', () => openQr(state.editingId)));
-        b.appendChild(sheetItem((editManual() || {}).pw ? '編集パスワードを変更' : '編集パスワードを設定', () => setEditPassword(state.editingId)));
-        if ((editManual() || {}).pw) b.appendChild(sheetItem('編集パスワードを外す', () => removeEditPassword(state.editingId)));
+        b.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
         b.appendChild(sheetItem('閲覧できる時間：' + viewMinutesLabel(editManual()) + '（タップで選ぶ）', () => openViewMinutesPicker(state.editingId)));
         b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
         b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
@@ -10648,6 +10774,7 @@ function openMenu() {
     if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
+    box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
       try { localStorage.setItem(PAGE_BTN_KEY, pageButtonsOn() ? 'off' : 'on'); } catch (e) { /* noop */ }
