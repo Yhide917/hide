@@ -4701,3 +4701,43 @@ html[data-theme="dark"] .g-step { background: #111111; }
 
 /* 「追加」で最後のポイントから始める時、上部バーの下に頭が隠れないように */
 #stepList .step-card { scroll-margin-top: 84px; }
+
+/* v356: 1行目だけ大きくしない＋文字の設定（閉じている時は目立たない） */
+.g-step .g-memo-line.is-head,
+.g-step.is-landscape .g-memo-line.is-head,
+.g-step.is-landscape .g-main-text .g-memo-line.is-head {
+  font-size: 22px; line-height: 1.65; margin-bottom: 10px;
+}
+.g-step.is-long .g-memo-line.is-head,
+.g-step.is-landscape.is-long .g-memo-line.is-head,
+.g-step.is-landscape.is-long .g-main-text .g-memo-line.is-head {
+  font-size: 20px; line-height: 1.6;
+}
+.g-memo-line.is-head { font-size: 20px; line-height: 1.75; }
+@media (min-width: 900px) {
+  .g-memo-line.is-head { font-size: 22px; }
+}
+.memo-fmt-toggle { margin-left: auto; opacity: .75; }
+.memo-fmt {
+  margin-top: 8px; padding: 10px 12px;
+  border-radius: 14px; background: var(--surface-2, rgba(127,127,127,.12));
+}
+.memo-fmt-empty { margin: 0; font-size: 13px; color: var(--muted); }
+.memo-fmt-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 0;
+}
+.memo-fmt-row + .memo-fmt-row { border-top: 1px solid rgba(127,127,127,.18); }
+.memo-fmt-text {
+  flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.45;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.memo-fmt-btns { flex: none; display: flex; gap: 6px; }
+.memo-fmt-btn {
+  min-height: 36px; padding: 6px 12px; border: 0; border-radius: 999px;
+  background: rgba(127,127,127,.18); color: var(--ink);
+  font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.memo-fmt-btn.on { background: #f97316; color: #ffffff; }
+.g-step .g-memo-line { font-weight: 600; }
+.g-step .g-memo-line.is-bold { font-weight: 800; }

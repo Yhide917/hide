@@ -510,11 +510,18 @@ function descItemsOf(s) {
  * 保存形式は今まで通り（title / descItems / other / warn）にして既存データを壊さない。
  * 表示・編集・QRでは全部を1つの文章として扱い、編集したら同じ内容を
  * title（1行目）＋descItems（2行目以降）へ戻して保存する。 */
+function normalizeFmt(f) {
+  return { red: !!(f && f.red), bold: !!(f && f.bold), warn: !!(f && f.warn) };
+}
 function stepMemoLines(s) {
   const lines = [];
+  const tf = normalizeFmt(s && s.titleFmt);
   String((s && s.title) || '').split('\n').forEach((line) => {
     const text = line.trim();
-    if (text) lines.push({ text, head: lines.length === 0, warn: /^\s*[⚠！]/.test(text), red: false, bold: false });
+    if (text) {
+      const warn = tf.warn || /^\s*[⚠！]/.test(text);
+      lines.push({ text: (warn && !/^[⚠！]/.test(text) ? '⚠ ' : '') + text, head: lines.length === 0, warn, red: tf.red, bold: tf.bold });
+    }
   });
   descItemsOf(s || {}).forEach((x) => {
     String((x && x.text) || '').split('\n').forEach((line) => {
@@ -544,11 +551,24 @@ function stripMemoNumber(text, idx) {
   return text;
 }
 function setStepMemoText(s, text) {
+  const oldTitle = String(s.title || '').trim();
+  const oldTitleFmt = normalizeFmt(s.titleFmt);
   const oldItems = descItemsOf(s).map((x) => ({ ...x }));
   const used = new Set();
   const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n')
     .map((line) => line.trim()).filter(Boolean);
   s.title = lines.length ? lines[0] : '';
+  /* 1行目の装飾は、同じ文の時だけ引き継ぐ（別の行に移らないように） */
+  if (lines.length && stripWarnMark(lines[0]) === stripWarnMark(oldTitle)) {
+    s.titleFmt = { ...oldTitleFmt, warn: oldTitleFmt.warn || /^\s*[⚠！]/.test(lines[0]) };
+  } else if (lines.length) {
+    const hit = oldItems.find((x) => String(x.text || '').trim() === stripWarnMark(lines[0]));
+    s.titleFmt = hit
+      ? { red: !!hit.red, bold: !!hit.bold, warn: !!hit.warn || /^\s*[⚠！]/.test(lines[0]) }
+      : { red: false, bold: false, warn: /^\s*[⚠！]/.test(lines[0]) };
+  } else {
+    s.titleFmt = { red: false, bold: false, warn: false };
+  }
   s.descItems = lines.slice(1).map((line) => {
     const warn = /^\s*[⚠！]/.test(line);
     const body = stripWarnMark(line);
@@ -611,6 +631,7 @@ function normalizeStep(s) {
   return {
     id: safeId(s.id, 's_'),
     title: String(s.title || ''),
+    titleFmt: normalizeFmt(s.titleFmt),
     desc: descPlainText(descItems),
     descItems,
     other: String(s.other || ''),
@@ -1423,7 +1444,7 @@ function qrResumeData(m, scrollY, zoomId) {
       rev: summary.rev || 1, changeLog: [], confirmLog: [],
       quality: [],
       steps: (summary.steps || []).map((st) => ({
-        title: st.title || '',
+        title: st.title || '', titleFmt: normalizeFmt(st.titleFmt),
         descItems: (st.descItems || []).map((x) => ({
           text: String(x.text || ''), warn: !!x.warn, red: !!x.red, bold: !!x.bold
         })),
@@ -3822,7 +3843,7 @@ function qrAddOnlyDiff(m) {
     if (!hit) { if (!isEmptyStep(st)) newSteps.push(st); return; }
     seen.add(st.id);
     const old = hit.st;
-    const textOf = (x) => JSON.stringify({ t: x.title || '', o: x.other || '', w: x.warn || '', d: descItemsOf(x) });
+    const textOf = (x) => JSON.stringify({ t: x.title || '', tf: normalizeFmt(x.titleFmt), o: x.other || '', w: x.warn || '', d: descItemsOf(x) });
     if (textOf(st) !== textOf(old)) nonAdditive = true;
     const oldPhotoIds = new Set(stepPhotos(old).map((ph) => ph.id));
     const curPhotoIds = new Set(stepPhotos(st).map((ph) => ph.id));
@@ -4379,7 +4400,8 @@ function stepCard(s, i, total) {
     <label class="fl">${(editManual() && editManual().toolsOnly) ? '道具名と置き場' : '注意点・その他'}
       <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="${(editManual() && editManual().toolsOnly) ? '例：六角レンチセット&#10;置き場：工具棚の上段' : '注意点を書く&#10;（「整理する」で番号が付きます）'}"></textarea></span>
     </label>
-    <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button></div>`;
+    <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button><button class="btn tiny soft memo-fmt-toggle" type="button" data-act="fmt-toggle" aria-expanded="false">文字の設定</button></div>
+    <div class="memo-fmt" hidden></div>`;
   const orderRow = `<div class="step-order-row" role="group" aria-label="写真と文字の並び">
       <span class="step-order-label">並び</span>
       <div class="seg step-order-seg">
@@ -4402,6 +4424,21 @@ function stepCard(s, i, total) {
   return card;
 }
 
+/* 文字の装飾（太字・赤字・注意）。普段は閉じた「文字の設定」の中だけに出す */
+function memoFmtRowsHTML(s) {
+  const lines = stepMemoLines(s);
+  if (!lines.length) return '<p class="memo-fmt-empty">文字を書くと、行ごとに太字・赤字・注意を選べます</p>';
+  const btn = (li, kind, label, on) =>
+    `<button type="button" class="memo-fmt-btn${on ? ' on' : ''}" data-act="fmt-set" data-fmt-line="${li}" data-fmt-kind="${kind}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
+  return lines.map((x, li) => `<div class="memo-fmt-row">
+      <span class="memo-fmt-text">${esc(x.text)}</span>
+      <span class="memo-fmt-btns">${btn(li, 'bold', '太字', x.bold)}${btn(li, 'red', '赤字', x.red)}${btn(li, 'warn', '注意', x.warn)}</span>
+    </div>`).join('');
+}
+function refreshMemoFmt(card, s) {
+  const box = card && card.querySelector('.memo-fmt');
+  if (box && !box.hidden) box.innerHTML = memoFmtRowsHTML(s);
+}
 function checkRow(c, ci) {
   const row = document.createElement('div');
   row.className = 'check-row';
@@ -4792,6 +4829,42 @@ async function stepClickHandler(e) {
     touch(editManual());
     scheduleSave();
     renderSteps();
+    return;
+  }
+  if (btn.dataset.act === 'fmt-toggle') {
+    const card = btn.closest('.step-card');
+    const st = card && findStep(card.dataset.step);
+    const box = card && card.querySelector('.memo-fmt');
+    if (!st || !box) return;
+    box.hidden = !box.hidden;
+    btn.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+    if (!box.hidden) box.innerHTML = memoFmtRowsHTML(st);
+    return;
+  }
+  if (btn.dataset.act === 'fmt-set') {
+    const card = btn.closest('.step-card');
+    const st = card && findStep(card.dataset.step);
+    if (!st) return;
+    /* 旧形式（other / warn）も1つの文章にそろえてから装飾を付ける */
+    setStepMemoText(st, stepMemoText(st));
+    const li = +btn.dataset.fmtLine;
+    const kind = btn.dataset.fmtKind;
+    if (!['bold', 'red', 'warn'].includes(kind)) return;
+    if (li === 0) {
+      st.titleFmt = normalizeFmt(st.titleFmt);
+      st.titleFmt[kind] = !st.titleFmt[kind];
+      if (kind === 'warn' && !st.titleFmt.warn) st.title = stripWarnMark(st.title);
+    } else {
+      const item = descItemsOf(st)[li - 1];
+      if (!item) return;
+      item[kind] = !item[kind];
+      syncDesc(st);
+    }
+    touch(editManual());
+    scheduleSave();
+    const memo = card.querySelector('[data-f="memo"]');
+    if (memo) { memo.value = stepMemoText(st); autoGrow(memo); }
+    refreshMemoFmt(card, st);
     return;
   }
   if (btn.dataset.act === 'photo-add') return openPhotoSheet(btn.closest('.step-card').dataset.step);
@@ -5472,7 +5545,13 @@ async function tidyMemo(stepId) {
   if (!after || after === src) return toast('整理する所がありませんでした');
   const ok = await ask(`元の文\n${src}\n\n整理後\n${after}`, { title: '整理の確認', ok: '使う', cancel: 'やめる' });
   if (!ok) return;
-  if (hasHead) s.title = newTitle;
+  if (hasHead) {
+    s.title = newTitle;
+    const headLine = srcLines.find((x) => x.head);
+    s.titleFmt = headLine
+      ? { red: !!headLine.red, bold: !!headLine.bold, warn: !!headLine.warn }
+      : normalizeFmt(s.titleFmt);
+  }
   s.descItems = savedItems;
   s.other = '';
   s.warn = '';
@@ -6927,6 +7006,7 @@ async function exportManuals(list, filename) {
         const photo = photos[0] || null;
         dm.steps.push({
           title: s.title,
+          titleFmt: normalizeFmt(s.titleFmt),
           desc: s.desc,
           descItems: descItemsOf(s).filter((x) => String(x.text || '').trim()),
           other: s.other || '',
@@ -7197,6 +7277,7 @@ async function importFromFile(file) {
             : rs.descItems;
           const st = normalizeStep({
             title: clip(rs.title, 1000),
+            titleFmt: rs.titleFmt,
             desc: clip(rs.desc, 3000),
             descItems,
             other: clip(rs.other, 1000),
@@ -7425,7 +7506,7 @@ async function duplicateManual(id, openAfter) {
     };
     for (const s of m.steps) {
       const st = normalizeStep({
-        title: s.title, desc: s.desc, descItems: descItemsOf(s), other: s.other || '', warn: s.warn,
+        title: s.title, titleFmt: s.titleFmt, desc: s.desc, descItems: descItemsOf(s), other: s.other || '', warn: s.warn,
         kind: s.kind, power: s.power, hazards: s.hazards,
         first: s.first, standard: s.standard, ill: s.ill, tag: s.tag,
         checks: s.checks.map((c) => ({ label: c.label }))
@@ -8211,7 +8292,11 @@ function plainQrUrlOf(m, photoData, opts) {
      * ポイント名が空で注意点だけの時は、注意点をポイント名にせず
      * 「・」の行として残す（要約で注意点だけ残した場合など） */
     const hasHead = memoLines.length && memoLines[0].head;
-    lines.push((si + 1) + ':' + qrPlainEscape(hasHead ? memoLines[0].text : ''));
+    const headMarks = hasHead
+      ? [memoLines[0].red ? '赤字' : '', memoLines[0].bold ? '太字' : ''].filter(Boolean).join('・')
+      : '';
+    lines.push((si + 1) + ':' + (headMarks ? '(' + headMarks + ')' : '')
+      + qrPlainEscape(hasHead ? memoLines[0].text : ''));
     (hasHead ? memoLines.slice(1) : memoLines).forEach((x) => {
       const marks = [x.red ? '赤字' : '', x.bold ? '太字' : ''].filter(Boolean).join('・');
       const body = (marks ? '(' + marks + ')' : '') + qrPlainEscape(x.text);
@@ -8378,10 +8463,15 @@ function manualFromPlainQrText(text) {
       } else if (both) specs.moldTempBoth = moldTempVal(both[1]);
       lastOther = null;
     }
-    else if ((hit = /^(?:ポイント)?(\d+):([\s\S]*)$/.exec(line))) {
+    else if ((hit = /^(?:ポイント)?(\d+):(?:\((赤字|太字|赤字・太字)\))?([\s\S]*)$/.exec(line))) {
       lastField = null;
       step = ensureStep(Number(hit[1]));
-      step.title = hit[2];
+      step.title = hit[3];
+      step.titleFmt = {
+        red: !!(hit[2] && hit[2].indexOf('赤字') >= 0),
+        bold: !!(hit[2] && hit[2].indexOf('太字') >= 0),
+        warn: /^\s*[⚠！]/.test(hit[3] || '')
+      };
       lastOther = null;
     }
     else if ((hit = /^写真:(\d+):J4:([0-9]+X[0-9]+Q[0-9]+(T2)?):(\d+):([0-9A-Z$*+\-./:]+)$/.exec(line))) {
@@ -8963,7 +9053,7 @@ function serverManualOf(m) {
     manualId: m.qrManualId || (m.qrView ? null : m.id),
     quality: (m.quality || []).map((q) => ({ type: q.type, title: q.title || '', criteria: q.criteria || '', ill: q.ill || '' })),
     steps: (m.steps || []).map((st) => ({
-      title: st.title || '',
+      title: st.title || '', titleFmt: normalizeFmt(st.titleFmt),
       descItems: descItemsOf(st).filter((x) => String(x.text || '').trim())
         .map((x) => ({ text: String(x.text).trim(), warn: !!x.warn, red: !!x.red, bold: !!x.bold })),
       other: st.other || '', warn: st.warn || '',
@@ -13174,7 +13264,7 @@ function migrateBasicBody() {
 }
 function basicContentKey(m) {
   const steps = (m.steps || []).map((s) => ({
-    title: s.title,
+    title: s.title, titleFmt: normalizeFmt(s.titleFmt),
     descItems: descItemsOf(s).map((x) => [x.text, !!x.red, !!x.bold, !!x.warn]),
     other: s.other || '', warn: s.warn || '', hazards: s.hazards || [],
     checks: (s.checks || []).map((c) => c.label),
