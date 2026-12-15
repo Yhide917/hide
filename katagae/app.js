@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v307';
+const APP_VERSION = 'v308';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -10857,14 +10857,22 @@ async function fetchListPass() {
     return (out.exists && out.salt) ? { salt: out.salt } : null;
   } catch (e) { return undefined; } /* undefined = 通信できず確認できない */
 }
+/* true=合っている / false=違う / null=通信できず確認できない。
+ * トークンは専用ヘッダーではなく本文で送る。専用ヘッダーだと、端末に
+ * 残った古い事前確認結果（許可ヘッダー追加前）のせいでブラウザが
+ * 通信自体を止め、正しいパスワードでも「違います」になってしまう */
 async function verifyListPass(pw, info) {
   try {
-    const token = await pwEditToken(pw, info.salt);
+    const token = await pwEditToken(String(pw).trim(), info.salt);
     const res = await fetch(photoServerBase() + '/list-pass/check', {
-      method: 'POST', headers: { 'X-List-Token': token },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
     });
-    return res.ok;
-  } catch (e) { return false; }
+    if (res.ok) return true;
+    if (res.status === 403) return false;
+    return null;
+  } catch (e) { return null; }
 }
 /* 専用パスワードの設定・変更。文字も使える（四桁制限なし） */
 async function setListPasswordFlow(currentInfo) {
@@ -10872,8 +10880,10 @@ async function setListPasswordFlow(currentInfo) {
   if (currentInfo) {
     const cur = await pwAsk('一覧のパスワード', '今の一覧専用パスワードを入力してください。', false, { free: true });
     if (cur === null) return false;
-    if (!(await verifyListPass(cur, currentInfo))) { toastWrongPassword(); return false; }
-    currentToken = await pwEditToken(cur, currentInfo.salt);
+    const curOk = await verifyListPass(cur, currentInfo);
+    if (curOk === null) { toast('ネット接続を確認してください。パスワードを確認できませんでした'); return false; }
+    if (!curOk) { toastWrongPassword(); return false; }
+    currentToken = await pwEditToken(String(cur).trim(), currentInfo.salt);
   }
   const pw = await pwAsk(currentInfo ? '一覧のパスワードを変更' : '一覧のパスワードを設定',
     '一覧ページ専用のパスワードを決めてください。文字も使えます（四桁制限なし）。共通パスワードとは別にしてください。忘れたら一覧ページを開けなくなります。',
@@ -10881,18 +10891,28 @@ async function setListPasswordFlow(currentInfo) {
   if (pw === null) return false;
   const pw2 = await pwAsk('一覧のパスワード', 'もう一度入力してください。', false, { free: true });
   if (pw2 === null) return false;
-  if (pw2 !== pw) { toast('パスワードが合いません。最初から入力してください'); return false; }
+  /* 前後の空白は付けない（予測変換の空白で入場時とずれるのを防ぐ） */
+  const pwTrim = String(pw).trim();
+  if (String(pw2).trim() !== pwTrim) { toast('パスワードが合いません。最初から入力してください'); return false; }
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
     .map((b) => b.toString(16).padStart(2, '0')).join('');
-  const token = await pwEditToken(pw, salt);
+  const token = await pwEditToken(pwTrim, salt);
   try {
     const res = await fetch(photoServerBase() + '/list-pass', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(currentToken ? { 'X-List-Token': currentToken } : {}) },
-      body: JSON.stringify({ salt, verifier: await sha256HexText(token) }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ salt, verifier: await sha256HexText(token), ...(currentToken ? { currentToken } : {}) }),
     });
     if (!res.ok) { toast('パスワードを設定できませんでした。ネット接続を確認してください'); return false; }
   } catch (e) { toast('パスワードを設定できませんでした。ネット接続を確認してください'); return false; }
+  /* 設定直後に照合まで通ることを確認する（サーバー反映待ちで
+   * 古い内容が返ることがあるため、少し待って数回試す） */
+  for (let i = 0; i < 5; i++) {
+    const info = await fetchListPass();
+    if (info && info.salt === salt && (await verifyListPass(pwTrim, info)) === true) break;
+    if (i === 4) { toast('パスワードは設定しましたが、確認がまだ取れていません。少し待ってから開いてください'); return true; }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
   toast('一覧のパスワードを設定しました');
   return true;
 }
@@ -10908,7 +10928,9 @@ async function openListPage() {
   } else {
     const pw = await pwAsk('一覧のパスワード', '一覧ページ専用のパスワードを入力してください。', false, { free: true });
     if (pw === null) return;
-    if (!(await verifyListPass(pw, info))) { toastWrongPassword(); return; }
+    const okPw = await verifyListPass(pw, info);
+    if (okPw === null) { toast('ネット接続を確認してください。パスワードを確認できませんでした'); return; }
+    if (!okPw) { toastWrongPassword(); return; }
   }
   $('#listModal').hidden = false;
   await loadListEntries();
