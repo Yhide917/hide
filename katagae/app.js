@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v309';
+const APP_VERSION = 'v1';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -10764,6 +10764,14 @@ function sheetLockNote() {
   return p;
 }
 
+function sheetVersionNote() {
+  const p = document.createElement('p');
+  p.className = 'sheet-lock-note';
+  p.style.textAlign = 'center';
+  p.textContent = '金型メモリー ' + APP_VERSION;
+  return p;
+}
+
 function openDataNote() {
   $('#dataModal').hidden = false;
 }
@@ -11266,6 +11274,7 @@ function openMenu() {
     box.appendChild(sheetItem('使い方', () => { $('#helpModal').hidden = false; }));
     box.appendChild(sheetItem(currentTheme() === 'dark' ? '☀ ライトモードにする' : '☾ ダークモードにする', toggleTheme));
     box.appendChild(sheetItem('不具合を報告', openBugReport));
+    box.appendChild(sheetVersionNote());
     $('#sheetModal').hidden = false;
     return;
   }
@@ -11398,6 +11407,7 @@ function openMenu() {
   }
   /* 不具合報告は、どの画面のメニューでも最後の項目にする */
   box.appendChild(sheetItem('不具合を報告', openBugReport));
+  box.appendChild(sheetVersionNote());
   $('#sheetModal').hidden = false;
 }
 
