@@ -4741,3 +4741,55 @@ html[data-theme="dark"] .g-step { background: #111111; }
 .memo-fmt-btn.on { background: #f97316; color: #ffffff; }
 .g-step .g-memo-line { font-weight: 600; }
 .g-step .g-memo-line.is-bold { font-weight: 800; }
+
+/* v358: ガイドはシンプル案9「青灰地・ラインなし」。
+   青灰の地に小さい青い番号、写真は少し内側で角丸、文字は普通の大きさ・普通の色。
+   赤字・注意の装飾だけ赤にする */
+:root { --guide-bg: #e9edf2; --guide-topbar: rgba(233, 237, 242, .94); }
+html[data-theme="dark"] { --guide-bg: #22262e; --guide-topbar: #22262e; }
+.g-step {
+  background: #e9edf2; color: #14181f;
+  border-bottom: 1px solid #ccd4df;
+}
+html[data-theme="dark"] .g-step { background: #22262e; color: #ffffff; border-bottom-color: #48505e; }
+.g-main-photo {
+  background: transparent;
+  margin: 6px 20px 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.g-main-photo .g-hero-photo { background: transparent; border-radius: 16px; }
+.g-step.is-portrait .g-main-photo img { height: 58dvh; }
+.g-step.is-landscape .g-main-photo img { height: 42dvh; min-height: 240px; }
+.g-main-text { background: transparent; color: inherit; padding: 18px 20px 28px; }
+.g-step.is-photo-first .g-main-text,
+.g-step.is-text-first .g-main-text { border-top: 0; border-bottom: 0; }
+.g-text-panel { background: transparent; color: inherit; min-height: 0; }
+.g-text-panel .g-hero-text { padding: 4px 20px 28px; }
+.g-hero-top { padding: 16px 20px 0; }
+.g-main-text .g-hero-top { padding: 0 0 10px; }
+.g-no-badge {
+  min-width: 0; height: auto; padding: 0;
+  border-radius: 0; background: none; box-shadow: none;
+  color: #2f6fd0; font-size: 17px; font-weight: 700;
+}
+html[data-theme="dark"] .g-no-badge { color: #96b9f0; }
+.g-step .g-tag { background: rgba(127,127,127,.18); color: inherit; }
+.g-step .g-memo-line { color: inherit; text-shadow: none; }
+.g-step .g-memo-line.is-warn, .g-step .g-memo-line.is-red { color: #d92d20; }
+html[data-theme="dark"] .g-step .g-memo-line.is-warn,
+html[data-theme="dark"] .g-step .g-memo-line.is-red { color: #ff8a80; }
+.g-scroll-hint { color: #6b7686; text-shadow: none; }
+html[data-theme="dark"] .g-scroll-hint { color: #a5acb9; }
+.g-step .g-rest-photos { gap: 12px; margin: 0 20px 20px; }
+.g-step .g-rest-photos .g-photo { border-radius: 16px; overflow: hidden; }
+.g-step .g-photo-count { background: transparent; color: #6b7686; padding: 10px 20px 0; }
+html[data-theme="dark"] .g-step .g-photo-count { color: #a5acb9; }
+.g-step-extra { background: transparent; color: inherit; }
+@media (min-width: 900px) {
+  .g-main-photo { margin-left: 32px; margin-right: 32px; }
+  .g-step.is-portrait .g-main-photo img { height: 66dvh; }
+  .g-step.is-landscape .g-main-photo img { height: 48dvh; }
+  .g-step .g-rest-photos { margin-left: 32px; margin-right: 32px; }
+}
+.g-step .g-hero-text { color: inherit; }
