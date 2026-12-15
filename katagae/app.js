@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v282';
+const APP_VERSION = 'v283';
 
 /* =========================================================================
    型替えメモリー
@@ -10308,8 +10308,6 @@ function openMenu() {
       if (locked) b.appendChild(sheetLockNote());
       b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
       b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
-      b.appendChild(sheetItem('見本テンプレートを追加', addTemplates, false, locked));
-      b.appendChild(sheetItem('複合仕様ビルダー', () => { $('#builderModal').hidden = false; }, false, locked));
       b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
       b.appendChild(sheetItem('共有の手順', openShareGuide));
@@ -10331,8 +10329,6 @@ function openMenu() {
     }));
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
-      b.appendChild(sheetItem('見本テンプレートを追加', addTemplates, false, locked));
-      b.appendChild(sheetItem('複合仕様ビルダー', () => { $('#builderModal').hidden = false; }, false, locked));
       b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
       b.appendChild(sheetItem('共有の手順', openShareGuide));
