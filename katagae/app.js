@@ -3426,11 +3426,11 @@ function namePickerHTML() {
    * 登録済みの名前を選べないように見えていた */
   const isNew = !names.length || (draft !== null && !names.includes(cur));
   const opts = names.map((n) => `<option value="${esc(n)}"${!isNew && n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
-  return `<select id="checkedNameSel" class="inp g-checked-name" aria-label="確認した人の名前">
+  return `<span class="g-checked-name-wrap"><select id="checkedNameSel" class="inp g-checked-name" aria-label="確認した人の名前を選ぶ">
         ${names.length && !isNew && !names.includes(cur) ? '<option value="" selected>名前を選ぶ</option>' : ''}
         ${opts}
         <option value="__new__"${isNew ? ' selected' : ''}>＋ 新規登録</option>
-      </select>
+      </select></span>
       <input id="checkedName" class="inp g-checked-name" type="text" maxlength="30" placeholder="新しい名前" value="${esc(isNew ? cur : '')}" autocomplete="name"${isNew ? '' : ' hidden'}>`;
 }
 function pickedName() {
@@ -6107,7 +6107,6 @@ function confirmBlockHTML(m) {
       ${namePickerHTML()}
       <button class="btn primary g-checked-btn" type="button" id="btnChecked">確認しました</button>
     </div>
-    <small class="g-checked-note">名前を選んで押すと、日付と名前が残ります。新しい名前は「＋ 新規登録」から登録できます。</small>
   </section>`;
 }
 function confirmTarget(m) {
@@ -6288,13 +6287,9 @@ function thanksBlockInnerHTML(id) {
   const countText = st.count !== null
     ? '助かった ' + st.count + '回'
     : st.error ? '助かった回数を読み込めませんでした' : '助かった回数を読み込んでいます…';
-  const note = pressed
-    ? 'ありがとう！今日は押しました。また明日押せます。'
-    : '役に立ったら押してください。名前は残りません。';
   const disabled = pressed || st.busy;
   const label = st.busy ? '記録中…' : pressed ? 'ありがとう！' : '助かった！';
-  return '<div class="g-thanks-text"><b>' + esc(countText) + '</b>'
-    + '<small>' + esc(note) + '</small></div>'
+  return '<div class="g-thanks-text"><b>' + esc(countText) + '</b></div>'
     + '<button class="btn primary g-thanks-btn" type="button" id="btnThanks"'
     + (disabled ? ' disabled' : '') + '>' + esc(label) + '</button>';
 }
