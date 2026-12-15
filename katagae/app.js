@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v288';
+const APP_VERSION = 'v289';
 
 /* =========================================================================
    型替えメモリー
@@ -9715,7 +9715,8 @@ function qrRoundedRectPath(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + radius, y, radius);
   ctx.closePath();
 }
-/* 21番：点の半径は1マスの0.43倍。色は中心からの四角い距離
+/* 見本案6：四角いブロックを1マスの1.08倍で少し太めに描く（白い隙間が少し狭い）。
+ * 色は中心からの四角い距離
  * d = max(|x-cx|, |y-cy|) / (N/2) とし、t = max(0, (d - 0.38) / 0.62) を
  * 0〜1に収めて、明るいオレンジ #cd5200 から黒 #111111 へ混ぜる。
  * 中の四角は明るいオレンジのまま、外へ急に黒くなる。
@@ -9747,10 +9748,9 @@ function drawQrPattern21(ctx, qr, left, top, qrPx) {
     row.forEach((dark, x) => {
       if (!dark || isFinder(x, y)) return;
       ctx.fillStyle = dotColor(x, y);
-      ctx.beginPath();
-      ctx.arc(originX + (x + 0.5) * cell, originY + (y + 0.5) * cell,
-        cell * 0.43, 0, Math.PI * 2);
-      ctx.fill();
+      const block = cell * 1.08;
+      ctx.fillRect(originX + (x + 0.5) * cell - block / 2,
+        originY + (y + 0.5) * cell - block / 2, block, block);
     });
   });
   [[0, 0], [size - 7, 0], [0, size - 7]].forEach(([fx, fy]) => {
