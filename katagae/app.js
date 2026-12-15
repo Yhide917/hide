@@ -6016,7 +6016,7 @@ function renderGuide() {
     body.innerHTML = qrCheckBannerHTML(m) + (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
       safetyHtml + oldQrHtml(m) + (toolsOnly ? '' : clampBarHTML(m)) + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
-      `<div class="g-scroll-steps">${displaySteps.map((s, i) => stepHTML(m, s, i, true)).join('')}</div>` +
+      `<div class="g-scroll-steps">${displaySteps.map((s, i) => stepHTML(m, s, i, true, total)).join('')}</div>` +
       (toolsOnly ? '' : failuresBlockHTML(m)) +
       `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
       thanksBlockHTML(m) +
@@ -6024,6 +6024,7 @@ function renderGuide() {
       (m.photoServer && !m.qrOldUnavailable && !m.qrNotFound ? (state.qrEdit ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>' : '<button class="btn primary wide" type="button" id="btnQrAdd">写真・ポイントを追加</button><button class="btn wide" type="button" id="btnQrEdit">パスワードで編集</button>') : '') +
       (toolsOnly ? '' : ((m.qrOldUnavailable || m.qrNotFound) ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>`) + qualityBarHTML(m));
     hydrateImages(body);
+    syncGuidePhotoOrientation(body);
     setGuidePageNav(nav);
     if (qrScroll) signalQrShown();
     return;
@@ -6033,7 +6034,7 @@ function renderGuide() {
    * チェック必須ONの時は、全部チェックするまで「完了」を押せない */
   const targetHtml = guideTargetHtml(m);
   const toolsOnly = !!m.toolsOnly;
-  const stepsHtml = `<div class="g-scroll-steps">${displaySteps.map((st, i) => stepHTML(m, st, i, false)).join('')}</div>` +
+  const stepsHtml = `<div class="g-scroll-steps">${displaySteps.map((st, i) => stepHTML(m, st, i, false, total)).join('')}</div>` +
     (toolsOnly ? '' : failuresBlockHTML(m)) +
     `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
     thanksBlockHTML(m) +
@@ -6042,6 +6043,7 @@ function renderGuide() {
   body.innerHTML = (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
     (toolsOnly ? '' : safetyBlock(m) + clampBarHTML(m)) + targetHtml + stepsHtml;
   hydrateImages(body);
+  syncGuidePhotoOrientation(body);
   setGuidePageNav(nav);
   if (qrScroll) signalQrShown();
 }
@@ -6542,23 +6544,98 @@ function guideTargetHtml(m) {
   }
   return `<div class="g-target">${m.sample ? '<b>見本</b>' : ''}${m.sample && m.target ? ' ・ ' : ''}${m.target ? esc(m.target) : ''}</div>`;
 }
-function stepHTML(m, s, i, readOnly) {
-  const rec = (m.progress && m.progress[s.id]) || {};
+const photoOrientationById = new Map();
+function stepHTML(m, s, i, readOnly, total) {
   const checks = (s.checks || []).filter((c) => c.label.trim());
   const basic = isBasicManual(m);
   /* 基本の型替えは⚠注意点を手順の中に出さず、下の注意にまとめる */
-  const samplePhoto = basic && stepPhotos(s).some((ph) => String(ph.id || '').startsWith('sample-photo-'));
-  const memoHtml = stepMemoLines(s).length ? `<div class="g-memo">${stepMemoLines(s).map((x, xi, arr) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-memo-text">${esc(x.text)}</span></p>`).join('')}</div>` : '';
-  const photosHtml = stepPhotos(s).length ? `${samplePhoto ? '<p class="g-photo-count">見本写真</p>' : ''}<div class="g-photos${stepPhotos(s).length === 1 ? ' single' : ''}">${stepPhotos(s).map((ph, pi) => `<button class="g-photo" type="button" data-zoom="${esc(ph.id)}" aria-label="写真${pi + 1}を拡大">
-        <img ${ph.src ? `src="${esc(ph.src)}"` : `data-img="${esc(ph.id)}" data-size="full"`} alt="${m.toolsOnly ? '道具・部品' : 'ポイント'}の写真${pi + 1}"></button>`).join('')}</div>` : '';
-  return `<article class="g-step" id="gstep-${i}">
-    <div class="g-step-head"><span class="g-no">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}</div>
-    ${powerChips(s)}
-    ${s.photoFirst ? photosHtml + memoHtml : memoHtml + photosHtml}
-    ${hazardsBlock(s)}
-    ${checks.length ? `<div class="g-confirm"><b>確認</b><ul>${checks.map((c) => `<li>・${esc(c.label)}</li>`).join('')}</ul></div>` : ''}
-    ${readOnly ? '' : firstArticleBlock(m, s)}
+  const photos = stepPhotos(s);
+  const samplePhoto = basic && photos.some((ph) => String(ph.id || '').startsWith('sample-photo-'));
+  const lines = stepMemoLines(s);
+  const memoHtml = lines.length ? `<div class="g-memo">${lines.map((x) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-memo-text">${esc(x.text)}</span></p>`).join('')}</div>` : '';
+  const totalCount = total || 0;
+  const scrollHint = (totalCount && i < totalCount - 1)
+    ? '<p class="g-scroll-hint">下へスクロール</p>' : '';
+  const metaHtml = `<div class="g-hero-meta"><b>${esc(displayTitle(m) || '金型メモリー')}</b><span>${totalCount ? `${totalCount}${m.toolsOnly ? '件' : 'ポイント'}` : ''}</span></div>`;
+  const badgeHtml = `<span class="g-no-badge" aria-label="ポイント${i + 1}">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}`;
+  const photoBtn = (ph, pi, cls) => `<button class="g-photo ${cls || ''}" type="button" data-zoom="${esc(ph.id)}" aria-label="写真${pi + 1}を拡大">
+        <img class="${cls === 'g-hero-photo' ? 'g-hero-img' : ''}" ${ph.src ? `src="${esc(ph.src)}"` : `data-img="${esc(ph.id)}" data-size="full"`} alt="${m.toolsOnly ? '道具・部品' : 'ポイント'}の写真${pi + 1}"></button>`;
+  const extraHtml = [
+    powerChips(s),
+    hazardsBlock(s),
+    checks.length ? `<div class="g-confirm"><b>確認</b><ul>${checks.map((c) => `<li>・${esc(c.label)}</li>`).join('')}</ul></div>` : '',
+    readOnly ? '' : firstArticleBlock(m, s)
+  ].filter(Boolean).join('');
+  const extraBlock = extraHtml ? `<div class="g-step-extra">${extraHtml}</div>` : '';
+  const longText = lines.reduce((n, x) => n + String(x.text || '').length, 0) > 110;
+
+  if (!photos.length) {
+    return `<article class="g-step is-text-only${longText ? ' is-long' : ''}" id="gstep-${i}">
+      <div class="g-text-panel">
+        ${metaHtml}
+        <div class="g-hero-top">${badgeHtml}</div>
+        <div class="g-hero-text">${memoHtml}${scrollHint}</div>
+      </div>
+      ${extraBlock}
+    </article>`;
+  }
+
+  const hero = photos[0];
+  const rest = photos.slice(1);
+  /* 写真の向きで表示を切り替える。縦画像は写真いっぱい＋下に文字（案1）、
+     横画像は写真大＋オレンジ線＋下は黒地に特大文字（案2）。
+     大きさが分からない写真は、読み込めた時に向きを直す */
+  const known = (hero.w && hero.h) ? (hero.w > hero.h) : photoOrientationById.get(String(hero.id));
+  const landscape = !!known;
+  const restHtml = rest.length
+    ? `${samplePhoto ? '<p class="g-photo-count">見本写真</p>' : ''}<div class="g-photos g-rest-photos">${rest.map((ph, pi) => photoBtn(ph, pi + 1)).join('')}</div>`
+    : (samplePhoto ? '<p class="g-photo-count">見本写真</p>' : '');
+  const textBlock = `<div class="g-hero-text">${memoHtml}${scrollHint}</div>`;
+
+  if (landscape) {
+    const photoBlock = `<div class="g-land-photo">${photoBtn(hero, 0, 'g-hero-photo')}${metaHtml}<div class="g-hero-top">${badgeHtml}</div></div>`;
+    const blackBlock = `<div class="g-land-text">${textBlock}</div>`;
+    return `<article class="g-step is-landscape${s.photoFirst ? ' is-photo-first' : ' is-text-first'}${longText ? ' is-long' : ''}" id="gstep-${i}">
+      ${s.photoFirst ? photoBlock + blackBlock : blackBlock + photoBlock}
+      ${restHtml}
+      ${extraBlock}
+    </article>`;
+  }
+
+  return `<article class="g-step is-portrait${s.photoFirst ? ' is-photo-first' : ' is-text-first'}${longText ? ' is-long' : ''}" id="gstep-${i}">
+    <div class="g-hero">
+      ${photoBtn(hero, 0, 'g-hero-photo')}
+      <div class="g-hero-shade" aria-hidden="true"></div>
+      ${metaHtml}
+      <div class="g-hero-top">${badgeHtml}</div>
+      ${textBlock}
+    </div>
+    ${restHtml}
+    ${extraBlock}
   </article>`;
+}
+
+/* 大きさが保存されていない写真は、読み込めた実寸で縦・横を直す */
+function syncGuidePhotoOrientation(root) {
+  $$('.g-hero-img', root || document).forEach((img) => {
+    const fix = () => {
+      if (!img.naturalWidth || !img.naturalHeight) return;
+      const step = img.closest('.g-step');
+      if (!step) return;
+      const land = img.naturalWidth > img.naturalHeight;
+      const btn = img.closest('[data-zoom]');
+      if (btn) photoOrientationById.set(String(btn.dataset.zoom), land);
+      if (land === step.classList.contains('is-landscape')) return;
+      /* 向きが変わったら作り直す（案1と案2で組み立てが違うため） */
+      if (state.screen === 'guide' && state.guideId) {
+        const y = guideScrollY();
+        renderGuide();
+        setGuideScrollY(y);
+      }
+    };
+    if (img.complete && img.naturalWidth) fix();
+    else img.addEventListener('load', fix, { once: true });
+  });
 }
 
 function guideNext() {
