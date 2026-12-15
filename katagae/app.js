@@ -10301,13 +10301,15 @@ function forceOpenQrPage(url) {
     return true;
   } catch (e) { return false; }
 }
-/* 印刷案内：実際のマス数から、QR部分は最低4cm、1マス0.5mm目安で
- * 必要な場合はそれ以上（97マスならQR部分5cm以上）。
- * QRは保存画像の横63.3%（760/1200）なので、画像全体の横幅目安も示す */
+/* 印刷案内：実際のマス数から、QR本体は最低3cm（65マスで3cmが
+ * 実物で読み取り確認済みの目安）、マスが多い場合は1マス約0.46mmを
+ * 保つようそれ以上（97マスならQR本体4.5cm以上）。
+ * QR本体は保存画像の横約75.8%（65マスの場合910/1200）なので、
+ * 画像全体の横幅目安も示す */
 function qrPrintGuideText(size) {
   const modules = Math.max(1, parseInt(size, 10) || 1);
-  const qrCm = Math.max(4, Math.ceil(modules * 0.05 * 2) / 2);
-  const imgCm = Math.ceil((qrCm / 0.633) * 10) / 10;
+  const qrCm = Math.max(3, Math.ceil(modules * 0.046 * 2) / 2);
+  const imgCm = Math.ceil((qrCm / 0.758) * 10) / 10;
   const qrText = Number.isInteger(qrCm) ? String(qrCm) : qrCm.toFixed(1);
   return `印刷目安（${modules}マス）：QR部分は${qrText}cm以上、保存画像全体の横幅は約${imgCm.toFixed(1)}cm以上にしてください。周りの白い余白は切らないでください。`;
 }
@@ -10479,55 +10481,77 @@ function closeQrModal() {
   }
 }
 
-/* QR画像（名前・21番QR・真ん中アイコン・下の文字）をキャンバスに描く。
- * 1個表示と9個シートで同じ絵を使う。描けなければ null */
+/* 通常QR画像をキャンバスに描く。空QRラベルと同じ黒背景デザインにそろえる。
+ * 上に小さく字間広めの英字「KANAGATA MEMORY」（飾り）、その下に名前
+ * （白・主役。長い名前は最大2行・自動縮小の既存の扱いのまま）、
+ * QR（グラデーション案4：中心だけ濃いオレンジ→外側すぐ黒、真ん中アイコン、
+ * 白い余白を4マス分残す）、下に字間広め「注意点はこちらから」／
+ * 「置き場はこちらから」（空QRの「困ったらここ」と同じ76px・太字にしない）。
+ * 1個表示・同じQR9個シート・選んだ手順のシートで同じ絵を使う。
+ * QR本体（黒い模様の部分）のピクセル数を canvas._qrBlackPx に残し、
+ * シート側でA4・100%印刷でQR本体が3.0cmになる倍率にする。描けなければ null */
 function drawQrImageCanvas(canvas, title, caption, url, opts) {
   const qr = katagaeQR(url, QR_TARGET_LEVEL);
   if (!qr || qr.size > QR_TARGET_MAX_MODULES) return null;
   const canvasWidth = 1200;
-  const qrPx = 760;
+  const qrPx = 1022; /* 周囲4マス分の白い余白を含む（空QRラベルと同じ） */
   const qrX = (canvasWidth - qrPx) / 2;
-  const captionFontSize = (opts && opts.captionSize) || 75;
+  const captionFontSize = (opts && opts.captionSize) || 76;
   const noCaption = !String(caption || '').trim();
-  /* 名前なし：上の名前を出さず、QRを上に寄せる */
   const noTitle = !String(title || '').trim();
-  /* 空のQRラベル：名前を少し小さくしてQRの下に出す（QRが先に目に入る） */
-  const titleBelow = !!(opts && opts.titleBelow) && !noTitle;
   const titleLayout = noTitle ? { fontSize: 0, lineHeight: 0, lines: [] } : qrTitleLayout(title);
-  const titleFontSize = titleBelow ? Math.min(titleLayout.fontSize, 112) : titleLayout.fontSize;
+  const titleFontSize = titleLayout.fontSize;
   const titleLineHeight = titleLayout.lineHeight;
   const titleLines = titleLayout.lines;
-  /* 名前と下の文字をQRに近づける（間隔は以前の半分程度）。
-   * 名前中心160・QR開始280・下の文字はQR下端から86px・高さ1200 */
-  const qrY = (noTitle || titleBelow) ? 120 : 280 + (titleLines.length - 1) * titleLineHeight;
+  /* 英字中心66・名前の1行目中心196。QRは名前の下端から36px空けて始める */
+  const titleFirstY = 196;
+  const qrY = noTitle ? 170
+    : titleFirstY + (titleLines.length - 1) * titleLineHeight + titleFontSize / 2 + 36;
+  const captionY = qrY + qrPx + 88;
   canvas.width = canvasWidth;
-  canvas.height = (noTitle || noCaption ? 1120 : 1200) + Math.max(0, titleLines.length - 1) * titleLineHeight;
+  canvas.height = noCaption ? qrY + qrPx + 70 : captionY + 90;
+  const blackPx = qrPx * qr.size / (qr.size + 8);
+  canvas._qrBlackPx = blackPx;
   canvas.setAttribute('aria-label', title + '。真ん中に金型メモリーのロゴが入ったQRコード。' + (caption || ''));
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = QR_PATTERN21_BG;
+  ctx.fillStyle = '#111111';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(qrX - 28, qrY - 28, qrPx + 56, qrPx + 56);
-  ctx.fillStyle = '#202a33';
-  ctx.textAlign = 'center';
+  ctx.fillRect(qrX, qrY, qrPx, qrPx);
   ctx.textBaseline = 'middle';
-  /* 文字の送り幅ではなく、実際に描かれる部分の中心を画像の中心に合わせる */
-  const fillCenteredText = (text, y) => {
-    const metrics = ctx.measureText(text);
-    const x = canvas.width / 2
-      + ((metrics.actualBoundingBoxLeft || 0) - (metrics.actualBoundingBoxRight || 0)) / 2;
-    ctx.fillText(text, x, y);
+  /* 字間を広げて中央に描く（英字と下の文字用。空QRラベルと同じ描き方） */
+  const fillTrackedText = (text, y, font, tracking, color) => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textAlign = 'left';
+    const chars = Array.from(text);
+    const widths = chars.map((ch) => ctx.measureText(ch).width);
+    const total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
+    let x = (canvas.width - total) / 2;
+    chars.forEach((ch, i) => {
+      ctx.fillText(ch, x, y);
+      x += widths[i] + tracking;
+    });
   };
+  fillTrackedText('KANAGATA MEMORY', 66,
+    '500 46px "Noto Sans JP", sans-serif', 16, '#e8e8e8');
+  /* 名前は白で主役に。文字の送り幅ではなく、実際に描かれる部分の
+   * 中心を画像の中心に合わせる */
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
   ctx.font = '800 ' + titleFontSize + 'px "Noto Sans JP", sans-serif';
   titleLines.forEach((line, index) => {
-    fillCenteredText(line, titleBelow ? qrY + qrPx + 86 + index * titleLineHeight : 160 + index * titleLineHeight);
+    const metrics = ctx.measureText(line);
+    const x = canvas.width / 2
+      + ((metrics.actualBoundingBoxLeft || 0) - (metrics.actualBoundingBoxRight || 0)) / 2;
+    ctx.fillText(line, x, titleFirstY + index * titleLineHeight);
   });
   if (!noCaption) {
-    ctx.font = '800 ' + captionFontSize + 'px "Noto Sans JP", sans-serif';
-    fillCenteredText(caption, qrY + qrPx + 86);
+    fillTrackedText(caption, captionY,
+      '500 ' + captionFontSize + 'px "Noto Sans JP", sans-serif', 16, '#ffffff');
   }
-  if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx)
-      || !drawQrLogo(ctx, canvas, qr, qrY, qrPx)) return null;
+  if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx, { gradient4: true })
+      || !drawQrLogo(ctx, canvas, qr, qrY, qrPx, { boxPx: blackPx * 0.245 })) return null;
   return qr;
 }
 /* まとめて発行の空QRラベル専用（デザイン案6＋グラデーション案4＋背景案10）。
@@ -10670,7 +10694,7 @@ async function saveQrPickSheet() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     $('#qrPickModal').hidden = true;
-    toast(canvases.length + '個並べた画像を保存しました。A4にそのまま印刷するとQRが約5cmになります');
+    toast(canvases.length + '個並べた画像を保存しました。A4に100%で印刷するとQR本体が3cmになります');
   }, 'image/png');
 }
 /* まとめて発行：中身のない別々のQRを9個作ってA4シートで保存する。
@@ -10766,31 +10790,27 @@ function saveQrImage() {
   }, 'image/png');
 }
 /* A4（2480×3508、300dpi相当）にQR画像を3×3で並べたシートを作る。
- * 通常QRはQR部分（元画像760px）が約580px＝A4印刷で約4.9cmになる倍率。
- * まとめて発行の空QR（opts.emptyLabel）は、QR本体（黒い模様の部分）が
- * 354px＝A4・100%印刷で3.0cm（1cm=118.11px）になる倍率で描く */
+ * 通常QRもまとめて発行の空QR（opts.emptyLabel）も、QR本体
+ * （黒い模様の部分）が354px＝A4・100%印刷で3.0cm
+ * （1cm=118.11px）になる倍率で描く */
 function makeQrSheet9From(list, opts) {
   const sheet = document.createElement('canvas');
   sheet.width = 2480; sheet.height = 3508;
   const ctx = sheet.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, sheet.width, sheet.height);
-  const scale = 580 / 760;
   const cellW = sheet.width / 3, cellH = sheet.height / 3;
-  /* 名前が長く画像が高い時は、切り取り線（上下12px内側）に
-   * 名前と下の文字が両方入るよう、そのラベルだけ少し縮める */
-  const fitScale = (src) => (opts && opts.emptyLabel && src._emptyQrBlackPx)
-    ? 354 / src._emptyQrBlackPx
-    : Math.min(scale, (cellH - 24) / src.height);
+  const fitScale = (src) => {
+    const blackPx = src._qrBlackPx || src._emptyQrBlackPx;
+    return blackPx ? 354 / blackPx : Math.min(354 / 910, (cellH - 24) / src.height);
+  };
   list.slice(0, 9).forEach((src, i) => {
     const sc = fitScale(src);
     const w = src.width * sc, h = src.height * sc;
     const r = Math.floor(i / 3), c = i % 3;
     ctx.drawImage(src, c * cellW + (cellW - w) / 2, r * cellH + (cellH - h) / 2, w, h);
   });
-  /* 切り取り線（破線）。通常QRはQRの左右から約5mm（59px）離し、
-   * 上の名前と下の文字が入る縦長の形にする。
-   * まとめて発行の空QRは黒いラベルの縁に沿わせる。灰色の破線は
+  /* 切り取り線（破線）は黒いラベルの縁に沿わせる。灰色の破線は
    * 黒地でも白地でも見えるので、切り口が分かる */
   ctx.strokeStyle = '#9aa3ab';
   ctx.lineWidth = 3;
@@ -10799,18 +10819,9 @@ function makeQrSheet9From(list, opts) {
     const sc = fitScale(src);
     const w = src.width * sc;
     const r = Math.floor(i / 3), c = i % 3;
-    {
-      const labelX = c * cellW + (cellW - w) / 2;
-      const labelY = r * cellH + (cellH - src.height * sc) / 2;
-      const qrLeft = labelX + 220 * sc;
-      const qrRight = qrLeft + 760 * sc;
-      if (opts && opts.emptyLabel) {
-        /* 空QRラベル（1200×1380、黒背景）：ラベルの縁そのものが切り取り線 */
-        ctx.strokeRect(labelX, labelY, w, src.height * sc);
-      } else {
-        ctx.strokeRect(qrLeft - 59, r * cellH + 12, (qrRight + 59) - (qrLeft - 59), cellH - 24);
-      }
-    }
+    const labelX = c * cellW + (cellW - w) / 2;
+    const labelY = r * cellH + (cellH - src.height * sc) / 2;
+    ctx.strokeRect(labelX, labelY, w, src.height * sc);
   });
   ctx.setLineDash([]);
   return sheet;
@@ -10832,7 +10843,7 @@ function saveQrSheet9() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('9個並べた画像を保存しました。A4にそのまま印刷するとQRが約5cmになります');
+    toast('9個並べた画像を保存しました。A4に100%で印刷するとQR本体が3cmになります');
   }, 'image/png');
 }
 async function copyQrUrl() {
