@@ -7579,8 +7579,8 @@ function qrTitleLayout(title) {
     return qrTitleMeasure.measureText(value).width;
   };
   const MAX_W = 1100;
-  const BASE_FONT = 136;
-  const TWO_LINE_MAX_FONT = 124;
+  const BASE_FONT = 124;
+  const TWO_LINE_MAX_FONT = 104;
   const MIN_FONT = 12;
   const explicit = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const fitFontSize = (lines, maxFontSize) => {
@@ -7622,7 +7622,7 @@ function qrTitleLayout(title) {
       fontSize = fitFontSize(lines, TWO_LINE_MAX_FONT);
     }
   }
-  return { lines, fontSize, lineHeight: Math.round(fontSize * 106 / 88) };
+  return { lines, fontSize, lineHeight: Math.round(fontSize * 1.12) };
 }
 function updateQrTitlePreview() {
   const m = editManual();
@@ -10690,9 +10690,9 @@ function closeQrModal() {
  * QR本体（黒い模様）の幅もマス数によらず910pxにそろえるので、
  * シートでも外寸とQR本体3.0cmが同時にそろう */
 const QR_LABEL_W = 1200;
-const QR_LABEL_H = 1560;
-const QR_LABEL_QR_Y = 360;
-const QR_LABEL_CAPTION_Y = 1470;
+const QR_LABEL_H = 1460;
+const QR_LABEL_QR_Y = 250;
+const QR_LABEL_CAPTION_Y = 1382;
 const QR_LABEL_BLACK_PX = 910;
 function qrLabelGeometry(qr) {
   const qrPx = QR_LABEL_BLACK_PX * (qr.size + 8) / qr.size; /* 周囲4マス分の白い余白を含む */
@@ -10710,10 +10710,10 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   const titleFontSize = titleLayout.fontSize;
   const titleLineHeight = titleLayout.lineHeight;
   const titleLines = titleLayout.lines;
-  /* 名前は上部ゾーン（0〜360px）の中央に置く。1行でも2行でも
+  /* 名前は上部ゾーン（0〜250px）の中央に置く。1行でも2行でも
    * QRと下の文字の位置は動かない */
-  const titleFirstY = noTitle ? 180
-    : 180 - (titleLines.length - 1) * titleLineHeight / 2;
+  const titleFirstY = noTitle ? QR_LABEL_QR_Y / 2
+    : QR_LABEL_QR_Y / 2 - (titleLines.length - 1) * titleLineHeight / 2;
   const captionY = QR_LABEL_CAPTION_Y;
   canvas.width = canvasWidth;
   canvas.height = QR_LABEL_H;
@@ -10761,7 +10761,7 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
 /* まとめて発行の空QRラベル専用（デザイン案6＋グラデーション案4＋背景案10）。
  * 黒背景、上に小さく字間広めの英字「KANAGATA MEMORY」、QR（白い余白を
  * 4マス分残す）、下に小さく字間広め「困ったらここ」（！なし、太字にしない）。
- * 通常QRと同じ1200×1560で描き、QR本体（黒い模様の部分）のピクセル数を
+ * 通常QRと同じ1200×1460で描き、QR本体（黒い模様の部分）のピクセル数を
  * canvas._emptyQrBlackPx に残す。9個シート側でこれを使って、
  * A4・100%印刷でQR本体が3.0cmになる倍率にする。描けなければ null */
 function drawEmptyQrLabelCanvas(canvas, url) {
@@ -10792,10 +10792,9 @@ function drawEmptyQrLabelCanvas(canvas, url) {
       x += widths[i] + tracking;
     });
   };
-  /* 英字は通常QRの名前と同じ上部ゾーン中央。少し大きくして
-   * 広い余白の中で浮かないようにする */
-  fillTrackedText('KANAGATA MEMORY', 180,
-    '500 60px "Noto Sans JP", sans-serif', 20, '#e8e8e8');
+  /* 英字は通常QRの名前と同じ上部ゾーン中央 */
+  fillTrackedText('KANAGATA MEMORY', QR_LABEL_QR_Y / 2,
+    '500 56px "Noto Sans JP", sans-serif', 18, '#e8e8e8');
   fillTrackedText('困ったらここ', QR_LABEL_CAPTION_Y,
     '500 76px "Noto Sans JP", sans-serif', 16, '#ffffff');
   if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx, { gradient4: true })
@@ -10998,7 +10997,7 @@ function saveQrImage() {
  * 通常QRもまとめて発行の空QR（opts.emptyLabel）も、QR本体
  * （黒い模様の部分）が選んだ大きさ（3cm＝354px、5cm＝591px。
  * 1cm=118.11px）になる倍率で描く。黒枠は同じ比率のまま拡大縮小する。
- * 5cmでもラベルは約779×1013pxで、3×3の各マス（約827×1169px）に収まる */
+ * 5cmでもラベルは約779×948pxで、3×3の各マス（約827×1169px）に収まる */
 function makeQrSheet9From(list, opts) {
   const sizeCm = qrSheetSizeValue(opts && opts.sizeCm);
   const targetBlackPx = Math.round(sizeCm * 118.11);

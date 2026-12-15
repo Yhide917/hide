@@ -2118,7 +2118,7 @@ body { font-size: 19px; line-height: 1.8; }
 .qr-title-preview { margin: 18px 0; text-align: center; }
 .qr-title-preview-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .qr-title-preview-box { width: min(300px, 100%); margin: 0 auto; padding: 12px 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-.qr-title-preview-text { color: #202a33; font-weight: 800; line-height: 1.2045; white-space: pre-line; overflow-wrap: anywhere; }
+.qr-title-preview-text { color: #202a33; font-weight: 800; line-height: 1.12; white-space: pre-line; overflow-wrap: anywhere; }
 .qr-box { background: #fff; border-radius: 18px; padding: 14px; }
 .qr-box canvas { display: block; width: 100%; height: auto; image-rendering: auto; }
 .qr-hint { text-align: left; }
