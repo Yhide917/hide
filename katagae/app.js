@@ -1501,6 +1501,7 @@ function endQrView() {
 function signalQrShown() {
   try {
     window.__katagaeQrShown = true;
+    document.documentElement.classList.remove('qr-loading');
     if (window.top !== window.self) {
       window.parent.postMessage({ type: 'katagae-qr-shown' }, '*');
     }
