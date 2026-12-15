@@ -4020,6 +4020,15 @@ button, .card-main, .sheet-item, .seg button, summary, .card-menu, .icon-btn {
 .list-dialog .list-body { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
 #listModal .dialog-btns { position: static; margin: 12px 0 0; padding: 0; flex-wrap: wrap; }
 .list-dialog .dialog-btns .btn { min-width: 0; white-space: nowrap; }
+#listModal .list-sub-btns { margin-top: 8px; }
+/* 下に固定：「ファイルにまとめる」「閉じる」。中身だけスクロールする */
+.list-footer {
+  flex: none; display: flex; gap: 10px;
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.list-footer .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 
 
 /* ホーム：新規メモリー追加は下に固定 */

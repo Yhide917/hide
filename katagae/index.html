@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=317">
+<link rel="stylesheet" href="style.css?v=318">
 </head>
 <body>
 
@@ -648,11 +648,13 @@
     <p class="hint">登録された内容を全部表示します。選んだ画像は1つのファイル（ZIP）にまとめられます。タグはこの端末に保存されます。</p>
     <input id="listSearch" class="inp" type="search" placeholder="名前・タグ・文字で検索">
     <div id="listTagChips" class="list-chips"></div>
-    <div id="listBody" class="list-body"></div>
-    <button class="btn primary wide" id="listBundle" type="button">選んだ画像をファイルにまとめる</button>
-    <div class="dialog-btns">
+    <div class="dialog-btns list-sub-btns">
       <button class="btn ghost" id="listChangePw" type="button">パスワードを変更</button>
       <button class="btn ghost" id="listReload" type="button">読み直す</button>
+    </div>
+    <div id="listBody" class="list-body"></div>
+    <div class="list-footer">
+      <button class="btn primary" id="listBundle" type="button">ファイルにまとめる</button>
       <button class="btn ghost" id="listClose" type="button">閉じる</button>
     </div>
   </div>
@@ -661,7 +663,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=317"></script>
+<script src="app.js?v=318"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
