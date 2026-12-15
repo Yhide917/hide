@@ -3348,18 +3348,11 @@ async function openEditorInner(id, isNew, opts) {
    * 製品名にキーボードは出さない（最後のポイントが隠れてしまうため） */
   if (opts && opts.startAtLast) {
     scrollEditorToLastStep();
-    return;
   }
-  /* 編集画面を開いたら製品名（置き場では名前）にキーボードを出す。
-   * 新規登録で製品名を入力した直後は、他の項目から入力できるよう出さない */
-  const titleInput = $('#mTitle');
-  if (titleInput && !(opts && opts.skipTitleFocus)) {
-    titleInput.focus({ preventScroll: true });
-    try {
-      const end = titleInput.value.length;
-      titleInput.setSelectionRange(end, end);
-    } catch (e) { /* noop */ }
-  }
+  /* 編集画面に入った時は製品名へカーソルを置かない。
+   * キーボードが出て画面が隠れてしまうため（新規登録の名前ページだけ出す）。
+   * 前の画面の入力欄に残ったフォーカスも外して、キーボードを閉じる */
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
 
 /* ---------- 版・承認・変更履歴 ---------- */
