@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=311">
+<link rel="stylesheet" href="style.css?v=313">
 </head>
 <body>
 
@@ -91,8 +91,6 @@
 <main id="screenHome" class="screen">
   <div id="builtinList" class="cards builtin-cards"></div>
 
-  <button class="btn primary wide btn-new-top" id="btnNew" type="button">＋ 新しい型替え手順を追加</button>
-
   <div class="search-row">
     <svg class="search-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M12.8 12.8 17 17"></path></svg>
     <input id="searchInput" type="search" autocomplete="off" maxlength="100" placeholder="手順を検索">
@@ -103,7 +101,7 @@
 
   <div id="emptyHome" class="empty" hidden>
     <p class="empty-title">まだ手順がありません</p>
-    <p class="empty-text">「新しい型替え手順を追加」から、<br>写真つきの型替え手順を登録できます。</p>
+    <p class="empty-text">「新しいメモリーを追加」から、<br>写真つきのメモリーを登録できます。</p>
   </div>
 
   <div class="home-foot">
@@ -111,6 +109,8 @@
     <!-- 編集ロックのボタンは、間違えて押さないよう「⋯ → その他」の中だけに置く。ここは表示だけ -->
     <p class="editlock-note" id="editLockNote" hidden>編集できません：追加・編集・コピー・削除はできません</p>
   </div>
+
+  <button class="btn primary wide btn-new-bottom" id="btnNew" type="button">＋ 新しいメモリーを追加</button>
 </main>
 
 <!-- 編集モード -->
@@ -509,7 +509,7 @@
   <div class="dialog help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
-      <li>「＋ 新しい型替え手順を追加」を押して、「型替え」か「置き場」を選びます。置き場は、道具・部品の名前と置き場だけを残す形です。内容を入力してから、カードの「⋯」の中の「QRコードを作る」でQRコードを作ります。</li>
+      <li>「＋ 新しいメモリーを追加」を押して、「型替え」か「置き場」を選びます。置き場は、道具・部品の名前と置き場だけを残す形です。内容を入力してから、カードの「⋯」の中の「QRコードを作る」でQRコードを作ります。</li>
       <li>内容を書いて、写真を貼ります。QRコードを発行できるのは仕様を含めて1000文字までです（仕様を含めて1000文字を超えると新しいQRコードは発行できません。手順自体は保存でき、既存のQRコードは更新できます。基本・見本は例外です）。入力は自動保存され、終わったら「確定して戻る」を押します。</li>
       <li>「QRコードを作る」でQRを作って貼ります。読むと全文と写真が出ます。QRコードを作ると、確認のため自動で別ページで開きます（開けなかった時は「開いて確認する」を押してください）。別ページに「別ページで開いています」「オフラインで約100文字表示可能」「このページを閉じても大丈夫です」と出ます。「QRコードのページに戻る」を押すと、QRコードのページに戻れます。作った端末では、その後ネットが無くてもQRの中の文字（約100文字）が表示されます。他の端末では、その端末で一度もQRを開いたことがないと、ネットが無い時は表示できません。先に一度、ネットがある所でQRを開いておいてください。ブラウザのデータを消すとオフライン表示も消えるため、ネットがある所で一度開き直してください。写真と全文は、ネットがある時に読み直すと出ます。</li>
       <li>QRを撮られた人は見られます。貼る場所に注意してください。</li>
@@ -660,7 +660,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=311"></script>
+<script src="app.js?v=313"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

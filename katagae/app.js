@@ -2326,7 +2326,7 @@ function renderHome() {
     const t = $('#emptyHome');
     if (visible.length === 0) {
       t.innerHTML = `<p class="empty-title">まだ手順がありません</p>
-        <p class="empty-text">「新しい型替え手順を追加」から、<br>写真つきの型替え手順を登録できます。</p>`;
+        <p class="empty-text">「新しいメモリーを追加」から、<br>写真つきのメモリーを登録できます。</p>`;
     } else {
       t.innerHTML = `<p class="empty-title">見つかりませんでした</p>
         <p class="empty-text">「${esc(state.search)}」に一致する手順はありません。</p>`;
@@ -10984,7 +10984,8 @@ function listEntrySortAt(manual, local, reg) {
 async function loadListEntries() {
   const body = $('#listBody');
   if (body) body.innerHTML = '<p class="hint">読み込んでいます…</p>';
-  const locals = visibleManuals();
+  /* 基本の型替えは一旦なし：一覧にも出さない（データは端末内に残す） */
+  const locals = visibleManuals().filter((m) => !isProtectedBasicManual(m));
   const registry = serverQrRegistry();
   /* 同じ手順のQRが複数あれば最後に発行したものを使う */
   const regByManual = new Map();
@@ -11044,6 +11045,9 @@ async function loadListEntries() {
     if (!usedReg.has(reg.id)) entries.push(await fetchEntry(reg, null));
   }
   for (const reg of regSingles) entries.push(await fetchEntry(reg, null));
+  for (let i = entries.length - 1; i >= 0; i--) {
+    if (isProtectedBasicManual(entries[i].manual) || entries[i].manual.basicDefault) entries.splice(i, 1);
+  }
   /* 新しい順（空のQRも、発行した日時でそのまま並べる） */
   entries.sort((a, b) => String(b.sortAt || '').localeCompare(String(a.sortAt || '')));
   listState = {

@@ -4001,3 +4001,48 @@ button, .card-main, .sheet-item, .seg button, summary, .card-menu, .icon-btn {
 .list-dialog .list-body { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
 .list-dialog .dialog-btns { flex-wrap: wrap; }
 .list-dialog .dialog-btns .btn { min-width: 0; white-space: nowrap; }
+
+
+/* ホーム：新しいメモリーを追加は下に固定 */
+#screenHome { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
+#screenHome #btnNew {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 35;
+  width: min(calc(100% - 32px), 688px);
+  min-height: 64px;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#screenHome #btnNew:active,
+#screenHome #btnNew.is-pressed {
+  transform: translateX(-50%) scale(.98);
+}
+#screenHome .search-row { margin-top: 0; }
+@media (min-width: 900px) {
+  body.pc-split #screenHome {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "search"
+      "builtin"
+      "list"
+      "empty"
+      "foot";
+    padding-bottom: 104px;
+  }
+  body.pc-split #screenHome #btnNew {
+    left: 18px;
+    bottom: 18px;
+    width: max(284px, calc(33.333vw - 36px));
+    min-height: 60px;
+    transform: none;
+    font-size: 19px;
+  }
+  body.pc-split #screenHome #btnNew::after { content: none; }
+  body.pc-split #screenHome #btnNew:active,
+  body.pc-split #screenHome #btnNew.is-pressed { transform: scale(.98); }
+}
