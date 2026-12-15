@@ -3588,8 +3588,9 @@ function applyEditorMode(m) {
   const show = (sel, on) => { const el = $(sel); if (el) el.hidden = !on; };
   show('#editorSettingsTop', !tools);
   const settingsFold = $('#editorSettingsTop');
-  /* 新規登録（ホーム・空QRとも）は仕様を閉じて、ポイント・写真をすぐ見せる */
-  if (settingsFold) settingsFold.open = !(state.editIsNew || (m && m.qrEdit && state.qrEdit && (state.qrEdit.claim || state.qrEdit.addOnly)));
+  /* 編集画面を開いた時は、既存手順でも仕様を閉じたまま始めて、
+   * ポイント・写真をすぐ見せる。開く／閉じるは今まで通り使える */
+  if (settingsFold) settingsFold.open = false;
   show('#failuresHead', !tools);
   show('#failuresField', !tools);
   /* 過去の失敗例・タグは折りたたみ。中身がある時だけ最初から開く */
@@ -3833,8 +3834,12 @@ async function commitQrAddition(m, session, diff) {
     (state.pendingPhotoAdd || new Set()).forEach((id) => { photoDel(id).catch(() => {}); bustUrl(id); });
     state.pendingPhotoAdd = new Set(); state.pendingPhotoDel = new Set();
     cleanupQrImportedPhotos(); syncEditLock();
-    await downloadServerPhotos(m);
-    await openGuide(m.id);
+    if (session.fromList) {
+      await returnToListFromEdit(session.listTempId || null);
+    } else {
+      await downloadServerPhotos(m);
+      await openGuide(m.id);
+    }
     toast('追加しました。同じQRコードに反映されます');
     return m;
   } catch (e) {
@@ -3988,7 +3993,12 @@ async function commitQrEdit(m, silent) {
     state.editSnapshot = null;
     state.editIsNew = false;
     syncEditLock();
-    await openGuide(m.id);
+    if (session.fromList) {
+      saveNow();
+      await returnToListFromEdit(session.listTempId || null);
+    } else {
+      await openGuide(m.id);
+    }
     if (!silent) toast('保存しました。同じQRコードに反映されます');
     return m;
   } catch (e) {
@@ -4000,6 +4010,8 @@ async function commitQrEdit(m, silent) {
   } finally { busy(false); }
 }
 async function finishQrEditToGuide(m, reload) {
+  const fromList = !!(state.qrEdit && state.qrEdit.fromList);
+  const listTempId = state.qrEdit ? state.qrEdit.listTempId : null;
   state.qrEdit = null;
   m.qrEdit = false;
   state.editingId = null;
@@ -4010,6 +4022,11 @@ async function finishQrEditToGuide(m, reload) {
     if (okDl) cleanupQrImportedPhotos();
   }
   syncEditLock();
+  if (fromList) {
+    saveNow();
+    await returnToListFromEdit(listTempId || null);
+    return;
+  }
   await openGuide(m.id);
 }
 async function commitEdit(silent) {
@@ -4074,7 +4091,7 @@ async function commitEditInner(silent) {
       state.editIsNew = prevIsNew;
       return null;
     }
-    goHome();
+    if (listEditReturn) await returnToListFromEdit(null); else goHome();
     if (!silent) toast('空の手順は保存しませんでした');
     return null;
   }
@@ -4107,16 +4124,19 @@ async function commitEditInner(silent) {
    * 版上げ・履歴は済んでいるので、再確定で二重に上がらない（snapshot更新済み） */
   if (dirty && m.emptyQr && !isEmptyManual(m)) m.emptyQr = false;
   if (!saveNow()) return null;
-  goHome(false, m.id);
-  if (!silent) toast(dirty ? '登録しました' : '登録しました（変更なし）');
   /* QRを作ったことがある手順は、同じQRのままサーバー側も更新する */
-  if (dirty) {
-    syncServerManual(m).then((r) => {
-      if (r === 'ok') toast('QRコードにも反映しました');
-      else if (r === 'conflict') toast('サーバー側が新しくなっているため、QR側は更新していません');
-      else if (r === 'failed') toast('QR側に反映できませんでした。ネット接続を確認してください');
-    });
+  const syncDone = dirty ? syncServerManual(m).then((r) => {
+    if (r === 'ok') toast('QRコードにも反映しました');
+    else if (r === 'conflict') toast('サーバー側が新しくなっているため、QR側は更新していません');
+    else if (r === 'failed') toast('QR側に反映できませんでした。ネット接続を確認してください');
+  }) : null;
+  if (listEditReturn) {
+    if (syncDone) await syncDone;
+    await returnToListFromEdit(null);
+  } else {
+    goHome(false, m.id);
   }
+  if (!silent) toast(dirty ? '登録しました' : '登録しました（変更なし）');
   return m;
 }
 async function cancelEdit() {
@@ -4186,7 +4206,7 @@ async function discardEdit() {
   state.editIsNew = false;
   state.editingId = null;
   saveNow();
-  goHome(false, m.id);
+  if (listEditReturn) await returnToListFromEdit(null); else goHome(false, m.id);
   toast('変更を破棄しました');
 }
 
@@ -5870,41 +5890,22 @@ let guideNavLastY = 0;
  * 移動中は出し続け、着いたら通常のスワイプ判定に戻す */
 let guideNavJumpTargetY = null;
 let guideNavJumpUntil = 0;
+let guideNavShowTimer = null;
 function updateGuideNavOnScroll() {
   const nav = $('#guideNav');
   const screen = $('#screenGuide');
   if (!nav || !screen || nav.hidden) return;
-  /* パソコン分割表示では右の枠がスクロールする（hiddenでも左と一緒に出ている） */
   const pane = guideScrollEl();
   if (!pane && screen.hidden) return;
-  const y = Math.max(0, guideScrollY());
-  const maxY = pane
-    ? Math.max(0, pane.scrollHeight - pane.clientHeight)
-    : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  if (guideNavJumpTargetY !== null) {
-    if (Date.now() <= guideNavJumpUntil) {
-      nav.classList.remove('nav-hidden');
-      guideNavLastY = y;
-      if (Math.abs(y - guideNavJumpTargetY) <= 4) guideNavJumpTargetY = null;
-      else guideNavJumpUntil = Date.now() + 400; /* 移動が続く間は延ばす */
-      return;
-    }
-    guideNavJumpTargetY = null; /* 途中で止まったら通常判定に戻す */
-  }
-  const delta = y - guideNavLastY;
-  if (y <= 4 || y >= maxY - 4) {
-    nav.classList.remove('nav-hidden');
-  } else if (delta > 6) {
-    nav.classList.add('nav-hidden');
-  } else if (delta < -6) {
-    nav.classList.remove('nav-hidden');
-  } else {
-    return;
-  }
-  guideNavLastY = y;
+  /* スクロール中は下の固定を出さない。止まったら出す */
+  nav.classList.add('nav-hidden');
+  guideNavLastY = Math.max(0, guideScrollY());
+  clearTimeout(guideNavShowTimer);
+  guideNavShowTimer = setTimeout(() => { nav.classList.remove('nav-hidden'); }, 300);
 }
 function resetGuideNav() {
   const nav = $('#guideNav');
+  clearTimeout(guideNavShowTimer);
   if (nav) nav.classList.remove('nav-hidden');
   guideNavLastY = Math.max(0, guideScrollY());
   guideNavJumpTargetY = null;
@@ -5949,12 +5950,16 @@ function setGuidePageNav(nav, opts) {
    * 空QRの登録画面では、登録ボタンが主役なので閉じるは静かにする */
   nav.hidden = false;
   nav.classList.remove('nav-hidden');
-  nav.classList.toggle('only-close', !pageButtonsOn());
-  const closeBtn = `<button class="btn ${opts && opts.quietClose ? 'quiet' : 'primary'} grow page-btn" type="button" id="gClose">閉じる</button>`;
+  nav.classList.toggle('only-close', !pageButtonsOn() && !(opts && opts.showAdd));
+  /* 下に固定の「追加」：スクロールしなくても気軽に追加できる。
+   * 追加が主役で押しやすく、「閉じる」は静かに小さくする */
+  const addBtn = (opts && opts.showAdd)
+    ? '<button class="btn primary grow page-btn g-add-btn" type="button" id="gAdd">＋ 追加</button>' : '';
+  const closeBtn = `<button class="btn ${(opts && (opts.quietClose || opts.showAdd)) ? 'quiet' : 'primary'} grow page-btn g-close-btn" type="button" id="gClose">閉じる</button>`;
   nav.innerHTML = pageButtonsOn()
-    ? '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前へ</button>' + closeBtn +
-      '<button class="btn primary grow page-btn" type="button" id="gPageNext">次へ ▼</button>'
-    : closeBtn;
+    ? '<button class="btn ghost grow page-btn" type="button" id="gPagePrev">▲ 前へ</button>' + addBtn + closeBtn +
+      '<button class="btn ghost grow page-btn" type="button" id="gPageNext">次へ ▼</button>'
+    : addBtn + closeBtn;
 }
 function renderGuide() {
   const m = manualById(state.guideId);
@@ -6058,7 +6063,9 @@ function renderGuide() {
       (toolsOnly ? '' : ((m.qrOldUnavailable || m.qrNotFound) ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>`) + qualityBarHTML(m));
     hydrateImages(body);
     syncGuidePhotoOrientation(body);
-    setGuidePageNav(nav);
+    setGuidePageNav(nav, {
+      showAdd: !!(m.photoServer && !m.qrOldUnavailable && !m.qrNotFound),
+    });
     if (qrScroll) signalQrShown();
     return;
   }
@@ -6077,7 +6084,7 @@ function renderGuide() {
     (toolsOnly ? '' : safetyBlock(m) + clampBarHTML(m)) + targetHtml + stepsHtml;
   hydrateImages(body);
   syncGuidePhotoOrientation(body);
-  setGuidePageNav(nav);
+  setGuidePageNav(nav, { showAdd: !m.builtin && !isProtectedBasicManual(m) });
   if (qrScroll) signalQrShown();
 }
 
@@ -7492,7 +7499,10 @@ async function deleteManualInner(id) {
     }
     state.manuals = state.manuals.filter((x) => x.id !== id);
     saveNow();
-    if (state.screen === 'editor' && state.editingId === id) { goHome(); return; }
+    if (state.screen === 'editor' && state.editingId === id) {
+      if (listEditReturn) { await returnToListFromEdit(null); } else { goHome(); }
+      return;
+    }
     if (state.screen === 'guide' && state.guideId === id) { goHome(); return; }
     renderHome();
     toast('削除しました');
@@ -7638,10 +7648,13 @@ function photoServerBase() {
 function safePhotoServerUrl(url) {
   try {
     const u = new URL(String(url || ''));
-    if (u.origin !== PHOTO_SERVER_DEFAULT) return null;
+    /* 本番は決まったサーバーだけ。ローカル確認時（localhostで
+     * 写真置き場を差し替えた時）だけ、その差し替え先も受け付ける */
+    const allowed = photoServerBase();
+    if (u.origin !== allowed) return null;
     const hit = u.pathname.match(/^\/p\/([A-Za-z0-9_-]{8,64})$/);
     if (!hit) return null;
-    return PHOTO_SERVER_DEFAULT + '/p/' + hit[1];
+    return allowed + '/p/' + hit[1];
   } catch (e) { return null; }
 }
 /* サーバーへ伝える手順ごとの設定：編集依頼の送り先、編集パスワードの塩。
@@ -8951,6 +8964,8 @@ function serverManualOf(m) {
       descItems: descItemsOf(st).filter((x) => String(x.text || '').trim())
         .map((x) => ({ text: String(x.text).trim(), warn: !!x.warn, red: !!x.red, bold: !!x.bold })),
       other: st.other || '', warn: st.warn || '',
+      /* 写真と文字の並びもサーバー全文に残す（落とすとQR表示で文字が上に戻る） */
+      photoFirst: !!st.photoFirst,
       kind: st.kind || '', power: st.power || null, hazards: st.hazards || [],
       first: !!st.first, standard: st.standard || '', ill: !!st.ill, tag: st.tag || '',
       checks: (st.checks || []).filter((c) => String(c.label || '').trim()).map((c) => ({ label: c.label }))
@@ -9628,8 +9643,10 @@ function showPhotoRegisterNext(step, added) {
 /* 「完了」：登録して「登録しました！」を出す。
  * 「確認する」で内容画面、「閉じる」で画面を閉じる */
 async function finishPhotoRegister() {
+  const fromList = listEditReturn;
   const m = await commitEdit();
   if (!m) return;
+  if (fromList) return; /* 一覧へ戻り済み */
   state.photoRegisterStepId = '';
   const t = $('#toast');
   if (t) t.hidden = true;
@@ -11672,7 +11689,7 @@ async function loadListEntries() {
       return {
         key, manual: clone, localId: local ? local.id : null, serverId: reg.id,
         status: empty ? '空のQR（まだ中身なし）' : '登録済み',
-        empty, sortAt: listEntrySortAt(clone, local, reg),
+        empty, serverOk: true, sortAt: listEntrySortAt(clone, local, reg),
       };
     } catch (e) {
       if (local) {
@@ -11781,6 +11798,8 @@ function renderListPage() {
           '・写真' + photos.length + '枚'
           + (!e.empty && e.thanksCount !== null && e.thanksCount !== undefined
             ? '・助かった ' + e.thanksCount + '回' : '') + '</span></div>' +
+        '<button type="button" class="btn primary sm list-edit-btn" data-act="edit" data-i="' + i + '">' +
+          (e.empty ? '登録する' : '編集する') + '</button>' +
       '</div>' +
       (photos.length
         ? '<div class="list-photos">' + photos.map((ph, pi) =>
@@ -11955,6 +11974,157 @@ function closeListPage() {
   listObjectUrls.forEach((u) => URL.revokeObjectURL(u));
   listObjectUrls = [];
   listState = null;
+}
+
+/* 一覧から編集した後は、一覧に戻る（ホームには出さない）。
+ * サーバーだけにある手順は、一時的な手順として編集画面を開き、
+ * 終わったら端末側から消す */
+let listEditReturn = false;
+async function returnToListFromEdit(tempId) {
+  listEditReturn = false;
+  if (tempId) {
+    state.manuals = state.manuals.filter((x) => x.id !== tempId);
+    cleanupQrImportedPhotos();
+  }
+  state.qrEdit = null;
+  state.editingId = null;
+  state.guideId = null;
+  saveNow();
+  showScreen('home');
+  renderHome();
+  syncEditLock();
+  $('#listModal').hidden = false;
+  await loadListEntries();
+}
+
+/* 一覧のカードから編集する。QRがある手順は、QRから編集する時と同じ
+ * 規則（空QRの最初はパスワードなし、削除・書き換えは共通パスワード）で
+ * サーバー側を直接書き換える。端末内だけの手順はそのまま編集する */
+async function openListEntryEditor(entry) {
+  if (!entry) return;
+  if (editLockOn()) return editLockedToast();
+  const local = entry.localId ? manualById(entry.localId) : null;
+  if (!entry.serverId || !entry.serverOk) {
+    if (!local) { toast('読み込めていないため編集できません。「読み直す」を押してください'); return; }
+    listEditReturn = true;
+    $('#listModal').hidden = true;
+    await openEditor(local.id);
+    if (state.screen !== 'editor') {
+      /* パスワードで止まった時は一覧に戻す */
+      listEditReturn = false;
+      $('#listModal').hidden = false;
+    }
+    return;
+  }
+  const reg = serverQrRegistry().find((x) => x.id === entry.serverId);
+  if (!reg || !reg.key) { toast('このQRの記録がこの端末にないため編集できません'); return; }
+  const base = photoServerBase();
+  busy(true, '読み込んでいます…');
+  let meta = null;
+  try {
+    const res = await fetch(base + '/p/' + reg.id + '/meta', { cache: 'no-store' });
+    if (res.status === 410 || res.status === 404) {
+      toast('このQRコードの内容はサーバーに見つかりませんでした');
+      return;
+    }
+    if (res.status >= 500) { toast('サーバー側でエラーが起きています。少し待ってからもう一度押してください'); return; }
+    if (res.ok) meta = await res.json().catch(() => null);
+  } catch (e) { meta = null; } finally { busy(false); }
+  const claim = !!(meta && meta.hasEdit === false && meta.claimable);
+  if (meta && meta.hasEdit === false && !claim) {
+    toast('このQRは編集パスワード付きで作られていないため、編集できません');
+    return;
+  }
+  let token = '';
+  if (!claim) {
+    const salt = (meta && meta.editSalt) || (entry.manual && entry.manual.qrPwSalt) || '';
+    if (!salt) { toast('このQRは編集パスワード付きで作られていないため、編集できません'); return; }
+    const pw = await pwAsk('共通パスワード', '削除・書き換えには共通パスワードが要ります。', false);
+    if (pw === null) return;
+    busy(true, '確認しています…');
+    try {
+      token = await pwEditToken(pw, salt);
+      const chk = await fetch(base + '/p/' + reg.id + '/check', { method: 'POST', headers: { 'X-Edit-Token': token } });
+      if (chk.status === 429) { toast('パスワードの試しすぎのため、しばらく待ってください'); return; }
+      if (chk.status === 403) { toastWrongPassword(); return; }
+      if (!chk.ok) { toast('確認できませんでした。ネット接続を確認してください'); return; }
+      const out = await chk.json().catch(() => ({}));
+      if (out.version) meta = { ...(meta || {}), version: out.version };
+      rememberSessionPw(pw);
+      pwUnlocked.add('common');
+    } catch (e) {
+      toast('確認できませんでした。ネット接続を確認してください');
+      return;
+    } finally { busy(false); }
+  }
+  /* 最新内容を読み直してから編集する（古い内容を上書きしないため） */
+  busy(true, '読み込んでいます…');
+  let target = null;
+  let tempId = null;
+  try {
+    const bundle = await fetchServerBundle(
+      { id: reg.id, url: base + '/p/' + reg.id, key: reg.key },
+      '', token ? { 'X-Edit-Token': token } : null);
+    if (local) {
+      target = local;
+    } else {
+      target = normalizeManual(entry.manual);
+      target.id = 'list-edit-' + reg.id;
+      tempId = target.id;
+      state.manuals.push(target);
+    }
+    target.photoServer = { url: base + '/p/' + reg.id, key: reg.key };
+    applyServerBundle(target, bundle);
+    await fetchAndMergeAdditions(target);
+    target.serverVersion = bundle._version || (meta && meta.version) || 1;
+    target.emptyQr = !!claim;
+    /* 写真を端末側に写して、編集画面・線引きでそのまま使えるようにする。
+     * 端末内の手順の場合は、そのまま端末内の写真として残す */
+    const imported = [];
+    const importPhoto = async (ph) => {
+      if (!ph.src) return ph;
+      const blob = await (await fetch(ph.src)).blob();
+      const rec = { id: uid('ph_'), full: blob, thumb: blob, orig: null, origThumb: null, w: ph.w || 0, h: ph.h || 0, ts: Date.now() };
+      await photoPut(rec);
+      imported.push(rec.id);
+      return { id: rec.id, w: rec.w, h: rec.h };
+    };
+    for (const st of target.steps || []) {
+      const list = [];
+      for (const ph of stepPhotos(st)) list.push(await importPhoto(ph));
+      setStepPhotos(st, list);
+    }
+    for (const q of target.quality || []) {
+      const list = [];
+      for (const ph of q.photos || []) list.push(await importPhoto(ph));
+      q.photos = list;
+    }
+    state.qrImportedPhotoIds = tempId ? imported : [];
+    state.qrEdit = {
+      id: reg.id, key: reg.key, base, token,
+      version: target.serverVersion || 1,
+      ...(claim ? { claim: true } : {}),
+      fromList: true, listTempId: tempId,
+    };
+    target.qrEdit = true;
+    target.qrView = false;
+    listEditReturn = true;
+    syncEditLock();
+    $('#listModal').hidden = true;
+    await openEditor(target.id);
+    if (state.screen !== 'editor') {
+      /* 開けなかった時は元に戻して一覧へ */
+      target.qrEdit = false;
+      state.qrEdit = null;
+      await returnToListFromEdit(tempId);
+    }
+  } catch (e) {
+    if (tempId) state.manuals = state.manuals.filter((x) => x.id !== tempId);
+    if (target && local) { target.qrEdit = false; }
+    state.qrEdit = null;
+    listEditReturn = false;
+    toast('読み込めませんでした。ネット接続を確認してください');
+  } finally { busy(false); }
 }
 
 function openMenu() {
@@ -14441,6 +14611,13 @@ function bindEvents() {
     const m = manualById(state.guideId);
     if (!id || !m) return;
     if (id === 'gClose') { if (pcSplitActive()) goHome(false, null, true); else goHome(); }
+    if (id === 'gAdd') {
+      /* 追加はパスワードなしの「写真・ポイントを追加」へつなげる。
+       * QRでない手順は編集画面へ（追加もそこでできる） */
+      if (state.qrEdit) openEditor(state.guideId);
+      else if (m.photoServer) unlockQrAdd();
+      else openEditor(state.guideId);
+    }
     if (id === 'gNext') guideNext();
     if (id === 'gEditFromDone') { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }
     if (id === 'gRestart') { state.guideIndex = 0; renderGuide(); }
@@ -14633,7 +14810,9 @@ function bindEvents() {
     if (!btn || !listState) return;
     const entry = listState.entries[Number(btn.dataset.i)];
     if (!entry) return;
-    if (btn.dataset.act === 'tag-add') {
+    if (btn.dataset.act === 'edit') {
+      openListEntryEditor(entry);
+    } else if (btn.dataset.act === 'tag-add') {
       const inp = $('#listTagInput-' + btn.dataset.i);
       const added = normalizeTags(String((inp && inp.value) || ''));
       if (!added.length) return;
@@ -14798,8 +14977,10 @@ function bindKbNav() {
     /* キーボード表示中だけ「登録する／開いた時点に戻す」を隠す。
      * それ以外はスワイプ方向で出し入れする（nav-hidden） */
     if (actions) {
-      /* v277: 保存ボタンは下に固定したまま隠さない */
-      actions.classList.remove('kb-hidden', 'nav-hidden');
+      /* スクロール中は下の固定バーを出さない。止まったら出す。
+       * キーボード中は body.kb-editing 側で隠れる */
+      actions.classList.remove('kb-hidden');
+      actions.classList.toggle('nav-hidden', scrollHidden);
       /* v284: 文字数表示は下バー（.edit-actions 内のゲージ）1つだけにする。
        * 以前はキーボード上バーにも同じ文字数を出していたため、v277で
        * 下バーを常時表示にしたら2つ重なって見えた。キーボード上バーは
@@ -14828,6 +15009,12 @@ function bindKbNav() {
    * 上にスワイプでも指の動きで判定して消す。
    * キーボードが実際に開いている時は、誤タップ防止のため隠したままにする */
   let touchStartY = null;
+  let scrollShowTimer = null;
+  const hideWhileScrolling = () => {
+    if (!scrollHidden) { scrollHidden = true; update(); }
+    clearTimeout(scrollShowTimer);
+    scrollShowTimer = setTimeout(() => { scrollHidden = false; update(); }, 300);
+  };
   document.addEventListener('touchstart', (e) => {
     touchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
     lastScrollY = Math.max(0, window.scrollY || 0);
@@ -14836,38 +15023,17 @@ function bindKbNav() {
     if (state.screen !== 'editor' || touchStartY == null) return;
     const y = e.touches && e.touches[0] ? e.touches[0].clientY : null;
     if (y == null || kbMeasured().open) return;
-    const dy = y - touchStartY;
-    if (dy > 24) {
-      /* 下にスワイプ：出す（画面が短い時も含む） */
-      forceShow = true;
-      if (scrollHidden) { scrollHidden = false; update(); } else update();
-    } else if (dy < -24 && scrollMaxY() <= SHORT_MAX_Y) {
-      /* 上にスワイプ：短い画面では指の向きで消す（一番下に着いても消えたまま）。
-       * 長い画面では下の scroll 判定に任せる（一番下では出すため） */
-      if (!scrollHidden) { scrollHidden = true; update(); }
-    }
+    /* スクロール中（指が動いている間）は出さない */
+    if (Math.abs(y - touchStartY) > 12) hideWhileScrolling();
   }, { passive: true });
-  document.addEventListener('touchend', () => { touchStartY = null; setTimeout(update, 120); }, { passive: true });
-  document.addEventListener('touchcancel', () => { touchStartY = null; setTimeout(update, 120); }, { passive: true });
-  /* スクロール方向で出し入れする。一番上・一番下では必ず出す */
+  document.addEventListener('touchend', () => { touchStartY = null; if (scrollHidden) hideWhileScrolling(); }, { passive: true });
+  document.addEventListener('touchcancel', () => { touchStartY = null; if (scrollHidden) hideWhileScrolling(); }, { passive: true });
+  /* スクロール中は出さない。止まって300ms後に出す */
   window.addEventListener('scroll', () => {
     if (state.screen !== 'editor') { lastScrollY = Math.max(0, window.scrollY || 0); return; }
-    const y = Math.max(0, window.scrollY || 0);
-    const maxY = scrollMaxY();
-    const delta = y - lastScrollY;
-    if (maxY > SHORT_MAX_Y) {
-      /* 長い画面：一番上・一番下では必ず出す */
-      if (y <= 4 || y >= maxY - 4) scrollHidden = false;
-      else if (delta > 6) scrollHidden = true;
-      else if (delta < -6) scrollHidden = false;
-    } else if (delta > 6) {
-      /* 短い画面：指の向き優先（上スワイプで一番下に着いても消える） */
-      scrollHidden = true;
-    } else if (delta < -6) {
-      scrollHidden = false;
-    }
-    lastScrollY = y;
-    update();
+    lastScrollY = Math.max(0, window.scrollY || 0);
+    if (kbMeasured().open) return;
+    hideWhileScrolling();
   }, { passive: true });
   if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
   window.addEventListener('resize', update);

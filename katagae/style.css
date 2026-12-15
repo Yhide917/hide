@@ -3997,7 +3997,8 @@ select, .picker-item {
 }
 .list-entry-head { display: flex; align-items: flex-start; gap: 10px; }
 .list-check input { width: 22px; height: 22px; margin-top: 2px; }
-.list-entry-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.list-entry-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.list-edit-btn { flex: none; }
 .list-entry-title b { font-size: 16px; overflow-wrap: anywhere; }
 .list-status { font-size: 12.5px; color: var(--muted); }
 .list-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -4687,4 +4688,13 @@ html[data-theme="dark"] .g-step { background: #111111; }
 }
 @media (max-width: 430px) {
   .edit-actions .qr-gauge-head { flex-direction: row; align-items: baseline; gap: 8px; }
+}
+
+/* ガイド下固定「追加」は主役で押しやすく、「閉じる」は静かに */
+.guide-nav .g-add-btn { flex: 2; }
+.guide-nav .g-close-btn { flex: 1; }
+.edit-actions.nav-hidden {
+  transform: translate(-50%, calc(100% + var(--bottom-bar-offset) + 16px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
