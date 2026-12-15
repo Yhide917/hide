@@ -3249,6 +3249,19 @@ function startViewTimer(m) {
   if (m) { m.viewLocked = false; m.viewExpired = false; m.viewDeadline = null; m.qrFreshReset = false; }
 }
 function checkViewExpiry() { return; }
+/* 編集画面の最後のポイントまでスクロールする（「追加」の入口用）。
+ * 写真の読み込みで高さが変わっても最後のポイントが見えるよう、
+ * 描画直後と少し後にもう一度合わせる。途中で画面が変わったら止める */
+function scrollEditorToLastStep() {
+  const go = () => {
+    if (state.screen !== 'editor') return;
+    const cards = $$('#stepList .step-card');
+    const last = cards[cards.length - 1];
+    if (last) last.scrollIntoView({ block: 'start' });
+  };
+  requestAnimationFrame(() => requestAnimationFrame(go));
+  setTimeout(go, 350);
+}
 async function openEditor(id, isNew, opts) {
   busy(true, '開いています…');
   try {
@@ -3289,6 +3302,14 @@ async function openEditorInner(id, isNew, opts) {
   $('#topSub').textContent = displayTitle(m) || '';
   showScreen('editor');
   fillEditorInputs(m);
+  /* 「追加」から入った時は、最初のページではなく最後のポイントから
+   * 閲覧・編集を始める。今までの内容を見ながら続きを書けるようにし、
+   * 新しいポイントは「＋ ページを追加」で最後の後ろに付く。
+   * 製品名にキーボードは出さない（最後のポイントが隠れてしまうため） */
+  if (opts && opts.startAtLast) {
+    scrollEditorToLastStep();
+    return;
+  }
   /* 編集画面を開いたら製品名（置き場では名前）にキーボードを出す。
    * 新規登録で製品名を入力した直後は、他の項目から入力できるよう出さない */
   const titleInput = $('#mTitle');
@@ -9691,7 +9712,7 @@ async function unlockQrAdd() {
     state.qrEdit = { id, key: m.photoServer.key, base, token: '', version: m.serverVersion || 1, addOnly: true };
     m.qrEdit = true; m.viewLocked = false; m.viewExpired = false;
     syncEditLock();
-    await openEditor(m.id);
+    await openEditor(m.id, false, { startAtLast: true });
     toast('写真・ポイントの追加はパスワードなしでできます。削除・書き換えはパスワードが必要です');
   } catch (e) {
     toast('読み込めませんでした。ネット接続を確認してください');
@@ -14614,9 +14635,9 @@ function bindEvents() {
     if (id === 'gAdd') {
       /* 追加はパスワードなしの「写真・ポイントを追加」へつなげる。
        * QRでない手順は編集画面へ（追加もそこでできる） */
-      if (state.qrEdit) openEditor(state.guideId);
+      if (state.qrEdit) openEditor(state.guideId, false, { startAtLast: true });
       else if (m.photoServer) unlockQrAdd();
-      else openEditor(state.guideId);
+      else openEditor(state.guideId, false, { startAtLast: true });
     }
     if (id === 'gNext') guideNext();
     if (id === 'gEditFromDone') { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }

@@ -4698,3 +4698,6 @@ html[data-theme="dark"] .g-step { background: #111111; }
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* 「追加」で最後のポイントから始める時、上部バーの下に頭が隠れないように */
+#stepList .step-card { scroll-margin-top: 84px; }
