@@ -10489,7 +10489,8 @@ function closeQrModal() {
 }
 
 /* 通常QR画像をキャンバスに描く。空QRラベルと同じ黒背景デザインにそろえる。
- * 上に小さく字間広めの英字「KANAGATA MEMORY」（飾り）、その下に名前
+ * 英字表記は付けない（英字あり＝空QR＝オンラインのみ、英字なし＝通常QR＝
+ * オフライン要約入り、と見分けられるようにするため）。名前
  * （白・主役。長い名前は最大2行・自動縮小の既存の扱いのまま）、
  * QR（グラデーション案4：中心だけ濃いオレンジ→外側すぐ黒、真ん中アイコン、
  * 白い余白を4マス分残す）、下に字間広め「注意点はこちらから」／
@@ -10510,9 +10511,10 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   const titleFontSize = titleLayout.fontSize;
   const titleLineHeight = titleLayout.lineHeight;
   const titleLines = titleLayout.lines;
-  /* 英字中心66・名前の1行目中心196。QRは名前の下端から36px空けて始める */
-  const titleFirstY = 196;
-  const qrY = noTitle ? 170
+  /* 名前の1行目中心118（英字が無い分、上へ寄せる）。
+   * QRは名前の下端から36px空けて始める */
+  const titleFirstY = 118;
+  const qrY = noTitle ? 92
     : titleFirstY + (titleLines.length - 1) * titleLineHeight + titleFontSize / 2 + 36;
   const captionY = qrY + qrPx + 88;
   canvas.width = canvasWidth;
@@ -10540,8 +10542,6 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
       x += widths[i] + tracking;
     });
   };
-  fillTrackedText('KANAGATA MEMORY', 66,
-    '500 46px "Noto Sans JP", sans-serif', 16, '#e8e8e8');
   /* 名前は白で主役に。文字の送り幅ではなく、実際に描かれる部分の
    * 中心を画像の中心に合わせる */
   ctx.fillStyle = '#ffffff';
