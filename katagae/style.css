@@ -4103,3 +4103,36 @@ html[data-theme="dark"] .spec-fold-sub { color: #93c5fd; }
 html[data-theme="dark"] .editor-settings-fold > summary.spec-fold-head::after {
   background: #172554; color: #93c5fd;
 }
+
+/* v320: 登録時のタグ（空欄でもOK）。追加ボタンとタグは小さく */
+.editor-tags-field { margin: -6px 0 18px; }
+.editor-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.editor-tags:empty { display: none; }
+.editor-tag {
+  display: inline-flex; align-items: center; gap: 2px;
+  background: var(--accent-soft); color: var(--accent-ink);
+  border-radius: 999px; padding: 3px 5px 3px 10px; font-size: 13px; line-height: 1.4;
+}
+.editor-tag button {
+  border: 0; background: transparent; color: inherit; cursor: pointer;
+  font-size: 14px; line-height: 1; padding: 2px 5px;
+}
+.editor-tag-row { display: flex; gap: 8px; align-items: center; }
+.editor-tag-input { flex: 1 1 auto; min-width: 0; }
+.btn.editor-tag-add {
+  flex: none; min-height: 36px; padding: 0 12px;
+  font-size: 13.5px; border-radius: 999px;
+}
+.photo-register-tags { margin: 4px 18px 0; }
+.photo-register-tag-row { margin: 8px 18px 4px; }
+.list-tags .btn {
+  min-height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: 999px;
+}
+.editor-tag-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.editor-tag-choices:empty { display: none; }
+.editor-tag-pick {
+  min-height: 32px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: var(--fill); color: var(--ink-2);
+  font-size: 13px; cursor: pointer;
+}
+.photo-register-tag-choices { margin: 8px 18px 0; }

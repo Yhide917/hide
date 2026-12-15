@@ -854,6 +854,18 @@ function viewMinutesValue(v) {
 function viewMinutesIsOff(m) {
   return true;
 }
+/* 登録時のタグ：空欄でもよい。付けたタグは内容と一緒に保存され、
+ * 一覧ページにも出る（後で整理する人が楽になるため）。
+ * 1つ40文字まで・20個まで。同じタグは1つにまとめる */
+function normalizeTags(tags) {
+  const src = Array.isArray(tags) ? tags : String(tags || '').split(/[,、\n]+/);
+  const out = [];
+  src.forEach((t) => {
+    const v = String(t || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (v && !out.includes(v)) out.push(v);
+  });
+  return out.slice(0, 20);
+}
 function normalizeManual(m) {
   m = m || {};
   /* ポイントIDの再生成・重複一意化に合わせてprogressのキーも付け替える。
@@ -893,6 +905,7 @@ function normalizeManual(m) {
     safety: stripDuplicateSafetyLine(m.safety || ''),
     /* 過去の失敗例：この金型で前に起きた失敗を残す欄（手順ごと） */
     failures: String(m.failures || ''),
+    tags: normalizeTags(m.tags),
     steps,
     quality,
     qualitySeeded: !!m.qualitySeeded,
@@ -2200,7 +2213,7 @@ function searchNorm(text) {
     .replace(/ー/g, '');
 }
 function haystackParts(m) {
-  const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.target, m.safety, m.failures, m.updatedBy, m.approver];
+  const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.target, m.safety, m.failures, m.updatedBy, m.approver, ...(m.tags || [])];
   if (m.toolsOnly) parts.push('置き場', '道具', '部品');
   if (isBasicManual(m)) parts.push('基本の型替え', '成形機 A B', '取り出し機 スター ユーシン', '温調機 チラー 冷却');
   if (m.sample) parts.push('見本', 'サンプル');
@@ -3241,6 +3254,7 @@ function historySnapshotText(old) {
   if (!old || typeof old !== 'object') return '';
   const lines = [];
   if (old.title) lines.push(`製品名：${old.title}`);
+  if ((old.tags || []).length) lines.push(`タグ：${normalizeTags(old.tags).join('、')}`);
   if (old.moldingCondition) lines.push(`成形条件：${old.moldingCondition}`);
   if (old.takeoutCondition) lines.push(`取り出し機：${old.takeoutCondition}`);
   if (old.specs) {
@@ -3280,7 +3294,7 @@ function historySnapshotData(old) {
   const pick = {
     title: old.title || '', moldingCondition: old.moldingCondition || '',
     takeoutCondition: old.takeoutCondition || '', target: old.target || '',
-    safety: old.safety || '', failures: old.failures || '', toolsOnly: !!old.toolsOnly,
+    safety: old.safety || '', failures: old.failures || '', tags: normalizeTags(old.tags), toolsOnly: !!old.toolsOnly,
     specs: old.specs || null, steps: old.steps || [], quality: old.quality || []
   };
   return JSON.parse(JSON.stringify(pick));
@@ -3426,6 +3440,82 @@ function openNameSettings() {
   };
   render();
 }
+/* 登録したタグ：設定（⋯メニュー）から登録・削除し、登録する時に
+ * 小さいボタンで選べる。名前と同じく、この端末にだけ保存する */
+const REGISTERED_TAGS_KEY = 'katagae.registeredTags.v1';
+function registeredTags() {
+  try {
+    const a = JSON.parse(localStorage.getItem(REGISTERED_TAGS_KEY) || '[]');
+    return Array.isArray(a) ? normalizeTags(a).slice(0, 50) : [];
+  } catch (e) { return []; }
+}
+function saveRegisteredTags(list) {
+  try { localStorage.setItem(REGISTERED_TAGS_KEY, JSON.stringify(normalizeTags(list).slice(0, 50))); } catch (e) { /* noop */ }
+}
+function addRegisteredTags(tags) {
+  const list = registeredTags();
+  let added = 0;
+  normalizeTags(tags).forEach((t) => {
+    if (!list.includes(t) && list.length < 50) { list.push(t); added++; }
+  });
+  if (added) saveRegisteredTags(list);
+  return added;
+}
+function removeRegisteredTag(tag) {
+  saveRegisteredTags(registeredTags().filter((x) => x !== tag));
+}
+/* 設定：タグの登録・削除（⋯メニューから開く） */
+function openTagSettings() {
+  const box = $('#sheetItems');
+  const render = () => {
+    box.innerHTML = '';
+    const head = document.createElement('p');
+    head.className = 'sheet-lock-note';
+    head.textContent = 'タグを登録しておくと、登録する時に選ぶだけで付けられます。';
+    box.appendChild(head);
+    registeredTags().forEach((t) => {
+      const row = document.createElement('div');
+      row.className = 'name-row';
+      const span = document.createElement('span');
+      span.className = 'name-row-name';
+      span.textContent = t;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn tiny danger';
+      del.textContent = '削除';
+      del.addEventListener('click', () => { removeRegisteredTag(t); render(); renderEditorTags(editManual()); });
+      row.append(span, del);
+      box.appendChild(row);
+    });
+    const row = document.createElement('div');
+    row.className = 'name-row';
+    const inp = document.createElement('input');
+    inp.className = 'inp name-row-input';
+    inp.type = 'text';
+    inp.maxLength = 120;
+    inp.placeholder = 'タグを入れる';
+    inp.autocomplete = 'off';
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'btn primary editor-tag-add';
+    add.textContent = '登録する';
+    const doAdd = () => {
+      const tags = normalizeTags(inp.value);
+      if (!tags.length) { toast('タグを入れてください'); inp.focus(); return; }
+      if (!addRegisteredTags(tags)) { toast('そのタグはもう登録されています'); return; }
+      render();
+      renderEditorTags(editManual());
+      toast('タグを登録しました');
+    };
+    add.addEventListener('click', doAdd);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+    row.append(inp, add);
+    box.appendChild(row);
+    box.appendChild(sheetItem('‹ 戻る', openMenu));
+    $('#sheetModal').hidden = false;
+  };
+  render();
+}
 function effectiveChangerName(m) {
   const input = (($('#mUpdatedBy') || {}).value || '').trim();
   return input || String((m && m.updatedBy) || '').trim() || changerName();
@@ -3450,8 +3540,51 @@ function applyEditorMode(m) {
   if (add) add.textContent = tools ? '＋ 道具・部品を追加' : '＋ ポイントを追加';
   $('#topTitle').textContent = tools ? '置き場を編集' : '手順を編集';
 }
+function editorTagChipsHTML(m) {
+  return normalizeTags(m && m.tags).map((t, i) =>
+    '<span class="editor-tag">' + esc(t) +
+    '<button type="button" data-editor-tag-del="' + i + '" aria-label="タグを消す">×</button></span>').join('');
+}
+function editorTagChoicesHTML(m) {
+  const selected = normalizeTags(m && m.tags);
+  return registeredTags().filter((t) => !selected.includes(t)).map((t) =>
+    '<button type="button" class="editor-tag-pick" data-editor-tag-pick="' + esc(t) + '">' + esc(t) + '</button>').join('');
+}
+function renderEditorTags(m) {
+  const manual = m || editManual();
+  const box = $('#editorTags');
+  if (box) box.innerHTML = editorTagChipsHTML(manual);
+  const choices = $('#editorTagChoices');
+  if (choices) choices.innerHTML = editorTagChoicesHTML(manual);
+  const photoBox = $('#photoRegisterTags');
+  if (photoBox) photoBox.innerHTML = editorTagChipsHTML(manual);
+  const photoChoices = $('#photoRegisterTagChoices');
+  if (photoChoices) photoChoices.innerHTML = editorTagChoicesHTML(manual);
+}
+/* 入力欄に書いたまま登録ボタンを押しても、タグが消えないように取り込む。
+ * 「、」や「,」で区切れば複数付けられる。空欄なら何もしない */
+function flushEditorTagInput() {
+  const m = editManual();
+  if (!m) return false;
+  let changed = false;
+  ['#mTagInput', '#photoTagInput'].forEach((sel) => {
+    const inp = $(sel);
+    if (!inp || !String(inp.value || '').trim()) return;
+    const before = normalizeTags(m.tags);
+    const typed = normalizeTags(inp.value);
+    addRegisteredTags(typed);
+    m.tags = normalizeTags(before.concat(typed));
+    inp.value = '';
+    if (JSON.stringify(m.tags) !== JSON.stringify(before)) changed = true;
+  });
+  if (changed) { touch(m); scheduleSave(); }
+  renderEditorTags(m);
+  return changed;
+}
 function fillEditorInputs(m) {
   applyEditorMode(m);
+  { const ti = $('#mTagInput'); if (ti) ti.value = ''; }
+  renderEditorTags(m);
   $('#mTitle').value = m.title;
   $('#mMoldingCondition').value = m.moldingCondition || '';
   $('#mTakeoutCondition').value = m.takeoutCondition || '';
@@ -3491,6 +3624,7 @@ async function restoreFromHistory(entry) {
   m.target = d.target || '';
   m.safety = stripDuplicateSafetyLine(d.safety || '');
   m.failures = d.failures || '';
+  m.tags = normalizeTags(d.tags);
   if (d.toolsOnly !== undefined) m.toolsOnly = !!d.toolsOnly;
   m.specs = d.specs || null;
   m.steps = (d.steps || []).map((st) => normalizeStep(st));
@@ -3587,7 +3721,7 @@ function qrAddOnlyDiff(m) {
   let snap = null;
   try { snap = JSON.parse(state.editSnapshot || 'null'); } catch (e) { snap = null; }
   if (!snap) return { nonAdditive: true, newSteps: [], targets: [] };
-  const fields = ['title','moldingCondition','takeoutCondition','target','safety','failures','toolsOnly'];
+  const fields = ['title','moldingCondition','takeoutCondition','target','safety','failures','tags','toolsOnly'];
   let nonAdditive = fields.some((f) => JSON.stringify(m[f] || '') !== JSON.stringify(snap[f] || ''))
     || JSON.stringify(m.specs || null) !== JSON.stringify(snap.specs || null)
     || JSON.stringify(m.quality || []) !== JSON.stringify(snap.quality || []);
@@ -3827,6 +3961,7 @@ async function commitEdit(silent) {
   }
 }
 async function commitEditInner(silent) {
+  flushEditorTagInput();
   const m = editManual();
   if (m && state.qrEdit && m.qrEdit) {
     return await commitQrEdit(m, silent);
@@ -3909,6 +4044,7 @@ async function commitEditInner(silent) {
   return m;
 }
 async function cancelEdit() {
+  flushEditorTagInput();
   const m = editManual();
   if (!m || ((m.qrView || state.qrView) && !(state.qrEdit && m.qrEdit))) return goHome();
   if (editDirty()) {
@@ -3924,6 +4060,7 @@ async function leaveEdit() {
   if (leaveEditRunning) return;
   leaveEditRunning = true;
   try {
+    flushEditorTagInput();
     const m = editManual();
     if (!m || ((m.qrView || state.qrView) && !(state.qrEdit && m.qrEdit))) return goHome();
     m.steps.forEach((st) => syncDesc(st));
@@ -6445,6 +6582,7 @@ async function exportManuals(list, filename) {
         target: m.target,
         safety: stripDuplicateSafetyLine(m.safety || ''),
         failures: m.failures || '',
+        tags: normalizeTags(m.tags),
         toolsOnly: !!m.toolsOnly,
         basicDefault: !!m.basicDefault,
         basicEdited: m.basicEdited === true,
@@ -6724,6 +6862,7 @@ async function importFromFile(file) {
           target: clip(raw.target, 300),
           safety: clip(raw.safety, 600),
           failures: clip(raw.failures, 2000),
+          tags: raw.tags,
           toolsOnly: !!raw.toolsOnly,
           viewMinutes: raw.viewMinutes,
           confirmLog: raw.confirmLog,
@@ -8476,6 +8615,7 @@ function serverManualOf(m) {
     title: m.title || '', moldingCondition: m.moldingCondition || '',
     takeoutCondition: m.takeoutCondition || '', specs: m.specs || null,
     target: m.target || '', safety: stripDuplicateSafetyLine(m.safety || ''), failures: m.failures || '',
+    tags: normalizeTags(m.tags),
     toolsOnly: !!m.toolsOnly,
     emptyQr: !!m.emptyQr,
     basicDefault: !!m.basicDefault,
@@ -8522,7 +8662,7 @@ function qrHeadManual(m, qrOpts, targetBits) {
    * 見る）の対象外なので、ここで落とさないと再開記録などheadを
    * そのまま保存する側へ全文が漏れる。全文はサーバー側にだけ置く */
   const stripNonQrFields = (x) => {
-    x.target = ''; x.updatedBy = ''; x.approver = '';
+    x.target = ''; x.tags = []; x.updatedBy = ''; x.approver = '';
     x.changeLog = []; x.confirmLog = []; x.quality = [];
     (x.steps || []).forEach((st) => {
       st.kind = ''; st.power = null; st.hazards = []; st.first = false;
@@ -8787,7 +8927,7 @@ function applyServerBundle(m, bundle) {
     const full = normalizeManual(bundle.manual);
     m.title = full.title; m.moldingCondition = full.moldingCondition;
     m.takeoutCondition = full.takeoutCondition; m.specs = full.specs;
-    m.target = full.target; m.safety = full.safety; m.failures = full.failures;
+    m.target = full.target; m.safety = full.safety; m.failures = full.failures; m.tags = full.tags;
     m.toolsOnly = !!full.toolsOnly;
     /* 基本・見本の印は全文側を正とする（旧QRで要約に印が無くても戻る） */
     if (bundle.manual.basicDefault !== undefined) m.basicDefault = !!full.basicDefault;
@@ -9127,6 +9267,37 @@ function showPhotoRegisterNext(step, added) {
   note.className = 'sheet-lock-note';
   note.textContent = `写真を${added}枚追加しました（今${count}枚／10枚まで）`;
   box.appendChild(note);
+  /* 写真で登録する時もタグを付けられる（空欄でもOK。ボタンは小さく） */
+  const tagBox = document.createElement('div');
+  tagBox.id = 'photoRegisterTags';
+  tagBox.className = 'editor-tags photo-register-tags';
+  tagBox.innerHTML = editorTagChipsHTML(editManual());
+  box.appendChild(tagBox);
+  const tagChoices = document.createElement('div');
+  tagChoices.id = 'photoRegisterTagChoices';
+  tagChoices.className = 'editor-tag-choices photo-register-tag-choices';
+  tagChoices.innerHTML = editorTagChoicesHTML(editManual());
+  box.appendChild(tagChoices);
+  const tagRow = document.createElement('div');
+  tagRow.className = 'editor-tag-row photo-register-tag-row';
+  const tagInp = document.createElement('input');
+  tagInp.id = 'photoTagInput';
+  tagInp.className = 'inp sm editor-tag-input';
+  tagInp.type = 'text';
+  tagInp.maxLength = 120;
+  tagInp.placeholder = 'タグ（空欄でもOK）';
+  tagInp.autocomplete = 'off';
+  const tagAdd = document.createElement('button');
+  tagAdd.type = 'button';
+  tagAdd.className = 'btn ghost editor-tag-add';
+  tagAdd.textContent = '追加';
+  tagAdd.addEventListener('click', (e) => { e.stopPropagation(); flushEditorTagInput(); });
+  tagInp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); flushEditorTagInput(); }
+  });
+  tagInp.addEventListener('blur', () => flushEditorTagInput());
+  tagRow.append(tagInp, tagAdd);
+  box.appendChild(tagRow);
   if (count < 10) {
     box.appendChild(sheetItem('追加する', () => openPhotoSheet(step.id)));
   }
@@ -10849,10 +11020,11 @@ async function resetManualChecks(id) {
    - 開く時に専用パスワードが必須（共通パスワードとは別。ユーザーが決める。
      値はコードに書かず、サーバーにはトークンのハッシュと塩だけ置く）
    - パスワードを知っている人だけ、写真・記録を整理できる
-     （ファイルにまとめる・タグ付けはこのページの中だけ）
+     （登録時のタグも出る。ここで付けたタグはこの端末だけ）
    - この端末の手順と、発行したQRへ登録された最新内容を全部出す
    ========================================================================= */
 const LIST_TAGS_KEY = 'katagae.listTags.v1';
+const LIST_HIDDEN_TAGS_KEY = 'katagae.listHiddenTags.v1';
 let listState = null;
 let listObjectUrls = [];
 
@@ -10872,6 +11044,29 @@ function listTagsSave(key, tags) {
     if (tags.length) all[key] = tags; else delete all[key];
     localStorage.setItem(LIST_TAGS_KEY, JSON.stringify(all));
   } catch (e) { /* noop */ }
+}
+/* 登録時のタグを一覧で消した分は、この端末だけ隠す（登録内容自体は変えない） */
+function listHiddenTagsOf(key) {
+  try {
+    const all = JSON.parse(localStorage.getItem(LIST_HIDDEN_TAGS_KEY) || '{}');
+    const v = all && typeof all === 'object' && !Array.isArray(all) ? all[key] : null;
+    return Array.isArray(v) ? v.map(String).filter(Boolean) : [];
+  } catch (e) { return []; }
+}
+function listHiddenTagsSave(key, tags) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LIST_HIDDEN_TAGS_KEY) || '{}');
+    const all = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    if (tags.length) all[key] = tags; else delete all[key];
+    localStorage.setItem(LIST_HIDDEN_TAGS_KEY, JSON.stringify(all));
+  } catch (e) { /* noop */ }
+}
+/* 一覧に出すタグ：登録時のタグ＋この端末で付けたタグ（隠した分は除く） */
+function listEntryTags(entry) {
+  if (!entry) return [];
+  const hidden = listHiddenTagsOf(entry.key);
+  return [...new Set(normalizeTags(entry.manual && entry.manual.tags).concat(listTagsOf(entry.key)))]
+    .filter((t) => !hidden.includes(t));
 }
 
 async function fetchListPass() {
@@ -11067,7 +11262,7 @@ async function loadListEntries() {
 
 function listAllTags() {
   const set = new Set();
-  (listState ? listState.entries : []).forEach((e) => listTagsOf(e.key).forEach((t) => set.add(t)));
+  (listState ? listState.entries : []).forEach((e) => listEntryTags(e).forEach((t) => set.add(t)));
   return Array.from(set).sort();
 }
 
@@ -11082,7 +11277,7 @@ function renderListPage() {
   }
   const q = listState.query.trim().toLowerCase();
   const shown = listState.entries.filter((e) => {
-    const tags = listTagsOf(e.key);
+    const tags = listEntryTags(e);
     if (listState.filterTag && !tags.includes(listState.filterTag)) return false;
     if (!q) return true;
     const hay = [displayTitle(e.manual), e.status, tags.join(' '), listEntryText(e.manual)].join('\n').toLowerCase();
@@ -11107,7 +11302,7 @@ function renderListPage() {
     const title = displayTitle(m) || (e.empty ? '空のQR（まだ中身なし）' : '（無題）');
     const photos = listEntryPhotos(m);
     const text = listEntryText(m);
-    const tags = listTagsOf(e.key);
+    const tags = listEntryTags(e);
     const updated = String(e.sortAt || m.updated || '').slice(0, 10);
     return '<section class="list-entry">' +
       '<div class="list-entry-head">' +
@@ -11251,7 +11446,7 @@ async function bundleListImages() {
       let base = folder; let n = 2;
       while (usedNames.has(folder)) folder = base + '-' + (n++);
       usedNames.add(folder);
-      const tags = listTagsOf(e.key);
+      const tags = listEntryTags(e);
       memo.push('■ ' + title + '（' + e.status + '）' + (tags.length ? '\nタグ：' + tags.join('、') : '') +
         (listEntryText(e.manual) ? '\n' + listEntryText(e.manual) : ''));
       const photos = listEntryPhotos(e.manual);
@@ -11328,6 +11523,7 @@ function openMenu() {
     box.appendChild(sheetItem('QRコードを作る', () => openQr(state.guideId)));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
+    box.appendChild(sheetItem('タグを登録', openTagSettings));
     box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
@@ -11356,6 +11552,7 @@ function openMenu() {
     if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
+    box.appendChild(sheetItem('タグを登録', openTagSettings));
     box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
@@ -11382,6 +11579,7 @@ function openMenu() {
     box.appendChild(sheetItem('ガイドで見る', () => openGuide(state.editingId)));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
+    box.appendChild(sheetItem('タグを登録', openTagSettings));
     box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
@@ -11415,6 +11613,7 @@ function openMenu() {
     if (state.qrView) box.appendChild(sheetItem('表示を終わる', exitQrView));
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
+    box.appendChild(sheetItem('タグを登録', openTagSettings));
     box.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
     box.appendChild(themeItem());
     box.appendChild(sheetItem(`次のページボタン：${pageButtonsOn() ? 'ON' : 'OFF'}`, () => {
@@ -13516,6 +13715,34 @@ function bindEvents() {
   });
   $('#btnSaveBack').addEventListener('click', () => commitEdit());
   $('#btnCancelEdit').addEventListener('click', cancelEdit);
+  { const addTagBtn = $('#btnAddEditorTag');
+    if (addTagBtn) addTagBtn.addEventListener('click', () => flushEditorTagInput());
+    const tagInp = $('#mTagInput');
+    if (tagInp) {
+      tagInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); flushEditorTagInput(); }
+      });
+      tagInp.addEventListener('blur', () => flushEditorTagInput());
+    }
+    document.addEventListener('click', (e) => {
+      const pick = e.target.closest('[data-editor-tag-pick]');
+      if (pick) {
+        const m = editManual();
+        if (!m) return;
+        m.tags = normalizeTags(normalizeTags(m.tags).concat([pick.dataset.editorTagPick]));
+        touch(m); scheduleSave(); renderEditorTags(m);
+        return;
+      }
+      const del = e.target.closest('[data-editor-tag-del]');
+      if (!del) return;
+      const m = editManual();
+      if (!m) return;
+      const tags = normalizeTags(m.tags);
+      tags.splice(Number(del.dataset.editorTagDel), 1);
+      m.tags = tags;
+      touch(m); scheduleSave(); renderEditorTags(m);
+    });
+  }
   $('#stepList').addEventListener('input', stepInputHandler);
   $('#stepList').addEventListener('pointerdown', fmtDescPointerHandler);
   $('#stepList').addEventListener('pointerup', fmtDescPointerHandler);
@@ -13861,13 +14088,23 @@ function bindEvents() {
     if (!entry) return;
     if (btn.dataset.act === 'tag-add') {
       const inp = $('#listTagInput-' + btn.dataset.i);
-      const tag = String((inp && inp.value) || '').trim().replace(/\s+/g, ' ');
-      if (!tag) return;
-      const tags = listTagsOf(entry.key);
-      if (!tags.includes(tag)) { tags.push(tag); listTagsSave(entry.key, tags); }
+      const added = normalizeTags(String((inp && inp.value) || ''));
+      if (!added.length) return;
+      const manualTags = normalizeTags(entry.manual && entry.manual.tags);
+      const local = listTagsOf(entry.key);
+      const hidden = listHiddenTagsOf(entry.key).filter((t) => !added.includes(t));
+      added.forEach((tag) => {
+        if (!manualTags.includes(tag) && !local.includes(tag)) local.push(tag);
+      });
+      listTagsSave(entry.key, local);
+      listHiddenTagsSave(entry.key, hidden);
       renderListPage();
     } else if (btn.dataset.act === 'tag-del') {
       listTagsSave(entry.key, listTagsOf(entry.key).filter((t) => t !== btn.dataset.tag));
+      if (normalizeTags(entry.manual && entry.manual.tags).includes(btn.dataset.tag)) {
+        const hidden = listHiddenTagsOf(entry.key);
+        if (!hidden.includes(btn.dataset.tag)) { hidden.push(btn.dataset.tag); listHiddenTagsSave(entry.key, hidden); }
+      }
       if (listState.filterTag === btn.dataset.tag && !listAllTags().includes(btn.dataset.tag)) listState.filterTag = '';
       renderListPage();
     }

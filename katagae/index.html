@@ -72,7 +72,7 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=319">
+<link rel="stylesheet" href="style.css?v=320">
 </head>
 <body>
 
@@ -122,6 +122,16 @@
     <div class="qr-title-preview" id="qrTitlePreview" aria-live="polite">
       <span class="qr-title-preview-label">QRコードではこう表示されます</span>
       <div class="qr-title-preview-box"><div class="qr-title-preview-text" id="qrTitlePreviewText"></div></div>
+    </div>
+  </div>
+
+  <div class="field editor-tags-field">
+    <label class="fl" for="mTagInput">タグ（空欄でもOK）</label>
+    <div id="editorTags" class="editor-tags"></div>
+    <div id="editorTagChoices" class="editor-tag-choices"></div>
+    <div class="editor-tag-row">
+      <input id="mTagInput" class="inp sm editor-tag-input" type="text" maxlength="120" placeholder="例：チャック位置" autocomplete="off">
+      <button id="btnAddEditorTag" class="btn ghost editor-tag-add" type="button">追加</button>
     </div>
   </div>
 
@@ -645,7 +655,7 @@
   <div class="dialog list-dialog" role="dialog" aria-modal="true" aria-labelledby="listTitle">
     <h2 id="listTitle">一覧</h2>
     <p class="hint" id="listCount"></p>
-    <p class="hint">登録された内容を全部表示します。選んだ画像は1つのファイル（ZIP）にまとめられます。タグはこの端末に保存されます。</p>
+    <p class="hint">登録された内容を全部表示します。選んだ画像は1つのファイル（ZIP）にまとめられます。登録時のタグも表示されます。ここで付けたタグはこの端末に保存されます。</p>
     <input id="listSearch" class="inp" type="search" placeholder="名前・タグ・文字で検索">
     <div id="listTagChips" class="list-chips"></div>
     <div class="dialog-btns list-sub-btns">
@@ -663,7 +673,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=319"></script>
+<script src="app.js?v=320"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
