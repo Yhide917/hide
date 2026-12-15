@@ -4074,3 +4074,32 @@ button, .card-main, .sheet-item, .seg button, summary, .card-menu, .icon-btn {
   body.pc-split #screenHome #btnNew:active,
   body.pc-split #screenHome #btnNew.is-pressed { transform: scale(.98); }
 }
+
+/* v319: 編集画面の仕様項目は閉じていても存在感を出す（薄い青） */
+.editor-settings-fold > summary.spec-fold-head {
+  background: #dbeafe;
+  border: 2px solid #93c5fd;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, .14);
+}
+.spec-fold-text { display: grid; gap: 3px; min-width: 0; }
+.spec-fold-title { font-size: 18px; font-weight: 800; line-height: 1.35; color: #1e3a8a; }
+.spec-fold-sub { font-size: 13px; font-weight: 700; line-height: 1.45; color: #1d4ed8; }
+.editor-settings-fold > summary.spec-fold-head::after {
+  content: '⌄';
+  display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #ffffff; color: #1d4ed8;
+  font-size: 20px; font-weight: 800;
+}
+html[data-theme="dark"] .editor-settings-fold > summary.spec-fold-head {
+  background: #1e3a5f;
+  border-color: #3b82f6;
+  box-shadow: none;
+}
+html[data-theme="dark"] .spec-fold-title { color: #dbeafe; }
+html[data-theme="dark"] .spec-fold-sub { color: #93c5fd; }
+html[data-theme="dark"] .editor-settings-fold > summary.spec-fold-head::after {
+  background: #172554; color: #93c5fd;
+}
