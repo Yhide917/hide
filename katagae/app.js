@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v277';
+const APP_VERSION = 'v278';
 
 /* =========================================================================
    型替えメモリー
@@ -774,11 +774,20 @@ function qrSpecLines(m) {
       : '手締め'
   }];
   if (m.specs) {
-    /* QR内では短くする（「中子 2セット（イン・アウトで1セット）」→「中子2セット」）。
-     * その分、注意点などの大事な文字を残せる。読み取り側は今まで通り読める */
-    const specText = specDetailLines(m).map((d) => d.name + ' ' + d.value.replace(/　/g, '・'))
-      .join('・').replace(/中子 (\d+)セット（イン・アウトで1セット）/g, '中子$1セット');
-    if (specText) lines.push({ label: '仕様', value: specText });
+    /* 項目名（中子・ホットランナー・バルブゲート）はアプリ側で固定表示するので
+     * QRの中と500文字カウントには入れない。QRの中は値だけを
+     * 「中子の値/ホットランナーの値/バルブゲートの値」の位置で入れる
+     * （ない項目は空欄。例：中子とバルブゲートだけなら「5セット//3ヶ所・開0.1秒」）。
+     * その分、注意点などの大事な文字を残せる。項目名入りの古いQRも読み取り側で読める */
+    const detail = specDetailLines(m);
+    const fieldOf = (name) => {
+      const d = detail.find((x) => x.name === name);
+      return d ? d.value.replace(/　/g, '・').replace(/ /g, '')
+        .replace(/(\d+)セット（イン・アウトで1セット）/g, '$1セット') : '';
+    };
+    const fields = [fieldOf('中子'), fieldOf('ホットランナー'), fieldOf('バルブゲート')];
+    while (fields.length && !fields[fields.length - 1]) fields.pop();
+    if (fields.length) lines.push({ label: '仕様', value: fields.join('/') });
     const temp = moldTempText(m);
     if (temp) lines.push({ label: '温度', value: temp.replace('金型温度 ', '').replace(/ /g, '') });
   }
@@ -5187,7 +5196,7 @@ function specBoxHTML(m, showAll) {
   const detail = specDetailLines(m);
   const temp = moldTempText(m);
   if (temp) parts.push(specItemHTML('temp', '金型温度', esc(temp.replace(/^金型温度\s*/, ''))));
-  else if (showAll) parts.push(specItemHTML('temp', '金型温度', '未設定', true));
+  else if (showAll) parts.push(specItemHTML('temp', '金型温度', 'なし', true));
   ['中子', 'ホットランナー', 'バルブゲート'].forEach((name) => {
     const d = detail.find((x) => x.name === name);
     const cls = SPEC_CHIP_CLASS[name];
@@ -5213,7 +5222,8 @@ function clampBarHTML(m) {
 function cardChipsHTML(m) {
   if (m && m.toolsOnly) return '<span class="card-spec"><span class="card-chips"><span class="clamp-chip">置き場</span></span></span>';
   if (!m || !m.specs) return '';
-  return `<span class="card-spec">${specBoxHTML(m, false)}</span>`;
+  /* ない項目も「項目名＋なし」で固定表示する（文字数は数えない） */
+  return `<span class="card-spec">${specBoxHTML(m, true)}</span>`;
 }
 function completedCount(m) {
   return (m.steps || []).filter((s) => m.progress && m.progress[s.id] && m.progress[s.id].done).length;
@@ -7608,14 +7618,19 @@ function manualFromPlainQrText(text) {
     }
     else if ((hit = /^仕様:([\s\S]*)$/.exec(line))) {
       hasSpecs = true;
-      specs.core = hit[1].indexOf('中子') >= 0;
-      specs.hot = hit[1].indexOf('ホットランナー') >= 0;
-      specs.valve = hit[1].indexOf('バルブゲート') >= 0;
+      /* 新形式は項目名なしで「中子の値/ホットランナーの値/バルブゲートの値」
+       * （ない項目は空欄）。項目名入りの古いQRも今まで通り読む */
+      const specFields = hit[1].split('/');
+      const newSpecForm = specFields.length > 1
+        || /^(?:\d+(?:\.\d+)?セット|あり)$/.test(hit[1].trim());
+      specs.core = hit[1].indexOf('中子') >= 0 || (newSpecForm && !!specFields[0]);
+      specs.hot = hit[1].indexOf('ホットランナー') >= 0 || (newSpecForm && !!specFields[1]);
+      specs.valve = hit[1].indexOf('バルブゲート') >= 0 || (newSpecForm && !!specFields[2]);
       if (hit[1].indexOf('秒数省略') >= 0) specs.valveOmitted = true;
       if (hit[1].indexOf('温度省略') >= 0) specs.hotOmitted = true;
-      const cc = /中子\s*(\d+(?:\.\d+)?)(?:セット|つ)/.exec(hit[1]);
-      if (cc) specs.coreCount = specLimitVal('core', cc[1]);
-      const vc = /バルブゲート\s*(\d+(?:\.\d+)?)(?:ヶ所|つ)/.exec(hit[1]);
+      const cc = /(?:中子\s*)?(\d+(?:\.\d+)?)(?:セット|つ)/.exec(hit[1]);
+      if (cc && specs.core) specs.coreCount = specLimitVal('core', cc[1]);
+      const vc = /(?:バルブゲート\s*)?(\d+(?:\.\d+)?)(?:ヶ所|つ)/.exec(hit[1]);
       if (vc) specs.valveCount = Number(vc[1]);
       /* 番号ごとの形（例：1番 開2秒 閉2.5秒・2番 閉2秒・3番 開1秒）。
        * 開だけ・閉だけの番号も読む。「秒」が必須なので、ホットランナーの
