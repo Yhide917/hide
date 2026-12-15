@@ -31,9 +31,10 @@
   html[data-theme="dark"] { background: #22262d; }
   html.fonts-loading body { visibility: hidden; }
 </style>
+<link rel="preconnect" href="https://katagae-photos.pages.dev">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=swap">
 <!-- フォント読み込み待ちは、フォントのCSSより後で実行する -->
 <script>
   (function () {
@@ -48,7 +49,7 @@
     }
     /* 遅くても4秒で表示する（電波が悪い所で真っ白のままにしない）。
      * オフライン時はフォントを取りに行けないので、待たずに表示する */
-    setTimeout(reveal, navigator.onLine === false ? 300 : 4000);
+    setTimeout(reveal, navigator.onLine === false ? 300 : 1000);
     var sample = '金型メモリー手順製品名成形条件取り出し機金型仕様中子';
     Promise.all([
       document.fonts.load('500 16px "Noto Sans JP"', sample),
@@ -72,7 +73,8 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="stylesheet" href="style.css?v=346">
+<link rel="preload" href="app.js?v=347" as="script">
+<link rel="stylesheet" href="style.css?v=347">
 </head>
 <body>
 
@@ -705,7 +707,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=346"></script>
+<script src="app.js?v=347"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
