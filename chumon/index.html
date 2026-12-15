@@ -862,7 +862,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v47</div>
+  <div class="version">注文メモリー QR注文ページ v48</div>
 </div>
 
 <!-- 確認 -->
@@ -1096,6 +1096,7 @@ var editingName = null;
 var editingGenre = null;
 var vendors = [];
 var partVendors = {};
+var vendorsLoaded = false; // 開錠を復元した時は業者一覧を取り直す
 var editingVendorId = null;
 var approvalToken = '';
 var approvalOrder = null;
@@ -1249,6 +1250,7 @@ async function apiUpdate(action, extra, errorId) {
       if (out.vendors || out.partVendors) {
         vendors = out.vendors || [];
         partVendors = out.partVendors || {};
+        vendorsLoaded = true;
         renderVendors();
         renderSettingsParts();
       }
@@ -1295,6 +1297,7 @@ async function apiVendor(action, extra, errorId) {
     if (res.ok && out.ok) {
       vendors = out.vendors || [];
       partVendors = out.partVendors || {};
+      vendorsLoaded = true;
       renderVendors();
       renderSettingsParts();
       return out;
@@ -2985,6 +2988,10 @@ $('btn-history').onclick = function () {
   fetchShared();
 };
 function openSettings() {
+  // 開錠が復元された状態（開き直し・グループ切替から戻る）では
+  // 業者一覧がまだ無いので取り直す。無いまま部品を保存すると
+  // 業者との結び付きが外れる恐れがある。
+  if (unlocked && !vendorsLoaded) apiVendor('list', {}, 'vendor-error');
   renderSettingsParts();
   renderSettingsNames();
   renderSettingsGenres();
