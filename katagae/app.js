@@ -1047,7 +1047,7 @@ function saveNow() {
     /* QRから開いた手順は端末に保存しない */
     /* QRから開いた手順と、何も書かれていない空の手順は端末に保存しない。
      * ただし、まとめて発行した空のQRは、一覧で見失わないよう端末に残す（ホームには出さない） */
-    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !m.qrEdit && (!isEmptyManual(m) || m.emptyQr)) }));
+    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !m.qrEdit && !m.listGuideTemp && (!isEmptyManual(m) || m.emptyQr)) }));
     const el = $('#saveState');
     /* QRから登録・追加している間は、まだサーバーに保存されていないので
      * 「保存しました」とは出さない（登録ボタンを押すまで未保存） */
@@ -1280,14 +1280,16 @@ function canvasBlob(canvas, q = 0.82) {
   return new Promise((res) => canvas.toBlob(res, 'image/jpeg', q));
 }
 
-const MAX_FULL = 1280;
+/* 写真は長辺1024px・画質0.82で取り込む（保存・表示を速くするため。
+ * スマホの画面幅で見る分には十分で、拡大しても読める） */
+const MAX_FULL = 1024;
 const MAX_THUMB = 360;
 
 async function makePhoto(file) {
   const src = await loadImage(file);
   const fullC = drawScaled(src, MAX_FULL);
   const thumbC = drawScaled(src, MAX_THUMB);
-  const full = await canvasBlob(fullC, 0.84);
+  const full = await canvasBlob(fullC, 0.82);
   const thumb = await canvasBlob(thumbC, 0.8);
   if (!full) throw new Error('変換に失敗');
   return { id: uid('ph_'), full, thumb, orig: null, origThumb: null, w: fullC.width, h: fullC.height, ts: Date.now() };
@@ -2045,6 +2047,8 @@ function showScreen(name) {
   if (name === 'guide' && pcSplitActive()) $('#screenGuide').scrollTop = 0;
 }
 function goHome(force, pcSelectId, pcNoSelect) {
+  /* 一覧のカードから開いたガイドは、閉じたら一覧に戻る */
+  if (listGuideReturn) { returnToListFromGuide(); return; }
   /* QRから開いたタブでは、閉じてもホームを出さない。
    * force は編集パスワードで確認できた作った人だけが使う */
   if (!force && qrSessionActive()) { showQrEnded(); return; }
@@ -2072,7 +2076,7 @@ function manualById(id) {
 }
 /* QRから開いた手順は一覧に出さない */
 function visibleManuals() {
-  return state.manuals.filter((m) => !m.qrView && !m.qrEdit);
+  return state.manuals.filter((m) => !m.qrView && !m.qrEdit && !m.listGuideTemp);
 }
 /* QRの部屋の手順かどうか。空QRとして発行されたもの・QRから登録したもの・
  * 一覧から編集したQR手順はホームに出さず、一覧で見る・編集する。
@@ -2082,6 +2086,7 @@ function isQrOriginManual(m) {
   if (!m) return false;
   if (m.qrOrigin || m.emptyQr) return true;
   if (String(m.id || '').startsWith('list-edit-')) return true;
+  if (String(m.id || '').startsWith('list-guide-')) return true;
   const reg = (typeof serverQrRegistry === 'function')
     ? serverQrRegistry().find((x) => x && x.manualId === m.id) : null;
   return !!(reg && !String(reg.title || '').trim());
@@ -7901,17 +7906,19 @@ function updateQrTitlePreview() {
 }
 
 function bytesToB64url(bytes) {
+  /* 1バイトずつ足すと写真数枚で目に見えて遅くなるため、まとめて変換する */
   let bin = '';
-  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  }
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function b64Pad(b64) { return b64 + '='.repeat((4 - (b64.length % 4)) % 4); }
 function b64urlToBytes(s) {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4);
   const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 async function deflateBytes(bytes) {
   if (typeof CompressionStream === 'undefined') return null;
@@ -9062,8 +9069,25 @@ async function encryptPhotoBundle(photos, manual, existingKeyText) {
   const keyRaw = existingKeyText ? b64urlToBytes(existingKeyText) : crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey('raw', keyRaw, 'AES-GCM', false, ['encrypt', 'decrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const plain = new TextEncoder().encode(JSON.stringify(
-    manual ? { v: 2, createdAt: nowISO(), manual, photos } : { v: 1, photos }));
+  /* v3: 写真はbase64の文字にせず、そのままのバイトで入れる。
+   * 文字にすると約3割大きくなるため、保存・読み込みがその分遅かった。
+   * 形は「K3」＋見出しの長さ(4バイト)＋見出しJSON＋写真バイトの並び。
+   * 読み取り側は旧形式（JSON）も今まで通り読める */
+  const photoBytes = (photos || []).map((ph) => b64urlToBytes(String(ph.data || '')));
+  const head = new TextEncoder().encode(JSON.stringify({
+    v: 3, createdAt: nowISO(), manual: manual || null,
+    photos: (photos || []).map((ph, i) => ({
+      ...(ph.quality !== undefined && ph.quality !== null ? { quality: ph.quality } : { step: ph.step || 0 }),
+      mime: ph.mime || 'image/jpeg', len: photoBytes[i].length,
+    })),
+  }));
+  const total = 2 + 4 + head.length + photoBytes.reduce((a, b) => a + b.length, 0);
+  const plain = new Uint8Array(total);
+  plain[0] = 0x4B; plain[1] = 0x33; /* 'K3' */
+  new DataView(plain.buffer).setUint32(2, head.length);
+  plain.set(head, 6);
+  let off = 6 + head.length;
+  photoBytes.forEach((b) => { plain.set(b, off); off += b.length; });
   const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
   const blob = new Uint8Array(iv.length + cipher.length);
   blob.set(iv);
@@ -9073,7 +9097,21 @@ async function encryptPhotoBundle(photos, manual, existingKeyText) {
 async function decryptPhotoBundle(blob, keyText) {
   const keyRaw = b64urlToBytes(keyText);
   const key = await crypto.subtle.importKey('raw', keyRaw, 'AES-GCM', false, ['decrypt']);
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: blob.slice(0, 12) }, key, blob.slice(12));
+  const plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: blob.slice(0, 12) }, key, blob.slice(12)));
+  if (plain[0] === 0x4B && plain[1] === 0x33 && plain.length >= 6) {
+    const headLen = new DataView(plain.buffer, plain.byteOffset).getUint32(2);
+    const head = JSON.parse(new TextDecoder().decode(plain.slice(6, 6 + headLen)));
+    let off = 6 + headLen;
+    const photos = (head.photos || []).map((ph) => {
+      const bytes = plain.slice(off, off + (ph.len || 0));
+      off += ph.len || 0;
+      return {
+        ...(ph.quality !== undefined && ph.quality !== null ? { quality: ph.quality } : { step: ph.step || 0 }),
+        mime: ph.mime || 'image/jpeg', data: bytesToB64url(bytes),
+      };
+    });
+    return { v: 3, createdAt: head.createdAt, manual: head.manual || undefined, photos };
+  }
   return JSON.parse(new TextDecoder().decode(plain));
 }
 /* QRに入れる写真置き場の行。既定の置き場では住所を省いて短くする
@@ -9507,16 +9545,14 @@ async function collectServerPhotos(m) {
   const refs = [];
   (m.steps || []).forEach((st, si) => stepPhotos(st).forEach((ph) => refs.push({ si, ph })));
   (m.quality || []).forEach((q, qi) => (q.photos || []).forEach((ph) => refs.push({ qi, ph })));
-  const photos = [];
-  for (const ref of refs) {
+  /* 写真は並行して集める（1枚ずつ待つと枚数分だけ遅くなる） */
+  const photos = await Promise.all(refs.map(async (ref) => {
     let bytes = null; let mime = 'image/jpeg';
     if (ref.ph.src && ref.ph.src.startsWith('data:')) {
       const hit = /^data:([^;]+);base64,(.*)$/.exec(ref.ph.src);
-      if (!hit) continue;
+      if (!hit) return null;
       mime = hit[1];
-      const bin = atob(hit[2]);
-      bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      bytes = Uint8Array.from(atob(hit[2]), (c) => c.charCodeAt(0));
     } else {
       const rec = await photoGet(ref.ph.id).catch(() => null);
       if (rec && rec.full) {
@@ -9527,19 +9563,18 @@ async function collectServerPhotos(m) {
          * 表示と同じく見本写真データから直接取る */
         const src = await samplePhotoSrc(ref.ph.id).catch(() => '');
         const hit = /^data:([^;]+);base64,(.*)$/.exec(src || '');
-        if (!hit) continue;
+        if (!hit) return null;
         mime = hit[1];
-        const bin = atob(hit[2]);
-        bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        bytes = Uint8Array.from(atob(hit[2]), (c) => c.charCodeAt(0));
       }
     }
-    photos.push(ref.qi !== undefined
+    return ref.qi !== undefined
       ? { quality: ref.qi, mime, data: bytesToB64url(bytes) }
-      : { step: ref.si, mime, data: bytesToB64url(bytes) });
-  }
-  if (photos.length !== refs.length) throw new Error('photo unreadable:' + (refs.length - photos.length) + '/' + refs.length);
-  return photos;
+      : { step: ref.si, mime, data: bytesToB64url(bytes) };
+  }));
+  const got = photos.filter(Boolean);
+  if (got.length !== refs.length) throw new Error('photo unreadable:' + (refs.length - got.length) + '/' + refs.length);
+  return got;
 }
 function serverDeleteTokens() {
   try { return JSON.parse(localStorage.getItem('katagaePhotoDeleteTokens') || '{}'); }
@@ -11863,21 +11898,25 @@ async function loadListEntries() {
       };
     }
   };
+  /* サーバー分は並行して読む（1件ずつ待つと件数分だけ遅くなる。
+   * 保存後に一覧へ戻る時もここを通るため、保存が長く感じられていた） */
+  const jobs = [];
   for (const m of locals) {
     const reg = regByManual.get(m.id);
-    if (reg) { usedReg.add(reg.id); entries.push(await fetchEntry(reg, m)); }
+    if (reg) { usedReg.add(reg.id); jobs.push(fetchEntry(reg, m)); }
     else {
-      entries.push({
+      jobs.push(Promise.resolve({
         key: 'm:' + m.id, manual: m, localId: m.id, serverId: null,
         status: m.builtin ? '基本の型替え' : (m.emptyQr && isEmptyManual(m) ? '空のQR（まだ中身なし）' : '端末内'),
         empty: !!m.emptyQr && isEmptyManual(m), sortAt: listEntrySortAt(m, m, null),
-      });
+      }));
     }
   }
   for (const reg of regByManual.values()) {
-    if (!usedReg.has(reg.id)) entries.push(await fetchEntry(reg, null));
+    if (!usedReg.has(reg.id)) jobs.push(fetchEntry(reg, null));
   }
-  for (const reg of regSingles) entries.push(await fetchEntry(reg, null));
+  for (const reg of regSingles) jobs.push(fetchEntry(reg, null));
+  entries.push(...await Promise.all(jobs));
   for (let i = entries.length - 1; i >= 0; i--) {
     if (isProtectedBasicManual(entries[i].manual) || entries[i].manual.basicDefault) entries.splice(i, 1);
   }
@@ -11945,7 +11984,7 @@ function renderListPage() {
     const text = listEntryText(m);
     const tags = listEntryTags(e);
     const updated = String(e.sortAt || m.updated || '').slice(0, 10);
-    return '<section class="list-entry">' +
+    return '<section class="list-entry" data-list-i="' + i + '">' +
       '<div class="list-entry-head">' +
         '<label class="list-check"><input type="checkbox" data-act="select" data-i="' + i + '"' +
           (listState.selected.has(e.key) ? ' checked' : '') + (photos.length ? '' : ' disabled') + '></label>' +
@@ -12136,6 +12175,65 @@ function closeListPage() {
  * サーバーだけにある手順は、一時的な手順として編集画面を開き、
  * 終わったら端末側から消す */
 let listEditReturn = false;
+/* 一覧のカードから開いたガイドは、閉じたら一覧に戻る。
+ * サーバー側の最新内容は、一時的な手順としてガイドを開き、
+ * 閉じたら端末側から消す（端末内・ホームには残さない） */
+let listGuideReturn = false;
+let listGuideTempId = null;
+async function returnToListFromGuide() {
+  listGuideReturn = false;
+  if (listGuideTempId) {
+    state.manuals = state.manuals.filter((x) => x.id !== listGuideTempId);
+    listGuideTempId = null;
+    cleanupQrImportedPhotos();
+  }
+  state.qrEdit = null;
+  state.editingId = null;
+  state.guideId = null;
+  clearTimeout(viewLockTimer);
+  viewLockTimer = null;
+  clearResume();
+  saveNow();
+  showScreen('home');
+  renderHome();
+  syncEditLock();
+  $('#listModal').hidden = false;
+  await loadListEntries();
+}
+/* 一覧のカードをタップしたら、普通のガイド画面で見る。
+ * 空のQRは今まで通り登録画面へ進む */
+async function openListEntryGuide(entry) {
+  if (!entry) return;
+  if (entry.empty) { openListEntryEditor(entry); return; }
+  const local = entry.localId ? manualById(entry.localId) : null;
+  if (entry.serverId && !entry.serverOk && !local) {
+    toast('読み込めていないため表示できません。「読み直す」を押してください');
+    return;
+  }
+  let target = local;
+  listGuideTempId = null;
+  if (entry.serverId && entry.serverOk) {
+    /* 一覧に出ているサーバー側の最新内容をそのまま見る */
+    target = normalizeManual(entry.manual);
+    target.id = 'list-guide-' + entry.serverId;
+    target.photoServer = entry.manual.photoServer || null;
+    target.serverVersion = entry.manual.serverVersion || 1;
+    target.qrPwSalt = entry.manual.qrPwSalt || '';
+    target.qrOrigin = true;
+    target.listGuideTemp = true;
+    state.manuals = state.manuals.filter((x) => x.id !== target.id);
+    state.manuals.push(target);
+    listGuideTempId = target.id;
+  }
+  if (!target) { toast('表示できませんでした。「読み直す」を押してください'); return; }
+  listGuideReturn = true;
+  $('#listModal').hidden = true;
+  await openGuide(target.id);
+  if (state.screen !== 'guide') {
+    /* 開けなかった時は一覧に戻す */
+    await returnToListFromGuide();
+  }
+}
 async function returnToListFromEdit(tempId) {
   listEditReturn = false;
   if (tempId) {
@@ -14965,8 +15063,18 @@ function bindEvents() {
     renderListPage();
   });
   $('#listBody').addEventListener('click', (e) => {
+    if (!listState) return;
     const btn = e.target.closest('[data-act]');
-    if (!btn || !listState) return;
+    if (!btn) {
+      /* カードのタップで普通のガイド画面を開く。
+       * ボタン・チェック・タグ入力を押した時は開かない */
+      if (e.target.closest('button, input, label, a, textarea, select')) return;
+      const card = e.target.closest('.list-entry');
+      if (!card) return;
+      const cardEntry = listState.entries[Number(card.dataset.listI)];
+      if (cardEntry) openListEntryGuide(cardEntry);
+      return;
+    }
     const entry = listState.entries[Number(btn.dataset.i)];
     if (!entry) return;
     if (btn.dataset.act === 'edit') {

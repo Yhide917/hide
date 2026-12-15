@@ -3993,7 +3993,7 @@ select, .picker-item {
 .list-body { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
 .list-entry {
   border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 14px; background: var(--surface);
+  padding: 14px; background: var(--surface); cursor: pointer;
 }
 .list-entry-head { display: flex; align-items: flex-start; gap: 10px; }
 .list-check input { width: 22px; height: 22px; margin-top: 2px; }
