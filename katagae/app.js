@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v301';
+const APP_VERSION = 'v302';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -764,18 +764,22 @@ function specDetailLines(m) {
 }
 /* QRの中に入る仕様の行（見出しと値）。1000文字カウントとQR内文字列で
  * 同じ文字列を使うため、ここで一元化する。見出しはカウントに入れない。
- * 通常手順は手締めも「手締め」3文字を数え、置き場は仕様を数えない。
+ * 通常手順は、選んだクランプ方法だけを数える（未選択なら数えない）。
+ * 置き場は仕様を数えない。
  * 仕様を全部入れた時の最大は280文字目安（クランプ幅・中子数・
  * ホットランナー温度10番・バルブゲート10ヶ所の秒数・金型温度）。 */
 function qrSpecLines(m) {
   if (!m || m.toolsOnly) return [];
   const sp = m.specs || {};
-  const lines = [{
-    label: 'クランプ',
-    value: sp.clamp === 'auto'
-      ? 'オート' + (sp.clampWidth ? sp.clampWidth + 'mm' : '')
-      : '手締め'
-  }];
+  const lines = [];
+  if (sp.clamp === 'auto' || sp.clamp === 'hand') {
+    lines.push({
+      label: 'クランプ',
+      value: sp.clamp === 'auto'
+        ? 'オート' + (sp.clampWidth ? sp.clampWidth + 'mm' : '')
+        : '手締め'
+    });
+  }
   if (m.specs) {
     /* 項目名（中子・ホットランナー・バルブゲート）はアプリ側で固定表示するので
      * QRの中と1000文字カウントには入れない。QRの中は値だけを
@@ -891,8 +895,12 @@ function normalizeManual(m) {
     specs: m.specs && typeof m.specs === 'object'
       ? {
         core: !!m.specs.core, valve: !!m.specs.valve, hot: !!m.specs.hot,
-        clamp: m.specs.clamp === 'auto' ? 'auto' : 'hand',
-        clampWidth: Number(m.specs.clampWidth) > 0 ? Number(m.specs.clampWidth) : null,
+        /* clamp が無い旧データは手締めとして残し、明示的な null は未選択として残す */
+        clamp: m.specs.clamp === 'auto' ? 'auto'
+          : m.specs.clamp === 'hand' ? 'hand'
+          : m.specs.clamp === null ? null : 'hand',
+        clampWidth: m.specs.clamp === 'auto' && Number(m.specs.clampWidth) > 0
+          ? Number(m.specs.clampWidth) : null,
         moldTempMode: m.specs.moldTempMode === 'split' ? 'split' : 'both',
         moldTempBoth: moldTempVal(m.specs.moldTempBoth),
         moldTempFixed: moldTempVal(m.specs.moldTempFixed),
@@ -1328,8 +1336,9 @@ function qrResumeData(m, scrollY, zoomId) {
     const slimSpecs = (() => {
       const sp = summary.specs;
       if (!sp) return null;
-      const out = { clamp: sp.clamp === 'auto' ? 'auto' : 'hand' };
-      if (sp.clampWidth) out.clampWidth = sp.clampWidth;
+      const out = {};
+      if (sp.clamp === 'auto' || sp.clamp === 'hand') out.clamp = sp.clamp;
+      if (sp.clamp === 'auto' && sp.clampWidth) out.clampWidth = sp.clampWidth;
       if (sp.core) { out.core = true; if (sp.coreCount) out.coreCount = sp.coreCount; }
       if (sp.hot) {
         out.hot = true;
@@ -2168,7 +2177,7 @@ function haystackParts(m) {
   if (m.sample) parts.push('見本', 'サンプル');
   if (m.specs) {
     const cm = clampMode(m);
-    parts.push(cm.label, cm.short, cm.note);
+    if (cm) parts.push(cm.label, cm.short, cm.note);
     ['core', 'valve', 'hot'].forEach((k) => { if (m.specs[k]) parts.push(SPEC_LABEL[k]); });
     if (m.specs.valve) parts.push('バルブゲート 開く 閉じる 開ける 閉める');
     parts.push(moldTempText(m));
@@ -3302,7 +3311,7 @@ function historySnapshotText(old) {
   if (old.takeoutCondition) lines.push(`取り出し機：${old.takeoutCondition}`);
   if (old.specs) {
     const cm = clampMode(old);
-    lines.push(`クランプ方法：${cm.short}${cm.key === 'auto' && old.specs.clampWidth ? ' ' + old.specs.clampWidth + 'mm' : ''}`);
+    if (cm) lines.push(`クランプ方法：${cm.short}${cm.key === 'auto' && old.specs.clampWidth ? ' ' + old.specs.clampWidth + 'mm' : ''}`);
     const temp = moldTempText(old);
     if (temp) lines.push(temp);
     specDetailLines(old).forEach((d) => lines.push(`${d.name}：${d.value}`));
@@ -5437,7 +5446,8 @@ function guideHeadSubText(m) {
     return (m.qrView && m.photoServer && !qrLoadSettled(m))
       ? '読み込んでいます…' : '';
   }
-  return `${steps.length}ポイント${m.specs ? ' ・ ' + clampMode(m).short : ''}`;
+  const cm = clampMode(m);
+  return `${steps.length}ポイント${cm ? ' ・ ' + cm.short : ''}`;
 }
 function guideHeadTitleText(m) {
   const t = displayTitle(m);
@@ -5496,9 +5506,11 @@ function valveValueHTML(m) {
 function specBoxHTML(m, showAll, withCond) {
   const sp = (m && m.specs) || {};
   const cm = clampMode(m);
-  const width = cm.key === 'auto' && sp.clampWidth
+  const width = cm && cm.key === 'auto' && sp.clampWidth
     ? `<span class="spec-clamp-width">${esc(sp.clampWidth)}mm</span>` : '';
-  const parts = [`<div class="spec-clamp ${cm.key}"><span>${esc(cm.short)}</span>${width}</div>`];
+  const parts = cm
+    ? [`<div class="spec-clamp ${cm.key}"><span>${esc(cm.short)}</span>${width}</div>`]
+    : [];
   const detail = specDetailLines(m);
   const temp = moldTempText(m);
   if (temp) parts.push(specItemHTML('temp', '金型温度', esc(temp.replace(/^金型温度\s*/, ''))));
@@ -5520,13 +5532,12 @@ function specBoxHTML(m, showAll, withCond) {
   });
   return `<div class="spec-box">${parts.join('')}</div>`;
 }
-/* 仕様が1つでも入っているか。クランプ方法は未入力だと手締め扱いになるため、
- * オートクランプ・クランプ幅がある時だけ「入っている」とみなす。
- * 全部空なら仕様の枠自体を出さない（ホームのカードと手順画面の両方） */
+/* 仕様が1つでも入っているか。クランプ方法は、選んだ時だけ入っていると
+ * みなす。全部空なら仕様の枠自体を出さない（ホームのカードと手順画面の両方） */
 function hasAnySpec(m) {
   if (!m || m.toolsOnly) return false;
   const sp = m.specs || {};
-  if (sp.clamp === 'auto' || sp.clampWidth) return true;
+  if (sp.clamp === 'hand' || sp.clamp === 'auto') return true;
   if (moldTempText(m)) return true;
   if (specDetailLines(m).length) return true;
   if (String(m.moldingCondition || '').trim()) return true;
@@ -7920,7 +7931,7 @@ function manualFromPlainQrText(text) {
   if (!lines.length || lines[0].trim() !== '型替えメモリー') return null;
   const data = { title: '', moldingCondition: '', takeoutCondition: '', safety: '', failures: '', toolsOnly: false,
     basicDefault: false, sample: false, steps: [] };
-  const specs = { clamp: 'hand', clampWidth: null, core: false, hot: false, valve: false,
+  const specs = { clamp: null, clampWidth: null, core: false, hot: false, valve: false,
     moldTempMode: 'both', moldTempBoth: null, moldTempFixed: null, moldTempMoving: null };
   let hasSpecs = false;
   let step = null;
@@ -11469,7 +11480,8 @@ const SPEC_SAFETY = {
 
 /* クランプ方式：hand = 手締め（ボルト・標準）／auto = オートクランプ（自動）
  *  手順（specs）に clamp を持たせ、カード・ガイド・ポイントの表示と中身を切り替える。
- *  古いデータや specs のない手順は手締めとして扱う（既存の手順を壊さない）。 */
+ *  未選択は null で、表示しない。clamp 自体が無い旧データだけは、既存表示を
+ *  壊さないため normalizeManual で手締めとして残す。 */
 const CLAMP_MODES = {
   hand: {
     key: 'hand', label: '手締め（ボルト・標準）', short: '手締め',
@@ -11481,10 +11493,12 @@ const CLAMP_MODES = {
   }
 };
 function clampKey(specs) {
-  return specs && specs.clamp === 'auto' ? 'auto' : 'hand';
+  return specs && (specs.clamp === 'hand' || specs.clamp === 'auto')
+    ? specs.clamp : null;
 }
 function clampMode(m) {
-  return CLAMP_MODES[clampKey(m && m.specs)];
+  const key = clampKey(m && m.specs);
+  return key ? CLAMP_MODES[key] : null;
 }
 /* 金型の仕様（中子・ホットランナー・バルブゲート） */
 function specChipsText(m) {
@@ -11504,6 +11518,7 @@ function specChipsHTML(m) {
 function clampChipHTML(m) {
   if (!m || !m.specs) return '';
   const cm = clampMode(m);
+  if (!cm) return '';
   return `<span class="clamp-chip ${cm.key}">${esc(cm.short)}${cm.key === 'auto' && m.specs.clampWidth ? ' ' + m.specs.clampWidth + 'mm' : ''}</span>`;
 }
 const CLAMP_SAFETY = {
@@ -12152,7 +12167,7 @@ function buildManualFromSpecs(specs) {
   }
   return normalizeManual({
     title,
-    target: `仕様：${parts.length ? parts.join('・') : '標準'}／クランプ：${cm.label}。自社の型・機械に合わせて編集してください。`,
+    target: `仕様：${parts.length ? parts.join('・') : '標準'}${cm ? '／クランプ：' + cm.label : ''}。自社の型・機械に合わせて編集してください。`,
     safety: safetyFor(sp),
     specs: sp,
     rev: 1,
@@ -12832,14 +12847,24 @@ function bindEvents() {
     box.appendChild(sheetItem('置き場', () => create(true)));
     $('#sheetModal').hidden = false;
   });
+  $$('input[name="clampMode"]').forEach((r) => {
+    r.addEventListener('click', () => {
+      /* 選択中のものをもう一度押したら、未選択に戻す */
+      if (r.dataset.wasChecked === '1') r.checked = false;
+      $$('input[name="clampMode"]').forEach((x) => {
+        x.dataset.wasChecked = x.checked ? '1' : '';
+      });
+    });
+  });
   $('#btnBuild').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
     const clampEl = $('input[name="clampMode"]:checked');
+    if (!clampEl) return toast('クランプ方法を選んでください');
     const specs = {
       core: $('#spCore').checked,
       valve: $('#spValve').checked,
       hot: $('#spHot').checked,
-      clamp: clampEl ? clampEl.value : 'hand'
+      clamp: clampEl ? clampEl.value : null
     };
     const m = buildManualFromSpecs(specs);
     $('#builderModal').hidden = true;
@@ -12930,10 +12955,12 @@ function bindEvents() {
     if (entry) restoreFromHistory(entry);
   }); }
   $$('input[name="editClampMode"]').forEach((r) => {
-    r.addEventListener('change', () => {
+    r.addEventListener('click', () => {
       const m = editManual();
-      if (!m || !r.checked) return;
-      m.specs = { ...(m.specs || {}), core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: r.value === 'auto' ? 'auto' : 'hand', clampWidth: (m.specs && m.specs.clampWidth) || null };
+      if (!m) return;
+      /* 選択中のものをもう一度押したら未選択に戻す。未選択では表示しない */
+      const next = clampKey(m.specs) === r.value ? null : r.value;
+      m.specs = { ...(m.specs || {}), core: !!(m.specs && m.specs.core), valve: !!(m.specs && m.specs.valve), hot: !!(m.specs && m.specs.hot), clamp: next, clampWidth: next === 'auto' ? ((m.specs && m.specs.clampWidth) || null) : null };
       renderEditClamp();
       touch(m);
       scheduleSave();
