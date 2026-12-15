@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v302';
+const APP_VERSION = 'v303';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -220,6 +220,44 @@ function busy(on, text) {
   if (text) $('#busyText').textContent = text;
   renderBusy();
 }
+/* 押した瞬間の反応：重い処理や通信の前に、押した表示を1回描かせる。
+ * これがないと、処理が終わるまで画面が固まって見える */
+function nextPaint() {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
+/* ボタンを押した直後に「処理中」の見た目にする。戻す関数を返す */
+function pressFeedback(btn, busyText) {
+  if (!btn) return () => {};
+  const origText = btn.textContent;
+  const origDisabled = btn.disabled;
+  btn.disabled = true;
+  btn.classList.add('is-busy');
+  btn.setAttribute('aria-busy', 'true');
+  if (busyText) btn.textContent = busyText;
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    btn.disabled = origDisabled;
+    btn.classList.remove('is-busy');
+    btn.removeAttribute('aria-busy');
+    if (busyText && btn.textContent === busyText) btn.textContent = origText;
+  };
+}
+/* 指が触れた瞬間（clickより前）に押した見た目にする。
+ * 通信待ちや重い描画でclick後の反応が遅れても、押したことはすぐ分かる */
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest && e.target.closest('button, .card-main, .sheet-item, .seg button, summary');
+  if (!el || el.disabled) return;
+  el.classList.add('is-pressed');
+  const clear = () => {
+    el.classList.remove('is-pressed');
+    document.removeEventListener('pointerup', clear);
+    document.removeEventListener('pointercancel', clear);
+  };
+  document.addEventListener('pointerup', clear);
+  document.addEventListener('pointercancel', clear);
+}, { passive: true });
 /* パスワード入力と確認が重なった時は、後から開いた方を上にする */
 let inputModalZ = 110;
 function raiseInputModal(el) {
@@ -3261,6 +3299,13 @@ function checkViewExpiry() {
   if (Date.now() >= m.viewDeadline) expireView(m);
 }
 async function openEditor(id, isNew) {
+  busy(true, '開いています…');
+  try {
+    await nextPaint();
+    return await openEditorInner(id, isNew);
+  } finally { busy(false); }
+}
+async function openEditorInner(id, isNew) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
@@ -3868,10 +3913,24 @@ async function finishQrEditToGuide(m, reload) {
 }
 async function commitEdit(silent) {
   if (commitBusy) return null;
+  commitBusy = true;
+  const qrPath = !!(editManual() && state.qrEdit && editManual().qrEdit);
+  const btn = $('#btnSaveBack');
+  const restoreBtn = pressFeedback(btn, qrPath ? '登録中…' : '保存中…');
+  if (qrPath) busy(true, 'サーバーに保存しています…');
+  try {
+    await nextPaint();
+    return await commitEditInner(silent);
+  } finally {
+    commitBusy = false;
+    if (qrPath) busy(false);
+    restoreBtn();
+  }
+}
+async function commitEditInner(silent) {
   const m = editManual();
   if (m && state.qrEdit && m.qrEdit) {
-    commitBusy = true;
-    try { return await commitQrEdit(m, silent); } finally { commitBusy = false; }
+    return await commitQrEdit(m, silent);
   }
   if (!m || m.qrView || state.qrView) return goHome();
   m.steps.forEach((s) => syncDesc(s));
@@ -6029,6 +6088,7 @@ async function markChecked() {
   const entry = { at: nowISO(), by, rev: m.rev || 1 };
   const target = confirmTarget(m);
   checkedBusy = true;
+  const restoreCheckedBtn = pressFeedback($('#btnChecked'), '記録中…');
   try {
     if (target && target.id && target.key) {
       busy(true, '記録しています…');
@@ -6063,7 +6123,7 @@ async function markChecked() {
     setGuideScrollY(y);
     saveResume();
     toast('確認を記録しました（' + dtimeStr(entry.at) + ' ・ ' + by + '）');
-  } finally { checkedBusy = false; }
+  } finally { checkedBusy = false; restoreCheckedBtn(); }
 }
 
 /* 基本の型替えの機械の選択：成形機A／B・取り出し機スター／ユーシン・
@@ -10194,6 +10254,13 @@ function showQrFailure(m, message) {
   $('#qrModal').hidden = false;
 }
 async function openQr(id, mode) {
+  busy(true, 'QRコードを作っています…');
+  try {
+    await nextPaint();
+    return await openQrInner(id, mode);
+  } finally { busy(false); }
+}
+async function openQrInner(id, mode) {
   const m = manualById(id);
   if (!m || m.qrView || state.qrView) return toast('QRから開いているため、QRコードは作れません');
   const issue = qrIssueCheck(m);
@@ -10483,13 +10550,14 @@ async function issueBulkQr() {
   const ok = await ask('中身のないQRコードを9個まとめて発行します。\n印刷して貼っておき、あとからQRを読んで中身を入れられます。\n登録はパスワードなしでできます。削除・書き換えだけ共通パスワードが要ります。',
     { ok: '発行する', cancel: 'やめる' });
   if (!ok) return;
-  if (!(await loadQrLogo())) return toast('QRコードを作れませんでした');
   bulkQrBusy = true;
   const made = [];
   const canvases = [];
-  busy(true, '空のQRを作っています…');
+  busy(true, '空のQRを作っています… 0/9');
+  if (!(await loadQrLogo())) { busy(false); bulkQrBusy = false; return toast('QRコードを作れませんでした'); }
   try {
     for (let i = 0; i < 9; i++) {
+      busy(true, '空のQRを作っています… ' + i + '/9');
       const m = normalizeManual({ title: '', emptyQr: true, steps: [normalizeStep({})] });
       const url = await makeServerQrUrl(m, '4cm');
       if (!url) throw new Error('qr-fail');

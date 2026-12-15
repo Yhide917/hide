@@ -3940,3 +3940,36 @@ html[data-theme="dark"] .spec-num { background: #f5f7fa; }
 #pwModal .dialog { scrollbar-width: none; }
 #pwModal .dialog::-webkit-scrollbar { display: none; }
 #pwModal .dialog-btns .btn { min-width: 140px; min-height: 56px; font-size: 18px; }
+
+/* v303: 押した瞬間に反応する。指が触れた時点で見た目を変え、
+ * 通信待ちの間はボタン自体が処理中表示になる */
+button, .card-main, .sheet-item, .seg button, summary, .card-menu, .icon-btn {
+  touch-action: manipulation;
+}
+.btn:active, .btn.is-pressed,
+.mini-btn:active, .mini-btn.is-pressed,
+.seg button:active, .seg button.is-pressed,
+.sheet-item:active, .sheet-item.is-pressed,
+.q-bar:active, .q-bar.is-pressed,
+.card-main:active, .card-main.is-pressed,
+.card-menu:active, .card-menu.is-pressed,
+.icon-btn:active, .icon-btn.is-pressed {
+  transition: none;
+  transform: scale(.97);
+  filter: brightness(.92);
+}
+.btn.is-busy, button.is-busy {
+  opacity: .75;
+  pointer-events: none;
+}
+.btn.is-busy::after {
+  content: '';
+  display: inline-block;
+  width: 16px; height: 16px;
+  margin-left: 10px;
+  vertical-align: -3px;
+  border: 2.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
