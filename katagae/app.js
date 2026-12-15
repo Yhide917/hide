@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v274';
+const APP_VERSION = 'v275';
 
 /* =========================================================================
    型替えメモリー
@@ -5160,98 +5160,78 @@ function conditionLineHTML(m) {
 }
 /* 一番上の情報：箱の形。項目ごとに違う薄い色。線は使わず色の塗りつぶし */
 const SPEC_CHIP_CLASS = { '中子': 'core', 'ホットランナー': 'hot', 'バルブゲート': 'valve' };
-/* 改行は意味の切れ目でだけ起きるようにする（例：4番／205℃と割れない） */
-function chipValueHTML(name, value) {
-  if (name === 'ホットランナー') {
-    /* 温度は3つずつで改行する（例：1〜3番／4番・8番） */
-    const toks = String(value).match(/\S+ \S+|\S+/g) || [];
-    const rows = [];
-    for (let i = 0; i < toks.length; i += 3) {
-      rows.push('<span class="chip-row">' + toks.slice(i, i + 3)
-        .map((t) => `<span class="chip-tok">${esc(t)}</span>`).join('') + '</span>');
-    }
-    return rows.join('');
-  }
-  return String(value).split('・')
-    .map((t) => `<span class="chip-tok">${esc(t.trim())}</span>`).join('・');
+/* v275: 仕様表示は案145。全体が1つの枠、項目ごとに色分け（薄い背景＋左の色帯）、
+ * クランプは大きく1つの枠、番号は丸チップ（白地に色文字）。
+ * 表示だけの変更で、QRの中の文字・500文字カウント・保存形式は変えない */
+function specNumChip(n) {
+  return `<span class="spec-num">${esc(n)}</span>`;
 }
-/* バルブゲート表示：番号ごとに1行（例：1 開3秒　閉3秒／2 開3秒　閉3秒）。
- * 表示だけの形で、QRの中の文字や保存形式は変えない */
-function valveChipHTML(m, big) {
+function specItemHTML(cls, name, valueHTML, off) {
+  return `<div class="spec-item ${cls}${off ? ' off' : ''}"><b>${esc(name)}</b><div class="spec-val">${valueHTML}</div></div>`;
+}
+function hotValueHTML(m) {
+  const sp = (m && m.specs) || {};
+  const cells = (sp.hotTemps || []).map((t, i) => {
+    const v = specLimitVal('hot', t);
+    return v ? `<span class="spec-cell">${specNumChip(i + 1)}<span>${esc(v)}℃</span></span>` : '';
+  }).filter(Boolean);
+  if (!cells.length) return esc(sp.hotOmitted ? '温度省略…（全文で確認）' : 'あり');
+  return `<span class="spec-grid">${cells.join('')}</span>`
+    + (sp.hotOmitted ? '<span class="spec-note">温度省略…</span>' : '');
+}
+function valveValueHTML(m) {
   const sp = (m && m.specs) || {};
   const show = valveShowCount(sp);
   const items = valveItemsOf(sp).slice(0, show);
-  const rows = items.some((it) => it.open || it.close)
-    ? items.map((it, i) => {
-        const parts = [];
-        if (it.open) parts.push('開' + it.open + '秒');
-        if (it.close) parts.push('閉' + it.close + '秒');
-        return `<span class="chip-row">${esc((i + 1) + (parts.length ? ' ' + parts.join('　') : ''))}</span>`;
-      }).join('')
-    : (sp.valveOmitted ? '<span class="chip-row">秒数省略…（全文で確認）</span>' : '');
-  return `<span class="clamp-chip${big ? ' big' : ''} valve chip-lines"><b>バルブゲート　<span class="chip-head-val">${show}ヶ所</span></b>${rows ? `<span>${rows}</span>` : ''}</span>`;
-}
-function specChipsTopHTML(m) {
-  const detail = specDetailLines(m);
-  const chips = [];
-  const tempFirst = moldTempText(m);
-  if (tempFirst) chips.push(`<span class="clamp-chip big temp chip-lines"><b>金型温度</b><span>${chipValueHTML('金型温度', tempFirst.replace(/^金型温度\s*/, ''))}</span></span>`);
-  else chips.push('<span class="clamp-chip big off chip-lines"><b>金型温度</b><span>未設定</span></span>');
-  ['中子', 'ホットランナー', 'バルブゲート'].forEach((name) => {
-    const d = detail.find((x) => x.name === name);
-    if (d) {
-      const value = name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
-      if (name === 'バルブゲート') {
-        chips.push(valveChipHTML(m, true));
-      } else if (name === '中子') {
-        chips.push(`<span class="clamp-chip big core chip-lines"><b>${esc(name)}</b><span class="chip-count">${esc(value)}</span></span>`);
-      } else {
-        chips.push(`<span class="clamp-chip big ${SPEC_CHIP_CLASS[name]} chip-lines"><b>${esc(name)}</b><span>${chipValueHTML(name, value)}</span></span>`);
-      }
-    } else {
-      chips.push(`<span class="clamp-chip big off chip-lines"><b>${esc(name)}</b><span>なし</span></span>`);
-    }
+  if (!items.some((it) => it.open || it.close)) {
+    return esc(show + 'ヶ所' + (sp.valveOmitted ? '・秒数省略…（全文で確認）' : ''));
+  }
+  const cells = items.map((it, i) => {
+    const lines = [];
+    if (it.open) lines.push('開' + esc(it.open));
+    if (it.close) lines.push('閉' + esc(it.close));
+    return `<span class="spec-cell valve-cell">${specNumChip(i + 1)}<span class="spec-valve-lines">${lines.map((l) => `<span>${l}</span>`).join('')}</span></span>`;
   });
-  return chips.join('');
+  return `<span class="spec-grid">${cells.join('')}</span>`
+    + (sp.valveOmitted ? '<span class="spec-note">秒数省略…</span>' : '');
 }
-function clampMethodHTML(m, compact) {
-  /* クランプ方法は設定された方だけを大きな文字で出す */
+function specBoxHTML(m, showAll) {
   const sp = (m && m.specs) || {};
   const cm = clampMode(m);
   const width = cm.key === 'auto' && sp.clampWidth
-    ? `<span class="clamp-width">${esc(sp.clampWidth)}mm</span>` : '';
-  return `<span class="clamp-method${compact ? ' compact' : ''}"><b>クランプ方法</b>`
-    + `<span class="clamp-selected ${cm.key}">${esc(cm.short)}${width}</span></span>`;
+    ? `<span class="spec-clamp-width">${esc(sp.clampWidth)}mm</span>` : '';
+  const parts = [`<div class="spec-clamp ${cm.key}"><span>${esc(cm.short)}</span>${width}</div>`];
+  const detail = specDetailLines(m);
+  const temp = moldTempText(m);
+  if (temp) parts.push(specItemHTML('temp', '金型温度', esc(temp.replace(/^金型温度\s*/, ''))));
+  else if (showAll) parts.push(specItemHTML('temp', '金型温度', '未設定', true));
+  ['中子', 'ホットランナー', 'バルブゲート'].forEach((name) => {
+    const d = detail.find((x) => x.name === name);
+    const cls = SPEC_CHIP_CLASS[name];
+    if (!d) {
+      if (showAll) parts.push(specItemHTML(cls, name, 'なし', true));
+      return;
+    }
+    if (name === '中子') {
+      parts.push(specItemHTML(cls, name, esc(d.value.replace(/（.*）$/, ''))));
+    } else if (name === 'ホットランナー') {
+      parts.push(specItemHTML(cls, name, hotValueHTML(m)));
+    } else {
+      parts.push(specItemHTML(cls, name, valveValueHTML(m)));
+    }
+  });
+  return `<div class="spec-box">${parts.join('')}</div>`;
 }
 function clampBarHTML(m) {
-  /* 表示の一番上：クランプ方法は両方並べて、設定された方だけ囲む。他は項目ごとに色の違う箱 */
   if (!m) return '';
-  const clampHTML = clampMethodHTML(m, false);
   const cond = conditionLineHTML(m);
-  return `<div class="g-clamp">${clampHTML}<span class="g-clamp-chips">${specChipsTopHTML(m)}</span>${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
+  return `<div class="g-clamp">${specBoxHTML(m, true)}${cond ? `<small class="g-clamp-cond">${esc(cond)}</small>` : ''}</div>`;
 }
 function cardChipsHTML(m) {
   if (m && m.toolsOnly) return '<span class="card-spec"><span class="card-chips"><span class="clamp-chip">置き場</span></span></span>';
   if (!m || !m.specs) return '';
-  const chips = [];
-  const temp = moldTempText(m);
-  if (temp) chips.push(`<span class="clamp-chip temp">${esc(temp)}</span>`);
-  specDetailLines(m).forEach((d) => {
-    const value = d.name === '中子' ? d.value.replace(/（.*）$/, '') : d.value;
-    if (d.name === 'ホットランナー') {
-      chips.push(`<span class="clamp-chip hot chip-lines"><b>${esc(d.name)}</b><span>${chipValueHTML(d.name, value)}</span></span>`);
-    } else if (d.name === 'バルブゲート') {
-      /* カードでも手順表示と同じく番号ごとに1行 */
-      chips.push(valveChipHTML(m, false));
-    } else {
-      /* 中子の「〇セット」は大きく出す */
-      const v = esc(value).replace(/^(\d+(?:\.\d+)?(?:セット|ヶ所|つ))/, '<span class="chip-count">$1</span>');
-      chips.push(`<span class="clamp-chip ${SPEC_CHIP_CLASS[d.name]}">${esc(d.name)} ${v}</span>`);
-    }
-  });
-  return `<span class="card-spec">${clampMethodHTML(m, true)}${chips.length ? `<span class="card-chips">${chips.join('')}</span>` : ''}</span>`;
+  return `<span class="card-spec">${specBoxHTML(m, false)}</span>`;
 }
-
 function completedCount(m) {
   return (m.steps || []).filter((s) => m.progress && m.progress[s.id] && m.progress[s.id].done).length;
 }
