@@ -4310,22 +4310,22 @@ html[data-theme="dark"] #listModal.modal.center { background: var(--bg); }
 
 /* 仕様表示：項目ごとに色を分ける（クランプ／温度／中子／ホット／バルブ） */
 html[data-theme="dark"] .spec-box { background: #111c30; border: 0; }
-html[data-theme="dark"] .spec-clamp { background: #273f6d; color: #ffffff; }
+html[data-theme="dark"] .spec-clamp { background: #16324f; color: #ffffff; }
 html[data-theme="dark"] .spec-clamp.hand { background: #5b3a1e; }
-html[data-theme="dark"] .spec-clamp.auto { background: #3d2d68; }
-html[data-theme="dark"] .spec-item.temp { background: #17345c; color: #eaf2ff; }
-html[data-theme="dark"] .spec-item.temp::before { background: #5b8cff; }
-html[data-theme="dark"] .spec-item.core { background: #173a2a; color: #eafff2; }
-html[data-theme="dark"] .spec-item.core::before { background: #35c46f; }
-html[data-theme="dark"] .spec-item.hot { background: #46232b; color: #fff0f0; }
-html[data-theme="dark"] .spec-item.hot::before { background: #ff6b5e; }
-html[data-theme="dark"] .spec-item.valve { background: #312452; color: #f3efff; }
-html[data-theme="dark"] .spec-item.valve::before { background: #9a7bff; }
+html[data-theme="dark"] .spec-clamp.auto { background: #16324f; }
+html[data-theme="dark"] .spec-item.temp { background: #1d3552; color: #eaf2ff; }
+html[data-theme="dark"] .spec-item.temp::before { background: #2f6fd0; }
+html[data-theme="dark"] .spec-item.core { background: #1e3d2b; color: #eafff2; }
+html[data-theme="dark"] .spec-item.core::before { background: #2e9e4f; }
+html[data-theme="dark"] .spec-item.hot { background: #452a27; color: #fff0f0; }
+html[data-theme="dark"] .spec-item.hot::before { background: #d84a3a; }
+html[data-theme="dark"] .spec-item.valve { background: #322a4d; color: #f3efff; }
+html[data-theme="dark"] .spec-item.valve::before { background: #7a4fc9; }
 html[data-theme="dark"] .spec-item.off { background: #1a2740; color: #93a5c2; }
 html[data-theme="dark"] .spec-item.off::before { background: #435675; }
 html[data-theme="dark"] .spec-item.hot .spec-num { color: #d84a3a; }
 html[data-theme="dark"] .spec-item.valve .spec-num { color: #6d4fc2; }
-html[data-theme="dark"] .cond-text > b { color: #bcd2ff; }
+html[data-theme="dark"] .cond-text > b { color: var(--ink); }
 
 /* 編集画面の仕様項目も同じ色分けにする */
 html[data-theme="dark"] .editor-settings-fold > summary.spec-fold-head {
@@ -4344,18 +4344,18 @@ html[data-theme="dark"] .editor-settings-fold[open] > .spec-fold-page {
 }
 html[data-theme="dark"] .spec-fold-state { background: #5b8cff; box-shadow: none; }
 html[data-theme="dark"] .editor-settings-fold[open] .spec-fold-state { background: #ffffff; color: #24509b; }
-html[data-theme="dark"] .clamp-pick-label { color: #bcd2ff; }
-html[data-theme="dark"] .edit-spec-item:has(#editSpecCore) .edit-spec-check { background: #173a2a; color: #eafff2; }
-html[data-theme="dark"] .edit-spec-item:has(#editSpecCore) input { accent-color: #35c46f; }
-html[data-theme="dark"] .edit-spec-item:has(#editSpecHot) .edit-spec-check { background: #46232b; color: #fff0f0; }
-html[data-theme="dark"] .edit-spec-item:has(#editSpecHot) input { accent-color: #ff6b5e; }
-html[data-theme="dark"] .edit-spec-item:has(#editSpecValve) .edit-spec-check { background: #312452; color: #f3efff; }
-html[data-theme="dark"] .edit-spec-item:has(#editSpecValve) input { accent-color: #9a7bff; }
+html[data-theme="dark"] .clamp-pick-label { color: var(--ink-2); }
+html[data-theme="dark"] .edit-spec-item:has(#editSpecCore) .edit-spec-check { background: #1e3d2b; color: #eafff2; }
+html[data-theme="dark"] .edit-spec-item:has(#editSpecCore) input { accent-color: #2e9e4f; }
+html[data-theme="dark"] .edit-spec-item:has(#editSpecHot) .edit-spec-check { background: #452a27; color: #fff0f0; }
+html[data-theme="dark"] .edit-spec-item:has(#editSpecHot) input { accent-color: #d84a3a; }
+html[data-theme="dark"] .edit-spec-item:has(#editSpecValve) .edit-spec-check { background: #322a4d; color: #f3efff; }
+html[data-theme="dark"] .edit-spec-item:has(#editSpecValve) input { accent-color: #7a4fc9; }
 html[data-theme="dark"] .edit-spec-check:has(input:checked) { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55); }
-html[data-theme="dark"] label[for="editMoldTemp"] { color: #9fc2ff; }
+html[data-theme="dark"] label[for="editMoldTemp"] { color: #a9c8f2; }
 html[data-theme="dark"] #editMoldTemp,
-html[data-theme="dark"] #editMoldTempSplitWrap .inp { background: #17345c; }
-html[data-theme="dark"] label[for="mMoldingCondition"] { color: #ffd28a; }
-html[data-theme="dark"] #mMoldingCondition { background: #3d3018; }
-html[data-theme="dark"] label[for="mTakeoutCondition"] { color: #8fe3d4; }
-html[data-theme="dark"] #mTakeoutCondition { background: #173b38; }
+html[data-theme="dark"] #editMoldTempSplitWrap .inp { background: #1d3552; }
+html[data-theme="dark"] label[for="mMoldingCondition"],
+html[data-theme="dark"] label[for="mTakeoutCondition"] { color: var(--ink-2); }
+html[data-theme="dark"] #mMoldingCondition,
+html[data-theme="dark"] #mTakeoutCondition { background: #1e2d49; }
