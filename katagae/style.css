@@ -4396,3 +4396,25 @@ body[data-screen="guide"]:not(.pc-split) { background: var(--guide-bg); }
 body[data-screen="guide"]:not(.pc-split) .topbar { background: var(--guide-topbar); }
 body.pc-split #screenGuide { background: var(--guide-bg); }
 body.pc-split .pc-guide-head { background: var(--guide-bg); }
+
+/* v332: 新規登録はまず製品名だけの小さいページから。
+ * 「やめる」「次へ」はキーボードの上に固定する（位置は visualViewport で合わせる） */
+.new-title-modal { padding-bottom: 96px; }
+.new-title-dialog { touch-action: auto; }
+.new-title-dialog h2 { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+.new-title-kb-bar {
+  position: fixed; left: 16px; right: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 1;
+  display: flex; gap: 10px;
+  padding: 8px; border-radius: 24px;
+  background: var(--surface); box-shadow: var(--shadow-lg);
+}
+.new-title-kb-bar .btn { flex: 1; min-height: 52px; font-size: 17px; }
+@media (min-width: 900px) {
+  .new-title-kb-bar {
+    left: 50%; right: auto;
+    width: min(560px, calc(100% - 48px));
+    transform: translateX(-50%);
+  }
+}

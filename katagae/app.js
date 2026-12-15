@@ -3236,14 +3236,14 @@ function startViewTimer(m) {
   if (m) { m.viewLocked = false; m.viewExpired = false; m.viewDeadline = null; m.qrFreshReset = false; }
 }
 function checkViewExpiry() { return; }
-async function openEditor(id, isNew) {
+async function openEditor(id, isNew, opts) {
   busy(true, '開いています…');
   try {
     await nextPaint();
-    return await openEditorInner(id, isNew);
+    return await openEditorInner(id, isNew, opts);
   } finally { busy(false); }
 }
-async function openEditorInner(id, isNew) {
+async function openEditorInner(id, isNew, opts) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m) return;
@@ -3276,9 +3276,10 @@ async function openEditorInner(id, isNew) {
   $('#topSub').textContent = displayTitle(m) || '';
   showScreen('editor');
   fillEditorInputs(m);
-  /* 編集画面を開いたら製品名（置き場では名前）にキーボードを出す */
+  /* 編集画面を開いたら製品名（置き場では名前）にキーボードを出す。
+   * 新規登録で製品名を入力した直後は、他の項目から入力できるよう出さない */
   const titleInput = $('#mTitle');
-  if (titleInput) {
+  if (titleInput && !(opts && opts.skipTitleFocus)) {
     titleInput.focus({ preventScroll: true });
     try {
       const end = titleInput.value.length;
@@ -13291,8 +13292,9 @@ function bindEvents() {
     if (modalMomentum) { cancelAnimationFrame(modalMomentum); modalMomentum = 0; }
     const modal = e.target.closest('.modal');
     /* 描く画面（annModal）と一覧（listModal）は下スワイプで閉じない。
-       一覧はフル画面で、「閉じる」ボタンだけで閉じる（間違えて閉じないため） */
-    if (!modal || modal.hidden || modal.id === 'annModal' || modal.id === 'listModal') { modalSwipe = null; return; }
+       一覧はフル画面で、「閉じる」ボタンだけで閉じる（間違えて閉じないため）。
+       新規登録の製品名ページ（newTitleModal）も閉じない。「やめる」「次へ」だけで進む */
+    if (!modal || modal.hidden || modal.id === 'annModal' || modal.id === 'listModal' || modal.id === 'newTitleModal') { modalSwipe = null; return; }
     if (e.target.closest('input, textarea, select')) { modalSwipe = null; return; }
     const panel = modal.querySelector('.dialog, .sheet-panel, .zoom-wrap, #zoomImg, .picker-panel') || modal.firstElementChild;
     if (!panel) { modalSwipe = null; return; }
@@ -13478,19 +13480,71 @@ function bindEvents() {
     title.className = 'sheet-title';
     title.textContent = 'どちらを作りますか？';
     box.appendChild(title);
-    const create = (toolsOnly) => {
-      const m = normalizeManual({ title: '', toolsOnly, steps: [normalizeStep({})] });
-      state.manuals.push(m);
-      saveNow();
-      state.search = '';
-      $('#searchInput').value = '';
-      /* 置き場も金型も、内容を入力してからQRコードを作る */
-      openEditor(m.id, true);
-    };
-    box.appendChild(sheetItem('金型', () => create(false)));
-    box.appendChild(sheetItem('置き場', () => create(true)));
+    box.appendChild(sheetItem('金型', () => openNewTitlePage(false)));
+    box.appendChild(sheetItem('置き場', () => openNewTitlePage(true)));
     $('#sheetModal').hidden = false;
   });
+  /* 新規登録：まず製品名だけの小さいページを開く。周りを押す・スワイプ・
+   * Esc・戻るでは閉じない。「やめる」か「次へ」だけで進む。
+   * キーボードはこの入力欄に行き、「やめる」「次へ」はキーボードの上に置く。
+   * 製品名を入れるまでは何も作らないので、「やめる」で何も残らない */
+  let newTitleToolsOnly = false;
+  const newTitleModal = $('#newTitleModal');
+  const newTitleInput = $('#newTitleInput');
+  const newTitleNext = $('#newTitleNext');
+  const newTitleBar = $('#newTitleKbBar');
+  const placeNewTitleBar = () => {
+    if (!newTitleBar || newTitleModal.hidden) return;
+    const vv = window.visualViewport || null;
+    const kbOverlay = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+    newTitleBar.style.bottom = kbOverlay > 0
+      ? (kbOverlay + 8) + 'px'
+      : 'calc(12px + env(safe-area-inset-bottom))';
+  };
+  const syncNewTitleNext = () => {
+    if (newTitleNext) newTitleNext.disabled = !String(newTitleInput.value || '').trim();
+  };
+  function openNewTitlePage(toolsOnly) {
+    newTitleToolsOnly = !!toolsOnly;
+    $('#newTitleHeading').textContent = toolsOnly ? '名前を入力' : '製品名を入力';
+    $('#newTitleLabel').textContent = toolsOnly ? '名前' : '製品名';
+    newTitleInput.placeholder = toolsOnly ? '例：工具置き場' : '例：〇〇型';
+    newTitleInput.value = '';
+    syncNewTitleNext();
+    raiseInputModal(newTitleModal);
+    newTitleModal.hidden = false;
+    placeNewTitleBar();
+    /* キーボードはこの入力欄へ。開く動きの後でも確実に出す */
+    newTitleInput.focus({ preventScroll: true });
+    setTimeout(() => { if (!newTitleModal.hidden) newTitleInput.focus({ preventScroll: true }); }, 60);
+  }
+  const closeNewTitlePage = () => {
+    newTitleModal.hidden = true;
+    newTitleInput.value = '';
+    if (document.activeElement === newTitleInput) newTitleInput.blur();
+  };
+  $('#newTitleCancel').addEventListener('click', closeNewTitlePage);
+  const submitNewTitle = () => {
+    const title = String(newTitleInput.value || '').trim();
+    if (!title) { syncNewTitleNext(); newTitleInput.focus({ preventScroll: true }); return; }
+    const m = normalizeManual({ title, toolsOnly: newTitleToolsOnly, steps: [normalizeStep({})] });
+    state.manuals.push(m);
+    saveNow();
+    state.search = '';
+    $('#searchInput').value = '';
+    closeNewTitlePage();
+    /* 製品名は入力済みなので、編集画面では他の項目から入力できる形で開く */
+    openEditor(m.id, true, { skipTitleFocus: true });
+  };
+  newTitleNext.addEventListener('click', submitNewTitle);
+  newTitleInput.addEventListener('input', syncNewTitleNext);
+  newTitleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitNewTitle(); }
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', placeNewTitleBar);
+    window.visualViewport.addEventListener('scroll', placeNewTitleBar);
+  }
   /* クランプ方法は手締め・オートクランプの両方選択もできる */
   $('#btnBuild').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
