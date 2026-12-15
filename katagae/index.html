@@ -648,7 +648,14 @@
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
     <h2 id="pwTitle">編集パスワード</h2>
     <p class="hint" id="pwMsg"></p>
-    <input id="pwInput" class="inp" type="password" autocomplete="off" maxlength="1024" placeholder="パスワード">
+    <div id="pwDots" class="pw-dots" aria-label="パスワード入力"><span></span><span></span><span></span><span></span></div>
+    <div id="pwPad" class="pw-pad">
+      <button type="button" data-pwkey="1">1</button><button type="button" data-pwkey="2">2</button><button type="button" data-pwkey="3">3</button>
+      <button type="button" data-pwkey="4">4</button><button type="button" data-pwkey="5">5</button><button type="button" data-pwkey="6">6</button>
+      <button type="button" data-pwkey="7">7</button><button type="button" data-pwkey="8">8</button><button type="button" data-pwkey="9">9</button>
+      <span class="pw-pad-empty"></span><button type="button" data-pwkey="0">0</button><button type="button" data-pwkey="del" aria-label="1文字消す">⌫</button>
+    </div>
+    <input id="pwInput" class="inp" type="password" autocomplete="off" maxlength="1024" placeholder="パスワード" hidden>
     <input id="pwInput2" class="inp" type="password" autocomplete="off" maxlength="1024" placeholder="もう一度入力" hidden>
     <div class="pw-show-row"><button class="btn ghost sm" id="pwShow" type="button" aria-pressed="false">表示</button><button class="btn ghost sm" id="pwMode" type="button" hidden>数字以外のパスワードはこちら</button></div>
     <div class="dialog-btns">
@@ -671,7 +678,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=287"></script>
+<script src="app.js?v=288"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

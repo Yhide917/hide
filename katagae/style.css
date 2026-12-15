@@ -1398,6 +1398,21 @@ h1, h2, h3 { letter-spacing: .01em; }
   background: var(--surface); box-shadow: var(--shadow-lg);
 }
 .pw-kb-bar[hidden] { display: none; }
+/* iPhoneのパスコード風：4つの丸＋数字キーパッド（1 2 3 / 4 5 6 / 7 8 9 / 空 0 消す） */
+.pw-dots { display: flex; justify-content: center; gap: 22px; margin: 18px 0 22px; }
+.pw-dots span { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); box-sizing: border-box; }
+.pw-dots span.on { background: var(--ink); }
+.pw-dots[hidden], .pw-pad[hidden] { display: none; }
+.pw-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px 22px; justify-content: center; margin-bottom: 6px; }
+.pw-pad button {
+  width: 72px; height: 72px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--line); color: var(--ink); font-size: 30px; font-weight: 500;
+  font-family: inherit; -webkit-tap-highlight-color: transparent;
+}
+.pw-pad button:active { filter: brightness(.88); }
+.pw-pad .pw-pad-empty { width: 72px; height: 72px; }
+@keyframes pw-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-7px); } 80% { transform: translateX(7px); } }
+.pw-dots.shake { animation: pw-shake .45s ease; }
 .pw-kb-bar .btn { min-width: 112px; min-height: 44px; font-size: 16px; }
 /* パスワードが違う時は大きい赤字 */
 .toast.toast-red {

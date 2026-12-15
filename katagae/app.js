@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v287';
+const APP_VERSION = 'v288';
 
 /* =========================================================================
    型替えメモリー
@@ -2655,46 +2655,43 @@ function pwAsk(title, msg, confirmTwice) {
     /* パスワードが違う時は、入力画面の中でも大きい赤字で出す */
     pwMsgEl.classList.toggle('pw-msg-wrong', String(msg || '').startsWith('パスワードが違います'));
     const inp = $('#pwInput'); const inp2 = $('#pwInput2');
-    /* 編集パスワードは数字4桁。新規設定（confirmTwice）は数字4桁だけ受け付ける。
-     * 検証時は、前に設定した数字以外のパスワードも使えるよう1024文字まで許容し、
-     * 「数字以外のパスワードはこちら」で通常キーボードに切り替えられる */
-    inp.value = ''; inp2.value = ''; inp2.hidden = !confirmTwice;
+    /* 編集パスワードは数字4桁。iPhoneのパスコード風に、丸4つ＋数字キーパッドで
+     * 押して入力し、4桁入ったら自動で進む。新規設定（confirmTwice）は2回入力。
+     * 検証時は、前に設定した数字以外のパスワードも使えるよう
+     * 「数字以外のパスワードはこちら」で通常の入力欄に切り替えられる */
+    inp.value = ''; inp2.value = ''; inp2.hidden = true;
     const modeBtn = $('#pwMode');
+    const dotsEl = $('#pwDots'); const padEl = $('#pwPad');
+    const okBtn = $('#pwOk');
     let numericMode = true;
-    const applyPwMode = () => {
-      const mode = numericMode ? 'numeric' : 'text';
-      inp.setAttribute('inputmode', mode); inp2.setAttribute('inputmode', mode);
-      if (numericMode) { inp.setAttribute('pattern', '[0-9]*'); inp2.setAttribute('pattern', '[0-9]*'); }
-      else { inp.removeAttribute('pattern'); inp2.removeAttribute('pattern'); }
-      inp.placeholder = numericMode ? '数字4桁' : 'パスワード';
-      inp2.placeholder = 'もう一度（数字4桁）';
-      if (modeBtn) modeBtn.textContent = numericMode ? '数字以外のパスワードはこちら' : '数字キーボードに戻す';
+    let digits = ''; let firstDigits = null; let padBusy = false;
+    const renderDots = () => {
+      if (!dotsEl) return;
+      Array.from(dotsEl.children).forEach((s, i) => s.classList.toggle('on', i < digits.length));
     };
-    if (confirmTwice) {
-      inp.maxLength = 4; inp2.maxLength = 4;
-      if (modeBtn) modeBtn.hidden = true;
-    } else {
-      inp.maxLength = 1024; inp2.maxLength = 1024;
-      if (modeBtn) modeBtn.hidden = false;
-    }
+    const applyPwMode = () => {
+      if (dotsEl) dotsEl.hidden = !numericMode;
+      if (padEl) padEl.hidden = !numericMode;
+      inp.hidden = numericMode;
+      if (okBtn) okBtn.hidden = numericMode;
+      const showBtnEl = $('#pwShow');
+      if (showBtnEl) showBtnEl.hidden = numericMode;
+      inp.placeholder = 'パスワード';
+      if (modeBtn) modeBtn.textContent = numericMode ? '数字以外のパスワードはこちら' : '数字キーパッドに戻す';
+      renderDots();
+    };
+    if (modeBtn) modeBtn.hidden = !!confirmTwice;
     applyPwMode();
     if (modeBtn) modeBtn.onclick = () => {
       numericMode = !numericMode;
+      digits = ''; renderDots();
       applyPwMode();
-      inp.blur(); setTimeout(() => inp.focus(), 60); /* キーボードを切り替える */
+      if (!numericMode) setTimeout(() => inp.focus(), 60);
     };
-    const stripNonDigits = (el) => () => {
-      if (!confirmTwice) return;
-      const v = el.value.replace(/[^0-9]/g, '').slice(0, 4);
-      if (v !== el.value) el.value = v;
-    };
-    inp.oninput = stripNonDigits(inp);
-    inp2.oninput = stripNonDigits(inp2);
-    /* 打っている文字は「表示」ボタンで見られる。開くたび隠した状態に戻す */
+    /* 打っている文字は「表示」ボタンで見られる（通常入力の時だけ）。開くたび隠す */
     const showBtn = $('#pwShow');
     const setPwVisible = (visible) => {
       inp.type = visible ? 'text' : 'password';
-      inp2.type = visible ? 'text' : 'password';
       if (showBtn) {
         showBtn.textContent = visible ? '隠す' : '表示';
         showBtn.setAttribute('aria-pressed', visible ? 'true' : 'false');
@@ -2704,8 +2701,6 @@ function pwAsk(title, msg, confirmTwice) {
     if (showBtn) showBtn.onclick = () => { setPwVisible(inp.type === 'password'); inp.focus(); };
     const pwZ = raiseInputModal(modal);
     modal.hidden = false;
-    setTimeout(() => inp.focus(), 60);
-    /* キーボードの上に「完了」を出す。押したら次の入力へ、また押したら完了して開く */
     const kbBar = $('#pwKbBar');
     const vv = window.visualViewport || null;
     const placeKbBar = () => {
@@ -2713,30 +2708,46 @@ function pwAsk(title, msg, confirmTwice) {
       const kbOverlay = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
       kbBar.style.bottom = (kbOverlay + 8) + 'px';
     };
-    if (kbBar) { kbBar.style.zIndex = String(pwZ + 1); kbBar.hidden = false; placeKbBar(); }
     if (vv) { vv.addEventListener('resize', placeKbBar); vv.addEventListener('scroll', placeKbBar); }
     const submit = () => {
+      if (numericMode) return; /* キーパッドは4桁で自動で進む */
       if (!inp.value) return toast('パスワードを入力してください');
-      if (confirmTwice && !/^[0-9]{4}$/.test(inp.value)) {
-        pwMsgEl.textContent = 'パスワードは数字4桁で入力してください。';
-        pwMsgEl.classList.add('pw-msg-wrong');
-        toast('数字4桁で入力してください');
-        return;
-      }
-      if (confirmTwice && inp.value !== inp2.value) return toast('パスワードが合いません');
       done(inp.value);
     };
-    const doneNext = () => {
-      if (confirmTwice && document.activeElement !== inp2) { inp2.focus(); return; }
-      submit();
+    const padDone = () => {
+      if (confirmTwice && firstDigits === null) {
+        firstDigits = digits; digits = ''; renderDots();
+        pwMsgEl.textContent = 'もう一度入力してください。';
+        pwMsgEl.classList.remove('pw-msg-wrong');
+        return;
+      }
+      if (confirmTwice && digits !== firstDigits) {
+        firstDigits = null; digits = ''; renderDots();
+        if (dotsEl) { dotsEl.classList.remove('shake'); void dotsEl.offsetWidth; dotsEl.classList.add('shake'); }
+        pwMsgEl.textContent = 'パスワードが合いません。最初から入力してください。';
+        pwMsgEl.classList.add('pw-msg-wrong');
+        return;
+      }
+      done(digits);
+    };
+    if (padEl) padEl.onclick = (e) => {
+      const btn = e.target.closest('[data-pwkey]');
+      if (!btn || !numericMode) return;
+      if (padBusy) return;
+      const k = btn.dataset.pwkey;
+      if (k === 'del') digits = digits.slice(0, -1);
+      else if (digits.length < 4) digits += k;
+      renderDots();
+      if (digits.length === 4) { padBusy = true; setTimeout(() => { padBusy = false; padDone(); }, 180); }
     };
     const doneBtn = $('#pwDone');
     if (doneBtn) {
-      doneBtn.onpointerdown = (e) => e.preventDefault(); /* キーボードを閉じない */
-      doneBtn.onclick = doneNext;
+      doneBtn.onpointerdown = (e) => e.preventDefault();
+      doneBtn.onclick = submit;
     }
-    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); doneNext(); } };
-    inp2.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+    inp.onfocus = () => { if (kbBar && !numericMode) { kbBar.style.zIndex = String(pwZ + 1); kbBar.hidden = false; placeKbBar(); } };
+    inp.onblur = () => { if (kbBar) kbBar.hidden = true; };
     const done = (v) => {
       if (settled) return;
       settled = true;
@@ -2748,9 +2759,9 @@ function pwAsk(title, msg, confirmTwice) {
       $('#pwOk').onclick = null; $('#pwCancel').onclick = null;
       if (showBtn) showBtn.onclick = null;
       if (modeBtn) modeBtn.onclick = null;
-      inp.oninput = null; inp2.oninput = null;
+      if (padEl) padEl.onclick = null;
       if (doneBtn) { doneBtn.onclick = null; doneBtn.onpointerdown = null; }
-      inp.onkeydown = null; inp2.onkeydown = null;
+      inp.onkeydown = null; inp.onfocus = null; inp.onblur = null;
       resolve(v);
     };
     pwCancelFn = () => done(null);
