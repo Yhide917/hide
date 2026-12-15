@@ -10643,7 +10643,7 @@ async function issueBulkQr() {
       const url = await makeServerQrUrl(m, '4cm');
       if (!url) throw new Error('qr-fail');
       const canvas = document.createElement('canvas');
-      if (!drawQrImageCanvas(canvas, '金型メモリー', '', url, { titleBelow: true })) {
+      if (!drawQrImageCanvas(canvas, '困ったらここ！', '', url, { titleBelow: true })) {
         throw new Error('qr-fail');
       }
       made.push(m);
