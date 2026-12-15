@@ -3802,8 +3802,6 @@ html[data-theme="dark"] .custom-limit-note { color: #ff9a9a; }
 .spec-item.core { background: #e2f2e4; } .spec-item.core::before { background: #2e9e4f; }
 .spec-item.hot { background: #fbe7e4; } .spec-item.hot::before { background: #d84a3a; }
 .spec-item.valve { background: #ece5f7; } .spec-item.valve::before { background: #7a4fc9; }
-.spec-item.cond { background: #fdeed3; } .spec-item.cond::before { background: #d98a1f; }
-.spec-item.takeout { background: #dff3f1; } .spec-item.takeout::before { background: #14919b; }
 .spec-item.off { background: #f1f0ec; color: #8a877f; }
 .spec-item.off::before { background: #c9c6bd; }
 .spec-item.off .spec-val { font-size: 19px; }
@@ -3848,8 +3846,6 @@ html[data-theme="dark"] .spec-item.temp { background: #1d2c42; }
 html[data-theme="dark"] .spec-item.core { background: #1d3323; }
 html[data-theme="dark"] .spec-item.hot { background: #3d2422; }
 html[data-theme="dark"] .spec-item.valve { background: #2c2342; }
-html[data-theme="dark"] .spec-item.cond { background: #3a2d18; }
-html[data-theme="dark"] .spec-item.takeout { background: #173336; }
 html[data-theme="dark"] .spec-item.off { background: #2c2c2a; color: #9c9a92; }
 html[data-theme="dark"] .spec-num { background: #f5f7fa; }
 @media (max-width: 360px) {
@@ -3873,3 +3869,8 @@ html[data-theme="dark"] .spec-num { background: #f5f7fa; }
 .kb-gauge #kbCount { font-size: 26px; font-weight: 800; color: var(--ink); }
 .kb-gauge-bar { height: 10px; }
 #qrCount { font-size: 22px; font-weight: 800; }
+
+/* 成形条件・取り出し条件：枠なし・色背景なし、文字だけ大きく太く */
+.cond-text { margin-top: 14px; }
+.cond-text > b { display: block; font-size: 19px; font-weight: 800; line-height: 1.35; }
+.cond-text > span { display: block; font-size: 24px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
