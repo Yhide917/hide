@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 'v308';
+const APP_VERSION = 'v309';
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -1916,7 +1916,7 @@ function setGuideScrollY(y, smooth) {
 function syncGuideTopTitle(m) {
   if (pcGuideSplit(m)) {
     $('#topTitle').textContent = '金型メモリー';
-    const n = visibleManuals().length;
+    const n = visibleManuals().filter((m) => !isProtectedBasicManual(m)).length;
     $('#topSub').textContent = n ? `${n}件の手順` : '';
   } else {
     $('#topTitle').textContent = guideHeadTitleText(m);
@@ -1935,7 +1935,7 @@ function syncPcGuideHead(m) {
  * 右に出して、最初の画面から手順・編集・QRコードへ届くようにする */
 function pcAutoSelect(selectId) {
   if (!pcWide() || state.screen !== 'home' || state.qrView || state.qrEnded || qrSessionActive()) return;
-  const vis = visibleManuals();
+  const vis = visibleManuals().filter((m) => !isProtectedBasicManual(m));
   if (!vis.length) return;
   /* 一覧の並び（renderHomeと同じ順）の先頭を出す */
   const sorted = vis.filter((m) => !m.builtin).slice().sort((a, b) => {
@@ -2292,8 +2292,9 @@ function renderHome() {
     const h = haystack(m);
     return qTerms.every((t) => h.includes(t));
   };
-  const visible = visibleManuals();
-  /* 旧版の消せない手順は出さない（デフォルトは基本の型替えだけ） */
+  /* 基本の型替えは一旦なし：ホームのカードと件数に出さない（データは端末内に残す） */
+  const visible = visibleManuals().filter((m) => !isProtectedBasicManual(m));
+  /* 旧版の消せない手順は出さない */
   const builtin = visible.find((m) => m.builtin) || null;
   const all = visible.filter((m) => !m.builtin).slice().sort((a, b) => {
     const ao = Number.isFinite(a.sortOrder) ? a.sortOrder : null;
@@ -6155,6 +6156,8 @@ function qrBasicManual(m) {
   try { return seedTemplates()[0] || null; } catch (e) { return null; }
 }
 function qrBasicCardHTML(m) {
+  /* 基本の型替えは一旦なし：QR表示の下にも出さない（データは端末内に残す） */
+  return '';
   if (!m || m.toolsOnly || isBasicManual(m)) return '';
   const basic = qrBasicManual(m);
   if (!basic || !(basic.steps || []).length) return '';
