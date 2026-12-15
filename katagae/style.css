@@ -3923,7 +3923,7 @@ html[data-theme="dark"] .spec-num { background: #f5f7fa; }
   padding: calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);
   box-sizing: border-box;
 }
-#pwModal .dialog h2 { margin-top: max(40px, 9dvh); font-size: 26px; font-weight: 700; text-align: center; }
+#pwModal .dialog h2 { margin-top: max(70px, 13dvh); font-size: 26px; font-weight: 700; text-align: center; }
 #pwModal #pwMsg { max-width: 520px; text-align: center; font-size: 16px; line-height: 1.6; }
 #pwModal .pw-dots { gap: 28px; margin: 30px 0 38px; }
 #pwModal .pw-dots span { width: 18px; height: 18px; border-width: 2px; }
