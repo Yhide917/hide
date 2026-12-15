@@ -10570,7 +10570,7 @@ function drawEmptyQrLabelCanvas(canvas, url) {
   fillTrackedText('KANAGATA MEMORY', 88,
     '500 46px "Noto Sans JP", sans-serif', 16, '#e8e8e8');
   fillTrackedText('困ったらここ', 1288,
-    '500 64px "Noto Sans JP", sans-serif', 16, '#ffffff');
+    '500 76px "Noto Sans JP", sans-serif', 16, '#ffffff');
   if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx, { gradient4: true })
       || !drawQrLogo(ctx, canvas, qr, qrY, qrPx, { boxPx: blackPx * 0.245 })) return null;
   return qr;
