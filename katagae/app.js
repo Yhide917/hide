@@ -5340,7 +5340,26 @@ const FACTORY_ILLUSTRATIONS = [
   ['cooling-hose-8plus','冷却ホース 8セット以上','れいきゃくほーす 8せっと いじょう 水','hose-8plus','機械・金型'],
   ['coupler','カプラ','かぷら 継手 エア 水','coupler','機械・金型'],
   ['air-long','エアー','えあー えあ 空気','air','機械・金型'],
-  ['wes','ウエス','うえす 布 拭く','wes','作業・安全']
+  ['wes','ウエス','うえす 布 拭く','wes','作業・安全'],
+  ['chuck-mark','チャック位置・印を書く（穴たくさん）','ちゃっく あな しるし ペイント 書く チャック 穴 印 ペイント','hole-grid:8x5:wide','チャック位置'],
+  ['chuck-holes-wide-8x4','チャック位置・横長（8×4）','ちゃっく あな よこなが チャック 穴 印 ペイント','hole-grid:8x4:wide','チャック位置'],
+  ['chuck-holes-wide-10x5','チャック位置・横長（10×5）','ちゃっく あな よこなが チャック 穴 印 ペイント','hole-grid:10x5:wide','チャック位置'],
+  ['chuck-holes-tall-4x8','チャック位置・縦長（4×8）','ちゃっく あな たてなが チャック 穴 印 ペイント','hole-grid:4x8:tall','チャック位置'],
+  ['chuck-holes-tall-5x10','チャック位置・縦長（5×10）','ちゃっく あな たてなが チャック 穴 印 ペイント','hole-grid:5x10:tall','チャック位置'],
+  ['chuck-holes-square-6','チャック位置・正方形（6×6）','ちゃっく あな せいほうけい チャック 穴 印 ペイント','hole-grid:6x6:square','チャック位置'],
+  ['chuck-holes-square-8','チャック位置・正方形（8×8）','ちゃっく あな せいほうけい チャック 穴 印 ペイント','hole-grid:8x8:square','チャック位置'],
+  ['chuck-holes-few','チャック位置・穴少なめ（4×3）','ちゃっく あな すくなめ チャック 穴 印 ペイント','hole-grid:4x3:wide','チャック位置'],
+  ['chuck-holes-many','チャック位置・穴多め（12×7）','ちゃっく あな おおめ たくさん チャック 穴 印 ペイント','hole-grid:12x7:wide','チャック位置'],
+  ['chuck-holes-wide-gap','チャック位置・間隔広め（5×4）','ちゃっく あな かんかく ひろめ チャック 穴 印 ペイント','hole-grid:5x4:wide','チャック位置'],
+  ['chuck-holes-narrow-gap','チャック位置・間隔狭め（10×6）','ちゃっく あな かんかく せまめ チャック 穴 印 ペイント','hole-grid:10x6:wide','チャック位置'],
+  ['chuck-holes-mold-center','チャック位置・中央に金型あり','ちゃっく あな きんがた ちゅうおう チャック 穴 印 ペイント','hole-grid:8x5:mold','チャック位置'],
+  ['chuck-holes-only','チャック位置・穴だけ','ちゃっく あなだけ チャック 穴 印 ペイント','hole-grid:9x6:only','チャック位置'],
+  ['chuck-holes-fixed','チャック位置・固定側の穴','ちゃっく あな こていがわ チャック 穴 印 ペイント','hole-grid:5x6:fixed','チャック位置'],
+  ['chuck-holes-moving','チャック位置・可動側の穴','ちゃっく あな かどうがわ チャック 穴 印 ペイント','hole-grid:5x6:moving','チャック位置'],
+  ['chuck-holes-two-rows','チャック位置・上下2列の穴','ちゃっく あな じょうげ チャック 穴 印 ペイント','hole-grid:8x2:wide','チャック位置'],
+  ['chuck-holes-two-cols','チャック位置・左右2列の穴','ちゃっく あな さゆう チャック 穴 印 ペイント','hole-grid:2x6:tall','チャック位置'],
+  ['chuck-holes-circle','チャック位置・円形の穴','ちゃっく あな えんけい まる チャック 穴 印 ペイント','hole-grid:circle','チャック位置'],
+  ['chuck-holes-corners-big','チャック位置・四隅の穴大きめ','ちゃっく あな よすみ おおきめ チャック 穴 印 ペイント','hole-grid:corners','チャック位置']
 ];
 function factoryIllustrationNorm(text) {
   return String(text || '').toLowerCase()
@@ -5369,6 +5388,7 @@ function factoryIllustrationSvg(item) {
   const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
   const L=(x1,y1,x2,y2,s,w=14)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
   const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+  const O=(x,y,r,s,w=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${s}" stroke-width="${w}"/>`;
   const S=(d,s,w=14)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const steel='#9fb0c3', dark='#42546b', blue='#5b83b4', orange='#e8792e', yellow='#d9a441', teal='#3f9a94', red='#d95d55', pale='#d7e0ea';
   let a='';
@@ -5376,7 +5396,7 @@ function factoryIllustrationSvg(item) {
   const boxes=[0,1].flatMap(r=>[0,1].map(c=>R(190+c*230,145+r*135,190,72,[blue,teal,steel][(r+c)%3],12)+R(225+c*230,168+r*135,18,34,'rgba(255,255,255,.35)',5)+R(285+c*230,168+r*135,18,34,'rgba(255,255,255,.35)',5))).join('');
   const molds=[0,1].flatMap(r=>[0,1].map(c=>R(185+c*235,140+r*135,195,78,steel,12)+L(282+c*235,140+r*135,282+c*235,218+r*135,orange,7)+C(282+c*235,132+r*135,17,'none')+S(`M265 ${132+r*135} a17 17 0 1 1 34 0`,pale,8))).join('');
   const clampAt=(x,y)=>R(x-42,y-22,84,44,orange,10)+C(x,y,13,dark);
-  const chuckPattern=(pts,extra='')=>`${R(95,65,610,390,dark,26)}${[0,1,2,3,4,5].flatMap(r=>[0,1,2,3,4,5,6,7,8].map(c=>C(145+c*64,110+r*62,7,'#1d2939'))).join('')}${extra}${R(225,110,350,300,steel,22)}${L(400,110,400,410,orange,8)}${pts.map(p=>clampAt(p[0],p[1])).join('')}`;
+  const chuckPattern=(pts,extra='')=>`${R(95,65,610,390,dark,26)}${[0,1,2,3,4,5].flatMap(r=>[0,1,2,3,4,5,6,7,8].map(c=>C(145+c*64,110+r*62,15,'#141e2c')+O(145+c*64,110+r*62,15,pale,4))).join('')}${extra}${R(225,110,350,300,'rgba(159,176,195,.82)',22)}${L(400,110,400,410,orange,8)}${pts.map(p=>clampAt(p[0],p[1])).join('')}`;
   const chuckPts={
     'chuck-left-top':[[225,110]],'chuck-right-top':[[575,110]],'chuck-left-bottom':[[225,410]],'chuck-right-bottom':[[575,410]],
     'chuck-center':[[400,260]],'chuck-top':[[400,110]],'chuck-bottom':[[400,410]],'chuck-left':[[225,260]],'chuck-right':[[575,260]],
@@ -5392,7 +5412,21 @@ function factoryIllustrationSvg(item) {
   const boxAt=(x,y,c=blue)=>R(x,y,170,105,c,14)+L(x+85,y,x+85,y+105,'rgba(255,255,255,.45)',9);
   const flexAt=(x,y,scale=1)=>`${S(`M${x+35*scale} ${y+55*scale} C${x+30*scale} ${y} ${x+85*scale} ${y} ${x+90*scale} ${y+55*scale}`,pale,15*scale)}${S(`M${x+130*scale} ${y+55*scale} C${x+135*scale} ${y} ${x+190*scale} ${y} ${x+185*scale} ${y+55*scale}`,pale,15*scale)}${P(`M${x} ${y+55*scale} L${x+220*scale} ${y+55*scale} L${x+245*scale} ${y+245*scale} L${x-25*scale} ${y+245*scale} Z`,'#e8e0cf')}`;
   const placeMap=(pos)=>{const pts={left:[190,260],right:[610,260],back:[400,145],front:[400,385],entrance:[165,385],exit:[635,145]};const q=pts[pos]||pts.left;return `${R(105,80,590,370,dark,26)}${L(105,265,695,265,'#33465f',10)}${L(400,80,400,450,'#33465f',10)}${C(q[0],q[1],58,orange)}${C(q[0],q[1],24,'#fff')}${S(`M${q[0]} ${q[1]-105} V${q[1]-68} M${q[0]-24} ${q[1]-90} L${q[0]} ${q[1]-62} L${q[0]+24} ${q[1]-90}`,yellow,15)}`;};
-  if(chuckPts[kind]){
+  if(kind.startsWith('hole-grid:')){
+    const spec=kind.slice(10);
+    if(spec==='circle'){
+      a=`${R(150,45,500,430,dark,28)}${Array.from({length:16},(_,i)=>{const t=i/16*Math.PI*2,x=400+Math.cos(t)*185,y=260+Math.sin(t)*165;return C(x,y,24,'#141e2c')+O(x,y,24,pale,5)}).join('')}${C(400,260,26,'#141e2c')}${O(400,260,26,pale,5)}`;
+    } else if(spec==='corners'){
+      a=`${R(95,65,610,390,dark,26)}${[[190,145],[610,145],[190,375],[610,375],[400,145],[400,375],[190,260],[610,260]].map(q=>C(q[0],q[1],38,'#141e2c')+O(q[0],q[1],38,pale,6)).join('')}${R(285,175,230,170,'rgba(159,176,195,.75)',20)}`;
+    } else {
+      const m=spec.match(/^(\d+)x(\d+):(\w+)$/); const cols=m?+m[1]:8, rows=m?+m[2]:5, shape=m?m[3]:'wide';
+      const box=shape==='tall'?[245,45,310,430]:shape==='square'?[185,55,430,410]:[80,75,640,370];
+      const dx=box[2]/(cols+1), dy=box[3]/(rows+1), rad=Math.max(9,Math.min(24,Math.min(dx,dy)*0.34));
+      const extra=shape==='fixed'?R(box[0],box[1],box[2]/2,box[3],'rgba(91,131,180,.32)',20):shape==='moving'?R(box[0]+box[2]/2,box[1],box[2]/2,box[3],'rgba(63,154,148,.32)',20):'';
+      const mold=shape==='mold'?R(285,150,230,220,'rgba(159,176,195,.78)',20)+L(400,150,400,370,orange,8):'';
+      a=`${R(box[0],box[1],box[2],box[3],dark,26)}${extra}${Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>{const x=box[0]+dx*(c+1),y=box[1]+dy*(r+1);return C(x,y,rad,'#141e2c')+O(x,y,rad,pale,4)}).join('')).join('')}${mold}`;
+    }
+  } else   if(chuckPts[kind]){
     const extra=kind==='chuck-fixed'?R(105,75,285,380,'rgba(91,131,180,.35)',22):kind==='chuck-moving'?R(410,75,285,380,'rgba(63,154,148,.35)',22):kind==='chuck-back'?S('M170 455 L300 110 M630 455 L500 110',yellow,13):kind==='chuck-front'?S('M170 80 L300 410 M630 80 L500 410',yellow,13):'';
     a=chuckPattern(chuckPts[kind],extra);
   } else if(kind==='shelf-level-top') a=shelfLevel(0);
@@ -5586,7 +5620,8 @@ async function addFactoryIllustration(item, stepId, opts) {
     if(state.pendingPhotoAdd) state.pendingPhotoAdd.add(rec.id);
     setStepPhotos(s,stepPhotos(s).concat([{id:rec.id,w:rec.w,h:rec.h}]));
     touch(editManual()); saveNow(); renderSteps();
-    if(photoRegister && state.photoRegisterStepId===s.id) showPhotoRegisterNext(s,1);
+    if(factoryIllustrationCategory(item)==='チャック位置') { toast('丸に印を書いてください'); await openAnnotator(rec.id); }
+    else if(photoRegister && state.photoRegisterStepId===s.id) showPhotoRegisterNext(s,1);
     else { const card=$(`.step-card[data-step="${CSS.escape(String(s.id))}"]`); if(card) card.scrollIntoView({block:'center'}); toast('イラストを1枚追加'); }
   }catch(e){ console.error(e); toast('イラストを追加できませんでした'); }
   finally{ busy(false); }
