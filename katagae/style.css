@@ -6190,3 +6190,14 @@ html[data-theme="dark"] .btn.primary.is-pressed {
     inset 0 1px 0 rgba(255, 255, 255, .45),
     0 3px 8px rgba(62, 72, 96, .12);
 }
+
+/* v385: 共通パスワードの数字キーをもう少し下に（指が届きやすい位置）。
+ * 一覧のパスワード画面（pw-numericでない方）はそのまま */
+#pwModal.pw-numeric .dialog h2 { margin-top: max(100px, 16dvh); }
+#pwModal.pw-numeric .pw-dots { margin: 32px 0 40px; }
+#pwModal.pw-numeric .pw-show-row { margin-top: 6px; }
+#pwModal.pw-numeric .dialog-btns { padding-top: 10px; }
+#pwModal.pw-numeric .pw-pad { gap: 14px 26px; }
+#pwModal.pw-numeric .pw-pad button, #pwModal.pw-numeric .pw-pad .pw-pad-empty { width: min(84px, 23vw); height: min(84px, 23vw); }
+#pwModal .pw-pad button { touch-action: manipulation; }
+#pwModal .pw-pad button:active { transition: none; transform: scale(.96); }

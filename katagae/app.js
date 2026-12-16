@@ -2904,10 +2904,8 @@ function pwAsk(title, msg, confirmTwice, opts) {
     const inp = $('#pwInput'); const inp2 = $('#pwInput2');
     /* 編集パスワードは数字4桁。iPhoneのパスコード風に、丸4つ＋数字キーパッドで
      * 押して入力し、4桁入ったら自動で進む。新規設定（confirmTwice）は2回入力。
-     * 検証時は、前に設定した数字以外のパスワードも使えるよう
-     * 「数字以外のパスワードはこちら」で通常の入力欄に切り替えられる */
+     * 一覧のパスワード（opts.free）だけ通常の入力欄で、そのまま変えない */
     inp.value = ''; inp2.value = ''; inp2.hidden = true;
-    const modeBtn = $('#pwMode');
     const dotsEl = $('#pwDots'); const padEl = $('#pwPad');
     const okBtn = $('#pwOk');
     let numericMode = !(opts && opts.free);
@@ -2924,17 +2922,11 @@ function pwAsk(title, msg, confirmTwice, opts) {
       const showBtnEl = $('#pwShow');
       if (showBtnEl) showBtnEl.hidden = numericMode;
       inp.placeholder = 'パスワード';
-      if (modeBtn) modeBtn.textContent = numericMode ? '数字以外のパスワードはこちら' : '数字キーパッドに戻す';
       renderDots();
     };
-    if (modeBtn) modeBtn.hidden = !!confirmTwice || !!(opts && opts.free);
+    /* 数字キーの画面（共通パスワードなど）だけ下寄せ。一覧はそのまま */
+    modal.classList.toggle('pw-numeric', numericMode);
     applyPwMode();
-    if (modeBtn) modeBtn.onclick = () => {
-      numericMode = !numericMode;
-      digits = ''; renderDots();
-      applyPwMode();
-      if (!numericMode) setTimeout(() => inp.focus(), 60);
-    };
     /* 打っている文字は「表示」ボタンで見られる（通常入力の時だけ）。開くたび隠す */
     const showBtn = $('#pwShow');
     const setPwVisible = (visible) => {
@@ -2978,9 +2970,11 @@ function pwAsk(title, msg, confirmTwice, opts) {
       }
       done(digits);
     };
-    if (padEl) padEl.onclick = (e) => {
+    /* 押した瞬間に反応させる（clickは指を離すまで待つので遅く感じる） */
+    if (padEl) padEl.onpointerdown = (e) => {
       const btn = e.target.closest('[data-pwkey]');
       if (!btn || !numericMode) return;
+      e.preventDefault();
       if (padBusy) return;
       const k = btn.dataset.pwkey;
       if (k === 'del') digits = digits.slice(0, -1);
@@ -3006,8 +3000,7 @@ function pwAsk(title, msg, confirmTwice, opts) {
       setPwVisible(false); pwCancelFn = null;
       $('#pwOk').onclick = null; $('#pwCancel').onclick = null;
       if (showBtn) showBtn.onclick = null;
-      if (modeBtn) modeBtn.onclick = null;
-      if (padEl) padEl.onclick = null;
+      if (padEl) padEl.onpointerdown = null;
       if (doneBtn) { doneBtn.onclick = null; doneBtn.onpointerdown = null; }
       inp.onkeydown = null; inp.onfocus = null; inp.onblur = null;
       resolve(v);
