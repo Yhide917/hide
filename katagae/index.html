@@ -104,8 +104,8 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="preload" href="app.js?v=363" as="script">
-<link rel="stylesheet" href="style.css?v=363">
+<link rel="preload" href="app.js?v=364" as="script">
+<link rel="stylesheet" href="style.css?v=364">
 </head>
 <body>
 <div id="qrLoading" role="status" aria-label="読み込み中">
@@ -532,13 +532,14 @@
   </div>
 </div>
 
-<!-- 写真に線を引く -->
+<!-- 写真を直す（線・隠す） -->
 <div id="annModal" class="modal ann" hidden>
   <div class="ann-top">
-    <span class="ann-title">写真に線を引く</span>
+    <span class="ann-title">写真を直す</span>
   </div>
-  <div class="ann-tools" role="toolbar" aria-label="線と色">
+  <div class="ann-tools" role="toolbar" aria-label="線と隠すと色">
     <button class="tool on" type="button" data-tool="pen">線</button>
+    <button class="tool" type="button" data-tool="hide">隠す</button>
     <span class="tools-sep"></span>
     <button class="swatch on" type="button" data-color="#e11d48" style="--c:#e11d48" aria-label="赤"></button>
     <button class="swatch" type="button" data-color="#f59e0b" style="--c:#f59e0b" aria-label="黄"></button>
@@ -749,7 +750,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=363"></script>
+<script src="app.js?v=364"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

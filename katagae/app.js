@@ -4391,13 +4391,13 @@ function stepCard(s, i, total) {
   const photos = stepPhotos(s);
   const photoBlock = `<div class="photo-list">
       ${photos.map((ph, pi) => `<div class="photo-wrap">
-         <button class="photo-frame" type="button" data-act="annotate" data-photo="${esc(ph.id)}" aria-label="写真${pi + 1}に線を引く">
+         <button class="photo-frame" type="button" data-act="annotate" data-photo="${esc(ph.id)}" aria-label="写真${pi + 1}を直す">
            <img class="step-img" data-img="${esc(ph.id)}" data-size="full" alt="${(editManual() && editManual().toolsOnly) ? '道具・部品' : 'ポイント'}の写真${pi + 1}">
          </button>
          <button class="photo-del-x" type="button" data-act="photo-del" data-photo="${esc(ph.id)}" aria-label="この写真を1枚消す">✕</button>
          <div class="photo-tools">
            <span class="photo-count">${pi + 1}枚目</span>
-           <button class="btn tiny" type="button" data-act="annotate" data-photo="${esc(ph.id)}">線を引く</button>
+           <button class="btn tiny" type="button" data-act="annotate" data-photo="${esc(ph.id)}">写真を直す</button>
            <button class="btn tiny danger" type="button" data-act="photo-del" data-photo="${esc(ph.id)}">写真を削除</button>
            <button class="btn tiny" type="button" data-act="photo-reset" data-photo="${esc(ph.id)}" hidden>線なしに戻す</button>
          </div>
@@ -4509,7 +4509,7 @@ function qualityCard(q) {
           </button>
           <button class="photo-del-x" type="button" data-act="q-photo-del" data-photo="${esc(p.id)}" aria-label="この写真を1枚消す">✕</button>
           <figcaption class="q-photo-tools">
-            <button class="btn tiny" type="button" data-act="q-annotate" data-photo="${esc(p.id)}">線を引く</button>
+            <button class="btn tiny" type="button" data-act="q-annotate" data-photo="${esc(p.id)}">写真を直す</button>
             <button class="btn tiny danger" type="button" data-act="q-photo-del" data-photo="${esc(p.id)}">写真を削除</button>
             <button class="btn tiny" type="button" data-act="q-reset" data-photo="${esc(p.id)}" hidden>印なしに戻す</button>
           </figcaption>
@@ -5108,7 +5108,7 @@ async function onPhotoPicked(input) {
       /* 編集画面からの追加：編集画面に戻って、そのまま続けられる */
       const card = $(`.step-card[data-step="${CSS.escape(String(s.id))}"]`);
       if (card) card.scrollIntoView({ block: 'center' });
-      toast(`写真を${added}枚追加`, '線を引く', () => openAnnotator(firstId));
+      toast(`写真を${added}枚追加`, '写真を直す', () => openAnnotator(firstId));
     }
   } catch (e) {
     console.error(e);
@@ -5138,25 +5138,28 @@ const ann = {
 /* 線は写真レコードの annStrokes に割合座標で保存する。
  * 保存後も「戻す」で1つずつ消せるようにするため。
  * annStrokes が無い古い写真は印が焼き込まれていて1つずつ消せない（legacy）。 */
-function annSerialize() {
+function annSerialize(list) {
   const r4 = (v) => Math.round(v * 10000) / 10000;
-  return ann.strokes.map((st) => st.type === 'pen'
-    ? { type: 'pen', color: st.color, w: st.w, pts: st.pts.map((q) => ({ x: r4(q.x / ann.w), y: r4(q.y / ann.h) })) }
+  return (list || ann.strokes).map((st) => (st.type === 'pen' || st.type === 'hide')
+    ? { type: st.type, color: st.color, w: st.w, pts: st.pts.map((q) => ({ x: r4(q.x / ann.w), y: r4(q.y / ann.h) })) }
     : { type: st.type, color: st.color, w: st.w, x1: r4(st.x1 / ann.w), y1: r4(st.y1 / ann.h), x2: r4(st.x2 / ann.w), y2: r4(st.y2 / ann.h) });
 }
 function annDeserialize(list, w, h) {
   if (!Array.isArray(list)) return [];
-  return list.filter((st) => st && st.type).map((st) => st.type === 'pen'
-    ? { type: 'pen', color: st.color, w: st.w, pts: (st.pts || []).map((q) => ({ x: q.x * w, y: q.y * h })) }
+  return list.filter((st) => st && st.type).map((st) => (st.type === 'pen' || st.type === 'hide')
+    ? { type: st.type, color: st.color, w: st.w, pts: (st.pts || []).map((q) => ({ x: q.x * w, y: q.y * h })) }
     : { type: st.type, color: st.color, w: st.w, x1: st.x1 * w, y1: st.y1 * h, x2: st.x2 * w, y2: st.y2 * h });
 }
 function annHint() {
-  $('#annHintText').textContent = ann.legacy
-    ? '前に保存した印は1つずつ消せません。全消去で元の写真に戻ります'
-    : '線：指でなぞって線を引く';
+  $('#annHintText').textContent = ann.tool === 'hide'
+    ? '隠す：名前の上を指でなぞる。保存すると元に戻せません'
+    : ann.legacy
+      ? '前に保存した印は1つずつ消せません。全消去で元の写真に戻ります'
+      : '線：指でなぞって線を引く';
 }
 
 function annStrokeWidth() {
+  if (ann.tool === 'hide') return 0.075;
   return ann.tool === 'pen' ? 0.014 : 0.011;
 }
 
@@ -5229,7 +5232,7 @@ function annDown(e) {
   const p = annPos(e);
   ann.drag = true;
   try { $('#annDraw').setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
-  if (ann.tool === 'pen') ann.cur = { type: 'pen', color: ann.color, w: annStrokeWidth(), pts: [p] };
+  if (ann.tool === 'pen' || ann.tool === 'hide') ann.cur = { type: ann.tool, color: ann.color, w: annStrokeWidth(), pts: [p] };
   else ann.cur = { type: ann.tool, color: ann.color, w: annStrokeWidth(), x1: p.x, y1: p.y, x2: p.x, y2: p.y };
   redrawAnn();
 }
@@ -5237,7 +5240,7 @@ function annMove(e) {
   if (!ann.drag || !ann.cur) return;
   e.preventDefault();
   const p = annPos(e);
-  if (ann.cur.type === 'pen') {
+  if (ann.cur.type === 'pen' || ann.cur.type === 'hide') {
     const last = ann.cur.pts[ann.cur.pts.length - 1];
     if (Math.hypot(p.x - last.x, p.y - last.y) > 1.2) ann.cur.pts.push(p);
   } else {
@@ -5257,6 +5260,7 @@ function annUp(e) {
   if (s.type === 'crop' && keep) ann.strokes = ann.strokes.filter((x) => x.type !== 'crop');
   if (s.type === 'arrow') keep = Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > 12;
   if (s.type === 'pen') keep = s.pts.length > 1;
+  if (s.type === 'hide') keep = s.pts.length > 0;
   if (keep) ann.strokes.push(s);
   redrawAnn();
 }
@@ -5264,15 +5268,20 @@ function annUp(e) {
 function drawStroke(ctx, s, W, H) {
   const lw = Math.max(2, s.w * W);
   ctx.save();
-  ctx.strokeStyle = s.color;
-  ctx.fillStyle = s.color;
+  ctx.strokeStyle = s.type === 'hide' ? '#000' : s.color;
+  ctx.fillStyle = s.type === 'hide' ? '#000' : s.color;
   ctx.lineWidth = lw;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  if (s.type === 'pen') {
+  if (s.type === 'pen' || s.type === 'hide') {
     ctx.beginPath();
-    s.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-    ctx.stroke();
+    if (s.pts.length === 1) {
+      ctx.arc(s.pts[0].x, s.pts[0].y, lw / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      s.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.stroke();
+    }
   } else if (s.type === 'circle') {
     const cx = (s.x1 + s.x2) / 2;
     const cy = (s.y1 + s.y2) / 2;
@@ -5316,13 +5325,23 @@ async function saveAnnotated() {
   if (!ann.photoId || !ann.w) return;
   busy(true, '保存中…');
   try {
+    /* 「隠す」は元の写真そのものに焼き込む。保存後は元の名前が
+     * 端末にもサーバーにも残らない（戻す・全消去は保存前だけ）。
+     * 線は今まで通り、隠した後の写真の上に描き直せる形で残す。 */
+    const hideStrokes = ann.strokes.filter((s) => s.type === 'hide');
+    const base0 = document.createElement('canvas');
+    base0.width = ann.w;
+    base0.height = ann.h;
+    const bctx = base0.getContext('2d');
+    bctx.drawImage($('#annBase'), 0, 0);
+    hideStrokes.forEach((s) => drawStroke(bctx, s, ann.w, ann.h));
     const full0 = document.createElement('canvas');
     full0.width = ann.w;
     full0.height = ann.h;
     const fctx = full0.getContext('2d');
-    fctx.drawImage($('#annBase'), 0, 0);
+    fctx.drawImage(base0, 0, 0);
     /* 切り取りの枠自体は写真に焼き込まない */
-    const marks = ann.strokes.filter((s) => s.type !== 'crop');
+    const marks = ann.strokes.filter((s) => s.type !== 'crop' && s.type !== 'hide');
     marks.forEach((s) => drawStroke(fctx, s, ann.w, ann.h));
     /* 切り取り指定があれば、その範囲だけを残す。
      * 機械の細部（配管・バルブ・ラベル・目盛り）をQRでも大きく見せるため。
@@ -5346,15 +5365,25 @@ async function saveAnnotated() {
 
     const rec = await photoGet(ann.photoId);
     if (!rec) throw new Error('no record');
+    let orig = rec.orig || rec.full;
+    let origThumb = rec.origThumb || rec.thumb;
+    let annStrokes = ann.legacy ? null : annSerialize();
+    if (hideStrokes.length) {
+      /* 隠す前の写真は残さない。元の写真の置き場所にも、
+       * 隠した後の写真だけを入れる */
+      orig = await canvasBlob(base0, 0.9);
+      origThumb = await canvasBlob(drawScaled(base0, MAX_THUMB), 0.82);
+      annStrokes = annSerialize(marks.concat(ann.strokes.filter((s) => s.type === 'crop')));
+    }
     const next = {
       ...rec,
       full,
       thumb,
-      orig: rec.orig || rec.full,
-      origThumb: rec.origThumb || rec.thumb,
+      orig,
+      origThumb,
       /* 古い焼き込み印が残っている間は線データを保存しない
        * （保存すると次回、古い印だけ消えてしまうため） */
-      annStrokes: ann.legacy ? null : annSerialize(),
+      annStrokes,
       w: c.width,
       h: c.height,
       edited: nowISO()
@@ -5369,7 +5398,7 @@ async function saveAnnotated() {
       const gm = manualById(state.guideId) || editManual();
       if (gm) renderQualityView(gm);
     }
-    toast('線を保存しました');
+    toast(hideStrokes.length ? '隠して保存しました' : '線を保存しました');
   } catch (e) {
     console.error(e);
     toast('保存できませんでした');
@@ -14792,8 +14821,8 @@ function bindEvents() {
     if (ann.legacy) toast('前に保存した印は1つずつ消せません。全消去で元の写真に戻ります');
   });
   $('#annClear').addEventListener('click', async () => {
-    if (!ann.strokes.length && !ann.legacy) return toast('消す線がありません');
-    const okClear = await ask('引いた線を全部消しますか？', { ok: '全部消す', danger: true });
+    if (!ann.strokes.length && !ann.legacy) return toast('消すものがありません');
+    const okClear = await ask('線と、隠した所を全部消しますか？', { ok: '全部消す', danger: true });
     if (!okClear) return;
     ann.strokes = [];
     ann.cur = null;
