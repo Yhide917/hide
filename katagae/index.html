@@ -104,8 +104,8 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="preload" href="app.js?v=386" as="script">
-<link rel="stylesheet" href="style.css?v=386">
+<link rel="preload" href="app.js?v=387" as="script">
+<link rel="stylesheet" href="style.css?v=387">
 </head>
 <body>
 <div id="qrLoading" role="status" aria-label="読み込み中">
@@ -403,6 +403,16 @@
     <span class="qr-title-preview-label">QRコードではこう表示されます</span>
     <div class="qr-title-preview-box"><div class="qr-title-preview-text" id="qrTitlePreviewText"></div></div>
   </div>
+
+  <details class="customer-info-note">
+    <summary>客先情報の書き換え方 <span>開く ▼</span></summary>
+    <div class="customer-info-note-body">
+      <p>・製品名は書かない<br>例：〇〇バイザー → 25号機の金型</p>
+      <p>・製品番号は書かない<br>例：456-1133 → 空箱置き場 A</p>
+      <p>・客先名は書かない<br>例：△△工業向け → 東側の棚</p>
+      <p>・写真に名前や番号が写ったら隠す<br>・分からない時は、機械のイラストを使う<br>・自分で付けた記号や色で分ける</p>
+    </div>
+  </details>
 
   <div class="edit-actions">
     <div class="qr-gauge" id="qrGauge">
@@ -751,7 +761,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=386"></script>
+<script src="app.js?v=387"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
