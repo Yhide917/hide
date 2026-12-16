@@ -5972,3 +5972,26 @@ html[data-theme="dark"] #screenGuide .g-step .g-memo-line.is-warn {
   border: 0;
   box-shadow: 0 12px 30px rgba(0, 0, 0, .34);
 }
+
+/* v378: ガイド画面の下固定「閉じる」を、ホームの「見る」と同じ薄い青にする */
+.guide-nav .btn.g-close-btn,
+html[data-theme="dark"] .guide-nav .btn.g-close-btn {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+/* v378: 青いボタン（写真を追加・登録するなど）も「見る」と同じ優しい青にする */
+.btn.primary,
+html[data-theme="dark"] .btn.primary {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-color: var(--accent-soft);
+}
+.btn.primary:active,
+.btn.primary.is-pressed,
+html[data-theme="dark"] .btn.primary:active,
+html[data-theme="dark"] .btn.primary.is-pressed {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  filter: brightness(.96);
+}
