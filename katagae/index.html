@@ -104,8 +104,8 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="preload" href="app.js?v=370" as="script">
-<link rel="stylesheet" href="style.css?v=370">
+<link rel="preload" href="app.js?v=371" as="script">
+<link rel="stylesheet" href="style.css?v=371">
 </head>
 <body>
 <div id="qrLoading" role="status" aria-label="読み込み中">
@@ -117,6 +117,11 @@
 
 <header class="topbar">
   <button class="icon-btn" id="btnBack" type="button" aria-label="戻る" hidden>‹</button>
+  <div class="guide-head">
+    <div class="progress">
+      <span id="progText" class="prog-text"></span>
+    </div>
+  </div>
   <img class="top-icon" id="topIcon" alt="" aria-hidden="true" width="40" height="36">
   <div class="top-title">
     <h1 id="topTitle">金型メモリー</h1>
@@ -438,11 +443,6 @@
     <p class="pc-guide-empty-title">手順を選んでください</p>
     <p class="pc-guide-empty-text">左の一覧から手順を選ぶと、ここに大きく表示されます。<br>新しく作る時は、左上の「＋ 新しく作る」を押してください。</p>
   </div>
-  <div class="guide-head">
-    <div class="progress">
-      <span id="progText" class="prog-text"></span>
-    </div>
-  </div>
   <div id="guideBody" class="guide-body"></div>
   <div id="guideNav" class="guide-nav"></div>
 </main>
@@ -750,7 +750,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=370"></script>
+<script src="app.js?v=371"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

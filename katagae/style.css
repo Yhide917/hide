@@ -5665,3 +5665,35 @@ html[data-theme="dark"] #screenGuide .spec-item.valve {
   border-color: rgba(190, 160, 250, .50);
   color: #ffffff;
 }
+
+/* v371: 写真の固定をやめる。写真と文章が一緒についてきて、
+   文章が写真にかぶさる形は残す。ページ数は上の帯の中（左側）に
+   少し大きく入れ、文章に重ならないようにする */
+#screenGuide .g-main-photo {
+  position: relative;
+  top: auto;
+}
+#screenGuide .g-clamp { margin-top: 14px; }
+.guide-head[hidden] { display: none !important; }
+body[data-screen="guide"]:not(.pc-split) .guide-head {
+  display: block;
+  position: static;
+  top: auto;
+  left: auto;
+  z-index: auto;
+  flex: none;
+  margin: 0 2px 0 4px;
+  pointer-events: none;
+}
+body[data-screen="guide"]:not(.pc-split) .guide-head .progress {
+  min-height: 38px;
+  padding: 6px 14px;
+}
+body[data-screen="guide"]:not(.pc-split) .guide-head .prog-text {
+  font-size: 16px;
+  white-space: nowrap;
+}
+body[data-screen="guide"]:not(.pc-split) .top-title { padding-left: 4px; }
+@media (min-width: 900px) {
+  #screenGuide .g-main-photo { top: auto; }
+}

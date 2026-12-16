@@ -15273,7 +15273,11 @@ function bindEvents() {
       document.body.classList.toggle('guide-head-gone', headP > 0.82);
     }
     const pane = guideScrollEl();
-    const line = pane ? pane.getBoundingClientRect().top + 110 : 160;
+    /* ページ数は、画面の真ん中に来たポイントで数える。
+     * 次の写真が見えているのに前の番号のまま、というずれをなくす */
+    const line = pane
+      ? pane.getBoundingClientRect().top + pane.clientHeight / 2
+      : window.innerHeight / 2;
     let cur = 1;
     for (let i = 0; i < totalSteps; i++) {
       const el = document.getElementById('gstep-' + i);
