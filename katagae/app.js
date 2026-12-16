@@ -1309,6 +1309,15 @@ async function makePhoto(file) {
  * 閉じてホームに戻ったら両方消すので、閉じたQR手順が復活することはない */
 const RESUME_KEY = 'katagae.resume';
 const QR_RESUME_KEY = 'katagae.qrResume.v1';
+/* アプリから開いたガイド用。リロード時だけ使う（閉じたら消す） */
+const GUIDE_RESUME_KEY = 'katagae.guideResume.v1';
+function navigationIsReload() {
+  try {
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav) return nav.type === 'reload';
+    return !!(performance.navigation && performance.navigation.type === 1);
+  } catch (e) { return false; }
+}
 /* QRから開いたタブの印（sessionStorage＝このタブだけ）。
  * 閉じる・戻る・端スワイプ・メニューのどれでもホームを出さず、
  * 「タブを閉じてください」の画面にする。作った人は編集パスワードでだけ戻れる。
@@ -1490,9 +1499,19 @@ function saveResume() {
     if (document.body.style.position === 'fixed' && !zoomPhotoId) return;
     const m = manualById(state.guideId);
     const scrollY = Math.round(guideScrollY());
-    /* 要約も全文も届いていない空の画面では、残っている再開記録を
-     * 空の内容で上書き消去しない */
-    if (state.qrView && m && m.qrPathOnly && !(m.steps || []).length) return;
+    /* 要約も全文も届いていない空の画面では、同じQRの再開記録が
+     * 既にある時だけ上書きしない。記録が無いままリロードすると
+     * アドレスから番号と鍵が消えた後で戻れなくなるため、その場合は
+     * 番号と鍵だけでも記録して、リロード後に読み直せるようにする */
+    if (state.qrView && m && m.qrPathOnly && !(m.steps || []).length) {
+      try {
+        const prev = JSON.parse(localStorage.getItem(QR_RESUME_KEY) || 'null');
+        const prevId = prev && prev.qrManual && prev.qrManual.photoServer
+          ? serverIdOfUrl(prev.qrManual.photoServer.url) : '';
+        const curId = m.photoServer ? serverIdOfUrl(m.photoServer.url) : '';
+        if (prevId && curId && prevId === curId && prev.qrManual.steps && prev.qrManual.steps.length) return;
+      } catch (e) { /* 記録が読めなければ下で作り直す */ }
+    }
     if (state.qrView && m) {
       const slim = qrResumeData(m, scrollY, zoomPhotoId || null);
       /* 要約だけを両方に残す。全文・写真は端末に残さず、
@@ -1502,13 +1521,35 @@ function saveResume() {
       return;
     }
     try { localStorage.removeItem(QR_RESUME_KEY); } catch (e) { /* noop */ }
-    const data = { guideId: state.guideId, qrView: false, scrollY, zoomId: zoomPhotoId || null };
+    const data = {
+      guideId: state.guideId, qrView: false, scrollY, zoomId: zoomPhotoId || null,
+      listGuideReturn: typeof listGuideReturn !== 'undefined' && !!listGuideReturn,
+      /* 一覧から開いたサーバー手順は一時的な手順で端末保存に残らない。
+       * リロード後に同じ手順を開き直せるよう、要約とサーバー宛先だけ残す */
+      listManual: (m && m.listGuideTemp) ? qrResumeData(m, scrollY, zoomPhotoId || null).qrManual : null,
+    };
     try { sessionStorage.setItem(RESUME_KEY, JSON.stringify(data)); } catch (e) { /* noop */ }
+    /* 実機ではリロードで sessionStorage が消えることがあるため、
+     * アプリ側も端末に残す。使うのはリロード時だけで、閉じたら消す */
+    try { localStorage.setItem(GUIDE_RESUME_KEY, JSON.stringify(data)); } catch (e) { /* noop */ }
   } catch (e) { /* noop */ }
+}
+let saveResumeTimer = null;
+let saveResumeLastAt = 0;
+/* スクロール中は再開記録の保存を間引く（毎回の保存が引っかかりになる）。
+ * 止まった頃に1回だけ保存し、ページを離れる時は saveResume を直接呼ぶ */
+function saveResumeThrottled() {
+  const now = Date.now();
+  if (now - saveResumeLastAt > 900) { saveResumeLastAt = now; saveResume(); return; }
+  if (saveResumeTimer) return;
+  saveResumeTimer = setTimeout(() => {
+    saveResumeTimer = null; saveResumeLastAt = Date.now(); saveResume();
+  }, 900);
 }
 function clearResume() {
   try { sessionStorage.removeItem(RESUME_KEY); } catch (e) { /* noop */ }
   try { localStorage.removeItem(QR_RESUME_KEY); } catch (e) { /* noop */ }
+  try { localStorage.removeItem(GUIDE_RESUME_KEY); } catch (e) { /* noop */ }
 }
 /* QR表示を終わる。QR手順は一覧にも端末保存にも残さない */
 function cleanupQrImportedPhotos() {
@@ -1779,13 +1820,25 @@ async function restoreResume() {
     return true;
   }
   let data = null;
-  try { data = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null'); } catch (e) { data = null; }
+  let fromSession = false;
+  try { data = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null'); fromSession = !!data; } catch (e) { data = null; }
   if (!data || !data.qrView) {
     /* sessionStorage が消えていても、QR表示中だった記録があればそちらを優先する */
     try {
       const qrData = JSON.parse(localStorage.getItem(QR_RESUME_KEY) || 'null');
-      if (qrData && qrData.qrView) data = qrData;
+      if (qrData && qrData.qrView) { data = qrData; fromSession = false; }
     } catch (e) { /* noop */ }
+  }
+  if (!data && navigationIsReload()) {
+    /* アプリから開いたガイドも、リロードなら同じ手順に戻す。
+     * 普通に開き直した時は戻さない（閉じたつもりの画面を復活させない） */
+    try { data = JSON.parse(localStorage.getItem(GUIDE_RESUME_KEY) || 'null'); } catch (e) { data = null; }
+  } else if (!data) {
+    try { localStorage.removeItem(GUIDE_RESUME_KEY); } catch (e) { /* noop */ }
+  }
+  if (data && !data.qrView && !fromSession && !navigationIsReload()) {
+    clearResume();
+    return false;
   }
   if (!data || !data.guideId) {
     /* QRのタブで表示を終わった後のリロードでも、ホームは出さない */
@@ -1848,7 +1901,28 @@ async function restoreResume() {
       showQrEnded();
       return true;
     }
+  } else if (data.listManual) {
+    const m = normalizeManual(data.listManual);
+    m.id = data.guideId;
+    m.qrView = false;
+    m.qrOrigin = true;
+    m.listGuideTemp = true;
+    if (data.listManual.photoServer) m.photoServer = data.listManual.photoServer;
+    m.qrRev = data.listManual.qrRev || null;
+    if (data.listManual.pwSalt) m.qrPwSalt = data.listManual.pwSalt;
+    state.manuals = state.manuals.filter((x) => x.id !== m.id);
+    state.manuals.push(m);
+    listGuideTempId = m.id;
+    listGuideReturn = !!data.listGuideReturn;
+    await openGuide(m.id);
+    if (m.photoServer) {
+      const wantY = data.scrollY || 0;
+      downloadServerPhotos(m).then(() => {
+        if (wantY > 0) setGuideScrollY(wantY);
+      }).catch(() => {});
+    }
   } else if (data.guideId !== 'qr-view' && manualById(data.guideId) && !manualById(data.guideId).qrView) {
+    if (data.listGuideReturn) listGuideReturn = true;
     await openGuide(data.guideId);
   } else {
     clearResume();
@@ -2039,6 +2113,9 @@ function showScreen(name) {
   $('#screenGuide').hidden = name !== 'guide';
   $('#btnBack').hidden = name === 'home';
   document.body.dataset.screen = name;
+  /* ガイドを離れたら題名まわりの縮みを戻す */
+  document.body.style.setProperty('--gh', '0');
+  document.body.classList.remove('guide-head-gone');
   document.body.classList.toggle('pc-split', pcSplitActive());
   if (name === 'home') {
     $('#topTitle').textContent = '金型メモリー';
@@ -6206,7 +6283,7 @@ function updateGuideNavOnScroll() {
   const pane = guideScrollEl();
   if (!pane && screen.hidden) return;
   /* スクロール中は下の固定を出さない。止まったら出す */
-  nav.classList.add('nav-hidden');
+  if (!nav.classList.contains('nav-hidden')) nav.classList.add('nav-hidden');
   guideNavLastY = Math.max(0, guideScrollY());
   clearTimeout(guideNavShowTimer);
   guideNavShowTimer = setTimeout(() => { nav.classList.remove('nav-hidden'); }, 300);
@@ -12372,6 +12449,7 @@ let listEditReturn = false;
 let listGuideReturn = false;
 let listGuideTempId = null;
 async function returnToListFromGuide() {
+  const canReturnList = !!listState;
   listGuideReturn = false;
   if (listGuideTempId) {
     state.manuals = state.manuals.filter((x) => x.id !== listGuideTempId);
@@ -12388,6 +12466,8 @@ async function returnToListFromGuide() {
   showScreen('home');
   renderHome();
   syncEditLock();
+  /* リロード後は一覧のパスワード確認が済んでいないため、一覧には戻さない */
+  if (!canReturnList) return;
   $('#listModal').hidden = false;
   await loadListEntries();
 }
@@ -15173,7 +15253,8 @@ function bindEvents() {
     const el = document.getElementById('gstep-' + b.dataset.gotoStep);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  const updateGuideProgress = () => {
+  let guideProgressRaf = 0;
+  const updateGuideProgressNow = () => {
     const screen = $('#screenGuide');
     if (!screen || (screen.hidden && !pcSplitActive())) return;
     const m = manualById(state.guideId);
@@ -15183,6 +15264,15 @@ function bindEvents() {
     const totalSteps = m.toolsOnly
       ? basicMachineSteps(m).filter((st) => !isBlankDisplayStep(st)).length
       : basicMachineSteps(m).length;
+    /* 上の題名まわりを溶けるように縮める進行度（0〜1）。
+     * なめらかな曲線にして、急に消えないようにする */
+    const headRaw = Math.min(1, Math.max(0, guideScrollY() / 170));
+    const headP = headRaw * headRaw * (3 - 2 * headRaw);
+    if (Math.abs(headP - (updateGuideProgressNow._gh || 0)) > 0.002) {
+      updateGuideProgressNow._gh = headP;
+      document.body.style.setProperty('--gh', headP.toFixed(3));
+      document.body.classList.toggle('guide-head-gone', headP > 0.82);
+    }
     const pane = guideScrollEl();
     const line = pane ? pane.getBoundingClientRect().top + 110 : 160;
     let cur = 1;
@@ -15191,8 +15281,17 @@ function bindEvents() {
       if (el && el.getBoundingClientRect().top <= line) cur = i + 1;
     }
     const pt = $('#progText');
-    if (pt) pt.textContent = m.toolsOnly ? `${cur} / ${totalSteps}件` : `ポイント ${cur} / ${totalSteps}`;
-    saveResume();
+    const label = m.toolsOnly ? `${cur} / ${totalSteps}件` : `ポイント ${cur} / ${totalSteps}`;
+    if (pt && pt.textContent !== label) pt.textContent = label;
+    saveResumeThrottled();
+  };
+  /* スクロールのたびに測り直さず、描画のタイミングに1回だけまとめる */
+  const updateGuideProgress = () => {
+    if (guideProgressRaf) return;
+    guideProgressRaf = requestAnimationFrame(() => {
+      guideProgressRaf = 0;
+      updateGuideProgressNow();
+    });
   };
   window.addEventListener('scroll', updateGuideProgress, { passive: true });
   $('#screenGuide').addEventListener('scroll', updateGuideProgress, { passive: true });
