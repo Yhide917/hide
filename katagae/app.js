@@ -5138,8 +5138,231 @@ const FACTORY_ILLUSTRATIONS = [
   ['heater','ヒーター','加熱','heater'],['hydraulic','油圧','油圧ユニット','hydraulic'],
   ['air','エア','空気 コンプレッサー','air'],['conveyor','コンベア','ベルト','conveyor'],
   ['pallet','パレット','荷物','pallet'],['cardboard','段ボール','箱 梱包','cardboard'],
-  ['safety-gear','手袋・保護具','ヘルメット 安全','safety'],['emergency-stop','非常停止','停止 ボタン','estop']
+  ['safety-gear','手袋・保護具','ヘルメット 安全','safety'],['emergency-stop','非常停止','停止 ボタン','estop'],
+  ['chuck-left-top','チャック位置・左上','チャック クランプ 位置 固定','chuck-left-top','チャック位置'],
+  ['chuck-right-top','チャック位置・右上','チャック クランプ 位置 固定','chuck-right-top','チャック位置'],
+  ['chuck-left-bottom','チャック位置・左下','チャック クランプ 位置 固定','chuck-left-bottom','チャック位置'],
+  ['chuck-right-bottom','チャック位置・右下','チャック クランプ 位置 固定','chuck-right-bottom','チャック位置'],
+  ['chuck-center','チャック位置・中央','チャック クランプ 位置 固定','chuck-center','チャック位置'],
+  ['chuck-top','チャック位置・上','チャック クランプ 位置 固定','chuck-top','チャック位置'],
+  ['chuck-bottom','チャック位置・下','チャック クランプ 位置 固定','chuck-bottom','チャック位置'],
+  ['chuck-left','チャック位置・左','チャック クランプ 位置 固定','chuck-left','チャック位置'],
+  ['chuck-right','チャック位置・右','チャック クランプ 位置 固定','chuck-right','チャック位置'],
+  ['chuck-corners','チャック位置・四隅','チャック クランプ 位置 固定','chuck-corners','チャック位置'],
+  ['chuck-diagonal-a','チャック位置・対角（左上・右下）','チャック クランプ 位置 固定','chuck-diagonal-a','チャック位置'],
+  ['chuck-diagonal-b','チャック位置・対角（右上・左下）','チャック クランプ 位置 固定','chuck-diagonal-b','チャック位置'],
+  ['chuck-row-top','チャック位置・横一列（上）','チャック クランプ 位置 固定','chuck-row-top','チャック位置'],
+  ['chuck-row-bottom','チャック位置・横一列（下）','チャック クランプ 位置 固定','chuck-row-bottom','チャック位置'],
+  ['chuck-col-left','チャック位置・縦一列（左）','チャック クランプ 位置 固定','chuck-col-left','チャック位置'],
+  ['chuck-col-right','チャック位置・縦一列（右）','チャック クランプ 位置 固定','chuck-col-right','チャック位置'],
+  ['chuck-l-left','チャック位置・L字（左下）','チャック クランプ 位置 固定','chuck-l-left','チャック位置'],
+  ['chuck-l-right','チャック位置・L字（右下）','チャック クランプ 位置 固定','chuck-l-right','チャック位置'],
+  ['chuck-u-top','チャック位置・コの字（上）','チャック クランプ 位置 固定','chuck-u-top','チャック位置'],
+  ['chuck-u-bottom','チャック位置・コの字（下）','チャック クランプ 位置 固定','chuck-u-bottom','チャック位置'],
+  ['chuck-back','チャック位置・奥','チャック クランプ 位置 固定','chuck-back','チャック位置'],
+  ['chuck-front','チャック位置・手前','チャック クランプ 位置 固定','chuck-front','チャック位置'],
+  ['chuck-fixed','チャック位置・固定側','チャック クランプ 位置 固定','chuck-fixed','チャック位置'],
+  ['chuck-moving','チャック位置・可動側','チャック クランプ 位置 固定','chuck-moving','チャック位置'],
+  ['chuck-top-two','チャック位置・上2か所','チャック クランプ 位置 固定','chuck-top-two','チャック位置'],
+  ['chuck-bottom-two','チャック位置・下2か所','チャック クランプ 位置 固定','chuck-bottom-two','チャック位置'],
+  ['chuck-side-two','チャック位置・左右2か所','チャック クランプ 位置 固定','chuck-side-two','チャック位置'],
+  ['chuck-vertical-two','チャック位置・上下2か所','チャック クランプ 位置 固定','chuck-vertical-two','チャック位置'],
+  ['shelf-level-top','棚の上段','置き場 棚 箱 フレコン 場所','shelf-level-top','置き場・場所'],
+  ['shelf-level-middle','棚の中段','置き場 棚 箱 フレコン 場所','shelf-level-middle','置き場・場所'],
+  ['shelf-level-bottom','棚の下段','置き場 棚 箱 フレコン 場所','shelf-level-bottom','置き場・場所'],
+  ['shelf-left','棚の左側','置き場 棚 箱 フレコン 場所','place-left','置き場・場所'],
+  ['shelf-right','棚の右側','置き場 棚 箱 フレコン 場所','place-right','置き場・場所'],
+  ['shelf-back','奥の棚','置き場 棚 箱 フレコン 場所','place-back','置き場・場所'],
+  ['shelf-front','手前の棚','置き場 棚 箱 フレコン 場所','place-front','置き場・場所'],
+  ['boxes-row','箱を横並び','置き場 棚 箱 フレコン 場所','boxes-row','置き場・場所'],
+  ['boxes-column','箱を縦並び','置き場 棚 箱 フレコン 場所','boxes-column','置き場・場所'],
+  ['boxes-stack','箱を積み重ね','置き場 棚 箱 フレコン 場所','boxes-stack','置き場・場所'],
+  ['box-left','箱は左','置き場 棚 箱 フレコン 場所','boxes-left','置き場・場所'],
+  ['box-right','箱は右','置き場 棚 箱 フレコン 場所','boxes-right','置き場・場所'],
+  ['box-back','箱は奥','置き場 棚 箱 フレコン 場所','boxes-back','置き場・場所'],
+  ['box-front','箱は手前','置き場 棚 箱 フレコン 場所','boxes-front','置き場・場所'],
+  ['flex-left','フレコンは左','置き場 棚 箱 フレコン 場所','flex-left','置き場・場所'],
+  ['flex-right','フレコンは右','置き場 棚 箱 フレコン 場所','flex-right','置き場・場所'],
+  ['flex-back','フレコンは奥','置き場 棚 箱 フレコン 場所','flex-back','置き場・場所'],
+  ['flex-front','フレコンは手前','置き場 棚 箱 フレコン 場所','flex-front','置き場・場所'],
+  ['flex-two','フレコン2つ','置き場 棚 箱 フレコン 場所','flex-two','置き場・場所'],
+  ['flex-aisle','フレコンは通路側','置き場 棚 箱 フレコン 場所','flex-aisle','置き場・場所'],
+  ['empty-box-top','空箱は上','置き場 棚 箱 フレコン 場所','shelf-level-top','置き場・場所'],
+  ['empty-box-bottom','空箱は下','置き場 棚 箱 フレコン 場所','shelf-level-bottom','置き場・場所'],
+  ['tools-wall','工具は壁','置き場 棚 箱 フレコン 場所','tools-wall','置き場・場所'],
+  ['tools-drawer','工具は引き出し','置き場 棚 箱 フレコン 場所','tools-drawer','置き場・場所'],
+  ['mold-bottom','金型は下段','置き場 棚 箱 フレコン 場所','shelf-level-bottom','置き場・場所'],
+  ['mold-back','金型は奥','置き場 棚 箱 フレコン 場所','place-back','置き場・場所'],
+  ['material-left','材料は左','置き場 棚 箱 フレコン 場所','place-left','置き場・場所'],
+  ['material-right','材料は右','置き場 棚 箱 フレコン 場所','place-right','置き場・場所'],
+  ['storage-entrance','置き場は入口側','置き場 棚 箱 フレコン 場所','place-entrance','置き場・場所'],
+  ['storage-exit','置き場は出口側','置き場 棚 箱 フレコン 場所','place-exit','置き場・場所'],
+  ['control-panel','成形機の操作盤','操作盤 画面 ボタン','panel','機械・金型'],
+  ['mold-open-close','金型の開閉','金型 開く 閉める','mold-open','機械・金型'],
+  ['clamp-force','型締め','型締力 クランプ','clamp-force','機械・金型'],
+  ['nozzle','ノズル','射出 ノズル','nozzle','機械・金型'],
+  ['screw','スクリュー','射出 スクリュー','screw','機械・金型'],
+  ['hopper','ホッパー','材料 ホッパー','hopper','機械・金型'],
+  ['crusher','粉砕機','粉砕 ランナー','crusher','機械・金型'],
+  ['runner-crusher','ランナー粉砕','ランナー 粉砕','crusher','機械・金型'],
+  ['takeout-chuck','取出機のチャック','取出機 チャック','takeout-chuck','機械・金型'],
+  ['vacuum','真空','真空 吸着','vacuum','機械・金型'],
+  ['air-blow','エアブロー','エア 吹く','air-blow','機械・金型'],
+  ['water-pipes','水配管','水 配管 ホース','pipes','機械・金型'],
+  ['valve-wheel','バルブ','バルブ 開閉','valve-wheel','機械・金型'],
+  ['pressure-gauge','圧力計','圧力 メーター','gauge','機械・金型'],
+  ['temp-controller','温度調節機','温調 温度','temp-controller','機械・金型'],
+  ['hydraulic-unit','油圧ユニット','油圧 ユニット','hydraulic','機械・金型'],
+  ['lubrication','潤滑','油 潤滑','lubrication','機械・金型'],
+  ['grease','グリス','グリス 油','grease','機械・金型'],
+  ['wrench','レンチ','工具 レンチ スパナ','wrench','工具・吊り具'],
+  ['hex-wrench','六角レンチ','工具 六角','hex','工具・吊り具'],
+  ['screwdriver','ドライバー','工具 ドライバー','screwdriver','工具・吊り具'],
+  ['hammer','ハンマー','工具 ハンマー','hammer','工具・吊り具'],
+  ['sling','吊り具','吊る 玉掛け','sling','工具・吊り具'],
+  ['wire-rope','ワイヤー','吊る ワイヤー','wire','工具・吊り具'],
+  ['shackle','シャックル','吊る シャックル','shackle','工具・吊り具'],
+  ['forklift','フォークリフト','運ぶ 荷物','forklift','置き場・場所'],
+  ['cart','台車','運ぶ 台車','cart','置き場・場所'],
+  ['shelf','棚','棚 置き場','shelf','置き場・場所'],
+  ['label','ラベル','ラベル 貼る','label','検査・表示'],
+  ['barcode','バーコード','バーコード 読む','barcode','検査・表示'],
+  ['caliper','ノギス','検査 測る','caliper','検査・表示'],
+  ['micrometer','マイクロメーター','検査 測る','micrometer','検査・表示'],
+  ['scale','はかり','重さ 測る','scale','検査・表示'],
+  ['light','照明','明かり ライト','light','置き場・場所'],
+  ['ventilation','換気','換気 ファン','ventilation','置き場・場所'],
+  ['vacuum-cleaner','掃除機','掃除 吸う','vacuum-cleaner','作業・安全'],
+  ['broom','ほうき','掃除 ほうき','broom','作業・安全'],
+  ['trash','ゴミ箱','ゴミ 捨てる','trash','作業・安全'],
+  ['exit-sign','非常口','非常口 出口','exit-sign','安全・注意'],
+  ['extinguisher','消火器','火事 消火器','extinguisher','安全・注意'],
+  ['helmet','ヘルメット','安全 保護具','helmet','安全・注意'],
+  ['gloves','手袋','安全 保護具','gloves','安全・注意'],
+  ['glasses','保護メガネ','安全 保護具','glasses','安全・注意'],
+  ['earplugs','耳栓','安全 保護具','earplugs','安全・注意'],
+  ['mask','マスク','安全 保護具','mask','安全・注意'],
+  ['safety-shoes','安全靴','安全 保護具','shoes','安全・注意'],
+  ['warning','注意','注意 危険','warning','安全・注意'],
+  ['prohibited','禁止','禁止 ダメ','prohibited','安全・注意'],
+  ['confirm','確認','確認 チェック','confirm','方向・順番'],
+  ['complete','完了','完了 終わり','complete','方向・順番'],
+  ['sequence','順番','順番 手順','sequence','方向・順番'],
+  ['left-right','左右','左 右 方向','left-right','方向・順番'],
+  ['up-down','上下','上 下 方向','up-down','方向・順番'],
+  ['east','東側','東 方向','east','方向・順番'],
+  ['west','西側','西 方向','west','方向・順番'],
+  ['entrance','入口','入口 入る','entrance','方向・順番'],
+  ['exit-place','出口','出口 出る','exit-place','方向・順番'],
+  ['drain-water','水を流す','水 流す 型替え前','drain-water','作業・安全'],
+  ['stop-water','水を止める','水 止める バルブ','stop-water','作業・安全'],
+  ['power-on','電源を入れる','電源 入れる','power-on','作業・安全'],
+  ['power-off','電源を切る','電源 切る','power-off','作業・安全'],
+  ['door-close','扉を閉める','扉 閉める 安全扉','door-close','作業・安全'],
+  ['door-open','扉を開ける','扉 開ける 安全扉','door-open','作業・安全'],
+  ['photo-place','写真の場所','場所 ここ','photo-place','方向・順番'],
+  ['arrow','矢印','矢印 方向','arrow','方向・順番'],
+  ['flex-two-row','フレコンが2つ並んでる','ふれこん ふたつ ならんでる フレコン 2つ 並ぶ','flex-two','置き場・場所'],
+  ['runner-colors-product','いろんな色のランナー（製品も込み）','らんなー いろ 製品 せいひん 色々','runner-colors','機械・金型'],
+  ['lift','リフト','りふと フォークリフト ふぉーくりふと','forklift','置き場・場所'],
+  ['tent-house-one','テントハウス（1つバージョン）','てんとはうす テント ひとつ','tent-one','置き場・場所'],
+  ['tent-house-two','テントハウス（2つバージョン）','てんとはうす テント ふたつ','tent-two','置き場・場所'],
+  ['raw-material-bag','原料袋','げんりょうぶくろ げんりょう ふくろ 材料袋','material','置き場・場所'],
+  ['conveyor-long','コンベアー','こんべあー こんべあ ベルト','conveyor','機械・金型'],
+  ['temp-controller-short','温調機','おんちょうき 温度調節機 おんど','temp-controller','機械・金型'],
+  ['chiller','チラー','ちらー 冷却 冷やす','chiller','機械・金型'],
+  ['dryer-old','乾燥機（古いタイプ）','かんそうき ふるい 古い','dryer-old','機械・金型'],
+  ['pellet-colors','ペレット（いろんな色）','ぺれっと いろ 色々 原料','pellet-colors','置き場・場所'],
+  ['mold-maintenance-house','金型メンテハウス','きんがた めんてはうす メンテナンス','maintenance-house','置き場・場所'],
+  ['runner-red','赤いランナー','あかい らんなー 赤','runner-red','機械・金型'],
+  ['runner-blue','青いランナー','あおい らんなー 青','runner-blue','機械・金型'],
+  ['runner-yellow','黄色いランナー','きいろい らんなー 黄','runner-yellow','機械・金型'],
+  ['runner-black','黒いランナー','くろい らんなー 黒','runner-black','機械・金型'],
+  ['runner-white','白いランナー','しろい らんなー 白','runner-white','機械・金型'],
+  ['runner-clear','透明なランナー','とうめい らんなー 透明','runner-clear','機械・金型'],
+  ['pellet-red','赤いペレット','あかい ぺれっと','pellet-red','置き場・場所'],
+  ['pellet-blue','青いペレット','あおい ぺれっと','pellet-blue','置き場・場所'],
+  ['pellet-black','黒いペレット','くろい ぺれっと','pellet-black','置き場・場所'],
+  ['pellet-white','白いペレット','しろい ぺれっと','pellet-white','置き場・場所'],
+  ['water-leak','水漏れ','みずもれ 水 漏れる','water-leak','作業・安全'],
+  ['oil-leak','油漏れ','あぶらもれ 油 漏れる','oil-leak','作業・安全'],
+  ['strange-sound','異音','いおん 音 おかしい','strange-sound','作業・安全'],
+  ['temp-high','温度が高い','おんど たかい 熱い','temp-high','作業・安全'],
+  ['temp-low','温度が低い','おんど ひくい 冷たい','temp-low','作業・安全'],
+  ['clogged','詰まり','つまり 詰まる','clogged','作業・安全'],
+  ['dirty','汚れ','よごれ 汚い','dirty','作業・安全'],
+  ['scratch','傷','きず 傷つく','scratch','作業・安全'],
+  ['rust','錆','さび 錆びる','rust','作業・安全'],
+  ['loose','緩み','ゆるみ 緩む ボルト','loose','作業・安全'],
+  ['chip','欠け','かけ 欠ける','chip','作業・安全'],
+  ['burr','バリ','ばり 不良','burr','作業・安全'],
+  ['short-shot','ショート','しょーと 充填不足 不良','short-shot','作業・安全'],
+  ['burn','焼け','やけ 焦げ 不良','burn','作業・安全'],
+  ['silver-streak','銀条','ぎんじょう 不良','silver-streak','作業・安全'],
+  ['sink-mark','ヒケ','ひけ 不良','sink-mark','作業・安全'],
+  ['warp','反り','そり 曲がる 不良','warp','作業・安全'],
+  ['color-uneven','色ムラ','いろむら 色 不良','color-uneven','作業・安全'],
+  ['mix-ok','混ぜてよい','まぜてよい 混ぜる OK','mix-ok','作業・安全'],
+  ['mix-ng','混ぜてはいけない','まぜてはいけない 混ぜない NG','mix-ng','作業・安全'],
+  ['put-in','入れる','いれる 入れる','put-in','方向・順番'],
+  ['take-out-action','出す','だす 出す','take-out-action','方向・順番'],
+  ['raise','上げる','あげる 上げる','raise','方向・順番'],
+  ['lower','下げる','さげる 下げる','lower','方向・順番'],
+  ['turn','回す','まわす 回す','turn','方向・順番'],
+  ['push','押す','おす 押す','push','方向・順番'],
+  ['pull','引く','ひく 引く','pull','方向・順番'],
+  ['wait','待つ','まつ 待つ','wait','方向・順番'],
+  ['call-person','人を呼ぶ','ひとをよぶ 呼ぶ 確認','call-person','作業・安全'],
+  ['two-person','二人作業','ふたりさぎょう 二人','two-person','作業・安全'],
+  ['use-crane','クレーンを使う','くれーん つかう 吊る','crane','作業・安全'],
+  ['no-forklift','リフト禁止','りふと きんし フォークリフト禁止','no-forklift','安全・注意'],
+  ['machine-front','成形機の正面','せいけいき しょうめん 前','machine-front','機械・金型'],
+  ['machine-back','成形機の裏側','せいけいき うらがわ 後ろ','machine-back','機械・金型'],
+  ['machine-left','成形機の左側','せいけいき ひだりがわ','machine-left','機械・金型'],
+  ['machine-right','成形機の右側','せいけいき みぎがわ','machine-right','機械・金型'],
+  ['mold-closed','金型が閉じた状態','きんがた とじた 閉める','mold-closed','機械・金型'],
+  ['mold-open-state','金型が開いた状態','きんがた あいた 開く','mold-open','機械・金型'],
+  ['door-front','扉の前','とびら まえ 安全扉','door-close','置き場・場所'],
+  ['aisle','通路','つうろ 道','aisle','置き場・場所'],
+  ['wall-side','壁側','かべがわ 壁','wall-side','置き場・場所'],
+  ['window-side','窓側','まどがわ 窓','window-side','置き場・場所'],
+  ['stairs','階段','かいだん 上る','stairs','置き場・場所'],
+  ['office','事務所','じむしょ 部屋','office','置き場・場所'],
+  ['cooling-hose-simple','冷却ホース（シンプルな黄色と青）','れいきゃくほーす きいろ あお 水','hose-simple','機械・金型'],
+  ['cooling-hose-1','冷却ホース 1セット','れいきゃくほーす 1せっと 水','hose-1','機械・金型'],
+  ['cooling-hose-2','冷却ホース 2セット','れいきゃくほーす 2せっと 水','hose-2','機械・金型'],
+  ['cooling-hose-3','冷却ホース 3セット','れいきゃくほーす 3せっと 水','hose-3','機械・金型'],
+  ['cooling-hose-4','冷却ホース 4セット','れいきゃくほーす 4せっと 水','hose-4','機械・金型'],
+  ['cooling-hose-5','冷却ホース 5セット','れいきゃくほーす 5せっと 水','hose-5','機械・金型'],
+  ['cooling-hose-6','冷却ホース 6セット','れいきゃくほーす 6せっと 水','hose-6','機械・金型'],
+  ['cooling-hose-7','冷却ホース 7セット','れいきゃくほーす 7せっと 水','hose-7','機械・金型'],
+  ['cooling-hose-8','冷却ホース 8セット','れいきゃくほーす 8せっと 水','hose-8','機械・金型'],
+  ['cooling-hose-8plus','冷却ホース 8セット以上','れいきゃくほーす 8せっと いじょう 水','hose-8plus','機械・金型'],
+  ['coupler','カプラ','かぷら 継手 エア 水','coupler','機械・金型'],
+  ['air-long','エアー','えあー えあ 空気','air','機械・金型'],
+  ['wes','ウエス','うえす 布 拭く','wes','作業・安全']
 ];
+function factoryIllustrationNorm(text) {
+  return String(text || '').toLowerCase()
+    .replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+    .replace(/[ぁぃぅぇぉっゃゅょゎ]/g, (ch) => ({'ぁ':'あ','ぃ':'い','ぅ':'う','ぇ':'え','ぉ':'お','っ':'つ','ゃ':'や','ゅ':'ゆ','ょ':'よ','ゎ':'わ'}[ch] || ch))
+    .replace(/[ー・\s　]/g, '');
+}
+const FACTORY_ILLUSTRATION_ALIASES = {
+  'molding-machine':'せいけいき 射出成形機','mold':'きんがた かた','crane':'くれーん つる','chuck':'ちゃっく いち',
+  'empty-box':'からばこ おきば','flexible-container':'ふれこん','takeout':'とりだしき','dryer':'かんそうき',
+  'material':'ざいりょうぶくろ げんりょう','mold-storage':'きんがたおきば','tools':'こうぐおきば','pipes':'はいかん',
+  'cooling-water':'れいきゃくすい みず','hot-runner':'ほっとらんなー','valve-gate':'ばるぶげーと','core':'なかご こあ',
+  'ejector':'えじぇくたー つきだし','runner':'らんなー','defect':'ふりょうおきば','cleaning':'そうじ','inspection':'てんけん',
+  'temperature':'おんどけい','heater':'ひーたー','hydraulic':'ゆあつ','air':'えあ','conveyor':'こんべあ こんべあー',
+  'pallet':'ぱれっと','cardboard':'だんぼーる','safety-gear':'てぶくろ ほごぐ','emergency-stop':'ひじょうていし'
+};
+function factoryIllustrationCategory(item) {
+  if (item[4]) return item[4];
+  if (['empty-box','flexible-container','material','mold-storage','tools','pipes','cooling-water','defect','pallet','cardboard'].includes(item[0])) return '置き場・場所';
+  if (['cleaning','inspection','safety-gear'].includes(item[0])) return '作業・安全';
+  return '機械・金型';
+}
 function factoryIllustrationSvg(item) {
   const kind=item[3], name=item[1];
   const R=(x,y,w,h,f,r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
@@ -5152,7 +5375,52 @@ function factoryIllustrationSvg(item) {
   const shelf=(inner)=>`${R(120,105,28,330,dark,8)}${R(652,105,28,330,dark,8)}${R(95,225,610,20,yellow,8)}${R(95,360,610,20,yellow,8)}${inner}`;
   const boxes=[0,1].flatMap(r=>[0,1].map(c=>R(190+c*230,145+r*135,190,72,[blue,teal,steel][(r+c)%3],12)+R(225+c*230,168+r*135,18,34,'rgba(255,255,255,.35)',5)+R(285+c*230,168+r*135,18,34,'rgba(255,255,255,.35)',5))).join('');
   const molds=[0,1].flatMap(r=>[0,1].map(c=>R(185+c*235,140+r*135,195,78,steel,12)+L(282+c*235,140+r*135,282+c*235,218+r*135,orange,7)+C(282+c*235,132+r*135,17,'none')+S(`M265 ${132+r*135} a17 17 0 1 1 34 0`,pale,8))).join('');
-  switch(kind){
+  const clampAt=(x,y)=>R(x-42,y-22,84,44,orange,10)+C(x,y,13,dark);
+  const chuckPattern=(pts,extra='')=>`${R(95,65,610,390,dark,26)}${[0,1,2,3,4,5].flatMap(r=>[0,1,2,3,4,5,6,7,8].map(c=>C(145+c*64,110+r*62,7,'#1d2939'))).join('')}${extra}${R(225,110,350,300,steel,22)}${L(400,110,400,410,orange,8)}${pts.map(p=>clampAt(p[0],p[1])).join('')}`;
+  const chuckPts={
+    'chuck-left-top':[[225,110]],'chuck-right-top':[[575,110]],'chuck-left-bottom':[[225,410]],'chuck-right-bottom':[[575,410]],
+    'chuck-center':[[400,260]],'chuck-top':[[400,110]],'chuck-bottom':[[400,410]],'chuck-left':[[225,260]],'chuck-right':[[575,260]],
+    'chuck-corners':[[225,110],[575,110],[225,410],[575,410]],'chuck-diagonal-a':[[225,110],[575,410]],'chuck-diagonal-b':[[575,110],[225,410]],
+    'chuck-row-top':[[225,110],[400,110],[575,110]],'chuck-row-bottom':[[225,410],[400,410],[575,410]],
+    'chuck-col-left':[[225,110],[225,260],[225,410]],'chuck-col-right':[[575,110],[575,260],[575,410]],
+    'chuck-l-left':[[225,110],[225,260],[225,410],[400,410]],'chuck-l-right':[[575,110],[575,260],[575,410],[400,410]],
+    'chuck-u-top':[[225,410],[225,110],[400,110],[575,110],[575,410]],'chuck-u-bottom':[[225,110],[225,410],[400,410],[575,410],[575,110]],
+    'chuck-back':[[300,110],[500,110]],'chuck-front':[[300,410],[500,410]],'chuck-fixed':[[225,160],[225,360]],'chuck-moving':[[575,160],[575,360]],
+    'chuck-top-two':[[300,110],[500,110]],'chuck-bottom-two':[[300,410],[500,410]],'chuck-side-two':[[225,260],[575,260]],'chuck-vertical-two':[[400,110],[400,410]]
+  };
+  const shelfLevel=(level)=>{const ys=[150,270,390];return `${R(120,80,28,390,dark,8)}${R(652,80,28,390,dark,8)}${ys.map(y=>R(95,y+72,610,18,yellow,8)).join('')}${ys.map((y,i)=>R(210,y,380,66,i===level?orange:steel,14)).join('')}`;};
+  const boxAt=(x,y,c=blue)=>R(x,y,170,105,c,14)+L(x+85,y,x+85,y+105,'rgba(255,255,255,.45)',9);
+  const flexAt=(x,y,scale=1)=>`${S(`M${x+35*scale} ${y+55*scale} C${x+30*scale} ${y} ${x+85*scale} ${y} ${x+90*scale} ${y+55*scale}`,pale,15*scale)}${S(`M${x+130*scale} ${y+55*scale} C${x+135*scale} ${y} ${x+190*scale} ${y} ${x+185*scale} ${y+55*scale}`,pale,15*scale)}${P(`M${x} ${y+55*scale} L${x+220*scale} ${y+55*scale} L${x+245*scale} ${y+245*scale} L${x-25*scale} ${y+245*scale} Z`,'#e8e0cf')}`;
+  const placeMap=(pos)=>{const pts={left:[190,260],right:[610,260],back:[400,145],front:[400,385],entrance:[165,385],exit:[635,145]};const q=pts[pos]||pts.left;return `${R(105,80,590,370,dark,26)}${L(105,265,695,265,'#33465f',10)}${L(400,80,400,450,'#33465f',10)}${C(q[0],q[1],58,orange)}${C(q[0],q[1],24,'#fff')}${S(`M${q[0]} ${q[1]-105} V${q[1]-68} M${q[0]-24} ${q[1]-90} L${q[0]} ${q[1]-62} L${q[0]+24} ${q[1]-90}`,yellow,15)}`;};
+  if(chuckPts[kind]){
+    const extra=kind==='chuck-fixed'?R(105,75,285,380,'rgba(91,131,180,.35)',22):kind==='chuck-moving'?R(410,75,285,380,'rgba(63,154,148,.35)',22):kind==='chuck-back'?S('M170 455 L300 110 M630 455 L500 110',yellow,13):kind==='chuck-front'?S('M170 80 L300 410 M630 80 L500 410',yellow,13):'';
+    a=chuckPattern(chuckPts[kind],extra);
+  } else if(kind==='shelf-level-top') a=shelfLevel(0);
+  else if(kind==='shelf-level-middle') a=shelfLevel(1);
+  else if(kind==='shelf-level-bottom') a=shelfLevel(2);
+  else if(kind.startsWith('hose-')){
+    const n=kind==='hose-simple'?1:kind==='hose-8plus'?9:Math.max(1,Math.min(8,parseInt(kind.slice(5),10)||1));
+    const cols=[yellow,blue];
+    a=`${R(105,85,590,350,dark,24)}${Array.from({length:n},(_,i)=>{const x=150+(i%3)*185,y=135+Math.floor(i/3)*105,c=cols[i%2];return S(`M${x} ${y+55} C${x+45} ${y-25} ${x+105} ${y-25} ${x+150} ${y+55}`,c,20)+C(x,y+55,17,steel)+C(x+150,y+55,17,steel)}).join('')}${kind==='hose-8plus'?`<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="42" font-weight="700" fill="#f3f6fa">8+</text>`:''}`;
+  }
+  else if(kind.startsWith('place-')) a=placeMap(kind.slice(6));
+  else if(kind==='boxes-row') a=`${boxAt(105,215,blue)}${boxAt(315,215,teal)}${boxAt(525,215,orange)}`;
+  else if(kind==='boxes-column') a=`${boxAt(315,70,blue)}${boxAt(315,205,teal)}${boxAt(315,340,orange)}`;
+  else if(kind==='boxes-stack') a=`${boxAt(190,330,blue)}${boxAt(420,330,teal)}${boxAt(305,205,orange)}${boxAt(305,85,yellow)}`;
+  else if(kind==='boxes-left') a=`${boxAt(120,215,orange)}${boxAt(470,215,steel)}`;
+  else if(kind==='boxes-right') a=`${boxAt(160,215,steel)}${boxAt(510,215,orange)}`;
+  else if(kind==='boxes-back') a=`${boxAt(315,80,orange)}${boxAt(315,330,steel)}`;
+  else if(kind==='boxes-front') a=`${boxAt(315,80,steel)}${boxAt(315,330,orange)}`;
+  else if(kind==='flex-left') a=`${flexAt(105,145)}${flexAt(475,180,.78)}`;
+  else if(kind==='flex-right') a=`${flexAt(145,180,.78)}${flexAt(475,145)}`;
+  else if(kind==='flex-back') a=`${flexAt(290,55,.82)}${flexAt(290,300,.62)}`;
+  else if(kind==='flex-front') a=`${flexAt(290,55,.62)}${flexAt(290,245,.82)}`;
+  else if(kind==='flex-two') a=`${flexAt(95,145)}${flexAt(485,145)}`;
+  else if(kind==='flex-aisle') a=`${R(330,70,140,390,'#33465f',18)}${flexAt(65,160,.82)}${flexAt(545,160,.82)}`;
+  else if(kind==='tools-wall') a=`${R(110,75,580,385,dark,24)}${[0,1,2,3,4].flatMap(r=>[0,1,2,3,4,5,6,7].map(c=>C(160+c*68,125+r*70,7,'#1d2939'))).join('')}${S('M245 145 C195 190 220 255 270 245 L365 390',steel,32)}${R(455,130,34,180,red,15)}${R(545,130,34,180,blue,15)}`;
+  else if(kind==='tools-drawer') a=`${R(150,95,500,360,dark,24)}${[0,1,2].map(i=>R(190,135+i*105,420,78,i===1?orange:steel,16)+R(345,165+i*105,110,18,dark,9)).join('')}`;
+  else switch(kind){
+
     case 'machine': a=`${R(90,150,210,235,dark,24)}${P('M150 150 L205 75 L260 150 Z',pale)}${R(285,205,180,34,steel,17)}${R(455,105,250,280,'rgba(180,200,220,.28)',22)}${R(490,140,78,210,steel,14)}${R(585,140,78,210,steel,14)}${L(576,140,576,350,orange,8)}${R(320,265,105,105,'#26364a',16)}${R(340,285,65,42,'#62b6c9',8)}${C(350,350,10,teal)}${C(380,350,10,yellow)}${C(410,350,10,red)}${R(80,390,650,34,'#182233',12)}`;break;
     case 'mold': a=`${R(145,105,205,300,steel,20)}${R(450,105,205,300,steel,20)}${R(205,165,85,180,dark,36)}${R(510,165,85,180,dark,36)}${L(350,170,450,170,pale,12)}${L(350,340,450,340,pale,12)}${S('M145 160 C55 230 70 390 155 430',blue,15)}${S('M655 160 C745 230 730 390 645 430',red,15)}${C(247,82,20,'none')}${S('M227 82 a20 20 0 1 1 40 0',pale,9)}${C(552,82,20,'none')}${S('M532 82 a20 20 0 1 1 40 0',pale,9)}`;break;
     case 'crane': a=`${R(70,90,660,34,dark,12)}${R(95,120,610,42,yellow,8)}${R(105,120,42,330,dark,8)}${R(653,120,42,330,dark,8)}${R(340,145,120,58,dark,18)}${L(380,205,380,285,pale,8)}${L(420,205,420,285,pale,8)}${R(355,280,90,48,yellow,14)}${S('M400 328 C400 365 445 365 438 338',pale,12)}${L(400,355,245,405,pale,8)}${L(400,355,555,405,pale,8)}${R(205,400,390,72,steel,14)}${L(400,400,400,472,orange,8)}`;break;
@@ -5183,6 +5451,124 @@ function factoryIllustrationSvg(item) {
     case 'cardboard': a=`${P('M190 190 L400 120 L610 190 L610 445 L190 445 Z','#c99a5b')}${P('M190 190 L400 265 L610 190 L400 120 Z','#e0b878')}${L(400,265,400,445,'#9c6b35',12)}${R(455,330,105,62,'#fff',8)}${L(475,352,540,352,steel,8)}${L(475,372,525,372,steel,8)}`;break;
     case 'safety': a=`${P('M245 250 a155 125 0 0 1 310 0 Z',yellow)}${R(205,245,390,42,yellow,20)}${R(375,105,50,145,'#f2c14e',18)}${P('M300 355 L355 315 L405 355 L405 470 L300 470 Z',blue)}${P('M430 355 L485 315 L535 355 L535 470 L430 470 Z',teal)}`;break;
     case 'estop': a=`${R(235,95,330,360,yellow,34)}${C(400,275,118,red)}${C(400,275,88,'#e8796f')}${S('M355 230 L445 320 M445 230 L355 320','#fff',26)}${R(320,420,160,24,dark,10)}`;break;
+
+    case 'panel': a=`${R(170,80,460,380,'#26364a',28)}${R(215,125,370,190,'#62b6c9',16)}${S('M245 270 L330 190 L410 240 L500 155','#fff',13)}${[0,1,2,3].map(i=>C(255+i*95,375,28,[teal,yellow,orange,red][i])).join('')}`;break;
+    case 'mold-open': a=`${R(105,110,205,300,steel,20)}${R(490,110,205,300,steel,20)}${S('M355 200 H445 M420 170 L450 200 L420 230 M445 320 H355 M380 290 L350 320 L380 350',yellow,15)}`;break;
+    case 'clamp-force': a=`${R(185,110,150,300,steel,18)}${R(465,110,150,300,steel,18)}${S('M105 260 H175 M145 225 L180 260 L145 295 M695 260 H625 M655 225 L620 260 L655 295',orange,18)}`;break;
+    case 'nozzle': a=`${R(105,185,300,150,dark,24)}${P('M405 205 L610 260 L405 315 Z',steel)}${S('M610 260 H700',orange,22)}${S('M165 225 H330 M165 295 H330',red,13)}`;break;
+    case 'screw': a=`${R(90,190,620,140,'rgba(180,200,220,.25)',70)}${S('M145 335 L245 185 L345 335 L445 185 L545 335 L645 185',steel,34)}${L(110,260,690,260,dark,18)}`;break;
+    case 'hopper': a=`${P('M205 90 L595 90 L470 300 L470 445 L330 445 L330 300 Z',steel)}${R(180,65,440,42,dark,16)}${[0,1,2,3,4,5].map(i=>C(300+(i%3)*100,155+Math.floor(i/3)*62,24,[blue,teal,yellow][i%3])).join('')}`;break;
+    case 'crusher': a=`${P('M190 80 L610 80 L490 235 L310 235 Z',steel)}${R(190,235,420,225,dark,26)}${C(330,350,62,steel)}${C(470,350,62,steel)}${S('M330 300 V400 M285 350 H375 M470 300 V400 M425 350 H515',dark,14)}`;break;
+    case 'takeout-chuck': a=`${R(360,70,80,210,steel,16)}${R(285,275,230,48,dark,18)}${L(340,323,285,440,steel,20)}${L(460,323,515,440,steel,20)}${R(245,435,82,22,orange,9)}${R(473,435,82,22,orange,9)}${C(400,170,42,yellow)}`;break;
+    case 'vacuum': a=`${C(400,220,120,pale)}${C(400,220,82,'#62b6c9')}${S('M400 340 V450 M330 405 L400 455 L470 405',yellow,17)}${S('M215 145 q-45 75 0 150 M585 145 q45 75 0 150',pale,15)}`;break;
+    case 'air-blow': a=`${R(110,225,210,90,dark,24)}${P('M320 240 L455 270 L320 300 Z',steel)}${S('M485 205 H690 M510 270 H720 M485 335 H690',pale,17)}`;break;
+    case 'valve-wheel': a=`${C(400,245,145,red)}${C(400,245,112,'#2b3545')}${S('M400 105 V385 M260 245 H540 M300 145 L500 345 M500 145 L300 345',red,24)}${C(400,245,38,dark)}${R(365,390,70,70,steel,12)}`;break;
+    case 'temp-controller': a=`${R(185,95,430,350,'#26364a',28)}${R(235,145,330,120,'#182233',16)}${S('M270 225 L340 175 L410 215 L485 160',orange,14)}${C(300,350,34,red)}${C(400,350,34,yellow)}${C(500,350,34,teal)}`;break;
+    case 'lubrication': a=`${P('M300 150 L500 150 L545 455 L255 455 Z',yellow)}${R(355,95,90,62,dark,14)}${P('M400 225 C345 305 325 340 325 375 a75 68 0 0 0 150 0 C475 340 455 305 400 225 Z','#62b6c9')}`;break;
+    case 'grease': a=`${R(180,210,360,130,blue,55)}${P('M540 235 L680 275 L540 315 Z',steel)}${R(245,130,70,95,dark,16)}${S('M280 130 V85 H430',steel,18)}${C(655,360,28,yellow)}${C(610,410,20,yellow)}`;break;
+    case 'wrench': a=`${S('M285 150 C205 205 235 305 325 300 L555 455',steel,58)}${C(285,175,72,steel)}${C(325,140,55,'#2b3545')}`;break;
+    case 'hex': a=`${S('M250 110 V340 H560',steel,48)}${S('M250 110 L330 65 M560 340 L640 295',pale,16)}`;break;
+    case 'screwdriver': a=`${R(150,205,260,105,red,50)}${L(410,258,650,258,steel,28)}${P('M650 238 L715 258 L650 278 Z',pale)}${S('M205 225 V290 M270 225 V290 M335 225 V290','rgba(255,255,255,.5)',12)}`;break;
+    case 'hammer': a=`${L(330,235,565,460,'#b7793c',48)}${R(155,105,330,125,steel,28)}${P('M485 105 C590 105 640 170 620 235 L535 235 C545 175 520 145 485 145 Z',steel)}`;break;
+    case 'sling': a=`${C(400,105,42,'none')}${S('M358 105 a42 42 0 1 1 84 0',pale,16)}${L(400,145,230,405,orange,24)}${L(400,145,570,405,orange,24)}${R(180,400,440,70,steel,16)}`;break;
+    case 'wire': a=`${S('M180 130 C330 55 470 205 620 130 C470 250 330 105 180 245 C330 360 470 215 620 330',steel,24)}${C(180,130,28,dark)}${C(620,330,28,dark)}`;break;
+    case 'shackle': a=`${S('M285 430 V230 a115 115 0 0 1 230 0 V430',steel,48)}${L(235,430,565,430,dark,42)}${C(285,430,30,orange)}${C(515,430,30,orange)}`;break;
+    case 'forklift': a=`${R(120,275,330,125,yellow,24)}${R(190,145,190,145,dark,18)}${R(215,170,140,92,'#62b6c9',12)}${R(500,85,28,360,dark,9)}${R(555,85,28,360,dark,9)}${R(500,405,230,24,steel,8)}${R(555,300,150,92,blue,12)}${C(205,430,48,dark)}${C(405,430,48,dark)}`;break;
+    case 'cart': a=`${R(155,150,430,230,'rgba(180,200,220,.25)',20)}${S('M155 215 H585 M155 285 H585 M250 150 V380 M400 150 V380 M550 150 V380',steel,13)}${S('M585 190 L675 145',steel,20)}${C(230,440,38,dark)}${C(520,440,38,dark)}`;break;
+    case 'shelf': a=shelf(boxes);break;
+    case 'label': a=`${R(190,120,420,300,'#fff',24)}${R(190,120,420,72,orange,24)}${L(245,255,555,255,steel,17)}${L(245,320,500,320,steel,17)}${L(245,385,535,385,steel,17)}`;break;
+    case 'barcode': a=`${R(170,115,460,320,'#fff',24)}${[0,1,2,3,4,5,6,7,8,9].map(i=>R(225+i*36,165,[12,22,9,17][i%4],190,dark,2)).join('')}${L(225,405,575,405,red,10)}`;break;
+    case 'caliper': a=`${R(120,220,560,58,steel,14)}${R(245,165,150,165,dark,18)}${R(275,205,90,58,'#62b6c9',9)}${P('M120 278 L190 278 L145 405 Z',steel)}${P('M395 278 L465 278 L420 405 Z',steel)}${[0,1,2,3,4,5,6].map(i=>L(155+i*78,220,155+i*78,248,dark,7)).join('')}`;break;
+    case 'micrometer': a=`${S('M245 120 H555 V330 H390',steel,52)}${L(390,330,245,330,steel,28)}${R(520,275,125,110,dark,22)}${[0,1,2,3].map(i=>L(550+i*24,285,550+i*24,375,pale,8)).join('')}${C(300,330,24,orange)}`;break;
+    case 'scale': a=`${R(190,300,420,135,dark,28)}${R(255,205,290,105,steel,20)}${R(300,335,200,58,'#62b6c9',12)}${S('M340 375 L390 350 L440 370 L485 345','#fff',10)}`;break;
+    case 'light': a=`${L(400,65,400,145,dark,16)}${P('M275 250 L340 145 L460 145 L525 250 Z',yellow)}${C(400,285,48,'#fff2b3')}${S('M285 355 L235 430 M400 370 V455 M515 355 L565 430',yellow,15)}`;break;
+    case 'ventilation': a=`${C(400,265,175,dark)}${[0,1,2,3].map(i=>{const t=i*Math.PI/2;return P(`M400 265 L${400+Math.cos(t)*145} ${265+Math.sin(t)*145} L${400+Math.cos(t+0.8)*105} ${265+Math.sin(t+0.8)*105} Z`,steel)}).join('')}${C(400,265,42,orange)}`;break;
+    case 'vacuum-cleaner': a=`${R(150,300,330,135,blue,62)}${C(235,455,38,dark)}${C(420,455,38,dark)}${S('M455 330 C590 300 590 155 690 120',dark,28)}${P('M650 85 L730 105 L700 175 L625 150 Z',steel)}`;break;
+    case 'broom': a=`${L(520,75,365,345,'#b7793c',26)}${P('M285 345 L450 345 L520 475 L215 475 Z',yellow)}${S('M300 390 L265 470 M370 390 L360 470 M440 390 L465 470','#9c6b24',11)}`;break;
+    case 'trash': a=`${P('M245 175 L555 175 L515 465 L285 465 Z',steel)}${R(215,125,370,52,dark,16)}${S('M335 245 V390 M400 245 V390 M465 245 V390',dark,16)}`;break;
+    case 'exit-sign': a=`${R(150,115,500,300,teal,28)}${C(330,205,38,'#fff')}${S('M330 245 L300 330 L245 410 M300 330 L385 385 M330 270 L430 235', '#fff',34)}${S('M470 200 H590 M545 155 L595 200 L545 245','#fff',30)}`;break;
+    case 'extinguisher': a=`${R(300,190,200,285,red,70)}${R(365,120,70,85,dark,14)}${S('M435 145 C545 130 585 220 545 315',dark,24)}${P('M510 300 L590 335 L535 390 Z',steel)}${R(345,300,110,82,'#fff',12)}`;break;
+    case 'helmet': a=`${P('M215 330 a185 165 0 0 1 370 0 Z',yellow)}${R(165,325,470,48,yellow,22)}${R(365,145,70,190,'#f2c14e',22)}`;break;
+    case 'gloves': a=`${P('M255 455 V235 a42 42 0 0 1 84 0 V205 a42 42 0 0 1 84 0 V455 Z',blue)}${P('M455 455 V250 a42 42 0 0 1 84 0 V225 a42 42 0 0 1 84 0 V455 Z',teal)}${R(245,430,190,42,dark,12)}${R(445,430,190,42,dark,12)}`;break;
+    case 'glasses': a=`${R(145,210,205,130,'rgba(98,182,201,.45)',48)}${R(450,210,205,130,'rgba(98,182,201,.45)',48)}${S('M350 250 C380 225 420 225 450 250 M145 240 L80 190 M655 240 L720 190',dark,22)}`;break;
+    case 'earplugs': a=`${P('M245 180 L390 235 L390 390 L245 445 Z',orange)}${P('M555 180 L410 235 L410 390 L555 445 Z',yellow)}${S('M320 180 C320 80 480 80 480 180',pale,16)}`;break;
+    case 'mask': a=`${P('M220 190 L580 190 L625 390 C500 465 300 465 175 390 Z',pale)}${S('M220 225 L105 175 M580 225 L695 175 M205 380 L105 430 M595 380 L695 430',pale,18)}${S('M270 285 H530 M285 350 H515',steel,13)}`;break;
+    case 'shoes': a=`${P('M150 390 L150 245 L285 245 L390 330 L610 365 L650 390 L650 445 L150 445 Z',dark)}${R(150,420,500,42,orange,14)}${S('M245 275 L330 330 M300 260 L385 325',pale,14)}`;break;
+    case 'warning': a=`${P('M400 75 L690 460 L110 460 Z',yellow)}${R(378,205,44,150,dark,20)}${C(400,405,27,dark)}`;break;
+    case 'prohibited': a=`${C(400,265,185,red)}${C(400,265,140,'#2b3545')}${L(285,380,515,150,red,48)}`;break;
+    case 'confirm': a=`${C(400,265,180,teal)}${S('M285 270 L375 360 L535 175','#fff',48)}`;break;
+    case 'complete': a=`${R(190,120,420,330,pale,28)}${S('M285 285 L375 375 L535 190',teal,48)}${L(275,455,525,455,steel,16)}`;break;
+    case 'sequence': a=`${[0,1,2].map(i=>C(210+i*190,265,72,[blue,teal,orange][i])+`<text x="${210+i*190}" y="292" text-anchor="middle" font-family="sans-serif" font-size="72" font-weight="700" fill="#fff">${i+1}</text>`).join('')}${S('M290 265 H330 M480 265 H520',pale,16)}`;break;
+    case 'left-right': a=`${S('M500 190 H205 M285 125 L200 190 L285 255',blue,42)}${S('M300 360 H595 M515 295 L600 360 L515 425',orange,42)}`;break;
+    case 'up-down': a=`${S('M300 430 V145 M225 225 L300 140 L375 225',blue,42)}${S('M515 120 V405 M440 325 L515 410 L590 325',orange,42)}`;break;
+    case 'east': a=`${C(400,250,145,yellow)}${S('M400 405 V455 M250 455 H550',dark,18)}${S('M585 160 L660 105 M620 105 H660 V145',orange,24)}`;break;
+    case 'west': a=`${C(400,250,145,orange)}${S('M400 405 V455 M250 455 H550',dark,18)}${S('M215 160 L140 105 M180 105 H140 V145',blue,24)}`;break;
+    case 'entrance': a=`${R(285,80,250,390,dark,20)}${R(315,110,190,360,teal,14)}${C(475,300,15,yellow)}${S('M120 300 H285 M220 235 L290 300 L220 365',orange,34)}`;break;
+    case 'exit-place': a=`${R(265,80,250,390,dark,20)}${R(295,110,190,360,blue,14)}${C(455,300,15,yellow)}${S('M515 300 H680 M615 235 L685 300 L615 365',orange,34)}`;break;
+    case 'drain-water': a=`${S('M180 130 H430 V300',blue,42)}${S('M430 330 C380 395 365 420 365 445 a65 58 0 0 0 130 0 C495 420 480 395 430 330 Z','#62b6c9')}${S('M560 430 q55 -28 110 0',blue,15)}`;break;
+    case 'stop-water': a=`${S('M120 270 H680',blue,44)}${C(400,270,105,red)}${C(400,270,72,'#2b3545')}${L(335,335,465,205,red,38)}`;break;
+    case 'power-on': a=`${C(400,285,165,teal)}${C(400,285,122,'#2b3545')}${L(400,95,400,285,'#fff',42)}`;break;
+    case 'power-off': a=`${C(400,285,165,steel)}${C(400,285,122,'#2b3545')}${L(400,95,400,285,pale,42)}${L(275,410,525,160,red,34)}`;break;
+    case 'door-close': a=`${R(250,75,300,400,dark,20)}${R(280,105,240,370,steel,14)}${C(480,300,16,yellow)}${S('M600 300 H545 M575 260 L540 300 L575 340',orange,28)}`;break;
+    case 'door-open': a=`${R(250,75,300,400,dark,20)}${P('M280 105 L455 145 L455 475 L280 475 Z',steel)}${C(420,320,15,yellow)}${S('M600 300 H680 M640 260 L685 300 L640 340',orange,28)}`;break;
+    case 'photo-place': a=`${P('M400 455 C300 340 245 285 245 205 a155 140 0 0 1 310 0 C555 285 500 340 400 455 Z',orange)}${C(400,210,62,'#fff')}`;break;
+    case 'arrow': a=`${S('M130 265 H610 M500 150 L625 265 L500 380',orange,58)}`;break;
+
+    case 'runner-colors': case 'runner-red': case 'runner-blue': case 'runner-yellow': case 'runner-black': case 'runner-white': case 'runner-clear': {
+      const cols=kind==='runner-colors'?[red,blue,yellow,teal,orange]:kind==='runner-red'?[red]:kind==='runner-blue'?[blue]:kind==='runner-yellow'?[yellow]:kind==='runner-black'?['#222']:kind==='runner-white'?['#f3f6fa']:['rgba(190,225,240,.75)'];
+      a=`${cols.map((c,i)=>S(`M${180+i*110} 95 V300 M${180+i*110} 190 H${120+i*110} V360 M${180+i*110} 190 H${240+i*110} V360`,c,26)+R(75+i*110,355,90,52,steel,12)+R(195+i*110,355,90,52,steel,12)).join('')}`;break; }
+    case 'tent-one': a=`${P('M130 430 L400 120 L670 430 Z','#d8e2ec')}${P('M400 120 L670 430 L520 430 L400 250 Z','#b9c9da')}${R(350,300,100,130,dark,10)}${L(95,445,705,445,dark,16)}`;break;
+    case 'tent-two': a=`${P('M55 430 L235 170 L415 430 Z','#d8e2ec')}${P('M385 430 L565 170 L745 430 Z','#c3d2e2')}${R(195,320,80,110,dark,9)}${R(525,320,80,110,dark,9)}${L(35,445,765,445,dark,16)}`;break;
+    case 'maintenance-house': a=`${R(130,210,540,245,dark,18)}${P('M95 220 L400 85 L705 220 Z',steel)}${R(205,285,150,170,blue,12)}${R(445,285,150,170,teal,12)}${S('M400 135 V185 M375 160 H425',orange,18)}`;break;
+    case 'chiller': a=`${R(165,120,470,340,dark,28)}${C(315,265,88,steel)}${S('M315 195 V335 M245 265 H385 M265 215 L365 315 M365 215 L265 315',dark,15)}${R(455,175,120,70,'#62b6c9',12)}${C(490,330,18,teal)}${C(545,330,18,red)}${S('M250 470 q50 -25 100 0 q50 25 100 0 q50 -25 100 0',blue,14)}`;break;
+    case 'dryer-old': a=`${R(150,260,250,205,'#6b5a43',20)}${P('M175 115 L375 115 L375 235 L275 310 L175 235 Z','#9a8668')}${S('M375 160 C500 125 560 165 635 205','#4c4234',26)}${R(505,330,210,135,'#6b5a43',18)}${C(275,390,42,dark)}${S('M245 390 H305 M275 360 V420',pale,10)}`;break;
+    case 'pellet-colors': case 'pellet-red': case 'pellet-blue': case 'pellet-black': case 'pellet-white': {
+      const cols=kind==='pellet-colors'?[red,blue,yellow,teal,orange,'#f3f6fa']:kind==='pellet-red'?[red]:kind==='pellet-blue'?[blue]:kind==='pellet-black'?['#222']:['#f3f6fa'];
+      a=`${P('M190 330 L610 330 L560 460 L240 460 Z',dark)}${Array.from({length:42},(_,i)=>C(190+(i%7)*70+(Math.floor(i/7)%2)*28,120+Math.floor(i/7)*42,27,cols[i%cols.length])).join('')}`;break; }
+    case 'water-leak': a=`${S('M120 180 H680',blue,44)}${S('M400 205 C355 280 340 315 340 350 a60 55 0 0 0 120 0 C460 315 445 280 400 205 Z','#62b6c9')}${S('M250 455 q60 -28 120 0 q60 28 120 0',blue,15)}`;break;
+    case 'oil-leak': a=`${R(250,110,220,300,yellow,28)}${P('M400 455 C300 405 250 455 360 470 C470 485 610 455 545 420 C480 385 500 455 400 455 Z','#3a2f1d')}${C(565,330,24,'#3a2f1d')}`;break;
+    case 'strange-sound': a=`${R(170,210,150,150,dark,24)}${P('M320 235 L470 150 L470 420 L320 335 Z',steel)}${S('M545 190 q70 95 0 190 M615 145 q105 140 0 280',orange,20)}`;break;
+    case 'temp-high': a=`${R(365,80,70,300,pale,35)}${C(400,430,72,pale)}${R(385,190,30,240,red,15)}${C(400,430,48,red)}${S('M545 150 q45 65 0 120 M620 120 q60 95 0 190',orange,18)}`;break;
+    case 'temp-low': a=`${R(365,80,70,300,pale,35)}${C(400,430,72,pale)}${R(385,330,30,100,blue,15)}${C(400,430,48,blue)}${S('M560 145 V285 M500 215 H620 M518 173 L602 257 M602 173 L518 257',pale,16)}`;break;
+    case 'clogged': a=`${S('M100 265 H700',steel,78)}${C(400,265,72,orange)}${S('M350 215 L450 315 M450 215 L350 315','#fff',24)}`;break;
+    case 'dirty': a=`${R(190,120,420,320,pale,28)}${[[300,220,55],[455,285,75],[360,375,45],[520,180,38]].map(q=>C(q[0],q[1],q[2],'rgba(90,70,45,.65)')).join('')}`;break;
+    case 'scratch': a=`${R(170,110,460,340,steel,24)}${S('M245 390 L555 155 M300 420 L610 185',dark,13)}${S('M245 390 L555 155','#fff',5)}`;break;
+    case 'rust': a=`${R(170,110,460,340,'#8a6a4a',24)}${[[300,230,70],[470,320,90],[540,190,45],[350,390,50]].map(q=>C(q[0],q[1],q[2],'rgba(160,80,35,.75)')).join('')}`;break;
+    case 'loose': a=`${C(400,265,120,steel)}${P('M400 175 L478 220 L478 310 L400 355 L322 310 L322 220 Z',dark)}${S('M205 150 q-45 55 0 110 M595 150 q45 55 0 110',orange,17)}`;break;
+    case 'chip': a=`${R(190,120,420,320,steel,24)}${P('M610 120 L610 250 L500 190 L545 120 Z','#2b3545')}${P('M545 330 L650 390 L560 440 Z',steel)}`;break;
+    case 'burr': a=`${R(230,170,340,220,steel,20)}${S('M230 170 l35 -45 l35 45 l35 -45 l35 45 l35 -45 l35 45 l35 -45 l35 45 l35 -45 l25 45',orange,17)}`;break;
+    case 'short-shot': a=`${R(190,150,420,260,'rgba(180,200,220,.3)',24)}${P('M190 150 L430 150 L430 410 L190 410 Z',blue)}${S('M470 200 l45 45 M515 200 l-45 45',red,18)}`;break;
+    case 'burn': a=`${R(230,190,340,240,'#4a3525',24)}${P('M400 90 C330 190 300 235 300 300 a100 90 0 0 0 200 0 C500 235 470 190 400 90 Z',orange)}${P('M400 190 C365 250 350 280 350 315 a50 45 0 0 0 100 0 C450 280 435 250 400 190 Z',yellow)}`;break;
+    case 'silver-streak': a=`${R(190,130,420,310,dark,24)}${S('M250 390 C330 250 420 330 500 170 M320 410 C400 280 480 350 560 210',pale,17)}`;break;
+    case 'sink-mark': a=`${R(170,190,460,190,blue,24)}${P('M300 190 L400 285 L500 190 Z','#2b3545')}${S('M400 105 V165 M365 135 L400 170 L435 135',orange,17)}`;break;
+    case 'warp': a=`${P('M150 330 C300 190 500 190 650 330 L650 405 C500 275 300 275 150 405 Z',blue)}${S('M150 455 H650',steel,13)}`;break;
+    case 'color-uneven': a=`${R(190,130,420,310,blue,24)}${C(320,240,85,'rgba(255,255,255,.45)')}${C(500,350,70,'rgba(0,0,0,.28)')}${C(520,205,45,'rgba(255,255,255,.3)')}`;break;
+    case 'mix-ok': a=`${C(300,250,105,blue)}${C(500,250,105,teal)}${S('M345 390 L400 445 L500 345','#fff',34)}`;break;
+    case 'mix-ng': a=`${C(300,250,105,blue)}${C(500,250,105,orange)}${C(400,265,175,'none')}${S('M275 390 L525 140',red,42)}${S('M400 90 a175 175 0 1 1 -1 0',red,34)}`;break;
+    case 'put-in': a=`${P('M220 260 L580 260 L530 460 L270 460 Z',dark)}${S('M400 85 V225 M335 165 L400 235 L465 165',orange,36)}`;break;
+    case 'take-out-action': a=`${P('M220 285 L580 285 L530 460 L270 460 Z',dark)}${S('M400 245 V85 M335 150 L400 80 L465 150',teal,36)}`;break;
+    case 'raise': a=`${R(250,360,300,70,steel,16)}${S('M400 330 V120 M315 205 L400 115 L485 205',orange,42)}`;break;
+    case 'lower': a=`${R(250,360,300,70,steel,16)}${S('M400 90 V300 M315 215 L400 305 L485 215',blue,42)}`;break;
+    case 'turn': a=`${S('M235 330 a175 150 0 1 1 250 -165',orange,42)}${P('M455 95 L545 145 L440 205 Z',orange)}${C(400,280,42,dark)}`;break;
+    case 'push': a=`${R(470,150,150,270,steel,20)}${S('M130 285 H430 M355 205 L440 285 L355 365',orange,42)}`;break;
+    case 'pull': a=`${R(180,150,150,270,steel,20)}${S('M370 285 H670 M595 205 L680 285 L595 365',teal,42)}`;break;
+    case 'wait': a=`${C(400,265,180,pale)}${C(400,265,148,'#fff')}${L(400,265,400,165,dark,20)}${L(400,265,485,310,dark,20)}${C(400,265,22,orange)}`;break;
+    case 'call-person': a=`${C(300,190,72,pale)}${P('M190 460 C205 350 395 350 410 460 Z',blue)}${S('M500 170 q75 95 0 190 M575 125 q110 140 0 280',orange,22)}`;break;
+    case 'two-person': a=`${C(275,185,65,pale)}${P('M175 460 C190 350 360 350 375 460 Z',blue)}${C(525,185,65,pale)}${P('M425 460 C440 350 610 350 625 460 Z',teal)}`;break;
+    case 'no-forklift': a=`${R(120,275,330,125,yellow,24)}${R(500,85,28,360,dark,9)}${R(500,405,230,24,steel,8)}${C(205,430,48,dark)}${C(405,430,48,dark)}${S('M180 445 L620 95',red,44)}${S('M400 80 a190 180 0 1 1 -1 0',red,34)}`;break;
+    case 'machine-front': a=`${R(150,105,500,320,dark,28)}${R(205,150,180,230,steel,16)}${R(415,150,180,230,steel,16)}${L(400,150,400,380,orange,9)}${R(120,425,560,32,'#182233',10)}`;break;
+    case 'machine-back': a=`${R(150,105,500,320,dark,28)}${S('M220 180 H580 M220 270 H580 M220 360 H580',steel,24)}${C(300,225,28,blue)}${C(500,315,28,red)}`;break;
+    case 'machine-left': a=`${P('M180 150 L560 105 L650 180 L650 425 L180 425 Z',dark)}${R(250,175,210,220,steel,16)}${S('M180 425 L650 425',orange,14)}`;break;
+    case 'machine-right': a=`${P('M620 150 L240 105 L150 180 L150 425 L620 425 Z',dark)}${R(340,175,210,220,steel,16)}${S('M150 425 L620 425',teal,14)}`;break;
+    case 'mold-closed': a=`${R(220,105,175,310,steel,18)}${R(405,105,175,310,steel,18)}${L(400,105,400,415,orange,10)}`;break;
+    case 'aisle': a=`${P('M300 470 L385 90 L415 90 L500 470 Z','#33465f')}${S('M400 150 V215 M400 270 V350 M400 405 V455',yellow,16)}${R(105,150,130,260,steel,14)}${R(565,150,130,260,steel,14)}`;break;
+    case 'wall-side': a=`${R(95,80,180,390,steel,14)}${S('M95 175 H275 M95 275 H275 M95 375 H275',dark,12)}${boxAt(390,215,orange)}`;break;
+    case 'window-side': a=`${R(130,90,300,300,'#62b6c9',18)}${S('M280 90 V390 M130 240 H430','#fff',16)}${boxAt(490,215,orange)}`;break;
+    case 'stairs': a=`${P('M120 455 L120 390 L260 390 L260 325 L400 325 L400 260 L540 260 L540 195 L680 195 L680 455 Z',steel)}${S('M140 360 L660 140',orange,16)}`;break;
+    case 'office': a=`${R(150,150,500,300,dark,20)}${R(205,205,150,120,'#62b6c9',12)}${R(445,205,150,120,pale,12)}${R(300,360,200,90,steel,12)}`;break;
+
+    case 'coupler': a=`${R(120,225,190,90,steel,18)}${R(310,205,120,130,dark,18)}${R(430,225,90,90,orange,14)}${R(520,238,160,64,steel,14)}${S('M340 205 V335 M385 205 V335',pale,12)}`;break;
+    case 'wes': a=`${P('M190 190 C300 120 420 230 610 160 L640 390 C500 465 330 350 170 430 Z',pale)}${S('M245 260 C360 200 470 300 590 245 M235 350 C350 295 465 390 600 330',steel,13)}`;break;
     default:a=`${R(180,140,440,300,steel,28)}`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560"><rect width="800" height="560" fill="#202936"/><rect x="28" y="24" width="744" height="512" rx="34" fill="#2b3545"/><line x1="70" y1="478" x2="730" y2="478" stroke="#46566c" stroke-width="5"/>${a}<text x="400" y="528" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="700" fill="#f3f6fa">${name}</text></svg>`;
@@ -5208,15 +5594,20 @@ async function addFactoryIllustration(item, stepId, opts) {
 function openFactoryIllustrationPicker(stepId, opts) {
   const box=$('#sheetItems'); box.innerHTML='';
   const title=document.createElement('p'); title.className='sheet-title'; title.textContent='機械イラストを選ぶ'; box.appendChild(title);
-  const search=document.createElement('input'); search.type='search'; search.className='inp factory-illustration-search'; search.placeholder='名前で探す（例：金型）'; search.setAttribute('aria-label','イラストを名前で探す'); box.appendChild(search);
+  const search=document.createElement('input'); search.type='search'; search.className='inp factory-illustration-search'; search.placeholder='名前で探す（例：チャック 左上）'; search.setAttribute('aria-label','イラストを名前で探す'); box.appendChild(search);
+  const cats=['全部','機械・金型','チャック位置','置き場・場所','工具・吊り具','検査・表示','作業・安全','安全・注意','方向・順番'];
+  let activeCat='全部';
+  const catRow=document.createElement('div'); catRow.className='factory-illustration-cats'; box.appendChild(catRow);
   const grid=document.createElement('div'); grid.className='factory-illustration-grid'; box.appendChild(grid);
   const draw=()=>{
-    const q=search.value.trim().toLowerCase(); grid.innerHTML='';
-    const hits=FACTORY_ILLUSTRATIONS.filter(it=>!q||(it[1]+' '+it[2]).toLowerCase().includes(q));
+    const qTokens=search.value.trim().split(/[\s　]+/).map(factoryIllustrationNorm).filter(Boolean); grid.innerHTML='';
+    catRow.innerHTML='';
+    cats.forEach(cat=>{ const b=document.createElement('button'); b.type='button'; b.className='factory-illustration-cat'+(cat===activeCat?' is-active':''); b.textContent=cat; b.addEventListener('click',()=>{activeCat=cat; draw();}); catRow.appendChild(b); });
+    const hits=FACTORY_ILLUSTRATIONS.filter(it=>{ if(activeCat!=='全部'&&factoryIllustrationCategory(it)!==activeCat) return false; if(!qTokens.length) return true; const hay=factoryIllustrationNorm(it[1]+' '+it[1].replace('チャック位置・','チャック').replace(/は/g,'')+' '+it[2]+' '+factoryIllustrationCategory(it)+' '+(FACTORY_ILLUSTRATION_ALIASES[it[0]]||'')); return qTokens.every(w=>hay.includes(w)); });
     if(!hits.length){ const p=document.createElement('p'); p.className='factory-illustration-empty'; p.textContent='見つかりませんでした'; grid.appendChild(p); return; }
     hits.forEach(it=>{
       const b=document.createElement('button'); b.type='button'; b.className='factory-illustration-item';
-      const img=document.createElement('img'); img.src=factoryIllustrationUrl(it); img.alt=it[1]; b.appendChild(img);
+      const img=document.createElement('img'); img.loading='lazy'; img.src=factoryIllustrationUrl(it); img.alt=it[1]; b.appendChild(img);
       const span=document.createElement('span'); span.textContent=it[1]; b.appendChild(span);
       b.addEventListener('click',()=>{ $('#sheetModal').hidden=true; addFactoryIllustration(it,stepId,opts); });
       grid.appendChild(b);
