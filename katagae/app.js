@@ -3830,8 +3830,7 @@ function fillEditorInputs(m) {
   { const ti = $('#mTagInput'); if (ti) ti.value = ''; }
   renderEditorTags(m);
   $('#mTitle').value = m.title;
-  $('#mMoldingCondition').value = m.moldingCondition || '';
-  $('#mTakeoutCondition').value = m.takeoutCondition || '';
+  /* 成形条件名・取り出し条件名の入力欄は出さない。既存データの値はそのまま残し、表示・保存では壊さない */
   $('#mTarget').value = m.target;
   $('#mFailures').value = m.failures || '';
   $('#topSub').textContent = displayTitle(m) || '';
@@ -15370,17 +15369,15 @@ function bindEvents() {
   });
 
   // 編集
-  ['mTitle', 'mMoldingCondition', 'mTakeoutCondition', 'mTarget', 'mFailures'].forEach((id) => {
+  ['mTitle', 'mTarget', 'mFailures'].forEach((id) => {
     $('#' + CSS.escape(String(id))).addEventListener('input', () => {
       const m = editManual();
       if (!m) return;
       if (id === 'mTitle') { m.title = $('#mTitle').value; $('#topSub').textContent = m.title; }
-      if (id === 'mMoldingCondition') m.moldingCondition = $('#mMoldingCondition').value;
-      if (id === 'mTakeoutCondition') m.takeoutCondition = $('#mTakeoutCondition').value;
       if (id === 'mTarget') m.target = $('#mTarget').value;
       if (id === 'mFailures') m.failures = $('#mFailures').value;
       autoGrow($('#' + CSS.escape(String(id))));
-      if (id === 'mTitle' || id === 'mMoldingCondition') updateQrTitlePreview();
+      if (id === 'mTitle') updateQrTitlePreview();
       touch(m);
       scheduleSave();
     });
