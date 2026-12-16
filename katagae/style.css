@@ -6019,3 +6019,58 @@ html[data-theme="dark"] .btn.danger {
 /* v380: 編集画面の先頭（製品名）が上の帯に隠れないようにする */
 #screenEditor { padding-top: 24px; }
 #screenEditor .fl, #screenEditor input, #screenEditor textarea, #screenEditor select { scroll-margin-top: 88px; }
+
+/* v381: ガイド画面の「過去の失敗例」のカードを赤いガラスにする。枠の線はなし */
+#screenGuide .g-failures {
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.06) 34%, rgba(255,255,255,0) 55%),
+    rgba(248, 113, 113, .30);
+  border: 0;
+  box-shadow:
+    0 10px 28px rgba(185, 28, 28, .18),
+    inset 0 1px 0 rgba(255,255,255,.65);
+  backdrop-filter: blur(5px) saturate(1.15);
+  -webkit-backdrop-filter: blur(5px) saturate(1.15);
+}
+html[data-theme="dark"] #screenGuide .g-failures {
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 34%, rgba(255,255,255,0) 55%),
+    rgba(220, 38, 38, .34);
+  border: 0;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, .34),
+    inset 0 1px 0 rgba(255,255,255,.28);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #screenGuide .g-failures { background: rgba(254, 226, 226, .96); }
+  html[data-theme="dark"] #screenGuide .g-failures { background: rgba(80, 24, 24, .96); }
+}
+
+/* v381追記: ボタンの色の明るさをライト／ダークで変えて見やすくする。
+ * 優しい青と赤い凹みボタンの感じは残す */
+.btn.primary,
+.guide-nav .btn.g-close-btn {
+  background: rgba(37, 99, 235, .20);
+  color: #1e40af;
+  border-color: rgba(37, 99, 235, .20);
+}
+.btn.primary:active, .btn.primary.is-pressed { background: rgba(37, 99, 235, .26); color: #1e3a8a; }
+.btn.tiny.danger, .btn.discard, .mini-btn.danger, .btn.danger {
+  background: rgba(220, 38, 38, .16);
+  color: #b91c1c;
+}
+html[data-theme="dark"] .btn.primary,
+html[data-theme="dark"] .guide-nav .btn.g-close-btn {
+  background: rgba(96, 165, 250, .34);
+  color: #dbeafe;
+  border-color: rgba(96, 165, 250, .34);
+}
+html[data-theme="dark"] .btn.primary:active,
+html[data-theme="dark"] .btn.primary.is-pressed { background: rgba(96, 165, 250, .42); color: #eff6ff; }
+html[data-theme="dark"] .btn.tiny.danger,
+html[data-theme="dark"] .btn.discard,
+html[data-theme="dark"] .mini-btn.danger,
+html[data-theme="dark"] .btn.danger {
+  background: rgba(248, 113, 113, .26);
+  color: #fecaca;
+}
