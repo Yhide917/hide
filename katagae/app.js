@@ -5319,9 +5319,10 @@ const FACTORY_ILLUSTRATIONS = [
   ['cooling-hose-8plus','冷却ホース 8セット以上','れいきゃくほーす 8せっと いじょう 水','hose-8plus','機械・金型'],
   ['coupler','カプラ','かぷら 継手 エア 水','coupler','機械・金型'],
   ['air-long','エアー','えあー えあ 空気','air','機械・金型'],
-  ['wes','ウエス','うえす 布 拭く','wes','作業・安全'],
-  ['chuck-square','チャック位置・四角だけ','ちゃっく しかく たっち たっぷ まる LH RH えるえいち あーるえいち','chuck-square','チャック位置']
+  ['wes','ウエス','うえす 布 拭く','wes','作業・安全']
 ];
+/* チャック位置はイラスト選択には出さない。「チャック位置を追加」から直接タッチ図を開く */
+const CHUCK_ITEM=['chuck-square','チャック位置','ちゃっく','chuck-square','チャック位置'];
 function factoryIllustrationNorm(text) {
   return String(text || '').toLowerCase()
     .replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
@@ -5543,7 +5544,10 @@ function factoryIllustrationSvg(item) {
 function factoryIllustrationUrl(item){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(factoryIllustrationSvg(item));}
 async function addFactoryIllustration(item, stepId, opts) {
   const photoRegister=!!(opts&&opts.photoRegister);
-  const s=findStep(stepId); if(!s) return;
+  /* 新規メモリーから直接追加する時は、編集画面が開くまで少し待つ */
+  let s=findStep(stepId);
+  for(let i=0;!s&&i<30;i++){ await new Promise((r)=>setTimeout(r,100)); s=findStep(stepId); }
+  if(!s) return;
   if(stepPhotos(s).length>=10) return toast('写真は10枚までです');
   busy(true,'イラストを追加しています…');
   try{
@@ -5554,7 +5558,7 @@ async function addFactoryIllustration(item, stepId, opts) {
     if(state.pendingPhotoAdd) state.pendingPhotoAdd.add(rec.id);
     setStepPhotos(s,stepPhotos(s).concat([{id:rec.id,w:rec.w,h:rec.h}]));
     touch(editManual()); saveNow(); renderSteps();
-    if(factoryIllustrationCategory(item)==='チャック位置') { toast('丸をタッチして赤と黒を切り替えてください'); await openAnnotator(rec.id); }
+    if(item[0]==='chuck-square') { toast('丸をタッチして赤と黒を切り替えてください'); await openAnnotator(rec.id); }
     else if(photoRegister && state.photoRegisterStepId===s.id) showPhotoRegisterNext(s,1);
     else { const card=$(`.step-card[data-step="${CSS.escape(String(s.id))}"]`); if(card) card.scrollIntoView({block:'center'}); toast('イラストを1枚追加'); }
   }catch(e){ console.error(e); toast('イラストを追加できませんでした'); }
@@ -5717,10 +5721,10 @@ function openAiIllustration(stepId, opts) {
 }
 function openFactoryIllustrationPicker(stepId, opts) {
   const box=$('#sheetItems'); box.innerHTML='';
-  const title=document.createElement('p'); title.className='sheet-title'; title.textContent=(opts&&opts.category==='チャック位置')?'チャック位置を選ぶ':'機械イラストを選ぶ'; box.appendChild(title);
+  const title=document.createElement('p'); title.className='sheet-title'; title.textContent='機械イラストを選ぶ'; box.appendChild(title);
   const aiBtn=document.createElement('button'); aiBtn.type='button'; aiBtn.className='btn primary ai-illust-open'; aiBtn.textContent='AIでイラストを作る'; aiBtn.addEventListener('click',()=>openAiIllustration(stepId,opts)); box.appendChild(aiBtn);
-  const search=document.createElement('input'); search.type='search'; search.className='inp factory-illustration-search'; search.placeholder='名前で探す（例：チャック 左上）'; search.setAttribute('aria-label','イラストを名前で探す'); box.appendChild(search);
-  const cats=['全部','機械・金型','チャック位置','置き場・場所','工具・吊り具','検査・表示','作業・安全','安全・注意','方向・順番'];
+  const search=document.createElement('input'); search.type='search'; search.className='inp factory-illustration-search'; search.placeholder='名前で探す（例：温調機）'; search.setAttribute('aria-label','イラストを名前で探す'); box.appendChild(search);
+  const cats=['全部','機械・金型','置き場・場所','工具・吊り具','検査・表示','作業・安全','安全・注意','方向・順番'];
   let activeCat=(opts&&cats.includes(opts.category))?opts.category:'全部';
   const catRow=document.createElement('div'); catRow.className='factory-illustration-cats'; box.appendChild(catRow);
   const grid=document.createElement('div'); grid.className='factory-illustration-grid'; box.appendChild(grid);
@@ -5756,6 +5760,7 @@ function openPhotoSheet(stepId, opts) {
    * すでに登録済みの写真はそのまま残る */
   box.appendChild(sheetItem('機械イラストから選ぶ', () => openFactoryIllustrationPicker(stepId, { photoRegister })));
   box.appendChild(sheetItem('AIでイラストを作る', () => openAiIllustration(stepId, { photoRegister })));
+  box.appendChild(sheetItem('チャック位置を追加', () => addFactoryIllustration(CHUCK_ITEM, stepId, { photoRegister })));
   showSheetModal();
 }
 
@@ -7180,7 +7185,7 @@ function renderGuide() {
         ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>'
         : '<div class="qr-empty-actions">'
           + '<button class="btn primary wide qr-empty-choice" type="button" id="btnQrPhoto"><b>イラストで登録</b><span>イラストを選んで、そのまま残す</span></button>'
-          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrChuck"><b>チャック位置を追加</b><span>チャック位置の図を選んで、そのまま残す</span></button>'
+          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrChuck"><b>チャック位置を追加</b><span>タッチして選んで、そのまま残す</span></button>'
           + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>注意点やイラストを残す</span></button>'
           + '<p class="qr-empty-note">困ったらここ。あとからイラストも文字も追加できます。</p></div>') : '')
       + (unknownKind || m.qrOldUnavailable || emptyFetchedQr ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
@@ -10811,7 +10816,8 @@ function startPhotoFirst(category) {
   if (!m || !m.steps || !m.steps.length) return;
   /* 「写真で登録」の流れ：写真を選んだ後に「追加する」「完了」を出す */
   state.photoRegisterStepId = m.steps[0].id;
-  if (category) openFactoryIllustrationPicker(m.steps[0].id, { photoRegister: true, category });
+  if (category === 'チャック位置') addFactoryIllustration(CHUCK_ITEM, m.steps[0].id, { photoRegister: true });
+  else if (category) openFactoryIllustrationPicker(m.steps[0].id, { photoRegister: true, category });
   else openPhotoSheet(m.steps[0].id, { photoRegister: true });
 }
 /* 「写真で登録」で写真を選んだ後：次の写真か、登録を終えるかを選ばせる */
@@ -15425,7 +15431,9 @@ function bindEvents() {
   function createNewMemoryWithIllustration(category) {
     const m = createNewMemory();
     const step = (m.steps || [])[0];
-    if (step) openFactoryIllustrationPicker(step.id, category ? { category } : undefined);
+    if (!step) return;
+    if (category === 'チャック位置') addFactoryIllustration(CHUCK_ITEM, step.id);
+    else openFactoryIllustrationPicker(step.id, category ? { category } : undefined);
   }
   /* キーボードで打っている間は下部固定バー（文字数・やめる／登録する）を隠す。
    * バーが入力欄に重なって打っている文字が見えなくなるため。
