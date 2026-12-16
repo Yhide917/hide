@@ -6222,3 +6222,9 @@ html[data-theme="dark"] .customer-info-note summary { color: #ff9d94; }
   body.pc-split.guide-full #screenGuide { grid-column: 1 / -1; }
   body.pc-split.guide-full .guide-nav { left: 24px; right: 24px; width: auto; }
 }
+
+/* v395: AIでイラストを作る */
+.ai-illust-open { width: 100%; min-height: 54px; margin: 0 0 14px; font-size: 17px; }
+.ai-illust-warn { color: #c93f36; font-weight: 700; }
+html[data-theme="dark"] .ai-illust-warn { color: #ff9d94; }
+.ai-illust-result { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 20px; margin-top: 12px; background: #202936; }

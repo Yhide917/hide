@@ -1,7 +1,8 @@
 'use strict';
 const APP_VERSION = 'v1';
-/* 「整理する」AIモードの送り先（文章は直すためだけに送り、AI側に保存しない） */
+/* AIの送り先（文章直し・イラスト作成。送った文字はAI側に保存しない） */
 const AI_TIDY_URL = 'https://katagae-memory-ai.hide2430.workers.dev/rewrite';
+const AI_ILLUST_URL = 'https://katagae-memory-ai.hide2430.workers.dev/illustrate';
 const tidyUndoByStep = new Map(); /* stepId -> 整理前の文章（元に戻す用） */
 
 /* =========================================================================
@@ -4541,10 +4542,10 @@ function stepCard(s, i, total) {
       <div class="photo-add">
          <div class="photo-add-btns">
            ${photos.length >= 10
-             ? '<p class="photo-warn">写真は10枚までです</p>'
-             : `<button class="btn primary photo-btn" type="button" data-act="photo-add">${photos.length ? '＋ 写真を追加' : '＋ 写真を追加'}</button>`}
+             ? '<p class="photo-warn">イラストは10枚までです</p>'
+             : `<button class="btn primary photo-btn" type="button" data-act="photo-add">＋ イラストを追加</button>`}
          </div>
-         <p class="photo-warn">写真は10枚まで（今${photos.length}枚）・オフラインでは写真が見えません</p>
+         <p class="photo-warn">イラストは10枚まで（今${photos.length}枚）・オフラインでは見えません</p>
        </div>
     </div>`;
   const photoNote = '';
@@ -4667,8 +4668,7 @@ function qualityCard(q) {
     </label>
     ${photoBlock}
     <div class="q-photo-add">
-      <button class="btn tiny soft" type="button" data-act="q-photo-add">写真を追加（カメラ／アルバム）</button>
-      <span class="q-photo-count">${photos.length ? photos.length + '枚' : '写真なしでもOK'}</span>
+      <span class="q-photo-count">${photos.length ? photos.length + '枚' : ''}</span>
     </div>
     <label class="fl">判定基準・確認ポイント
       <textarea class="inp" data-qf="criteria" rows="3" maxlength="1200" placeholder="例：先端・末端が欠けている／光沢がない／面がざらつく → 不良。良品は面が均一で光沢がある。"></textarea>
@@ -5633,9 +5633,138 @@ async function addFactoryIllustration(item, stepId, opts) {
   }catch(e){ console.error(e); toast('イラストを追加できませんでした'); }
   finally{ busy(false); }
 }
+/* ---------- AIでイラストを作る ----------
+ * 作りたいものを文字で入れると、AIが工場イラストを作る。
+ * 送った文字はAI側に保存しない。無料枠が終わったら既存イラストに戻れる。
+ * 使うと写真と同じように登録・表示・削除できる。 */
+async function addAiIllustrationBlob(blob, stepId, opts) {
+  const photoRegister = !!(opts && opts.photoRegister);
+  const s = findStep(stepId); if (!s) return false;
+  if (stepPhotos(s).length >= 10) { toast('写真は10枚までです'); return false; }
+  busy(true, 'イラストを追加しています…');
+  try {
+    const rec = await makePhoto(blob);
+    await photoPut(rec);
+    if (state.pendingPhotoAdd) state.pendingPhotoAdd.add(rec.id);
+    setStepPhotos(s, stepPhotos(s).concat([{ id: rec.id, w: rec.w, h: rec.h }]));
+    touch(editManual()); saveNow(); renderSteps();
+    if (photoRegister && state.photoRegisterStepId === s.id) showPhotoRegisterNext(s, 1);
+    else {
+      const card = $(`.step-card[data-step="${CSS.escape(String(s.id))}"]`);
+      if (card) card.scrollIntoView({ block: 'center' });
+      toast('AIイラストを1枚追加');
+    }
+    return true;
+  } catch (e) {
+    console.error(e); toast('イラストを追加できませんでした'); return false;
+  } finally { busy(false); }
+}
+async function fetchAiIllustration(wish) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
+  try {
+    const res = await fetch(AI_ILLUST_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: wish }),
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok || !out.image) {
+      const err = new Error(out.error || ('ai ' + res.status));
+      err.code = out.error || '';
+      throw err;
+    }
+    const bin = atob(out.image);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: out.mime || 'image/jpeg' });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+function openAiIllustration(stepId, opts) {
+  const s = findStep(stepId); if (!s) return;
+  if (stepPhotos(s).length >= 10) return toast('写真は10枚までです');
+  $('#sheetModal').hidden = true;
+  const body = $('#reqBody');
+  const titleEl = $('#reqTitle');
+  if (titleEl) titleEl.textContent = 'AIでイラストを作る';
+  const closeModal = () => { $('#reqModal').hidden = true; };
+  let lastWish = '';
+
+  const showInput = (note) => {
+    body.innerHTML = `
+      <p class="hint">作りたいイラストを書いてください。</p>
+      <textarea id="aiIllustWish" class="inp tidy-ai-text" rows="3" maxlength="300"
+        placeholder="例：銀色のランナーと製品が混ざったイラスト"></textarea>
+      <p class="hint ai-illust-warn">⚠ 製品名、製品番号、客先名は入れないでください。書いた文字はAIに送ります（AI側には保存しません）。</p>
+      ${note ? `<p class="hint">${esc(note)}</p>` : ''}
+      <div class="tidy-ai-btns">
+        <button class="btn ghost" id="aiIllustCancel" type="button">やめる</button>
+        <button class="btn primary" id="aiIllustRun" type="button">AIで作る</button>
+      </div>
+      <div class="tidy-ai-btns">
+        <button class="btn soft" id="aiIllustPicker" type="button">機械イラストから選ぶ</button>
+      </div>`;
+    const ta = $('#aiIllustWish');
+    ta.value = lastWish;
+    $('#aiIllustCancel').onclick = closeModal;
+    $('#aiIllustPicker').onclick = () => { closeModal(); openFactoryIllustrationPicker(stepId, opts); };
+    $('#aiIllustRun').onclick = () => run(ta.value);
+  };
+
+  const showResult = (blob, url) => {
+    body.innerHTML = `
+      <p class="hint">できました。使うか、作り直すか選んでください。</p>
+      <img class="ai-illust-result" alt="AIが作ったイラスト">
+      <div class="tidy-ai-btns">
+        <button class="btn ghost" id="aiIllustRetry" type="button">作り直す</button>
+        <button class="btn primary" id="aiIllustUse" type="button">これを使う</button>
+      </div>
+      <div class="tidy-ai-btns">
+        <button class="btn soft" id="aiIllustPicker2" type="button">機械イラストから選ぶ</button>
+      </div>`;
+    body.querySelector('.ai-illust-result').src = url;
+    $('#aiIllustRetry').onclick = () => { URL.revokeObjectURL(url); run(lastWish); };
+    $('#aiIllustPicker2').onclick = () => {
+      URL.revokeObjectURL(url); closeModal(); openFactoryIllustrationPicker(stepId, opts);
+    };
+    $('#aiIllustUse').onclick = async () => {
+      const useBtn = $('#aiIllustUse');
+      useBtn.disabled = true; useBtn.textContent = '追加しています…';
+      const ok = await addAiIllustrationBlob(blob, stepId, opts);
+      URL.revokeObjectURL(url);
+      if (ok) closeModal(); else { useBtn.disabled = false; useBtn.textContent = 'これを使う'; }
+    };
+  };
+
+  const run = async (wishRaw) => {
+    const wish = String(wishRaw || '').replace(/\s+/g, ' ').trim();
+    if (!wish) return toast('作りたいイラストを書いてください');
+    lastWish = wish;
+    body.innerHTML = `
+      <p class="hint">AIがイラストを作っています…</p>
+      <div class="tidy-ai-src">${esc(wish)}</div>
+      <p class="hint">少し待ってください。</p>`;
+    try {
+      const blob = await fetchAiIllustration(wish);
+      showResult(blob, URL.createObjectURL(blob));
+    } catch (e) {
+      const quota = e && (e.code === 'ai quota' || e.code === 'rate limited');
+      showInput(quota
+        ? '今日のAIの無料分を使い切りました。機械イラストから選んでください。'
+        : 'AIで作れませんでした。ネット接続を確認してください。機械イラストからも選べます。');
+    }
+  };
+
+  showInput('');
+  $('#reqModal').hidden = false;
+}
 function openFactoryIllustrationPicker(stepId, opts) {
   const box=$('#sheetItems'); box.innerHTML='';
   const title=document.createElement('p'); title.className='sheet-title'; title.textContent='機械イラストを選ぶ'; box.appendChild(title);
+  const aiBtn=document.createElement('button'); aiBtn.type='button'; aiBtn.className='btn primary ai-illust-open'; aiBtn.textContent='AIでイラストを作る'; aiBtn.addEventListener('click',()=>openAiIllustration(stepId,opts)); box.appendChild(aiBtn);
   const search=document.createElement('input'); search.type='search'; search.className='inp factory-illustration-search'; search.placeholder='名前で探す（例：チャック 左上）'; search.setAttribute('aria-label','イラストを名前で探す'); box.appendChild(search);
   const cats=['全部','機械・金型','チャック位置','置き場・場所','工具・吊り具','検査・表示','作業・安全','安全・注意','方向・順番'];
   let activeCat='全部';
@@ -5669,18 +5798,16 @@ function openPhotoSheet(stepId, opts) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const box = $('#sheetItems');
   box.innerHTML = '';
-  box.appendChild(sheetItem('カメラで撮る', () => pickPhoto(stepId, 'camera', { photoRegister })));
-  box.appendChild(sheetItem('アルバムから選ぶ（複数OK）', () => pickPhoto(stepId, 'album', { photoRegister })));
+  /* 写真で追加は消した。イラスト選択とAIイラスト作成だけ。
+   * すでに登録済みの写真はそのまま残る */
   box.appendChild(sheetItem('機械イラストから選ぶ', () => openFactoryIllustrationPicker(stepId, { photoRegister })));
+  box.appendChild(sheetItem('AIでイラストを作る', () => openAiIllustration(stepId, { photoRegister })));
   showSheetModal();
 }
 
 function openQualityPhotoSheet(qid) {
-  const box = $('#sheetItems');
-  box.innerHTML = '';
-  box.appendChild(sheetItem('カメラで撮る', () => pickQualityPhoto(qid, 'camera')));
-  box.appendChild(sheetItem('アルバムから選ぶ（複数OK）', () => pickQualityPhoto(qid, 'album')));
-  showSheetModal();
+  /* 写真で追加は消した（登録済みの写真は残る） */
+  toast('写真の追加はできません');
 }
 
 /* 写真の追加先（ポイント／不良サンプル）を覚えてからファイル選択を開く */
@@ -6999,9 +7126,9 @@ function renderGuide() {
       + (emptyFetchedQr ? (state.qrEdit
         ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>'
         : '<div class="qr-empty-actions">'
-          + '<button class="btn primary wide qr-empty-choice" type="button" id="btnQrPhoto"><b>写真で登録</b><span>写真を撮って、そのまま残す</span></button>'
-          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>注意点や写真を残す</span></button>'
-          + '<p class="qr-empty-note">困ったらここ。あとから写真も文字も追加できます。</p></div>') : '')
+          + '<button class="btn primary wide qr-empty-choice" type="button" id="btnQrPhoto"><b>イラストで登録</b><span>イラストを選んで、そのまま残す</span></button>'
+          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>注意点やイラストを残す</span></button>'
+          + '<p class="qr-empty-note">困ったらここ。あとからイラストも文字も追加できます。</p></div>') : '')
       + (unknownKind || m.qrOldUnavailable || emptyFetchedQr ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
       + (qrScroll && !unknownKind && !m.qrOldUnavailable && !emptyFetchedQr ? qrBasicCardHTML(m) : '')
       + (unknownKind || emptyFetchedQr ? '' : qualityBarHTML(m));
@@ -10640,7 +10767,7 @@ function showPhotoRegisterNext(step, added) {
   box.innerHTML = '';
   const note = document.createElement('p');
   note.className = 'sheet-lock-note';
-  note.textContent = `写真を${added}枚追加しました（今${count}枚／10枚まで）`;
+  note.textContent = `イラストを${added}枚追加しました（今${count}枚／10枚まで）`;
   box.appendChild(note);
   /* 写真で登録する時もタグを付けられる（空欄でもOK。ボタンは小さく） */
   const tagBox = document.createElement('div');
@@ -10673,11 +10800,11 @@ function showPhotoRegisterNext(step, added) {
   tagInp.addEventListener('blur', () => flushEditorTagInput());
   tagRow.append(tagInp, tagAdd);
   box.appendChild(tagRow);
-  const done = sheetItem('この写真で登録する', () => finishPhotoRegister());
+  const done = sheetItem('このイラストで登録する', () => finishPhotoRegister());
   done.classList.add('primary-action');
   box.appendChild(done);
   if (count < 10) {
-    box.appendChild(sheetItem('写真をもう1枚追加', () => openPhotoSheet(step.id, { photoRegister: true })));
+    box.appendChild(sheetItem('イラストをもう1枚追加', () => openPhotoSheet(step.id, { photoRegister: true })));
   }
   box.appendChild(sheetItem('文字も書く（編集に戻る）', () => {
     state.photoRegisterStepId = '';
