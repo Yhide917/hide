@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>金型メモリー</title>
-<meta name="description" content="型替えの手順を写真つきで作って、自分のスマホの中だけに保存できるメモアプリ。">
+<meta name="description" content="型替えのメモリーを写真つきで作って、自分のスマホの中だけに保存できるメモアプリ。">
 <meta name="theme-color" content="#f3f2ee">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <link rel="manifest" href="manifest.json">
@@ -81,12 +81,12 @@
     /* 遅くても4秒で表示する（電波が悪い所で真っ白のままにしない）。
      * オフライン時はフォントを取りに行けないので、待たずに表示する */
     setTimeout(reveal, navigator.onLine === false ? 300 : 1000);
-    var sample = '金型メモリー手順製品名成形条件取り出し機金型仕様中子';
+    var sample = '金型メモリーメモリー製品名成形条件取り出し機金型仕様中子';
     Promise.all([
       document.fonts.load('500 16px "Noto Sans JP"', sample),
       document.fonts.load('700 16px "Noto Sans JP"', sample)
     ]).then(function () {
-      /* 最初の画面に出る文字（手順名など）もそろうまで待つ */
+      /* 最初の画面に出る文字（メモリー名など）もそろうまで待つ */
       return new Promise(function (resolve) {
         function afterRender() {
           requestAnimationFrame(function () {
@@ -104,8 +104,8 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="preload" href="app.js?v=376" as="script">
-<link rel="stylesheet" href="style.css?v=376">
+<link rel="preload" href="app.js?v=377" as="script">
+<link rel="stylesheet" href="style.css?v=377">
 </head>
 <body>
 <div id="qrLoading" role="status" aria-label="読み込み中">
@@ -132,20 +132,20 @@
 </header>
 <button id="saveErrorBanner" class="save-error-banner" type="button" role="alert" hidden>保存できませんでした（空き容量を確認してください）。タップしてもう一度保存します</button>
 
-<!-- ホーム（手順一覧） -->
+<!-- ホーム（メモリー一覧） -->
 <main id="screenHome" class="screen">
   <div id="builtinList" class="cards builtin-cards"></div>
 
   <div class="search-row">
     <svg class="search-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M12.8 12.8 17 17"></path></svg>
-    <input id="searchInput" type="search" autocomplete="off" maxlength="100" placeholder="手順を検索">
+    <input id="searchInput" type="search" autocomplete="off" maxlength="100" placeholder="メモリーを検索">
     <button id="btnSearchClear" class="ico-clear" type="button" aria-label="検索をクリア" hidden>✕</button>
   </div>
 
   <div id="manualList" class="cards"></div>
 
   <div id="emptyHome" class="empty" hidden>
-    <p class="empty-title">まだ手順がありません</p>
+    <p class="empty-title">まだメモリーがありません</p>
     <p class="empty-text">「新規メモリー追加」から、<br>写真つきのメモリーを登録できます。</p>
   </div>
 
@@ -428,7 +428,7 @@
 <!-- ガイド（閲覧・実施） -->
 <main id="screenGuide" class="screen" hidden>
   <!-- パソコン横長表示（幅900px以上）だけに出す見出し。スマホではCSSで隠す。
-       左の一覧で選んだ手順の名前と、編集・この手順のメニューへの入口 -->
+       左の一覧で選んだメモリーの名前と、編集・このメモリーのメニューへの入口 -->
   <div class="pc-guide-head" id="pcGuideHead">
     <div class="pc-guide-title-wrap">
       <h2 class="pc-guide-title" id="pcGuideTitle"></h2>
@@ -436,12 +436,12 @@
     </div>
     <div class="pc-guide-btns">
       <button class="btn ghost" id="pcBtnEdit" type="button">編集</button>
-      <button class="icon-btn pc-menu-btn" id="pcBtnCardMenu" type="button" aria-label="この手順のメニュー">⋯</button>
+      <button class="icon-btn pc-menu-btn" id="pcBtnCardMenu" type="button" aria-label="このメモリーのメニュー">⋯</button>
     </div>
   </div>
   <div class="pc-guide-empty" id="pcGuideEmpty">
-    <p class="pc-guide-empty-title">手順を選んでください</p>
-    <p class="pc-guide-empty-text">左の一覧から手順を選ぶと、ここに大きく表示されます。<br>新しく作る時は、左上の「＋ 新しく作る」を押してください。</p>
+    <p class="pc-guide-empty-title">メモリーを選んでください</p>
+    <p class="pc-guide-empty-text">左の一覧からメモリーを選ぶと、ここに大きく表示されます。<br>新しく作る時は、左上の「＋ 新しく作る」を押してください。</p>
   </div>
   <div id="guideBody" class="guide-body"></div>
   <div id="guideNav" class="guide-nav"></div>
@@ -480,7 +480,7 @@
         <h2 id="builderTitle">複合仕様ビルダー</h2>
         <span class="builder-tag">組み合わせOK</span>
       </div>
-      <p class="hint">型の仕様を選ぶと、安全順序を組み込んだ手順を自動で作ります（複数選択できます）。</p>
+      <p class="hint">型の仕様を選ぶと、安全順序を組み込んだメモリーを自動で作ります（複数選択できます）。</p>
       <div class="clamp-pick">
         <p class="clamp-pick-label">クランプ方法</p>
         <div class="clamp-row" role="group" aria-label="クランプ方法">
@@ -500,7 +500,7 @@
         <label><input type="checkbox" id="spValve"><span>バルブゲート<small>ピン作動とマニホールド昇温の確認を追加</small></span></label>
         <label><input type="checkbox" id="spHot"><span>ホットランナー<small>固化を防ぐ温度手順・ヒーター/TC配線を追加</small></span></label>
       </div>
-      <button class="btn ghost wide" id="btnBuild" type="button">この仕様で手順を作る</button>
+      <button class="btn ghost wide" id="btnBuild" type="button">この仕様でメモリーを作る</button>
     </section>
     <div class="dialog-btns"><button class="btn ghost" id="builderClose" type="button">閉じる</button></div>
   </div>
@@ -584,13 +584,13 @@
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
       <li>「＋ 新規メモリー追加」を押して、「金型」か「置き場」を選びます。置き場は、道具・部品の名前と置き場だけを残す形です。内容を入力してから、カードの「⋯」の中の「QRコードを作る」でQRコードを作ります。</li>
-      <li>内容を書いて、写真を貼ります。QRコードを発行できるのは仕様を含めて1000文字までです（仕様を含めて1000文字を超えると新しいQRコードは発行できません。手順自体は保存でき、既存のQRコードは更新できます。基本・見本は例外です）。入力は自動保存され、終わったら「登録する」を押します。</li>
+      <li>内容を書いて、写真を貼ります。QRコードを発行できるのは仕様を含めて1000文字までです（仕様を含めて1000文字を超えると新しいQRコードは発行できません。メモリー自体は保存でき、既存のQRコードは更新できます。基本・見本は例外です）。入力は自動保存され、終わったら「登録する」を押します。</li>
       <li>「QRコードを作る」でQRを作って貼ります。読むと全文と写真が出ます。QRコードを作ると、確認のため自動で別ページで開きます（開けなかった時は「開いて確認する」を押してください）。別ページに「別ページで開いています」「オフラインで約100文字表示可能」「このページを閉じても大丈夫です」と出ます。「QRコードのページに戻る」を押すと、QRコードのページに戻れます。作った端末では、その後ネットが無くてもQRの中の文字（約100文字）が表示されます。他の端末では、その端末で一度もQRを開いたことがないと、ネットが無い時は表示できません。先に一度、ネットがある所でQRを開いておいてください。ブラウザのデータを消すとオフライン表示も消えるため、ネットがある所で一度開き直してください。写真と全文は、ネットがある時に読み直すと出ます。</li>
       <li>QRを撮られた人は見られます。貼る場所に注意してください。</li>
       <li>編集パスワードを設定すると、QRから編集できます。編集してもQRの貼り替えは要りません。パスワードを忘れると編集できなくなります。</li>
       <li>内容を更新した後に古いQRを読むと「古いQRコードです」と警告が出ます。全文と写真は最新が表示され、貼り替えは要りません。QRの中の文字だけ古いままなので、ネットがない時は古い文字が表示されます。</li>
-      <li>手順の一番下で編集依頼が送れます。</li>
-      <li>大事な手順は「⋯ → その他 → 全手順を書き出す（JSON）」で保存しておいてください。スマホのデータが消えると手順も消えます（貼ったQRは読めます）。</li>
+      <li>メモリーの一番下で編集依頼が送れます。</li>
+      <li>大事なメモリーは「⋯ → その他 → 全メモリーを書き出す（JSON）」で保存しておいてください。スマホのデータが消えるとメモリーも消えます（貼ったQRは読めます）。</li>
       <li>不具合を見つけたら、画面右上の「⋯」メニューの一番下にある「不具合を報告」から送ってください。編集依頼の送り先メールアドレスに、匿名で届きます。</li>
     </ol>
     <div class="dialog-btns"><button class="btn primary" id="helpClose" type="button">閉じる</button></div>
@@ -601,7 +601,7 @@
 <div id="dataModal" class="modal center" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
     <h2 id="dataTitle">⚠ データ保存と版管理</h2>
-    <p class="data-text"><strong>※書き出しておかないと消えます！</strong><br>手順と写真は、このブラウザの中に保存されます。<br>QRコードを作った手順だけ、暗号化したコピーがサーバーにも置かれます。開くための鍵はQRコードの中だけにあり、サーバーには保存されません。</p>
+    <p class="data-text"><strong>※書き出しておかないと消えます！</strong><br>メモリーと写真は、このブラウザの中に保存されます。<br>QRコードを作ったメモリーだけ、暗号化したコピーがサーバーにも置かれます。開くための鍵はQRコードの中だけにあり、サーバーには保存されません。</p>
     <div class="data-box">
       消える・引き継がれない例：
       <ul>
@@ -611,18 +611,18 @@
         <li><strong>機種変更・端末の初期化・アプリ（ブラウザ）の削除</strong></li>
       </ul>
     </div>
-    <p class="data-text">スマホ内の手順が消えても、<strong>貼ったQRコードはそのまま読めます。</strong></p>
-    <p class="data-text"><strong>対策：</strong>大事な手順を作ったら、必ず書き出して、スマホや会社のPCにファイル保存してください。<br>「⋯ → その他 → 全手順を書き出す（JSON）」<br>書き出したファイルは、別のスマホで「⋯ → その他 → ファイルから読み込む」と復元できます（写真も入っています）。</p>
+    <p class="data-text">スマホ内のメモリーが消えても、<strong>貼ったQRコードはそのまま読めます。</strong></p>
+    <p class="data-text"><strong>対策：</strong>大事なメモリーを作ったら、必ず書き出して、スマホや会社のPCにファイル保存してください。<br>「⋯ → その他 → 全メモリーを書き出す（JSON）」<br>書き出したファイルは、別のスマホで「⋯ → その他 → ファイルから読み込む」と復元できます（写真も入っています）。</p>
     <p class="data-text"><strong>版番号：</strong>「登録する」で内容が変わった時だけ、版が1つ上がります。<br>変更履歴に更新日・変更した人・古い内容が残り、前の内容に戻せます。<br>変更を破棄した時は、版は上がりません。</p>
     <div class="dialog-btns"><button class="btn primary" id="dataClose" type="button">閉じる</button></div>
   </div>
 </div>
 
-<!-- 共有の手順 -->
+<!-- 共有のメモリー -->
 <div id="shareModal" class="modal center" hidden>
   <div class="dialog share" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <div class="share-head">
-      <h2 id="shareTitle">共有の手順</h2>
+      <h2 id="shareTitle">共有のメモリー</h2>
       <button class="icon-btn sm" id="shareClose" type="button" aria-label="閉じる">✕</button>
     </div>
 
@@ -630,8 +630,8 @@
       <span class="share-num" aria-hidden="true">①</span>
       <div class="share-body">
         <h3>他の人・タブレット・PCへ共有する <span class="share-tag">渡し方</span></h3>
-        <p>右上の「⋯」→「その他」→「全手順を書き出す（JSON）」でファイルを保存します。そのファイルをLINE・メール・USBメモリなどで相手に送ります。</p>
-        <p class="share-tip">渡す前に右上の「⋯」→「その他」→「編集できない」をONに。相手に手順を書き換えられません。</p>
+        <p>右上の「⋯」→「その他」→「全メモリーを書き出す（JSON）」でファイルを保存します。そのファイルをLINE・メール・USBメモリなどで相手に送ります。</p>
+        <p class="share-tip">渡す前に右上の「⋯」→「その他」→「編集できない」をONに。相手にメモリーを書き換えられません。</p>
       </div>
     </section>
 
@@ -656,7 +656,7 @@
   <div class="dialog qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
     <h2 id="qrTitle">QRコード</h2>
     <p class="qr-name" id="qrName"></p>
-    <div class="qr-box"><canvas id="qrCanvas" width="640" height="640" aria-label="手順のQRコード"></canvas></div>
+    <div class="qr-box"><canvas id="qrCanvas" width="640" height="640" aria-label="メモリーのQRコード"></canvas></div>
     <p class="qr-caption" id="qrCaption" hidden>困ったらここ</p>
     <p class="hint qr-hint" id="qrHint" hidden></p>
     <p class="hint qr-hint" id="qrPrintHint" hidden></p>
@@ -679,7 +679,7 @@
 <div id="qrPickModal" class="modal center" hidden>
   <div class="dialog qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrPickTitle">
     <h2 id="qrPickTitle">QRを9個並べて保存</h2>
-    <p class="hint" id="qrPickHint">並べたい手順を最大9個まで選んでください。QR作成済みの手順だけ選べます（まだの手順は、先にカードの「⋯」→「QRコードを作る」で作ってください）。保存する時に、各QRの中身は今の内容に更新されます。A4に100%で印刷するとQR本体が3cmになります。</p>
+    <p class="hint" id="qrPickHint">並べたいメモリーを最大9個まで選んでください。QR作成済みのメモリーだけ選べます（まだのメモリーは、先にカードの「⋯」→「QRコードを作る」で作ってください）。保存する時に、各QRの中身は今の内容に更新されます。A4に100%で印刷するとQR本体が3cmになります。</p>
     <div class="qr-size-row">
       <span>QR本体の大きさ</span>
       <div class="seg qr-size-seg" role="group" aria-label="QR本体の大きさ">
@@ -750,7 +750,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=376"></script>
+<script src="app.js?v=377"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>

@@ -79,7 +79,7 @@ function toggleStrictLock() {
 }
 
 /* ---------- 編集ロック（初期値OFF）
- *  ONの間は手順の追加・編集・コピー・削除をすべて止める（閲覧・ガイド・写真拡大・JSON書き出しは自由）
+ *  ONの間はメモリーの追加・編集・コピー・削除をすべて止める（閲覧・ガイド・写真拡大・JSON書き出しは自由）
  *  ボタンは間違えて押さないよう「⋯ → その他」の中だけに置き、押すと「はい／いいえ」の確認を出す。
  *  QRコードから開いた時は、その表示の間ずっと編集ロックON（外せない）。
  *  ※上の「チェック必須」とは別物
@@ -89,7 +89,7 @@ function editLockOn() {
   /* QRからパスワードで開いた編集の間だけは編集できる */
   if (state.qrEdit) return false;
   if (state.qrView) return true;
-  /* 状態の印が外れていても、開いている手順自体がQR手順なら編集させない */
+  /* 状態の印が外れていても、開いているメモリー自体がQRメモリーなら編集させない */
   try {
     const cur = manualById(state.guideId) || manualById(state.editingId);
     if (cur && cur.qrView) return true;
@@ -119,7 +119,7 @@ function syncEditLock() {
 async function toggleEditLock() {
   if (state.qrView || state.qrEdit) return editLockedToast();
   if (!editLockOn()) {
-    const ok = await ask('「編集できない」にしますか？\nかけると、手順の追加・編集・コピー・削除ができなくなります。', { ok: 'はい', cancel: 'いいえ' });
+    const ok = await ask('「編集できない」にしますか？\nかけると、メモリーの追加・編集・コピー・削除ができなくなります。', { ok: 'はい', cancel: 'いいえ' });
     if (!ok) return;
     try { localStorage.setItem(EDITLOCK_KEY, 'on'); } catch (e) { /* noop */ }
     syncEditLock();
@@ -127,7 +127,7 @@ async function toggleEditLock() {
     toast('編集できないようにしました（追加・編集・削除はできません）');
     return;
   }
-  const ok = await ask('「編集できない」を解除しますか？\n解除すると、手順の追加・編集・コピー・削除ができるようになります。', { ok: 'はい', cancel: 'いいえ' });
+  const ok = await ask('「編集できない」を解除しますか？\n解除すると、メモリーの追加・編集・コピー・削除ができるようになります。', { ok: 'はい', cancel: 'いいえ' });
   if (!ok) return;
   try { localStorage.setItem(EDITLOCK_KEY, 'off'); } catch (e) { /* noop */ }
   syncEditLock();
@@ -365,8 +365,8 @@ const state = {
   pendingPhotoAdd: new Set(),
   descRowCounts: {},
   fmtArm: null, // { stepId, kind: 'red' | 'bold' } 赤字／太字ボタン→文字タッチ待ち
-  qrView: false, // QRコードから開いた表示中（編集ロックON・手順は保存しない）
-  qrGuideId: null, // QR表示中の手順ID（これ以外を開いたらQR表示を終わる）
+  qrView: false, // QRコードから開いた表示中（編集ロックON・メモリーは保存しない）
+  qrGuideId: null, // QR表示中のメモリーID（これ以外を開いたらQR表示を終わる）
   qrEdit: null, // QRからパスワードで開いた編集（{ id, key, base, token, version }。メモリだけ）
   qrSession: false, // QRから開いたタブ（閉じてもホームを出さない）
   qrSessionStartedAt: 0,
@@ -416,7 +416,7 @@ const POWER_AXES = [
   { key: 'air', name: 'エア' }
 ];
 const POWER_STATES = ['on', 'off', 'warn'];
-/* ID防御：手順・ポイント・品質・チェックのIDは英数字・_・- の1〜80文字だけ通す。
+/* ID防御：メモリー・ポイント・品質・チェックのIDは英数字・_・- の1〜80文字だけ通す。
  * それ以外（引用符・空白・記号・長すぎ等）は再生成する。写真IDは対象外（値を変えない）。
  * 既存の特殊ID（default-basic-katagae / sample-katagae-v1 / qr-view /
  * sample-photo-* / qr-photo-* / server-photo-*）はこの形に合うのでそのまま通る */
@@ -438,10 +438,10 @@ function normalizeHazards(h) {
   return [];
 }
 
-/* 手順は番号付き項目で3つまで（注意点は別）。その下に「その他」の自由枠があり、そこだけ書いてもよい。
- * 既に4つ以上ある手順は消さずにそのまま残し、追加だけ止める。 */
+/* メモリーは番号付き項目で3つまで（注意点は別）。その下に「その他」の自由枠があり、そこだけ書いてもよい。
+ * 既に4つ以上あるメモリーは消さずにそのまま残し、追加だけ止める。 */
 const MAX_DESC_ITEMS = 3;
-/* 手順はデフォルト1つ。「＋ 手順を追加」で3つまで増やす（注意点は別枠） */
+/* メモリーはデフォルト1つ。「＋ メモリーを追加」で3つまで増やす（注意点は別枠） */
 function descRowTotal(s) {
   const items = descItemsOf(s);
   const warns = items.filter((x) => x.warn).length;
@@ -453,7 +453,7 @@ function descProcRows(s) {
   return descRowTotal(s) - warns;
 }
 /*
- * 各項目で赤字・太字を選べる。注意点は warn:true で、番号の代わりに「⚠」を付けて手順の下に出す。
+ * 各項目で赤字・太字を選べる。注意点は warn:true で、番号の代わりに「⚠」を付けてメモリーの下に出す。
  * desc は検索・書き出し用のプレーン文字として同期する（注意点は「⚠」付き）。 */
 function stripDescNumber(line) {
   return String(line || '')
@@ -509,7 +509,7 @@ function descItemsOf(s) {
   return s.descItems;
 }
 
-/* v154: 項目・手順・注意点・その他を「注意点・その他」1つの書く場所にまとめる。
+/* v154: 項目・メモリー・注意点・その他を「注意点・その他」1つの書く場所にまとめる。
  * 保存形式は今まで通り（title / descItems / other / warn）にして既存データを壊さない。
  * 表示・編集・QRでは全部を1つの文章として扱い、編集したら同じ内容を
  * title（1行目）＋descItems（2行目以降）へ戻して保存する。 */
@@ -662,7 +662,7 @@ function normalizeStep(s) {
     })()
   };
 }
-/* 品質基準・不良サンプル（手順ごと・写真は何枚でも）
+/* 品質基準・不良サンプル（メモリーごと・写真は何枚でも）
  *  type: standard = 品質基準書 / ng = 不良サンプル（ショート・バリ等） / ok = OK見本
  *  photos: [{ id, w, h }]（IndexedDB の写真を複数枚） */
 const QUALITY_TYPES = [
@@ -700,7 +700,7 @@ function normalizeQuality(q) {
   };
 }
 
-/* 確認記録：手順を見た人が「確認しました」と名前・日付を残す。
+/* 確認記録：メモリーを見た人が「確認しました」と名前・日付を残す。
  * 名前は自己申告で、本人確認ではない */
 function normalizeConfirmLog(log) {
   if (!Array.isArray(log)) return [];
@@ -828,7 +828,7 @@ function specDetailLines(m) {
 }
 /* QRの中に入る仕様の行（見出しと値）。1000文字カウントとQR内文字列で
  * 同じ文字列を使うため、ここで一元化する。見出しはカウントに入れない。
- * 通常手順は、選んだクランプ方法だけを数える（未選択なら数えない）。
+ * 通常メモリーは、選んだクランプ方法だけを数える（未選択なら数えない）。
  * 置き場は仕様を数えない。
  * 仕様を全部入れた時の最大は280文字目安（クランプ幅・中子数・
  * ホットランナー温度10番・バルブゲート10ヶ所の秒数・金型温度）。 */
@@ -931,7 +931,7 @@ function normalizeManual(m) {
     takeoutCondition: String(m.takeoutCondition || ''),
     target: String(m.target || ''),
     safety: stripDuplicateSafetyLine(m.safety || ''),
-    /* 過去の失敗例：この金型で前に起きた失敗を残す欄（手順ごと） */
+    /* 過去の失敗例：この金型で前に起きた失敗を残す欄（メモリーごと） */
     failures: String(m.failures || ''),
     tags: normalizeTags(m.tags),
     steps,
@@ -946,10 +946,10 @@ function normalizeManual(m) {
     toolsOnly: !!m.toolsOnly,
     /* まとめて発行した空のQR（まだ中身なし。最初の登録で編集パスワードが付く） */
     emptyQr: !!m.emptyQr,
-    /* QRの部屋の手順（空QR発行・QR登録・一覧編集）。ホームには出さず一覧で見る */
+    /* QRの部屋のメモリー（空QR発行・QR登録・一覧編集）。ホームには出さず一覧で見る */
     qrOrigin: !!m.qrOrigin,
     /* 基本の型替え本体かどうかは名前ではなくこの印とIDで判定する。
-     * 自分で作った手順の製品名を「基本の型替え」にしても本体にはならない */
+     * 自分で作ったメモリーの製品名を「基本の型替え」にしても本体にはならない */
     basicDefault: !!m.basicDefault,
     /* 基本の型替え本体そのものかどうか。本体だけが持ち、コピー・読み込み・
      * 書き出し・サーバー全文には付けない（本体判定はこの印と既定IDだけ） */
@@ -1009,7 +1009,7 @@ function loadState() {
       return false;
     }
     state.manuals = data.manuals.map(normalizeManual);
-    /* 手順IDの重複は一意化する（先にあった方を残し、後の方だけ付け替える） */
+    /* メモリーIDの重複は一意化する（先にあった方を残し、後の方だけ付け替える） */
     {
       const seenManualIds = new Set();
       state.manuals.forEach((mm) => {
@@ -1047,8 +1047,8 @@ function showSaveErrorBanner(show) {
 function saveNow() {
   clearTimeout(saveTimer);
   try {
-    /* QRから開いた手順は端末に保存しない */
-    /* QRから開いた手順と、何も書かれていない空の手順は端末に保存しない。
+    /* QRから開いたメモリーは端末に保存しない */
+    /* QRから開いたメモリーと、何も書かれていない空のメモリーは端末に保存しない。
      * ただし、まとめて発行した空のQRは、一覧で見失わないよう端末に残す（ホームには出さない） */
     localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !m.qrEdit && !m.listGuideTemp && (!isEmptyManual(m) || m.emptyQr)) }));
     const el = $('#saveState');
@@ -1301,12 +1301,12 @@ async function makePhoto(file) {
 /* =========================================================================
    画面の切り替え
    ========================================================================= */
-/* リロードしても開いていた手順に戻る。
+/* リロードしても開いていたメモリーに戻る。
  * QR表示は sessionStorage だけに頼らない。実機ではリロードやアプリの
  * 開き直しで sessionStorage が消え、自分のホームに戻って編集できる
  * 状態になることがあるため、QR表示中だけ localStorage にも
  * 文字とサーバー情報（写真の実データは入れない）を残す。
- * 閉じてホームに戻ったら両方消すので、閉じたQR手順が復活することはない */
+ * 閉じてホームに戻ったら両方消すので、閉じたQRメモリーが復活することはない */
 const RESUME_KEY = 'katagae.resume';
 const QR_RESUME_KEY = 'katagae.qrResume.v1';
 /* アプリから開いたガイド用。リロード時だけ使う（閉じたら消す） */
@@ -1388,7 +1388,7 @@ function viewSessionExpired(m) {
 }
 function qrResumeData(m, scrollY, zoomId) {
   /* 基本の型替えの旧QR（#builtin）は端末内の基本の型替えを開く形。
-   * その手順自体をQR手順として保存すると、自分の基本の型替えと
+   * そのメモリー自体をQRメモリーとして保存すると、自分の基本の型替えと
    * IDがぶつかって編集できる側が開く恐れがあるので、印だけ残す */
   const builtin = !!(m && !m.photoServer && typeof isBasicManual === 'function' && isBasicManual(m));
   /* 再開記録には全文を残さない（全文キャッシュはしない決まり）。
@@ -1524,8 +1524,8 @@ function saveResume() {
     const data = {
       guideId: state.guideId, qrView: false, scrollY, zoomId: zoomPhotoId || null,
       listGuideReturn: typeof listGuideReturn !== 'undefined' && !!listGuideReturn,
-      /* 一覧から開いたサーバー手順は一時的な手順で端末保存に残らない。
-       * リロード後に同じ手順を開き直せるよう、要約とサーバー宛先だけ残す */
+      /* 一覧から開いたサーバーメモリーは一時的なメモリーで端末保存に残らない。
+       * リロード後に同じメモリーを開き直せるよう、要約とサーバー宛先だけ残す */
       listManual: (m && m.listGuideTemp) ? qrResumeData(m, scrollY, zoomPhotoId || null).qrManual : null,
     };
     try { sessionStorage.setItem(RESUME_KEY, JSON.stringify(data)); } catch (e) { /* noop */ }
@@ -1551,7 +1551,7 @@ function clearResume() {
   try { localStorage.removeItem(QR_RESUME_KEY); } catch (e) { /* noop */ }
   try { localStorage.removeItem(GUIDE_RESUME_KEY); } catch (e) { /* noop */ }
 }
-/* QR表示を終わる。QR手順は一覧にも端末保存にも残さない */
+/* QR表示を終わる。QRメモリーは一覧にも端末保存にも残さない */
 function cleanupQrImportedPhotos() {
   (state.qrImportedPhotoIds || []).forEach((id) => { photoDel(id).catch(() => {}); bustUrl(id); });
   state.qrImportedPhotoIds = [];
@@ -1691,7 +1691,7 @@ function qrSummaryCacheRemove(id) {
     }
   } catch (e) { /* noop */ }
 }
-/* 全文を表示できた手順から、QRに入る形の要約文字を作って保存する */
+/* 全文を表示できたメモリーから、QRに入る形の要約文字を作って保存する */
 function qrSummaryCacheSaveManual(m) {
   try {
     if (!m || !m.photoServer) return;
@@ -1777,7 +1777,7 @@ function showQrEnded() {
   signalQrShown();
 }
 /* 作った人の端末では、閲覧パスワードで止まっていて全文を読めていない時でも、
- * 端末内の手順・登録簿に残っている塩で編集パスワードを確認できる */
+ * 端末内のメモリー・登録簿に残っている塩で編集パスワードを確認できる */
 function qrOwnerSalt(m) {
   if (!m) return '';
   if (m.qrPwSalt) return m.qrPwSalt;
@@ -1811,7 +1811,7 @@ async function qrOwnerExit() {
   } finally { busy(false); }
 }
 async function restoreResume() {
-  /* 表示を終わったQRタブのリロードでは、手順を復活させず終わった画面のままにする */
+  /* 表示を終わったQRタブのリロードでは、メモリーを復活させず終わった画面のままにする */
   const sess = qrSessionData();
   if (sess && sess.ended) {
     state.qrSession = true;
@@ -1830,7 +1830,7 @@ async function restoreResume() {
     } catch (e) { /* noop */ }
   }
   if (!data && navigationIsReload()) {
-    /* アプリから開いたガイドも、リロードなら同じ手順に戻す。
+    /* アプリから開いたガイドも、リロードなら同じメモリーに戻す。
      * 普通に開き直した時は戻さない（閉じたつもりの画面を復活させない） */
     try { data = JSON.parse(localStorage.getItem(GUIDE_RESUME_KEY) || 'null'); } catch (e) { data = null; }
   } else if (!data) {
@@ -1882,7 +1882,7 @@ async function restoreResume() {
       });
       state.qrView = true;
       state.qrGuideId = m.id;
-      /* 同じIDの自分の手順があっても、QR表示中はQR側だけを開く */
+      /* 同じIDの自分のメモリーがあっても、QR表示中はQR側だけを開く */
       state.manuals = state.manuals.filter((x) => !x.qrView && x.id !== m.id);
       state.manuals.push(m);
       syncEditLock();
@@ -1895,7 +1895,7 @@ async function restoreResume() {
         }).catch(() => {});
       }
     } else {
-      /* QR表示だったのに中身が残っていない時は、自分の手順を
+      /* QR表示だったのに中身が残っていない時は、自分のメモリーを
        * 代わりに開いて編集できる状態にしない。終わった画面にする */
       clearResume();
       showQrEnded();
@@ -2041,14 +2041,14 @@ function bindPicker() {
   }
 }
 /* ---------- パソコン横長表示（v265） ----------
- * 幅900px以上では、左に手順一覧（検索・新規作成・カード）、
- * 右に選んだ手順を大きく出す。900px未満（スマホ）は従来通りで、
+ * 幅900px以上では、左にメモリー一覧（検索・新規作成・カード）、
+ * 右に選んだメモリーを大きく出す。900px未満（スマホ）は従来通りで、
  * ここの判定が全部falseになるため見た目も動きも変わらない。
- * QRから開いたタブでは、他の手順の一覧を絶対に出さない（左を出さない）。 */
+ * QRから開いたタブでは、他のメモリーの一覧を絶対に出さない（左を出さない）。 */
 const PC_MQ = (typeof window !== 'undefined' && window.matchMedia)
   ? window.matchMedia('(min-width: 900px)') : null;
 function pcWide() { return !!(PC_MQ && PC_MQ.matches); }
-/* その手順を右に出す分割表示になるか（開く前の画面が編集でも判定できる形） */
+/* そのメモリーを右に出す分割表示になるか（開く前の画面が編集でも判定できる形） */
 function pcGuideSplit(m) {
   return pcWide() && !!m && !m.qrView && !state.qrView && !state.qrEnded && !qrSessionActive();
 }
@@ -2056,7 +2056,7 @@ function pcSplitActive() {
   return pcWide() && !state.qrView && !state.qrEnded && !qrSessionActive()
     && (state.screen === 'home' || state.screen === 'guide');
 }
-/* 右の手順だけがスクロールする分割表示では、スクロール位置は右の枠で数える */
+/* 右のメモリーだけがスクロールする分割表示では、スクロール位置は右の枠で数える */
 function guideScrollEl() { return pcSplitActive() ? $('#screenGuide') : null; }
 function guideScrollY() {
   const el = guideScrollEl();
@@ -2068,27 +2068,27 @@ function setGuideScrollY(y, smooth) {
   else if (smooth) window.scrollTo({ top: y, behavior: 'smooth' });
   else window.scrollTo(0, y);
 }
-/* 分割表示の上部バーはアプリ名のまま。手順名は右の見出しに出す */
+/* 分割表示の上部バーはアプリ名のまま。メモリー名は右の見出しに出す */
 function syncGuideTopTitle(m) {
   if (pcGuideSplit(m)) {
     $('#topTitle').textContent = '金型メモリー';
     const n = homeManuals().filter((m) => !isProtectedBasicManual(m)).length;
-    $('#topSub').textContent = n ? `${n}件の手順` : '';
+    $('#topSub').textContent = n ? `${n}件のメモリー` : '';
   } else {
     $('#topTitle').textContent = guideHeadTitleText(m);
     $('#topSub').textContent = guideHeadSubText(m);
   }
 }
-/* 右の見出し（手順名・編集・QRコード・この手順のメニュー）を今の手順に合わせる */
+/* 右の見出し（メモリー名・編集・QRコード・このメモリーのメニュー）を今のメモリーに合わせる */
 function syncPcGuideHead(m) {
   const title = $('#pcGuideTitle');
   if (!title) return;
-  title.textContent = m ? (displayTitle(m) || '（無題の手順）') : '';
+  title.textContent = m ? (displayTitle(m) || '（無題のメモリー）') : '';
   $('#pcGuideSub').textContent = m ? guideHeadSubText(m) : '';
   $('#pcBtnEdit').textContent = (m && m.builtin) ? 'コピーして編集' : '編集';
 }
-/* パソコンでホームに戻った時は、最初の手順（基本の型替えがあればそれ）を
- * 右に出して、最初の画面から手順・編集・QRコードへ届くようにする */
+/* パソコンでホームに戻った時は、最初のメモリー（基本の型替えがあればそれ）を
+ * 右に出して、最初の画面からメモリー・編集・QRコードへ届くようにする */
 function pcAutoSelect(selectId) {
   if (!pcWide() || state.screen !== 'home' || state.qrView || state.qrEnded || qrSessionActive()) return;
   const vis = homeManuals().filter((m) => !isProtectedBasicManual(m));
@@ -2120,10 +2120,10 @@ function showScreen(name) {
   if (name === 'home') {
     $('#topTitle').textContent = '金型メモリー';
     const homeCount = homeManuals().filter((m) => !isProtectedBasicManual(m)).length;
-    $('#topSub').textContent = homeCount ? `${homeCount}件の手順` : '';
+    $('#topSub').textContent = homeCount ? `${homeCount}件のメモリー` : '';
   }
   window.scrollTo(0, 0);
-  /* 分割表示で手順を切り替えた時は右の先頭から。左の一覧の位置は保つ */
+  /* 分割表示でメモリーを切り替えた時は右の先頭から。左の一覧の位置は保つ */
   if (name === 'guide' && pcSplitActive()) $('#screenGuide').scrollTop = 0;
 }
 function goHome(force, pcSelectId, pcNoSelect) {
@@ -2142,7 +2142,7 @@ function goHome(force, pcSelectId, pcNoSelect) {
   showScreen('home');
   renderHome();
   syncEditLock();
-  /* パソコンでは右に手順を出したままにする。pcNoSelect は
+  /* パソコンでは右にメモリーを出したままにする。pcNoSelect は
    * ブラウザの戻る等で「一覧だけ」にしたい時だけ使う */
   if (!pcNoSelect) pcAutoSelect(pcSelectId);
 }
@@ -2154,12 +2154,12 @@ function displayTitle(m) {
 function manualById(id) {
   return state.manuals.find((m) => m.id === id) || null;
 }
-/* QRから開いた手順は一覧に出さない */
+/* QRから開いたメモリーは一覧に出さない */
 function visibleManuals() {
   return state.manuals.filter((m) => !m.qrView && !m.qrEdit && !m.listGuideTemp);
 }
-/* QRの部屋の手順かどうか。空QRとして発行されたもの・QRから登録したもの・
- * 一覧から編集したQR手順はホームに出さず、一覧で見る・編集する。
+/* QRの部屋のメモリーかどうか。空QRとして発行されたもの・QRから登録したもの・
+ * 一覧から編集したQRメモリーはホームに出さず、一覧で見る・編集する。
  * 印が付く前に一覧編集でホームへ出てしまった分は、発行記録の題名が
  * 空（空QRとして発行された）ことで見分けて、開き直しても出さない */
 function isQrOriginManual(m) {
@@ -2171,7 +2171,7 @@ function isQrOriginManual(m) {
     ? serverQrRegistry().find((x) => x && x.manualId === m.id) : null;
   return !!(reg && !String(reg.title || '').trim());
 }
-/* ホームに出すのはホームで作った手順だけ */
+/* ホームに出すのはホームで作ったメモリーだけ */
 function homeManuals() {
   return visibleManuals().filter((m) => !isQrOriginManual(m));
 }
@@ -2212,8 +2212,8 @@ function qrCharCount(m) {
   });
   return parts.reduce((sum, x) => sum + Array.from(String(x || '').trim()).length, 0);
 }
-/* 1000文字を超えた通常手順はQR作成自体を止める。例外は基本の型替え本体と
- * サンプル本体だけ。基本のコピー・読み込み分は通常手順として止める。 */
+/* 1000文字を超えた通常メモリーはQR作成自体を止める。例外は基本の型替え本体と
+ * サンプル本体だけ。基本のコピー・読み込み分は通常メモリーとして止める。 */
 function qrLimitExempt(m) {
   if (!m) return false;
   try { if (isProtectedBasicManual(m)) return true; } catch (e) { /* noop */ }
@@ -2465,7 +2465,7 @@ function renderHome() {
   const builtinEl = $('#builtinList');
   syncEditLock();
   const q = state.search.trim();
-  /* 複数語はAND検索（全部の語が入っている手順だけ出す） */
+  /* 複数語はAND検索（全部の語が入っているメモリーだけ出す） */
   const qTerms = searchNorm(q).split(/\s+/).filter(Boolean);
   /* 「ー」だけの検索は、長音を消す正規化で空になって全件出さない。元の文字で探す */
   const matches = (m) => {
@@ -2475,7 +2475,7 @@ function renderHome() {
   };
   /* 基本の型替えは一旦なし：ホームのカードと件数に出さない（データは端末内に残す） */
   const visible = homeManuals().filter((m) => !isProtectedBasicManual(m));
-  /* 旧版の消せない手順は出さない */
+  /* 旧版の消せないメモリーは出さない */
   const builtin = visible.find((m) => m.builtin) || null;
   const all = visible.filter((m) => !m.builtin).slice().sort((a, b) => {
     const ao = Number.isFinite(a.sortOrder) ? a.sortOrder : null;
@@ -2490,11 +2490,11 @@ function renderHome() {
   const shownCount = builtinItems.length + items.length;
 
   // ヘッダーの件数：検索中は「検索結果 X件 / 全Y件」で実際の件数に合わせる
-  // （パソコン分割表示では手順表示中も左で検索できるので、その時も出す）
+  // （パソコン分割表示ではメモリー表示中も左で検索できるので、その時も出す）
   if (state.screen === 'home' || pcSplitActive()) {
     $('#topSub').textContent = q
       ? `検索結果 ${shownCount}件 / 全${visible.length}件`
-      : (visible.length ? `${visible.length}件の手順` : '');
+      : (visible.length ? `${visible.length}件のメモリー` : '');
   }
 
   builtinEl.innerHTML = '';
@@ -2506,11 +2506,11 @@ function renderHome() {
     $('#emptyHome').hidden = false;
     const t = $('#emptyHome');
     if (visible.length === 0) {
-      t.innerHTML = `<p class="empty-title">まだ手順がありません</p>
+      t.innerHTML = `<p class="empty-title">まだメモリーがありません</p>
         <p class="empty-text">「新規メモリー追加」から、<br>写真つきのメモリーを登録できます。</p>`;
     } else {
       t.innerHTML = `<p class="empty-title">見つかりませんでした</p>
-        <p class="empty-text">「${esc(state.search)}」に一致する手順はありません。</p>`;
+        <p class="empty-text">「${esc(state.search)}」に一致するメモリーはありません。</p>`;
     }
   } else {
     $('#emptyHome').hidden = true;
@@ -2528,11 +2528,11 @@ function manualCard(m, q) {
   card.innerHTML = `
     <button class="card-main" type="button" data-act="guide">
       <span class="card-body">
-        <span class="card-title">${esc(displayTitle(m)) || (m.emptyQr ? '空のQR（まだ中身なし）' : '（無題の手順）')}</span>
+        <span class="card-title">${esc(displayTitle(m)) || (m.emptyQr ? '空のQR（まだ中身なし）' : '（無題のメモリー）')}</span>
         ${cardChipsHTML(m)}
       </span>
     </button>
-    <button class="card-menu" type="button" data-act="menu" aria-label="この手順のメニュー">⋯</button>
+    <button class="card-menu" type="button" data-act="menu" aria-label="このメモリーのメニュー">⋯</button>
     <div class="card-actions">
       <button type="button" class="mini-btn go" data-act="guide">見る</button>
       ${m.builtin ? '<button type="button" class="mini-btn edit" data-act="copy">コピー</button>' : '<button type="button" class="mini-btn edit" data-act="edit">編集</button>'}
@@ -2579,7 +2579,7 @@ function hasManualContent(m) {
   if ((m.quality || []).length) return true;
   return (m.steps || []).some((st) => !isEmptyStep(st));
 }
-/* 何も書かれていない手順か（製品名・条件・ポイント・写真が全部空） */
+/* 何も書かれていないメモリーか（製品名・条件・ポイント・写真が全部空） */
 function isEmptyManual(m) {
   if (!m || m.builtin || m.sample) return false;
   if (String(m.title || '').trim() || String(m.moldingCondition || '').trim() ||
@@ -2854,14 +2854,14 @@ function renderEditMoldTemp(sp) {
   syncMold(moving, sp.moldTempMoving);
 }
 
-/* 手順ごとの編集パスワード：見るのは自由、編集だけパスワードが要る。
+/* メモリーごとの編集パスワード：見るのは自由、編集だけパスワードが要る。
  * パスワードそのものは保存せず、塩付きハッシュだけを保存する。
  * 忘れたら編集できない（見ることはできる）。 */
 const pwUnlocked = new Set();
-const pwEditTokens = new Map(); /* 手順ID→編集トークン（メモリだけ。保存しない） */
+const pwEditTokens = new Map(); /* メモリーID→編集トークン（メモリだけ。保存しない） */
 /* この画面を開いている間に入力したパスワード（メモリだけ。保存しない）。
- * 同じパスワードの手順が複数あっても、全手順JSON書き出し等で
- * 手順ごとに毎回聞かれないよう、まずこれで照合を試す */
+ * 同じパスワードのメモリーが複数あっても、全メモリーJSON書き出し等で
+ * メモリーごとに毎回聞かれないよう、まずこれで照合を試す */
 const pwSessionList = [];
 function rememberSessionPw(pw) {
   pwWrongCount = 0;
@@ -3042,7 +3042,7 @@ async function ensurePwEditToken(m) {
   const pw = await pwAsk(isCommon ? '共通パスワード' : '編集パスワード',
     isCommon
       ? 'QRコードから編集できるようにするため、共通パスワードを入力してください。'
-      : 'QRコードから編集できるようにするため、「' + (m.title || '無題の手順') + '」の編集パスワードを入力してください。', false);
+      : 'QRコードから編集できるようにするため、「' + (m.title || '無題のメモリー') + '」の編集パスワードを入力してください。', false);
   if (pw === null) return null;
   if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toastWrongPassword(); return null; }
   rememberSessionPw(pw);
@@ -3051,11 +3051,11 @@ async function ensurePwEditToken(m) {
   return pwEditTokens.get(m.id);
 }
 
-/* 共通編集パスワード：全部の手順で共通1つ。ユーザーが設定画面で決める。
+/* 共通編集パスワード：全部のメモリーで共通1つ。ユーザーが設定画面で決める。
  * 値はサーバーにハッシュ（編集トークンのハッシュ）だけ保存し、
  * この端末には塩と照合用ハッシュだけ残す。パスワード自体は保存しない。
- * 設定すると、手順ごとの編集パスワードは共通のものに置き換わる
- * （古い個別パスワードが分からない手順は、そのまま残して報告する） */
+ * 設定すると、メモリーごとの編集パスワードは共通のものに置き換わる
+ * （古い個別パスワードが分からないメモリーは、そのまま残して報告する） */
 const COMMON_PW_KEY = 'katagae.commonPw.v1';
 function commonPwLocal() {
   try { const v = JSON.parse(localStorage.getItem(COMMON_PW_KEY) || 'null'); return (v && v.salt) ? v : null; } catch (e) { return null; }
@@ -3116,7 +3116,7 @@ async function setCommonPassword() {
     currentToken = await pwEditToken(cur, info.salt);
   }
   const pw = await pwAsk(info ? '共通パスワードを変更' : '共通パスワードを設定',
-    '数字4桁で決めてください。全部の手順で共通になります。登録・編集する時に必要です。忘れたら編集できなくなります。', true);
+    '数字4桁で決めてください。全部のメモリーで共通になります。登録・編集する時に必要です。忘れたら編集できなくなります。', true);
   if (pw === null) return;
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
     .map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -3134,7 +3134,7 @@ async function setCommonPassword() {
   pwUnlocked.add('common');
   const r = await applyCommonPwToManuals(pw, salt);
   toast(r.kept
-    ? '共通パスワードを設定しました。古い個別パスワードの手順が' + r.kept + '件残っています'
+    ? '共通パスワードを設定しました。古い個別パスワードのメモリーが' + r.kept + '件残っています'
     : '共通パスワードを設定しました');
 }
 
@@ -3162,7 +3162,7 @@ async function requireEditPassword(m) {
       }
       pwUnlocked.add(m.id);
       if (!m.pw || m.pw.salt === common.salt) return true;
-      /* 古い個別パスワードが残る手順は、下の個別確認に進む */
+      /* 古い個別パスワードが残るメモリーは、下の個別確認に進む */
     }
   }
   if (!m || !m.pw) return true;
@@ -3173,7 +3173,7 @@ async function requireEditPassword(m) {
     pwEditTokens.set(m.id, await pwEditToken(sessionPw, m.pw.salt));
     return true;
   }
-  const pw = await pwAsk('編集パスワード', '「' + (m.title || '無題の手順') + '」を編集するにはパスワードが要ります。', false);
+  const pw = await pwAsk('編集パスワード', '「' + (m.title || '無題のメモリー') + '」を編集するにはパスワードが要ります。', false);
   if (pw === null) return false;
   if (await pwHash(pw, m.pw.salt) !== m.pw.hash) { toastWrongPassword(); return false; }
   rememberSessionPw(pw);
@@ -3222,7 +3222,7 @@ async function removeEditPassword(id) {
  * QRコードの中の文字（約100文字）は、読み取りアプリの画面では見える。
  * パスワードで守れるのは、全文と写真と確認記録 */
 const VIEW_UNLOCK_MS = 8 * 60 * 60 * 1000;
-const pwViewTokens = new Map(); /* 手順ID→閲覧トークン（メモリだけ） */
+const pwViewTokens = new Map(); /* メモリーID→閲覧トークン（メモリだけ） */
 async function pwViewToken(pw, salt) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
@@ -3293,8 +3293,8 @@ function viewViewerHeaders(extra) {
   return headers;
 }
 /* QR表示の前に閲覧パスワードを確認する。
- * 閲覧パスワードが無い手順はそのまま表示する。
- * 合うまでは m.viewLocked にして、手順の中身を出さない */
+ * 閲覧パスワードが無いメモリーはそのまま表示する。
+ * 合うまでは m.viewLocked にして、メモリーの中身を出さない */
 function ensureViewUnlock(m) {
   if (!m) return Promise.resolve(true);
   /* 閲覧できる時間は廃止。古い期限記録で止めない */
@@ -3338,7 +3338,7 @@ function ensureViewUnlock(m) {
     }
     if (!meta) {
       /* ネットが無い時：8時間以内の入力が残っていれば表示する。
-       * 閲覧パスワード付きと分かっている手順は、入力できるまで出さない */
+       * 閲覧パスワード付きと分かっているメモリーは、入力できるまで出さない */
       if (cached) { m.viewToken = cached.token; m.viewLocked = false; m.viewExpired = false; return true; }
       return true; /* 閲覧パスワード廃止：オフラインでも止めない */
     }
@@ -3400,7 +3400,7 @@ async function openEditorInner(id, isNew, opts) {
   if (!m) return;
   const qrEditing = !!(state.qrEdit && m.qrEdit);
   if ((m.qrView || state.qrView) && !qrEditing) return toast('QRから開いているため、編集はできません');
-  if (m.builtin && !qrEditing) return toast('この手順は編集できません。コピーして編集してください');
+  if (m.builtin && !qrEditing) return toast('このメモリーは編集できません。コピーして編集してください');
   /* 新規作成ではパスワード入力を求めない（既存の編集・削除は今まで通り） */
   if (!qrEditing && !isNew && !(await requireEditPassword(m))) return;
   state.editingId = id;
@@ -3423,7 +3423,7 @@ async function openEditorInner(id, isNew, opts) {
   { const se = $('#saveState'); if (se) { se.textContent = ''; se.classList.remove('save-error'); } }
   const saveBackBtn = $('#btnSaveBack');
   if (saveBackBtn) saveBackBtn.textContent = '登録する';
-  $('#topTitle').textContent = '手順を編集';
+  $('#topTitle').textContent = 'メモリーを編集';
   $('#topSub').textContent = displayTitle(m) || '';
   showScreen('editor');
   fillEditorInputs(m);
@@ -3466,7 +3466,7 @@ function historySnapshotText(old) {
   }
   const steps = (old.steps || []).filter((s) => !isEmptyStep(s));
   if (steps.length) {
-    lines.push('手順：');
+    lines.push('ポイント：');
     steps.forEach((s, i) => {
       const text = stepMemoText(s).trim();
       if (text) lines.push(`${i + 1}. ${text.replace(/\n/g, '\n　')}`);
@@ -3488,7 +3488,7 @@ function historyOldText() {
     return historySnapshotText(JSON.parse(state.editSnapshot));
   } catch (e) { return ''; }
 }
-/* 戻すための古い内容（手順そのもの）。変更履歴自体は入れない */
+/* 戻すための古い内容（メモリーそのもの）。変更履歴自体は入れない */
 function historySnapshotData(old) {
   if (!old || typeof old !== 'object') return null;
   const pick = {
@@ -3500,7 +3500,7 @@ function historySnapshotData(old) {
   return JSON.parse(JSON.stringify(pick));
 }
 /* 空のスナップショットか（題名・条件・ポイント・品質が全部空）。
- * これへ戻すと手順ごと消えてしまうため、戻す対象にしない */
+ * これへ戻すとメモリーごと消えてしまうため、戻す対象にしない */
 function isEmptyHistoryData(d) {
   if (!d || typeof d !== 'object') return true;
   if (String(d.title || '').trim() || String(d.moldingCondition || '').trim() ||
@@ -3727,7 +3727,7 @@ function applyEditorMode(m) {
   const show = (sel, on) => { const el = $(sel); if (el) el.hidden = !on; };
   show('#editorSettingsTop', !tools);
   const settingsFold = $('#editorSettingsTop');
-  /* 編集画面を開いた時は、既存手順でも仕様を閉じたまま始めて、
+  /* 編集画面を開いた時は、既存メモリーでも仕様を閉じたまま始めて、
    * ポイント・写真をすぐ見せる。開く／閉じるは今まで通り使える */
   if (settingsFold) settingsFold.open = false;
   show('#failuresHead', !tools);
@@ -3743,7 +3743,7 @@ function applyEditorMode(m) {
   if (head) head.textContent = tools ? '道具・部品' : 'ポイント';
   const add = $('#btnAddStep');
   if (add) add.textContent = tools ? '＋ 道具・部品を追加' : '＋ ページを追加';
-  $('#topTitle').textContent = tools ? '置き場を編集' : '手順を編集';
+  $('#topTitle').textContent = tools ? '置き場を編集' : 'メモリーを編集';
 }
 function editorTagChipsHTML(m) {
   return normalizeTags(m && m.tags).map((t, i) =>
@@ -3809,10 +3809,10 @@ function fillEditorInputs(m) {
 async function restoreFromHistory(entry) {
   const m = editManual();
   if (!m || !entry || !entry.oldData) return;
-  /* 既存データの空履歴へ戻すと題名が空になり、確定で手順ごと消える。
+  /* 既存データの空履歴へ戻すと題名が空になり、確定でメモリーごと消える。
    * 空スナップショットへの復元は受け付けない */
   if (isEmptyHistoryData(entry.oldData)) {
-    toast('この履歴は空のため戻せません（手順が消えるのを防ぐためです）');
+    toast('この履歴は空のため戻せません（メモリーが消えるのを防ぐためです）');
     return;
   }
   const ok = await ask(
@@ -4202,7 +4202,7 @@ async function commitEditInner(silent) {
     return null;
   }
   if (isEmptyManual(m)) {
-    /* 既存の手順を空にした時は、無言で手順ごと消さない。
+    /* 既存のメモリーを空にした時は、無言でメモリーごと消さない。
      * 消したい場合は削除ボタンを使う（空履歴から戻した場合もここで止まる） */
     let snapshotWasNonEmpty = false;
     try {
@@ -4212,10 +4212,10 @@ async function commitEditInner(silent) {
     if (!state.editIsNew && snapshotWasNonEmpty) {
       ensureOneStep(m);
       renderSteps();
-      toast(isProtectedBasicManual(m) ? '空の手順にはできません。基本の型替えは消せません' : '空の手順にはできません。消す場合は「この手順を削除」を使ってください');
+      toast(isProtectedBasicManual(m) ? '空のメモリーにはできません。基本の型替えは消せません' : '空のメモリーにはできません。消す場合は「このメモリーを削除」を使ってください');
       return null;
     }
-    /* 新規の空の手順は保存しない */
+    /* 新規の空のメモリーは保存しない */
     const prevSnapshot = state.editSnapshot;
     const prevIsNew = state.editIsNew;
     state.manuals = state.manuals.filter((x) => x.id !== m.id);
@@ -4224,14 +4224,14 @@ async function commitEditInner(silent) {
     state.editIsNew = false;
     flushPhotoDeletes();
     if (!saveNow()) {
-      /* 保存失敗時は編集画面に留まる（空の手順を戻して再試行できるように） */
+      /* 保存失敗時は編集画面に留まる（空のメモリーを戻して再試行できるように） */
       if (!state.manuals.some((x) => x.id === m.id)) state.manuals.push(m);
       state.editSnapshot = prevSnapshot;
       state.editIsNew = prevIsNew;
       return null;
     }
     if (listEditReturn) await returnToListFromEdit(null); else goHome();
-    if (!silent) toast('空の手順は保存しませんでした');
+    if (!silent) toast('空のメモリーは保存しませんでした');
     return null;
   }
   const dirty = editDirty();
@@ -4244,7 +4244,7 @@ async function commitEditInner(silent) {
     if (m.sample) m.sample = false;
     try { if (isBasicManual(m)) m.basicEdited = true; } catch (e) { /* noop */ }
     if (state.editIsNew) {
-      /* 新規手順の初回確定は Rev.1 で始める。空の旧内容の履歴も残さない */
+      /* 新規メモリーの初回確定は Rev.1 で始める。空の旧内容の履歴も残さない */
       m.rev = 1;
       m.updated = nowISO();
       m.changeLog = (m.changeLog || []).filter((e) => e && e.oldData && !isEmptyHistoryData(e.oldData));
@@ -4263,7 +4263,7 @@ async function commitEditInner(silent) {
    * 版上げ・履歴は済んでいるので、再確定で二重に上がらない（snapshot更新済み） */
   if (dirty && m.emptyQr && !isEmptyManual(m)) m.emptyQr = false;
   if (!saveNow()) return null;
-  /* QRを作ったことがある手順は、同じQRのままサーバー側も更新する */
+  /* QRを作ったことがあるメモリーは、同じQRのままサーバー側も更新する */
   const syncDone = dirty ? syncServerManual(m).then((r) => {
     if (r === 'ok') toast('QRコードにも反映しました');
     else if (r === 'conflict') toast('サーバー側が新しくなっているため、QR側は更新していません');
@@ -4722,7 +4722,7 @@ function stepInputHandler(e) {
   const s = findStep(card.dataset.step);
   if (!s) return;
 
-  // 番号付き手順（注意点も同じ並び）
+  // 番号付きメモリー（注意点も同じ並び）
   if (e.target.dataset.descItem !== undefined && e.target.tagName === 'TEXTAREA') {
     const di = +e.target.dataset.descItem;
     const items = descItemsOf(s);
@@ -4798,7 +4798,7 @@ function moveStep(id, dir) {
   if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-/* 赤字／太字：下の小さいボタンをタッチ→文字をタッチで、その手順だけ赤字／太字になる（もう一度で戻る） */
+/* 赤字／太字：下の小さいボタンをタッチ→文字をタッチで、そのメモリーだけ赤字／太字になる（もう一度で戻る） */
 function refreshFmtBars() {
   $$('.step-card').forEach((card) => {
     const armed = state.fmtArm && state.fmtArm.stepId === card.dataset.step;
@@ -4871,7 +4871,7 @@ async function stepClickHandler(e) {
     const wasWarn = !!(target && target.warn);
     const totalBefore = descRowTotal(st);
     if (di < items.length) items.splice(di, 1);
-    // 行数を1つ減らす（手順1つ＋注意点の分より下にはしない）
+    // 行数を1つ減らす（メモリー1つ＋注意点の分より下にはしない）
     const warnsAfter = items.filter((x) => x.warn).length;
     state.descRowCounts[st.id] = Math.max(1 + warnsAfter, totalBefore - 1);
     st.desc = descPlainText(items);
@@ -4888,7 +4888,7 @@ async function stepClickHandler(e) {
     if (!st) return;
     if (btn.dataset.act === 'add-warn') {
       const items = descItemsOf(st);
-      // 入力済みの手順（と注意点）のすぐ下に注意点の行を足す。未入力の番号より下には置かない
+      // 入力済みのメモリー（と注意点）のすぐ下に注意点の行を足す。未入力の番号より下には置かない
       let at = items.length;
       while (at > 0 && !String(items[at - 1].text || '').trim()) at--;
       const totalBefore = descRowTotal(st);
@@ -5984,14 +5984,14 @@ async function requestWakeLock() {
 async function openGuide(id) {
   const m = manualById(id);
   if (!m) return;
-  /* QR手順を開く時は、必ずQR表示として開く（編集ロックON） */
+  /* QRメモリーを開く時は、必ずQR表示として開く（編集ロックON） */
   if (m.qrView) { state.qrView = true; state.qrGuideId = id; markQrSession(false); }
-  /* QRのタブでは、別の手順（自分の手順）を開けない */
+  /* QRのタブでは、別のメモリー（自分のメモリー）を開けない */
   else if (qrSessionActive() && id !== state.qrGuideId) { showQrEnded(); return; }
   state.qrEnded = false;
   m.viewLocked = false; m.viewExpired = false; /* 閲覧できる時間は廃止 */
   state.guideId = id;
-  /* 手順は一覧のみ。全ポイントを上から下に並べてスクロールで見る */
+  /* メモリーは一覧のみ。全ポイントを上から下に並べてスクロールで見る */
   state.guideMode = 'list';
   /* ガイドは閉じて開き直したら最初から。チェック済み表示も最初に戻す */
   if (m.progress && Object.keys(m.progress).length) { m.progress = {}; saveNow(); }
@@ -6004,7 +6004,7 @@ async function openGuide(id) {
   /* パソコン分割表示では左の一覧も出し、選んだカードに印を付ける */
   if (pcSplitActive()) renderHome();
   saveResume();
-  /* QRコードがある手順は、閲覧パスワードを確認してから、
+  /* QRコードがあるメモリーは、閲覧パスワードを確認してから、
    * サーバーに残っている確認記録も読み込む */
   ensureViewUnlock(m).then((ok) => { if (ok) { startViewTimer(m); fetchConfirmLog(m); } });
 }
@@ -6129,7 +6129,7 @@ function specBoxHTML(m, showAll, withCond) {
   return `<div class="spec-box">${parts.join('')}</div>`;
 }
 /* 仕様が1つでも入っているか。クランプ方法は、選んだ時だけ入っていると
- * みなす。全部空なら仕様の枠自体を出さない（ホームのカードと手順画面の両方） */
+ * みなす。全部空なら仕様の枠自体を出さない（ホームのカードとメモリー画面の両方） */
 function hasAnySpec(m) {
   if (!m || m.toolsOnly) return false;
   const sp = m.specs || {};
@@ -6174,7 +6174,7 @@ function hazardsBlock(s) {
   return `<div class="g-danger"><b>× 危険・立入禁止</b><ul>${list.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div>`;
 }
 /* 基本の型替え：注意（事前安全確認・危険・安全注意）はポイントの下に1つにまとめる。
- * 手順と確認チェックの流れを止めないためで、内容自体は消さない。 */
+ * メモリーと確認チェックの流れを止めないためで、内容自体は消さない。 */
 function cautionsBottomBlock(m, s, i) {
   if (!isBasicManual(m)) return '';
   const danger = (s.hazards || []).filter(Boolean).map((h) => String(h).trim()).filter(Boolean);
@@ -6185,7 +6185,7 @@ function cautionsBottomBlock(m, s, i) {
       if (t) notes.push(t);
     });
   }
-  /* 手順の中の⚠注意点も下の注意にまとめる */
+  /* メモリーの中の⚠注意点も下の注意にまとめる */
   descItemsOf(s).filter((x) => x.warn).forEach((x) => {
     const t = String(x.text || '').trim();
     if (t) notes.push(t);
@@ -6226,7 +6226,7 @@ function renderQualityView(m) {
   $('#qualityTitle').textContent = '品質基準・不良サンプル';
   $('#qualitySub').textContent = `${(m && m.title) || ''}${list.length ? ' ・ ' + list.length + '件' : ''}`;
   if (!list.length) {
-    body.innerHTML = '<p class="q-empty">この手順にはまだ登録されていません。</p>';
+    body.innerHTML = '<p class="q-empty">このメモリーにはまだ登録されていません。</p>';
     return;
   }
   body.innerHTML = list.map((q) => {
@@ -6407,7 +6407,7 @@ function renderGuide() {
       ? `<div class="empty"><p class="empty-title">${m.offlineNote ? 'まだ表示できません' : '読み込んでいます…'}</p>
         <p class="empty-text">${esc(m.offlineNote || '全文と写真を読み込んでいます。少し待ってください。')}</p></div>`
       : `<div class="empty"><p class="empty-title">${m.toolsOnly ? '道具・部品がありません' : 'ポイントがありません'}</p>
-      <p class="empty-text">右上の ⋯ から「この手順を編集する」で追加できます。</p></div>`;
+      <p class="empty-text">右上の ⋯ から「このメモリーを編集する」で追加できます。</p></div>`;
     body.innerHTML = qrCheckBannerHTML(m) + (isBasicManual(m) && !unknownKind ? basicMachineSelectorHTML() : '')
       + (m.toolsOnly || unknownKind ? '' : safetyBlock(m) + (emptyFetchedQr ? '' : clampBarHTML(m) + guideTargetHtml(m))) + emptyHtml
       + (emptyFetchedQr ? (state.qrEdit
@@ -6493,16 +6493,16 @@ function oldQrHtml(m) {
 }
 
 /* ガイド上部の見本表示：「見本・見本です」と重ならないようにする */
-/* 過去の失敗例：書いてある時だけ、手順の下に出す */
+/* 過去の失敗例：書いてある時だけ、メモリーの下に出す */
 function failuresBlockHTML(m) {
   const text = String((m && m.failures) || '').trim();
   if (!text) return '';
   return `<div class="g-failures"><b>過去の失敗例</b><p>${nl2br(text)}</p></div>`;
 }
 
-/* 確認記録：手順を見た人が名前を入れて「確認しました」を押すと、
+/* 確認記録：メモリーを見た人が名前を入れて「確認しました」を押すと、
  * 日付と名前が残る。最後にいつ・誰が確認したかを表示する。
- * QRコードがある手順は、暗号化してサーバーにも残すので、
+ * QRコードがあるメモリーは、暗号化してサーバーにも残すので、
  * 次にQRコードを読み取った人にも表示される。
  * 名前は自己申告で、本人確認ではない */
 function mergeConfirmLogs(a, b) {
@@ -6600,7 +6600,7 @@ async function markChecked() {
           toast('記録できませんでした。ネット接続を確認してください');
           return;
         }
-        /* 自分の手順は端末に残し、送れなかったことを正直に伝える */
+        /* 自分のメモリーは端末に残し、送れなかったことを正直に伝える */
         m.confirmLog = mergeConfirmLogs(m.confirmLog, [entry]);
         state.checkedNameDraft = null;
         rememberChangerName(by);
@@ -6624,8 +6624,8 @@ async function markChecked() {
 
 
 /* 「助かった！」ボタン：見る側が名前なしで押せて、作った人に
- * 回数だけが伝わる。回数は手順ごとにサーバーで数える。
- * 同じ端末からは同じ手順に1日1回まで（端末の記録＋サーバー側の
+ * 回数だけが伝わる。回数はメモリーごとにサーバーで数える。
+ * 同じ端末からは同じメモリーに1日1回まで（端末の記録＋サーバー側の
  * 匿名端末トークンのハッシュによる判定）。名前・個人情報は集めない。
  * 空QR（中身なし）と、オフライン表示（QRの中の文字だけ）の時は出さない */
 const THANKS_DEVICE_KEY = 'katagae.thanksDevice.v1';
@@ -6772,7 +6772,7 @@ async function pressThanks() {
 /* 基本の型替えの機械の選択：成形機A／B・取り出し機スター／ユーシン・
  * 冷却は温調機とチラーの両方（両方選べる）。
  * 選んだ機械に合わせて、対応が変わるポイントだけを差し替えて表示する。
- * 選択はこの端末にだけ保存し、手順の保存内容・QR・文字数には入れない。
+ * 選択はこの端末にだけ保存し、メモリーの保存内容・QR・文字数には入れない。
  * 既に端末に入っている基本の型替えにも効くよう、表示の時に組み立てる */
 function basicMachineSel() {
   const def = { molding: 'A', takeout: 'star', cooling: ['temp', 'chiller'] };
@@ -6827,7 +6827,7 @@ function basicMachineStep(title, desc, warn, checks, tag, kind, power) {
   return normalizeStep({ title, desc, warn, checks: checks.map((label) => ({ label })), tag, kind: kind || 'check', power, ill: false });
 }
 /* 選んだ機械のポイントを、対応する場所の後ろに入れた表示用ポイント一覧。
- * 元の手順は書き換えない */
+ * 元のメモリーは書き換えない */
 function basicMachineSteps(m) {
   const steps = ((m && m.steps) || []).slice();
   if (!isBasicManual(m) || !steps.length) return steps;
@@ -6905,7 +6905,7 @@ function basicMachineSteps(m) {
 
 /* QR表示の下に出す基本の型替えカード：アプリの中にある基本の型替えを
  * そのまま出すだけなので、QRコードの中にも文字数カウントにも入らない。
- * カードを押すと、その場で基本の型替えの手順が開く（QR表示は終わらない）。
+ * カードを押すと、その場で基本の型替えのメモリーが開く（QR表示は終わらない）。
  * QR自体が基本の型替えの時と、置き場の時は出さない */
 function qrBasicManual(m) {
   const candidates = state.manuals.filter((x) => x && !x.qrView && !x.qrEdit && x.id !== (m && m.id) && isBasicManual(x));
@@ -6956,7 +6956,7 @@ const photoOrientationById = new Map();
 function stepHTML(m, s, i, readOnly, total) {
   const checks = (s.checks || []).filter((c) => c.label.trim());
   const basic = isBasicManual(m);
-  /* 基本の型替えは⚠注意点を手順の中に出さず、下の注意にまとめる */
+  /* 基本の型替えは⚠注意点をメモリーの中に出さず、下の注意にまとめる */
   const photos = stepPhotos(s);
   const samplePhoto = basic && photos.some((ph) => String(ph.id || '').startsWith('sample-photo-'));
   const lines = stepMemoLines(s);
@@ -7056,7 +7056,7 @@ async function resetGuideChecks() {
   if (state.qrView) return;
   const m = manualById(state.guideId);
   if (!m) return;
-  const ok = await ask('この手順の確認チェックと実施記録（初品の記録を含む）をすべてリセットして、最初から始めますか？', { ok: 'リセット' });
+  const ok = await ask('このメモリーの確認チェックと実施記録（初品の記録を含む）をすべてリセットして、最初から始めますか？', { ok: 'リセット' });
   if (!ok) return;
   m.progress = {};
   state.guideIndex = 0;
@@ -7070,7 +7070,7 @@ async function resetGuideChecks() {
 let zoomPhotoId = null;
 let zoomList = [];
 let zoomIndex = 0;
-/* 拡大表示の前後移動：今開いている手順の写真を、ポイント順→品質基準の順に並べる。
+/* 拡大表示の前後移動：今開いているメモリーの写真を、ポイント順→品質基準の順に並べる。
  * QR表示でも通常表示でも同じ。1枚だけの時はボタンを出さない */
 function collectZoomPhotos(photoId) {
   const m = manualById(state.guideId) || editManual();
@@ -7240,11 +7240,11 @@ function dataUrlToBlob(u) {
 
 async function exportManuals(list, filename) {
   if ((list || []).some((m) => m && m.qrView)) return toast('QRから開いているため、書き出しはできません');
-  if (!list || !list.length) return toast('書き出す手順がありません');
+  if (!list || !list.length) return toast('書き出すメモリーがありません');
   for (const m of list) { if (!(await requireEditPassword(m))) return; }
   /* パスワードは書き出さない。読み込んだ先で無くなることを先に伝える */
   if (list.some((m) => m.pw)) {
-    const okPw = await ask('編集パスワードは書き出されません。読み込んだ先では、編集パスワードなしの手順になります。書き出しますか？',
+    const okPw = await ask('編集パスワードは書き出されません。読み込んだ先では、編集パスワードなしのメモリーになります。書き出しますか？',
       { ok: '書き出す', cancel: 'やめる' });
     if (!okPw) return;
   }
@@ -7335,7 +7335,7 @@ async function exportManuals(list, filename) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast(missingPhotos ? `${list.length}件の手順を書き出しました（読めない写真${missingPhotos}枚は含まれていません）` : `${list.length}件の手順を書き出しました`);
+    toast(missingPhotos ? `${list.length}件のメモリーを書き出しました（読めない写真${missingPhotos}枚は含まれていません）` : `${list.length}件のメモリーを書き出しました`);
   } catch (e) {
     console.error(e);
     toast('書き出しに失敗しました');
@@ -7347,7 +7347,7 @@ async function exportManuals(list, filename) {
 function isEditedBasicManual(m) {
   return !!(m && isBasicManual(m) && !isPristineBasicForQr(m));
 }
-/* 編集済みのサンプルか。通常は確定時に sample が外れて通常手順になるが、
+/* 編集済みのサンプルか。通常は確定時に sample が外れて通常メモリーになるが、
  * 履歴復元など sample が残ったまま内容が変わった場合も拾う */
 function isEditedSampleManual(m) {
   if (!m || !m.sample || isBasicManual(m)) return false;
@@ -7420,10 +7420,10 @@ async function importFromFile(file) {
       }
     }
     const list = isLegacyArray ? data : (Array.isArray(data.manuals) ? data.manuals : null);
-    if (!list || !list.length) { busy(false); return toast('このファイルには手順が入っていません'); }
+    if (!list || !list.length) { busy(false); return toast('このファイルにはメモリーが入っていません'); }
     if (list.length > IMPORT_LIMITS.manuals) {
       busy(false);
-      return toast(`手順が多すぎます（${list.length}件／上限${IMPORT_LIMITS.manuals}件）。読み込めませんでした`);
+      return toast(`メモリーが多すぎます（${list.length}件／上限${IMPORT_LIMITS.manuals}件）。読み込めませんでした`);
     }
 
     busy(false);
@@ -7435,13 +7435,13 @@ async function importFromFile(file) {
     let lockChoice = false;
     if (wantEditLock) {
       const r = await ask(
-        `${list.length}件の手順を読み込みます。今ある手順は残したまま追加します。${dupNote}\n`
+        `${list.length}件のメモリーを読み込みます。今あるメモリーは残したまま追加します。${dupNote}\n`
         + 'このファイルでは「編集できない」設定がONでした。読み込み後にこの端末でもONにしますか？',
         { ok: 'ONにして読み込む', cancel: 'ONにせず読み込む', third: '読み込まない', key: 'import-editlock' });
       if (r === 'third' || r === undefined) return;
       lockChoice = (r === true);
     } else {
-      const ok = await ask(`${list.length}件の手順を読み込みます。今ある手順は残したまま追加します。${dupNote}`,
+      const ok = await ask(`${list.length}件のメモリーを読み込みます。今あるメモリーは残したまま追加します。${dupNote}`,
         { ok: '読み込む', key: 'import-confirm' });
       if (!ok) return;
     }
@@ -7535,7 +7535,7 @@ async function importFromFile(file) {
             : e))
           : raw.changeLog;
         const m = normalizeManual({
-          title: clip(raw.title || '（読み込んだ手順）', 120),
+          title: clip(raw.title || '（読み込んだメモリー）', 120),
           moldingCondition: clip(raw.moldingCondition, 120),
           takeoutCondition: clip(raw.takeoutCondition, 120),
           target: clip(raw.target, 300),
@@ -7637,8 +7637,8 @@ async function importFromFile(file) {
         addedIds.push(m.id);
         report.done++;
       } catch (e) {
-        /* 失敗した手順だけ飛ばし、その手順の写真だけ巻き戻す */
-        console.warn('手順の読み込みをスキップ', e);
+        /* 失敗したメモリーだけ飛ばし、そのメモリーの写真だけ巻き戻す */
+        console.warn('メモリーの読み込みをスキップ', e);
         report.skippedManuals++;
         for (const pid of manualPhotoState.added) {
           await photoDel(pid).catch(() => {});
@@ -7667,7 +7667,7 @@ async function importFromFile(file) {
       for (const pid of addedPhotoIds) { await photoDel(pid).catch(() => {}); bustUrl(pid); }
       renderHome();
       busy(false);
-      toast('保存できませんでした（空き容量を確認してください）。読み込んだ手順は追加していません');
+      toast('保存できませんでした（空き容量を確認してください）。読み込んだメモリーは追加していません');
       return;
     }
     let lockApplied = false;
@@ -7677,7 +7677,7 @@ async function importFromFile(file) {
         lockApplied = true;
       } catch (e) {
         console.error(e);
-        bigAlert('警告：「編集できない」設定を保存できませんでした（空き容量を確認してください）。手順の読み込みは完了しています。');
+        bigAlert('警告：「編集できない」設定を保存できませんでした（空き容量を確認してください）。メモリーの読み込みは完了しています。');
       }
       syncEditLock();
     }
@@ -7694,9 +7694,9 @@ async function importFromFile(file) {
 }
 
 /* =========================================================================
-   手順の複製・削除
+   メモリーの複製・削除
    ========================================================================= */
-/* 手順が参照する写真ID（ポイント・品質基準・変更履歴の古い内容） */
+/* メモリーが参照する写真ID（ポイント・品質基準・変更履歴の古い内容） */
 function manualPhotoIds(m, includeHistory) {
   const ids = new Set();
   (m.steps || []).forEach((st) => stepPhotos(st).forEach((ph) => { if (ph && ph.id) ids.add(String(ph.id)); }));
@@ -7738,7 +7738,7 @@ async function duplicateManual(id, openAfter) {
   if (!m || m.qrView) return editLockedToast();
   if (!(await requireEditPassword(m))) return;
   if (m.pw) {
-    const okPw = await ask('複製した手順には、編集パスワードは付きません。変更履歴と確認記録は複製先にも移ります。複製後に必要なら設定してください。複製しますか？',
+    const okPw = await ask('複製したメモリーには、編集パスワードは付きません。変更履歴と確認記録は複製先にも移ります。複製後に必要なら設定してください。複製しますか？',
     { ok: '複製する', cancel: 'やめる' });
     if (!okPw) return '';
   }
@@ -7861,14 +7861,14 @@ async function deleteManualInner(id) {
   const editToken = (session && session.token) || pwEditTokens.get(id) || '';
   const hasRoom = !!(reg && reg.key && (delToken || editToken));
   const isBasicCopy = isBasicManual(m) || String(m.title || '').trim().startsWith('基本の型替え');
-  const ok = await ask(`「${m.title || '無題の手順'}」を削除しますか？\n内容と写真は消えます。${isBasicCopy ? '\nこれは基本の型替え本体ではありません。' : ''}${hasRoom ? '\nQRコードの部屋は残ります。削除後は空のQRに戻り、同じQRを読み取って新しい手順を登録できます。' : ''}`, { ok: '削除', danger: true, key: 'delete:' + id });
+  const ok = await ask(`「${m.title || '無題のメモリー'}」を削除しますか？\n内容と写真は消えます。${isBasicCopy ? '\nこれは基本の型替え本体ではありません。' : ''}${hasRoom ? '\nQRコードの部屋は残ります。削除後は空のQRに戻り、同じQRを読み取って新しいメモリーを登録できます。' : ''}`, { ok: '削除', danger: true, key: 'delete:' + id });
   if (!ok) return;
   busy(true, '削除中…');
   try {
     if (hasRoom) {
       /* 部屋を空に戻す: 空の内容で上書きし、編集パスワードを外して
        * 空QRの印を付け直す。追加分・編集依頼・確認記録・助かった回数は
-       * サーバー側で消え、新しい手順に引き継がない */
+       * サーバー側で消え、新しいメモリーに引き継がない */
       const empty = normalizeManual({ title: '', emptyQr: true, qrOrigin: true, toolsOnly: !!m.toolsOnly, steps: [normalizeStep({})] });
       empty.id = m.id;
       const { blob } = await encryptPhotoBundle([], serverManualOf(empty), reg.key);
@@ -7892,7 +7892,7 @@ async function deleteManualInner(id) {
       qrSummaryCacheRemove(reg.id);
       rememberServerQr({ ...reg, title: '', manualId: m.id, pwSalt: null, at: nowISO(), version: out.version || reg.version || 1 });
     }
-    /* 残る手順（変更履歴の中も含む）が参照する写真と見本写真は消さない */
+    /* 残るメモリー（変更履歴の中も含む）が参照する写真と見本写真は消さない */
     const keepIds = new Set();
     state.manuals.filter((x) => x.id !== id)
       .forEach((x) => manualPhotoIds(x, true).forEach((pid) => keepIds.add(pid)));
@@ -7932,7 +7932,7 @@ async function deleteManualInner(id) {
 
 async function addTemplates() {
   if (editLockOn()) return editLockedToast();
-  const ok = await ask('見本テンプレート「基本の型替え」を写真つきで追加します。今ある手順は残ります。', { ok: '追加する' });
+  const ok = await ask('見本テンプレート「基本の型替え」を写真つきで追加します。今あるメモリーは残ります。', { ok: '追加する' });
   if (!ok) return;
   busy(true, '追加中…');
   try {
@@ -7956,13 +7956,13 @@ async function deleteAll() {
   if (editLockOn()) return editLockedToast();
   const body = state.manuals.find((m) => isProtectedBasicManual(m)) || null;
   /* 本体の編集パスワードでは全削除を止めない（本体は残るため）。
-   * 他の手順に編集パスワードがある時は従来通り中止する */
-  if (state.manuals.some((m) => m.pw && m !== body)) return toast('編集パスワード付きの手順があります。先に1つずつ消してください');
+   * 他のメモリーに編集パスワードがある時は従来通り中止する */
+  if (state.manuals.some((m) => m.pw && m !== body)) return toast('編集パスワード付きのメモリーがあります。先に1つずつ消してください');
   const others = state.manuals.filter((m) => m !== body);
-  if (!others.length) return toast(body ? '消せる手順がありません。基本の型替えは残ります' : '消せる手順がありません');
+  if (!others.length) return toast(body ? '消せるメモリーがありません。基本の型替えは残ります' : '消せるメモリーがありません');
   const ok = await ask(body
-  ? '基本の型替え（編集内容・写真・変更履歴・確認記録・QR登録を含む）だけ残し、他のすべての手順と写真をこの端末から削除します。元に戻せません。'
-  : 'すべての手順と写真をこの端末から削除し、基本の型替えを新しく作ります。元に戻せません。',
+  ? '基本の型替え（編集内容・写真・変更履歴・確認記録・QR登録を含む）だけ残し、他のすべてのメモリーと写真をこの端末から削除します。元に戻せません。'
+  : 'すべてのメモリーと写真をこの端末から削除し、基本の型替えを新しく作ります。元に戻せません。',
   { ok: 'すべて削除', danger: true, key: 'delete-all' });
   if (!ok) return;
   busy(true, '削除中…');
@@ -7984,7 +7984,7 @@ async function deleteAll() {
     }
     await offlineClear().catch(() => {});
     /* QR登録簿・削除トークン・要約保存は本体分だけ残す。
-     * 他の手順のQRを編集できる鍵は端末に残さない */
+     * 他のメモリーのQRを編集できる鍵は端末に残さない */
     const keptRegistry = body
     ? serverQrRegistry().filter((x) => x.manualId === body.id): [];
     const keptServerIds = new Set(keptRegistry.map((x) => x.id));
@@ -8024,7 +8024,7 @@ async function deleteAll() {
     goHome();
     toast(createdBody
     ? 'すべて削除し、基本の型替えを新しく作りました'
-    : '基本の型替えだけ残して、他の手順を削除しました');
+    : '基本の型替えだけ残して、他のメモリーを削除しました');
   } finally {
     busy(false);
   }
@@ -8032,15 +8032,15 @@ async function deleteAll() {
 
 /* =========================================================================
    QRコード（金型に貼る用）
-   - 手順の文字と、写真の小さい画像をURLの中に入れてQRにする
-   - 読み取るとその手順のガイドが開き、編集ロックONで編集できない
-   - QRから開いた手順は端末に保存しない
+   - メモリーの文字と、写真の小さい画像をURLの中に入れてQRにする
+   - 読み取るとそのメモリーのガイドが開き、編集ロックONで編集できない
+   - QRから開いたメモリーは端末に保存しない
    ========================================================================= */
 /* QRの行き先は毎回、写真サーバーの別ページにする。
  * yhide917.github.io/hide/ 以下を直接QRにすると、成形クイズの
  * ホーム画面アプリ（/hide/ 全体が範囲）に取り込まれて、ブラウザの
  * 別ページではなくホーム画面のアプリで開いてしまうため。
- * 別ページの中身は同じアプリで、#以降（手順の文字・写真の番号と鍵）は
+ * 別ページの中身は同じアプリで、#以降（メモリーの文字・写真の番号と鍵）は
  * そのまま渡る。古い行き先のQRをホーム画面アプリで開いた時は、
  * bounceQrToSeparatePage が別ページへ送り直すので作り直しは要らない。 */
 const QR_BASE = 'https://katagae-photos.pages.dev/view';
@@ -8076,7 +8076,7 @@ function safePhotoServerUrl(url) {
     return allowed + '/p/' + hit[1];
   } catch (e) { return null; }
 }
-/* サーバーへ伝える手順ごとの設定：編集依頼の送り先、編集パスワードの塩。
+/* サーバーへ伝えるメモリーごとの設定：編集依頼の送り先、編集パスワードの塩。
  * 閲覧できる時間は廃止したため、古いサーバーでも閉じない値だけ送る */
 function serverMetaHeaders(m, includeEmail) {
   const h = { 'X-View-Minutes': '0' };
@@ -8095,8 +8095,8 @@ let qrCurrentTitle = '';
 let qrCurrentCaption = '困ったらここ';
 /* 通常QRの下の文字は金型・置き場とも「困ったらここ」に統一（空QRと同じ） */
 function qrCaptionOf(m) { return '困ったらここ'; }
-/* メニューのQR表記：1回QRを作った手順（発行記録があり、同じ番号・鍵で
- * 作り直せる状態）は「QRコードを再発行」、初めて作る手順は
+/* メニューのQR表記：1回QRを作ったメモリー（発行記録があり、同じ番号・鍵で
+ * 作り直せる状態）は「QRコードを再発行」、初めて作るメモリーは
  * 「QRコードを作る」。判定は makeServerQrUrl の作り直し判定と同じ */
 function qrMenuLabel(manualId) {
   const prev = manualId ? lastServerQrEntry(manualId) : null;
@@ -8204,7 +8204,7 @@ async function inflateBytes(bytes) {
 
 
 /* 読める文字のまま入れるQR：
- * URLの後ろ（#から先）に手順の文字をそのまま入れる。
+ * URLの後ろ（#から先）にメモリーの文字をそのまま入れる。
  * アプリがなくなっても、QRを読み取った画面で文字だけは読める。
  * 写真は小さい画像のデータとして文字の後ろに入れる。
  * 文字は一生残すため、圧縮形式には切り替えない。
@@ -8617,7 +8617,7 @@ function plainQrUrlOf(m, photoData, opts) {
   /* 仕様の行は1000文字カウントと共通（qrSpecLines）。置き場には入れない */
   qrSpecLines(m).forEach((x) => lines.push(x.label + ':' + qrPlainEscape(x.value)));
   (m.steps || []).forEach((st, si) => {
-    /* 写真だけQRでは、手順の文字は入れず製品名とポイント名だけ残す。
+    /* 写真だけQRでは、メモリーの文字は入れず製品名とポイント名だけ残す。
      * その分を全部写真の画質に回す */
     const memoLines = stepMemoLines(st);
     if (photoOnly) {
@@ -9665,7 +9665,7 @@ function qrHeadManual(m, qrOpts, targetBits) {
   /* 条件の要点 */
   addField(() => head.moldingCondition, (v) => { head.moldingCondition = v; }, full.moldingCondition, 18, 6);
   addField(() => head.takeoutCondition, (v) => { head.takeoutCondition = v; }, full.takeoutCondition, 12, 6);
-  /* 手順の骨格としてポイント名を次に入れる */
+  /* メモリーの骨格としてポイント名を次に入れる */
   if (!isBasicHead) {
     (full.steps || []).forEach((st, si) => {
       const lines = stepMemoLines(st);
@@ -10226,7 +10226,7 @@ async function unlockQrEdit(startWithPhoto) {
     toast('このQRは編集パスワード付きで作られていないため、編集できません。作った人が編集パスワードを設定してQRを作り直してください');
     return;
   }
-  const pw = await pwAsk('編集パスワード', '「' + (displayTitle(m) || '無題の手順') + '」を編集するにはパスワードが要ります。', false);
+  const pw = await pwAsk('編集パスワード', '「' + (displayTitle(m) || '無題のメモリー') + '」を編集するにはパスワードが要ります。', false);
   if (pw === null) return;
   busy(true, '確認しています…');
   try {
@@ -10301,7 +10301,7 @@ function openEditRequest() {
   const titleEl = $('#reqTitle');
   if (titleEl) titleEl.textContent = '編集依頼';
   if (!target || !target.id) {
-    body.innerHTML = '<p class="hint">この手順はまだQRコードが作られていないため、依頼を送れません。作った人がQRコードを作ると送れるようになります。</p>';
+    body.innerHTML = '<p class="hint">このメモリーはまだQRコードが作られていないため、依頼を送れません。作った人がQRコードを作ると送れるようになります。</p>';
     $('#reqModal').hidden = false;
     return;
   }
@@ -10325,7 +10325,7 @@ function openEditRequest() {
     } finally { busy(false); }
   };
 }
-/* 不具合報告の宛先：表示中手順のQR宛先 → 端末のQR登録簿の最新宛先。
+/* 不具合報告の宛先：表示中メモリーのQR宛先 → 端末のQR登録簿の最新宛先。
  * どちらも無い端末では、サーバー側に宛先を決める材料が無く送れない
  * （送り先アドレスをアプリに埋め込むと誰でも見えてしまうため）。
  * その場合は内容をコピーして、別の方法で渡せるようにする */
@@ -10348,7 +10348,7 @@ function openBugReport() {
   if (titleEl) titleEl.textContent = '不具合を報告';
   const cur = target && target.manual;
   const screenLabel = state.screen === 'editor' ? '編集画面'
-    : state.screen === 'guide' ? '手順の表示画面' : 'ホーム画面';
+    : state.screen === 'guide' ? 'メモリーの表示画面' : 'ホーム画面';
   const manualLabel = cur ? (displayTitle(cur) || cur.title || '') : '';
   body.innerHTML = `<p class="hint">おかしい所・困った所を書いて送ってください。名前は送られず、匿名で編集依頼の送り先メールアドレスに届きます。</p>
     <textarea id="bugText" class="inp" rows="5" maxlength="400" placeholder="例：QRコードを読み直しても、内容が表示されませんでした"></textarea>
@@ -10363,7 +10363,7 @@ function openBugReport() {
      * コピー用だけ、題名が無いので本文の先頭に付ける */
     return (withPrefix ? '【不具合報告】\n' : '') + text +
       '\n\n（画面：' + screenLabel +
-      (manualLabel ? '／手順：' + manualLabel : '') +
+      (manualLabel ? '／メモリー：' + manualLabel : '') +
       '／アプリ：' + APP_VERSION + '）';
   };
   const copyBtn = $('#bugCopy');
@@ -10395,14 +10395,14 @@ function openBugReport() {
 /* 編集依頼を見る・送り先を変えるには、編集パスワードの確認が要る。
 * 端末を触れるだけの人が、作った人として依頼を読んだり送り先を
 * 変えたりできないようにする。サーバー側でも、編集パスワード付きの
-* 手順は削除トークンだけでは依頼を渡さない。
-* 編集パスワードが無い手順の依頼はアプリでは開けない（メールでは届く）。
+* メモリーは削除トークンだけでは依頼を渡さない。
+* 編集パスワードが無いメモリーの依頼はアプリでは開けない（メールでは届く）。
 * 開くには、編集パスワードを設定してQRコードを作り直す。 */
 async function verifyEditRequestEntry(entry) {
 const local = entry.manualId? manualById(entry.manualId): null;
 const salt = (local && local.pw && local.pw.salt) || entry.pwSalt || '';
 if (!salt) return { ok: false, reason: 'no-pw'};
-const title = (local && displayTitle(local)) || entry.title || '手順';
+const title = (local && displayTitle(local)) || entry.title || 'メモリー';
 const pw = await pwAsk('編集パスワード',
 '編集依頼を見るには、「' + title + '」の編集パスワードが要ります。', false);
 if (pw === null) return { ok: false, reason: 'cancel'};
@@ -10435,7 +10435,7 @@ return;
 }
 body.innerHTML = '<p class="hint">読み込み中…</p>';
 $('#reqModal').hidden = false;
-/* 手順ごとに編集パスワードを確認する（同じ手順のQRが複数あっても1回だけ） */
+/* メモリーごとに編集パスワードを確認する（同じメモリーのQRが複数あっても1回だけ） */
 const verified = new Map(); /* entry.id -> edit token */
 const askedSalt = new Map(); /* salt -> token or null */
 let lockedNoPw = 0;
@@ -10489,7 +10489,7 @@ if (res.ok) currentEmail = (await res.json()).email || '';
 } catch (e) { /* 読めない時は空欄 */}
 }
 const lockedNote = lockedNoPw
-? '<p class="hint">編集パスワードが設定されていない手順への依頼は、ここでは開けません（メールでは届きます）。開くには、編集パスワードを設定してQRコードを作り直してください。</p>'
+? '<p class="hint">編集パスワードが設定されていないメモリーへの依頼は、ここでは開けません（メールでは届きます）。開くには、編集パスワードを設定してQRコードを作り直してください。</p>'
 : '';
 const emailHtml = verifiedEntries.length
 ? `<div class="req-item"><b>編集依頼の送り先メールアドレス</b>
@@ -10499,11 +10499,11 @@ const emailHtml = verifiedEntries.length
 : '<p class="hint">編集パスワードで確認できていないため、編集依頼と送り先は表示できません。</p>';
 body.innerHTML = lockedNote + emailHtml + (verifiedEntries.length
 ? (items.length
-? items.map((x) => `<div class="req-item"><b>${esc(x.title || '手順')}</b><small>${esc(dstr(x.at))}</small><p>${nl2br(x.text)}</p></div>`).join('')
+? items.map((x) => `<div class="req-item"><b>${esc(x.title || 'メモリー')}</b><small>${esc(dstr(x.at))}</small><p>${nl2br(x.text)}</p></div>`).join('')
   + (reqFetchFailed ? '<p class="hint">一部の編集依頼は読み込めませんでした。ネット接続を確認してください。</p>' : '')
 : (reqFetchFailed
   ? '<p class="hint">編集依頼を読み込めませんでした。ネット接続を確認してください。</p>'
-  : '<p class="hint">編集依頼はまだありません。QRコードを作った手順への依頼が、ここに表示されます。</p>'))
+  : '<p class="hint">編集依頼はまだありません。QRコードを作ったメモリーへの依頼が、ここに表示されます。</p>'))
 : '');
 const saveBtn = $('#reqEmailSave');
 if (saveBtn) saveBtn.onclick = async () => {
@@ -10511,7 +10511,7 @@ const email = ($('#reqEmail').value || '').trim();
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('メールアドレスを正しく入れてください');
 busy(true, '変更中…');
 try {
-/* 送り先は手順ごとに持つ。確認できた自分の手順すべてに反映し、
+/* 送り先はメモリーごとに持つ。確認できた自分のメモリーすべてに反映し、
  * これから作るQRにも使うため端末にも覚える */
 let okCount = 0;
 let mail = '';
@@ -10526,7 +10526,7 @@ if (!res.ok) continue;
 const out = await res.json().catch(() => ({}));
 okCount++;
 if (!mail) mail = out.mail || '';
-} catch (e) { /* 次の手順へ */ }
+} catch (e) { /* 次のメモリーへ */ }
 }
 if (!okCount) throw new Error('save failed');
 try { localStorage.setItem('katagaeRequestEmail', email); } catch (e) { /* noop */ }
@@ -10540,7 +10540,7 @@ toast('変更できませんでした。ネット接続を確認してくださ�
 } finally { busy(false);}
 };
 }
-/* QRから開いた手順の全文と写真を表示する。
+/* QRから開いたメモリーの全文と写真を表示する。
  * 必要な時にサーバーから読み込むだけ。スマホには保存しない。
  * ネットが無い時はQR内の文字だけ表示する。 */
 async function downloadServerPhotos(m, extraHeaders, opts) {
@@ -10679,7 +10679,7 @@ async function makeQrUrl(m, mode, printSize) {
    * 入り切らなければ生成失敗にする（誤り訂正を落として入れない） */
   const targetBits = qrTargetBits();
   if (qrBitsOf(plainTextOnly) > targetBits) return null;
-  /* 文字だけQR（おすすめ）：写真は入れない。手順自体の写真は消さない */
+  /* 文字だけQR（おすすめ）：写真は入れない。メモリー自体の写真は消さない */
   if (!includePhotos || !refs.length) return plainTextOnly;
   const loaded = [];
   for (const ref of refs) {
@@ -11078,7 +11078,7 @@ function syncQrSizeUi() {
   if (hint) hint.textContent = `A4に100%で印刷するとQR本体が${qrSheetSizeCm}cmになります。切って貼れます。`;
   const pickHint = $('#qrPickHint');
   if (pickHint) {
-    pickHint.textContent = `並べたい手順を最大9個まで選んでください。QR作成済みの手順だけ選べます（まだの手順は、先にカードの「⋯」→「QRコードを作る」で作ってください）。保存する時に、各QRの中身は今の内容に更新されます。A4に100%で印刷するとQR本体が${qrSheetSizeCm}cmになります。`;
+    pickHint.textContent = `並べたいメモリーを最大9個まで選んでください。QR作成済みのメモリーだけ選べます（まだのメモリーは、先にカードの「⋯」→「QRコードを作る」で作ってください）。保存する時に、各QRの中身は今の内容に更新されます。A4に100%で印刷するとQR本体が${qrSheetSizeCm}cmになります。`;
   }
   const printHint = $('#qrPrintHint');
   if (printHint && qrCurrentModules) printHint.textContent = qrPrintGuideText(qrCurrentModules);
@@ -11136,7 +11136,7 @@ async function openQrInner(id, mode) {
   if (!(await loadQrLogo())) return toast('QRコードを作れませんでした');
   /* 未編集の基本の型替えはどの端末のアプリにも入っているので、内容は入れず
    * このアプリを開いて基本の型替えのガイドが開くQRにする。
-   * 編集した基本の型替えと、自分で作った手順（製品名が「基本の型替え」でも）は
+   * 編集した基本の型替えと、自分で作ったメモリー（製品名が「基本の型替え」でも）は
    * 内容そのものをQRに入れる */
   const builtinQr = false; /* 基本の型替えもサーバー方式。編集依頼と品質基準がQR先に届く */
   const photoTotal = (m.steps || []).reduce((sum, st) => sum + stepPhotos(st).length, 0);
@@ -11162,7 +11162,7 @@ async function openQrInner(id, mode) {
         saveNow();
       }
     } else {
-      const ok = await ask('共通パスワードを設定しますか？\n設定すると、全部の手順で共通のパスワードになり、知っている人がQRコードから編集・削除できます。写真・ポイントの追加はパスワードなしでできます。',
+      const ok = await ask('共通パスワードを設定しますか？\n設定すると、全部のメモリーで共通のパスワードになり、知っている人がQRコードから編集・削除できます。写真・ポイントの追加はパスワードなしでできます。',
         { ok: '設定する', cancel: '設定しない', third: 'やめる', noDismiss: true });
       if (ok === 'third') return toast('QRコードを作るのをやめました');
       if (ok) await setCommonPassword();
@@ -11267,7 +11267,7 @@ function closeQrModal() {
  * QR（グラデーション案4：中心だけ濃いオレンジ→外側すぐ黒、真ん中アイコン、
  * 白い余白を4マス分残す）、下に字間広め「困ったらここ」
  * （金型・置き場とも統一。空QRと同じ76px・太字にしない）。
- * 1個表示・同じQR9個シート・選んだ手順のシートで同じ絵を使う。
+ * 1個表示・同じQR9個シート・選んだメモリーのシートで同じ絵を使う。
  * QR本体（黒い模様の部分）のピクセル数を canvas._qrBlackPx に残し、
  * シート側でA4・100%印刷でQR本体が3.0cmになる倍率にする。描けなければ null */
 /* QRラベルの外寸は空QR・通常QR（名前1行・2行）とも全部同じ。
@@ -11385,7 +11385,7 @@ function drawEmptyQrLabelCanvas(canvas, url) {
       || !drawQrLogo(ctx, canvas, qr, qrY, qrPx, { boxPx: blackPx * 0.245 })) return null;
   return qr;
 }
-/* 9個シートで選べるか：この端末でQRを作った手順だけ。
+/* 9個シートで選べるか：この端末でQRを作ったメモリーだけ。
  * 未作成・別端末作成（削除トークン無し）は選べない */
 function qrPickState(m) {
   const prev = lastServerQrEntry(m.id);
@@ -11424,7 +11424,7 @@ function openQrPick() {
       syncQrPickCount();
     });
     const name = document.createElement('span');
-    name.textContent = displayTitle(m) || '（無題の手順）';
+    name.textContent = displayTitle(m) || '（無題のメモリー）';
     row.appendChild(cb); row.appendChild(name);
     if (!st.ok) {
       const note = document.createElement('span');
@@ -11434,14 +11434,14 @@ function openQrPick() {
     }
     list.appendChild(row);
   });
-  if (!list.children.length) list.textContent = '手順がありません';
+  if (!list.children.length) list.textContent = 'メモリーがありません';
   syncQrPickCount();
   syncQrSizeUi();
   $('#qrPickModal').hidden = false;
 }
 async function saveQrPickSheet() {
   const ids = qrPickSelectedIds().slice(0, 9);
-  if (!ids.length) return toast('手順を選んでください');
+  if (!ids.length) return toast('メモリーを選んでください');
   if (!(await loadQrLogo())) return toast('QRコードを作れませんでした');
   const canvases = [];
   busy(true, 'QRを作っています…');
@@ -11451,10 +11451,10 @@ async function saveQrPickSheet() {
       if (!m) continue;
       /* 既存QRの同じ番号・鍵のまま中身を今の内容に更新してURLを得る */
       const url = await makeServerQrUrl(m, '4cm');
-      if (!url) throw new Error('qr-fail:' + (displayTitle(m) || '手順'));
+      if (!url) throw new Error('qr-fail:' + (displayTitle(m) || 'メモリー'));
       const canvas = document.createElement('canvas');
       if (!drawQrImageCanvas(canvas, displayTitle(m) || '金型メモリー', qrCaptionOf(m), url)) {
-        throw new Error('qr-fail:' + (displayTitle(m) || '手順'));
+        throw new Error('qr-fail:' + (displayTitle(m) || 'メモリー'));
       }
       canvases.push(canvas);
     }
@@ -11654,8 +11654,8 @@ async function copyQrUrl() {
 }
 
 /* QRのデータ（#以降）をアドレスから消す。
- * 残したままだと、リロードするたびにQRの手順が再び出てきてしまう。
- * 手順は読み取り済みで画面の中にあるので、消しても表示は変わらない。
+ * 残したままだと、リロードするたびにQRのメモリーが再び出てきてしまう。
+ * メモリーは読み取り済みで画面の中にあるので、消しても表示は変わらない。
  * 履歴は増やさず、今のアドレスを書き換えるだけにする（戻るボタンでQRに戻らない）。 */
 function clearQrHash() {
   try {
@@ -11907,15 +11907,15 @@ function openOtherMenu(build) {
   showSheetModal();
 }
 
-/* ---------- 共有の手順 ---------- */
+/* ---------- 共有のメモリー ---------- */
 const SHARE_GUIDE_TEXT =
   '【金型メモリーの受け取り方】\n\n' +
   '① 下のURLを開いてください（スマホ・タブレット・PCどれでもOK）\n' +
   'https://yhide917.github.io/hide/katagae/\n\n' +
   '② 画面右上の「⋯」を押して、「その他」→「ファイルから読み込む」を選びます\n\n' +
-  '③ 送ってもらったJSONファイル（katagae-all-〇〇.json）を選ぶと、手順が入ります\n\n' +
+  '③ 送ってもらったJSONファイル（katagae-all-〇〇.json）を選ぶと、メモリーが入ります\n\n' +
   '写真も、このファイルの中に全部入っています。\n' +
-  '読み込んだ手順はその端末のブラウザの中に保存されます。ホーム画面に追加しておくと、電波がなくても開けます。';
+  '読み込んだメモリーはその端末のブラウザの中に保存されます。ホーム画面に追加しておくと、電波がなくても開けます。';
 
 let shareCopyTimer = null;
 function openShareGuide() {
@@ -11938,7 +11938,7 @@ async function resetManualChecks(id) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m || m.qrView) return;
-  const ok = await ask('この手順の確認チェックと実施記録（初品の記録を含む）をすべてリセットして、最初から始めますか？', { ok: 'リセット' });
+  const ok = await ask('このメモリーの確認チェックと実施記録（初品の記録を含む）をすべてリセットして、最初から始めますか？', { ok: 'リセット' });
   if (!ok) return;
   m.progress = {};
   saveNow();
@@ -11957,7 +11957,7 @@ async function resetManualChecks(id) {
      値はコードに書かず、サーバーにはトークンのハッシュと塩だけ置く）
    - パスワードを知っている人だけ、写真・記録を整理できる
      （登録時のタグも出る。ここで付けたタグはこの端末だけ）
-   - この端末の手順と、発行したQRへ登録された最新内容を全部出す
+   - この端末のメモリーと、発行したQRへ登録された最新内容を全部出す
    ========================================================================= */
 const LIST_TAGS_KEY = 'katagae.listTags.v1';
 const LIST_HIDDEN_TAGS_KEY = 'katagae.listHiddenTags.v1';
@@ -12125,7 +12125,7 @@ async function loadListEntries() {
   /* 基本の型替えは一旦なし：一覧にも出さない（データは端末内に残す） */
   const locals = visibleManuals().filter((m) => !isProtectedBasicManual(m));
   const registry = serverQrRegistry();
-  /* 同じ手順のQRが複数あれば最後に発行したものを使う */
+  /* 同じメモリーのQRが複数あれば最後に発行したものを使う */
   const regByManual = new Map();
   const regSingles = [];
   registry.forEach((e) => {
@@ -12190,7 +12190,7 @@ async function loadListEntries() {
   for (let i = entries.length - 1; i >= 0; i--) {
     if (isProtectedBasicManual(entries[i].manual) || entries[i].manual.basicDefault) entries.splice(i, 1);
   }
-  /* 「助かった」回数：中身があるサーバー手順だけ。読めない時は
+  /* 「助かった」回数：中身があるサーバーメモリーだけ。読めない時は
    * 0回と嘘を出さず、表示自体を出さない */
   await Promise.all(entries.map(async (e) => {
     e.thanksCount = null;
@@ -12444,11 +12444,11 @@ function closeListPage() {
 }
 
 /* 一覧から編集した後は、一覧に戻る（ホームには出さない）。
- * サーバーだけにある手順は、一時的な手順として編集画面を開き、
+ * サーバーだけにあるメモリーは、一時的なメモリーとして編集画面を開き、
  * 終わったら端末側から消す */
 let listEditReturn = false;
 /* 一覧のカードから開いたガイドは、閉じたら一覧に戻る。
- * サーバー側の最新内容は、一時的な手順としてガイドを開き、
+ * サーバー側の最新内容は、一時的なメモリーとしてガイドを開き、
  * 閉じたら端末側から消す（端末内・ホームには残さない） */
 let listGuideReturn = false;
 let listGuideTempId = null;
@@ -12526,9 +12526,9 @@ async function returnToListFromEdit(tempId) {
   await loadListEntries();
 }
 
-/* 一覧のカードから編集する。QRがある手順は、QRから編集する時と同じ
+/* 一覧のカードから編集する。QRがあるメモリーは、QRから編集する時と同じ
  * 規則（空QRの最初はパスワードなし、削除・書き換えは共通パスワード）で
- * サーバー側を直接書き換える。端末内だけの手順はそのまま編集する */
+ * サーバー側を直接書き換える。端末内だけのメモリーはそのまま編集する */
 async function openListEntryEditor(entry) {
   if (!entry) return;
   if (editLockOn()) return editLockedToast();
@@ -12607,11 +12607,11 @@ async function openListEntryEditor(entry) {
     await fetchAndMergeAdditions(target);
     target.serverVersion = bundle._version || (meta && meta.version) || 1;
     target.emptyQr = !!claim;
-    /* QRの部屋の手順はホームに出さない。一覧編集で端末内に写っても同じ。
-     * ホームで作ってQRを付けた手順は、発行記録に題名があるので印を付けない */
+    /* QRの部屋のメモリーはホームに出さない。一覧編集で端末内に写っても同じ。
+     * ホームで作ってQRを付けたメモリーは、発行記録に題名があるので印を付けない */
     if (!local || isQrOriginManual(local) || claim) target.qrOrigin = true;
     /* 写真を端末側に写して、編集画面・線引きでそのまま使えるようにする。
-     * 端末内の手順の場合は、そのまま端末内の写真として残す */
+     * 端末内のメモリーの場合は、そのまま端末内の写真として残す */
     const imported = [];
     const importPhoto = async (ph) => {
       if (!ph.src) return ph;
@@ -12659,7 +12659,7 @@ async function openListEntryEditor(entry) {
   } finally { busy(false); }
 }
 
-/* 一覧のカードから手順を削除する。削除は今まで通り共通パスワードで守り、
+/* 一覧のカードからメモリーを削除する。削除は今まで通り共通パスワードで守り、
  * 確認も出す。QRの部屋は残り、空のQRに戻る仕様はそのまま */
 async function deleteListEntry(entry) {
   if (!entry || entry.empty) return;
@@ -12710,8 +12710,8 @@ async function deleteListEntry(entry) {
     toast('確認できませんでした。ネット接続を確認してください');
     return;
   } finally { busy(false); }
-  const title = displayTitle(entry.manual) || '無題の手順';
-  const ok = await ask('「' + title + '」を削除しますか？\n内容と写真は消えます。\nQRコードの部屋は残ります。削除後は空のQRに戻り、同じQRを読み取って新しい手順を登録できます。',
+  const title = displayTitle(entry.manual) || '無題のメモリー';
+  const ok = await ask('「' + title + '」を削除しますか？\n内容と写真は消えます。\nQRコードの部屋は残ります。削除後は空のQRに戻り、同じQRを読み取って新しいメモリーを登録できます。',
     { ok: '削除', danger: true, key: 'delete-list:' + entry.serverId });
   if (!ok) return;
   busy(true, '削除中…');
@@ -12767,12 +12767,12 @@ function openMenu() {
 
   if (state.screen === 'guide' && pcSplitActive()) {
     /* パソコン分割表示：最初の画面から、ホームの機能（見本・書き出し・
-     * 読み込み・編集できない等）と、今の手順の機能の両方に届くようにする。
+     * 読み込み・編集できない等）と、今のメモリーの機能の両方に届くようにする。
      * 普段使わないものは「その他」の中に入れて、並べすぎない */
     const locked = editLockOn();
     const gm = manualById(state.guideId) || {};
     if (locked) box.appendChild(sheetLockNote());
-    box.appendChild(sheetItem(gm.builtin ? 'コピーして編集' : 'この手順を編集する', () => {
+    box.appendChild(sheetItem(gm.builtin ? 'コピーして編集' : 'このメモリーを編集する', () => {
       if (gm.builtin) duplicateManual(state.guideId, true);
       else openEditor(state.guideId);
     }, false, locked));
@@ -12792,15 +12792,15 @@ function openMenu() {
       b.appendChild(sheetItem('一覧', openListPage));
       b.appendChild(sheetItem('まとめて発行（空のQRを9個）', issueBulkQr));
       b.appendChild(sheetItem('QRを9個並べて保存（A4印刷用）', openQrPick));
-      b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
-      b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
-      b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
+      b.appendChild(sheetItem('このメモリーを書き出す（JSON）', () => exportOne(state.guideId)));
+      b.appendChild(sheetItem('このメモリーのAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
+      b.appendChild(sheetItem('全メモリーを書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
-      b.appendChild(sheetItem('共有の手順', openShareGuide));
+      b.appendChild(sheetItem('共有のメモリー', openShareGuide));
       b.appendChild(editLockItem());
       b.appendChild(sheetItem('編集依頼を見る', openEditRequests));
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
-      b.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
+      b.appendChild(sheetItem('すべてのメモリーを削除', deleteAll, true, locked));
     })));
   } else if (state.screen === 'home') {
     const locked = editLockOn();
@@ -12821,13 +12821,13 @@ function openMenu() {
       b.appendChild(sheetItem('一覧', openListPage));
       b.appendChild(sheetItem('まとめて発行（空のQRを9個）', issueBulkQr));
       b.appendChild(sheetItem('QRを9個並べて保存（A4印刷用）', openQrPick));
-      b.appendChild(sheetItem('全手順を書き出す（JSON）', exportAll));
+      b.appendChild(sheetItem('全メモリーを書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
-      b.appendChild(sheetItem('共有の手順', openShareGuide));
+      b.appendChild(sheetItem('共有のメモリー', openShareGuide));
       b.appendChild(editLockItem());
       b.appendChild(sheetItem('編集依頼を見る', openEditRequests));
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
-      b.appendChild(sheetItem('すべての手順を削除', deleteAll, true, locked));
+      b.appendChild(sheetItem('すべてのメモリーを削除', deleteAll, true, locked));
     })));
   } else if (state.screen === 'editor') {
     box.appendChild(sheetItem('登録する', () => commitEdit()));
@@ -12846,20 +12846,20 @@ function openMenu() {
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (!state.qrEdit) b.appendChild(sheetItem('一覧', openListPage));
       if (!state.qrEdit) {
-        b.appendChild(sheetItem('この手順の' + qrMenuLabel(state.editingId), () => openQr(state.editingId)));
+        b.appendChild(sheetItem('このメモリーの' + qrMenuLabel(state.editingId), () => openQr(state.editingId)));
         b.appendChild(sheetItem(commonPwLocal() ? '共通パスワードを変更' : '共通パスワードを設定', () => setCommonPassword()));
-        b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.editingId)));
-        b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
+        b.appendChild(sheetItem('このメモリーを書き出す（JSON）', () => exportOne(state.editingId)));
+        b.appendChild(sheetItem('このメモリーのAI清書プロンプトをコピー', () => copyManualPrompt(state.editingId)));
       }
-      b.appendChild(sheetItem('共有の手順', openShareGuide));
+      b.appendChild(sheetItem('共有のメモリー', openShareGuide));
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
-      if (!state.qrEdit && !isProtectedBasicManual(editManual())) b.appendChild(sheetItem('この手順を削除', () => deleteManual(state.editingId), true));
+      if (!state.qrEdit && !isProtectedBasicManual(editManual())) b.appendChild(sheetItem('このメモリーを削除', () => deleteManual(state.editingId), true));
     })));
   } else {
     const locked = editLockOn();
     if (locked) box.appendChild(sheetLockNote());
     if (!state.qrView) {
-      box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'この手順を編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
+      box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'このメモリーを編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
       box.appendChild(sheetItem(qrMenuLabel(state.guideId), () => openQr(state.guideId)));
     }
     const guideManual = manualById(state.guideId) || {};
@@ -12881,10 +12881,10 @@ function openMenu() {
       if (locked) b.appendChild(sheetLockNote());
       if (!state.qrView) b.appendChild(sheetItem('一覧', openListPage));
       if (!state.qrView) {
-        b.appendChild(sheetItem('この手順を書き出す（JSON）', () => exportOne(state.guideId)));
-        b.appendChild(sheetItem('この手順のAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
+        b.appendChild(sheetItem('このメモリーを書き出す（JSON）', () => exportOne(state.guideId)));
+        b.appendChild(sheetItem('このメモリーのAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
       }
-      b.appendChild(sheetItem('共有の手順', openShareGuide));
+      b.appendChild(sheetItem('共有のメモリー', openShareGuide));
       b.appendChild(editLockItem());
       b.appendChild(sheetItem('⚠ データ保存と版管理', openDataNote));
     })));
@@ -12905,8 +12905,8 @@ const HZ_ELEC = '配線を脱着する時は、必ず電源遮断（ロックア
 const OFF_ALL = { power: 'off', heater: 'off', hydraulic: 'off', air: 'off' };
 const ON_ALL = { power: 'on', heater: 'on', hydraulic: 'on', air: 'on' };
 
-/* 手順の基本ポイント（標準・詳細版）。電源・ヒーター・駆動・エアの状態もここで持つ。
- * 電動式など今の成形機向けの一般手順。会社固有の数値・条件は入れず、
+/* メモリーの基本ポイント（標準・詳細版）。電源・ヒーター・駆動・エアの状態もここで持つ。
+ * 電動式など今の成形機向けの一般メモリー。会社固有の数値・条件は入れず、
  * 「自社の決まり」「基準内」等の一般表現にする。
  * ill: ガイド用の図を付ける工程（主要工程） */
 const BASE_STEPS = [
@@ -13323,7 +13323,7 @@ const SPEC_SAFETY = {
 };
 
 /* クランプ方式：hand = 手締め（ボルト・標準）／auto = オートクランプ（自動）
- *  手順（specs）に clamp を持たせ、カード・ガイド・ポイントの表示と中身を切り替える。
+ *  メモリー（specs）に clamp を持たせ、カード・ガイド・ポイントの表示と中身を切り替える。
  *  未選択は null で、表示しない。clamp 自体が無い旧データだけは、既存表示を
  *  壊さないため normalizeManual で手締めとして残す。 */
 const CLAMP_MODES = {
@@ -13602,7 +13602,7 @@ function stepsFromDefs(defs) {
 }
 
 /* 基本の型替えは最低限のシンプルな内容にする（12ポイント）。
- * 仕様から作る手順（buildSteps／BASE_STEPSの詳細版）は変えない。
+ * 仕様から作るメモリー（buildSteps／BASE_STEPSの詳細版）は変えない。
  * 機械選択の差し込み先になる見出し（ゼロエネルギー確認・冷却水を止め・
  * 試し成形）は、basicMachineSteps のアンカーとして残す。
  * 数値は会社固有のものを入れず「自社の決まり／基準内」と書く。 */
@@ -13756,7 +13756,7 @@ function qualitySamplesFor(key) {
  * 消した後は「その他 → 見本テンプレートを追加」で戻せる（毎回勝手には戻さない）。 */
 const DEFAULT_MANUAL_ID = 'default-basic-katagae';
 const DEFAULT_BASIC_FLAG = 'katagae.defaultBasic.v1';
-/* 基本の型替え本体の判定は名前ではしない（自分で作った手順の製品名を
+/* 基本の型替え本体の判定は名前ではしない（自分で作ったメモリーの製品名を
  * 「基本の型替え」にしても本体扱いにしない）。ID・印・見本の印で判定する */
 function isBasicManual(m) {
   if (!m) return false;
@@ -13773,7 +13773,7 @@ function isProtectedBasicManual(m) {
 }
 /* 既存データ移行：本体のIDは変えず、basicBody印だけを1件に付ける。
  * 候補の優先順位は 既定ID → 既存のbasicBody → 基本らしい候補の最古。
- * QRから開いた手順は候補にしない。 */
+ * QRから開いたメモリーは候補にしない。 */
 function migrateBasicBody() {
   const list = (state.manuals || []).filter((m) => m && !m.qrView && !m.qrEdit);
   if (!list.length) return null;
@@ -13831,7 +13831,7 @@ function ensureDefaultManual() {
 /* 起動時のデフォルト整え（1回だけ）：
  * - 通常型替え（消せない10ポイント）は出さない
  * - 基本以外の見本（中子・バルブゲート・ホットランナー）は出さない
- * - 基本の型替えが無ければ入れる。自分で作った手順は触らない */
+ * - 基本の型替えが無ければ入れる。自分で作ったメモリーは触らない */
 function applyDefaultBasic(had) {
   state.manuals = state.manuals.filter((m) => !m.builtin);
   let flag = false;
@@ -13853,13 +13853,13 @@ function applyDefaultBasic(had) {
   try { localStorage.setItem(DEFAULT_BASIC_FLAG, '1'); } catch (e) {}
 }
 
-/* ===== サンプル手順（リリース時に消す） =====
+/* ===== サンプルメモリー（リリース時に消す） =====
  * サンプル写真は「基本の型替え」にも組み込む。「サンプル型替え」はリリースしたら消す予定。
  * 旧「通常の型替え」(id 'sample-normal-v1') は起動時に消す。
  * 消し方：このブロック全体と init 内の seedSampleManuals() 呼び出し、
  * katagae/sample-photos.js を削除する。端末に入ったサンプルは
  * id 'sample-katagae-v1' で判別できるので、必要なら起動時にそのidを消す。
- * 既存ユーザーの手順は触らない（idが無ければ追加するだけ、1回だけ）。 */
+ * 既存ユーザーのメモリーは触らない（idが無ければ追加するだけ、1回だけ）。 */
 const SAMPLE_MANUALS_FLAG = 'katagaeSampleManualsV3';
 function sampleStep(title, desc, other, photoFile) {
   return {
@@ -13960,7 +13960,7 @@ function importSamplePhotos() {
 }
 async function seedSampleManuals(force) {
   /* サンプル型替え（見本）は廃止。既存端末のホームからも消す。
-   * 編集して自分の手順にした分（sample が外れたもの）は消さない。
+   * 編集して自分のメモリーにした分（sample が外れたもの）は消さない。
    * 見本写真は基本の型替えでも使うので消さない。
    * サンプルQR自体はサーバー側の内容で開ける（ここでは触らない） */
   let changed = false;
@@ -13979,7 +13979,7 @@ async function seedSampleManuals(force) {
   } catch (e) {}
   if (changed) { saveNow(); if (state.screen === 'home') renderHome(); }
 }
-/* ===== サンプル手順ここまで ===== */
+/* ===== サンプルメモリーここまで ===== */
 
 function seedTemplates() {
   return templateList().map((t) => {
@@ -14010,11 +14010,11 @@ function buildManualFromSpecs(specs) {
   const cm = CLAMP_MODES[sp.clamp];
   let title;
   if (sp.clamp === 'both') {
-    title = parts.length ? `${parts.join('＋')} 型替え手順（手締め・オートクランプ）` : '型替え手順（手締め・オートクランプ）';
+    title = parts.length ? `${parts.join('＋')} 型替えメモリー（手締め・オートクランプ）` : '型替えメモリー（手締め・オートクランプ）';
   } else if (sp.clamp === 'auto') {
-    title = parts.length ? `${parts.join('＋')} 型替え手順（オートクランプ）` : '型替え手順（オートクランプ）';
+    title = parts.length ? `${parts.join('＋')} 型替えメモリー（オートクランプ）` : '型替えメモリー（オートクランプ）';
   } else {
-    title = parts.length ? `${parts.join('＋')} 型替え手順` : '型替え手順（標準）';
+    title = parts.length ? `${parts.join('＋')} 型替えメモリー` : '型替えメモリー（標準）';
   }
   return normalizeManual({
     title,
@@ -14030,7 +14030,7 @@ const ILL_VERSION = 3;
 const SEED_VERSION = 13;
 
 /* 旧版の見本（サンプル）だけを、新しい安全順序の見本に入れ替える。
- * 自分で作った手順・コピー（sample=false）は一切触らない。 */
+ * 自分で作ったメモリー・コピー（sample=false）は一切触らない。 */
 /* 旧版（v247・21ポイント／v250・27ポイント詳細版）の未編集の基本の型替えの
  * 内容ハッシュ。編集の印が無い旧データでも、このハッシュと完全一致する
  * 時だけ未編集とみなして新しい基本へ置き換える。
@@ -14165,7 +14165,7 @@ async function attachSampleQualityImages() {
    ========================================================================= */
 
 /* ---------- 長押しで順番を変える ----------
- * ホームの手順カード／編集のポイント・品質基準・確認チェックで使う。
+ * ホームのメモリーカード／編集のポイント・品質基準・確認チェックで使う。
  * 長押し（約0.45秒）で掴み、上下に動かして離すとその位置に入る。
  * 入力欄・ボタン（ホームのカード本体を除く）からは始まらないので、
  * 文字入力や通常のタップ・スクロールは邪魔しない。
@@ -14235,7 +14235,7 @@ function longPressReorder(container, resolve) {
       document.body.appendChild(line);
       drag = { ...spec, items, ghost, line, to: items.indexOf(spec.item) };
       spec.item.classList.add('drag-src');
-      // 手順の文字を長押しした時は、キーボードと文字選択を閉じて掴む
+      // メモリーの文字を長押しした時は、キーボードと文字選択を閉じて掴む
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (err) { /* noop */ } }
       document.body.classList.add('reordering');
@@ -14296,7 +14296,7 @@ function bindReorder() {
     if (!m) return null;
     return {
       item: card,
-      label: m.title || '（無題の手順）',
+      label: m.title || '（無題のメモリー）',
       items: () => $$('#manualList .card'),
       onDrop: (to) => {
         const ids = $$('#manualList .card').map((c) => c.dataset.id);
@@ -14311,7 +14311,7 @@ function bindReorder() {
   });
 
   longPressReorder($('#stepList'), (e) => {
-    // 手順・注意点の行を長押しで移動（赤字／太字の文字タッチ待ちの間は除く）
+    // メモリー・注意点の行を長押しで移動（赤字／太字の文字タッチ待ちの間は除く）
     const drow = e.target.closest('.desc-row');
     if (drow) {
       if (e.target.closest('[data-act="del-desc"]')) return null;
@@ -14323,7 +14323,7 @@ function bindReorder() {
       const ta = drow.querySelector('textarea[data-desc-item]');
       const di = ta ? +ta.dataset.descItem : -1;
       const cur = descItemsOf(s)[di];
-      // 空の番号は動かさない。入力済みの手順・注意点だけが対象
+      // 空の番号は動かさない。入力済みのメモリー・注意点だけが対象
       if (!cur || !String(cur.text || '').trim()) return null;
       const filledRows = () => Array.from(list.querySelectorAll('.desc-row')).filter((r) => {
         const t = r.querySelector('textarea[data-desc-item]');
@@ -14681,7 +14681,7 @@ function bindEvents() {
   // ホーム
   $('#btnNew').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
-    /* 置き場モード：金型の手順か、道具・部品の置き場だけかを選ぶ */
+    /* 置き場モード：金型のメモリーか、道具・部品の置き場だけかを選ぶ */
     const box = $('#sheetItems');
     box.innerHTML = '';
     const title = document.createElement('p');
@@ -14806,7 +14806,7 @@ function bindEvents() {
     saveNow();
     state.search = ''; $('#searchInput').value = '';
     openEditor(m.id, true);
-    toast(`${m.steps.length}ポイントの手順を作りました`, 'ガイドで見る', () => openGuide(m.id));
+    toast(`${m.steps.length}ポイントのメモリーを作りました`, 'ガイドで見る', () => openGuide(m.id));
   });
   $('#btnDataNote').addEventListener('click', openDataNote);
   $('#builderClose').addEventListener('click', () => { $('#builderModal').hidden = true; });
@@ -15218,7 +15218,7 @@ function bindEvents() {
     openCardMenu(m.id);
   });
   /* 幅が900pxをまたいだら、分割表示の印と上部バーを合わせ直す。
-   * パソコン幅になってホームだけの時は、右に最初の手順を出す */
+   * パソコン幅になってホームだけの時は、右に最初のメモリーを出す */
   if (PC_MQ) {
     const onPcMqChange = () => {
       document.body.classList.toggle('pc-split', pcSplitActive());
@@ -15244,7 +15244,7 @@ function bindEvents() {
     if (id === 'gClose') { if (pcSplitActive()) goHome(false, null, true); else goHome(); }
     if (id === 'gAdd') {
       /* 追加はパスワードなしの「写真・ポイントを追加」へつなげる。
-       * QRでない手順は編集画面へ（追加もそこでできる） */
+       * QRでないメモリーは編集画面へ（追加もそこでできる） */
       if (state.qrEdit) openEditor(state.guideId, false, { startAtLast: true });
       else if (m.photoServer) unlockQrAdd();
       else openEditor(state.guideId, false, { startAtLast: true });
@@ -15592,7 +15592,7 @@ function bindEvents() {
   });
   $('#qrCopy').addEventListener('click', copyQrUrl);
 
-  // 共有の手順
+  // 共有のメモリー
   $('#shareClose').addEventListener('click', () => { $('#shareModal').hidden = true; });
   $('#shareDone').addEventListener('click', () => { $('#shareModal').hidden = true; });
   $('#shareModal').addEventListener('click', (e) => { if (e.target.id === 'shareModal') $('#shareModal').hidden = true; });
@@ -15809,16 +15809,16 @@ function init() {
     step(() => { showScreen('home'); renderHome(); });
   }
   step(() => detectQrPhotoMode());
-  /* QRコードから開いた時は、その手順のガイドを編集ロックONで開く */
+  /* QRコードから開いた時は、そのメモリーのガイドを編集ロックONで開く */
   if (isQrHash()) { if (!bouncing) openFromQrHash(); }
   else {
     const resumed = step(() => restoreResume());
-    /* パソコンでは、再開する手順が無ければ右に最初の手順を出す。
+    /* パソコンでは、再開するメモリーが無ければ右に最初のメモリーを出す。
      * QR表示の再開中は pcAutoSelect 側で止めるので一覧は出ない */
     if (resumed && resumed.then) resumed.then(() => pcAutoSelect(), () => pcAutoSelect());
     else pcAutoSelect();
   }
-  /* アプリが開いたまま別のQRが読み取られた場合も、その手順を表示する。
+  /* アプリが開いたまま別のQRが読み取られた場合も、そのメモリーを表示する。
    * QR表示直後にアドレスの#以降は消してあるので、リロードでは復活しない。
    * 別のQRを開くと#以降が新しく付くため、ここで開き直す */
   window.addEventListener('hashchange', () => {
