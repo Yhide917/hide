@@ -5132,7 +5132,7 @@ function insertStepAfter(id) {
 /* ---------- 工場の機械イラスト（客先名・製品名・製品番号なし） ---------- */
 const FACTORY_ILLUSTRATIONS = [
   ['molding-machine','射出成形機','成形機 機械','machine'],['mold','金型','型','mold'],
-  ['crane','クレーン','吊る 玉掛け','crane'],['chuck','チャック位置','クランプ 固定','chuck'],
+  ['crane','クレーン','吊る 玉掛け','crane'],
   ['empty-box','空箱置き場','箱 棚','shelf-box'],['flexible-container','フレコン','ランナー 袋','bag'],
   ['takeout','取り出し機','ロボット','robot'],['dryer','乾燥機','材料 乾燥','dryer'],
   ['material','材料袋','ペレット 原料','material'],['mold-storage','金型置き場','型置き場 棚','shelf-mold'],
@@ -5146,34 +5146,6 @@ const FACTORY_ILLUSTRATIONS = [
   ['air','エア','空気 コンプレッサー','air'],['conveyor','コンベア','ベルト','conveyor'],
   ['pallet','パレット','荷物','pallet'],['cardboard','段ボール','箱 梱包','cardboard'],
   ['safety-gear','手袋・保護具','ヘルメット 安全','safety'],['emergency-stop','非常停止','停止 ボタン','estop'],
-  ['chuck-left-top','チャック位置・左上','チャック クランプ 位置 固定','chuck-left-top','チャック位置'],
-  ['chuck-right-top','チャック位置・右上','チャック クランプ 位置 固定','chuck-right-top','チャック位置'],
-  ['chuck-left-bottom','チャック位置・左下','チャック クランプ 位置 固定','chuck-left-bottom','チャック位置'],
-  ['chuck-right-bottom','チャック位置・右下','チャック クランプ 位置 固定','chuck-right-bottom','チャック位置'],
-  ['chuck-center','チャック位置・中央','チャック クランプ 位置 固定','chuck-center','チャック位置'],
-  ['chuck-top','チャック位置・上','チャック クランプ 位置 固定','chuck-top','チャック位置'],
-  ['chuck-bottom','チャック位置・下','チャック クランプ 位置 固定','chuck-bottom','チャック位置'],
-  ['chuck-left','チャック位置・左','チャック クランプ 位置 固定','chuck-left','チャック位置'],
-  ['chuck-right','チャック位置・右','チャック クランプ 位置 固定','chuck-right','チャック位置'],
-  ['chuck-corners','チャック位置・四隅','チャック クランプ 位置 固定','chuck-corners','チャック位置'],
-  ['chuck-diagonal-a','チャック位置・対角（左上・右下）','チャック クランプ 位置 固定','chuck-diagonal-a','チャック位置'],
-  ['chuck-diagonal-b','チャック位置・対角（右上・左下）','チャック クランプ 位置 固定','chuck-diagonal-b','チャック位置'],
-  ['chuck-row-top','チャック位置・横一列（上）','チャック クランプ 位置 固定','chuck-row-top','チャック位置'],
-  ['chuck-row-bottom','チャック位置・横一列（下）','チャック クランプ 位置 固定','chuck-row-bottom','チャック位置'],
-  ['chuck-col-left','チャック位置・縦一列（左）','チャック クランプ 位置 固定','chuck-col-left','チャック位置'],
-  ['chuck-col-right','チャック位置・縦一列（右）','チャック クランプ 位置 固定','chuck-col-right','チャック位置'],
-  ['chuck-l-left','チャック位置・L字（左下）','チャック クランプ 位置 固定','chuck-l-left','チャック位置'],
-  ['chuck-l-right','チャック位置・L字（右下）','チャック クランプ 位置 固定','chuck-l-right','チャック位置'],
-  ['chuck-u-top','チャック位置・コの字（上）','チャック クランプ 位置 固定','chuck-u-top','チャック位置'],
-  ['chuck-u-bottom','チャック位置・コの字（下）','チャック クランプ 位置 固定','chuck-u-bottom','チャック位置'],
-  ['chuck-back','チャック位置・奥','チャック クランプ 位置 固定','chuck-back','チャック位置'],
-  ['chuck-front','チャック位置・手前','チャック クランプ 位置 固定','chuck-front','チャック位置'],
-  ['chuck-fixed','チャック位置・固定側','チャック クランプ 位置 固定','chuck-fixed','チャック位置'],
-  ['chuck-moving','チャック位置・可動側','チャック クランプ 位置 固定','chuck-moving','チャック位置'],
-  ['chuck-top-two','チャック位置・上2か所','チャック クランプ 位置 固定','chuck-top-two','チャック位置'],
-  ['chuck-bottom-two','チャック位置・下2か所','チャック クランプ 位置 固定','chuck-bottom-two','チャック位置'],
-  ['chuck-side-two','チャック位置・左右2か所','チャック クランプ 位置 固定','chuck-side-two','チャック位置'],
-  ['chuck-vertical-two','チャック位置・上下2か所','チャック クランプ 位置 固定','chuck-vertical-two','チャック位置'],
   ['shelf-level-top','棚の上段','置き場 棚 箱 フレコン 場所','shelf-level-top','置き場・場所'],
   ['shelf-level-middle','棚の中段','置き場 棚 箱 フレコン 場所','shelf-level-middle','置き場・場所'],
   ['shelf-level-bottom','棚の下段','置き場 棚 箱 フレコン 場所','shelf-level-bottom','置き場・場所'],
@@ -5348,25 +5320,7 @@ const FACTORY_ILLUSTRATIONS = [
   ['coupler','カプラ','かぷら 継手 エア 水','coupler','機械・金型'],
   ['air-long','エアー','えあー えあ 空気','air','機械・金型'],
   ['wes','ウエス','うえす 布 拭く','wes','作業・安全'],
-  ['chuck-mark','チャック位置・印を書く（穴たくさん）','ちゃっく あな しるし ペイント 書く チャック 穴 印 ペイント','hole-grid:8x5:wide','チャック位置'],
-  ['chuck-holes-wide-8x4','チャック位置・横長（8×4）','ちゃっく あな よこなが チャック 穴 印 ペイント','hole-grid:8x4:wide','チャック位置'],
-  ['chuck-holes-wide-10x5','チャック位置・横長（10×5）','ちゃっく あな よこなが チャック 穴 印 ペイント','hole-grid:10x5:wide','チャック位置'],
-  ['chuck-holes-tall-4x8','チャック位置・縦長（4×8）','ちゃっく あな たてなが チャック 穴 印 ペイント','hole-grid:4x8:tall','チャック位置'],
-  ['chuck-holes-tall-5x10','チャック位置・縦長（5×10）','ちゃっく あな たてなが チャック 穴 印 ペイント','hole-grid:5x10:tall','チャック位置'],
-  ['chuck-holes-square-6','チャック位置・正方形（6×6）','ちゃっく あな せいほうけい チャック 穴 印 ペイント','hole-grid:6x6:square','チャック位置'],
-  ['chuck-holes-square-8','チャック位置・正方形（8×8）','ちゃっく あな せいほうけい チャック 穴 印 ペイント','hole-grid:8x8:square','チャック位置'],
-  ['chuck-holes-few','チャック位置・穴少なめ（4×3）','ちゃっく あな すくなめ チャック 穴 印 ペイント','hole-grid:4x3:wide','チャック位置'],
-  ['chuck-holes-many','チャック位置・穴多め（12×7）','ちゃっく あな おおめ たくさん チャック 穴 印 ペイント','hole-grid:12x7:wide','チャック位置'],
-  ['chuck-holes-wide-gap','チャック位置・間隔広め（5×4）','ちゃっく あな かんかく ひろめ チャック 穴 印 ペイント','hole-grid:5x4:wide','チャック位置'],
-  ['chuck-holes-narrow-gap','チャック位置・間隔狭め（10×6）','ちゃっく あな かんかく せまめ チャック 穴 印 ペイント','hole-grid:10x6:wide','チャック位置'],
-  ['chuck-holes-mold-center','チャック位置・中央に金型あり','ちゃっく あな きんがた ちゅうおう チャック 穴 印 ペイント','hole-grid:8x5:mold','チャック位置'],
-  ['chuck-holes-only','チャック位置・穴だけ','ちゃっく あなだけ チャック 穴 印 ペイント','hole-grid:9x6:only','チャック位置'],
-  ['chuck-holes-fixed','チャック位置・固定側の穴','ちゃっく あな こていがわ チャック 穴 印 ペイント','hole-grid:5x6:fixed','チャック位置'],
-  ['chuck-holes-moving','チャック位置・可動側の穴','ちゃっく あな かどうがわ チャック 穴 印 ペイント','hole-grid:5x6:moving','チャック位置'],
-  ['chuck-holes-two-rows','チャック位置・上下2列の穴','ちゃっく あな じょうげ チャック 穴 印 ペイント','hole-grid:8x2:wide','チャック位置'],
-  ['chuck-holes-two-cols','チャック位置・左右2列の穴','ちゃっく あな さゆう チャック 穴 印 ペイント','hole-grid:2x6:tall','チャック位置'],
-  ['chuck-holes-circle','チャック位置・円形の穴','ちゃっく あな えんけい まる チャック 穴 印 ペイント','hole-grid:circle','チャック位置'],
-  ['chuck-holes-corners-big','チャック位置・四隅の穴大きめ','ちゃっく あな よすみ おおきめ チャック 穴 印 ペイント','hole-grid:corners','チャック位置']
+  ['chuck-square','チャック位置・四角だけ','ちゃっく しかく たっち たっぷ まる LH RH えるえいち あーるえいち','chuck-square','チャック位置']
 ];
 function factoryIllustrationNorm(text) {
   return String(text || '').toLowerCase()
@@ -5391,6 +5345,9 @@ function factoryIllustrationCategory(item) {
 }
 function factoryIllustrationSvg(item) {
   const kind=item[3], name=item[1];
+  if(kind==='chuck-square'){
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560"><rect width="800" height="560" fill="#202936"/><rect x="150" y="20" width="500" height="400" fill="#7d8fa5" stroke="#d7e0ea" stroke-width="8"/><circle cx="225" cy="105" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="225" cy="220" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="225" cy="335" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="325" cy="105" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="325" cy="220" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="325" cy="335" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="475" cy="105" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="475" cy="220" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="475" cy="335" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="575" cy="105" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="575" cy="220" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="575" cy="335" r="34" fill="none" stroke="#000" stroke-width="9"/><rect x="8" y="115" width="128" height="60" rx="30" fill="none" stroke="#d7e0ea" stroke-width="6"/><text x="72" y="147" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="36" font-weight="700" fill="#fff">吸着1</text><rect x="8" y="265" width="128" height="60" rx="30" fill="none" stroke="#d7e0ea" stroke-width="6"/><text x="72" y="297" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="36" font-weight="700" fill="#fff">吸着2</text><rect x="664" y="115" width="128" height="60" rx="30" fill="none" stroke="#d7e0ea" stroke-width="6"/><text x="728" y="147" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="36" font-weight="700" fill="#fff">吸着1</text><rect x="664" y="265" width="128" height="60" rx="30" fill="none" stroke="#d7e0ea" stroke-width="6"/><text x="728" y="297" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="36" font-weight="700" fill="#fff">吸着2</text><rect x="150" y="445" width="500" height="92" fill="#e8edf3" stroke="#d7e0ea" stroke-width="6"/><line x1="400" y1="445" x2="400" y2="537" stroke="#111" stroke-width="5"/><text x="275" y="493" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="56" font-weight="800" fill="#111">LH</text><text x="525" y="493" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="56" font-weight="800" fill="#111">RH</text></svg>';
+  }
   const R=(x,y,w,h,f,r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
   const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
   const L=(x1,y1,x2,y2,s,w=14)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -5402,41 +5359,11 @@ function factoryIllustrationSvg(item) {
   const shelf=(inner)=>`${R(120,105,28,330,dark,8)}${R(652,105,28,330,dark,8)}${R(95,225,610,20,yellow,8)}${R(95,360,610,20,yellow,8)}${inner}`;
   const boxes=[0,1].flatMap(r=>[0,1].map(c=>R(190+c*230,145+r*135,190,72,[blue,teal,steel][(r+c)%3],12)+R(225+c*230,168+r*135,18,34,'rgba(255,255,255,.35)',5)+R(285+c*230,168+r*135,18,34,'rgba(255,255,255,.35)',5))).join('');
   const molds=[0,1].flatMap(r=>[0,1].map(c=>R(185+c*235,140+r*135,195,78,steel,12)+L(282+c*235,140+r*135,282+c*235,218+r*135,orange,7)+C(282+c*235,132+r*135,17,'none')+S(`M265 ${132+r*135} a17 17 0 1 1 34 0`,pale,8))).join('');
-  const clampAt=(x,y)=>R(x-42,y-22,84,44,orange,10)+C(x,y,13,dark);
-  const chuckPattern=(pts,extra='')=>`${R(95,65,610,390,dark,26)}${[0,1,2,3,4,5].flatMap(r=>[0,1,2,3,4,5,6,7,8].map(c=>C(145+c*64,110+r*62,15,'#141e2c')+O(145+c*64,110+r*62,15,pale,4))).join('')}${extra}${R(225,110,350,300,'rgba(159,176,195,.82)',22)}${L(400,110,400,410,orange,8)}${pts.map(p=>clampAt(p[0],p[1])).join('')}`;
-  const chuckPts={
-    'chuck-left-top':[[225,110]],'chuck-right-top':[[575,110]],'chuck-left-bottom':[[225,410]],'chuck-right-bottom':[[575,410]],
-    'chuck-center':[[400,260]],'chuck-top':[[400,110]],'chuck-bottom':[[400,410]],'chuck-left':[[225,260]],'chuck-right':[[575,260]],
-    'chuck-corners':[[225,110],[575,110],[225,410],[575,410]],'chuck-diagonal-a':[[225,110],[575,410]],'chuck-diagonal-b':[[575,110],[225,410]],
-    'chuck-row-top':[[225,110],[400,110],[575,110]],'chuck-row-bottom':[[225,410],[400,410],[575,410]],
-    'chuck-col-left':[[225,110],[225,260],[225,410]],'chuck-col-right':[[575,110],[575,260],[575,410]],
-    'chuck-l-left':[[225,110],[225,260],[225,410],[400,410]],'chuck-l-right':[[575,110],[575,260],[575,410],[400,410]],
-    'chuck-u-top':[[225,410],[225,110],[400,110],[575,110],[575,410]],'chuck-u-bottom':[[225,110],[225,410],[400,410],[575,410],[575,110]],
-    'chuck-back':[[300,110],[500,110]],'chuck-front':[[300,410],[500,410]],'chuck-fixed':[[225,160],[225,360]],'chuck-moving':[[575,160],[575,360]],
-    'chuck-top-two':[[300,110],[500,110]],'chuck-bottom-two':[[300,410],[500,410]],'chuck-side-two':[[225,260],[575,260]],'chuck-vertical-two':[[400,110],[400,410]]
-  };
   const shelfLevel=(level)=>{const ys=[150,270,390];return `${R(120,80,28,390,dark,8)}${R(652,80,28,390,dark,8)}${ys.map(y=>R(95,y+72,610,18,yellow,8)).join('')}${ys.map((y,i)=>R(210,y,380,66,i===level?orange:steel,14)).join('')}`;};
   const boxAt=(x,y,c=blue)=>R(x,y,170,105,c,14)+L(x+85,y,x+85,y+105,'rgba(255,255,255,.45)',9);
   const flexAt=(x,y,scale=1)=>`${S(`M${x+35*scale} ${y+55*scale} C${x+30*scale} ${y} ${x+85*scale} ${y} ${x+90*scale} ${y+55*scale}`,pale,15*scale)}${S(`M${x+130*scale} ${y+55*scale} C${x+135*scale} ${y} ${x+190*scale} ${y} ${x+185*scale} ${y+55*scale}`,pale,15*scale)}${P(`M${x} ${y+55*scale} L${x+220*scale} ${y+55*scale} L${x+245*scale} ${y+245*scale} L${x-25*scale} ${y+245*scale} Z`,'#e8e0cf')}`;
   const placeMap=(pos)=>{const pts={left:[190,260],right:[610,260],back:[400,145],front:[400,385],entrance:[165,385],exit:[635,145]};const q=pts[pos]||pts.left;return `${R(105,80,590,370,dark,26)}${L(105,265,695,265,'#33465f',10)}${L(400,80,400,450,'#33465f',10)}${C(q[0],q[1],58,orange)}${C(q[0],q[1],24,'#fff')}${S(`M${q[0]} ${q[1]-105} V${q[1]-68} M${q[0]-24} ${q[1]-90} L${q[0]} ${q[1]-62} L${q[0]+24} ${q[1]-90}`,yellow,15)}`;};
-  if(kind.startsWith('hole-grid:')){
-    const spec=kind.slice(10);
-    if(spec==='circle'){
-      a=`${R(150,45,500,430,dark,28)}${Array.from({length:16},(_,i)=>{const t=i/16*Math.PI*2,x=400+Math.cos(t)*185,y=260+Math.sin(t)*165;return C(x,y,24,'#141e2c')+O(x,y,24,pale,5)}).join('')}${C(400,260,26,'#141e2c')}${O(400,260,26,pale,5)}`;
-    } else if(spec==='corners'){
-      a=`${R(95,65,610,390,dark,26)}${[[190,145],[610,145],[190,375],[610,375],[400,145],[400,375],[190,260],[610,260]].map(q=>C(q[0],q[1],38,'#141e2c')+O(q[0],q[1],38,pale,6)).join('')}${R(285,175,230,170,'rgba(159,176,195,.75)',20)}`;
-    } else {
-      const m=spec.match(/^(\d+)x(\d+):(\w+)$/); const cols=m?+m[1]:8, rows=m?+m[2]:5, shape=m?m[3]:'wide';
-      const box=shape==='tall'?[245,45,310,430]:shape==='square'?[185,55,430,410]:[80,75,640,370];
-      const dx=box[2]/(cols+1), dy=box[3]/(rows+1), rad=Math.max(9,Math.min(24,Math.min(dx,dy)*0.34));
-      const extra=shape==='fixed'?R(box[0],box[1],box[2]/2,box[3],'rgba(91,131,180,.32)',20):shape==='moving'?R(box[0]+box[2]/2,box[1],box[2]/2,box[3],'rgba(63,154,148,.32)',20):'';
-      const mold=shape==='mold'?R(285,150,230,220,'rgba(159,176,195,.78)',20)+L(400,150,400,370,orange,8):'';
-      a=`${R(box[0],box[1],box[2],box[3],dark,26)}${extra}${Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>{const x=box[0]+dx*(c+1),y=box[1]+dy*(r+1);return C(x,y,rad,'#141e2c')+O(x,y,rad,pale,4)}).join('')).join('')}${mold}`;
-    }
-  } else   if(chuckPts[kind]){
-    const extra=kind==='chuck-fixed'?R(105,75,285,380,'rgba(91,131,180,.35)',22):kind==='chuck-moving'?R(410,75,285,380,'rgba(63,154,148,.35)',22):kind==='chuck-back'?S('M170 455 L300 110 M630 455 L500 110',yellow,13):kind==='chuck-front'?S('M170 80 L300 410 M630 80 L500 410',yellow,13):'';
-    a=chuckPattern(chuckPts[kind],extra);
-  } else if(kind==='shelf-level-top') a=shelfLevel(0);
+  if(kind==='shelf-level-top') a=shelfLevel(0);
   else if(kind==='shelf-level-middle') a=shelfLevel(1);
   else if(kind==='shelf-level-bottom') a=shelfLevel(2);
   else if(kind.startsWith('hose-')){
@@ -5465,7 +5392,6 @@ function factoryIllustrationSvg(item) {
     case 'machine': a=`${R(90,150,210,235,dark,24)}${P('M150 150 L205 75 L260 150 Z',pale)}${R(285,205,180,34,steel,17)}${R(455,105,250,280,'rgba(180,200,220,.28)',22)}${R(490,140,78,210,steel,14)}${R(585,140,78,210,steel,14)}${L(576,140,576,350,orange,8)}${R(320,265,105,105,'#26364a',16)}${R(340,285,65,42,'#62b6c9',8)}${C(350,350,10,teal)}${C(380,350,10,yellow)}${C(410,350,10,red)}${R(80,390,650,34,'#182233',12)}`;break;
     case 'mold': a=`${R(145,105,205,300,steel,20)}${R(450,105,205,300,steel,20)}${R(205,165,85,180,dark,36)}${R(510,165,85,180,dark,36)}${L(350,170,450,170,pale,12)}${L(350,340,450,340,pale,12)}${S('M145 160 C55 230 70 390 155 430',blue,15)}${S('M655 160 C745 230 730 390 645 430',red,15)}${C(247,82,20,'none')}${S('M227 82 a20 20 0 1 1 40 0',pale,9)}${C(552,82,20,'none')}${S('M532 82 a20 20 0 1 1 40 0',pale,9)}`;break;
     case 'crane': a=`${R(70,90,660,34,dark,12)}${R(95,120,610,42,yellow,8)}${R(105,120,42,330,dark,8)}${R(653,120,42,330,dark,8)}${R(340,145,120,58,dark,18)}${L(380,205,380,285,pale,8)}${L(420,205,420,285,pale,8)}${R(355,280,90,48,yellow,14)}${S('M400 328 C400 365 445 365 438 338',pale,12)}${L(400,355,245,405,pale,8)}${L(400,355,555,405,pale,8)}${R(205,400,390,72,steel,14)}${L(400,400,400,472,orange,8)}`;break;
-    case 'chuck': a=`${R(105,80,590,365,dark,24)}${[0,1,2,3,4,5].flatMap(r=>[0,1,2,3,4,5,6,7].map(c=>C(155+c*70,125+r*58,8,'#1d2939'))).join('')}${R(235,125,330,275,steel,20)}${L(400,125,400,400,orange,8)}${[[205,155],[545,155],[205,345],[545,345]].map(p=>R(p[0],p[1],70,34,orange,8)+C(p[0]+35,p[1]+17,11,dark)).join('')}${C(355,465,15,blue)}${C(445,465,15,red)}`;break;
     case 'shelf-box': a=shelf(boxes);break;
     case 'shelf-mold': a=shelf(molds);break;
     case 'bag': a=`${S('M245 190 C235 75 340 65 350 180',pale,24)}${S('M455 180 C465 65 570 75 560 190',pale,24)}${P('M205 190 L600 190 L650 445 L155 445 Z','#e8e0cf')}${S('M300 190 C285 300 290 380 310 445','#c9bda6',8)}${S('M500 190 C515 300 510 380 490 445','#c9bda6',8)}${R(500,300,92,58,'#fff',8)}${L(520,320,572,320,steel,8)}${L(520,340,560,340,steel,8)}${R(180,448,110,28,'#8a5a35',7)}${R(350,448,110,28,'#8a5a35',7)}${R(520,448,110,28,'#8a5a35',7)}`;break;
@@ -5623,11 +5549,12 @@ async function addFactoryIllustration(item, stepId, opts) {
   try{
     const blob=new Blob([factoryIllustrationSvg(item)],{type:'image/svg+xml'});
     const rec=await makePhoto(blob);
+    rec.illustrationKind=item[0];
     await photoPut(rec);
     if(state.pendingPhotoAdd) state.pendingPhotoAdd.add(rec.id);
     setStepPhotos(s,stepPhotos(s).concat([{id:rec.id,w:rec.w,h:rec.h}]));
     touch(editManual()); saveNow(); renderSteps();
-    if(factoryIllustrationCategory(item)==='チャック位置') { toast('丸に印を書いてください'); await openAnnotator(rec.id); }
+    if(factoryIllustrationCategory(item)==='チャック位置') { toast('丸をタッチして赤と黒を切り替えてください'); await openAnnotator(rec.id); }
     else if(photoRegister && state.photoRegisterStepId===s.id) showPhotoRegisterNext(s,1);
     else { const card=$(`.step-card[data-step="${CSS.escape(String(s.id))}"]`); if(card) card.scrollIntoView({block:'center'}); toast('イラストを1枚追加'); }
   }catch(e){ console.error(e); toast('イラストを追加できませんでした'); }
@@ -5954,7 +5881,8 @@ const ann = {
   cur: null,
   drag: false,
   legacy: false,
-  origBlob: null
+  origBlob: null,
+  chuck: false
 };
 
 /* 線は写真レコードの annStrokes に割合座標で保存する。
@@ -5962,18 +5890,36 @@ const ann = {
  * annStrokes が無い古い写真は印が焼き込まれていて1つずつ消せない（legacy）。 */
 function annSerialize(list) {
   const r4 = (v) => Math.round(v * 10000) / 10000;
-  return (list || ann.strokes).map((st) => (st.type === 'pen' || st.type === 'hide')
-    ? { type: st.type, color: st.color, w: st.w, pts: st.pts.map((q) => ({ x: r4(q.x / ann.w), y: r4(q.y / ann.h) })) }
-    : { type: st.type, color: st.color, w: st.w, x1: r4(st.x1 / ann.w), y1: r4(st.y1 / ann.h), x2: r4(st.x2 / ann.w), y2: r4(st.y2 / ann.h) });
+  return (list || ann.strokes).map((st) => {
+    if (st.type === 'pen' || st.type === 'hide') return { type: st.type, color: st.color, w: st.w, pts: st.pts.map((q) => ({ x: r4(q.x / ann.w), y: r4(q.y / ann.h) })) };
+    if (st.type === 'chuck-circle') return { type: st.type, x: r4(st.x / ann.w), y: r4(st.y / ann.h), used: !!st.used };
+    if (st.type === 'chuck-side') return { type: st.type, side: st.side === 'RH' ? 'RH' : 'LH' };
+    if (st.type === 'chuck-hose') return { type: st.type, side: st.side === 'right' ? 'right' : 'left', num: st.num === 2 ? 2 : 1 };
+    return { type: st.type, color: st.color, w: st.w, x1: r4(st.x1 / ann.w), y1: r4(st.y1 / ann.h), x2: r4(st.x2 / ann.w), y2: r4(st.y2 / ann.h) };
+  });
 }
 function annDeserialize(list, w, h) {
   if (!Array.isArray(list)) return [];
-  return list.filter((st) => st && st.type).map((st) => (st.type === 'pen' || st.type === 'hide')
-    ? { type: st.type, color: st.color, w: st.w, pts: (st.pts || []).map((q) => ({ x: q.x * w, y: q.y * h })) }
-    : { type: st.type, color: st.color, w: st.w, x1: st.x1 * w, y1: st.y1 * h, x2: st.x2 * w, y2: st.y2 * h });
+  return list.filter((st) => st && st.type).map((st) => {
+    if (st.type === 'pen' || st.type === 'hide') return { type: st.type, color: st.color, w: st.w, pts: (st.pts || []).map((q) => ({ x: q.x * w, y: q.y * h })) };
+    if (st.type === 'chuck-circle') return { type: st.type, x: st.x * w, y: st.y * h, used: !!st.used };
+    if (st.type === 'chuck-side') return { type: st.type, side: st.side === 'RH' ? 'RH' : 'LH' };
+    if (st.type === 'chuck-hose') return { type: st.type, side: st.side === 'right' ? 'right' : 'left', num: st.num === 2 ? 2 : 1 };
+    return { type: st.type, color: st.color, w: st.w, x1: st.x1 * w, y1: st.y1 * h, x2: st.x2 * w, y2: st.y2 * h };
+  });
+}
+function annChuckSide() {
+  const st = ann.strokes.find((x) => x.type === 'chuck-side');
+  return st ? st.side : '';
+}
+function syncAnnChuckSide() {
+  const side = annChuckSide();
+  $$('#annModal .chuck-side').forEach((b) => b.classList.toggle('on', b.dataset.side === side));
 }
 function annHint() {
-  $('#annHintText').textContent = ann.tool === 'hide'
+  $('#annHintText').textContent = ann.chuck
+    ? '丸をタッチで赤／黒。吸着1・吸着2は両方選べる（青）。片方だけの時は反対が自動で決まる。下のLH／RHも選ぶ'
+    : ann.tool === 'hide'
     ? '隠す：名前の上を指でなぞる。保存すると元に戻せません'
     : ann.legacy
       ? '前に保存した印は1つずつ消せません。全消去で元の写真に戻ります'
@@ -6007,6 +5953,7 @@ async function openAnnotator(photoId) {
     ann.strokes = managed ? annDeserialize(rec.annStrokes, w, h) : [];
     ann.cur = null;
     ann.drag = false;
+    ann.chuck = rec.illustrationKind === 'chuck-square';
 
     const base = $('#annBase');
     const draw = $('#annDraw');
@@ -6018,7 +5965,10 @@ async function openAnnotator(photoId) {
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
     redrawAnn();
-    setAnnTool('pen');
+    $$('#annModal .tool[data-tool="hide"], #annModal .swatch, #annModal .tools-sep').forEach((b) => { b.hidden = ann.chuck; });
+    $('.ann-title').textContent = ann.chuck ? 'チャック位置' : '写真を直す';
+    syncAnnChuckSide();
+    setAnnTool(ann.chuck ? 'chuck-toggle' : 'pen');
     setAnnColor('#e11d48');
     $('#annModal').hidden = false;
     busy(false);
@@ -6031,7 +5981,7 @@ async function openAnnotator(photoId) {
 
 function setAnnTool(tool) {
   ann.tool = tool;
-  $$('#annModal .tool').forEach((b) => b.classList.toggle('on', b.dataset.tool === tool));
+  $$('#annModal .tool[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === tool));
   annHint();
 }
 function setAnnColor(c) {
@@ -6052,6 +6002,44 @@ function annDown(e) {
   if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
   e.preventDefault();
   const p = annPos(e);
+  if (ann.chuck && ann.tool === 'chuck-toggle') {
+    const fx = p.x / ann.w;
+    const fy = p.y / ann.h;
+    const hose = [{ side: 'left', num: 1, x: 72, y: 145 }, { side: 'left', num: 2, x: 72, y: 295 },
+      { side: 'right', num: 1, x: 728, y: 145 }, { side: 'right', num: 2, x: 728, y: 295 }]
+      .find((q) => Math.abs(fx - q.x / 800) <= 68 / 800 && Math.abs(fy - q.y / 560) <= 36 / 560);
+    if (hose) {
+      const cur = ann.strokes.find((x) => x.type === 'chuck-hose' && x.side === hose.side && x.num === hose.num);
+      if (cur) {
+        ann.strokes = ann.strokes.filter((x) => x !== cur);
+      } else {
+        const otherSide = hose.side === 'left' ? 'right' : 'left';
+        const otherHas = ann.strokes.some((x) => x.type === 'chuck-hose' && x.side === otherSide);
+        ann.strokes.push({ type: 'chuck-hose', side: hose.side, num: hose.num });
+        if (!otherHas) ann.strokes.push({ type: 'chuck-hose', side: otherSide, num: hose.num === 1 ? 2 : 1 });
+      }
+      redrawAnn();
+      return;
+    }
+    if (fy >= 445 / 560 && fy <= 537 / 560 && fx >= 150 / 800 && fx <= 650 / 800) {
+      const side = fx < 0.5 ? 'LH' : 'RH';
+      const cur = annChuckSide();
+      ann.strokes = ann.strokes.filter((x) => x.type !== 'chuck-side');
+      if (cur !== side) ann.strokes.push({ type: 'chuck-side', side });
+      syncAnnChuckSide();
+      redrawAnn();
+      return;
+    }
+    const spots = [225, 325, 475, 575].flatMap((x) => [105, 220, 335].map((y) => ({ x: x / 800 * ann.w, y: y / 560 * ann.h })));
+    const spot = spots.find((q) => Math.hypot(q.x - p.x, q.y - p.y) <= ann.w * 0.065);
+    if (spot) {
+      const hit = ann.strokes.findIndex((st) => st.type === 'chuck-circle' && Math.hypot(st.x - spot.x, st.y - spot.y) <= 4);
+      if (hit >= 0) ann.strokes.splice(hit, 1);
+      else ann.strokes.push({ type: 'chuck-circle', x: spot.x, y: spot.y, used: true });
+      redrawAnn();
+    }
+    return;
+  }
   ann.drag = true;
   try { $('#annDraw').setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
   if (ann.tool === 'pen' || ann.tool === 'hide') ann.cur = { type: ann.tool, color: ann.color, w: annStrokeWidth(), pts: [p] };
@@ -6095,7 +6083,45 @@ function drawStroke(ctx, s, W, H) {
   ctx.lineWidth = lw;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  if (s.type === 'pen' || s.type === 'hide') {
+  if (s.type === 'chuck-circle') {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, W * 34 / 800, 0, Math.PI * 2);
+    ctx.fillStyle = '#e11d48';
+    ctx.fill();
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = Math.max(3, W * 9 / 800);
+    ctx.stroke();
+  } else if (s.type === 'chuck-side') {
+    const bx = (s.side === 'LH' ? 150 : 400) / 800 * W;
+    const bw = 250 / 800 * W;
+    const by = 445 / 560 * H;
+    const bh = 92 / 560 * H;
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.font = `800 ${Math.round(H * 56 / 560)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#111';
+    ctx.fillText(s.side, bx + bw / 2, by + bh / 2);
+  } else if (s.type === 'chuck-hose') {
+    const cx = (s.side === 'right' ? 728 : 72) / 800 * W;
+    const cy = (s.num === 2 ? 295 : 145) / 560 * H;
+    const bw = 128 / 800 * W;
+    const bh = 60 / 560 * H;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, bh / 2);
+    else ctx.rect(cx - bw / 2, cy - bh / 2, bw, bh);
+    ctx.fillStyle = '#2563eb';
+    ctx.fill();
+    ctx.strokeStyle = '#d7e0ea';
+    ctx.lineWidth = Math.max(3, W * 6 / 800);
+    ctx.stroke();
+    ctx.font = `700 ${Math.round(H * 36 / 560)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(`吸着${s.num === 2 ? 2 : 1}`, cx, cy + 2 / 560 * H);
+  } else if (s.type === 'pen' || s.type === 'hide') {
     ctx.beginPath();
     if (s.pts.length === 1) {
       ctx.arc(s.pts[0].x, s.pts[0].y, lw / 2, 0, Math.PI * 2);
@@ -6220,7 +6246,7 @@ async function saveAnnotated() {
       const gm = manualById(state.guideId) || editManual();
       if (gm) renderQualityView(gm);
     }
-    toast(hideStrokes.length ? '隠して保存しました' : '線を保存しました');
+    toast(ann.chuck ? 'チャック位置を保存しました' : hideStrokes.length ? '隠して保存しました' : '線を保存しました');
   } catch (e) {
     console.error(e);
     toast('保存できませんでした');
@@ -15790,8 +15816,16 @@ function bindEvents() {
   $('#annSave').addEventListener('click', saveAnnotated);
   $$('#annModal .tool').forEach((b) => b.addEventListener('click', () => setAnnTool(b.dataset.tool)));
   $$('#annModal .swatch').forEach((b) => b.addEventListener('click', () => setAnnColor(b.dataset.color)));
+  $$('#annModal .chuck-side').forEach((b) => b.addEventListener('click', () => {
+    const side = b.dataset.side;
+    const cur = annChuckSide();
+    ann.strokes = ann.strokes.filter((x) => x.type !== 'chuck-side');
+    if (cur !== side) ann.strokes.push({ type: 'chuck-side', side });
+    syncAnnChuckSide();
+    redrawAnn();
+  }));
   $('#annUndo').addEventListener('click', () => {
-    if (ann.strokes.length) { ann.strokes.pop(); redrawAnn(); return; }
+    if (ann.strokes.length) { ann.strokes.pop(); syncAnnChuckSide(); redrawAnn(); return; }
     if (ann.legacy) toast('前に保存した印は1つずつ消せません。全消去で元の写真に戻ります');
   });
   $('#annClear').addEventListener('click', async () => {
@@ -15800,6 +15834,7 @@ function bindEvents() {
     if (!okClear) return;
     ann.strokes = [];
     ann.cur = null;
+    syncAnnChuckSide();
     if (ann.legacy && ann.origBlob) {
       /* 焼き込まれた古い印は、元の写真に差し替えて全部消す */
       try {
