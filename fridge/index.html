@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e4a6b">
+<title>冷蔵庫メモ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main class="app">
+  <header class="head">
+    <div>
+      <h1>冷蔵庫メモ</h1>
+      <p>冷蔵庫横のQRから</p>
+    </div>
+    <button id="themeBtn" class="theme" type="button" aria-label="明るさ切替">☾</button>
+  </header>
+
+  <section id="sections" class="sections"></section>
+
+  <p class="note">終わったら消す。メモはこの端末に保存されます。</p>
+  <button id="clearDone" class="clear" type="button">終わったものを消す</button>
+</main>
+
+<button id="addBtn" class="add" type="button">＋ 追加</button>
+
+<div id="sheetWrap" class="sheet-wrap" hidden>
+  <div class="backdrop" id="backdrop"></div>
+  <form id="addForm" class="sheet">
+    <h2>メモを追加</h2>
+    <div class="chips" id="chips"></div>
+    <label class="field">
+      <span>内容</span>
+      <input id="textInput" type="text" maxlength="60" placeholder="例：牛乳" autocomplete="off">
+    </label>
+    <label class="field" id="dateField" hidden>
+      <span>期限</span>
+      <input id="dateInput" type="date">
+    </label>
+    <div class="sheet-btns">
+      <button type="button" id="cancelBtn" class="btn ghost">やめる</button>
+      <button type="submit" class="btn primary">追加する</button>
+    </div>
+  </form>
+</div>
+
+<input id="photoInput" type="file" accept="image/*" hidden>
+<script src="app.js?v=1"></script>
+</body>
+</html>
