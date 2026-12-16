@@ -40,8 +40,10 @@
     background:var(--bg);
     color:var(--ink);
     font-family:var(--sans);
-    line-height:1.7;
+    font-size:17px;
+    line-height:1.75;
     -webkit-text-size-adjust:100%;
+    overflow-wrap:break-word;
     padding:calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
   }
   .wrap{max-width:600px;margin:0 auto;min-width:0}
@@ -50,70 +52,70 @@
   /* ---- header ---- */
   .brand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
   .brand-left{display:flex;align-items:center;gap:8px;min-width:0}
-  .mark{width:20px;height:20px;flex:0 0 20px;color:var(--soft)}
-  .brand-text{font-family:var(--cond);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .brand-right{font-family:var(--mono);font-size:11px;color:var(--soft);letter-spacing:.04em;white-space:nowrap}
+  .mark{width:22px;height:22px;flex:0 0 22px;color:var(--soft)}
+  .brand-text{font-family:var(--cond);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-right{font-family:var(--mono);font-size:12.5px;color:var(--soft);letter-spacing:.04em;white-space:nowrap}
 
   /* ---- card / screens ---- */
   .screen{
     background:var(--card);border:1px solid var(--line);border-radius:6px;
-    padding:24px 20px 26px;
+    padding:26px 18px 28px;
     box-shadow:0 10px 30px -26px rgba(0,0,0,.75);
     animation:rise .32s ease both;
   }
   .screen[hidden]{display:none}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-  .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--soft);text-transform:uppercase;margin:0 0 10px}
-  h1{font-size:27px;line-height:1.35;font-weight:800;letter-spacing:.01em;margin:0 0 10px}
-  .lede{font-size:14.5px;color:var(--soft);margin:0 0 4px}
+  .kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;color:var(--soft);text-transform:uppercase;margin:0 0 10px}
+  h1{font-size:32px;line-height:1.35;font-weight:800;letter-spacing:.01em;margin:0 0 12px}
+  .lede{font-size:17px;color:var(--soft);margin:0 0 4px}
   .lede b{color:var(--ink)}
-  .dash{border:0;border-top:1px dashed var(--line);margin:20px 0}
+  .dash{border:0;border-top:1px dashed var(--line);margin:22px 0}
 
   /* ---- start form ---- */
-  label.field-label{display:block;font-size:13px;font-weight:700;margin:0 0 7px}
+  label.field-label{display:block;font-size:15.5px;font-weight:700;margin:0 0 8px}
   .name-box{
-    width:100%;min-height:52px;padding:13px 14px;
-    font-family:var(--sans);font-size:16px;color:var(--ink);
+    width:100%;min-height:56px;padding:13px 14px;
+    font-family:var(--sans);font-size:18px;color:var(--ink);
     background:transparent;border:1px solid var(--line);border-radius:4px;outline:none;
   }
   .name-box::placeholder{color:var(--soft);opacity:.75}
   .name-box:focus{border-color:var(--ink)}
-  .hint{font-size:12px;color:var(--soft);margin:8px 0 0}
-  .field + .field{margin-top:18px}
-  .bday{display:grid;grid-template-columns:1.35fr auto 1fr auto 1fr auto;gap:6px;align-items:center}
+  .hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+  .field + .field{margin-top:20px}
+  .bday{display:grid;grid-template-columns:1.3fr auto 1fr auto 1fr auto;gap:5px;align-items:center}
   .bday select{
-    width:100%;min-width:0;height:52px;padding:0 8px;
-    font-family:var(--sans);font-size:16px;color:var(--ink);
+    width:100%;min-width:0;height:56px;padding:0 6px;
+    font-family:var(--sans);font-size:17px;color:var(--ink);
     background:var(--card);border:1px solid var(--line);border-radius:4px;
     outline:none;-webkit-appearance:none;appearance:none;
     background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);
-    background-position:calc(100% - 15px) 23px,calc(100% - 10px) 23px;
+    background-position:calc(100% - 15px) 25px,calc(100% - 10px) 25px;
     background-size:5px 5px,5px 5px;background-repeat:no-repeat;
-    padding-right:24px;
+    padding-right:22px;
   }
   .bday select:focus{border-color:var(--ink)}
-  .bday .unit{font-size:12px;color:var(--soft)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
-  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .bday .unit{font-size:14px;color:var(--soft)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
+  .chip{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 11px;white-space:nowrap}
 
   .btn{
-    display:block;width:100%;min-height:54px;
-    font-family:var(--sans);font-size:16px;font-weight:800;letter-spacing:.02em;
+    display:block;width:100%;min-height:58px;
+    font-family:var(--sans);font-size:18px;font-weight:800;letter-spacing:.02em;
     border-radius:4px;border:0;cursor:pointer;
     -webkit-tap-highlight-color:transparent;
     transition:transform .08s ease, opacity .15s ease;
   }
   .btn:active{transform:translateY(1px)}
-  .btn-primary{background:var(--ink);color:var(--card);margin-top:18px}
-  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:15px;margin-top:18px}
+  .btn-primary{background:var(--ink);color:var(--card);margin-top:20px}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:17px;margin-top:20px}
 
   /* ---- reveal (screen 2) ---- */
   .stamp-wrap{display:flex;justify-content:center;margin:4px 0 16px}
   .stamp{
-    width:116px;height:116px;border-radius:50%;background:var(--accent);color:#fff;
+    width:120px;height:120px;border-radius:50%;background:var(--accent);color:#fff;
     display:grid;place-items:center;
-    font-size:26px;font-weight:900;letter-spacing:.14em;text-indent:.14em;
+    font-size:28px;font-weight:900;letter-spacing:.14em;text-indent:.14em;
     transform:rotate(-8deg);
     box-shadow:inset 0 0 0 4px rgba(255,255,255,.92), inset 0 0 0 7px var(--accent), inset 0 0 0 11px rgba(255,255,255,.35);
   }
@@ -124,63 +126,48 @@
     75%{transform:rotate(-8deg) scale(.95)}
     100%{opacity:1;transform:rotate(-8deg) scale(1)}
   }
-  h2.reveal-h{font-size:24px;line-height:1.45;font-weight:900;text-align:center;margin:0 0 6px}
+  h2.reveal-h{font-size:27px;line-height:1.45;font-weight:900;text-align:center;margin:0 0 6px}
   .reveal-h em{font-style:normal;color:var(--accent);border-bottom:3px solid var(--accent);padding-bottom:1px}
-  .call-name{text-align:center;font-size:14px;color:var(--accent);font-weight:700;margin:10px 0 0}
+  .call-name{text-align:center;font-size:16.5px;color:var(--accent);font-weight:700;margin:12px 0 0;line-height:1.65}
 
-  .sec-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin:0 0 12px}
-  .sec-h::before{content:"";width:4px;height:16px;background:var(--accent);border-radius:1px;flex:0 0 4px}
-  .why p{font-size:14px;margin:0 0 10px}
+  .sec-h{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:0 0 12px;line-height:1.5}
+  .sec-h::before{content:"";width:4px;height:18px;background:var(--accent);border-radius:1px;flex:0 0 4px}
+  .why p{font-size:16.5px;margin:0 0 10px}
   .why p:last-child{margin-bottom:0}
   .why strong{font-weight:800}
-  .why .decisive{color:var(--accent)}
+  .why .decisive{color:var(--accent);font-weight:800}
 
-  .cards{display:grid;gap:10px}
-  .wcard{
-    display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;
-    padding:14px 14px 14px 12px;
-    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;
-  }
-  .wcard .num{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent);padding-top:3px}
-  .wcard b{display:block;font-size:14px;line-height:1.5;margin:0 0 6px}
-  .wcard .do{font-size:12.5px;color:var(--soft);line-height:1.6;margin:0 0 7px}
-  .wcard .res{font-size:13px;line-height:1.65;margin:0;padding-top:8px;border-top:1px dotted var(--line)}
-  .wcard .res i{font-style:normal;display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--accent);border-radius:2px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+  /* ---- screen 2: trap message ---- */
+  .trap{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 22px;padding:16px 15px;border:2px solid var(--accent);border-radius:6px;background:var(--accent-soft)}
+  .trap-ic{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-size:25px;font-weight:900;line-height:1}
+  .trap p{margin:0;font-size:18.5px;font-weight:800;line-height:1.6;letter-spacing:.01em}
+  .trap strong{color:var(--accent);font-weight:900}
 
-  .actual{border:1px solid var(--line);border-radius:4px;overflow:hidden}
-  .actual .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:11px 12px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.65}
-  .actual .row:first-child{border-top:0}
-  .actual .yr{font-family:var(--mono);font-size:10px;color:var(--accent);white-space:nowrap;padding-top:3px;letter-spacing:.02em}
-  .actual b{font-weight:800}
-
-  .safe{display:grid;grid-template-columns:19px minmax(0,1fr);gap:10px;margin:20px 0 0;padding:14px;border:1px solid var(--line);border-top:2px solid var(--ok);border-radius:4px;background:var(--ok-soft)}
-  .safe-ic{width:19px;height:19px;color:var(--ok);margin-top:2px}
-  .safe p{margin:0;font-size:12.5px;line-height:1.75;color:var(--ink)}
+  .safe{display:grid;grid-template-columns:23px minmax(0,1fr);gap:10px;margin:20px 0 0;padding:15px;border:1px solid var(--line);border-top:2px solid var(--ok);border-radius:4px;background:var(--ok-soft)}
+  .safe-ic{width:23px;height:23px;color:var(--ok);margin-top:2px}
+  .safe p{margin:0;font-size:15px;line-height:1.75;color:var(--ink)}
   .safe b{color:var(--ok);font-weight:800}
-
-  .pause{margin:20px 0 0;padding:15px 16px;border:1px dashed var(--accent);border-radius:4px;background:var(--accent-soft);font-size:14.5px;font-weight:800;text-align:center;line-height:1.6}
-  .pause small{display:block;font-weight:600;font-size:11.5px;color:var(--soft);margin-top:5px}
 
   /* ---- quiz (screen 3) ---- */
   .qtop{display:flex;align-items:center;gap:12px;margin:0 0 16px}
-  .qnum{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+  .qnum{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
   .qnum span{color:var(--soft);font-weight:400}
-  .bar{flex:1 1 auto;height:3px;background:var(--line);border-radius:2px;min-width:0;overflow:hidden}
+  .bar{flex:1 1 auto;height:4px;background:var(--line);border-radius:2px;min-width:0;overflow:hidden}
   .bar i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .3s ease}
-  .qtext{font-size:18px;line-height:1.6;font-weight:800;margin:0 0 18px;letter-spacing:.01em}
+  .qtext{font-size:21.5px;line-height:1.55;font-weight:800;margin:0 0 18px;letter-spacing:.01em}
 
-  .choices{display:grid;gap:9px}
+  .choices{display:grid;gap:10px}
   .choice{
-    display:grid;grid-template-columns:26px minmax(0,1fr);gap:11px;align-items:start;
-    width:100%;text-align:left;padding:13px;
-    font-family:var(--sans);font-size:14.5px;line-height:1.6;color:var(--ink);
+    display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;
+    width:100%;text-align:left;padding:14px 13px;
+    font-family:var(--sans);font-size:17px;line-height:1.6;color:var(--ink);
     background:transparent;border:1px solid var(--line);border-radius:4px;
     cursor:pointer;-webkit-tap-highlight-color:transparent;
     transition:background .15s ease,border-color .15s ease,opacity .2s ease;
   }
   .choice:active{transform:translateY(1px)}
-  .choice .tag{width:26px;height:26px;display:grid;place-items:center;font-family:var(--mono);font-size:11.5px;color:var(--soft);border:1px solid var(--line);border-radius:3px;transition:background .15s ease,color .15s ease,border-color .15s ease}
-  .choice .txt{min-width:0;padding-top:2px}
+  .choice .tag{width:28px;height:28px;display:grid;place-items:center;font-family:var(--mono);font-size:14px;color:var(--soft);border:1px solid var(--line);border-radius:3px;transition:background .15s ease,color .15s ease,border-color .15s ease}
+  .choice .txt{min-width:0;padding-top:1px}
   .choice.is-correct{border-color:var(--ok);background:var(--ok-soft)}
   .choice.is-correct .tag{background:var(--ok);border-color:var(--ok);color:#fff}
   .choice.is-wrong{border-color:var(--accent);background:var(--accent-soft)}
@@ -190,31 +177,38 @@
 
   .feedback{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
   .feedback[hidden]{display:none}
-  .verdict{display:inline-block;font-size:13px;font-weight:900;letter-spacing:.04em;padding:4px 10px;border-radius:3px;margin:0 0 10px}
+  .verdict{display:inline-block;font-size:15.5px;font-weight:900;letter-spacing:.04em;padding:4px 12px;border-radius:3px;margin:0 0 10px}
   .verdict.ok{background:var(--ok);color:#fff}
   .verdict.ng{background:var(--accent);color:#fff}
-  .answer-line{font-size:13px;color:var(--soft);margin:0 0 9px}
+  .answer-line{font-size:15.5px;color:var(--soft);margin:0 0 12px;line-height:1.65}
   .answer-line b{color:var(--ink)}
-  .expl{font-size:14px;margin:0;line-height:1.8}
-  .expl .worst{display:block;margin-top:9px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:2px;font-size:13.5px;font-weight:700;line-height:1.65}
-  .expl .case{display:block;margin-top:9px;padding:10px 12px;border:1px solid var(--line);border-radius:2px;font-size:13px;line-height:1.7}
-  .expl .case b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:4px}
+
+  /* one red-line card per question */
+  .dcard{margin:0;padding:16px 15px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;background:var(--card)}
+  .dcard .dc-head{font-size:16.5px;font-weight:900;color:var(--accent);margin:0 0 8px;letter-spacing:.03em;line-height:1.4}
+  .dcard .dc-exp{margin:0;font-size:16.5px;line-height:1.8}
+  .dcard .dc-block{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+  .dcard .dc-label{display:inline-block;font-size:13.5px;font-weight:900;letter-spacing:.05em;border-radius:3px;padding:2px 9px;margin:0 0 7px;line-height:1.5}
+  .dcard .dc-worst .dc-label{background:var(--accent);color:#fff}
+  .dcard .dc-case .dc-label{background:var(--ink);color:var(--card)}
+  .dcard .dc-block p{margin:0;font-size:15.5px;line-height:1.8}
+  .dcard .dc-worst p{font-size:16.5px;font-weight:700;line-height:1.75}
 
   /* ---- result (screen 4) ---- */
   .score-head{text-align:center;padding:6px 0 4px}
-  .score{font-family:var(--mono);font-size:60px;line-height:1;font-weight:700;letter-spacing:-.02em}
-  .score small{font-family:var(--mono);font-size:17px;color:var(--soft);font-weight:400;margin-left:6px;letter-spacing:0}
-  .score-cap{font-family:var(--cond);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:6px 0 0}
-  .eval{font-size:16px;font-weight:800;margin:16px 0 0;line-height:1.6}
-  .eval-sub{font-size:12.5px;color:var(--soft);margin:6px 0 0;font-weight:400}
+  .score{font-family:var(--mono);font-size:64px;line-height:1;font-weight:700;letter-spacing:-.02em}
+  .score small{font-family:var(--mono);font-size:19px;color:var(--soft);font-weight:400;margin-left:6px;letter-spacing:0}
+  .score-cap{font-family:var(--cond);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:6px 0 0}
+  .eval{font-size:18.5px;font-weight:800;margin:16px 0 0;line-height:1.6}
+  .eval-sub{font-size:15px;color:var(--soft);margin:6px 0 0;font-weight:400;line-height:1.7}
 
   .punch{margin:22px 0 0;border-radius:4px;padding:20px 16px 13px;text-align:center;background:var(--ink);color:var(--card)}
-  .punch-main{margin:0;font-size:16.5px;line-height:1.7;font-weight:700;letter-spacing:.02em}
-  .punch-main b{display:block;font-size:19px;font-weight:900;letter-spacing:.01em;line-height:1.5}
-  .punch-small{margin:6px 0 0;font-size:10.5px;line-height:1.5;letter-spacing:.08em;opacity:.55}
+  .punch-main{margin:0;font-size:19px;line-height:1.7;font-weight:700;letter-spacing:.02em}
+  .punch-main b{display:block;font-size:22px;font-weight:900;letter-spacing:.01em;line-height:1.5}
+  .punch-small{margin:6px 0 0;font-size:12.5px;line-height:1.5;letter-spacing:.08em;opacity:.55}
 
-  .foot-note{font-size:11.5px;color:var(--soft);margin:14px 0 0;line-height:1.65;white-space:pre-line;text-align:left}
-  .madeby{font-family:var(--mono);font-size:11px;color:var(--soft);letter-spacing:.02em;white-space:nowrap;text-align:right;margin:8px 0 0}
+  .foot-note{font-size:14px;color:var(--soft);margin:14px 0 0;line-height:1.7;white-space:pre-line;text-align:left}
+  .madeby{font-family:var(--mono);font-size:13px;color:var(--soft);letter-spacing:.02em;white-space:nowrap;text-align:right;margin:8px 0 0}
   .madeby b{font-weight:700;color:var(--ink)}
 
   @media (prefers-reduced-motion:reduce){
@@ -279,75 +273,15 @@
 
     <hr class="dash">
 
+    <div class="trap">
+      <div class="trap-ic" aria-hidden="true">!</div>
+      <p>QRコードなどで開いた、<strong>知らないサイトやよく分からないページ</strong>に、安易に名前や生年月日などの<strong>個人情報を入力するのは危険です！</strong></p>
+    </div>
+
     <div class="why">
       <div class="sec-h">名前＋生年月日は、「あなた」そのもの</div>
-      <p>名前と生年月日がそろうと、同じ誕生日の人が何万人いても、あなた1人を絞り込むには十分。そこに勤務先や卒業校、電話番号が加われば、<strong>ほぼ完全に特定されます</strong>。</p>
-      <p>しかも生年月日は、今もパスワードの再設定や本人確認の「秘密の質問」に使われているサービスがある。名前＋生年月日が漏れれば、<strong>なりすまし・アカウント乗っ取り・口座の不正利用</strong>の手がかりになる。</p>
-      <p>入力した内容は、そのAIの会社のサーバーに送られ、保存され、学習に使われることもある。あとから消したつもりでも、手元には残らない。<span class="decisive">一度ネットに出た情報は、二度と消せません。</span></p>
-      <p><strong>「診断に使うだけ」と言われて、素直に書いてしまう。</strong>それが、いちばんの罠です。</p>
-    </div>
-
-    <hr class="dash">
-
-    <div class="sec-h">若者がやりがちな、4つの危険</div>
-    <div class="cards">
-      <div class="wcard">
-        <div class="num">01</div>
-        <div>
-          <b>AIの答えを、そのまま鵜呑みにする</b>
-          <p class="do">それっぽい数字・ルール・手順を、確認せずに信じてしまう。</p>
-          <p class="res"><i>その結果</i>実在しないルール、嘘の数値のまま仕事が進む。不良・事故・クレームになり、「AIが言ったから」は言い訳にならない。</p>
-        </div>
-      </div>
-      <div class="wcard">
-        <div class="num">02</div>
-        <div>
-          <b>簡単に個人情報を入力する</b>
-          <p class="do">名前・連絡先・住所、その日の悩みまで、気軽に入れてしまう。</p>
-          <p class="res"><i>その結果</i>外部サーバーとログに残り、消せない。流出すれば詐欺・なりすましの標的に。家族まで巻き込む。</p>
-        </div>
-      </div>
-      <div class="wcard">
-        <div class="num">03</div>
-        <div>
-          <b>会社の写真を見せる</b>
-          <p class="do">現場・設備・金型・資料の写真を、何も考えずアップロード。</p>
-          <p class="res"><i>最悪</i>機密が外部に保存され、機密漏洩。懲戒処分、最悪は懲戒解雇。「ちょっと見てほしかっただけ」では済まない。</p>
-        </div>
-      </div>
-      <div class="wcard">
-        <div class="num">04</div>
-        <div>
-          <b>客先情報を見せる</b>
-          <p class="do">取引先名・図面・メール・顧客データを、そのまま相談に使う。</p>
-          <p class="res"><i>最悪</i>NDA（秘密保持契約）違反。信用は一瞬で消え、取引停止。数千万円〜億単位の損害賠償に発展することもある。</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="sec-h" style="margin-top:22px">実際に起きたこと（ほんの一部）</div>
-    <div class="actual">
-      <div class="row">
-        <div class="yr">2023<br>サムスン</div>
-        <div>半導体部門でChatGPTを許可した直後、社員が<b>設備のプログラムコードと社内会議の録音</b>を入力。外部サーバーに残り回収不能。<b>生成AIの一時全面禁止</b>と、社員の処分検討に発展した。</div>
-      </div>
-      <div class="row">
-        <div class="yr">2026.1<br>UFジャパン</div>
-        <div>顧客情報<b>13万7,000件</b>の流出のおそれ。大手通信会社が契約解除し、取引解消が連鎖。<b>負債7億3,400万円で破産</b>した（年商は約27億円あった）。</div>
-      </div>
-      <div class="row">
-        <div class="yr">2026.10<br>パナソニック</div>
-        <div>グループ会社の社員が、<b>使用禁止の外部生成AIに従業員・家族ら約33万4,000人分</b>の個人情報をアップロード。会社が公表し、謝罪に追い込まれた。</div>
-      </div>
-      <div class="row">
-        <div class="yr">2026.10<br>Character.AI</div>
-        <div>AIチャット会社が破産申請。<b>2,100万アカウント分の会話履歴・IPアドレス</b>がオークションにかけられ、州司法長官らが「待った」をかけた。</div>
-      </div>
-    </div>
-
-    <div class="pause">
-      「これは、会社の外に出てよい情報か？」
-      <small>入力する前に、ひと呼吸。</small>
+      <p>名前と生年月日がそろうと、あなた1人を絞り込むには十分。今も、パスワードの再設定や本人確認の「秘密の質問」に使われているサービスがある。</p>
+      <p>名前＋生年月日が漏れれば、<strong>なりすまし・アカウント乗っ取り・口座の不正利用</strong>の手がかりになる。入力した内容はサイトやAIのサーバーに送られ、あとから消そうとしても手元には残らない。<span class="decisive">一度ネットに出た情報は、二度と消せません。</span></p>
     </div>
 
     <button class="btn btn-primary" id="toQuiz">次へ（クイズを始める）</button>
@@ -372,7 +306,18 @@
     <div class="feedback" id="feedback" hidden>
       <div class="verdict" id="verdict">正解</div>
       <p class="answer-line" id="answerLine" hidden></p>
-      <p class="expl" id="expl"></p>
+      <div class="dcard">
+        <div class="dc-head">この問題の危険性</div>
+        <p class="dc-exp" id="expl"></p>
+        <div class="dc-block dc-worst">
+          <span class="dc-label">最悪の結果</span>
+          <p id="worstText"></p>
+        </div>
+        <div class="dc-block dc-case">
+          <span class="dc-label">実際に起きた事件</span>
+          <p id="caseText"></p>
+        </div>
+      </div>
       <button class="btn btn-primary" id="nextBtn">次の問題へ</button>
     </div>
   </section>
@@ -536,7 +481,7 @@
     } else if(playerBirthday){
       call.textContent = playerBirthday.text + "。生年月日だけで、あなたはほぼ特定できてしまいます。";
     } else {
-      call.textContent = "入力しなかったあなたは、セーフ。ただ、ついやってしまうのが次の4つです。";
+      call.textContent = "入力しなかったあなたは、セーフ。でも、知らないサイトに安易に入力すると危険です。";
     }
     show(1);
   }
@@ -613,21 +558,9 @@
       al.hidden = true;
     }
 
-    var ex = $("expl");
-    ex.textContent = q.exp;
-
-    var w = document.createElement("span");
-    w.className = "worst";
-    w.textContent = "最悪の場合：" + q.worst;
-    ex.appendChild(w);
-
-    var c = document.createElement("span");
-    c.className = "case";
-    var label = document.createElement("b");
-    label.textContent = "実際に起きた事件";
-    c.appendChild(label);
-    c.appendChild(document.createTextNode(q.case));
-    ex.appendChild(c);
+    $("expl").textContent = q.exp;
+    $("worstText").textContent = q.worst;
+    $("caseText").textContent = q.case;
 
     $("nextBtn").textContent = (idx === QUIZ.length - 1) ? "結果を見る" : "次の問題へ";
     $("feedback").hidden = false;
