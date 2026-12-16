@@ -10605,6 +10605,10 @@ function applyServerBundle(m, bundle) {
     const src = safePhotoSrc('data:' + mime + ';base64,' + b64);
     if (!src) return;
     const item = { id: 'server-photo-' + i, src };
+    if (ph.illustrationKind === 'chuck-square' && Array.isArray(ph.annStrokes)) {
+      item.illustrationKind = 'chuck-square';
+      item.annStrokes = ph.annStrokes.filter((st) => st && ['chuck-circle', 'chuck-hose', 'chuck-side'].includes(st.type)).slice(0, 500);
+    }
     if (ph.quality !== undefined && ph.quality !== null) {
       const q = (m.quality || [])[ph.quality];
       if (!q) return;
@@ -10667,17 +10671,23 @@ async function collectServerPhotos(m) {
   (m.quality || []).forEach((q, qi) => (q.photos || []).forEach((ph) => refs.push({ qi, ph })));
   /* 写真は並行して集める（1枚ずつ待つと枚数分だけ遅くなる） */
   const photos = await Promise.all(refs.map(async (ref) => {
-    let bytes = null; let mime = 'image/jpeg';
+    let bytes = null; let mime = 'image/jpeg'; let chuckMeta = null;
     if (ref.ph.src && ref.ph.src.startsWith('data:')) {
       const hit = /^data:([^;]+);base64,(.*)$/.exec(ref.ph.src);
       if (!hit) return null;
       mime = hit[1];
       bytes = Uint8Array.from(atob(hit[2]), (c) => c.charCodeAt(0));
+      if (ref.ph.illustrationKind === 'chuck-square' && Array.isArray(ref.ph.annStrokes)) {
+        chuckMeta = { illustrationKind: 'chuck-square', annStrokes: ref.ph.annStrokes };
+      }
     } else {
       const rec = await photoGet(ref.ph.id).catch(() => null);
       if (rec && rec.full) {
         mime = rec.full.type || 'image/jpeg';
         bytes = new Uint8Array(await rec.full.arrayBuffer());
+        if (rec.illustrationKind === 'chuck-square' && Array.isArray(rec.annStrokes)) {
+          chuckMeta = { illustrationKind: 'chuck-square', annStrokes: rec.annStrokes };
+        }
       } else {
         /* 見本写真（基本の型替え）が端末内へ取り込まれる前でもQRを作れるよう、
          * 表示と同じく見本写真データから直接取る */
@@ -10689,8 +10699,8 @@ async function collectServerPhotos(m) {
       }
     }
     return ref.qi !== undefined
-      ? { quality: ref.qi, mime, data: bytesToB64url(bytes) }
-      : { step: ref.si, mime, data: bytesToB64url(bytes) };
+      ? { quality: ref.qi, mime, data: bytesToB64url(bytes), ...(chuckMeta || {}) }
+      : { step: ref.si, mime, data: bytesToB64url(bytes), ...(chuckMeta || {}) };
   }));
   const got = photos.filter(Boolean);
   if (got.length !== refs.length) throw new Error('photo unreadable:' + (refs.length - got.length) + '/' + refs.length);
@@ -10991,7 +11001,8 @@ async function unlockQrAdd() {
     const importPhoto = async (ph) => {
       if (!ph.src) return ph;
       const blob = await (await fetch(ph.src)).blob();
-      const rec = { id: uid('ph_'), full: blob, thumb: blob, orig: null, origThumb: null, w: ph.w || 0, h: ph.h || 0, ts: Date.now() };
+      const chuck = ph.illustrationKind === 'chuck-square' && Array.isArray(ph.annStrokes);
+      const rec = { id: uid('ph_'), full: blob, thumb: blob, orig: chuck ? blob : null, origThumb: chuck ? blob : null, annStrokes: chuck ? ph.annStrokes : null, illustrationKind: chuck ? 'chuck-square' : undefined, w: ph.w || 0, h: ph.h || 0, ts: Date.now() };
       await photoPut(rec); imported.push(rec.id);
       return { id: rec.id, w: rec.w, h: rec.h };
     };
@@ -11102,7 +11113,8 @@ async function unlockQrEdit(startWithPhoto, category) {
     const importPhoto = async (ph) => {
       if (!ph.src) return ph;
       const blob = await (await fetch(ph.src)).blob();
-      const rec = { id: uid('ph_'), full: blob, thumb: blob, orig: null, origThumb: null, w: ph.w || 0, h: ph.h || 0, ts: Date.now() };
+      const chuck = ph.illustrationKind === 'chuck-square' && Array.isArray(ph.annStrokes);
+      const rec = { id: uid('ph_'), full: blob, thumb: blob, orig: chuck ? blob : null, origThumb: chuck ? blob : null, annStrokes: chuck ? ph.annStrokes : null, illustrationKind: chuck ? 'chuck-square' : undefined, w: ph.w || 0, h: ph.h || 0, ts: Date.now() };
       await photoPut(rec);
       imported.push(rec.id);
       return { id: rec.id, w: rec.w, h: rec.h };
@@ -13412,7 +13424,8 @@ async function openListEntryEditor(entry) {
     const importPhoto = async (ph) => {
       if (!ph.src) return ph;
       const blob = await (await fetch(ph.src)).blob();
-      const rec = { id: uid('ph_'), full: blob, thumb: blob, orig: null, origThumb: null, w: ph.w || 0, h: ph.h || 0, ts: Date.now() };
+      const chuck = ph.illustrationKind === 'chuck-square' && Array.isArray(ph.annStrokes);
+      const rec = { id: uid('ph_'), full: blob, thumb: blob, orig: chuck ? blob : null, origThumb: chuck ? blob : null, annStrokes: chuck ? ph.annStrokes : null, illustrationKind: chuck ? 'chuck-square' : undefined, w: ph.w || 0, h: ph.h || 0, ts: Date.now() };
       await photoPut(rec);
       imported.push(rec.id);
       return { id: rec.id, w: rec.w, h: rec.h };
