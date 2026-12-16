@@ -5995,3 +5995,23 @@ html[data-theme="dark"] .btn.primary.is-pressed {
   color: var(--accent-ink);
   filter: brightness(.96);
 }
+
+/* v379: 赤いボタンは少し凹んでいる感じにし、枠を消す。青いボタンは今の出っ張った感じのまま */
+.btn.tiny.danger,
+.btn.discard,
+.mini-btn.danger,
+.btn.danger {
+  border: 0;
+  box-shadow:
+    inset 0 2px 6px rgba(120, 20, 20, .22),
+    inset 0 -1px 0 rgba(255, 255, 255, .55);
+}
+html[data-theme="dark"] .btn.tiny.danger,
+html[data-theme="dark"] .btn.discard,
+html[data-theme="dark"] .mini-btn.danger,
+html[data-theme="dark"] .btn.danger {
+  border: 0;
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, .45),
+    inset 0 -1px 0 rgba(255, 255, 255, .14);
+}
