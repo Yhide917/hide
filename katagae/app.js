@@ -1,5 +1,8 @@
 'use strict';
 const APP_VERSION = 'v1';
+/* 「整理する」AIモードの送り先（文章は直すためだけに送り、AI側に保存しない） */
+const AI_TIDY_URL = 'https://katagae-memory-ai.hide2430.workers.dev/rewrite';
+const tidyUndoByStep = new Map(); /* stepId -> 整理前の文章（元に戻す用） */
 
 /* =========================================================================
    金型メモリー（旧名：型替えメモリー。QR内部の形式マーカーは旧QR互換のため旧名のまま）
@@ -4417,7 +4420,7 @@ function stepCard(s, i, total) {
     <label class="fl">${(editManual() && editManual().toolsOnly) ? '道具名と置き場' : '注意点・その他'}
       <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="${(editManual() && editManual().toolsOnly) ? '例：六角レンチセット&#10;置き場：工具棚の上段' : '注意点を書く&#10;（「整理する」で番号が付きます）'}"></textarea></span>
     </label>
-    <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button><button class="btn tiny soft memo-fmt-toggle" type="button" data-act="fmt-toggle" aria-expanded="false">文字の設定</button></div>
+    <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button>${tidyUndoByStep.has(s.id) ? '<button class="btn tiny soft" type="button" data-act="memo-tidy-undo">元に戻す</button>' : ''}<button class="btn tiny soft memo-fmt-toggle" type="button" data-act="fmt-toggle" aria-expanded="false">文字の設定</button></div>
     <div class="memo-fmt" hidden></div>`;
   const orderRow = `<div class="step-order-row" role="group" aria-label="写真と文字の並び">
       <span class="step-order-label">並び</span>
@@ -4948,6 +4951,7 @@ async function stepClickHandler(e) {
   }
   if (act === 'memo-del-one') return deleteMemoOneLine(id);
   if (act === 'memo-tidy') return tidyMemo(id);
+  if (act === 'memo-tidy-undo') return undoTidyMemo(id);
   if (act === 'tidy') return tidyStep(id);
   if (act === 'prompt') return copyPrompt(id);
 
@@ -5532,20 +5536,41 @@ async function deleteMemoOneLine(stepId) {
   renderSteps();
   toast('1行消しました');
 }
-async function tidyMemo(stepId) {
+/* v365: 「整理する」はAIモード。名前は変えない。
+ * AIが短く分かりやすく直し、番号付けは今まで通りアプリが付ける。
+ * 直した文は確認画面で人が見て・直してから使う。使った後も元の文に戻せる。
+ * AIが使えない時（無料枠超過・ネットなし等）は、番号付けだけに落とす。 */
+function tidySnapshot(s) {
+  return JSON.parse(JSON.stringify({
+    title: s.title || '', titleFmt: s.titleFmt || null,
+    descItems: descItemsOf(s), other: s.other || '', warn: s.warn || '', desc: s.desc || '',
+  }));
+}
+function undoTidyMemo(stepId) {
   const s = findStep(stepId);
-  if (!s) return;
-  const src = stepMemoText(s).trim();
-  if (!src) return toast('注意点・その他に書いてから押してください');
-  /* 保存結果を先に組み立て、確認画面にはその保存結果そのものを出す。
-   * 1行目（title）の⚠は剥がさない。warnなのに記号が無い行は⚠を補う。
-   * 整理で文が変わっても、元の行の赤字・太字・注意点を落とさない */
-  const srcLines = stepMemoLines(s);
+  const before = tidyUndoByStep.get(stepId);
+  if (!s || !before) return;
+  s.title = before.title;
+  s.titleFmt = before.titleFmt;
+  s.descItems = JSON.parse(JSON.stringify(before.descItems || []));
+  s.other = before.other;
+  s.warn = before.warn;
+  syncDesc(s);
+  tidyUndoByStep.delete(stepId);
+  touch(editManual());
+  saveNow();
+  renderSteps();
+  toast('元の文に戻しました');
+}
+/* 保存結果を組み立てる。確認画面にはこの保存結果そのものを出す。
+ * 1行目（title）の⚠は剥がさない。warnなのに記号が無い行は⚠を補う。
+ * 文が変わっても、元の行の赤字・太字・注意点を落とさない */
+function buildTidySaved(srcLines, transformLine) {
   const items = [];
   let newTitle = '';
   let hasHead = false;
   srcLines.forEach((x, xi) => {
-    const fixedText = tidyMemoText(x.text);
+    const fixedText = transformLine(x.text);
     const fixedLines = fixedText ? fixedText.split('\n') : [];
     if (xi === 0 && x.head) {
       hasHead = true;
@@ -5583,29 +5608,166 @@ async function tidyMemo(stepId) {
   };
   if (hasHead && newTitle) newTitle = numberLine(newTitle, /^\s*(?:⚠️|⚠|！)/.test(newTitle));
   savedItems.forEach((x) => { x.text = numberLine(x.text, !!x.warn); });
-  /* 保存後に stepMemoText で表示される形とまったく同じ文字列 */
   const after = [
     ...(hasHead && newTitle ? [newTitle] : []),
     ...savedItems.map((x) => (x.warn && !/^[⚠！]/.test(x.text) ? '⚠ ' : '') + x.text)
   ].join('\n');
-  if (!after || after === src) return toast('整理する所がありませんでした');
-  const ok = await ask(`元の文\n${src}\n\n整理後\n${after}`, { title: '整理の確認', ok: '使う', cancel: 'やめる' });
-  if (!ok) return;
-  if (hasHead) {
-    s.title = newTitle;
-    const headLine = srcLines.find((x) => x.head);
+  return { hasHead, newTitle, savedItems, after };
+}
+function applyTidySaved(s, result, before) {
+  if (result.hasHead) {
+    s.title = result.newTitle;
+    const headLine = stepMemoLines({ title: before.title, titleFmt: before.titleFmt, descItems: [], other: '', warn: '' })
+      .find((x) => x.head);
     s.titleFmt = headLine
       ? { red: !!headLine.red, bold: !!headLine.bold, warn: !!headLine.warn }
       : normalizeFmt(s.titleFmt);
   }
-  s.descItems = savedItems;
+  s.descItems = result.savedItems;
   s.other = '';
   s.warn = '';
   syncDesc(s);
+  tidyUndoByStep.set(s.id, before);
   touch(editManual());
   saveNow();
   renderSteps();
-  toast('整理しました');
+  toast('整理しました', '元に戻す', () => undoTidyMemo(s.id));
+}
+async function fetchAiTidy(src) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+  try {
+    const res = await fetch(AI_TIDY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: src }),
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok || !String(out.text || '').trim()) {
+      const err = new Error(out.error || ('ai ' + res.status));
+      err.code = out.error || '';
+      throw err;
+    }
+    return String(out.text).trim();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+function tidyMemo(stepId) {
+  const s = findStep(stepId);
+  if (!s) return;
+  const src = stepMemoText(s).trim();
+  if (!src) return toast('注意点・その他に書いてから押してください');
+  const srcLines = stepMemoLines(s);
+  const before = tidySnapshot(s);
+  const body = $('#reqBody');
+  const titleEl = $('#reqTitle');
+  if (titleEl) titleEl.textContent = '整理する';
+  const closeModal = () => { $('#reqModal').hidden = true; };
+
+  const showConfirm = (result, note) => {
+    if (!result.after) { closeModal(); return toast('整理する所がありませんでした'); }
+    /* 確認画面で人が直した文も、行の装飾を引き継いで保存する */
+    const fmtLines = [
+      ...(result.hasHead && result.newTitle
+        ? [{ warn: /^\s*(?:⚠️|⚠|！)/.test(result.newTitle), red: !!(srcLines[0] && srcLines[0].red), bold: !!(srcLines[0] && srcLines[0].bold) }]
+        : []),
+      ...result.savedItems.map((x) => ({ warn: !!x.warn, red: !!x.red, bold: !!x.bold })),
+    ];
+    body.innerHTML = `
+      <p class="hint">${esc(note)}</p>
+      <p class="tidy-ai-label">元の文</p>
+      <div class="tidy-ai-src">${esc(src)}</div>
+      <p class="tidy-ai-label">整理後（直してから使えます）</p>
+      <textarea id="tidyAiText" class="inp tidy-ai-text" rows="5" maxlength="3000"></textarea>
+      <div class="tidy-ai-btns">
+        <button class="btn ghost" id="tidyAiBack" type="button">元に戻す</button>
+        <button class="btn primary" id="tidyAiUse" type="button">この文を使う</button>
+      </div>`;
+    const ta = $('#tidyAiText');
+    ta.value = result.after;
+    $('#tidyAiBack').onclick = closeModal;
+    $('#tidyAiUse').onclick = () => {
+      const edited = ta.value.replace(/\r\n?/g, '\n').split('\n')
+        .map((line) => line.trim()).filter(Boolean);
+      if (!edited.length) return toast('文が空です');
+      const pseudo = edited.map((line, i) => {
+        const fmt = fmtLines[Math.min(i, fmtLines.length - 1)] || {};
+        const warn = !!fmt.warn || /^\s*(?:⚠️|⚠|！)/.test(line);
+        return {
+          text: (warn && !/^[⚠！]/.test(line) ? '⚠ ' : '') + line,
+          head: i === 0, warn, red: !!fmt.red, bold: !!fmt.bold,
+        };
+      });
+      const finalResult = buildTidySaved(pseudo, (line) => line);
+      closeModal();
+      applyTidySaved(s, finalResult, before);
+    };
+  };
+
+  const showNumberOnly = () => {
+    showConfirm(buildTidySaved(srcLines, tidyMemoText),
+      '番号付けと、決まった直し方だけを行います。');
+  };
+
+  body.innerHTML = `
+    <p class="hint">AIが、意味を変えずに短く分かりやすく直します。番号も付けます。</p>
+    <p class="tidy-ai-label">元の文</p>
+    <div class="tidy-ai-src">${esc(src)}</div>
+    <p class="hint">文章はAIに送ります（AI側には保存しません）。客先名・品番は入れないでください。</p>
+    <div class="tidy-ai-btns">
+      <button class="btn ghost" id="tidyAiNumberOnly" type="button">番号だけ付ける</button>
+      <button class="btn primary" id="tidyAiRun" type="button">AIで整理する</button>
+    </div>`;
+  $('#reqModal').hidden = false;
+  $('#tidyAiNumberOnly').onclick = showNumberOnly;
+  $('#tidyAiRun').onclick = async () => {
+    if (src.length > 2000) {
+      body.innerHTML = `
+        <p class="hint">文が長すぎてAIで直せません。番号付けだけを行えます。</p>
+        <div class="tidy-ai-btns">
+          <button class="btn ghost" id="tidyAiClose" type="button">元に戻す</button>
+          <button class="btn primary" id="tidyAiNumberOnly2" type="button">番号だけ付ける</button>
+        </div>`;
+      $('#tidyAiClose').onclick = closeModal;
+      $('#tidyAiNumberOnly2').onclick = showNumberOnly;
+      return;
+    }
+    const runBtn = $('#tidyAiRun');
+    runBtn.disabled = true;
+    runBtn.textContent = 'AIが直しています…';
+    $('#tidyAiNumberOnly').disabled = true;
+    try {
+      const aiText = await fetchAiTidy(src);
+      const aiLines = aiText.split('\n').map((line) => line.trim()).filter(Boolean);
+      if (!aiLines.length) throw new Error('ai empty');
+      const pseudo = aiLines.map((line, i) => {
+        const orig = srcLines[Math.min(i, srcLines.length - 1)] || {};
+        const warn = !!orig.warn || /^\s*(?:⚠️|⚠|！)/.test(line);
+        return {
+          text: (warn && !/^[⚠！]/.test(line) ? '⚠ ' : '') + line,
+          head: i === 0, warn, red: !!orig.red, bold: !!orig.bold,
+        };
+      });
+      /* AIの文は読点で割らず、そのまま番号だけ付ける
+       * （例「フレコンを切り、パレットの上にセットする。」を2行にしない） */
+      showConfirm(buildTidySaved(pseudo, (line) => line),
+        'AIが直しました。意味が変わっていないか確認してください。');
+    } catch (e) {
+      const quota = e && (e.code === 'ai quota' || e.code === 'rate limited');
+      body.innerHTML = `
+        <p class="hint">${quota
+          ? '今日のAIの無料分を使い切りました。番号付けだけを行えます。'
+          : 'AIで直せませんでした。ネット接続を確認してください。番号付けだけを行えます。'}</p>
+        <div class="tidy-ai-btns">
+          <button class="btn ghost" id="tidyAiClose" type="button">元に戻す</button>
+          <button class="btn primary" id="tidyAiNumberOnly2" type="button">番号だけ付ける</button>
+        </div>`;
+      $('#tidyAiClose').onclick = closeModal;
+      $('#tidyAiNumberOnly2').onclick = showNumberOnly;
+    }
+  };
 }
 
 function tidyStep(stepId) {
