@@ -3474,7 +3474,7 @@ async function openEditorInner(id, isNew, opts) {
     scrollEditorToLastStep();
   }
   /* 編集画面に入った時は製品名へカーソルを置かない。
-   * キーボードが出て画面が隠れてしまうため（新規登録の名前ページだけ出す）。
+   * キーボードが出て画面が隠れてしまうため。
    * 前の画面の入力欄に残ったフォーカスも外して、キーボードを閉じる */
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
@@ -6994,7 +6994,7 @@ function renderGuide() {
         ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>'
         : '<div class="qr-empty-actions">'
           + '<button class="btn primary wide qr-empty-choice" type="button" id="btnQrPhoto"><b>写真で登録</b><span>写真を撮って、そのまま残す</span></button>'
-          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>名前と注意点を書いて残す</span></button>'
+          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>注意点や写真を残す</span></button>'
           + '<p class="qr-empty-note">困ったらここ。あとから写真も文字も追加できます。</p></div>') : '')
       + (m.toolsOnly || unknownKind || m.qrOldUnavailable || emptyFetchedQr ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
       + (qrScroll && !unknownKind && !m.qrOldUnavailable && !emptyFetchedQr ? qrBasicCardHTML(m) : '')
@@ -10781,7 +10781,7 @@ async function unlockQrEdit(startWithPhoto) {
       state.qrEdit = { id, key: m.photoServer.key, base, token: '', version: meta.version || m.serverVersion || 1, claim: true };
       m.qrEdit = true;
       syncEditLock();
-      await openEditor(m.id, false, { skipTitleFocus: !!startWithPhoto });
+      await openEditor(m.id, false, { skipTitleFocus: true });
       if (startWithPhoto) startPhotoFirst();
     } catch (e) {
       toast('読み込めませんでした。ネット接続を確認してください');
@@ -15081,8 +15081,8 @@ function bindEvents() {
     const modal = e.target.closest('.modal');
     /* 描く画面（annModal）と一覧（listModal）は下スワイプで閉じない。
        一覧はフル画面で、「閉じる」ボタンだけで閉じる（間違えて閉じないため）。
-       新規登録の製品名ページ（newTitleModal）も閉じない。「やめる」「次へ」だけで進む */
-    if (!modal || modal.hidden || modal.id === 'annModal' || modal.id === 'listModal' || modal.id === 'newTitleModal') { modalSwipe = null; return; }
+       */
+    if (!modal || modal.hidden || modal.id === 'annModal' || modal.id === 'listModal') { modalSwipe = null; return; }
     if (e.target.closest('input, textarea, select')) { modalSwipe = null; return; }
     const panel = modal.querySelector('.dialog, .sheet-panel, .zoom-wrap, #zoomImg, .picker-panel') || modal.firstElementChild;
     if (!panel) { modalSwipe = null; return; }
@@ -15273,85 +15273,20 @@ function bindEvents() {
     title.className = 'sheet-title';
     title.textContent = 'どちらを作りますか？';
     box.appendChild(title);
-    box.appendChild(sheetItem('金型', () => openNewTitlePage(false)));
-    box.appendChild(sheetItem('置き場', () => openNewTitlePage(true)));
+    box.appendChild(sheetItem('金型', () => createNewMemory(false)));
+    box.appendChild(sheetItem('置き場', () => createNewMemory(true)));
     showSheetModal();
   });
-  /* 新規登録：まず製品名だけの小さいページを開く。周りを押す・スワイプ・
-   * Esc・戻るでは閉じない。「やめる」か「次へ」だけで進む。
-   * キーボードはこの入力欄に行き、「やめる」「次へ」はキーボードの上に置く。
-   * 製品名を入れるまでは何も作らないので、「やめる」で何も残らない */
-  let newTitleToolsOnly = false;
-  const newTitleModal = $('#newTitleModal');
-  const newTitleInput = $('#newTitleInput');
-  const newTitleNext = $('#newTitleNext');
-  const newTitleBar = $('#newTitleKbBar');
-  const placeNewTitleBar = () => {
-    if (!newTitleBar || newTitleModal.hidden) return;
-    const vv = window.visualViewport || null;
-    const kbOverlay = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-    newTitleBar.style.bottom = kbOverlay > 0
-      ? (kbOverlay + 8) + 'px'
-      : 'calc(12px + env(safe-area-inset-bottom))';
-    /* キーボードと「やめる／次へ」の帯の分だけ下に余白を作り、
-     * 名前入力欄が帯とキーボードに隠れない位置に置く */
-    newTitleModal.style.paddingBottom = (kbOverlay + 96) + 'px';
-    const dialog = newTitleModal.querySelector('.new-title-dialog');
-    if (dialog) {
-      dialog.style.transform = '';
-      requestAnimationFrame(() => {
-        if (newTitleModal.hidden) return;
-        const inputBottom = newTitleInput.getBoundingClientRect().bottom;
-        const barTop = newTitleBar.getBoundingClientRect().top;
-        if (inputBottom > barTop - 12) {
-          dialog.style.transform = 'translateY(' + Math.round(barTop - 12 - inputBottom) + 'px)';
-        }
-      });
-    }
-  };
-  const syncNewTitleNext = () => {
-    if (newTitleNext) newTitleNext.disabled = !String(newTitleInput.value || '').trim();
-  };
-  function openNewTitlePage(toolsOnly) {
-    newTitleToolsOnly = !!toolsOnly;
-    $('#newTitleHeading').textContent = toolsOnly ? '名前を入力' : '製品名を入力';
-    $('#newTitleLabel').textContent = toolsOnly ? '名前' : '製品名';
-    newTitleInput.placeholder = toolsOnly ? '例：工具置き場' : '例：〇〇型';
-    newTitleInput.value = '';
-    syncNewTitleNext();
-    raiseInputModal(newTitleModal);
-    newTitleModal.hidden = false;
-    placeNewTitleBar();
-    /* キーボードはこの入力欄へ。開く動きの後でも確実に出す */
-    newTitleInput.focus({ preventScroll: true });
-    setTimeout(() => { if (!newTitleModal.hidden) newTitleInput.focus({ preventScroll: true }); }, 60);
-  }
-  const closeNewTitlePage = () => {
-    newTitleModal.hidden = true;
-    newTitleInput.value = '';
-    if (document.activeElement === newTitleInput) newTitleInput.blur();
-  };
-  $('#newTitleCancel').addEventListener('click', closeNewTitlePage);
-  const submitNewTitle = () => {
-    const title = String(newTitleInput.value || '').trim();
-    if (!title) { syncNewTitleNext(); newTitleInput.focus({ preventScroll: true }); return; }
-    const m = normalizeManual({ title, toolsOnly: newTitleToolsOnly, steps: [normalizeStep({})] });
+  /* 新規登録：製品名入力の小さいページは出さず、いきなり登録画面を開く。
+   * 名前は登録画面で後から付けられる。名前なしでも、写真・イラスト・文字・
+   * 仕様があれば登録できる。キーボードは勝手に出さない */
+  function createNewMemory(toolsOnly) {
+    const m = normalizeManual({ title: '', toolsOnly: !!toolsOnly, steps: [normalizeStep({})] });
     state.manuals.push(m);
     saveNow();
     state.search = '';
     $('#searchInput').value = '';
-    closeNewTitlePage();
-    /* 製品名は入力済みなので、編集画面では他の項目から入力できる形で開く */
     openEditor(m.id, true, { skipTitleFocus: true });
-  };
-  newTitleNext.addEventListener('click', submitNewTitle);
-  newTitleInput.addEventListener('input', syncNewTitleNext);
-  newTitleInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); submitNewTitle(); }
-  });
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', placeNewTitleBar);
-    window.visualViewport.addEventListener('scroll', placeNewTitleBar);
   }
   /* キーボードで打っている間は下部固定バー（文字数・やめる／登録する）を隠す。
    * バーが入力欄に重なって打っている文字が見えなくなるため。
@@ -16080,7 +16015,7 @@ function bindEvents() {
     if (e.target.closest('#btnQrAdd')) { unlockQrAdd(); }
     if (e.target.closest('#btnQrEdit')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
     if (e.target.closest('#btnQrPhoto')) { if (state.qrEdit) openEditor(state.guideId, false, { skipTitleFocus: true }).then(() => startPhotoFirst()); else unlockQrEdit(true); }
-    if (e.target.closest('#btnQrNew')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
+    if (e.target.closest('#btnQrNew')) { if (state.qrEdit) openEditor(state.guideId, false, { skipTitleFocus: true }); else unlockQrEdit(); }
     if (e.target.closest('#gPageNext')) guidePageJump(1);
     if (e.target.closest('#gPagePrev')) guidePageJump(-1);
   });

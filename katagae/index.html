@@ -467,22 +467,6 @@
   </div>
 </div>
 
-<!-- 新規登録：まず製品名だけを入力する小さいページ。
-     周りを押す・スワイプ・Escでは閉じない。「やめる」か「次へ」だけで進む。
-     「やめる」「次へ」はキーボードの上に固定する -->
-<div id="newTitleModal" class="modal center new-title-modal" hidden>
-  <div class="dialog new-title-dialog" role="dialog" aria-modal="true" aria-labelledby="newTitleHeading">
-    <h2 id="newTitleHeading">製品名を入力</h2>
-    <label class="fl" for="newTitleInput" id="newTitleLabel">製品名</label>
-    <input id="newTitleInput" class="inp big" type="text" maxlength="120" autocomplete="off" enterkeyhint="next" placeholder="例：〇〇型">
-    <p class="qr-title-note">QRコードに表示されます</p>
-  </div>
-  <div class="new-title-kb-bar" id="newTitleKbBar">
-    <button class="btn ghost" id="newTitleCancel" type="button">やめる</button>
-    <button class="btn primary" id="newTitleNext" type="button">次へ</button>
-  </div>
-</div>
-
 <!-- 複合仕様ビルダー（その他の中から開く） -->
 <div id="builderModal" class="modal center" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="builderTitle">

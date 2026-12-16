@@ -4398,39 +4398,6 @@ body[data-screen="guide"]:not(.pc-split) .topbar { background: var(--guide-topba
 body.pc-split #screenGuide { background: var(--guide-bg); }
 body.pc-split .pc-guide-head { background: var(--guide-bg); }
 
-/* v332: 新規登録はまず製品名だけの小さいページから。
- * 「やめる」「次へ」はキーボードの上に固定する（位置は visualViewport で合わせる） */
-.new-title-modal { padding-bottom: 96px; }
-.new-title-dialog { touch-action: auto; }
-.new-title-dialog h2 { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
-.new-title-kb-bar {
-  position: fixed; left: 16px; right: 16px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  z-index: 1;
-  display: flex; gap: 10px;
-  padding: 8px; border-radius: 24px;
-  background: var(--surface); box-shadow: var(--shadow-lg);
-}
-.new-title-kb-bar .btn { flex: 1; min-height: 52px; font-size: 17px; }
-@media (min-width: 900px) {
-  .new-title-kb-bar {
-    left: 50%; right: auto;
-    width: min(560px, calc(100% - 48px));
-    transform: translateX(-50%);
-  }
-}
-
-/* v333: 製品名入力ページで、ダイアログ・入力欄・下のボタン帯・「やめる」が
- * 同じ色になって重なって見える問題を修正。面ごとに色を分ける（枠線は付けない） */
-.new-title-dialog .inp { background: var(--fill-2); }
-.new-title-dialog .inp:focus { background: var(--fill-2); }
-.new-title-kb-bar { background: #ece9e1; }
-.new-title-kb-bar .btn.ghost { background: #ffffff; color: var(--ink); box-shadow: none; }
-html[data-theme="dark"] .new-title-dialog .inp { background: #20242b; }
-html[data-theme="dark"] .new-title-dialog .inp:focus { background: #20242b; }
-html[data-theme="dark"] .new-title-kb-bar { background: #14171c; }
-html[data-theme="dark"] .new-title-kb-bar .btn.ghost { background: #3a414c; color: var(--ink); box-shadow: none; }
-
 /* v339: 通常QRも空QRと同じ黒背景デザインにそろえたため、QR作成画面の
  * 枠と編集画面の名前プレビューも黒地・白文字にする */
 .qr-box { background: #111111; }
@@ -5362,10 +5329,9 @@ html[data-theme="dark"] .inp, html[data-theme="dark"] #searchInput {
   border-color: var(--accent);
   outline: 2px solid var(--accent-soft);
 }
-.step-card .inp, .q-card .inp, .meta-card .inp, .dialog .inp, .g-first .inp,
-.new-title-dialog .inp { background: var(--glass-strong); }
+.step-card .inp, .q-card .inp, .meta-card .inp, .dialog .inp, .g-first .inp { background: var(--glass-strong); }
 .step-card .inp:focus, .q-card .inp:focus, .meta-card .inp:focus,
-.dialog .inp:focus, .g-first .inp:focus, .new-title-dialog .inp:focus {
+.dialog .inp:focus, .g-first .inp:focus {
   background: var(--glass-strong);
 }
 
@@ -5611,13 +5577,6 @@ html[data-theme="dark"] .clamp-opt:has(input:checked) {
   background: var(--glass-strong);
   color: #ffffff;
 }
-.new-title-kb-bar {
-  background: var(--glass-strong);
-  border: 1px solid var(--glass-line);
-  backdrop-filter: blur(16px) saturate(1.1);
-  -webkit-backdrop-filter: blur(16px) saturate(1.1);
-}
-
 /* v369追記4: ガイドの仕様表示はページ数と重ならない位置から始め、
    色ガラスはもう少し透ける薄さにする */
 #screenGuide .g-clamp { margin-top: 46px; }
@@ -5766,10 +5725,6 @@ html[data-theme="dark"] #screenGuide .g-target {
   html[data-theme="dark"] #screenGuide .g-target { background: rgba(22,26,38,.90); }
 }
 
-/* v372追記: 新規登録の名前入力欄が「やめる／次へ」とキーボードに
- * 隠れないよう、位置の移動をなめらかにする（置き場・金型とも同じ） */
-.new-title-modal { transition: padding-bottom .2s ease; }
-.new-title-dialog { transition: transform .2s ease; }
 .list-delete-btn { flex: none; }
 
 /* v372追記2: ガイドの写真は縦でも横でも全体を表示する。切り取らない。
