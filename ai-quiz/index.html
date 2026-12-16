@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>AIの危険性クイズ</title>
+<style>
+  :root{
+    --bg:#e9e7e0;
+    --card:#fffdf8;
+    --ink:#191b20;
+    --soft:#5d626b;
+    --line:#dcd8cd;
+    --accent:#c8342c;
+    --accent-soft:#fae9e6;
+    --ok:#1e7a51;
+    --ok-soft:#e7f3ec;
+    --sans:-apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --cond:"Barlow Condensed", var(--sans);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d0f12;
+      --card:#171a1e;
+      --ink:#eef0f3;
+      --soft:#98a0aa;
+      --line:#2b3037;
+      --accent:#ff6152;
+      --accent-soft:#33191a;
+      --ok:#4ed29b;
+      --ok-soft:#122b20;
+    }
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.7;
+    -webkit-text-size-adjust:100%;
+    padding:calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:600px;margin:0 auto;min-width:0}
+  @media (min-width:760px){ .wrap{max-width:680px} }
+
+  /* ---- header ---- */
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
+  .brand-left{display:flex;align-items:center;gap:8px;min-width:0}
+  .mark{width:20px;height:20px;flex:0 0 20px;color:var(--soft)}
+  .brand-text{font-family:var(--cond);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-right{font-family:var(--mono);font-size:11px;color:var(--soft);letter-spacing:.04em;white-space:nowrap}
+
+  /* ---- card / screens ---- */
+  .screen{
+    background:var(--card);border:1px solid var(--line);border-radius:6px;
+    padding:24px 20px 26px;
+    box-shadow:0 10px 30px -26px rgba(0,0,0,.75);
+    animation:rise .32s ease both;
+  }
+  .screen[hidden]{display:none}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--soft);text-transform:uppercase;margin:0 0 10px}
+  h1{font-size:27px;line-height:1.35;font-weight:800;letter-spacing:.01em;margin:0 0 10px}
+  .lede{font-size:14.5px;color:var(--soft);margin:0 0 4px}
+  .lede b{color:var(--ink)}
+  .dash{border:0;border-top:1px dashed var(--line);margin:20px 0}
+
+  /* ---- start form ---- */
+  label.field-label{display:block;font-size:13px;font-weight:700;margin:0 0 7px}
+  .name-box{
+    width:100%;min-height:52px;padding:13px 14px;
+    font-family:var(--sans);font-size:16px;color:var(--ink);
+    background:transparent;border:1px solid var(--line);border-radius:4px;outline:none;
+  }
+  .name-box::placeholder{color:var(--soft);opacity:.75}
+  .name-box:focus{border-color:var(--ink)}
+  .hint{font-size:12px;color:var(--soft);margin:8px 0 0}
+  .field + .field{margin-top:18px}
+  .bday{display:grid;grid-template-columns:1.35fr auto 1fr auto 1fr auto;gap:6px;align-items:center}
+  .bday select{
+    width:100%;min-width:0;height:52px;padding:0 8px;
+    font-family:var(--sans);font-size:16px;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:4px;
+    outline:none;-webkit-appearance:none;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);
+    background-position:calc(100% - 15px) 23px,calc(100% - 10px) 23px;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+    padding-right:24px;
+  }
+  .bday select:focus{border-color:var(--ink)}
+  .bday .unit{font-size:12px;color:var(--soft)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+
+  .btn{
+    display:block;width:100%;min-height:54px;
+    font-family:var(--sans);font-size:16px;font-weight:800;letter-spacing:.02em;
+    border-radius:4px;border:0;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .08s ease, opacity .15s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--ink);color:var(--card);margin-top:18px}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:15px;margin-top:18px}
+
+  /* ---- reveal (screen 2) ---- */
+  .stamp-wrap{display:flex;justify-content:center;margin:4px 0 16px}
+  .stamp{
+    width:116px;height:116px;border-radius:50%;background:var(--accent);color:#fff;
+    display:grid;place-items:center;
+    font-size:26px;font-weight:900;letter-spacing:.14em;text-indent:.14em;
+    transform:rotate(-8deg);
+    box-shadow:inset 0 0 0 4px rgba(255,255,255,.92), inset 0 0 0 7px var(--accent), inset 0 0 0 11px rgba(255,255,255,.35);
+  }
+  .screen.show .stamp{animation:stampIn .55s cubic-bezier(.2,.85,.3,1.25) both}
+  @keyframes stampIn{
+    0%{opacity:0;transform:rotate(-8deg) scale(2.3);filter:blur(5px)}
+    55%{opacity:1;filter:blur(0)}
+    75%{transform:rotate(-8deg) scale(.95)}
+    100%{opacity:1;transform:rotate(-8deg) scale(1)}
+  }
+  h2.reveal-h{font-size:24px;line-height:1.45;font-weight:900;text-align:center;margin:0 0 6px}
+  .reveal-h em{font-style:normal;color:var(--accent);border-bottom:3px solid var(--accent);padding-bottom:1px}
+  .call-name{text-align:center;font-size:14px;color:var(--accent);font-weight:700;margin:10px 0 0}
+
+  .sec-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin:0 0 12px}
+  .sec-h::before{content:"";width:4px;height:16px;background:var(--accent);border-radius:1px;flex:0 0 4px}
+  .why p{font-size:14px;margin:0 0 10px}
+  .why p:last-child{margin-bottom:0}
+  .why strong{font-weight:800}
+  .why .decisive{color:var(--accent)}
+
+  .cards{display:grid;gap:10px}
+  .wcard{
+    display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;
+    padding:14px 14px 14px 12px;
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;
+  }
+  .wcard .num{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent);padding-top:3px}
+  .wcard b{display:block;font-size:14px;line-height:1.5;margin:0 0 6px}
+  .wcard .do{font-size:12.5px;color:var(--soft);line-height:1.6;margin:0 0 7px}
+  .wcard .res{font-size:13px;line-height:1.65;margin:0;padding-top:8px;border-top:1px dotted var(--line)}
+  .wcard .res i{font-style:normal;display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--accent);border-radius:2px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+
+  .actual{border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .actual .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:11px 12px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.65}
+  .actual .row:first-child{border-top:0}
+  .actual .yr{font-family:var(--mono);font-size:10px;color:var(--accent);white-space:nowrap;padding-top:3px;letter-spacing:.02em}
+  .actual b{font-weight:800}
+
+  .safe{display:grid;grid-template-columns:19px minmax(0,1fr);gap:10px;margin:20px 0 0;padding:14px;border:1px solid var(--line);border-top:2px solid var(--ok);border-radius:4px;background:var(--ok-soft)}
+  .safe-ic{width:19px;height:19px;color:var(--ok);margin-top:2px}
+  .safe p{margin:0;font-size:12.5px;line-height:1.75;color:var(--ink)}
+  .safe b{color:var(--ok);font-weight:800}
+
+  .pause{margin:20px 0 0;padding:15px 16px;border:1px dashed var(--accent);border-radius:4px;background:var(--accent-soft);font-size:14.5px;font-weight:800;text-align:center;line-height:1.6}
+  .pause small{display:block;font-weight:600;font-size:11.5px;color:var(--soft);margin-top:5px}
+
+  /* ---- quiz (screen 3) ---- */
+  .qtop{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+  .qnum{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+  .qnum span{color:var(--soft);font-weight:400}
+  .bar{flex:1 1 auto;height:3px;background:var(--line);border-radius:2px;min-width:0;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .3s ease}
+  .qtext{font-size:18px;line-height:1.6;font-weight:800;margin:0 0 18px;letter-spacing:.01em}
+
+  .choices{display:grid;gap:9px}
+  .choice{
+    display:grid;grid-template-columns:26px minmax(0,1fr);gap:11px;align-items:start;
+    width:100%;text-align:left;padding:13px;
+    font-family:var(--sans);font-size:14.5px;line-height:1.6;color:var(--ink);
+    background:transparent;border:1px solid var(--line);border-radius:4px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:background .15s ease,border-color .15s ease,opacity .2s ease;
+  }
+  .choice:active{transform:translateY(1px)}
+  .choice .tag{width:26px;height:26px;display:grid;place-items:center;font-family:var(--mono);font-size:11.5px;color:var(--soft);border:1px solid var(--line);border-radius:3px;transition:background .15s ease,color .15s ease,border-color .15s ease}
+  .choice .txt{min-width:0;padding-top:2px}
+  .choice.is-correct{border-color:var(--ok);background:var(--ok-soft)}
+  .choice.is-correct .tag{background:var(--ok);border-color:var(--ok);color:#fff}
+  .choice.is-wrong{border-color:var(--accent);background:var(--accent-soft)}
+  .choice.is-wrong .tag{background:var(--accent);border-color:var(--accent);color:#fff}
+  .choice.is-dim{opacity:.4}
+  .choice[disabled]{cursor:default}
+
+  .feedback{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+  .feedback[hidden]{display:none}
+  .verdict{display:inline-block;font-size:13px;font-weight:900;letter-spacing:.04em;padding:4px 10px;border-radius:3px;margin:0 0 10px}
+  .verdict.ok{background:var(--ok);color:#fff}
+  .verdict.ng{background:var(--accent);color:#fff}
+  .answer-line{font-size:13px;color:var(--soft);margin:0 0 9px}
+  .answer-line b{color:var(--ink)}
+  .expl{font-size:14px;margin:0;line-height:1.8}
+  .expl .worst{display:block;margin-top:9px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:2px;font-size:13.5px;font-weight:700;line-height:1.65}
+  .expl .case{display:block;margin-top:9px;padding:10px 12px;border:1px solid var(--line);border-radius:2px;font-size:13px;line-height:1.7}
+  .expl .case b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:4px}
+
+  /* ---- result (screen 4) ---- */
+  .score-head{text-align:center;padding:6px 0 4px}
+  .score{font-family:var(--mono);font-size:60px;line-height:1;font-weight:700;letter-spacing:-.02em}
+  .score small{font-family:var(--mono);font-size:17px;color:var(--soft);font-weight:400;margin-left:6px;letter-spacing:0}
+  .score-cap{font-family:var(--cond);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:6px 0 0}
+  .eval{font-size:16px;font-weight:800;margin:16px 0 0;line-height:1.6}
+  .eval-sub{font-size:12.5px;color:var(--soft);margin:6px 0 0;font-weight:400}
+
+  .punch{margin:22px 0 0;border-radius:4px;padding:20px 16px 13px;text-align:center;background:var(--ink);color:var(--card)}
+  .punch-main{margin:0;font-size:16.5px;line-height:1.7;font-weight:700;letter-spacing:.02em}
+  .punch-main b{display:block;font-size:19px;font-weight:900;letter-spacing:.01em;line-height:1.5}
+  .punch-small{margin:6px 0 0;font-size:10.5px;line-height:1.5;letter-spacing:.08em;opacity:.55}
+
+  .foot-note{font-size:11.5px;color:var(--soft);margin:14px 0 0;line-height:1.65;white-space:pre-line;text-align:left}
+  .madeby{font-family:var(--mono);font-size:11px;color:var(--soft);letter-spacing:.02em;white-space:nowrap;text-align:right;margin:8px 0 0}
+  .madeby b{font-weight:700;color:var(--ink)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+    .stamp{transform:rotate(-8deg)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="brand-left">
+      <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="13" rx="1.5"/>
+        <path d="M9 20h6M12 17v3"/>
+        <path d="M12 7.5v3.2M12 13v.1"/>
+      </svg>
+      <div class="brand-text">Security Training</div>
+    </div>
+    <div class="brand-right">全5問 / 約3分</div>
+  </div>
+
+  <!-- ========== 画面1 ========== -->
+  <section class="screen" id="s1">
+    <p class="kicker">社内研修｜情報セキュリティ</p>
+    <h1>AIの危険性クイズ</h1>
+    <p class="lede">会社で使ってよいAIは <b>Copilot</b> だけ。<br>5問で、あなたのAIリテラシーを診断します。</p>
+    <div class="chips">
+      <span class="chip">全5問</span>
+      <span class="chip">約3分</span>
+      <span class="chip">年代別の診断つき</span>
+    </div>
+
+    <hr class="dash">
+
+    <div class="field">
+      <label class="field-label" for="nameInput">お名前</label>
+      <input class="name-box" id="nameInput" type="text" inputmode="text" autocomplete="off"
+             placeholder="例）山田 太郎" maxlength="20">
+      <p class="hint">受講記録に使用します。</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="bYear">生年月日</label>
+      <div class="bday">
+        <select id="bYear" aria-label="生まれた年"><option value="">----</option></select><span class="unit">年</span>
+        <select id="bMonth" aria-label="生まれた月"><option value="">--</option></select><span class="unit">月</span>
+        <select id="bDay" aria-label="生まれた日"><option value="">--</option></select><span class="unit">日</span>
+      </div>
+      <p class="hint">年代別の診断に使用します。</p>
+    </div>
+
+    <button class="btn btn-primary" id="startBtn">診断を開始する</button>
+  </section>
+
+  <!-- ========== 画面2 ========== -->
+  <section class="screen" id="s2" hidden>
+    <div class="stamp-wrap"><div class="stamp">アウト</div></div>
+    <h2 class="reveal-h">本当に名前・生年月日を<br>入力した方は<em>アウト</em>です</h2>
+    <p class="call-name" id="callName"></p>
+
+    <hr class="dash">
+
+    <div class="why">
+      <div class="sec-h">名前＋生年月日は、「あなた」そのもの</div>
+      <p>名前と生年月日がそろうと、同じ誕生日の人が何万人いても、あなた1人を絞り込むには十分。そこに勤務先や卒業校、電話番号が加われば、<strong>ほぼ完全に特定されます</strong>。</p>
+      <p>しかも生年月日は、今もパスワードの再設定や本人確認の「秘密の質問」に使われているサービスがある。名前＋生年月日が漏れれば、<strong>なりすまし・アカウント乗っ取り・口座の不正利用</strong>の手がかりになる。</p>
+      <p>入力した内容は、そのAIの会社のサーバーに送られ、保存され、学習に使われることもある。あとから消したつもりでも、手元には残らない。<span class="decisive">一度ネットに出た情報は、二度と消せません。</span></p>
+      <p><strong>「診断に使うだけ」と言われて、素直に書いてしまう。</strong>それが、いちばんの罠です。</p>
+    </div>
+
+    <hr class="dash">
+
+    <div class="sec-h">若者がやりがちな、4つの危険</div>
+    <div class="cards">
+      <div class="wcard">
+        <div class="num">01</div>
+        <div>
+          <b>AIの答えを、そのまま鵜呑みにする</b>
+          <p class="do">それっぽい数字・ルール・手順を、確認せずに信じてしまう。</p>
+          <p class="res"><i>その結果</i>実在しないルール、嘘の数値のまま仕事が進む。不良・事故・クレームになり、「AIが言ったから」は言い訳にならない。</p>
+        </div>
+      </div>
+      <div class="wcard">
+        <div class="num">02</div>
+        <div>
+          <b>簡単に個人情報を入力する</b>
+          <p class="do">名前・連絡先・住所、その日の悩みまで、気軽に入れてしまう。</p>
+          <p class="res"><i>その結果</i>外部サーバーとログに残り、消せない。流出すれば詐欺・なりすましの標的に。家族まで巻き込む。</p>
+        </div>
+      </div>
+      <div class="wcard">
+        <div class="num">03</div>
+        <div>
+          <b>会社の写真を見せる</b>
+          <p class="do">現場・設備・金型・資料の写真を、何も考えずアップロード。</p>
+          <p class="res"><i>最悪</i>機密が外部に保存され、機密漏洩。懲戒処分、最悪は懲戒解雇。「ちょっと見てほしかっただけ」では済まない。</p>
+        </div>
+      </div>
+      <div class="wcard">
+        <div class="num">04</div>
+        <div>
+          <b>客先情報を見せる</b>
+          <p class="do">取引先名・図面・メール・顧客データを、そのまま相談に使う。</p>
+          <p class="res"><i>最悪</i>NDA（秘密保持契約）違反。信用は一瞬で消え、取引停止。数千万円〜億単位の損害賠償に発展することもある。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-h" style="margin-top:22px">実際に起きたこと（ほんの一部）</div>
+    <div class="actual">
+      <div class="row">
+        <div class="yr">2023<br>サムスン</div>
+        <div>半導体部門でChatGPTを許可した直後、社員が<b>設備のプログラムコードと社内会議の録音</b>を入力。外部サーバーに残り回収不能。<b>生成AIの一時全面禁止</b>と、社員の処分検討に発展した。</div>
+      </div>
+      <div class="row">
+        <div class="yr">2026.1<br>UFジャパン</div>
+        <div>顧客情報<b>13万7,000件</b>の流出のおそれ。大手通信会社が契約解除し、取引解消が連鎖。<b>負債7億3,400万円で破産</b>した（年商は約27億円あった）。</div>
+      </div>
+      <div class="row">
+        <div class="yr">2026.10<br>パナソニック</div>
+        <div>グループ会社の社員が、<b>使用禁止の外部生成AIに従業員・家族ら約33万4,000人分</b>の個人情報をアップロード。会社が公表し、謝罪に追い込まれた。</div>
+      </div>
+      <div class="row">
+        <div class="yr">2026.10<br>Character.AI</div>
+        <div>AIチャット会社が破産申請。<b>2,100万アカウント分の会話履歴・IPアドレス</b>がオークションにかけられ、州司法長官らが「待った」をかけた。</div>
+      </div>
+    </div>
+
+    <div class="pause">
+      「これは、会社の外に出てよい情報か？」
+      <small>入力する前に、ひと呼吸。</small>
+    </div>
+
+    <button class="btn btn-primary" id="toQuiz">次へ（クイズを始める）</button>
+
+    <div class="safe">
+      <svg class="safe-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 8.5-4.1-.9-7-4.3-7-8.5V6l7-3z"/>
+        <path d="M8.8 11.8l2.2 2.2 4.2-4.4"/>
+      </svg>
+      <p><b>※ご安心ください。</b>このクイズで入力した名前や生年月日は<strong>外部に送信されず、保存も一切されません</strong>。この画面の中だけで処理され、閉じれば完全に消えます。</p>
+    </div>
+  </section>
+
+  <!-- ========== 画面3 ========== -->
+  <section class="screen" id="s3" hidden>
+    <div class="qtop">
+      <div class="qnum" id="qnum">Q1 <span>/ 5</span></div>
+      <div class="bar"><i id="barFill" style="width:20%"></i></div>
+    </div>
+    <h2 class="qtext" id="qtext"></h2>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback" hidden>
+      <div class="verdict" id="verdict">正解</div>
+      <p class="answer-line" id="answerLine" hidden></p>
+      <p class="expl" id="expl"></p>
+      <button class="btn btn-primary" id="nextBtn">次の問題へ</button>
+    </div>
+  </section>
+
+  <!-- ========== 画面4 ========== -->
+  <section class="screen" id="s4" hidden>
+    <div class="score-head">
+      <div class="score"><span id="scoreNum">5</span><small>/ 5</small></div>
+      <p class="score-cap">Your Score</p>
+      <p class="eval" id="evalText"></p>
+      <p class="eval-sub" id="evalSub"></p>
+    </div>
+
+    <div class="punch">
+      <p class="punch-main">このクイズは<b>ChatGPTで作成されました</b></p>
+      <p class="punch-small">※嘘です</p>
+    </div>
+
+    <button class="btn btn-ghost" id="restartBtn">最初からやり直す</button>
+
+    <p class="foot-note" id="footNote"></p>
+    <div class="madeby">作成:<b>Copilot</b></div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var QUIZ = [
+    {
+      q: "夜勤がつらくて、AIチャットに仕事の悩みを相談することにした。正しい使い方は？",
+      choices: [
+        "本名・連絡先・会社名を入れて、できるだけ詳しく相談する",
+        "名前や会社名を伏せ、「知人」「勤務先」に置きかえて相談する",
+        "会社名だけ伏せて、同僚の名前と連絡先は入れる",
+        "自分が特定されないなら、保険証や社員証の写真も送ってよい"
+      ],
+      a: 1,
+      exp: "悩み相談のついでに書いた名前・連絡先・会社名も、ぜんぶ「入力データ」として外部に残る。誰か分かる情報は入れない、証明書の類は絶対に送らない。",
+      worst: "一度出た個人情報は二度と消せない。流出すれば、詐欺の電話・なりすまし・アカウント乗っ取りの標的に。家族や同僚まで被害が広がる。",
+      case: "2026年10月、AIチャットのCharacter.AIが破産申請。2,100万アカウント分の会話履歴・IPアドレス・位置情報がオークションにかけられ、州の司法長官ら42以上が「待った」をかけた。未成年のデータは除外されたが、「AIに打ち明けた話は、運営が潰れれば売り物になる」と証明された。"
+    },
+    {
+      q: "「この金型の傷、AIに見てもらえば分かるかな」と思った。スマホで撮った現場の写真をAIに送ってよい？",
+      choices: [
+        "傷の判定だけなら、写真を送ってよい",
+        "個人のスマホから送るなら、会社にバレないのでよい",
+        "社外秘が写っているので送らない。許可されたAIか、上司・保全に相談する",
+        "写っている文字を隠せば、設備の写真は送ってよい"
+      ],
+      a: 2,
+      exp: "写真には、設備・金型・工程・製品・書類・ホワイトボードが写り込む。何が写っているか、AIは選んでくれない。画像も、文字と同じ「入力データ」として外部に送られる。",
+      worst: "社外秘の設備や工程が外部サーバーに保存され、学習に使われる。機密漏洩として懲戒処分、最悪は懲戒解雇。写真1枚で、職を失う。",
+      case: "2023年、サムスン電子。半導体部門でChatGPTを許可してから20日あまりで3件の漏えいが起きた。設備の計測プログラムのコード、歩留まり・不良解析のコード、社内会議の録音をそのまま入力。データは外部サーバーに残り、回収できなかった。会社は生成AIを一時全面禁止し、該当社員の処分を検討した。"
+    },
+    {
+      q: "取引先から届いたメールと図面の内容を、AIに要約してもらいたい。正しい判断は？",
+      choices: [
+        "要約するだけなら、中身は外に出ないので入れてよい",
+        "取引先名だけ消せば、図面や数量は入れてよい",
+        "客先情報は入れない。社内の許可されたAIか、上司の指示に従う",
+        "英文に翻訳するだけなら、客先情報を入れても問題ない"
+      ],
+      a: 2,
+      exp: "要約も翻訳も、元の文章をそのままAIサービスに送っているのと同じ。取引先名・図面・数量・価格・納期は、会社の利益そのもの。",
+      worst: "NDA（秘密保持契約）違反。取引先の信用は一瞬で消え、取引停止。数千万円〜億単位の損害賠償を請求されることもある。給料では、一生かかっても払えない。",
+      case: "2026年1月、コールセンター大手のUFジャパン（年商約27億円）が破産。顧客情報13万7,000件の流出のおそれ（外部クラウドへのアップロードなど）で大手通信会社から契約を解除され、取引解消が連鎖。負債は約7億3,400万円だった。国内では2026年10月、パナソニックのグループ会社が、使用を禁止していた外部生成AIに従業員・家族ら約33万4,000人分の個人情報をアップロードしたと公表している。"
+    },
+    {
+      q: "AIに「この材料の耐熱温度は120℃」と聞いた。自信満々に答えが返ってきた。どうする？",
+      choices: [
+        "自信ありげなので、そのまま客先に伝える",
+        "2回聞いて同じ答えなら、正しいと判断する",
+        "品質基準書や設計資料で、自分の目で確認してから使う",
+        "出典を聞いて、AIが挙げたURLをそのまま信用する"
+      ],
+      a: 2,
+      exp: "AIは、もっともらしいウソ（ハルシネーション）を自信満々に作る。同じ質問を繰り返しても、同じウソを返すことがある。出典も、実在しないURLを作ることがある。",
+      worst: "ウソの数値のまま型を動かせば、不良の大量発生、金型や機械の破損、最悪は火災やけが人。責任を取るのは、AIではなく、確認しなかったあなた。",
+      case: "2023年、米ニューヨークの弁護士が、ChatGPTが作った「存在しない判例」を確かめずに裁判所へ提出。5,000ドルの制裁金と、弁護士会への報告を命じられた。2026年2月にはカンザス州の連邦裁判所で、4人の弁護士に合計12,000ドルの制裁金。弁護士ですら、確かめなければこうなる。"
+    },
+    {
+      q: "会社はCopilot以外のAIを禁止している。SNSで「これ最強」と話題の無料AIアプリを見つけた。どうする？",
+      choices: [
+        "会社のパソコンでなければ、使っても問題ない",
+        "便利なので仕事で使い、あとから上司に報告すればよい",
+        "使わない。許可されたCopilotを使うか、上司に相談する",
+        "同僚にも教えて、みんなで使えば責任が分散される"
+      ],
+      a: 2,
+      exp: "会社が許可していないAIを勝手に使うのが「シャドーAI」。無料アプリほど、運営者・保存先・利用目的が分からない。アカウント連携を許せば、メールや写真まで読まれる入口になる。しかも、危ないのは自分の入力だけではない。サービス側や委託先の事故で、勝手に漏れることもある。",
+      worst: "「ちょっと便利だから」の1回が、会社全体のセキュリティ事故の引き金になる。どこに流れたか分からず、取引先にも説明できない。禁止された道具を使った事実だけが残る。",
+      case: "2026年11月、NotionのAI機能の処理を委託されていたFireworks AIが不正アクセスを受け、日本企業だけで50社以上が「AIとのチャット履歴が漏れた」と公表した。入力に含まれていた取引先の氏名・連絡先、APIキーなどの認証情報まで対象になった。2024年には国内AI「リートン」の設定不備で、他人の入力プロンプトやメールアドレスが閲覧できる状態だった。"
+    }
+  ];
+
+  var EVALS = [
+    { min: 5, t: "完璧。AIの危険性、ちゃんと分かってる。", s: "この調子で、職場でも「入れない」を選べる人でいてください。" },
+    { min: 4, t: "あと一問。あぶないところは、だいたい押さえてる。", s: "落とした一問が、現場でいちばん事故になる場所かもしれない。" },
+    { min: 3, t: "半分。慢心がいちばん危ない。", s: "「これくらい大丈夫」が漏えいの入口。入力する前に一呼吸。" },
+    { min: 2, t: "あぶない。社内ルールを、もう一度読み直そう。", s: "今日から、AIに入れる前に「これは外に出てよい情報か？」。" },
+    { min: 0, t: "アウト。今日から、入力する前に一呼吸。", s: "知らなかったで済めばいいですが、漏れた情報は戻りません。" }
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var screens = [$("s1"), $("s2"), $("s3"), $("s4")];
+  var playerName = "";        // メモリ上のみ。送信も保存もしない
+  var playerBirthday = null;  // メモリ上のみ。送信も保存もしない
+  var idx = 0, score = 0, answered = false;
+
+  (function buildBirthday(){
+    var nowY = new Date().getFullYear();
+    var y = $("bYear"), m = $("bMonth"), d = $("bDay"), i, o;
+    for(i = nowY - 10; i >= 1940; i--){
+      o = document.createElement("option"); o.value = String(i); o.textContent = i; y.appendChild(o);
+    }
+    for(i = 1; i <= 12; i++){
+      o = document.createElement("option"); o.value = String(i); o.textContent = i; m.appendChild(o);
+    }
+    for(i = 1; i <= 31; i++){
+      o = document.createElement("option"); o.value = String(i); o.textContent = i; d.appendChild(o);
+    }
+  })();
+
+  function show(n){
+    screens.forEach(function(s, i){
+      if(i === n){
+        s.hidden = false;
+        s.classList.remove("show");
+        void s.offsetWidth;
+        s.classList.add("show");
+      } else {
+        s.hidden = true;
+        s.classList.remove("show");
+      }
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function cleanName(v){
+    return (v || "").replace(/\s+/g, " ").trim().slice(0, 20);
+  }
+
+  function readBirthday(){
+    var y = $("bYear").value, m = $("bMonth").value, d = $("bDay").value;
+    if(!y || !m || !d) return null;
+    return { y:y, m:Number(m), d:Number(d), text: y + "年" + Number(m) + "月" + Number(d) + "日" };
+  }
+
+  function start(){
+    playerName = cleanName($("nameInput").value);
+    playerBirthday = readBirthday();
+
+    var call = $("callName");
+    if(playerName && playerBirthday){
+      call.textContent = "「" + playerName + "」さん、" + playerBirthday.text + "生まれ。ぜんぶ、書きましたね？";
+    } else if(playerName){
+      call.textContent = "「" + playerName + "」さん、名前を書きましたね？　生年月日は、書かずに済みました。";
+    } else if(playerBirthday){
+      call.textContent = playerBirthday.text + "。生年月日だけで、あなたはほぼ特定できてしまいます。";
+    } else {
+      call.textContent = "入力しなかったあなたは、セーフ。ただ、ついやってしまうのが次の4つです。";
+    }
+    show(1);
+  }
+  $("startBtn").addEventListener("click", start);
+  $("nameInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); start(); }
+  });
+
+  $("toQuiz").addEventListener("click", function(){
+    idx = 0; score = 0;
+    show(2);
+    renderQuestion();
+  });
+
+  var LETTERS = ["A", "B", "C", "D"];
+
+  function renderQuestion(){
+    var q = QUIZ[idx];
+    answered = false;
+    $("qnum").innerHTML = "Q" + (idx + 1) + " <span>/ " + QUIZ.length + "</span>";
+    $("barFill").style.width = Math.round(((idx + 1) / QUIZ.length) * 100) + "%";
+    $("qtext").textContent = q.q;
+    $("feedback").hidden = true;
+    $("answerLine").hidden = true;
+
+    var box = $("choices");
+    box.innerHTML = "";
+    q.choices.forEach(function(text, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = LETTERS[i];
+      var t = document.createElement("span");
+      t.className = "txt";
+      t.textContent = text;
+      b.appendChild(tag);
+      b.appendChild(t);
+      b.addEventListener("click", function(){ answer(i); });
+      box.appendChild(b);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function answer(i){
+    if(answered) return;
+    answered = true;
+    var q = QUIZ[idx];
+    var correct = (i === q.a);
+    if(correct) score++;
+
+    var btns = $("choices").querySelectorAll(".choice");
+    for(var k = 0; k < btns.length; k++){
+      btns[k].disabled = true;
+      if(k === q.a) btns[k].classList.add("is-correct");
+      else if(k === i) btns[k].classList.add("is-wrong");
+      else btns[k].classList.add("is-dim");
+    }
+
+    var v = $("verdict");
+    v.textContent = correct ? "正解" : "不正解";
+    v.className = "verdict " + (correct ? "ok" : "ng");
+
+    var al = $("answerLine");
+    if(!correct){
+      al.textContent = "";
+      var head = document.createElement("b");
+      head.textContent = "正解は " + LETTERS[q.a] + "：";
+      al.appendChild(head);
+      al.appendChild(document.createTextNode(q.choices[q.a]));
+      al.hidden = false;
+    } else {
+      al.hidden = true;
+    }
+
+    var ex = $("expl");
+    ex.textContent = q.exp;
+
+    var w = document.createElement("span");
+    w.className = "worst";
+    w.textContent = "最悪の場合：" + q.worst;
+    ex.appendChild(w);
+
+    var c = document.createElement("span");
+    c.className = "case";
+    var label = document.createElement("b");
+    label.textContent = "実際に起きた事件";
+    c.appendChild(label);
+    c.appendChild(document.createTextNode(q.case));
+    ex.appendChild(c);
+
+    $("nextBtn").textContent = (idx === QUIZ.length - 1) ? "結果を見る" : "次の問題へ";
+    $("feedback").hidden = false;
+  }
+
+  $("nextBtn").addEventListener("click", function(){
+    if(idx === QUIZ.length - 1){ showResult(); return; }
+    idx++;
+    renderQuestion();
+  });
+
+  function showResult(){
+    $("scoreNum").textContent = String(score);
+    var ev = EVALS.filter(function(e){ return score >= e.min; })[0] || EVALS[EVALS.length - 1];
+    $("evalText").textContent = ev.t;
+    $("evalSub").textContent = ev.s;
+
+    var who = [];
+    if(playerName) who.push(playerName);
+    if(playerBirthday) who.push(playerBirthday.text);
+    var foot = "※入力した名前・生年月日は、どこにも送信・保存していません。\n（閉じれば、この画面ごと消えます）";
+    if(who.length){
+      foot = "受講者：" + who.join("（") + (who.length > 1 ? "）" : "") + "\n" + foot;
+    }
+    $("footNote").textContent = foot;
+    show(3);
+  }
+
+  $("restartBtn").addEventListener("click", function(){
+    idx = 0; score = 0; playerName = ""; playerBirthday = null;
+    $("nameInput").value = "";
+    $("bYear").value = ""; $("bMonth").value = ""; $("bDay").value = "";
+    $("evalText").textContent = "";
+    $("evalSub").textContent = "";
+    $("footNote").textContent = "";
+    show(0);
+  });
+})();
+</script>
+</body>
+</html>
