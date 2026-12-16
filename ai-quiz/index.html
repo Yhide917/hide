@@ -96,6 +96,20 @@
   }
   .bday select:focus{border-color:var(--ink)}
   .bday .unit{font-size:14px;color:var(--soft)}
+  .name-box.is-bad,.bday select.is-bad{border-color:var(--accent);background-color:var(--accent-soft)}
+  .form-error{
+    display:flex;align-items:flex-start;gap:9px;
+    margin:18px 0 0;padding:11px 13px;
+    background:var(--accent-soft);color:var(--accent);
+    border:1px solid var(--accent);border-left-width:4px;border-radius:4px;
+    font-size:15px;font-weight:700;line-height:1.65;
+  }
+  .form-error[hidden]{display:none}
+  .form-error::before{
+    content:"!";flex:0 0 auto;width:19px;height:19px;margin-top:2px;border-radius:50%;
+    background:var(--accent);color:var(--accent-soft);
+    font-family:var(--mono);font-size:13px;font-weight:700;line-height:19px;text-align:center;
+  }
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
   .chip{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 11px;white-space:nowrap}
 
@@ -256,6 +270,8 @@
       </div>
       <p class="hint">年代別の診断に使用します。</p>
     </div>
+
+    <p class="form-error" id="formError" role="alert" hidden></p>
 
     <button class="btn btn-primary" id="startBtn">診断を開始する</button>
   </section>
@@ -459,9 +475,46 @@
     return { y:y, m:Number(m), d:Number(d), text: y + "年" + Number(m) + "月" + Number(d) + "日" };
   }
 
+  function markBad(el, bad){
+    if(bad){ el.classList.add("is-bad"); el.setAttribute("aria-invalid", "true"); }
+    else { el.classList.remove("is-bad"); el.removeAttribute("aria-invalid"); }
+  }
+
+  function clearFormError(){
+    $("formError").hidden = true;
+    $("formError").textContent = "";
+    markBad($("nameInput"), false);
+    markBad($("bYear"), false);
+    markBad($("bMonth"), false);
+    markBad($("bDay"), false);
+  }
+
   function start(){
-    playerName = cleanName($("nameInput").value);
-    playerBirthday = readBirthday();
+    var nm = cleanName($("nameInput").value);
+    var bd = readBirthday();
+
+    if(!nm || !bd){
+      var err = $("formError");
+      if(!nm && !bd){
+        err.textContent = "お名前と生年月日をすべて入力してください。";
+      } else if(!nm){
+        err.textContent = "お名前を入力してください。";
+      } else {
+        err.textContent = "生年月日を年・月・日すべて選んでください。";
+      }
+      err.hidden = false;
+      markBad($("nameInput"), !nm);
+      markBad($("bYear"), !bd && !$("bYear").value);
+      markBad($("bMonth"), !bd && !$("bMonth").value);
+      markBad($("bDay"), !bd && !$("bDay").value);
+      if(!nm){ $("nameInput").focus(); }
+      else { $("bYear").focus(); }
+      return;
+    }
+
+    clearFormError();
+    playerName = nm;
+    playerBirthday = bd;
 
     var call = $("callName");
     if(playerName && playerBirthday){
@@ -478,6 +531,11 @@
   $("startBtn").addEventListener("click", start);
   $("nameInput").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); start(); }
+  });
+  // 入力を直し始めたら、エラー表示を消す
+  $("nameInput").addEventListener("input", clearFormError);
+  ["bYear", "bMonth", "bDay"].forEach(function(id){
+    $(id).addEventListener("change", clearFormError);
   });
 
   $("toQuiz").addEventListener("click", function(){
@@ -583,6 +641,7 @@
     idx = 0; score = 0; playerName = ""; playerBirthday = null;
     $("nameInput").value = "";
     $("bYear").value = ""; $("bMonth").value = ""; $("bDay").value = "";
+    clearFormError();
     $("evalText").textContent = "";
     $("evalSub").textContent = "";
     $("footNote").textContent = "";
