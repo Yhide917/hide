@@ -2571,12 +2571,25 @@ function isEmptyStep(s) {
     !String(s.warn || '').trim() && !stepPhotos(s).length && !checks && !power &&
     !(s.hazards || []).length && !String(s.standard || '').trim() && !s.first;
 }
-/* 中身があるか。名前・仕様・条件・タグだけでは中身とは数えない。
- * 写真だけ・文字だけは中身として登録できる（名前なし写真だけも可） */
+/* 仕様の項目だけでも中身として数える（v384）。
+ * クランプ方法・金型温度・中子・ホットランナー・バルブゲート・
+ * 成形条件・取り出し条件のどれか1つでも入っていれば登録できる */
+function hasSpecContent(m) {
+  if (!m || m.toolsOnly) return false;
+  if (String(m.moldingCondition || '').trim() || String(m.takeoutCondition || '').trim()) return true;
+  const sp = m.specs || {};
+  if (sp.clamp === 'auto' || sp.clamp === 'hand' || sp.clamp === 'both') return true;
+  if (moldTempText(m)) return true;
+  if (sp.core || sp.hot || sp.valve) return true;
+  return false;
+}
+/* 中身があるか。名前・タグだけでは中身とは数えない。
+ * 写真だけ・文字だけ・仕様の項目だけでも登録できる（名前なし写真だけも可） */
 function hasManualContent(m) {
   if (!m) return false;
   if (String(m.failures || '').trim()) return true;
   if ((m.quality || []).length) return true;
+  if (hasSpecContent(m)) return true;
   return (m.steps || []).some((st) => !isEmptyStep(st));
 }
 /* 何も書かれていないメモリーか（製品名・条件・ポイント・写真が全部空） */
@@ -2586,6 +2599,7 @@ function isEmptyManual(m) {
       String(m.takeoutCondition || '').trim() || String(m.target || '').trim() ||
       String(m.safety || '').trim() || String(m.failures || '').trim()) return false;
   if ((m.quality || []).length) return false;
+  if (hasSpecContent(m)) return false;
   return !(m.steps || []).some((st) => !isEmptyStep(st));
 }
 function ensureOneStep(m) {
@@ -4048,7 +4062,7 @@ async function commitQrEdit(m, silent) {
   if (!hasManualContent(m)) {
     ensureOneStep(m);
     renderSteps();
-    toast('写真か文字を入れてください。名前だけでは登録できません');
+    toast('写真か文字か仕様の項目を入れてください。名前だけでは登録できません');
     return null;
   }
   const dirty = editDirty();
@@ -4198,7 +4212,7 @@ async function commitEditInner(silent) {
      * 写真だけ・文字だけは登録できる。やめたい時は「やめる」で破棄できる */
     ensureOneStep(m);
     renderSteps();
-    toast('写真か文字を入れてください。名前だけでは登録できません');
+    toast('写真か文字か仕様の項目を入れてください。名前だけでは登録できません');
     return null;
   }
   if (isEmptyManual(m)) {
@@ -4305,7 +4319,7 @@ async function leaveEdit() {
      * 場合は破棄して戻るか確認する */
     if (!hasManualContent(m) && !m.builtin && !m.sample && !isBasicManual(m)) {
       if (state.editIsNew || !editDirty()) return await discardEdit();
-      const r2 = await ask('写真か文字がないため登録できません。保存しないで戻りますか？', { title: '登録できません', ok: '保存しないで戻る', cancel: '編集に戻る', key: 'leave-edit-empty' });
+      const r2 = await ask('写真か文字か仕様の項目がないため登録できません。保存しないで戻りますか？', { title: '登録できません', ok: '保存しないで戻る', cancel: '編集に戻る', key: 'leave-edit-empty' });
       if (r2 === true) return await discardEdit();
       return;
     }
