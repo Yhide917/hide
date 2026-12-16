@@ -2507,7 +2507,7 @@ function renderHome() {
     const t = $('#emptyHome');
     if (visible.length === 0) {
       t.innerHTML = `<p class="empty-title">まだメモリーがありません</p>
-        <p class="empty-text">「新規メモリー追加」から、<br>写真つきのメモリーを登録できます。</p>`;
+        <p class="empty-text">新規メモリー追加から登録できます。</p>`;
     } else {
       t.innerHTML = `<p class="empty-title">見つかりませんでした</p>
         <p class="empty-text">「${esc(state.search)}」に一致するメモリーはありません。</p>`;
@@ -4299,6 +4299,16 @@ async function leaveEdit() {
     const m = editManual();
     if (!m || ((m.qrView || state.qrView) && !(state.qrEdit && m.qrEdit))) return goHome();
     m.steps.forEach((st) => syncDesc(st));
+    /* 写真も文字もない（名前・仕様・タグだけ）と登録できないため、
+     * そのまま保存しようとすると編集画面に閉じ込められて戻るボタンが
+     * 反応しないように見える。新規なら破棄して戻り、既存を空にした
+     * 場合は破棄して戻るか確認する */
+    if (!hasManualContent(m) && !m.builtin && !m.sample && !isBasicManual(m)) {
+      if (state.editIsNew || !editDirty()) return await discardEdit();
+      const r2 = await ask('写真か文字がないため登録できません。保存しないで戻りますか？', { title: '登録できません', ok: '保存しないで戻る', cancel: '編集に戻る', key: 'leave-edit-empty' });
+      if (r2 === true) return await discardEdit();
+      return;
+    }
     if (!editDirty()) return await commitEdit();
     const r = await ask('変更した内容があります。', { title: '保存しますか？', ok: '保存する', cancel: '保存しない', third: '編集に戻る', key: 'leave-edit' });
     if (r === true) return await commitEdit();
