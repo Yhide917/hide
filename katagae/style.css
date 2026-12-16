@@ -5812,3 +5812,109 @@ html[data-theme="dark"] #screenGuide .g-target {
   #screenGuide .g-step.is-landscape .g-main-photo img,
   #screenGuide .g-main-photo img { height: auto; max-height: 76dvh; }
 }
+
+/* v373: 画像と文章は一枚のカード。文章は画像の真下にくっつけ、
+ * かぶせない・離さない。外側のカードにガラス見本8番の
+ * 「縁だけ・ほぼ無色」の感じを残し、文字ははっきり読める濃さにする */
+#screenGuide .g-step {
+  width: auto;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 18px 4px;
+  padding: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, .95);
+  border-radius: 32px;
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 34%, rgba(255,255,255,0) 55%),
+    rgba(255, 255, 255, .055);
+  box-shadow:
+    0 10px 28px rgba(62, 72, 96, .14),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 0 0 1px rgba(120, 132, 155, .16);
+  backdrop-filter: blur(3px) saturate(1.15) brightness(1.08);
+  -webkit-backdrop-filter: blur(3px) saturate(1.15) brightness(1.08);
+}
+html[data-theme="dark"] #screenGuide .g-step {
+  border-color: rgba(255, 255, 255, .85);
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.04) 34%, rgba(255,255,255,0) 55%),
+    rgba(255, 255, 255, .04);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, .30),
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 0 0 1px rgba(255, 255, 255, .10);
+  backdrop-filter: blur(3px) saturate(1.10) brightness(.86);
+  -webkit-backdrop-filter: blur(3px) saturate(1.10) brightness(.86);
+}
+/* 写真はカードの中で全体表示。角は丸くする */
+#screenGuide .g-step .g-main-photo {
+  position: relative;
+  top: auto;
+  margin: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: none;
+}
+#screenGuide .g-step .g-main-photo .g-hero-photo,
+#screenGuide .g-step .g-main-photo img {
+  border-radius: 24px;
+}
+/* 文章は写真の真下にくっつける。重ねる余白（マイナス）は使わない */
+#screenGuide .g-step .g-main-text,
+#screenGuide .g-step.is-photo-first .g-main-text,
+#screenGuide .g-step.is-text-first .g-main-text,
+#screenGuide .g-step .g-text-panel {
+  position: relative;
+  margin: 0;
+  padding: 18px 12px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: none;
+  animation: none;
+}
+#screenGuide .g-step.is-text-first .g-main-text { padding-top: 8px; }
+#screenGuide .g-step .g-text-panel .g-hero-top { padding: 2px 0 0; }
+#screenGuide .g-step .g-text-panel .g-hero-text { padding: 8px 0 8px; }
+/* 複数枚写真と追加情報も、同じカードの中にくっつける */
+#screenGuide .g-step .g-rest-photos {
+  margin: 12px 0 0;
+}
+#screenGuide .g-step .g-rest-photos .g-photo,
+#screenGuide .g-step .g-rest-photos .g-photo img {
+  border-radius: 24px;
+}
+#screenGuide .g-step .g-photo-count { padding: 12px 4px 0; }
+#screenGuide .g-step .g-step-extra {
+  margin: 0;
+  padding: 14px 12px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: none;
+  animation: none;
+}
+@media (min-width: 900px) {
+  #screenGuide .g-step { margin-left: 16px; margin-right: 16px; }
+  #screenGuide .g-step .g-main-text,
+  #screenGuide .g-step .g-text-panel,
+  #screenGuide .g-step .g-step-extra { margin-left: 0; margin-right: 0; }
+  #screenGuide .g-step .g-rest-photos { margin-left: 0; margin-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #screenGuide .g-step .g-main-text,
+  #screenGuide .g-step .g-text-panel,
+  #screenGuide .g-step .g-step-extra { transform: none; animation: none; }
+}
+/* ぼかしが使えないブラウザでは濃くして文字を読めるようにする */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #screenGuide .g-step { background: rgba(255,255,255,.90); }
+  html[data-theme="dark"] #screenGuide .g-step { background: rgba(22,26,38,.90); }
+}
