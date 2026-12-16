@@ -16,6 +16,9 @@
     --accent-soft:#fae9e6;
     --ok:#1e7a51;
     --ok-soft:#e7f3ec;
+    --calm:#2d6a97;
+    --calm-soft:#eff5fb;
+    --calm-edge:#cddfee;
     --sans:-apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
     --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --cond:"Barlow Condensed", var(--sans);
@@ -31,6 +34,9 @@
       --accent-soft:#33191a;
       --ok:#4ed29b;
       --ok-soft:#122b20;
+      --calm:#8ac4ee;
+      --calm-soft:#101d29;
+      --calm-edge:#24384b;
     }
   }
 
@@ -156,6 +162,14 @@
   .trap-ic{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-size:25px;font-weight:900;line-height:1}
   .trap p{margin:0;font-size:18.5px;font-weight:800;line-height:1.6;letter-spacing:.01em}
   .trap strong{color:var(--accent);font-weight:900}
+
+  /* ---- screen 2: gentle follow-up ---- */
+  .follow{margin:24px 0 0;padding:17px 16px 18px;border:1px solid var(--calm-edge);border-radius:8px;background:var(--calm-soft)}
+  .follow-h{display:flex;align-items:center;gap:9px;margin:0 0 11px;font-size:16.5px;font-weight:900;line-height:1.5;letter-spacing:.01em;color:var(--calm)}
+  .follow-h svg{width:20px;height:20px;flex:0 0 20px}
+  .follow p{margin:0;font-size:16px;line-height:1.85}
+  .follow p + p{margin-top:9px}
+  .follow b{color:var(--calm);font-weight:800}
 
   .safe{display:grid;grid-template-columns:23px minmax(0,1fr);gap:10px;margin:20px 0 0;padding:15px;border:1px solid var(--line);border-top:2px solid var(--ok);border-radius:4px;background:var(--ok-soft)}
   .safe-ic{width:23px;height:23px;color:var(--ok);margin-top:2px}
@@ -293,6 +307,17 @@
       <div class="sec-h">名前＋生年月日は「あなた」そのもの</div>
       <p>名前と生年月日がそろうと、あなた1人を絞り込むには十分。今も、パスワードの再設定や本人確認の「秘密の質問」に使われているサービスがある。</p>
       <p>名前＋生年月日が漏れれば、<strong>なりすまし・アカウント乗っ取り・口座の不正利用</strong>の手がかりになる。入力した内容はサイトやAIのサーバーに送られ、あとから消そうとしても手元には残らない。<span class="decisive">一度ネットに出た情報は、二度と消せません。</span></p>
+    </div>
+
+    <div class="follow">
+      <div class="follow-h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M12 20s-7-4.4-7-9a3.9 3.9 0 0 1 7-2.4A3.9 3.9 0 0 1 19 11c0 4.6-7 9-7 9z"/>
+        </svg>
+        びっくりさせてごめんなさい
+      </div>
+      <p>これは「つい入力してしまう危険」を、<b>安全に体験してもらうための練習</b>です。本物の攻撃ではなく、ここで終わり。何も盗られていません。</p>
+      <p>本番ではなく、<b>今ここで「あ、危ないかも」と気づけただけで大成功</b>ですよ。この気づきが、次に同じ画面に出会ったとき、あなたを守ってくれます。</p>
     </div>
 
     <button class="btn btn-primary" id="toQuiz">次へ（クイズを始める）</button>
