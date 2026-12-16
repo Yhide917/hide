@@ -11,8 +11,8 @@ const FONT_CACHE = 'katagae-font-v1';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=401',
-  './app.js?v=401',
+  './style.css?v=402',
+  './app.js?v=402',
   './qr.js?v=89',
   './manifest.json',
   './icon.svg',
