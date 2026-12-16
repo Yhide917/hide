@@ -7,171 +7,261 @@
 <title>AIの危険性クイズ</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px 12px;background:#edf1f8;color:#202b40;font-family:system-ui,sans-serif}
-main{max-width:650px;margin:auto;background:white;padding:25px;border-radius:20px;box-shadow:0 8px 30px #0001}
-h1{font-size:28px;color:#c92e3e}
-h2{font-size:21px;line-height:1.6}
+body{margin:0;padding:20px 12px;background:#080d1b;color:#eef3ff;font-family:system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:25px;background:#142039;border:1px solid #334564;border-radius:22px;box-shadow:0 15px 55px #0008}
+h1{color:#ff526c;font-size:32px;text-shadow:0 0 20px #ff526c55}
+h2{font-size:22px;line-height:1.6}
 p{line-height:1.8}
-input{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #aaa;border-radius:10px;font-size:16px}
-button{width:100%;padding:15px;margin:8px 0;border:2px solid #dce2ed;border-radius:12px;background:white;color:#202b40;font-size:16px;text-align:left;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid #7c9eff}
-.primary{background:#385bce;color:white;text-align:center;border:0;font-weight:bold}
-.hidden{display:none}
-.out{font-size:65px;color:#d92335;font-weight:900;text-align:center}
-.safe{font-size:65px;color:#159454;font-weight:900;text-align:center}
-.box{padding:16px;margin:14px 0;border-radius:12px;line-height:1.8}
-.red{background:#fff0f0;border:2px solid #eeaaaa}
-.blue{background:#edf5ff;border:2px solid #a8c9ff}
-.green{background:#eafaf0;border:2px solid #a8dfba}
-.correct{background:#e4f8eb;border-color:#26a65b}
-.wrong{background:#ffeded;border-color:#dd4455}
-#modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:15px}
-#modal.hidden{display:none}
-.dialog{background:white;padding:25px;border-radius:18px;max-width:420px;width:100%}
-small{color:#657084;line-height:1.7}
+input{width:100%;padding:15px;margin:10px 0;background:#091428;color:white;border:1px solid #536586;border-radius:12px;font-size:16px}
+button{display:block;width:100%;padding:16px;margin:12px 0;background:#233453;color:white;border:1px solid #536586;border-radius:12px;font-size:16px;text-align:left;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #ffcc66}
+.primary{background:linear-gradient(120deg,#ed4162,#a82659);border:0;text-align:center;font-weight:bold}
+.hidden{display:none!important}
+.box{padding:18px;margin:15px 0;border-radius:14px;line-height:1.8}
+.red{background:#3c1e31;border:1px solid #b44c63}
+.blue{background:#172e50;border:1px solid #5088cc}
+.green{background:#153a35;border:1px solid #389c7a}
+.correct{background:#124436;border-color:#3fe69a}
+.wrong{background:#4d2035;border-color:#ff6479}
+.big{font-size:70px;font-weight:900;text-align:center;margin:20px 0}
+.out{color:#ff526c;text-shadow:0 0 30px #ff526c}
+.safe{color:#4ae6a2;text-shadow:0 0 30px #4ae6a2}
+.bar{height:10px;background:#293a58;border-radius:20px;overflow:hidden;margin:20px 0}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ff526c,#ffad60);transition:width .5s}
+.event{border-left:4px solid #ffaa66;padding:8px 15px;margin:15px 0;background:#1d2b45}
+.event b{color:#ffd39c}
+small{color:#a9b9d1}
+a{color:#9fcaff;overflow-wrap:anywhere}
+#modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px}
+.dialog{background:#172540;padding:25px;border-radius:18px;max-width:420px;width:100%}
+.pulse{animation:pulse .7s}
+.shake{animation:shake .4s}
+.glow{animation:glow .6s}
+.fade{animation:fade .5s}
+@keyframes pulse{
+0%{transform:scale(.7);opacity:.3}
+60%{transform:scale(1.15)}
+100%{transform:scale(1);opacity:1}
+}
+@keyframes shake{
+0%,100%{transform:translateX(0)}
+25%{transform:translateX(-8px)}
+50%{transform:translateX(8px)}
+75%{transform:translateX(-5px)}
+}
+@keyframes glow{
+0%,100%{box-shadow:0 0 0 transparent}
+50%{box-shadow:0 0 55px #ff526c88}
+}
+@keyframes fade{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+*{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
-<main>
+<main id="app">
 
 <section id="start">
-<h1>社内研修｜情報セキュリティ<br>AIの危険性クイズ</h1>
-<p>5問で、あなたのAIリテラシーを診断します。</p>
-<p><strong>お名前（任意）</strong></p>
+<small>社内研修｜情報セキュリティ</small>
+<h1>⚠️ AIの危険性クイズ</h1>
+<p>その便利なAI、本当に安全ですか？</p>
+<p>実際に起きた情報セキュリティ事故から学ぶ、全5問の体験型研修。</p>
+<div class="box blue">
+<strong>🔒 プライバシーについて</strong>
+<p>この教材はスマホ内で採点します。名前・生年月日・回答結果を外部送信・保存する機能はありません。</p>
+<p>実名や本当の生年月日は入力せず、スキップすることをおすすめします。</p>
+</div>
+<form id="form" autocomplete="off" novalidate>
+<label for="name">お名前（任意）</label>
 <input id="name" placeholder="お名前" autocomplete="off">
-<p><strong>生年月日（任意）</strong></p>
+<label for="birth">生年月日（任意）</label>
 <input id="birth" type="date" autocomplete="off">
-<button class="primary" onclick="begin()">診断を開始する</button>
-<p><small>この教材は個人情報の危険性を学ぶ訓練です。入力内容・回答結果は送信も保存もしません。受講記録も作成しません。</small></p>
+<button class="primary" type="submit">診断を開始する →</button>
+</form>
 </section>
 
 <section id="reveal" class="hidden">
-<div id="verdict"></div>
-<h2 id="message"></h2>
+<div id="verdict" class="big"></div>
+<h2 id="verdictText"></h2>
 <div class="box red">
-<strong>⚠️ 警告</strong>
+<strong>⚠️ なぜ危険なのか？</strong>
 <p>知らないサイトやよく分からないページに、安易に個人情報を入力するのは危険です！</p>
-<p>名前と生年月日は個人を特定する重要な手がかりです。なりすましや不正利用につながるおそれがあります。</p>
+<p>名前と生年月日は個人を特定する重要な手がかりです。なりすましや不正利用に悪用される可能性があります。</p>
 </div>
 <div class="box blue">
-<strong>これは安全体験のための訓練です。</strong>
-<p>練習用の画面なので、ここで気づけたことが何よりの対策になります。</p>
+<strong>🛡️ これはセキュリティ訓練です</strong>
+<p>ここで気づけたことが、これからの情報漏洩防止につながります。</p>
 </div>
 <div class="box green">
-※入力した名前や生年月日は外部に送信されず、保存も一切されません。
+※入力内容は外部に送信されず、保存もされません。判定後に入力欄を消去します。
 </div>
-<button class="primary" onclick="startQuiz()">5問のクイズへ進む</button>
+<button id="go" class="primary">実例クイズへ進む →</button>
 </section>
 
 <section id="quiz" class="hidden">
-<p id="count"></p>
+<small id="counter"></small>
+<div class="bar"><div class="fill" id="fill"></div></div>
 <h2 id="question"></h2>
-<div id="choices"></div>
-<div id="explanation" class="hidden"></div>
-<button id="next" class="primary hidden" onclick="nextQuestion()">次の問題へ</button>
+<div id="answers"></div>
+<div id="detail" class="hidden fade">
+<div id="judgment" class="box"></div>
+<div class="box blue">
+<strong>⚠️ 危険性</strong>
+<p id="risk"></p>
+</div>
+<div class="box red">
+<strong>🚨 最悪の場合に起こり得ること</strong>
+<p id="worst"></p>
+</div>
+<div class="box green">
+<strong>📖 実際に起きたこと</strong>
+<div id="events"></div>
+<p id="lesson"></p>
+<p id="source"></p>
+</div>
+</div>
+<button id="next" class="primary hidden">次の問題へ →</button>
 </section>
 
 <section id="result" class="hidden">
-<h1>診断結果</h1>
-<h2 id="score"></h2>
-<p id="comment"></p>
+<h1>🏆 診断結果</h1>
+<div id="score" class="big safe"></div>
+<h2 id="rank"></h2>
+<p id="summary"></p>
 <div class="box blue">
-<strong>AIを安全に使う4つの基本</strong>
-<p>① 個人情報を入力しない<br>
-② 会社の機密情報を送らない<br>
-③ AIの回答を正式な資料で確認する<br>
-④ 会社が許可したAIだけを使う</p>
+<strong>明日から守る4つのルール</strong>
+<p>① 個人情報を入力しない</p>
+<p>② 会社の機密情報を外部AIに送らない</p>
+<p>③ AIの回答を正式な資料で確認する</p>
+<p>④ 会社が許可したAIだけを使う</p>
 </div>
-<button class="primary" onclick="location.reload()">もう一度挑戦する</button>
+<button id="restart" class="primary">もう一度挑戦する</button>
 </section>
 
+<small>※実例と想定リスクは区別して記載しています。出典リンクを開くと外部サイトへの通信が発生します。</small>
 </main>
 
 <div id="modal" class="hidden" role="dialog" aria-modal="true" aria-label="スキップ確認">
 <div class="dialog">
 <h2>年代別診断をスキップしますか？</h2>
-<p>名前または生年月日が未入力です。</p>
-<button onclick="closeModal()">戻って入力する</button>
-<button class="primary" onclick="reveal(false)">スキップして進む</button>
+<p>お名前または生年月日が未入力です。</p>
+<p>個人情報を入力せずに進むことができます。</p>
+<button id="back">戻って入力する</button>
+<button id="skip" class="primary">スキップして進む</button>
 </div>
 </div>
 
 <script>
 const questions=[
 {
-q:"Q1 夜勤がつらくて、AIチャットに仕事の悩みを相談することにした。正しい使い方は？",
+q:"夜勤がつらくて、AIチャットに仕事の悩みを相談する。正しい使い方は？",
 a:[
 "本名・連絡先・会社名を入れて詳しく相談する",
-"名前や会社名を伏せ、「知人」「勤務先」に置きかえて相談する",
-"会社名だけ伏せ、同僚の名前と連絡先を入れる",
-"保険証や社員証の写真も送ってよい"
+"名前や会社名を伏せ「知人」「勤務先」に置きかえる",
+"会社名だけ伏せて同僚の連絡先を入れる",
+"保険証や社員証の写真も送る"
 ],
 c:1,
-risk:"悩み相談で入力した個人情報もAIサービスへ送信されます。保存や利用条件はサービスによって異なります。",
-worst:"情報が流出すれば、詐欺・なりすまし・アカウント乗っ取りなどに悪用されるおそれがあります。",
-example:"AIチャットサービスの会話履歴などの取り扱いが、プライバシー上の問題として議論されています。"
+risk:"相談文に書いた氏名、連絡先、会社名も入力データです。AIサービスによって保存や利用条件は異なります。",
+worst:"個人情報が流出すると、詐欺電話、なりすまし、アカウントへの不正アクセスなどに悪用されるおそれがあります。",
+events:[
+["2026年11月","NotionのAI処理委託先Fireworks AIで、第三者による不正アクセスが発生しました。"],
+["調査結果","Notionは、一部のAIチャット内容が影響を受けたと公表しました。影響を受けたワークスペースは1%未満と説明しています。"],
+["会社の対応","Notionは委託先との接続を停止し、影響を受けた顧客へ通知しました。"]
+],
+lesson:"教訓：AIに入力する情報は、サービスの委託先も含めて管理される可能性があります。",
+source:"Notion公式セキュリティ情報",
+url:"https://www.notion.com/ja/security/advisories/security-incident-involving-a-third-party-ai-vendor"
 },
 {
-q:"Q2 金型の傷をAIに見てもらいたい。現場の写真を送ってよい？",
+q:"金型の傷を確認したい。現場写真を個人スマホから外部AIへ送ってよい？",
 a:[
 "傷の判定だけなら送ってよい",
-"個人スマホなら送ってよい",
-"社外秘が写っているので送らず、許可されたAIか上司・保全に相談する",
-"文字を隠せば設備写真を送ってよい"
+"個人スマホなら会社に知られないのでよい",
+"送らず、許可されたAIか上司・保全に相談する",
+"文字だけ隠せば設備写真を送ってよい"
 ],
 c:2,
-risk:"写真には設備・金型・工程・製品・書類などの機密情報が写り込む可能性があります。",
-worst:"機密漏洩によって信用失墜、社内処分、損害賠償などにつながる可能性があります。",
-example:"2023年、サムスン電子で従業員が社内コードなどをChatGPTに入力した事案が報じられました。"
+risk:"写真には設備、金型、工程、製品、書類などの機密情報が写り込む可能性があります。",
+worst:"機密漏洩によって会社の信用が失われ、取引先への説明や社内規程に基づく処分が必要になる場合があります。",
+events:[
+["2023年3月","サムスン電子の半導体部門で、従業員が設備関連のソースコードなどをChatGPTへ入力した事案が報じられました。"],
+["事故の内容","設備プログラムの修正や最適化、会議録作成のために内部情報が入力されたと報じられています。"],
+["2023年5月","サムスン電子は会社の端末などで生成AIの利用を一時的に制限しました。"]
+],
+lesson:"教訓：便利な不具合解析でも、会社の情報を許可なく外部に送ってはいけません。",
+source:"AI Governance Instituteによる報道整理",
+url:"https://aigovernance.institute/research/incidents/samsung-chatgpt-source-code"
 },
 {
-q:"Q3 取引先のメールと図面をAIに要約してもらいたい。正しい判断は？",
+q:"取引先のメールと図面をAIに要約させたい。正しい判断は？",
 a:[
-"要約だけなら外に出ない",
+"要約するだけなら外に出ない",
 "取引先名だけ消せばよい",
 "客先情報は入れず、許可されたAIか上司の指示に従う",
-"翻訳だけなら問題ない"
+"翻訳だけなら送ってよい"
 ],
 c:2,
-risk:"要約や翻訳でも、元の文章や図面を外部AIに送信することになります。",
-worst:"秘密保持契約違反、取引停止、損害賠償などにつながるおそれがあります。",
-example:"2026年、UFジャパンは個人情報流出のおそれに伴う取引解除などを経て破産しました。ただし、AIが原因の事例ではありません。"
+risk:"要約や翻訳でも、図面・数量・価格・納期などの元データをAIサービスへ送信することになります。",
+worst:"秘密保持契約違反や信用失墜、取引停止、損害賠償などにつながる可能性があります。",
+events:[
+["2025年6月","UFジャパンの受託案件で、約13万7,000件の顧客情報が流出した可能性がある事案が発生しました。"],
+["その後","大手通信業者からの業務委託契約が解除され、得意先との取引解消が続きました。"],
+["2026年1月","UFジャパンは破産手続き開始決定を受けました。負債は約7億3,400万円と報じられています。"]
+],
+lesson:"重要：これはAIへの入力が原因と確認された事故ではありません。情報管理上の問題が取引に与える影響を示す参考事例です。",
+source:"帝国データバンク",
+url:"https://www.tdb.co.jp/report/bankruptcy/flash/5203/"
 },
 {
-q:"Q4 AIが材料の耐熱温度を120℃と回答した。どうする？",
+q:"AIが「この材料の耐熱温度は120℃」と断言した。どうする？",
 a:[
-"そのまま客先に伝える",
-"2回聞いて同じなら信用する",
-"品質基準書や設計資料で確認してから使う",
-"AIが挙げたURLをそのまま信用する"
+"自信があるようなのでそのまま使う",
+"2回同じ答えなら信用する",
+"品質基準書や設計資料で確認する",
+"AIが挙げたURLを確認せず信じる"
 ],
 c:2,
-risk:"AIはもっともらしい誤情報を生成することがあります。これをハルシネーションと呼びます。",
-worst:"誤った数値を使えば、不良品の大量発生、設備破損、事故につながる可能性があります。",
-example:"2023年、米国でAIが生成した架空の判例を提出した弁護士らに制裁金が科されました。"
+risk:"AIはもっともらしい誤情報や架空の出典を生成することがあります。これをハルシネーションと呼びます。",
+worst:"誤った数値の使用で不良品や設備トラブル、事故につながる可能性があります。",
+events:[
+["2023年","米国の訴訟で、弁護士がChatGPTの生成した存在しない判例を裁判所へ提出しました。"],
+["裁判所の確認","架空の判例や引用が含まれており、内容の確認が不十分だったことが問題になりました。"],
+["2023年6月22日","ニューヨーク南部地区連邦地裁は、弁護士らに合計5,000ドルの制裁金を命じました。"]
+],
+lesson:"教訓：AIが示した出典も、自分で元の資料を開いて確認する必要があります。",
+source:"米連邦裁判所の制裁命令",
+url:"https://docs.justia.com/cases/federal/district-courts/new-york/nysdce/1:2022cv01461/575368/54"
 },
 {
-q:"Q5 会社で禁止されている無料AIアプリを仕事で使おうとしている。どうする？",
+q:"会社が禁止している無料AIアプリがSNSで話題。仕事で使う？",
 a:[
 "個人スマホなら問題ない",
 "使ってから上司に報告する",
-"仕事では使わず、許可されたAIを使うか上司に相談する",
-"同僚と一緒に使えばよい"
+"使わず、許可されたAIか上司に相談する",
+"同僚も使えば責任が分散される"
 ],
 c:2,
-risk:"会社が許可していないAIの業務利用はシャドーAIと呼ばれ、情報管理上のリスクがあります。",
-worst:"情報漏洩や社内規程違反により、会社全体の信用問題につながる可能性があります。",
-example:"外部AIサービスやその委託先でセキュリティ事故が発生するリスクもあります。"
+risk:"無許可のAI利用はシャドーAIと呼ばれます。会社がデータの保存先や委託先を管理できない場合があります。",
+worst:"会社の規程違反や情報流出が発生すると、事故対応や取引先への説明などが必要になる可能性があります。",
+events:[
+["2026年11月2日","Fireworks AIがNotionに第三者の不正アクセスを通知しました。"],
+["11月3日〜4日","NotionはFireworksとの接続を停止し、委託先にあるNotionのデータを削除しました。"],
+["11月8日〜12日","一部のAIチャット内容への影響が確認され、顧客への通知や認証情報への対応が行われました。"]
+],
+lesson:"教訓：承認済みサービスにも委託先リスクはあります。だからこそ会社の管理下でAIを使うことが重要です。",
+source:"Notion公式セキュリティ情報",
+url:"https://www.notion.com/ja/security/advisories/security-incident-involving-a-third-party-ai-vendor"
 }
 ];
 
-let index=0;
-let points=0;
-let answered=false;
-
-function $(id){
-return document.getElementById(id);
-}
+const $=id=>document.getElementById(id);
+let index=0,points=0,answered=false,audio;
 
 function show(id){
 ["start","reveal","quiz","result"].forEach(x=>{
@@ -179,51 +269,81 @@ $(x).classList.toggle("hidden",x!==id);
 });
 }
 
-function begin(){
+function sound(ok){
+try{
+audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+let o=audio.createOscillator();
+let g=audio.createGain();
+o.connect(g);
+g.connect(audio.destination);
+o.frequency.value=ok?700:200;
+g.gain.setValueAtTime(.06,audio.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
+o.start();
+o.stop(audio.currentTime+.25);
+}catch(e){}
+}
+
+function effect(ok){
+$("app").classList.remove("shake","glow");
+void $("app").offsetWidth;
+$("app").classList.add(ok?"glow":"shake");
+sound(ok);
+if(!ok&&navigator.vibrate)navigator.vibrate(100);
+}
+
+$("form").addEventListener("submit",e=>{
+e.preventDefault();
 if($("name").value.trim()&&$("birth").value){
 reveal(true);
 }else{
 $("modal").classList.remove("hidden");
+$("back").focus();
 }
-}
+});
 
-function closeModal(){
+$("back").onclick=()=>{
 $("modal").classList.add("hidden");
-}
+$("name").focus();
+};
+
+$("skip").onclick=()=>reveal(false);
 
 function reveal(out){
 $("name").value="";
 $("birth").value="";
-closeModal();
+$("modal").classList.add("hidden");
 show("reveal");
-$("verdict").className=out?"out":"safe";
+$("verdict").className="big pulse "+(out?"out":"safe");
 $("verdict").textContent=out?"アウト":"セーフ";
-$("message").textContent=out
+$("verdictText").textContent=out
 ?"本当に名前・生年月日を入力した方はアウトです"
 :"入力しなかったあなたはセーフ！";
+effect(!out);
 }
 
-function startQuiz(){
+$("go").onclick=()=>{
 index=0;
 points=0;
 show("quiz");
 render();
-}
+};
 
 function render(){
 answered=false;
 let q=questions[index];
-$("count").textContent="問題 "+(index+1)+" / 5";
+$("counter").textContent="問題 "+(index+1)+" / 5";
+$("fill").style.width=(index/5*100)+"%";
 $("question").textContent=q.q;
-$("choices").replaceChildren();
-$("explanation").classList.add("hidden");
+$("answers").replaceChildren();
+$("detail").classList.add("hidden");
 $("next").classList.add("hidden");
 
 q.a.forEach((text,i)=>{
 let b=document.createElement("button");
 b.textContent="ABCD"[i]+". "+text;
 b.onclick=()=>answer(i);
-$("choices").appendChild(b);
+$("answers").append(b);
 });
 }
 
@@ -236,53 +356,78 @@ let ok=i===q.c;
 
 if(ok)points++;
 
-Array.from($("choices").children).forEach((b,j)=>{
+Array.from($("answers").children).forEach((b,j)=>{
 b.disabled=true;
 if(j===q.c)b.classList.add("correct");
 else if(j===i)b.classList.add("wrong");
 });
 
-$("explanation").replaceChildren();
+$("judgment").className="box "+(ok?"green":"red");
+$("judgment").textContent=
+(ok?"✅ 正解！":"❌ 不正解！")
++" 正解は "+ "ABCD"[q.c]+" です。";
 
-function addBox(title,text,style){
+$("risk").textContent=q.risk;
+$("worst").textContent=q.worst;
+$("lesson").textContent=q.lesson;
+
+$("events").replaceChildren();
+
+q.events.forEach(([date,text])=>{
 let div=document.createElement("div");
-div.className="box "+style;
-let strong=document.createElement("strong");
-strong.textContent=title;
+div.className="event";
+let b=document.createElement("b");
+b.textContent=date;
 let p=document.createElement("p");
 p.textContent=text;
-div.append(strong,p);
-$("explanation").append(div);
-}
+div.append(b,p);
+$("events").append(div);
+});
 
-addBox(ok?"✅ 正解！":"❌ 不正解",
-"正解は "+ "ABCD"[q.c]+" です。",
-ok?"green":"red");
+let link=document.createElement("a");
+link.href=q.url;
+link.target="_blank";
+link.rel="noopener noreferrer";
+link.textContent="出典を見る："+q.source;
+$("source").replaceChildren(link);
 
-addBox("⚠️ 危険性",q.risk,"blue");
-addBox("🚨 最悪の場合",q.worst,"red");
-addBox("📌 実例",q.example,"green");
-
-$("explanation").classList.remove("hidden");
+$("detail").classList.remove("hidden");
 $("next").classList.remove("hidden");
-$("next").textContent=index===4?"診断結果を見る":"次の問題へ";
+$("next").textContent=index===4?"診断結果を見る →":"次の問題へ →";
+$("fill").style.width=((index+1)/5*100)+"%";
+
+effect(ok);
 }
 
-function nextQuestion(){
+$("next").onclick=()=>{
 index++;
+
 if(index<questions.length){
 render();
 window.scrollTo(0,0);
 }else{
 show("result");
-$("score").textContent=points+" / 5 問正解";
-$("comment").textContent=
-points===5?"素晴らしい！全問正解です！":
-points>=3?"あと少し！解説を復習しましょう。":
-"今回学んだ注意点を確認しましょう。";
+$("score").textContent=points+" / 5";
+
+$("rank").textContent=
+points===5?"🏆 AIセキュリティマスター":
+points>=3?"🛡️ セキュリティ意識は良好":
+"📚 ここからレベルアップ";
+
+$("summary").textContent=
+"正答率 "+(points*20)+"%。重要なのは正解数だけでなく、実際の業務で情報を守る行動です。";
+
 window.scrollTo(0,0);
+sound(true);
 }
-}
+};
+
+$("restart").onclick=()=>{
+$("name").value="";
+$("birth").value="";
+show("start");
+window.scrollTo(0,0);
+};
 </script>
 </body>
 </html>
