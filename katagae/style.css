@@ -5209,3 +5209,420 @@ html[data-theme="dark"] {
 #screenGuide .g-step .g-memo-line { text-shadow: 0 1px 10px rgba(255,255,255,.45); }
 html[data-theme="dark"] #screenGuide .g-step .g-memo-line { text-shadow: 0 1px 10px rgba(0,0,0,.55); }
 body[data-screen="guide"]:not(.pc-split) .guide-head .prog-text { color: inherit; }
+
+/* v369: 他の画面もガイド画面と同じデザインにそろえる。
+ * ホーム・編集・一覧・設定・空QR・ダイアログまで、落ち着いた
+ * 紫灰→青灰のグラデーションに浮くガラスのカードとボタン。
+ * ライトモードは白いグラデーション。文字ははっきり読める濃さにし、
+ * 入力欄とボタンは押しやすさを保つ。ぼかしは上の帯と下固定と
+ * ダイアログだけに使い、スクロールをカクつかせない */
+:root {
+  --bg: #e9edf6;
+  --surface: rgba(255, 255, 255, .66);
+  --surface-2: rgba(255, 255, 255, .48);
+  --fill: rgba(255, 255, 255, .42);
+  --fill-2: rgba(255, 255, 255, .74);
+  --ink: #171a21;
+  --ink-2: #2b303c;
+  --muted: #454c5c;
+  --line: rgba(255, 255, 255, .62);
+  --line-2: rgba(74, 84, 112, .28);
+  --placeholder: #5a6274;
+  --accent-soft: rgba(37, 99, 235, .14);
+  --danger-soft: rgba(220, 38, 38, .12);
+  --danger-line: rgba(220, 38, 38, .38);
+  --warn-bg: rgba(220, 38, 38, .12);
+  --warn-line: rgba(220, 38, 38, .38);
+  --topbar: rgba(248, 249, 252, .86);
+  --chip-on-bg: rgba(37, 99, 235, .16);
+  --chip-on-line: rgba(37, 99, 235, .45);
+  --chip-off-bg: rgba(255, 255, 255, .48);
+  --chip-off-line: rgba(255, 255, 255, .62);
+  --chip-warn-bg: rgba(220, 38, 38, .12);
+  --chip-warn-line: rgba(220, 38, 38, .38);
+  --shadow: 0 14px 36px rgba(74, 84, 112, .16), inset 0 1px 0 rgba(255,255,255,.72);
+  --shadow-lg: 0 24px 60px rgba(62, 72, 96, .28), inset 0 1px 0 rgba(255,255,255,.72);
+  --glass-card: rgba(255, 255, 255, .60);
+  --glass-strong: rgba(255, 255, 255, .80);
+  --glass-line: rgba(255, 255, 255, .68);
+}
+html[data-theme="dark"] {
+  --bg: #222634;
+  --surface: rgba(30, 34, 47, .62);
+  --surface-2: rgba(255, 255, 255, .08);
+  --fill: rgba(255, 255, 255, .07);
+  --fill-2: rgba(30, 34, 47, .74);
+  --ink: #ffffff;
+  --ink-2: #e8ebf4;
+  --muted: #c3c9d8;
+  --line: rgba(255, 255, 255, .14);
+  --line-2: rgba(255, 255, 255, .26);
+  --placeholder: #9aa3b8;
+  --accent-soft: rgba(59, 130, 246, .22);
+  --danger-soft: rgba(248, 113, 113, .16);
+  --danger-line: rgba(248, 113, 113, .45);
+  --warn-bg: rgba(248, 113, 113, .16);
+  --warn-line: rgba(248, 113, 113, .45);
+  --topbar: rgba(30, 34, 47, .86);
+  --chip-on-bg: rgba(59, 130, 246, .24);
+  --chip-on-line: rgba(147, 197, 253, .55);
+  --chip-off-bg: rgba(255, 255, 255, .08);
+  --chip-off-line: rgba(255, 255, 255, .16);
+  --chip-warn-bg: rgba(248, 113, 113, .16);
+  --chip-warn-line: rgba(248, 113, 113, .45);
+  --shadow: 0 16px 40px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255,255,255,.16);
+  --shadow-lg: 0 26px 64px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255,255,255,.16);
+  --glass-card: rgba(28, 32, 45, .58);
+  --glass-strong: rgba(28, 32, 45, .82);
+  --glass-line: rgba(255, 255, 255, .18);
+}
+html { background: var(--guide-grad); }
+body { background: var(--guide-grad); background-attachment: fixed; }
+body.pc-split #screenHome,
+body.pc-split #screenEditor { background: var(--guide-grad); }
+
+/* 上の帯はガイドと同じ静かで濃いガラス */
+.topbar {
+  background: var(--topbar);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(62, 72, 96, .10);
+  backdrop-filter: blur(16px) saturate(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+}
+html[data-theme="dark"] .topbar { box-shadow: 0 12px 34px rgba(0, 0, 0, .28); }
+.icon-btn {
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  background: var(--glass-card);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+}
+html[data-theme="dark"] .icon-btn { box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+.icon-btn:active { background: var(--glass-strong); }
+.icon-btn.sm { background: var(--glass-card); border-color: var(--glass-line); }
+
+/* カード類は浮くガラス */
+.card, .meta-card, .step-card, .q-card, .done-card, .g-first,
+.list-entry, .empty, .home-fold, .editlock-note, .scope-note {
+  background: var(--glass-card);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.card-main:active { background: var(--glass-strong); }
+.card-menu { background: var(--glass-card); border: 1px solid var(--glass-line); }
+.card-menu:active { background: var(--glass-strong); }
+.empty { border-radius: 28px; }
+
+/* ボタン類はすべてガラス。主ボタンと危険ボタンは色を残す */
+.btn, .mini-btn, .photo-btn, .list-chip, .seg {
+  background: var(--glass-card);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.btn:active, .btn.is-pressed, .mini-btn:active, .photo-btn:active {
+  background: var(--glass-strong);
+}
+.btn.ghost, .btn.tiny.soft { background: var(--glass-card); }
+.btn.quiet { background: transparent; border-color: transparent; box-shadow: none; }
+.btn.quiet:active { background: var(--glass-card); }
+.btn.primary {
+  background: linear-gradient(145deg, rgba(79, 112, 216, .92), rgba(37, 99, 235, .88));
+  border-color: rgba(255, 255, 255, .45);
+  color: #ffffff;
+}
+.btn.primary:active { background: linear-gradient(145deg, rgba(59, 92, 196, .95), rgba(29, 78, 216, .92)); }
+.btn.danger {
+  background: linear-gradient(145deg, rgba(220, 38, 38, .90), rgba(185, 28, 28, .88));
+  border-color: rgba(255, 255, 255, .4);
+  color: #ffffff;
+}
+.btn.tiny.danger, .btn.discard {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger);
+  box-shadow: none;
+}
+.seg button { background: transparent; border: 0; box-shadow: none; color: var(--ink-2); }
+.seg button.on { background: var(--glass-strong); color: var(--ink); box-shadow: var(--shadow); }
+.list-chip.on { background: var(--chip-on-bg); color: var(--accent-ink); border-color: var(--chip-on-line); }
+
+/* 入力欄は濃いガラスで、文字をはっきり読めるように */
+.inp, #searchInput, select.inp, .list-tag-input {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 8px 22px rgba(74, 84, 112, .10);
+  color: var(--ink);
+}
+html[data-theme="dark"] .inp, html[data-theme="dark"] #searchInput {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 22px rgba(0, 0, 0, .22);
+}
+.inp:focus, #searchInput:focus {
+  background: var(--glass-strong);
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+.step-card .inp, .q-card .inp, .meta-card .inp, .dialog .inp, .g-first .inp,
+.new-title-dialog .inp { background: var(--glass-strong); }
+.step-card .inp:focus, .q-card .inp:focus, .meta-card .inp:focus,
+.dialog .inp:focus, .g-first .inp:focus, .new-title-dialog .inp:focus {
+  background: var(--glass-strong);
+}
+
+/* 選択肢（クランプ・仕様チェックなど）もガラス */
+.spec-row label, .edit-spec-check, .clamp-opt {
+  background: var(--glass-card);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.spec-row label:has(input:checked), .edit-spec-check:has(input:checked),
+.clamp-opt:has(input:checked) {
+  background: var(--chip-on-bg);
+  border-color: var(--chip-on-line);
+  box-shadow: inset 0 0 0 1px var(--chip-on-line), var(--shadow);
+}
+html[data-theme="dark"] .spec-row label,
+html[data-theme="dark"] .edit-spec-check { border-color: var(--glass-line); }
+
+/* ダイアログ・シート・一覧・パスワード画面 */
+.dialog, .sheet-panel, .picker-panel {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+}
+.sheet-item { background: var(--glass-card); border: 1px solid var(--glass-line); color: var(--ink); }
+.sheet-item:active, .sheet-item.is-pressed { background: var(--glass-strong); }
+html[data-theme="dark"] .sheet-item { background: var(--glass-card); }
+.sheet-item.primary-action {
+  background: linear-gradient(145deg, rgba(79, 112, 216, .92), rgba(37, 99, 235, .88));
+  color: #ffffff;
+}
+.picker-item.current { background: var(--chip-on-bg); color: var(--accent-ink); }
+#listModal.modal.center { background: var(--guide-grad); }
+#listModal .list-dialog { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.list-footer { background: transparent; border-top: 1px solid var(--line); }
+html[data-theme="dark"] .list-footer { background: transparent; }
+html[data-theme="dark"] #listModal.modal.center { background: var(--guide-grad); }
+#pwModal.modal.center { background: var(--guide-grad); }
+#pwModal .dialog { background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#pwModal .pw-pad button {
+  background: var(--glass-card);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+#pwModal .pw-pad button:active { background: var(--glass-strong); }
+
+/* 下固定バー（編集・ホームの新規追加） */
+.edit-actions {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+}
+#screenHome #btnNew {
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: var(--shadow-lg);
+}
+
+/* 色付きの枠は色を残したままガラスみたいに。
+   仕様の色帯と番号チップはそのまま、面だけ透ける色ガラスにする */
+.spec-box {
+  background: var(--glass-card);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow);
+}
+html[data-theme="dark"] .spec-box { background: var(--glass-card); border-color: var(--glass-line); }
+.spec-clamp {
+  background: linear-gradient(145deg, rgba(38, 72, 110, .90), rgba(18, 42, 70, .92));
+  border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 28px rgba(18, 42, 70, .30);
+  color: #ffffff;
+}
+.spec-clamp.hand {
+  background: linear-gradient(145deg, rgba(122, 82, 48, .90), rgba(84, 54, 28, .92));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 12px 28px rgba(84, 54, 28, .30);
+}
+.spec-item {
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 10px 24px rgba(74, 84, 112, .12);
+  color: var(--ink);
+}
+.spec-item.temp { background: linear-gradient(145deg, rgba(47, 111, 208, .30), rgba(47, 111, 208, .14)); border-color: rgba(47, 111, 208, .38); }
+.spec-item.core { background: linear-gradient(145deg, rgba(46, 158, 79, .30), rgba(46, 158, 79, .14)); border-color: rgba(46, 158, 79, .38); }
+.spec-item.hot { background: linear-gradient(145deg, rgba(216, 74, 58, .30), rgba(216, 74, 58, .14)); border-color: rgba(216, 74, 58, .38); }
+.spec-item.valve { background: linear-gradient(145deg, rgba(122, 79, 201, .30), rgba(122, 79, 201, .14)); border-color: rgba(122, 79, 201, .38); }
+.spec-item.off { background: linear-gradient(145deg, rgba(150, 148, 140, .26), rgba(150, 148, 140, .12)); border-color: rgba(150, 148, 140, .35); color: var(--muted); }
+.spec-num {
+  background: rgba(255, 255, 255, .78);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+}
+html[data-theme="dark"] .spec-item {
+  border-color: rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 12px 28px rgba(0, 0, 0, .28);
+  color: #ffffff;
+}
+html[data-theme="dark"] .spec-item.temp { background: linear-gradient(145deg, rgba(47, 111, 208, .42), rgba(47, 111, 208, .20)); border-color: rgba(120, 175, 245, .45); }
+html[data-theme="dark"] .spec-item.core { background: linear-gradient(145deg, rgba(46, 158, 79, .42), rgba(46, 158, 79, .20)); border-color: rgba(110, 220, 150, .42); }
+html[data-theme="dark"] .spec-item.hot { background: linear-gradient(145deg, rgba(216, 74, 58, .42), rgba(216, 74, 58, .20)); border-color: rgba(255, 150, 135, .45); }
+html[data-theme="dark"] .spec-item.valve { background: linear-gradient(145deg, rgba(122, 79, 201, .46), rgba(122, 79, 201, .22)); border-color: rgba(190, 160, 250, .48); }
+html[data-theme="dark"] .spec-item.off { background: linear-gradient(145deg, rgba(170, 168, 160, .28), rgba(170, 168, 160, .14)); border-color: rgba(255,255,255,.18); color: #c9c7c0; }
+html[data-theme="dark"] .spec-num { background: rgba(245, 247, 250, .88); }
+
+/* ぼかしが使えないブラウザでは濃くして文字を読めるようにする */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-card: rgba(255,255,255,.92); --glass-strong: rgba(255,255,255,.97); --topbar: rgba(248,249,252,.97); }
+  html[data-theme="dark"] { --glass-card: rgba(28,32,45,.94); --glass-strong: rgba(28,32,45,.98); --topbar: rgba(30,34,47,.97); }
+}
+
+/* v369追記: 背景グラデーションは画面全体に固定した層で出し、
+   内容の高さで継ぎ目が出ないようにする */
+html { background: var(--bg); }
+body { background: transparent; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--guide-grad);
+  pointer-events: none;
+}
+.btn.primary {
+  background: linear-gradient(145deg, rgba(66, 103, 222, .97), rgba(37, 99, 235, .96));
+}
+.sheet-item.primary-action {
+  background: linear-gradient(145deg, rgba(66, 103, 222, .97), rgba(37, 99, 235, .96));
+}
+
+/* v369追記2: 他の画面でもガラスの透明感を残す。
+   背景グラデーションが透けて見える薄さにし、文字は濃いまま読めるようにする */
+:root {
+  --glass-card: rgba(255, 255, 255, .42);
+  --glass-strong: rgba(255, 255, 255, .66);
+  --surface: rgba(255, 255, 255, .48);
+  --fill-2: rgba(255, 255, 255, .58);
+}
+html[data-theme="dark"] {
+  --glass-card: rgba(28, 32, 45, .40);
+  --glass-strong: rgba(28, 32, 45, .62);
+  --surface: rgba(30, 34, 47, .46);
+  --fill-2: rgba(30, 34, 47, .58);
+}
+
+/* v369追記3: 編集画面の色付きの枠も色を残したガラスにし、
+   ダークの主ボタンと切り替えもガラスにそろえる */
+.editor-settings-fold > summary.spec-fold-head {
+  background: linear-gradient(145deg, rgba(79, 112, 216, .55), rgba(47, 111, 208, .38));
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), var(--shadow);
+  color: #ffffff;
+}
+.editor-settings-fold[open] > summary.spec-fold-head {
+  background: linear-gradient(145deg, rgba(66, 103, 222, .68), rgba(37, 99, 235, .52));
+}
+html[data-theme="dark"] .editor-settings-fold > summary.spec-fold-head {
+  background: linear-gradient(145deg, rgba(79, 112, 216, .48), rgba(47, 111, 208, .32));
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), var(--shadow);
+}
+html[data-theme="dark"] .editor-settings-fold[open] > summary.spec-fold-head {
+  background: linear-gradient(145deg, rgba(66, 103, 222, .60), rgba(37, 99, 235, .44));
+}
+.editor-settings-fold[open] > .spec-fold-page,
+html[data-theme="dark"] .editor-settings-fold[open] > .spec-fold-page {
+  background: var(--glass-card);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow);
+}
+.spec-fold-state, html[data-theme="dark"] .spec-fold-state {
+  background: rgba(255, 255, 255, .78);
+  color: #2f4f86;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+}
+.edit-spec-item:has(#editSpecCore) .edit-spec-check {
+  background: linear-gradient(145deg, rgba(46, 158, 79, .34), rgba(46, 158, 79, .16));
+  border: 1px solid rgba(46, 158, 79, .42);
+  color: var(--ink);
+}
+.edit-spec-item:has(#editSpecHot) .edit-spec-check {
+  background: linear-gradient(145deg, rgba(216, 74, 58, .34), rgba(216, 74, 58, .16));
+  border: 1px solid rgba(216, 74, 58, .42);
+  color: var(--ink);
+}
+.edit-spec-item:has(#editSpecValve) .edit-spec-check {
+  background: linear-gradient(145deg, rgba(122, 79, 201, .34), rgba(122, 79, 201, .16));
+  border: 1px solid rgba(122, 79, 201, .42);
+  color: var(--ink);
+}
+html[data-theme="dark"] .edit-spec-item:has(#editSpecCore) .edit-spec-check {
+  background: linear-gradient(145deg, rgba(46, 158, 79, .44), rgba(46, 158, 79, .20));
+  border: 1px solid rgba(110, 220, 150, .45);
+  color: #ffffff;
+}
+html[data-theme="dark"] .edit-spec-item:has(#editSpecHot) .edit-spec-check {
+  background: linear-gradient(145deg, rgba(216, 74, 58, .44), rgba(216, 74, 58, .20));
+  border: 1px solid rgba(255, 150, 135, .48);
+  color: #ffffff;
+}
+html[data-theme="dark"] .edit-spec-item:has(#editSpecValve) .edit-spec-check {
+  background: linear-gradient(145deg, rgba(122, 79, 201, .48), rgba(122, 79, 201, .24));
+  border: 1px solid rgba(190, 160, 250, .50);
+  color: #ffffff;
+}
+#editMoldTemp, #editMoldTempSplitWrap .inp,
+html[data-theme="dark"] #editMoldTemp,
+html[data-theme="dark"] #editMoldTempSplitWrap .inp {
+  background: linear-gradient(145deg, rgba(47, 111, 208, .30), rgba(47, 111, 208, .16));
+  border: 1px solid rgba(47, 111, 208, .42);
+  color: var(--ink);
+}
+#mMoldingCondition, #mTakeoutCondition,
+html[data-theme="dark"] #mMoldingCondition,
+html[data-theme="dark"] #mTakeoutCondition {
+  background: var(--glass-strong);
+  color: var(--ink);
+}
+.spec-clamp.both, html[data-theme="dark"] .spec-clamp.both {
+  background: linear-gradient(90deg, rgba(122, 82, 48, .90), rgba(38, 72, 110, .92));
+  border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 28px rgba(30, 40, 60, .30);
+}
+html[data-theme="dark"] .btn.primary {
+  background: linear-gradient(145deg, rgba(66, 103, 222, .97), rgba(37, 99, 235, .96));
+  color: #ffffff;
+}
+html[data-theme="dark"] .btn.primary:active,
+html[data-theme="dark"] .btn.primary.is-pressed {
+  background: linear-gradient(145deg, rgba(59, 92, 196, .97), rgba(29, 78, 216, .96));
+}
+html[data-theme="dark"] .seg, html[data-theme="dark"] .clamp-row {
+  background: var(--glass-card);
+  border: 1px solid var(--glass-line);
+}
+html[data-theme="dark"] .seg button.on,
+html[data-theme="dark"] .clamp-opt:has(input:checked) {
+  background: var(--glass-strong);
+  color: #ffffff;
+}
+.new-title-kb-bar {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+}
+
+/* v369追記4: ガイドの仕様表示はページ数と重ならない位置から始め、
+   色ガラスはもう少し透ける薄さにする */
+#screenGuide .g-clamp { margin-top: 46px; }
+html[data-theme="dark"] .spec-item.temp { background: linear-gradient(145deg, rgba(47, 111, 208, .36), rgba(47, 111, 208, .17)); }
+html[data-theme="dark"] .spec-item.core { background: linear-gradient(145deg, rgba(46, 158, 79, .36), rgba(46, 158, 79, .17)); }
+html[data-theme="dark"] .spec-item.hot { background: linear-gradient(145deg, rgba(216, 74, 58, .36), rgba(216, 74, 58, .17)); }
+html[data-theme="dark"] .spec-item.valve { background: linear-gradient(145deg, rgba(122, 79, 201, .40), rgba(122, 79, 201, .19)); }
+.sheet-item.primary-action, .btn.primary { border: 1px solid rgba(255, 255, 255, .45); }
