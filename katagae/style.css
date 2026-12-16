@@ -5071,3 +5071,141 @@ body.guide-head-gone[data-screen="guide"]:not(.pc-split) .topbar { pointer-event
   body[data-screen="guide"]:not(.pc-split) .topbar .top-icon,
   #screenGuide .g-main-photo { transform: none; opacity: 1; }
 }
+
+/* v368: 上の題名まわりとスクロールを整える。
+ * 写真に重なる透明な帯をやめ、静かで濃い面にする。題名は潰さず、
+ * 少し上がって薄くなるだけにして安っぽさを消す。写真は上の帯の下で
+ * 止め、文字カードの余分な往復移動をなくしてスクロールを自然にする */
+body[data-screen="guide"]:not(.pc-split) .topbar {
+  background: rgba(248, 249, 252, .92);
+  border-bottom: 1px solid rgba(23, 26, 33, .08);
+  box-shadow: 0 10px 30px rgba(62, 72, 96, .10);
+  backdrop-filter: blur(16px) saturate(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+  transform: none;
+  opacity: 1;
+}
+html[data-theme="dark"] body[data-screen="guide"]:not(.pc-split) .topbar {
+  background: rgba(30, 34, 47, .92);
+  border-bottom-color: rgba(255, 255, 255, .10);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .28);
+}
+body[data-screen="guide"]:not(.pc-split) .top-title { text-align: left; padding-left: 6px; }
+body[data-screen="guide"]:not(.pc-split) .top-title h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .015em;
+}
+body[data-screen="guide"]:not(.pc-split) .top-sub { font-size: 11px; opacity: .72; }
+body[data-screen="guide"]:not(.pc-split) .topbar .icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(23, 26, 33, .08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .62);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
+}
+html[data-theme="dark"] body[data-screen="guide"]:not(.pc-split) .topbar .icon-btn {
+  border-color: rgba(255,255,255,.12);
+  background: rgba(255,255,255,.07);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+}
+body[data-screen="guide"]:not(.pc-split) .topbar .top-title,
+body[data-screen="guide"]:not(.pc-split) .topbar .top-icon {
+  transform: translate3d(0, calc(var(--gh, 0) * -7px), 0);
+  opacity: calc(1 - var(--gh, 0) * .72);
+}
+body.guide-head-gone[data-screen="guide"]:not(.pc-split) .topbar { pointer-events: auto; }
+#screenGuide .g-step { scroll-margin-top: calc(82px + env(safe-area-inset-top)); }
+#screenGuide .g-main-photo {
+  top: calc(82px + env(safe-area-inset-top));
+  margin-top: 14px;
+  transform: none;
+  will-change: auto;
+}
+#screenGuide .g-step.is-photo-first .g-main-text { margin-top: -84px; }
+#screenGuide .g-step.is-text-first .g-main-text { margin-bottom: -84px; }
+#screenGuide .g-main-text,
+#screenGuide .g-text-panel,
+#screenGuide .g-step-extra {
+  animation: none;
+  transform: none;
+  backdrop-filter: blur(4px) saturate(1.12);
+  -webkit-backdrop-filter: blur(4px) saturate(1.12);
+}
+.guide-nav .btn,
+#screenGuide .req-btn,
+#screenGuide .g-thanks-btn {
+  backdrop-filter: blur(12px) saturate(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+}
+.guide-nav .btn.g-add-btn { background: rgba(255,255,255,.58); }
+.guide-nav .btn.g-close-btn { background: rgba(255,255,255,.78); }
+html[data-theme="dark"] .guide-nav .btn.g-add-btn { background: rgba(28,32,45,.58); }
+html[data-theme="dark"] .guide-nav .btn.g-close-btn { background: rgba(28,32,45,.80); }
+@media (prefers-reduced-motion: reduce) {
+  body[data-screen="guide"]:not(.pc-split) .topbar .top-title,
+  body[data-screen="guide"]:not(.pc-split) .topbar .top-icon {
+    transform: none;
+    opacity: 1;
+  }
+}
+body[data-screen="guide"]:not(.pc-split) .top-icon { display: none; }
+body[data-screen="guide"]:not(.pc-split) .top-title { padding-left: 10px; }
+body[data-screen="guide"]:not(.pc-split) .top-title h1 {
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+}
+/* ページ数は左上に少し大きく。上の帯の下に浮くガラスの表示にする */
+body[data-screen="guide"]:not(.pc-split) .guide-head {
+  display: block;
+  position: fixed;
+  top: calc(76px + env(safe-area-inset-top));
+  left: 20px;
+  z-index: 25;
+  margin: 0;
+  pointer-events: none;
+}
+body[data-screen="guide"]:not(.pc-split) .guide-head .progress {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 13px;
+  border: 1px solid var(--g-glass-line);
+  border-radius: 999px;
+  background: var(--g-glass-strong);
+  color: var(--g-glass-ink);
+  box-shadow: var(--g-glass-shadow);
+  backdrop-filter: blur(10px) saturate(1.12);
+  -webkit-backdrop-filter: blur(10px) saturate(1.12);
+}
+body[data-screen="guide"]:not(.pc-split) .guide-head .prog-text {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .02em;
+}
+/* v368: 透明な文字カードでも注意点がはっきり読める濃さにする */
+:root {
+  --g-glass: rgba(255, 255, 255, .68);
+  --g-glass-strong: rgba(255, 255, 255, .84);
+}
+html[data-theme="dark"] {
+  --g-glass: rgba(22, 26, 38, .64);
+  --g-glass-strong: rgba(22, 26, 38, .82);
+}
+#screenGuide .g-main-text,
+#screenGuide .g-text-panel,
+#screenGuide .g-step-extra,
+#screenGuide .g-failures,
+#screenGuide .g-target,
+#screenGuide .g-thanks {
+  backdrop-filter: blur(8px) saturate(1.08);
+  -webkit-backdrop-filter: blur(8px) saturate(1.08);
+}
+#screenGuide .g-step .g-memo-line { text-shadow: 0 1px 10px rgba(255,255,255,.45); }
+html[data-theme="dark"] #screenGuide .g-step .g-memo-line { text-shadow: 0 1px 10px rgba(0,0,0,.55); }
+body[data-screen="guide"]:not(.pc-split) .guide-head .prog-text { color: inherit; }

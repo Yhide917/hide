@@ -6373,7 +6373,7 @@ function renderGuide() {
     ? basicMachineSteps(m).filter((st) => !isBlankDisplayStep(st))
     : basicMachineSteps(m);
   const total = displaySteps.length;
-  $('#progText').textContent = total ? (m.toolsOnly ? `1 / ${total}件` : `ポイント 1 / ${total}`) : '';
+  $('#progText').textContent = total ? (m.toolsOnly ? `1 / ${total}件` : `1 / ${total}`) : '';
 
   const body = $('#guideBody');
   const nav = $('#guideNav');
@@ -6962,8 +6962,7 @@ function stepHTML(m, s, i, readOnly, total) {
   const lines = stepMemoLines(s);
   const memoHtml = lines.length ? `<div class="g-memo">${lines.map((x) => `<p class="g-memo-line${x.head ? ' is-head' : ''}${x.warn ? ' is-warn' : ''}${x.red ? ' is-red' : ''}${x.bold ? ' is-bold' : ''}"><span class="g-memo-text">${esc(x.text)}</span></p>`).join('')}</div>` : '';
   const totalCount = total || 0;
-  const scrollHint = (totalCount && i < totalCount - 1)
-    ? '<p class="g-scroll-hint">下へスクロール</p>' : '';
+  const scrollHint = '';
   /* 題名とポイント数は上部バーに出ているので、ポイント内では繰り返さない */
   const badgeHtml = `<span class="g-no-badge" aria-label="ポイント${i + 1}">${i + 1}</span>${s.tag ? `<span class="g-tag">${esc(s.tag)}</span>` : ''}`;
   const photoBtn = (ph, pi, cls) => `<button class="g-photo ${cls || ''}" type="button" data-zoom="${esc(ph.id)}" aria-label="写真${pi + 1}を拡大">
@@ -15266,7 +15265,7 @@ function bindEvents() {
       : basicMachineSteps(m).length;
     /* 上の題名まわりを溶けるように縮める進行度（0〜1）。
      * なめらかな曲線にして、急に消えないようにする */
-    const headRaw = Math.min(1, Math.max(0, guideScrollY() / 170));
+    const headRaw = Math.min(1, Math.max(0, guideScrollY() / 260));
     const headP = headRaw * headRaw * (3 - 2 * headRaw);
     if (Math.abs(headP - (updateGuideProgressNow._gh || 0)) > 0.002) {
       updateGuideProgressNow._gh = headP;
@@ -15281,12 +15280,72 @@ function bindEvents() {
       if (el && el.getBoundingClientRect().top <= line) cur = i + 1;
     }
     const pt = $('#progText');
-    const label = m.toolsOnly ? `${cur} / ${totalSteps}件` : `ポイント ${cur} / ${totalSteps}`;
+    const label = m.toolsOnly ? `${cur} / ${totalSteps}件` : `${cur} / ${totalSteps}`;
     if (pt && pt.textContent !== label) pt.textContent = label;
     saveResumeThrottled();
   };
+  /* スクロールを止めた時、次のポイントの頭が近い場合だけ半強制的に吸い付く。
+   * 途中で止めたい人の邪魔にならないよう、遠い時は動かさない */
+  let guideSnapTimer = null;
+  let guideSnapLastY = null;
+  let guideSnapDir = 0;
+  let guideSnapUntil = 0;
+  let guideSnapTouching = false;
+  const scheduleGuideSnap = () => {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const y = guideScrollY();
+    if (guideSnapLastY !== null && Math.abs(y - guideSnapLastY) > 2) {
+      guideSnapDir = y > guideSnapLastY ? 1 : -1;
+    }
+    guideSnapLastY = y;
+    clearTimeout(guideSnapTimer);
+    if (guideSnapTouching || Date.now() < guideSnapUntil) return;
+    guideSnapTimer = setTimeout(() => {
+      guideSnapTimer = null;
+      const screen = $('#screenGuide');
+      if (!screen || state.screen !== 'guide' || (screen.hidden && !pcSplitActive())) return;
+      if (zoomPhotoId || document.querySelector('.modal:not([hidden])')) return;
+      const steps = Array.from(document.querySelectorAll('#screenGuide .g-step'));
+      if (steps.length < 2) return;
+      const pane = guideScrollEl();
+      const yNow = guideScrollY();
+      const baseTop = pane ? pane.getBoundingClientRect().top : 0;
+      const headH = pane ? 84 : 82;
+      const tops = steps.map((el) => el.getBoundingClientRect().top - baseTop + yNow - headH);
+      const vh = pane ? pane.clientHeight : window.innerHeight;
+      const reach = Math.min(340, vh * 0.42);
+      let target = null;
+      if (guideSnapDir >= 0) {
+        target = tops.find((t) => t > yNow + 28 && t <= yNow + reach);
+      }
+      if (target === undefined || target === null) {
+        if (guideSnapDir <= 0) {
+          const before = tops.filter((t) => t < yNow - 28 && t >= yNow - reach);
+          target = before.length ? before[before.length - 1] : null;
+        }
+      }
+      if (target === undefined || target === null) return;
+      const maxY = pane
+        ? Math.max(0, pane.scrollHeight - pane.clientHeight)
+        : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const destY = Math.min(maxY, Math.max(0, target));
+      if (Math.abs(destY - yNow) <= 4) return;
+      guideSnapUntil = Date.now() + 750;
+      setGuideScrollY(destY, true);
+    }, 150);
+  };
+  document.addEventListener('touchstart', () => {
+    guideSnapTouching = true;
+    guideSnapUntil = 0;
+    clearTimeout(guideSnapTimer);
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    guideSnapTouching = false;
+    scheduleGuideSnap();
+  }, { passive: true });
   /* スクロールのたびに測り直さず、描画のタイミングに1回だけまとめる */
   const updateGuideProgress = () => {
+    scheduleGuideSnap();
     if (guideProgressRaf) return;
     guideProgressRaf = requestAnimationFrame(() => {
       guideProgressRaf = 0;
