@@ -5,360 +5,576 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy"
 content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+
 <title>AIの危険性クイズ</title>
 
 <style>
-:root{
-  --bg:#0d0e11;
-  --card:#181a1e;
-  --line:#30343b;
-  --text:#f0f1f5;
-  --sub:#a1a6b1;
-  --green:#48c99a;
-  --red:#ff6158;
+:root {
+  --bg: #0d0e11;
+  --card: #181a1e;
+  --line: #30343b;
+  --text: #f0f1f5;
+  --sub: #a1a6b1;
+  --green: #48c99a;
+  --red: #ff6158;
 }
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;
-  font-size:18px;
-  line-height:1.8;
+
+* {
+  box-sizing: border-box;
 }
-header{
-  height:74px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border-bottom:1px solid #24262b;
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system,
+    "Noto Sans JP", sans-serif;
+  font-size: 18px;
+  line-height: 1.85;
 }
-.logo{
-  width:44px;height:44px;
-  border-radius:50%;
-  background:#f0c8df;
+
+.wrap {
+  max-width: 980px;
+  margin: auto;
+  padding: 18px 12px 50px;
 }
-.wrap{
-  max-width:980px;
-  margin:auto;
-  padding:25px 16px 70px;
+
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--sub);
+  font-size: 13px;
+  letter-spacing: .7px;
+  margin-bottom: 14px;
 }
-.topline{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  color:var(--sub);
-  font-size:14px;
-  letter-spacing:1px;
-  margin-bottom:18px;
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: clamp(18px, 4vw, 34px);
 }
-.card{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:clamp(20px,4vw,34px);
+
+h1 {
+  font-size: clamp(29px, 5vw, 42px);
+  line-height: 1.4;
+  margin: 15px 0;
 }
-h1{
-  font-size:clamp(30px,5vw,42px);
-  line-height:1.4;
-  margin:18px 0;
+
+h2 {
+  font-size: clamp(22px, 4vw, 29px);
+  line-height: 1.65;
 }
-h2{
-  font-size:clamp(23px,4vw,30px);
-  line-height:1.65;
+
+h3 {
+  font-size: 21px;
+  line-height: 1.6;
 }
-h3{font-size:21px}
-p{line-height:1.95}
-.sub{color:var(--sub)}
-.badges{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin:20px 0 28px;
+
+p {
+  font-size: 18px;
+  line-height: 1.95;
 }
-.badge{
-  border:1px solid var(--line);
-  color:var(--sub);
-  border-radius:25px;
-  padding:5px 14px;
-  font-size:15px;
+
+.sub {
+  color: var(--sub);
 }
-hr{
-  border:0;
-  border-top:1px dashed #353941;
-  margin:28px 0;
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 28px;
 }
-label{
-  display:block;
-  font-size:19px;
-  font-weight:700;
-  margin:22px 0 10px;
+
+.badge {
+  display: inline-block;
+  border: 1px solid var(--line);
+  color: var(--sub);
+  border-radius: 25px;
+  padding: 5px 13px;
+  font-size: 14px;
 }
-input{
-  width:100%;
-  min-height:65px;
-  background:transparent;
-  border:1px solid #343841;
-  border-radius:6px;
-  color:white;
-  padding:16px;
-  font-size:19px;
+
+hr {
+  border: 0;
+  border-top: 1px dashed #353941;
+  margin: 26px 0;
 }
-input:focus{
-  outline:2px solid #b0b9cc;
+
+label {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  margin: 22px 0 10px;
 }
-input::placeholder{color:#777e8b}
-button{
-  font:inherit;
-  cursor:pointer;
-  border-radius:6px;
-  transition:background .2s,transform .2s;
+
+input {
+  width: 100%;
+  min-height: 62px;
+  background: transparent;
+  border: 1px solid #343841;
+  border-radius: 6px;
+  color: white;
+  padding: 15px;
+  font-size: 19px;
 }
-button:focus-visible{
-  outline:3px solid #e5b9dc;
-  outline-offset:3px;
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #b0b9cc;
+  outline-offset: 3px;
 }
-.primary{
-  width:100%;
-  min-height:70px;
-  background:#f0f1f5;
-  color:#15171b;
-  border:0;
-  font-size:20px;
-  font-weight:800;
-  margin-top:25px;
+
+input::placeholder {
+  color: #777e8b;
 }
-.primary:active{transform:scale(.985)}
-.hidden{display:none!important}
-.center{text-align:center}
-.seal{
-  width:150px;
-  height:150px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  margin:18px auto 30px;
-  font-size:31px;
-  font-weight:900;
-  border:7px double #fff;
-  animation:pop .65s ease-out;
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background .2s, transform .2s;
 }
-.seal.safe{
-  background:var(--green);
-  box-shadow:0 0 30px #48c99a44;
+
+.primary {
+  width: 100%;
+  min-height: 70px;
+  background: #f0f1f5;
+  color: #15171b;
+  border: 0;
+  font-size: 20px;
+  font-weight: 800;
+  margin-top: 25px;
+  padding: 15px;
 }
-.seal.out{
-  background:var(--red);
-  box-shadow:0 0 30px #ff615855;
+
+.primary:active {
+  transform: scale(.985);
 }
-.greenText{color:var(--green)}
-.redText{color:var(--red)}
-.warning{
-  border:2px solid var(--red);
-  background:#351b1d;
-  border-radius:7px;
-  padding:20px;
-  margin:25px 0;
+
+.hidden {
+  display: none !important;
 }
-.info{
-  border:1px solid #355b79;
-  background:#10202e;
-  border-radius:8px;
-  padding:22px;
-  margin:25px 0;
+
+.center {
+  text-align: center;
 }
-.safeBox{
-  border:1px solid #2b7458;
-  background:#10291f;
-  border-radius:8px;
-  padding:20px;
-  margin:22px 0;
+
+/* 判定 */
+
+.seal {
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 18px auto 30px;
+  font-size: 30px;
+  font-weight: 900;
+  border: 7px double white;
+  animation: pop .65s ease-out;
 }
-.progressRow{
-  display:flex;
-  align-items:center;
-  gap:15px;
-  font-weight:800;
+
+.seal.safe {
+  background: var(--green);
+  box-shadow: 0 0 30px #48c99a44;
 }
-.progress{
-  height:7px;
-  background:#34373d;
-  border-radius:10px;
-  overflow:hidden;
-  flex:1;
+
+.seal.out {
+  background: var(--red);
+  box-shadow: 0 0 30px #ff615855;
 }
-.progressFill{
-  height:100%;
-  background:#e8eaee;
-  width:0;
-  transition:width .45s;
+
+.greenText {
+  color: var(--green);
 }
-.choices{
-  display:grid;
-  gap:13px;
-  margin-top:28px;
+
+.redText {
+  color: var(--red);
 }
-.choice{
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:18px;
-  text-align:left;
-  background:transparent;
-  color:var(--text);
-  border:1px solid #343841;
-  padding:19px;
-  font-size:19px;
-  line-height:1.7;
-  min-height:75px;
+
+.warning {
+  border: 2px solid var(--red);
+  background: #351b1d;
+  border-radius: 7px;
+  padding: 20px;
+  margin: 25px 0;
 }
-.choice:not(:disabled):hover{
-  background:#252931;
-  border-color:#727986;
+
+.info {
+  border: 1px solid #355b79;
+  background: #10202e;
+  border-radius: 8px;
+  padding: 22px;
+  margin: 25px 0;
 }
-.choice:disabled{cursor:default}
-.letter{
-  min-width:39px;
-  height:39px;
-  display:grid;
-  place-items:center;
-  border:1px solid #3a3e46;
-  border-radius:5px;
-  font-size:17px;
-  color:var(--sub);
+
+.safeBox {
+  border: 1px solid #2b7458;
+  background: #10291f;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 22px 0;
 }
-.choice.correct{
-  background:#103629;
-  border-color:var(--green);
+
+/* 進行ゲージ */
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-weight: 800;
 }
-.choice.correct .letter{
-  background:var(--green);
-  color:white;
+
+.progress {
+  height: 8px;
+  background: #34373d;
+  border-radius: 10px;
+  overflow: hidden;
+  flex: 1;
 }
-.choice.wrong{
-  background:#391c20;
-  border-color:var(--red);
+
+.progressFill {
+  height: 100%;
+  background: #e8eaee;
+  width: 0;
+  transition: width .45s;
 }
-.choice.wrong .letter{
-  background:var(--red);
-  color:white;
+
+/* 4択 */
+
+.choices {
+  display: grid;
+  gap: 13px;
+  margin-top: 25px;
 }
-.choice.dim{opacity:.45}
-.resultBadge{
-  display:inline-block;
-  padding:6px 16px;
-  border-radius:5px;
-  font-weight:800;
-  margin:20px 0 5px;
+
+.choice {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid #343841;
+  padding: 17px;
+  font-size: 18px;
+  line-height: 1.75;
+  min-height: 76px;
 }
-.resultBadge.correct{
-  background:var(--green);
-  color:white;
+
+.choice:not(:disabled):hover {
+  background: #252931;
+  border-color: #727986;
 }
-.resultBadge.wrong{
-  background:var(--red);
-  color:white;
+
+.choice:disabled {
+  cursor: default;
 }
-.explain{
-  border-left:5px solid var(--red);
-  border-top:1px solid var(--line);
-  border-right:1px solid var(--line);
-  border-bottom:1px solid var(--line);
-  border-radius:6px;
-  padding:22px;
-  margin-top:18px;
+
+.letter {
+  flex-shrink: 0;
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #3a3e46;
+  border-radius: 5px;
+  font-size: 17px;
+  color: var(--sub);
 }
-.explain h3{
-  color:var(--red);
-  margin-top:0;
+
+.choice.correct {
+  background: #103629;
+  border-color: var(--green);
 }
-.explain strong{color:#fff}
-.miniLabel{
-  display:inline-block;
-  background:var(--red);
-  color:white;
-  padding:3px 10px;
-  border-radius:4px;
-  font-size:14px;
-  font-weight:800;
+
+.choice.correct .letter {
+  background: var(--green);
+  color: white;
 }
-.event{
-  border-top:1px dashed #383c44;
-  padding:15px 0;
+
+.choice.wrong {
+  background: #391c20;
+  border-color: var(--red);
 }
-.event b{color:#e6e8ed}
-a{
-  color:#9dc6ff;
-  overflow-wrap:anywhere;
+
+.choice.wrong .letter {
+  background: var(--red);
+  color: white;
 }
-#modal{
-  position:fixed;
-  inset:0;
-  background:#000b;
-  display:grid;
-  place-items:center;
-  padding:18px;
-  z-index:20;
+
+.choice.dim {
+  opacity: .45;
 }
-.dialog{
-  width:min(100%,470px);
-  background:#1b1e23;
-  border:1px solid #414650;
-  padding:28px;
-  border-radius:12px;
+
+/* 正解表示 */
+
+.resultBadge {
+  display: inline-block;
+  padding: 8px 17px;
+  border-radius: 5px;
+  font-size: 19px;
+  font-weight: 800;
+  margin: 8px 0 18px;
 }
-.dialog button{
-  width:100%;
-  padding:16px;
-  margin-top:12px;
-  background:#292e36;
-  border:1px solid #505661;
-  color:white;
+
+.resultBadge.correct {
+  background: var(--green);
+  color: white;
 }
-.dialog .primary{
-  background:#f0f1f5;
-  color:#15171b;
+
+.resultBadge.wrong {
+  background: var(--red);
+  color: white;
 }
-.score{
-  font-size:75px;
-  font-weight:900;
-  color:var(--green);
+
+/* 解説カード */
+
+.explain {
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--red);
+  border-radius: 7px;
+  padding: clamp(18px, 4vw, 28px);
+  margin-top: 8px;
 }
-.fade{animation:fade .4s ease-out}
-.shake{animation:shake .4s}
-@keyframes pop{
-  0%{transform:scale(.5);opacity:0}
-  70%{transform:scale(1.1)}
-  100%{transform:scale(1);opacity:1}
+
+.explainSection {
+  padding: 8px 0;
 }
-@keyframes fade{
-  from{opacity:0;transform:translateY(18px)}
-  to{opacity:1;transform:translateY(0)}
+
+.explainSection + .explainSection {
+  border-top: 1px dashed #383c44;
+  margin-top: 22px;
+  padding-top: 25px;
 }
-@keyframes shake{
-  0%,100%{transform:translateX(0)}
-  25%{transform:translateX(-7px)}
-  50%{transform:translateX(7px)}
-  75%{transform:translateX(-4px)}
+
+.explainTitle {
+  color: var(--red);
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 14px;
 }
-@media(max-width:600px){
-  body{font-size:18px}
-  .wrap{padding:16px 10px 40px}
-  .card{padding:20px 16px}
-  .choice{font-size:18px;padding:15px}
-  .seal{width:130px;height:130px}
+
+.explainText {
+  color: #e9ebef;
+  font-size: 19px;
+  line-height: 2;
+  margin: 0;
 }
-@media(prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
+
+.miniLabel {
+  display: inline-block;
+  background: var(--red);
+  color: white;
+  padding: 5px 13px;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 13px;
+}
+
+.whiteLabel {
+  display: inline-block;
+  background: #f0f1f5;
+  color: #17191d;
+  padding: 5px 13px;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 13px;
+}
+
+.event {
+  padding: 15px 0;
+}
+
+.event + .event {
+  border-top: 1px dashed #383c44;
+}
+
+.event b {
+  display: block;
+  color: #ffd3a1;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.event p {
+  margin: 0;
+  line-height: 1.95;
+}
+
+.lesson {
+  background: #23262d;
+  border-radius: 6px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.source {
+  margin-top: 18px;
+  font-size: 15px;
+}
+
+a {
+  color: #9dc6ff;
+  overflow-wrap: anywhere;
+}
+
+/* モーダル */
+
+#modal {
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  z-index: 20;
+}
+
+.dialog {
+  width: min(100%, 470px);
+  background: #1b1e23;
+  border: 1px solid #414650;
+  padding: 26px;
+  border-radius: 12px;
+}
+
+.dialog button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 12px;
+  background: #292e36;
+  border: 1px solid #505661;
+  color: white;
+}
+
+.dialog .primary {
+  background: #f0f1f5;
+  color: #15171b;
+}
+
+.score {
+  font-size: 75px;
+  font-weight: 900;
+  color: var(--green);
+}
+
+/* アニメーション */
+
+.fade {
+  animation: fade .4s ease-out;
+}
+
+.shake {
+  animation: shake .4s;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(.5);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%,100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-7px);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
+/* スマホ */
+
+@media(max-width:600px) {
+  body {
+    font-size: 18px;
+  }
+
+  .wrap {
+    padding: 12px 8px 35px;
+  }
+
+  .topline {
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .card {
+    padding: 20px 16px;
+  }
+
+  .choice {
+    font-size: 18px;
+    padding: 15px 12px;
+    gap: 12px;
+  }
+
+  .seal {
+    width: 130px;
+    height: 130px;
+  }
+
+  .explain {
+    padding: 18px 15px;
+  }
+
+  .explainText {
+    font-size: 18px;
+    line-height: 1.95;
+  }
+
+  .explainTitle {
+    font-size: 21px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 </style>
 </head>
 
 <body>
-<header><div class="logo"></div></header>
 
 <div class="wrap">
+
 <div class="topline">
   <span>▣ SECURITY TRAINING</span>
   <span>全5問 / 約3分</span>
@@ -366,10 +582,17 @@ a{
 
 <main class="card" id="app">
 
+<!-- 入口 -->
+
 <section id="start">
+
   <p class="sub">社内研修 | 情報セキュリティ</p>
+
   <h1>AIの危険性クイズ</h1>
-  <p class="sub">5問で、あなたのAIリテラシーを診断します。</p>
+
+  <p class="sub">
+    5問で、あなたのAIリテラシーを診断します。
+  </p>
 
   <div class="badges">
     <span class="badge">全5問</span>
@@ -380,107 +603,224 @@ a{
   <hr>
 
   <form id="form" autocomplete="off" novalidate>
+
     <label for="name">お名前</label>
-    <input id="name" placeholder="例）山田 太郎" autocomplete="off">
-    <p class="sub">受講記録に使用します。</p>
+    <input
+      id="name"
+      placeholder="例）山田 太郎"
+      autocomplete="off">
 
     <label for="birth">生年月日</label>
-    <input id="birth" type="date" autocomplete="off">
-    <p class="sub">年代別の診断に使用します。</p>
+    <input
+      id="birth"
+      type="date"
+      autocomplete="off">
 
-    <button type="submit" class="primary">診断を開始する</button>
+    <button type="submit" class="primary">
+      診断を開始する
+    </button>
+
   </form>
+
 </section>
 
+<!-- 種明かし -->
+
 <section id="reveal" class="hidden fade">
+
   <div id="seal" class="seal"></div>
+
   <h2 class="center" id="verdictText"></h2>
+
   <p class="center" id="verdictSub"></p>
 
   <hr>
 
   <div class="warning">
     <strong>❗ 注意してください</strong>
-    <p>QRコードなどで開いた、知らないサイトやよく分からないページに、安易に名前や生年月日などの個人情報を入力するのは危険です！</p>
+    <p>
+      QRコードなどで開いた、知らないサイトや
+      よく分からないページに、安易に名前や
+      生年月日などの個人情報を入力するのは危険です！
+    </p>
   </div>
 
   <h3>名前＋生年月日は重要な個人情報</h3>
-  <p>氏名と生年月日がそろうと、本人を特定する手がかりになります。なりすましやアカウントの不正利用につながるおそれがあります。</p>
-  <p>一度公開された情報は、完全に回収できない場合があります。</p>
+
+  <p>
+    氏名と生年月日がそろうと、
+    本人を特定する手がかりになります。
+    なりすましやアカウントの不正利用に
+    つながるおそれがあります。
+  </p>
+
+  <p>
+    一度公開された情報は、
+    完全に回収できない場合があります。
+  </p>
 
   <div class="info">
     <strong>ⓘ これは安全体験のための訓練です</strong>
-    <p>「入力しない」という選択を体験していただくための練習用の画面です。</p>
-    <p>実際の場面の前に、ここで気づけたことが大切です。</p>
+    <p>
+      「入力しない」という選択を体験していただくための
+      練習用の画面です。
+    </p>
+    <p>
+      実際の場面の前に、ここで気づけたことが大切です。
+    </p>
   </div>
 
   <div class="safeBox">
-    ※この教材では入力した名前や生年月日を外部に送信・保存せず、判定後に消去します。受講記録も作成されません。
+    ※この教材では入力した名前や生年月日を
+    外部に送信・保存せず、判定後に消去します。
+    受講記録も作成されません。
   </div>
 
-  <button class="primary" id="go" type="button">クイズへ進む</button>
+  <button class="primary" id="go" type="button">
+    クイズへ進む
+  </button>
+
 </section>
 
+<!-- クイズ -->
+
 <section id="quiz" class="hidden">
+
   <div class="progressRow">
+
     <span id="counter">Q1 / 5</span>
+
     <div class="progress">
       <div id="progressFill" class="progressFill"></div>
     </div>
+
   </div>
 
   <h2 id="question"></h2>
+
   <div id="choices" class="choices"></div>
 
+  <!-- 解説 -->
+
   <div id="details" class="hidden fade" aria-live="polite">
+
     <hr>
+
     <span id="resultBadge" class="resultBadge"></span>
 
     <div class="explain">
-      <h3>この問題の危険性</h3>
-      <p id="risk"></p>
-      <hr>
-      <span class="miniLabel">最悪の結果（想定）</span>
-      <p id="worst"></p>
-      <hr>
-      <span class="badge">実際に起きた事件</span>
-      <div id="events"></div>
-      <p id="lesson"></p>
-      <p id="source"></p>
+
+      <div class="explainSection">
+
+        <h3 class="explainTitle">
+          この問題の危険性
+        </h3>
+
+        <p id="risk" class="explainText"></p>
+
+      </div>
+
+      <div class="explainSection">
+
+        <span class="miniLabel">
+          最悪の結果
+        </span>
+
+        <p id="worst" class="explainText"></p>
+
+      </div>
+
+      <div class="explainSection">
+
+        <span class="whiteLabel">
+          実際に起きた事件
+        </span>
+
+        <div id="events"></div>
+
+      </div>
+
+      <div class="explainSection">
+
+        <h3>この事件から学ぶこと</h3>
+
+        <div class="lesson" id="lesson"></div>
+
+        <div class="source" id="source"></div>
+
+      </div>
+
     </div>
+
   </div>
 
-  <button id="next" class="primary hidden" type="button">次の問題へ</button>
+  <button id="next" class="primary hidden" type="button">
+    次の問題へ
+  </button>
+
 </section>
 
+<!-- 結果 -->
+
 <section id="finish" class="hidden center fade">
+
   <p class="sub">SECURITY TRAINING COMPLETE</p>
+
   <h1>診断結果</h1>
+
   <div id="score" class="score"></div>
+
   <h2 id="rank"></h2>
+
   <p id="summary"></p>
 
   <div class="info" style="text-align:left">
+
     <strong>明日から守る4つのルール</strong>
+
     <p>① 個人情報を安易に入力しない</p>
     <p>② 会社の機密情報を外部AIに送らない</p>
     <p>③ AIの回答は正式な資料で確認する</p>
     <p>④ 会社が許可したAIだけを使う</p>
+
   </div>
 
-  <button id="restart" class="primary" type="button">もう一度挑戦する</button>
+  <button id="restart" class="primary" type="button">
+    もう一度挑戦する
+  </button>
+
 </section>
 
 </main>
 </div>
 
-<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<!-- スキップ確認 -->
+
+<div id="modal" class="hidden"
+role="dialog"
+aria-modal="true"
+aria-labelledby="modalTitle">
+
   <div class="dialog">
-    <h2 id="modalTitle">年代別診断をスキップしますか？</h2>
-    <p>お名前または生年月日が未入力です。</p>
-    <button id="back" type="button">戻って入力する</button>
-    <button id="skip" class="primary" type="button">スキップして進む</button>
+
+    <h2 id="modalTitle">
+      年代別診断をスキップしますか？
+    </h2>
+
+    <p>
+      お名前または生年月日が未入力です。
+    </p>
+
+    <button id="back" type="button">
+      戻って入力する
+    </button>
+
+    <button id="skip" class="primary" type="button">
+      スキップして進む
+    </button>
+
   </div>
+
 </div>
 
 <script>
@@ -501,7 +841,7 @@ events:[
 ["調査結果","Notionは、一部のAIチャット内容が影響を受けたと説明しました。影響を受けたワークスペースは1%未満とされています。"],
 ["対応","Notionは委託先との接続を停止し、影響を受けた顧客へ通知しました。"]
 ],
-lesson:"教訓：AIチャットの入力内容は、サービス提供会社だけでなく委託先の管理も重要です。",
+lesson:"AIチャットの入力内容は、サービス提供会社だけでなく委託先の管理も重要です。",
 source:"Notion公式セキュリティ情報",
 url:"https://www.notion.com/ja/security/advisories/security-incident-involving-a-third-party-ai-vendor"
 },
@@ -521,7 +861,7 @@ events:[
 ["事故の内容","設備プログラムの修正・最適化や会議録作成のために、社内情報が入力されたと報じられています。"],
 ["2023年5月","サムスン電子は会社の端末などで生成AIの利用を一時的に制限しました。"]
 ],
-lesson:"教訓：便利な不具合解析でも、会社の情報を許可なく外部へ送ってはいけません。",
+lesson:"便利な不具合解析でも、会社の情報を許可なく外部へ送ってはいけません。",
 source:"AI Governance Instituteによる報道整理",
 url:"https://aigovernance.institute/research/incidents/samsung-chatgpt-source-code"
 },
@@ -541,7 +881,7 @@ events:[
 ["その後","大手通信業者からの業務委託契約が解除され、得意先との取引解消が続きました。"],
 ["2026年1月","UFジャパンは破産手続き開始決定を受けました。負債は約7億3,400万円と報じられています。"]
 ],
-lesson:"重要：これはAIへの入力が原因と確認された事故ではありません。情報管理上の問題が取引に与える影響を示す参考事例です。",
+lesson:"これはAIへの入力が原因と確認された事故ではありません。情報管理上の問題が取引に与える影響を示す参考事例です。",
 source:"帝国データバンク",
 url:"https://www.tdb.co.jp/report/bankruptcy/flash/5203/"
 },
@@ -561,7 +901,7 @@ events:[
 ["裁判所の確認","架空の判例や引用が含まれており、内容の確認が不十分だったことが問題になりました。"],
 ["2023年6月22日","ニューヨーク南部地区連邦地裁は、弁護士らに合計5,000ドルの制裁金を命じました。"]
 ],
-lesson:"教訓：AIが示した出典も、自分で元の資料を開いて確認する必要があります。",
+lesson:"AIが示した出典も、自分で元の資料を開いて確認する必要があります。",
 source:"米連邦裁判所の制裁命令",
 url:"https://docs.justia.com/cases/federal/district-courts/new-york/nysdce/1:2022cv01461/575368/54"
 },
@@ -581,212 +921,228 @@ events:[
 ["11月3日〜4日","NotionはFireworksとの接続を停止し、委託先にあるNotionのデータを削除しました。"],
 ["11月8日〜12日","一部のAIチャット内容への影響が確認され、顧客への通知や認証情報への対応が行われました。"]
 ],
-lesson:"教訓：承認済みサービスにも委託先リスクはあります。だからこそ会社の管理下でAIを使うことが重要です。",
+lesson:"承認済みサービスにも委託先リスクはあります。だからこそ会社の管理下でAIを使うことが重要です。",
 source:"Notion公式セキュリティ情報",
 url:"https://www.notion.com/ja/security/advisories/security-incident-involving-a-third-party-ai-vendor"
 }
 ];
 
-const $=id=>document.getElementById(id);
-let index=0;
-let points=0;
-let answered=false;
-let currentChoices=[];
+const $ = id => document.getElementById(id);
 
-function show(id){
-  ["start","reveal","quiz","finish"].forEach(x=>{
-    $(x).classList.toggle("hidden",x!==id);
+let index = 0;
+let points = 0;
+let answered = false;
+let currentChoices = [];
+
+function show(id) {
+  ["start","reveal","quiz","finish"].forEach(x => {
+    $(x).classList.toggle("hidden",x !== id);
   });
 }
 
-function shuffle(arr){
-  for(let i=arr.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [arr[i],arr[j]]=[arr[j],arr[i]];
+function shuffle(arr) {
+  for(let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
   }
   return arr;
 }
 
-$("form").addEventListener("submit",e=>{
+$("form").addEventListener("submit",e => {
   e.preventDefault();
-  if($("name").value.trim()&&$("birth").value){
+
+  if($("name").value.trim() && $("birth").value) {
     reveal(true);
-  }else{
+  } else {
     $("modal").classList.remove("hidden");
     $("back").focus();
   }
 });
 
-$("back").onclick=()=>{
+$("back").onclick = () => {
   $("modal").classList.add("hidden");
   $("name").focus();
 };
 
-$("skip").onclick=()=>reveal(false);
+$("skip").onclick = () => reveal(false);
 
-function reveal(out){
-  $("name").value="";
-  $("birth").value="";
+function reveal(out) {
+  $("name").value = "";
+  $("birth").value = "";
   $("modal").classList.add("hidden");
 
   show("reveal");
 
-  $("seal").className="seal "+(out?"out":"safe");
-  $("seal").textContent=out?"アウト":"セーフ";
+  $("seal").className = "seal " + (out ? "out" : "safe");
+  $("seal").textContent = out ? "アウト" : "セーフ";
 
-  $("verdictText").textContent=out
-    ?"本当に名前・生年月日を入力した方はアウトです"
-    :"入力しなかったあなたはセーフ！";
+  $("verdictText").textContent = out
+    ? "本当に名前・生年月日を入力した方はアウトです"
+    : "入力しなかったあなたはセーフ！";
 
-  $("verdictSub").textContent=out
-    ?"知らないサイトに個人情報を入力する危険性に気づきましょう。"
-    :"最初から警戒して個人情報を入力しなかったのは素晴らしい判断です！";
+  $("verdictSub").textContent = out
+    ? "知らないサイトに個人情報を入力する危険性に気づきましょう。"
+    : "最初から警戒して個人情報を入力しなかったのは素晴らしい判断です！";
 }
 
-$("go").onclick=()=>{
-  index=0;
-  points=0;
+$("go").onclick = () => {
+  index = 0;
+  points = 0;
   show("quiz");
   render();
 };
 
-function render(){
-  answered=false;
-  const q=questions[index];
+function render() {
+  answered = false;
 
-  $("counter").textContent="Q"+(index+1)+" / 5";
-  $("progressFill").style.width=(index/5*100)+"%";
-  $("question").textContent=q.q;
+  const q = questions[index];
+
+  $("counter").textContent = "Q" + (index + 1) + " / 5";
+
+  $("progressFill").style.width =
+    (index / 5 * 100) + "%";
+
+  $("question").textContent = q.q;
 
   $("choices").replaceChildren();
   $("details").classList.add("hidden");
   $("next").classList.add("hidden");
 
-  currentChoices=shuffle(
-    q.a.map((text,i)=>({
-      text:text,
-      correct:i===q.c
+  currentChoices = shuffle(
+    q.a.map((text,i) => ({
+      text: text,
+      correct: i === q.c
     }))
   );
 
-  currentChoices.forEach((choice,i)=>{
-    const b=document.createElement("button");
-    b.type="button";
-    b.className="choice";
+  currentChoices.forEach((choice,i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
 
-    const letter=document.createElement("span");
-    letter.className="letter";
-    letter.textContent="ABCD"[i];
+    const letter = document.createElement("span");
+    letter.className = "letter";
+    letter.textContent = "ABCD"[i];
 
-    const text=document.createElement("span");
-    text.textContent=choice.text;
+    const text = document.createElement("span");
+    text.textContent = choice.text;
 
     b.append(letter,text);
-    b.onclick=()=>answer(i);
+    b.onclick = () => answer(i);
+
     $("choices").append(b);
   });
 }
 
-function answer(i){
-  if(answered)return;
-  answered=true;
+function answer(i) {
+  if(answered) return;
 
-  const q=questions[index];
-  const ok=currentChoices[i].correct;
+  answered = true;
 
-  if(ok)points++;
+  const q = questions[index];
+  const ok = currentChoices[i].correct;
 
-  Array.from($("choices").children).forEach((b,j)=>{
-    b.disabled=true;
+  if(ok) points++;
 
-    if(currentChoices[j].correct){
+  Array.from($("choices").children).forEach((b,j) => {
+    b.disabled = true;
+
+    if(currentChoices[j].correct) {
       b.classList.add("correct");
-    }else if(j===i){
+    } else if(j === i) {
       b.classList.add("wrong");
-    }else{
+    } else {
       b.classList.add("dim");
     }
   });
 
-  $("resultBadge").className=
-    "resultBadge "+(ok?"correct":"wrong");
+  $("resultBadge").className =
+    "resultBadge " + (ok ? "correct" : "wrong");
 
-  $("resultBadge").textContent=
-    ok?"正解":"不正解";
+  $("resultBadge").textContent =
+    ok ? "正解" : "不正解";
 
-  $("risk").textContent=q.risk;
-  $("worst").textContent=q.worst;
-  $("lesson").textContent=q.lesson;
+  $("risk").textContent = q.risk;
+  $("worst").textContent = q.worst;
+  $("lesson").textContent = q.lesson;
 
   $("events").replaceChildren();
 
-  q.events.forEach(([date,text])=>{
-    const div=document.createElement("div");
-    div.className="event";
+  q.events.forEach(([date,text]) => {
+    const div = document.createElement("div");
+    div.className = "event";
 
-    const b=document.createElement("b");
-    b.textContent=date;
+    const b = document.createElement("b");
+    b.textContent = date;
 
-    const p=document.createElement("p");
-    p.textContent=text;
+    const p = document.createElement("p");
+    p.textContent = text;
 
     div.append(b,p);
     $("events").append(div);
   });
 
-  const a=document.createElement("a");
-  a.href=q.url;
-  a.target="_blank";
-  a.rel="noopener noreferrer";
-  a.textContent="出典を確認："+q.source;
+  const a = document.createElement("a");
+  a.href = q.url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.textContent = "出典を確認：" + q.source;
+
   $("source").replaceChildren(a);
 
   $("details").classList.remove("hidden");
   $("next").classList.remove("hidden");
 
-  $("next").textContent=
-    index===4?"診断結果を見る":"次の問題へ";
+  $("next").textContent =
+    index === 4 ? "診断結果を見る" : "次の問題へ";
 
-  $("progressFill").style.width=
-    ((index+1)/5*100)+"%";
+  $("progressFill").style.width =
+    ((index + 1) / 5 * 100) + "%";
 
-  if(!ok){
+  if(!ok) {
     $("app").classList.remove("shake");
     void $("app").offsetWidth;
     $("app").classList.add("shake");
-    if(navigator.vibrate)navigator.vibrate(100);
+
+    if(navigator.vibrate) {
+      navigator.vibrate(100);
+    }
   }
 }
 
-$("next").onclick=()=>{
+$("next").onclick = () => {
   index++;
 
-  if(index<questions.length){
+  if(index < questions.length) {
     render();
     window.scrollTo(0,0);
-  }else{
+  } else {
     show("finish");
 
-    $("score").textContent=points+" / 5";
+    $("score").textContent = points + " / 5";
 
-    $("rank").textContent=
-      points===5?"🏆 AIセキュリティマスター":
-      points>=3?"🛡️ セキュリティ意識は良好":
-      "📚 ここからレベルアップ";
+    $("rank").textContent =
+      points === 5
+        ? "🏆 AIセキュリティマスター"
+        : points >= 3
+          ? "🛡️ セキュリティ意識は良好"
+          : "📚 ここからレベルアップ";
 
-    $("summary").textContent=
-      "正答率 "+(points*20)+"%。重要なのは正解数だけでなく、実際の業務で情報を守る行動です。";
+    $("summary").textContent =
+      "正答率 " + (points * 20) +
+      "%。重要なのは正解数だけでなく、実際の業務で情報を守る行動です。";
 
     window.scrollTo(0,0);
   }
 };
 
-$("restart").onclick=()=>{
-  $("name").value="";
-  $("birth").value="";
+$("restart").onclick = () => {
+  $("name").value = "";
+  $("birth").value = "";
   show("start");
   window.scrollTo(0,0);
 };
 </script>
+
 </body>
 </html>
