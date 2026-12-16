@@ -3,156 +3,368 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy"
+content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>AIの危険性クイズ</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px 12px;background:#080d1b;color:#eef3ff;font-family:system-ui,sans-serif}
-main{max-width:680px;margin:auto;padding:25px;background:#142039;border:1px solid #334564;border-radius:22px;box-shadow:0 15px 55px #0008}
-h1{color:#ff526c;font-size:32px;text-shadow:0 0 20px #ff526c55}
+
+body{
+margin:0;
+padding:18px 12px;
+background:#090e1d;
+color:#eef3ff;
+font-family:system-ui,sans-serif;
+}
+
+main{
+max-width:700px;
+margin:auto;
+padding:25px;
+background:#142039;
+border:1px solid #334564;
+border-radius:22px;
+box-shadow:0 15px 55px #0008;
+}
+
+h1{
+color:#ff526c;
+font-size:32px;
+text-shadow:0 0 20px #ff526c55;
+}
+
 h2{font-size:22px;line-height:1.6}
 p{line-height:1.8}
-input{width:100%;padding:15px;margin:10px 0;background:#091428;color:white;border:1px solid #536586;border-radius:12px;font-size:16px}
-button{display:block;width:100%;padding:16px;margin:12px 0;background:#233453;color:white;border:1px solid #536586;border-radius:12px;font-size:16px;text-align:left;cursor:pointer}
+
+input{
+width:100%;
+padding:15px;
+margin:10px 0;
+background:#091428;
+color:white;
+border:1px solid #536586;
+border-radius:12px;
+font-size:16px;
+}
+
+button{
+display:block;
+width:100%;
+padding:16px;
+margin:12px 0;
+background:#233453;
+color:white;
+border:1px solid #536586;
+border-radius:12px;
+font-size:16px;
+text-align:left;
+cursor:pointer;
+}
+
 button:disabled{cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid #ffcc66}
-.primary{background:linear-gradient(120deg,#ed4162,#a82659);border:0;text-align:center;font-weight:bold}
+
+button:focus-visible,input:focus-visible{
+outline:3px solid #ffcc66;
+}
+
+.primary{
+background:linear-gradient(120deg,#ed4162,#a82659);
+border:0;
+text-align:center;
+font-weight:bold;
+}
+
 .hidden{display:none!important}
-.box{padding:18px;margin:15px 0;border-radius:14px;line-height:1.8}
-.red{background:#3c1e31;border:1px solid #b44c63}
-.blue{background:#172e50;border:1px solid #5088cc}
-.green{background:#153a35;border:1px solid #389c7a}
-.correct{background:#124436;border-color:#3fe69a}
-.wrong{background:#4d2035;border-color:#ff6479}
-.big{font-size:70px;font-weight:900;text-align:center;margin:20px 0}
-.out{color:#ff526c;text-shadow:0 0 30px #ff526c}
-.safe{color:#4ae6a2;text-shadow:0 0 30px #4ae6a2}
-.bar{height:10px;background:#293a58;border-radius:20px;overflow:hidden;margin:20px 0}
-.fill{height:100%;width:0;background:linear-gradient(90deg,#ff526c,#ffad60);transition:width .5s}
-.event{border-left:4px solid #ffaa66;padding:8px 15px;margin:15px 0;background:#1d2b45}
+
+.box{
+padding:18px;
+margin:15px 0;
+border-radius:14px;
+line-height:1.8;
+}
+
+.red{
+background:#3c1e31;
+border:1px solid #b44c63;
+}
+
+.blue{
+background:#172e50;
+border:1px solid #5088cc;
+}
+
+.green{
+background:#153a35;
+border:1px solid #389c7a;
+}
+
+.correct{
+background:#124436;
+border-color:#3fe69a;
+}
+
+.wrong{
+background:#4d2035;
+border-color:#ff6479;
+}
+
+.big{
+font-size:70px;
+font-weight:900;
+text-align:center;
+margin:20px 0;
+}
+
+.out{
+color:#ff526c;
+text-shadow:0 0 30px #ff526c;
+}
+
+.safe{
+color:#4ae6a2;
+text-shadow:0 0 30px #4ae6a2;
+}
+
+.bar{
+height:10px;
+background:#293a58;
+border-radius:20px;
+overflow:hidden;
+margin:20px 0;
+}
+
+.fill{
+height:100%;
+width:0;
+background:linear-gradient(90deg,#ff526c,#ffad60);
+transition:width .5s;
+}
+
+.event{
+border-left:4px solid #ffaa66;
+padding:8px 15px;
+margin:15px 0;
+background:#1d2b45;
+}
+
 .event b{color:#ffd39c}
+
 small{color:#a9b9d1}
-a{color:#9fcaff;overflow-wrap:anywhere}
-#modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px}
-.dialog{background:#172540;padding:25px;border-radius:18px;max-width:420px;width:100%}
+
+a{
+color:#9fcaff;
+overflow-wrap:anywhere;
+}
+
+#modal{
+position:fixed;
+inset:0;
+background:#000b;
+display:grid;
+place-items:center;
+padding:15px;
+}
+
+.dialog{
+background:#172540;
+padding:25px;
+border-radius:18px;
+max-width:420px;
+width:100%;
+}
+
 .pulse{animation:pulse .7s}
 .shake{animation:shake .4s}
 .glow{animation:glow .6s}
 .fade{animation:fade .5s}
+
 @keyframes pulse{
 0%{transform:scale(.7);opacity:.3}
 60%{transform:scale(1.15)}
 100%{transform:scale(1);opacity:1}
 }
+
 @keyframes shake{
 0%,100%{transform:translateX(0)}
 25%{transform:translateX(-8px)}
 50%{transform:translateX(8px)}
 75%{transform:translateX(-5px)}
 }
+
 @keyframes glow{
 0%,100%{box-shadow:0 0 0 transparent}
 50%{box-shadow:0 0 55px #ff526c88}
 }
+
 @keyframes fade{
 from{opacity:0;transform:translateY(20px)}
 to{opacity:1;transform:translateY(0)}
 }
+
 @media(prefers-reduced-motion:reduce){
 *{animation:none!important;transition:none!important}
 }
 </style>
 </head>
+
 <body>
 <main id="app">
 
+<!-- 画面1 -->
 <section id="start">
+
 <small>社内研修｜情報セキュリティ</small>
-<h1>⚠️ AIの危険性クイズ</h1>
-<p>その便利なAI、本当に安全ですか？</p>
-<p>実際に起きた情報セキュリティ事故から学ぶ、全5問の体験型研修。</p>
-<div class="box blue">
-<strong>🔒 プライバシーについて</strong>
-<p>この教材はスマホ内で採点します。名前・生年月日・回答結果を外部送信・保存する機能はありません。</p>
-<p>実名や本当の生年月日は入力せず、スキップすることをおすすめします。</p>
-</div>
+
+<h1>AIの危険性クイズ</h1>
+
+<p>5問で、あなたのAIリテラシーを診断します。</p>
+
 <form id="form" autocomplete="off" novalidate>
-<label for="name">お名前（任意）</label>
+
+<label for="name">お名前</label>
 <input id="name" placeholder="お名前" autocomplete="off">
-<label for="birth">生年月日（任意）</label>
+
+<label for="birth">生年月日</label>
 <input id="birth" type="date" autocomplete="off">
-<button class="primary" type="submit">診断を開始する →</button>
+
+<button class="primary" type="submit">
+診断を開始する →
+</button>
+
 </form>
 </section>
 
+<!-- 画面2 -->
 <section id="reveal" class="hidden">
+
 <div id="verdict" class="big"></div>
+
 <h2 id="verdictText"></h2>
+
 <div class="box red">
 <strong>⚠️ なぜ危険なのか？</strong>
-<p>知らないサイトやよく分からないページに、安易に個人情報を入力するのは危険です！</p>
-<p>名前と生年月日は個人を特定する重要な手がかりです。なりすましや不正利用に悪用される可能性があります。</p>
+
+<p>
+知らないサイトやよく分からないページに、
+安易に個人情報を入力するのは危険です！
+</p>
+
+<p>
+名前と生年月日は個人を特定する重要な手がかりです。
+なりすましや不正利用に悪用される可能性があります。
+</p>
 </div>
+
 <div class="box blue">
 <strong>🛡️ これはセキュリティ訓練です</strong>
-<p>ここで気づけたことが、これからの情報漏洩防止につながります。</p>
+
+<p>
+これは安全体験のための訓練です。
+ここで気づけたことが、これからの情報漏洩防止につながります。
+</p>
 </div>
+
 <div class="box green">
-※入力内容は外部に送信されず、保存もされません。判定後に入力欄を消去します。
+※入力した名前や生年月日は外部に送信されず、
+保存も一切されません。
 </div>
-<button id="go" class="primary">実例クイズへ進む →</button>
+
+<button id="go" class="primary">
+実例クイズへ進む →
+</button>
+
 </section>
 
+<!-- クイズ -->
 <section id="quiz" class="hidden">
+
 <small id="counter"></small>
-<div class="bar"><div class="fill" id="fill"></div></div>
+
+<div class="bar">
+<div class="fill" id="fill"></div>
+</div>
+
 <h2 id="question"></h2>
+
 <div id="answers"></div>
+
 <div id="detail" class="hidden fade">
+
 <div id="judgment" class="box"></div>
+
 <div class="box blue">
 <strong>⚠️ 危険性</strong>
 <p id="risk"></p>
 </div>
+
 <div class="box red">
 <strong>🚨 最悪の場合に起こり得ること</strong>
 <p id="worst"></p>
 </div>
+
 <div class="box green">
 <strong>📖 実際に起きたこと</strong>
 <div id="events"></div>
 <p id="lesson"></p>
 <p id="source"></p>
 </div>
+
 </div>
-<button id="next" class="primary hidden">次の問題へ →</button>
+
+<button id="next" class="primary hidden">
+次の問題へ →
+</button>
+
 </section>
 
+<!-- 結果 -->
 <section id="result" class="hidden">
+
 <h1>🏆 診断結果</h1>
+
 <div id="score" class="big safe"></div>
+
 <h2 id="rank"></h2>
+
 <p id="summary"></p>
+
 <div class="box blue">
 <strong>明日から守る4つのルール</strong>
+
 <p>① 個人情報を入力しない</p>
 <p>② 会社の機密情報を外部AIに送らない</p>
 <p>③ AIの回答を正式な資料で確認する</p>
 <p>④ 会社が許可したAIだけを使う</p>
 </div>
-<button id="restart" class="primary">もう一度挑戦する</button>
+
+<button id="restart" class="primary">
+もう一度挑戦する
+</button>
+
 </section>
 
-<small>※実例と想定リスクは区別して記載しています。出典リンクを開くと外部サイトへの通信が発生します。</small>
 </main>
 
-<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-label="スキップ確認">
+<!-- スキップ確認 -->
+<div id="modal" class="hidden"
+role="dialog" aria-modal="true"
+aria-label="スキップ確認">
+
 <div class="dialog">
+
 <h2>年代別診断をスキップしますか？</h2>
+
 <p>お名前または生年月日が未入力です。</p>
-<p>個人情報を入力せずに進むことができます。</p>
-<button id="back">戻って入力する</button>
-<button id="skip" class="primary">スキップして進む</button>
+
+<button id="back">
+戻って入力する
+</button>
+
+<button id="skip" class="primary">
+スキップして進む
+</button>
+
 </div>
 </div>
 
@@ -261,7 +473,12 @@ url:"https://www.notion.com/ja/security/advisories/security-incident-involving-a
 ];
 
 const $=id=>document.getElementById(id);
-let index=0,points=0,answered=false,audio;
+
+let index=0;
+let points=0;
+let answered=false;
+let audio;
+let currentChoices=[];
 
 function show(id){
 ["start","reveal","quiz","result"].forEach(x=>{
@@ -272,13 +489,18 @@ $(x).classList.toggle("hidden",x!==id);
 function sound(ok){
 try{
 audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+
 let o=audio.createOscillator();
 let g=audio.createGain();
+
 o.connect(g);
 g.connect(audio.destination);
+
 o.frequency.value=ok?700:200;
+
 g.gain.setValueAtTime(.06,audio.currentTime);
 g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
+
 o.start();
 o.stop(audio.currentTime+.25);
 }catch(e){}
@@ -288,12 +510,17 @@ function effect(ok){
 $("app").classList.remove("shake","glow");
 void $("app").offsetWidth;
 $("app").classList.add(ok?"glow":"shake");
+
 sound(ok);
-if(!ok&&navigator.vibrate)navigator.vibrate(100);
+
+if(!ok&&navigator.vibrate){
+navigator.vibrate(100);
+}
 }
 
 $("form").addEventListener("submit",e=>{
 e.preventDefault();
+
 if($("name").value.trim()&&$("birth").value){
 reveal(true);
 }else{
@@ -313,12 +540,16 @@ function reveal(out){
 $("name").value="";
 $("birth").value="";
 $("modal").classList.add("hidden");
+
 show("reveal");
+
 $("verdict").className="big pulse "+(out?"out":"safe");
 $("verdict").textContent=out?"アウト":"セーフ";
+
 $("verdictText").textContent=out
 ?"本当に名前・生年月日を入力した方はアウトです"
 :"入力しなかったあなたはセーフ！";
+
 effect(!out);
 }
 
@@ -329,20 +560,43 @@ show("quiz");
 render();
 };
 
+// 選択肢をランダムに並び替える
+function shuffle(array){
+for(let i=array.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[array[i],array[j]]=[array[j],array[i]];
+}
+return array;
+}
+
 function render(){
 answered=false;
+
 let q=questions[index];
+
 $("counter").textContent="問題 "+(index+1)+" / 5";
 $("fill").style.width=(index/5*100)+"%";
 $("question").textContent=q.q;
+
 $("answers").replaceChildren();
 $("detail").classList.add("hidden");
 $("next").classList.add("hidden");
 
-q.a.forEach((text,i)=>{
+// 正解番号を保持したままシャッフル
+currentChoices=shuffle(
+q.a.map((text,i)=>({
+text:text,
+correct:i===q.c
+}))
+);
+
+currentChoices.forEach((choice,i)=>{
 let b=document.createElement("button");
-b.textContent="ABCD"[i]+". "+text;
+
+b.textContent="ABCD"[i]+". "+choice.text;
+
 b.onclick=()=>answer(i);
+
 $("answers").append(b);
 });
 }
@@ -352,20 +606,28 @@ if(answered)return;
 answered=true;
 
 let q=questions[index];
-let ok=i===q.c;
+
+let ok=currentChoices[i].correct;
 
 if(ok)points++;
 
 Array.from($("answers").children).forEach((b,j)=>{
 b.disabled=true;
-if(j===q.c)b.classList.add("correct");
-else if(j===i)b.classList.add("wrong");
+
+if(currentChoices[j].correct){
+b.classList.add("correct");
+}else if(j===i){
+b.classList.add("wrong");
+}
 });
 
+let correctIndex=currentChoices.findIndex(x=>x.correct);
+
 $("judgment").className="box "+(ok?"green":"red");
+
 $("judgment").textContent=
 (ok?"✅ 正解！":"❌ 不正解！")
-+" 正解は "+ "ABCD"[q.c]+" です。";
++" 正解は "+ "ABCD"[correctIndex]+" です。";
 
 $("risk").textContent=q.risk;
 $("worst").textContent=q.worst;
@@ -376,10 +638,13 @@ $("events").replaceChildren();
 q.events.forEach(([date,text])=>{
 let div=document.createElement("div");
 div.className="event";
+
 let b=document.createElement("b");
 b.textContent=date;
+
 let p=document.createElement("p");
 p.textContent=text;
+
 div.append(b,p);
 $("events").append(div);
 });
@@ -389,11 +654,15 @@ link.href=q.url;
 link.target="_blank";
 link.rel="noopener noreferrer";
 link.textContent="出典を見る："+q.source;
+
 $("source").replaceChildren(link);
 
 $("detail").classList.remove("hidden");
 $("next").classList.remove("hidden");
-$("next").textContent=index===4?"診断結果を見る →":"次の問題へ →";
+
+$("next").textContent=
+index===4?"診断結果を見る →":"次の問題へ →";
+
 $("fill").style.width=((index+1)/5*100)+"%";
 
 effect(ok);
@@ -407,6 +676,7 @@ render();
 window.scrollTo(0,0);
 }else{
 show("result");
+
 $("score").textContent=points+" / 5";
 
 $("rank").textContent=
@@ -429,5 +699,6 @@ show("start");
 window.scrollTo(0,0);
 };
 </script>
+
 </body>
 </html>
