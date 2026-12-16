@@ -196,6 +196,9 @@
   .ai-hint { font-size: 15px; font-weight: 700; color: #b45309; text-align: center; margin: 14px 0 0; }
   .btn-danger { background: #d32f2f; color: #fff; }
   .ai-photo-btn { background: #e3efff; color: #1d4ed8; }
+  .scan-btn.ai-cam-btn { background: #fff3d6; color: #9a5b00; }
+  .scan-btn.ai-cam-stop { background: #fde3e3; color: #b91c1c; }
+  .ai-cam-status { text-align: center; font-weight: 700; }
   .ai-note { font-size: 15px; line-height: 1.7; color: #5b6b82; margin: 0 0 14px; }
   .ai-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 20px;
     background: #eef2f7; margin: 0 0 14px; }
@@ -879,7 +882,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v51</div>
+  <div class="version">注文メモリー QR注文ページ v52</div>
 </div>
 
 <!-- 確認 -->
@@ -913,11 +916,19 @@
 <div class="overlay" id="overlay-photo-ai">
   <div class="modal">
     <h3>写真で探す</h3>
-    <p class="ai-note">写真を撮らなくても、注文履歴から候補が出ます。部品の写真を撮ると、AIが候補を出します。選んだ後は受け取る人への依頼だけです（業者へは送りません）。<br>
-    写真は判定にだけ使い、保存しません。客先名・品番が写らないようにしてください。</p>
+    <p class="ai-note">写真を撮らなくても、注文履歴から候補が出ます。部品の写真を撮るか、カメラで映すと、AIが候補を出します。選んだ後は受け取る人への依頼だけです（業者へは送りません）。<br>
+    写真・映像は判定にだけ使い、保存しません。客先名・品番が写らないようにしてください。</p>
     <img class="ai-preview hidden" id="ai-preview" alt="選んだ写真">
     <input type="file" id="ai-file" accept="image/*" capture="environment" class="hidden">
     <button class="scan-btn ai-photo-btn" id="btn-ai-pick" type="button">写真を撮る・選ぶ</button>
+    <button class="scan-btn ai-cam-btn" id="btn-ai-camera" type="button">カメラで映しながら探す</button>
+    <div id="ai-camera" class="hidden">
+      <div class="scan-wrap">
+        <video id="ai-cam-video" playsinline muted></video>
+      </div>
+      <p class="ai-note ai-cam-status" id="ai-cam-status">部品を映してください。候補は下に出ます。映像は保存しません。</p>
+      <button class="scan-btn ai-cam-stop" id="btn-ai-camera-stop" type="button">カメラを止める</button>
+    </div>
     <div class="summary hidden" id="ai-result"></div>
     <div id="ai-candidates"></div>
     <div id="ai-reference"></div>
@@ -4600,6 +4611,7 @@ function openPhotoAi() {
   $('overlay-photo-ai').classList.add('show');
 }
 function closePhotoAi() {
+  stopAiCamera();
   $('overlay-photo-ai').classList.remove('show');
   aiPhotoDataUrl = '';
 }
@@ -4655,6 +4667,66 @@ $('ai-file').addEventListener('change', function () {
   };
   img.src = url;
 });
+async function aiIdentify(imageDataUrl) {
+  var res = await fetchWithTimeout(AI_SERVER + '/identify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      image: imageDataUrl,
+      parts: state.parts.slice(0, 200).map(function (p) {
+        return { id: p.id, name: p.name, alias: p.alias || '',
+          size: p.size || '', genre: p.genre || '' };
+      })
+    })
+  }, 60000);
+  var out = null;
+  try { out = await res.json(); } catch (e) { out = null; }
+  if (!res.ok || !out || !out.ok) {
+    var err = new Error('ai identify failed');
+    err.quota = !!(out && (out.error === 'ai quota' || out.error === 'rate limited'));
+    throw err;
+  }
+  return out;
+}
+function renderAiOutcome(out) {
+  var lines = [];
+  if (out.summary) lines.push(out.summary);
+  (out.details || []).forEach(function (d) {
+    lines.push(d.label + '：' + d.value);
+  });
+  if (out.keywords && out.keywords.length) {
+    lines.push('検索の言葉：' + out.keywords.join('、'));
+  }
+  lines.push('※AIの見立てです。似た部品と間違えることがあります。');
+  $('ai-result').textContent = lines.join('\n');
+  $('ai-result').classList.remove('hidden');
+  var box = $('ai-candidates');
+  box.innerHTML = '';
+  var cands = (out.candidates || []).map(function (c) {
+    return { cand: c, part: state.parts.find(function (p) { return p.id === c.id; }) };
+  }).filter(function (x) { return x.part; });
+  renderAiReference((out.keywords && out.keywords.length)
+    ? out.keywords.slice(0, 2).join(' ')
+    : (cands.length ? cands[0].part.name : ''));
+  if (!cands.length) {
+    var none = document.createElement('p');
+    none.className = 'ai-note';
+    none.textContent = '登録済み部品の中に近い候補はありませんでした。下の履歴か、参考の検索から確認してください。';
+    box.appendChild(none);
+    return;
+  }
+  cands.forEach(function (x) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ai-candidate';
+    b.innerHTML = '<div class="ai-cand-name">' + esc(x.part.name) +
+      (x.part.size ? '（' + esc(x.part.size) + '）' : '') + '</div>' +
+      '<div class="ai-cand-sub">近い理由：' + esc(x.cand.reason || '見た目が近い') +
+      '／確かさ：' + esc(x.cand.confidence || '低') + '<br>これを選ぶ</div>';
+    b.onclick = function () { aiChoosePart(x.part); };
+    box.appendChild(b);
+  });
+}
 $('btn-ai-run').onclick = async function () {
   if (!aiPhotoDataUrl) return;
   var btn = $('btn-ai-run');
@@ -4665,69 +4737,130 @@ $('btn-ai-run').onclick = async function () {
   $('ai-candidates').innerHTML = '';
   $('ai-reference').innerHTML = '';
   try {
-    var res = await fetchWithTimeout(AI_SERVER + '/identify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        image: aiPhotoDataUrl,
-        parts: state.parts.slice(0, 200).map(function (p) {
-          return { id: p.id, name: p.name, alias: p.alias || '',
-            size: p.size || '', genre: p.genre || '' };
-        })
-      })
-    }, 60000);
-    var out = null;
-    try { out = await res.json(); } catch (e) { out = null; }
-    if (!res.ok || !out || !out.ok) {
-      aiSetError(out && out.error === 'ai quota'
-        ? '今日のAIの無料枠を使い切りました。手で選んでください。'
-        : 'AIで判定できませんでした。手で選んでください。');
-      return;
-    }
-    var lines = [];
-    if (out.summary) lines.push(out.summary);
-    (out.details || []).forEach(function (d) {
-      lines.push(d.label + '：' + d.value);
-    });
-    if (out.keywords && out.keywords.length) {
-      lines.push('検索の言葉：' + out.keywords.join('、'));
-    }
-    lines.push('※AIの見立てです。似た部品と間違えることがあります。');
-    $('ai-result').textContent = lines.join('\n');
-    $('ai-result').classList.remove('hidden');
-    var box = $('ai-candidates');
-    var cands = (out.candidates || []).map(function (c) {
-      return { cand: c, part: state.parts.find(function (p) { return p.id === c.id; }) };
-    }).filter(function (x) { return x.part; });
-    renderAiReference((out.keywords && out.keywords.length)
-      ? out.keywords.slice(0, 2).join(' ')
-      : (cands.length ? cands[0].part.name : ''));
-    if (!cands.length) {
-      var none = document.createElement('p');
-      none.className = 'ai-note';
-      none.textContent = '登録済み部品の中に近い候補はありませんでした。下の履歴か、参考の検索から確認してください。';
-      box.appendChild(none);
-      return;
-    }
-    cands.forEach(function (x) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'ai-candidate';
-      b.innerHTML = '<div class="ai-cand-name">' + esc(x.part.name) +
-        (x.part.size ? '（' + esc(x.part.size) + '）' : '') + '</div>' +
-        '<div class="ai-cand-sub">近い理由：' + esc(x.cand.reason || '見た目が近い') +
-        '／確かさ：' + esc(x.cand.confidence || '低') + '<br>これを選ぶ</div>';
-      b.onclick = function () { aiChoosePart(x.part); };
-      box.appendChild(b);
-    });
-    box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    var out = await aiIdentify(aiPhotoDataUrl);
+    renderAiOutcome(out);
+    $('ai-candidates').scrollIntoView({ block: 'start', behavior: 'smooth' });
   } catch (e) {
-    aiSetError('AIにつながりませんでした。手で選んでください。');
+    aiSetError(e && e.quota
+      ? '今日のAIの無料枠を使い切りました。手で選んでください。'
+      : 'AIで判定できませんでした。手で選んでください。');
   } finally {
     btn.disabled = !aiPhotoDataUrl;
     btn.textContent = aiPhotoDataUrl ? 'AIで探す' : '写真を選んでください';
   }
 };
+/* ---------- カメラモード（映しながら候補を出す） ----------
+ * 映像は保存しない。判定の時だけ一瞬の画像をAIに送る。
+ * 無料枠を食い潰さないよう、判定は6秒あけて1回、1回開いて15回まで。 */
+var aiCamStream = null;
+var aiCamTimer = null;
+var aiCamOn = false;
+var aiCamBusy = false;
+var aiCamCount = 0;
+var aiCamFails = 0;
+var AI_CAM_INTERVAL_MS = 6000;
+var AI_CAM_MAX = 15;
+function aiCamSetStatus(msg) { $('ai-cam-status').textContent = msg; }
+function stopAiCamera() {
+  aiCamOn = false;
+  if (aiCamTimer) { clearTimeout(aiCamTimer); aiCamTimer = null; }
+  if (aiCamStream) {
+    aiCamStream.getTracks().forEach(function (t) { t.stop(); });
+    aiCamStream = null;
+  }
+  var video = $('ai-cam-video');
+  if (video) video.srcObject = null;
+  $('ai-camera').classList.add('hidden');
+  $('btn-ai-camera').classList.remove('hidden');
+}
+function aiCamCapture() {
+  var video = $('ai-cam-video');
+  if (!video.videoWidth || !video.videoHeight) return '';
+  var max = 1024;
+  var scale = Math.min(1, max / Math.max(video.videoWidth, video.videoHeight));
+  var canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+  canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.82);
+}
+function aiCamSchedule(delay) {
+  if (!aiCamOn) return;
+  if (aiCamTimer) clearTimeout(aiCamTimer);
+  aiCamTimer = setTimeout(aiCamJudge, delay);
+}
+async function aiCamJudge() {
+  if (!aiCamOn || aiCamBusy) return;
+  var frame = aiCamCapture();
+  if (!frame) { aiCamSchedule(1000); return; }
+  aiCamBusy = true;
+  aiCamCount++;
+  aiCamSetStatus('AIが探しています…（' + aiCamCount + '回目）映像は保存しません。');
+  try {
+    var out = await aiIdentify(frame);
+    aiCamFails = 0;
+    if (!aiCamOn) return;
+    renderAiOutcome(out);
+    aiSetError('');
+    if (aiCamCount >= AI_CAM_MAX) {
+      stopAiCamera();
+      aiSetError('カメラ判定は15回で止めました。候補を選ぶか、もう一度カメラを開いてください。');
+      return;
+    }
+    aiCamSetStatus('映しています。候補は下に出ます。部品を変えると数秒で候補が変わります。');
+    aiCamSchedule(AI_CAM_INTERVAL_MS);
+  } catch (e) {
+    if (!aiCamOn) return;
+    if (e && e.quota) {
+      stopAiCamera();
+      aiSetError('今日のAIの無料枠を使い切りました。写真か履歴、手選びで選んでください。');
+      return;
+    }
+    aiCamFails++;
+    if (aiCamFails >= 3 || aiCamCount >= AI_CAM_MAX) {
+      stopAiCamera();
+      aiSetError('AIで判定できませんでした。写真か履歴、手選びで選んでください。');
+      return;
+    }
+    aiCamSetStatus('判定できませんでした。もう一度試します。');
+    aiCamSchedule(AI_CAM_INTERVAL_MS);
+  } finally {
+    aiCamBusy = false;
+  }
+}
+async function startAiCamera() {
+  aiSetError('');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    aiSetError('この端末ではカメラが使えません。写真か履歴、手選びで選んでください。');
+    return;
+  }
+  try {
+    aiCamStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' }, audio: false
+    });
+  } catch (e) {
+    aiSetError('カメラを開けませんでした。写真か履歴、手選びで選んでください。');
+    return;
+  }
+  aiCamOn = true;
+  aiCamCount = 0;
+  aiCamFails = 0;
+  $('btn-ai-camera').classList.add('hidden');
+  $('ai-camera').classList.remove('hidden');
+  var video = $('ai-cam-video');
+  video.srcObject = aiCamStream;
+  try { await video.play(); } catch (e) { /* 映らなければ判定も進まない */ }
+  aiCamSetStatus('部品を映してください。候補は下に出ます。映像は保存しません。');
+  aiCamSchedule(1200);
+}
+$('btn-ai-camera').onclick = startAiCamera;
+$('btn-ai-camera-stop').onclick = function () {
+  stopAiCamera();
+  aiSetError('');
+};
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden && aiCamOn) stopAiCamera();
+});
 $('btn-scan-home').onclick = function () { openScanner('home'); };
 $('btn-barcode-not-found-back').onclick = function () {
   $('overlay-barcode-not-found').classList.remove('show');
