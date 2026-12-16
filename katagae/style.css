@@ -6213,3 +6213,12 @@ html[data-theme="dark"] .customer-info-note summary { color: #ff9d94; }
 
 /* v392: 注意・ポイント見出しが390pxで崩れないようにする */
 #stepsHead { font-size: 19px; letter-spacing: 0; }
+
+
+/* v393: 全画面ボタンは右のガイドカードだけを全画面にする（左のホームは隠す） */
+@media (min-width: 900px) {
+  body.pc-split.guide-full { grid-template-columns: minmax(0, 1fr); }
+  body.pc-split.guide-full #screenHome { display: none !important; }
+  body.pc-split.guide-full #screenGuide { grid-column: 1 / -1; }
+  body.pc-split.guide-full .guide-nav { left: 24px; right: 24px; width: auto; }
+}

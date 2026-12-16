@@ -59,30 +59,47 @@ function toggleTheme() {
 function fullscreenElement() {
   return document.fullscreenElement || document.webkitFullscreenElement || null;
 }
+function guideFullOn() {
+  return document.body.classList.contains('guide-full');
+}
 function syncFullscreenBtn() {
   const b = $('#btnFullscreen');
   if (!b) return;
-  const on = !!fullscreenElement();
-  b.setAttribute('aria-label', on ? '全画面をやめる' : '全画面にする');
-  b.title = on ? '全画面をやめる' : '全画面';
+  const on = guideFullOn() || !!fullscreenElement();
+  b.setAttribute('aria-label', on ? '全画面をやめる' : '右のカードを全画面にする');
+  b.title = on ? '全画面をやめる' : '右のカードを全画面';
   const ex = b.querySelector('.fs-expand');
   const sh = b.querySelector('.fs-shrink');
   if (ex) ex.hidden = on;
   if (sh) sh.hidden = !on;
 }
 async function toggleFullscreen() {
+  /* 横に開いた画面では、右のガイドカードだけを全画面にする。
+   * 左のホームは隠し、もう一度押すと戻る */
+  const splitGuide = document.body.classList.contains('pc-split')
+    && document.body.dataset.screen === 'guide';
+  if (guideFullOn()) {
+    document.body.classList.remove('guide-full');
+    try {
+      if (fullscreenElement()) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (e) { /* 戻す表示は済んでいる */ }
+    syncFullscreenBtn();
+    return;
+  }
+  if (splitGuide) document.body.classList.add('guide-full');
   try {
-    if (fullscreenElement()) {
-      if (document.exitFullscreen) await document.exitFullscreen();
-      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-    } else {
+    if (!fullscreenElement()) {
       const el = document.documentElement;
       if (el.requestFullscreen) await el.requestFullscreen();
       else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      else { toast('このブラウザでは全画面にできません'); return; }
+      else if (!splitGuide) { toast('このブラウザでは全画面にできません'); return; }
     }
   } catch (e) {
-    toast('全画面にできませんでした');
+    /* ブラウザの全画面が使えなくても、右カードだけの表示は続ける */
+    if (!splitGuide) toast('全画面にできませんでした');
   }
   syncFullscreenBtn();
 }
@@ -2149,6 +2166,8 @@ function showScreen(name) {
   document.body.style.setProperty('--gh', '0');
   document.body.classList.remove('guide-head-gone');
   document.body.classList.toggle('pc-split', pcSplitActive());
+  if (name !== 'guide') document.body.classList.remove('guide-full');
+  syncFullscreenBtn();
   if (name === 'home') {
     $('#topTitle').textContent = '金型メモリー';
     const homeCount = homeManuals().filter((m) => !isProtectedBasicManual(m)).length;
@@ -5593,7 +5612,7 @@ function factoryIllustrationSvg(item) {
     case 'wes': a=`${P('M190 190 C300 120 420 230 610 160 L640 390 C500 465 330 350 170 430 Z',pale)}${S('M245 260 C360 200 470 300 590 245 M235 350 C350 295 465 390 600 330',steel,13)}`;break;
     default:a=`${R(180,140,440,300,steel,28)}`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560"><rect width="800" height="560" fill="#202936"/><rect x="28" y="24" width="744" height="512" rx="34" fill="#2b3545"/><line x1="70" y1="478" x2="730" y2="478" stroke="#46566c" stroke-width="5"/>${a}<text x="400" y="528" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="700" fill="#f3f6fa">${name}</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560"><rect width="800" height="560" fill="#202936"/><rect x="28" y="24" width="744" height="512" rx="34" fill="#2b3545"/><line x1="70" y1="478" x2="730" y2="478" stroke="#46566c" stroke-width="5"/>${a}</svg>`;
 }
 function factoryIllustrationUrl(item){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(factoryIllustrationSvg(item));}
 async function addFactoryIllustration(item, stepId, opts) {
@@ -15179,8 +15198,9 @@ function bindEvents() {
   $('#btnTheme').addEventListener('click', toggleTheme);
   const btnFs = $('#btnFullscreen');
   if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
-  document.addEventListener('fullscreenchange', syncFullscreenBtn);
-  document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+  const onFsChange = () => { if (!fullscreenElement()) document.body.classList.remove('guide-full'); syncFullscreenBtn(); };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
   syncFullscreenBtn();
   $('#btnMenu').addEventListener('click', openMenu);
   $('#sheetClose').addEventListener('click', () => { $('#sheetModal').hidden = true; });
