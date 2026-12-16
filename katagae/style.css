@@ -6228,3 +6228,66 @@ html[data-theme="dark"] .customer-info-note summary { color: #ff9d94; }
 .ai-illust-warn { color: #c93f36; font-weight: 700; }
 html[data-theme="dark"] .ai-illust-warn { color: #ff9d94; }
 .ai-illust-result { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 20px; margin-top: 12px; background: #202936; }
+
+
+/* v401: チャック位置は縦画面いっぱい、丸っこくミニマム。ライト／ダークで色を替える */
+.modal.ann.chuck-mode {
+  height: 100dvh;
+  background: linear-gradient(165deg, #f7f8ff 0%, #e8ecf7 46%, #dbe5f3 100%);
+  color: #243447;
+}
+html[data-theme="dark"] .modal.ann.chuck-mode {
+  background: linear-gradient(165deg, #353249 0%, #283248 46%, #1e2d3d 100%);
+  color: #f5f7fa;
+}
+.modal.ann.chuck-mode .ann-top { padding: 10px 16px 2px; color: inherit; }
+.modal.ann.chuck-mode .ann-title { font-size: 18px; font-weight: 800; }
+.modal.ann.chuck-mode .ann-tools { padding: 6px 14px 8px; flex-wrap: nowrap; }
+.modal.ann.chuck-mode .ann-tools .btn {
+  border: 1px solid rgba(71,92,116,.22);
+  border-radius: 999px;
+  background: rgba(255,255,255,.58);
+  color: #243447;
+  box-shadow: none;
+}
+html[data-theme="dark"] .modal.ann.chuck-mode .ann-tools .btn {
+  border-color: rgba(255,255,255,.18);
+  background: rgba(28,32,45,.52);
+  color: #f5f7fa;
+}
+.modal.ann.chuck-mode .ann-hint { color: rgba(36,52,71,.68); font-size: 12px; }
+html[data-theme="dark"] .modal.ann.chuck-mode .ann-hint { color: rgba(245,247,250,.68); }
+.modal.ann.chuck-mode .ann-stage { padding: 2px 6px; }
+.modal.ann.chuck-mode .ann-fit { border-radius: 34px; box-shadow: 0 18px 48px rgba(36,52,71,.18); }
+html[data-theme="dark"] .modal.ann.chuck-mode .ann-fit { box-shadow: 0 18px 48px rgba(0,0,0,.34); }
+.modal.ann.chuck-mode #annBase {
+  max-width: calc(100vw - 12px);
+  max-height: calc(100dvh - 168px);
+}
+.modal.ann.chuck-mode .ann-bottom { padding: 8px 14px calc(12px + env(safe-area-inset-bottom)); }
+.modal.ann.chuck-mode .ann-bottom .btn { border-radius: 999px; min-height: 56px; }
+.modal.ann.chuck-mode #annClose {
+  border: 1px solid rgba(71,92,116,.22);
+  background: rgba(255,255,255,.58);
+  color: #243447;
+}
+html[data-theme="dark"] .modal.ann.chuck-mode #annClose {
+  border-color: rgba(255,255,255,.18);
+  background: rgba(28,32,45,.52);
+  color: #f5f7fa;
+}
+.modal.ann.chuck-mode #annSave {
+  background: linear-gradient(145deg, rgba(79,112,216,.92), rgba(37,99,235,.88));
+  color: #fff;
+}
+html[data-theme="dark"] .modal.ann.chuck-mode #annSave {
+  background: linear-gradient(145deg, rgba(96,140,235,.94), rgba(59,130,246,.90));
+}
+.factory-illustration-item {
+  border: 1px solid var(--glass-line);
+  border-radius: 24px;
+  background: var(--glass-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.factory-illustration-item img { border-radius: 18px; }

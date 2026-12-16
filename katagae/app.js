@@ -5346,8 +5346,18 @@ function factoryIllustrationCategory(item) {
 }
 function factoryIllustrationSvg(item) {
   const kind=item[3], name=item[1];
+  const dark=currentTheme()==='dark';
+  const grad=dark?['#353249','#283248','#1e2d3d']:['#f7f8ff','#e8ecf7','#dbe5f3'];
+  const glass=dark?'rgba(28,32,45,.40)':'rgba(255,255,255,.42)';
+  const glassLine=dark?'rgba(255,255,255,.18)':'rgba(255,255,255,.68)';
   if(kind==='chuck-square'){
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560"><rect width="800" height="560" fill="#202936"/><rect x="150" y="20" width="500" height="400" fill="#7d8fa5" stroke="#d7e0ea" stroke-width="8"/><circle cx="225" cy="105" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="225" cy="220" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="225" cy="335" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="325" cy="105" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="325" cy="220" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="325" cy="335" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="475" cy="105" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="475" cy="220" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="475" cy="335" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="575" cy="105" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="575" cy="220" r="34" fill="none" stroke="#000" stroke-width="9"/><circle cx="575" cy="335" r="34" fill="none" stroke="#000" stroke-width="9"/><rect x="8" y="115" width="128" height="60" rx="30" fill="none" stroke="#d7e0ea" stroke-width="6"/><text x="72" y="147" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="36" font-weight="700" fill="#fff">吸着1</text><rect x="8" y="265" width="128" height="60" rx="30" fill="none" stroke="#d7e0ea" stroke-width="6"/><text x="72" y="297" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="36" font-weight="700" fill="#fff">吸着2</text><rect x="664" y="115" width="128" height="60" rx="30" fill="none" stroke="#d7e0ea" stroke-width="6"/><text x="728" y="147" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="36" font-weight="700" fill="#fff">吸着1</text><rect x="664" y="265" width="128" height="60" rx="30" fill="none" stroke="#d7e0ea" stroke-width="6"/><text x="728" y="297" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="36" font-weight="700" fill="#fff">吸着2</text><rect x="150" y="445" width="500" height="92" fill="#e8edf3" stroke="#d7e0ea" stroke-width="6"/><line x1="400" y1="445" x2="400" y2="537" stroke="#111" stroke-width="5"/><text x="275" y="493" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="56" font-weight="800" fill="#111">LH</text><text x="525" y="493" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="56" font-weight="800" fill="#111">RH</text></svg>';
+    const plate=dark?'#8296ad':'#c7d3df';
+    const pill=dark?'rgba(255,255,255,.12)':'rgba(255,255,255,.58)';
+    const pillLine=dark?'rgba(255,255,255,.55)':'rgba(71,92,116,.55)';
+    const pillInk=dark?'#ffffff':'#243447';
+    const sideBg=dark?'rgba(248,250,252,.94)':'rgba(255,255,255,.78)';
+    const hose=(x,y,n)=>`<rect x="${x-46}" y="${y-34}" width="92" height="68" rx="34" fill="${pill}" stroke="${pillLine}" stroke-width="3"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="29" font-weight="700" fill="${pillInk}">吸着${n}</text>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="1024" viewBox="0 0 640 1024"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${grad[0]}"/><stop offset=".46" stop-color="${grad[1]}"/><stop offset="1" stop-color="${grad[2]}"/></linearGradient></defs><rect width="640" height="1024" fill="url(#g)"/><rect x="14" y="14" width="612" height="996" rx="52" fill="${glass}" stroke="${glassLine}" stroke-width="2"/><rect x="112" y="56" width="416" height="792" rx="46" fill="${plate}" stroke="${dark?'rgba(255,255,255,.55)':'rgba(71,92,116,.35)'}" stroke-width="4"/>${hose(58,238,1)}${hose(58,382,2)}${hose(582,238,1)}${hose(582,382,2)}<rect x="112" y="872" width="416" height="104" rx="36" fill="${sideBg}" stroke="${glassLine}" stroke-width="2"/><line x1="320" y1="872" x2="320" y2="976" stroke="${dark?'#334155':'#64748b'}" stroke-width="3"/><text x="216" y="926" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="54" font-weight="800" fill="#111827">LH</text><text x="424" y="926" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="54" font-weight="800" fill="#111827">RH</text></svg>`;
   }
   const R=(x,y,w,h,f,r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
   const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
@@ -5355,22 +5365,22 @@ function factoryIllustrationSvg(item) {
   const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
   const O=(x,y,r,s,w=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${s}" stroke-width="${w}"/>`;
   const S=(d,s,w=14)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const steel='#9fb0c3', dark='#42546b', blue='#5b83b4', orange='#e8792e', yellow='#d9a441', teal='#3f9a94', red='#d95d55', pale='#d7e0ea';
+  const steel=dark?'#aebdd0':'#8fa5ba', darkC=dark?'#4b5b72':'#52677e', blue=dark?'#7fa6cf':'#6f96bd', orange=dark?'#e79a5b':'#dd843f', yellow=dark?'#d9b96f':'#c99b3f', teal=dark?'#70b8ae':'#4f9d94', red=dark?'#e08a82':'#cf6a61', pale=dark?'#e6edf5':'#cfdce8';
   let a='';
-  const shelf=(inner)=>`${R(120,105,28,330,dark,8)}${R(652,105,28,330,dark,8)}${R(95,225,610,20,yellow,8)}${R(95,360,610,20,yellow,8)}${inner}`;
+  const shelf=(inner)=>`${R(120,105,28,330,darkC,8)}${R(652,105,28,330,darkC,8)}${R(95,225,610,20,yellow,8)}${R(95,360,610,20,yellow,8)}${inner}`;
   const boxes=[0,1].flatMap(r=>[0,1].map(c=>R(190+c*230,145+r*135,190,72,[blue,teal,steel][(r+c)%3],12)+R(225+c*230,168+r*135,18,34,'rgba(255,255,255,.35)',5)+R(285+c*230,168+r*135,18,34,'rgba(255,255,255,.35)',5))).join('');
   const molds=[0,1].flatMap(r=>[0,1].map(c=>R(185+c*235,140+r*135,195,78,steel,12)+L(282+c*235,140+r*135,282+c*235,218+r*135,orange,7)+C(282+c*235,132+r*135,17,'none')+S(`M265 ${132+r*135} a17 17 0 1 1 34 0`,pale,8))).join('');
-  const shelfLevel=(level)=>{const ys=[150,270,390];return `${R(120,80,28,390,dark,8)}${R(652,80,28,390,dark,8)}${ys.map(y=>R(95,y+72,610,18,yellow,8)).join('')}${ys.map((y,i)=>R(210,y,380,66,i===level?orange:steel,14)).join('')}`;};
+  const shelfLevel=(level)=>{const ys=[150,270,390];return `${R(120,80,28,390,darkC,8)}${R(652,80,28,390,darkC,8)}${ys.map(y=>R(95,y+72,610,18,yellow,8)).join('')}${ys.map((y,i)=>R(210,y,380,66,i===level?orange:steel,14)).join('')}`;};
   const boxAt=(x,y,c=blue)=>R(x,y,170,105,c,14)+L(x+85,y,x+85,y+105,'rgba(255,255,255,.45)',9);
   const flexAt=(x,y,scale=1)=>`${S(`M${x+35*scale} ${y+55*scale} C${x+30*scale} ${y} ${x+85*scale} ${y} ${x+90*scale} ${y+55*scale}`,pale,15*scale)}${S(`M${x+130*scale} ${y+55*scale} C${x+135*scale} ${y} ${x+190*scale} ${y} ${x+185*scale} ${y+55*scale}`,pale,15*scale)}${P(`M${x} ${y+55*scale} L${x+220*scale} ${y+55*scale} L${x+245*scale} ${y+245*scale} L${x-25*scale} ${y+245*scale} Z`,'#e8e0cf')}`;
-  const placeMap=(pos)=>{const pts={left:[190,260],right:[610,260],back:[400,145],front:[400,385],entrance:[165,385],exit:[635,145]};const q=pts[pos]||pts.left;return `${R(105,80,590,370,dark,26)}${L(105,265,695,265,'#33465f',10)}${L(400,80,400,450,'#33465f',10)}${C(q[0],q[1],58,orange)}${C(q[0],q[1],24,'#fff')}${S(`M${q[0]} ${q[1]-105} V${q[1]-68} M${q[0]-24} ${q[1]-90} L${q[0]} ${q[1]-62} L${q[0]+24} ${q[1]-90}`,yellow,15)}`;};
+  const placeMap=(pos)=>{const pts={left:[190,260],right:[610,260],back:[400,145],front:[400,385],entrance:[165,385],exit:[635,145]};const q=pts[pos]||pts.left;return `${R(105,80,590,370,darkC,26)}${L(105,265,695,265,'#33465f',10)}${L(400,80,400,450,'#33465f',10)}${C(q[0],q[1],58,orange)}${C(q[0],q[1],24,'#fff')}${S(`M${q[0]} ${q[1]-105} V${q[1]-68} M${q[0]-24} ${q[1]-90} L${q[0]} ${q[1]-62} L${q[0]+24} ${q[1]-90}`,yellow,15)}`;};
   if(kind==='shelf-level-top') a=shelfLevel(0);
   else if(kind==='shelf-level-middle') a=shelfLevel(1);
   else if(kind==='shelf-level-bottom') a=shelfLevel(2);
   else if(kind.startsWith('hose-')){
     const n=kind==='hose-simple'?1:kind==='hose-8plus'?9:Math.max(1,Math.min(8,parseInt(kind.slice(5),10)||1));
     const cols=[yellow,blue];
-    a=`${R(105,85,590,350,dark,24)}${Array.from({length:n},(_,i)=>{const x=150+(i%3)*185,y=135+Math.floor(i/3)*105,c=cols[i%2];return S(`M${x} ${y+55} C${x+45} ${y-25} ${x+105} ${y-25} ${x+150} ${y+55}`,c,20)+C(x,y+55,17,steel)+C(x+150,y+55,17,steel)}).join('')}${kind==='hose-8plus'?`<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="42" font-weight="700" fill="#f3f6fa">8+</text>`:''}`;
+    a=`${R(105,85,590,350,darkC,24)}${Array.from({length:n},(_,i)=>{const x=150+(i%3)*185,y=135+Math.floor(i/3)*105,c=cols[i%2];return S(`M${x} ${y+55} C${x+45} ${y-25} ${x+105} ${y-25} ${x+150} ${y+55}`,c,20)+C(x,y+55,17,steel)+C(x+150,y+55,17,steel)}).join('')}${kind==='hose-8plus'?C(400,452,18,orange)+S('M382 452 H418 M400 434 V470',pale,10):''}`;
   }
   else if(kind.startsWith('place-')) a=placeMap(kind.slice(6));
   else if(kind==='boxes-row') a=`${boxAt(105,215,blue)}${boxAt(315,215,teal)}${boxAt(525,215,orange)}`;
@@ -5386,160 +5396,160 @@ function factoryIllustrationSvg(item) {
   else if(kind==='flex-front') a=`${flexAt(290,55,.62)}${flexAt(290,245,.82)}`;
   else if(kind==='flex-two') a=`${flexAt(95,145)}${flexAt(485,145)}`;
   else if(kind==='flex-aisle') a=`${R(330,70,140,390,'#33465f',18)}${flexAt(65,160,.82)}${flexAt(545,160,.82)}`;
-  else if(kind==='tools-wall') a=`${R(110,75,580,385,dark,24)}${[0,1,2,3,4].flatMap(r=>[0,1,2,3,4,5,6,7].map(c=>C(160+c*68,125+r*70,7,'#1d2939'))).join('')}${S('M245 145 C195 190 220 255 270 245 L365 390',steel,32)}${R(455,130,34,180,red,15)}${R(545,130,34,180,blue,15)}`;
-  else if(kind==='tools-drawer') a=`${R(150,95,500,360,dark,24)}${[0,1,2].map(i=>R(190,135+i*105,420,78,i===1?orange:steel,16)+R(345,165+i*105,110,18,dark,9)).join('')}`;
+  else if(kind==='tools-wall') a=`${R(110,75,580,385,darkC,24)}${[0,1,2,3,4].flatMap(r=>[0,1,2,3,4,5,6,7].map(c=>C(160+c*68,125+r*70,7,'#1d2939'))).join('')}${S('M245 145 C195 190 220 255 270 245 L365 390',steel,32)}${R(455,130,34,180,red,15)}${R(545,130,34,180,blue,15)}`;
+  else if(kind==='tools-drawer') a=`${R(150,95,500,360,darkC,24)}${[0,1,2].map(i=>R(190,135+i*105,420,78,i===1?orange:steel,16)+R(345,165+i*105,110,18,darkC,9)).join('')}`;
   else switch(kind){
 
-    case 'machine': a=`${R(90,150,210,235,dark,24)}${P('M150 150 L205 75 L260 150 Z',pale)}${R(285,205,180,34,steel,17)}${R(455,105,250,280,'rgba(180,200,220,.28)',22)}${R(490,140,78,210,steel,14)}${R(585,140,78,210,steel,14)}${L(576,140,576,350,orange,8)}${R(320,265,105,105,'#26364a',16)}${R(340,285,65,42,'#62b6c9',8)}${C(350,350,10,teal)}${C(380,350,10,yellow)}${C(410,350,10,red)}${R(80,390,650,34,'#182233',12)}`;break;
-    case 'mold': a=`${R(145,105,205,300,steel,20)}${R(450,105,205,300,steel,20)}${R(205,165,85,180,dark,36)}${R(510,165,85,180,dark,36)}${L(350,170,450,170,pale,12)}${L(350,340,450,340,pale,12)}${S('M145 160 C55 230 70 390 155 430',blue,15)}${S('M655 160 C745 230 730 390 645 430',red,15)}${C(247,82,20,'none')}${S('M227 82 a20 20 0 1 1 40 0',pale,9)}${C(552,82,20,'none')}${S('M532 82 a20 20 0 1 1 40 0',pale,9)}`;break;
-    case 'crane': a=`${R(70,90,660,34,dark,12)}${R(95,120,610,42,yellow,8)}${R(105,120,42,330,dark,8)}${R(653,120,42,330,dark,8)}${R(340,145,120,58,dark,18)}${L(380,205,380,285,pale,8)}${L(420,205,420,285,pale,8)}${R(355,280,90,48,yellow,14)}${S('M400 328 C400 365 445 365 438 338',pale,12)}${L(400,355,245,405,pale,8)}${L(400,355,555,405,pale,8)}${R(205,400,390,72,steel,14)}${L(400,400,400,472,orange,8)}`;break;
+    case 'machine': a=`${R(90,150,210,235,darkC,24)}${P('M150 150 L205 75 L260 150 Z',pale)}${R(285,205,180,34,steel,17)}${R(455,105,250,280,'rgba(180,200,220,.28)',22)}${R(490,140,78,210,steel,14)}${R(585,140,78,210,steel,14)}${L(576,140,576,350,orange,8)}${R(320,265,105,105,'#26364a',16)}${R(340,285,65,42,'#62b6c9',8)}${C(350,350,10,teal)}${C(380,350,10,yellow)}${C(410,350,10,red)}${R(80,390,650,34,'#182233',12)}`;break;
+    case 'mold': a=`${R(145,105,205,300,steel,20)}${R(450,105,205,300,steel,20)}${R(205,165,85,180,darkC,36)}${R(510,165,85,180,darkC,36)}${L(350,170,450,170,pale,12)}${L(350,340,450,340,pale,12)}${S('M145 160 C55 230 70 390 155 430',blue,15)}${S('M655 160 C745 230 730 390 645 430',red,15)}${C(247,82,20,'none')}${S('M227 82 a20 20 0 1 1 40 0',pale,9)}${C(552,82,20,'none')}${S('M532 82 a20 20 0 1 1 40 0',pale,9)}`;break;
+    case 'crane': a=`${R(70,90,660,34,darkC,12)}${R(95,120,610,42,yellow,8)}${R(105,120,42,330,darkC,8)}${R(653,120,42,330,darkC,8)}${R(340,145,120,58,darkC,18)}${L(380,205,380,285,pale,8)}${L(420,205,420,285,pale,8)}${R(355,280,90,48,yellow,14)}${S('M400 328 C400 365 445 365 438 338',pale,12)}${L(400,355,245,405,pale,8)}${L(400,355,555,405,pale,8)}${R(205,400,390,72,steel,14)}${L(400,400,400,472,orange,8)}`;break;
     case 'shelf-box': a=shelf(boxes);break;
     case 'shelf-mold': a=shelf(molds);break;
     case 'bag': a=`${S('M245 190 C235 75 340 65 350 180',pale,24)}${S('M455 180 C465 65 570 75 560 190',pale,24)}${P('M205 190 L600 190 L650 445 L155 445 Z','#e8e0cf')}${S('M300 190 C285 300 290 380 310 445','#c9bda6',8)}${S('M500 190 C515 300 510 380 490 445','#c9bda6',8)}${R(500,300,92,58,'#fff',8)}${L(520,320,572,320,steel,8)}${L(520,340,560,340,steel,8)}${R(180,448,110,28,'#8a5a35',7)}${R(350,448,110,28,'#8a5a35',7)}${R(520,448,110,28,'#8a5a35',7)}`;break;
-    case 'robot': a=`${R(95,105,610,34,yellow,14)}${R(120,105,36,300,dark,9)}${R(644,105,36,300,dark,9)}${C(375,170,34,dark)}${C(435,170,34,dark)}${R(382,195,46,155,steel,12)}${R(340,345,130,38,'#26364a',16)}${L(380,383,330,450,steel,15)}${L(430,383,480,450,steel,15)}${R(300,445,58,18,orange,8)}${R(452,445,58,18,orange,8)}${R(105,405,590,72,dark,18)}${R(560,285,82,105,'#26364a',16)}${R(578,305,46,38,'#62b6c9',7)}`;break;
-    case 'dryer': a=`${R(130,245,230,225,dark,24)}${P('M155 105 L335 105 L335 225 L245 300 L155 225 Z',steel)}${R(215,78,60,34,steel,12)}${S('M335 145 C470 105 540 145 625 180',dark,24)}${P('M535 180 L715 180 L650 300 L600 300 Z',pale)}${R(500,345,230,125,dark,22)}${C(245,390,38,'#26364a')}${S('M220 390 L270 390 M245 365 L245 415 M228 372 L262 408 M262 372 L228 408',pale,8)}${C(180,448,11,teal)}${C(215,448,11,yellow)}${C(250,448,11,red)}`;break;
+    case 'robot': a=`${R(95,105,610,34,yellow,14)}${R(120,105,36,300,darkC,9)}${R(644,105,36,300,darkC,9)}${C(375,170,34,darkC)}${C(435,170,34,darkC)}${R(382,195,46,155,steel,12)}${R(340,345,130,38,'#26364a',16)}${L(380,383,330,450,steel,15)}${L(430,383,480,450,steel,15)}${R(300,445,58,18,orange,8)}${R(452,445,58,18,orange,8)}${R(105,405,590,72,darkC,18)}${R(560,285,82,105,'#26364a',16)}${R(578,305,46,38,'#62b6c9',7)}`;break;
+    case 'dryer': a=`${R(130,245,230,225,darkC,24)}${P('M155 105 L335 105 L335 225 L245 300 L155 225 Z',steel)}${R(215,78,60,34,steel,12)}${S('M335 145 C470 105 540 145 625 180',darkC,24)}${P('M535 180 L715 180 L650 300 L600 300 Z',pale)}${R(500,345,230,125,darkC,22)}${C(245,390,38,'#26364a')}${S('M220 390 L270 390 M245 365 L245 415 M228 372 L262 408 M262 372 L228 408',pale,8)}${C(180,448,11,teal)}${C(215,448,11,yellow)}${C(250,448,11,red)}`;break;
     case 'material': a=`${P('M230 150 L570 150 L625 455 L175 455 Z','#d8c9a8')}${R(230,115,340,52,'#b99b67',18)}${S('M300 205 C285 300 290 385 310 455','#b9a37c',9)}${S('M500 205 C515 300 510 385 490 455','#b9a37c',9)}${[0,1,2,3,4,5,6,7].map(i=>C(300+(i%4)*68,285+Math.floor(i/4)*62,20,[blue,teal,yellow,orange][i%4])).join('')}${R(335,380,130,48,'#fff',9)}`;break;
-    case 'tools': a=`${R(110,85,580,370,dark,24)}${[0,1,2,3,4].flatMap(r=>[0,1,2,3,4,5,6,7].map(c=>C(160+c*68,130+r*68,7,'#1d2939'))).join('')}${S('M230 150 C180 190 205 255 255 245 L350 385',steel,34)}${C(230,165,38,steel)}${C(252,150,30,dark)}${R(390,135,190,34,orange,15)}${[0,1,2,3].map(i=>S(`M${420+i*42} 170 L${420+i*42} 330 L${448+i*42} 330`,pale,10)).join('')}${[0,1,2].map(i=>R(610+i*0,150+i*0,0,0,red)).join('')}${R(615,150,28,95,red,14)}${L(629,245,629,380,steel,12)}${R(660,150,28,95,blue,14)}${L(674,245,674,380,steel,12)}`;break;
-    case 'pipes': a=`${S('M120 150 H430 V300 H680',blue,42)}${S('M120 390 H330 V245 H680',red,42)}${C(430,300,48,steel)}${C(330,245,48,steel)}${C(430,300,20,dark)}${C(330,245,20,dark)}${R(95,120,52,60,steel,10)}${R(653,270,52,60,steel,10)}${R(95,360,52,60,steel,10)}${R(653,215,52,60,steel,10)}`;break;
-    case 'water': a=`${R(150,120,500,320,dark,28)}${P('M400 155 C330 255 300 300 300 350 a100 92 0 0 0 200 0 C500 300 470 255 400 155 Z','#62b6c9')}${S('M350 365 a55 48 0 0 0 55 48','#dff6ff',13)}${S('M150 455 C250 425 330 480 430 455 C530 430 600 475 680 450',blue,16)}`;break;
-    case 'hot': a=`${R(150,105,500,120,steel,20)}${[0,1,2,3].map(i=>R(205+i*115,225,58,150,dark,14)+P(`M${205+i*115} 375 L${263+i*115} 375 L${234+i*115} 445 Z`,orange)+S(`M${218+i*115} 255 q16 -28 32 0 q-16 28 -32 0`,red,8)).join('')}${S('M180 165 H620',red,14)}`;break;
-    case 'valve': a=`${R(145,110,510,105,steel,20)}${[0,1,2].map(i=>C(255+i*145,163,42,dark)+L(255+i*145,205,255+i*145,390,steel,24)+P(`M${222+i*145} 390 L${288+i*145} 390 L${255+i*145} 455 Z`,orange)).join('')}${S('M180 455 H620',teal,12)}`;break;
-    case 'core': a=`${R(120,120,190,300,steel,20)}${R(490,120,190,300,steel,20)}${R(310,225,180,90,orange,18)}${L(310,270,490,270,pale,12)}${S('M175 180 H255 M175 360 H255 M545 180 H625 M545 360 H625',dark,14)}${S('M355 175 L400 135 L445 175 M355 365 L400 405 L445 365',yellow,14)}`;break;
-    case 'ejector': a=`${R(155,105,490,300,steel,22)}${R(255,180,290,150,dark,20)}${[0,1,2,3].map(i=>L(290+i*73,330,290+i*73,450,pale,18)+C(290+i*73,455,17,orange)).join('')}${R(205,405,390,38,dark,14)}`;break;
+    case 'tools': a=`${R(110,85,580,370,darkC,24)}${[0,1,2,3,4].flatMap(r=>[0,1,2,3,4,5,6,7].map(c=>C(160+c*68,130+r*68,7,'#1d2939'))).join('')}${S('M230 150 C180 190 205 255 255 245 L350 385',steel,34)}${C(230,165,38,steel)}${C(252,150,30,darkC)}${R(390,135,190,34,orange,15)}${[0,1,2,3].map(i=>S(`M${420+i*42} 170 L${420+i*42} 330 L${448+i*42} 330`,pale,10)).join('')}${[0,1,2].map(i=>R(610+i*0,150+i*0,0,0,red)).join('')}${R(615,150,28,95,red,14)}${L(629,245,629,380,steel,12)}${R(660,150,28,95,blue,14)}${L(674,245,674,380,steel,12)}`;break;
+    case 'pipes': a=`${S('M120 150 H430 V300 H680',blue,42)}${S('M120 390 H330 V245 H680',red,42)}${C(430,300,48,steel)}${C(330,245,48,steel)}${C(430,300,20,darkC)}${C(330,245,20,darkC)}${R(95,120,52,60,steel,10)}${R(653,270,52,60,steel,10)}${R(95,360,52,60,steel,10)}${R(653,215,52,60,steel,10)}`;break;
+    case 'water': a=`${R(150,120,500,320,darkC,28)}${P('M400 155 C330 255 300 300 300 350 a100 92 0 0 0 200 0 C500 300 470 255 400 155 Z','#62b6c9')}${S('M350 365 a55 48 0 0 0 55 48','#dff6ff',13)}${S('M150 455 C250 425 330 480 430 455 C530 430 600 475 680 450',blue,16)}`;break;
+    case 'hot': a=`${R(150,105,500,120,steel,20)}${[0,1,2,3].map(i=>R(205+i*115,225,58,150,darkC,14)+P(`M${205+i*115} 375 L${263+i*115} 375 L${234+i*115} 445 Z`,orange)+S(`M${218+i*115} 255 q16 -28 32 0 q-16 28 -32 0`,red,8)).join('')}${S('M180 165 H620',red,14)}`;break;
+    case 'valve': a=`${R(145,110,510,105,steel,20)}${[0,1,2].map(i=>C(255+i*145,163,42,darkC)+L(255+i*145,205,255+i*145,390,steel,24)+P(`M${222+i*145} 390 L${288+i*145} 390 L${255+i*145} 455 Z`,orange)).join('')}${S('M180 455 H620',teal,12)}`;break;
+    case 'core': a=`${R(120,120,190,300,steel,20)}${R(490,120,190,300,steel,20)}${R(310,225,180,90,orange,18)}${L(310,270,490,270,pale,12)}${S('M175 180 H255 M175 360 H255 M545 180 H625 M545 360 H625',darkC,14)}${S('M355 175 L400 135 L445 175 M355 365 L400 405 L445 365',yellow,14)}`;break;
+    case 'ejector': a=`${R(155,105,490,300,steel,22)}${R(255,180,290,150,darkC,20)}${[0,1,2,3].map(i=>L(290+i*73,330,290+i*73,450,pale,18)+C(290+i*73,455,17,orange)).join('')}${R(205,405,390,38,darkC,14)}`;break;
     case 'runner': a=`${S('M400 95 V300 M400 190 H215 V360 M400 190 H585 V360 M400 300 H300 V430 M400 300 H500 V430',orange,34)}${C(400,95,42,steel)}${[[215,375],[585,375],[300,445],[500,445]].map(p=>R(p[0]-58,p[1]-24,116,58,steel,16)).join('')}`;break;
-    case 'defect': a=`${P('M190 190 L610 190 L565 460 L235 460 Z',dark)}${R(165,145,470,58,red,18)}${S('M330 265 L470 395 M470 265 L330 395','#fff',30)}${R(255,420,290,24,'rgba(255,255,255,.25)',10)}`;break;
+    case 'defect': a=`${P('M190 190 L610 190 L565 460 L235 460 Z',darkC)}${R(165,145,470,58,red,18)}${S('M330 265 L470 395 M470 265 L330 395','#fff',30)}${R(255,420,290,24,'rgba(255,255,255,.25)',10)}`;break;
     case 'cleaning': a=`${L(500,90,355,350,'#b7793c',24)}${P('M285 350 L430 350 L500 475 L215 475 Z',yellow)}${S('M285 390 L250 470 M355 390 L345 470 M425 390 L445 470','#9c6b24',10)}${P('M170 300 L275 300 L245 455 L140 455 Z',blue)}${S('M175 300 C180 245 240 245 245 300',pale,14)}${C(610,180,18,pale)}${C(660,250,13,pale)}${C(590,300,11,pale)}`;break;
-    case 'inspection': a=`${R(245,75,310,405,pale,26)}${R(335,52,130,58,dark,18)}${[0,1,2,3].map(i=>R(295,155+i*72,48,48,'#fff',10)+S(`M305 ${180+i*72} l14 14 l28 -32`,teal,11)+L(375,180+i*72,505,180+i*72,steel,14)).join('')}`;break;
-    case 'gauge': a=`${C(400,265,185,pale)}${C(400,265,158,'#fff')}${[0,1,2,3,4,5,6].map(i=>{const t=Math.PI*(0.75+i*0.25);return L(400+Math.cos(t)*125,265+Math.sin(t)*125,400+Math.cos(t)*148,265+Math.sin(t)*148,dark,10)}).join('')}${L(400,265,500,175,red,16)}${C(400,265,24,dark)}${R(340,450,120,28,dark,10)}`;break;
-    case 'heater': a=`${R(170,130,460,300,dark,28)}${[0,1,2].map(i=>S(`M245 ${205+i*82} q55 -55 110 0 q55 55 110 0 q55 -55 90 0`,orange,20)).join('')}${C(575,165,18,red)}`;break;
-    case 'hydraulic': a=`${R(135,285,390,170,dark,24)}${R(205,170,190,125,steel,22)}${C(300,232,48,dark)}${S('M395 215 H585 V360 H525',blue,34)}${R(555,320,105,105,steel,18)}${C(607,372,28,dark)}${R(185,330,170,42,'#62b6c9',12)}`;break;
-    case 'air': a=`${R(150,245,430,190,blue,90)}${R(235,155,190,105,dark,24)}${C(330,207,42,steel)}${S('M580 300 C670 260 690 350 620 390',pale,18)}${S('M610 165 q55 -35 95 0 M625 225 q45 -28 80 0',pale,14)}${R(215,435,55,45,dark,10)}${R(475,435,55,45,dark,10)}`;break;
-    case 'conveyor': a=`${R(90,300,620,72,dark,36)}${[0,1,2,3,4,5].map(i=>C(145+i*102,336,27,steel)).join('')}${[0,1,2].map(i=>R(170+i*190,205,125,88,[blue,teal,yellow][i],14)).join('')}${L(170,372,130,465,dark,22)}${L(630,372,670,465,dark,22)}`;break;
+    case 'inspection': a=`${R(245,75,310,405,pale,26)}${R(335,52,130,58,darkC,18)}${[0,1,2,3].map(i=>R(295,155+i*72,48,48,'#fff',10)+S(`M305 ${180+i*72} l14 14 l28 -32`,teal,11)+L(375,180+i*72,505,180+i*72,steel,14)).join('')}`;break;
+    case 'gauge': a=`${C(400,265,185,pale)}${C(400,265,158,'#fff')}${[0,1,2,3,4,5,6].map(i=>{const t=Math.PI*(0.75+i*0.25);return L(400+Math.cos(t)*125,265+Math.sin(t)*125,400+Math.cos(t)*148,265+Math.sin(t)*148,darkC,10)}).join('')}${L(400,265,500,175,red,16)}${C(400,265,24,darkC)}${R(340,450,120,28,darkC,10)}`;break;
+    case 'heater': a=`${R(170,130,460,300,darkC,28)}${[0,1,2].map(i=>S(`M245 ${205+i*82} q55 -55 110 0 q55 55 110 0 q55 -55 90 0`,orange,20)).join('')}${C(575,165,18,red)}`;break;
+    case 'hydraulic': a=`${R(135,285,390,170,darkC,24)}${R(205,170,190,125,steel,22)}${C(300,232,48,darkC)}${S('M395 215 H585 V360 H525',blue,34)}${R(555,320,105,105,steel,18)}${C(607,372,28,darkC)}${R(185,330,170,42,'#62b6c9',12)}`;break;
+    case 'air': a=`${R(150,245,430,190,blue,90)}${R(235,155,190,105,darkC,24)}${C(330,207,42,steel)}${S('M580 300 C670 260 690 350 620 390',pale,18)}${S('M610 165 q55 -35 95 0 M625 225 q45 -28 80 0',pale,14)}${R(215,435,55,45,darkC,10)}${R(475,435,55,45,darkC,10)}`;break;
+    case 'conveyor': a=`${R(90,300,620,72,darkC,36)}${[0,1,2,3,4,5].map(i=>C(145+i*102,336,27,steel)).join('')}${[0,1,2].map(i=>R(170+i*190,205,125,88,[blue,teal,yellow][i],14)).join('')}${L(170,372,130,465,darkC,22)}${L(630,372,670,465,darkC,22)}`;break;
     case 'pallet': a=`${R(190,145,420,190,steel,18)}${L(400,145,400,335,orange,8)}${[0,1,2,3,4].map(i=>R(125+i*112,365,88,34,'#a9743f',8)).join('')}${R(110,410,580,30,'#8a5a35',8)}${R(110,455,580,26,'#8a5a35',8)}`;break;
     case 'cardboard': a=`${P('M190 190 L400 120 L610 190 L610 445 L190 445 Z','#c99a5b')}${P('M190 190 L400 265 L610 190 L400 120 Z','#e0b878')}${L(400,265,400,445,'#9c6b35',12)}${R(455,330,105,62,'#fff',8)}${L(475,352,540,352,steel,8)}${L(475,372,525,372,steel,8)}`;break;
     case 'safety': a=`${P('M245 250 a155 125 0 0 1 310 0 Z',yellow)}${R(205,245,390,42,yellow,20)}${R(375,105,50,145,'#f2c14e',18)}${P('M300 355 L355 315 L405 355 L405 470 L300 470 Z',blue)}${P('M430 355 L485 315 L535 355 L535 470 L430 470 Z',teal)}`;break;
-    case 'estop': a=`${R(235,95,330,360,yellow,34)}${C(400,275,118,red)}${C(400,275,88,'#e8796f')}${S('M355 230 L445 320 M445 230 L355 320','#fff',26)}${R(320,420,160,24,dark,10)}`;break;
+    case 'estop': a=`${R(235,95,330,360,yellow,34)}${C(400,275,118,red)}${C(400,275,88,'#e8796f')}${S('M355 230 L445 320 M445 230 L355 320','#fff',26)}${R(320,420,160,24,darkC,10)}`;break;
 
     case 'panel': a=`${R(170,80,460,380,'#26364a',28)}${R(215,125,370,190,'#62b6c9',16)}${S('M245 270 L330 190 L410 240 L500 155','#fff',13)}${[0,1,2,3].map(i=>C(255+i*95,375,28,[teal,yellow,orange,red][i])).join('')}`;break;
     case 'mold-open': a=`${R(105,110,205,300,steel,20)}${R(490,110,205,300,steel,20)}${S('M355 200 H445 M420 170 L450 200 L420 230 M445 320 H355 M380 290 L350 320 L380 350',yellow,15)}`;break;
     case 'clamp-force': a=`${R(185,110,150,300,steel,18)}${R(465,110,150,300,steel,18)}${S('M105 260 H175 M145 225 L180 260 L145 295 M695 260 H625 M655 225 L620 260 L655 295',orange,18)}`;break;
-    case 'nozzle': a=`${R(105,185,300,150,dark,24)}${P('M405 205 L610 260 L405 315 Z',steel)}${S('M610 260 H700',orange,22)}${S('M165 225 H330 M165 295 H330',red,13)}`;break;
-    case 'screw': a=`${R(90,190,620,140,'rgba(180,200,220,.25)',70)}${S('M145 335 L245 185 L345 335 L445 185 L545 335 L645 185',steel,34)}${L(110,260,690,260,dark,18)}`;break;
-    case 'hopper': a=`${P('M205 90 L595 90 L470 300 L470 445 L330 445 L330 300 Z',steel)}${R(180,65,440,42,dark,16)}${[0,1,2,3,4,5].map(i=>C(300+(i%3)*100,155+Math.floor(i/3)*62,24,[blue,teal,yellow][i%3])).join('')}`;break;
-    case 'crusher': a=`${P('M190 80 L610 80 L490 235 L310 235 Z',steel)}${R(190,235,420,225,dark,26)}${C(330,350,62,steel)}${C(470,350,62,steel)}${S('M330 300 V400 M285 350 H375 M470 300 V400 M425 350 H515',dark,14)}`;break;
-    case 'takeout-chuck': a=`${R(360,70,80,210,steel,16)}${R(285,275,230,48,dark,18)}${L(340,323,285,440,steel,20)}${L(460,323,515,440,steel,20)}${R(245,435,82,22,orange,9)}${R(473,435,82,22,orange,9)}${C(400,170,42,yellow)}`;break;
+    case 'nozzle': a=`${R(105,185,300,150,darkC,24)}${P('M405 205 L610 260 L405 315 Z',steel)}${S('M610 260 H700',orange,22)}${S('M165 225 H330 M165 295 H330',red,13)}`;break;
+    case 'screw': a=`${R(90,190,620,140,'rgba(180,200,220,.25)',70)}${S('M145 335 L245 185 L345 335 L445 185 L545 335 L645 185',steel,34)}${L(110,260,690,260,darkC,18)}`;break;
+    case 'hopper': a=`${P('M205 90 L595 90 L470 300 L470 445 L330 445 L330 300 Z',steel)}${R(180,65,440,42,darkC,16)}${[0,1,2,3,4,5].map(i=>C(300+(i%3)*100,155+Math.floor(i/3)*62,24,[blue,teal,yellow][i%3])).join('')}`;break;
+    case 'crusher': a=`${P('M190 80 L610 80 L490 235 L310 235 Z',steel)}${R(190,235,420,225,darkC,26)}${C(330,350,62,steel)}${C(470,350,62,steel)}${S('M330 300 V400 M285 350 H375 M470 300 V400 M425 350 H515',darkC,14)}`;break;
+    case 'takeout-chuck': a=`${R(360,70,80,210,steel,16)}${R(285,275,230,48,darkC,18)}${L(340,323,285,440,steel,20)}${L(460,323,515,440,steel,20)}${R(245,435,82,22,orange,9)}${R(473,435,82,22,orange,9)}${C(400,170,42,yellow)}`;break;
     case 'vacuum': a=`${C(400,220,120,pale)}${C(400,220,82,'#62b6c9')}${S('M400 340 V450 M330 405 L400 455 L470 405',yellow,17)}${S('M215 145 q-45 75 0 150 M585 145 q45 75 0 150',pale,15)}`;break;
-    case 'air-blow': a=`${R(110,225,210,90,dark,24)}${P('M320 240 L455 270 L320 300 Z',steel)}${S('M485 205 H690 M510 270 H720 M485 335 H690',pale,17)}`;break;
-    case 'valve-wheel': a=`${C(400,245,145,red)}${C(400,245,112,'#2b3545')}${S('M400 105 V385 M260 245 H540 M300 145 L500 345 M500 145 L300 345',red,24)}${C(400,245,38,dark)}${R(365,390,70,70,steel,12)}`;break;
+    case 'air-blow': a=`${R(110,225,210,90,darkC,24)}${P('M320 240 L455 270 L320 300 Z',steel)}${S('M485 205 H690 M510 270 H720 M485 335 H690',pale,17)}`;break;
+    case 'valve-wheel': a=`${C(400,245,145,red)}${C(400,245,112,'#2b3545')}${S('M400 105 V385 M260 245 H540 M300 145 L500 345 M500 145 L300 345',red,24)}${C(400,245,38,darkC)}${R(365,390,70,70,steel,12)}`;break;
     case 'temp-controller': a=`${R(185,95,430,350,'#26364a',28)}${R(235,145,330,120,'#182233',16)}${S('M270 225 L340 175 L410 215 L485 160',orange,14)}${C(300,350,34,red)}${C(400,350,34,yellow)}${C(500,350,34,teal)}`;break;
-    case 'lubrication': a=`${P('M300 150 L500 150 L545 455 L255 455 Z',yellow)}${R(355,95,90,62,dark,14)}${P('M400 225 C345 305 325 340 325 375 a75 68 0 0 0 150 0 C475 340 455 305 400 225 Z','#62b6c9')}`;break;
-    case 'grease': a=`${R(180,210,360,130,blue,55)}${P('M540 235 L680 275 L540 315 Z',steel)}${R(245,130,70,95,dark,16)}${S('M280 130 V85 H430',steel,18)}${C(655,360,28,yellow)}${C(610,410,20,yellow)}`;break;
+    case 'lubrication': a=`${P('M300 150 L500 150 L545 455 L255 455 Z',yellow)}${R(355,95,90,62,darkC,14)}${P('M400 225 C345 305 325 340 325 375 a75 68 0 0 0 150 0 C475 340 455 305 400 225 Z','#62b6c9')}`;break;
+    case 'grease': a=`${R(180,210,360,130,blue,55)}${P('M540 235 L680 275 L540 315 Z',steel)}${R(245,130,70,95,darkC,16)}${S('M280 130 V85 H430',steel,18)}${C(655,360,28,yellow)}${C(610,410,20,yellow)}`;break;
     case 'wrench': a=`${S('M285 150 C205 205 235 305 325 300 L555 455',steel,58)}${C(285,175,72,steel)}${C(325,140,55,'#2b3545')}`;break;
     case 'hex': a=`${S('M250 110 V340 H560',steel,48)}${S('M250 110 L330 65 M560 340 L640 295',pale,16)}`;break;
     case 'screwdriver': a=`${R(150,205,260,105,red,50)}${L(410,258,650,258,steel,28)}${P('M650 238 L715 258 L650 278 Z',pale)}${S('M205 225 V290 M270 225 V290 M335 225 V290','rgba(255,255,255,.5)',12)}`;break;
     case 'hammer': a=`${L(330,235,565,460,'#b7793c',48)}${R(155,105,330,125,steel,28)}${P('M485 105 C590 105 640 170 620 235 L535 235 C545 175 520 145 485 145 Z',steel)}`;break;
     case 'sling': a=`${C(400,105,42,'none')}${S('M358 105 a42 42 0 1 1 84 0',pale,16)}${L(400,145,230,405,orange,24)}${L(400,145,570,405,orange,24)}${R(180,400,440,70,steel,16)}`;break;
-    case 'wire': a=`${S('M180 130 C330 55 470 205 620 130 C470 250 330 105 180 245 C330 360 470 215 620 330',steel,24)}${C(180,130,28,dark)}${C(620,330,28,dark)}`;break;
-    case 'shackle': a=`${S('M285 430 V230 a115 115 0 0 1 230 0 V430',steel,48)}${L(235,430,565,430,dark,42)}${C(285,430,30,orange)}${C(515,430,30,orange)}`;break;
-    case 'forklift': a=`${R(120,275,330,125,yellow,24)}${R(190,145,190,145,dark,18)}${R(215,170,140,92,'#62b6c9',12)}${R(500,85,28,360,dark,9)}${R(555,85,28,360,dark,9)}${R(500,405,230,24,steel,8)}${R(555,300,150,92,blue,12)}${C(205,430,48,dark)}${C(405,430,48,dark)}`;break;
-    case 'cart': a=`${R(155,150,430,230,'rgba(180,200,220,.25)',20)}${S('M155 215 H585 M155 285 H585 M250 150 V380 M400 150 V380 M550 150 V380',steel,13)}${S('M585 190 L675 145',steel,20)}${C(230,440,38,dark)}${C(520,440,38,dark)}`;break;
+    case 'wire': a=`${S('M180 130 C330 55 470 205 620 130 C470 250 330 105 180 245 C330 360 470 215 620 330',steel,24)}${C(180,130,28,darkC)}${C(620,330,28,darkC)}`;break;
+    case 'shackle': a=`${S('M285 430 V230 a115 115 0 0 1 230 0 V430',steel,48)}${L(235,430,565,430,darkC,42)}${C(285,430,30,orange)}${C(515,430,30,orange)}`;break;
+    case 'forklift': a=`${R(120,275,330,125,yellow,24)}${R(190,145,190,145,darkC,18)}${R(215,170,140,92,'#62b6c9',12)}${R(500,85,28,360,darkC,9)}${R(555,85,28,360,darkC,9)}${R(500,405,230,24,steel,8)}${R(555,300,150,92,blue,12)}${C(205,430,48,darkC)}${C(405,430,48,darkC)}`;break;
+    case 'cart': a=`${R(155,150,430,230,'rgba(180,200,220,.25)',20)}${S('M155 215 H585 M155 285 H585 M250 150 V380 M400 150 V380 M550 150 V380',steel,13)}${S('M585 190 L675 145',steel,20)}${C(230,440,38,darkC)}${C(520,440,38,darkC)}`;break;
     case 'shelf': a=shelf(boxes);break;
     case 'label': a=`${R(190,120,420,300,'#fff',24)}${R(190,120,420,72,orange,24)}${L(245,255,555,255,steel,17)}${L(245,320,500,320,steel,17)}${L(245,385,535,385,steel,17)}`;break;
-    case 'barcode': a=`${R(170,115,460,320,'#fff',24)}${[0,1,2,3,4,5,6,7,8,9].map(i=>R(225+i*36,165,[12,22,9,17][i%4],190,dark,2)).join('')}${L(225,405,575,405,red,10)}`;break;
-    case 'caliper': a=`${R(120,220,560,58,steel,14)}${R(245,165,150,165,dark,18)}${R(275,205,90,58,'#62b6c9',9)}${P('M120 278 L190 278 L145 405 Z',steel)}${P('M395 278 L465 278 L420 405 Z',steel)}${[0,1,2,3,4,5,6].map(i=>L(155+i*78,220,155+i*78,248,dark,7)).join('')}`;break;
-    case 'micrometer': a=`${S('M245 120 H555 V330 H390',steel,52)}${L(390,330,245,330,steel,28)}${R(520,275,125,110,dark,22)}${[0,1,2,3].map(i=>L(550+i*24,285,550+i*24,375,pale,8)).join('')}${C(300,330,24,orange)}`;break;
-    case 'scale': a=`${R(190,300,420,135,dark,28)}${R(255,205,290,105,steel,20)}${R(300,335,200,58,'#62b6c9',12)}${S('M340 375 L390 350 L440 370 L485 345','#fff',10)}`;break;
-    case 'light': a=`${L(400,65,400,145,dark,16)}${P('M275 250 L340 145 L460 145 L525 250 Z',yellow)}${C(400,285,48,'#fff2b3')}${S('M285 355 L235 430 M400 370 V455 M515 355 L565 430',yellow,15)}`;break;
-    case 'ventilation': a=`${C(400,265,175,dark)}${[0,1,2,3].map(i=>{const t=i*Math.PI/2;return P(`M400 265 L${400+Math.cos(t)*145} ${265+Math.sin(t)*145} L${400+Math.cos(t+0.8)*105} ${265+Math.sin(t+0.8)*105} Z`,steel)}).join('')}${C(400,265,42,orange)}`;break;
-    case 'vacuum-cleaner': a=`${R(150,300,330,135,blue,62)}${C(235,455,38,dark)}${C(420,455,38,dark)}${S('M455 330 C590 300 590 155 690 120',dark,28)}${P('M650 85 L730 105 L700 175 L625 150 Z',steel)}`;break;
+    case 'barcode': a=`${R(170,115,460,320,'#fff',24)}${[0,1,2,3,4,5,6,7,8,9].map(i=>R(225+i*36,165,[12,22,9,17][i%4],190,darkC,2)).join('')}${L(225,405,575,405,red,10)}`;break;
+    case 'caliper': a=`${R(120,220,560,58,steel,14)}${R(245,165,150,165,darkC,18)}${R(275,205,90,58,'#62b6c9',9)}${P('M120 278 L190 278 L145 405 Z',steel)}${P('M395 278 L465 278 L420 405 Z',steel)}${[0,1,2,3,4,5,6].map(i=>L(155+i*78,220,155+i*78,248,darkC,7)).join('')}`;break;
+    case 'micrometer': a=`${S('M245 120 H555 V330 H390',steel,52)}${L(390,330,245,330,steel,28)}${R(520,275,125,110,darkC,22)}${[0,1,2,3].map(i=>L(550+i*24,285,550+i*24,375,pale,8)).join('')}${C(300,330,24,orange)}`;break;
+    case 'scale': a=`${R(190,300,420,135,darkC,28)}${R(255,205,290,105,steel,20)}${R(300,335,200,58,'#62b6c9',12)}${S('M340 375 L390 350 L440 370 L485 345','#fff',10)}`;break;
+    case 'light': a=`${L(400,65,400,145,darkC,16)}${P('M275 250 L340 145 L460 145 L525 250 Z',yellow)}${C(400,285,48,'#fff2b3')}${S('M285 355 L235 430 M400 370 V455 M515 355 L565 430',yellow,15)}`;break;
+    case 'ventilation': a=`${C(400,265,175,darkC)}${[0,1,2,3].map(i=>{const t=i*Math.PI/2;return P(`M400 265 L${400+Math.cos(t)*145} ${265+Math.sin(t)*145} L${400+Math.cos(t+0.8)*105} ${265+Math.sin(t+0.8)*105} Z`,steel)}).join('')}${C(400,265,42,orange)}`;break;
+    case 'vacuum-cleaner': a=`${R(150,300,330,135,blue,62)}${C(235,455,38,darkC)}${C(420,455,38,darkC)}${S('M455 330 C590 300 590 155 690 120',darkC,28)}${P('M650 85 L730 105 L700 175 L625 150 Z',steel)}`;break;
     case 'broom': a=`${L(520,75,365,345,'#b7793c',26)}${P('M285 345 L450 345 L520 475 L215 475 Z',yellow)}${S('M300 390 L265 470 M370 390 L360 470 M440 390 L465 470','#9c6b24',11)}`;break;
-    case 'trash': a=`${P('M245 175 L555 175 L515 465 L285 465 Z',steel)}${R(215,125,370,52,dark,16)}${S('M335 245 V390 M400 245 V390 M465 245 V390',dark,16)}`;break;
+    case 'trash': a=`${P('M245 175 L555 175 L515 465 L285 465 Z',steel)}${R(215,125,370,52,darkC,16)}${S('M335 245 V390 M400 245 V390 M465 245 V390',darkC,16)}`;break;
     case 'exit-sign': a=`${R(150,115,500,300,teal,28)}${C(330,205,38,'#fff')}${S('M330 245 L300 330 L245 410 M300 330 L385 385 M330 270 L430 235', '#fff',34)}${S('M470 200 H590 M545 155 L595 200 L545 245','#fff',30)}`;break;
-    case 'extinguisher': a=`${R(300,190,200,285,red,70)}${R(365,120,70,85,dark,14)}${S('M435 145 C545 130 585 220 545 315',dark,24)}${P('M510 300 L590 335 L535 390 Z',steel)}${R(345,300,110,82,'#fff',12)}`;break;
+    case 'extinguisher': a=`${R(300,190,200,285,red,70)}${R(365,120,70,85,darkC,14)}${S('M435 145 C545 130 585 220 545 315',darkC,24)}${P('M510 300 L590 335 L535 390 Z',steel)}${R(345,300,110,82,'#fff',12)}`;break;
     case 'helmet': a=`${P('M215 330 a185 165 0 0 1 370 0 Z',yellow)}${R(165,325,470,48,yellow,22)}${R(365,145,70,190,'#f2c14e',22)}`;break;
-    case 'gloves': a=`${P('M255 455 V235 a42 42 0 0 1 84 0 V205 a42 42 0 0 1 84 0 V455 Z',blue)}${P('M455 455 V250 a42 42 0 0 1 84 0 V225 a42 42 0 0 1 84 0 V455 Z',teal)}${R(245,430,190,42,dark,12)}${R(445,430,190,42,dark,12)}`;break;
-    case 'glasses': a=`${R(145,210,205,130,'rgba(98,182,201,.45)',48)}${R(450,210,205,130,'rgba(98,182,201,.45)',48)}${S('M350 250 C380 225 420 225 450 250 M145 240 L80 190 M655 240 L720 190',dark,22)}`;break;
+    case 'gloves': a=`${P('M255 455 V235 a42 42 0 0 1 84 0 V205 a42 42 0 0 1 84 0 V455 Z',blue)}${P('M455 455 V250 a42 42 0 0 1 84 0 V225 a42 42 0 0 1 84 0 V455 Z',teal)}${R(245,430,190,42,darkC,12)}${R(445,430,190,42,darkC,12)}`;break;
+    case 'glasses': a=`${R(145,210,205,130,'rgba(98,182,201,.45)',48)}${R(450,210,205,130,'rgba(98,182,201,.45)',48)}${S('M350 250 C380 225 420 225 450 250 M145 240 L80 190 M655 240 L720 190',darkC,22)}`;break;
     case 'earplugs': a=`${P('M245 180 L390 235 L390 390 L245 445 Z',orange)}${P('M555 180 L410 235 L410 390 L555 445 Z',yellow)}${S('M320 180 C320 80 480 80 480 180',pale,16)}`;break;
     case 'mask': a=`${P('M220 190 L580 190 L625 390 C500 465 300 465 175 390 Z',pale)}${S('M220 225 L105 175 M580 225 L695 175 M205 380 L105 430 M595 380 L695 430',pale,18)}${S('M270 285 H530 M285 350 H515',steel,13)}`;break;
-    case 'shoes': a=`${P('M150 390 L150 245 L285 245 L390 330 L610 365 L650 390 L650 445 L150 445 Z',dark)}${R(150,420,500,42,orange,14)}${S('M245 275 L330 330 M300 260 L385 325',pale,14)}`;break;
-    case 'warning': a=`${P('M400 75 L690 460 L110 460 Z',yellow)}${R(378,205,44,150,dark,20)}${C(400,405,27,dark)}`;break;
+    case 'shoes': a=`${P('M150 390 L150 245 L285 245 L390 330 L610 365 L650 390 L650 445 L150 445 Z',darkC)}${R(150,420,500,42,orange,14)}${S('M245 275 L330 330 M300 260 L385 325',pale,14)}`;break;
+    case 'warning': a=`${P('M400 75 L690 460 L110 460 Z',yellow)}${R(378,205,44,150,darkC,20)}${C(400,405,27,darkC)}`;break;
     case 'prohibited': a=`${C(400,265,185,red)}${C(400,265,140,'#2b3545')}${L(285,380,515,150,red,48)}`;break;
     case 'confirm': a=`${C(400,265,180,teal)}${S('M285 270 L375 360 L535 175','#fff',48)}`;break;
     case 'complete': a=`${R(190,120,420,330,pale,28)}${S('M285 285 L375 375 L535 190',teal,48)}${L(275,455,525,455,steel,16)}`;break;
-    case 'sequence': a=`${[0,1,2].map(i=>C(210+i*190,265,72,[blue,teal,orange][i])+`<text x="${210+i*190}" y="292" text-anchor="middle" font-family="sans-serif" font-size="72" font-weight="700" fill="#fff">${i+1}</text>`).join('')}${S('M290 265 H330 M480 265 H520',pale,16)}`;break;
+    case 'sequence': a=`${[0,1,2].map(i=>C(210+i*190,265,72,[blue,teal,orange][i])+Array.from({length:i+1},(_,j)=>C(210+i*190+(j-i/2)*34,265,11,'#ffffff')).join('')).join('')}${S('M290 265 H330 M480 265 H520',pale,16)}`;break;
     case 'left-right': a=`${S('M500 190 H205 M285 125 L200 190 L285 255',blue,42)}${S('M300 360 H595 M515 295 L600 360 L515 425',orange,42)}`;break;
     case 'up-down': a=`${S('M300 430 V145 M225 225 L300 140 L375 225',blue,42)}${S('M515 120 V405 M440 325 L515 410 L590 325',orange,42)}`;break;
-    case 'east': a=`${C(400,250,145,yellow)}${S('M400 405 V455 M250 455 H550',dark,18)}${S('M585 160 L660 105 M620 105 H660 V145',orange,24)}`;break;
-    case 'west': a=`${C(400,250,145,orange)}${S('M400 405 V455 M250 455 H550',dark,18)}${S('M215 160 L140 105 M180 105 H140 V145',blue,24)}`;break;
-    case 'entrance': a=`${R(285,80,250,390,dark,20)}${R(315,110,190,360,teal,14)}${C(475,300,15,yellow)}${S('M120 300 H285 M220 235 L290 300 L220 365',orange,34)}`;break;
-    case 'exit-place': a=`${R(265,80,250,390,dark,20)}${R(295,110,190,360,blue,14)}${C(455,300,15,yellow)}${S('M515 300 H680 M615 235 L685 300 L615 365',orange,34)}`;break;
+    case 'east': a=`${C(400,250,145,yellow)}${S('M400 405 V455 M250 455 H550',darkC,18)}${S('M585 160 L660 105 M620 105 H660 V145',orange,24)}`;break;
+    case 'west': a=`${C(400,250,145,orange)}${S('M400 405 V455 M250 455 H550',darkC,18)}${S('M215 160 L140 105 M180 105 H140 V145',blue,24)}`;break;
+    case 'entrance': a=`${R(285,80,250,390,darkC,20)}${R(315,110,190,360,teal,14)}${C(475,300,15,yellow)}${S('M120 300 H285 M220 235 L290 300 L220 365',orange,34)}`;break;
+    case 'exit-place': a=`${R(265,80,250,390,darkC,20)}${R(295,110,190,360,blue,14)}${C(455,300,15,yellow)}${S('M515 300 H680 M615 235 L685 300 L615 365',orange,34)}`;break;
     case 'drain-water': a=`${S('M180 130 H430 V300',blue,42)}${S('M430 330 C380 395 365 420 365 445 a65 58 0 0 0 130 0 C495 420 480 395 430 330 Z','#62b6c9')}${S('M560 430 q55 -28 110 0',blue,15)}`;break;
     case 'stop-water': a=`${S('M120 270 H680',blue,44)}${C(400,270,105,red)}${C(400,270,72,'#2b3545')}${L(335,335,465,205,red,38)}`;break;
     case 'power-on': a=`${C(400,285,165,teal)}${C(400,285,122,'#2b3545')}${L(400,95,400,285,'#fff',42)}`;break;
     case 'power-off': a=`${C(400,285,165,steel)}${C(400,285,122,'#2b3545')}${L(400,95,400,285,pale,42)}${L(275,410,525,160,red,34)}`;break;
-    case 'door-close': a=`${R(250,75,300,400,dark,20)}${R(280,105,240,370,steel,14)}${C(480,300,16,yellow)}${S('M600 300 H545 M575 260 L540 300 L575 340',orange,28)}`;break;
-    case 'door-open': a=`${R(250,75,300,400,dark,20)}${P('M280 105 L455 145 L455 475 L280 475 Z',steel)}${C(420,320,15,yellow)}${S('M600 300 H680 M640 260 L685 300 L640 340',orange,28)}`;break;
+    case 'door-close': a=`${R(250,75,300,400,darkC,20)}${R(280,105,240,370,steel,14)}${C(480,300,16,yellow)}${S('M600 300 H545 M575 260 L540 300 L575 340',orange,28)}`;break;
+    case 'door-open': a=`${R(250,75,300,400,darkC,20)}${P('M280 105 L455 145 L455 475 L280 475 Z',steel)}${C(420,320,15,yellow)}${S('M600 300 H680 M640 260 L685 300 L640 340',orange,28)}`;break;
     case 'photo-place': a=`${P('M400 455 C300 340 245 285 245 205 a155 140 0 0 1 310 0 C555 285 500 340 400 455 Z',orange)}${C(400,210,62,'#fff')}`;break;
     case 'arrow': a=`${S('M130 265 H610 M500 150 L625 265 L500 380',orange,58)}`;break;
 
     case 'runner-colors': case 'runner-red': case 'runner-blue': case 'runner-yellow': case 'runner-black': case 'runner-white': case 'runner-clear': {
       const cols=kind==='runner-colors'?[red,blue,yellow,teal,orange]:kind==='runner-red'?[red]:kind==='runner-blue'?[blue]:kind==='runner-yellow'?[yellow]:kind==='runner-black'?['#222']:kind==='runner-white'?['#f3f6fa']:['rgba(190,225,240,.75)'];
       a=`${cols.map((c,i)=>S(`M${180+i*110} 95 V300 M${180+i*110} 190 H${120+i*110} V360 M${180+i*110} 190 H${240+i*110} V360`,c,26)+R(75+i*110,355,90,52,steel,12)+R(195+i*110,355,90,52,steel,12)).join('')}`;break; }
-    case 'tent-one': a=`${P('M130 430 L400 120 L670 430 Z','#d8e2ec')}${P('M400 120 L670 430 L520 430 L400 250 Z','#b9c9da')}${R(350,300,100,130,dark,10)}${L(95,445,705,445,dark,16)}`;break;
-    case 'tent-two': a=`${P('M55 430 L235 170 L415 430 Z','#d8e2ec')}${P('M385 430 L565 170 L745 430 Z','#c3d2e2')}${R(195,320,80,110,dark,9)}${R(525,320,80,110,dark,9)}${L(35,445,765,445,dark,16)}`;break;
-    case 'maintenance-house': a=`${R(130,210,540,245,dark,18)}${P('M95 220 L400 85 L705 220 Z',steel)}${R(205,285,150,170,blue,12)}${R(445,285,150,170,teal,12)}${S('M400 135 V185 M375 160 H425',orange,18)}`;break;
-    case 'chiller': a=`${R(165,120,470,340,dark,28)}${C(315,265,88,steel)}${S('M315 195 V335 M245 265 H385 M265 215 L365 315 M365 215 L265 315',dark,15)}${R(455,175,120,70,'#62b6c9',12)}${C(490,330,18,teal)}${C(545,330,18,red)}${S('M250 470 q50 -25 100 0 q50 25 100 0 q50 -25 100 0',blue,14)}`;break;
-    case 'dryer-old': a=`${R(150,260,250,205,'#6b5a43',20)}${P('M175 115 L375 115 L375 235 L275 310 L175 235 Z','#9a8668')}${S('M375 160 C500 125 560 165 635 205','#4c4234',26)}${R(505,330,210,135,'#6b5a43',18)}${C(275,390,42,dark)}${S('M245 390 H305 M275 360 V420',pale,10)}`;break;
+    case 'tent-one': a=`${P('M130 430 L400 120 L670 430 Z','#d8e2ec')}${P('M400 120 L670 430 L520 430 L400 250 Z','#b9c9da')}${R(350,300,100,130,darkC,10)}${L(95,445,705,445,darkC,16)}`;break;
+    case 'tent-two': a=`${P('M55 430 L235 170 L415 430 Z','#d8e2ec')}${P('M385 430 L565 170 L745 430 Z','#c3d2e2')}${R(195,320,80,110,darkC,9)}${R(525,320,80,110,darkC,9)}${L(35,445,765,445,darkC,16)}`;break;
+    case 'maintenance-house': a=`${R(130,210,540,245,darkC,18)}${P('M95 220 L400 85 L705 220 Z',steel)}${R(205,285,150,170,blue,12)}${R(445,285,150,170,teal,12)}${S('M400 135 V185 M375 160 H425',orange,18)}`;break;
+    case 'chiller': a=`${R(165,120,470,340,darkC,28)}${C(315,265,88,steel)}${S('M315 195 V335 M245 265 H385 M265 215 L365 315 M365 215 L265 315',darkC,15)}${R(455,175,120,70,'#62b6c9',12)}${C(490,330,18,teal)}${C(545,330,18,red)}${S('M250 470 q50 -25 100 0 q50 25 100 0 q50 -25 100 0',blue,14)}`;break;
+    case 'dryer-old': a=`${R(150,260,250,205,'#6b5a43',20)}${P('M175 115 L375 115 L375 235 L275 310 L175 235 Z','#9a8668')}${S('M375 160 C500 125 560 165 635 205','#4c4234',26)}${R(505,330,210,135,'#6b5a43',18)}${C(275,390,42,darkC)}${S('M245 390 H305 M275 360 V420',pale,10)}`;break;
     case 'pellet-colors': case 'pellet-red': case 'pellet-blue': case 'pellet-black': case 'pellet-white': {
       const cols=kind==='pellet-colors'?[red,blue,yellow,teal,orange,'#f3f6fa']:kind==='pellet-red'?[red]:kind==='pellet-blue'?[blue]:kind==='pellet-black'?['#222']:['#f3f6fa'];
-      a=`${P('M190 330 L610 330 L560 460 L240 460 Z',dark)}${Array.from({length:42},(_,i)=>C(190+(i%7)*70+(Math.floor(i/7)%2)*28,120+Math.floor(i/7)*42,27,cols[i%cols.length])).join('')}`;break; }
+      a=`${P('M190 330 L610 330 L560 460 L240 460 Z',darkC)}${Array.from({length:42},(_,i)=>C(190+(i%7)*70+(Math.floor(i/7)%2)*28,120+Math.floor(i/7)*42,27,cols[i%cols.length])).join('')}`;break; }
     case 'water-leak': a=`${S('M120 180 H680',blue,44)}${S('M400 205 C355 280 340 315 340 350 a60 55 0 0 0 120 0 C460 315 445 280 400 205 Z','#62b6c9')}${S('M250 455 q60 -28 120 0 q60 28 120 0',blue,15)}`;break;
     case 'oil-leak': a=`${R(250,110,220,300,yellow,28)}${P('M400 455 C300 405 250 455 360 470 C470 485 610 455 545 420 C480 385 500 455 400 455 Z','#3a2f1d')}${C(565,330,24,'#3a2f1d')}`;break;
-    case 'strange-sound': a=`${R(170,210,150,150,dark,24)}${P('M320 235 L470 150 L470 420 L320 335 Z',steel)}${S('M545 190 q70 95 0 190 M615 145 q105 140 0 280',orange,20)}`;break;
+    case 'strange-sound': a=`${R(170,210,150,150,darkC,24)}${P('M320 235 L470 150 L470 420 L320 335 Z',steel)}${S('M545 190 q70 95 0 190 M615 145 q105 140 0 280',orange,20)}`;break;
     case 'temp-high': a=`${R(365,80,70,300,pale,35)}${C(400,430,72,pale)}${R(385,190,30,240,red,15)}${C(400,430,48,red)}${S('M545 150 q45 65 0 120 M620 120 q60 95 0 190',orange,18)}`;break;
     case 'temp-low': a=`${R(365,80,70,300,pale,35)}${C(400,430,72,pale)}${R(385,330,30,100,blue,15)}${C(400,430,48,blue)}${S('M560 145 V285 M500 215 H620 M518 173 L602 257 M602 173 L518 257',pale,16)}`;break;
     case 'clogged': a=`${S('M100 265 H700',steel,78)}${C(400,265,72,orange)}${S('M350 215 L450 315 M450 215 L350 315','#fff',24)}`;break;
     case 'dirty': a=`${R(190,120,420,320,pale,28)}${[[300,220,55],[455,285,75],[360,375,45],[520,180,38]].map(q=>C(q[0],q[1],q[2],'rgba(90,70,45,.65)')).join('')}`;break;
-    case 'scratch': a=`${R(170,110,460,340,steel,24)}${S('M245 390 L555 155 M300 420 L610 185',dark,13)}${S('M245 390 L555 155','#fff',5)}`;break;
+    case 'scratch': a=`${R(170,110,460,340,steel,24)}${S('M245 390 L555 155 M300 420 L610 185',darkC,13)}${S('M245 390 L555 155','#fff',5)}`;break;
     case 'rust': a=`${R(170,110,460,340,'#8a6a4a',24)}${[[300,230,70],[470,320,90],[540,190,45],[350,390,50]].map(q=>C(q[0],q[1],q[2],'rgba(160,80,35,.75)')).join('')}`;break;
-    case 'loose': a=`${C(400,265,120,steel)}${P('M400 175 L478 220 L478 310 L400 355 L322 310 L322 220 Z',dark)}${S('M205 150 q-45 55 0 110 M595 150 q45 55 0 110',orange,17)}`;break;
+    case 'loose': a=`${C(400,265,120,steel)}${P('M400 175 L478 220 L478 310 L400 355 L322 310 L322 220 Z',darkC)}${S('M205 150 q-45 55 0 110 M595 150 q45 55 0 110',orange,17)}`;break;
     case 'chip': a=`${R(190,120,420,320,steel,24)}${P('M610 120 L610 250 L500 190 L545 120 Z','#2b3545')}${P('M545 330 L650 390 L560 440 Z',steel)}`;break;
     case 'burr': a=`${R(230,170,340,220,steel,20)}${S('M230 170 l35 -45 l35 45 l35 -45 l35 45 l35 -45 l35 45 l35 -45 l35 45 l35 -45 l25 45',orange,17)}`;break;
     case 'short-shot': a=`${R(190,150,420,260,'rgba(180,200,220,.3)',24)}${P('M190 150 L430 150 L430 410 L190 410 Z',blue)}${S('M470 200 l45 45 M515 200 l-45 45',red,18)}`;break;
     case 'burn': a=`${R(230,190,340,240,'#4a3525',24)}${P('M400 90 C330 190 300 235 300 300 a100 90 0 0 0 200 0 C500 235 470 190 400 90 Z',orange)}${P('M400 190 C365 250 350 280 350 315 a50 45 0 0 0 100 0 C450 280 435 250 400 190 Z',yellow)}`;break;
-    case 'silver-streak': a=`${R(190,130,420,310,dark,24)}${S('M250 390 C330 250 420 330 500 170 M320 410 C400 280 480 350 560 210',pale,17)}`;break;
+    case 'silver-streak': a=`${R(190,130,420,310,darkC,24)}${S('M250 390 C330 250 420 330 500 170 M320 410 C400 280 480 350 560 210',pale,17)}`;break;
     case 'sink-mark': a=`${R(170,190,460,190,blue,24)}${P('M300 190 L400 285 L500 190 Z','#2b3545')}${S('M400 105 V165 M365 135 L400 170 L435 135',orange,17)}`;break;
     case 'warp': a=`${P('M150 330 C300 190 500 190 650 330 L650 405 C500 275 300 275 150 405 Z',blue)}${S('M150 455 H650',steel,13)}`;break;
     case 'color-uneven': a=`${R(190,130,420,310,blue,24)}${C(320,240,85,'rgba(255,255,255,.45)')}${C(500,350,70,'rgba(0,0,0,.28)')}${C(520,205,45,'rgba(255,255,255,.3)')}`;break;
     case 'mix-ok': a=`${C(300,250,105,blue)}${C(500,250,105,teal)}${S('M345 390 L400 445 L500 345','#fff',34)}`;break;
     case 'mix-ng': a=`${C(300,250,105,blue)}${C(500,250,105,orange)}${C(400,265,175,'none')}${S('M275 390 L525 140',red,42)}${S('M400 90 a175 175 0 1 1 -1 0',red,34)}`;break;
-    case 'put-in': a=`${P('M220 260 L580 260 L530 460 L270 460 Z',dark)}${S('M400 85 V225 M335 165 L400 235 L465 165',orange,36)}`;break;
-    case 'take-out-action': a=`${P('M220 285 L580 285 L530 460 L270 460 Z',dark)}${S('M400 245 V85 M335 150 L400 80 L465 150',teal,36)}`;break;
+    case 'put-in': a=`${P('M220 260 L580 260 L530 460 L270 460 Z',darkC)}${S('M400 85 V225 M335 165 L400 235 L465 165',orange,36)}`;break;
+    case 'take-out-action': a=`${P('M220 285 L580 285 L530 460 L270 460 Z',darkC)}${S('M400 245 V85 M335 150 L400 80 L465 150',teal,36)}`;break;
     case 'raise': a=`${R(250,360,300,70,steel,16)}${S('M400 330 V120 M315 205 L400 115 L485 205',orange,42)}`;break;
     case 'lower': a=`${R(250,360,300,70,steel,16)}${S('M400 90 V300 M315 215 L400 305 L485 215',blue,42)}`;break;
-    case 'turn': a=`${S('M235 330 a175 150 0 1 1 250 -165',orange,42)}${P('M455 95 L545 145 L440 205 Z',orange)}${C(400,280,42,dark)}`;break;
+    case 'turn': a=`${S('M235 330 a175 150 0 1 1 250 -165',orange,42)}${P('M455 95 L545 145 L440 205 Z',orange)}${C(400,280,42,darkC)}`;break;
     case 'push': a=`${R(470,150,150,270,steel,20)}${S('M130 285 H430 M355 205 L440 285 L355 365',orange,42)}`;break;
     case 'pull': a=`${R(180,150,150,270,steel,20)}${S('M370 285 H670 M595 205 L680 285 L595 365',teal,42)}`;break;
-    case 'wait': a=`${C(400,265,180,pale)}${C(400,265,148,'#fff')}${L(400,265,400,165,dark,20)}${L(400,265,485,310,dark,20)}${C(400,265,22,orange)}`;break;
+    case 'wait': a=`${C(400,265,180,pale)}${C(400,265,148,'#fff')}${L(400,265,400,165,darkC,20)}${L(400,265,485,310,darkC,20)}${C(400,265,22,orange)}`;break;
     case 'call-person': a=`${C(300,190,72,pale)}${P('M190 460 C205 350 395 350 410 460 Z',blue)}${S('M500 170 q75 95 0 190 M575 125 q110 140 0 280',orange,22)}`;break;
     case 'two-person': a=`${C(275,185,65,pale)}${P('M175 460 C190 350 360 350 375 460 Z',blue)}${C(525,185,65,pale)}${P('M425 460 C440 350 610 350 625 460 Z',teal)}`;break;
-    case 'no-forklift': a=`${R(120,275,330,125,yellow,24)}${R(500,85,28,360,dark,9)}${R(500,405,230,24,steel,8)}${C(205,430,48,dark)}${C(405,430,48,dark)}${S('M180 445 L620 95',red,44)}${S('M400 80 a190 180 0 1 1 -1 0',red,34)}`;break;
-    case 'machine-front': a=`${R(150,105,500,320,dark,28)}${R(205,150,180,230,steel,16)}${R(415,150,180,230,steel,16)}${L(400,150,400,380,orange,9)}${R(120,425,560,32,'#182233',10)}`;break;
-    case 'machine-back': a=`${R(150,105,500,320,dark,28)}${S('M220 180 H580 M220 270 H580 M220 360 H580',steel,24)}${C(300,225,28,blue)}${C(500,315,28,red)}`;break;
-    case 'machine-left': a=`${P('M180 150 L560 105 L650 180 L650 425 L180 425 Z',dark)}${R(250,175,210,220,steel,16)}${S('M180 425 L650 425',orange,14)}`;break;
-    case 'machine-right': a=`${P('M620 150 L240 105 L150 180 L150 425 L620 425 Z',dark)}${R(340,175,210,220,steel,16)}${S('M150 425 L620 425',teal,14)}`;break;
+    case 'no-forklift': a=`${R(120,275,330,125,yellow,24)}${R(500,85,28,360,darkC,9)}${R(500,405,230,24,steel,8)}${C(205,430,48,darkC)}${C(405,430,48,darkC)}${S('M180 445 L620 95',red,44)}${S('M400 80 a190 180 0 1 1 -1 0',red,34)}`;break;
+    case 'machine-front': a=`${R(150,105,500,320,darkC,28)}${R(205,150,180,230,steel,16)}${R(415,150,180,230,steel,16)}${L(400,150,400,380,orange,9)}${R(120,425,560,32,'#182233',10)}`;break;
+    case 'machine-back': a=`${R(150,105,500,320,darkC,28)}${S('M220 180 H580 M220 270 H580 M220 360 H580',steel,24)}${C(300,225,28,blue)}${C(500,315,28,red)}`;break;
+    case 'machine-left': a=`${P('M180 150 L560 105 L650 180 L650 425 L180 425 Z',darkC)}${R(250,175,210,220,steel,16)}${S('M180 425 L650 425',orange,14)}`;break;
+    case 'machine-right': a=`${P('M620 150 L240 105 L150 180 L150 425 L620 425 Z',darkC)}${R(340,175,210,220,steel,16)}${S('M150 425 L620 425',teal,14)}`;break;
     case 'mold-closed': a=`${R(220,105,175,310,steel,18)}${R(405,105,175,310,steel,18)}${L(400,105,400,415,orange,10)}`;break;
     case 'aisle': a=`${P('M300 470 L385 90 L415 90 L500 470 Z','#33465f')}${S('M400 150 V215 M400 270 V350 M400 405 V455',yellow,16)}${R(105,150,130,260,steel,14)}${R(565,150,130,260,steel,14)}`;break;
-    case 'wall-side': a=`${R(95,80,180,390,steel,14)}${S('M95 175 H275 M95 275 H275 M95 375 H275',dark,12)}${boxAt(390,215,orange)}`;break;
+    case 'wall-side': a=`${R(95,80,180,390,steel,14)}${S('M95 175 H275 M95 275 H275 M95 375 H275',darkC,12)}${boxAt(390,215,orange)}`;break;
     case 'window-side': a=`${R(130,90,300,300,'#62b6c9',18)}${S('M280 90 V390 M130 240 H430','#fff',16)}${boxAt(490,215,orange)}`;break;
     case 'stairs': a=`${P('M120 455 L120 390 L260 390 L260 325 L400 325 L400 260 L540 260 L540 195 L680 195 L680 455 Z',steel)}${S('M140 360 L660 140',orange,16)}`;break;
-    case 'office': a=`${R(150,150,500,300,dark,20)}${R(205,205,150,120,'#62b6c9',12)}${R(445,205,150,120,pale,12)}${R(300,360,200,90,steel,12)}`;break;
+    case 'office': a=`${R(150,150,500,300,darkC,20)}${R(205,205,150,120,'#62b6c9',12)}${R(445,205,150,120,pale,12)}${R(300,360,200,90,steel,12)}`;break;
 
-    case 'coupler': a=`${R(120,225,190,90,steel,18)}${R(310,205,120,130,dark,18)}${R(430,225,90,90,orange,14)}${R(520,238,160,64,steel,14)}${S('M340 205 V335 M385 205 V335',pale,12)}`;break;
+    case 'coupler': a=`${R(120,225,190,90,steel,18)}${R(310,205,120,130,darkC,18)}${R(430,225,90,90,orange,14)}${R(520,238,160,64,steel,14)}${S('M340 205 V335 M385 205 V335',pale,12)}`;break;
     case 'wes': a=`${P('M190 190 C300 120 420 230 610 160 L640 390 C500 465 330 350 170 430 Z',pale)}${S('M245 260 C360 200 470 300 590 245 M235 350 C350 295 465 390 600 330',steel,13)}`;break;
     default:a=`${R(180,140,440,300,steel,28)}`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560"><rect width="800" height="560" fill="#202936"/><rect x="28" y="24" width="744" height="512" rx="34" fill="#2b3545"/><line x1="70" y1="478" x2="730" y2="478" stroke="#46566c" stroke-width="5"/>${a}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${grad[0]}"/><stop offset=".46" stop-color="${grad[1]}"/><stop offset="1" stop-color="${grad[2]}"/></linearGradient></defs><rect width="800" height="560" fill="url(#g)"/><rect x="28" y="24" width="744" height="512" rx="42" fill="${glass}" stroke="${glassLine}" stroke-width="2"/><ellipse cx="250" cy="82" rx="300" ry="90" fill="rgba(255,255,255,${dark?'.07':'.34'})"/><line x1="70" y1="478" x2="730" y2="478" stroke="${dark?'rgba(255,255,255,.16)':'rgba(71,92,116,.22)'}" stroke-width="5" stroke-linecap="round"/>${a}</svg>`;
 }
 function factoryIllustrationUrl(item){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(factoryIllustrationSvg(item));}
 async function addFactoryIllustration(item, stepId, opts) {
@@ -5557,8 +5567,8 @@ async function addFactoryIllustration(item, stepId, opts) {
     await photoPut(rec);
     if(state.pendingPhotoAdd) state.pendingPhotoAdd.add(rec.id);
     setStepPhotos(s,stepPhotos(s).concat([{id:rec.id,w:rec.w,h:rec.h}]));
-    touch(editManual()); saveNow(); renderSteps();
-    if(item[0]==='chuck-square') { toast('丸をタッチして赤と黒を切り替えてください'); await openAnnotator(rec.id); }
+    touch(editManual()); saveNow();
+    if(item[0]==='chuck-square') { await openAnnotator(rec.id); renderSteps(); }
     else if(photoRegister && state.photoRegisterStepId===s.id) showPhotoRegisterNext(s,1);
     else { const card=$(`.step-card[data-step="${CSS.escape(String(s.id))}"]`); if(card) card.scrollIntoView({block:'center'}); toast('イラストを1枚追加'); }
   }catch(e){ console.error(e); toast('イラストを追加できませんでした'); }
@@ -5617,7 +5627,7 @@ async function fetchAiIllustration(wish) {
     const res = await fetch(AI_ILLUST_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: wish }),
+      body: JSON.stringify({ prompt: wish, theme: currentTheme() }),
       signal: ctrl ? ctrl.signal : undefined,
     });
     const out = await res.json().catch(() => ({}));
@@ -5887,7 +5897,8 @@ const ann = {
   drag: false,
   legacy: false,
   origBlob: null,
-  chuck: false
+  chuck: false,
+  chuckBase: false
 };
 
 /* 線は写真レコードの annStrokes に割合座標で保存する。
@@ -5923,7 +5934,7 @@ function syncAnnChuckSide() {
 }
 function annHint() {
   $('#annHintText').textContent = ann.chuck
-    ? '丸をタッチで赤／黒。吸着1・吸着2は両方選べる（青）。片方だけの時は反対が自動で決まる。下のLH／RHも選ぶ'
+    ? 'タッチで丸を追加。もう一度で黒、次で消える'
     : ann.tool === 'hide'
     ? '隠す：名前の上を指でなぞる。保存すると元に戻せません'
     : ann.legacy
@@ -5940,25 +5951,62 @@ async function openAnnotator(photoId) {
   if (!photoId) return toast('先に写真を追加してください');
   $('#toast').hidden = true;
   clearTimeout(toastTimer);
-  busy(true, '写真を準備中…');
+  busy(true, '開いています…');
   try {
     const rec = await photoGet(photoId);
     if (!rec) { busy(false); return toast('写真が見つかりません'); }
     /* 線データがある写真は、元の写真の上に線を描き直す（戻すで消せる）。
      * 線データが無く元の写真だけある古い写真は、印が焼き込まれている。 */
     const managed = Array.isArray(rec.annStrokes) && !!rec.orig;
-    ann.legacy = !managed && !!rec.orig && !!rec.edited;
+    ann.chuck = rec.illustrationKind === 'chuck-square';
+    ann.legacy = !ann.chuck && !managed && !!rec.orig && !!rec.edited;
     ann.origBlob = rec.orig || null;
-    const img = await loadImage(managed ? rec.orig : rec.full);
-    const [w, h] = dims(img);
+    ann.chuckBase = ann.chuck;
+    let img;
+    let w;
+    let h;
+    if (ann.chuck) {
+      /* チャック位置は決まった図なので、開く時のライト／ダークで作り直す。
+       * 丸は最初なし。古い図の赤い丸と黒い丸は新しい縦画面へ移す */
+      const oldImg = await loadImage(managed ? rec.orig : rec.full);
+      const [ow, oh] = dims(oldImg);
+      const oldStrokes = managed ? annDeserialize(rec.annStrokes, ow, oh) : [];
+      const oldLandscape = ow > oh;
+      w = 640;
+      h = 1024;
+      ann.strokes = oldStrokes.map((st) => {
+        if (st.type === 'chuck-circle') {
+          return oldLandscape
+            ? { ...st, x: 112 + (st.x / ow * 800 - 150) / 500 * 416, y: 56 + (st.y / oh * 560 - 20) / 400 * 792 }
+            : { ...st, x: st.x / ow * w, y: st.y / oh * h };
+        }
+        if (st.type === 'pen' || st.type === 'hide') return { ...st, pts: st.pts.map((q) => ({ x: q.x / ow * w, y: q.y / oh * h })) };
+        if (st.x1 !== undefined) return { ...st, x1: st.x1 / ow * w, y1: st.y1 / oh * h, x2: st.x2 / ow * w, y2: st.y2 / oh * h };
+        return st;
+      });
+      if (oldLandscape && managed) {
+        const spots = [225, 325, 475, 575].flatMap((x) => [105, 220, 335].map((y) => ({
+          x: 112 + (x - 150) / 500 * 416,
+          y: 56 + (y - 20) / 400 * 792
+        })));
+        spots.forEach((spot) => {
+          if (!ann.strokes.some((st) => st.type === 'chuck-circle' && Math.hypot(st.x - spot.x, st.y - spot.y) <= 8)) {
+            ann.strokes.push({ type: 'chuck-circle', x: spot.x, y: spot.y, used: false });
+          }
+        });
+      }
+      img = await loadImage(new Blob([factoryIllustrationSvg(CHUCK_ITEM)], { type: 'image/svg+xml' }));
+    } else {
+      img = await loadImage(managed ? rec.orig : rec.full);
+      [w, h] = dims(img);
+      ann.strokes = managed ? annDeserialize(rec.annStrokes, w, h) : [];
+    }
     ann.photoId = photoId;
     ann.img = img;
     ann.w = w;
     ann.h = h;
-    ann.strokes = managed ? annDeserialize(rec.annStrokes, w, h) : [];
     ann.cur = null;
     ann.drag = false;
-    ann.chuck = rec.illustrationKind === 'chuck-square';
 
     const base = $('#annBase');
     const draw = $('#annDraw');
@@ -5970,7 +6018,9 @@ async function openAnnotator(photoId) {
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
     redrawAnn();
-    $$('#annModal .tool[data-tool="hide"], #annModal .swatch, #annModal .tools-sep').forEach((b) => { b.hidden = ann.chuck; });
+    $$('#annModal .tool, #annModal .swatch, #annModal .tools-sep').forEach((b) => { b.hidden = ann.chuck; });
+    $('#annModal').classList.toggle('chuck-mode', ann.chuck);
+    $('#annSave').textContent = ann.chuck ? '決定' : '保存';
     $('.ann-title').textContent = ann.chuck ? 'チャック位置' : '写真を直す';
     syncAnnChuckSide();
     setAnnTool(ann.chuck ? 'chuck-toggle' : 'pen');
@@ -6010,9 +6060,9 @@ function annDown(e) {
   if (ann.chuck && ann.tool === 'chuck-toggle') {
     const fx = p.x / ann.w;
     const fy = p.y / ann.h;
-    const hose = [{ side: 'left', num: 1, x: 72, y: 145 }, { side: 'left', num: 2, x: 72, y: 295 },
-      { side: 'right', num: 1, x: 728, y: 145 }, { side: 'right', num: 2, x: 728, y: 295 }]
-      .find((q) => Math.abs(fx - q.x / 800) <= 68 / 800 && Math.abs(fy - q.y / 560) <= 36 / 560);
+    const hose = [{ side: 'left', num: 1, x: 58, y: 238 }, { side: 'left', num: 2, x: 58, y: 382 },
+      { side: 'right', num: 1, x: 582, y: 238 }, { side: 'right', num: 2, x: 582, y: 382 }]
+      .find((q) => Math.abs(fx - q.x / 640) <= 52 / 640 && Math.abs(fy - q.y / 1024) <= 42 / 1024);
     if (hose) {
       const cur = ann.strokes.find((x) => x.type === 'chuck-hose' && x.side === hose.side && x.num === hose.num);
       if (cur) {
@@ -6026,7 +6076,7 @@ function annDown(e) {
       redrawAnn();
       return;
     }
-    if (fy >= 445 / 560 && fy <= 537 / 560 && fx >= 150 / 800 && fx <= 650 / 800) {
+    if (fy >= 872 / 1024 && fy <= 976 / 1024 && fx >= 112 / 640 && fx <= 528 / 640) {
       const side = fx < 0.5 ? 'LH' : 'RH';
       const cur = annChuckSide();
       ann.strokes = ann.strokes.filter((x) => x.type !== 'chuck-side');
@@ -6035,14 +6085,18 @@ function annDown(e) {
       redrawAnn();
       return;
     }
-    const spots = [225, 325, 475, 575].flatMap((x) => [105, 220, 335].map((y) => ({ x: x / 800 * ann.w, y: y / 560 * ann.h })));
-    const spot = spots.find((q) => Math.hypot(q.x - p.x, q.y - p.y) <= ann.w * 0.065);
-    if (spot) {
-      const hit = ann.strokes.findIndex((st) => st.type === 'chuck-circle' && Math.hypot(st.x - spot.x, st.y - spot.y) <= 4);
-      if (hit >= 0) ann.strokes.splice(hit, 1);
-      else ann.strokes.push({ type: 'chuck-circle', x: spot.x, y: spot.y, used: true });
-      redrawAnn();
+    if (fx < 112 / 640 || fx > 528 / 640 || fy < 56 / 1024 || fy > 848 / 1024) return;
+    const hit = ann.strokes
+      .map((st, i) => ({ st, i }))
+      .filter(({ st }) => st.type === 'chuck-circle')
+      .sort((a, b) => Math.hypot(a.st.x - p.x, a.st.y - p.y) - Math.hypot(b.st.x - p.x, b.st.y - p.y))[0];
+    if (hit && Math.hypot(hit.st.x - p.x, hit.st.y - p.y) <= ann.w * 0.075) {
+      if (hit.st.used) hit.st.used = false;
+      else ann.strokes.splice(hit.i, 1);
+    } else {
+      ann.strokes.push({ type: 'chuck-circle', x: p.x, y: p.y, used: true });
     }
+    redrawAnn();
     return;
   }
   ann.drag = true;
@@ -6090,42 +6144,63 @@ function drawStroke(ctx, s, W, H) {
   ctx.lineJoin = 'round';
   if (s.type === 'chuck-circle') {
     ctx.beginPath();
-    ctx.arc(s.x, s.y, W * 34 / 800, 0, Math.PI * 2);
-    ctx.fillStyle = '#e11d48';
-    ctx.fill();
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = Math.max(3, W * 9 / 800);
+    ctx.arc(s.x, s.y, W * 34 / 640, 0, Math.PI * 2);
+    if (s.used) {
+      ctx.fillStyle = '#e11d48';
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = Math.max(3, W * 8 / 640);
     ctx.stroke();
   } else if (s.type === 'chuck-side') {
-    const bx = (s.side === 'LH' ? 150 : 400) / 800 * W;
-    const bw = 250 / 800 * W;
-    const by = 445 / 560 * H;
-    const bh = 92 / 560 * H;
-    ctx.fillStyle = '#2563eb';
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.font = `800 ${Math.round(H * 56 / 560)}px sans-serif`;
+    const bx = (s.side === 'LH' ? 112 : 320) / 640 * W;
+    const bw = 208 / 640 * W;
+    const by = 872 / 1024 * H;
+    const bh = 104 / 1024 * H;
+    const rr = 36 / 640 * W;
+    ctx.beginPath();
+    if (s.side === 'LH') {
+      ctx.moveTo(bx + rr, by);
+      ctx.lineTo(bx + bw, by);
+      ctx.lineTo(bx + bw, by + bh);
+      ctx.lineTo(bx + rr, by + bh);
+      ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - rr);
+      ctx.lineTo(bx, by + rr);
+      ctx.quadraticCurveTo(bx, by, bx + rr, by);
+    } else {
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + bw - rr, by);
+      ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + rr);
+      ctx.lineTo(bx + bw, by + bh - rr);
+      ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - rr, by + bh);
+      ctx.lineTo(bx, by + bh);
+    }
+    ctx.closePath();
+    ctx.fillStyle = currentTheme() === 'dark' ? '#3b82f6' : '#2563eb';
+    ctx.fill();
+    ctx.font = `800 ${Math.round(H * 54 / 1024)}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#111';
-    ctx.fillText(s.side, bx + bw / 2, by + bh / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(s.side, bx + bw / 2, by + bh / 2 + 2 / 1024 * H);
   } else if (s.type === 'chuck-hose') {
-    const cx = (s.side === 'right' ? 728 : 72) / 800 * W;
-    const cy = (s.num === 2 ? 295 : 145) / 560 * H;
-    const bw = 128 / 800 * W;
-    const bh = 60 / 560 * H;
+    const cx = (s.side === 'right' ? 582 : 58) / 640 * W;
+    const cy = (s.num === 2 ? 382 : 238) / 1024 * H;
+    const bw = 92 / 640 * W;
+    const bh = 68 / 1024 * H;
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, bh / 2);
     else ctx.rect(cx - bw / 2, cy - bh / 2, bw, bh);
-    ctx.fillStyle = '#2563eb';
+    ctx.fillStyle = currentTheme() === 'dark' ? '#3b82f6' : '#2563eb';
     ctx.fill();
-    ctx.strokeStyle = '#d7e0ea';
-    ctx.lineWidth = Math.max(3, W * 6 / 800);
+    ctx.strokeStyle = 'rgba(255,255,255,.75)';
+    ctx.lineWidth = Math.max(2, W * 3 / 640);
     ctx.stroke();
-    ctx.font = `700 ${Math.round(H * 36 / 560)}px sans-serif`;
+    ctx.font = `700 ${Math.round(H * 29 / 1024)}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff';
-    ctx.fillText(`吸着${s.num === 2 ? 2 : 1}`, cx, cy + 2 / 560 * H);
+    ctx.fillText(`吸着${s.num === 2 ? 2 : 1}`, cx, cy + 2 / 1024 * H);
   } else if (s.type === 'pen' || s.type === 'hide') {
     ctx.beginPath();
     if (s.pts.length === 1) {
@@ -6221,6 +6296,10 @@ async function saveAnnotated() {
     let orig = rec.orig || rec.full;
     let origThumb = rec.origThumb || rec.thumb;
     let annStrokes = ann.legacy ? null : annSerialize();
+    if (ann.chuckBase) {
+      orig = await canvasBlob(base0, 0.9);
+      origThumb = await canvasBlob(drawScaled(base0, MAX_THUMB), 0.82);
+    }
     if (hideStrokes.length) {
       /* 隠す前の写真は残さない。元の写真の置き場所にも、
        * 隠した後の写真だけを入れる */
@@ -6251,7 +6330,7 @@ async function saveAnnotated() {
       const gm = manualById(state.guideId) || editManual();
       if (gm) renderQualityView(gm);
     }
-    toast(ann.chuck ? 'チャック位置を保存しました' : hideStrokes.length ? '隠して保存しました' : '線を保存しました');
+    toast(ann.chuck ? 'チャック位置を決定しました' : hideStrokes.length ? '隠して保存しました' : '線を保存しました');
   } catch (e) {
     console.error(e);
     toast('保存できませんでした');
