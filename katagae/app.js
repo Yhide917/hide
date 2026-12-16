@@ -12075,15 +12075,18 @@ async function setListPasswordFlow(currentInfo) {
 
 async function openListPage() {
   if (state.qrView) return;
-  const info = await fetchListPass();
+  /* パスワード入力をすぐ出す。サーバー確認は入力と並行して進め、
+   * ホーム画面で待たされる形にしない */
+  const infoPromise = fetchListPass();
+  const pw = await pwAsk('一覧のパスワード', '一覧ページ専用のパスワードを入力してください。', false, { free: true });
+  if (pw === null) return;
+  const info = await infoPromise;
   if (info === undefined) { toast('ネット接続を確認してください。一覧ページはパスワード確認が要ります'); return; }
   if (!info) {
     const ok = await ask('一覧ページには専用パスワードが要ります。\nまず、パスワードを設定してください。', { ok: '設定する', cancel: 'やめる' });
     if (!ok) return;
     if (!(await setListPasswordFlow(null))) return;
   } else {
-    const pw = await pwAsk('一覧のパスワード', '一覧ページ専用のパスワードを入力してください。', false, { free: true });
-    if (pw === null) return;
     const okPw = await verifyListPass(pw, info);
     if (okPw === null) { toast('ネット接続を確認してください。パスワードを確認できませんでした'); return; }
     if (!okPw) { toastWrongPassword(); return; }
@@ -12262,6 +12265,8 @@ function renderListPage() {
             ? '・助かった ' + e.thanksCount + '回' : '') + '</span></div>' +
         '<button type="button" class="btn primary sm list-edit-btn" data-act="edit" data-i="' + i + '">' +
           (e.empty ? '登録する' : '編集する') + '</button>' +
+        (e.empty ? '' :
+          '<button type="button" class="btn danger sm list-delete-btn" data-act="delete" data-i="' + i + '">削除</button>') +
       '</div>' +
       (photos.length
         ? '<div class="list-photos">' + photos.map((ph, pi) =>
@@ -12652,6 +12657,90 @@ async function openListEntryEditor(entry) {
     listEditReturn = false;
     toast('読み込めませんでした。ネット接続を確認してください');
   } finally { busy(false); }
+}
+
+/* 一覧のカードから手順を削除する。削除は今まで通り共通パスワードで守り、
+ * 確認も出す。QRの部屋は残り、空のQRに戻る仕様はそのまま */
+async function deleteListEntry(entry) {
+  if (!entry || entry.empty) return;
+  if (editLockOn()) return editLockedToast();
+  const local = entry.localId ? manualById(entry.localId) : null;
+  if (local) {
+    await deleteManual(local.id);
+    const after = manualById(local.id);
+    if ((!after || after.emptyQr) && listState && !$('#listModal').hidden) {
+      await loadListEntries();
+    }
+    return;
+  }
+  if (!entry.serverId || !entry.serverOk) {
+    toast('読み込めていないため削除できません。「読み直す」を押してください');
+    return;
+  }
+  const reg = serverQrRegistry().find((x) => x.id === entry.serverId);
+  if (!reg || !reg.key) { toast('このQRの記録がこの端末にないため削除できません'); return; }
+  const base = photoServerBase();
+  busy(true, '読み込んでいます…');
+  let meta = null;
+  try {
+    const res = await fetch(base + '/p/' + reg.id + '/meta', { cache: 'no-store' });
+    if (res.status === 410 || res.status === 404) {
+      toast('このQRコードの内容はサーバーに見つかりませんでした');
+      return;
+    }
+    if (res.ok) meta = await res.json().catch(() => null);
+  } catch (e) { meta = null; } finally { busy(false); }
+  const salt = (meta && meta.editSalt) || (entry.manual && entry.manual.qrPwSalt) || '';
+  if (!salt) { toast('このQRは編集パスワード付きで作られていないため、削除できません'); return; }
+  const pw = await pwAsk('共通パスワード', '削除・書き換えには共通パスワードが要ります。', false);
+  if (pw === null) return;
+  let token = '';
+  busy(true, '確認しています…');
+  try {
+    token = await pwEditToken(pw, salt);
+    const chk = await fetch(base + '/p/' + reg.id + '/check', { method: 'POST', headers: { 'X-Edit-Token': token } });
+    if (chk.status === 429) { toast('パスワードの試しすぎのため、しばらく待ってください'); return; }
+    if (chk.status === 403) { toastWrongPassword(); return; }
+    if (!chk.ok) { toast('確認できませんでした。ネット接続を確認してください'); return; }
+    const out = await chk.json().catch(() => ({}));
+    if (out.version) meta = { ...(meta || {}), version: out.version };
+    rememberSessionPw(pw);
+    pwUnlocked.add('common');
+  } catch (e) {
+    toast('確認できませんでした。ネット接続を確認してください');
+    return;
+  } finally { busy(false); }
+  const title = displayTitle(entry.manual) || '無題の手順';
+  const ok = await ask('「' + title + '」を削除しますか？\n内容と写真は消えます。\nQRコードの部屋は残ります。削除後は空のQRに戻り、同じQRを読み取って新しい手順を登録できます。',
+    { ok: '削除', danger: true, key: 'delete-list:' + entry.serverId });
+  if (!ok) return;
+  busy(true, '削除中…');
+  try {
+    const empty = normalizeManual({ title: '', emptyQr: true, qrOrigin: true, toolsOnly: !!(entry.manual && entry.manual.toolsOnly), steps: [normalizeStep({})] });
+    const { blob } = await encryptPhotoBundle([], serverManualOf(empty), reg.key);
+    const headers = { 'X-Edit-Verifier': 'none', 'X-Empty-Claim': '1', 'X-Edit-Token': token };
+    const delToken = serverDeleteTokens()[reg.id];
+    if (delToken) headers['X-Delete-Token'] = delToken;
+    const baseVer = (meta && meta.version) || (entry.manual && entry.manual.serverVersion) || 0;
+    if (baseVer) headers['X-Base-Version'] = String(baseVer);
+    let res = await fetch(base + '/p/' + reg.id, { method: 'PUT', body: blob, headers });
+    if (res.status === 409) {
+      const metaRes = await fetch(base + '/p/' + reg.id + '/meta', { cache: 'no-store' }).catch(() => null);
+      const meta2 = metaRes && metaRes.ok ? await metaRes.json().catch(() => null) : null;
+      if (meta2 && meta2.version) {
+        headers['X-Base-Version'] = String(meta2.version);
+        res = await fetch(base + '/p/' + reg.id, { method: 'PUT', body: blob, headers });
+      }
+    }
+    if (!res.ok) { toast('削除できませんでした。ネット接続を確認してください'); return; }
+    const out = await res.json().catch(() => ({}));
+    qrSummaryCacheRemove(reg.id);
+    rememberServerQr({ ...reg, title: '', pwSalt: null, at: nowISO(), version: out.version || reg.version || 1 });
+    toast('削除しました。QRは空のQRに戻りました');
+    if (listState && !$('#listModal').hidden) await loadListEntries();
+  } finally {
+    busy(false);
+  }
 }
 
 function openMenu() {
@@ -14619,6 +14708,21 @@ function bindEvents() {
     newTitleBar.style.bottom = kbOverlay > 0
       ? (kbOverlay + 8) + 'px'
       : 'calc(12px + env(safe-area-inset-bottom))';
+    /* キーボードと「やめる／次へ」の帯の分だけ下に余白を作り、
+     * 名前入力欄が帯とキーボードに隠れない位置に置く */
+    newTitleModal.style.paddingBottom = (kbOverlay + 96) + 'px';
+    const dialog = newTitleModal.querySelector('.new-title-dialog');
+    if (dialog) {
+      dialog.style.transform = '';
+      requestAnimationFrame(() => {
+        if (newTitleModal.hidden) return;
+        const inputBottom = newTitleInput.getBoundingClientRect().bottom;
+        const barTop = newTitleBar.getBoundingClientRect().top;
+        if (inputBottom > barTop - 12) {
+          dialog.style.transform = 'translateY(' + Math.round(barTop - 12 - inputBottom) + 'px)';
+        }
+      });
+    }
   };
   const syncNewTitleNext = () => {
     if (newTitleNext) newTitleNext.disabled = !String(newTitleInput.value || '').trim();
@@ -15432,6 +15536,8 @@ function bindEvents() {
     if (!entry) return;
     if (btn.dataset.act === 'edit') {
       openListEntryEditor(entry);
+    } else if (btn.dataset.act === 'delete') {
+      deleteListEntry(entry);
     } else if (btn.dataset.act === 'tag-add') {
       const inp = $('#listTagInput-' + btn.dataset.i);
       const added = normalizeTags(String((inp && inp.value) || ''));

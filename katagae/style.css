@@ -5697,3 +5697,118 @@ body[data-screen="guide"]:not(.pc-split) .top-title { padding-left: 4px; }
 @media (min-width: 900px) {
   #screenGuide .g-main-photo { top: auto; }
 }
+
+/* v372: ガイドの文章の枠を、ガラス見本8番「縁だけ・ほぼ無色」にする。
+ * 中はほぼ透明で写真がそのまま透け、明るい縁と斜めの光だけが見える。
+ * ダークも同じ感じ（縁だけ・中は透明）。注意点の文字は、明るい写真の
+ * 上でも読めるよう、文字のまわりの光（にじみ）を強くして保つ。
+ * ぼかしは弱いままにして、スクロールをカクつかせない */
+#screenGuide .g-main-text,
+#screenGuide .g-text-panel,
+#screenGuide .g-step-extra,
+#screenGuide .g-failures,
+#screenGuide .g-target {
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 34%, rgba(255,255,255,0) 55%),
+    rgba(255, 255, 255, .055);
+  border: 2px solid rgba(255, 255, 255, .95);
+  box-shadow:
+    0 10px 28px rgba(62, 72, 96, .14),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 0 0 1px rgba(120, 132, 155, .16);
+  backdrop-filter: blur(3px) saturate(1.15) brightness(1.08);
+  -webkit-backdrop-filter: blur(3px) saturate(1.15) brightness(1.08);
+}
+html[data-theme="dark"] #screenGuide .g-main-text,
+html[data-theme="dark"] #screenGuide .g-text-panel,
+html[data-theme="dark"] #screenGuide .g-step-extra,
+html[data-theme="dark"] #screenGuide .g-failures,
+html[data-theme="dark"] #screenGuide .g-target {
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.04) 34%, rgba(255,255,255,0) 55%),
+    rgba(255, 255, 255, .04);
+  border: 2px solid rgba(255, 255, 255, .85);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, .30),
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 0 0 1px rgba(255, 255, 255, .10);
+  backdrop-filter: blur(3px) saturate(1.10) brightness(.86);
+  -webkit-backdrop-filter: blur(3px) saturate(1.10) brightness(.86);
+}
+/* ほぼ無色の枠でも注意点がはっきり読めるよう、文字のまわりを光らせる */
+#screenGuide .g-step .g-memo-line,
+#screenGuide .g-failures,
+#screenGuide .g-target {
+  text-shadow:
+    0 1px 2px rgba(255,255,255,.92),
+    0 0 14px rgba(255,255,255,.80),
+    0 0 26px rgba(255,255,255,.55);
+}
+html[data-theme="dark"] #screenGuide .g-step .g-memo-line,
+html[data-theme="dark"] #screenGuide .g-failures,
+html[data-theme="dark"] #screenGuide .g-target {
+  text-shadow:
+    0 1px 2px rgba(0,0,0,.85),
+    0 0 14px rgba(0,0,0,.72),
+    0 0 26px rgba(0,0,0,.50);
+}
+/* ぼかしが使えないブラウザでは濃くして文字を読めるようにする */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #screenGuide .g-main-text,
+  #screenGuide .g-text-panel,
+  #screenGuide .g-step-extra,
+  #screenGuide .g-failures,
+  #screenGuide .g-target { background: rgba(255,255,255,.90); }
+  html[data-theme="dark"] #screenGuide .g-main-text,
+  html[data-theme="dark"] #screenGuide .g-text-panel,
+  html[data-theme="dark"] #screenGuide .g-step-extra,
+  html[data-theme="dark"] #screenGuide .g-failures,
+  html[data-theme="dark"] #screenGuide .g-target { background: rgba(22,26,38,.90); }
+}
+
+/* v372追記: 新規登録の名前入力欄が「やめる／次へ」とキーボードに
+ * 隠れないよう、位置の移動をなめらかにする（置き場・金型とも同じ） */
+.new-title-modal { transition: padding-bottom .2s ease; }
+.new-title-dialog { transition: transform .2s ease; }
+.list-delete-btn { flex: none; }
+
+/* v372追記2: ガイドの写真は縦でも横でも全体を表示する。切り取らない。
+ * 角は丸くする */
+#screenGuide .g-main-photo {
+  border-radius: 28px;
+  overflow: hidden;
+}
+#screenGuide .g-main-photo .g-hero-photo {
+  display: block;
+  width: 100%;
+  border-radius: 28px;
+  overflow: hidden;
+}
+#screenGuide .g-step.is-portrait .g-main-photo img,
+#screenGuide .g-step.is-landscape .g-main-photo img,
+#screenGuide .g-main-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: 76dvh;
+  object-fit: contain;
+  border-radius: 28px;
+}
+#screenGuide .g-step .g-rest-photos .g-photo {
+  border-radius: 28px;
+  overflow: hidden;
+}
+#screenGuide .g-step .g-rest-photos .g-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 76dvh;
+  object-fit: contain;
+  border-radius: 28px;
+}
+@media (min-width: 900px) {
+  #screenGuide .g-step.is-portrait .g-main-photo img,
+  #screenGuide .g-step.is-landscape .g-main-photo img,
+  #screenGuide .g-main-photo img { height: auto; max-height: 76dvh; }
+}
