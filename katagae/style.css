@@ -5626,3 +5626,42 @@ html[data-theme="dark"] .spec-item.core { background: linear-gradient(145deg, rg
 html[data-theme="dark"] .spec-item.hot { background: linear-gradient(145deg, rgba(216, 74, 58, .36), rgba(216, 74, 58, .17)); }
 html[data-theme="dark"] .spec-item.valve { background: linear-gradient(145deg, rgba(122, 79, 201, .40), rgba(122, 79, 201, .19)); }
 .sheet-item.primary-action, .btn.primary { border: 1px solid rgba(255, 255, 255, .45); }
+
+/* v370: 見る側（ガイド）の色付き枠も、編集画面と同じ濃さと透明感の色ガラスにする。
+   色帯と番号チップはそのまま。ホームのカード表示は変えない */
+#screenGuide .spec-item.temp {
+  background: linear-gradient(145deg, rgba(47, 111, 208, .30), rgba(47, 111, 208, .16));
+  border-color: rgba(47, 111, 208, .42);
+}
+#screenGuide .spec-item.core {
+  background: linear-gradient(145deg, rgba(46, 158, 79, .34), rgba(46, 158, 79, .16));
+  border-color: rgba(46, 158, 79, .42);
+}
+#screenGuide .spec-item.hot {
+  background: linear-gradient(145deg, rgba(216, 74, 58, .34), rgba(216, 74, 58, .16));
+  border-color: rgba(216, 74, 58, .42);
+}
+#screenGuide .spec-item.valve {
+  background: linear-gradient(145deg, rgba(122, 79, 201, .34), rgba(122, 79, 201, .16));
+  border-color: rgba(122, 79, 201, .42);
+}
+html[data-theme="dark"] #screenGuide .spec-item.temp {
+  background: linear-gradient(145deg, rgba(47, 111, 208, .30), rgba(47, 111, 208, .16));
+  border-color: rgba(47, 111, 208, .42);
+  color: #ffffff;
+}
+html[data-theme="dark"] #screenGuide .spec-item.core {
+  background: linear-gradient(145deg, rgba(46, 158, 79, .44), rgba(46, 158, 79, .20));
+  border-color: rgba(110, 220, 150, .45);
+  color: #ffffff;
+}
+html[data-theme="dark"] #screenGuide .spec-item.hot {
+  background: linear-gradient(145deg, rgba(216, 74, 58, .44), rgba(216, 74, 58, .20));
+  border-color: rgba(255, 150, 135, .48);
+  color: #ffffff;
+}
+html[data-theme="dark"] #screenGuide .spec-item.valve {
+  background: linear-gradient(145deg, rgba(122, 79, 201, .48), rgba(122, 79, 201, .24));
+  border-color: rgba(190, 160, 250, .50);
+  color: #ffffff;
+}
