@@ -6503,10 +6503,10 @@ function tidyMemo(stepId) {
   };
 
   body.innerHTML = `
-    <p class="hint">AIが、意味を変えずに短く分かりやすく直します。番号も付けます。</p>
+    <p class="hint">AIが、意味を変えずに短く分かりやすく直します。番号も付けます。製品名・製品番号・客先名は安全な言い方に変えます。</p>
     <p class="tidy-ai-label">元の文</p>
     <div class="tidy-ai-src">${esc(src)}</div>
-    <p class="hint">文章はAIに送ります（AI側には保存しません）。客先名・品番は入れないでください。</p>
+    <p class="hint">文章はAIに送ります（AI側には保存しません）。直した文は確認画面で見てから使えます。</p>
     <div class="tidy-ai-btns">
       <button class="btn ghost" id="tidyAiNumberOnly" type="button">番号だけ付ける</button>
       <button class="btn primary" id="tidyAiRun" type="button">AIで整理する</button>
@@ -6544,7 +6544,7 @@ function tidyMemo(stepId) {
       /* AIの文は読点で割らず、そのまま番号だけ付ける
        * （例「フレコンを切り、パレットの上にセットする。」を2行にしない） */
       showConfirm(buildTidySaved(pseudo, (line) => line),
-        'AIが直しました。意味が変わっていないか確認してください。');
+        'AIが直しました。意味が変わっていないか、製品名などが安全な言い方になっているか確認してください。');
     } catch (e) {
       const quota = e && (e.code === 'ai quota' || e.code === 'rate limited');
       body.innerHTML = `
