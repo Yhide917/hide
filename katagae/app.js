@@ -6286,7 +6286,7 @@ function updateGuideNavOnScroll() {
   if (!nav.classList.contains('nav-hidden')) nav.classList.add('nav-hidden');
   guideNavLastY = Math.max(0, guideScrollY());
   clearTimeout(guideNavShowTimer);
-  guideNavShowTimer = setTimeout(() => { nav.classList.remove('nav-hidden'); }, 300);
+  guideNavShowTimer = setTimeout(() => { nav.classList.remove('nav-hidden'); }, 700);
 }
 function resetGuideNav() {
   const nav = $('#guideNav');
@@ -15739,7 +15739,7 @@ function bindKbNav() {
   const hideWhileScrolling = () => {
     if (!scrollHidden) { scrollHidden = true; update(); }
     clearTimeout(scrollShowTimer);
-    scrollShowTimer = setTimeout(() => { scrollHidden = false; update(); }, 300);
+    scrollShowTimer = setTimeout(() => { scrollHidden = false; update(); }, 700);
   };
   document.addEventListener('touchstart', (e) => {
     touchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
@@ -15754,7 +15754,7 @@ function bindKbNav() {
   }, { passive: true });
   document.addEventListener('touchend', () => { touchStartY = null; if (scrollHidden) hideWhileScrolling(); }, { passive: true });
   document.addEventListener('touchcancel', () => { touchStartY = null; if (scrollHidden) hideWhileScrolling(); }, { passive: true });
-  /* スクロール中は出さない。止まって300ms後に出す */
+  /* スクロール中は出さない。止まって700ms後に出す */
   window.addEventListener('scroll', () => {
     if (state.screen !== 'editor') { lastScrollY = Math.max(0, window.scrollY || 0); return; }
     lastScrollY = Math.max(0, window.scrollY || 0);
