@@ -2114,11 +2114,13 @@ body { font-size: 19px; line-height: 1.8; }
 .qr-mode .btn:first-child { margin-top: 0; }
 .qr-name { margin: 0 0 10px; font-size: 20px; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
 .qr-caption { margin: 10px 0 0; font-size: 15px; line-height: 1.4; font-weight: 700; }
-.qr-title-note { margin: 6px 2px 0; font-size: 13px; font-weight: 700; color: var(--muted); }
 .qr-title-preview { margin: 18px 0; text-align: center; }
 .qr-title-preview-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .qr-title-preview-box { width: min(300px, 100%); margin: 0 auto; padding: 12px 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-.qr-title-preview-text { color: #202a33; font-weight: 800; line-height: 1.12; white-space: pre-line; overflow-wrap: anywhere; }
+.qr-title-preview-text { color: #202a33; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.qr-title-preview-en, .qr-title-preview-caption { display: block; }
+.qr-title-preview-en { color: #e8e8e8; letter-spacing: .32em; margin-right: -.32em; }
+.qr-title-preview-caption { color: #ffffff; letter-spacing: .21em; margin-right: -.21em; }
 .qr-box { background: #fff; border-radius: 18px; padding: 14px; }
 .qr-box canvas { display: block; width: 100%; height: auto; image-rendering: auto; }
 .qr-hint { text-align: left; }
@@ -6208,3 +6210,6 @@ html[data-theme="dark"] .customer-info-note summary { color: #ff9d94; }
 .factory-illustration-cats::-webkit-scrollbar { display: none; }
 .factory-illustration-cat { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 9px 14px; background: var(--fill-2); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 .factory-illustration-cat.is-active { background: var(--accent); color: #fff; }
+
+/* v392: 注意・ポイント見出しが390pxで崩れないようにする */
+#stepsHead { font-size: 19px; letter-spacing: 0; }

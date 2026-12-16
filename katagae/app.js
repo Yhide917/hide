@@ -865,7 +865,7 @@ function specDetailLines(m) {
  * 仕様を全部入れた時の最大は280文字目安（クランプ幅・中子数・
  * ホットランナー温度10番・バルブゲート10ヶ所の秒数・金型温度）。 */
 function qrSpecLines(m) {
-  if (!m || m.toolsOnly) return [];
+  if (!m) return [];
   const sp = m.specs || {};
   const lines = [];
   if (sp.clamp === 'auto' || sp.clamp === 'hand' || sp.clamp === 'both') {
@@ -2233,10 +2233,7 @@ function qrTargetBits() {
 }
 function qrCharCount(m) {
   if (!m) return 0;
-  /* 置き場は条件・失敗例・仕様を編集画面で出さないため、旧データに残っていても
-   * 数えない（数えると減らせないのに発行不可になる） */
-  const parts = m.toolsOnly ? [m.title]
-    : [m.title, m.moldingCondition, m.takeoutCondition, m.failures,
+  const parts = [m.title, m.moldingCondition, m.takeoutCondition, m.failures,
       ...qrSpecLines(m).map((x) => x.value)];
   (m.steps || []).forEach((s) => {
     parts.push(s.title, s.other, s.warn);
@@ -2607,7 +2604,7 @@ function isEmptyStep(s) {
  * クランプ方法・金型温度・中子・ホットランナー・バルブゲート・
  * 成形条件・取り出し条件のどれか1つでも入っていれば登録できる */
 function hasSpecContent(m) {
-  if (!m || m.toolsOnly) return false;
+  if (!m) return false;
   if (String(m.moldingCondition || '').trim() || String(m.takeoutCondition || '').trim()) return true;
   const sp = m.specs || {};
   if (sp.clamp === 'auto' || sp.clamp === 'hand' || sp.clamp === 'both') return true;
@@ -3760,29 +3757,22 @@ function effectiveChangerName(m) {
   return input || String((m && m.updatedBy) || '').trim() || changerName();
 }
 /* 編集画面の入力欄を、今の内容で描き直す（開く時と履歴から戻す時） */
-/* 置き場モードの編集画面：設定・失敗例を隠し、名前と置き場だけ入力できる形にする */
+/* 金型と置き場は統一。仕様は閉じたまま置き、開けば使える。
+ * 既存データの toolsOnly の印と名前は壊さず残す */
 function applyEditorMode(m) {
-  const tools = !!(m && m.toolsOnly);
   const show = (sel, on) => { const el = $(sel); if (el) el.hidden = !on; };
-  show('#editorSettingsTop', !tools);
+  show('#editorSettingsTop', true);
   const settingsFold = $('#editorSettingsTop');
-  /* 編集画面を開いた時は、既存メモリーでも仕様を閉じたまま始めて、
-   * ポイント・写真をすぐ見せる。開く／閉じるは今まで通り使える */
   if (settingsFold) settingsFold.open = false;
-  show('#failuresHead', !tools);
-  show('#failuresField', !tools);
-  /* 過去の失敗例・タグは折りたたみ。中身がある時だけ最初から開く */
+  show('#failuresHead', true);
+  show('#failuresField', true);
   const extraFold = $('#editorExtraFold');
   if (extraFold) extraFold.open = !!(m && (String(m.failures || '').trim() || (m.tags || []).length));
-  const label = $('#mTitleLabel');
-  if (label) label.textContent = tools ? '名前' : '製品名';
-  const titleInp = $('#mTitle');
-  if (titleInp) titleInp.placeholder = tools ? '例：工具置き場' : '例：〇〇型';
   const head = $('#stepsHead');
-  if (head) head.textContent = tools ? '道具・部品' : 'ポイント';
+  if (head) head.textContent = '注意・ポイント（置き場も残せます）';
   const add = $('#btnAddStep');
-  if (add) add.textContent = tools ? '＋ 道具・部品を追加' : '＋ ページを追加';
-  $('#topTitle').textContent = tools ? '置き場を編集' : 'メモリーを編集';
+  if (add) add.textContent = '＋ ページを追加';
+  $('#topTitle').textContent = 'メモリーを編集';
 }
 function editorTagChipsHTML(m) {
   return normalizeTags(m && m.tags).map((t, i) =>
@@ -3829,7 +3819,6 @@ function fillEditorInputs(m) {
   applyEditorMode(m);
   { const ti = $('#mTagInput'); if (ti) ti.value = ''; }
   renderEditorTags(m);
-  $('#mTitle').value = m.title;
   /* 成形条件名・取り出し条件名の入力欄は出さない。既存データの値はそのまま残し、表示・保存では壊さない */
   $('#mTarget').value = m.target;
   $('#mFailures').value = m.failures || '';
@@ -4520,7 +4509,7 @@ function stepCard(s, i, total) {
   const photoBlock = `<div class="photo-list">
       ${photos.map((ph, pi) => `<div class="photo-wrap">
          <button class="photo-frame" type="button" data-act="annotate" data-photo="${esc(ph.id)}" aria-label="写真${pi + 1}を直す">
-           <img class="step-img" data-img="${esc(ph.id)}" data-size="full" alt="${(editManual() && editManual().toolsOnly) ? '道具・部品' : 'ポイント'}の写真${pi + 1}">
+           <img class="step-img" data-img="${esc(ph.id)}" data-size="full" alt="ポイントの写真${pi + 1}">
          </button>
          <button class="photo-del-x" type="button" data-act="photo-del" data-photo="${esc(ph.id)}" aria-label="この写真を1枚消す">✕</button>
          <div class="photo-tools">
@@ -4542,8 +4531,8 @@ function stepCard(s, i, total) {
   const photoNote = '';
 
   const textBlock = `
-    <label class="fl">${(editManual() && editManual().toolsOnly) ? '道具名と置き場' : '注意点・その他'}
-      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="${(editManual() && editManual().toolsOnly) ? '例：六角レンチセット&#10;置き場：工具棚の上段' : '注意点を書く&#10;（「整理する」で番号が付きます）'}"></textarea></span>
+    <label class="fl">注意・ポイント（置き場も残せます）
+      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="注意ポイントを書く（置き場も残せます）&#10;例：水を流すのを忘れない&#10;例：空箱は棚の2段目&#10;（「整理する」で番号が付きます）"></textarea></span>
     </label>
     <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button>${tidyUndoByStep.has(s.id) ? '<button class="btn tiny soft" type="button" data-act="memo-tidy-undo">元に戻す</button>' : ''}<button class="btn tiny soft memo-fmt-toggle" type="button" data-act="fmt-toggle" aria-expanded="false">文字の設定</button></div>
     <div class="memo-fmt" hidden></div>`;
@@ -4558,7 +4547,7 @@ function stepCard(s, i, total) {
     <div class="step-head">
       <span class="step-no" title="長押しで順番を変える">${i + 1}</span>
       <span class="spacer"></span>
-      <button class="icon-btn sm danger" type="button" data-act="del" aria-label="${(editManual() && editManual().toolsOnly) ? 'この道具・部品を削除' : 'このポイントを削除'}">✕</button>
+      <button class="icon-btn sm danger" type="button" data-act="del" aria-label="このポイントを削除">✕</button>
     </div>
     ${photos.length ? orderRow : ''}
     ${s.photoFirst ? photoBlock + textBlock : textBlock + photoBlock}${photoNote}`;
@@ -6710,7 +6699,7 @@ function specBoxHTML(m, showAll, withCond) {
 /* 仕様が1つでも入っているか。クランプ方法は、選んだ時だけ入っていると
  * みなす。全部空なら仕様の枠自体を出さない（ホームのカードとメモリー画面の両方） */
 function hasAnySpec(m) {
-  if (!m || m.toolsOnly) return false;
+  if (!m) return false;
   const sp = m.specs || {};
   if (sp.clamp === 'hand' || sp.clamp === 'auto' || sp.clamp === 'both') return true;
   if (moldTempText(m)) return true;
@@ -6733,7 +6722,6 @@ function clampBarHTML(m) {
   return `<div class="g-clamp">${specBoxHTML(m, true)}${cond}</div>`;
 }
 function cardChipsHTML(m) {
-  if (m && m.toolsOnly) return '<span class="card-spec"><span class="card-chips"><span class="clamp-chip">置き場</span></span></span>';
   if (!m || !m.specs || !hasAnySpec(m)) return '';
   /* ない項目も「項目名＋なし」で固定表示する（文字数は数えない） */
   return `<span class="card-spec">${specBoxHTML(m, true)}</span>`;
@@ -6988,16 +6976,16 @@ function renderGuide() {
       : `<div class="empty"><p class="empty-title">${m.toolsOnly ? '道具・部品がありません' : 'ポイントがありません'}</p>
       <p class="empty-text">右上の ⋯ から「このメモリーを編集する」で追加できます。</p></div>`;
     body.innerHTML = qrCheckBannerHTML(m) + (isBasicManual(m) && !unknownKind ? basicMachineSelectorHTML() : '')
-      + (m.toolsOnly || unknownKind ? '' : safetyBlock(m) + (emptyFetchedQr ? '' : clampBarHTML(m) + guideTargetHtml(m))) + emptyHtml
+      + (unknownKind ? '' : safetyBlock(m) + (emptyFetchedQr ? '' : clampBarHTML(m) + guideTargetHtml(m))) + emptyHtml
       + (emptyFetchedQr ? (state.qrEdit
         ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>'
         : '<div class="qr-empty-actions">'
           + '<button class="btn primary wide qr-empty-choice" type="button" id="btnQrPhoto"><b>写真で登録</b><span>写真を撮って、そのまま残す</span></button>'
           + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>注意点や写真を残す</span></button>'
           + '<p class="qr-empty-note">困ったらここ。あとから写真も文字も追加できます。</p></div>') : '')
-      + (m.toolsOnly || unknownKind || m.qrOldUnavailable || emptyFetchedQr ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
+      + (unknownKind || m.qrOldUnavailable || emptyFetchedQr ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
       + (qrScroll && !unknownKind && !m.qrOldUnavailable && !emptyFetchedQr ? qrBasicCardHTML(m) : '')
-      + (m.toolsOnly || unknownKind || emptyFetchedQr ? '' : qualityBarHTML(m));
+      + (unknownKind || emptyFetchedQr ? '' : qualityBarHTML(m));
     setGuidePageNav(nav, { quietClose: emptyFetchedQr });
     /* 読み込み中・まだ表示できない画面でも「アプリは動いている」と知らせる。
      * 知らせないと、別ページ側の受け皿が3.5秒後に「QRコードの中の文字が
@@ -7016,16 +7004,16 @@ function renderGuide() {
     const toolsOnly = !!m.toolsOnly;
     const safetyHtml = toolsOnly ? '' : safetyBlock(m);
     body.innerHTML = qrCheckBannerHTML(m) + (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
-      safetyHtml + oldQrHtml(m) + (toolsOnly ? '' : clampBarHTML(m)) + targetHtml +
+      safetyHtml + oldQrHtml(m) + clampBarHTML(m) + targetHtml +
       (m.offlineNote ? `<div class="g-target">${esc(m.offlineNote)}</div>` : '') +
       `<div class="g-scroll-steps">${displaySteps.map((s, i) => stepHTML(m, s, i, true, total)).join('')}</div>` +
-      (toolsOnly ? '' : failuresBlockHTML(m)) +
+      failuresBlockHTML(m) +
       `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
       thanksBlockHTML(m) +
-      (toolsOnly || m.qrOldUnavailable ? '' : confirmBlockHTML(m) + qrBasicCardHTML(m)) +
+      (m.qrOldUnavailable ? '' : confirmBlockHTML(m) + qrBasicCardHTML(m)) +
       /* 追加は下固定「＋ 追加」があるので、下の追加・編集ボタンは出さない（編集は一覧から） */
       (m.photoServer && !m.qrOldUnavailable && !m.qrNotFound && state.qrEdit ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>' : '') +
-      (toolsOnly ? '' : ((m.qrOldUnavailable || m.qrNotFound) ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>`) + qualityBarHTML(m));
+      ((m.qrOldUnavailable || m.qrNotFound) ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>`) + qualityBarHTML(m);
     hydrateImages(body);
     syncGuidePhotoOrientation(body);
     setGuidePageNav(nav, {
@@ -7040,13 +7028,13 @@ function renderGuide() {
   const targetHtml = guideTargetHtml(m);
   const toolsOnly = !!m.toolsOnly;
   const stepsHtml = `<div class="g-scroll-steps">${displaySteps.map((st, i) => stepHTML(m, st, i, false, total)).join('')}</div>` +
-    (toolsOnly ? '' : failuresBlockHTML(m)) +
+    failuresBlockHTML(m) +
     `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
     thanksBlockHTML(m) +
-    (toolsOnly ? '' : confirmBlockHTML(m) +
+    (confirmBlockHTML(m) +
     `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m));
   body.innerHTML = (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
-    (toolsOnly ? '' : safetyBlock(m) + clampBarHTML(m)) + targetHtml + stepsHtml;
+    safetyBlock(m) + clampBarHTML(m) + targetHtml + stepsHtml;
   hydrateImages(body);
   syncGuidePhotoOrientation(body);
   setGuidePageNav(nav, { showAdd: !m.builtin && !isProtectedBasicManual(m) });
@@ -8739,16 +8727,18 @@ function qrTitleLayout(title) {
   return { lines, fontSize, lineHeight: Math.round(fontSize * 1.12) };
 }
 function updateQrTitlePreview() {
-  const m = editManual();
   const box = $('#qrTitlePreview');
   const textEl = $('#qrTitlePreviewText');
   if (!box || !textEl) return;
-  const layout = qrTitleLayout(displayTitle(m) || '金型メモリー');
-  textEl.textContent = layout.lines.join('\n');
+  /* 通常QRも空QRと同じ文字にする。名前はプリントしない */
+  textEl.innerHTML = '<span class="qr-title-preview-en">KANAGATA MEMORY</span>'
+    + '<span class="qr-title-preview-caption">困ったらここ</span>';
   const previewWidth = box.querySelector('.qr-title-preview-box')?.clientWidth || 300;
-  /* 保存画像（横1200px）と同じ改行・同じ文字の大きさの割合にする */
-  textEl.style.fontSize = (layout.fontSize * previewWidth / 1200) + 'px';
-  textEl.style.lineHeight = String(layout.lineHeight / layout.fontSize);
+  /* 保存画像（横1200px）と同じ文字の大きさの割合にする */
+  const en = textEl.querySelector('.qr-title-preview-en');
+  const caption = textEl.querySelector('.qr-title-preview-caption');
+  if (en) en.style.fontSize = (56 * previewWidth / 1200) + 'px';
+  if (caption) caption.style.fontSize = (76 * previewWidth / 1200) + 'px';
 }
 
 function bytesToB64url(bytes) {
@@ -9189,7 +9179,7 @@ function plainQrUrlOf(m, photoData, opts) {
     if (v) lines.push(label + ':' + qrPlainEscape(v));
   };
   add('製品', m.title);
-  if (!photoOnly && !m.toolsOnly) {
+  if (!photoOnly) {
     add('条件', m.moldingCondition);
     add('取出し', m.takeoutCondition);
   }
@@ -9221,7 +9211,7 @@ function plainQrUrlOf(m, photoData, opts) {
   });
   /* 過去の失敗例もQRの中の文字に残す。1行目は「失敗:」、2行目以降は「失敗・」。
    * サーバーが消えても読める大事な文字として扱う */
-  if (!photoOnly && !m.toolsOnly) {
+  if (!photoOnly) {
     String(m.failures || '').split('\n').map((line) => line.trim()).filter(Boolean)
       .forEach((line, li) => lines.push((li === 0 ? '失敗:' : '失敗・') + qrPlainEscape(line)));
   }
@@ -11839,19 +11829,15 @@ function closeQrModal() {
   }
 }
 
-/* 通常QR画像をキャンバスに描く。空QRラベルと同じ黒背景デザインにそろえる。
- * 英字表記は付けない（英字あり＝空QR＝オンラインのみ、英字なし＝通常QR＝
- * オフライン要約入り、と見分けられるようにするため）。名前
- * （白・主役。長い名前は最大2行・自動縮小の既存の扱いのまま）、
- * QR（グラデーション案4：中心だけ濃いオレンジ→外側すぐ黒、真ん中アイコン、
- * 白い余白を4マス分残す）、下に字間広め「困ったらここ」
- * （金型・置き場とも統一。空QRと同じ76px・太字にしない）。
+/* 通常QR画像をキャンバスに描く。空QRとまったく同じ文字にする。
+ * 上は「KANAGATA MEMORY」、下は「困ったらここ」。名前はプリントしない。
  * 1個表示・同じQR9個シート・選んだメモリーのシートで同じ絵を使う。
  * QR本体（黒い模様の部分）のピクセル数を canvas._qrBlackPx に残し、
- * シート側でA4・100%印刷でQR本体が3.0cmになる倍率にする。描けなければ null */
-/* QRラベルの外寸は空QR・通常QR（名前1行・2行）とも全部同じ。
+ * シート側でA4・100%印刷で選んだ大きさ（3cm／5cm）になる倍率にする。
+ * 描けなければ null */
+/* QRラベルの外寸は空QR・通常QRとも全部同じ。
  * QR本体（黒い模様）の幅もマス数によらず910pxにそろえるので、
- * シートでも外寸とQR本体3.0cmが同時にそろう */
+ * シートでも外寸とQR本体の大きさが同時にそろう */
 const QR_LABEL_W = 1200;
 const QR_LABEL_H = 1460;
 const QR_LABEL_QR_Y = 250;
@@ -11862,63 +11848,8 @@ function qrLabelGeometry(qr) {
   return { qrPx, qrX: (QR_LABEL_W - qrPx) / 2, qrY: QR_LABEL_QR_Y, blackPx: QR_LABEL_BLACK_PX };
 }
 function drawQrImageCanvas(canvas, title, caption, url, opts) {
-  const qr = katagaeQR(url, QR_TARGET_LEVEL);
-  if (!qr || qr.size > QR_TARGET_MAX_MODULES) return null;
-  const canvasWidth = QR_LABEL_W;
-  const { qrPx, qrX, qrY, blackPx } = qrLabelGeometry(qr);
-  const captionFontSize = (opts && opts.captionSize) || 76;
-  const noCaption = !String(caption || '').trim();
-  const noTitle = !String(title || '').trim();
-  const titleLayout = noTitle ? { fontSize: 0, lineHeight: 0, lines: [] } : qrTitleLayout(title);
-  const titleFontSize = titleLayout.fontSize;
-  const titleLineHeight = titleLayout.lineHeight;
-  const titleLines = titleLayout.lines;
-  /* 名前は上部ゾーン（0〜250px）の中央に置く。1行でも2行でも
-   * QRと下の文字の位置は動かない */
-  const titleFirstY = noTitle ? QR_LABEL_QR_Y / 2
-    : QR_LABEL_QR_Y / 2 - (titleLines.length - 1) * titleLineHeight / 2;
-  const captionY = QR_LABEL_CAPTION_Y;
-  canvas.width = canvasWidth;
-  canvas.height = QR_LABEL_H;
-  canvas._qrBlackPx = blackPx;
-  canvas.setAttribute('aria-label', title + '。真ん中に金型メモリーのロゴが入ったQRコード。' + (caption || ''));
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#111111';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(qrX, qrY, qrPx, qrPx);
-  ctx.textBaseline = 'middle';
-  /* 字間を広げて中央に描く（英字と下の文字用。空QRラベルと同じ描き方） */
-  const fillTrackedText = (text, y, font, tracking, color) => {
-    ctx.font = font;
-    ctx.fillStyle = color;
-    ctx.textAlign = 'left';
-    const chars = Array.from(text);
-    const widths = chars.map((ch) => ctx.measureText(ch).width);
-    const total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
-    let x = (canvas.width - total) / 2;
-    chars.forEach((ch, i) => {
-      ctx.fillText(ch, x, y);
-      x += widths[i] + tracking;
-    });
-  };
-  /* 名前は白で主役に。文字の送り幅ではなく、実際に描かれる部分の
-   * 中心を画像の中心に合わせる */
-  ctx.fillStyle = '#ffffff';
-  ctx.textAlign = 'center';
-  ctx.font = '800 ' + titleFontSize + 'px "Noto Sans JP", sans-serif';
-  titleLines.forEach((line, index) => {
-    const metrics = ctx.measureText(line);
-    const x = canvas.width / 2
-      + ((metrics.actualBoundingBoxLeft || 0) - (metrics.actualBoundingBoxRight || 0)) / 2;
-    ctx.fillText(line, x, titleFirstY + index * titleLineHeight);
-  });
-  if (!noCaption) {
-    fillTrackedText(caption, captionY,
-      '500 ' + captionFontSize + 'px "Noto Sans JP", sans-serif', 16, '#ffffff');
-  }
-  if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx, { gradient4: true })
-      || !drawQrLogo(ctx, canvas, qr, qrY, qrPx, { boxPx: blackPx * 0.245 })) return null;
+  const qr = drawEmptyQrLabelCanvas(canvas, url);
+  if (qr) canvas._qrBlackPx = canvas._emptyQrBlackPx;
   return qr;
 }
 /* まとめて発行の空QRラベル専用（デザイン案6＋グラデーション案4＋背景案10）。
@@ -12135,7 +12066,7 @@ async function issueBulkQr() {
 function saveQrImage() {
   const canvas = $('#qrCanvas');
   if (!canvas || !qrCurrentUrl) return;
-  /* 画面のQRキャンバスには、上の製品名または名前、21番QR、
+  /* 画面のQRキャンバスには、上の「KANAGATA MEMORY」、QR、
    * 真ん中のアイコン、下の「困ったらここ」が
    * 入っている。そのまま保存し、画面表示と保存画像を同じ形にする */
   canvas.toBlob((blob) => {
@@ -15265,27 +15196,33 @@ function bindEvents() {
   // ホーム
   $('#btnNew').addEventListener('click', () => {
     if (editLockOn()) return editLockedToast();
-    /* 置き場モード：金型のメモリーか、道具・部品の置き場だけかを選ぶ */
+    /* 金型と置き場は統一。選ばせず、登録画面かイラスト選択へ進む */
     const box = $('#sheetItems');
     box.innerHTML = '';
     const title = document.createElement('p');
     title.className = 'sheet-title';
-    title.textContent = 'どちらを作りますか？';
+    title.textContent = '新規メモリー追加';
     box.appendChild(title);
-    box.appendChild(sheetItem('金型', () => createNewMemory(false)));
-    box.appendChild(sheetItem('置き場', () => createNewMemory(true)));
+    box.appendChild(sheetItem('登録画面を開く', () => createNewMemory()));
+    box.appendChild(sheetItem('イラストから選ぶ追加', () => createNewMemoryWithIllustration()));
     showSheetModal();
   });
-  /* 新規登録：製品名入力の小さいページは出さず、いきなり登録画面を開く。
-   * 名前は登録画面で後から付けられる。名前なしでも、写真・イラスト・文字・
-   * 仕様があれば登録できる。キーボードは勝手に出さない */
-  function createNewMemory(toolsOnly) {
-    const m = normalizeManual({ title: '', toolsOnly: !!toolsOnly, steps: [normalizeStep({})] });
+  /* 新規登録：製品名の入力欄は出さず、いきなり登録画面を開く。
+   * 名前なしでも、写真・イラスト・文字・仕様があれば登録できる。
+   * キーボードは勝手に出さない。注意・ポイントも置き場も同じ画面で残せる */
+  function createNewMemory() {
+    const m = normalizeManual({ title: '', toolsOnly: false, steps: [normalizeStep({})] });
     state.manuals.push(m);
     saveNow();
     state.search = '';
     $('#searchInput').value = '';
     openEditor(m.id, true, { skipTitleFocus: true });
+    return m;
+  }
+  function createNewMemoryWithIllustration() {
+    const m = createNewMemory();
+    const step = (m.steps || [])[0];
+    if (step) openFactoryIllustrationPicker(step.id);
   }
   /* キーボードで打っている間は下部固定バー（文字数・やめる／登録する）を隠す。
    * バーが入力欄に重なって打っている文字が見えなくなるため。
@@ -15369,15 +15306,13 @@ function bindEvents() {
   });
 
   // 編集
-  ['mTitle', 'mTarget', 'mFailures'].forEach((id) => {
+  ['mTarget', 'mFailures'].forEach((id) => {
     $('#' + CSS.escape(String(id))).addEventListener('input', () => {
       const m = editManual();
       if (!m) return;
-      if (id === 'mTitle') { m.title = $('#mTitle').value; $('#topSub').textContent = m.title; }
       if (id === 'mTarget') m.target = $('#mTarget').value;
       if (id === 'mFailures') m.failures = $('#mFailures').value;
       autoGrow($('#' + CSS.escape(String(id))));
-      if (id === 'mTitle') updateQrTitlePreview();
       touch(m);
       scheduleSave();
     });
