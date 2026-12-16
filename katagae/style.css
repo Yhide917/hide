@@ -5918,3 +5918,38 @@ html[data-theme="dark"] #screenGuide .g-step {
   #screenGuide .g-step { background: rgba(255,255,255,.90); }
   html[data-theme="dark"] #screenGuide .g-step { background: rgba(22,26,38,.90); }
 }
+
+/* v374: 注意の行（赤字＋⚠）を赤枠で囲む。赤いガラスの枠にして、
+ * 文字ははっきり読める濃さにする。ダークとライトの両方 */
+#screenGuide .g-step .g-memo-line.is-warn {
+  margin: 12px 0 16px;
+  padding: 12px 16px;
+  border: 2px solid rgba(220, 38, 38, .85);
+  border-radius: 18px;
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.10) 34%, rgba(255,255,255,0) 55%),
+    linear-gradient(145deg, rgba(220, 38, 38, .16), rgba(220, 38, 38, .07));
+  box-shadow:
+    0 10px 26px rgba(185, 28, 28, .16),
+    inset 0 1px 0 rgba(255,255,255,.80),
+    inset 0 0 0 1px rgba(220, 38, 38, .14);
+  backdrop-filter: blur(3px) saturate(1.12);
+  -webkit-backdrop-filter: blur(3px) saturate(1.12);
+  color: #b91c1c;
+  font-weight: 800;
+}
+html[data-theme="dark"] #screenGuide .g-step .g-memo-line.is-warn {
+  border-color: rgba(255, 120, 110, .90);
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 34%, rgba(255,255,255,0) 55%),
+    linear-gradient(145deg, rgba(220, 38, 38, .30), rgba(220, 38, 38, .14));
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, .34),
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 0 0 1px rgba(255, 120, 110, .20);
+  color: #ffb4a2;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #screenGuide .g-step .g-memo-line.is-warn { background: rgba(254, 242, 242, .94); }
+  html[data-theme="dark"] #screenGuide .g-step .g-memo-line.is-warn { background: rgba(69, 26, 26, .94); }
+}
