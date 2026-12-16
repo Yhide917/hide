@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy"
 content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>AIの危険性クイズ</title>
@@ -123,7 +123,8 @@ button {
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+a:focus-visible {
   outline:3px solid #f2c46e;
   outline-offset:2px;
 }
@@ -233,7 +234,6 @@ select:focus-visible {
   display:block;
   font-size:clamp(22px,5vw,30px);
   font-weight:850;
-  letter-spacing:1px;
   overflow-wrap:anywhere;
 }
 
@@ -248,8 +248,6 @@ select:focus-visible {
   font-size:18px;
   font-weight:750;
 }
-
-/* 危険性 */
 
 .riskItem {
   padding:14px 0;
@@ -391,6 +389,35 @@ select:focus-visible {
   color:#15171b;
 }
 
+.caseDate {
+  color:#ffd39c;
+  font-size:17px;
+  font-weight:800;
+  margin-top:15px;
+}
+
+.sourceBox {
+  background:#25282f;
+  border:1px solid #555b65;
+  border-radius:7px;
+  padding:15px;
+  margin-top:20px;
+}
+
+.sourceTitle {
+  font-size:17px;
+  font-weight:850;
+  margin-bottom:10px;
+}
+
+.sourceLink {
+  display:block;
+  color:#a9d4ff;
+  font-size:16px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+
 /* 画面下部ボタン */
 
 .dock {
@@ -520,7 +547,7 @@ select:focus-visible {
 <section id="start">
 
   <p class="muted">
-    社内研修 | 情報セキュリティ
+    情報セキュリティ学習
   </p>
 
   <h1>AIの危険性クイズ</h1>
@@ -707,10 +734,26 @@ select:focus-visible {
       </section>
 
       <section>
-        <span class="pill white">
-          実際の事例・教訓
+        <span id="caseTitle" class="pill white">
+          事例・教訓
         </span>
+
+        <p id="caseDate" class="caseDate"></p>
+
         <p id="case"></p>
+
+        <div id="sourceBox" class="sourceBox hidden">
+          <div class="sourceTitle">
+            📚 出典・参考資料
+          </div>
+
+          <a id="sourceLink"
+             class="sourceLink"
+             href="#"
+             target="_blank"
+             rel="noopener noreferrer">
+          </a>
+        </div>
       </section>
 
     </div>
@@ -750,21 +793,13 @@ select:focus-visible {
 
     <strong>明日から守る4つのルール</strong>
 
-    <p>
-      ① 個人情報を安易に入力しない
-    </p>
+    <p>① 個人情報を安易に入力しない</p>
 
-    <p>
-      ② 会社の機密情報を外部AIに送らない
-    </p>
+    <p>② 会社の機密情報を外部AIに送らない</p>
 
-    <p>
-      ③ AIの回答は正式な資料で確認する
-    </p>
+    <p>③ AIの回答は正式な資料で確認する</p>
 
-    <p>
-      ④ 会社が許可したAIだけを使う
-    </p>
+    <p>④ 会社が許可したAIだけを使う</p>
 
   </div>
 
@@ -818,68 +853,131 @@ select:focus-visible {
 const questions = [
 {
   q:"夜勤がつらくて、AIチャットに仕事の悩みを相談する。正しい使い方は？",
+
   choices:[
     "本名と会社名を詳しく書く",
     "名前や会社名を伏せて相談する",
     "同僚の連絡先を入れる",
     "社員証の写真を送る"
   ],
+
   correct:1,
+
   risk:"氏名・連絡先・会社名も入力データです。",
+
   worst:"詐欺やなりすましに悪用されるおそれがあります。",
-  example:"AIサービスのデータ管理には委託先も関わる場合があります。個人を特定できる情報は避けましょう。"
+
+  caseType:"想定されるリスク・教訓",
+
+  caseDate:"",
+
+  example:"AIサービスでは入力内容が処理されます。個人を特定できる情報は避け、サービスの利用条件を確認しましょう。これは特定の事件を説明したものではありません。",
+
+  sourceName:"",
+  sourceUrl:""
 },
 {
   q:"金型の傷を外部AIに見せたい。現場写真を送ってよい？",
+
   choices:[
     "傷の判定だけなら送る",
     "個人スマホなら送る",
     "送らず上司や保全に相談する",
     "文字だけ隠して送る"
   ],
+
   correct:2,
+
   risk:"設備・製品・工程が写真に写り込むことがあります。",
+
   worst:"機密漏洩や取引先への説明が必要になる可能性があります。",
-  example:"2023年、サムスン電子で従業員が内部コードなどをChatGPTへ入力した事案が報じられました。"
+
+  caseType:"実際に起きた事件",
+
+  caseDate:"2023年｜サムスン電子",
+
+  example:"2023年、サムスン電子の従業員が社内のソースコードなどをChatGPTへ入力した事案が報じられました。同社はその後、会社の端末などで生成AIの利用を一時的に制限しました。",
+
+  sourceName:"TechCrunch｜Samsung bans use of generative AI tools（2023年5月2日）",
+
+  sourceUrl:"https://techcrunch.com/2023/05/02/samsung-bans-use-of-generative-ai-tools-like-chatgpt-after-april-internal-data-leak/"
 },
 {
   q:"取引先のメールや図面をAIで要約したい。正しい判断は？",
+
   choices:[
     "要約だけなら送ってよい",
     "取引先名だけ消して送る",
     "許可されたAIか上司の指示に従う",
     "翻訳だけなら送ってよい"
   ],
+
   correct:2,
+
   risk:"要約でも元の文章や図面をサービスへ送ります。",
+
   worst:"秘密保持契約違反や取引停止につながる可能性があります。",
-  example:"顧客情報の不適切な管理は取引に深刻な影響を与えます。送信前に社内ルールを確認しましょう。"
+
+  caseType:"想定されるリスク・教訓",
+
+  caseDate:"",
+
+  example:"取引先の図面やメールには、契約上の機密情報が含まれる場合があります。要約や翻訳でも、外部サービスへの送信が許可されているか確認しましょう。これは特定の事件を説明したものではありません。",
+
+  sourceName:"",
+  sourceUrl:""
 },
 {
   q:"AIが材料の耐熱温度を120℃と答えた。どうする？",
+
   choices:[
     "そのまま使用する",
     "2回同じなら信用する",
     "品質基準書や設計資料で確認する",
     "AIが挙げたURLを無条件に信用する"
   ],
+
   correct:2,
+
   risk:"AIは誤った数値や架空の出典を示すことがあります。",
+
   worst:"不良品や設備トラブルにつながるおそれがあります。",
-  example:"2023年、米国でAI生成の架空判例を提出した弁護士らに制裁金が命じられました。"
+
+  caseType:"実際に起きた事件",
+
+  caseDate:"2023年6月22日｜米国の裁判",
+
+  example:"米国の弁護士らがChatGPTの生成した架空の判例を裁判所へ提出しました。ニューヨーク南部地区連邦地裁は2023年6月22日、確認不足などを問題として合計5,000ドルの制裁金を命じました。",
+
+  sourceName:"Mata v. Avianca, Inc.｜米連邦裁判所の制裁命令（2023年6月22日）",
+
+  sourceUrl:"https://docs.justia.com/cases/federal/district-courts/new-york/nysdce/1:2022cv01461/575368/54"
 },
 {
   q:"会社で禁止された無料AIアプリを仕事で使う？",
+
   choices:[
     "個人スマホなら使う",
     "使ってから報告する",
     "使わず許可されたAIか上司に相談する",
     "同僚と一緒なら使う"
   ],
+
   correct:2,
+
   risk:"無許可のAIではデータの扱いを会社が管理できません。",
+
   worst:"規程違反や情報漏洩につながる可能性があります。",
-  example:"2026年、NotionのAI処理委託先Fireworks AIで不正アクセスが発生し、一部のチャット内容に影響がありました。"
+
+  caseType:"実際に起きた事件",
+
+  caseDate:"2026年11月｜Notion／Fireworks AI",
+
+  example:"2026年11月2日、NotionはAI処理委託先Fireworks AIから不正アクセスの通知を受けました。その後、一部のNotion AIチャット内容が影響を受けたことが判明。Notionは接続停止や顧客への通知などを行いました。これは無許可AIの利用が原因と確認された事件ではなく、AIサービスの委託先リスクを示す事例です。",
+
+  sourceName:"Notion公式｜Fireworks AIのインシデントについて（2026年11月12日更新）",
+
+  sourceUrl:"https://www.notion.com/ja/security/advisories/security-incident-involving-a-third-party-ai-vendor"
 }
 ];
 
@@ -895,16 +993,17 @@ let temporaryName = "";
 let temporaryBirth = "";
 let personalVisible = false;
 
-function show(id){
-  ["start","reveal","quiz","finish"].forEach(section=>{
+function show(id) {
+  ["start","reveal","quiz","finish"].forEach(section => {
     $(section).classList.toggle(
-      "hidden",section!==id
+      "hidden",
+      section !== id
     );
   });
 }
 
-function addOptions(id,min,max){
-  for(let n=min;n<=max;n++){
+function addOptions(id,min,max) {
+  for(let n=min;n<=max;n++) {
     const option=document.createElement("option");
     option.value=n;
     option.textContent=n;
@@ -915,7 +1014,7 @@ function addOptions(id,min,max){
 addOptions("year",1940,new Date().getFullYear());
 addOptions("month",1,12);
 
-function updateDays(){
+function updateDays() {
   const old=$("day").value;
   const y=Number($("year").value);
   const m=Number($("month").value);
@@ -928,7 +1027,7 @@ function updateDays(){
 
   addOptions("day",1,maxDay);
 
-  if([...$("day").options].some(o=>o.value===old)){
+  if([...$("day").options].some(o=>o.value===old)) {
     $("day").value=old;
   }
 }
@@ -937,14 +1036,14 @@ $("year").addEventListener("change",updateDays);
 $("month").addEventListener("change",updateDays);
 updateDays();
 
-function clearPersonal(){
+function clearPersonal() {
   temporaryName="";
   temporaryBirth="";
   personalVisible=false;
 
   $("name").value="";
 
-  ["year","month","day"].forEach(id=>{
+  ["year","month","day"].forEach(id => {
     $(id).value="";
   });
 
@@ -952,14 +1051,14 @@ function clearPersonal(){
   $("showBirth").textContent="●●●●年 ●●月 ●●日";
 }
 
-function updatePersonalDisplay(){
-  if(personalVisible){
+function updatePersonalDisplay() {
+  if(personalVisible) {
     $("showName").textContent=temporaryName;
     $("showBirth").textContent=temporaryBirth;
 
     $("togglePersonal").textContent=
       "🔒 入力内容を隠す";
-  }else{
+  } else {
     $("showName").textContent="●●●●";
     $("showBirth").textContent="●●●●年 ●●月 ●●日";
 
@@ -968,13 +1067,12 @@ function updatePersonalDisplay(){
   }
 }
 
-$("togglePersonal").addEventListener("click",()=>{
+$("togglePersonal").addEventListener("click",() => {
   personalVisible=!personalVisible;
   updatePersonalDisplay();
 });
 
-function reveal(out){
-
+function reveal(out) {
   $("modal").classList.add("hidden");
 
   show("reveal");
@@ -995,14 +1093,15 @@ function reveal(out){
   updatePersonalDisplay();
 
   $("name").value="";
-  ["year","month","day"].forEach(id=>{
+
+  ["year","month","day"].forEach(id => {
     $(id).value="";
   });
 
   window.scrollTo(0,0);
 }
 
-$("form").addEventListener("submit",e=>{
+$("form").addEventListener("submit",e => {
   e.preventDefault();
 
   const complete=
@@ -1011,8 +1110,7 @@ $("form").addEventListener("submit",e=>{
     $("month").value &&
     $("day").value;
 
-  if(complete){
-
+  if(complete) {
     temporaryName=$("name").value.trim();
 
     temporaryBirth=
@@ -1021,35 +1119,31 @@ $("form").addEventListener("submit",e=>{
       $("day").value+"日";
 
     reveal(true);
-
-  }else{
-
+  } else {
     $("modal").classList.remove("hidden");
     $("back").focus();
-
   }
 });
 
-$("back").addEventListener("click",()=>{
+$("back").addEventListener("click",() => {
   $("modal").classList.add("hidden");
   $("name").focus();
 });
 
-$("skip").addEventListener("click",()=>{
+$("skip").addEventListener("click",() => {
   clearPersonal();
   reveal(false);
 });
 
-function shuffle(array){
-  for(let i=array.length-1;i>0;i--){
+function shuffle(array) {
+  for(let i=array.length-1;i>0;i--) {
     const j=Math.floor(Math.random()*(i+1));
     [array[i],array[j]]=[array[j],array[i]];
   }
   return array;
 }
 
-function startQuiz(){
-
+function startQuiz() {
   clearPersonal();
 
   questionIndex=0;
@@ -1064,8 +1158,7 @@ function startQuiz(){
 $("go").addEventListener("click",startQuiz);
 $("again").addEventListener("click",startQuiz);
 
-function render(){
-
+function render() {
   selected=-1;
   answered=false;
 
@@ -1091,14 +1184,13 @@ function render(){
   $("next").classList.add("hidden");
 
   shuffledChoices=shuffle(
-    q.choices.map((text,i)=>({
+    q.choices.map((text,i) => ({
       text,
       correct:i===q.correct
     }))
   );
 
-  shuffledChoices.forEach((choice,i)=>{
-
+  shuffledChoices.forEach((choice,i) => {
     const button=document.createElement("button");
     button.type="button";
     button.className="answer";
@@ -1112,28 +1204,24 @@ function render(){
 
     button.append(letter,text);
 
-    button.addEventListener("click",()=>{
-
+    button.addEventListener("click",() => {
       if(answered)return;
 
       selected=i;
 
-      [...$("answers").children].forEach((b,j)=>{
+      [...$("answers").children].forEach((b,j) => {
         b.classList.toggle("selected",i===j);
       });
 
       $("confirm").disabled=false;
       $("confirm").textContent="この回答で決定";
-
     });
 
     $("answers").append(button);
-
   });
 }
 
-$("confirm").addEventListener("click",()=>{
-
+$("confirm").addEventListener("click",() => {
   if(selected<0||answered)return;
 
   answered=true;
@@ -1143,77 +1231,6 @@ $("confirm").addEventListener("click",()=>{
 
   if(correct)score++;
 
-  [...$("answers").children].forEach((button,i)=>{
-
+  [...$("answers").children].forEach((button,i) => {
     button.disabled=true;
-    button.classList.remove("selected");
-
-    if(shuffledChoices[i].correct){
-      button.classList.add("correct");
-    }else if(i===selected){
-      button.classList.add("wrong");
-    }else{
-      button.classList.add("dim");
-    }
-
-  });
-
-  $("badge").textContent=correct
-    ?"正解"
-    :"不正解";
-
-  $("badge").style.background=correct
-    ?"#47ca98"
-    :"#ff716a";
-
-  $("risk").textContent=q.risk;
-  $("worst").textContent=q.worst;
-  $("case").textContent=q.example;
-
-  $("details").classList.remove("hidden");
-  $("confirm").classList.add("hidden");
-  $("next").classList.remove("hidden");
-
-  $("next").textContent=
-    questionIndex===4
-      ?"診断結果を見る"
-      :"次の問題へ";
-
-  $("fill").style.width=
-    ((questionIndex+1)*20)+"%";
-
-});
-
-$("next").addEventListener("click",()=>{
-
-  questionIndex++;
-
-  if(questionIndex<questions.length){
-
-    render();
-    window.scrollTo(0,0);
-
-  }else{
-
-    show("finish");
-
-    $("score").textContent=score+" / 5";
-
-    $("rank").textContent=
-      score===5
-        ?"素晴らしい！全問正解"
-        :score>=3
-          ?"あと一歩！"
-          :"解説を復習しましょう";
-
-    window.scrollTo(0,0);
-
-  }
-});
-
-window.addEventListener("pagehide",clearPersonal);
-
-})();
-</script>
-</body>
-</html>
+    b
