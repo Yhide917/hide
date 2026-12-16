@@ -5953,3 +5953,22 @@ html[data-theme="dark"] #screenGuide .g-step .g-memo-line.is-warn {
   #screenGuide .g-step .g-memo-line.is-warn { background: rgba(254, 242, 242, .94); }
   html[data-theme="dark"] #screenGuide .g-step .g-memo-line.is-warn { background: rgba(69, 26, 26, .94); }
 }
+
+/* v375: 枠の線はいらない。カードの外枠と注意の赤枠の線を消し、
+ * ガラスの面と影だけを残す。文字の読みやすさはそのまま */
+#screenGuide .g-step {
+  border: 0;
+  box-shadow: 0 10px 28px rgba(62, 72, 96, .14);
+}
+html[data-theme="dark"] #screenGuide .g-step {
+  border: 0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .30);
+}
+#screenGuide .g-step .g-memo-line.is-warn {
+  border: 0;
+  box-shadow: 0 10px 26px rgba(185, 28, 28, .16);
+}
+html[data-theme="dark"] #screenGuide .g-step .g-memo-line.is-warn {
+  border: 0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .34);
+}
