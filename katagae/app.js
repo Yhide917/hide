@@ -5659,6 +5659,26 @@ async function addAiIllustrationBlob(blob, stepId, opts) {
     console.error(e); toast('イラストを追加できませんでした'); return false;
   } finally { busy(false); }
 }
+/* AIイラスト生成は、1つの端末で1日5回まで。全員同じ */
+const AI_ILLUST_DAILY_LIMIT = 5;
+function aiIllustrationTodayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function aiIllustrationUsedToday() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('katagae.aiIllustrationDaily.v1') || '{}');
+    return raw && raw.date === aiIllustrationTodayKey() ? Math.max(0, Number(raw.count) || 0) : 0;
+  } catch (e) { return 0; }
+}
+function aiIllustrationMarkUsed() {
+  try {
+    localStorage.setItem('katagae.aiIllustrationDaily.v1', JSON.stringify({
+      date: aiIllustrationTodayKey(),
+      count: aiIllustrationUsedToday() + 1,
+    }));
+  } catch (e) { /* 保存できない端末でも生成自体は止めない */ }
+}
 async function fetchAiIllustration(wish) {
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
@@ -5694,15 +5714,18 @@ function openAiIllustration(stepId, opts) {
   let lastWish = '';
 
   const showInput = (note) => {
+    const used = aiIllustrationUsedToday();
+    const left = Math.max(0, AI_ILLUST_DAILY_LIMIT - used);
     body.innerHTML = `
       <p class="hint">作りたいイラストを書いてください。</p>
+      <p class="hint">AIイラストは1日5回までです（今日あと${left}回）。</p>
       <textarea id="aiIllustWish" class="inp tidy-ai-text" rows="3" maxlength="300"
         placeholder="例：銀色のランナーと製品が混ざったイラスト"></textarea>
       <p class="hint ai-illust-warn">⚠ 製品名、製品番号、客先名は入れないでください。書いた文字はAIに送ります（AI側には保存しません）。</p>
       ${note ? `<p class="hint">${esc(note)}</p>` : ''}
       <div class="tidy-ai-btns">
         <button class="btn ghost" id="aiIllustCancel" type="button">やめる</button>
-        <button class="btn primary" id="aiIllustRun" type="button">AIで作る</button>
+        <button class="btn primary" id="aiIllustRun" type="button" ${left ? '' : 'disabled'}>AIで作る</button>
       </div>
       <div class="tidy-ai-btns">
         <button class="btn soft" id="aiIllustPicker" type="button">機械イラストから選ぶ</button>
@@ -5742,6 +5765,9 @@ function openAiIllustration(stepId, opts) {
   const run = async (wishRaw) => {
     const wish = String(wishRaw || '').replace(/\s+/g, ' ').trim();
     if (!wish) return toast('作りたいイラストを書いてください');
+    if (aiIllustrationUsedToday() >= AI_ILLUST_DAILY_LIMIT) {
+      return showInput('今日の5回を使い切りました。機械イラストから選んでください。');
+    }
     lastWish = wish;
     body.innerHTML = `
       <p class="hint">AIがイラストを作っています…</p>
@@ -5749,6 +5775,7 @@ function openAiIllustration(stepId, opts) {
       <p class="hint">少し待ってください。</p>`;
     try {
       const blob = await fetchAiIllustration(wish);
+      aiIllustrationMarkUsed();
       showResult(blob, URL.createObjectURL(blob));
     } catch (e) {
       const quota = e && (e.code === 'ai quota' || e.code === 'rate limited');
@@ -5758,16 +5785,16 @@ function openAiIllustration(stepId, opts) {
     }
   };
 
-  showInput('');
+  showInput(aiIllustrationUsedToday() >= AI_ILLUST_DAILY_LIMIT ? '今日の5回を使い切りました。機械イラストから選んでください。' : '');
   $('#reqModal').hidden = false;
 }
 function openFactoryIllustrationPicker(stepId, opts) {
   const box=$('#sheetItems'); box.innerHTML='';
-  const title=document.createElement('p'); title.className='sheet-title'; title.textContent='機械イラストを選ぶ'; box.appendChild(title);
+  const title=document.createElement('p'); title.className='sheet-title'; title.textContent=(opts&&opts.category==='チャック位置')?'チャック位置を選ぶ':'機械イラストを選ぶ'; box.appendChild(title);
   const aiBtn=document.createElement('button'); aiBtn.type='button'; aiBtn.className='btn primary ai-illust-open'; aiBtn.textContent='AIでイラストを作る'; aiBtn.addEventListener('click',()=>openAiIllustration(stepId,opts)); box.appendChild(aiBtn);
   const search=document.createElement('input'); search.type='search'; search.className='inp factory-illustration-search'; search.placeholder='名前で探す（例：チャック 左上）'; search.setAttribute('aria-label','イラストを名前で探す'); box.appendChild(search);
   const cats=['全部','機械・金型','チャック位置','置き場・場所','工具・吊り具','検査・表示','作業・安全','安全・注意','方向・順番'];
-  let activeCat='全部';
+  let activeCat=(opts&&cats.includes(opts.category))?opts.category:'全部';
   const catRow=document.createElement('div'); catRow.className='factory-illustration-cats'; box.appendChild(catRow);
   const grid=document.createElement('div'); grid.className='factory-illustration-grid'; box.appendChild(grid);
   const draw=()=>{
@@ -7127,6 +7154,7 @@ function renderGuide() {
         ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>'
         : '<div class="qr-empty-actions">'
           + '<button class="btn primary wide qr-empty-choice" type="button" id="btnQrPhoto"><b>イラストで登録</b><span>イラストを選んで、そのまま残す</span></button>'
+          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrChuck"><b>チャック位置を追加</b><span>チャック位置の図を選んで、そのまま残す</span></button>'
           + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>注意点やイラストを残す</span></button>'
           + '<p class="qr-empty-note">困ったらここ。あとからイラストも文字も追加できます。</p></div>') : '')
       + (unknownKind || m.qrOldUnavailable || emptyFetchedQr ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
@@ -10751,13 +10779,14 @@ function editRequestTarget(m) {
 /* QRから編集：編集パスワードが合えば、その場で編集画面に入れる。
  * 編集した内容は同じIDのままサーバーに保存され、同じQRに反映される */
 /* 「写真で登録」：編集画面に入ったら、まず写真を撮る／選ぶシートを開く */
-function startPhotoFirst() {
+function startPhotoFirst(category) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const m = editManual();
   if (!m || !m.steps || !m.steps.length) return;
   /* 「写真で登録」の流れ：写真を選んだ後に「追加する」「完了」を出す */
   state.photoRegisterStepId = m.steps[0].id;
-  openPhotoSheet(m.steps[0].id, { photoRegister: true });
+  if (category) openFactoryIllustrationPicker(m.steps[0].id, { photoRegister: true, category });
+  else openPhotoSheet(m.steps[0].id, { photoRegister: true });
 }
 /* 「写真で登録」で写真を選んだ後：次の写真か、登録を終えるかを選ばせる */
 function showPhotoRegisterNext(step, added) {
@@ -10870,7 +10899,7 @@ async function unlockQrAdd() {
     toast('読み込めませんでした。ネット接続を確認してください');
   } finally { busy(false); }
 }
-async function unlockQrEdit(startWithPhoto) {
+async function unlockQrEdit(startWithPhoto, category) {
   const m = manualById(state.guideId);
   if (!m || !m.photoServer) return;
   if (m.qrOldUnavailable) return toast('古いQRコードのため編集できません。新しいQRコードを読み取ってください');
@@ -10917,7 +10946,7 @@ async function unlockQrEdit(startWithPhoto) {
       m.qrEdit = true;
       syncEditLock();
       await openEditor(m.id, false, { skipTitleFocus: true });
-      if (startWithPhoto) startPhotoFirst();
+      if (startWithPhoto) startPhotoFirst(category);
     } catch (e) {
       toast('読み込めませんでした。ネット接続を確認してください');
     } finally { busy(false); }
@@ -10983,7 +11012,7 @@ async function unlockQrEdit(startWithPhoto) {
     pwUnlocked.add(m.id);
     syncEditLock();
     await openEditor(m.id, false, { skipTitleFocus: !!startWithPhoto });
-    if (startWithPhoto) startPhotoFirst();
+    if (startWithPhoto) startPhotoFirst(category);
   } catch (e) {
     toast('確認できませんでした。ネット接続を確認してください');
   } finally { busy(false); }
@@ -15351,7 +15380,8 @@ function bindEvents() {
     title.textContent = '新規メモリー追加';
     box.appendChild(title);
     box.appendChild(sheetItem('登録画面を開く', () => createNewMemory()));
-    box.appendChild(sheetItem('イラストから選ぶ追加', () => createNewMemoryWithIllustration()));
+    box.appendChild(sheetItem('イラストから選ぶ', () => createNewMemoryWithIllustration()));
+    box.appendChild(sheetItem('チャック位置を追加', () => createNewMemoryWithIllustration('チャック位置')));
     showSheetModal();
   });
   /* 新規登録：製品名の入力欄は出さず、いきなり登録画面を開く。
@@ -15366,10 +15396,10 @@ function bindEvents() {
     openEditor(m.id, true, { skipTitleFocus: true });
     return m;
   }
-  function createNewMemoryWithIllustration() {
+  function createNewMemoryWithIllustration(category) {
     const m = createNewMemory();
     const step = (m.steps || [])[0];
-    if (step) openFactoryIllustrationPicker(step.id);
+    if (step) openFactoryIllustrationPicker(step.id, category ? { category } : undefined);
   }
   /* キーボードで打っている間は下部固定バー（文字数・やめる／登録する）を隠す。
    * バーが入力欄に重なって打っている文字が見えなくなるため。
@@ -16094,6 +16124,7 @@ function bindEvents() {
     if (e.target.closest('#btnQrAdd')) { unlockQrAdd(); }
     if (e.target.closest('#btnQrEdit')) { if (state.qrEdit) openEditor(state.guideId); else unlockQrEdit(); }
     if (e.target.closest('#btnQrPhoto')) { if (state.qrEdit) openEditor(state.guideId, false, { skipTitleFocus: true }).then(() => startPhotoFirst()); else unlockQrEdit(true); }
+    if (e.target.closest('#btnQrChuck')) { if (state.qrEdit) openEditor(state.guideId, false, { skipTitleFocus: true }).then(() => startPhotoFirst('チャック位置')); else unlockQrEdit(true, 'チャック位置'); }
     if (e.target.closest('#btnQrNew')) { if (state.qrEdit) openEditor(state.guideId, false, { skipTitleFocus: true }); else unlockQrEdit(); }
     if (e.target.closest('#gPageNext')) guidePageJump(1);
     if (e.target.closest('#gPagePrev')) guidePageJump(-1);
