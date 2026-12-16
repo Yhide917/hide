@@ -4866,3 +4866,165 @@ html[data-theme="dark"] .guide-nav .g-add-btn { background: #2d2d2d; color: #fff
   .g-step.is-landscape .g-main-photo img { height: 50dvh; }
   .g-step .g-rest-photos { margin-left: 32px; margin-right: 32px; }
 }
+
+/* v366: ガイドは落ち着いた紫灰→青灰のグラデーションに、浮くガラスのカード。
+   スクロールすると写真は固定され、文字のガラスカードが写真の上を上がる。
+   重なった所は backdrop-filter で少しぼける。次のポイントの文章・写真が
+   そのまま上がってきて、前の写真はポイントの終わりで素早く上へ消える。
+   ボタン類もすべてガラス。ライトモードは白いグラデーション */
+:root {
+  --guide-bg: #f4f5f8;
+  --guide-grad: linear-gradient(165deg, #ffffff 0%, #eef0f6 42%, #e2e8f2 100%);
+  --guide-topbar: rgba(255, 255, 255, .55);
+  --g-glass: rgba(255, 255, 255, .58);
+  --g-glass-strong: rgba(255, 255, 255, .78);
+  --g-glass-line: rgba(255, 255, 255, .85);
+  --g-glass-ink: #171a21;
+  --g-glass-shadow: 0 18px 44px rgba(74, 84, 112, .22), inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-theme="dark"] {
+  --guide-bg: #20242f;
+  --guide-grad: linear-gradient(165deg, #2b2a3a 0%, #232936 46%, #1d2733 100%);
+  --guide-topbar: rgba(35, 38, 52, .5);
+  --g-glass: rgba(24, 27, 38, .46);
+  --g-glass-strong: rgba(24, 27, 38, .68);
+  --g-glass-line: rgba(255, 255, 255, .34);
+  --g-glass-ink: #ffffff;
+  --g-glass-shadow: 0 22px 52px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255,255,255,.28);
+}
+body[data-screen="guide"]:not(.pc-split) { background: var(--guide-grad); background-attachment: fixed; }
+body[data-screen="guide"]:not(.pc-split) .topbar {
+  background: var(--guide-topbar);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+body.pc-split #screenGuide { background: var(--guide-grad); }
+body.pc-split .pc-guide-head {
+  background: var(--guide-topbar);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+#screenGuide .g-scroll-steps { gap: 0; }
+#screenGuide .g-step {
+  position: relative;
+  overflow: visible;
+  background: transparent;
+  color: var(--g-glass-ink);
+  border-bottom: 0;
+  padding-bottom: 10px;
+}
+/* 写真は固定。文字カードが上がってくる間、その場に止まる */
+#screenGuide .g-main-photo {
+  position: sticky;
+  top: calc(76px + env(safe-area-inset-top));
+  z-index: 1;
+  margin: 18px 20px 0;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 24px 56px rgba(20, 24, 38, .34);
+}
+#screenGuide .g-main-photo .g-hero-photo { border-radius: 28px; }
+#screenGuide .g-step.is-portrait .g-main-photo img { height: 58dvh; }
+#screenGuide .g-step.is-landscape .g-main-photo img { height: 45dvh; min-height: 250px; }
+/* 文字は浮くガラスカード。写真に重なった所だけ少しぼける */
+#screenGuide .g-main-text,
+#screenGuide .g-text-panel,
+#screenGuide .g-step-extra,
+#screenGuide .g-failures,
+#screenGuide .g-target,
+#screenGuide .g-thanks {
+  position: relative;
+  z-index: 2;
+  margin-left: 20px;
+  margin-right: 20px;
+  border: 1px solid var(--g-glass-line);
+  border-radius: 28px;
+  background: var(--g-glass);
+  color: var(--g-glass-ink);
+  box-shadow: var(--g-glass-shadow);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+#screenGuide .g-step.is-photo-first .g-main-text { margin-top: -86px; }
+#screenGuide .g-step.is-text-first .g-main-text { margin-top: 18px; margin-bottom: -86px; }
+#screenGuide .g-main-text { padding: 22px 24px 30px; }
+#screenGuide .g-text-panel { margin-top: 18px; margin-bottom: 18px; min-height: 0; }
+#screenGuide .g-text-panel .g-hero-top { padding: 20px 24px 0; }
+#screenGuide .g-text-panel .g-hero-text { padding: 8px 24px 30px; }
+#screenGuide .g-step-extra { margin-top: 14px; margin-bottom: 18px; padding: 18px 22px 22px; }
+#screenGuide .g-failures, #screenGuide .g-target { margin-top: 14px; margin-bottom: 14px; padding: 16px 20px; }
+#screenGuide .g-thanks { margin-top: 18px; margin-bottom: 14px; padding: 16px 20px; }
+#screenGuide .g-step .g-rest-photos {
+  position: relative; z-index: 2;
+  margin: 16px 20px 20px;
+}
+#screenGuide .g-step .g-rest-photos .g-photo {
+  border-radius: 28px; overflow: hidden;
+  box-shadow: 0 20px 48px rgba(20, 24, 38, .3);
+}
+#screenGuide .g-step .g-memo-line { color: var(--g-glass-ink); }
+#screenGuide .g-step .g-memo-line.is-warn,
+#screenGuide .g-step .g-memo-line.is-red { color: #c81e1e; }
+html[data-theme="dark"] #screenGuide .g-step .g-memo-line.is-warn,
+html[data-theme="dark"] #screenGuide .g-step .g-memo-line.is-red { color: #ff9d94; }
+#screenGuide .g-scroll-hint { color: inherit; opacity: .66; }
+#screenGuide .g-scroll-end { color: inherit; opacity: .72; }
+/* ボタン類はすべてガラス。閉じるは少し濃くして強調を保つ */
+.guide-nav {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.guide-nav .btn,
+#screenGuide .req-btn,
+#screenGuide .g-thanks-btn {
+  border: 1px solid var(--g-glass-line);
+  background: var(--g-glass);
+  color: var(--g-glass-ink);
+  box-shadow: var(--g-glass-shadow);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+.guide-nav .g-close-btn {
+  background: var(--g-glass-strong);
+  color: var(--g-glass-ink);
+  font-weight: 800;
+}
+.guide-nav .g-add-btn { background: var(--g-glass); color: var(--g-glass-ink); }
+#screenGuide .req-btn { width: calc(100% - 40px); margin: 4px 20px 18px; }
+@media (min-width: 900px) {
+  #screenGuide .g-main-photo { top: 18px; margin-left: 32px; margin-right: 32px; }
+  #screenGuide .g-main-text, #screenGuide .g-text-panel, #screenGuide .g-step-extra,
+  #screenGuide .g-failures, #screenGuide .g-target, #screenGuide .g-thanks {
+    margin-left: 32px; margin-right: 32px;
+  }
+  #screenGuide .g-step .g-rest-photos { margin-left: 32px; margin-right: 32px; }
+  #screenGuide .req-btn { width: calc(100% - 64px); margin-left: 32px; margin-right: 32px; }
+}
+/* ぼかしが使えないブラウザでは濃くして文字を読めるようにする */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --g-glass: rgba(255,255,255,.92); --g-glass-strong: rgba(255,255,255,.97); }
+  html[data-theme="dark"] { --g-glass: rgba(24,27,38,.92); --g-glass-strong: rgba(24,27,38,.97); }
+}
+/* 動きを減らす設定では、固定も重なりもしない静かな表示 */
+@media (prefers-reduced-motion: reduce) {
+  #screenGuide .g-main-photo { position: static; }
+  #screenGuide .g-step.is-photo-first .g-main-text { margin-top: 14px; }
+  #screenGuide .g-step.is-text-first .g-main-text { margin-bottom: 14px; }
+  .guide-nav { transition: none; }
+}
+html:has(body[data-screen="guide"]) { background: var(--guide-grad); }
+.guide-nav { background: transparent !important; box-shadow: none !important; }
+.guide-nav .btn.g-add-btn, .guide-nav .btn.g-close-btn {
+  background: var(--g-glass);
+  color: var(--g-glass-ink);
+}
+.guide-nav .btn.g-close-btn { background: var(--g-glass-strong); }
+html[data-theme="dark"] .guide-nav .btn.g-close-btn,
+html[data-theme="dark"] .guide-nav .btn.g-add-btn {
+  background: var(--g-glass);
+  color: var(--g-glass-ink);
+  border: 1px solid var(--g-glass-line);
+}
+html[data-theme="dark"] .guide-nav .btn.g-close-btn { background: var(--g-glass-strong); }
