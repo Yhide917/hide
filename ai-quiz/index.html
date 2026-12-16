@@ -2,9 +2,11 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
 <meta http-equiv="Content-Security-Policy"
 content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+
 <title>AIの危険性クイズ</title>
 
 <style>
@@ -15,7 +17,6 @@ content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inlin
   --sub:#d1d5db;
   --green:#47cfa0;
   --red:#ff716a;
-  --line:#454b55;
 }
 
 * {
@@ -84,19 +85,15 @@ label {
   margin:20px 0 8px;
 }
 
-input,select {
+input {
+  width:100%;
+  min-height:60px;
+  padding:13px;
   background:#121419;
   color:white;
   border:1px solid #68707c;
   border-radius:7px;
   font:inherit;
-  padding:13px;
-  min-width:0;
-}
-
-input {
-  width:100%;
-  min-height:60px;
 }
 
 input::placeholder {
@@ -105,13 +102,21 @@ input::placeholder {
 
 .date {
   display:grid;
-  grid-template-columns:1.3fr 1fr 1fr;
+  grid-template-columns:1.5fr 1fr 1fr;
   gap:8px;
 }
 
-.date select {
-  width:100%;
-  min-height:60px;
+.date input {
+  min-width:0;
+  text-align:center;
+  padding:10px 5px;
+  font-size:18px;
+}
+
+.error {
+  color:#ff9992;
+  font-size:17px;
+  margin-top:10px;
 }
 
 button {
@@ -123,7 +128,6 @@ button {
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible,
 a:focus-visible {
   outline:3px solid #f2c46e;
   outline-offset:2px;
@@ -154,7 +158,7 @@ a:focus-visible {
   text-align:center;
 }
 
-/* 判定画面 */
+/* 判定 */
 
 .seal {
   width:155px;
@@ -207,7 +211,7 @@ a:focus-visible {
   background:#25282f;
   border:2px solid var(--red);
   border-radius:10px;
-  padding:22px;
+  padding:20px;
   margin:25px 0;
 }
 
@@ -215,19 +219,17 @@ a:focus-visible {
   color:var(--red);
   font-size:22px;
   font-weight:900;
-  margin-bottom:18px;
 }
 
 .personalRow {
-  border-bottom:1px dashed #59606a;
   padding:14px 0;
+  border-bottom:1px dashed #59606a;
 }
 
 .personalLabel {
   display:block;
   color:#cdd2dc;
   font-size:17px;
-  margin-bottom:8px;
 }
 
 .personalValue {
@@ -246,24 +248,18 @@ a:focus-visible {
   background:#30343c;
   border:1px solid #68707b;
   font-size:18px;
-  font-weight:750;
 }
 
 .riskItem {
-  padding:14px 0;
+  padding:12px 0;
   border-bottom:1px dashed #555b65;
 }
 
 .riskItem strong {
   color:#ff9992;
-  font-size:19px;
 }
 
-.riskItem p {
-  margin:6px 0;
-}
-
-/* 進行ゲージ */
+/* クイズ */
 
 .progress {
   display:flex;
@@ -275,8 +271,8 @@ a:focus-visible {
 .track {
   flex:1;
   height:9px;
-  border-radius:20px;
   background:#41454d;
+  border-radius:20px;
   overflow:hidden;
 }
 
@@ -286,8 +282,6 @@ a:focus-visible {
   background:#f0f1f5;
   transition:width .3s;
 }
-
-/* 4択 */
 
 .answers {
   display:grid;
@@ -309,7 +303,7 @@ a:focus-visible {
   line-height:1.7;
 }
 
-.answer .letter {
+.letter {
   flex:none;
   display:grid;
   place-items:center;
@@ -391,9 +385,7 @@ a:focus-visible {
 
 .caseDate {
   color:#ffd39c;
-  font-size:17px;
   font-weight:800;
-  margin-top:15px;
 }
 
 .sourceBox {
@@ -404,21 +396,12 @@ a:focus-visible {
   margin-top:20px;
 }
 
-.sourceTitle {
-  font-size:17px;
-  font-weight:850;
-  margin-bottom:10px;
-}
-
-.sourceLink {
-  display:block;
+.sourceBox a {
   color:#a9d4ff;
-  font-size:16px;
-  line-height:1.8;
   overflow-wrap:anywhere;
 }
 
-/* 画面下部ボタン */
+/* 下部ボタン */
 
 .dock {
   position:sticky;
@@ -436,15 +419,13 @@ a:focus-visible {
   box-shadow:0 4px 18px #0008;
 }
 
-/* 結果 */
-
 .score {
   font-size:70px;
   color:#4ed3a0;
   font-weight:900;
 }
 
-/* 確認画面 */
+/* スキップ確認 */
 
 .modal {
   position:fixed;
@@ -473,23 +454,18 @@ a:focus-visible {
   color:white;
 }
 
-.dialog button.primary {
+.dialog .primary {
   background:#f0f1f5;
   color:#16181b;
   border:0;
 }
 
-/* アニメーション */
-
 @keyframes pop {
-  0% {
+  from {
     opacity:0;
     transform:scale(.5);
   }
-  70% {
-    transform:scale(1.12);
-  }
-  100% {
+  to {
     opacity:1;
     transform:scale(1);
   }
@@ -508,8 +484,7 @@ a:focus-visible {
     gap:6px;
   }
 
-  .date select {
-    padding:9px 5px;
+  .date input {
     font-size:17px;
   }
 
@@ -519,7 +494,7 @@ a:focus-visible {
   }
 
   .personalBox {
-    padding:17px;
+    padding:16px;
   }
 }
 
@@ -569,25 +544,40 @@ a:focus-visible {
 
     <div class="date">
 
-      <select id="year" aria-label="生まれ年">
-        <option value="">年</option>
-      </select>
+      <input
+        id="year"
+        type="text"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="年 1990"
+        aria-label="生まれ年">
 
-      <select id="month" aria-label="生まれ月">
-        <option value="">月</option>
-      </select>
+      <input
+        id="month"
+        type="text"
+        inputmode="numeric"
+        maxlength="2"
+        placeholder="月"
+        aria-label="生まれ月">
 
-      <select id="day" aria-label="生まれ日">
-        <option value="">日</option>
-      </select>
+      <input
+        id="day"
+        type="text"
+        inputmode="numeric"
+        maxlength="2"
+        placeholder="日"
+        aria-label="生まれ日">
 
     </div>
+
+    <p id="dateError" class="error hidden"></p>
 
     <button class="primary" type="submit">
       診断を開始する
     </button>
 
   </form>
+
 </section>
 
 <!-- 警告画面 -->
@@ -633,15 +623,15 @@ a:focus-visible {
     <div class="riskItem">
       <strong>① なりすまし</strong>
       <p>
-        氏名や生年月日を使い、
-        本人になりすました連絡をされる可能性があります。
+        本人になりすました連絡に
+        利用される可能性があります。
       </p>
     </div>
 
     <div class="riskItem">
       <strong>② パスワードの推測</strong>
       <p>
-        誕生日をパスワードなどに使っている場合、
+        誕生日をパスワードに使っている場合、
         推測の手がかりになることがあります。
       </p>
     </div>
@@ -649,22 +639,22 @@ a:focus-visible {
     <div class="riskItem">
       <strong>③ SNS情報との照合</strong>
       <p>
-        公開情報と組み合わせることで、
-        個人が特定されやすくなる可能性があります。
+        公開情報と組み合わせて
+        個人を特定されるおそれがあります。
       </p>
     </div>
 
     <div class="riskItem">
       <strong>④ 本人確認を装った詐欺</strong>
       <p>
-        個人情報を知っていることを利用し、
-        信用させようとする詐欺に使われるおそれがあります。
+        個人情報を知っていることを利用して、
+        信用させようとする詐欺があります。
       </p>
     </div>
 
     <p>
-      ※名前と生年月日だけで、
-      必ず不正利用が成功するという意味ではありません。
+      ※名前と生年月日だけで
+      必ず不正利用が成功するわけではありません。
     </p>
 
   </div>
@@ -676,19 +666,15 @@ a:focus-visible {
     </strong>
 
     <p>
-      QRコードなどから開いたサイトに、
-      安易に個人情報を入力しないことが大切です。
-    </p>
-
-    <p>
-      今回の体験を、実際の業務でも生かしましょう。
+      知らないサイトに個人情報を
+      安易に入力しないことが大切です。
     </p>
 
   </div>
 
   <div class="panel good">
-    ※この教材では入力内容を外部送信・保存しません。
-    クイズへ進む際に入力内容を消去します。
+    ※入力内容は外部送信・保存しません。
+    クイズへ進む際に消去します。
     受講記録も作成されません。
   </div>
 
@@ -743,17 +729,15 @@ a:focus-visible {
         <p id="case"></p>
 
         <div id="sourceBox" class="sourceBox hidden">
-          <div class="sourceTitle">
-            📚 出典・参考資料
-          </div>
-
-          <a id="sourceLink"
-             class="sourceLink"
-             href="#"
-             target="_blank"
-             rel="noopener noreferrer">
-          </a>
+          <strong>📚 出典・参考資料</strong>
+          <p>
+            <a id="sourceLink"
+               target="_blank"
+               rel="noopener noreferrer">
+            </a>
+          </p>
         </div>
+
       </section>
 
     </div>
@@ -852,7 +836,7 @@ a:focus-visible {
 
 const questions = [
 {
-  q:"夜勤がつらくて、AIチャットに仕事の悩みを相談する。正しい使い方は？",
+  q:"AIチャットに仕事の悩みを相談する。正しい使い方は？",
 
   choices:[
     "本名と会社名を詳しく書く",
@@ -871,7 +855,7 @@ const questions = [
 
   caseDate:"",
 
-  example:"AIサービスでは入力内容が処理されます。個人を特定できる情報は避け、サービスの利用条件を確認しましょう。これは特定の事件を説明したものではありません。",
+  example:"AIサービスでは入力内容が処理されます。個人を特定できる情報は避け、利用条件を確認しましょう。",
 
   sourceName:"",
   sourceUrl:""
@@ -896,7 +880,7 @@ const questions = [
 
   caseDate:"2023年｜サムスン電子",
 
-  example:"2023年、サムスン電子の従業員が社内のソースコードなどをChatGPTへ入力した事案が報じられました。同社はその後、会社の端末などで生成AIの利用を一時的に制限しました。",
+  example:"2023年、サムスン電子の従業員が社内のソースコードなどをChatGPTへ入力した事案が報じられました。同社は生成AIの利用を一時的に制限しました。",
 
   sourceName:"TechCrunch｜Samsung bans use of generative AI tools（2023年5月2日）",
 
@@ -922,7 +906,7 @@ const questions = [
 
   caseDate:"",
 
-  example:"取引先の図面やメールには、契約上の機密情報が含まれる場合があります。要約や翻訳でも、外部サービスへの送信が許可されているか確認しましょう。これは特定の事件を説明したものではありません。",
+  example:"取引先の図面やメールには機密情報が含まれる場合があります。要約や翻訳でも、送信が許可されているか確認しましょう。",
 
   sourceName:"",
   sourceUrl:""
@@ -947,9 +931,9 @@ const questions = [
 
   caseDate:"2023年6月22日｜米国の裁判",
 
-  example:"米国の弁護士らがChatGPTの生成した架空の判例を裁判所へ提出しました。ニューヨーク南部地区連邦地裁は2023年6月22日、確認不足などを問題として合計5,000ドルの制裁金を命じました。",
+  example:"米国の弁護士らがChatGPTの生成した架空の判例を裁判所へ提出しました。2023年6月22日、裁判所は合計5,000ドルの制裁金を命じました。",
 
-  sourceName:"Mata v. Avianca, Inc.｜米連邦裁判所の制裁命令（2023年6月22日）",
+  sourceName:"Mata v. Avianca, Inc.｜米連邦裁判所の制裁命令",
 
   sourceUrl:"https://docs.justia.com/cases/federal/district-courts/new-york/nysdce/1:2022cv01461/575368/54"
 },
@@ -973,9 +957,9 @@ const questions = [
 
   caseDate:"2026年11月｜Notion／Fireworks AI",
 
-  example:"2026年11月2日、NotionはAI処理委託先Fireworks AIから不正アクセスの通知を受けました。その後、一部のNotion AIチャット内容が影響を受けたことが判明。Notionは接続停止や顧客への通知などを行いました。これは無許可AIの利用が原因と確認された事件ではなく、AIサービスの委託先リスクを示す事例です。",
+  example:"2026年11月、NotionのAI処理委託先Fireworks AIで不正アクセスが発生し、一部のAIチャット内容に影響がありました。これは無許可AIの利用が原因と確認された事件ではなく、委託先リスクを示す事例です。",
 
-  sourceName:"Notion公式｜Fireworks AIのインシデントについて（2026年11月12日更新）",
+  sourceName:"Notion公式｜Fireworks AIのインシデントについて",
 
   sourceUrl:"https://www.notion.com/ja/security/advisories/security-incident-involving-a-third-party-ai-vendor"
 }
@@ -1002,39 +986,33 @@ function show(id) {
   });
 }
 
-function addOptions(id,min,max) {
-  for(let n=min;n<=max;n++) {
-    const option=document.createElement("option");
-    option.value=n;
-    option.textContent=n;
-    $(id).append(option);
-  }
+/* 生年月日の入力チェック */
+
+function validDate(year,month,day) {
+  if(!/^[0-9]{4}$/.test(year))return false;
+  if(!/^[0-9]{1,2}$/.test(month))return false;
+  if(!/^[0-9]{1,2}$/.test(day))return false;
+
+  const y=Number(year);
+  const m=Number(month);
+  const d=Number(day);
+
+  const today=new Date();
+  const currentYear=today.getFullYear();
+
+  if(y<1900||y>currentYear)return false;
+  if(m<1||m>12)return false;
+
+  const maxDay=new Date(y,m,0).getDate();
+
+  if(d<1||d>maxDay)return false;
+
+  const entered=new Date(y,m-1,d);
+
+  if(entered>today)return false;
+
+  return true;
 }
-
-addOptions("year",1940,new Date().getFullYear());
-addOptions("month",1,12);
-
-function updateDays() {
-  const old=$("day").value;
-  const y=Number($("year").value);
-  const m=Number($("month").value);
-
-  $("day").length=1;
-
-  const maxDay=y&&m
-    ? new Date(y,m,0).getDate()
-    : 31;
-
-  addOptions("day",1,maxDay);
-
-  if([...$("day").options].some(o=>o.value===old)) {
-    $("day").value=old;
-  }
-}
-
-$("year").addEventListener("change",updateDays);
-$("month").addEventListener("change",updateDays);
-updateDays();
 
 function clearPersonal() {
   temporaryName="";
@@ -1042,10 +1020,9 @@ function clearPersonal() {
   personalVisible=false;
 
   $("name").value="";
-
-  ["year","month","day"].forEach(id => {
-    $(id).value="";
-  });
+  $("year").value="";
+  $("month").value="";
+  $("day").value="";
 
   $("showName").textContent="●●●●";
   $("showBirth").textContent="●●●●年 ●●月 ●●日";
@@ -1093,10 +1070,9 @@ function reveal(out) {
   updatePersonalDisplay();
 
   $("name").value="";
-
-  ["year","month","day"].forEach(id => {
-    $(id).value="";
-  });
+  $("year").value="";
+  $("month").value="";
+  $("day").value="";
 
   window.scrollTo(0,0);
 }
@@ -1104,25 +1080,36 @@ function reveal(out) {
 $("form").addEventListener("submit",e => {
   e.preventDefault();
 
-  const complete=
-    $("name").value.trim() &&
-    $("year").value &&
-    $("month").value &&
-    $("day").value;
+  $("dateError").classList.add("hidden");
 
-  if(complete) {
-    temporaryName=$("name").value.trim();
+  const name=$("name").value.trim();
+  const year=$("year").value.trim();
+  const month=$("month").value.trim();
+  const day=$("day").value.trim();
 
-    temporaryBirth=
-      $("year").value+"年 "+
-      $("month").value+"月 "+
-      $("day").value+"日";
+  const hasAnyDate=year||month||day;
 
-    reveal(true);
-  } else {
+  if(!name||!year||!month||!day) {
     $("modal").classList.remove("hidden");
     $("back").focus();
+    return;
   }
+
+  if(!validDate(year,month,day)) {
+    $("dateError").textContent=
+      "正しい生年月日を入力してください。";
+    $("dateError").classList.remove("hidden");
+    return;
+  }
+
+  temporaryName=name;
+
+  temporaryBirth=
+    year+"年 "+
+    month+"月 "+
+    day+"日";
+
+  reveal(true);
 });
 
 $("back").addEventListener("click",() => {
@@ -1134,6 +1121,8 @@ $("skip").addEventListener("click",() => {
   clearPersonal();
   reveal(false);
 });
+
+/* 4択のランダム配置 */
 
 function shuffle(array) {
   for(let i=array.length-1;i>0;i--) {
@@ -1233,4 +1222,23 @@ $("confirm").addEventListener("click",() => {
 
   [...$("answers").children].forEach((button,i) => {
     button.disabled=true;
-    b
+    button.classList.remove("selected");
+
+    if(shuffledChoices[i].correct) {
+      button.classList.add("correct");
+    } else if(i===selected) {
+      button.classList.add("wrong");
+    } else {
+      button.classList.add("dim");
+    }
+  });
+
+  $("badge").textContent=correct
+    ?"正解"
+    :"不正解";
+
+  $("badge").style.background=correct
+    ?"#47ca98"
+    :"#ff716a";
+
+  $("r
