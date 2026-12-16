@@ -192,6 +192,8 @@
   }
   .btn-cancel { background: #e7ecf2; color: #41506a; }
   .btn-send { background: #2563eb; color: #fff; }
+  .btn-send:disabled { background: #c3cad4; color: #5b6a7d; cursor: default; }
+  .ai-hint { font-size: 15px; font-weight: 700; color: #b45309; text-align: center; margin: 14px 0 0; }
   .btn-danger { background: #d32f2f; color: #fff; }
   .ai-photo-btn { background: #e3efff; color: #1d4ed8; }
   .ai-note { font-size: 15px; line-height: 1.7; color: #5b6b82; margin: 0 0 14px; }
@@ -202,6 +204,11 @@
     font: inherit; }
   .ai-candidate .ai-cand-name { font-size: 21px; font-weight: 800; }
   .ai-candidate .ai-cand-sub { font-size: 16px; color: #5b6b82; line-height: 1.6; margin-top: 4px; }
+  .ai-section-title { font-size: 17px; font-weight: 800; margin: 18px 0 10px; }
+  .ai-ref-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+  .ai-ref-btns a { display: block; text-align: center; text-decoration: none;
+    background: #eef2f7; color: #1d4ed8; font-weight: 800; font-size: 16px;
+    border-radius: 999px; padding: 14px 8px; }
   .hidden { display: none !important; }
   .version { text-align: center; color: #8a97a8; font-size: 12.5px; margin-top: 22px; }
   /* 設定（新規登録）画面：下へスクロールしても閉じられるよう、下に固定する */
@@ -872,7 +879,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v49</div>
+  <div class="version">注文メモリー QR注文ページ v51</div>
 </div>
 
 <!-- 確認 -->
@@ -906,14 +913,17 @@
 <div class="overlay" id="overlay-photo-ai">
   <div class="modal">
     <h3>写真で探す</h3>
-    <p class="ai-note">部品の写真を撮ると、AIが候補を出します。選んだ後は受け取る人への依頼だけです（業者へは送りません）。<br>
+    <p class="ai-note">写真を撮らなくても、注文履歴から候補が出ます。部品の写真を撮ると、AIが候補を出します。選んだ後は受け取る人への依頼だけです（業者へは送りません）。<br>
     写真は判定にだけ使い、保存しません。客先名・品番が写らないようにしてください。</p>
     <img class="ai-preview hidden" id="ai-preview" alt="選んだ写真">
     <input type="file" id="ai-file" accept="image/*" capture="environment" class="hidden">
     <button class="scan-btn ai-photo-btn" id="btn-ai-pick" type="button">写真を撮る・選ぶ</button>
     <div class="summary hidden" id="ai-result"></div>
     <div id="ai-candidates"></div>
+    <div id="ai-reference"></div>
+    <div id="ai-history"></div>
     <div class="error" id="ai-error"></div>
+    <p class="ai-hint" id="ai-hint">写真を選ぶと自動で探します。履歴の候補はそのまま選べます。</p>
     <div class="modal-btns">
       <button class="btn-cancel" id="btn-ai-close" type="button">やめる</button>
       <button class="btn-send" id="btn-ai-run" type="button" disabled>AIで探す</button>
@@ -4486,6 +4496,93 @@ function handleBarcode(code) {
 var AI_SERVER = 'https://chumon-memory-ai.hide2430.workers.dev';
 var aiPhotoDataUrl = '';
 function aiSetError(msg) { showError('ai-error', msg || ''); }
+function aiChoosePart(part) {
+  closePhotoAi();
+  selectedPart = part;
+  openOrder(part, '注文依頼', qtyValue('main') || 1, '', '', false, false);
+  aiReceiverOnly = true;
+  renderOrderMode();
+  updateSendButton();
+  prepareSendSoon();
+}
+function renderAiHistoryCandidates() {
+  var box = $('ai-history');
+  box.innerHTML = '';
+  var counts = {};
+  var order = [];
+  state.history.forEach(function (r, idx) {
+    if (LAST_ORDER_STATUSES.indexOf(r.status) < 0) return;
+    var items = r.items && r.items.length ? r.items : [r];
+    items.forEach(function (item) {
+      var part = state.parts.find(function (x) {
+        return x.name === item.name &&
+          (x.number || '') === (item.number || '') &&
+          (x.size || '') === (item.size || '');
+      });
+      if (!part) return;
+      if (!counts[part.id]) {
+        counts[part.id] = { part: part, count: 0, lastDate: r.date || '', firstIdx: idx };
+        order.push(counts[part.id]);
+      }
+      counts[part.id].count++;
+    });
+  });
+  order.sort(function (a, b) {
+    return b.count - a.count || a.firstIdx - b.firstIdx;
+  });
+  var title = document.createElement('div');
+  title.className = 'ai-section-title';
+  title.textContent = '写真なしで選ぶ（注文履歴から）';
+  box.appendChild(title);
+  if (!order.length) {
+    var none = document.createElement('p');
+    none.className = 'ai-note';
+    none.textContent = 'まだ注文履歴がないので、候補は出ません。写真で探すか、手で選んでください。';
+    box.appendChild(none);
+    return;
+  }
+  order.slice(0, 6).forEach(function (x) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ai-candidate';
+    b.innerHTML = '<div class="ai-cand-name">' + esc(x.part.name) +
+      (x.part.size ? '（' + esc(x.part.size) + '）' : '') + '</div>' +
+      '<div class="ai-cand-sub">' +
+      (x.count > 1 ? 'よく頼む部品（' + x.count + '回）' : '最近頼んだ部品') +
+      (x.lastDate ? '／前回 ' + esc(fmtDate(x.lastDate)) : '') +
+      '<br>これを選ぶ</div>';
+    b.onclick = function () { aiChoosePart(x.part); };
+    box.appendChild(b);
+  });
+}
+function renderAiReference(query) {
+  var box = $('ai-reference');
+  box.innerHTML = '';
+  query = String(query || '').trim();
+  if (!query) return;
+  var title = document.createElement('div');
+  title.className = 'ai-section-title';
+  title.textContent = '参考に探す（注文はしません）';
+  box.appendChild(title);
+  var btns = document.createElement('div');
+  btns.className = 'ai-ref-btns';
+  var mono = document.createElement('a');
+  mono.href = 'https://www.monotaro.com/s/q-' + encodeURIComponent(query) + '/';
+  mono.target = '_blank'; mono.rel = 'noopener';
+  mono.textContent = 'モノタロウで探す';
+  var misumi = document.createElement('a');
+  misumi.href = 'https://jp.misumi-ec.com/vona2/result/?Keyword=' +
+    encodeURIComponent(query) + '&isReSearch=0';
+  misumi.target = '_blank'; misumi.rel = 'noopener';
+  misumi.textContent = 'ミスミで探す';
+  btns.appendChild(mono);
+  btns.appendChild(misumi);
+  box.appendChild(btns);
+  var note = document.createElement('p');
+  note.className = 'ai-note';
+  note.textContent = '検索の言葉：' + query + '。似た商品と間違えることがあるので、確認してから依頼してください。';
+  box.appendChild(note);
+}
 function openPhotoAi() {
   aiPhotoDataUrl = '';
   $('ai-file').value = '';
@@ -4494,8 +4591,11 @@ function openPhotoAi() {
   $('ai-result').classList.add('hidden');
   $('ai-result').textContent = '';
   $('ai-candidates').innerHTML = '';
+  $('ai-reference').innerHTML = '';
+  renderAiHistoryCandidates();
   $('btn-ai-run').disabled = true;
-  $('btn-ai-run').textContent = 'AIで探す';
+  $('btn-ai-run').textContent = '写真を選んでください';
+  $('ai-hint').classList.remove('hidden');
   aiSetError('');
   $('overlay-photo-ai').classList.add('show');
 }
@@ -4524,6 +4624,9 @@ $('ai-file').addEventListener('change', function () {
       $('ai-preview').src = aiPhotoDataUrl;
       $('ai-preview').classList.remove('hidden');
       $('btn-ai-run').disabled = false;
+      $('btn-ai-run').textContent = 'AIで探す';
+      $('ai-hint').classList.add('hidden');
+      $('btn-ai-run').click();
     } catch (e) {
       aiSetError('写真を読めませんでした。別の写真を選んでください。');
     }
@@ -4531,7 +4634,24 @@ $('ai-file').addEventListener('change', function () {
   };
   img.onerror = function () {
     URL.revokeObjectURL(url);
-    aiSetError('写真を読めませんでした。別の写真を選んでください。');
+    var reader = new FileReader();
+    reader.onload = function () {
+      aiPhotoDataUrl = String(reader.result || '');
+      if (!aiPhotoDataUrl) {
+        aiSetError('写真を読めませんでした。別の写真を選んでください。');
+        return;
+      }
+      $('ai-preview').src = aiPhotoDataUrl;
+      $('ai-preview').classList.remove('hidden');
+      $('btn-ai-run').disabled = false;
+      $('btn-ai-run').textContent = 'AIで探す';
+      $('ai-hint').classList.add('hidden');
+      $('btn-ai-run').click();
+    };
+    reader.onerror = function () {
+      aiSetError('写真を読めませんでした。別の写真を選んでください。');
+    };
+    reader.readAsDataURL(file);
   };
   img.src = url;
 });
@@ -4543,6 +4663,7 @@ $('btn-ai-run').onclick = async function () {
   aiSetError('');
   $('ai-result').classList.add('hidden');
   $('ai-candidates').innerHTML = '';
+  $('ai-reference').innerHTML = '';
   try {
     var res = await fetchWithTimeout(AI_SERVER + '/identify', {
       method: 'POST',
@@ -4578,10 +4699,13 @@ $('btn-ai-run').onclick = async function () {
     var cands = (out.candidates || []).map(function (c) {
       return { cand: c, part: state.parts.find(function (p) { return p.id === c.id; }) };
     }).filter(function (x) { return x.part; });
+    renderAiReference((out.keywords && out.keywords.length)
+      ? out.keywords.slice(0, 2).join(' ')
+      : (cands.length ? cands[0].part.name : ''));
     if (!cands.length) {
       var none = document.createElement('p');
       none.className = 'ai-note';
-      none.textContent = '登録済み部品の中に近い候補はありませんでした。手で選んでください。';
+      none.textContent = '登録済み部品の中に近い候補はありませんでした。下の履歴か、参考の検索から確認してください。';
       box.appendChild(none);
       return;
     }
@@ -4593,15 +4717,7 @@ $('btn-ai-run').onclick = async function () {
         (x.part.size ? '（' + esc(x.part.size) + '）' : '') + '</div>' +
         '<div class="ai-cand-sub">近い理由：' + esc(x.cand.reason || '見た目が近い') +
         '／確かさ：' + esc(x.cand.confidence || '低') + '<br>これを選ぶ</div>';
-      b.onclick = function () {
-        closePhotoAi();
-        selectedPart = x.part;
-        openOrder(x.part, '注文依頼', qtyValue('main') || 1, '', '', false, false);
-        aiReceiverOnly = true;
-        renderOrderMode();
-        updateSendButton();
-        prepareSendSoon();
-      };
+      b.onclick = function () { aiChoosePart(x.part); };
       box.appendChild(b);
     });
     box.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -4609,7 +4725,7 @@ $('btn-ai-run').onclick = async function () {
     aiSetError('AIにつながりませんでした。手で選んでください。');
   } finally {
     btn.disabled = !aiPhotoDataUrl;
-    btn.textContent = 'AIで探す';
+    btn.textContent = aiPhotoDataUrl ? 'AIで探す' : '写真を選んでください';
   }
 };
 $('btn-scan-home').onclick = function () { openScanner('home'); };
