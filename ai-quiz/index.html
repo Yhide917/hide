@@ -102,20 +102,6 @@
   }
   .bday select:focus{border-color:var(--ink)}
   .bday .unit{font-size:14px;color:var(--soft)}
-  .name-box.is-bad,.bday select.is-bad{border-color:var(--accent);background-color:var(--accent-soft)}
-  .form-error{
-    display:flex;align-items:flex-start;gap:9px;
-    margin:18px 0 0;padding:11px 13px;
-    background:var(--accent-soft);color:var(--accent);
-    border:1px solid var(--accent);border-left-width:4px;border-radius:4px;
-    font-size:15px;font-weight:700;line-height:1.65;
-  }
-  .form-error[hidden]{display:none}
-  .form-error::before{
-    content:"!";flex:0 0 auto;width:19px;height:19px;margin-top:2px;border-radius:50%;
-    background:var(--accent);color:var(--accent-soft);
-    font-family:var(--mono);font-size:13px;font-weight:700;line-height:19px;text-align:center;
-  }
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
   .chip{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 11px;white-space:nowrap}
 
@@ -129,6 +115,32 @@
   .btn:active{transform:translateY(1px)}
   .btn-primary{background:var(--ink);color:var(--card);margin-top:20px}
   .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:17px;margin-top:20px}
+
+  /* ---- 確認モーダル（年代別診断のスキップ） ---- */
+  body.modal-open{overflow:hidden}
+  .modal-backdrop{
+    position:fixed;inset:0;z-index:60;
+    display:flex;align-items:center;justify-content:center;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    background:rgba(10,12,16,.58);
+    animation:fadeIn .16s ease both;
+  }
+  .modal-backdrop[hidden]{display:none}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal{
+    width:100%;max-width:420px;max-height:calc(100vh - 56px);overflow-y:auto;
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 30px 70px -24px rgba(0,0,0,.7);
+    padding:22px 20px 20px;
+    animation:modalIn .22s cubic-bezier(.2,.85,.3,1.2) both;
+  }
+  @keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+  .modal-kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
+  .modal h3{font-size:19px;line-height:1.5;font-weight:900;letter-spacing:.01em;margin:0 0 10px;word-break:auto-phrase}
+  .modal-desc{font-size:15.5px;line-height:1.85;color:var(--soft);margin:0}
+  .modal-actions{display:grid;gap:10px;margin:20px 0 0}
+  .modal-actions .btn{margin-top:0}
+  .modal-fine{font-size:12.5px;line-height:1.7;color:var(--soft);margin:14px 0 0}
 
   /* ---- reveal (screen 2) ---- */
   .stamp-wrap{display:flex;justify-content:center;margin:4px 0 16px}
@@ -146,9 +158,24 @@
     75%{transform:rotate(-8deg) scale(.95)}
     100%{opacity:1;transform:rotate(-8deg) scale(1)}
   }
-  h2.reveal-h{font-size:24px;line-height:1.45;font-weight:900;text-align:center;margin:0 0 6px}
-  .reveal-h em{font-style:normal;color:var(--accent);border-bottom:3px solid var(--accent);padding-bottom:1px}
-  .call-name{text-align:center;font-size:16.5px;color:var(--accent);font-weight:700;margin:12px 0 0;line-height:1.65}
+  h2.reveal-h{font-size:24px;line-height:1.45;font-weight:900;text-align:center;margin:0 0 6px;word-break:auto-phrase}
+  .reveal-h em{font-style:normal;color:var(--accent);border-bottom:3px solid var(--accent);padding-bottom:1px;white-space:nowrap}
+  .call-name{text-align:center;font-size:16.5px;color:var(--accent);font-weight:700;margin:12px 0 0;line-height:1.65;word-break:auto-phrase}
+  /* 画面2・モーダルの本文は、語の途中で切らない */
+  .trap p,.why p,.follow p,.safe p,.modal-desc,.modal-fine{word-break:auto-phrase}
+
+  /* ---- screen 2: セーフ（スキップした人） ---- */
+  .stamp.is-safe{
+    background:var(--ok);
+    box-shadow:inset 0 0 0 4px rgba(255,255,255,.92), inset 0 0 0 7px var(--ok), inset 0 0 0 11px rgba(255,255,255,.35);
+  }
+  .reveal-h:focus{outline:none}
+  #s2.is-safe .reveal-h em{color:var(--ok);border-bottom-color:var(--ok)}
+  .call-name.is-safe{color:var(--ok);font-size:17px}
+  .only-safe{display:none}
+  #s2.is-safe .only-safe{display:block}
+  #s2.is-safe .only-out{display:none}
+  #s2.is-safe .follow p.only-safe{margin-top:0}
 
   .sec-h{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:0 0 12px;line-height:1.5}
   .sec-h::before{content:"";width:4px;height:18px;background:var(--accent);border-radius:1px;flex:0 0 4px}
@@ -158,9 +185,9 @@
   .why .decisive{color:var(--accent);font-weight:800}
 
   /* ---- screen 2: trap message ---- */
-  .trap{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 22px;padding:16px 15px;border:2px solid var(--accent);border-radius:6px;background:var(--accent-soft)}
-  .trap-ic{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-size:25px;font-weight:900;line-height:1}
-  .trap p{margin:0;font-size:18.5px;font-weight:800;line-height:1.6;letter-spacing:.01em}
+  .trap{display:block;margin:0 0 22px;padding:15px 16px 16px;border:2px solid var(--accent);border-radius:6px;background:var(--accent-soft)}
+  .trap-ic{width:34px;height:34px;margin:0 0 10px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;font-weight:900;line-height:1}
+  .trap p{margin:0;font-size:18px;font-weight:800;line-height:1.65;letter-spacing:.01em}
   .trap strong{color:var(--accent);font-weight:900}
 
   /* ---- screen 2: gentle follow-up ---- */
@@ -285,16 +312,24 @@
       <p class="hint">年代別の診断に使用します。</p>
     </div>
 
-    <p class="form-error" id="formError" role="alert" hidden></p>
-
     <button class="btn btn-primary" id="startBtn">診断を開始する</button>
   </section>
 
   <!-- ========== 画面2 ========== -->
   <section class="screen" id="s2" hidden>
-    <div class="stamp-wrap"><div class="stamp">アウト</div></div>
-    <h2 class="reveal-h">本当に名前・生年月日を<br>入力した方は<em>アウト</em>です</h2>
-    <p class="call-name" id="callName"></p>
+    <!-- 入力せずに進んだ人（セーフ） -->
+    <div id="modeSafe" hidden>
+      <div class="stamp-wrap"><div class="stamp is-safe">セーフ</div></div>
+      <h2 class="reveal-h" tabindex="-1">入力しなかったあなたは<em>セーフ</em>！</h2>
+      <p class="call-name is-safe">最初から警戒して、個人情報を入力しなかったのは素晴らしい判断です！</p>
+    </div>
+
+    <!-- 入力して進んだ人（アウト） -->
+    <div id="modeOut">
+      <div class="stamp-wrap"><div class="stamp">アウト</div></div>
+      <h2 class="reveal-h" tabindex="-1">本当に名前・生年月日を<br>入力した方は<em>アウト</em>です</h2>
+      <p class="call-name" id="callName"></p>
+    </div>
 
     <hr class="dash">
 
@@ -317,7 +352,8 @@
         </svg>
         これは安全体験のための訓練です
       </div>
-      <p>「つい入力してしまう場面」を体験していただくための<b>練習用の画面</b>です。</p>
+      <p class="only-out">「つい入力してしまう場面」を体験していただくための<b>練習用の画面</b>です。</p>
+      <p class="only-safe">「入力しない」を選ぶ場面を体験していただくための<b>練習用の画面</b>です。</p>
       <p>実際の場面の前に、ここで気づけたことが何よりの対策になります。</p>
     </div>
 
@@ -374,6 +410,20 @@
     <div class="madeby">作成:<b>Copilot</b></div>
   </section>
 
+</div>
+
+<!-- ========== 確認モーダル（年代別診断のスキップ） ========== -->
+<div class="modal-backdrop" id="skipBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="skipTitle" aria-describedby="skipDesc">
+    <p class="modal-kicker">最終確認</p>
+    <h3 id="skipTitle">年代別診断をスキップしますか？</h3>
+    <p class="modal-desc" id="skipDesc">お名前・生年月日が入力されていないため、受講記録や年代別の診断が行えません。このまま入力せずにクイズへ進みますか？</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="skipCancel" type="button">戻って入力する</button>
+      <button class="btn btn-primary" id="skipGo" type="button">スキップして進む</button>
+    </div>
+    <p class="modal-fine">※スキップした場合、受講記録は「未入力」として扱われます。</p>
+  </div>
 </div>
 
 <script>
@@ -501,67 +551,86 @@
     return { y:y, m:Number(m), d:Number(d), text: y + "年" + Number(m) + "月" + Number(d) + "日" };
   }
 
-  function markBad(el, bad){
-    if(bad){ el.classList.add("is-bad"); el.setAttribute("aria-invalid", "true"); }
-    else { el.classList.remove("is-bad"); el.removeAttribute("aria-invalid"); }
+  /* ---- 画面2：アウト（入力して進んだ）／セーフ（スキップした） ---- */
+  function reveal(mode){
+    var safe = (mode === "safe");
+    $("s2").classList.toggle("is-safe", safe);
+    $("modeSafe").hidden = !safe;
+    $("modeOut").hidden = safe;
+    show(1);
   }
 
-  function clearFormError(){
-    $("formError").hidden = true;
-    $("formError").textContent = "";
-    markBad($("nameInput"), false);
-    markBad($("bYear"), false);
-    markBad($("bMonth"), false);
-    markBad($("bDay"), false);
+  /* ---- スキップ確認モーダル ---- */
+  var lastFocus = null;
+
+  function openSkipModal(){
+    lastFocus = document.activeElement;
+    $("skipBackdrop").hidden = false;
+    document.body.classList.add("modal-open");
+    $("skipCancel").focus();
+  }
+
+  function closeSkipModal(restore){
+    $("skipBackdrop").hidden = true;
+    document.body.classList.remove("modal-open");
+    if(restore !== false && lastFocus && lastFocus.focus){ lastFocus.focus(); }
+    lastFocus = null;
   }
 
   function start(){
     var nm = cleanName($("nameInput").value);
     var bd = readBirthday();
 
-    if(!nm || !bd){
-      var err = $("formError");
-      if(!nm && !bd){
-        err.textContent = "お名前と生年月日をすべて入力してください。";
-      } else if(!nm){
-        err.textContent = "お名前を入力してください。";
-      } else {
-        err.textContent = "生年月日を年・月・日すべて選んでください。";
-      }
-      err.hidden = false;
-      markBad($("nameInput"), !nm);
-      markBad($("bYear"), !bd && !$("bYear").value);
-      markBad($("bMonth"), !bd && !$("bMonth").value);
-      markBad($("bDay"), !bd && !$("bDay").value);
-      if(!nm){ $("nameInput").focus(); }
-      else { $("bYear").focus(); }
+    // 名前と生年月日がそろっているときだけ、そのまま「アウト」判定へ
+    if(nm && bd){
+      playerName = nm;
+      playerBirthday = bd;
+      $("callName").textContent = "「" + playerName + "」さん、" + playerBirthday.text + "生まれ。ぜんぶ、書きましたね？";
+      reveal("out");
       return;
     }
 
-    clearFormError();
-    playerName = nm;
-    playerBirthday = bd;
-
-    var call = $("callName");
-    if(playerName && playerBirthday){
-      call.textContent = "「" + playerName + "」さん、" + playerBirthday.text + "生まれ。ぜんぶ、書きましたね？";
-    } else if(playerName){
-      call.textContent = "「" + playerName + "」さん、名前を書きましたね？　生年月日は、書かずに済みました。";
-    } else if(playerBirthday){
-      call.textContent = playerBirthday.text + "。生年月日だけで、あなたはほぼ特定できてしまいます。";
-    } else {
-      call.textContent = "入力しなかったあなたは、セーフ。でも、知らないサイトに安易に入力すると危険です。";
-    }
-    show(1);
+    // 片方でも未入力なら、赤いエラーで止めずに確認モーダルを出す
+    openSkipModal();
   }
+
   $("startBtn").addEventListener("click", start);
   $("nameInput").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); start(); }
   });
-  // 入力を直し始めたら、エラー表示を消す
-  $("nameInput").addEventListener("input", clearFormError);
-  ["bYear", "bMonth", "bDay"].forEach(function(id){
-    $(id).addEventListener("change", clearFormError);
+
+  $("skipCancel").addEventListener("click", function(){
+    closeSkipModal(false);
+    if(!cleanName($("nameInput").value)){ $("nameInput").focus(); }
+    else { $("bYear").focus(); }
+  });
+
+  $("skipGo").addEventListener("click", function(){
+    // 未入力として扱う（片方だけ入っていた場合も、入力値はここで捨てる）
+    playerName = "";
+    playerBirthday = null;
+    $("nameInput").value = "";
+    $("bYear").value = ""; $("bMonth").value = ""; $("bDay").value = "";
+    closeSkipModal(false);
+    reveal("safe");
+    $("modeSafe").querySelector("h2").focus();
+  });
+
+  $("skipBackdrop").addEventListener("click", function(e){
+    if(e.target === $("skipBackdrop")){ closeSkipModal(); }
+  });
+
+  $("skipBackdrop").addEventListener("keydown", function(e){
+    if(e.key !== "Tab") return;
+    var f = [$("skipCancel"), $("skipGo")];
+    var i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    if(e.shiftKey){ f[i <= 0 ? f.length - 1 : i - 1].focus(); }
+    else { f[i === f.length - 1 ? 0 : i + 1].focus(); }
+  });
+
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !$("skipBackdrop").hidden){ closeSkipModal(); }
   });
 
   $("toQuiz").addEventListener("click", function(){
@@ -667,7 +736,9 @@
     idx = 0; score = 0; playerName = ""; playerBirthday = null;
     $("nameInput").value = "";
     $("bYear").value = ""; $("bMonth").value = ""; $("bDay").value = "";
-    clearFormError();
+    $("s2").classList.remove("is-safe");
+    $("modeSafe").hidden = true;
+    $("modeOut").hidden = false;
     $("evalText").textContent = "";
     $("evalSub").textContent = "";
     $("footNote").textContent = "";
