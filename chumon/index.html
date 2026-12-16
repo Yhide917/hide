@@ -199,6 +199,71 @@
   .scan-btn.ai-cam-btn { background: #fff3d6; color: #9a5b00; }
   .scan-btn.ai-cam-stop { background: #fde3e3; color: #b91c1c; }
   .ai-cam-status { text-align: center; font-weight: 700; }
+  .ai-cam-corner { display: none; }
+  .ai-conf-bar { height: 8px; border-radius: 999px; background: #e3e9f2;
+    margin-top: 10px; overflow: hidden; }
+  .ai-conf-bar i { display: block; height: 100%; border-radius: 999px; }
+  .ai-conf-bar .conf-high { background: #22a355; }
+  .ai-conf-bar .conf-mid { background: #e07b1f; }
+  .ai-conf-bar .conf-low { background: #9aa7b8; }
+  /* カメラモード（UIサンプル5）: 黒地に映像を大きく、候補は下、止めるは赤く大きく */
+  #overlay-photo-ai.cam-on { background: rgba(3,5,8,.72); padding: 10px; }
+  #overlay-photo-ai.cam-on .modal {
+    background: #05070a; color: #fff; border-radius: 30px;
+    padding: 16px 16px 14px; max-height: 96dvh;
+    display: flex; flex-direction: column;
+  }
+  #overlay-photo-ai.cam-on h3,
+  #overlay-photo-ai.cam-on .modal > .ai-note,
+  #overlay-photo-ai.cam-on #btn-ai-pick,
+  #overlay-photo-ai.cam-on #ai-preview,
+  #overlay-photo-ai.cam-on #ai-history,
+  #overlay-photo-ai.cam-on #ai-hint,
+  #overlay-photo-ai.cam-on .modal-btns { display: none !important; }
+  #overlay-photo-ai.cam-on #ai-camera { display: contents; }
+  #overlay-photo-ai.cam-on .scan-wrap {
+    order: 1; height: min(44dvh, 420px); min-height: 280px;
+    border-radius: 18px; background: #16202a; flex: none;
+  }
+  #overlay-photo-ai.cam-on .ai-cam-corner {
+    display: block; position: absolute; width: 42px; height: 42px;
+    border: 0 solid #2ee06f; z-index: 2; pointer-events: none;
+  }
+  #overlay-photo-ai.cam-on .ai-cam-corner.tl { top: 22px; left: 22px;
+    border-top-width: 6px; border-left-width: 6px; border-top-left-radius: 8px; }
+  #overlay-photo-ai.cam-on .ai-cam-corner.tr { top: 22px; right: 22px;
+    border-top-width: 6px; border-right-width: 6px; border-top-right-radius: 8px; }
+  #overlay-photo-ai.cam-on .ai-cam-corner.bl { bottom: 22px; left: 22px;
+    border-bottom-width: 6px; border-left-width: 6px; border-bottom-left-radius: 8px; }
+  #overlay-photo-ai.cam-on .ai-cam-corner.br { bottom: 22px; right: 22px;
+    border-bottom-width: 6px; border-right-width: 6px; border-bottom-right-radius: 8px; }
+  #overlay-photo-ai.cam-on .ai-cam-status {
+    order: 2; align-self: center; background: #fff; color: #111;
+    font-size: 17px; font-weight: 800; line-height: 1.5;
+    border-radius: 999px; padding: 12px 22px; margin: 16px 0 4px;
+  }
+  #overlay-photo-ai.cam-on #ai-result { display: none !important; }
+  #overlay-photo-ai.cam-on #ai-candidates { order: 4; margin-top: 8px; }
+  #overlay-photo-ai.cam-on .ai-candidate {
+    background: #1b2431; border: 0; color: #fff; border-radius: 18px;
+    padding: 16px 18px;
+  }
+  #overlay-photo-ai.cam-on .ai-candidate .ai-cand-sub { color: #aebccf; }
+  #overlay-photo-ai.cam-on .ai-conf-bar { background: #39465a; }
+  #overlay-photo-ai.cam-on #ai-reference { order: 5; }
+  #overlay-photo-ai.cam-on .ai-section-title { color: #fff; }
+  #overlay-photo-ai.cam-on .ai-note { color: #aebccf; }
+  #overlay-photo-ai.cam-on .ai-note.ai-cam-status { color: #111; }
+  #overlay-photo-ai.cam-on .ai-ref-btns a { background: #1b2431; color: #7db4ff; }
+  #overlay-photo-ai.cam-on #ai-error { order: 6; color: #ff9d9d; }
+  #overlay-photo-ai.cam-on .ai-cam-privacy {
+    order: 7; color: #aebccf; font-size: 14.5px; margin: 10px 2px 12px;
+  }
+  #overlay-photo-ai.cam-on .scan-btn.ai-cam-stop {
+    order: 8; position: sticky; bottom: 0; flex: none;
+    background: #d92323; color: #fff; font-size: 21px; font-weight: 800;
+    border-radius: 999px; padding: 18px 10px; margin: 0;
+  }
   .ai-note { font-size: 15px; line-height: 1.7; color: #5b6b82; margin: 0 0 14px; }
   .ai-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 20px;
     background: #eef2f7; margin: 0 0 14px; }
@@ -882,7 +947,7 @@
     </div>
   </main>
 
-  <div class="version">注文メモリー QR注文ページ v52</div>
+  <div class="version">注文メモリー QR注文ページ v53</div>
 </div>
 
 <!-- 確認 -->
@@ -925,8 +990,11 @@
     <div id="ai-camera" class="hidden">
       <div class="scan-wrap">
         <video id="ai-cam-video" playsinline muted></video>
+        <span class="ai-cam-corner tl"></span><span class="ai-cam-corner tr"></span>
+        <span class="ai-cam-corner bl"></span><span class="ai-cam-corner br"></span>
       </div>
-      <p class="ai-note ai-cam-status" id="ai-cam-status">部品を映してください。候補は下に出ます。映像は保存しません。</p>
+      <p class="ai-note ai-cam-status" id="ai-cam-status">部品を映してください</p>
+      <p class="ai-cam-privacy">写真・映像は保存しません。客先名・品番が写らないようにしてください。</p>
       <button class="scan-btn ai-cam-stop" id="btn-ai-camera-stop" type="button">カメラを止める</button>
     </div>
     <div class="summary hidden" id="ai-result"></div>
@@ -4722,7 +4790,12 @@ function renderAiOutcome(out) {
     b.innerHTML = '<div class="ai-cand-name">' + esc(x.part.name) +
       (x.part.size ? '（' + esc(x.part.size) + '）' : '') + '</div>' +
       '<div class="ai-cand-sub">近い理由：' + esc(x.cand.reason || '見た目が近い') +
-      '／確かさ：' + esc(x.cand.confidence || '低') + '<br>これを選ぶ</div>';
+      '／確かさ：' + esc(x.cand.confidence || '低') + '<br>これを選ぶ</div>' +
+      '<div class="ai-conf-bar"><i class="' +
+      (x.cand.confidence === '高' ? 'conf-high' : x.cand.confidence === '中' ? 'conf-mid' : 'conf-low') +
+      '" style="width:' +
+      (x.cand.confidence === '高' ? '90%' : x.cand.confidence === '中' ? '60%' : '35%') +
+      '"></i></div>';
     b.onclick = function () { aiChoosePart(x.part); };
     box.appendChild(b);
   });
@@ -4771,6 +4844,7 @@ function stopAiCamera() {
   var video = $('ai-cam-video');
   if (video) video.srcObject = null;
   $('ai-camera').classList.add('hidden');
+  $('overlay-photo-ai').classList.remove('cam-on');
   $('btn-ai-camera').classList.remove('hidden');
 }
 function aiCamCapture() {
@@ -4795,7 +4869,7 @@ async function aiCamJudge() {
   if (!frame) { aiCamSchedule(1000); return; }
   aiCamBusy = true;
   aiCamCount++;
-  aiCamSetStatus('AIが探しています…（' + aiCamCount + '回目）映像は保存しません。');
+  aiCamSetStatus('映しながら探しています…');
   try {
     var out = await aiIdentify(frame);
     aiCamFails = 0;
@@ -4807,7 +4881,7 @@ async function aiCamJudge() {
       aiSetError('カメラ判定は15回で止めました。候補を選ぶか、もう一度カメラを開いてください。');
       return;
     }
-    aiCamSetStatus('映しています。候補は下に出ます。部品を変えると数秒で候補が変わります。');
+    aiCamSetStatus('候補を選んでください');
     aiCamSchedule(AI_CAM_INTERVAL_MS);
   } catch (e) {
     if (!aiCamOn) return;
@@ -4847,10 +4921,11 @@ async function startAiCamera() {
   aiCamFails = 0;
   $('btn-ai-camera').classList.add('hidden');
   $('ai-camera').classList.remove('hidden');
+  $('overlay-photo-ai').classList.add('cam-on');
   var video = $('ai-cam-video');
   video.srcObject = aiCamStream;
   try { await video.play(); } catch (e) { /* 映らなければ判定も進まない */ }
-  aiCamSetStatus('部品を映してください。候補は下に出ます。映像は保存しません。');
+  aiCamSetStatus('部品を映してください');
   aiCamSchedule(1200);
 }
 $('btn-ai-camera').onclick = startAiCamera;
