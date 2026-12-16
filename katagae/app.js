@@ -55,6 +55,38 @@ function toggleTheme() {
   toast(next === 'dark' ? 'ダークモードにしました' : 'ライトモードにしました');
 }
 
+/* ---------- 全画面 ---------- */
+function fullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function syncFullscreenBtn() {
+  const b = $('#btnFullscreen');
+  if (!b) return;
+  const on = !!fullscreenElement();
+  b.setAttribute('aria-label', on ? '全画面をやめる' : '全画面にする');
+  b.title = on ? '全画面をやめる' : '全画面';
+  const ex = b.querySelector('.fs-expand');
+  const sh = b.querySelector('.fs-shrink');
+  if (ex) ex.hidden = on;
+  if (sh) sh.hidden = !on;
+}
+async function toggleFullscreen() {
+  try {
+    if (fullscreenElement()) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      const el = document.documentElement;
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else { toast('このブラウザでは全画面にできません'); return; }
+    }
+  } catch (e) {
+    toast('全画面にできませんでした');
+  }
+  syncFullscreenBtn();
+}
+
 /* ---------- チェック必須（初期値OFF） ---------- */
 const LOCK_KEY = 'katagae.lock';
 function strictLockOn() {
@@ -14684,6 +14716,11 @@ function bindEvents() {
   new MutationObserver(syncModalLock).observe(document.body,
     { attributes: true, attributeFilter: ['hidden'], subtree: true });
   $('#btnTheme').addEventListener('click', toggleTheme);
+  const btnFs = $('#btnFullscreen');
+  if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', syncFullscreenBtn);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+  syncFullscreenBtn();
   $('#btnMenu').addEventListener('click', openMenu);
   $('#sheetClose').addEventListener('click', () => { $('#sheetModal').hidden = true; });
   $('#sheetModal').addEventListener('click', (e) => { if (e.target.id === 'sheetModal') $('#sheetModal').hidden = true; });

@@ -6201,3 +6201,24 @@ html[data-theme="dark"] .btn.primary.is-pressed {
 #pwModal.pw-numeric .pw-pad button, #pwModal.pw-numeric .pw-pad .pw-pad-empty { width: min(84px, 23vw); height: min(84px, 23vw); }
 #pwModal .pw-pad button { touch-action: manipulation; }
 #pwModal .pw-pad button:active { transition: none; transform: scale(.96); }
+
+/* v386: 全画面ボタン（上の帯。ホームでもガイドでも使える） */
+#btnFullscreen { font-size: 19px; }
+#btnFullscreen svg { display: block; }
+#btnFullscreen .fs-shrink[hidden], #btnFullscreen .fs-expand[hidden] { display: none; }
+/* 横に開いた画面（分割表示）では、下固定ボタン同士が重ならないように
+ * 左の「新規メモリー追加」は左の列の中、ガイドの下バーは右の列の中に置く */
+@media (min-width: 900px) {
+  body.pc-split #screenHome #btnNew {
+    width: calc(max(320px, 33.333vw) - 36px);
+  }
+  body.pc-split .guide-nav {
+    left: calc(max(320px, 33.333vw) + 18px);
+    right: 18px;
+    width: auto;
+    transform: none;
+  }
+  body.pc-split .guide-nav.nav-hidden {
+    transform: translateY(calc(100% + var(--bottom-bar-offset) + 16px));
+  }
+}
