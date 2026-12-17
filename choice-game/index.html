@@ -6,18 +6,18 @@
 <title>霧の駅</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:#f5f1e6;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
-#app{position:relative;width:min(100vw,560px);height:100dvh;margin:0 auto;overflow:hidden;background:#10182e}
-#art{position:absolute;inset:0 0 34dvh 0}
+html,body{margin:0;height:100%;overflow:hidden;background:#14161c;color:#f2efe8;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+#app{position:relative;width:min(100vw,560px);height:100dvh;margin:0 auto;overflow:hidden;background:#14161c}
+#art{position:absolute;top:0;left:0;right:0;height:27dvh;opacity:.92}
 #art svg{width:100%;height:100%;display:block}
-#shade{position:absolute;left:0;right:0;bottom:34dvh;height:18dvh;background:linear-gradient(transparent,#0b1020 92%);pointer-events:none}
-#text{position:absolute;left:0;right:0;bottom:calc(34dvh - 4dvh);min-height:13dvh;padding:18px 24px 8px;font-size:clamp(17px,4.8vw,21px);line-height:1.75;letter-spacing:.02em;text-shadow:0 2px 8px #000}
-#choices{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100vw,560px);height:34dvh;padding:14px 18px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;justify-content:flex-end;background:linear-gradient(transparent,#0b1020 18%)}
-button{flex:0 0 auto;min-height:52px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font-size:17px;font-weight:650;padding:12px 16px;backdrop-filter:blur(10px);cursor:pointer}
-button:active{background:rgba(255,255,255,.24);transform:scale(.99)}
-.fade{animation:fade .45s ease both}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (max-height:640px){#text{font-size:16px;line-height:1.55}button{min-height:46px;font-size:15px}}
+#shade{display:none}
+#text{position:absolute;left:0;right:0;top:27dvh;bottom:32dvh;padding:26px 28px 12px;font-size:clamp(19px,5.2vw,23px);line-height:1.85;letter-spacing:.03em;white-space:pre-line;overflow:hidden}
+#choices{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100vw,560px);height:32dvh;padding:14px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;justify-content:flex-end;background:#14161c}
+button{flex:0 0 auto;min-height:54px;border:1px solid #3a3f4d;border-radius:14px;background:#222633;color:#fff;font-size:17px;font-weight:650;padding:12px 16px;cursor:pointer}
+button:active{background:#31384a;transform:scale(.99)}
+.fade{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (max-height:640px){#art{height:22dvh}#text{top:22dvh;font-size:17px;line-height:1.65}button{min-height:47px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -33,23 +33,36 @@ station:["#1b2a52","#f2c879","駅"],forest:["#12352c","#9fd8b4","森"],town:["#2
 river:["#12365c","#8fd4ff","川"],house:["#3a2430","#ffd9a0","家"],cave:["#171724","#b9a7ff","洞窟"],
 tower:["#20264d","#ffe9a8","塔"],dawn:["#5a7fbf","#ffd9a8","朝"],night:["#0d1230","#cfd8ff","夜"],
 fire:["#3d1712","#ff9a5c","火"],rain:["#1d3048","#a9cbe8","雨"],door:["#2b2118","#f0c987","扉"]};
-function art(kind){
- const [bg,fg]=ART[kind]||ART.night;
- const moon='<circle cx="330" cy="82" r="34" fill="'+fg+'" opacity=".9"/>';
- const ground='<path d="M0 430 Q120 380 230 425 T460 415 V560 H0Z" fill="#000" opacity=".38"/>';
- const trees=[40,95,355,410].map(x=>'<path d="M'+x+' 430 l28-150 28 150Z" fill="#000" opacity=".45"/><rect x="'+(x+23)+'" y="420" width="10" height="55" fill="#000" opacity=".5"/>').join('');
- const houses=[35,150,285].map((x,i)=>'<rect x="'+x+'" y="'+(300-i*18)+'" width="105" height="140" rx="6" fill="#000" opacity=".42"/><path d="M'+(x-8)+' '+(305-i*18)+' L'+(x+52)+' '+(255-i*18)+' L'+(x+113)+' '+(305-i*18)+'Z" fill="#000" opacity=".55"/><rect x="'+(x+36)+'" y="'+(350-i*18)+'" width="30" height="38" fill="'+fg+'" opacity=".9"/>').join('');
- const person='<circle cx="230" cy="350" r="17" fill="#0a0d18"/><path d="M230 367 q-24 58-18 96 h36 q6-38-18-96" fill="#0a0d18"/>';
- let mid=trees+person;
- if(kind==='station')mid='<rect x="55" y="285" width="350" height="120" rx="18" fill="#000" opacity=".45"/>'+[85,155,225,295].map(x=>'<rect x="'+x+'" y="315" width="48" height="55" rx="6" fill="'+fg+'" opacity=".92"/>').join('')+'<rect x="35" y="405" width="390" height="16" fill="#000" opacity=".6"/>'+person;
- if(kind==='town'||kind==='house')mid=houses+person;
- if(kind==='river')mid='<path d="M0 455 Q115 420 230 455 T460 445 V560 H0Z" fill="'+fg+'" opacity=".55"/><path d="M35 430 H425" stroke="#000" stroke-width="18" opacity=".55"/>'+trees+person;
- if(kind==='cave')mid='<path d="M55 500 V300 Q230 95 405 300 V500Z" fill="#000" opacity=".62"/><path d="M125 500 V335 Q230 205 335 335 V500Z" fill="'+fg+'" opacity=".18"/>'+person;
- if(kind==='tower')mid='<rect x="190" y="150" width="82" height="330" fill="#000" opacity=".5"/><path d="M175 155 L231 70 L287 155Z" fill="#000" opacity=".65"/><circle cx="231" cy="215" r="27" fill="'+fg+'"/>'+trees;
- if(kind==='door')mid='<rect x="160" y="150" width="140" height="330" rx="70" fill="#000" opacity=".55"/><rect x="178" y="168" width="104" height="312" rx="52" fill="'+fg+'" opacity=".22"/><circle cx="272" cy="330" r="7" fill="'+fg+'"/>'+person;
- if(kind==='fire')mid='<circle cx="230" cy="420" r="72" fill="'+fg+'" opacity=".28"/><path d="M230 300 Q285 390 245 455 Q230 475 212 455 Q175 390 230 300" fill="'+fg+'"/>'+trees;
- if(kind==='rain')mid=trees+person+Array.from({length:42},(_,i)=>'<line x1="'+((i*47)%460)+'" y1="'+((i*71)%430)+'" x2="'+((i*47)%460-14)+'" y2="'+((i*71)%430+42)+'" stroke="'+fg+'" stroke-width="2" opacity=".45"/>').join('');
- return '<svg viewBox="0 0 460 560" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+bg+'"/><stop offset="1" stop-color="#070a16"/></linearGradient></defs><rect width="460" height="560" fill="url(#g)"/>'+moon+mid+ground+'</svg>';
+function shadow(x,y,scale,female){
+ const c="#101218";
+ if(female){
+  return '<g transform="translate('+x+' '+y+') scale('+scale+')" fill="'+c+'"><circle cx="0" cy="-52" r="11"/><path d="M-11 -58 q11 -14 22 0 l4 34 h-30Z"/><path d="M-8 -24 h16 l14 52 h-44Z"/><rect x="-10" y="28" width="7" height="30"/><rect x="3" y="28" width="7" height="30"/></g>';
+ }
+ return '<g transform="translate('+x+' '+y+') scale('+scale+')" fill="'+c+'"><circle cx="0" cy="-52" r="11"/><path d="M-12 -56 q12 -12 24 0 v8 h-24Z"/><rect x="-11" y="-42" width="22" height="42"/><rect x="-11" y="0" width="9" height="58"/><rect x="2" y="0" width="9" height="58"/></g>';
+}
+function art(kind,text){
+ const conf={station:["#232a3d","#d9b878"],forest:["#1d2b26","#8fb79b"],town:["#292438","#d9a06b"],river:["#1d2c3d","#8fb8d9"],house:["#2c2329","#d9b878"],cave:["#1b1b24","#a99bd9"],tower:["#22263d","#d9c98f"],dawn:["#3d4a63","#e0b48f"],night:["#171b2c","#b9c2dd"],fire:["#2e1d1a","#d98a5c"],rain:["#202c3a","#9db8cc"],door:["#26201a","#d9b878"]};
+ const [bg,fg]=conf[kind]||conf.night;
+ let mid="";
+ const ground='<rect x="0" y="218" width="460" height="42" fill="#101218" opacity=".55"/>';
+ const moon='<circle cx="392" cy="48" r="20" fill="'+fg+'" opacity=".8"/>';
+ if(kind==="station")mid='<rect x="120" y="150" width="220" height="68" fill="#101218" opacity=".7"/><rect x="105" y="138" width="250" height="14" fill="#101218" opacity=".85"/><rect x="205" y="172" width="50" height="46" fill="'+fg+'" opacity=".55"/>';
+ else if(kind==="forest"||kind==="rain")mid=[90,160,300,370].map(x=>'<path d="M'+x+' 218 l24-92 24 92Z" fill="#101218" opacity=".75"/>').join("");
+ else if(kind==="town"||kind==="house")mid=[95,205,315].map(x=>'<rect x="'+x+'" y="150" width="72" height="68" fill="#101218" opacity=".72"/><path d="M'+(x-6)+' 152 L'+(x+36)+' 118 L'+(x+78)+' 152Z" fill="#101218" opacity=".88"/><rect x="'+(x+26)+'" y="176" width="20" height="24" fill="'+fg+'" opacity=".55"/>').join("");
+ else if(kind==="river")mid='<path d="M0 205 Q115 185 230 205 T460 200 V260 H0Z" fill="'+fg+'" opacity=".35"/><rect x="40" y="188" width="380" height="10" fill="#101218" opacity=".8"/>';
+ else if(kind==="cave")mid='<path d="M130 218 V130 Q230 45 330 130 V218Z" fill="#101218" opacity=".8"/><path d="M175 218 V150 Q230 95 285 150 V218Z" fill="'+fg+'" opacity=".16"/>';
+ else if(kind==="tower")mid='<rect x="205" y="82" width="50" height="136" fill="#101218" opacity=".8"/><path d="M195 84 L230 42 L265 84Z" fill="#101218"/><circle cx="230" cy="118" r="14" fill="'+fg+'" opacity=".75"/>';
+ else if(kind==="door")mid='<rect x="195" y="72" width="70" height="146" rx="35" fill="#101218" opacity=".82"/><circle cx="252" cy="148" r="4" fill="'+fg+'"/>';
+ else if(kind==="fire")mid='<path d="M230 118 Q262 168 242 205 Q230 218 218 205 Q198 168 230 118" fill="'+fg+'" opacity=".85"/>';
+ const t=text||"";
+ let people="";
+ const female=/ミオ|女の子|少女|彼女|女性|おばあ|母|姉|妹/.test(t);
+ const male=/老人|おじい|男の子|少年|男性|彼|父|兄|弟/.test(t);
+ const child=/女の子|少女|男の子|少年|ミオ/.test(t);
+ if(female&&male)people=shadow(198,158,.82,true)+shadow(262,158,.9,false);
+ else if(female)people=shadow(230,child?172:158,child?.68:.88,true);
+ else if(male)people=shadow(230,child?172:158,child?.68:.9,false);
+ return '<svg viewBox="0 0 460 260" preserveAspectRatio="xMidYMid slice"><rect width="460" height="260" fill="'+bg+'"/>'+moon+mid+ground+people+'</svg>';
 }
 // [art, text, [[label,next,effect],...]]
 const N={
@@ -214,7 +227,7 @@ function go(id){
  if(id==="restart"){Object.keys(S).forEach(k=>S[k]=0);id="start";}
  cur=id;
  const n=N[id]; if(!n)return;
- document.getElementById('art').innerHTML=art(n[0]);
+ document.getElementById('art').innerHTML=art(n[0],id==='endingJudge'?endingText():n[1]);
  const t=document.getElementById('text');
  t.textContent=id==="endingJudge"?endingText():n[1];
  t.classList.remove('fade');void t.offsetWidth;t.classList.add('fade');
