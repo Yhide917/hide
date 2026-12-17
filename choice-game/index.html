@@ -8,16 +8,18 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#14161c;color:#f2efe8;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 #app{position:relative;width:min(100vw,560px);height:100dvh;margin:0 auto;overflow:hidden;background:#14161c}
-#art{position:absolute;top:0;left:0;right:0;height:27dvh;opacity:.92}
+#art{position:absolute;top:0;left:0;right:0;height:38dvh;display:none}
+body.event #art{display:block}
 #art svg{width:100%;height:100%;display:block}
 #shade{display:none}
-#text{position:absolute;left:0;right:0;top:27dvh;bottom:32dvh;padding:26px 28px 12px;font-size:clamp(19px,5.2vw,23px);line-height:1.85;letter-spacing:.03em;white-space:pre-line;overflow:hidden}
+#text{position:absolute;left:0;right:0;top:10dvh;bottom:32dvh;padding:26px 28px 12px;font-size:clamp(19px,5.2vw,23px);line-height:1.85;letter-spacing:.03em;white-space:pre-line;overflow:hidden}
 #choices{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100vw,560px);height:32dvh;padding:14px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;justify-content:flex-end;background:#14161c}
 button{flex:0 0 auto;min-height:54px;border:1px solid #3a3f4d;border-radius:14px;background:#222633;color:#fff;font-size:17px;font-weight:650;padding:12px 16px;cursor:pointer}
 button:active{background:#31384a;transform:scale(.99)}
 .fade{animation:fade .35s ease both}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@media (max-height:640px){#art{height:22dvh}#text{top:22dvh;font-size:17px;line-height:1.65}button{min-height:47px;font-size:15px}}
+body.event #text{top:38dvh}
+@media (max-height:640px){#art{height:32dvh}body.event #text{top:32dvh}#text{font-size:17px;line-height:1.65}button{min-height:47px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -62,7 +64,7 @@ function art(kind,text){
  if(female&&male)people=shadow(198,158,.82,true)+shadow(262,158,.9,false);
  else if(female)people=shadow(230,child?172:158,child?.68:.88,true);
  else if(male)people=shadow(230,child?172:158,child?.68:.9,false);
- return '<svg viewBox="0 0 460 260" preserveAspectRatio="xMidYMid slice"><rect width="460" height="260" fill="'+bg+'"/>'+moon+mid+ground+people+'</svg>';
+ return '<svg viewBox="0 0 460 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+fg+'" stop-opacity=".35"/><stop offset=".55" stop-color="'+bg+'"/><stop offset="1" stop-color="#0c0e14"/></linearGradient><radialGradient id="glow" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="460" height="260" fill="url(#sky)"/><ellipse cx="230" cy="120" rx="210" ry="105" fill="url(#glow)"/>'+moon+mid+ground+'<ellipse cx="230" cy="222" rx="90" ry="10" fill="#000" opacity=".45"/>'+people+'</svg>';
 }
 // [art, text, [[label,next,effect],...]]
 const N={
@@ -227,7 +229,10 @@ function go(id){
  if(id==="restart"){Object.keys(S).forEach(k=>S[k]=0);id="start";}
  cur=id;
  const n=N[id]; if(!n)return;
- document.getElementById('art').innerHTML=art(n[0],id==='endingJudge'?endingText():n[1]);
+ const txt=id==='endingJudge'?endingText():n[1];
+ const isEvent=/^ending|judge|finalGate/.test(id)||n[0]==='fire'||/エンド|鐘が鳴|扉が開|燃え|炎|倒れ|現れた|突き飛ば|殺|朝焼け|光へ/.test(txt);
+ document.body.classList.toggle('event',isEvent);
+ document.getElementById('art').innerHTML=isEvent?art(n[0],txt):'';
  const t=document.getElementById('text');
  t.textContent=id==="endingJudge"?endingText():n[1];
  t.classList.remove('fade');void t.offsetWidth;t.classList.add('fade');
