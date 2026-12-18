@@ -198,10 +198,12 @@ const $=id=>document.getElementById(id);
 function P(){if(S.cur===null)return null;if(!S.partners[S.cur])S.partners[S.cur]={lv:1,exp:0,hp:999,bonus:0};return S.partners[S.cur]}
 const stageOf=lv=>{let s=0;STAGE_LV.forEach((l,i)=>{if(lv>=l)s=i});return s};
 const stageMult=lv=>[0.75,1,1.45,2.1][stageOf(lv)];
+const effStage=()=> (typeof battleStage!=='undefined'&&battleStage!==null)?battleStage:Math.min(stageOf(P().lv),1);
+const effMult=()=>[0.75,1,1.45,2.1][effStage()];
 const mon=()=>MONS[S.cur];
 const HP_SCALE=16;
-const maxhp=()=>Math.round(((mon().hp+(P().lv-1)*6)*stageMult(P().lv)+(P().hpBonus||0))*HP_SCALE);
-const atkPow=()=>Math.round((mon().atk+P().bonus+P().lv*1.1)*stageMult(P().lv));
+const maxhp=()=>Math.round(((mon().hp+(P().lv-1)*6)*effMult()+(P().hpBonus||0))*HP_SCALE);
+const atkPow=()=>Math.round((mon().atk+P().bonus+P().lv*1.1)*effMult());
 const need=()=>20+P().lv*12;
 const dispName=(i,lv)=>(STAGE_NAME[stageOf(lv)]?STAGE_NAME[stageOf(lv)]+'・':'')+MONS[i].name;
 function save(){localStorage.setItem('monster-battle-v3',JSON.stringify(S))}
@@ -215,13 +217,12 @@ function applyStage(wrap,deco,lv){
 function render(){
  if(S.cur===null){showSelect();return}
  const p=P();p.hp=Math.min(p.hp,maxhp());
- setSprite('partner',S.cur);$('allyicon').src=SPRITES[S.cur];applyStage($('partnerWrap'),$('partnerDeco'),p.lv);
- $('name').textContent=dispName(S.cur,p.lv);$('lv').textContent='Lv.'+p.lv+'（進化 '+(stageOf(p.lv)+1)+'/4）';
+ setSprite('partner',S.cur);$('allyicon').src=SPRITES[S.cur];applyStage($('partnerWrap'),$('partnerDeco'),[1,5,12,22][effStage()]);
+ $('name').textContent=(STAGE_NAME[effStage()]?STAGE_NAME[effStage()]+'・':'')+mon().name;$('lv').textContent='Lv.'+p.lv+'（進化 '+(effStage()+1)+'/4）';
  $('hptext').textContent=Math.ceil(p.hp/10)+' / '+Math.ceil(maxhp()/10);$('hpfill').style.width=(p.hp/maxhp()*100)+'%';
  $('exptext').textContent=p.exp+' / '+need();$('expfill').style.width=(p.exp/need()*100)+'%';
  $('wins').textContent='勝利 '+S.wins+'回　ごはん '+S.food+'　コイン '+S.coins;
- const ns=stageOf(p.lv)+1;
- $('evo').textContent=ns<4?('つぎの進化：Lv.'+STAGE_LV[ns]+' で '+dispName(S.cur,STAGE_LV[ns])):'最終進化（4/4）！';
+ $('evo').textContent=p.lv<5?('Lv.5で2段階目に進化。バトル中はさらに進化できる'):'普段は2段階目。バトル中、スキルで3・4段階目に進化できる';
  $('spfill').style.width=sp+'%';$('special').disabled=sp<100;
  if(enemy){$('enemyicon').src=SPRITES[enemy.i];$('enemyname').textContent=dispName(enemy.i,enemy.lv)+' Lv.'+enemy.lv+'　HP '+Math.max(0,Math.ceil(enemy.hp/10));$('enemyhpfill').style.width=Math.max(0,enemy.hp/enemy.maxhp*100)+'%'}
  const b=$('buttons');b.innerHTML='';
@@ -279,8 +280,8 @@ $('enemyWrap').onclick=attack;
 $('special').onclick=()=>{if(sp<100||mode!=='battle')return;sp=0;const d=Math.round(atkPow()*4.5);enemy.hp-=d;sound(1200,.3);buzz([60,40,100]);dmgNum($('enemyWrap'),'必殺 '+Math.ceil(d/10),'#ff7ad9');msg('必殺技！ '+Math.ceil(d/10)+'ダメージ');if(enemy.hp<=0)win();render()};
 function enemyAttack(){if(mode!=='battle'||!enemy)return;const d=Math.max(2,Math.round((MONS[enemy.i].atk*.55+enemy.lv)*stageMult(enemy.lv)*1.55*(.8+Math.random()*.5)));d=Math.max(1,Math.round(d*(1-Math.min(.5,(P().defBonus||0)*.02))));P().hp-=d;sound(180,.12);dmgNum($('partnerWrap'),Math.ceil(d/10),'#ff8a8a');anim($('partnerWrap'),'hit');anim($('enemyWrap'),'attacking');
  if(P().hp<=0){P().hp=Math.ceil(maxhp()*.3);msg('負けた… HPを少し回復して帰った');endBattle()}render()}
-function win(){clearInterval(timer);clearInterval(autoTimer);S.wins++;S.food++;S.coins+=40;if(Math.random()<.5)addCard(randomCard());const exp=22+enemy.lv*5;const en=dispName(enemy.i,enemy.lv);enemy=null;mode='home';document.body.classList.remove('battle');$('splabel').style.display='none';$('spbar').style.display='none';$('modebar').style.display='none';msg(en+' に勝った！ ごはん +1、コイン +40');sound(880,.2);gainExp(exp);render()}
-function endBattle(){clearInterval(timer);clearInterval(autoTimer);$('modebar').style.display='none';enemy=null;mode='home';document.body.classList.remove('battle');$('splabel').style.display='none';$('spbar').style.display='none';if(mode!=='home')msg('バトル終了');render()}
+function win(){battleStage=null;clearInterval(timer);clearInterval(autoTimer);S.wins++;S.food++;S.coins+=40;if(Math.random()<.5)addCard(randomCard());const exp=22+enemy.lv*5;const en=dispName(enemy.i,enemy.lv);enemy=null;mode='home';document.body.classList.remove('battle');$('splabel').style.display='none';$('spbar').style.display='none';$('modebar').style.display='none';msg(en+' に勝った！ ごはん +1、コイン +40');sound(880,.2);gainExp(exp);render()}
+function endBattle(){battleStage=null;clearInterval(timer);clearInterval(autoTimer);$('modebar').style.display='none';enemy=null;mode='home';document.body.classList.remove('battle');$('splabel').style.display='none';$('spbar').style.display='none';if(mode!=='home')msg('バトル終了');render()}
 render();
 // --- parts animation helpers ---
 function setSprite(base,i){[base,base+'2',base+'3'].forEach(id=>{const e=$(id);if(e)e.src=SPRITES[i]})}
@@ -315,7 +316,7 @@ function scout(){
   if(S.partners[i]){addCard(randomCard());S.coins+=60;msg(MONS[i].name+' はもう仲間。カードとコイン60をもらった')}
   else{S.partners[i]={lv:Math.max(1,lv-1),exp:0,hp:999,bonus:0};msg(MONS[i].name+' をスカウトした！ 仲間になった')}
   sound(980,.25);buzz([70,40,110]);
-  enemy=null;mode='home';document.body.classList.remove('battle');
+  enemy=null;mode='home';battleStage=null;document.body.classList.remove('battle');
   $('splabel').style.display='none';$('spbar').style.display='none';$('modebar').style.display='none';render();
  }else{msg('スカウト失敗… HPを減らすと捕まえやすい');sound(200,.15);setTimeout(enemyAttack,500);render()}
 }
@@ -369,7 +370,7 @@ $('gachabtn').onclick=()=>{
  else{g.className='';render()}
 };
 // --- turn-based battle with speed order (overrides earlier realtime flow) ---
-const spdPow=()=>Math.round((mon().spd+P().lv*.7+(P().spdBonus||0))*stageMult(P().lv));
+const spdPow=()=>Math.round((mon().spd+P().lv*.7+(P().spdBonus||0))*effMult());
 const enemySpd=()=>Math.round((MONS[enemy.i].spd+enemy.lv*.7)*stageMult(enemy.lv));
 function execAttack(){
  combo++;
@@ -394,7 +395,7 @@ function execScout(){
   if(S.partners[i]){addCard(randomCard());S.coins+=60;msg(MONS[i].name+' はもう仲間。カードとコイン60をもらった')}
   else{S.partners[i]={lv:Math.max(1,lv-1),exp:0,hp:99999,bonus:0};msg(MONS[i].name+' をスカウトした！ 仲間になった')}
   sound(980,.25);buzz([70,40,110]);
-  enemy=null;mode='home';document.body.classList.remove('battle');
+  enemy=null;mode='home';battleStage=null;document.body.classList.remove('battle');
   $('splabel').style.display='none';$('spbar').style.display='none';$('modebar').style.display='none';render();return false;
  }
  msg('スカウト失敗… HPを減らすと捕まえやすい');sound(200,.15);render();return true;
@@ -466,9 +467,9 @@ function showSettings(){
 }
 $('settingsbtn').onclick=showSettings;
 // --- sample-style battle screen ---
-let turnCount=1,paused=false;
+let turnCount=1,paused=false,battleStage=null;
 const _startBattle=startBattle;
-startBattle=function(){turnCount=1;paused=false;$('turnnum').textContent=1;_startBattle()};
+startBattle=function(){turnCount=1;paused=false;battleStage=Math.min(stageOf(P().lv),1);$('turnnum').textContent=1;_startBattle()};
 const _doTurn=doTurn;
 doTurn=function(action){if(paused){msg('一時停止中');return}$('turnnum').textContent=turnCount++;_doTurn(action)};
 attack=function(){doTurn('attack')};commandAttack=function(){doTurn('attack')};scout=function(){doTurn('scout')};
@@ -517,5 +518,16 @@ function showRaising(){
  food.onclick=()=>{feed();showRaising()};b.appendChild(food);
  $('panel').classList.add('show');
 }
+// battle-only evolution: skill evolves partner stage 2 -> 3 -> 4, reverts after battle
+const _execSpecial=execSpecial;
+execSpecial=function(){
+ if(battleStage!==null&&battleStage<3){
+  const ratio=P().hp/maxhp();sp=0;battleStage++;
+  P().hp=Math.round(maxhp()*ratio);
+  showOverlay('バトル進化！',SPRITES[S.cur],(STAGE_NAME[battleStage]?STAGE_NAME[battleStage]+'・':'')+mon().name+' に進化した！ バトルが終わると2段階目に戻る');
+  sound(980,.3);buzz([70,40,120]);render();return true;
+ }
+ return _execSpecial();
+};
 
 </script></body></html>
