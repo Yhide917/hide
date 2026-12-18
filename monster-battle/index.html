@@ -341,7 +341,7 @@ function render(){
  if(enemy){$('enemyicon').src=SPRITES[enemy.i];$('enemyname').textContent=dispName(enemy.i,enemy.lv)+' Lv.'+enemy.lv;$('enemyhpfill').style.width=Math.max(0,enemy.hp/enemy.maxhp*100)+'%'}
  const b=$('buttons');b.innerHTML='';
  const mk=(t,cls,fn)=>{const x=document.createElement('button');x.textContent=t;x.className=cls;x.onclick=fn;b.appendChild(x);return x};
- if(mode==='home'){b.style.gridTemplateColumns='1fr 1fr 1fr';mk('バトル','',startBattle);mk('れんしゅう','blue',startTrain);mk('ごはん','pink',feed);mk('カード','blue',showCards);mk('ガチャ 100','pink',startGacha);mk('育成','pink',showRaising);mk('相棒変更','blue',showSelect)}
+ if(mode==='home'){b.style.gridTemplateColumns='1fr 1fr 1fr';mk('バトル','',startBattle);mk('技れんしゅう','blue',startTrain);mk('ごはん','pink',feed);mk('カード','blue',showCards);mk('ガチャ 100','pink',startGacha);mk('育成','pink',showRaising);mk('相棒変更','blue',showSelect)}
  else if(mode==='battle'){renderBattleCommands(mk);renderCardRow()}
  else{b.style.gridTemplateColumns='1fr 1fr';mk('タップ！ '+trainCount,'blue',trainTap);mk('おわる','pink',finishTrain)}
  save();
@@ -626,7 +626,7 @@ function showRaising(){
  up('防御を鍛える +1','defBonus',1,50);
  up('素早さを鍛える +1','spdBonus',1,50);
  up('HPを鍛える +10','hpBonus',10,50);
- const train=document.createElement('button');train.textContent='タップれんしゅう（5秒）';
+ const train=document.createElement('button');train.textContent='技れんしゅう（読み合い）';
  train.onclick=()=>{$('panel').classList.remove('show');startTrain()};b.appendChild(train);
  const food=document.createElement('button');food.className='pink';food.textContent='ごはんをあげる（HP回復）';
  food.onclick=()=>{feed();showRaising()};b.appendChild(food);
@@ -698,6 +698,7 @@ function renderBattleCommands(mk){
  il.textContent=intentText();
  $('statusline').textContent=enemyStatus?('状態異常：'+enemyStatus.name+'（あと'+enemyStatus.turns+'ターン）'):'';
  const b=$('buttons');
+ if(busy){b.style.setProperty('grid-template-columns','1fr','important');const w=mk('','',()=>{});w.disabled=true;w.innerHTML='技が決まった…';return}
  if(cmdMenu==='main'){
   b.style.setProperty('grid-template-columns','2fr 1fr 1fr 1fr','important');
   const b1=mk('','',()=>{cmdMenu='attack';render()});
@@ -880,4 +881,40 @@ startGacha=function(){
  gachaTimers.push(setTimeout(()=>{btn.disabled=false;btn.textContent='閉じる'},3100));
 };
 
+
+// technique training: choose the right move against the enemy intent (no mashing)
+let trainRound=0,trainScore=0,trainIntent='normal';
+startTrain=function(){
+ mode='train';trainRound=0;trainScore=0;
+ $('paneltitle').textContent='技れんしゅう';
+ nextTrainRound();$('panel').classList.add('show');
+};
+function nextTrainRound(){
+ trainRound++;
+ if(trainRound>5){
+  $('panel').classList.remove('show');mode='home';
+  const exp=10+trainScore*12;P().bonus+=Math.floor(trainScore/3);
+  msg('技れんしゅう終了！ '+trainScore+'/5 正解');gainExp(exp);render();return;
+ }
+ const intents=[['charge','敵が大技を溜めている！'],['guard','敵が身を固めている！'],['exposed','敵の弱点がむき出し！'],['normal','敵は様子を見ている']];
+ const pick=intents[Math.floor(Math.random()*intents.length)];
+ trainIntent=pick[0];
+ const b=$('panelbody');b.innerHTML='';
+ const info=document.createElement('div');
+ info.innerHTML='<div style="font-weight:900;font-size:17px">'+trainRound+'/5　'+pick[1]+'</div><div style="color:#8fd8ff;font-size:13px">どの技を選ぶ？</div>';
+ b.appendChild(info);
+ const choices=[['unique','固有技で止める'],['guard','防御で受け止める'],['attack','通常攻撃で攻める'],['charge','溜めて次に備える']];
+ choices.forEach(c=>{
+  const btn=document.createElement('button');btn.className='blue';btn.textContent=c[1];
+  btn.onclick=()=>{
+   const correct={charge:['unique','guard'],guard:['unique','charge'],exposed:['attack','unique'],normal:['attack','charge']}[trainIntent];
+   if(correct.includes(c[0])){trainScore++;sound(880,.12);msg('正解！ 読みが当たった')}
+   else{sound(220,.12);msg('外れた… 相手の動きを読もう')}
+   nextTrainRound();
+  };
+  b.appendChild(btn);
+ });
+}
+trainTap=function(){};
+$('partnerWrap').onclick=function(){};
 </script></body></html>
