@@ -154,6 +154,120 @@ body.battle #cardrow{background:#050714;padding:8px 10px}
 body.battle #bottomnav{display:grid}
 #bottomnav button{background:none;color:#dbeafe;box-shadow:none;border-radius:0;padding:13px 2px;font-size:14px}
 .small{font-size:13px;color:#bcd7ff;text-align:center;padding-bottom:8px}
+
+/* ===== CYBER redesign ===== */
+body{background:#01040d;font-family:"Hiragino Kaku Gothic ProN",system-ui,sans-serif}
+#app{background:linear-gradient(180deg,#020617,#050a1f 55%,#01040d);box-shadow:0 0 0 1px #00e5ff33,0 0 42px #00e5ff22}
+#stage:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,#00e5ff14,transparent 32%,transparent 68%,#ff2bd622),
+ repeating-linear-gradient(0deg,transparent 0 3px,#00000022 3px 4px)}
+#stage:after{content:"";position:absolute;left:-20%;right:-20%;bottom:-6%;height:46%;z-index:1;pointer-events:none;
+ background:repeating-linear-gradient(90deg,#00e5ff2e 0 1px,transparent 1px 44px),repeating-linear-gradient(0deg,#00e5ff24 0 1px,transparent 1px 30px);
+ transform:perspective(320px) rotateX(62deg);transform-origin:bottom;mask-image:linear-gradient(180deg,transparent,#000 45%)}
+.floor{background:radial-gradient(ellipse,#00e5ff55,transparent 68%);border:1px solid #00e5ff33}
+.wrap:after{content:"";position:absolute;left:8%;right:8%;bottom:-4%;height:16%;border-radius:50%;
+ background:radial-gradient(ellipse,#000c,transparent 70%);box-shadow:0 0 0 1px #00e5ff22,0 0 22px #00e5ff33;z-index:-1}
+/* enemy faces the partner (mirror) */
+#enemyWrap .body{transform:scaleX(-1)}
+#enemyWrap.stage1 .body{transform:scaleX(-1) scale(.68)}
+#enemyWrap.stage3 .body{transform:scaleX(-1) scale(1.08)}
+#enemyWrap.stage4 .body{transform:scaleX(-1) scale(1.18)}
+#enemyWrap img.layer{filter:drop-shadow(0 14px 12px #000a) drop-shadow(0 0 10px #ff2b5e55)}
+#partnerWrap img.layer{filter:drop-shadow(0 14px 12px #000a) drop-shadow(0 0 10px #00e5ff55)}
+.deco .horns i{border-bottom-color:#ff2b5e;filter:drop-shadow(0 0 12px #ff2b5e)}
+header,#info{background:linear-gradient(180deg,#020617e8,#020617b8);border-color:#00e5ff44}
+h1{background:linear-gradient(90deg,#00e5ff,#7dffcb,#ff2bd6);-webkit-background-clip:text;background-clip:text;letter-spacing:.12em}
+button{border-radius:4px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+ background:linear-gradient(180deg,#0b2a4a,#061a33);color:#dff6ff;box-shadow:inset 0 0 0 1px #00e5ff88,inset 0 -14px 22px #00e5ff1c,0 0 14px #00e5ff26}
+button.blue{background:linear-gradient(180deg,#07304d,#041c33);color:#dff6ff;box-shadow:inset 0 0 0 1px #00e5ff88,0 0 14px #00e5ff26}
+button.pink{background:linear-gradient(180deg,#3d0a3a,#22061f);color:#ffe3fb;box-shadow:inset 0 0 0 1px #ff2bd688,0 0 14px #ff2bd626}
+button:active{transform:translateY(2px)}
+#stagelabel,#topbtns button,#settingsbtn{background:#020617d9;border:1px solid #00e5ff77;border-radius:3px;color:#bffcff;
+ clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);letter-spacing:.06em}
+body.battle #info,body.battle #enemybar{background:linear-gradient(135deg,#020617ee,#071a33dd);border-radius:3px;
+ clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+body.battle #info{border:1px solid #00e5ff99;box-shadow:0 0 18px #00e5ff33,inset 0 0 24px #00e5ff14}
+body.battle #enemybar{border:1px solid #ff2b5e99;box-shadow:0 0 18px #ff2b5e33,inset 0 0 24px #ff2b5e14}
+#allyicon{border-color:#00e5ff;background:#02131f;box-shadow:0 0 12px #00e5ff55}
+#enemyicon{border-color:#ff2b5e;background:#1f0210;box-shadow:0 0 12px #ff2b5e55}
+.bar{background:#0a1a2e;border:1px solid #00e5ff33;border-radius:2px;height:12px}
+.bar i{border-radius:0}
+#hpfill{background:repeating-linear-gradient(90deg,#00ff9d 0 10px,#00d67f 10px 12px);box-shadow:0 0 12px #00ff9d88}
+#expfill{background:repeating-linear-gradient(90deg,#00e5ff 0 10px,#0091ff 10px 12px);box-shadow:0 0 12px #00e5ff88}
+#enemyhpfill{background:repeating-linear-gradient(90deg,#ff2b5e 0 10px,#ff7a2b 10px 12px);box-shadow:0 0 12px #ff2b5e88}
+#turncircle{background:#020617e6;border:2px solid #00e5ff;border-radius:50%;box-shadow:0 0 20px #00e5ff55,inset 0 0 18px #00e5ff33}
+#turncircle small{color:#00e5ff;letter-spacing:.18em}
+body.battle #msg{background:linear-gradient(90deg,#020617,#071a33);border-top:1px solid #00e5ff;border-bottom:1px solid #00e5ff33;color:#dff6ff}
+body.battle #buttons{background:#01040d;padding:8px 10px 4px;gap:8px}
+body.battle #buttons button{background:linear-gradient(180deg,#0a2440,#04101f);border:1px solid #00e5ff77;border-radius:3px;
+ padding:10px 2px 8px;font-size:15px;line-height:1.25;box-shadow:inset 0 0 0 1px #00e5ff22,inset 0 -16px 24px #00e5ff14,0 0 12px #00e5ff1f}
+body.battle #buttons button small{display:block;font-size:10px;font-weight:700;color:#8fd8ff;margin-top:2px}
+body.battle #buttons button svg{display:block;margin:0 auto 3px}
+body.battle #buttons button:first-child{border-color:#00ff9d;box-shadow:0 0 16px #00ff9d44,inset 0 -16px 24px #00ff9d1a}
+body.battle #buttons button.cmd-unique{border-color:#ff2bd6;box-shadow:0 0 16px #ff2bd644,inset 0 -16px 24px #ff2bd61a}
+body.battle #buttons button.cmd-charge{border-color:#ffe45e;box-shadow:0 0 16px #ffe45e33,inset 0 -16px 24px #ffe45e14}
+body.battle #buttons button.cmd-evo{border-color:#ffe45e;background:linear-gradient(180deg,#4a3405,#1f1402);color:#fff3c4;}
+@keyframes evoPulse{from{box-shadow:0 0 10px #ffe45e55}to{box-shadow:0 0 26px #ffe45eaa}}
+body.battle #cardrow{background:#01040d;padding:8px 10px}
+#cardrow button{height:172px;background:linear-gradient(180deg,#081a30,#020617);border:1px solid #00e5ff66;border-radius:3px;
+ clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:inset 0 0 22px #00e5ff14}
+#cardrow .chead{letter-spacing:.08em;text-shadow:0 0 10px #fff8}
+#cardrow .cart{display:flex;align-items:center;justify-content:center;height:56px;margin:8px;border-radius:2px;border:1px solid #ffffff33;
+ background:radial-gradient(circle at 50% 40%,#ffffff2e,transparent 60%),repeating-linear-gradient(0deg,transparent 0 5px,#0003 5px 6px),var(--cartbg)}
+#cardrow .cdesc{color:#bffcff}
+#cardrow .ccost{color:#00ff9d}
+#bottomnav{background:#01040d;border-top:1px solid #00e5ff44}
+#bottomnav button{background:none;box-shadow:none;color:#8fd8ff;clip-path:none}
+#select{background:#01040df5}
+#select h2{color:#00e5ff;letter-spacing:.14em;text-shadow:0 0 16px #00e5ff88}
+#grid button{background:linear-gradient(180deg,#081a30,#020617);border:1px solid #00e5ff66;box-shadow:inset 0 0 24px #00e5ff14}
+#panel,#gacha,#overlay{background:#01040df2}
+#panelbox{background:linear-gradient(180deg,#081a30,#020617);border:1px solid #00e5ff66;padding:18px;
+ clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:0 0 34px #00e5ff33}
+#floppy{background:linear-gradient(145deg,#12314d,#04101f);box-shadow:0 0 34px #00e5ff44,0 18px 40px #000}
+.flabel{background:linear-gradient(180deg,#bffcff,#5ec8e6)}
+.fwindow{background:#0a2440;box-shadow:inset 0 0 0 8px #00e5ff55}
+.cardart{background:linear-gradient(160deg,#00e5ff,#ff2bd6 55%,#ffe45e);box-shadow:0 0 40px #00e5ff66,inset 0 0 0 2px #fff9}
+.dmg{text-shadow:0 0 12px currentColor,2px 2px 0 #000}
+#intentline{font-size:11px;color:#ffd7e8;margin-top:3px;line-height:1.3}
+#statusline{font-size:11px;color:#7dffcb;margin-top:2px;line-height:1.3}
+
+/* calm cyber: no sparkle on buttons */
+button:after{display:none!important;animation:none!important}
+button,button.blue,button.pink{box-shadow:inset 0 0 0 1px #00e5ff55}
+body.battle #buttons button{box-shadow:inset 0 -10px 18px #00e5ff0d}
+body.battle #buttons button:first-child,body.battle #buttons button.cmd-unique,body.battle #buttons button.cmd-charge{box-shadow:inset 0 -10px 18px #ffffff10}
+#cardrow .chead{text-shadow:none}
+
+body.battle #enemybar{flex-wrap:wrap}
+#intentline,#statusline{flex-basis:100%}
+#enemyname{white-space:nowrap}
+#cardrow .cdesc{font-size:10px;word-break:keep-all}
+
+/* ===== simple battle: monsters + commands only ===== */
+body.battle #bottomnav,body.battle #turncircle,body.battle #stagelabel,
+body.battle #pausebtn,body.battle #speedbtn,body.battle #cardrow,
+body.battle #allyicon,body.battle #enemyicon,body.battle #particles{display:none!important}
+body.battle #stage:before{background:linear-gradient(180deg,#00e5ff0d,transparent 35%,transparent 75%,#ff2bd612)}
+body.battle #stage:after{opacity:.35}
+body.battle #topbar{justify-content:flex-end;padding:8px}
+body.battle #settingsbtn{opacity:.75;font-size:11px;padding:5px 10px}
+body.battle #info,body.battle #enemybar{background:#020617b8;clip-path:none;border-radius:6px;padding:6px 9px;width:42%}
+body.battle #info{top:44px;left:8px;border:1px solid #00e5ff55;box-shadow:none}
+body.battle #enemybar{top:44px;right:8px;border:1px solid #ff2b5e55;box-shadow:none}
+body.battle #name,body.battle #enemyname{font-size:13px}
+body.battle #lv{display:inline;font-size:11px}
+body.battle #info .label{font-size:10px}
+body.battle .bar{height:8px;margin:3px 0}
+#intentline,#statusline{display:none}
+body.battle #msg{font-size:14px;padding:9px 14px;border-top:1px solid #00e5ff44;border-bottom:none}
+body.battle #buttons{padding:10px 12px 16px;gap:10px}
+body.battle #buttons button{padding:16px 2px 13px;font-size:17px}
+body.battle #buttons button small{font-size:10px}
+body.battle #partnerWrap{width:min(46vw,230px);left:4%;bottom:6%}
+body.battle #enemyWrap{width:min(38vw,195px);right:5%;top:34%}
+body.battle #name{white-space:nowrap;font-size:12px}
+.deco .horns{display:none}
 </style></head><body><div id="app">
 <header><h1>モンスター育成バトル</h1><div id="wins"></div></header>
 <div id="stage"><div id="particles"></div><div class="floor"></div>
@@ -218,17 +332,17 @@ function render(){
  if(S.cur===null){showSelect();return}
  const p=P();p.hp=Math.min(p.hp,maxhp());
  setSprite('partner',S.cur);$('allyicon').src=SPRITES[S.cur];applyStage($('partnerWrap'),$('partnerDeco'),[1,5,12,22][effStage()]);
- $('name').textContent=(STAGE_NAME[effStage()]?STAGE_NAME[effStage()]+'・':'')+mon().name;$('lv').textContent='Lv.'+p.lv+'（進化 '+(effStage()+1)+'/4）';
+ $('name').textContent=(STAGE_NAME[effStage()]?STAGE_NAME[effStage()]+'・':'')+mon().name;$('lv').textContent='Lv.'+p.lv+'（'+(effStage()+1)+'/4）';
  $('hptext').textContent=Math.ceil(p.hp/10)+' / '+Math.ceil(maxhp()/10);$('hpfill').style.width=(p.hp/maxhp()*100)+'%';
  $('exptext').textContent=p.exp+' / '+need();$('expfill').style.width=(p.exp/need()*100)+'%';
  $('wins').textContent='勝利 '+S.wins+'回　ごはん '+S.food+'　コイン '+S.coins;
  $('evo').textContent=p.lv<5?('Lv.5で2段階目に進化。バトル中はさらに進化できる'):'普段は2段階目。バトル中、スキルで3・4段階目に進化できる';
  $('spfill').style.width=sp+'%';$('special').disabled=sp<100;
- if(enemy){$('enemyicon').src=SPRITES[enemy.i];$('enemyname').textContent=dispName(enemy.i,enemy.lv)+' Lv.'+enemy.lv+'　HP '+Math.max(0,Math.ceil(enemy.hp/10));$('enemyhpfill').style.width=Math.max(0,enemy.hp/enemy.maxhp*100)+'%'}
+ if(enemy){$('enemyicon').src=SPRITES[enemy.i];$('enemyname').textContent=dispName(enemy.i,enemy.lv)+' Lv.'+enemy.lv;$('enemyhpfill').style.width=Math.max(0,enemy.hp/enemy.maxhp*100)+'%'}
  const b=$('buttons');b.innerHTML='';
  const mk=(t,cls,fn)=>{const x=document.createElement('button');x.textContent=t;x.className=cls;x.onclick=fn;b.appendChild(x);return x};
  if(mode==='home'){b.style.gridTemplateColumns='1fr 1fr 1fr';mk('バトル','',startBattle);mk('れんしゅう','blue',startTrain);mk('ごはん','pink',feed);mk('カード','blue',showCards);mk('ガチャ 100','pink',startGacha);mk('育成','pink',showRaising);mk('相棒変更','blue',showSelect)}
- else if(mode==='battle'){b.style.gridTemplateColumns='1fr 1fr';mk('たたかう','',()=>commandAttack());mk('スキル','pink',()=>{if(sp>=100)doTurn('special');else msg('MPがまだ溜まってない')});mk('スカウト','blue',scout);mk('にがす','blue',endBattle);renderCardRow()}
+ else if(mode==='battle'){renderBattleCommands(mk);renderCardRow()}
  else{b.style.gridTemplateColumns='1fr 1fr';mk('タップ！ '+trainCount,'blue',trainTap);mk('おわる','pink',finishTrain)}
  save();
 }
@@ -415,7 +529,7 @@ function doTurn(action){
  const ps=spdPow()+Math.random()*6,es=enemySpd()+Math.random()*6;
  const playerFirst=ps>=es;
  msg('素早さ '+spdPow()+' 対 '+enemySpd()+'　'+(playerFirst?'こちらが先攻！':'相手が先攻！'));
- const playerAct=()=>action==='special'?execSpecial():action==='scout'?execScout():execAttack();
+ const playerAct=()=>action==='special'?execSpecial():action==='scout'?execScout():action==='unique'?execUnique():action==='charge'?execCharge():action==='heal'?execHeal():action==='guard'?execGuard():execAttack();
  const first=playerFirst?playerAct:execEnemy;
  const second=playerFirst?execEnemy:playerAct;
  setTimeout(()=>{if(mode!=='battle'){busy=false;return}
@@ -528,6 +642,242 @@ execSpecial=function(){
   sound(980,.3);buzz([70,40,120]);render();return true;
  }
  return _execSpecial();
+};
+
+
+// ===== CYBER battle commands: unique skills / charge / weakness / intent / status =====
+const ATTRS=['毒','脳波','炎','鋼','骨','電撃','機械','影','胞子','闇'];
+const WEAK={'毒':'炎','脳波':'影','炎':'電撃','鋼':'炎','骨':'鋼','電撃':'胞子','機械':'電撃','影':'脳波','胞子':'毒','闇':'骨'};
+const UNIQUE=[
+ {name:'毒液スプラッシュ',fx:'poison',desc:'毒で毎ターン削る'},
+ {name:'脳波ジャック',fx:'stun',desc:'相手を止めることがある'},
+ {name:'火炎バイト',fx:'burn',desc:'炎上させて削る'},
+ {name:'装甲ブレイク',fx:'break',desc:'防御を壊して大ダメージ'},
+ {name:'骨砕きラッシュ',fx:'crit',desc:'会心が出やすい'},
+ {name:'感電ショック',fx:'slow',desc:'相手の素早さを下げる'},
+ {name:'データ吸収',fx:'drain',desc:'ダメージ分だけ回復'},
+ {name:'影縫い',fx:'stun',desc:'影を縫って止める'},
+ {name:'胞子バースト',fx:'poison',desc:'胞子で毎ターン削る'},
+ {name:'闇の牙',fx:'drain',desc:'闇で吸い取って回復'}];
+let chargeLv=0,guardOn=false,guardStrong=false,enemyStatus=null,enemyIntent='normal',cardCombo=false;
+const ICONS={
+ sword:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="2"><path d="M5 19 L17 7 M15 3 L21 3 L21 9 L10 20 L6 16 Z" fill="#00ff9d33"/><path d="M3 15 L9 21 M5 13 L11 19"/></svg>',
+ run:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fd8ff" stroke-width="2"><path d="M14 4 H20 V20 H14 M3 12 H15 M10 6 L16 12 L10 18"/></svg>',
+ heal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#7dffcb44" stroke="#7dffcb" stroke-width="2"><path d="M9 3 H15 V9 H21 V15 H15 V21 H9 V15 H3 V9 H9 Z"/></svg>',
+ shield:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#6ee7ff33" stroke="#6ee7ff" stroke-width="2"><path d="M12 3 L20 6 V12 C20 17 16 20 12 21 C8 20 4 17 4 12 V6 Z"/></svg>',
+ bolt:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#ff2bd655" stroke="#ff2bd6" stroke-width="2"><path d="M13 2 L4 14 L11 14 L9 22 L20 9 L13 9 Z"/></svg>',
+ charge:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffe45e" stroke-width="2"><circle cx="12" cy="12" r="4" fill="#ffe45e55"/><path d="M12 2 V6 M12 18 V22 M2 12 H6 M18 12 H22 M5 5 L8 8 M16 16 L19 19 M19 5 L16 8 M8 16 L5 19"/></svg>',
+ target:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1 V6 M12 18 V23 M1 12 H6 M18 12 H23"/></svg>',
+ evo:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffe45e66" stroke="#ffe45e" stroke-width="2"><path d="M12 2 L15 9 L22 9 L16 14 L18 22 L12 17 L6 22 L8 14 L2 9 L9 9 Z"/></svg>'};
+function scoutRate(){return Math.round(Math.min(.95,.15+(1-enemy.hp/enemy.maxhp)*.7+scoutBonus+chargeLv*.06)*100)}
+function intentText(){
+ if(!enemy)return'';
+ const weak=WEAK[ATTRS[enemy.i]];
+ const base='弱点：'+weak+'　';
+ if(enemyIntent==='charge')return base+'敵は大技を溜めている！ 固有技で止めるか、溜めて守れ';
+ if(enemyIntent==='guard')return base+'敵は身を固めている。固有技かスカウトが通りやすい';
+ if(enemyIntent==='exposed')return base+'敵の弱点がむき出し！ 今が攻めどき';
+ return base+'敵は様子を見ている';
+}
+function rollIntent(){
+ const r=Math.random();
+ enemyIntent=r<.28?'charge':r<.5?'guard':r<.72?'exposed':'normal';
+}
+
+let cmdMenu='main';
+function renderBattleCommands(mk){
+ const u=UNIQUE[S.cur],attr=ATTRS[S.cur],weak=WEAK[ATTRS[enemy.i]];
+ const weakHit=attr===weak;
+ const labels=document.querySelectorAll('#info .label');
+ if(labels[1])labels[1].firstElementChild.textContent='進化ゲージ';
+ $('exptext').textContent=sp+' / 100';
+ $('expfill').style.width=sp+'%';
+ let il=$('intentline');
+ if(!il){il=document.createElement('div');il.id='intentline';$('enemybar').appendChild(il);
+  const sl=document.createElement('div');sl.id='statusline';$('enemybar').appendChild(sl);}
+ il.textContent=intentText();
+ $('statusline').textContent=enemyStatus?('状態異常：'+enemyStatus.name+'（あと'+enemyStatus.turns+'ターン）'):'';
+ const b=$('buttons');
+ if(cmdMenu==='main'){
+  b.style.setProperty('grid-template-columns','2fr 1fr 1fr 1fr','important');
+  const b1=mk('','',()=>{cmdMenu='attack';render()});
+  b1.innerHTML=ICONS.sword+'戦う<small>技を選ぶ'+(chargeLv?'・溜め×'+chargeLv:'')+'</small>';
+  const b2=mk('','',()=>scout());
+  b2.innerHTML=ICONS.target+'スカウト<small>成功率 '+scoutRate()+'%</small>';
+  const b3=mk('','',()=>endBattle());
+  b3.innerHTML=ICONS.run+'逃げる<small>バトル終了</small>';
+  const b4=mk('','',()=>showCards());
+  b4.innerHTML=ICONS.target+'カード<small>連携あり</small>';
+  return;
+ }
+ // attack submenu: choose which technique
+ b.style.setProperty('grid-template-columns','1fr 1fr 1fr','important');
+ const pick=fn=>()=>{cmdMenu='main';fn()};
+ const a1=mk('','',pick(()=>commandAttack()));
+ a1.innerHTML=ICONS.sword+'通常攻撃<small>'+(chargeLv?'溜め×'+chargeLv+' 解放！':'ゲージ+10')+'</small>';
+ const a2=mk('','cmd-unique',pick(()=>{
+   if(sp<25){msg('進化ゲージが足りない。溜めるか通常攻撃で溜めよう');render();return}
+   doTurn('unique')}));
+ a2.innerHTML=ICONS.bolt+u.name+'<small>'+attr+(weakHit?'・弱点に刺さる！':'')+' / '+u.desc+'（ゲージ25）</small>';
+ const a3=mk('','cmd-charge',pick(()=>doTurn('charge')));
+ a3.innerHTML=ICONS.charge+'溜める<small>次の攻撃強化・被ダメ半減・ゲージ+25</small>';
+ const canEvo=battleStage!==null&&battleStage<3;
+ const a4=mk('','cmd-evo',pick(()=>{
+   if(sp<100){msg('必殺技は進化ゲージ100で使える。今は '+sp);render();return}
+   doTurn('special')}));
+ a4.innerHTML=ICONS.evo+'必殺技<small>'+(sp>=100?(canEvo?(battleStage+2)+'段階目に進化！':'大ダメージ！'):'ゲージ '+sp+' / 100')+'</small>';
+ const a5=mk('','',pick(()=>{
+   if(sp<30){msg('回復は進化ゲージ30で使える。今は '+sp);render();return}
+   doTurn('heal')}));
+ a5.innerHTML=ICONS.heal+'回復<small>HPを35%回復（ゲージ30）</small>';
+ const a6=mk('','cmd-charge',pick(()=>doTurn('guard')));
+ a6.innerHTML=ICONS.shield+'防御<small>被ダメ1/4・ゲージ+15</small>';
+ const back=mk('','',()=>{cmdMenu='main';render()});
+ back.innerHTML='戻る<small>戦うをやめる</small>';
+ back.style.gridColumn='1 / -1';back.style.padding='6px 2px';
+}
+
+function execCharge(){
+ chargeLv=Math.min(3,chargeLv+1);guardOn=true;sp=Math.min(100,sp+25);
+ sound(440,.12);buzz(20);anim($('partnerWrap'),'attacking');
+ dmgNum($('partnerWrap'),'溜め×'+chargeLv,'#ffe45e');
+ msg(mon().name+' は力を溜めた！ 次の攻撃が強くなり、受けるダメージが半分になる');
+ render();return true;
+}
+
+function execHeal(){
+ sp=Math.max(0,sp-30);
+ const heal=Math.round(maxhp()*.35);P().hp=Math.min(maxhp(),P().hp+heal);
+ sound(720,.15);buzz(20);dmgNum($('partnerWrap'),'回復 +'+Math.ceil(heal/10),'#7dffcb');
+ msg(mon().name+' は回復した！ HP +'+Math.ceil(heal/10));
+ render();return true;
+}
+function execGuard(){
+ guardOn=true;guardStrong=true;sp=Math.min(100,sp+15);
+ sound(380,.12);buzz(15);anim($('partnerWrap'),'attacking');
+ dmgNum($('partnerWrap'),'防御','#6ee7ff');
+ msg(mon().name+' は身を守った！ 受けるダメージが1/4になる');
+ render();return true;
+}
+function dealDamage(mult,opts){
+ opts=opts||{};
+ let d=atkPow()*mult*(0.85+Math.random()*.4);
+ let notes=[];
+ if(chargeLv>0&&opts.useCharge!==false){d*=1+chargeLv*.7;notes.push('溜め解放');chargeLv=0}
+ if(enemyIntent==='guard'&&!opts.pierce){d*=.45;notes.push('敵の防御')}
+ if(enemyIntent==='exposed'){d*=1.5;notes.push('弱点むき出し')}
+ if(opts.weak){d*=1.6;notes.push('弱点！')}
+ const crit=Math.random()<(opts.critRate||.12);
+ if(crit){d*=2;notes.push('会心')}
+ d=Math.max(1,Math.round(d));
+ enemy.hp-=d;
+ return {d,crit,notes};
+}
+execAttack=function(){
+ combo++;
+ const r=dealDamage(1.6,{});
+ sp=Math.min(100,sp+10);sound(r.crit?990:650,.05);buzz(15);
+ anim($('partnerWrap'),'attacking');anim($('enemyWrap'),'hit');
+ dmgNum($('enemyWrap'),(r.crit?'会心 ':'')+Math.ceil(r.d/10));
+ msg(mon().name+' の攻撃！ '+Math.ceil(r.d/10)+'ダメージ'+(r.notes.length?'（'+r.notes.join('・')+'）':''));
+ if(enemy.hp<=0){win();return false}
+ render();return true;
+};
+execUnique=function(){
+ const u=UNIQUE[S.cur],attr=ATTRS[S.cur],weak=attr===WEAK[ATTRS[enemy.i]];
+ sp=Math.max(0,sp-25);
+ const comboBonus=cardCombo?1.4:1;cardCombo=false;
+ const r=dealDamage(2.4*comboBonus,{weak,pierce:true,critRate:u.fx==='crit'?.55:.12});
+ sound(1150,.18);buzz([40,30,70]);
+ anim($('partnerWrap'),'attacking');anim($('enemyWrap'),'hit');
+ dmgNum($('enemyWrap'),u.name+' '+Math.ceil(r.d/10),'#ff2bd6');
+ let extra='';
+ if(u.fx==='poison'||u.fx==='burn'){enemyStatus={kind:u.fx,name:u.fx==='poison'?'毒':'炎上',turns:3};extra=' '+enemyStatus.name+'状態にした！'}
+ if(u.fx==='stun'){enemyStatus={kind:'stun',name:'麻痺',turns:1};extra=' 相手を麻痺させた！'}
+ if(u.fx==='slow'){enemyStatus={kind:'slow',name:'鈍足',turns:3};extra=' 相手が遅くなった！'}
+ if(u.fx==='break'){enemyIntent='exposed';extra=' 防御を壊した！ 次は弱点むき出し'}
+ if(u.fx==='drain'){const heal=Math.round(r.d*.6);P().hp=Math.min(maxhp(),P().hp+heal);extra=' HPを'+Math.ceil(heal/10)+'吸収した！'}
+ if(comboBonus>1)extra+=' カード連携で威力アップ！';
+ msg(u.name+'！ '+Math.ceil(r.d/10)+'ダメージ'+(r.notes.length?'（'+r.notes.join('・')+'）':'')+extra);
+ if(enemy.hp<=0){win();return false}
+ render();return true;
+};
+execEnemy=function(){
+ if(mode!=='battle'||!enemy)return false;
+ // status tick first
+ if(enemyStatus&&(enemyStatus.kind==='poison'||enemyStatus.kind==='burn')){
+   const tick=Math.max(1,Math.round(enemy.maxhp*.04));
+   enemy.hp-=tick;dmgNum($('enemyWrap'),enemyStatus.name+' '+Math.ceil(tick/10),'#7dffcb');
+   if(enemy.hp<=0){msg(enemyStatus.name+'で倒れた！');win();return false}
+ }
+ if(enemyStatus&&enemyStatus.kind==='stun'){
+   enemyStatus.turns--;if(enemyStatus.turns<=0)enemyStatus=null;
+   msg(dispName(enemy.i,enemy.lv)+' は麻痺して動けない！');sound(300,.12);
+   guardOn=false;guardStrong=false;rollIntent();render();return true;
+ }
+ let mult=1.55,label='の攻撃！';
+ if(enemyIntent==='charge'){mult=2.9;label='の大技！'}
+ let d=Math.max(2,Math.round((MONS[enemy.i].atk*.55+enemy.lv)*stageMult(enemy.lv)*mult*(.8+Math.random()*.5)));
+ d=Math.max(1,Math.round(d*(1-Math.min(.5,(P().defBonus||0)*.02))));
+ if(guardOn){d=Math.max(1,Math.round(d*(guardStrong?.25:.5)));label+=guardStrong?' 防御で受け止めた！':' 溜めで受け止めた！'}
+ guardOn=false;guardStrong=false;
+ P().hp-=d;sound(180,.12);dmgNum($('partnerWrap'),Math.ceil(d/10),'#ff8a8a');
+ anim($('enemyWrap'),'attacking');anim($('partnerWrap'),'hit');
+ msg(dispName(enemy.i,enemy.lv)+' '+label+' '+Math.ceil(d/10)+'ダメージ');
+ if(enemyStatus&&enemyStatus.turns>0){enemyStatus.turns--;if(enemyStatus.turns<=0)enemyStatus=null}
+ rollIntent();
+ if(P().hp<=0){P().hp=Math.ceil(maxhp()*.3);msg('負けた… HPを少し回復して帰った');endBattle();return false}
+ render();return true;
+};
+// reset battle state + announce intent
+const _sb2=startBattle;
+startBattle=function(){chargeLv=0;guardOn=false;guardStrong=false;enemyStatus=null;cardCombo=false;cmdMenu='main';rollIntent();_sb2();
+ msg('野生の '+dispName(enemy.i,enemy.lv)+' Lv.'+enemy.lv+' が現れた！ '+intentText());render()};
+// card synergy: using a card powers the next unique skill
+const _useCard=useCard;
+useCard=function(k){_useCard(k);if(mode==='battle'){cardCombo=true;msg(msgTextSafe()+' 次の固有技がカード連携で強くなる');render()}};
+function msgTextSafe(){return $('msg').textContent}
+// auto / omakase use the new commands
+maybeAuto=function(){
+ if(mode!=='battle'||busy)return;
+ if(S.bmode==='auto')setTimeout(()=>doTurn(sp>=100?'special':sp>=50?'unique':'attack'),500);
+ else if(S.bmode==='omakase')setTimeout(omakaseTurn,500);
+};
+omakaseTurn=function(){
+ if(mode!=='battle'||!enemy||busy)return;
+ if(P().hp<maxhp()*.3&&S.cards.heal>0){useCard('heal');setTimeout(omakaseTurn,600);return}
+ if(sp>=100&&battleStage!==null&&battleStage<3){doTurn('special');return}
+ if(!S.partners[enemy.i]&&scoutRate()>=65){doTurn('scout');return}
+ if(enemyIntent==='charge'&&sp>=25){doTurn('unique');return}
+ if(enemyIntent==='charge'){doTurn('charge');return}
+ if(enemyIntent==='exposed'&&chargeLv===0&&sp<25){doTurn('attack');return}
+ if(sp>=25&&Math.random()<.6){doTurn('unique');return}
+ if(chargeLv===0&&Math.random()<.3){doTurn('charge');return}
+ doTurn('attack');
+};
+// cyber card art with drawn icons (no emoji)
+const CARD_ICONS={
+ atk:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7dff8a" stroke-width="2"><path d="M5 19 L17 7 M15 3 L21 3 L21 9 L10 20 L6 16 Z" fill="#7dff8a33"/><path d="M3 15 L9 21"/></svg>',
+ heal:'<svg width="34" height="34" viewBox="0 0 24 24" fill="#ff7ad955" stroke="#ff7ad9" stroke-width="2"><path d="M9 3 H15 V9 H21 V15 H15 V21 H9 V15 H3 V9 H9 Z"/></svg>',
+ exp:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6ee7ff" stroke-width="2"><rect x="6" y="6" width="12" height="12" fill="#6ee7ff33"/><path d="M9 2 V6 M15 2 V6 M9 18 V22 M15 18 V22 M2 9 H6 M2 15 H6 M18 9 H22 M18 15 H22"/></svg>',
+ scout:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffe45e" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="#ffe45e55"/><path d="M12 1 V6 M12 18 V23 M1 12 H6 M18 12 H23"/></svg>'};
+renderCardRow=function(){
+ const row=$('cardrow');row.innerHTML='';
+ Object.keys(CARDS).forEach(k=>{const st=CARD_STYLE[k];const btn=document.createElement('button');
+  btn.innerHTML='<span class="chead" style="background:'+st[1]+'">'+st[0]+'</span><span class="cart" style="--cartbg:'+st[2]+'">'+CARD_ICONS[k]+'</span><span class="cdesc">'+st[3]+'<br>次の固有技と連携</span><span class="ccost">×'+(S.cards[k]||0)+'</span>';
+  btn.disabled=!(S.cards[k]>0)||busy;btn.onclick=()=>useCard(k);row.appendChild(btn)});
+};
+// ===== gacha: one tap plays all 4 stages automatically =====
+let gachaTimers=[];
+const _startGacha=startGacha;
+startGacha=function(){
+ _startGacha();
+ if($('gacha').className.indexOf('show')<0)return;
+ const btn=$('gachabtn');btn.disabled=true;btn.textContent='演出中';
+ gachaTimers.forEach(clearTimeout);gachaTimers=[];
+ const step=(delay)=>gachaTimers.push(setTimeout(()=>{if(gachaStage<3)$('gachabtn').onclick()},delay));
+ step(900);step(1900);step(3000);
+ gachaTimers.push(setTimeout(()=>{btn.disabled=false;btn.textContent='閉じる'},3100));
 };
 
 </script></body></html>
