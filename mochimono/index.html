@@ -226,18 +226,27 @@ function drawQr(canvas,text,withIcon,iconKind){
   ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(c,c,cr,0,Math.PI*2);ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(c,c,cr,0,Math.PI*2);ctx.clip();
   var glow=ctx.createRadialGradient(c,c,cr*0.05,c,c,cr);
-  glow.addColorStop(0,"rgba(255,232,170,0.95)");
-  glow.addColorStop(0.5,"rgba(255,214,130,0.55)");
-  glow.addColorStop(1,"rgba(255,205,110,0.12)");
+  if(iconKind==="gomi"){
+    glow.addColorStop(0,"rgba(255,232,170,0.95)");
+    glow.addColorStop(0.5,"rgba(255,214,130,0.55)");
+    glow.addColorStop(1,"rgba(255,205,110,0.12)");
+  }else{
+    /* 記録メモリー：光の色6番 白→水色、線なしグラデーションだけ */
+    glow.addColorStop(0,"rgba(255,255,255,0.98)");
+    glow.addColorStop(0.5,"rgba(190,235,250,0.90)");
+    glow.addColorStop(1,"rgba(125,211,242,0.60)");
+  }
   ctx.fillStyle=glow;ctx.fillRect(c-cr,c-cr,cr*2,cr*2);
-  ctx.strokeStyle="rgba(255,190,80,0.65)";ctx.lineCap="round";
-  for(var gi=0;gi<12;gi++){
-    var ga=gi*Math.PI/6+0.26;
-    ctx.lineWidth=(gi%2?3:5);
-    ctx.beginPath();
-    ctx.moveTo(c+Math.cos(ga)*cr*0.55,c+Math.sin(ga)*cr*0.55);
-    ctx.lineTo(c+Math.cos(ga)*cr*0.96,c+Math.sin(ga)*cr*0.96);
-    ctx.stroke();
+  if(iconKind==="gomi"){
+    ctx.strokeStyle="rgba(255,190,80,0.65)";ctx.lineCap="round";
+    for(var gi=0;gi<12;gi++){
+      var ga=gi*Math.PI/6+0.26;
+      ctx.lineWidth=(gi%2?3:5);
+      ctx.beginPath();
+      ctx.moveTo(c+Math.cos(ga)*cr*0.55,c+Math.sin(ga)*cr*0.55);
+      ctx.lineTo(c+Math.cos(ga)*cr*0.96,c+Math.sin(ga)*cr*0.96);
+      ctx.stroke();
+    }
   }
   ctx.restore();
   if(iconKind==="gomi"){
