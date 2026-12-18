@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0724">
 <title>数字ボスバトル</title>
-<!-- number-boss v3 20261219 difficulty-normal-addition -->
+<!-- number-boss v4 20261219 difficulty-and-short-formula -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#07051a;color:#fff;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
@@ -210,7 +210,7 @@ body{background:#05030d}
 <div class="overlay" id="startOverlay">
   <div class="panel">
     <h1>数字ボスバトル</h1>
-    <p>弱点の数字ぴったりに式を完成させよう。1つの数字は20秒以内、制限時間は3分。</p>
+    <p>弱点の数字ぴったりに式を完成させよう。数字は全部使わなくても、1枚から攻撃できるよ。1つの数字は20秒以内、制限時間は3分。</p>
     <p>ぴったりで必殺技ゲージがたくさん溜まるよ。満タンで魔法の必殺技！</p>
     <div class="diffBtns">
       <button class="diffBtn" id="startNormalBtn"><b>普通</b><span>足し算のみ<br>数字3枚の合計</span></button>
@@ -242,6 +242,14 @@ function rnd(n){return Math.floor(Math.random()*n)}
 function pick(a){return a[rnd(a.length)]}
 function applyOp(a,op,b){return op==='+'?a+b:op==='-'?a-b:a*b}
 function evaluate(nums,ops){return applyOp(applyOp(nums[0],ops[0],nums[1]),ops[1],nums[2])}
+function resultOf(nums,ops){
+  if(nums.length===1)return nums[0];
+  if(nums.length===2)return applyOp(nums[0],ops[0],nums[1]);
+  return evaluate(nums,ops);
+}
+function selNums(sel){return sel.filter(function(e){return e.type==='num'}).map(function(e){return e.value})}
+function selOps(sel){return sel.filter(function(e){return e.type==='op'}).map(function(e){return e.value})}
+function selValid(sel){return sel.length>=1&&sel[sel.length-1].type==='num'}
 function classify(result,target){
   var d=Math.abs(result-target);
   if(d===0)return 'exact';
@@ -272,6 +280,7 @@ function generateRound(enrage,mode){
       for(var a=0;a<5;a++)for(var b=a+1;b<5;b++)for(var c=b+1;c<5;c++)
         if(cards[a]+cards[b]+cards[c]===target)count++;
       if(count!==1)continue;
+      if(cards.indexOf(target)>=0)continue;
       return{target:target,cards:cards,solution:{nums:sol.slice(),ops:['+','+']}};
     }
     return{target:69,cards:[18,27,24,31,15],solution:{nums:[18,27,24],ops:['+','+']}};
@@ -307,7 +316,7 @@ function hasSolution(round,mode){
       if(evaluate([c[i],c[j],c[k]],[OPS[a],OPS[b]])===round.target)return true;
   return false;
 }
-window.__NB={generateRound:generateRound,evaluate:evaluate,classify:classify,hasSolution:hasSolution,spellForCombo:spellForCombo,
+window.__NB={generateRound:generateRound,evaluate:evaluate,resultOf:resultOf,selValid:selValid,classify:classify,hasSolution:hasSolution,spellForCombo:spellForCombo,
   constants:{BOSS_MAX:BOSS_MAX,TOTAL_TIME:TOTAL_TIME,ROUND_TIME:ROUND_TIME,ROUND_TIME_ENRAGE:ROUND_TIME_ENRAGE}};
 
 var $=function(id){return document.getElementById(id)};
@@ -366,7 +375,7 @@ function render(){
     $('roundFill').style.width=Math.max(0,state.roundLeft/state.roundMax*100)+'%';
   }
   renderExpr();renderCards();
-  $('attackBtn').disabled=!state.playing||state.busy||state.sel.length!==5;
+  $('attackBtn').disabled=!state.playing||state.busy||!selValid(state.sel);
   $('undoBtn').disabled=!state.playing||state.busy||state.sel.length===0;
 }
 function renderExpr(){
@@ -374,16 +383,17 @@ function renderExpr(){
   for(var i=0;i<5;i++){
     var s=document.createElement('div');
     s.className='slot'+(i%2===1?' op':'');
-    if(state.sel[i]!==undefined){s.classList.add('filled');s.textContent=state.sel[i].label}
+    var entry=state.difficulty==='normal'?(i%2===0?state.sel[i/2]:undefined):state.sel[i];
+    if(entry!==undefined){s.classList.add('filled');s.textContent=entry.label}
     else if(state.difficulty==='normal'&&i%2===1){s.classList.add('filled');s.textContent='＋'}
     else s.textContent=i%2===1?'記号':'数字';
-    if(state.sel[i]===undefined&&!(state.difficulty==='normal'&&i%2===1))s.style.fontSize='13px';
+    if(entry===undefined&&!(state.difficulty==='normal'&&i%2===1))s.style.fontSize='13px';
     ex.appendChild(s);
     if(i<4){var sp=document.createElement('span');}
   }
   var eq=document.createElement('span');eq.className='eq';eq.textContent='=';ex.appendChild(eq);
   var r=document.createElement('div');r.id='exprResult';
-  if(state.sel.length===5)r.textContent=evaluate([state.sel[0].value,state.sel[2].value,state.sel[4].value],[state.sel[1].value,state.sel[3].value]);
+  if(selValid(state.sel)){var rn=selNums(state.sel);r.textContent=resultOf(rn,state.difficulty==='normal'?rn.slice(1).map(function(){return '+'}):selOps(state.sel))}
   else r.textContent='?';
   ex.appendChild(r);
 }
@@ -400,10 +410,13 @@ function renderCards(){
 function msg(t){$('msg').textContent=t}
 function chooseNumber(v,idx){
   if(!state.playing||state.busy)return;
-  if(state.sel.length%2!==0){msg('次は記号を選んでね');return}
-  if(state.sel.length>=5)return;
+  if(state.difficulty==='normal'){
+    if(state.sel.length>=3){msg('数字は3枚までだよ。そのまま攻撃できるよ');return}
+  }else{
+    if(state.sel.length%2!==0){msg('次は記号を選んでね');return}
+    if(state.sel.length>=5)return;
+  }
   state.sel.push({type:'num',value:v,label:String(v),card:idx});state.used[idx]=true;
-  if(state.difficulty==='normal'&&state.sel.length<5)state.sel.push({type:'op',value:'+',label:'＋'});
   beep(660,.07,'triangle',.08);render();
 }
 function chooseOp(op){
@@ -435,7 +448,7 @@ function nextRound(){
   state.roundMax=state.enraged?ROUND_TIME_ENRAGE:ROUND_TIME;
   state.roundLeft=state.roundMax;
   if(state.enraged)msg('ボスが怒った！ 制限時間は15秒');
-  else if(state.difficulty==='normal')msg('数字3枚の合計を弱点の数字ぴったりにしよう');
+  else if(state.difficulty==='normal')msg('数字1〜3枚の合計で攻撃できるよ。ぴったりを狙おう');
   render();
 }
 function explosion(big){
@@ -502,10 +515,10 @@ function counterAttack(dmg,text){
   beep(160,.3,'sawtooth',.14,70);noiseBurst(.25,.12);vibrate(160);
 }
 $('attackBtn').onclick=function(){
-  if(!state.playing||state.busy||state.sel.length!==5)return;
-  var nums=[state.sel[0].value,state.sel[2].value,state.sel[4].value];
-  var ops=[state.sel[1].value,state.sel[3].value];
-  var result=evaluate(nums,ops),target=state.round.target,kind=classify(result,target);
+  if(!state.playing||state.busy||!selValid(state.sel))return;
+  var nums=selNums(state.sel);
+  var ops=state.difficulty==='normal'?nums.slice(1).map(function(){return '+'}):selOps(state.sel);
+  var result=resultOf(nums,ops),target=state.round.target,kind=classify(result,target);
   state.busy=true;render();
   if(kind==='exact'){
     state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);state.exact++;
@@ -592,7 +605,7 @@ function start(mode){
   state=newState();state.playing=true;
   $('startOverlay').classList.add('hidden');
   $('resultOverlay').classList.add('hidden');
-  nextRound();msg(state.difficulty==='normal'?'数字3枚の合計を弱点の数字ぴったりにしよう':'弱点の数字ぴったりに式を完成させよう');
+  nextRound();msg(state.difficulty==='normal'?'数字1〜3枚の合計で攻撃できるよ。ぴったりを狙おう':'数字1枚から攻撃できるよ。3枚まで使える');
   clearInterval(timerId);state.lastTick=0;timerId=setInterval(tick,100);
   // warm up video so cut-in starts instantly
   try{var v=$('cutinVideo');v.load()}catch(e){}
@@ -609,10 +622,13 @@ if(/[?&]selftest=1/.test(location.search)){
   var ok=0,total=20000,okN=0;
   for(var ti=0;ti<total;ti++){if(hasSolution(generateRound(ti%2===0,'hard'),'hard'))ok++}
   for(var tj=0;tj<total;tj++){if(hasSolution(generateRound(tj%2===0,'normal'),'normal'))okN++}
-  document.title='SELFTEST hard '+ok+'/'+total+' normal '+okN+'/'+total;
-  document.body.setAttribute('data-selftest','hard '+ok+'/'+total+' normal '+okN+'/'+total);
+  var shortOk=(resultOf([36],[])===36&&resultOf([9,4],['×'])===36&&resultOf([8,4,3],['+','×'])===36&&resultOf([20,17],['+'])===37&&selValid([{type:'num'}])&&!selValid([{type:'num'},{type:'op'}])&&!selValid([]))?1:0;
+  document.title='SELFTEST hard '+ok+'/'+total+' normal '+okN+'/'+total+' short '+shortOk+'/1';
+  document.body.setAttribute('data-selftest','hard '+ok+'/'+total+' normal '+okN+'/'+total+' short '+shortOk+'/1');
 }
 // demo hooks for screenshot/testing only
+if(/[?&]demo=shortnormal/.test(location.search)){start('normal');state.round={target:37,cards:[20,17,31,16,24],solution:{nums:[20,17],ops:['+']}};state.sel=[{type:'num',value:20,label:'20',card:0},{type:'num',value:17,label:'17',card:1}];state.used={0:true,1:true};state.gauge=70;render()}
+if(/[?&]demo=shorthard/.test(location.search)){start('hard');state.round={target:36,cards:[9,4,3,2,8],solution:{nums:[9,4],ops:['×']}};state.sel=[{type:'num',value:9,label:'9',card:0},{type:'op',value:'×',label:'×'},{type:'num',value:4,label:'4',card:1}];state.used={0:true,1:true};state.gauge=70;render()}
 if(/[?&]demo=normal/.test(location.search)){start('normal');state.gauge=70;state.combo=2;state.score=850;render()}
 if(/[?&]demo=1/.test(location.search)){start('hard');state.round={target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};state.gauge=70;state.combo=2;state.score=850;render()}
 if(/[?&]cutin=1/.test(location.search)){
