@@ -8,7 +8,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:#17323f;font-size:20px;line-height:1.5;min-height:100vh;background:linear-gradient(160deg,#dff3fb 0%,#bfe6f5 45%,#e8f7fd 100%)}
   body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(255,255,255,.85),transparent 42%),radial-gradient(circle at 88% 22%,rgba(140,210,240,.55),transparent 45%),radial-gradient(circle at 50% 95%,rgba(255,255,255,.6),transparent 50%);pointer-events:none}
-  main{position:relative;max-width:560px;margin:0 auto;padding:24px 18px 60px}
+  main{position:relative;max-width:560px;margin:0 auto;padding:24px 18px 150px}
   h1{font-size:36px;margin:8px 0 20px;letter-spacing:.04em}
   h2{font-size:28px;margin:0 0 16px}
   .glass{background:rgba(255,255,255,.38);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 28px rgba(70,140,175,.18)}
@@ -40,7 +40,9 @@
   .detail-name{font-size:40px;font-weight:800;margin:6px 0 14px;word-break:break-word}
   .detail-line{font-size:24px;margin:10px 0;word-break:break-word;white-space:pre-wrap}
   .item-memo{font-size:19px;color:#3f5f6f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .thumb{flex:0 0 auto;width:72px;height:72px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.8)}
+  .card-photo{display:block;width:calc(100% + 36px);max-width:none;height:auto;max-height:72vh;object-fit:contain;margin:-18px -18px 16px;border-radius:20px 20px 0 0;cursor:pointer;background:rgba(255,255,255,.28)}
+  .add-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;width:min(524px,calc(100vw - 28px));display:flex;gap:10px;padding:10px;border-radius:24px;background:rgba(255,255,255,.42);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.8);box-shadow:0 14px 36px rgba(50,120,160,.28)}
+  .add-dock .big-btn,.add-dock .sub-btn{margin:0;flex:1;min-height:60px}
   .detail-photo{width:100%;max-height:55vh;object-fit:contain;border-radius:20px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.35);margin:0 0 16px}
   .form-photo{width:100%;max-height:40vh;object-fit:contain;border-radius:16px;margin:6px 0 14px}
   .check-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:#3f5f6f;font-weight:700}
@@ -56,10 +58,10 @@
   .qr-label-card .qr-sub{font-size:15px;color:rgba(255,255,255,.75);margin-top:2px}
   .qr-label-card .qr-url{font-size:12px;color:rgba(255,255,255,.45);word-break:break-all;margin-top:6px}
   .card.snap{transition:transform .48s cubic-bezier(.22,1.25,.36,1),opacity .4s ease,border-radius .48s ease,clip-path .48s cubic-bezier(.22,1,.36,1),filter .4s ease}
-  .card.suck{transition:transform .5s cubic-bezier(.5,0,1,1),opacity .5s cubic-bezier(.5,0,1,1),clip-path .5s cubic-bezier(.5,0,1,1),filter .5s ease-in}
+  .card.suck{transition:transform .62s cubic-bezier(.55,-0.05,.85,.35),opacity .58s cubic-bezier(.6,0,1,1),clip-path .62s cubic-bezier(.55,0,.9,.4),filter .58s ease-in,border-radius .62s ease-in,box-shadow .58s ease-in}
   .due-dot{position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%;background:#e5483d;box-shadow:0 0 0 4px rgba(229,72,61,.16),0 2px 8px rgba(229,72,61,.45);pointer-events:none}
   .due-dot.over{width:12px;height:12px;background:#d92d20;box-shadow:0 0 0 5px rgba(217,45,32,.18),0 2px 10px rgba(217,45,32,.55)}
-  .undo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 28px);padding:12px 14px 12px 20px;border-radius:999px;background:rgba(18,42,54,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;box-shadow:0 12px 32px rgba(10,40,55,.35);font-size:18px}
+  .undo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:50;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 28px);padding:12px 14px 12px 20px;border-radius:999px;background:rgba(18,42,54,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;box-shadow:0 12px 32px rgba(10,40,55,.35);font-size:18px}
   .undo-bar .undo-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
   .undo-btn{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#14506e;font-size:20px;font-weight:800;padding:10px 22px;cursor:pointer}
   .undo-close{flex:0 0 auto;border:0;background:none;color:rgba(255,255,255,.75);font-size:22px;padding:6px;cursor:pointer}
@@ -188,8 +190,6 @@ function renderHome(){
   var unchecked=ids.filter(function(id){return !data.items[id].checked;}).length;
 
   var h="<h1>持ち物</h1>";
-  h+='<button class="big-btn" id="addBtn">＋ 追加</button>';
-  h+='<button class="sub-btn" id="photoBtn">写真で追加</button>';
   h+='<p class="note" style="margin:4px 0 10px">メモと写真はこのスマホの中だけに保存されます。横にスワイプすると捨てられます</p>';
   if(ids.length>5)h+='<input type="text" id="search" placeholder="探す" autocomplete="off">';
   if(ids.length>5)h+='<div class="tabs">'
@@ -202,6 +202,7 @@ function renderHome(){
   h+='<button class="quiet-btn qr-bottom" id="issueBtn">このアプリのQR</button>';
   if(data.undo&&data.undo.it)h+='<div class="undo-bar"><span class="undo-name">「'+esc(data.undo.it.name)+'」を捨てた</span><button class="undo-btn" id="undoBtn">戻す</button><button class="undo-close" id="undoClose" aria-label="閉じる">×</button></div>';
   h+='<p class="note">データはこのスマホの中だけに保存されます</p>';
+  h+='<div class="add-dock"><button class="big-btn" id="addBtn">＋ 追加</button><button class="sub-btn" id="photoBtn">写真で追加</button></div>';
   app.innerHTML=h;
 
   function renderList(q){
@@ -214,9 +215,10 @@ function renderHome(){
     if(!rows.length){box.innerHTML='<div class="empty">まだ何もありません</div>';return;}
     box.innerHTML=rows.map(function(x){
       var di=deadlineInfo(x.it.deadline);
-      return '<div class="card" data-card="'+x.id+'">'+(di&&di.days<=7?'<span class="due-dot'+(di.days<0?' over':'')+'" title="期限が近い"></span>':'')+'<div class="row">'
+      return '<div class="card" data-card="'+x.id+'">'+(di&&di.days<=7?'<span class="due-dot'+(di.days<0?' over':'')+'" title="期限が近い"></span>':'')
+        +(x.it.photo?'<img class="card-photo" src="'+x.it.photo+'" alt="" data-open="'+x.id+'">':"")
+        +'<div class="row">'
         +'<div class="check-wrap"><button class="check'+(x.it.checked?" on":"")+'" data-check="'+x.id+'" aria-label="確認した">'+(x.it.checked?"✓":"")+'</button><span>確認</span></div>'
-        +(x.it.photo?'<img class="thumb" src="'+x.it.photo+'" alt="" data-open="'+x.id+'" style="cursor:pointer">':"")
         +'<div style="flex:1;min-width:0;cursor:pointer" data-open="'+x.id+'">'
         +'<div class="item-name'+(x.it.checked?" done":"")+'">'+esc(x.it.name)+"</div>"
         +(x.it.memo?'<div class="item-memo">'+esc(String(x.it.memo).split(/\r?\n/)[0])+"</div>":"")
@@ -268,19 +270,20 @@ function attachSwipe(card){
   function threshold(){return Math.min(200,Math.max(110,card.offsetWidth*0.45));}
   function paint(){
     var t=threshold(),p=Math.min(1,Math.abs(curDx)/t);
-    var e=p*p;
-    // 右下を先にして細くし、右下へ吸い込まれる形（ブラックホール自体は出さない）
+    var e=p*p*(3-2*p); // smoothstep: ゆっくり始まって滑らかに強まる
+    var pull=Math.pow(p,1.6);
+    // 右下の一点へ、細く伸びながら吸い込まれる形（ブラックホール自体は出さない）
     card.style.transformOrigin="100% 100%";
-    card.style.transform="translate("+(curDx*0.55+e*52)+"px,"+(e*64)+"px) rotate("+(e*10)+"deg) skewX("+(-e*13)+"deg) skewY("+(e*5)+"deg) scale("+(1-e*0.74)+","+(1-e*0.56)+")";
+    card.style.transform="translate("+(curDx*0.42+pull*96)+"px,"+(pull*112)+"px) rotate("+(e*17)+"deg) skewX("+(-e*24)+"deg) skewY("+(e*9)+"deg) scale("+(1-e*0.86)+","+(1-e*0.68)+")";
     card.style.clipPath="polygon("
-      +(e*58)+"% "+(e*52)+"%, "
-      +(100-e*6)+"% "+(e*34)+"%, "
+      +(e*74)+"% "+(e*66)+"%, "
+      +(100-e*3)+"% "+(e*46)+"%, "
       +"100% 100%, "
-      +(e*34)+"% "+(100-e*8)+"%)";
-    card.style.opacity=String(1-Math.pow(p,3)*0.75);
-    card.style.borderRadius=(20+p*60)+"px";
-    card.style.filter="blur("+(e*2.6)+"px) brightness("+(1+e*0.16)+") saturate("+(1+e*0.25)+")";
-    card.style.boxShadow="0 "+(8+e*26)+"px "+(28+e*44)+"px rgba(38,110,150,"+(0.16+e*0.22)+")";
+      +(e*46)+"% "+(100-e*4)+"%)";
+    card.style.opacity=String(1-Math.pow(p,3.2)*0.88);
+    card.style.borderRadius=(20+p*110)+"px";
+    card.style.filter="blur("+(e*4.2)+"px) brightness("+(1+e*0.28)+") saturate("+(1+e*0.45)+")";
+    card.style.boxShadow="0 "+(8+e*38)+"px "+(28+e*64)+"px rgba(38,110,150,"+(0.16+e*0.28)+")";
   }
   function reset(){
     card.classList.add("snap");
@@ -301,7 +304,7 @@ function attachSwipe(card){
       try{card.setPointerCapture(pointerId);}catch(err){}
       (function loop(){
         if(!dragging)return;
-        curDx+=(dx-curDx)*0.32;
+        curDx+=(dx-curDx)*0.24;
         if(Math.abs(dx-curDx)<0.4)curDx=dx;
         paint();
         rafId=requestAnimationFrame(loop);
@@ -319,10 +322,10 @@ function attachSwipe(card){
     if(!cancelled&&Math.abs(dx)>=threshold()){
       card.classList.remove("snap");card.classList.add("suck");
       card.style.transformOrigin="100% 100%";
-      card.style.transform="translate(72vw,46vh) rotate(16deg) scale(0.01,0.01)";
+      card.style.transform="translate(82vw,54vh) rotate(26deg) skewX(-28deg) scale(0.001,0.001)";
       card.style.clipPath="polygon(100% 100%,100% 100%,100% 100%,100% 100%)";
-      card.style.opacity="0";card.style.borderRadius="999px";card.style.filter="blur(7px) brightness(1.3)";
-      setTimeout(function(){deleteWithUndo(id);},510);
+      card.style.opacity="0";card.style.borderRadius="999px";card.style.filter="blur(10px) brightness(1.45) saturate(1.5)";card.style.boxShadow="0 40px 90px rgba(38,110,150,0)";
+      setTimeout(function(){deleteWithUndo(id);},630);
     }else{
       reset();
     }
@@ -371,10 +374,8 @@ function renderForm(id,existing,showQrAfter){
   var it=existing||{name:"",place:"",memo:"",deadline:""};
   var photo=it.photo||"";
   app.innerHTML="<h2>"+(existing?"直す":"登録")+"</h2>"
-    +'<label>名前</label><input type="text" id="fName" value="'+esc(it.name)+'" placeholder="例：家の鍵">'
-    +'<label>置き場所</label><input type="text" id="fPlace" value="'+esc(it.place||"")+'" placeholder="例：玄関の引き出し">'
+    +'<label>メモ</label><textarea id="fMemo" rows="5" placeholder="メモを書いてください">'+esc(it.memo||"")+"</textarea>"
     +'<label>期限（なくてもいい）</label><input type="date" id="fDeadline" value="'+esc(it.deadline||"")+'">'
-    +'<label>メモ</label><textarea id="fMemo" rows="3" placeholder="例：予備は車の中">'+esc(it.memo||"")+"</textarea>"
     +'<div id="photoBox"></div>'
     +'<button class="sub-btn" id="photoChangeBtn">写真を撮る／変える</button>'
     +'<button class="big-btn" id="saveBtn">保存</button>'
@@ -384,16 +385,17 @@ function renderForm(id,existing,showQrAfter){
   }
   showPhoto();
   document.getElementById("photoChangeBtn").onclick=function(){pickPhoto(function(ph){photo=ph;showPhoto();});};
-  document.getElementById("fName").focus();
+  document.getElementById("fMemo").focus();
   document.getElementById("saveBtn").onclick=function(){
-    var name=document.getElementById("fName").value.trim();
-    if(!name){alert("名前を入れてください");return;}
+    var memo=document.getElementById("fMemo").value.replace(/\s+$/,"");
+    if(!memo.trim()&&!photo){alert("メモを入れてください");return;}
     var prev=data.items[id]||{};
+    var firstLine=memo.trim().split(/\r?\n/)[0]||"";
     data.items[id]={
-      name:name,
-      place:document.getElementById("fPlace").value.trim(),
+      name:firstLine?firstLine.slice(0,40):(prev.name||"写真メモ"),
+      place:prev.place||"", 
       deadline:document.getElementById("fDeadline").value||"",
-      memo:document.getElementById("fMemo").value.replace(/\s+$/,""),
+      memo:memo,
       photo:photo,
       checked:!!prev.checked,
       checkedAt:prev.checkedAt||null,
