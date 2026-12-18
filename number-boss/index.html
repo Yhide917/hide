@@ -567,7 +567,7 @@ body{background:#05030d}
   <div class="panel">
     <h1>数字ボスバトル</h1>
     <p>弱点の数字ぴったりに式を完成させよう。数字は全部使わなくても、1枚から攻撃できるよ。1つの数字は20秒以内、制限時間は3分。</p>
-    <p>ぴったりで必殺技ゲージがたくさん溜まるよ。満タンで魔法の必殺技！</p>
+    <p>ぴったりで必殺技ゲージがたくさん溜まるよ。満タンで魔法の必殺技！ ぴったり以外は、弱点との差の分だけ自分がダメージを受けるよ。</p>
     <div class="diffBtns">
       <button class="diffBtn" id="startNormalBtn"><b>普通</b><span>足し算のみ<br>数字3枚の合計</span></button>
       <button class="diffBtn hard" id="startHardBtn"><b>難しい</b><span>＋ － ×<br>数字3枚と記号2つ</span></button>
@@ -678,6 +678,7 @@ function rollExactDamage(combo,rand){
   var mult=1+Math.min(0.5,Math.max(0,combo-1)*0.09);
   return Math.round(base*mult);
 }
+function diffDamage(result,target){return Math.abs(result-target)}
 function rollNearDamage(kind,rand){
   rand=rand||Math.random;
   return kind==='near'?800000+Math.floor(rand()*2000001):300000+Math.floor(rand()*900001);
@@ -745,7 +746,7 @@ function hasSolution(round,mode){
       if(evaluate([c[i],c[j],c[k]],[OPS[a],OPS[b]])===round.target)return true;
   return false;
 }
-window.__NB={SPELLS:SPELLS,ENEMIES:ENEMIES,pickSpell:pickSpell,pickEnemy:pickEnemy,pickAvoidRepeat:pickAvoidRepeat,generateRound:generateRound,evaluate:evaluate,resultOf:resultOf,selValid:selValid,classify:classify,hasSolution:hasSolution,spellForCombo:spellForCombo,rollExactDamage:rollExactDamage,rollNearDamage:rollNearDamage,rollSpecialDamage:rollSpecialDamage,
+window.__NB={SPELLS:SPELLS,ENEMIES:ENEMIES,pickSpell:pickSpell,pickEnemy:pickEnemy,pickAvoidRepeat:pickAvoidRepeat,generateRound:generateRound,evaluate:evaluate,resultOf:resultOf,selValid:selValid,classify:classify,hasSolution:hasSolution,spellForCombo:spellForCombo,rollExactDamage:rollExactDamage,rollNearDamage:rollNearDamage,rollSpecialDamage:rollSpecialDamage,diffDamage:diffDamage,
   constants:{BOSS_MAX:BOSS_MAX,TOTAL_TIME:TOTAL_TIME,ROUND_TIME:ROUND_TIME,ROUND_TIME_ENRAGE:ROUND_TIME_ENRAGE}};
 
 var $=function(id){return document.getElementById(id)};
@@ -1219,14 +1220,9 @@ $('attackBtn').onclick=function(){
     var fl2=$('flash');fl2.classList.remove('go');void fl2.offsetWidth;fl2.classList.add('go');
     beep(1320,.12,'triangle',.14,2640);
     setTimeout(function(){explosion(false);bossHitAnim(false);shake(false);damagePop(dmg);bassBoom(false);vibrate([130,50,240])},120);
-  }else if(kind==='near'||kind==='close'){
-    var dmg2=rollNearDamage(kind);
-    state.bossHp-=dmg2;state.score+=kind==='near'?90:40;state.combo=0;addGauge(8);
-    bossHitAnim(false);damagePop(dmg2,'#b8f1ff');
-    msg('おしい！ '+result+'（弱点 '+target+'） ゲージ +8%');
-    beep(520,.14,'triangle',.12);
   }else{
-    counterAttack(state.enraged?22:16,'はずれ！ '+result+'（弱点 '+target+'） 反撃を受けた');
+    var diff=diffDamage(result,target);
+    counterAttack(diff,(result<target?'足りない！ ':'オーバー！ ')+result+'（弱点 '+target+'） 差の '+diff+' ダメージを受けた');
   }
   render();
   setTimeout(function(){
@@ -1330,7 +1326,7 @@ if(/[?&]selftest=1/.test(location.search)){
   var enemySeen={},enemyRepeat=0,prevEnemy=-1;
   for(var te=0;te<1500;te++){var pe=pickEnemy();enemySeen[pe]=1;if(pe===prevEnemy)enemyRepeat++;prevEnemy=pe}
   var rosterOk=(SPELLS.length===17&&Object.keys(spellSeen).length===17&&spellRepeat===0&&ENEMIES.length===15&&Object.keys(enemySeen).length===15&&enemyRepeat===0)?1:0;
-  var dmgOk=1;
+  var dmgOk=(diffDamage(60,69)===9&&diffDamage(80,69)===11&&diffDamage(10000,69)===9931)?1:0;
   for(var td=0;td<2000;td++){var ed=rollExactDamage(1);if(ed<6000000||ed>12000000)dmgOk=0;var sd2=rollSpecialDamage();if(sd2<18000000||sd2>32000000)dmgOk=0}
   document.title='SELFTEST hard '+ok+'/'+total+' normal '+okN+'/'+total+' short '+shortOk+'/1 roster '+rosterOk+'/1 dmg '+dmgOk+'/1';
   document.body.setAttribute('data-selftest','hard '+ok+'/'+total+' normal '+okN+'/'+total+' short '+shortOk+'/1 roster '+rosterOk+'/1 dmg '+dmgOk+'/1');
