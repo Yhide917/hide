@@ -272,6 +272,44 @@ body.battle #name{white-space:nowrap;font-size:12px}
 #enemyWrap.noflip.stage1 .body{transform:scale(.68)}
 #enemyWrap.noflip.stage3 .body{transform:scale(1.08)}
 #enemyWrap.noflip.stage4 .body{transform:scale(1.18)}
+
+#intentbanner{display:none;text-align:center;font-size:15px;font-weight:900;color:#ffe9a8;background:#020617e6;border-top:1px solid #ffe45e66;padding:8px 10px}
+body.battle #intentbanner{display:block}
+.reco{outline:2px solid #ffe45e!important}
+.reco small{color:#ffe45e!important}
+@keyframes scoutShake{0%,100%{translate:0 0}20%{translate:-8px 0}40%{translate:8px 0}60%{translate:-6px 0}80%{translate:6px 0}}
+.scouting{animation:scoutShake .5s ease-in-out 3}
+
+.ltop,.lmid,.lbottom{animation:none!important}
+.wrap.attacking .ltop{animation:headHit .28s!important}
+.wrap.attacking .lmid{animation:bodyHit .28s!important}
+.wrap.attacking .lbottom{animation:kick .28s!important}
+.wrap.hit .ltop{animation:headHurt .3s!important}
+.wrap.hit .lmid{animation:bodyHurt .3s!important}
+.wrap.hit .lbottom{animation:legHurt .3s!important}
+#handrow{display:none;gap:6px;padding:8px 10px 0;background:#01040d}
+body.battle #handrow{display:grid;grid-template-columns:repeat(5,1fr)}
+#handrow button{height:74px;padding:6px 2px;font-size:12px;line-height:1.3;color:#fff;border-radius:6px;clip-path:none}
+#handrow button small{display:block;font-size:9px;opacity:.85}
+#handrow .cat-atk{background:linear-gradient(180deg,#5e1220,#2a060d);border:1px solid #ff2b5e88}
+#handrow .cat-def{background:linear-gradient(180deg,#0a2a4d,#04101f);border:1px solid #00e5ff88}
+#handrow .cat-heal{background:linear-gradient(180deg,#0a3d24,#041a0f);border:1px solid #00ff9d88}
+#handrow .cat-sp{background:linear-gradient(180deg,#3d2a05,#1a1202);border:1px solid #ffe45e99}
+#handrow .strong{box-shadow:0 0 12px #ffe45e55,inset 0 0 18px #ffe45e22}
+
+#handrow button{height:58px}
+body.battle #buttons button{padding:12px 2px 10px}
+#intentbanner{padding:6px 10px;font-size:14px}
+body.battle #msg{padding:7px 14px;font-size:13px;min-height:24px}
+body.battle #msg{display:none}
+
+#handrow{padding:8px 12px 2px;gap:8px}
+#handrow button{height:92px;aspect-ratio:.72;justify-self:center;width:100%;max-width:76px;
+ border-radius:8px;padding:8px 3px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ box-shadow:inset 0 0 0 2px #ffffff14,inset 0 -26px 30px #00000055}
+#handrow button small{font-size:10px;border-top:1px solid #ffffff33;padding-top:5px;width:100%}
+body.battle #buttons{padding:8px 12px 12px}
+body.battle #buttons button{padding:10px 2px 8px}
 </style></head><body><div id="app">
 <header><h1>モンスター育成バトル</h1><div id="wins"></div></header>
 <div id="stage"><div id="particles"></div><div class="floor"></div>
@@ -286,7 +324,7 @@ body.battle #name{white-space:nowrap;font-size:12px}
 <div class="label"><span>HP</span><span id="hptext"></span></div><div class="bar"><i id="hpfill"></i></div>
 <div class="label"><span>EXP</span><span id="exptext"></span></div><div class="bar"><i id="expfill"></i></div>
 <div class="label" id="splabel" style="display:none"><span>必殺ゲージ</span><span>敵をタップ連打！</span></div><div class="bar" id="spbar" style="display:none"><i id="spfill"></i></div></div></div>
-<div id="msg">育てて、進化させて、バトルしよう</div>
+<div id="intentbanner"></div><div id="msg">育てて、進化させて、バトルしよう</div>
 <div id="modebar" style="display:none;gap:8px;padding:0 14px 6px">
 <button data-m="command" class="modebtn">コマンド</button><button data-m="auto" class="modebtn blue">オート</button><button data-m="omakase" class="modebtn pink">お任せ</button></div>
 <div id="panel"><div id="panelbox"><h2 id="paneltitle"></h2><div id="panelbody"></div><button id="panelclose" style="padding:12px 36px">閉じる</button></div></div>
@@ -294,7 +332,7 @@ body.battle #name{white-space:nowrap;font-size:12px}
 <div id="beams"></div><div id="gacharesult"></div><div id="gachatext">フロッピーディスクが…</div>
 <button id="gachabtn" style="padding:14px 42px">タップ</button></div></div>
 <button id="special">必殺技！</button>
-<div id="buttons"></div><div id="cardrow"></div>
+<div id="handrow"></div><div id="buttons"></div><div id="cardrow"></div>
 <div class="small" id="evo"></div>
 <nav id="bottomnav"><button id="navhome">ホーム</button><button id="navmon">モンスター</button><button id="navdex">図鑑</button><button id="navmenu">メニュー</button></nav>
 <div id="overlay"><div><h2 id="ovtitle"></h2><img id="ovimg" alt=""><p id="ovtext"></p><button id="ovbtn" style="padding:14px 42px">OK</button></div></div>
@@ -379,7 +417,7 @@ function startBattle(){
  mode='battle';document.body.classList.add('battle');sp=0;combo=0;
  const i=Math.floor(Math.random()*MONS.length);
  const lv=Math.max(1,P().lv+Math.floor(Math.random()*5)-2);
- enemy={i,lv,maxhp:Math.round((MONS[i].hp+(lv-1)*6)*stageMult(lv)*HP_SCALE*.9)};
+ enemy={i,lv,maxhp:Math.round((MONS[i].hp+(lv-1)*6)*stageMult(lv)*HP_SCALE*.5)};
  enemy.hp=enemy.maxhp;
  setSprite('enemy',i);applyStage($('enemyWrap'),$('enemyDeco'),lv);
  $('splabel').style.display='flex';$('spbar').style.display='block';
@@ -500,7 +538,7 @@ function execAttack(){
  if(enemy.hp<=0){win();return false}render();return true;
 }
 function execSpecial(){
- sp=0;const d=Math.round(atkPow()*5);enemy.hp-=d;sound(1200,.3);buzz([60,40,100]);
+ sp=0;const d=Math.round(atkPow()*18);enemy.hp-=d;sound(1200,.3);buzz([60,40,100]);
  anim($('partnerWrap'),'attacking');anim($('enemyWrap'),'hit');
  dmgNum($('enemyWrap'),'必殺 '+Math.ceil(d/10),'#ff7ad9');msg('必殺技！ '+Math.ceil(d/10)+'ダメージ');
  if(enemy.hp<=0){win();return false}render();return true;
@@ -549,7 +587,7 @@ function maybeAuto(){
 }
 function omakaseTurn(){
  if(mode!=='battle'||!enemy||busy)return;
- if(P().hp<maxhp()*.3&&S.cards.heal>0){useCard('heal');setTimeout(omakaseTurn,600);return}
+ if(P().hp<maxhp()*.3){const hi=hand.findIndex(c=>c.cat==='heal');if(hi>=0){applyHandCard(hand.splice(hi,1)[0]);renderHand();setTimeout(omakaseTurn,600);return}}
  if(sp>=100){doTurn('special');return}
  if(!S.partners[enemy.i]&&enemy.hp/enemy.maxhp<.3){doTurn('scout');return}
  doTurn('attack');
@@ -589,7 +627,7 @@ let turnCount=1,paused=false,battleStage=null;
 const _startBattle=startBattle;
 startBattle=function(){turnCount=1;paused=false;battleStage=Math.min(stageOf(P().lv),1);$('turnnum').textContent=1;_startBattle()};
 const _doTurn=doTurn;
-doTurn=function(action){if(paused){msg('一時停止中');return}$('turnnum').textContent=turnCount++;_doTurn(action)};
+doTurn=function(action){if(paused){msg('一時停止中');return}lastPlayerAction=action;$('turnnum').textContent=turnCount++;_doTurn(action)};
 attack=function(){doTurn('attack')};commandAttack=function(){doTurn('attack')};scout=function(){doTurn('scout')};
 $('pausebtn').onclick=()=>{paused=!paused;$('pausebtn').textContent=paused?'再開':'一時停止';msg(paused?'一時停止中':'再開した')};
 $('speedbtn').onclick=()=>{S.settings.fast=!S.settings.fast;save();msg('バトル速度：'+(S.settings.fast?'倍速':'ふつう'))};
@@ -638,7 +676,7 @@ function showRaising(){
 }
 // battle-only evolution: skill evolves partner stage 2 -> 3 -> 4, reverts after battle
 const _execSpecial=execSpecial;
-execSpecial=function(){
+execSpecial=function(){uniqueStreak=0;
  if(battleStage!==null&&battleStage<3){
   const ratio=P().hp/maxhp();sp=0;battleStage++;
   P().hp=Math.round(maxhp()*ratio);
@@ -663,7 +701,7 @@ const UNIQUE=[
  {name:'影縫い',fx:'stun',desc:'影を縫って止める'},
  {name:'胞子バースト',fx:'poison',desc:'胞子で毎ターン削る'},
  {name:'闇の牙',fx:'drain',desc:'闇で吸い取って回復'}];
-let chargeLv=0,guardOn=false,guardStrong=false,enemyStatus=null,enemyIntent='normal',cardCombo=false;
+let chargeLv=0,guardOn=false,guardStrong=false,lastPlayerAction='',uniqueStreak=0,enemyStatus=null,enemyIntent='normal',cardCombo=false;
 const ICONS={
  sword:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="2"><path d="M5 19 L17 7 M15 3 L21 3 L21 9 L10 20 L6 16 Z" fill="#00ff9d33"/><path d="M3 15 L9 21 M5 13 L11 19"/></svg>',
  run:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fd8ff" stroke-width="2"><path d="M14 4 H20 V20 H14 M3 12 H15 M10 6 L16 12 L10 18"/></svg>',
@@ -673,19 +711,24 @@ const ICONS={
  charge:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffe45e" stroke-width="2"><circle cx="12" cy="12" r="4" fill="#ffe45e55"/><path d="M12 2 V6 M12 18 V22 M2 12 H6 M18 12 H22 M5 5 L8 8 M16 16 L19 19 M19 5 L16 8 M8 16 L5 19"/></svg>',
  target:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1 V6 M12 18 V23 M1 12 H6 M18 12 H23"/></svg>',
  evo:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#ffe45e66" stroke="#ffe45e" stroke-width="2"><path d="M12 2 L15 9 L22 9 L16 14 L18 22 L12 17 L6 22 L8 14 L2 9 L9 9 Z"/></svg>'};
-function scoutRate(){return Math.round(Math.min(.95,.15+(1-enemy.hp/enemy.maxhp)*.7+scoutBonus+chargeLv*.06)*100)}
+function scoutRate(){return Math.round(Math.min(.95,.12+(1-enemy.hp/enemy.maxhp)*.68+scoutBonus+chargeLv*.06+(enemyStatus?.15:0)+(enemyIntent==='guard'?.1:0))*100)}
 function intentText(){
  if(!enemy)return'';
- const weak=WEAK[ATTRS[enemy.i]];
- const base='弱点：'+weak+'　';
- if(enemyIntent==='charge')return base+'敵は大技を溜めている！ 固有技で止めるか、溜めて守れ';
- if(enemyIntent==='guard')return base+'敵は身を固めている。固有技かスカウトが通りやすい';
- if(enemyIntent==='exposed')return base+'敵の弱点がむき出し！ 今が攻めどき';
- return base+'敵は様子を見ている';
+ if(enemy.hp/enemy.maxhp<.35)return '弱っている → 仲間にする '+scoutRate()+'%';
+ if(enemyIntent==='charge')return '大技が来る → 特技で止める';
+ if(enemyIntent==='guard')return '身を固めている → 特技が効く';
+ if(enemyIntent==='exposed')return '弱点むき出し → 大ダメージ';
+ if(enemyIntent==='recover')return '回復しようとしている → 特技で止める';
+ if(enemyIntent==='rage')return '怒っている → 回復・防御カード';
+ return '様子を見ている → 特技のチャンス';
+}
+function counterAction(){
+ if(enemy&&enemy.hp/enemy.maxhp<.35)return 'scout';
+ return {charge:'unique',guard:'unique',exposed:'unique',recover:'unique',rage:'heal',normal:'unique'}[enemyIntent]||'unique';
 }
 function rollIntent(){
  const r=Math.random();
- enemyIntent=r<.28?'charge':r<.5?'guard':r<.72?'exposed':'normal';
+ enemyIntent=r<.24?'charge':r<.42?'guard':r<.6?'exposed':r<.74?'recover':r<.86?'rage':'normal';
 }
 
 let cmdMenu='main';
@@ -700,46 +743,40 @@ function renderBattleCommands(mk){
  let il=$('intentline');
  if(!il){il=document.createElement('div');il.id='intentline';$('enemybar').appendChild(il);
   const sl=document.createElement('div');sl.id='statusline';$('enemybar').appendChild(sl);}
- il.textContent=intentText();
+ il.textContent=intentText();$('intentbanner').textContent=intentText();
  $('statusline').textContent=enemyStatus?('状態異常：'+enemyStatus.name+'（あと'+enemyStatus.turns+'ターン）'):'';
  const b=$('buttons');
  if(busy){b.style.setProperty('grid-template-columns','1fr','important');const w=mk('','',()=>{});w.disabled=true;w.innerHTML='技が決まった…';return}
  if(cmdMenu==='main'){
-  b.style.setProperty('grid-template-columns','2fr 1fr 1fr 1fr','important');
+  b.style.setProperty('grid-template-columns','2fr 1fr 1fr','important');
   const b1=mk('','',()=>{cmdMenu='attack';render()});
-  b1.innerHTML=ICONS.sword+'戦う<small>技を選ぶ'+(chargeLv?'・溜め×'+chargeLv:'')+'</small>';
+  b1.innerHTML=ICONS.sword+'戦う';
   const b2=mk('','',()=>scout());
-  b2.innerHTML=ICONS.target+'スカウト<small>成功率 '+scoutRate()+'%</small>';
+  b2.innerHTML=ICONS.target+'仲間にする<small>'+scoutRate()+'%</small>';if(counterAction()==='scout')b2.classList.add('reco');
   const b3=mk('','',()=>endBattle());
-  b3.innerHTML=ICONS.run+'逃げる<small>バトル終了</small>';
-  const b4=mk('','',()=>showCards());
-  b4.innerHTML=ICONS.target+'カード<small>連携あり</small>';
+  b3.innerHTML=ICONS.run+'逃げる';
   return;
  }
  // attack submenu: choose which technique
- b.style.setProperty('grid-template-columns','1fr 1fr 1fr','important');
+ b.style.setProperty('grid-template-columns','1fr 1fr','important');
  const pick=fn=>()=>{cmdMenu='main';fn()};
- const a1=mk('','',pick(()=>commandAttack()));
- a1.innerHTML=ICONS.sword+'通常攻撃<small>'+(chargeLv?'溜め×'+chargeLv+' 解放！':'ゲージ+10')+'</small>';
  const a2=mk('','cmd-unique',pick(()=>{
-   if(sp<25){msg('進化ゲージが足りない。溜めるか通常攻撃で溜めよう');render();return}
+   
    doTurn('unique')}));
- a2.innerHTML=ICONS.bolt+u.name+'<small>'+attr+(weakHit?'・弱点に刺さる！':'')+' / '+u.desc+'（ゲージ25）</small>';
- const a3=mk('','cmd-charge',pick(()=>doTurn('charge')));
- a3.innerHTML=ICONS.charge+'溜める<small>次の攻撃強化・被ダメ半減・ゲージ+25</small>';
+ a2.innerHTML=ICONS.bolt+'特技：'+u.name+(weakHit?'<small>弱点に刺さる</small>':'');
  const canEvo=battleStage!==null&&battleStage<3;
  const a4=mk('','cmd-evo',pick(()=>{
    if(sp<100){msg('必殺技は進化ゲージ100で使える。今は '+sp);render();return}
    doTurn('special')}));
  a4.innerHTML=ICONS.evo+'必殺技<small>'+(sp>=100?(canEvo?(battleStage+2)+'段階目に進化！':'大ダメージ！'):'ゲージ '+sp+' / 100')+'</small>';
+ const reco={attack:a2,unique:a2,guard:a2,heal:a5}[counterAction()];
+ if(reco){reco.classList.add('reco');}
  const a5=mk('','',pick(()=>{
    if(sp<30){msg('回復は進化ゲージ30で使える。今は '+sp);render();return}
    doTurn('heal')}));
- a5.innerHTML=ICONS.heal+'回復<small>HPを35%回復（ゲージ30）</small>';
- const a6=mk('','cmd-charge',pick(()=>doTurn('guard')));
- a6.innerHTML=ICONS.shield+'防御<small>被ダメ1/4・ゲージ+15</small>';
+ a5.innerHTML=ICONS.heal+'回復<small>ゲージ30</small>';
  const back=mk('','',()=>{cmdMenu='main';render()});
- back.innerHTML='戻る<small>戦うをやめる</small>';
+ back.innerHTML='戻る';
  back.style.gridColumn='1 / -1';back.style.padding='6px 2px';
 }
 
@@ -751,7 +788,7 @@ function execCharge(){
  render();return true;
 }
 
-function execHeal(){
+function execHeal(){uniqueStreak=0;
  sp=Math.max(0,sp-30);
  const heal=Math.round(maxhp()*.35);P().hp=Math.min(maxhp(),P().hp+heal);
  sound(720,.15);buzz(20);dmgNum($('partnerWrap'),'回復 +'+Math.ceil(heal/10),'#7dffcb');
@@ -785,25 +822,29 @@ execAttack=function(){
  sp=Math.min(100,sp+10);sound(r.crit?990:650,.05);buzz(15);
  anim($('partnerWrap'),'attacking');anim($('enemyWrap'),'hit');
  dmgNum($('enemyWrap'),(r.crit?'会心 ':'')+Math.ceil(r.d/10));
+ if(enemyIntent==='recover'){enemyIntent='normal';r.notes.push('回復を止めた')}
  msg(mon().name+' の攻撃！ '+Math.ceil(r.d/10)+'ダメージ'+(r.notes.length?'（'+r.notes.join('・')+'）':''));
  if(enemy.hp<=0){win();return false}
  render();return true;
 };
 execUnique=function(){
  const u=UNIQUE[S.cur],attr=ATTRS[S.cur],weak=attr===WEAK[ATTRS[enemy.i]];
- sp=Math.max(0,sp-25);
- const comboBonus=cardCombo?1.4:1;cardCombo=false;
- const r=dealDamage(2.4*comboBonus,{weak,pierce:true,critRate:u.fx==='crit'?.55:.12});
+ sp=Math.min(100,sp+12);
+ const comboBonus=(cardCombo?1.4:1)*(powerCard?2:1);cardCombo=false;powerCard=false;
+ uniqueStreak++;const readPenalty=uniqueStreak>=3?.4:uniqueStreak===2?.7:1;
+ const r=dealDamage(11*comboBonus*readPenalty,{weak,pierce:true,critRate:u.fx==='crit'?.55:.12});
+ if(readPenalty<1)extra0=' 同じ技は読まれている！ 威力ダウン';
  sound(1150,.18);buzz([40,30,70]);
  anim($('partnerWrap'),'attacking');anim($('enemyWrap'),'hit');
  dmgNum($('enemyWrap'),u.name+' '+Math.ceil(r.d/10),'#ff2bd6');
- let extra='';
+ let extra=typeof extra0!=='undefined'?extra0:'';extra0='';
  if(u.fx==='poison'||u.fx==='burn'){enemyStatus={kind:u.fx,name:u.fx==='poison'?'毒':'炎上',turns:3};extra=' '+enemyStatus.name+'状態にした！'}
  if(u.fx==='stun'){enemyStatus={kind:'stun',name:'麻痺',turns:1};extra=' 相手を麻痺させた！'}
  if(u.fx==='slow'){enemyStatus={kind:'slow',name:'鈍足',turns:3};extra=' 相手が遅くなった！'}
  if(u.fx==='break'){enemyIntent='exposed';extra=' 防御を壊した！ 次は弱点むき出し'}
  if(u.fx==='drain'){const heal=Math.round(r.d*.6);P().hp=Math.min(maxhp(),P().hp+heal);extra=' HPを'+Math.ceil(heal/10)+'吸収した！'}
  if(comboBonus>1)extra+=' カード連携で威力アップ！';
+ if(enemyIntent==='charge'){enemyIntent='exposed';extra+=' 大技を止めた！ 読み勝ち！'}if(enemyIntent==='recover'){enemyIntent='normal';extra+=' 回復を止めた！'}
  msg(u.name+'！ '+Math.ceil(r.d/10)+'ダメージ'+(r.notes.length?'（'+r.notes.join('・')+'）':'')+extra);
  if(enemy.hp<=0){win();return false}
  render();return true;
@@ -821,8 +862,14 @@ execEnemy=function(){
    msg(dispName(enemy.i,enemy.lv)+' は麻痺して動けない！');sound(300,.12);
    guardOn=false;guardStrong=false;rollIntent();render();return true;
  }
- let mult=1.55,label='の攻撃！';
- if(enemyIntent==='charge'){mult=2.9;label='の大技！'}
+ if(enemyIntent==='recover'){
+   const heal=Math.round(enemy.maxhp*.18);enemy.hp=Math.min(enemy.maxhp,enemy.hp+heal);
+   msg(dispName(enemy.i,enemy.lv)+' は回復した！ HP +'+Math.ceil(heal/10));
+   guardOn=false;guardStrong=false;rollIntent();render();return true;
+ }
+ let mult=6.5,label='の攻撃！';
+ if(enemyIntent==='rage'){mult=9.5;label='の怒りの攻撃！'}
+ if(enemyIntent==='charge'){mult=13;label='の大技！'}
  let d=Math.max(2,Math.round((MONS[enemy.i].atk*.55+enemy.lv)*stageMult(enemy.lv)*mult*(.8+Math.random()*.5)));
  d=Math.max(1,Math.round(d*(1-Math.min(.5,(P().defBonus||0)*.02))));
  if(guardOn){d=Math.max(1,Math.round(d*(guardStrong?.25:.5)));label+=guardStrong?' 防御で受け止めた！':' 溜めで受け止めた！'}
@@ -837,8 +884,8 @@ execEnemy=function(){
 };
 // reset battle state + announce intent
 const _sb2=startBattle;
-startBattle=function(){chargeLv=0;guardOn=false;guardStrong=false;enemyStatus=null;cardCombo=false;cmdMenu='main';rollIntent();_sb2();
- msg('野生の '+dispName(enemy.i,enemy.lv)+' Lv.'+enemy.lv+' が現れた！ '+intentText());render()};
+startBattle=function(){chargeLv=0;guardOn=false;guardStrong=false;uniqueStreak=0;enemyStatus=null;cardCombo=false;cmdMenu='main';rollIntent();_sb2();
+ msg('野生の '+dispName(enemy.i,enemy.lv)+' Lv.'+enemy.lv+' が現れた！');render()};
 // card synergy: using a card powers the next unique skill
 const _useCard=useCard;
 useCard=function(k){_useCard(k);if(mode==='battle'){cardCombo=true;msg(msgTextSafe()+' 次の固有技がカード連携で強くなる');render()}};
@@ -846,20 +893,18 @@ function msgTextSafe(){return $('msg').textContent}
 // auto / omakase use the new commands
 maybeAuto=function(){
  if(mode!=='battle'||busy)return;
- if(S.bmode==='auto')setTimeout(()=>doTurn(sp>=100?'special':sp>=50?'unique':'attack'),500);
+ if(S.bmode==='auto')setTimeout(()=>doTurn(sp>=100?'special':'unique'),500);
  else if(S.bmode==='omakase')setTimeout(omakaseTurn,500);
 };
 omakaseTurn=function(){
  if(mode!=='battle'||!enemy||busy)return;
- if(P().hp<maxhp()*.3&&S.cards.heal>0){useCard('heal');setTimeout(omakaseTurn,600);return}
+ if(P().hp<maxhp()*.3){const hi=hand.findIndex(c=>c.cat==='heal');if(hi>=0){applyHandCard(hand.splice(hi,1)[0]);renderHand();setTimeout(omakaseTurn,600);return}}
  if(sp>=100&&battleStage!==null&&battleStage<3){doTurn('special');return}
  if(!S.partners[enemy.i]&&scoutRate()>=65){doTurn('scout');return}
- if(enemyIntent==='charge'&&sp>=25){doTurn('unique');return}
- if(enemyIntent==='charge'){doTurn('charge');return}
+ if(enemyIntent==='charge'){doTurn('unique');return}
  if(enemyIntent==='exposed'&&chargeLv===0&&sp<25){doTurn('attack');return}
  if(sp>=25&&Math.random()<.6){doTurn('unique');return}
- if(chargeLv===0&&Math.random()<.3){doTurn('charge');return}
- doTurn('attack');
+  doTurn('attack');
 };
 // cyber card art with drawn icons (no emoji)
 const CARD_ICONS={
@@ -908,7 +953,7 @@ function nextTrainRound(){
  const info=document.createElement('div');
  info.innerHTML='<div style="font-weight:900;font-size:17px">'+trainRound+'/5　'+pick[1]+'</div><div style="color:#8fd8ff;font-size:13px">どの技を選ぶ？</div>';
  b.appendChild(info);
- const choices=[['unique','固有技で止める'],['guard','防御で受け止める'],['attack','通常攻撃で攻める'],['charge','溜めて次に備える']];
+ const choices=[['unique','特技で止める'],['guard','防御カードを使う'],['attack','特技で攻める'],['charge','カードで備える']];
  choices.forEach(c=>{
   const btn=document.createElement('button');btn.className='blue';btn.textContent=c[1];
   btn.onclick=()=>{
@@ -922,4 +967,89 @@ function nextTrainRound(){
 }
 trainTap=function(){};
 $('partnerWrap').onclick=function(){};
+
+// scout: clear rate, shake演出, success overlay, fail makes enemy angry
+execScout=function(){
+ const rate=scoutRate()/100;scoutBonus=0;
+ anim($('enemyWrap'),'scouting');sound(520,.2);buzz([30,40,30]);
+ if(Math.random()<rate){
+  const i=enemy.i,lv=enemy.lv;clearInterval(timer);clearInterval(autoTimer);
+  let text;
+  if(S.partners[i]){addCard(randomCard());S.coins+=60;text=MONS[i].name+' はもう仲間。カードとコイン60をもらった'}
+  else{S.partners[i]={lv:Math.max(1,lv-1),exp:0,hp:99999,bonus:0};text=MONS[i].name+' が仲間になった！'}
+  sound(980,.3);buzz([70,40,140]);
+  showOverlay('スカウト成功！',SPRITES[i],text);
+  enemy=null;mode='home';battleStage=null;document.body.classList.remove('battle');
+  $('splabel').style.display='none';$('spbar').style.display='none';$('modebar').style.display='none';
+  msg(text);render();return false;
+ }
+ enemyIntent='rage';
+ msg('スカウト失敗… 敵が怒った！ 弱らせると成功率が上がる（今 '+Math.round(rate*100)+'%）');
+ sound(200,.15);render();return true;
+};
+
+// ===== card hand: 5 random cards per battle, luck included =====
+const HAND_CARDS=[
+ {id:'atk',cat:'atk',name:'攻撃カード',desc:'攻撃力が上がる',w:22},
+ {id:'def',cat:'def',name:'防御カード',desc:'防御状態になる（被ダメ1/4）',w:18},
+ {id:'heal',cat:'heal',name:'回復カード',desc:'HPが半分回復する',w:18},
+ {id:'gauge',cat:'sp',name:'ゲージカード',desc:'進化ゲージ+40',w:14},
+ {id:'scout',cat:'sp',name:'スカウトカード',desc:'仲間にする成功率+25%',w:10},
+ {id:'atk2',cat:'atk',name:'大攻撃カード',desc:'攻撃力が大きく上がる',w:6,strong:true},
+ {id:'heal2',cat:'heal',name:'大回復カード',desc:'HP全回復＋ゲージ+30',w:5,strong:true},
+ {id:'power',cat:'sp',name:'必殺カード',desc:'次の固有技が2倍になる',w:4,strong:true},
+ {id:'evo',cat:'sp',name:'進化カード',desc:'進化ゲージが満タンになる',w:3,strong:true}];
+let hand=[],powerCard=false;
+function drawHand(){
+ hand=[];
+ const total=HAND_CARDS.reduce((a,c)=>a+c.w,0);
+ for(let i=0;i<5;i++){
+  let r=Math.random()*total;
+  for(const c of HAND_CARDS){r-=c.w;if(r<=0){hand.push(c);break}}
+ }
+ const order={atk:0,def:1,heal:2,sp:3};
+ hand.sort((a,b)=>order[a.cat]-order[b.cat]||(a.strong?1:0)-(b.strong?1:0));
+ renderHand();
+}
+function renderHand(){
+ const row=$('handrow');if(!row)return;row.innerHTML='';
+ hand.forEach((c,i)=>{
+  const btn=document.createElement('button');
+  btn.className='cat-'+c.cat+(c.strong?' strong':'');
+  btn.innerHTML=(c.strong?'★':'')+c.name.replace('カード','')+'<small>'+({atk:'攻撃',def:'防御',heal:'回復',sp:'特殊'}[c.cat])+'カード</small>';
+  btn.onclick=()=>showCardDetail(i);
+  row.appendChild(btn);
+ });
+ if(hand.length===0)row.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#8fd8ff;font-size:12px;padding:8px">手札はもうない</div>';
+}
+function showCardDetail(i){
+ const c=hand[i];if(!c)return;
+ $('paneltitle').textContent=(c.strong?'★ ':'')+c.name;
+ const b=$('panelbody');b.innerHTML='';
+ const info=document.createElement('div');
+ info.innerHTML='<div style="font-size:16px;line-height:1.6">'+c.desc+'<br><span style="color:#8fd8ff;font-size:13px">使うと次の固有技も強くなる（カード連携）</span></div>';
+ b.appendChild(info);
+ const use=document.createElement('button');use.textContent='このカードを使う';
+ use.onclick=()=>{hand.splice(i,1);applyHandCard(c);$('panel').classList.remove('show');renderHand();render()};
+ b.appendChild(use);
+ $('panel').classList.add('show');
+}
+function applyHandCard(c){
+ cardCombo=true;
+ if(c.id==='atk'){P().bonus+=3;msg('攻撃カード！ 攻撃力が上がった')}
+ if(c.id==='atk2'){P().bonus+=8;msg('大攻撃カード！ 攻撃力が大きく上がった')}
+ if(c.id==='def'){guardOn=true;guardStrong=true;msg('防御カード！ 防御状態になった')}
+ if(c.id==='heal'){P().hp=Math.min(maxhp(),P().hp+maxhp()*.5);msg('回復カード！ HPが回復した')}
+ if(c.id==='heal2'){P().hp=maxhp();sp=Math.min(100,sp+30);msg('大回復カード！ HP全回復')}
+ if(c.id==='gauge'){sp=Math.min(100,sp+40);msg('ゲージカード！ 進化ゲージ+40')}
+ if(c.id==='evo'){sp=100;msg('進化カード！ ゲージ満タン。必殺技で進化できる')}
+ if(c.id==='scout'){scoutBonus+=.25;msg('スカウトカード！ 成功率+25%')}
+ if(c.id==='power'){powerCard=true;msg('必殺カード！ 次の固有技が2倍になる')}
+ sound(760);buzz(25);
+}
+const _sb3=startBattle;
+startBattle=function(){powerCard=false;_sb3();drawHand();
+ const strong=hand.filter(c=>c.strong).length;
+ if(strong)msg(msgTextSafe()+' 手札に強いカードが'+strong+'枚来た！');
+ render()};
 </script></body></html>
