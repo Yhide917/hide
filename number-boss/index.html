@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0724">
 <title>MagiCross</title>
-<!-- MagiCross (number-boss) v11: small-screen fit, left-to-right parentheses, tap-to-return hint, combo escalation; v10: gauge exact +50%, fail +10-20%, timeout +5%; v9: boss face fully in frame (contain + blurred fill) + subtle idle motion; v8: 3-stage number sizes (stage3 = v7 MAX), crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
+<!-- MagiCross (number-boss) v12: boss frame trimmed to image, target number centered, lower buttons sized up; v11: small-screen fit, left-to-right parentheses, tap-to-return hint, combo escalation; v10: gauge exact +50%, fail +10-20%, timeout +5%; v9: boss face fully in frame (contain + blurred fill) + subtle idle motion; v8: 3-stage number sizes (stage3 = v7 MAX), crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
 <!-- number-boss v4 20261219 difficulty-and-short-formula -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -593,6 +593,87 @@ body{background:#05030d}
  .bottomBtns{gap:8px;margin-top:6px}
  .bottomBtns #specialBtn,.bottomBtns #attackBtn{height:48px;font-size:17px}
 }
+
+/* v12 boss frame trimmed, target centered, buttons sized up */
+.bossWrap{flex:none;height:auto;aspect-ratio:16/11;min-height:0;margin-top:5px}
+#boss{object-position:center 12%}
+#app.normalMode .bossWrap{aspect-ratio:16/12.2}
+#app.normalMode .expr{min-height:88px}
+#app.normalMode .slot{min-width:70px;height:80px}
+#app.normalMode .slot.filled{font-size:42px}
+#app.normalMode .card{height:142px;font-size:54px}
+#app.normalMode .bottomBtns #specialBtn,#app.normalMode .bottomBtns #attackBtn{height:96px;font-size:27px}
+.targetBox{
+  left:50%;right:auto;bottom:2px;transform:translateX(-50%) rotate(-1deg);
+  min-width:170px;padding:2px 18px 7px;text-align:center;
+}
+.targetBox small{font-size:11px}
+#targetNum{font-size:66px;line-height:1}
+.roundTimer{width:132px;margin:5px auto 0}
+#roundSec{font-size:12px}
+.expr{min-height:74px;margin:10px 0 4px;gap:7px}
+.slot{min-width:64px;height:68px;font-size:17px}
+.slot.filled{font-size:37px}
+.slot.op{min-width:54px}
+.paren{font-size:42px}
+.exprHint{font-size:12px;margin:2px 0 8px}
+.cards{gap:9px}
+.card{height:108px;font-size:47px}
+.ops{gap:9px;margin-top:11px}
+.opBtn{height:78px;font-size:38px}
+#msg{min-height:22px;margin-top:7px;font-size:13px}
+.gaugeRow{padding-top:8px;font-size:12px}
+.gaugeBar{height:20px}
+.bottomBtns{gap:11px;margin-top:10px}
+.bottomBtns #specialBtn,.bottomBtns #attackBtn{height:86px;font-size:25px}
+@media (max-height:760px){
+ .bossWrap{aspect-ratio:16/9.4}
+ #targetNum{font-size:56px}
+ .targetBox{min-width:150px}
+ .expr{min-height:64px;margin:8px 0 3px}
+ .slot{min-width:58px;height:60px}.slot.filled{font-size:33px}.slot.op{min-width:48px}
+ .paren{font-size:36px}
+ .exprHint{margin:1px 0 6px}
+ .card{height:88px;font-size:41px}
+ .ops{margin-top:9px}.opBtn{height:64px;font-size:33px}
+ #msg{min-height:18px;margin-top:5px}
+ .bottomBtns{margin-top:8px}
+ .bottomBtns #specialBtn,.bottomBtns #attackBtn{height:72px;font-size:22px}
+}
+@media (max-height:640px){
+ .bossWrap{flex:none;height:140px;aspect-ratio:auto;margin-top:3px}
+ .targetBox{left:50%;right:auto;bottom:0;min-width:118px;padding:1px 12px 4px}
+ .targetBox small{font-size:8px}
+ #targetNum{font-size:40px}
+ .roundTimer{width:88px;margin-top:3px}
+ #roundSec{font-size:10px;margin-top:2px}
+ .expr{min-height:50px;margin:5px 0 2px;gap:4px}
+ .slot{min-width:48px;height:48px;font-size:13px}.slot.filled{font-size:27px}.slot.op{min-width:40px}
+ .paren{font-size:30px}
+ .exprHint{font-size:10px;margin:0 0 5px}
+ .cards{gap:6px}.card{height:64px;font-size:31px}
+ .ops{gap:6px;margin-top:7px}.opBtn{height:50px;font-size:26px}
+ #msg{min-height:15px;margin-top:4px;font-size:11px}
+ .gaugeRow{padding-top:4px;font-size:11px}
+ .gaugeBar{height:15px}
+ .bottomBtns{gap:8px;margin-top:7px}
+ .bottomBtns #specialBtn,.bottomBtns #attackBtn{height:58px;font-size:19px}
+}
+@media (max-height:760px){
+ #app.normalMode .bossWrap{aspect-ratio:16/11.4}
+ #app.normalMode .expr{min-height:76px}
+ #app.normalMode .slot{height:70px}
+ #app.normalMode .card{height:118px;font-size:47px}
+ #app.normalMode .bottomBtns #specialBtn,#app.normalMode .bottomBtns #attackBtn{height:82px;font-size:24px}
+}
+@media (max-height:640px){
+ #app.normalMode .bossWrap{height:168px;aspect-ratio:auto}
+ #app.normalMode .expr{min-height:58px}
+ #app.normalMode .slot{min-width:52px;height:54px}
+ #app.normalMode .slot.filled{font-size:31px}
+ #app.normalMode .card{height:86px;font-size:38px}
+ #app.normalMode .bottomBtns #specialBtn,#app.normalMode .bottomBtns #attackBtn{height:66px;font-size:21px}
+}
 </style>
 </head>
 <body>
@@ -964,6 +1045,7 @@ function render(){
   $('diffLabel').textContent=state.difficulty==='normal'?'普通・足し算のみ':'難しい';
   $('stageLabel').textContent='第'+state.stage+'段階';
   $('ops').style.display=state.difficulty==='normal'?'none':'';
+  $('app').classList.toggle('normalMode',state.difficulty==='normal');
   if(state.round){
     $('targetNum').textContent=state.round.target;
     $('roundSec').textContent=Math.max(0,Math.ceil(state.roundLeft))+'秒';
