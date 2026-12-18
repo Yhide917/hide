@@ -20,6 +20,8 @@
   .big-btn{display:block;width:100%;min-height:64px;border:1px solid rgba(255,255,255,.8);border-radius:18px;background:rgba(38,130,170,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:24px;font-weight:700;padding:14px;margin:12px 0;cursor:pointer;box-shadow:0 8px 24px rgba(38,130,170,.28)}
   .sub-btn{display:block;width:100%;min-height:56px;border:1px solid rgba(255,255,255,.8);border-radius:18px;background:rgba(255,255,255,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#1d5b7a;font-size:21px;font-weight:700;padding:12px;margin:12px 0;cursor:pointer}
   .quiet-btn{border:0;background:none;color:#3f5f6f;font-size:18px;padding:12px;cursor:pointer}
+  .qr-back-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;width:min(524px,calc(100vw - 28px))}
+  .qr-back-dock .big-btn{margin:0;min-height:64px;background:rgba(255,255,255,.72);color:#1d5b7a;border-color:rgba(255,255,255,.92);box-shadow:0 14px 34px rgba(50,120,160,.3)}
   input[type=text],input[type=date],textarea{width:100%;font-size:23px;padding:14px;border:1px solid rgba(255,255,255,.85);border-radius:16px;background:rgba(255,255,255,.34);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);color:#17323f;margin:6px 0 18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 20px rgba(70,140,175,.12)}
   textarea{background:rgba(255,255,255,.22)}
   input::placeholder,textarea::placeholder{color:#5d7d8c}
@@ -535,7 +537,7 @@ function renderAppQr(){
     +'</div>'
     +'<button class="big-btn no-print" id="printBtn">2つを1枚で印刷する</button>'
     +'<button class="sub-btn no-print" id="saveQrBtn">QRシートを保存／共有</button>'
-    +'<button class="quiet-btn no-print" id="backBtn">戻る</button>';
+    +'<div class="qr-back-dock no-print"><button class="big-btn" id="backBtn">戻る</button></div>';
   app.innerHTML=h;
   drawQr(document.getElementById("mochimonoQr"),urls.mochimono,true,"mochimono");
   drawQr(document.getElementById("gomiQr"),urls.gomi,true,"gomi");
