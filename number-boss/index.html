@@ -503,6 +503,15 @@ body{background:#05030d}
   background:radial-gradient(circle,#fffbe6 0%,#ffe9a8 35%,rgba(190,140,255,.75) 65%,transparent 100%);
   box-shadow:0 0 10px rgba(255,220,140,.95),0 0 20px rgba(170,110,255,.7)}
 
+
+/* v7 bottom buttons + tappable entered numbers */
+.bottomBtns{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:9px}
+.bottomBtns #specialBtn,.bottomBtns #attackBtn{height:62px;font-size:20px}
+.bottomBtns #specialBtn{font-family:Georgia,"Hiragino Mincho ProN",serif}
+.gaugeRow{margin-top:auto}
+.slot.tappable{cursor:pointer}
+.slot.tappable:active{filter:brightness(1.7) drop-shadow(0 0 16px rgba(255,220,140,.9));transform:scale(.94)}
+
 </style>
 </head>
 <body>
@@ -542,12 +551,9 @@ body{background:#05030d}
     <button class="opBtn" data-op="-">－</button>
     <button class="opBtn" data-op="×">×</button>
   </div>
-  <div class="actions">
-    <button class="act" id="undoBtn">ひとつ戻す</button>
-    <button class="act" id="attackBtn" disabled>攻撃！</button>
-  </div>
   <div id="msg"></div>
-  <div class="gaugeRow"><span>必殺技ゲージ</span><div class="gaugeBar" id="gaugeBar"><div id="gaugeFill"></div></div><span id="gaugeNum">0%</span><button id="specialBtn" disabled>必殺技</button></div>
+  <div class="gaugeRow"><span>必殺技ゲージ</span><div class="gaugeBar" id="gaugeBar"><div id="gaugeFill"></div></div><span id="gaugeNum">0%</span></div>
+  <div class="bottomBtns"><button id="specialBtn" disabled>必殺技</button><button class="act" id="attackBtn" disabled>攻撃！</button></div>
 </div>
 
 <div id="flash"></div>
@@ -771,6 +777,47 @@ function newState(){
   return{playing:false,busy:false,difficulty:difficulty,bossHp:BOSS_MAX,bossMax:BOSS_MAX,enemy:ENEMIES[0],enemyIndex:0,playerHp:PLAYER_MAX,timeLeft:TOTAL_TIME,roundLeft:ROUND_TIME,roundMax:ROUND_TIME,
     score:0,combo:0,maxCombo:0,exact:0,gauge:0,hints:3,round:null,sel:[],used:{},enraged:false,lastTick:0};
 }
+var SAVE_KEY='nb_battle_save_v7';
+function saveState(){
+  if(!state||!state.playing)return;
+  try{
+    localStorage.setItem(SAVE_KEY,JSON.stringify({
+      difficulty:state.difficulty,enemyIndex:state.enemyIndex,bossHp:state.bossHp,bossMax:state.bossMax,
+      playerHp:state.playerHp,timeLeft:state.timeLeft,roundLeft:state.roundLeft,roundMax:state.roundMax,
+      score:state.score,combo:state.combo,maxCombo:state.maxCombo,exact:state.exact,gauge:state.gauge,
+      round:state.round,sel:state.sel,used:state.used,enraged:state.enraged,savedAt:Date.now()
+    }));
+  }catch(e){}
+}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function restoreState(){
+  if(/[?&](demo|selftest|cutin)=/.test(location.search))return false;
+  var raw=null;
+  try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}
+  if(!raw)return false;
+  var d=null;
+  try{d=JSON.parse(raw)}catch(e){return false}
+  if(!d||!d.round||!(d.bossHp>0)||!(d.playerHp>0)||!(d.timeLeft>0))return false;
+  difficulty=(d.difficulty==='normal')?'normal':'hard';
+  state=newState();
+  state.playing=true;state.busy=false;state.difficulty=difficulty;
+  state.enemyIndex=Math.min(ENEMIES.length-1,Math.max(0,d.enemyIndex|0));
+  state.enemy=ENEMIES[state.enemyIndex];
+  state.bossHp=d.bossHp;state.bossMax=d.bossMax||state.enemy.hp;
+  state.playerHp=d.playerHp;state.timeLeft=d.timeLeft;
+  state.roundLeft=d.roundLeft;state.roundMax=d.roundMax||ROUND_TIME;
+  state.score=d.score||0;state.combo=d.combo||0;state.maxCombo=d.maxCombo||0;
+  state.exact=d.exact||0;state.gauge=d.gauge||0;
+  state.round=d.round;state.sel=d.sel||[];state.used=d.used||{};
+  state.enraged=!!d.enraged;state.lastTick=0;
+  if(state.enemy.file){loadAsset(state.enemy.file,state.enemy.key).then(function(src){var b=$('boss');b.src=src;b.alt=state.enemy.name}).catch(function(){})}
+  else{$('boss').alt=state.enemy.name}
+  $('startOverlay').classList.add('hidden');
+  $('resultOverlay').classList.add('hidden');
+  clearInterval(timerId);timerId=setInterval(tick,100);
+  msg('');render();
+  return true;
+}
 function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
 function render(){
   $('timeNum').textContent=fmtTime(state.timeLeft);
@@ -797,7 +844,7 @@ function render(){
   }
   renderExpr();renderCards();
   $('attackBtn').disabled=!state.playing||state.busy||!selValid(state.sel);
-  $('undoBtn').disabled=!state.playing||state.busy||state.sel.length===0;
+  saveState();
 }
 function renderExpr(){
   var ex=$('expr');ex.innerHTML='';
@@ -807,7 +854,10 @@ function renderExpr(){
     var entry=state.difficulty==='normal'?(i%2===0?state.sel[i/2]:undefined):state.sel[i];
     if(entry!==undefined){s.classList.add('filled');s.textContent=entry.label;
       var lastFilled=(state.difficulty==='normal'?(state.sel.length-1)*2:state.sel.length-1);
-      if(i===lastFilled)s.classList.add('just')}
+      if(i===lastFilled)s.classList.add('just');
+      if(entry.type==='num'){s.classList.add('tappable');
+        (function(selIdx,slotEl){slotEl.onclick=function(){removeEntered(selIdx,slotEl)}})
+          (state.difficulty==='normal'?i/2:i,s)}}
     else if(state.difficulty==='normal'&&i%2===1){s.classList.add('filled');s.textContent='＋'}
     else s.textContent=i%2===1?'記号':'数字';
     if(entry===undefined&&!(state.difficulty==='normal'&&i%2===1))s.style.fontSize='13px';
@@ -854,24 +904,34 @@ function chooseNumber(v,idx,el){
     if(state.sel.length%2!==0){msg('次は記号を選んでね');return}
     if(state.sel.length>=5)return;
   }
-  magicBurst(el);restoreIdx=-1;
+  magicBurst(el);vibrate(18);restoreIdx=-1;
   state.sel.push({type:'num',value:v,label:String(v),card:idx});state.used[idx]=true;
   beep(660,.07,'triangle',.08);render();
+}
+function removeEntered(selIdx,el){
+  if(!state.playing||state.busy)return;
+  var entry=state.sel[selIdx];
+  if(!entry||entry.type!=='num')return;
+  magicBurst(el);vibrate(22);
+  if(state.difficulty==='normal'){
+    state.sel.splice(selIdx,1);
+  }else if(selIdx===0){
+    state.sel.splice(0,state.sel.length>1?2:1);
+  }else{
+    state.sel.splice(selIdx-1,2);
+  }
+  delete state.used[entry.card];restoreIdx=entry.card;
+  beep(520,.09,'triangle',.09,880);
+  render();
 }
 function chooseOp(op){
   if(!state.playing||state.busy||state.difficulty==='normal')return;
   if(state.sel.length%2!==1){msg('次は数字を選んでね');return}
+  vibrate(14);
   state.sel.push({type:'op',value:op,label:op==='+'?'＋':op==='-'?'－':'×'});
   beep(440,.07,'triangle',.08);render();
 }
 document.querySelectorAll('.opBtn').forEach(function(b){b.onclick=function(){chooseOp(b.dataset.op)}});
-$('undoBtn').onclick=function(){
-  if(state.busy||!state.sel.length)return;
-  var last=state.sel.pop();
-  if(last.type==='op'&&state.sel.length&&state.sel[state.sel.length-1].type==='num')last=state.sel.pop();
-  if(last.type==='num'){delete state.used[last.card];restoreIdx=last.card}
-  render();
-};
 function nextRound(){
   cleanupFx();
   state.enraged=state.bossHp<=state.bossMax/2;
@@ -1117,7 +1177,7 @@ function checkEnd(){
   return false;
 }
 function finish(win,reason){
-  cleanupFx();
+  cleanupFx();clearSave();
   state.playing=false;state.busy=false;
   clearInterval(timerId);
   var rank='C';
@@ -1145,6 +1205,7 @@ function counterAttack(dmg,text){
 }
 $('attackBtn').onclick=function(){
   if(!state.playing||state.busy||!selValid(state.sel))return;
+  vibrate(45);
   var nums=selNums(state.sel);
   var ops=state.difficulty==='normal'?nums.slice(1).map(function(){return '+'}):selOps(state.sel);
   var result=resultOf(nums,ops),target=state.round.target,kind=classify(result,target);
@@ -1200,6 +1261,7 @@ function playCutin(spell){
 }
 $('specialBtn').onclick=function(){
   if(!state.playing||state.busy||state.gauge<100)return;
+  vibrate(70);
   state.busy=true;state.gauge=0;
   var forcedSpell=/[?&]spell=(1[0-7]|[1-9])/.exec(location.search);var spell=forcedSpell?SPELLS[parseInt(forcedSpell[1],10)-1]:pickSpell();
   render();msg('必殺技！');
@@ -1250,13 +1312,14 @@ function start(mode){
   clearInterval(timerId);state.lastTick=0;timerId=setInterval(tick,100);
   render();
 }
-$('startNormalBtn').onclick=function(){start('normal')};
-$('startHardBtn').onclick=function(){start('hard')};
-$('restartBtn').onclick=function(){start()};
-$('resultNormalBtn').onclick=function(){start('normal')};
-$('resultHardBtn').onclick=function(){start('hard')};
+$('startNormalBtn').onclick=function(){vibrate(25);start('normal')};
+$('startHardBtn').onclick=function(){vibrate(25);start('hard')};
+$('restartBtn').onclick=function(){vibrate(25);start()};
+$('resultNormalBtn').onclick=function(){vibrate(25);start('normal')};
+$('resultHardBtn').onclick=function(){vibrate(25);start('hard')};
 state=newState();state.round={target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};
 render();
+restoreState();
 if(/[?&]selftest=1/.test(location.search)){
   var ok=0,total=20000,okN=0;
   for(var ti=0;ti<total;ti++){if(hasSolution(generateRound(ti%2===0,'hard'),'hard'))ok++}
