@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0724">
 <title>MagiCross</title>
-<!-- MagiCross (number-boss) v10: gauge exact +50%, fail +10-20%, timeout +5%; v9: boss face fully in frame (contain + blurred fill) + subtle idle motion; v8: 3-stage number sizes (stage3 = v7 MAX), crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
+<!-- MagiCross (number-boss) v11: small-screen fit, left-to-right parentheses, tap-to-return hint, combo escalation; v10: gauge exact +50%, fail +10-20%, timeout +5%; v9: boss face fully in frame (contain + blurred fill) + subtle idle motion; v8: 3-stage number sizes (stage3 = v7 MAX), crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
 <!-- number-boss v4 20261219 difficulty-and-short-formula -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -563,6 +563,36 @@ body{background:#05030d}
 #homeBossBg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;object-position:center 34%;filter:blur(24px) brightness(.48) saturate(1.15);transform:scale(1.08)}
 #homeBoss{object-fit:contain;object-position:center 30%;animation:bossIdle 6.4s ease-in-out infinite alternate;will-change:transform}
 @media (prefers-reduced-motion:reduce){#boss,#homeBoss{animation:none}}
+
+/* v11 expr hint, parens, exact pop, small screens */
+.exprHint{text-align:center;font-size:11px;letter-spacing:.08em;color:#9d8fb8;margin:-2px 0 6px;text-shadow:0 1px 4px #000}
+.paren{font-family:Georgia,serif;font-size:34px;color:#e8cf9a;text-shadow:0 0 10px rgba(232,200,122,.6);align-self:center}
+#exactPop{position:fixed;left:50%;top:34%;z-index:46;pointer-events:none;opacity:0;text-align:center;
+ font-family:Georgia,"Hiragino Mincho ProN",serif;font-weight:1000;white-space:nowrap;
+ color:#fff3c4;-webkit-text-stroke:2px rgba(92,15,29,.9);
+ text-shadow:0 0 14px rgba(255,220,140,.95),0 0 46px rgba(255,140,40,.9),0 6px 4px rgba(0,0,0,.85);
+ transform:translate(-50%,-50%)}
+#exactPop small{display:block;font-size:.42em;letter-spacing:.18em;color:#ffd6e0}
+@media (max-height:640px){
+ #app{padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
+ .bossName{font-size:13px;letter-spacing:.18em}
+ .hpbar{height:8px;margin-top:3px}.hpNum{font-size:9px;margin-top:1px}
+ .bossWrap{flex:none;height:148px;min-height:0;margin-top:3px}
+ .targetBox{bottom:4px;right:4px;padding:4px 10px 5px;min-width:86px}
+ #targetNum{font-size:34px}.targetBox small{font-size:8px}
+ .roundTimer{width:60px;margin-top:3px}#roundSec{font-size:10px;margin-top:2px}
+ .playerArea{padding:4px 2px 0}.playerMeta{margin-top:2px;font-size:10px}
+ .expr{margin:4px 0 2px;min-height:40px;gap:4px}
+ .slot{min-width:42px;height:40px;font-size:13px}.slot.filled{font-size:23px}.slot.op{min-width:36px}
+ .paren{font-size:26px}
+ .exprHint{font-size:10px;margin:0 0 4px}
+ .cards{gap:6px}.card{height:46px;font-size:25px}
+ .ops{gap:6px;margin-top:6px}.opBtn{height:38px;font-size:22px}
+ #msg{min-height:15px;margin-top:3px;font-size:11px}
+ .gaugeRow{margin-top:auto;padding-top:4px}
+ .bottomBtns{gap:8px;margin-top:6px}
+ .bottomBtns #specialBtn,.bottomBtns #attackBtn{height:48px;font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -597,6 +627,7 @@ body{background:#05030d}
   </div>
 
   <div class="expr" id="expr"></div>
+  <div class="exprHint">左から計算（例 (8＋4)×3＝36）・数字をタップで戻す</div>
   <div class="cards" id="cards"></div>
   <div class="ops" id="ops">
     <button class="opBtn" data-op="+">＋</button>
@@ -610,6 +641,7 @@ body{background:#05030d}
 
 <div id="flash"></div>
 <div id="resultPop"></div>
+<div id="exactPop"></div>
 <div id="cutin" class="hidden">
   <video id="cutinVideo" muted playsinline preload="none"></video>
   <div class="bar top"></div><div class="bar bottom"></div><div class="slash"></div><div class="spellName" id="spellName">月影の旋風</div>
@@ -626,7 +658,7 @@ body{background:#05030d}
     <div class="homeSpacer"></div>
     <div class="homePanel">
       <p>弱点の数字ぴったりに式を完成させよう。数字は全部使わなくても、1枚から攻撃できるよ。1つの数字は20秒以内、制限時間は3分。</p>
-      <p>最初は小さい数字で、ボスのHPが減ると3段階で数字が大きくなるよ。ぴったり以外は、弱点との差の分だけ自分がダメージを受けるよ。必殺技ゲージはぴったりで大きく、失敗でも少し溜まるよ。</p>
+      <p>計算は左からで、(8＋4)×3＝36 の形だよ。最初は小さい数字で、ボスのHPが減ると3段階で数字が大きくなるよ。ぴったり以外は、弱点との差の分だけ自分がダメージを受けるよ。必殺技ゲージはぴったりで大きく、失敗でも少し溜まるよ。</p>
       <div class="diffBtns">
         <button class="diffBtn" id="startNormalBtn"><b>普通</b><span>足し算のみ<br>数字3枚の合計</span></button>
         <button class="diffBtn hard" id="startHardBtn"><b>難しい</b><span>＋ － ×<br>数字3枚と記号2つ</span></button>
@@ -707,7 +739,7 @@ function loadAsset(file,key){
   if(window[key])return Promise.resolve(window[key]);
   if(assetCache[file])return assetCache[file];
   assetCache[file]=new Promise(function(resolve,reject){
-    var sc=document.createElement('script');sc.src=file+'?v=10';
+    var sc=document.createElement('script');sc.src=file+'?v=11';
     sc.onload=function(){window[key]?resolve(window[key]):reject(new Error('asset missing'))};
     sc.onerror=function(){reject(new Error('asset load failed'))};
     document.head.appendChild(sc);
@@ -943,6 +975,8 @@ function render(){
 }
 function renderExpr(){
   var ex=$('expr');ex.innerHTML='';
+  var showParen=(state.difficulty!=='normal'&&state.sel.length>=4);
+  if(showParen){var pl=document.createElement('span');pl.className='paren';pl.textContent='(';ex.appendChild(pl)}
   for(var i=0;i<5;i++){
     var s=document.createElement('div');
     s.className='slot'+(i%2===1?' op':'');
@@ -957,7 +991,7 @@ function renderExpr(){
     else s.textContent=i%2===1?'記号':'数字';
     if(entry===undefined&&!(state.difficulty==='normal'&&i%2===1))s.style.fontSize='13px';
     ex.appendChild(s);
-    if(i<4){var sp=document.createElement('span');}
+    if(showParen&&i===2){var pr=document.createElement('span');pr.className='paren';pr.textContent=')';ex.appendChild(pr)}
   }
 
 }
@@ -1338,6 +1372,30 @@ function showResultFly(result,done){
   if(anim&&anim.finished)anim.finished.then(fin).catch(fin);
   setTimeout(fin,1050);
 }
+
+function exactPop(combo){
+  var ep=$('exactPop');if(!ep)return;
+  var tier=combo>=5?3:(combo>=3?2:(combo>=2?1:0));
+  ep.innerHTML='ぴったり！'+(combo>=2?'<small>'+combo+' コンボ</small>':'');
+  ep.style.fontSize=(42+tier*9)+'px';
+  ep.style.color=['#fff3c4','#ffe9a8','#ffb3c8','#ff8fa3'][tier];
+  ep.getAnimations().forEach(function(a){a.cancel()});
+  ep.style.opacity=1;
+  var an=ep.animate([
+    {transform:'translate(-50%,-50%) scale(2.4) rotate(-5deg)',opacity:0},
+    {transform:'translate(-50%,-58%) scale(1) rotate(1.5deg)',opacity:1,offset:.22},
+    {transform:'translate(-50%,-66%) scale(1.08)',opacity:1,offset:.68},
+    {transform:'translate(-50%,-92%) scale(1.02)',opacity:0}
+  ],{duration:1050+tier*120,easing:'cubic-bezier(.16,1.45,.3,1)',fill:'forwards'});
+  function fin(){ep.style.opacity=0}
+  if(an&&an.finished)an.finished.then(fin).catch(fin);
+  setTimeout(fin,1400);
+  var base=880+Math.min(combo,8)*90;
+  beep(base,.12,'triangle',.15,base*2);
+  if(combo>=2)setTimeout(function(){beep(base*1.25,.13,'triangle',.16,base*2.5)},90);
+  if(combo>=3)setTimeout(function(){beep(base*1.5,.16,'triangle',.17,base*3)},180);
+  if(combo>=5)setTimeout(function(){beep(base*2,.22,'triangle',.18,base*4)},270);
+}
 $('attackBtn').onclick=function(){
   if(!state.playing||state.busy||!selValid(state.sel))return;
   vibrate(45);
@@ -1352,8 +1410,9 @@ $('attackBtn').onclick=function(){
     state.bossHp-=dmg;state.score+=300+state.combo*50+Math.ceil(state.roundLeft)*5;
     var gaugeGain=50+Math.min(10,Math.max(0,state.combo-1)*5);addGauge(gaugeGain);
     msg('ぴったり！ 必殺技ゲージ +'+gaugeGain+'%');
-    beep(1320,.12,'triangle',.14,2640);
-    explosion(false);bossHitAnim(false);shake(false);damagePop(dmg);bassBoom(false);vibrate([180,50,340]);
+    exactPop(state.combo);
+    explosion(state.combo>=3);bossHitAnim(state.combo>=3);shake(state.combo>=3);damagePop(dmg);bassBoom(state.combo>=3);
+    vibrate(state.combo>=5?[220,50,420,50,520]:(state.combo>=3?[200,50,420]:[180,50,340]));
   }else{
     var diff=diffDamage(result,target);
     var failGauge=diff<=3?20:(diff<=8?15:10);addGauge(failGauge);
@@ -1485,6 +1544,8 @@ if(/[?&]demo=shorthard/.test(location.search)){start('hard');state.round={target
 if(/[?&]demo=result/.test(location.search)){start('hard');state.score=1850;state.exact=7;state.maxCombo=4;state.bossHp=0;finish(true)}
 if(/[?&]demo=normal/.test(location.search)){start('normal');state.gauge=70;state.combo=2;state.score=850;render()}
 if(/[?&]demo=1/.test(location.search)){start('hard');state.round={target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};state.gauge=70;state.combo=2;state.score=850;render()}
+if(/[?&]demo=paren/.test(location.search)){start('hard');state.round={target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};state.sel=[{type:'num',value:8,label:'8',card:0},{type:'op',value:'+',label:'＋'},{type:'num',value:4,label:'4',card:1},{type:'op',value:'×',label:'×'}];state.used={0:true,1:true};render()}
+if(/[?&]demo=exactpop/.test(location.search)){start('hard');state.combo=4;render();setTimeout(function(){exactPop(4);explosion(true)},250)}
 if(/[?&]demo=impact/.test(location.search)){start('hard');state.gauge=100;render();setTimeout(function(){explosion(true);shake(true);damagePop(23456789);setTimeout(function(){document.getAnimations().forEach(function(a){try{a.currentTime=280}catch(e){}})},60)},300)}
 if(/[?&]cutin=1/.test(location.search)){
   start('hard');state.gauge=100;render();
