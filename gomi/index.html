@@ -338,7 +338,7 @@ function renderHome(){
     +'<div class="tap-hint">タップで捨て方 / <span class="vi">Nhấn để xem cách bỏ rác</span></div></div>';
 
   if(empty){
-    h+='<p style="font-size:21px">まだ設定されてないよ。下の「曜日を設定する」から、曜日ごとのゴミを入れてね。</p>';
+    h+='<p style="font-size:21px">まだ設定されてないよ。下の「設定」から、曜日ごとのゴミを入れてね。</p>';
   }
 
   h+='<div class="card"><h2>曜日ごとのゴミの日</h2>';
@@ -356,35 +356,14 @@ function renderHome(){
     h+='<div class="card"><h2>分別メモ</h2><div class="memo-text">'+esc(data.memo.trim())+"</div></div>";
   }
 
-  h+='<div class="card"><h2>写真で登録</h2>';
-  if(data.photos.length){
-    h+='<div class="photo-grid">'+data.photos.map(function(ph,i){
-      return '<div class="photo-item"><img src="'+ph+'" alt="登録した写真"><button class="quiet-btn photo-del" data-del-photo="'+i+'">この写真を消す</button></div>';
-    }).join("")+"</div>";
-  }else{
-    h+='<p style="font-size:20px">分別に迷うものは、写真を撮ってそのまま登録できるよ。</p>';
-  }
-  h+='<button class="big-btn" id="photoBtn">写真を撮って登録</button></div>';
-  h+='<div class="card"><h2>住んでいる場所</h2>'
-    +(data.place?'<div class="memo-text">'+esc(data.place)+'</div>':'<p style="font-size:20px">場所を登録すると、取れる市町村はゴミの日一覧に自動で入るよ。</p>')
-    +'<button class="big-btn" id="placeBtn">位置情報を登録する</button></div>';
-  h+='<button class="big-btn" id="setBtn">曜日を設定する</button>';
+  h+='<button class="big-btn" id="setBtn">設定</button>';
   h+='<button class="sub-btn qr-icon-btn" id="qrBtn" aria-label="QR"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button>';
   app.innerHTML=h;
   app.querySelectorAll("[data-howto]").forEach(function(el){
     el.onclick=function(){showHowTo(el.getAttribute("data-howto")||"");};
   });
   document.getElementById("setBtn").onclick=renderSettings;
-  document.getElementById("placeBtn").onclick=renderPlace;
   document.getElementById("qrBtn").onclick=renderAppQr;
-  document.getElementById("photoBtn").onclick=function(){openPageCamera(registerPhoto,pickPhotoFile);};
-  app.querySelectorAll("[data-del-photo]").forEach(function(b){
-    b.onclick=function(){
-      if(!confirm("この写真を消しますか？"))return;
-      data.photos.splice(Number(b.getAttribute("data-del-photo")),1);
-      save(data); renderHome();
-    };
-  });
 }
 
 
@@ -471,9 +450,9 @@ function renderPlace(msg){
     +'<div id="placeResult">'+(msg||"")+'</div>'
     +'<p style="font-size:18px;color:#5d7d8c">自動で取れるのは、公開データがある一部の市町村だけだよ。取れない場所は、下の手動設定で入れてね。</p>'
     +'<button class="sub-btn" id="manualBtn">手動で曜日を設定する</button>'
-    +'<button class="quiet-btn" id="backBtn">戻る</button>';
+    +'<button class="quiet-btn" id="backBtn">設定に戻る</button>';
   app.innerHTML=h;
-  document.getElementById("backBtn").onclick=renderHome;
+  document.getElementById("backBtn").onclick=renderSettings;
   document.getElementById("manualBtn").onclick=renderSettings;
   document.getElementById("geoBtn").onclick=function(){
     var box=document.getElementById("placeResult");
@@ -556,7 +535,11 @@ function applyArea(ds,head,row){
 }
 
 function renderSettings(){
-  var h="<h2>曜日を設定する</h2>"
+  var h="<h2>設定</h2>"
+    +'<div class="card"><h2>住んでいる場所</h2>'
+    +(data.place?'<div class="memo-text">'+esc(data.place)+'</div>':'<p style="font-size:20px">場所を登録すると、取れる市町村はゴミの日一覧に自動で入るよ。</p>')
+    +'<button class="big-btn" id="placeBtn">位置情報を登録する</button></div>'
+    +"<h2>曜日を設定する</h2>"
     +'<p style="font-size:20px">曜日ごとに、出せるゴミを書いてね。ない日は空のままで大丈夫。</p>';
   for(var i=0;i<7;i++){
     h+="<label>"+DAYS[i]+'曜日</label>'
@@ -567,6 +550,7 @@ function renderSettings(){
     +'<button class="big-btn" id="saveBtn">保存</button>'
     +'<button class="quiet-btn" id="backBtn">戻る</button>';
   app.innerHTML=h;
+  document.getElementById("placeBtn").onclick=renderPlace;
   document.getElementById("saveBtn").onclick=function(){
     for(var i=0;i<7;i++)data.week[i]=document.getElementById("day"+i).value.trim();
     data.dates={};data.dateFrom="";data.dateTo="";
