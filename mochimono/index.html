@@ -19,7 +19,7 @@
   textarea{background:rgba(255,255,255,.22)}
   input::placeholder,textarea::placeholder{color:#5d7d8c}
   label{font-size:19px;font-weight:700;color:#3d6375}
-  .card{background:rgba(255,255,255,.38);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.75);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 28px rgba(70,140,175,.16)}
+  .card{touch-action:pan-y;will-change:transform,opacity,clip-path,filter;background:rgba(255,255,255,.38);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.75);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 28px rgba(70,140,175,.16)}
   .row{display:flex;align-items:center;gap:14px}
   .check{flex:0 0 auto;width:52px;height:52px;border-radius:14px;border:3px solid rgba(90,160,195,.65);background:rgba(255,255,255,.35);font-size:30px;color:#fff;cursor:pointer;padding:0}
   .check.on{background:rgba(38,130,170,.85);border-color:rgba(38,130,170,.85)}
@@ -55,6 +55,12 @@
   .qr-label-card .qr-name{font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
   .qr-label-card .qr-sub{font-size:15px;color:rgba(255,255,255,.75);margin-top:2px}
   .qr-label-card .qr-url{font-size:12px;color:rgba(255,255,255,.45);word-break:break-all;margin-top:6px}
+  .card.snap{transition:transform .48s cubic-bezier(.22,1.25,.36,1),opacity .4s ease,border-radius .48s ease,clip-path .48s cubic-bezier(.22,1,.36,1),filter .4s ease}
+  .card.suck{transition:transform .5s cubic-bezier(.5,0,1,1),opacity .5s cubic-bezier(.5,0,1,1),clip-path .5s cubic-bezier(.5,0,1,1),filter .5s ease-in}
+  .undo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 28px);padding:12px 14px 12px 20px;border-radius:999px;background:rgba(18,42,54,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;box-shadow:0 12px 32px rgba(10,40,55,.35);font-size:18px}
+  .undo-bar .undo-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+  .undo-btn{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#14506e;font-size:20px;font-weight:800;padding:10px 22px;cursor:pointer}
+  .undo-close{flex:0 0 auto;border:0;background:none;color:rgba(255,255,255,.75);font-size:22px;padding:6px;cursor:pointer}
   @media print{
     body{background:#fff}body::before{display:none}main{max-width:none;padding:0}
     .no-print{display:none!important}
@@ -182,7 +188,7 @@ function renderHome(){
   var h="<h1>持ち物</h1>";
   h+='<button class="big-btn" id="addBtn">＋ 追加</button>';
   h+='<button class="sub-btn" id="photoBtn">写真で追加</button>';
-  h+='<p class="note" style="margin:4px 0 10px">メモと写真はこのスマホの中だけに保存されます</p>';
+  h+='<p class="note" style="margin:4px 0 10px">メモと写真はこのスマホの中だけに保存されます。横にスワイプすると捨てられます</p>';
   if(ids.length>5)h+='<input type="text" id="search" placeholder="探す" autocomplete="off">';
   if(ids.length>5)h+='<div class="tabs">'
     +'<button class="tab'+(filter==="all"?" on":"")+'" data-f="all">全部</button>'
@@ -192,6 +198,7 @@ function renderHome(){
   h+='<div id="list"></div>';
   if(ids.length)h+='<button class="quiet-btn" id="resetCheck">チェックを全部外す</button>';
   h+='<button class="quiet-btn qr-bottom" id="issueBtn">このアプリのQR</button>';
+  if(data.undo&&data.undo.it)h+='<div class="undo-bar"><span class="undo-name">「'+esc(data.undo.it.name)+'」を捨てた</span><button class="undo-btn" id="undoBtn">戻す</button><button class="undo-close" id="undoClose" aria-label="閉じる">×</button></div>';
   h+='<p class="note">データはこのスマホの中だけに保存されます</p>';
   app.innerHTML=h;
 
@@ -205,7 +212,7 @@ function renderHome(){
     if(!rows.length){box.innerHTML='<div class="empty">まだ何もありません</div>';return;}
     box.innerHTML=rows.map(function(x){
       var di=deadlineInfo(x.it.deadline);
-      return '<div class="card"><div class="row">'
+      return '<div class="card" data-card="'+x.id+'"><div class="row">'
         +'<div class="check-wrap"><button class="check'+(x.it.checked?" on":"")+'" data-check="'+x.id+'" aria-label="確認した">'+(x.it.checked?"✓":"")+'</button><span>確認</span></div>'
         +(x.it.photo?'<img class="thumb" src="'+x.it.photo+'" alt="" data-open="'+x.id+'" style="cursor:pointer">':"")
         +'<div style="flex:1;min-width:0;cursor:pointer" data-open="'+x.id+'">'
@@ -216,13 +223,20 @@ function renderHome(){
         +"</div></div></div>";
     }).join("");
     box.querySelectorAll("[data-check]").forEach(function(b){
-      b.onclick=function(){toggleCheck(b.getAttribute("data-check"));renderHome();};
+      b.onclick=function(){if(b.closest(".card")&&b.closest(".card").dataset.swiped)return;toggleCheck(b.getAttribute("data-check"));renderHome();};
     });
     box.querySelectorAll("[data-open]").forEach(function(el){
-      el.onclick=function(){location.search="?id="+el.getAttribute("data-open");};
+      el.onclick=function(){if(el.closest(".card")&&el.closest(".card").dataset.swiped)return;location.search="?id="+el.getAttribute("data-open");};
     });
+    box.querySelectorAll("[data-card]").forEach(function(card){attachSwipe(card);});
   }
   renderList("");
+  var undoBtn=document.getElementById("undoBtn");
+  if(undoBtn)undoBtn.onclick=function(){
+    if(data.undo&&data.undo.it){data.items[data.undo.id]=data.undo.it;delete data.undo;save(data);renderHome();}
+  };
+  var undoClose=document.getElementById("undoClose");
+  if(undoClose)undoClose.onclick=function(){delete data.undo;save(data);renderHome();};
   var searchEl=document.getElementById("search");if(searchEl)searchEl.oninput=function(e){renderList(e.target.value.trim());};
   document.getElementById("issueBtn").onclick=renderAppQr;
   document.getElementById("photoBtn").onclick=addByPhoto;
@@ -236,6 +250,83 @@ function renderHome(){
     Object.keys(data.items).forEach(function(id){data.items[id].checked=false;data.items[id].checkedAt=null;});
     save(data);renderHome();
   };
+}
+
+
+/* ---------- 横スワイプで捨てる ---------- */
+function deleteWithUndo(id){
+  if(!data.items[id])return;
+  data.undo={id:id,it:data.items[id]};
+  delete data.items[id];
+  save(data);
+  renderHome();
+}
+function attachSwipe(card){
+  var startX=0,startY=0,dx=0,dy=0,curDx=0,dragging=false,locked=false,pointerId=null,rafId=null;
+  function threshold(){return Math.min(200,Math.max(110,card.offsetWidth*0.45));}
+  function paint(){
+    var t=threshold(),p=Math.min(1,Math.abs(curDx)/t);
+    var e=p*p;
+    // 右下を先にして細くし、右下へ吸い込まれる形（ブラックホール自体は出さない）
+    card.style.transformOrigin="100% 100%";
+    card.style.transform="translate("+(curDx*0.55+e*52)+"px,"+(e*64)+"px) rotate("+(e*10)+"deg) skewX("+(-e*13)+"deg) skewY("+(e*5)+"deg) scale("+(1-e*0.74)+","+(1-e*0.56)+")";
+    card.style.clipPath="polygon("
+      +(e*58)+"% "+(e*52)+"%, "
+      +(100-e*6)+"% "+(e*34)+"%, "
+      +"100% 100%, "
+      +(e*34)+"% "+(100-e*8)+"%)";
+    card.style.opacity=String(1-Math.pow(p,3)*0.75);
+    card.style.borderRadius=(20+p*60)+"px";
+    card.style.filter="blur("+(e*2.6)+"px) brightness("+(1+e*0.16)+") saturate("+(1+e*0.25)+")";
+    card.style.boxShadow="0 "+(8+e*26)+"px "+(28+e*44)+"px rgba(38,110,150,"+(0.16+e*0.22)+")";
+  }
+  function reset(){
+    card.classList.add("snap");
+    card.style.transform="";card.style.opacity="";card.style.borderRadius="";card.style.clipPath="";card.style.transformOrigin="";card.style.filter="";card.style.boxShadow="";
+    setTimeout(function(){card.classList.remove("snap");delete card.dataset.swiped;},500);
+  }
+  card.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    startX=e.clientX;startY=e.clientY;dx=0;dy=0;curDx=0;dragging=true;locked=false;pointerId=e.pointerId;
+  });
+  card.addEventListener("pointermove",function(e){
+    if(!dragging||e.pointerId!==pointerId)return;
+    dx=e.clientX-startX;dy=e.clientY-startY;
+    if(!locked){
+      if(Math.abs(dx)<12&&Math.abs(dy)<12)return;
+      if(Math.abs(dy)>Math.abs(dx)){dragging=false;return;}
+      locked=true;card.dataset.swiped="1";card.classList.remove("snap");
+      try{card.setPointerCapture(pointerId);}catch(err){}
+      (function loop(){
+        if(!dragging)return;
+        curDx+=(dx-curDx)*0.32;
+        if(Math.abs(dx-curDx)<0.4)curDx=dx;
+        paint();
+        rafId=requestAnimationFrame(loop);
+      })();
+    }
+    e.preventDefault();
+  });
+  function finish(cancelled){
+    if(!dragging)return;
+    dragging=false;
+    if(rafId)cancelAnimationFrame(rafId);
+    curDx=dx;
+    if(!locked)return;
+    var id=card.getAttribute("data-card");
+    if(!cancelled&&Math.abs(dx)>=threshold()){
+      card.classList.remove("snap");card.classList.add("suck");
+      card.style.transformOrigin="100% 100%";
+      card.style.transform="translate(72vw,46vh) rotate(16deg) scale(0.01,0.01)";
+      card.style.clipPath="polygon(100% 100%,100% 100%,100% 100%,100% 100%)";
+      card.style.opacity="0";card.style.borderRadius="999px";card.style.filter="blur(7px) brightness(1.3)";
+      setTimeout(function(){deleteWithUndo(id);},510);
+    }else{
+      reset();
+    }
+  }
+  card.addEventListener("pointerup",function(e){if(e.pointerId===pointerId)finish(false);});
+  card.addEventListener("pointercancel",function(e){if(e.pointerId===pointerId)finish(true);});
 }
 
 function toggleCheck(id){
@@ -341,6 +432,7 @@ function renderDetail(id,showQr){
   document.getElementById("listBtn").onclick=function(){history.replaceState(null,"",location.pathname);renderHome();};
   document.getElementById("delBtn").onclick=function(){
     if(!confirm("「"+it.name+"」を消しますか？"))return;
+    data.undo={id:id,it:data.items[id]};
     delete data.items[id];save(data);
     history.replaceState(null,"",location.pathname);renderHome();
   };
