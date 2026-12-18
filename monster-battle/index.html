@@ -442,8 +442,27 @@ body.battle #capturebar{display:flex}
 #gacha.phase-break #floppy{transform:rotate(6deg) scale(1.12);filter:brightness(2)}
 #gacha.phase-result #floppy{display:none}
 #gacha.phase-result .grays{opacity:.35}
+
+/* ===== stop-success shatter / hitstop / save notice / image fallback ===== */
+#savenotice{display:none;background:#7a2b12;color:#ffe9d6;font-size:12px;font-weight:800;
+ text-align:center;padding:6px 10px}
+#savenotice.show{display:block}
+#stage.hitstop *{animation-play-state:paused!important}
+#intentbanner{position:relative;overflow:visible}
+#intentbanner.shatter{animation:intentShatter .5s ease-out}
+@keyframes intentShatter{0%{transform:scale(1.06)}30%{transform:scale(.97) rotate(-1deg)}
+ 100%{transform:scale(1)}}
+.intent-shard{position:absolute;width:14px;height:6px;background:#ffe45e;pointer-events:none;z-index:9;
+ box-shadow:0 0 8px #ffe45e;animation:shardFly .55s ease-out forwards}
+@keyframes shardFly{to{transform:translate(var(--sx),var(--sy)) rotate(220deg);opacity:0}}
+img.broken{opacity:0!important}
+.wrap[data-fallback]::before{content:attr(data-fallback);position:absolute;inset:18% 8%;z-index:0;
+ display:grid;place-items:center;border:2px dashed #22d3ee;border-radius:12px;color:#a5f3fc;
+ font-weight:1000;font-size:22px;background:#04101f88}
+.cartimg.broken,.carddetailart.broken{opacity:1!important;background:#1a0b2e;
+ border:2px dashed #c084fc;min-height:44px}
 </style></head><body><div id="app">
-<header><h1>モンスター育成バトル</h1><div id="wins"></div></header>
+<header><h1>モンスター育成バトル</h1><div id="wins"></div></header><div id="savenotice"></div>
 <div id="stage"><div id="particles"></div><div class="floor"></div>
 <div class="wrap" id="enemyWrap"><div class="aura"></div><div class="body"><img class="layer lbottom" id="enemy3" alt=""><img class="layer lmid" id="enemy2" alt=""><img class="layer ltop" id="enemy" alt="敵モンスター"></div><div class="deco" id="enemyDeco"></div></div>
 <div class="wrap" id="partnerWrap"><div class="aura"></div><div class="body"><img class="layer lbottom" id="partner3" alt=""><img class="layer lmid" id="partner2" alt=""><img class="layer ltop" id="partner" alt="相棒モンスター"></div><div class="deco" id="partnerDeco"></div></div>
@@ -509,14 +528,44 @@ const MONS=[
 MONS.forEach((m,i)=>{m.name=MONSTER_DATA[i].name;m.attr=MONSTER_DATA[i].attr});
 const STAGE_LV=[1,5,12,22];
 const STAGE_NAME=['幼体','','覚醒','究極'];
-let S=JSON.parse(localStorage.getItem('monster-battle-v3')||localStorage.getItem('monster-battle-v2')||'null')||{cur:null,wins:0,food:3,partners:{}};
+const SAVE_VERSION=1;
+const SAVE_KEYS={raise:'monster-battle-raise',settings:'monster-battle-settings',dex:'monster-battle-dex'};
+let saveNotice='';
+function defaultSave(){return{cur:null,wins:0,food:3,partners:{},coins:300,cards:{atk:1,heal:1,exp:1,scout:1},
+ bmode:'command',settings:{sound:true,vib:true,fast:false},captureHistory:[],dexSeen:{}}}
+function loadPart(key,required){
+ const raw=localStorage.getItem(key);if(!raw)return null;
+ try{const d=JSON.parse(raw);
+  if(!d||d.version!==SAVE_VERSION||required.some(k=>!(k in d)))throw new Error('bad save');
+  return d;
+ }catch(e){try{localStorage.setItem(key+'-broken',raw)}catch(_){}
+  saveNotice='保存データが壊れていたので初期値で起動したよ';return null}
+}
+let S=(()=>{const base=defaultSave();
+ const raise=loadPart(SAVE_KEYS.raise,['cur','partners','wins']);
+ const settings=loadPart(SAVE_KEYS.settings,['settings']);
+ const dex=loadPart(SAVE_KEYS.dex,['captureHistory','dexSeen']);
+ if(raise||settings||dex){
+  if(raise)Object.assign(base,raise);
+  if(settings)base.settings=settings.settings;
+  if(dex){base.captureHistory=dex.captureHistory;base.dexSeen=dex.dexSeen}
+  return base;
+ }
+ try{const old=JSON.parse(localStorage.getItem('monster-battle-v3')||localStorage.getItem('monster-battle-v2')||'null');
+  if(old&&old.partners)return Object.assign(base,old);
+ }catch(e){try{localStorage.setItem('monster-battle-v3-broken',localStorage.getItem('monster-battle-v3')||'')}catch(_){}
+  saveNotice='保存データが壊れていたので初期値で起動したよ'}
+ return base;
+})();
 S.coins=S.coins??300;S.settings=S.settings||{sound:true,vib:true,fast:false};S.cards=S.cards||{atk:1,heal:1,exp:1,scout:1};S.bmode=S.bmode||'command';
+S.captureHistory=S.captureHistory||[];S.dexSeen=S.dexSeen||{};
+if(saveNotice){const n=document.getElementById('savenotice');if(n){n.textContent=saveNotice;n.classList.add('show')}}
 let mode='home',enemy=null,sp=0,combo=0,timer=null,autoTimer=null,trainEnd=0,trainCount=0,scoutBonus=0,busy=false;
 const $=id=>document.getElementById(id);
 function P(){if(S.cur===null)return null;if(!S.partners[S.cur])S.partners[S.cur]={lv:1,exp:0,hp:999,bonus:0};return S.partners[S.cur]}
 const stageOf=lv=>{let s=0;STAGE_LV.forEach((l,i)=>{if(lv>=l)s=i});return s};
 const stageMult=lv=>CONFIG.evoMult[stageOf(lv)];
-const effStage=()=> (typeof battleStage!=='undefined'&&battleStage!==null)?battleStage:Math.min(stageOf(P().lv),1);
+const effStage=()=>{try{return battleStage!==null?battleStage:Math.min(stageOf(P().lv),1)}catch(e){return Math.min(stageOf(P().lv),1)}};
 const effMult=()=>CONFIG.evoMult[effStage()];
 const mon=()=>MONS[S.cur];
 const HP_SCALE=16;
@@ -524,9 +573,33 @@ const maxhp=()=>Math.round(((mon().hp+(P().lv-1)*6)*effMult()+(P().hpBonus||0))*
 const atkPow=()=>Math.round((mon().atk+P().bonus+P().lv*1.1)*effMult());
 const need=()=>20+P().lv*12;
 const dispName=(i,lv)=>{const pre=STAGE_NAME[stageOf(lv)];return (pre&&!MONS[i].name.startsWith(pre+'・')?pre+'・':'')+MONS[i].name};
-function save(){localStorage.setItem('monster-battle-v3',JSON.stringify(S))}
-function buzz(p){if(S.settings.vib&&navigator.vibrate)navigator.vibrate(p)}
-function sound(f=660,d=.07){if(!S.settings.sound)return;try{const C=sound.c||(sound.c=new(window.AudioContext||webkitAudioContext)());const o=C.createOscillator(),g=C.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.06,C.currentTime);g.gain.exponentialRampToValueAtTime(.001,C.currentTime+d);o.connect(g).connect(C.destination);o.start();o.stop(C.currentTime+d)}catch(e){}}
+function save(){try{
+ localStorage.setItem(SAVE_KEYS.raise,JSON.stringify({version:SAVE_VERSION,cur:S.cur,partners:S.partners,
+  wins:S.wins,food:S.food,coins:S.coins,cards:S.cards,bmode:S.bmode}));
+ localStorage.setItem(SAVE_KEYS.settings,JSON.stringify({version:SAVE_VERSION,settings:S.settings}));
+ localStorage.setItem(SAVE_KEYS.dex,JSON.stringify({version:SAVE_VERSION,
+  captureHistory:S.captureHistory||[],dexSeen:S.dexSeen||{}}));
+}catch(e){}}
+function buzz(p){try{if(S.settings.vib&&navigator&&typeof navigator.vibrate==='function')navigator.vibrate(p)}catch(e){}}
+let audioUnlocked=false,lastSoundAt={},currentOsc=null;
+document.addEventListener('pointerdown',()=>{audioUnlocked=true;
+ try{if(sound.c&&sound.c.state==='suspended')sound.c.resume().catch(()=>{})}catch(e){}},{once:false});
+function sound(f=660,d=.07){
+ if(!S.settings.sound||!audioUnlocked)return;
+ const now=performance.now();
+ if(lastSoundAt[f]&&now-lastSoundAt[f]<70)return;
+ lastSoundAt[f]=now;
+ try{
+  const C=sound.c||(sound.c=new(window.AudioContext||webkitAudioContext)());
+  if(C.state==='suspended'){C.resume().catch(()=>{});return}
+  if(currentOsc){try{currentOsc.stop()}catch(e){}}
+  const o=C.createOscillator(),g=C.createGain();currentOsc=o;
+  o.type='square';o.frequency.value=f;
+  g.gain.setValueAtTime(.06,C.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,C.currentTime+d);
+  o.connect(g).connect(C.destination);o.start();o.stop(C.currentTime+d);
+ }catch(e){}
+}
 function applyStage(wrap,deco,lv){
  const st=stageOf(lv);
  wrap.className='wrap stage'+(st+1);
@@ -782,6 +855,14 @@ function showSettings(){
  mk('音：'+(S.settings.sound?'ON':'OFF'),()=>{S.settings.sound=!S.settings.sound;save();showSettings()});
  mk('振動：'+(S.settings.vib?'ON':'OFF'),()=>{S.settings.vib=!S.settings.vib;save();showSettings()});
  mk('バトル速度：'+(S.settings.fast?'はやい':'ふつう'),()=>{S.settings.fast=!S.settings.fast;save();showSettings()});
+ let resetArmed=false;
+ const rb=document.createElement('button');rb.className='pink';rb.textContent='データ初期化';
+ rb.onclick=()=>{if(!resetArmed){resetArmed=true;rb.textContent='本当に初期化する？ もう一度タップ';return}
+  const keep=S.settings;const fresh=defaultSave();fresh.settings=keep;
+  Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,fresh);
+  save();$('panel').classList.remove('show');mode='home';enemy=null;
+  document.body.classList.remove('battle');msg('データを初期化したよ（設定はそのまま）');render()};
+ b.appendChild(rb);
  $('panel').classList.add('show');
 }
 $('settingsbtn').onclick=showSettings;
@@ -1017,7 +1098,7 @@ execUnique=function(){
  if(u.fx==='break'){enemyIntent='exposed';extra=' 防御を壊した！ 次は弱点むき出し'}
  if(u.fx==='drain'){const heal=Math.round(r.d*.6);P().hp=Math.min(maxhp(),P().hp+heal);extra=' HPを'+Math.ceil(heal/10)+'吸収した！'}
  if(comboBonus>1)extra+=' カード連携で威力アップ！';
- if(enemyIntent==='charge'){enemyIntent='exposed';addCapture(14);extra+=' 大技を止めた！ 読み勝ち！'}if(enemyIntent==='recover'){enemyIntent='normal';addCapture(10);extra+=' 回復を止めた！'}
+ if(enemy.hp>0&&enemyIntent==='charge'){enemyIntent='exposed';extra+=stopSuccess('charge')}else if(enemy.hp>0&&enemyIntent==='recover'){enemyIntent='normal';extra+=stopSuccess('recover')}
  msg(u.name+'！ '+Math.ceil(r.d/10)+'ダメージ'+(r.notes.length?'（'+r.notes.join('・')+'）':'')+extra);
  if(enemy.hp<=0){win();return false}
  render();return true;
@@ -1345,5 +1426,86 @@ $('gachabtn').onclick=function(){
 };
 $('gacha').onclick=function(e){
  if(gachaPlaying&&e.target.id!=='gachabtn')gachaFinish();
+};
+
+// ===== stop-success: fixed order =====
+// 1) intent shatter + hitstop  2) decay reset + card glow reset
+// 3) capture gauge -> evolution gauge (+ evolution check, once per turn)
+// 4) enemy incapacitated flag (skips its action this turn)
+// Enemy HP 0 / capture resolution takes priority over all of this.
+let enemyStunned=false,evolvedThisTurn=false;
+window.__stopLog=[];
+function stopSuccess(kind){
+ window.__stopLog=[];
+ // 1) destroy intent display, brief hitstop
+ const banner=$('intentbanner');
+ banner.classList.remove('shatter');void banner.offsetWidth;banner.classList.add('shatter');
+ for(let i=0;i<10;i++){const s=document.createElement('span');s.className='intent-shard';
+  s.style.left=(15+Math.random()*70)+'%';s.style.top='40%';
+  s.style.setProperty('--sx',(Math.random()*220-110)+'px');
+  s.style.setProperty('--sy',(Math.random()*90-20)+'px');
+  banner.appendChild(s);setTimeout(()=>s.remove(),600)}
+ const stage=$('stage');stage.classList.add('hitstop');
+ setTimeout(()=>stage.classList.remove('hitstop'),110);
+ sound(1500,.18);buzz([50,30,90]);
+ window.__stopLog.push('1-intent-shatter-hitstop');
+ // 2) decay reset + card glow reset (intent already cleared by caller)
+ uniqueDecay=0;uniqueStreak=0;renderHand();
+ window.__stopLog.push('2-decay-and-glow-reset');
+ // 3) capture gauge first, then evolution gauge, evolution check once per turn
+ addCapture(25);
+ sp=Math.min(CONFIG.evoGaugeMax,sp+30);
+ window.__stopLog.push('3-capture-then-evo-gauge');
+ if(sp>=CONFIG.evoGaugeMax&&battleStage!==null&&battleStage<3&&!evolvedThisTurn){
+  evolvedThisTurn=true;sp=0;battleStage++;
+  showOverlay('バトル進化！',SPRITES[S.cur],
+   (STAGE_NAME[battleStage]?STAGE_NAME[battleStage]+'・':'')+mon().name+' に進化した！ バトルが終わると2段階目に戻る');
+  window.__stopLog.push('3b-evolved');
+ }
+ // 4) incapacitated: enemy skips its action this turn
+ enemyStunned=true;
+ window.__stopLog.push('4-enemy-incapacitated');
+ return kind==='charge'?' 大技を止めた！ 読み勝ち！':' 回復を止めた！';
+}
+// enemy action skip when incapacitated (checked before anything else)
+const _execEnemyStop=execEnemy;
+execEnemy=function(){
+ if(enemyStunned&&mode==='battle'&&enemy){
+  enemyStunned=false;guardOn=false;guardStrong=false;
+  msg(dispName(enemy.i,enemy.lv)+' は怯んで動けない！');
+  rollIntent();render();return true;
+ }
+ return _execEnemyStop();
+};
+// reset flags each battle / turn
+const _sbStop=startBattle;
+startBattle=function(){enemyStunned=false;evolvedThisTurn=false;_sbStop()};
+const _doTurnStop=doTurn;
+doTurn=function(action){evolvedThisTurn=false;_doTurnStop(action)};
+// capture history + dex
+const _execScoutHist=execScout;
+execScout=function(){
+ const before=enemy?enemy.i:null;
+ const r=_execScoutHist();
+ if(before!==null&&mode==='home'){
+  S.captureHistory=S.captureHistory||[];
+  S.captureHistory.push({id:MONSTER_DATA[before].id,name:MONSTER_DATA[before].name,at:Date.now()});
+  S.dexSeen=S.dexSeen||{};S.dexSeen[MONSTER_DATA[before].id]=true;save();
+ }
+ return r;
+};
+// image fallback: broken images become identifier frames, never break layout
+document.addEventListener('error',e=>{
+ const t=e.target;
+ if(t&&t.tagName==='IMG'){t.classList.add('broken');
+  const wrap=t.closest('.wrap');
+  if(wrap&&!wrap.dataset.fallback){let st=1;try{st=effStage()}catch(e){}wrap.dataset.fallback='??-Lv'+(st+1)}
+ }
+},true);
+const _setSpriteFb=setSprite;
+setSprite=function(base,i){
+ _setSpriteFb(base,i);
+ const wrap=$(base+'Wrap');
+ if(wrap){let st=1;try{st=effStage()}catch(e){}wrap.dataset.fallback=MONSTER_DATA[i].id+'-Lv'+(st+1)}
 };
 </script></body></html>
