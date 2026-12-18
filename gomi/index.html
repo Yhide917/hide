@@ -43,6 +43,20 @@
   .photo-item img{width:100%;border-radius:14px;display:block}
   .photo-del{width:100%;margin-top:6px}
   .note{font-size:17px;color:#6d8b9b;text-align:center;margin-top:24px}
+  .tap-hint{font-size:15px;font-weight:700;color:#2e7ea6;margin-top:8px}
+  .tappable{cursor:pointer}
+  .tappable:active{opacity:.75}
+  .week-row.tappable{border-radius:14px}
+  .howto-overlay{position:fixed;inset:0;z-index:300;background:rgba(18,48,63,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
+  .howto-sheet{background:linear-gradient(170deg,#f2fbff,#dff3fb);border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 36px rgba(18,48,63,.3)}
+  .howto-sheet h2{margin:0 0 4px;font-size:26px}
+  .howto-common{font-size:17px;font-weight:700;color:#2e7ea6;margin:8px 0 14px}
+  .howto-cat{border-top:1px solid rgba(90,140,165,.3);padding:14px 0 4px}
+  .howto-cat h3{margin:0 0 8px;font-size:22px}
+  .howto-cat .vi-title{font-size:18px;color:#3d6375;font-weight:700}
+  .howto-cat ul{margin:6px 0 10px;padding-left:22px;font-size:18px}
+  .howto-cat ul.vi{color:#3d6375;font-size:17px}
+  .howto-cat li{margin:4px 0}
   .qr-label-card{background:linear-gradient(160deg,#14181d,#050607 60%);border:1px solid rgba(140,210,240,.35);border-radius:22px;padding:20px 18px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
   .qr-label-card .qr-white{background:#fff;border-radius:6px;padding:10px;display:inline-block;line-height:0}
   .qr-label-card .qr-title{font-size:13px;letter-spacing:.42em;color:#bfe6f5;margin:0 0 14px;font-weight:700}
@@ -208,6 +222,64 @@ function whatOn(d){
   if(data.dateFrom&&data.dateTo&&k>=data.dateFrom&&k<=data.dateTo)return (data.dates[k]||"").trim();
   return (data.week[d.getDay()]||"").trim();
 }
+/* 捨て方（浜松市の分別ルール）。タップしたゴミの種類に合わせて日本語とベトナム語を出す。 */
+var HOWTO=[
+ {key:"burn",match:["もえるごみ","可燃","燃える"],
+  title:"もえるごみ（可燃）",viTitle:"Rác đốt được",
+  ja:["生ごみ・紙・布・木・プラスチック製品など、長さ60cm未満のもの","浜松市指定家庭用ごみ袋に入れる（1回に3袋まで）","生ごみは水を切ってから入れる","電池・スプレー缶・ライターは入れない（特定品目の日に出す）"],
+  vi:["Rác nhà bếp, giấy, vải, gỗ, đồ nhựa... dài dưới 60cm","Cho vào túi rác quy định của thành phố Hamamatsu (tối đa 3 túi mỗi lần)","Rác nhà bếp phải vắt ráo nước trước khi bỏ","Không bỏ pin, bình xịt, bật lửa (để dành cho ngày rác đặc biệt)"]},
+ {key:"nonburn",match:["もえないごみ","不燃"],
+  title:"もえないごみ（不燃）",viTitle:"Rác không đốt được",
+  ja:["金属・ガラス・陶器など、長さ60cm未満のもの","浜松市指定家庭用ごみ袋に入れる（1回に3袋まで）","びん・かんは中身を空にして、ふたをはずす","電池・スプレー缶は入れない（特定品目の日に出す）","60cm以上や堅いものは連絡ごみ（申し込みが必要）"],
+  vi:["Kim loại, thủy tinh, đồ gốm... dài dưới 60cm","Cho vào túi rác quy định của thành phố Hamamatsu (tối đa 3 túi mỗi lần)","Chai, lon phải đổ hết bên trong và tháo nắp","Không bỏ pin, bình xịt (để dành cho ngày rác đặc biệt)","Đồ dài từ 60cm trở lên hoặc đồ cứng là rác liên lạc (phải đăng ký trước)"]},
+ {key:"plastic",match:["プラスチック製容器包装","プラマーク","プラスチック"],
+  title:"プラスチック製容器包装（プラマーク）",viTitle:"Bao bì, hộp nhựa (có dấuプラ)",
+  ja:["プラマークが付いた容器・包装だけが対象","中身を残さず、水ですすぐか紙・布で拭き取る","浜松市指定家庭用ごみ袋に入れる（1回に3袋まで）","汚れが落ちないもの・臭いが強いものは、もえるごみへ","プラマークのないプラスチック製品は、もえるごみへ"],
+  vi:["Chỉ bỏ hộp, bao bì nhựa có in dấuプラ","Đổ hết bên trong, rửa qua nước hoặc lau sạch bằng giấy, vải","Cho vào túi rác quy định của thành phố Hamamatsu (tối đa 3 túi mỗi lần)","Đồ bẩn không rửa sạch được, mùi nặng thì bỏ vào rác đốt được","Đồ nhựa không có dấuプラ thì bỏ vào rác đốt được"]},
+ {key:"bottle",match:["びん・かん・ペットボトル","びん","かん","ペットボトル","缶","瓶"],
+  title:"びん・かん・ペットボトル",viTitle:"Chai thủy tinh, lon, chai nhựa PET",
+  ja:["飲み物・食べ物のびん、かん、ペットボトルが対象","袋に入れず、集積所の色のついたコンテナ（またはネット袋）に入れる","びん・かん：中身を使い切り、キャップをはずして軽くすすぐ","びんは色で分ける（無色→白、茶色→茶色、その他→黒のカゴ）","ペットボトル：キャップとラベルをはずし、すすいで、つぶす。キャップ・ラベルはプラマークの日に出す"],
+  vi:["Chai thủy tinh, lon, chai PET đựng đồ ăn, thức uống","Không cho vào túi, bỏ vào thùng màu ở điểm tập kết (hoặc túi lưới)","Chai, lon: dùng hết bên trong, tháo nắp, rửa qua nước","Chai thủy tinh chia theo màu (trong suốt → thùng trắng, nâu → thùng nâu, màu khác → thùng đen)","Chai PET: tháo nắp và nhãn, rửa qua, bóp bẹp. Nắp và nhãn để dành cho ngày bao bì nhựa"]},
+ {key:"special",match:["特定品目","特定"],
+  title:"特定品目",viTitle:"Rác đặc biệt",
+  ja:["蛍光管、電池・モバイルバッテリー、ライター、スプレー缶・卓上ガスボンベ、加熱式たばこ・電子たばこなど","袋に入れず、集積所のコンテナに入れる","蛍光管と、その他のものは分けて入れる","スプレー缶・ガスボンベは穴あけ不要（中身は使い切る）"],
+  vi:["Bóng đèn huỳnh quang, pin, sạc dự phòng, bật lửa, bình xịt, bình gas mini, thuốc lá điện tử...","Không cho vào túi, bỏ vào thùng ở điểm tập kết","Bóng đèn huỳnh quang để riêng, các đồ khác để riêng","Bình xịt, bình gas không cần đục lỗ (dùng hết bên trong trước)"]}
+];
+function howtoCats(what){
+  var text=String(what||""),found=[];
+  HOWTO.forEach(function(c){
+    for(var i=0;i<c.match.length;i++){if(text.indexOf(c.match[i])>=0){found.push(c);break;}}
+  });
+  return found;
+}
+function showHowTo(what){
+  var cats=howtoCats(what);
+  var h='<div class="howto-sheet" role="dialog" aria-label="捨て方">'
+    +'<h2>'+esc(what||"なし")+' の捨て方</h2>'
+    +'<div class="howto-common">収集日の朝8時30分までに、決められた集積所へ<br>Đem ra điểm tập kết trước 8:30 sáng ngày thu gom</div>';
+  if(!what){
+    h+='<div class="howto-cat"><ul><li>この日はゴミの収集がありません</li></ul>'
+      +'<ul class="vi"><li>Ngày này không có thu gom rác</li></ul></div>';
+  }else if(!cats.length){
+    h+='<div class="howto-cat"><ul><li>このゴミの捨て方はまだ登録されていません。浜松市の分別ルールを確認してください</li></ul>'
+      +'<ul class="vi"><li>Chưa có hướng dẫn cho loại rác này. Hãy kiểm tra quy định phân loại của thành phố Hamamatsu</li></ul></div>';
+  }else{
+    cats.forEach(function(c){
+      h+='<div class="howto-cat"><h3>'+esc(c.title)+'</h3>'
+        +'<div class="vi-title">'+esc(c.viTitle)+'</div>'
+        +'<ul>'+c.ja.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+'</ul>'
+        +'<ul class="vi">'+c.vi.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+'</ul></div>';
+    });
+  }
+  h+='<button class="big-btn" id="howtoClose">閉じる / Đóng</button></div>';
+  var ov=document.createElement("div");
+  ov.className="howto-overlay";
+  ov.innerHTML=h;
+  document.body.appendChild(ov);
+  function close(){ov.remove();}
+  ov.addEventListener("click",function(e){if(e.target===ov)close();});
+  ov.querySelector("#howtoClose").onclick=close;
+}
 function renderHome(){
   var now=new Date(),today=now.getDay(),tomorrow=(today+1)%7;
   var tomorrowDate=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
@@ -216,10 +288,11 @@ function renderHome(){
   var empty=data.week.every(function(w){return !w.trim();})&&!Object.keys(data.dates||{}).length&&!data.memo.trim();
 
   var h='<div class="app-head"><span class="app-icon"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5 29 9.5c1.2-.3 2.4.4 2.7 1.6l.5 2L8.5 19.5 6 17.2C5.1 16.4 4.8 15.8 5 15.5Z"/><path d="M14 12.2l1.8-2.6c.5-.7 1.3-1 2.1-.8l4.6 1.2"/><path d="M8.5 20.5h24l-2.2 18.2c-.2 1.8-1.7 3.1-3.5 3.1H14.2c-1.8 0-3.3-1.3-3.5-3.1L8.5 20.5Z"/><path d="M15.5 25v11M21.5 25v11"/><g transform="translate(24 45) rotate(45)"><path d="M-3.2-6 0 0 3.2-6Z" fill="#fff"/><path d="M-3.2-6v-15c0-1.8 1.4-3.2 3.2-3.2s3.2 1.4 3.2 3.2V-6Z" fill="#fff"/><path d="M-3.2-18.5h6.4M0-18.5V-6"/></g></svg></span><h1>ゴミの日メモリー</h1></div>';
-  h+='<div class="hero-card"><div class="today-label">今日 '+(now.getMonth()+1)+'月'+now.getDate()+'日（'+DAYS[today]+'）のゴミ</div>'
-    +'<div class="today-main'+(todayWhat?"":" none")+'">'+(todayWhat?esc(todayWhat):"なし")+"</div>"
-    +'<div class="tomorrow-row"><span class="tomorrow-label">明日（'+DAYS[tomorrow]+'）</span>'
-    +'<span class="tomorrow-main'+(tomorrowWhat?"":" none")+'">'+(tomorrowWhat?esc(tomorrowWhat):"なし")+"</span></div></div>";
+  h+='<div class="hero-card"><div class="tappable" data-howto="'+esc(todayWhat)+'"><div class="today-label">今日 '+(now.getMonth()+1)+'月'+now.getDate()+'日（'+DAYS[today]+'）のゴミ</div>'
+    +'<div class="today-main'+(todayWhat?"":" none")+'">'+(todayWhat?esc(todayWhat):"なし")+"</div></div>"
+    +'<div class="tomorrow-row tappable" data-howto="'+esc(tomorrowWhat)+'"><span class="tomorrow-label">明日（'+DAYS[tomorrow]+'）</span>'
+    +'<span class="tomorrow-main'+(tomorrowWhat?"":" none")+'">'+(tomorrowWhat?esc(tomorrowWhat):"なし")+"</span></div>"
+    +'<div class="tap-hint">タップで捨て方 / Nhấn để xem cách bỏ rác</div></div>';
 
   if(empty){
     h+='<p style="font-size:21px">まだ設定されてないよ。下の「曜日を設定する」から、曜日ごとのゴミを入れてね。</p>';
@@ -228,7 +301,7 @@ function renderHome(){
   h+='<div class="card"><h2>曜日ごとのゴミの日</h2>';
   for(var i=0;i<7;i++){
     var what=(data.week[i]||"").trim();
-    h+='<div class="week-row'+(i===today?" is-today":"")+'">'
+    h+='<div class="week-row tappable'+(i===today?" is-today":"")+'" data-howto="'+esc(what)+'">'
       +'<div class="week-day">'+DAYS[i]+"</div>"
       +'<div class="week-what'+(what?"":" none")+'">'+(what?esc(what):"なし")+"</div>"
       +(i===today?'<span class="today-tag">今日</span>':"")
@@ -255,6 +328,9 @@ function renderHome(){
   h+='<button class="big-btn" id="setBtn">曜日を設定する</button>';
   h+='<button class="sub-btn qr-icon-btn" id="qrBtn" aria-label="QR"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button>';
   app.innerHTML=h;
+  app.querySelectorAll("[data-howto]").forEach(function(el){
+    el.onclick=function(){showHowTo(el.getAttribute("data-howto")||"");};
+  });
   document.getElementById("setBtn").onclick=renderSettings;
   document.getElementById("placeBtn").onclick=renderPlace;
   document.getElementById("qrBtn").onclick=renderAppQr;
