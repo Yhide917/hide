@@ -324,12 +324,16 @@ function howtoCats(what){
 }
 function showHowTo(what){
   var cats=howtoCats(what);
-  var h='<div class="howto-sheet" role="dialog" aria-label="捨て方">'
-    +'<h2>'+esc(what||"なし")+' の捨て方</h2>'
-    +'<div class="howto-common"><span class="ja">収集日の朝8時30分までに、決められた集積所へ</span><br><span class="vi">Đem ra điểm tập kết trước 8:30 sáng ngày thu gom</span></div>';
-  if(!what){
-    h+='<div class="howto-cat"><ul><li>この日はゴミの収集がありません</li></ul>'
-      +'<ul class="vi"><li>Ngày này không có thu gom rác</li></ul></div>';
+  var isNone=!what||String(what).trim()==="なし";
+  var h='<div class="howto-sheet" role="dialog" aria-label="捨て方">';
+  if(isNone){
+    h+='<h2>この日はゴミの収集がありません</h2>'
+      +'<div class="howto-cat"><ul class="vi"><li>Ngày này không có thu gom rác</li></ul></div>';
+  }else{
+    h+='<h2>'+esc(what)+' の捨て方</h2>'
+      +'<div class="howto-common"><span class="ja">収集日の朝8時30分までに、決められた集積所へ</span><br><span class="vi">Đem ra điểm tập kết trước 8:30 sáng ngày thu gom</span></div>';
+  }
+  if(isNone){
   }else if(!cats.length){
     h+='<div class="howto-cat"><ul><li>このゴミの捨て方はまだ登録されていません。浜松市の分別ルールを確認してください</li></ul>'
       +'<ul class="vi"><li>Chưa có hướng dẫn cho loại rác này. Hãy kiểm tra quy định phân loại của thành phố Hamamatsu</li></ul></div>';
