@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0724">
 <title>MagiCross</title>
-<!-- MagiCross (number-boss) v13: special-move timer truly paused + fresh round after special (no post-cutin timeout counter), timer-stopped badge in cutin; v12: boss frame trimmed to image, target number centered, lower buttons sized up; v11: small-screen fit, left-to-right parentheses, tap-to-return hint, combo escalation; v10: gauge exact +50%, fail +10-20%, timeout +5%; v9: boss face fully in frame (contain + blurred fill) + subtle idle motion; v8: 3-stage number sizes (stage3 = v7 MAX), crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
+<!-- MagiCross (number-boss) v14: 20 special videos (added 3 whole 15s landscape cutins); v13: special-move timer truly paused + fresh round after special (no post-cutin timeout counter), timer-stopped badge in cutin; v12: boss frame trimmed to image, target number centered, lower buttons sized up; v11: small-screen fit, left-to-right parentheses, tap-to-return hint, combo escalation; v10: gauge exact +50%, fail +10-20%, timeout +5%; v9: boss face fully in frame (contain + blurred fill) + subtle idle motion; v8: 3-stage number sizes (stage3 = v7 MAX), crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
 <!-- number-boss v4 20261219 difficulty-and-short-formula -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -746,7 +746,7 @@ body{background:#05030d}
         <button class="diffBtn" id="startNormalBtn"><b>普通</b><span>足し算のみ<br>数字3枚の合計</span></button>
         <button class="diffBtn hard" id="startHardBtn"><b>難しい</b><span>＋ － ×<br>数字3枚と記号2つ</span></button>
       </div>
-      <p class="homeNote">敵15種類 ／ 必殺技17種類</p>
+      <p class="homeNote">敵15種類 ／ 必殺技20種類</p>
     </div>
   </div>
 </div>
@@ -787,7 +787,10 @@ var SPELLS=[
  {name:'紫雷天撃',file:'videos/spell14.js',key:'__NB_SPELL_14',damage:230},
  {name:'隕石召喚',file:'videos/spell15.js',key:'__NB_SPELL_15',damage:230},
  {name:'絶対零度',file:'videos/spell16.js',key:'__NB_SPELL_16',damage:230},
- {name:'炎帝爆裂',file:'videos/spell17.js',key:'__NB_SPELL_17',damage:230}
+ {name:'炎帝爆裂',file:'videos/spell17.js',key:'__NB_SPELL_17',damage:230},
+ {name:'紅蒼双極渦',file:'videos/spell18.js',key:'__NB_SPELL_18',damage:230},
+ {name:'虹環天柱',file:'videos/spell19.js',key:'__NB_SPELL_19',damage:230},
+ {name:'聖魔十字閃',file:'videos/spell20.js',key:'__NB_SPELL_20',damage:230}
 ];
 var ENEMIES=[
  {name:'計算魔獣カルキュロス',hp:115000000},
@@ -822,7 +825,7 @@ function loadAsset(file,key){
   if(window[key])return Promise.resolve(window[key]);
   if(assetCache[file])return assetCache[file];
   assetCache[file]=new Promise(function(resolve,reject){
-    var sc=document.createElement('script');sc.src=file+'?v=11';
+    var sc=document.createElement('script');sc.src=file+'?v=14';
     sc.onload=function(){window[key]?resolve(window[key]):reject(new Error('asset missing'))};
     sc.onerror=function(){reject(new Error('asset load failed'))};
     document.head.appendChild(sc);
@@ -1541,7 +1544,7 @@ $('specialBtn').onclick=function(){
   vibrate(70);
   state.busy=true;state.gauge=0;
   var timeLeftAtSpecial=state.timeLeft;
-  var forcedSpell=/[?&]spell=(1[0-7]|[1-9])/.exec(location.search);var spell=forcedSpell?SPELLS[parseInt(forcedSpell[1],10)-1]:pickSpell();
+  var forcedSpell=/[?&]spell=(20|1[0-9]|[1-9])/.exec(location.search);var spell=forcedSpell?SPELLS[parseInt(forcedSpell[1],10)-1]:pickSpell();
   render();msg('必殺技！');
   beep(392,.5,'sawtooth',.08,1568);
   playCutin(spell).then(function(){
@@ -1618,10 +1621,10 @@ if(/[?&]selftest=1/.test(location.search)){
   for(var tj=0;tj<total;tj++){if(hasSolution(generateRound(tj%3+1,'normal'),'normal'))okN++}
   var shortOk=(resultOf([36],[])===36&&resultOf([9,4],['×'])===36&&resultOf([8,4,3],['+','×'])===36&&resultOf([20,17],['+'])===37&&selValid([{type:'num'}])&&!selValid([{type:'num'},{type:'op'}])&&!selValid([]))?1:0;
   var spellSeen={},spellRepeat=0,prevSpell=-1;
-  for(var ts=0;ts<1700;ts++){var ps=pickSpell();var psi=SPELLS.indexOf(ps);spellSeen[psi]=1;if(psi===prevSpell)spellRepeat++;prevSpell=psi}
+  for(var ts=0;ts<2000;ts++){var ps=pickSpell();var psi=SPELLS.indexOf(ps);spellSeen[psi]=1;if(psi===prevSpell)spellRepeat++;prevSpell=psi}
   var enemySeen={},enemyRepeat=0,prevEnemy=-1;
   for(var te=0;te<1500;te++){var pe=pickEnemy();enemySeen[pe]=1;if(pe===prevEnemy)enemyRepeat++;prevEnemy=pe}
-  var rosterOk=(SPELLS.length===17&&Object.keys(spellSeen).length===17&&spellRepeat===0&&ENEMIES.length===15&&Object.keys(enemySeen).length===15&&enemyRepeat===0)?1:0;
+  var rosterOk=(SPELLS.length===20&&Object.keys(spellSeen).length===20&&spellRepeat===0&&ENEMIES.length===15&&Object.keys(enemySeen).length===15&&enemyRepeat===0)?1:0;
   var dmgOk=(diffDamage(60,69)===9&&diffDamage(80,69)===11&&diffDamage(10000,69)===9931)?1:0;
   for(var td=0;td<2000;td++){var ed=rollExactDamage(1);if(ed<6000000||ed>12000000)dmgOk=0;var sd2=rollSpecialDamage();if(sd2<18000000||sd2>32000000)dmgOk=0}
   document.title='SELFTEST hard '+ok+'/'+total+' normal '+okN+'/'+total+' short '+shortOk+'/1 roster '+rosterOk+'/1 dmg '+dmgOk+'/1';
