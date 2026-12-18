@@ -38,7 +38,12 @@
   .qr-cell .qr-label{font-size:15px;font-weight:700;margin-top:6px}
   .qr-cell .qr-id{font-size:12px;color:#999}
   .detail-name{font-size:40px;font-weight:800;margin:6px 0 14px;word-break:break-word}
-  .detail-line{font-size:24px;margin:10px 0;word-break:break-word}
+  .detail-line{font-size:24px;margin:10px 0;word-break:break-word;white-space:pre-wrap}
+  .item-memo{font-size:19px;color:#557585;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .thumb{flex:0 0 auto;width:72px;height:72px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.8)}
+  .detail-photo{width:100%;max-height:55vh;object-fit:contain;border-radius:20px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.35);margin:0 0 16px}
+  .form-photo{width:100%;max-height:40vh;object-fit:contain;border-radius:16px;margin:6px 0 14px}
+  .qr-bottom{display:block;width:100%;text-align:center;margin-top:28px}
   .detail-line span{color:#6d8b9b;font-size:19px;display:block}
   .empty{text-align:center;color:#6d8b9b;font-size:21px;padding:36px 0}
   .note{font-size:17px;color:#6d8b9b;text-align:center;margin-top:24px}
@@ -76,7 +81,7 @@ function load(){
   }catch(e){}
   return {items:{}};
 }
-function save(d){ try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} }
+function save(d){ try{localStorage.setItem(KEY,JSON.stringify(d));return true;}catch(e){alert("保存できませんでした。写真が多すぎるかもしれません。");return false;} }
 var data=load();
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -127,6 +132,35 @@ function drawQr(canvas,text,withIcon){
   }
 }
 
+/* ---------- 写真 ---------- */
+function pickPhoto(cb){
+  var inp=document.createElement("input");
+  inp.type="file";inp.accept="image/*";inp.setAttribute("capture","environment");
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];if(!f)return;
+    var url=URL.createObjectURL(f),img=new Image();
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var max=1200,scale=Math.min(1,max/Math.max(img.width,img.height));
+      var c=document.createElement("canvas");
+      c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      cb(c.toDataURL("image/jpeg",0.82));
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);alert("写真を読み込めませんでした");};
+    img.src=url;
+  };
+  inp.click();
+}
+function addByPhoto(){
+  pickPhoto(function(photo){
+    var id=newId(),d=new Date();
+    data.items[id]={name:"写真 "+(d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),
+      place:"",deadline:"",memo:"",photo:photo,checked:false,checkedAt:null,updated:Date.now()};
+    if(save(data))renderHome(); else delete data.items[id];
+  });
+}
+
 /* ---------- 一覧 ---------- */
 function renderHome(){
   var ids=Object.keys(data.items);
@@ -141,8 +175,8 @@ function renderHome(){
   var unchecked=ids.filter(function(id){return !data.items[id].checked;}).length;
 
   var h="<h1>持ち物</h1>";
-  h+='<button class="big-btn" id="issueBtn">このアプリのQR</button>';
-  h+='<button class="sub-btn" id="addBtn">＋ 追加</button>';
+  h+='<button class="big-btn" id="addBtn">＋ 追加</button>';
+  h+='<button class="sub-btn" id="photoBtn">写真で追加</button>';
   h+='<input type="text" id="search" placeholder="探す" autocomplete="off">';
   h+='<div class="tabs">'
     +'<button class="tab'+(filter==="all"?" on":"")+'" data-f="all">全部</button>'
@@ -151,6 +185,7 @@ function renderHome(){
     +"</div>";
   h+='<div id="list"></div>';
   if(ids.length)h+='<button class="quiet-btn" id="resetCheck">チェックを全部外す</button>';
+  h+='<button class="quiet-btn qr-bottom" id="issueBtn">このアプリのQR</button>';
   h+='<p class="note">データはこのスマホの中だけに保存されます</p>';
   app.innerHTML=h;
 
@@ -166,8 +201,10 @@ function renderHome(){
       var di=deadlineInfo(x.it.deadline);
       return '<div class="card"><div class="row">'
         +'<button class="check'+(x.it.checked?" on":"")+'" data-check="'+x.id+'" aria-label="チェック">'+(x.it.checked?"✓":"")+"</button>"
+        +(x.it.photo?'<img class="thumb" src="'+x.it.photo+'" alt="" data-open="'+x.id+'" style="cursor:pointer">':"")
         +'<div style="flex:1;min-width:0;cursor:pointer" data-open="'+x.id+'">'
         +'<div class="item-name'+(x.it.checked?" done":"")+'">'+esc(x.it.name)+"</div>"
+        +(x.it.memo?'<div class="item-memo">'+esc(String(x.it.memo).split(/\r?\n/)[0])+"</div>":"")
         +(x.it.place?'<div class="item-sub">'+esc(x.it.place)+"</div>":"")
         +(di?'<div class="deadline '+di.cls+'">'+esc(di.label)+"</div>":"")
         +"</div></div></div>";
@@ -182,6 +219,7 @@ function renderHome(){
   renderList("");
   document.getElementById("search").oninput=function(e){renderList(e.target.value.trim());};
   document.getElementById("issueBtn").onclick=renderAppQr;
+  document.getElementById("photoBtn").onclick=addByPhoto;
   document.getElementById("addBtn").onclick=function(){renderForm(newId(),null,false);};
   app.querySelectorAll(".tab").forEach(function(t){
     t.onclick=function(){filter=t.getAttribute("data-f");renderHome();};
@@ -222,13 +260,21 @@ function renderAppQr(){
 /* ---------- 登録・編集 ---------- */
 function renderForm(id,existing,showQrAfter){
   var it=existing||{name:"",place:"",memo:"",deadline:""};
+  var photo=it.photo||"";
   app.innerHTML="<h2>"+(existing?"直す":"登録")+"</h2>"
     +'<label>名前</label><input type="text" id="fName" value="'+esc(it.name)+'" placeholder="例：家の鍵">'
     +'<label>置き場所</label><input type="text" id="fPlace" value="'+esc(it.place||"")+'" placeholder="例：玄関の引き出し">'
     +'<label>期限（なくてもいい）</label><input type="date" id="fDeadline" value="'+esc(it.deadline||"")+'">'
     +'<label>メモ</label><textarea id="fMemo" rows="3" placeholder="例：予備は車の中">'+esc(it.memo||"")+"</textarea>"
+    +'<div id="photoBox"></div>'
+    +'<button class="sub-btn" id="photoChangeBtn">写真を撮る／変える</button>'
     +'<button class="big-btn" id="saveBtn">保存</button>'
     +'<button class="quiet-btn" id="backBtn">戻る</button>';
+  function showPhoto(){
+    document.getElementById("photoBox").innerHTML=photo?'<img class="form-photo" src="'+photo+'" alt="">':"";
+  }
+  showPhoto();
+  document.getElementById("photoChangeBtn").onclick=function(){pickPhoto(function(ph){photo=ph;showPhoto();});};
   document.getElementById("fName").focus();
   document.getElementById("saveBtn").onclick=function(){
     var name=document.getElementById("fName").value.trim();
@@ -238,7 +284,8 @@ function renderForm(id,existing,showQrAfter){
       name:name,
       place:document.getElementById("fPlace").value.trim(),
       deadline:document.getElementById("fDeadline").value||"",
-      memo:document.getElementById("fMemo").value.trim(),
+      memo:document.getElementById("fMemo").value.replace(/\s+$/,""),
+      photo:photo,
       checked:!!prev.checked,
       checkedAt:prev.checkedAt||null,
       updated:Date.now()
@@ -259,6 +306,7 @@ function renderDetail(id,showQr){
   if(!it){renderForm(id,null,false);return;}
   var di=deadlineInfo(it.deadline);
   var h='<div class="detail-name">'+esc(it.name)+"</div>";
+  if(it.photo)h+='<img class="detail-photo" src="'+it.photo+'" alt="">';
   if(it.place)h+='<div class="detail-line"><span>置き場所</span>'+esc(it.place)+"</div>";
   if(di)h+='<div class="detail-line deadline '+di.cls+'"><span>期限</span>'+esc(di.label.replace(/^期限 /,""))+"</div>";
   if(it.memo)h+='<div class="detail-line"><span>メモ</span>'+esc(it.memo)+"</div>";
