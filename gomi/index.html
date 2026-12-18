@@ -41,6 +41,14 @@
   .qr-label-card .qr-name{border-top:2px solid rgba(140,210,240,.55);padding-top:12px;font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
   .qr-label-card .qr-sub{font-size:15px;color:rgba(255,255,255,.75);margin-top:2px}
   .qr-label-card .qr-url{font-size:12px;color:rgba(255,255,255,.45);word-break:break-all;margin-top:6px}
+
+  .camera-overlay{position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column}
+  .camera-video{flex:1;width:100%;height:100%;object-fit:cover;background:#000}
+  .camera-bar{position:absolute;left:0;right:0;bottom:0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+  .camera-shutter{width:82px;height:82px;flex:0 0 auto;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.92);box-shadow:0 0 0 4px rgba(0,0,0,.35);cursor:pointer}
+  .camera-shutter:active{transform:scale(.94)}
+  .camera-side{min-width:92px;min-height:52px;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:17px;font-weight:700;padding:10px 14px;cursor:pointer}
+  .camera-msg{position:absolute;top:18px;left:18px;right:18px;color:#fff;font-size:19px;font-weight:700;text-align:center;text-shadow:0 2px 10px #000}
   @media print{
     body{background:#fff}body::before{display:none}main{max-width:none;padding:0}
     .no-print{display:none!important}
@@ -110,6 +118,54 @@ function drawQr(canvas,text){
   }
 }
 
+
+function openPageCamera(cb,fallback){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fallback();return;}
+  var done=false,stream=null;
+  var ov=document.createElement("div");ov.className="camera-overlay";
+  ov.innerHTML='<video class="camera-video" autoplay playsinline muted></video><div class="camera-msg">撮るボタンを押すと、そのまま登録されます</div><div class="camera-bar"><button class="camera-side" data-cam-close>閉じる</button><button class="camera-shutter" data-cam-shot aria-label="撮って登録"></button><button class="camera-side" data-cam-fallback>カメラアプリ</button></div>';
+  document.body.appendChild(ov);
+  var video=ov.querySelector("video"),msg=ov.querySelector(".camera-msg");
+  function cleanup(){if(stream)stream.getTracks().forEach(function(t){t.stop();});ov.remove();}
+  ov.querySelector("[data-cam-close]").onclick=function(){if(done)return;done=true;cleanup();};
+  ov.querySelector("[data-cam-fallback]").onclick=function(){if(done)return;done=true;cleanup();fallback();};
+  ov.querySelector("[data-cam-shot]").onclick=function(){
+    if(done||!video.videoWidth)return;done=true;
+    var max=1200,scale=Math.min(1,max/Math.max(video.videoWidth,video.videoHeight));
+    var c=document.createElement("canvas");c.width=Math.round(video.videoWidth*scale);c.height=Math.round(video.videoHeight*scale);
+    c.getContext("2d").drawImage(video,0,0,c.width,c.height);
+    var photo=c.toDataURL("image/jpeg",0.85);cleanup();cb(photo);
+  };
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1440}},audio:false})
+    .then(function(s){if(done){s.getTracks().forEach(function(t){t.stop();});return;}stream=s;video.srcObject=s;return video.play();})
+    .catch(function(){if(!done)msg.textContent="ページ内カメラを開けませんでした。下のカメラアプリから撮ってください";});
+}
+
+function registerPhoto(photo){
+  data.photos.unshift(photo);
+  try{localStorage.setItem(KEY,JSON.stringify(data));}
+  catch(err){data.photos.shift();alert("写真を保存できませんでした。写真を減らしてから試してね。");return;}
+  renderHome();
+}
+function pickPhotoFile(){
+  var inp=document.createElement("input");
+  inp.type="file";inp.accept="image/*";inp.setAttribute("capture","environment");
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];if(!f)return;
+    var url=URL.createObjectURL(f),img=new Image();
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var max=1200,scale=Math.min(1,max/Math.max(img.width,img.height));
+      var cv=document.createElement("canvas");
+      cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      registerPhoto(cv.toDataURL("image/jpeg",0.85));
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);alert("写真を読み込めませんでした");};
+    img.src=url;
+  };
+  inp.click();
+}
 function renderHome(){
   var now=new Date(),today=now.getDay(),tomorrow=(today+1)%7;
   var todayWhat=(data.week[today]||"").trim();
@@ -149,8 +205,7 @@ function renderHome(){
   }else{
     h+='<p style="font-size:20px">分別に迷うものは、写真を撮ってそのまま登録できるよ。</p>';
   }
-  h+='<label class="big-btn" style="text-align:center" for="photoInput">写真を撮って登録</label>'
-    +'<input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none"></div>';
+  h+='<button class="big-btn" id="photoBtn">写真を撮って登録</button></div>';
   h+='<div class="card"><h2>住んでいる場所</h2>'
     +(data.place?'<div class="memo-text">'+esc(data.place)+'</div>':'<p style="font-size:20px">位置情報を登録すると、その場所のゴミの日が出るよ。</p>')
     +'<button class="big-btn" id="placeBtn">位置情報を登録する</button></div>';
@@ -161,23 +216,7 @@ function renderHome(){
   document.getElementById("setBtn").onclick=renderSettings;
   document.getElementById("placeBtn").onclick=renderPlace;
   document.getElementById("qrBtn").onclick=renderAppQr;
-  document.getElementById("photoInput").onchange=function(e){
-    var f=e.target.files&&e.target.files[0]; if(!f)return;
-    var url=URL.createObjectURL(f), img=new Image();
-    img.onload=function(){
-      URL.revokeObjectURL(url);
-      var max=1000, scale=Math.min(1,max/Math.max(img.width,img.height));
-      var cv=document.createElement("canvas");
-      cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
-      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-      data.photos.unshift(cv.toDataURL("image/jpeg",0.82));
-      try{localStorage.setItem(KEY,JSON.stringify(data));}
-      catch(err){data.photos.shift();alert("写真を保存できませんでした。写真を減らしてから試してね。");return;}
-      renderHome();
-    };
-    img.onerror=function(){URL.revokeObjectURL(url);alert("写真を読み込めませんでした");};
-    img.src=url;
-  };
+  document.getElementById("photoBtn").onclick=function(){openPageCamera(registerPhoto,pickPhotoFile);};
   app.querySelectorAll("[data-del-photo]").forEach(function(b){
     b.onclick=function(){
       if(!confirm("この写真を消しますか？"))return;
