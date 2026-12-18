@@ -125,7 +125,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 (function(){
 "use strict";
 var KEY="mochimono-v1";
-var ICON_SVG='<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="24" height="36" rx="4" fill="#ffffff"/><path d="M15 9.5h6"/><path d="M20 11h11l7 7v21a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" fill="#ffffff"/><path d="M31 11v7h7M22.5 20.5h11M22.5 25.5h11M22.5 30.5h8M22.5 36.5l2.5 2.5 4.5-5"/><path d="M18.5 45.5L21.3 37.7L39 20l5 5L26.3 42.7z" fill="#8fd8f5"/><path d="M36.5 22.5l5 5M21.3 37.7l5 5"/><path d="M18.5 45.5l.9-2.3 1.5 1.5z" fill="#111111" stroke="none"/></svg>';
+var ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="24" height="36" rx="4" fill="#ffffff"/><path d="M15 9.5h6"/><path d="M20 11h11l7 7v21a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" fill="#ffffff"/><path d="M31 11v7h7M22.5 20.5h11M22.5 25.5h11M22.5 30.5h8M22.5 36.5l2.5 2.5 4.5-5"/><path d="M18.5 45.5L21.3 37.7L39 20l5 5L26.3 42.7z" fill="#8fd8f5"/><path d="M36.5 22.5l5 5M21.3 37.7l5 5"/><path d="M18.5 45.5l.9-2.3 1.5 1.5z" fill="#111111" stroke="none"/></svg>';
 var app=document.getElementById("app");
 var filter="all"; // all | unchecked | deadline
 var undoTimer=null;
@@ -163,6 +163,14 @@ function deadlineInfo(dl){
   else{label="期限 "+dl+"（あと"+days+"日）";}
   return {days:days,label:label,cls:cls};
 }
+function qrRoundRect(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
 function paintQr(canvas,text,level){
   if(typeof qrcode!=="function")throw new Error("qr-lib");
   if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs["UTF-8"])qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];
@@ -172,8 +180,28 @@ function paintQr(canvas,text,level){
   var ctx=canvas.getContext("2d");
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,size,size);
   ctx.fillStyle="#0a0a0c";
-  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))
-    ctx.fillRect(Math.floor((c+margin)*cell),Math.floor((r+margin)*cell),Math.ceil(cell),Math.ceil(cell));
+  function inFinder(r,c){
+    return (r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);
+  }
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++){
+    if(inFinder(r,c)||!qr.isDark(r,c))continue;
+    qrRoundRect(ctx,(c+margin)*cell,(r+margin)*cell,cell,cell,cell*0.22);
+    ctx.fill();
+  }
+  /* 3つの四角は丸っぽく（金型メモリー風） */
+  var finders=[[0,0],[0,n-7],[n-7,0]];
+  for(var i=0;i<3;i++){
+    var fr=finders[i][0],fc=finders[i][1];
+    var x=(fc+margin)*cell,y=(fr+margin)*cell;
+    ctx.fillStyle="#0a0a0c";
+    qrRoundRect(ctx,x,y,cell*7,cell*7,cell*1.0);ctx.fill();
+    ctx.fillStyle="#ffffff";
+    qrRoundRect(ctx,x+cell,y+cell,cell*5,cell*5,cell*0.75);ctx.fill();
+    ctx.fillStyle="#0a0a0c";
+    ctx.beginPath();
+    ctx.arc(x+cell*3.5,y+cell*3.5,cell*1.55,0,Math.PI*2);
+    ctx.fill();
+  }
 }
 function qrFail(canvas){
   var ctx=canvas.getContext("2d");
@@ -188,6 +216,22 @@ function drawQr(canvas,text,withIcon,iconKind){
   }catch(e){qrFail(canvas);return;}
   if(!withIcon)return;
   var ctx=canvas.getContext("2d"),sz=canvas.width,c=sz/2,box=sz*0.24;
+  /* アイコンから光が放たれている感じ */
+  var glow=ctx.createRadialGradient(c,c,box*0.1,c,c,box*1.05);
+  glow.addColorStop(0,"rgba(255,224,150,0.85)");
+  glow.addColorStop(0.45,"rgba(255,205,110,0.38)");
+  glow.addColorStop(1,"rgba(255,205,110,0)");
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(c,c,box*1.05,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.strokeStyle="rgba(255,205,110,0.5)";ctx.lineCap="round";
+  for(var gi=0;gi<12;gi++){
+    var ga=gi*Math.PI/6+0.26;
+    ctx.lineWidth=(gi%2?3:5);
+    ctx.beginPath();
+    ctx.moveTo(c+Math.cos(ga)*box*0.56,c+Math.sin(ga)*box*0.56);
+    ctx.lineTo(c+Math.cos(ga)*box*0.92,c+Math.sin(ga)*box*0.92);
+    ctx.stroke();
+  }
+  ctx.restore();
   ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(c,c,box/2,0,Math.PI*2);ctx.fill();
   if(iconKind==="gomi"){
   ctx.strokeStyle="#0a0a0c";ctx.lineWidth=Math.max(3,sz*0.012);ctx.lineCap="round";ctx.lineJoin="round";
