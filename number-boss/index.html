@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0724">
-<title>数字ボスバトル</title>
-<!-- number-boss v7: crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
+<title>MagiCross</title>
+<!-- MagiCross (number-boss) v8: 3-stage number sizes (stage3 = v7 MAX), crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
 <!-- number-boss v4 20261219 difficulty-and-short-formula -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -539,6 +539,20 @@ body{background:#05030d}
   100%{opacity:0;transform:translate(-50%,-102%) scale(1.05) rotate(var(--dmg-rot,0deg))}
 }
 
+
+/* v8 home screen */
+#startOverlay{padding:0;background:#05030f;backdrop-filter:none;overflow:hidden}
+#homeBoss{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.homeShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,1,12,.72) 0%,rgba(3,1,12,.05) 34%,rgba(3,1,12,.18) 58%,rgba(3,1,12,.94) 100%)}
+.homeContent{position:relative;z-index:2;height:100%;width:min(94vw,460px);display:flex;flex-direction:column;padding:30px 2px 20px}
+.homeContent h1{margin:0;text-align:center;font-family:Georgia,"Hiragino Mincho ProN",serif;font-size:clamp(34px,10vw,46px);letter-spacing:.12em;color:#f7ead0;text-shadow:0 2px 0 #000,0 0 22px rgba(190,120,255,.85),0 8px 24px #000}
+.homeCatch{margin:8px 0 0;text-align:center;color:#e8cf9a;font-family:Georgia,"Hiragino Mincho ProN",serif;letter-spacing:.3em;font-size:13px;text-shadow:0 1px 0 #000,0 0 14px rgba(216,178,106,.8)}
+.homeSpacer{flex:1}
+.homePanel{position:relative;background:linear-gradient(165deg,rgba(24,14,52,.9),rgba(6,3,18,.94));border:1px solid rgba(216,178,106,.65);padding:16px 16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.75),inset 0 0 34px rgba(90,40,180,.28);clip-path:polygon(2% 0,98% 1%,100% 8%,99% 96%,96% 100%,3% 99%,0 94%,1% 6%)}
+.homePanel p{margin:0 0 8px;line-height:1.65;color:#e6deff;font-size:14px;text-align:center}
+.homeNote{margin-top:12px!important;color:#b9a8d8!important;font-size:12px!important;letter-spacing:.14em}
+.homeBtn{display:block;margin:12px auto 0;background:linear-gradient(165deg,#241a3d,#0d071e);border:1px solid rgba(216,178,106,.8);color:#f3e9d2;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 22px rgba(0,0,0,.6)}
+.resultGameName{font-family:Georgia,serif;letter-spacing:.28em;color:#c9a86a;font-size:13px;margin-bottom:6px;text-shadow:0 0 12px rgba(216,178,106,.6)}
 </style>
 </head>
 <body>
@@ -567,7 +581,7 @@ body{background:#05030d}
     
     <div class="playerInfo">
       <div class="playerRow"><span>自分 HP</span><div class="playerBar"><div id="playerFill"></div></div><span id="playerHpNum">100</span></div>
-      <div class="playerMeta"><span>スコア <b id="scoreNum">0</b></span><span>コンボ <b id="comboNum">0</b></span><span id="diffLabel"></span></div>
+      <div class="playerMeta"><span>スコア <b id="scoreNum">0</b></span><span>コンボ <b id="comboNum">0</b></span><span id="diffLabel"></span><span id="stageLabel"></span></div>
     </div>
   </div>
 
@@ -592,22 +606,31 @@ body{background:#05030d}
 </div>
 
 <div class="overlay" id="startOverlay">
-  <div class="panel">
-    <h1>数字ボスバトル</h1>
-    <p>弱点の数字ぴったりに式を完成させよう。数字は全部使わなくても、1枚から攻撃できるよ。1つの数字は20秒以内、制限時間は3分。</p>
-    <p>ぴったりで必殺技ゲージがたくさん溜まるよ。満タンで魔法の必殺技！ ぴったり以外は、弱点との差の分だけ自分がダメージを受けるよ。</p>
-    <div class="diffBtns">
-      <button class="diffBtn" id="startNormalBtn"><b>普通</b><span>足し算のみ<br>数字3枚の合計</span></button>
-      <button class="diffBtn hard" id="startHardBtn"><b>難しい</b><span>＋ － ×<br>数字3枚と記号2つ</span></button>
+  <img id="homeBoss" alt="計算魔獣カルキュロス">
+  <div class="homeShade"></div>
+  <div class="homeContent">
+    <h1>MagiCross</h1>
+    <p class="homeCatch">数字ボスバトル</p>
+    <div class="homeSpacer"></div>
+    <div class="homePanel">
+      <p>弱点の数字ぴったりに式を完成させよう。数字は全部使わなくても、1枚から攻撃できるよ。1つの数字は20秒以内、制限時間は3分。</p>
+      <p>最初は小さい数字で、ボスのHPが減ると3段階で数字が大きくなるよ。ぴったり以外は、弱点との差の分だけ自分がダメージを受けるよ。</p>
+      <div class="diffBtns">
+        <button class="diffBtn" id="startNormalBtn"><b>普通</b><span>足し算のみ<br>数字3枚の合計</span></button>
+        <button class="diffBtn hard" id="startHardBtn"><b>難しい</b><span>＋ － ×<br>数字3枚と記号2つ</span></button>
+      </div>
+      <p class="homeNote">敵15種類 ／ 必殺技17種類</p>
     </div>
   </div>
 </div>
 <div class="overlay hidden" id="resultOverlay">
   <div class="panel">
+    <div class="resultGameName">MagiCross</div>
     <h1 id="resultTitle">勝利！</h1>
     <div class="rank" id="rank">S</div>
     <p id="resultText"></p>
     <button class="bigBtn" id="restartBtn">もう一回</button>
+    <button class="bigBtn homeBtn" id="homeBtn">ホームに戻る</button>
     <div class="diffBtns resultDiff">
       <button class="diffBtn" id="resultNormalBtn"><b>普通</b><span>足し算のみ</span></button>
       <button class="diffBtn hard" id="resultHardBtn"><b>難しい</b><span>＋ － ×</span></button>
@@ -671,7 +694,7 @@ function loadAsset(file,key){
   if(window[key])return Promise.resolve(window[key]);
   if(assetCache[file])return assetCache[file];
   assetCache[file]=new Promise(function(resolve,reject){
-    var sc=document.createElement('script');sc.src=file+'?v=7';
+    var sc=document.createElement('script');sc.src=file+'?v=8';
     sc.onload=function(){window[key]?resolve(window[key]):reject(new Error('asset missing'))};
     sc.onerror=function(){reject(new Error('asset load failed'))};
     document.head.appendChild(sc);
@@ -722,13 +745,38 @@ function spellForCombo(combo){
   if(combo===2)return{name:'トリプル・ルーン',damage:230};
   return{name:'アルカナ・ノヴァ',damage:230};
 }
-function generateRound(enrage,mode){
+function stageForHp(hp,max){
+  if(!(max>0))return 1;
+  var ratio=hp/max;
+  if(ratio>2/3)return 1;
+  if(ratio>1/3)return 2;
+  return 3;
+}
+function normalizeStage(stage){
+  if(stage===true)return 3;
+  if(stage===false||stage===undefined||stage===null)return 2;
+  stage=parseInt(stage,10);
+  return stage===1||stage===3?stage:2;
+}
+var STAGE_RANGES={
+  normal:[
+    {cardLo:3,cardHi:12},
+    {cardLo:8,cardHi:24},
+    {cardLo:16,cardHi:49}
+  ],
+  hard:[
+    {poolLo:2,poolHi:6,midMax:30,targetLo:6,targetHi:36},
+    {poolLo:2,poolHi:9,midMax:45,targetLo:12,targetHi:65},
+    {poolLo:2,poolHi:13,midMax:60,targetLo:35,targetHi:130}
+  ]
+};
+function generateRound(stage,mode){
+  stage=normalizeStage(stage);
   if(mode==='normal'){
+    var nr=STAGE_RANGES.normal[stage-1];
     for(var nt=0;nt<8000;nt++){
-      var lo=enrage?16:11, hi=enrage?49:39;
       var cards=[];
-      while(cards.length<5){var cv=lo+rnd(hi-lo+1);if(cards.indexOf(cv)<0)cards.push(cv)}
-      // choose a solution triple, require it to be the unique 3-card sum
+      while(cards.length<5){var cv=nr.cardLo+rnd(nr.cardHi-nr.cardLo+1);if(cards.indexOf(cv)<0)cards.push(cv)}
       var idx=[0,1,2,3,4];
       for(var si=idx.length-1;si>0;si--){var sj=rnd(si+1);var st=idx[si];idx[si]=idx[sj];idx[sj]=st}
       var solIdx=idx.slice(0,3).sort(function(a,b){return a-b});
@@ -739,28 +787,32 @@ function generateRound(enrage,mode){
         if(cards[a]+cards[b]+cards[c]===target)count++;
       if(count!==1)continue;
       if(cards.indexOf(target)>=0)continue;
-      return{target:target,cards:cards,solution:{nums:sol.slice(),ops:['+','+']}};
+      return{target:target,cards:cards,stage:stage,solution:{nums:sol.slice(),ops:['+','+']}};
     }
-    return{target:69,cards:[18,27,24,31,15],solution:{nums:[18,27,24],ops:['+','+']}};
+    if(stage===1)return{target:18,cards:[4,6,8,10,12],stage:1,solution:{nums:[4,6,8],ops:['+','+']}};
+    if(stage===2)return{target:45,cards:[12,15,18,21,24],stage:2,solution:{nums:[12,15,18],ops:['+','+']}};
+    return{target:69,cards:[18,27,24,31,15],stage:3,solution:{nums:[18,27,24],ops:['+','+']}};
   }
+  var hr=STAGE_RANGES.hard[stage-1];
   for(var tries=0;tries<5000;tries++){
-    var pool=[2,3,4,5,6,7,8,9,10,11,12,13];
+    var pool=[];
+    for(var pv=hr.poolLo;pv<=hr.poolHi;pv++)pool.push(pv);
     var sol=[];
     while(sol.length<3){var v=pick(pool);if(sol.indexOf(v)<0)sol.push(v)}
-    var ops=[pick(enrage?['+','-','×','×']:OPS),pick(enrage?['+','-','×','×']:OPS)];
+    var ops=[pick(stage===3?['+','-','×','×']:OPS),pick(stage===3?['+','-','×','×']:OPS)];
     var mid=applyOp(sol[0],ops[0],sol[1]);
-    if(mid<=0||mid>60)continue;
+    if(mid<=0||mid>hr.midMax)continue;
     var target=evaluate(sol,ops);
-    var lo=enrage?35:14, hi=enrage?130:85;
-    if(target<lo||target>hi)continue;
-    if(ops[0]==='+'&&ops[1]==='+'&&target<25)continue;
+    if(target<hr.targetLo||target>hr.targetHi)continue;
+    if(stage===3&&ops[0]==='+'&&ops[1]==='+'&&target<25)continue;
     var cards=sol.slice();
-    while(cards.length<5){var d=2+rnd(12);if(cards.indexOf(d)<0)cards.push(d)}
-    // shuffle
+    while(cards.length<5){var d=hr.poolLo+rnd(hr.poolHi-hr.poolLo+1);if(cards.indexOf(d)<0)cards.push(d)}
     for(var i=cards.length-1;i>0;i--){var j=rnd(i+1);var t=cards[i];cards[i]=cards[j];cards[j]=t}
-    return{target:target,cards:cards,solution:{nums:sol.slice(),ops:ops.slice()}};
+    return{target:target,cards:cards,stage:stage,solution:{nums:sol.slice(),ops:ops.slice()}};
   }
-  return{target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};
+  if(stage===1)return{target:14,cards:[3,4,2,5,6],stage:1,solution:{nums:[3,4,2],ops:['+','×']}};
+  if(stage===2)return{target:36,cards:[8,4,3,2,9],stage:2,solution:{nums:[8,4,3],ops:['+','×']}};
+  return{target:68,cards:[9,8,4,11,13],stage:3,solution:{nums:[9,8,4],ops:['×','-']}};
 }
 function hasSolution(round,mode){
   var c=round.cards;
@@ -774,7 +826,7 @@ function hasSolution(round,mode){
       if(evaluate([c[i],c[j],c[k]],[OPS[a],OPS[b]])===round.target)return true;
   return false;
 }
-window.__NB={SPELLS:SPELLS,ENEMIES:ENEMIES,pickSpell:pickSpell,pickEnemy:pickEnemy,pickAvoidRepeat:pickAvoidRepeat,generateRound:generateRound,evaluate:evaluate,resultOf:resultOf,selValid:selValid,classify:classify,hasSolution:hasSolution,spellForCombo:spellForCombo,rollExactDamage:rollExactDamage,rollNearDamage:rollNearDamage,rollSpecialDamage:rollSpecialDamage,diffDamage:diffDamage,
+window.__NB={SPELLS:SPELLS,ENEMIES:ENEMIES,pickSpell:pickSpell,pickEnemy:pickEnemy,pickAvoidRepeat:pickAvoidRepeat,generateRound:generateRound,stageForHp:stageForHp,STAGE_RANGES:STAGE_RANGES,evaluate:evaluate,resultOf:resultOf,selValid:selValid,classify:classify,hasSolution:hasSolution,spellForCombo:spellForCombo,rollExactDamage:rollExactDamage,rollNearDamage:rollNearDamage,rollSpecialDamage:rollSpecialDamage,diffDamage:diffDamage,
   constants:{BOSS_MAX:BOSS_MAX,TOTAL_TIME:TOTAL_TIME,ROUND_TIME:ROUND_TIME,ROUND_TIME_ENRAGE:ROUND_TIME_ENRAGE}};
 
 var $=function(id){return document.getElementById(id)};
@@ -804,7 +856,7 @@ function vibrate(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 
 function newState(){
   return{playing:false,busy:false,difficulty:difficulty,bossHp:BOSS_MAX,bossMax:BOSS_MAX,enemy:ENEMIES[0],enemyIndex:0,playerHp:PLAYER_MAX,timeLeft:TOTAL_TIME,roundLeft:ROUND_TIME,roundMax:ROUND_TIME,
-    score:0,combo:0,maxCombo:0,exact:0,gauge:0,hints:3,round:null,sel:[],used:{},enraged:false,lastTick:0};
+    score:0,combo:0,maxCombo:0,exact:0,gauge:0,hints:3,round:null,sel:[],used:{},enraged:false,stage:1,lastTick:0};
 }
 var SAVE_KEY='nb_battle_save_v7';
 function saveState(){
@@ -814,7 +866,7 @@ function saveState(){
       difficulty:state.difficulty,enemyIndex:state.enemyIndex,bossHp:state.bossHp,bossMax:state.bossMax,
       playerHp:state.playerHp,timeLeft:state.timeLeft,roundLeft:state.roundLeft,roundMax:state.roundMax,
       score:state.score,combo:state.combo,maxCombo:state.maxCombo,exact:state.exact,gauge:state.gauge,
-      round:state.round,sel:state.sel,used:state.used,enraged:state.enraged,savedAt:Date.now()
+      round:state.round,sel:state.sel,used:state.used,enraged:state.enraged,stage:state.stage,savedAt:Date.now()
     }));
   }catch(e){}
 }
@@ -838,7 +890,7 @@ function restoreState(){
   state.score=d.score||0;state.combo=d.combo||0;state.maxCombo=d.maxCombo||0;
   state.exact=d.exact||0;state.gauge=d.gauge||0;
   state.round=d.round;state.sel=d.sel||[];state.used=d.used||{};
-  state.enraged=!!d.enraged;state.lastTick=0;
+  state.enraged=!!d.enraged;state.stage=normalizeStage(d.stage||(d.round&&d.round.stage)||stageForHp(state.bossHp,state.bossMax));state.lastTick=0;
   if(state.enemy.file){loadAsset(state.enemy.file,state.enemy.key).then(function(src){var b=$('boss');b.src=src;b.alt=state.enemy.name}).catch(function(){})}
   else{$('boss').alt=state.enemy.name}
   $('startOverlay').classList.add('hidden');
@@ -865,6 +917,7 @@ function render(){
   sb.classList.toggle('ready',state.gauge>=100);
   sb.textContent=state.gauge>=100?'必殺技！':'必殺技';
   $('diffLabel').textContent=state.difficulty==='normal'?'普通・足し算のみ':'難しい';
+  $('stageLabel').textContent='第'+state.stage+'段階';
   $('ops').style.display=state.difficulty==='normal'?'none':'';
   if(state.round){
     $('targetNum').textContent=state.round.target;
@@ -964,7 +1017,8 @@ document.querySelectorAll('.opBtn').forEach(function(b){b.onclick=function(){cho
 function nextRound(){
   cleanupFx();
   state.enraged=state.bossHp<=state.bossMax/2;
-  state.round=generateRound(state.enraged,state.difficulty);
+  state.stage=stageForHp(state.bossHp,state.bossMax);
+  state.round=generateRound(state.stage,state.difficulty);
   state.sel=[];state.used={};
   state.roundMax=state.enraged?ROUND_TIME_ENRAGE:ROUND_TIME;
   state.roundLeft=state.roundMax;
@@ -1294,7 +1348,7 @@ $('attackBtn').onclick=function(){
   }
   render();
   setTimeout(function(){
-    state.busy=false;cleanupFx();
+    state.busy=false;state.lastTick=0;cleanupFx();
     if(checkEnd())return;
     nextRound();
   },1250);
@@ -1340,17 +1394,17 @@ $('specialBtn').onclick=function(){
     bassBoom(true);vibrate([260,60,420,60,650]);
     render();
     setTimeout(function(){
-      state.busy=false;cleanupFx();
+      state.busy=false;state.lastTick=0;cleanupFx();
       if(checkEnd())return;
       render();
     },1450);
   });
 };
 function tick(){
-  if(!state.playing||state.busy)return;
   var now=performance.now();
+  if(!state.playing||state.busy){state.lastTick=now;return}
   if(!state.lastTick)state.lastTick=now;
-  var dt=(now-state.lastTick)/1000;state.lastTick=now;
+  var dt=Math.min(0.25,(now-state.lastTick)/1000);state.lastTick=now;
   state.timeLeft-=dt;state.roundLeft-=dt;
   if(state.timeLeft<=0){state.timeLeft=0;render();finish(false,'時間切れ');return}
   if(state.roundLeft<=0){
@@ -1377,18 +1431,29 @@ function start(mode){
   clearInterval(timerId);state.lastTick=0;timerId=setInterval(tick,100);
   render();
 }
+var HOME_BOSS_SRC=null;
+function goHome(){
+  vibrate(25);cleanupFx();clearSave();clearInterval(timerId);
+  state=newState();state.round={target:14,cards:[3,4,2,5,6],stage:1,solution:{nums:[3,4,2],ops:['+','×']}};
+  if(HOME_BOSS_SRC){$('boss').src=HOME_BOSS_SRC;$('boss').alt=ENEMIES[0].name}
+  $('resultOverlay').classList.add('hidden');
+  $('startOverlay').classList.remove('hidden');
+  msg('');render();
+}
+$('homeBtn').onclick=goHome;
 $('startNormalBtn').onclick=function(){vibrate(25);start('normal')};
 $('startHardBtn').onclick=function(){vibrate(25);start('hard')};
 $('restartBtn').onclick=function(){vibrate(25);start()};
 $('resultNormalBtn').onclick=function(){vibrate(25);start('normal')};
 $('resultHardBtn').onclick=function(){vibrate(25);start('hard')};
-state=newState();state.round={target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};
+state=newState();state.round={target:14,cards:[3,4,2,5,6],stage:1,solution:{nums:[3,4,2],ops:['+','×']}};
+HOME_BOSS_SRC=$('boss').src;$('homeBoss').src=HOME_BOSS_SRC;
 render();
 restoreState();
 if(/[?&]selftest=1/.test(location.search)){
   var ok=0,total=20000,okN=0;
-  for(var ti=0;ti<total;ti++){if(hasSolution(generateRound(ti%2===0,'hard'),'hard'))ok++}
-  for(var tj=0;tj<total;tj++){if(hasSolution(generateRound(tj%2===0,'normal'),'normal'))okN++}
+  for(var ti=0;ti<total;ti++){if(hasSolution(generateRound(ti%3+1,'hard'),'hard'))ok++}
+  for(var tj=0;tj<total;tj++){if(hasSolution(generateRound(tj%3+1,'normal'),'normal'))okN++}
   var shortOk=(resultOf([36],[])===36&&resultOf([9,4],['×'])===36&&resultOf([8,4,3],['+','×'])===36&&resultOf([20,17],['+'])===37&&selValid([{type:'num'}])&&!selValid([{type:'num'},{type:'op'}])&&!selValid([]))?1:0;
   var spellSeen={},spellRepeat=0,prevSpell=-1;
   for(var ts=0;ts<1700;ts++){var ps=pickSpell();var psi=SPELLS.indexOf(ps);spellSeen[psi]=1;if(psi===prevSpell)spellRepeat++;prevSpell=psi}
@@ -1403,6 +1468,7 @@ if(/[?&]selftest=1/.test(location.search)){
 // demo hooks for screenshot/testing only
 if(/[?&]demo=shortnormal/.test(location.search)){start('normal');state.round={target:37,cards:[20,17,31,16,24],solution:{nums:[20,17],ops:['+']}};state.sel=[{type:'num',value:20,label:'20',card:0},{type:'num',value:17,label:'17',card:1}];state.used={0:true,1:true};state.gauge=70;render()}
 if(/[?&]demo=shorthard/.test(location.search)){start('hard');state.round={target:36,cards:[9,4,3,2,8],solution:{nums:[9,4],ops:['×']}};state.sel=[{type:'num',value:9,label:'9',card:0},{type:'op',value:'×',label:'×'},{type:'num',value:4,label:'4',card:1}];state.used={0:true,1:true};state.gauge=70;render()}
+if(/[?&]demo=result/.test(location.search)){start('hard');state.score=1850;state.exact=7;state.maxCombo=4;state.bossHp=0;finish(true)}
 if(/[?&]demo=normal/.test(location.search)){start('normal');state.gauge=70;state.combo=2;state.score=850;render()}
 if(/[?&]demo=1/.test(location.search)){start('hard');state.round={target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};state.gauge=70;state.combo=2;state.score=850;render()}
 if(/[?&]demo=impact/.test(location.search)){start('hard');state.gauge=100;render();setTimeout(function(){explosion(true);shake(true);damagePop(23456789);setTimeout(function(){document.getAnimations().forEach(function(a){try{a.currentTime=280}catch(e){}})},60)},300)}
