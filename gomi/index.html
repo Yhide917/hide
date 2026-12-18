@@ -57,11 +57,20 @@
   .camera-shutter:active{transform:scale(.94)}
   .camera-side{min-width:92px;min-height:52px;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:17px;font-weight:700;padding:10px 14px;cursor:pointer}
   .camera-msg{position:absolute;top:18px;left:18px;right:18px;color:#fff;font-size:19px;font-weight:700;text-align:center;text-shadow:0 2px 10px #000}
+
+  .qr-sheet{display:flex;flex-direction:column;gap:18px;align-items:center}
+  .qr-cut{border:2px dashed #7aa7ba;border-radius:28px;padding:10px;width:100%;max-width:340px}
+  .qr-cut .qr-label-card{width:100%}
+  .app-qr{width:min(60vw,240px);height:auto;display:block}
   @media print{
     body{background:#fff}body::before{display:none}main{max-width:none;padding:0}
     .no-print{display:none!important}
-    #appQr{width:4cm!important;height:4cm!important}
-    .qr-label-card{box-shadow:none;width:5.6cm;margin:0 auto;padding:0.45cm 0.35cm 0.4cm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @page{margin:8mm}
+    .qr-sheet{flex-direction:row;gap:0.6cm;justify-content:center;align-items:flex-start}
+    .qr-cut{border:1.5pt dashed #888;border-radius:0.35cm;padding:0.18cm;width:auto;max-width:none}
+    .app-qr{width:4cm!important;height:4cm!important}
+    .qr-label-card{box-shadow:none;width:5.2cm;margin:0;padding:0.4cm 0.3cm 0.35cm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .qr-label-card .qr-name{font-size:17pt}
   }
 </style>
 </head>
@@ -115,7 +124,7 @@ function qrFail(canvas){
   ctx.fillStyle="#666";ctx.font="20px sans-serif";ctx.textAlign="center";
   ctx.fillText("QRを作れません",120,120);
 }
-function drawQr(canvas,text){
+function drawQr(canvas,text,withIcon,iconKind){
   try{
     paintQr(canvas,text,"H");
   }catch(e){qrFail(canvas);return;}
@@ -123,6 +132,12 @@ function drawQr(canvas,text){
       ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(c,c,box/2,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle="#0a0a0c";ctx.lineWidth=Math.max(3,s*0.012);ctx.lineCap="round";ctx.lineJoin="round";
       ctx.beginPath();ctx.arc(c,c,box/2,0,Math.PI*2);ctx.stroke();
+      if(iconKind==="mochimono"){
+        var mimg=new Image();
+        mimg.onload=function(){var d=box*0.94;ctx.drawImage(mimg,c-d/2,c-d/2,d,d);};
+        mimg.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="24" height="36" rx="4" fill="#ffffff"/><path d="M15 9.5h6"/><path d="M20 11h11l7 7v21a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" fill="#ffffff"/><path d="M31 11v7h7M22.5 20.5h11M22.5 25.5h11M22.5 30.5h8M22.5 36.5l2.5 2.5 4.5-5"/><path d="M18.5 45.5L21.3 37.7L39 20l5 5L26.3 42.7z" fill="#8fd8f5"/><path d="M36.5 22.5l5 5M21.3 37.7l5 5"/><path d="M18.5 45.5l.9-2.3 1.5 1.5z" fill="#111111" stroke="none"/></svg>');
+        return;
+      }
       /* ゴミ箱と鉛筆（見本1番） */
       var sc=box*0.84/48;
       ctx.save();ctx.translate(c-24*sc,c-24*sc);ctx.scale(sc,sc);
@@ -426,18 +441,61 @@ function renderSettings(){
   document.getElementById("backBtn").onclick=renderHome;
 }
 
+function qrSheetUrls(){
+  var p=location.pathname,root=null;
+  if(/mochimono\/?$/.test(p))root=location.origin+p.replace(/mochimono\/?$/,"");
+  else if(/gomi\/?$/.test(p))root=location.origin+p.replace(/gomi\/?$/,"");
+  if(!root)root="https://yhide917.github.io/hide/";
+  return {mochimono:root+"mochimono/",gomi:root+"gomi/"};
+}
+function qrLabelCard(title,id,name){
+  return '<div class="qr-cut"><div class="qr-label-card">'
+    +'<div class="qr-title">'+title+'</div>'
+    +'<div class="qr-white"><canvas id="'+id+'" class="app-qr"></canvas></div>'
+    +'<div class="qr-name">'+name+'</div></div></div>';
+}
+function saveQrSheet(){
+  var out=document.createElement("canvas");out.width=1680;out.height=1020;
+  var ctx=out.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,out.width,out.height);
+  var labels=[
+    {title:"MOCHIMONO MEMORY",name:"持ち物メモリー",canvas:document.getElementById("mochimonoQr")},
+    {title:"GOMI MEMORY",name:"ゴミの日メモリー",canvas:document.getElementById("gomiQr")}
+  ];
+  labels.forEach(function(L,i){
+    var x=40+i*820,y=40,w=780,h=940;
+    ctx.save();ctx.strokeStyle="#888888";ctx.lineWidth=3;ctx.setLineDash([16,12]);
+    ctx.strokeRect(x,y,w,h);ctx.restore();
+    ctx.fillStyle="#0a0a0c";
+    ctx.beginPath();ctx.roundRect(x+24,y+24,w-48,h-48,36);ctx.fill();
+    ctx.fillStyle="#ffffff";ctx.textAlign="center";
+    ctx.font="700 34px sans-serif";ctx.fillText(L.title,x+w/2,y+96);
+    ctx.fillStyle="#ffffff";ctx.fillRect(x+110,y+130,560,560);
+    ctx.drawImage(L.canvas,x+110,y+130,560,560);
+    ctx.fillStyle="#ffffff";ctx.font="800 54px sans-serif";
+    ctx.fillText(L.name,x+w/2,y+790);
+  });
+  out.toBlob(function(blob){
+    if(!blob)return;
+    var file=new File([blob],"memory-qr-sheet.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:"QRシート"}).catch(function(){});}
+    else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="memory-qr-sheet.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
+  },"image/png");
+}
 function renderAppQr(){
-  var url=location.origin+location.pathname;
-  var h='<div class="qr-label-card">'
-    +'<div class="qr-title">GOMI MEMORY</div>'
-    +'<div class="qr-white"><canvas id="appQr" style="width:min(66vw,280px);height:auto"></canvas></div>'
-    +'<div class="qr-name">ゴミの日メモリー</div></div>'
-    +'<button class="big-btn no-print" id="printBtn">印刷する</button>'
+  var urls=qrSheetUrls();
+  var h='<div class="qr-sheet">'
+    +qrLabelCard("MOCHIMONO MEMORY","mochimonoQr","持ち物メモリー")
+    +qrLabelCard("GOMI MEMORY","gomiQr","ゴミの日メモリー")
+    +'</div>'
+    +'<button class="big-btn no-print" id="printBtn">2つを1枚で印刷する</button>'
+    +'<button class="sub-btn no-print" id="saveQrBtn">QRシートを保存／共有</button>'
     +'<button class="quiet-btn no-print" id="backBtn">戻る</button>';
   app.innerHTML=h;
-  drawQr(document.getElementById("appQr"),url);
+  drawQr(document.getElementById("mochimonoQr"),urls.mochimono,true,"mochimono");
+  drawQr(document.getElementById("gomiQr"),urls.gomi,true,"gomi");
   document.getElementById("printBtn").onclick=function(){window.print();};
-  document.getElementById("backBtn").onclick=renderHome;
+  document.getElementById("saveQrBtn").onclick=saveQrSheet;
+  document.getElementById("backBtn").onclick=function(){renderHome();};
 }
 
 renderHome();
