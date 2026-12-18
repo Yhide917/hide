@@ -24,15 +24,18 @@
   textarea{background:rgba(255,255,255,.22)}
   input::placeholder,textarea::placeholder{color:#7d9dab}
   label{font-size:19px;font-weight:700;color:#3d6375}
-  .today-label{font-size:19px;font-weight:700;color:#3d6375}
-  .today-main{font-size:40px;font-weight:800;line-height:1.25;word-break:break-word;margin:4px 0}
-  .tomorrow-main{font-size:30px;font-weight:800;line-height:1.3;word-break:break-word}
+  .hero-card{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:22px 20px 18px;margin:14px 0;box-shadow:0 10px 30px rgba(70,140,175,.18)}
+  .today-label{font-size:18px;font-weight:700;color:#3d6375;letter-spacing:.06em}
+  .today-main{font-size:44px;font-weight:800;line-height:1.2;word-break:break-word;margin:6px 0 2px;color:#12303f}
+  .tomorrow-row{display:flex;align-items:baseline;gap:12px;border-top:1px solid rgba(90,140,165,.25);margin-top:16px;padding-top:14px}
+  .tomorrow-label{flex:0 0 auto;font-size:17px;font-weight:700;color:#5d7d8c}
+  .tomorrow-main{font-size:24px;font-weight:800;line-height:1.3;word-break:break-word}
   .none{color:#8aa5b2}
   .week-row{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.6)}
   .week-row:last-child{border-bottom:0}
   .week-day{flex:0 0 52px;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#3d6375}
   .week-row.is-today .week-day{background:rgba(38,130,170,.85);color:#fff}
-  .week-what{flex:1;min-width:0;font-size:24px;font-weight:700;word-break:break-word}
+  .week-what{flex:1;min-width:0;font-size:21px;font-weight:700;word-break:break-word}
   .week-what.none{font-size:20px;font-weight:400}
   .today-tag{flex:0 0 auto;font-size:16px;font-weight:700;color:#fff;background:rgba(194,105,30,.9);border-radius:999px;padding:3px 12px}
   .memo-text{font-size:22px;white-space:pre-wrap;word-break:break-word}
@@ -84,9 +87,9 @@ var app=document.getElementById("app");
 function load(){
   try{
     var d=JSON.parse(localStorage.getItem(KEY)||"null");
-    if(d&&d.week&&d.week.length===7){if(!d.photos)d.photos=[];if(!d.place)d.place="";return d;}
+    if(d&&d.week&&d.week.length===7){if(!d.photos)d.photos=[];if(!d.place)d.place="";if(!d.dates)d.dates={};if(!d.dateFrom)d.dateFrom="";if(!d.dateTo)d.dateTo="";return d;}
   }catch(e){}
-  return {week:["","","","","","",""],memo:"",photos:[],place:""};
+  return {week:["","","","","","",""],memo:"",photos:[],place:"",dates:{},dateFrom:"",dateTo:""};
 }
 function save(d){ try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} }
 var data=load();
@@ -184,17 +187,24 @@ function pickPhotoFile(){
   };
   inp.click();
 }
+function dateKey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function whatOn(d){
+  var k=dateKey(d);
+  if(data.dateFrom&&data.dateTo&&k>=data.dateFrom&&k<=data.dateTo)return (data.dates[k]||"").trim();
+  return (data.week[d.getDay()]||"").trim();
+}
 function renderHome(){
   var now=new Date(),today=now.getDay(),tomorrow=(today+1)%7;
-  var todayWhat=(data.week[today]||"").trim();
-  var tomorrowWhat=(data.week[tomorrow]||"").trim();
-  var empty=data.week.every(function(w){return !w.trim();})&&!data.memo.trim();
+  var tomorrowDate=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  var todayWhat=whatOn(now);
+  var tomorrowWhat=whatOn(tomorrowDate);
+  var empty=data.week.every(function(w){return !w.trim();})&&!Object.keys(data.dates||{}).length&&!data.memo.trim();
 
   var h='<div class="app-head"><span class="app-icon"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5 29 9.5c1.2-.3 2.4.4 2.7 1.6l.5 2L8.5 19.5 6 17.2C5.1 16.4 4.8 15.8 5 15.5Z"/><path d="M14 12.2l1.8-2.6c.5-.7 1.3-1 2.1-.8l4.6 1.2"/><path d="M8.5 20.5h24l-2.2 18.2c-.2 1.8-1.7 3.1-3.5 3.1H14.2c-1.8 0-3.3-1.3-3.5-3.1L8.5 20.5Z"/><path d="M15.5 25v11M21.5 25v11"/><g transform="translate(24 45) rotate(45)"><path d="M-3.2-6 0 0 3.2-6Z" fill="#fff"/><path d="M-3.2-6v-15c0-1.8 1.4-3.2 3.2-3.2s3.2 1.4 3.2 3.2V-6Z" fill="#fff"/><path d="M-3.2-18.5h6.4M0-18.5V-6"/></g></svg></span><h1>ゴミの日メモリー</h1></div>';
-  h+='<div class="card"><div class="today-label">今日（'+DAYS[today]+'曜日）のゴミ</div>'
-    +'<div class="today-main'+(todayWhat?"":" none")+'">'+(todayWhat?esc(todayWhat):"なし")+"</div></div>";
-  h+='<div class="card"><div class="today-label">明日（'+DAYS[tomorrow]+'曜日）のゴミ</div>'
-    +'<div class="tomorrow-main'+(tomorrowWhat?"":" none")+'">'+(tomorrowWhat?esc(tomorrowWhat):"なし")+"</div></div>";
+  h+='<div class="hero-card"><div class="today-label">今日 '+(now.getMonth()+1)+'月'+now.getDate()+'日（'+DAYS[today]+'）のゴミ</div>'
+    +'<div class="today-main'+(todayWhat?"":" none")+'">'+(todayWhat?esc(todayWhat):"なし")+"</div>"
+    +'<div class="tomorrow-row"><span class="tomorrow-label">明日（'+DAYS[tomorrow]+'）</span>'
+    +'<span class="tomorrow-main'+(tomorrowWhat?"":" none")+'">'+(tomorrowWhat?esc(tomorrowWhat):"なし")+"</span></div></div>";
 
   if(empty){
     h+='<p style="font-size:21px">まだ設定されてないよ。下の「曜日を設定する」から、曜日ごとのゴミを入れてね。</p>';
@@ -251,6 +261,57 @@ var DATASETS=[
  {city:"笠間市",url:"https://raw.githubusercontent.com/cfkasama/5374/master/data/area_days.csv"},
  {city:"上砂川町",url:"https://raw.githubusercontent.com/Kamisunagawa-town/5374/master/data/area_days.csv"}
 ];
+
+/* 令和8年度 分別収集カレンダーNo.4（2026年4月〜2027年3月）。住所は照合用ハッシュのみ。 */
+var LOCAL_CAL_HASHES=["c79b121b2f1735e3c0de31aaed1b9b961dce2ef6bb3a02a56b689c70b77ab396", "a831c63be07e7b868430235a8cab8ddbd3dc98ed99b4d9108b6ff7640a381cd1", "81e22f9b60ecdba16e76f061f15415e23b210768513e1d4cbd62b4c54f47a229", "eb3b028708c10ceb446395360cae3e2c34aff685e0bd323e76e54555f44af0e1", "a2199508be499d928d6dfafc57cb36f407b9414723ca0ca2e29f513ffd78a20f", "90d50069961ee5e2789e5b61bf38172a316035813904cbdf242d862f6ce86903", "894e27848efe7f407b07bb5a72560833e15a0a230da953f2234c9bf25627b699", "4ed98d4ce5c922d527dbd0c2303fed42dc111f18881aaa1b26101a77dbfda91e", "56c5a92501b4a68689285c6b76981e1f92c2d84219c18b3a50dfc954f4d8648c", "d91445eab574144c6e36e886a59d6c8fae83b59608f95c0d933e0f1d453778af", "a1f51c22f96aa8af091f33f54e7ea3fe7de5f530bf16f7362923b1ec3fbb3e5c", "b434dcc63130b2ea1d81321f32df9892b59f59001b815f586cefc472d1760972"];
+var LOCAL_CAL_WEEK=["","プラスチック製容器包装（プラマーク）","もえるごみ（可燃）","もえないごみ（不燃・隔週）／びん・かん・ペットボトル（隔週）","特定品目（4週に1回）","もえるごみ（可燃）",""];
+var LOCAL_CAL_MONTHS={
+"2026-04":[[3,7,10,14,17,21,24,28],[8,22],[6,13,20,27],[1,15,29],[9]],
+"2026-05":[[1,8,12,15,19,22,26,29],[6,20],[11,18,25],[13,27],[7]],
+"2026-06":[[2,5,9,12,16,19,23,26,30],[3,17],[1,8,15,22,29],[10,24],[4]],
+"2026-07":[[3,7,10,14,17,21,24,28,31],[1,15,29],[6,13,20,27],[8,22],[2,30]],
+"2026-08":[[4,7,11,14,18,21,25,28],[12,26],[3,10,17,24,31],[5,19],[27]],
+"2026-09":[[1,4,8,11,15,18,22,25,29],[9,23],[7,14,21,28],[2,16,30],[24]],
+"2026-10":[[2,6,9,13,16,20,23,27,30],[7,21],[5,12,19,26],[14,28],[22]],
+"2026-11":[[3,6,10,13,17,20,24,27],[4,18],[2,9,16,23,30],[11,25],[19]],
+"2026-12":[[1,4,8,11,15,18,22,25,29],[2,16,30],[7,14,21,28],[9,23],[17]],
+"2027-01":[[5,8,12,15,19,22,26,29],[13,27],[4,11,18,25],[6,20],[14]],
+"2027-02":[[2,5,9,12,16,19,23,26],[10,24],[1,8,15,22],[3,17],[11]],
+"2027-03":[[2,5,9,12,16,19,23,26,30],[10,24],[1,8,15,22,29],[3,17,31],[11]]
+};
+var LOCAL_CAL_CATS=["もえるごみ（可燃）","もえないごみ（不燃）","プラスチック製容器包装（プラマーク）","びん・かん・ペットボトル","特定品目（特定）"];
+function sha256Hex(text){
+  if(!window.crypto||!crypto.subtle||!window.TextEncoder)return Promise.resolve("");
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
+  }).catch(function(){return "";});
+}
+function checkLocalCalendar(place){
+  var norm=String(place||"").replace(/[\s　,、]/g,"");
+  var candidates=[];
+  for(var i=3;i<=norm.length;i++)candidates.push(norm.slice(0,i));
+  return Promise.all(candidates.map(sha256Hex)).then(function(hs){
+    return hs.some(function(h){return LOCAL_CAL_HASHES.indexOf(h)>=0;});
+  });
+}
+function applyLocalCalendar(){
+  var dates={};
+  Object.keys(LOCAL_CAL_MONTHS).forEach(function(ym){
+    LOCAL_CAL_MONTHS[ym].forEach(function(days,ci){
+      days.forEach(function(day){
+        var k=ym+"-"+("0"+day).slice(-2);
+        dates[k]=dates[k]?dates[k]+"、"+LOCAL_CAL_CATS[ci]:LOCAL_CAL_CATS[ci];
+      });
+    });
+  });
+  data.week=LOCAL_CAL_WEEK.slice();
+  data.dates=dates;
+  data.dateFrom="2026-04-01";
+  data.dateTo="2027-03-31";
+  save(data);
+  renderHome();
+  alert("ゴミの日を入れたよ。一覧を確認してね。");
+}
 function renderPlace(msg){
   var h="<h2>住んでいる場所</h2>"
     +'<p style="font-size:20px">市町村と地区を入れてね。例：金沢市 浅野川</p>'
@@ -289,6 +350,9 @@ function renderPlace(msg){
     var box=document.getElementById("placeResult");
     if(!place){box.innerHTML='<p>場所を入れてね。</p>';return;}
     data.place=place;save(data);
+    box.innerHTML='<p>調べているよ</p>';
+    checkLocalCalendar(place).then(function(hit){
+      if(hit){applyLocalCalendar();return;}
     var ds=null;
     for(var i=0;i<DATASETS.length;i++){if(place.indexOf(DATASETS[i].city)>=0){ds=DATASETS[i];break;}}
     if(!ds){
@@ -316,6 +380,7 @@ function renderPlace(msg){
     }).catch(function(){
       box.innerHTML='<div class="card"><p style="font-size:21px">データを取りに行けなかったよ。ネットにつながっているか確認して、もう一度試してね。手動設定も使えるよ。</p></div>';
     });
+    });
   };
 }
 function applyArea(ds,head,row){
@@ -332,6 +397,7 @@ function applyArea(ds,head,row){
     });
   }
   data.week=week;
+  data.dates={};data.dateFrom="";data.dateTo="";
   data.place=ds.city+" "+row[0];
   save(data);
   renderHome();
@@ -352,6 +418,7 @@ function renderSettings(){
   app.innerHTML=h;
   document.getElementById("saveBtn").onclick=function(){
     for(var i=0;i<7;i++)data.week[i]=document.getElementById("day"+i).value.trim();
+    data.dates={};data.dateFrom="";data.dateTo="";
     data.memo=document.getElementById("fMemo").value.trim();
     save(data);
     renderHome();
