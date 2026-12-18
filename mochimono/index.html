@@ -19,7 +19,7 @@
   textarea{background:rgba(255,255,255,.22)}
   input::placeholder,textarea::placeholder{color:#5d7d8c}
   label{font-size:19px;font-weight:700;color:#3d6375}
-  .card{touch-action:pan-y;will-change:transform,opacity,clip-path,filter;background:rgba(255,255,255,.38);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.75);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 28px rgba(70,140,175,.16)}
+  .card{position:relative;touch-action:pan-y;will-change:transform,opacity,clip-path,filter;background:rgba(255,255,255,.38);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.75);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 28px rgba(70,140,175,.16)}
   .row{display:flex;align-items:center;gap:14px}
   .check{flex:0 0 auto;width:52px;height:52px;border-radius:14px;border:3px solid rgba(90,160,195,.65);background:rgba(255,255,255,.35);font-size:30px;color:#fff;cursor:pointer;padding:0}
   .check.on{background:rgba(38,130,170,.85);border-color:rgba(38,130,170,.85)}
@@ -57,6 +57,8 @@
   .qr-label-card .qr-url{font-size:12px;color:rgba(255,255,255,.45);word-break:break-all;margin-top:6px}
   .card.snap{transition:transform .48s cubic-bezier(.22,1.25,.36,1),opacity .4s ease,border-radius .48s ease,clip-path .48s cubic-bezier(.22,1,.36,1),filter .4s ease}
   .card.suck{transition:transform .5s cubic-bezier(.5,0,1,1),opacity .5s cubic-bezier(.5,0,1,1),clip-path .5s cubic-bezier(.5,0,1,1),filter .5s ease-in}
+  .due-dot{position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%;background:#e5483d;box-shadow:0 0 0 4px rgba(229,72,61,.16),0 2px 8px rgba(229,72,61,.45);pointer-events:none}
+  .due-dot.over{width:12px;height:12px;background:#d92d20;box-shadow:0 0 0 5px rgba(217,45,32,.18),0 2px 10px rgba(217,45,32,.55)}
   .undo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 28px);padding:12px 14px 12px 20px;border-radius:999px;background:rgba(18,42,54,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;box-shadow:0 12px 32px rgba(10,40,55,.35);font-size:18px}
   .undo-bar .undo-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
   .undo-btn{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#14506e;font-size:20px;font-weight:800;padding:10px 22px;cursor:pointer}
@@ -212,7 +214,7 @@ function renderHome(){
     if(!rows.length){box.innerHTML='<div class="empty">まだ何もありません</div>';return;}
     box.innerHTML=rows.map(function(x){
       var di=deadlineInfo(x.it.deadline);
-      return '<div class="card" data-card="'+x.id+'"><div class="row">'
+      return '<div class="card" data-card="'+x.id+'">'+(di&&di.days<=7?'<span class="due-dot'+(di.days<0?' over':'')+'" title="期限が近い"></span>':'')+'<div class="row">'
         +'<div class="check-wrap"><button class="check'+(x.it.checked?" on":"")+'" data-check="'+x.id+'" aria-label="確認した">'+(x.it.checked?"✓":"")+'</button><span>確認</span></div>'
         +(x.it.photo?'<img class="thumb" src="'+x.it.photo+'" alt="" data-open="'+x.id+'" style="cursor:pointer">':"")
         +'<div style="flex:1;min-width:0;cursor:pointer" data-open="'+x.id+'">'
@@ -412,7 +414,7 @@ function renderDetail(id,showQr){
   var it=data.items[id];
   if(!it){renderForm(id,null,false);return;}
   var di=deadlineInfo(it.deadline);
-  var h='<div class="detail-name">'+esc(it.name)+"</div>";
+  var h='<div class="detail-name">'+esc(it.name)+(di&&di.days<=7?' <span class="due-dot'+(di.days<0?' over':'')+'" style="position:relative;display:inline-block;top:auto;right:auto;vertical-align:super" title="期限が近い"></span>':'')+"</div>";
   if(it.photo)h+='<img class="detail-photo" src="'+it.photo+'" alt="">';
   if(it.place)h+='<div class="detail-line"><span>置き場所</span>'+esc(it.place)+"</div>";
   if(di)h+='<div class="detail-line deadline '+di.cls+'"><span>期限</span>'+esc(di.label.replace(/^期限 /,""))+"</div>";
