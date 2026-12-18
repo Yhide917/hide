@@ -43,10 +43,18 @@
   .empty{text-align:center;color:#6d8b9b;font-size:21px;padding:36px 0}
   .note{font-size:17px;color:#6d8b9b;text-align:center;margin-top:24px}
   .danger{color:#b23a2e}
+  .qr-label-card{background:#0a0a0c;border-radius:22px;padding:20px 18px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
+  .qr-label-card .qr-white{background:#fff;border-radius:6px;padding:10px;display:inline-block;line-height:0}
+  .qr-label-card .qr-title{font-size:13px;letter-spacing:.42em;color:#fff;margin:0 0 14px;font-weight:700}
+  .qr-label-card .qr-name{font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
+  .qr-label-card .qr-sub{font-size:15px;color:rgba(255,255,255,.75);margin-top:2px}
+  .qr-label-card .qr-url{font-size:12px;color:rgba(255,255,255,.45);word-break:break-all;margin-top:6px}
   @media print{
-    body{background:#fff}body::before{display:none}main{max-width:none}
+    body{background:#fff}body::before{display:none}main{max-width:none;padding:0}
     .no-print{display:none!important}
     .qr-grid{grid-template-columns:repeat(3,1fr)}
+    #appQr{width:4cm!important;height:4cm!important}
+    .qr-label-card{box-shadow:none;width:5.6cm;margin:0 auto;padding:0.45cm 0.35cm 0.4cm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
 </head>
@@ -94,9 +102,22 @@ function deadlineInfo(dl){
   else{label="期限 "+dl+"（あと"+days+"日）";}
   return {days:days,label:label,cls:cls};
 }
-function drawQr(canvas,text){
+function drawQr(canvas,text,withIcon){
   if(window.QRCode&&QRCode.toCanvas){
-    QRCode.toCanvas(canvas,text,{width:240,margin:1},function(){});
+    QRCode.toCanvas(canvas,text,{width:320,margin:2,errorCorrectionLevel:withIcon?"H":"M",color:{dark:"#0a0a0c",light:"#ffffff"}},function(){
+      if(!withIcon)return;
+      var ctx=canvas.getContext("2d"),s=canvas.width,c=s/2,box=s*0.24;
+      ctx.fillStyle="#ffffff";ctx.fillRect(c-box/2,c-box/2,box,box);
+      ctx.strokeStyle="#0a0a0c";ctx.lineWidth=Math.max(3,s*0.012);
+      ctx.strokeRect(c-box/2,c-box/2,box,box);
+      var w=box*0.52,h=box*0.66,x=c-w/2,y=c-h/2;
+      ctx.strokeRect(x,y,w,h);
+      ctx.beginPath();
+      ctx.moveTo(x+w*0.22,y+h*0.32);ctx.lineTo(x+w*0.78,y+h*0.32);
+      ctx.moveTo(x+w*0.22,y+h*0.52);ctx.lineTo(x+w*0.78,y+h*0.52);
+      ctx.moveTo(x+w*0.22,y+h*0.72);ctx.lineTo(x+w*0.58,y+h*0.72);
+      ctx.stroke();
+    });
   }else{
     var ctx=canvas.getContext("2d");
     canvas.width=240;canvas.height=240;
@@ -120,7 +141,7 @@ function renderHome(){
   var unchecked=ids.filter(function(id){return !data.items[id].checked;}).length;
 
   var h="<h1>持ち物</h1>";
-  h+='<button class="big-btn" id="issueBtn">空のQRを出す</button>';
+  h+='<button class="big-btn" id="issueBtn">このアプリのQR</button>';
   h+='<button class="sub-btn" id="addBtn">＋ 追加</button>';
   h+='<input type="text" id="search" placeholder="探す" autocomplete="off">';
   h+='<div class="tabs">'
@@ -160,8 +181,8 @@ function renderHome(){
   }
   renderList("");
   document.getElementById("search").oninput=function(e){renderList(e.target.value.trim());};
-  document.getElementById("issueBtn").onclick=renderIssue;
-  document.getElementById("addBtn").onclick=function(){renderForm(newId(),null,true);};
+  document.getElementById("issueBtn").onclick=renderAppQr;
+  document.getElementById("addBtn").onclick=function(){renderForm(newId(),null,false);};
   app.querySelectorAll(".tab").forEach(function(t){
     t.onclick=function(){filter=t.getAttribute("data-f");renderHome();};
   });
@@ -179,28 +200,23 @@ function toggleCheck(id){
   save(data);
 }
 
-/* ---------- 空QR発行 ---------- */
-function renderIssue(){
-  var ids=[];
-  for(var i=0;i<9;i++)ids.push(newId());
-  var h='<h2 class="no-print">空のQR</h2>'
-    +'<p class="no-print" style="font-size:20px">印刷して貼ってください。<br>読み込むと登録できます。</p>'
-    +'<div class="qr-grid">'
-    +ids.map(function(id){
-        return '<div class="qr-cell"><canvas data-qr="'+id+'"></canvas>'
-          +'<div class="qr-label">持ち物</div><div class="qr-id">'+id+"</div></div>";
-      }).join("")
-    +"</div>"
+/* ---------- アプリ自体のQR ---------- */
+function renderAppQr(){
+  var url=location.origin+location.pathname;
+  var h='<h2 class="no-print">このアプリのQR</h2>'
+    +'<p class="no-print" style="font-size:20px">印刷するとQRは約4cmです。冷蔵庫の横などに貼ってください。<br>読み込むとメモが出てきます。</p>'
+    +'<div class="qr-label-card">'
+    +'<div class="qr-title">MOCHIMONO MEMORY</div>'
+    +'<div class="qr-white"><canvas id="appQr" style="width:min(66vw,280px);height:auto"></canvas></div>'
+    +'<div class="qr-name">困ったらここ</div>'
+    +'<div class="qr-sub">持ち物メモ</div>'
+    +'<div class="qr-url">'+esc(url)+"</div></div>"
     +'<button class="big-btn no-print" id="printBtn">印刷する</button>'
-    +'<button class="sub-btn no-print" id="againBtn">別の9枚を出す</button>'
     +'<button class="quiet-btn no-print" id="backBtn">戻る</button>';
   app.innerHTML=h;
-  app.querySelectorAll("canvas[data-qr]").forEach(function(c){
-    drawQr(c,itemUrl(c.getAttribute("data-qr")));
-  });
+  drawQr(document.getElementById("appQr"),url,true);
   document.getElementById("printBtn").onclick=function(){window.print();};
-  document.getElementById("againBtn").onclick=renderIssue;
-  document.getElementById("backBtn").onclick=function(){history.replaceState(null,"",location.pathname);renderHome();};
+  document.getElementById("backBtn").onclick=function(){renderHome();};
 }
 
 /* ---------- 登録・編集 ---------- */
@@ -253,7 +269,7 @@ function renderDetail(id,showQr){
   }
   h+='<button class="sub-btn" id="editBtn">直す</button>'
     +'<button class="sub-btn" id="listBtn">一覧へ</button>'
-    +'<button class="quiet-btn danger" id="delBtn">消す（QRは空に戻ります）</button>';
+    +'<button class="quiet-btn danger" id="delBtn">消す</button>';
   app.innerHTML=h;
   if(showQr)drawQr(document.getElementById("myQr"),itemUrl(id));
   document.getElementById("checkBtn").onclick=function(){toggleCheck(id);renderDetail(id,showQr);};
