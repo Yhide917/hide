@@ -309,7 +309,7 @@ function checkLocalCalendar(place){
     return hs.some(function(h){return LOCAL_CAL_HASHES.indexOf(h)>=0;});
   });
 }
-function applyLocalCalendar(){
+function fillLocalCalendar(){
   var dates={};
   Object.keys(LOCAL_CAL_MONTHS).forEach(function(ym){
     LOCAL_CAL_MONTHS[ym].forEach(function(days,ci){
@@ -323,9 +323,22 @@ function applyLocalCalendar(){
   data.dates=dates;
   data.dateFrom="2026-04-01";
   data.dateTo="2027-03-31";
+  data.seeded=true;
+}
+function applyLocalCalendar(){
+  fillLocalCalendar();
   save(data);
   renderHome();
   alert("ゴミの日を入れたよ。一覧を確認してね。");
+}
+/* 送られたカレンダーを初期値にする。手動設定済み（曜日・日付あり、または手動保存済み）は上書きしない。 */
+function seedLocalCalendarIfUnset(){
+  if(data.manual||data.seeded)return;
+  var hasWeek=data.week.some(function(w){return String(w||"").trim();});
+  var hasDates=Object.keys(data.dates||{}).length>0;
+  if(hasWeek||hasDates)return;
+  fillLocalCalendar();
+  save(data);
 }
 function renderPlace(msg){
   var h="<h2>住んでいる場所</h2>"
@@ -414,6 +427,7 @@ function applyArea(ds,head,row){
   data.week=week;
   data.dates={};data.dateFrom="";data.dateTo="";
   data.place=ds.city+" "+row[0];
+  data.manual=true;
   save(data);
   renderHome();
   alert(data.place+"のゴミの日を入れたよ。一覧を確認してね。");
@@ -435,6 +449,7 @@ function renderSettings(){
     for(var i=0;i<7;i++)data.week[i]=document.getElementById("day"+i).value.trim();
     data.dates={};data.dateFrom="";data.dateTo="";
     data.memo=document.getElementById("fMemo").value.trim();
+    data.manual=true;
     save(data);
     renderHome();
   };
@@ -498,6 +513,7 @@ function renderAppQr(){
   document.getElementById("backBtn").onclick=function(){renderHome();};
 }
 
+seedLocalCalendarIfUnset();
 renderHome();
 })();
 </script>
