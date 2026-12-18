@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0724">
 <title>数字ボスバトル</title>
-<!-- number-boss v2 20261219 adult-art -->
+<!-- number-boss v3 20261219 difficulty-normal-addition -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#07051a;color:#fff;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
@@ -141,6 +141,17 @@ body{background:#05030d}
 .panel h1{font-family:Georgia,"Hiragino Mincho ProN",serif;letter-spacing:.14em;color:#f3e9d2}
 .bigBtn{border-radius:8px;background:linear-gradient(165deg,#8f1d2c,#5c0f1d);border:1px solid #d8b26a;color:#f7ead0;box-shadow:0 0 20px rgba(200,30,58,.5)}
 @media (max-height:720px){.bossWrap{min-height:205px}.card{height:56px}.slot{height:44px}.targetBox{width:102px;height:102px}#targetNum{font-size:38px}}
+
+.diffBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.diffBtn{border:1px solid rgba(216,178,106,.75);border-radius:10px;padding:16px 8px 14px;background:linear-gradient(165deg,#2a1a52,#12082e);color:#f3e9d2;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 20px rgba(0,0,0,.55)}
+.diffBtn b{display:block;font-family:Georgia,"Hiragino Mincho ProN",serif;font-size:24px;letter-spacing:.2em;margin-bottom:6px}
+.diffBtn span{display:block;font-size:13px;color:#c9b8e8;line-height:1.5}
+.diffBtn.hard{background:linear-gradient(165deg,#5c0f1d,#2a0714)}
+.diffBtn:active{transform:translateY(2px)}
+.resultDiff{margin-top:12px}
+.resultDiff .diffBtn{padding:11px 6px 9px}
+.resultDiff .diffBtn b{font-size:17px}
+#diffLabel{color:#e8b34b}
 </style>
 </head>
 <body>
@@ -169,13 +180,13 @@ body{background:#05030d}
     
     <div class="playerInfo">
       <div class="playerRow"><span>自分 HP</span><div class="playerBar"><div id="playerFill"></div></div><span id="playerHpNum">100</span></div>
-      <div class="playerMeta"><span>スコア <b id="scoreNum">0</b></span><span>コンボ <b id="comboNum">0</b></span></div>
+      <div class="playerMeta"><span>スコア <b id="scoreNum">0</b></span><span>コンボ <b id="comboNum">0</b></span><span id="diffLabel"></span></div>
     </div>
   </div>
 
   <div class="expr" id="expr"></div>
   <div class="cards" id="cards"></div>
-  <div class="ops">
+  <div class="ops" id="ops">
     <button class="opBtn" data-op="+">＋</button>
     <button class="opBtn" data-op="-">－</button>
     <button class="opBtn" data-op="×">×</button>
@@ -199,10 +210,12 @@ body{background:#05030d}
 <div class="overlay" id="startOverlay">
   <div class="panel">
     <h1>数字ボスバトル</h1>
-    <p>弱点の数字ぴったりに、数字3枚と記号2つで式を完成させよう。計算は左から順番だよ。</p>
-    <p>1つの数字は20秒以内。ぴったりで必殺技ゲージがたくさん溜まるよ。満タンで魔法の必殺技！</p>
-    <p>制限時間は3分。ボスのHPをゼロにしたら勝ち。</p>
-    <button class="bigBtn" id="startBtn">バトル開始</button>
+    <p>弱点の数字ぴったりに式を完成させよう。1つの数字は20秒以内、制限時間は3分。</p>
+    <p>ぴったりで必殺技ゲージがたくさん溜まるよ。満タンで魔法の必殺技！</p>
+    <div class="diffBtns">
+      <button class="diffBtn" id="startNormalBtn"><b>普通</b><span>足し算のみ<br>数字3枚の合計</span></button>
+      <button class="diffBtn hard" id="startHardBtn"><b>難しい</b><span>＋ － ×<br>数字3枚と記号2つ</span></button>
+    </div>
   </div>
 </div>
 <div class="overlay hidden" id="resultOverlay">
@@ -211,6 +224,10 @@ body{background:#05030d}
     <div class="rank" id="rank">S</div>
     <p id="resultText"></p>
     <button class="bigBtn" id="restartBtn">もう一回</button>
+    <div class="diffBtns resultDiff">
+      <button class="diffBtn" id="resultNormalBtn"><b>普通</b><span>足し算のみ</span></button>
+      <button class="diffBtn hard" id="resultHardBtn"><b>難しい</b><span>＋ － ×</span></button>
+    </div>
   </div>
 </div>
 
@@ -219,7 +236,7 @@ body{background:#05030d}
 'use strict';
 var BOSS_MAX=1150, PLAYER_MAX=100, TOTAL_TIME=180, ROUND_TIME=20, ROUND_TIME_ENRAGE=15;
 var OPS=['+','-','×'];
-var state=null, timerId=null, audioCtx=null, cutinResolve=null;
+var state=null, timerId=null, audioCtx=null, cutinResolve=null, difficulty='hard';
 
 function rnd(n){return Math.floor(Math.random()*n)}
 function pick(a){return a[rnd(a.length)]}
@@ -239,7 +256,26 @@ function spellForCombo(combo){
   if(combo===2)return{name:'トリプル・ルーン',damage:230};
   return{name:'アルカナ・ノヴァ',damage:230};
 }
-function generateRound(enrage){
+function generateRound(enrage,mode){
+  if(mode==='normal'){
+    for(var nt=0;nt<8000;nt++){
+      var lo=enrage?16:11, hi=enrage?49:39;
+      var cards=[];
+      while(cards.length<5){var cv=lo+rnd(hi-lo+1);if(cards.indexOf(cv)<0)cards.push(cv)}
+      // choose a solution triple, require it to be the unique 3-card sum
+      var idx=[0,1,2,3,4];
+      for(var si=idx.length-1;si>0;si--){var sj=rnd(si+1);var st=idx[si];idx[si]=idx[sj];idx[sj]=st}
+      var solIdx=idx.slice(0,3).sort(function(a,b){return a-b});
+      var sol=solIdx.map(function(i){return cards[i]});
+      var target=sol[0]+sol[1]+sol[2];
+      var count=0;
+      for(var a=0;a<5;a++)for(var b=a+1;b<5;b++)for(var c=b+1;c<5;c++)
+        if(cards[a]+cards[b]+cards[c]===target)count++;
+      if(count!==1)continue;
+      return{target:target,cards:cards,solution:{nums:sol.slice(),ops:['+','+']}};
+    }
+    return{target:69,cards:[18,27,24,31,15],solution:{nums:[18,27,24],ops:['+','+']}};
+  }
   for(var tries=0;tries<5000;tries++){
     var pool=[2,3,4,5,6,7,8,9,10,11,12,13];
     var sol=[];
@@ -259,8 +295,13 @@ function generateRound(enrage){
   }
   return{target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};
 }
-function hasSolution(round){
+function hasSolution(round,mode){
   var c=round.cards;
+  if(mode==='normal'){
+    for(var x=0;x<5;x++)for(var y=x+1;y<5;y++)for(var z=y+1;z<5;z++)
+      if(c[x]+c[y]+c[z]===round.target)return true;
+    return false;
+  }
   for(var i=0;i<5;i++)for(var j=0;j<5;j++)if(j!==i)for(var k=0;k<5;k++)if(k!==i&&k!==j)
     for(var a=0;a<3;a++)for(var b=0;b<3;b++)
       if(evaluate([c[i],c[j],c[k]],[OPS[a],OPS[b]])===round.target)return true;
@@ -295,7 +336,7 @@ function noiseBurst(dur,vol){
 function vibrate(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 
 function newState(){
-  return{playing:false,busy:false,bossHp:BOSS_MAX,playerHp:PLAYER_MAX,timeLeft:TOTAL_TIME,roundLeft:ROUND_TIME,roundMax:ROUND_TIME,
+  return{playing:false,busy:false,difficulty:difficulty,bossHp:BOSS_MAX,playerHp:PLAYER_MAX,timeLeft:TOTAL_TIME,roundLeft:ROUND_TIME,roundMax:ROUND_TIME,
     score:0,combo:0,maxCombo:0,exact:0,gauge:0,hints:3,round:null,sel:[],used:{},enraged:false,lastTick:0};
 }
 function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
@@ -317,6 +358,8 @@ function render(){
   sb.textContent=state.gauge>=100?'必殺技！':'必殺技';
   $('hintBtn').textContent='ヒント '+state.hints;
   $('hintBtn').disabled=!state.playing||state.busy||state.hints<=0;
+  $('diffLabel').textContent=state.difficulty==='normal'?'普通・足し算のみ':'難しい';
+  $('ops').style.display=state.difficulty==='normal'?'none':'';
   if(state.round){
     $('targetNum').textContent=state.round.target;
     $('roundSec').textContent=Math.max(0,Math.ceil(state.roundLeft))+'秒';
@@ -332,8 +375,9 @@ function renderExpr(){
     var s=document.createElement('div');
     s.className='slot'+(i%2===1?' op':'');
     if(state.sel[i]!==undefined){s.classList.add('filled');s.textContent=state.sel[i].label}
+    else if(state.difficulty==='normal'&&i%2===1){s.classList.add('filled');s.textContent='＋'}
     else s.textContent=i%2===1?'記号':'数字';
-    if(state.sel[i]===undefined)s.style.fontSize='13px';
+    if(state.sel[i]===undefined&&!(state.difficulty==='normal'&&i%2===1))s.style.fontSize='13px';
     ex.appendChild(s);
     if(i<4){var sp=document.createElement('span');}
   }
@@ -359,10 +403,11 @@ function chooseNumber(v,idx){
   if(state.sel.length%2!==0){msg('次は記号を選んでね');return}
   if(state.sel.length>=5)return;
   state.sel.push({type:'num',value:v,label:String(v),card:idx});state.used[idx]=true;
+  if(state.difficulty==='normal'&&state.sel.length<5)state.sel.push({type:'op',value:'+',label:'＋'});
   beep(660,.07,'triangle',.08);render();
 }
 function chooseOp(op){
-  if(!state.playing||state.busy)return;
+  if(!state.playing||state.busy||state.difficulty==='normal')return;
   if(state.sel.length%2!==1){msg('次は数字を選んでね');return}
   state.sel.push({type:'op',value:op,label:op==='+'?'＋':op==='-'?'－':'×'});
   beep(440,.07,'triangle',.08);render();
@@ -370,23 +415,27 @@ function chooseOp(op){
 document.querySelectorAll('.opBtn').forEach(function(b){b.onclick=function(){chooseOp(b.dataset.op)}});
 $('undoBtn').onclick=function(){
   if(state.busy||!state.sel.length)return;
-  var last=state.sel.pop();if(last.type==='num')delete state.used[last.card];
+  var last=state.sel.pop();
+  if(last.type==='op'&&state.sel.length&&state.sel[state.sel.length-1].type==='num')last=state.sel.pop();
+  if(last.type==='num')delete state.used[last.card];
   render();
 };
 $('hintBtn').onclick=function(){
   if(!state.playing||state.busy||state.hints<=0)return;
   state.hints--;
   var s=state.round.solution;
+  if(state.difficulty==='normal'){msg('ヒント：'+s.nums[0]+' を使うよ');beep(880,.12,'sine',.1);render();return}
   msg('ヒント：（'+s.nums[0]+(s.ops[0]==='+'?'＋':s.ops[0]==='-'?'－':'×')+'□）'+(s.ops[1]==='+'?'＋':s.ops[1]==='-'?'－':'×')+'□ ＝ '+state.round.target);
   beep(880,.12,'sine',.1);render();
 };
 function nextRound(){
   state.enraged=state.bossHp<=BOSS_MAX/2;
-  state.round=generateRound(state.enraged);
+  state.round=generateRound(state.enraged,state.difficulty);
   state.sel=[];state.used={};
   state.roundMax=state.enraged?ROUND_TIME_ENRAGE:ROUND_TIME;
   state.roundLeft=state.roundMax;
   if(state.enraged)msg('ボスが怒った！ 制限時間は15秒');
+  else if(state.difficulty==='normal')msg('数字3枚の合計を弱点の数字ぴったりにしよう');
   render();
 }
 function explosion(big){
@@ -538,30 +587,36 @@ function tick(){
   }
   render();
 }
-function start(){
+function start(mode){
+  if(mode==='normal'||mode==='hard')difficulty=mode;
   state=newState();state.playing=true;
   $('startOverlay').classList.add('hidden');
   $('resultOverlay').classList.add('hidden');
-  nextRound();msg('弱点の数字ぴったりに式を完成させよう');
+  nextRound();msg(state.difficulty==='normal'?'数字3枚の合計を弱点の数字ぴったりにしよう':'弱点の数字ぴったりに式を完成させよう');
   clearInterval(timerId);state.lastTick=0;timerId=setInterval(tick,100);
   // warm up video so cut-in starts instantly
   try{var v=$('cutinVideo');v.load()}catch(e){}
   render();
 }
-$('startBtn').onclick=start;
-$('restartBtn').onclick=start;
+$('startNormalBtn').onclick=function(){start('normal')};
+$('startHardBtn').onclick=function(){start('hard')};
+$('restartBtn').onclick=function(){start()};
+$('resultNormalBtn').onclick=function(){start('normal')};
+$('resultHardBtn').onclick=function(){start('hard')};
 state=newState();state.round={target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};
 render();
 if(/[?&]selftest=1/.test(location.search)){
-  var ok=0,total=20000;
-  for(var ti=0;ti<total;ti++){if(hasSolution(generateRound(ti%2===0)))ok++}
-  document.title='SELFTEST '+ok+'/'+total;
-  document.body.setAttribute('data-selftest',ok+'/'+total);
+  var ok=0,total=20000,okN=0;
+  for(var ti=0;ti<total;ti++){if(hasSolution(generateRound(ti%2===0,'hard'),'hard'))ok++}
+  for(var tj=0;tj<total;tj++){if(hasSolution(generateRound(tj%2===0,'normal'),'normal'))okN++}
+  document.title='SELFTEST hard '+ok+'/'+total+' normal '+okN+'/'+total;
+  document.body.setAttribute('data-selftest','hard '+ok+'/'+total+' normal '+okN+'/'+total);
 }
 // demo hooks for screenshot/testing only
-if(/[?&]demo=1/.test(location.search)){start();state.round={target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};state.gauge=70;state.combo=2;state.score=850;render()}
+if(/[?&]demo=normal/.test(location.search)){start('normal');state.gauge=70;state.combo=2;state.score=850;render()}
+if(/[?&]demo=1/.test(location.search)){start('hard');state.round={target:36,cards:[8,4,3,2,9],solution:{nums:[8,4,3],ops:['+','×']}};state.gauge=70;state.combo=2;state.score=850;render()}
 if(/[?&]cutin=1/.test(location.search)){
-  start();state.gauge=100;render();
+  start('hard');state.gauge=100;render();
   setTimeout(function(){$('specialBtn').click()},350);
 }
 })();
