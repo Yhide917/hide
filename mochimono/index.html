@@ -61,6 +61,8 @@
   #dateNextBtn{display:none;flex:1}
   .decide-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:60;width:min(524px,calc(100vw - 28px))}
   .decide-dock .big-btn{margin:0;min-height:64px;box-shadow:0 14px 34px rgba(38,130,170,.4)}
+  .decide-dock .back-btn{flex:.72;background:rgba(255,255,255,.62);color:#1d5b7a;border-color:rgba(255,255,255,.92);box-shadow:0 14px 34px rgba(50,120,160,.24)}
+  .decide-dock #saveBtn{flex:1.15}
   .detail-photo{width:100%;max-height:86vh;object-fit:contain;border-radius:20px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.35);margin:0 0 16px}
   .form-photo{width:100%;max-height:72vh;object-fit:contain;border-radius:16px;margin:6px 0 14px}
   .check-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:#3f5f6f;font-weight:700}
@@ -554,9 +556,8 @@ function renderForm(id,existing,showQrAfter){
     +'</div><div class="custom-date" id="deadlineCustom"><input id="dateYear" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="年" aria-label="年"><span>年</span><input id="dateMonth" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="月" aria-label="月"><span>月</span><input id="dateDay" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="日" aria-label="日"><span>日</span></div><div class="deadline-selected" id="deadlineSelected"></div>'
     +'<div id="photoBox"></div>'
     +'<button class="sub-btn" id="photoChangeBtn">写真を追加</button>'
-    +'<button class="quiet-btn" id="backBtn">戻る</button>'
     +'<div style="height:92px"></div>'
-    +'<div class="decide-dock" id="decideDock"><button class="big-btn" id="dateNextBtn">次へ</button><button class="big-btn" id="saveBtn">決定</button></div>';
+    +'<div class="decide-dock" id="decideDock"><button type="button" class="big-btn back-btn" id="backBtn">戻る</button><button class="big-btn" id="dateNextBtn">次へ</button><button class="big-btn" id="saveBtn">決定</button></div>';
   function showPhoto(){
     document.getElementById("photoBox").innerHTML=photo?'<img class="form-photo" src="'+photo+'" alt="">':"";
   }
