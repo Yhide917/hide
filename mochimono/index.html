@@ -107,9 +107,9 @@ function drawQr(canvas,text,withIcon){
     QRCode.toCanvas(canvas,text,{width:320,margin:2,errorCorrectionLevel:withIcon?"H":"M",color:{dark:"#0a0a0c",light:"#ffffff"}},function(){
       if(!withIcon)return;
       var ctx=canvas.getContext("2d"),s=canvas.width,c=s/2,box=s*0.24;
-      ctx.fillStyle="#ffffff";ctx.fillRect(c-box/2,c-box/2,box,box);
+      ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(c,c,box/2,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle="#0a0a0c";ctx.lineWidth=Math.max(3,s*0.012);
-      ctx.strokeRect(c-box/2,c-box/2,box,box);
+      ctx.beginPath();ctx.arc(c,c,box/2,0,Math.PI*2);ctx.stroke();
       var w=box*0.52,h=box*0.66,x=c-w/2,y=c-h/2;
       ctx.strokeRect(x,y,w,h);
       ctx.beginPath();
