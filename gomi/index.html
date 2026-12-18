@@ -58,6 +58,21 @@
   .cat-specific{background:rgba(235,215,250,.8)}
   .hero-today{border-radius:16px;padding:10px 12px;margin:-4px -4px 0}
   .hero-tomorrow{border-radius:14px;padding:10px 12px}
+  .seg{display:flex;gap:6px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:5px;margin:14px 0 0}
+  .seg button{flex:1;min-height:50px;border:0;border-radius:12px;background:transparent;color:#3d6375;font-size:20px;font-weight:800;cursor:pointer}
+  .seg button.on{background:rgba(38,130,170,.85);color:#fff}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .cal-title{font-size:26px;font-weight:800}
+  .cal-nav{flex:0 0 auto;min-width:56px;min-height:48px;border:1px solid rgba(255,255,255,.85);border-radius:14px;background:rgba(255,255,255,.5);color:#1d5b7a;font-size:20px;font-weight:800;cursor:pointer}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal-dow{text-align:center;font-size:15px;font-weight:800;color:#3d6375;padding:2px 0}
+  .cal-dow.sun{color:#c0392b}.cal-dow.sat{color:#2471a3}
+  .cal-cell{min-height:64px;border-radius:12px;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.6);padding:4px 3px;cursor:pointer;overflow:hidden}
+  .cal-cell.empty{background:transparent;border-color:transparent;cursor:default}
+  .cal-cell.is-today{outline:3px solid rgba(38,130,170,.9);outline-offset:-1px}
+  .cal-date{font-size:17px;font-weight:800;line-height:1.15}
+  .cal-what{font-size:11px;font-weight:800;line-height:1.25;word-break:break-all}
+  .cal-legend{font-size:14px;font-weight:700;color:#3d6375;margin-top:10px;line-height:1.7}
   .howto-overlay{position:fixed;inset:0;z-index:300;background:rgba(18,48,63,.45);display:flex;align-items:flex-end;justify-content:center;padding:0;overscroll-behavior:contain;touch-action:none}
   .howto-sheet{background:linear-gradient(170deg,#f2fbff,#dff3fb);border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 36px rgba(18,48,63,.3);color:#12303f}
   .howto-sheet h2{margin:0 0 4px;font-size:26px;font-weight:800;color:#12303f}
@@ -188,18 +203,22 @@ function drawQr(canvas,text,withIcon,iconKind){
   }catch(e){qrFail(canvas);return;}
   var ctx=canvas.getContext("2d"),s=canvas.width,c=s/2,box=s*(iconKind==="gomi"?0.46:0.42);
   /* アイコンから光が放たれている感じ */
-  var glow=ctx.createRadialGradient(c,c,box*0.1,c,c,box*0.88);
-  glow.addColorStop(0,"rgba(255,224,150,0.42)");
-  glow.addColorStop(0.45,"rgba(255,205,110,0.20)");
-  glow.addColorStop(1,"rgba(255,205,110,0)");
-  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(c,c,box*0.88,0,Math.PI*2);ctx.fill();
-  ctx.save();ctx.strokeStyle="rgba(255,205,110,0.5)";ctx.lineCap="round";
+  /* 真ん中を丸く切り取り、光のグラデーションは丸の中で出す */
+  var cr=box*0.50;
+  ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(c,c,cr,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(c,c,cr,0,Math.PI*2);ctx.clip();
+  var glow=ctx.createRadialGradient(c,c,cr*0.05,c,c,cr);
+  glow.addColorStop(0,"rgba(255,232,170,0.95)");
+  glow.addColorStop(0.5,"rgba(255,214,130,0.55)");
+  glow.addColorStop(1,"rgba(255,205,110,0.12)");
+  ctx.fillStyle=glow;ctx.fillRect(c-cr,c-cr,cr*2,cr*2);
+  ctx.strokeStyle="rgba(255,190,80,0.65)";ctx.lineCap="round";
   for(var gi=0;gi<12;gi++){
     var ga=gi*Math.PI/6+0.26;
     ctx.lineWidth=(gi%2?3:5);
     ctx.beginPath();
-    ctx.moveTo(c+Math.cos(ga)*box*0.56,c+Math.sin(ga)*box*0.56);
-    ctx.lineTo(c+Math.cos(ga)*box*0.80,c+Math.sin(ga)*box*0.80);
+    ctx.moveTo(c+Math.cos(ga)*cr*0.55,c+Math.sin(ga)*cr*0.55);
+    ctx.lineTo(c+Math.cos(ga)*cr*0.96,c+Math.sin(ga)*cr*0.96);
     ctx.stroke();
   }
   ctx.restore();
@@ -207,7 +226,7 @@ function drawQr(canvas,text,withIcon,iconKind){
       if(iconKind==="mochimono"){
   /* 記録アイコン（ノート＋水色の鉛筆）。丸なし、画像読み込み待ちなしで描く */
   ctx.save();ctx.translate(c,c);
-  var msc=box*0.90/48;ctx.translate(-24*msc,-24*msc);ctx.scale(msc,msc);
+  var msc=box*0.80/48;ctx.translate(-24*msc,-24*msc);ctx.scale(msc,msc);
   ctx.strokeStyle="#111111";ctx.lineWidth=2.6;ctx.lineCap="round";ctx.lineJoin="round";
   var nb=new Path2D();nb.roundRect(11,6,25,36,3);ctx.fillStyle="#ffffff";ctx.fill(nb);ctx.stroke(nb);
   ctx.stroke(new Path2D("M7 13h8M7 21h8M7 29h8M7 37h8"));
@@ -220,7 +239,7 @@ function drawQr(canvas,text,withIcon,iconKind){
         return;
       }
       /* ゴミ箱と鉛筆（見本1番） */
-      var sc=box*0.84/48;
+      var sc=box*0.76/48;
       ctx.save();ctx.translate(c-24*sc,c-24*sc);ctx.scale(sc,sc);
       ctx.lineWidth=2.6;
       ctx.fillStyle="#ffffff";
@@ -383,6 +402,51 @@ function catClass(what){
   if(/特定品目/.test(what))return " cat-specific";
   return "";
 }
+function calShort(what){
+  if(!what)return "";
+  var parts=[];
+  if(/もえるごみ|可燃|燃える/.test(what))parts.push("もえる");
+  if(/プラスチック|プラマーク/.test(what))parts.push("プラ");
+  if(/もえないごみ|不燃/.test(what))parts.push("もえない");
+  if(/びん|かん|ペットボトル/.test(what))parts.push("びん・かん");
+  if(/特定品目/.test(what))parts.push("特定");
+  return parts.length?parts.join("<br>"):esc(what);
+}
+var calYear=null,calMonth=null;
+function renderCalendar(){
+  var now=new Date();
+  if(calYear===null){calYear=now.getFullYear();calMonth=now.getMonth();}
+  var first=new Date(calYear,calMonth,1);
+  var startDow=first.getDay();
+  var daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  var h='<div class="app-head"><span class="app-icon"></span><h1>ゴミメモリー</h1></div>';
+  h+='<div class="seg"><button id="segWeek">曜日ごと</button><button class="on" id="segMonth">月ごと</button></div>';
+  h+='<div class="card"><div class="cal-head"><button class="cal-nav" id="calPrev">‹ 前月</button>'
+    +'<div class="cal-title">'+calYear+'年'+(calMonth+1)+'月</div>'
+    +'<button class="cal-nav" id="calNext">次月 ›</button></div>';
+  h+='<div class="cal-grid">';
+  for(var i=0;i<7;i++)h+='<div class="cal-dow'+(i===0?" sun":i===6?" sat":"")+'">'+DAYS[i]+'</div>';
+  for(var e=0;e<startDow;e++)h+='<div class="cal-cell empty"></div>';
+  for(var d=1;d<=daysInMonth;d++){
+    var date=new Date(calYear,calMonth,d);
+    var what=whatOn(date);
+    var isToday=(calYear===now.getFullYear()&&calMonth===now.getMonth()&&d===now.getDate());
+    h+='<div class="cal-cell tappable'+catClass(what)+(isToday?" is-today":"")+'" data-howto="'+esc(what)+'">'
+      +'<div class="cal-date">'+d+'</div><div class="cal-what">'+calShort(what)+'</div></div>';
+  }
+  h+='</div>';
+  h+='<div class="cal-legend">赤=もえる　緑=プラ　青=もえない／びん・かん　紫=特定<br>日をタップすると捨て方が出るよ</div></div>';
+  h+='<button class="big-btn" id="calHome">戻る</button>';
+  app.innerHTML=h;
+  app.querySelectorAll("[data-howto]").forEach(function(el){
+    el.onclick=function(){showHowTo(el.getAttribute("data-howto")||"");};
+  });
+  document.getElementById("calPrev").onclick=function(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();};
+  document.getElementById("calNext").onclick=function(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();};
+  document.getElementById("calHome").onclick=renderHome;
+  document.getElementById("segWeek").onclick=renderHome;
+}
+
 function renderHome(){
   var now=new Date(),today=now.getDay(),tomorrow=(today+1)%7;
   var tomorrowDate=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
@@ -401,7 +465,8 @@ function renderHome(){
     h+='<p style="font-size:21px">まだ設定されてないよ。下の「設定」から、曜日ごとのゴミを入れてね。</p>';
   }
 
-  h+='<div class="card"><h2>曜日ごとのゴミの日</h2>';
+  h+='<div class="seg"><button class="on" id="segWeek">曜日ごと</button><button id="segMonth">月ごと</button></div>';
+  h+='<div class="card"><div class="tappable" id="weekHead"><h2 style="margin-bottom:2px">曜日ごとのゴミの日</h2><div class="tap-hint" style="margin:0 0 8px">タップで今月のカレンダー</div></div>';
   for(var i=0;i<7;i++){
     var what=(data.week[i]||"").trim();
     h+='<div class="week-row tappable'+catClass(what)+(i===today?" is-today":"")+'" data-howto="'+esc(what)+'">'
@@ -422,6 +487,8 @@ function renderHome(){
   app.querySelectorAll("[data-howto]").forEach(function(el){
     el.onclick=function(){showHowTo(el.getAttribute("data-howto")||"");};
   });
+  document.getElementById("weekHead").onclick=function(){calYear=null;calMonth=null;renderCalendar();};
+  document.getElementById("segMonth").onclick=function(){calYear=null;calMonth=null;renderCalendar();};
   document.getElementById("setBtn").onclick=renderSettings;
   document.getElementById("qrBtn").onclick=renderAppQr;
 }

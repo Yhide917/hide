@@ -221,24 +221,28 @@ function drawQr(canvas,text,withIcon,iconKind){
   if(!withIcon)return;
   var ctx=canvas.getContext("2d"),sz=canvas.width,c=sz/2,box=sz*(iconKind==="gomi"?0.46:0.42);
   /* アイコンから光が放たれている感じ */
-  var glow=ctx.createRadialGradient(c,c,box*0.1,c,c,box*0.88);
-  glow.addColorStop(0,"rgba(255,224,150,0.42)");
-  glow.addColorStop(0.45,"rgba(255,205,110,0.20)");
-  glow.addColorStop(1,"rgba(255,205,110,0)");
-  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(c,c,box*0.88,0,Math.PI*2);ctx.fill();
-  ctx.save();ctx.strokeStyle="rgba(255,205,110,0.5)";ctx.lineCap="round";
+  /* 真ん中を丸く切り取り、光のグラデーションは丸の中で出す */
+  var cr=box*0.50;
+  ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(c,c,cr,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(c,c,cr,0,Math.PI*2);ctx.clip();
+  var glow=ctx.createRadialGradient(c,c,cr*0.05,c,c,cr);
+  glow.addColorStop(0,"rgba(255,232,170,0.95)");
+  glow.addColorStop(0.5,"rgba(255,214,130,0.55)");
+  glow.addColorStop(1,"rgba(255,205,110,0.12)");
+  ctx.fillStyle=glow;ctx.fillRect(c-cr,c-cr,cr*2,cr*2);
+  ctx.strokeStyle="rgba(255,190,80,0.65)";ctx.lineCap="round";
   for(var gi=0;gi<12;gi++){
     var ga=gi*Math.PI/6+0.26;
     ctx.lineWidth=(gi%2?3:5);
     ctx.beginPath();
-    ctx.moveTo(c+Math.cos(ga)*box*0.56,c+Math.sin(ga)*box*0.56);
-    ctx.lineTo(c+Math.cos(ga)*box*0.80,c+Math.sin(ga)*box*0.80);
+    ctx.moveTo(c+Math.cos(ga)*cr*0.55,c+Math.sin(ga)*cr*0.55);
+    ctx.lineTo(c+Math.cos(ga)*cr*0.96,c+Math.sin(ga)*cr*0.96);
     ctx.stroke();
   }
   ctx.restore();
   if(iconKind==="gomi"){
   ctx.strokeStyle="#0a0a0c";ctx.lineWidth=Math.max(3,sz*0.012);ctx.lineCap="round";ctx.lineJoin="round";
-  var sc=box*0.84/48;
+  var sc=box*0.76/48;
   ctx.save();ctx.translate(c-24*sc,c-24*sc);ctx.scale(sc,sc);ctx.lineWidth=2.6;
   ctx.fillStyle="#ffffff";
   var lid=new Path2D("M5 15.5 29 9.5c1.2-.3 2.4.4 2.7 1.6l.5 2L8.5 19.5 6 17.2C5.1 16.4 4.8 15.8 5 15.5Z");
@@ -256,7 +260,7 @@ function drawQr(canvas,text,withIcon,iconKind){
   }
   /* 記録アイコン（ノート＋水色の鉛筆）。丸なし、画像読み込み待ちなしで描く */
   ctx.save();ctx.translate(c,c);
-  var msc=box*0.90/48;ctx.translate(-24*msc,-24*msc);ctx.scale(msc,msc);
+  var msc=box*0.80/48;ctx.translate(-24*msc,-24*msc);ctx.scale(msc,msc);
   ctx.strokeStyle="#111111";ctx.lineWidth=2.6;ctx.lineCap="round";ctx.lineJoin="round";
   var nb=new Path2D();nb.roundRect(11,6,25,36,3);ctx.fillStyle="#ffffff";ctx.fill(nb);ctx.stroke(nb);
   ctx.stroke(new Path2D("M7 13h8M7 21h8M7 29h8M7 37h8"));
