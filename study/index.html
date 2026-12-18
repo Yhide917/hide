@@ -146,4 +146,5 @@ function renderChimp(){const b=$("chimpBtn");b.textContent="チンパンジー�
 $("chimpBtn").onclick=()=>{save.chimp=!save.chimp;persist();renderChimp();toast("チンパンジーモードを"+(save.chimp?"ON":"OFF")+"にしました")};
 restoreSession();renderStats();renderTerms();renderMemorize();renderNoChoice();renderChimp();renderFont();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-</script></body></html>
+</script><script src="../counter.js" data-app="study" defer></script>
+</body></html>
