@@ -43,6 +43,12 @@
   .card-photo{display:block;width:calc(100% + 36px);max-width:none;height:auto;max-height:72vh;object-fit:contain;margin:-18px -18px 16px;border-radius:20px 20px 0 0;cursor:pointer;background:rgba(255,255,255,.28)}
   .add-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;width:min(524px,calc(100vw - 28px));display:flex;gap:10px;padding:10px;border-radius:24px;background:rgba(255,255,255,.42);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.8);box-shadow:0 14px 36px rgba(50,120,160,.28)}
   .add-dock .big-btn,.add-dock .sub-btn{margin:0;flex:1;min-height:60px}
+  .deadline-chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 10px}
+  .deadline-chip{flex:1 1 30%;min-height:56px;border-radius:16px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#1d5b7a;font-size:20px;font-weight:700;padding:10px 6px;cursor:pointer}
+  .deadline-chip.on{background:rgba(38,130,170,.85);color:#fff}
+  .deadline-selected{font-size:19px;color:#3f5f6f;margin:2px 0 16px}
+  .decide-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:60;width:min(524px,calc(100vw - 28px))}
+  .decide-dock .big-btn{margin:0;min-height:64px;box-shadow:0 14px 34px rgba(38,130,170,.4)}
   .detail-photo{width:100%;max-height:55vh;object-fit:contain;border-radius:20px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.35);margin:0 0 16px}
   .form-photo{width:100%;max-height:40vh;object-fit:contain;border-radius:16px;margin:6px 0 14px}
   .check-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:#3f5f6f;font-weight:700}
@@ -375,15 +381,47 @@ function renderForm(id,existing,showQrAfter){
   var photo=it.photo||"";
   app.innerHTML="<h2>"+(existing?"直す":"登録")+"</h2>"
     +'<label>メモ</label><textarea id="fMemo" rows="5" placeholder="メモを書いてください">'+esc(it.memo||"")+"</textarea>"
-    +'<label>期限（なくてもいい）</label><input type="date" id="fDeadline" value="'+esc(it.deadline||"")+'">'
+    +'<label>期限</label>'
+    +'<div class="deadline-chips" id="deadlineChips">'
+    +'<button type="button" class="deadline-chip" data-days="0">今日</button>'
+    +'<button type="button" class="deadline-chip" data-days="1">明日</button>'
+    +'<button type="button" class="deadline-chip" data-days="3">3日後</button>'
+    +'<button type="button" class="deadline-chip" data-days="7">1週間後</button>'
+    +'<button type="button" class="deadline-chip" data-days="">なし</button>'
+    +'</div><div class="deadline-selected" id="deadlineSelected"></div>'
     +'<div id="photoBox"></div>'
     +'<button class="sub-btn" id="photoChangeBtn">写真を撮る／変える</button>'
-    +'<button class="big-btn" id="saveBtn">保存</button>'
-    +'<button class="quiet-btn" id="backBtn">戻る</button>';
+    +'<button class="quiet-btn" id="backBtn">戻る</button>'
+    +'<div style="height:92px"></div>'
+    +'<div class="decide-dock" id="decideDock"><button class="big-btn" id="saveBtn">決定</button></div>';
   function showPhoto(){
     document.getElementById("photoBox").innerHTML=photo?'<img class="form-photo" src="'+photo+'" alt="">':"";
   }
   showPhoto();
+  var deadline=it.deadline||"";
+  function dateAfter(days){var d=new Date();d.setDate(d.getDate()+days);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function paintDeadline(){
+    document.querySelectorAll(".deadline-chip").forEach(function(ch){
+      var v=ch.getAttribute("data-days");
+      var val=v===""?"":dateAfter(parseInt(v,10));
+      ch.classList.toggle("on",val===deadline);
+    });
+    document.getElementById("deadlineSelected").textContent=deadline?("期限："+deadline):"期限なし";
+  }
+  document.querySelectorAll(".deadline-chip").forEach(function(ch){
+    ch.onclick=function(){var v=ch.getAttribute("data-days");deadline=v===""?"":dateAfter(parseInt(v,10));paintDeadline();};
+  });
+  paintDeadline();
+  var dock=document.getElementById("decideDock");
+  function placeDock(){
+    var kb=0;
+    if(window.visualViewport){kb=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);}
+    dock.style.bottom=(kb+12)+"px";
+  }
+  placeDock();
+  if(window.visualViewport){window.visualViewport.addEventListener("resize",placeDock);window.visualViewport.addEventListener("scroll",placeDock);}
+  document.getElementById("fMemo").addEventListener("focus",function(){setTimeout(placeDock,60);setTimeout(placeDock,350);});
+  document.getElementById("fMemo").addEventListener("blur",function(){setTimeout(placeDock,60);});
   document.getElementById("photoChangeBtn").onclick=function(){pickPhoto(function(ph){photo=ph;showPhoto();});};
   document.getElementById("fMemo").focus();
   document.getElementById("saveBtn").onclick=function(){
@@ -394,7 +432,7 @@ function renderForm(id,existing,showQrAfter){
     data.items[id]={
       name:firstLine?firstLine.slice(0,40):(prev.name||"写真メモ"),
       place:prev.place||"", 
-      deadline:document.getElementById("fDeadline").value||"",
+      deadline:deadline,
       memo:memo,
       photo:photo,
       checked:!!prev.checked,
