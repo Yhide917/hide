@@ -63,8 +63,8 @@
   .qr-label-card .qr-name{font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
   .qr-label-card .qr-sub{font-size:15px;color:rgba(255,255,255,.75);margin-top:2px}
   .qr-label-card .qr-url{font-size:12px;color:rgba(255,255,255,.45);word-break:break-all;margin-top:6px}
-  .card.snap{transition:transform .48s cubic-bezier(.22,1.25,.36,1),opacity .4s ease,border-radius .48s ease,clip-path .48s cubic-bezier(.22,1,.36,1),filter .4s ease}
-  .card.suck{transition:transform .62s cubic-bezier(.55,-0.05,.85,.35),opacity .58s cubic-bezier(.6,0,1,1),clip-path .62s cubic-bezier(.55,0,.9,.4),filter .58s ease-in,border-radius .62s ease-in,box-shadow .58s ease-in}
+  .card.snap{transition:transform .32s ease-out,opacity .32s ease-out}
+  .card.suck{transition:transform .36s ease-out,opacity .36s ease-out}
   .due-dot{position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%;background:#e5483d;box-shadow:0 0 0 4px rgba(229,72,61,.16),0 2px 8px rgba(229,72,61,.45);pointer-events:none}
   .due-dot.over{width:12px;height:12px;background:#d92d20;box-shadow:0 0 0 5px rgba(217,45,32,.18),0 2px 10px rgba(217,45,32,.55)}
   .undo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:50;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 28px);padding:12px 14px 12px 20px;border-radius:999px;background:rgba(18,42,54,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;box-shadow:0 12px 32px rgba(10,40,55,.35);font-size:18px}
@@ -306,21 +306,8 @@ function attachSwipe(card){
   var startX=0,startY=0,dx=0,dy=0,curDx=0,dragging=false,locked=false,pointerId=null,rafId=null;
   function threshold(){return Math.min(200,Math.max(110,card.offsetWidth*0.45));}
   function paint(){
-    var t=threshold(),p=Math.min(1,Math.abs(curDx)/t);
-    var e=p*p*(3-2*p); // smoothstep: ゆっくり始まって滑らかに強まる
-    var pull=Math.pow(p,1.6);
-    // 右下の一点へ、細く伸びながら吸い込まれる形（ブラックホール自体は出さない）
-    card.style.transformOrigin="100% 100%";
-    card.style.transform="translate("+(curDx*0.42+pull*96)+"px,"+(pull*112)+"px) rotate("+(e*17)+"deg) skewX("+(-e*24)+"deg) skewY("+(e*9)+"deg) scale("+(1-e*0.86)+","+(1-e*0.68)+")";
-    card.style.clipPath="polygon("
-      +(e*74)+"% "+(e*66)+"%, "
-      +(100-e*3)+"% "+(e*46)+"%, "
-      +"100% 100%, "
-      +(e*46)+"% "+(100-e*4)+"%)";
-    card.style.opacity=String(1-Math.pow(p,3.2)*0.88);
-    card.style.borderRadius=(20+p*110)+"px";
-    card.style.filter="blur("+(e*4.2)+"px) brightness("+(1+e*0.28)+") saturate("+(1+e*0.45)+")";
-    card.style.boxShadow="0 "+(8+e*38)+"px "+(28+e*64)+"px rgba(38,110,150,"+(0.16+e*0.28)+")";
+    card.style.transform="translateX("+curDx+"px)";
+    card.style.opacity=String(1-Math.min(0.35,Math.abs(curDx)/threshold()*0.35));
   }
   function reset(){
     card.classList.add("snap");
@@ -358,11 +345,9 @@ function attachSwipe(card){
     var id=card.getAttribute("data-card");
     if(!cancelled&&Math.abs(dx)>=threshold()){
       card.classList.remove("snap");card.classList.add("suck");
-      card.style.transformOrigin="100% 100%";
-      card.style.transform="translate(82vw,54vh) rotate(26deg) skewX(-28deg) scale(0.001,0.001)";
-      card.style.clipPath="polygon(100% 100%,100% 100%,100% 100%,100% 100%)";
-      card.style.opacity="0";card.style.borderRadius="999px";card.style.filter="blur(10px) brightness(1.45) saturate(1.5)";card.style.boxShadow="0 40px 90px rgba(38,110,150,0)";
-      setTimeout(function(){deleteWithUndo(id);},630);
+      card.style.transform="translateX("+(dx<0?"-110vw":"110vw")+")";
+      card.style.opacity="0";
+      setTimeout(function(){deleteWithUndo(id);},380);
     }else{
       reset();
     }
