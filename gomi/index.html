@@ -35,10 +35,10 @@
   .photo-item img{width:100%;border-radius:14px;display:block}
   .photo-del{width:100%;margin-top:6px}
   .note{font-size:17px;color:#6d8b9b;text-align:center;margin-top:24px}
-  .qr-label-card{background:#0a0a0c;border-radius:22px;padding:20px 18px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
+  .qr-label-card{background:linear-gradient(160deg,#14181d,#050607 60%);border:1px solid rgba(140,210,240,.35);border-radius:22px;padding:20px 18px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
   .qr-label-card .qr-white{background:#fff;border-radius:6px;padding:10px;display:inline-block;line-height:0}
-  .qr-label-card .qr-title{font-size:13px;letter-spacing:.42em;color:#fff;margin:0 0 14px;font-weight:700}
-  .qr-label-card .qr-name{font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
+  .qr-label-card .qr-title{font-size:13px;letter-spacing:.42em;color:#bfe6f5;margin:0 0 14px;font-weight:700}
+  .qr-label-card .qr-name{border-top:2px solid rgba(140,210,240,.55);padding-top:12px;font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
   .qr-label-card .qr-sub{font-size:15px;color:rgba(255,255,255,.75);margin-top:2px}
   .qr-label-card .qr-url{font-size:12px;color:rgba(255,255,255,.45);word-break:break-all;margin-top:6px}
   @media print{
@@ -63,9 +63,9 @@ var app=document.getElementById("app");
 function load(){
   try{
     var d=JSON.parse(localStorage.getItem(KEY)||"null");
-    if(d&&d.week&&d.week.length===7){if(!d.photos)d.photos=[];return d;}
+    if(d&&d.week&&d.week.length===7){if(!d.photos)d.photos=[];if(!d.place)d.place="";return d;}
   }catch(e){}
-  return {week:["","","","","","",""],memo:"",photos:[]};
+  return {week:["","","","","","",""],memo:"",photos:[],place:""};
 }
 function save(d){ try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} }
 var data=load();
@@ -147,11 +147,15 @@ function renderHome(){
   }
   h+='<label class="big-btn" style="text-align:center" for="photoInput">写真を撮って登録</label>'
     +'<input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none"></div>';
+  h+='<div class="card"><h2>住んでいる場所</h2>'
+    +(data.place?'<div class="memo-text">'+esc(data.place)+'</div>':'<p style="font-size:20px">位置情報を登録すると、その場所のゴミの日が出るよ。</p>')
+    +'<button class="big-btn" id="placeBtn">位置情報を登録する</button></div>';
   h+='<button class="big-btn" id="setBtn">曜日を設定する</button>';
   h+='<button class="sub-btn" id="qrBtn">このアプリのQR</button>';
   h+='<p class="note">設定はこのスマホの中だけに保存されます</p>';
   app.innerHTML=h;
   document.getElementById("setBtn").onclick=renderSettings;
+  document.getElementById("placeBtn").onclick=renderPlace;
   document.getElementById("qrBtn").onclick=renderAppQr;
   document.getElementById("photoInput").onchange=function(e){
     var f=e.target.files&&e.target.files[0]; if(!f)return;
@@ -177,6 +181,100 @@ function renderHome(){
       save(data); renderHome();
     };
   });
+}
+
+
+var DATASETS=[
+ {city:"金沢市",url:"https://raw.githubusercontent.com/codeforkanazawa-org/5374/kanazawa/data/area_days.csv"},
+ {city:"美唄市",url:"https://raw.githubusercontent.com/govtech-bibai/5374-bibai/master/data/area_days.csv"},
+ {city:"松前町",url:"https://raw.githubusercontent.com/matsumaetown/5374/master/data/area_days.csv"},
+ {city:"笠間市",url:"https://raw.githubusercontent.com/cfkasama/5374/master/data/area_days.csv"},
+ {city:"上砂川町",url:"https://raw.githubusercontent.com/Kamisunagawa-town/5374/master/data/area_days.csv"}
+];
+function renderPlace(msg){
+  var h="<h2>住んでいる場所</h2>"
+    +'<p style="font-size:20px">市町村と地区を入れてね。例：金沢市 浅野川</p>'
+    +'<label>場所</label><input type="text" id="fPlace" value="'+esc(data.place||"")+'" placeholder="例：金沢市 浅野川">'
+    +'<button class="big-btn" id="geoBtn">位置情報を登録してゴミの日を出す</button>'
+    +'<button class="sub-btn" id="findBtn">入力した場所で調べる</button>'
+    +'<div id="placeResult">'+(msg||"")+'</div>'
+    +'<p style="font-size:18px;color:#5d7d8c">自動で取れるのは、公開データがある一部の市町村だけだよ。取れない場所は、下の手動設定で入れてね。</p>'
+    +'<button class="sub-btn" id="manualBtn">手動で曜日を設定する</button>'
+    +'<button class="quiet-btn" id="backBtn">戻る</button>';
+  app.innerHTML=h;
+  document.getElementById("backBtn").onclick=renderHome;
+  document.getElementById("manualBtn").onclick=renderSettings;
+  document.getElementById("geoBtn").onclick=function(){
+    var box=document.getElementById("placeResult");
+    if(!navigator.geolocation){box.innerHTML='<p>このスマホでは位置情報が使えなかったよ。場所を入力してね。</p>';return;}
+    box.innerHTML='<p>位置情報を取っているよ。許可が出たら押してね。</p>';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var lat=pos.coords.latitude, lon=pos.coords.longitude;
+      fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=14&accept-language=ja")
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(j){
+        var a=j.address||{};
+        var city=a.city||a.town||a.village||a.county||"";
+        var area=a.suburb||a.neighbourhood||a.quarter||"";
+        var place=(city+" "+area).trim()||j.display_name||"";
+        if(!place){box.innerHTML='<p>場所の名前が取れなかったよ。入力してね。</p>';return;}
+        document.getElementById("fPlace").value=place;
+        data.place=place;save(data);
+        document.getElementById("findBtn").click();
+      }).catch(function(){box.innerHTML='<p>場所の名前を取りに行けなかったよ。入力してね。</p>';});
+    },function(){box.innerHTML='<p>位置情報が許可されなかったよ。場所を入力するか、スマホの設定で位置情報を許可してね。</p>';},{timeout:15000});
+  };
+  document.getElementById("findBtn").onclick=function(){
+    var place=document.getElementById("fPlace").value.trim();
+    var box=document.getElementById("placeResult");
+    if(!place){box.innerHTML='<p>場所を入れてね。</p>';return;}
+    data.place=place;save(data);
+    var ds=null;
+    for(var i=0;i<DATASETS.length;i++){if(place.indexOf(DATASETS[i].city)>=0){ds=DATASETS[i];break;}}
+    if(!ds){
+      box.innerHTML='<div class="card"><p style="font-size:21px">ごめん、この場所の自動データは取れなかったよ。</p>'
+        +'<p style="font-size:19px">全国のゴミの日をまとめた無料の公開データがないから、ここは手動で入れてね。場所だけは保存したよ。</p>'
+        +'<a class="sub-btn" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(place+" ゴミの日")+'">この場所のゴミの日を検索する</a></div>';
+      return;
+    }
+    box.innerHTML='<p>調べているよ</p>';
+    fetch(ds.url).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(csv){
+      var lines=csv.trim().split(/\r?\n/).filter(function(l){return l.trim();});
+      var head=lines[0].split(",");
+      var rows=lines.slice(1).map(function(l){return l.split(",");});
+      var hit=rows.filter(function(r){return place.indexOf(r[0])>=0;});
+      if(hit.length!==1){
+        box.innerHTML='<div class="card"><p style="font-size:21px">'+esc(ds.city)+'のデータはあったけど、地区が特定できなかったよ。地区を選んでね。</p>'
+          +rows.map(function(r,i){return '<button class="sub-btn" data-area="'+i+'">'+esc(r[0])+'</button>';}).join("")+'</div>';
+        box.querySelectorAll("[data-area]").forEach(function(b){
+          b.onclick=function(){applyArea(ds,head,rows[Number(b.getAttribute("data-area"))]);};
+        });
+        return;
+      }
+      applyArea(ds,head,hit[0]);
+    }).catch(function(){
+      box.innerHTML='<div class="card"><p style="font-size:21px">データを取りに行けなかったよ。ネットにつながっているか確認して、もう一度試してね。手動設定も使えるよ。</p></div>';
+    });
+  };
+}
+function applyArea(ds,head,row){
+  var week=["","","","","","",""];
+  for(var c=2;c<head.length;c++){
+    var cat=(head[c]||"").trim(), val=(row[c]||"").trim();
+    if(!cat||!val)continue;
+    val.split(/\s+/).forEach(function(tok){
+      var m=tok.match(/^([日月火水木金土])(\d)?$/);
+      if(!m)return;
+      var idx=DAYS.indexOf(m[1]);
+      var label=cat+(m[2]?"（第"+m[2]+"週）":"");
+      week[idx]=week[idx]?week[idx]+"、"+label:label;
+    });
+  }
+  data.week=week;
+  data.place=ds.city+" "+row[0];
+  save(data);
+  renderHome();
+  alert(data.place+"のゴミの日を入れたよ。一覧を確認してね。");
 }
 
 function renderSettings(){
