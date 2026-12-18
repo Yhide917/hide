@@ -47,6 +47,13 @@
   .deadline-chip{flex:1 1 30%;min-height:56px;border-radius:16px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#1d5b7a;font-size:20px;font-weight:700;padding:10px 6px;cursor:pointer}
   .deadline-chip.on{background:rgba(38,130,170,.85);color:#fff}
   .deadline-selected{font-size:19px;color:#3f5f6f;margin:2px 0 16px}
+  .custom-date{display:none;gap:10px;align-items:center;margin:8px 0 10px}
+  .custom-date.open{display:flex}
+  .custom-date input{flex:1;min-width:0;text-align:center;font-size:28px;font-weight:700;padding:14px 6px;border:1px solid rgba(255,255,255,.85);border-radius:16px;background:rgba(255,255,255,.42);color:#17323f}
+  .custom-date span{font-size:20px;font-weight:700;color:#3d6375}
+  .decide-dock{display:flex;gap:10px}
+  .decide-dock .big-btn{flex:1}
+  #dateNextBtn{display:none;flex:1}
   .decide-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:60;width:min(524px,calc(100vw - 28px))}
   .decide-dock .big-btn{margin:0;min-height:64px;box-shadow:0 14px 34px rgba(38,130,170,.4)}
   .detail-photo{width:100%;max-height:86vh;object-fit:contain;border-radius:20px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.35);margin:0 0 16px}
@@ -403,42 +410,74 @@ function renderForm(id,existing,showQrAfter){
     +'<button type="button" class="deadline-chip" data-days="1">明日</button>'
     +'<button type="button" class="deadline-chip" data-custom="1">カスタム</button>'
     +'<button type="button" class="deadline-chip" data-days="">なし</button>'
-    +'</div><input type="date" id="deadlineCustom" style="display:none" value="'+esc(it.deadline||"")+'"><div class="deadline-selected" id="deadlineSelected"></div>'
+    +'</div><div class="custom-date" id="deadlineCustom"><input id="dateYear" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="年" aria-label="年"><span>年</span><input id="dateMonth" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="月" aria-label="月"><span>月</span><input id="dateDay" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="日" aria-label="日"><span>日</span></div><div class="deadline-selected" id="deadlineSelected"></div>'
     +'<div id="photoBox"></div>'
     +'<button class="sub-btn" id="photoChangeBtn">写真を追加</button>'
     +'<button class="quiet-btn" id="backBtn">戻る</button>'
     +'<div style="height:92px"></div>'
-    +'<div class="decide-dock" id="decideDock"><button class="big-btn" id="saveBtn">決定</button></div>';
+    +'<div class="decide-dock" id="decideDock"><button class="big-btn" id="dateNextBtn">次へ</button><button class="big-btn" id="saveBtn">決定</button></div>';
   function showPhoto(){
     document.getElementById("photoBox").innerHTML=photo?'<img class="form-photo" src="'+photo+'" alt="">':"";
   }
   showPhoto();
   var deadline=it.deadline||"";
   function dateAfter(days){var d=new Date();d.setDate(d.getDate()+days);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-  var customInput=document.getElementById("deadlineCustom");
+  var customBox=document.getElementById("deadlineCustom");
+  var dateYear=document.getElementById("dateYear"),dateMonth=document.getElementById("dateMonth"),dateDay=document.getElementById("dateDay");
+  var dateNextBtn=document.getElementById("dateNextBtn");
+  var dateFields=[dateYear,dateMonth,dateDay];
   function isCustomDeadline(){return !!deadline&&deadline!==dateAfter(0)&&deadline!==dateAfter(1);}
+  function fillDateFields(v){
+    var m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(m){dateYear.value=m[1];dateMonth.value=String(parseInt(m[2],10));dateDay.value=String(parseInt(m[3],10));}
+  }
+  function readDateFields(){
+    var y=parseInt(dateYear.value,10),mo=parseInt(dateMonth.value,10),d=parseInt(dateDay.value,10);
+    if(!y||!mo||!d||mo<1||mo>12||d<1||d>31)return "";
+    var dt=new Date(y,mo-1,d);
+    if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return "";
+    return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  }
   function paintDeadline(){
     document.querySelectorAll(".deadline-chip").forEach(function(ch){
-      if(ch.getAttribute("data-custom")){ch.classList.toggle("on",isCustomDeadline()||customInput.style.display!=="none");return;}
+      if(ch.getAttribute("data-custom")){ch.classList.toggle("on",isCustomDeadline()||customBox.classList.contains("open"));return;}
       var v=ch.getAttribute("data-days");
       var val=v===""?"":dateAfter(parseInt(v,10));
       ch.classList.toggle("on",val===deadline);
     });
-    if(deadline)customInput.value=deadline;
     document.getElementById("deadlineSelected").textContent=deadline?("期限："+deadline):"期限なし";
   }
-  if(isCustomDeadline())customInput.style.display="block";
-  customInput.onchange=function(){deadline=customInput.value||"";paintDeadline();};
+  function openCustom(focusFirst){
+    customBox.classList.add("open");dateNextBtn.style.display="block";
+    if(!deadline)deadline=dateAfter(2);
+    fillDateFields(deadline);paintDeadline();
+    if(focusFirst){dateYear.focus();dateYear.select();}
+  }
+  function closeCustom(){customBox.classList.remove("open");dateNextBtn.style.display="none";}
+  if(isCustomDeadline())openCustom(false);
+  dateFields.forEach(function(inp){
+    inp.addEventListener("input",function(){
+      inp.value=inp.value.replace(/[^0-9]/g,"").slice(0,inp===dateYear?4:2);
+      var v=readDateFields();if(v){deadline=v;paintDeadline();}
+    });
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();dateNextBtn.click();}});
+  });
+  dateNextBtn.onclick=function(){
+    var idx=dateFields.indexOf(document.activeElement);
+    if(idx<0)idx=0;
+    var inp=dateFields[idx],v=parseInt(inp.value,10);
+    var ok=idx===0?(v>=2000&&v<=2100):idx===1?(v>=1&&v<=12):(v>=1&&v<=31);
+    if(!ok){alert(idx===0?"年を数字で入れてください":idx===1?"月を1から12で入れてください":"日を1から31で入れてください");inp.focus();inp.select();return;}
+    if(idx<2){dateFields[idx+1].focus();dateFields[idx+1].select();return;}
+    var full=readDateFields();
+    if(!full){alert("その日付はありません。年・月・日を確認してください");dateDay.focus();dateDay.select();return;}
+    deadline=full;paintDeadline();
+    document.getElementById("saveBtn").click();
+  };
   document.querySelectorAll(".deadline-chip").forEach(function(ch){
     ch.onclick=function(){
-      if(ch.getAttribute("data-custom")){
-        customInput.style.display="block";
-        if(!deadline){deadline=dateAfter(2);customInput.value=deadline;}
-        paintDeadline();
-        try{if(customInput.showPicker)customInput.showPicker();else customInput.focus();}catch(e){customInput.focus();}
-        return;
-      }
-      customInput.style.display="none";
+      if(ch.getAttribute("data-custom")){openCustom(true);return;}
+      closeCustom();
       var v=ch.getAttribute("data-days");deadline=v===""?"":dateAfter(parseInt(v,10));paintDeadline();
     };
   });
