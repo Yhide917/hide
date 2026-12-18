@@ -512,6 +512,33 @@ body{background:#05030d}
 .slot.tappable{cursor:pointer}
 .slot.tappable:active{filter:brightness(1.7) drop-shadow(0 0 16px rgba(255,220,140,.9));transform:scale(.94)}
 
+
+/* v7 attack result fly + red random damage */
+#resultPop{position:fixed;left:50%;top:54%;z-index:45;pointer-events:none;opacity:0;
+  font-family:Georgia,"Times New Roman","Hiragino Mincho ProN",serif;font-weight:1000;
+  font-size:clamp(72px,24vw,150px);line-height:1;white-space:nowrap;
+  color:#f7ead0;-webkit-text-stroke:2px rgba(60,30,0,.85);
+  text-shadow:0 0 12px rgba(255,240,190,.95),0 0 44px rgba(255,180,60,.9),
+    0 0 90px rgba(190,120,255,.75),0 8px 6px rgba(0,0,0,.85);
+  transform:translate(-50%,-50%)}
+#damagePop{
+  background:linear-gradient(180deg,#ffe9d6 0%,#ff9a66 30%,#f43f3f 58%,#c40f2e 82%,#7f1d2d 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-stroke:2px rgba(60,0,12,.9);
+  filter:drop-shadow(0 0 7px rgba(255,220,200,.9)) drop-shadow(0 0 28px rgba(255,60,60,.9)) drop-shadow(0 8px 4px rgba(0,0,0,.8));
+}
+#damagePop.dmg-cool,#damagePop.dmg-hurt{
+  background:linear-gradient(180deg,#ffd6e0 0%,#ff6b8a 34%,#d90429 66%,#5c0f2e 100%);
+  -webkit-background-clip:text;background-clip:text;
+}
+@keyframes dmg6{
+  0%{opacity:0;transform:translate(-50%,-28%) scale(3.2) rotate(calc(var(--dmg-rot,0deg) - 8deg))}
+  16%{opacity:1;transform:translate(-50%,-58%) scale(.92) rotate(calc(var(--dmg-rot,0deg) + 2deg))}
+  26%{transform:translate(-50%,-52%) scale(1.1) rotate(var(--dmg-rot,0deg))}
+  72%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-102%) scale(1.05) rotate(var(--dmg-rot,0deg))}
+}
+
 </style>
 </head>
 <body>
@@ -557,6 +584,7 @@ body{background:#05030d}
 </div>
 
 <div id="flash"></div>
+<div id="resultPop"></div>
 <div id="cutin" class="hidden">
   <video id="cutinVideo" muted playsinline preload="none"></video>
   <div class="bar top"></div><div class="bar bottom"></div><div class="slash"></div><div class="spellName" id="spellName">月影の旋風</div>
@@ -965,6 +993,7 @@ function cleanupFx(){
   clearTimeout(fxSafetyT);cleanupCanvas();
   var fl=$('flash');if(fl)fl.classList.remove('go');
   var d=$('damagePop');if(d){d.classList.remove('go');clearTimeout(d._hideT)}
+  var rp=$('resultPop');if(rp){rp.getAnimations().forEach(function(a){a.cancel()});rp.style.opacity=0}
   var app=$('app');if(app)app.classList.remove('shake','shake-hard');
   var b=$('boss');if(b)b.classList.remove('hit','recoil');
 }
@@ -1156,6 +1185,11 @@ function explosion(big){
 
 function damagePop(text,color){
   var d=$('damagePop');d.textContent=(typeof text==='number')?text.toLocaleString('en-US'):text;
+  var dlen=d.textContent.length;
+  d.style.fontSize=dlen>=10?'clamp(38px,10.5vw,62px)':dlen>=7?'clamp(46px,13vw,80px)':'';
+  d.style.left=(dlen>=10?42+Math.random()*16:34+Math.random()*32)+'%';
+  d.style.top=(20+Math.random()*40)+'%';
+  d.style.setProperty('--dmg-rot',(Math.random()*14-7).toFixed(1)+'deg');
   d.classList.remove('dmg-cool','dmg-hurt');
   if(color==='#b8f1ff')d.classList.add('dmg-cool');
   else if(color)d.classList.add('dmg-hurt');
@@ -1204,6 +1238,39 @@ function counterAttack(dmg,text){
   shake(false);damagePop('-'+dmg,'#ff8fa3');msg(text);
   beep(160,.3,'sawtooth',.14,70);noiseBurst(.25,.12);vibrate(160);
 }
+function showResultFly(result,done){
+  var rp=$('resultPop'),wrap=$('bossWrap');
+  rp.textContent=result.toLocaleString('en-US');
+  rp.getAnimations().forEach(function(a){a.cancel()});
+  var wr=wrap.getBoundingClientRect();
+  var dx=(wr.left+wr.width/2)-window.innerWidth/2;
+  var dy=(wr.top+wr.height*0.46)-window.innerHeight*0.54;
+  rp.style.opacity=1;
+  var trail=setInterval(function(){
+    var r=rp.getBoundingClientRect();
+    var sp=document.createElement('div');sp.className='magicSpark';
+    var sz=5+Math.random()*9;sp.style.width=sz+'px';sp.style.height=sz+'px';
+    sp.style.left=(r.left+r.width/2-sz/2+(Math.random()*36-18))+'px';
+    sp.style.top=(r.top+r.height/2-sz/2+(Math.random()*24-12))+'px';
+    document.body.appendChild(sp);
+    var an=sp.animate([{transform:'translate(0,0) scale(1)',opacity:1},
+      {transform:'translate('+(Math.random()*30-15)+'px,'+(24+Math.random()*30)+'px) scale(0)',opacity:0}],
+      {duration:460,easing:'ease-out'});
+    (function(node,a){if(a&&a.finished)a.finished.then(function(){node.remove()}).catch(function(){node.remove()});
+      setTimeout(function(){node.remove()},900)})(sp,an);
+  },36);
+  var anim=rp.animate([
+    {transform:'translate(-50%,-50%) scale(2.6) rotate(-4deg)',opacity:0,offset:0},
+    {transform:'translate(-50%,-50%) scale(1) rotate(1deg)',opacity:1,offset:0.22},
+    {transform:'translate(-50%,-50%) scale(1.06)',opacity:1,offset:0.48},
+    {transform:'translate(calc(-50% + '+(dx*0.55)+'px),calc(-50% + '+(dy*0.55-40)+'px)) scale(.82) rotate(-2deg)',opacity:1,offset:0.78},
+    {transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.45)',opacity:0.95,offset:1}
+  ],{duration:880,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
+  var finished=false;
+  function fin(){if(finished)return;finished=true;clearInterval(trail);rp.getAnimations().forEach(function(a){a.cancel()});rp.style.opacity=0;done()}
+  if(anim&&anim.finished)anim.finished.then(fin).catch(fin);
+  setTimeout(fin,1050);
+}
 $('attackBtn').onclick=function(){
   if(!state.playing||state.busy||!selValid(state.sel))return;
   vibrate(45);
@@ -1211,25 +1278,27 @@ $('attackBtn').onclick=function(){
   var ops=state.difficulty==='normal'?nums.slice(1).map(function(){return '+'}):selOps(state.sel);
   var result=resultOf(nums,ops),target=state.round.target,kind=classify(result,target);
   state.busy=true;render();
+  showResultFly(result,function(){
   if(kind==='exact'){
     state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);state.exact++;
     var dmg=rollExactDamage(state.combo);
     state.bossHp-=dmg;state.score+=300+state.combo*50+Math.ceil(state.roundLeft)*5;
     addGauge(30);
     msg('ぴったり！ 必殺技ゲージ +30%');
-    var fl2=$('flash');fl2.classList.remove('go');void fl2.offsetWidth;fl2.classList.add('go');
     beep(1320,.12,'triangle',.14,2640);
-    setTimeout(function(){explosion(false);bossHitAnim(false);shake(false);damagePop(dmg);bassBoom(false);vibrate([130,50,240])},120);
+    explosion(false);bossHitAnim(false);shake(false);damagePop(dmg);bassBoom(false);vibrate([180,50,340]);
   }else{
     var diff=diffDamage(result,target);
+    explosion(false);bossHitAnim(false);bassBoom(false);
     counterAttack(diff,(result<target?'足りない！ ':'オーバー！ ')+result+'（弱点 '+target+'） 差の '+diff+' ダメージを受けた');
   }
   render();
   setTimeout(function(){
-    state.busy=false;
+    state.busy=false;cleanupFx();
     if(checkEnd())return;
     nextRound();
-  },1150);
+  },1250);
+  });
 };
 function playCutin(spell){
   return new Promise(function(resolve){
@@ -1268,7 +1337,7 @@ $('specialBtn').onclick=function(){
     state.bossHp-=sdmg;state.score+=600;
     damagePop(sdmg);
     msg('必殺技 '+sdmg.toLocaleString('en-US')+' ダメージ！');
-    bassBoom(true);vibrate([220,60,340,60,560]);
+    bassBoom(true);vibrate([260,60,420,60,650]);
     render();
     setTimeout(function(){
       state.busy=false;cleanupFx();
