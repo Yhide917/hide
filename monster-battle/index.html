@@ -489,6 +489,9 @@ img.broken{opacity:0!important}
 <div id="overlay"><div><h2 id="ovtitle"></h2><img id="ovimg" alt=""><p id="ovtext"></p><button id="ovbtn" style="padding:14px 42px">OK</button></div></div>
 </div>
 <script>
+// ===== asset/cache version: bump only here when replacing images =====
+const ASSET_VERSION='20261218-1';
+const assetUrl=path=>path+'?v='+ASSET_VERSION;
 // ===== battle balance config (single source) =====
 const CONFIG={
  uniqueDecay:[1,.7,.4],        // 特技: 1回目100% 2回目70% 3回目以降40%下限。別の行動1回か1ターン経過で100%に戻る
