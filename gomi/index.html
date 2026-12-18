@@ -58,7 +58,7 @@
   .cat-specific{background:rgba(235,215,250,.8)}
   .hero-today{border-radius:16px;padding:10px 12px;margin:-4px -4px 0}
   .hero-tomorrow{border-radius:14px;padding:10px 12px}
-  .seg{display:flex;gap:6px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:5px;margin:14px 0 0}
+  .seg{display:flex;gap:6px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:5px;margin:0 0 12px}
   .seg button{flex:1;min-height:50px;border:0;border-radius:12px;background:transparent;color:#3d6375;font-size:20px;font-weight:800;cursor:pointer}
   .seg button.on{background:rgba(38,130,170,.85);color:#fff}
   .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -70,6 +70,12 @@
   .cal-cell{min-height:64px;border-radius:12px;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.6);padding:4px 3px;cursor:pointer;overflow:hidden}
   .cal-cell.empty{background:transparent;border-color:transparent;cursor:default}
   .cal-cell.is-today{outline:3px solid rgba(38,130,170,.9);outline-offset:-1px}
+  .cal-cell.cat-burn{background:rgba(255,205,205,.75)}
+  .cal-cell.cat-plastic{background:rgba(205,240,205,.75)}
+  .cal-cell.cat-nonburn{background:rgba(205,220,245,.8)}
+  .cal-cell.cat-bottle{background:rgba(190,235,250,.8)}
+  .cal-cell.cat-mixed{background:linear-gradient(90deg,rgba(205,220,245,.85),rgba(190,235,250,.85))}
+  .cal-cell.cat-specific{background:rgba(235,215,250,.8)}
   .cal-date{font-size:17px;font-weight:800;line-height:1.15}
   .cal-what{font-size:11px;font-weight:800;line-height:1.25;word-break:break-all}
   .cal-legend{font-size:14px;font-weight:700;color:#3d6375;margin-top:10px;line-height:1.7}
@@ -418,15 +424,33 @@ function calShort(what){
   return parts.length?parts.join("<br>"):esc(what);
 }
 var calYear=null,calMonth=null;
-function renderCalendar(){
+var homeView="week";
+function catColors(what){
+  if(!what)return [];
+  var cols=[];
+  if(/もえるごみ|可燃|燃える/.test(what))cols.push("rgba(255,205,205,.75)");
+  if(/プラスチック|プラマーク/.test(what))cols.push("rgba(205,240,205,.75)");
+  if(/もえないごみ|不燃/.test(what))cols.push("rgba(205,220,245,.8)");
+  if(/びん|かん|ペットボトル/.test(what))cols.push("rgba(190,235,250,.8)");
+  if(/特定品目/.test(what))cols.push("rgba(235,215,250,.8)");
+  return cols;
+}
+function catStyle(what){
+  var cols=catColors(what);
+  if(cols.length<2)return "";
+  var stops=cols.map(function(c,i){
+    var a=Math.round(i*100/cols.length),b=Math.round((i+1)*100/cols.length);
+    return c+" "+a+"% "+b+"%";
+  }).join(",");
+  return ' style="background:linear-gradient(90deg,'+stops+')"';
+}
+function calendarHTML(){
   var now=new Date();
   if(calYear===null){calYear=now.getFullYear();calMonth=now.getMonth();}
   var first=new Date(calYear,calMonth,1);
   var startDow=first.getDay();
   var daysInMonth=new Date(calYear,calMonth+1,0).getDate();
-  var h='<div class="app-head"><span class="app-icon"></span><h1>ゴミメモリー</h1></div>';
-  h+='<div class="seg"><button id="segWeek">曜日ごと</button><button class="on" id="segMonth">月ごと</button></div>';
-  h+='<div class="card"><div class="cal-head"><button class="cal-nav" id="calPrev">‹ 前月</button>'
+  var h='<div class="cal-head"><button class="cal-nav" id="calPrev">‹ 前月</button>'
     +'<div class="cal-title">'+calYear+'年'+(calMonth+1)+'月</div>'
     +'<button class="cal-nav" id="calNext">次月 ›</button></div>';
   h+='<div class="cal-grid">';
@@ -436,20 +460,48 @@ function renderCalendar(){
     var date=new Date(calYear,calMonth,d);
     var what=whatOn(date);
     var isToday=(calYear===now.getFullYear()&&calMonth===now.getMonth()&&d===now.getDate());
-    h+='<div class="cal-cell tappable'+catClass(what)+(isToday?" is-today":"")+'" data-howto="'+esc(what)+'">'
+    h+='<div class="cal-cell tappable'+catClass(what)+(isToday?" is-today":"")+'"'+catStyle(what)+' data-howto="'+esc(what)+'">'
       +'<div class="cal-date">'+d+'</div><div class="cal-what">'+calShort(what)+'</div></div>';
   }
   h+='</div>';
-  h+='<div class="cal-legend">赤=もえる　緑=プラ　青=もえない／びん・かん　紫=特定<br>日をタップすると捨て方が出るよ</div></div>';
-  h+='<button class="big-btn" id="calHome">戻る</button>';
-  app.innerHTML=h;
-  app.querySelectorAll("[data-howto]").forEach(function(el){
+  h+='<div class="cal-legend">赤=もえる　緑=プラ　青=もえない／びん・かん　紫=特定<br>日をタップすると捨て方が出るよ</div>';
+  return h;
+}
+function weekHTML(){
+  var now=new Date(),today=now.getDay();
+  var h="";
+  for(var i=0;i<7;i++){
+    var what=(data.week[i]||"").trim();
+    h+='<div class="week-row tappable'+catClass(what)+(i===today?" is-today":"")+'" data-howto="'+esc(what)+'">'
+      +'<div class="week-day">'+DAYS[i]+"</div>"
+      +'<div class="week-what'+(what?"":" none")+'">'+(what?esc(what):"なし")+"</div>"
+      +(i===today?'<span class="today-tag">今日</span>':"")
+      +"</div>";
+  }
+  return h;
+}
+/* 曜日ごと／月ごとは、その場でそこの部分だけ入れ替える。画面全体は描き直さないのでズレない。 */
+function fillSegBody(){
+  var body=document.getElementById("segBody");
+  if(!body)return;
+  var scrollY=window.scrollY;
+  body.innerHTML=(homeView==="month")?calendarHTML():weekHTML();
+  var bw=document.getElementById("segWeek"),bm=document.getElementById("segMonth");
+  if(bw)bw.className=(homeView==="week")?"on":"";
+  if(bm)bm.className=(homeView==="month")?"on":"";
+  body.querySelectorAll("[data-howto]").forEach(function(el){
     el.onclick=function(){showHowTo(el.getAttribute("data-howto")||"");};
   });
-  document.getElementById("calPrev").onclick=function(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();};
-  document.getElementById("calNext").onclick=function(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();};
-  document.getElementById("calHome").onclick=renderHome;
-  document.getElementById("segWeek").onclick=renderHome;
+  var prev=document.getElementById("calPrev"),next=document.getElementById("calNext");
+  if(prev)prev.onclick=function(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}fillSegBody();};
+  if(next)next.onclick=function(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}fillSegBody();};
+  if(window.scrollY!==scrollY)window.scrollTo(0,scrollY);
+}
+function setHomeView(view){
+  if(homeView===view)return;
+  homeView=view;
+  if(view==="month"){calYear=null;calMonth=null;}
+  fillSegBody();
 }
 
 function renderHome(){
@@ -470,17 +522,7 @@ function renderHome(){
     h+='<p style="font-size:21px">まだ設定されてないよ。下の「設定」から、曜日ごとのゴミを入れてね。</p>';
   }
 
-  h+='<div class="seg"><button class="on" id="segWeek">曜日ごと</button><button id="segMonth">月ごと</button></div>';
-  h+='<div class="card"><div class="tappable" id="weekHead"><h2 style="margin-bottom:2px">曜日ごとのゴミの日</h2><div class="tap-hint" style="margin:0 0 8px">タップで今月のカレンダー</div></div>';
-  for(var i=0;i<7;i++){
-    var what=(data.week[i]||"").trim();
-    h+='<div class="week-row tappable'+catClass(what)+(i===today?" is-today":"")+'" data-howto="'+esc(what)+'">'
-      +'<div class="week-day">'+DAYS[i]+"</div>"
-      +'<div class="week-what'+(what?"":" none")+'">'+(what?esc(what):"なし")+"</div>"
-      +(i===today?'<span class="today-tag">今日</span>':"")
-      +"</div>";
-  }
-  h+="</div>";
+  h+='<div class="card"><div class="seg"><button id="segWeek">曜日ごと</button><button id="segMonth">月ごと</button></div><div id="segBody"></div></div>';
 
   if(data.memo.trim()){
     h+='<div class="card"><h2>分別メモ</h2><div class="memo-text">'+esc(data.memo.trim())+"</div></div>";
@@ -489,11 +531,12 @@ function renderHome(){
   h+='<button class="big-btn" id="setBtn">設定</button>';
   h+='<button class="sub-btn qr-icon-btn" id="qrBtn" aria-label="QR"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button>';
   app.innerHTML=h;
-  app.querySelectorAll("[data-howto]").forEach(function(el){
+  app.querySelectorAll(".hero-card [data-howto]").forEach(function(el){
     el.onclick=function(){showHowTo(el.getAttribute("data-howto")||"");};
   });
-  document.getElementById("weekHead").onclick=function(){calYear=null;calMonth=null;renderCalendar();};
-  document.getElementById("segMonth").onclick=function(){calYear=null;calMonth=null;renderCalendar();};
+  document.getElementById("segWeek").onclick=function(){setHomeView("week");};
+  document.getElementById("segMonth").onclick=function(){setHomeView("month");};
+  fillSegBody();
   document.getElementById("setBtn").onclick=renderSettings;
   document.getElementById("qrBtn").onclick=renderAppQr;
 }
