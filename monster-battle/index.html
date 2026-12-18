@@ -461,6 +461,24 @@ img.broken{opacity:0!important}
  font-weight:1000;font-size:22px;background:#04101f88}
 .cartimg.broken,.carddetailart.broken{opacity:1!important;background:#1a0b2e;
  border:2px dashed #c084fc;min-height:44px}
+
+/* ===== feel: HP ghost bar, gauge flash, press sink, darker bg ===== */
+.bar{position:relative}
+.bar>i{position:relative;z-index:2;display:block;height:100%}
+.bar>i.ghost{position:absolute;left:0;top:0;z-index:1;background:#ffb3b3;opacity:.55;
+ transition:width .45s ease .3s}
+#hpfill{background:#ff3355}
+#enemyhpfill{background:#ff3355}
+@keyframes gaugeFlash{0%{box-shadow:0 0 0 2px #ffffffcc,0 0 18px #ffe45e}
+ 100%{box-shadow:0 0 0 0 transparent}}
+.gauge-flash{animation:gaugeFlash .5s ease-out}
+button{transition:transform .07s ease}
+button:active{transform:translateY(2px) scale(.98)}
+#handrow button:active{transform:translateY(3px) scale(.97)}
+body.battle #stage{box-shadow:inset 0 0 140px 40px #00000088}
+body.battle #stage:before{background:linear-gradient(180deg,#00000055,transparent 30%,transparent 62%,#00000077)!important}
+.wrap img.layer{filter:drop-shadow(0 16px 14px #000c) saturate(1.12) contrast(1.06)}
+.wrap::after{background:radial-gradient(ellipse at center,#000000d9 0%,#00000080 55%,transparent 72%)}
 </style></head><body><div id="app">
 <header><h1>モンスター育成バトル</h1><div id="wins"></div></header><div id="savenotice"></div>
 <div id="stage"><div id="particles"></div><div class="floor"></div>
@@ -469,10 +487,10 @@ img.broken{opacity:0!important}
 <div id="topbar"><div id="stagelabel">STAGE 3-2　壊れた市街地</div>
 <div id="topbtns"><button id="pausebtn">一時停止</button><button id="speedbtn">倍速</button><button id="settingsbtn">設定</button></div></div>
 <div id="turncircle"><small>TURN</small><b id="turnnum">1</b><small>ターン</small></div>
-<div id="enemybar"><img id="enemyicon" alt=""><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:6px"><div id="enemyname"></div><div id="enemyhptext"></div></div><div class="bar"><i id="enemyhpfill"></i></div></div></div>
+<div id="enemybar"><img id="enemyicon" alt=""><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:6px"><div id="enemyname"></div><div id="enemyhptext"></div></div><div class="bar"><i class="ghost" id="enemyhpghost"></i><i id="enemyhpfill"></i></div></div></div>
 <div id="select"><h2>相棒モンスターを選んで</h2><p style="text-align:center">全員4段階に進化するよ</p><div id="grid"></div></div></div>
 <div id="info"><img id="allyicon" alt=""><div style="flex:1"><span id="name"></span> <span id="lv"></span>
-<div class="label"><span>HP</span><span id="hptext"></span></div><div class="bar"><i id="hpfill"></i></div>
+<div class="label"><span>HP</span><span id="hptext"></span></div><div class="bar"><i class="ghost" id="hpghost"></i><i id="hpfill"></i></div>
 <div class="label"><span>EXP</span><span id="exptext"></span></div><div class="bar"><i id="expfill"></i></div>
 <div class="label" id="splabel" style="display:none"><span>必殺ゲージ</span><span>敵をタップ連打！</span></div><div class="bar" id="spbar" style="display:none"><i id="spfill"></i></div></div></div>
 <div id="intentbanner"></div><div id="msg">育てて、進化させて、バトルしよう</div>
@@ -1510,5 +1528,22 @@ setSprite=function(base,i){
  _setSpriteFb(base,i);
  const wrap=$(base+'Wrap');
  if(wrap){let st=1;try{st=effStage()}catch(e){}wrap.dataset.fallback=MONSTER_DATA[i].id+'-Lv'+(st+1)}
+};
+
+// ===== feel helpers: ghost HP bars + gauge flash on increase =====
+let prevCaptureGauge=0,prevEvoGauge=0;
+function flashGauge(el){if(!el)return;el.classList.remove('gauge-flash');void el.offsetWidth;
+ el.classList.add('gauge-flash');setTimeout(()=>el.classList.remove('gauge-flash'),520)}
+const _renderFeel=render;
+render=function(){
+ _renderFeel();
+ const p=S.cur!==null?P():null;
+ if(p){const w=Math.max(0,p.hp/maxhp()*100)+'%';
+  const gh=$('hpghost');if(gh)gh.style.width=w}
+ if(enemy){const w=Math.max(0,enemy.hp/enemy.maxhp*100)+'%';
+  const gh=$('enemyhpghost');if(gh)gh.style.width=w}
+ if(captureGauge>prevCaptureGauge)flashGauge($('capturetrack'));
+ if(sp>prevEvoGauge)flashGauge($('expfill')?$('expfill').parentElement:null);
+ prevCaptureGauge=captureGauge;prevEvoGauge=sp;
 };
 </script></body></html>
