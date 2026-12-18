@@ -43,19 +43,23 @@
   .photo-item img{width:100%;border-radius:14px;display:block}
   .photo-del{width:100%;margin-top:6px}
   .note{font-size:17px;color:#6d8b9b;text-align:center;margin-top:24px}
-  .tap-hint{font-size:15px;font-weight:700;color:#2e7ea6;margin-top:8px}
+  .tap-hint{font-size:15px;font-weight:700;color:#12303f;margin-top:8px}
+  .tap-hint .vi{color:#b45309}
   .tappable{cursor:pointer}
   .tappable:active{opacity:.75}
   .week-row.tappable{border-radius:14px}
-  .howto-overlay{position:fixed;inset:0;z-index:300;background:rgba(18,48,63,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
-  .howto-sheet{background:linear-gradient(170deg,#f2fbff,#dff3fb);border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 36px rgba(18,48,63,.3)}
-  .howto-sheet h2{margin:0 0 4px;font-size:26px}
-  .howto-common{font-size:17px;font-weight:700;color:#2e7ea6;margin:8px 0 14px}
+  .howto-overlay{position:fixed;inset:0;z-index:300;background:rgba(18,48,63,.45);display:flex;align-items:flex-end;justify-content:center;padding:0;overscroll-behavior:contain;touch-action:none}
+  .howto-sheet{background:linear-gradient(170deg,#f2fbff,#dff3fb);border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 36px rgba(18,48,63,.3);color:#12303f}
+  .howto-sheet h2{margin:0 0 4px;font-size:26px;color:#12303f}
+  .howto-common{font-size:17px;font-weight:700;margin:8px 0 14px;line-height:1.55}
+  .howto-common .ja{color:#12303f}
+  .howto-common .vi{color:#b45309}
   .howto-cat{border-top:1px solid rgba(90,140,165,.3);padding:14px 0 4px}
-  .howto-cat h3{margin:0 0 8px;font-size:22px}
-  .howto-cat .vi-title{font-size:18px;color:#3d6375;font-weight:700}
-  .howto-cat ul{margin:6px 0 10px;padding-left:22px;font-size:18px}
-  .howto-cat ul.vi{color:#3d6375;font-size:17px}
+  .howto-cat h3{margin:0 0 8px;font-size:22px;color:#12303f}
+  .howto-cat .vi-title{font-size:18px;color:#b45309;font-weight:700}
+  .howto-cat ul{margin:6px 0 10px;padding-left:22px;font-size:18px;color:#12303f}
+  .howto-cat ul.vi{color:#b45309;font-size:17px}
+  .howto-close .vi{color:#ffe1b3}
   .howto-cat li{margin:4px 0}
   .qr-label-card{background:linear-gradient(160deg,#14181d,#050607 60%);border:1px solid rgba(140,210,240,.35);border-radius:22px;padding:20px 18px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
   .qr-label-card .qr-white{background:#fff;border-radius:6px;padding:10px;display:inline-block;line-height:0}
@@ -256,7 +260,7 @@ function showHowTo(what){
   var cats=howtoCats(what);
   var h='<div class="howto-sheet" role="dialog" aria-label="捨て方">'
     +'<h2>'+esc(what||"なし")+' の捨て方</h2>'
-    +'<div class="howto-common">収集日の朝8時30分までに、決められた集積所へ<br>Đem ra điểm tập kết trước 8:30 sáng ngày thu gom</div>';
+    +'<div class="howto-common"><span class="ja">収集日の朝8時30分までに、決められた集積所へ</span><br><span class="vi">Đem ra điểm tập kết trước 8:30 sáng ngày thu gom</span></div>';
   if(!what){
     h+='<div class="howto-cat"><ul><li>この日はゴミの収集がありません</li></ul>'
       +'<ul class="vi"><li>Ngày này không có thu gom rác</li></ul></div>';
@@ -271,12 +275,27 @@ function showHowTo(what){
         +'<ul class="vi">'+c.vi.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+'</ul></div>';
     });
   }
-  h+='<button class="big-btn" id="howtoClose">閉じる / Đóng</button></div>';
+  h+='<button class="big-btn howto-close" id="howtoClose">閉じる / <span class="vi">Đóng</span></button></div>';
   var ov=document.createElement("div");
   ov.className="howto-overlay";
   ov.innerHTML=h;
   document.body.appendChild(ov);
-  function close(){ov.remove();}
+  var scrollY=window.scrollY||document.documentElement.scrollTop||0;
+  var prevBodyStyle=document.body.getAttribute("style")||"";
+  document.documentElement.style.overflow="hidden";
+  document.body.style.position="fixed";
+  document.body.style.top=(-scrollY)+"px";
+  document.body.style.left="0";
+  document.body.style.right="0";
+  document.body.style.width="100%";
+  document.body.style.overflow="hidden";
+  function close(){
+    ov.remove();
+    document.documentElement.style.overflow="";
+    if(prevBodyStyle)document.body.setAttribute("style",prevBodyStyle);
+    else document.body.removeAttribute("style");
+    window.scrollTo(0,scrollY);
+  }
   ov.addEventListener("click",function(e){if(e.target===ov)close();});
   ov.querySelector("#howtoClose").onclick=close;
 }
@@ -292,7 +311,7 @@ function renderHome(){
     +'<div class="today-main'+(todayWhat?"":" none")+'">'+(todayWhat?esc(todayWhat):"なし")+"</div></div>"
     +'<div class="tomorrow-row tappable" data-howto="'+esc(tomorrowWhat)+'"><span class="tomorrow-label">明日（'+DAYS[tomorrow]+'）</span>'
     +'<span class="tomorrow-main'+(tomorrowWhat?"":" none")+'">'+(tomorrowWhat?esc(tomorrowWhat):"なし")+"</span></div>"
-    +'<div class="tap-hint">タップで捨て方 / Nhấn để xem cách bỏ rác</div></div>';
+    +'<div class="tap-hint">タップで捨て方 / <span class="vi">Nhấn để xem cách bỏ rác</span></div></div>';
 
   if(empty){
     h+='<p style="font-size:21px">まだ設定されてないよ。下の「曜日を設定する」から、曜日ごとのゴミを入れてね。</p>';
