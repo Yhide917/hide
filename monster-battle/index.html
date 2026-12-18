@@ -371,6 +371,77 @@ body.battle #capturebar{display:flex}
  box-shadow:0 0 7px #ffe45e;border-radius:2px}
 #capturebar.ready{color:#fff}
 #capturebar.ready #capturefill{box-shadow:0 0 14px #ffe45e}
+
+/* ===== special move演出 (1.2-1.8s) ===== */
+#specialfx{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#specialfx .dark{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .25s}
+#specialfx.on .dark{opacity:.55}
+#specialfx .frame{position:absolute;inset:10px;border:2px solid var(--fxc);opacity:0;
+ box-shadow:inset 0 0 24px var(--fxc),0 0 18px var(--fxc);
+ background:repeating-linear-gradient(0deg,transparent 0 5px,#ffffff14 5px 6px);
+ transition:opacity .2s}
+#specialfx.on .frame{opacity:.9}
+#specialfx .scan{position:absolute;left:0;right:0;height:70px;top:-70px;
+ background:linear-gradient(180deg,transparent,var(--fxc),transparent);opacity:.35}
+#specialfx.on .scan{animation:fxScan .8s linear}
+@keyframes fxScan{to{transform:translateY(110vh)}}
+#specialfx .fxname{position:absolute;top:23%;left:0;right:0;text-align:center;
+ font-size:26px;font-weight:1000;letter-spacing:.12em;color:var(--fxc);opacity:0;
+ text-shadow:0 0 16px var(--fxc),0 0 4px #fff,2px 2px 0 #000;white-space:nowrap}
+#specialfx .fxname.show{opacity:1;transition:opacity .12s}
+#specialfx .flash{position:absolute;inset:0;background:#fff;opacity:0}
+#specialfx .flash.go{animation:fxFlash .28s ease-out}
+@keyframes fxFlash{0%{opacity:.9}100%{opacity:0}}
+#specialfx .shock{position:absolute;width:40px;height:40px;border:4px solid var(--fxc);
+ border-radius:50%;opacity:0;transform:translate(-50%,-50%)}
+#specialfx .shock.go{animation:fxShock .55s ease-out}
+@keyframes fxShock{0%{opacity:1;width:40px;height:40px}100%{opacity:0;width:340px;height:340px}}
+#specialfx .slash{position:absolute;width:320px;height:10px;opacity:0;border-radius:6px;
+ background:linear-gradient(90deg,transparent,#fff,var(--fxc),transparent);
+ transform:translate(-50%,-50%) rotate(-32deg)}
+#specialfx .slash.go{animation:fxSlash .4s ease-out}
+@keyframes fxSlash{0%{opacity:1;scale:.4}100%{opacity:0;scale:1.5}}
+#specialfx .ghost{position:absolute;object-fit:contain;image-rendering:pixelated;opacity:.45;
+ filter:brightness(1.8) saturate(.4);pointer-events:none}
+.dmg.special{font-size:58px;color:#fff}
+@keyframes fxShake{0%,100%{translate:0 0}20%{translate:-5px 3px}40%{translate:5px -3px}
+ 60%{translate:-4px -2px}80%{translate:4px 2px}}
+#stage.fxshake{animation:fxShake .38s linear}
+@keyframes fxLunge{0%{translate:0 0}35%{translate:-14px 8px}55%{translate:70px -46px;scale:1.07}
+ 72%{translate:70px -46px;scale:1.07}100%{translate:0 0}}
+#partnerWrap.fxlunge{animation:fxLunge 1.05s ease-in-out}
+
+/* ===== gacha演出: worn floppy breaks, light released (1.5-2.2s, restrained cyber) ===== */
+#gacha .gfx{position:absolute;inset:-40px;pointer-events:none;overflow:hidden}
+#gacha .gdark{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .3s}
+#gacha.phase-dark .gdark{opacity:.6}
+#gacha .grays{position:absolute;left:50%;top:42%;width:560px;height:560px;opacity:0;
+ transform:translate(-50%,-50%);border-radius:50%;
+ background:repeating-conic-gradient(from 0deg,var(--gc) 0deg 4deg,transparent 4deg 14deg);
+ -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 68%);
+ mask-image:radial-gradient(circle,#000 0%,transparent 68%)}
+#gacha.phase-break .grays{opacity:.5;animation:spin 3.2s linear infinite}
+#gacha .gflash{position:absolute;inset:0;background:#fff;opacity:0}
+#gacha .gflash.go{animation:fxFlash .3s ease-out}
+#gacha .gshock{position:absolute;left:50%;top:42%;width:40px;height:40px;border:4px solid var(--gc);
+ border-radius:50%;opacity:0;transform:translate(-50%,-50%)}
+#gacha .gshock.go{animation:gShock .6s ease-out}
+@keyframes gShock{0%{opacity:1;width:40px;height:40px}100%{opacity:0;width:460px;height:460px}}
+#gacha .gscan{position:absolute;inset:0;opacity:0;
+ background:repeating-linear-gradient(0deg,#ffffff22 0 2px,transparent 2px 5px)}
+#gacha.phase-noise .gscan{opacity:.8;animation:gNoise .12s steps(2) infinite}
+@keyframes gNoise{0%{transform:translateY(0)}50%{transform:translateY(3px)}100%{transform:translateY(-2px)}}
+#gacha.r-N{--gc:#bfe3ff}#gacha.r-R{--gc:#4ade80}#gacha.r-SR{--gc:#facc15}#gacha.r-UR{--gc:#f0abfc}
+#gacha.r-N #floppy{box-shadow:0 0 30px #dbeafe88,0 18px 40px #000}
+#gacha.r-R #floppy{box-shadow:0 0 34px #22c55e99,0 0 60px #2563eb55,0 18px 40px #000}
+#gacha.r-SR #floppy{box-shadow:0 0 38px #facc15aa,0 0 70px #9333ea66,0 18px 40px #000}
+#gacha.r-UR #floppy{box-shadow:0 0 34px #f472b6aa,0 0 70px #38bdf877,0 0 100px #facc1555,0 18px 40px #000}
+#gacha.shake1 #floppy{animation:shake .32s ease-in-out 1}
+#gacha.shake2 #floppy{animation:shake .32s ease-in-out 2}
+#gacha.phase-crack .crack{opacity:1}
+#gacha.phase-break #floppy{transform:rotate(6deg) scale(1.12);filter:brightness(2)}
+#gacha.phase-result #floppy{display:none}
+#gacha.phase-result .grays{opacity:.35}
 </style></head><body><div id="app">
 <header><h1>モンスター育成バトル</h1><div id="wins"></div></header>
 <div id="stage"><div id="particles"></div><div class="floor"></div>
@@ -1159,4 +1230,120 @@ startBattle=function(){powerCard=false;captureGauge=0;hitStreak=0;uniqueDecay=0;
  const strong=hand.filter(c=>c.strong).length;
  if(strong)msg(msgTextSafe()+' 手札に強いカードが'+strong+'枚来た！');
  render()};
+
+// ===== special move演出: darken, cyber frame/scanline, charge, lunge, afterimage,
+// impact hitstop + white flash + shockwave/slash, shake, big damage, recover =====
+const ATTR_COLOR={'毒':'#22e07a','精神':'#c084fc','虫':'#a3e635','闇':'#818cf8','水':'#38bdf8','機械':'#22d3ee'};
+const _execSpecialFx=execSpecial;
+let fxTimers=[];
+execSpecial=function(){
+ fxTimers.forEach(clearTimeout);fxTimers=[];
+ const fxT=(fn,ms)=>fxTimers.push(setTimeout(fn,ms));
+ const stage=$('stage');
+ let fx=$('specialfx');
+ if(!fx){fx=document.createElement('div');fx.id='specialfx';stage.appendChild(fx)}
+ const color=ATTR_COLOR[ATTRS[S.cur]]||'#ffe45e';
+ fx.style.setProperty('--fxc',color);
+ fx.innerHTML='<div class="dark"></div><div class="frame"></div><div class="scan"></div>'
+  +'<div class="fxname">'+('必殺・'+UNIQUE[S.cur].name).slice(0,12)+'</div><div class="flash"></div>'
+  +'<div class="shock"></div><div class="slash"></div>';
+ // capture the damage number so it can land big at impact
+ let captured=null;const origDmg=dmgNum;
+ dmgNum=function(el,text,c){captured={el,text,c}};
+ const result=_execSpecialFx();
+ dmgNum=origDmg;
+ const sr=stage.getBoundingClientRect();
+ const pr=$('partnerWrap').getBoundingClientRect();
+ const er=$('enemyWrap').getBoundingClientRect();
+ // afterimages (1-2 ghosts trailing the lunge)
+ [0,1].forEach(k=>{
+  const g=document.createElement('img');g.className='ghost';g.src=SPRITES[S.cur];
+  g.style.left=(pr.left-sr.left-k*26)+'px';g.style.top=(pr.top-sr.top+k*16)+'px';
+  g.style.width=pr.width+'px';g.style.height=pr.height+'px';
+  fx.appendChild(g);
+  fxT(()=>{g.style.transition='opacity .5s, translate .5s';g.style.opacity='0';
+   g.style.translate=(70-k*30)+'px '+(-46+k*20)+'px'},180+k*90);
+ });
+ requestAnimationFrame(()=>{fx.classList.add('on');
+  fx.querySelector('.fxname').classList.add('show');
+  $('partnerWrap').classList.add('fxlunge')});
+ sound(500,.25);
+ // impact at ~700ms: name disappears, hitstop flash, shockwave, slash, shake, big number
+ fxT(()=>{
+  fx.querySelector('.fxname').classList.remove('show');
+  const cx=(er.left-sr.left+er.width/2)+'px',cy=(er.top-sr.top+er.height/2)+'px';
+  ['shock','slash'].forEach(cls=>{const e=fx.querySelector('.'+cls);
+   e.style.left=cx;e.style.top=cy;e.classList.add('go')});
+  fx.querySelector('.flash').classList.add('go');
+  stage.classList.add('fxshake');
+  anim($('enemyWrap'),'hit');buzz([70,40,120]);sound(1300,.3);
+  if(captured){const r=captured.el.getBoundingClientRect();
+   const d=document.createElement('div');d.className='dmg special';d.textContent=captured.text;
+   d.style.left=(r.left-sr.left+r.width/2-50)+'px';d.style.top=(r.top-sr.top+10)+'px';
+   stage.appendChild(d);fxT(()=>d.remove(),980)}
+ },700);
+ // recover by ~1.5s
+ fxT(()=>{fx.classList.remove('on');stage.classList.remove('fxshake');
+  $('partnerWrap').classList.remove('fxlunge')},1250);
+ fxT(()=>{fx.innerHTML=''},1550);
+ return result;
+};
+
+// ===== gacha演出 (confirmed): 1 tap, 1.5-2.2s, tap again to skip =====
+let gachaPlaying=false,gachaFxTimers=[];
+function gachaFinish(){
+ gachaFxTimers.forEach(clearTimeout);gachaFxTimers=[];
+ const g=$('gacha');if(!gachaPlaying)return;gachaPlaying=false;
+ g.classList.add('phase-result');
+ const rw=gachaReward;let html='',text='';
+ if(rw.type==='card'){addCard(rw.card);html='<div class="cardart"><img alt="" src="'+CARD_ART[rw.card]+'"></div>';text=CARDS[rw.card].name+' を手に入れた！'}
+ else{
+  html='<img src="'+SPRITES[rw.i]+'">';
+  if(S.partners[rw.i]){addCard(randomCard());S.coins+=80;text=MONS[rw.i].name+' はもう仲間。カードとコイン80に変わった'}
+  else{S.partners[rw.i]={lv:rw.lv,exp:0,hp:99999,bonus:0};text=MONS[rw.i].name+' Lv.'+rw.lv+' が仲間になった！'}
+ }
+ $('gacharesult').innerHTML=html;
+ $('gachatext').innerHTML='<span class="r-'+rw.rarity+'">'+rw.rarity+'</span>　'+text;
+ const btn=$('gachabtn');btn.disabled=false;btn.textContent='閉じる';
+ sound(1100,.3);buzz([60,40,120]);render();
+}
+startGacha=function(){
+ if(gachaPlaying)return;
+ if(S.coins<100){msg('コインが足りない。バトルに勝つと増えるよ');return}
+ S.coins-=100;
+ const r=Math.random();
+ const rarity=r<.5?'N':r<.82?'R':r<.96?'SR':'UR';
+ gachaReward={rarity};
+ if(rarity==='N'){gachaReward.type='card';gachaReward.card=randomCard()}
+ else{gachaReward.type='monster';gachaReward.i=Math.floor(Math.random()*MONS.length);gachaReward.lv=rarity==='UR'?8:rarity==='SR'?5:2}
+ const g=$('gacha');
+ let gfx=g.querySelector('.gfx');
+ if(!gfx){gfx=document.createElement('div');gfx.className='gfx';
+  gfx.innerHTML='<div class="gdark"></div><div class="grays"></div><div class="gscan"></div><div class="gshock"></div><div class="gflash"></div>';
+  $('gachabox').prepend(gfx)}
+ g.className='show r-'+rarity+(rarity==='N'?' shake1':' shake2');
+ $('gacharesult').innerHTML='';
+ $('gachatext').textContent='ボロボロのフロッピーディスクが震えている…';
+ const btn=$('gachabtn');btn.disabled=false;btn.textContent='スキップ';
+ gachaPlaying=true;sound(300,.15);render();
+ const total={N:1500,R:1750,SR:2000,UR:2200}[rarity];
+ const at=(ms,fn)=>gachaFxTimers.push(setTimeout(fn,ms));
+ if(rarity==='SR'||rarity==='UR')at(total*.3,()=>{g.classList.add('phase-dark');
+  $('gachatext').textContent='空気が止まった…';sound(200,.2)});
+ if(rarity==='UR')at(total*.45,()=>{g.classList.add('phase-noise');buzz(40)});
+ if(rarity!=='N')at(total*.5,()=>{g.classList.add('phase-crack');
+  $('gachatext').textContent='ピシッ… ひびが入った！';sound(500,.1)});
+ at(total*.72,()=>{g.classList.add('phase-break','phase-crack');
+  $('gachatext').textContent='割れた！ 光が放出される！';sound(800,.2);buzz(70);
+  if(rarity==='UR'){g.querySelector('.gflash').classList.add('go');
+   g.querySelector('.gshock').classList.add('go');buzz([50,30,90])}});
+ at(total,gachaFinish);
+};
+$('gachabtn').onclick=function(){
+ if(gachaPlaying){gachaFinish();return}
+ $('gacha').className='';render();
+};
+$('gacha').onclick=function(e){
+ if(gachaPlaying&&e.target.id!=='gachabtn')gachaFinish();
+};
 </script></body></html>
