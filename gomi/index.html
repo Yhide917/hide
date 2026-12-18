@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ゴミの日メモリー</title>
+<title>ゴミメモリー</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:#17323f;font-size:20px;line-height:1.5;min-height:100vh;background:linear-gradient(160deg,#dff3fb 0%,#bfe6f5 45%,#e8f7fd 100%)}
@@ -72,12 +72,11 @@
   .howto-close .vi{color:#ffe1b3}
   .howto-cat li{margin:4px 0}
   .qr-label-card{background:linear-gradient(160deg,#14181d,#050607 60%);border:1px solid rgba(140,210,240,.35);border-radius:22px;padding:20px 18px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
-  .qr-label-card.mochimono{background:linear-gradient(160deg,#17567e,#0b2342);border:1px solid rgba(140,210,240,.45)}
+  .qr-label-card.mochimono{background:linear-gradient(160deg,#17567e,#0b2342);border:3px solid rgba(140,210,240,.75);box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 2px #0b2342,inset 0 0 0 4px rgba(140,210,240,.45)}
   .qr-label-card.gomi{background:#050607;border:3px solid #c9a227;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 2px #050607,inset 0 0 0 4px rgba(201,162,39,.55)}
-  .qr-label-card.gomi .qr-name{border-top:2px solid rgba(201,162,39,.75)}
   .qr-label-card .qr-white{background:#fff;border-radius:6px;padding:10px;display:inline-block;line-height:0}
-  .qr-label-card .qr-title{font-size:13px;letter-spacing:.42em;color:#bfe6f5;margin:0 0 14px;font-weight:700}
-  .qr-label-card .qr-name{border-top:2px solid rgba(140,210,240,.55);padding-top:12px;font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
+  .qr-label-card .qr-title{font-size:13px;letter-spacing:.42em;color:#fff;margin:0 0 14px;font-weight:700}
+  .qr-label-card .qr-name{padding-top:0;font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
   .qr-label-card .qr-sub{font-size:15px;color:rgba(255,255,255,.75);margin-top:2px}
   .qr-label-card .qr-url{font-size:12px;color:rgba(255,255,255,.45);word-break:break-all;margin-top:6px}
 
@@ -387,7 +386,7 @@ function renderHome(){
   var tomorrowWhat=whatOn(tomorrowDate);
   var empty=data.week.every(function(w){return !w.trim();})&&!Object.keys(data.dates||{}).length&&!data.memo.trim();
 
-  var h='<div class="app-head"><span class="app-icon"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5 29 9.5c1.2-.3 2.4.4 2.7 1.6l.5 2L8.5 19.5 6 17.2C5.1 16.4 4.8 15.8 5 15.5Z"/><path d="M14 12.2l1.8-2.6c.5-.7 1.3-1 2.1-.8l4.6 1.2"/><path d="M8.5 20.5h24l-2.2 18.2c-.2 1.8-1.7 3.1-3.5 3.1H14.2c-1.8 0-3.3-1.3-3.5-3.1L8.5 20.5Z"/><path d="M15.5 25v11M21.5 25v11"/><g transform="translate(24 45) rotate(45)"><path d="M-3.2-6 0 0 3.2-6Z" fill="#fff"/><path d="M-3.2-6v-15c0-1.8 1.4-3.2 3.2-3.2s3.2 1.4 3.2 3.2V-6Z" fill="#fff"/><path d="M-3.2-18.5h6.4M0-18.5V-6"/></g></svg></span><h1>ゴミの日メモリー</h1></div>';
+  var h='<div class="app-head"><span class="app-icon"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5 29 9.5c1.2-.3 2.4.4 2.7 1.6l.5 2L8.5 19.5 6 17.2C5.1 16.4 4.8 15.8 5 15.5Z"/><path d="M14 12.2l1.8-2.6c.5-.7 1.3-1 2.1-.8l4.6 1.2"/><path d="M8.5 20.5h24l-2.2 18.2c-.2 1.8-1.7 3.1-3.5 3.1H14.2c-1.8 0-3.3-1.3-3.5-3.1L8.5 20.5Z"/><path d="M15.5 25v11M21.5 25v11"/><g transform="translate(24 45) rotate(45)"><path d="M-3.2-6 0 0 3.2-6Z" fill="#fff"/><path d="M-3.2-6v-15c0-1.8 1.4-3.2 3.2-3.2s3.2 1.4 3.2 3.2V-6Z" fill="#fff"/><path d="M-3.2-18.5h6.4M0-18.5V-6"/></g></svg></span><h1>ゴミメモリー</h1></div>';
   h+='<div class="hero-card"><div class="tappable hero-today'+catClass(todayWhat)+'" data-howto="'+esc(todayWhat)+'"><div class="today-label">今日 '+(now.getMonth()+1)+'月'+now.getDate()+'日（'+DAYS[today]+'）のゴミ</div>'
     +'<div class="today-main'+(todayWhat?"":" none")+'">'+(todayWhat?esc(todayWhat):"なし")+"</div></div>"
     +'<div class="tomorrow-row tappable hero-tomorrow'+catClass(tomorrowWhat)+'" data-howto="'+esc(tomorrowWhat)+'"><span class="tomorrow-label">明日（'+DAYS[tomorrow]+'）</span>'
@@ -637,7 +636,7 @@ function saveQrSheet(){
   var ctx=out.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,out.width,out.height);
   var labels=[
     {title:"KIROKU MEMORY",name:"記録メモリー",kind:"mochimono",canvas:document.getElementById("mochimonoQr")},
-    {title:"GOMI MEMORY",name:"ゴミの日メモリー",kind:"gomi",canvas:document.getElementById("gomiQr")}
+    {title:"GOMI MEMORY",name:"ゴミメモリー",kind:"gomi",canvas:document.getElementById("gomiQr")}
   ];
   labels.forEach(function(L,i){
     var x=40+i*820,y=40,w=780,h=940;
@@ -646,7 +645,8 @@ function saveQrSheet(){
     if(L.kind==="gomi"){ctx.fillStyle="#050607";}
     else{var bg=ctx.createLinearGradient(x+24,y+24,x+w-24,y+h-24);bg.addColorStop(0,"#17567e");bg.addColorStop(1,"#0b2342");ctx.fillStyle=bg;}
     ctx.beginPath();ctx.roundRect(x+24,y+24,w-48,h-48,36);ctx.fill();
-    if(L.kind==="gomi"){ctx.strokeStyle="#c9a227";ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x+27,y+27,w-54,h-54,34);ctx.stroke();}
+    ctx.strokeStyle=L.kind==="gomi"?"#c9a227":"rgba(140,210,240,0.75)";ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x+27,y+27,w-54,h-54,34);ctx.stroke();
+    ctx.strokeStyle=L.kind==="gomi"?"rgba(201,162,39,0.55)":"rgba(140,210,240,0.45)";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x+36,y+36,w-72,h-72,28);ctx.stroke();
     ctx.fillStyle="#ffffff";ctx.textAlign="center";
     ctx.font="700 34px sans-serif";ctx.fillText(L.title,x+w/2,y+96);
     ctx.fillStyle="#ffffff";ctx.fillRect(x+110,y+130,560,560);
@@ -665,7 +665,7 @@ function renderAppQr(){
   var urls=qrSheetUrls();
   var h='<div class="qr-sheet">'
     +qrLabelCard("KIROKU MEMORY","mochimonoQr","記録メモリー")
-    +qrLabelCard("GOMI MEMORY","gomiQr","ゴミの日メモリー")
+    +qrLabelCard("GOMI MEMORY","gomiQr","ゴミメモリー")
     +'</div>'
     +'<button class="big-btn no-print" id="printBtn">2つを1枚で印刷する</button>'
     +'<button class="sub-btn no-print" id="saveQrBtn">QRシートを保存／共有</button>'

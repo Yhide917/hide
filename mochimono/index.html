@@ -70,12 +70,11 @@
   .note{font-size:17px;color:#4a6b7c;text-align:center;margin-top:24px}
   .danger{color:#b23a2e}
   .qr-label-card{background:#0a0a0c;border-radius:22px;padding:20px 18px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
-  .qr-label-card.mochimono{background:linear-gradient(160deg,#17567e,#0b2342);border:1px solid rgba(140,210,240,.45)}
+  .qr-label-card.mochimono{background:linear-gradient(160deg,#17567e,#0b2342);border:3px solid rgba(140,210,240,.75);box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 2px #0b2342,inset 0 0 0 4px rgba(140,210,240,.45)}
   .qr-label-card.gomi{background:#050607;border:3px solid #c9a227;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 2px #050607,inset 0 0 0 4px rgba(201,162,39,.55)}
-  .qr-label-card.gomi .qr-name{border-top:2px solid rgba(201,162,39,.75)}
   .qr-label-card .qr-white{background:#fff;border-radius:6px;padding:10px;display:inline-block;line-height:0}
   .qr-label-card .qr-title{font-size:13px;letter-spacing:.42em;color:#fff;margin:0 0 14px;font-weight:700}
-  .qr-label-card .qr-name{font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
+  .qr-label-card .qr-name{padding-top:0;font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
   .qr-label-card .qr-sub{font-size:15px;color:rgba(255,255,255,.75);margin-top:2px}
   .qr-label-card .qr-url{font-size:12px;color:rgba(255,255,255,.45);word-break:break-all;margin-top:6px}
   .card.snap{transition:transform .32s ease-out,opacity .32s ease-out}
@@ -498,7 +497,7 @@ function saveQrSheet(){
   var ctx=out.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,out.width,out.height);
   var labels=[
     {title:"KIROKU MEMORY",name:"記録メモリー",kind:"mochimono",canvas:document.getElementById("mochimonoQr")},
-    {title:"GOMI MEMORY",name:"ゴミの日メモリー",kind:"gomi",canvas:document.getElementById("gomiQr")}
+    {title:"GOMI MEMORY",name:"ゴミメモリー",kind:"gomi",canvas:document.getElementById("gomiQr")}
   ];
   labels.forEach(function(L,i){
     var x=40+i*820,y=40,w=780,h=940;
@@ -507,7 +506,8 @@ function saveQrSheet(){
     if(L.kind==="gomi"){ctx.fillStyle="#050607";}
     else{var bg=ctx.createLinearGradient(x+24,y+24,x+w-24,y+h-24);bg.addColorStop(0,"#17567e");bg.addColorStop(1,"#0b2342");ctx.fillStyle=bg;}
     ctx.beginPath();ctx.roundRect(x+24,y+24,w-48,h-48,36);ctx.fill();
-    if(L.kind==="gomi"){ctx.strokeStyle="#c9a227";ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x+27,y+27,w-54,h-54,34);ctx.stroke();}
+    ctx.strokeStyle=L.kind==="gomi"?"#c9a227":"rgba(140,210,240,0.75)";ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x+27,y+27,w-54,h-54,34);ctx.stroke();
+    ctx.strokeStyle=L.kind==="gomi"?"rgba(201,162,39,0.55)":"rgba(140,210,240,0.45)";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x+36,y+36,w-72,h-72,28);ctx.stroke();
     ctx.fillStyle="#ffffff";ctx.textAlign="center";
     ctx.font="700 34px sans-serif";ctx.fillText(L.title,x+w/2,y+96);
     ctx.fillStyle="#ffffff";ctx.fillRect(x+110,y+130,560,560);
@@ -526,7 +526,7 @@ function renderAppQr(){
   var urls=qrSheetUrls();
   var h='<div class="qr-sheet">'
     +qrLabelCard("KIROKU MEMORY","mochimonoQr","記録メモリー")
-    +qrLabelCard("GOMI MEMORY","gomiQr","ゴミの日メモリー")
+    +qrLabelCard("GOMI MEMORY","gomiQr","ゴミメモリー")
     +'</div>'
     +'<button class="big-btn no-print" id="printBtn">2つを1枚で印刷する</button>'
     +'<button class="sub-btn no-print" id="saveQrBtn">QRシートを保存／共有</button>'
