@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0724">
 <title>MagiCross</title>
-<!-- MagiCross (number-boss) v12: boss frame trimmed to image, target number centered, lower buttons sized up; v11: small-screen fit, left-to-right parentheses, tap-to-return hint, combo escalation; v10: gauge exact +50%, fail +10-20%, timeout +5%; v9: boss face fully in frame (contain + blurred fill) + subtle idle motion; v8: 3-stage number sizes (stage3 = v7 MAX), crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
+<!-- MagiCross (number-boss) v13: special-move timer truly paused + fresh round after special (no post-cutin timeout counter), timer-stopped badge in cutin; v12: boss frame trimmed to image, target number centered, lower buttons sized up; v11: small-screen fit, left-to-right parentheses, tap-to-return hint, combo escalation; v10: gauge exact +50%, fail +10-20%, timeout +5%; v9: boss face fully in frame (contain + blurred fill) + subtle idle motion; v8: 3-stage number sizes (stage3 = v7 MAX), crystal buttons, canvas explosion+light+vibration, 17 whole landscape spell videos, 15 enemies, huge damage numbers -->
 <!-- number-boss v4 20261219 difficulty-and-short-formula -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -359,6 +359,7 @@ body{background:#05030d}
 #cutin .bar{display:none}
 #cutin .slash{display:none}
 #cutin .skip{bottom:22px}
+#timerStopped{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;background:rgba(10,6,24,.72);border:1px solid rgba(232,179,75,.75);color:#ffe9b0;border-radius:99px;padding:8px 16px;font-size:15px;font-weight:900;letter-spacing:.06em;text-shadow:0 1px 0 #000;box-shadow:0 0 18px rgba(0,0,0,.55)}
 #flash.go{animation:flash7 .9s ease-out}
 @keyframes flash7{0%{opacity:0}8%{opacity:1}26%{opacity:.92}48%{opacity:.45}100%{opacity:0}}
 #damagePop{font-size:clamp(54px,15.5vw,96px)}
@@ -726,6 +727,7 @@ body{background:#05030d}
 <div id="cutin" class="hidden">
   <video id="cutinVideo" muted playsinline preload="none"></video>
   <div class="bar top"></div><div class="bar bottom"></div><div class="slash"></div><div class="spellName" id="spellName">月影の旋風</div>
+  <div id="timerStopped">タイマー停止中</div>
   <button class="skip" id="skipBtn">スキップ</button>
 </div>
 
@@ -1513,6 +1515,7 @@ function playCutin(spell){
   return new Promise(function(resolve){
     var box=$('cutin'),video=$('cutinVideo');
     $('spellName').textContent=spell.name;
+    $('timerStopped').textContent='タイマー停止中　弱点 '+Math.max(0,Math.ceil(state.roundLeft))+'秒／のこり '+fmtTime(state.timeLeft);
     video.style.filter='';
     box.classList.remove('hidden');
     cutinResolve=resolve;
@@ -1537,6 +1540,7 @@ $('specialBtn').onclick=function(){
   if(!state.playing||state.busy||state.gauge<100)return;
   vibrate(70);
   state.busy=true;state.gauge=0;
+  var timeLeftAtSpecial=state.timeLeft;
   var forcedSpell=/[?&]spell=(1[0-7]|[1-9])/.exec(location.search);var spell=forcedSpell?SPELLS[parseInt(forcedSpell[1],10)-1]:pickSpell();
   render();msg('必殺技！');
   beep(392,.5,'sawtooth',.08,1568);
@@ -1549,8 +1553,11 @@ $('specialBtn').onclick=function(){
     bassBoom(true);vibrate([260,60,420,60,650]);
     render();
     setTimeout(function(){
+      state.timeLeft=timeLeftAtSpecial;
       state.busy=false;state.lastTick=0;cleanupFx();
       if(checkEnd())return;
+      nextRound();
+      if(!state.enraged)msg('必殺技 '+sdmg.toLocaleString('en-US')+' ダメージ！');
       render();
     },1450);
   });
