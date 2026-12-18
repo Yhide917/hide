@@ -277,8 +277,8 @@ var DATASETS=[
  {city:"上砂川町",url:"https://raw.githubusercontent.com/Kamisunagawa-town/5374/master/data/area_days.csv"}
 ];
 
-/* 令和8年度 分別収集カレンダーNo.4（2026年4月〜2027年3月）。住所は照合用ハッシュのみ。 */
-var LOCAL_CAL_HASHES=["c79b121b2f1735e3c0de31aaed1b9b961dce2ef6bb3a02a56b689c70b77ab396", "a831c63be07e7b868430235a8cab8ddbd3dc98ed99b4d9108b6ff7640a381cd1", "81e22f9b60ecdba16e76f061f15415e23b210768513e1d4cbd62b4c54f47a229", "eb3b028708c10ceb446395360cae3e2c34aff685e0bd323e76e54555f44af0e1", "a2199508be499d928d6dfafc57cb36f407b9414723ca0ca2e29f513ffd78a20f", "90d50069961ee5e2789e5b61bf38172a316035813904cbdf242d862f6ce86903", "894e27848efe7f407b07bb5a72560833e15a0a230da953f2234c9bf25627b699", "4ed98d4ce5c922d527dbd0c2303fed42dc111f18881aaa1b26101a77dbfda91e", "56c5a92501b4a68689285c6b76981e1f92c2d84219c18b3a50dfc954f4d8648c", "d91445eab574144c6e36e886a59d6c8fae83b59608f95c0d933e0f1d453778af", "a1f51c22f96aa8af091f33f54e7ea3fe7de5f530bf16f7362923b1ec3fbb3e5c", "b434dcc63130b2ea1d81321f32df9892b59f59001b815f586cefc472d1760972"];
+/* 浜松市中央区市野町: 令和8年度 分別収集カレンダーNo.4（2026年4月〜2027年3月）。住所は照合用ハッシュのみ。 */
+var LOCAL_CAL_HASHES=["c79b121b2f1735e3c0de31aaed1b9b961dce2ef6bb3a02a56b689c70b77ab396", "81e22f9b60ecdba16e76f061f15415e23b210768513e1d4cbd62b4c54f47a229", "a2199508be499d928d6dfafc57cb36f407b9414723ca0ca2e29f513ffd78a20f", "894e27848efe7f407b07bb5a72560833e15a0a230da953f2234c9bf25627b699", "56c5a92501b4a68689285c6b76981e1f92c2d84219c18b3a50dfc954f4d8648c", "a1f51c22f96aa8af091f33f54e7ea3fe7de5f530bf16f7362923b1ec3fbb3e5c"];
 var LOCAL_CAL_WEEK=["","プラスチック製容器包装（プラマーク）","もえるごみ（可燃）","もえないごみ（不燃・隔週）／びん・かん・ペットボトル（隔週）","特定品目（4週に1回）","もえるごみ（可燃）",""];
 var LOCAL_CAL_MONTHS={
 "2026-04":[[3,7,10,14,17,21,24,28],[8,22],[6,13,20,27],[1,15,29],[9]],
@@ -324,6 +324,7 @@ function fillLocalCalendar(){
   data.dateFrom="2026-04-01";
   data.dateTo="2027-03-31";
   data.seeded=true;
+  data.seedVer=2;
 }
 function applyLocalCalendar(){
   fillLocalCalendar();
@@ -333,7 +334,9 @@ function applyLocalCalendar(){
 }
 /* 送られたカレンダーを初期値にする。手動設定済み（曜日・日付あり、または手動保存済み）は上書きしない。 */
 function seedLocalCalendarIfUnset(){
-  if(data.manual||data.seeded)return;
+  if(data.manual)return;
+  if(data.seeded&&data.seedVer>=2)return;
+  if(data.seeded){fillLocalCalendar();save(data);return;}
   var hasWeek=data.week.some(function(w){return String(w||"").trim();});
   var hasDates=Object.keys(data.dates||{}).length>0;
   if(hasWeek||hasDates)return;
