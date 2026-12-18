@@ -656,8 +656,8 @@ function renderForm(id,existing,showQrAfter){
       updated:Date.now()
     };
     save(data);
-    if(showQrAfter)renderDetail(id,true);
-    else renderDetail(id,false);
+    history.replaceState(null,"",location.pathname);
+    renderHome();
   };
   document.getElementById("backBtn").onclick=function(){
     if(existing)renderDetail(id,false);
