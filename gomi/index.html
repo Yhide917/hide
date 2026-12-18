@@ -72,6 +72,9 @@
   .howto-close .vi{color:#ffe1b3}
   .howto-cat li{margin:4px 0}
   .qr-label-card{background:linear-gradient(160deg,#14181d,#050607 60%);border:1px solid rgba(140,210,240,.35);border-radius:22px;padding:20px 18px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
+  .qr-label-card.mochimono{background:linear-gradient(160deg,#17567e,#0b2342);border:1px solid rgba(140,210,240,.45)}
+  .qr-label-card.gomi{background:#050607;border:3px solid #c9a227;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 2px #050607,inset 0 0 0 4px rgba(201,162,39,.55)}
+  .qr-label-card.gomi .qr-name{border-top:2px solid rgba(201,162,39,.75)}
   .qr-label-card .qr-white{background:#fff;border-radius:6px;padding:10px;display:inline-block;line-height:0}
   .qr-label-card .qr-title{font-size:13px;letter-spacing:.42em;color:#bfe6f5;margin:0 0 14px;font-weight:700}
   .qr-label-card .qr-name{border-top:2px solid rgba(140,210,240,.55);padding-top:12px;font-size:24px;font-weight:800;letter-spacing:.08em;margin-top:14px}
@@ -184,20 +187,20 @@ function drawQr(canvas,text,withIcon,iconKind){
   try{
     paintQr(canvas,text,"H");
   }catch(e){qrFail(canvas);return;}
-  var ctx=canvas.getContext("2d"),s=canvas.width,c=s/2,box=s*0.24;
+  var ctx=canvas.getContext("2d"),s=canvas.width,c=s/2,box=s*(iconKind==="gomi"?0.46:0.42);
   /* アイコンから光が放たれている感じ */
-  var glow=ctx.createRadialGradient(c,c,box*0.1,c,c,box*1.05);
-  glow.addColorStop(0,"rgba(255,224,150,0.85)");
-  glow.addColorStop(0.45,"rgba(255,205,110,0.38)");
+  var glow=ctx.createRadialGradient(c,c,box*0.1,c,c,box*0.88);
+  glow.addColorStop(0,"rgba(255,224,150,0.42)");
+  glow.addColorStop(0.45,"rgba(255,205,110,0.20)");
   glow.addColorStop(1,"rgba(255,205,110,0)");
-  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(c,c,box*1.05,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(c,c,box*0.88,0,Math.PI*2);ctx.fill();
   ctx.save();ctx.strokeStyle="rgba(255,205,110,0.5)";ctx.lineCap="round";
   for(var gi=0;gi<12;gi++){
     var ga=gi*Math.PI/6+0.26;
     ctx.lineWidth=(gi%2?3:5);
     ctx.beginPath();
     ctx.moveTo(c+Math.cos(ga)*box*0.56,c+Math.sin(ga)*box*0.56);
-    ctx.lineTo(c+Math.cos(ga)*box*0.92,c+Math.sin(ga)*box*0.92);
+    ctx.lineTo(c+Math.cos(ga)*box*0.80,c+Math.sin(ga)*box*0.80);
     ctx.stroke();
   }
   ctx.restore();
@@ -205,9 +208,20 @@ function drawQr(canvas,text,withIcon,iconKind){
       ctx.strokeStyle="#0a0a0c";ctx.lineWidth=Math.max(3,s*0.012);ctx.lineCap="round";ctx.lineJoin="round";
       ctx.beginPath();ctx.arc(c,c,box/2,0,Math.PI*2);ctx.stroke();
       if(iconKind==="mochimono"){
-        var mimg=new Image();
-        mimg.onload=function(){var d=box*0.94;ctx.drawImage(mimg,c-d/2,c-d/2,d,d);};
-        mimg.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="24" height="36" rx="4" fill="#ffffff"/><path d="M15 9.5h6"/><path d="M20 11h11l7 7v21a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" fill="#ffffff"/><path d="M31 11v7h7M22.5 20.5h11M22.5 25.5h11M22.5 30.5h8M22.5 36.5l2.5 2.5 4.5-5"/><path d="M18.5 45.5L21.3 37.7L39 20l5 5L26.3 42.7z" fill="#8fd8f5"/><path d="M36.5 22.5l5 5M21.3 37.7l5 5"/><path d="M18.5 45.5l.9-2.3 1.5 1.5z" fill="#111111" stroke="none"/></svg>');
+  /* 持ち物アイコン（スマホ＋メモ帳＋水色の鉛筆）。画像読み込み待ちなしで描く */
+  ctx.save();ctx.translate(c,c);ctx.beginPath();ctx.arc(0,0,box/2,0,Math.PI*2);ctx.clip();
+  var msc=box*0.90/48;ctx.translate(-24*msc,-24*msc);ctx.scale(msc,msc);
+  ctx.strokeStyle="#111111";ctx.lineWidth=2.6;ctx.lineCap="round";ctx.lineJoin="round";
+  var phone=new Path2D();phone.roundRect(6,5,24,36,4);ctx.fillStyle="#ffffff";ctx.fill(phone);ctx.stroke(phone);
+  ctx.stroke(new Path2D("M15 9.5h6"));
+  var note=new Path2D("M20 11h11l7 7v21a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z");
+  ctx.fillStyle="#ffffff";ctx.fill(note);ctx.stroke(note);
+  ctx.stroke(new Path2D("M31 11v7h7M22.5 20.5h11M22.5 25.5h11M22.5 30.5h8M22.5 36.5l2.5 2.5 4.5-5"));
+  var mpencil=new Path2D("M18.5 45.5L21.3 37.7L39 20l5 5L26.3 42.7z");
+  ctx.fillStyle="#8fd8f5";ctx.fill(mpencil);ctx.stroke(mpencil);
+  ctx.stroke(new Path2D("M36.5 22.5l5 5M21.3 37.7l5 5"));
+  ctx.fillStyle="#111111";ctx.fill(new Path2D("M18.5 45.5l.9-2.3 1.5 1.5z"));
+  ctx.restore();
         return;
       }
       /* ゴミ箱と鉛筆（見本1番） */
@@ -614,7 +628,7 @@ function qrSheetUrls(){
   return {mochimono:root+"mochimono/",gomi:root+"gomi/"};
 }
 function qrLabelCard(title,id,name){
-  return '<div class="qr-cut"><div class="qr-label-card">'
+  return '<div class="qr-cut"><div class="qr-label-card '+(id==="gomiQr"?"gomi":"mochimono")+'">'
     +'<div class="qr-title">'+title+'</div>'
     +'<div class="qr-white"><canvas id="'+id+'" class="app-qr"></canvas></div>'
     +'<div class="qr-name">'+name+'</div></div></div>';
@@ -623,15 +637,17 @@ function saveQrSheet(){
   var out=document.createElement("canvas");out.width=1680;out.height=1020;
   var ctx=out.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,out.width,out.height);
   var labels=[
-    {title:"MOCHIMONO MEMORY",name:"持ち物メモリー",canvas:document.getElementById("mochimonoQr")},
-    {title:"GOMI MEMORY",name:"ゴミの日メモリー",canvas:document.getElementById("gomiQr")}
+    {title:"KIROKU MEMORY",name:"記録メモリー",kind:"mochimono",canvas:document.getElementById("mochimonoQr")},
+    {title:"GOMI MEMORY",name:"ゴミの日メモリー",kind:"gomi",canvas:document.getElementById("gomiQr")}
   ];
   labels.forEach(function(L,i){
     var x=40+i*820,y=40,w=780,h=940;
     ctx.save();ctx.strokeStyle="#888888";ctx.lineWidth=3;ctx.setLineDash([16,12]);
     ctx.strokeRect(x,y,w,h);ctx.restore();
-    ctx.fillStyle="#0a0a0c";
+    if(L.kind==="gomi"){ctx.fillStyle="#050607";}
+    else{var bg=ctx.createLinearGradient(x+24,y+24,x+w-24,y+h-24);bg.addColorStop(0,"#17567e");bg.addColorStop(1,"#0b2342");ctx.fillStyle=bg;}
     ctx.beginPath();ctx.roundRect(x+24,y+24,w-48,h-48,36);ctx.fill();
+    if(L.kind==="gomi"){ctx.strokeStyle="#c9a227";ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x+27,y+27,w-54,h-54,34);ctx.stroke();}
     ctx.fillStyle="#ffffff";ctx.textAlign="center";
     ctx.font="700 34px sans-serif";ctx.fillText(L.title,x+w/2,y+96);
     ctx.fillStyle="#ffffff";ctx.fillRect(x+110,y+130,560,560);
@@ -649,7 +665,7 @@ function saveQrSheet(){
 function renderAppQr(){
   var urls=qrSheetUrls();
   var h='<div class="qr-sheet">'
-    +qrLabelCard("MOCHIMONO MEMORY","mochimonoQr","持ち物メモリー")
+    +qrLabelCard("KIROKU MEMORY","mochimonoQr","記録メモリー")
     +qrLabelCard("GOMI MEMORY","gomiQr","ゴミの日メモリー")
     +'</div>'
     +'<button class="big-btn no-print" id="printBtn">2つを1枚で印刷する</button>'
