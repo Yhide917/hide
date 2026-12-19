@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>パートナーメモリー</title>
+<!-- Partner Memory v1: original partner-raising game. One partner, bond/care/training choices affect evolution branch, idle exploration reports, command boss battle, fusion goal. Jointed part animation (head/torso/arms with elbows/legs/tail/ears/eyes), fixed background. -->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;background:#101826;color:#fff;min-height:100dvh}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#16233c,#0d1422)}
+.screen{display:none;flex-direction:column;flex:1;padding:14px}
+.screen.on{display:flex}
+h1{margin:6px 0 2px;font-size:34px;letter-spacing:.08em;text-align:center;text-shadow:0 3px 0 #0008}
+.sub{text-align:center;color:#bcd3ff;font-size:13px;margin-bottom:10px}
+.card{background:#ffffff14;border:1px solid #ffffff2a;border-radius:18px;padding:12px;margin:8px 0;backdrop-filter:blur(4px)}
+button{font:inherit;border:0;border-radius:14px;padding:12px 10px;background:linear-gradient(#3d5a8f,#2a4068);color:#fff;font-weight:700;box-shadow:0 3px 0 #0007;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
+button:disabled{opacity:.38}
+.big{width:100%;font-size:19px;padding:15px;margin:6px 0;background:linear-gradient(#ffb84d,#f07f2e);color:#2b1600}
+.ghost{background:#ffffff1c}
+input{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:12px;border:1px solid #ffffff44;background:#0b1220;color:#fff;text-align:center}
+.guide{font-size:13px;line-height:1.75;color:#dbe7ff}
+.guide b{color:#ffd98a}
+/* fixed background scene */
+#scene{position:relative;height:340px;border-radius:20px;overflow:hidden;border:2px solid #ffffff33;flex:none;background:#87c7e8}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#partnerWrap{position:absolute;left:50%;bottom:34px;width:220px;height:240px;margin-left:-110px;will-change:transform}
+#partnerSvg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 6px #0005)}
+#bubble{position:absolute;left:50%;bottom:282px;transform:translateX(-50%);background:#fff;color:#223;border-radius:16px;padding:6px 14px;font-weight:800;font-size:15px;opacity:0;transition:opacity.25s;white-space:nowrap;box-shadow:0 3px 8px #0005}
+#bubble:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+#nameRow{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 4px}
+#partnerName{font-size:21px;font-weight:900}
+#stageLabel{color:#ffd98a;font-weight:800;font-size:13px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:12px}
+.bar{display:flex;align-items:center;gap:6px}
+.bar span{width:52px;color:#cfe0ff}
+.track{flex:1;height:10px;background:#0008;border-radius:6px;overflow:hidden}
+.fill{height:100%;border-radius:6px;transition:width.4s}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.grid button{padding:11px 2px;font-size:14px;line-height:1.35}
+.grid button small{display:block;font-size:10px;font-weight:400;color:#cfe0ff}
+#evoBtn{width:100%;font-size:17px;padding:13px;background:linear-gradient(#ffe27a,#ffb84d);color:#4a2c00;display:none;margin:4px 0}
+#goal{font-size:12.5px;color:#dbe7ff;line-height:1.6}
+#goal b{color:#ffd98a}
+#log{font-size:13px;line-height:1.65;max-height:150px;overflow-y:auto}
+#log div{border-bottom:1px dashed #ffffff22;padding:4px 0}
+.row{display:flex;gap:8px}.row button{flex:1}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
+.modal.on{display:flex}
+.modal.box{background:#1b2a47;border:1px solid #ffffff3a;border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:88dvh;overflow-y:auto}
+.modal h2{margin:0 0 10px;font-size:20px}
+.choice{width:100%;text-align:left;margin:6px 0;line-height:1.5}
+.choice small{display:block;color:#cfe0ff;font-weight:400}
+#enemyBox{text-align:center}
+#enemySvg{width:170px;height:170px}
+.hpbar{height:14px;background:#0008;border-radius:8px;overflow:hidden;margin:6px 0}
+.hpbar div{height:100%;transition:width.35s}
+#battleLog{font-size:13.5px;line-height:1.7;min-height:74px;background:#0006;border-radius:12px;padding:9px;margin:8px 0}
+.cmds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmds button{padding:13px 4px}
+.shake{animation:shk.35s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.flash{animation:fl.35s}
+@keyframes fl{0%{filter:brightness(2.4)}100%{filter:brightness(1)}}
+.foot{font-size:11px;color:#8fa8cc;text-align:center;padding:8px}
+@media(max-height:700px){#scene{height:290px}#partnerWrap{height:205px;width:190px;margin-left:-95px}#bubble{bottom:240px}}
+</style></head><body><div id="app">
+
+<!-- HOME -->
+<section id="home" class="screen on">
+<h1>パートナー<br>メモリー</h1>
+<div class="sub">放置じゃない。育てて、絆で進化する相棒育成</div>
+<div id="sceneHome"></div>
+<div class="card guide">
+<b>遊び方</b><br>
+・相棒は1体だけ。ご飯・訓練・遊びの選び方で進化先が変わる<br>
+・離れている間、相棒は探検して休んで迷って、帰ると報告してくれる<br>
+・バトルはコマンド制。負けたら怪我して休養が必要<br>
+・目標は<b>合体進化</b>。究極体＋精霊コア3個＋絆80で合体できる
+</div>
+<div id="startBox">
+<input id="nameInput" maxlength="8" placeholder="相棒の名前（空でもOK）">
+<button class="big" id="startBtn">たまごから育てる</button>
+</div>
+<button class="big" id="continueBtn" style="display:none">つづきから</button>
+<button class="ghost" id="resetBtn" style="display:none;width:100%">最初からやり直す</button>
+<div class="foot">データはこの端末に保存されるよ</div>
+</section>
+
+<!-- MAIN -->
+<section id="main" class="screen">
+<div id="scene">
+<svg id="bg" viewBox="0 0 480 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec3ee"/><stop offset=".65" stop-color="#cdeffd"/><stop offset="1" stop-color="#eaffd8"/></linearGradient></defs>
+<rect width="480" height="340" fill="url(#sky)"/>
+<circle cx="408" cy="52" r="27" fill="#fff3a6"/><circle cx="408" cy="52" r="36" fill="#fff3a633"/>
+<g fill="#ffffffd9"><ellipse cx="80" cy="52" rx="46" ry="15"/><ellipse cx="112" cy="44" rx="34" ry="13"/><ellipse cx="300" cy="36" rx="40" ry="12"/><ellipse cx="328" cy="29" rx="27" ry="10"/></g>
+<path d="M0 210 L90 128 L168 210 Z" fill="#7aa7c9"/><path d="M58 158 L90 128 L122 158 L104 150 L90 162 L76 150Z" fill="#fff"/>
+<path d="M300 214 L398 118 L480 214Z" fill="#6b9cc4"/><path d="M366 148 L398 118 L430 148 L412 140 L398 152 L384 140Z" fill="#fff"/>
+<path d="M0 226 Q120 190 250 220 T480 214 V340 H0Z" fill="#69b96a"/>
+<path d="M0 262 Q160 232 320 258 T480 252 V340 H0Z" fill="#4da355"/>
+<g><rect x="34" y="196" width="11" height="42" fill="#7a4a26"/><circle cx="40" cy="182" r="30" fill="#2f7d43"/><circle cx="18" cy="198" r="20" fill="#37914f"/><circle cx="62" cy="198" r="20" fill="#2c7440"/></g>
+<g><rect x="432" y="188" width="12" height="48" fill="#7a4a26"/><circle cx="438" cy="172" r="33" fill="#2f7d43"/><circle cx="414" cy="190" r="21" fill="#37914f"/><circle cx="462" cy="190" r="21" fill="#2c7440"/></g>
+<ellipse cx="240" cy="312" rx="150" ry="17" fill="#3d8a46"/>
+<g fill="#fff"><circle cx="70" cy="286" r="4"/><circle cx="120" cy="304" r="4"/><circle cx="392" cy="292" r="4"/><circle cx="430" cy="310" r="4"/></g>
+<g fill="#ffd1e8"><circle cx="96" cy="296" r="4"/><circle cx="360" cy="306" r="4"/><circle cx="168" cy="314" r="4"/></g>
+</svg>
+<div id="bubble"></div>
+<div id="partnerWrap"></div>
+</div>
+<div id="nameRow"><div id="partnerName"></div><div id="stageLabel"></div></div>
+<div class="bars" id="bars"></div>
+<button id="evoBtn"></button>
+<div class="grid">
+<button data-act="feed">🍙 ご飯<small>満腹・気分</small></button>
+<button data-act="train">💪 訓練<small>進化が変わる</small></button>
+<button data-act="play">🎈 遊ぶ<small>絆アップ</small></button>
+<button data-act="talk">💬 話す<small>絆アップ</small></button>
+<button data-act="explore">🧭 探検<small>報告・拾い物</small></button>
+<button data-act="battle">⚔️ バトル<small>コマンド制</small></button>
+<button data-act="rest">🌙 休む<small>体力回復・翌日</small></button>
+<button data-act="home">🏠 ホーム<small>タイトルへ</small></button>
+</div>
+<div class="card" id="goal"></div>
+<div class="card"><b>相棒の記録</b><div id="log"></div></div>
+</section>
+</div>
+
+<!-- choice modal -->
+<div class="modal" id="choiceModal"><div class="box"><h2 id="choiceTitle"></h2><div id="choiceBody"></div><div id="choiceBtns"></div></div></div>
+
+<!-- battle modal -->
+<div class="modal" id="battleModal"><div class="box">
+<h2 id="battleTitle">バトル</h2>
+<div id="enemyBox"><div id="enemyArt"></div><div id="enemyName" style="font-weight:900"></div>
+<div class="hpbar"><div id="enemyHp" style="background:#ff5d5d"></div></div><div id="enemyHpText" style="font-size:12px"></div></div>
+<div style="font-weight:800;margin-top:8px" id="myName"></div>
+<div class="hpbar"><div id="myHp" style="background:#58d68a"></div></div><div id="myHpText" style="font-size:12px"></div>
+<div id="battleLog"></div>
+<div class="cmds" id="cmds">
+<button data-cmd="attack">たたかう</button><button data-cmd="skill">必殺技</button>
+<button data-cmd="guard">まもる</button><button data-cmd="cheer">応援する</button>
+<button data-cmd="item">どうぐ</button><button data-cmd="run">にげる</button>
+</div>
+<button class="big" id="battleClose" style="display:none">戻る</button>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,Math.round(v)));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const KEY="partner-memory-v1";
+/* ---------- forms: original monsters ---------- */
+const FORMS={
+egg:{name:"たまご",stage:0,c1:"#fff4d6",c2:"#ffb84d",size:.62,ears:0,tail:0,horns:0,wings:0},
+baby:{name:"ゲラリ",stage:1,c1:"#cfe8b8",c2:"#5b8c5a",size:.72,ears:1,tail:1,horns:0,wings:0},
+child:{name:"ニヤリィ",stage:2,c1:"#d8cdea",c2:"#6c5b7b",size:.86,ears:1,tail:1,horns:1,wings:0},
+power:{name:"ガルバーン",stage:3,c1:"#d98c8c",c2:"#6e1423",size:1.02,ears:1,tail:1,horns:2,wings:0},
+speed:{name:"ハヤテオン",stage:3,c1:"#b7d977",c2:"#386641",size:.96,ears:2,tail:2,horns:1,wings:1},
+wisdom:{name:"ルミナード",stage:3,c1:"#b8a9d9",c2:"#3d348b",size:.98,ears:1,tail:1,horns:1,wings:1},
+powerU:{name:"ドレイクガル",stage:4,c1:"#e67e22",c2:"#7b241c",size:1.12,ears:1,tail:2,horns:2,wings:1},
+speedU:{name:"ソニックレイ",stage:4,c1:"#58d68a",c2:"#117a65",size:1.06,ears:2,tail:2,horns:2,wings:1},
+wisdomU:{name:"アストラード",stage:4,c1:"#bb8fce",c2:"#4a235a",size:1.08,ears:1,tail:1,horns:2,wings:1},
+fusion:{name:"オーロラモン改めユグドラシル",stage:5,c1:"#ffe27a",c2:"#2e86c1",size:1.18,ears:2,tail:2,horns:2,wings:1}
+};
+FORMS.fusion.name="ユグドラオン";
+const STAGE_NAMES=["たまご","幼年期","成長期","成熟期","究極体","合体体"];
+let S=null;
+function newState(name){return{name:name||"ポポ",form:"egg",branch:null,bond:10,hunger:70,mood:70,energy:100,power:5,speed:5,wisdom:5,growth:0,day:1,items:2,cores:0,boss:0,injury:false,log:[],lastSeen:Date.now(),wins:0,losses:0}}
+function save(){if(S){S.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function log(t){S.log.unshift("["+S.day+"日目] "+t);S.log=S.log.slice(0,40)}
+/* ---------- jointed part monster (SVG parts, joint pivots) ---------- */
+function monsterSVG(f,prefix){
+ const ear=f.ears?`<g id="${prefix}-earL"><path d="M78 44 L62 8 L98 30Z" fill="${f.c2}"/><path d="M80 38 L72 20 L90 31Z" fill="#ffd1e8"/></g><g id="${prefix}-earR"><path d="M142 44 L158 8 L122 30Z" fill="${f.c2}"/><path d="M140 38 L148 20 L130 31Z" fill="#ffd1e8"/></g>`:"";
+ const horns=f.horns?`<path d="M84 36 Q74 12 58 8 Q76 24 76 40Z" fill="#f7dc6f" stroke="#b7950b"/><path d="M136 36 Q146 12 162 8 Q144 24 144 40Z" fill="#f7dc6f" stroke="#b7950b"/>`:"";
+ const wings=f.wings?`<g id="${prefix}-wingL"><path d="M70 118 Q18 92 14 52 Q48 66 62 88 Q40 84 30 70 Q58 108 74 132Z" fill="${f.c2}" opacity=".85"/></g><g id="${prefix}-wingR"><path d="M150 118 Q202 92 206 52 Q172 66 158 88 Q180 84 190 70 Q162 108 146 132Z" fill="${f.c2}" opacity=".85"/></g>`:"";
+ const tail=f.tail?`<g id="${prefix}-tail1"><path d="M148 182 Q196 190 202 152" stroke="${f.c2}" stroke-width="15" fill="none" stroke-linecap="round"/><g id="${prefix}-tail2"><path d="M202 152 Q206 128 192 116" stroke="${f.c2}" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="190" cy="112" r="11" fill="#ffd98a"/></g></g>`:"";
+ if(f.stage===0)return `<svg id="${prefix}Svg" viewBox="0 0 220 240"><g id="${prefix}-body"><ellipse cx="110" cy="150" rx="58" ry="74" fill="${f.c1}" stroke="${f.c2}" stroke-width="5"/><path d="M66 128 Q92 108 110 132 Q132 106 154 130" stroke="${f.c2}" stroke-width="5" fill="none"/><circle cx="88" cy="168" r="11" fill="${f.c2}" opacity=".55"/><circle cx="132" cy="190" r="14" fill="${f.c2}" opacity=".45"/><circle cx="122" cy="140" r="8" fill="${f.c2}" opacity=".5"/></g></svg>`;
+ return `<svg id="${prefix}Svg" viewBox="0 0 220 240"><defs><pattern id="${prefix}px" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="2.4" height="2.4" fill="#000" opacity=".14"/><rect x="2.5" y="2.5" width="2.4" height="2.4" fill="#fff" opacity=".13"/></pattern></defs>
+ ${tail}${wings}
+ <g id="${prefix}-legL"><rect x="80" y="176" width="19" height="34" rx="9" fill="${f.c2}"/><g id="${prefix}-shinL"><rect x="81" y="204" width="17" height="24" rx="8" fill="${f.c1}"/><ellipse cx="94" cy="231" rx="17" ry="8" fill="${f.c2}"/></g></g>
+ <g id="${prefix}-legR"><rect x="121" y="176" width="19" height="34" rx="9" fill="${f.c2}"/><g id="${prefix}-shinR"><rect x="122" y="204" width="17" height="24" rx="8" fill="${f.c1}"/><ellipse cx="135" cy="231" rx="17" ry="8" fill="${f.c2}"/></g></g>
+ <g id="${prefix}-body"><ellipse cx="110" cy="148" rx="37" ry="58" fill="${f.c1}"/><ellipse cx="110" cy="148" rx="37" ry="58" fill="url(#${prefix}px)"/><path d="M82 118 Q74 160 88 196 Q76 150 82 118Z" fill="#000" opacity=".16"/><path d="M138 118 Q146 160 132 196 Q144 150 138 118Z" fill="#fff" opacity=".18"/><ellipse cx="110" cy="166" rx="22" ry="40" fill="#fff8e7"/><path d="M82 122 Q110 108 138 122 L132 140 Q110 130 88 140Z" fill="${f.c2}" opacity=".8"/></g>
+ <g id="${prefix}-armL"><rect x="58" y="124" width="16" height="60" rx="8" fill="${f.c2}"/><g id="${prefix}-foreL"><rect x="59" y="180" width="14" height="42" rx="7" fill="${f.c1}"/><circle cx="66" cy="226" r="15" fill="${f.c2}"/><path d="M55 234 l-7 8 M66 237 l0 3 M77 234 l7 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>
+ <g id="${prefix}-armR"><rect x="146" y="124" width="16" height="60" rx="8" fill="${f.c2}"/><g id="${prefix}-foreR"><rect x="147" y="180" width="14" height="42" rx="7" fill="${f.c1}"/><circle cx="154" cy="226" r="15" fill="${f.c2}"/><path d="M143 234 l-7 8 M154 237 l0 3 M165 234 l7 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>
+ <g id="${prefix}-head">${ear}${horns}
+  <circle cx="110" cy="72" r="44" fill="${f.c1}"/><circle cx="110" cy="72" r="44" fill="url(#${prefix}px)"/><path d="M74 44 Q64 76 80 104 Q66 72 74 44Z" fill="#000" opacity=".14"/><circle cx="92" cy="42" r="3" fill="#fff" opacity=".5"/><circle cx="126" cy="36" r="2.4" fill="#fff" opacity=".45"/>
+  <path d="M72 50 Q110 22 148 50 Q132 34 110 38 Q88 34 72 50Z" fill="${f.c2}"/>
+  <ellipse cx="110" cy="90" rx="24" ry="17" fill="#fff8e7"/>
+  <g id="${prefix}-eyeL"><circle cx="90" cy="69" r="11" fill="#1b263b"/><circle cx="94" cy="65" r="4" fill="#fff"/></g>
+  <g id="${prefix}-eyeR"><circle cx="130" cy="72" r="5.5" fill="#1b263b"/><circle cx="132" cy="70" r="2" fill="#fff"/></g>
+  <ellipse cx="110" cy="84" rx="5" ry="4" fill="#e5989b"/>
+  <path id="${prefix}-mouth" d="M84 92 Q110 112 136 92 Q110 100 84 92Z" fill="#5b2333" stroke="#7b3f2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <circle cx="76" cy="88" r="8" fill="#ffb3c1" opacity=".75"/><circle cx="144" cy="88" r="8" fill="#ffb3c1" opacity=".75"/>
+ </g></svg>`;
+}
+const PIV={head:[110,108],armL:[66,130],armR:[154,130],foreL:[66,184],foreR:[154,184],legL:[89,182],legR:[130,182],shinL:[89,208],shinR:[130,208],tail1:[148,182],tail2:[202,152],earL:[82,42],earR:[138,42],wingL:[72,126],wingR:[148,126],body:[110,200]};
+function setRot(prefix,part,deg){const el=$(prefix+"-"+part);if(el&&PIV[part])el.setAttribute("transform",`rotate(${deg.toFixed(1)} ${PIV[part][0]} ${PIV[part][1]})`)}
+let anim={mode:"walk",until:0,x:0,dir:1,forced:null,forcedUntil:0};
+function forceAnim(mode,ms=1600){anim.forced=mode;anim.forcedUntil=performance.now()+ms}
+function bubble(t,ms=1800){const b=$("bubble");b.textContent=t;b.style.opacity=1;clearTimeout(b._t);b._t=setTimeout(()=>b.style.opacity=0,ms)}
+function animate(now){
+ requestAnimationFrame(animate);
+ if(!$("main").classList.contains("on")||!S)return;
+ const f=FORMS[S.form];
+ if(f.stage===0){$("partnerWrap").style.transform=`rotate(${Math.sin(now/280)*4}deg)`;return}
+ if(anim.forced&&now>anim.forcedUntil)anim.forced=null;
+ if(!anim.forced&&now>anim.until){
+   anim.mode=pick(S.energy<25||S.injury?["sit","sleep","look","stop"]:["walk","walk","stop","look","sit","happy","walk","sleep"]);
+   anim.until=now+rnd(2200,5200);
+   if(anim.mode==="sleep")bubble("すやすや…",2200);
+   if(anim.mode==="happy")bubble(pick(["わーい！","えへへ","いっしょ！"]),1500);
+ }
+ const mode=anim.forced||anim.mode,t=now/1000;
+ let head=0,armL=8,armR=-8,foreL=-14,foreR=14,legL=0,legR=0,shinL=0,shinR=0,bodyY=0,bodyR=0;
+ let ear=Math.sin(t*2.2)*5,tail=Math.sin(t*2.6)*10,eyeOpen=(now%3400)<130?.12:1;
+ let mouth="M84 92 Q110 112 136 92 Q110 100 84 92Z";
+ if(mode==="walk"){const s=Math.sin(t*7);anim.x+=anim.dir*0.55;if(anim.x>52)anim.dir=-1;if(anim.x<-52)anim.dir=1;
+  legL=s*30;legR=-s*30;shinL=Math.max(0,-s)*38;shinR=Math.max(0,s)*38;
+  armL=-s*34;armR=s*34;foreL=-18-Math.max(0,s)*26;foreR=18+Math.max(0,-s)*26;
+  head=s*4;bodyY=-Math.abs(Math.cos(t*7))*4;tail=Math.sin(t*7)*13;}
+ else if(mode==="stop"){head=Math.sin(t*1.4)*7;armL=6+Math.sin(t*1.8)*4;armR=-6-Math.sin(t*1.8)*4;foreL=-16;foreR=16;bodyY=Math.sin(t*2)*1.6}
+ else if(mode==="look"){head=Math.sin(t*1.1)*17;ear=Math.sin(t*3)*8;foreL=-34;foreR=34;armL=14;armR=-14}
+ else if(mode==="sit"){bodyY=20;legL=-58;legR=58;shinL=64;shinR=-64;armL=22;armR=-22;foreL=-8;foreR=8;head=Math.sin(t*1.6)*6;tail=Math.sin(t*3.4)*16}
+ else if(mode==="sleep"){bodyY=14;bodyR=-7;head=16+Math.sin(t*1.2)*3;eyeOpen=.08;legL=-34;legR=20;shinL=42;shinR=-18;armL=26;armR=-10;foreL=-40;foreR=22;mouth="M104 98 Q110 101 116 98";tail=Math.sin(t*1.2)*5}
+ else if(mode==="happy"){const j=Math.abs(Math.sin(t*6));bodyY=-j*22;armL=128;armR=-128;foreL=-32+Math.sin(t*12)*16;foreR=32-Math.sin(t*12)*16;legL=-16;legR=16;shinL=30;shinR=-30;head=Math.sin(t*6)*7;mouth="M80 90 Q110 118 140 90 Q110 102 80 90Z";tail=Math.sin(t*10)*18}
+ else if(mode==="sad"){head=13;armL=4;armR=-4;foreL=-4;foreR=4;eyeOpen=.55;mouth="M92 100 Q110 92 128 100";bodyY=5}
+ else if(mode==="attack"){const k=Math.sin(Math.min(1,Math.max(0,(anim.forcedUntil-now)/900))*Math.PI);anim.x=anim.dir*k*34;armR=-96*k-8;foreR=8-70*(1-k);armL=38*k;foreL=-46*k;legL=-24*k;legR=28*k;shinR=-34*k;head=-8*k;mouth="M97 94 Q110 108 123 94"}
+ else if(mode==="hurt"){bodyR=Math.sin(t*26)*4;head=-14;armL=52;armR=-52;foreL=-50;foreR=50;eyeOpen=.2;mouth="M100 102 Q110 94 120 102"}
+ $("partnerWrap").style.transform=`translateX(${anim.x}px) translateY(${bodyY}px) rotate(${bodyR}deg) scaleX(${anim.dir}) scale(${f.size})`;
+ setRot("p","head",head);setRot("p","armL",armL);setRot("p","armR",armR);setRot("p","foreL",foreL);setRot("p","foreR",foreR);
+ setRot("p","legL",legL);setRot("p","legR",legR);setRot("p","shinL",shinL);setRot("p","shinR",shinR);
+ setRot("p","tail1",tail);setRot("p","tail2",tail*.8);setRot("p","earL",-ear);setRot("p","earR",ear);
+ setRot("p","wingL",Math.sin(t*3)*9);setRot("p","wingR",-Math.sin(t*3)*9);
+ for(const e of["eyeL","eyeR"]){const el=$("p-"+e);if(el){const cx=e==="eyeL"?91:129;el.setAttribute("transform",`translate(${cx} 70) scale(1 ${eyeOpen}) translate(${-cx} -70)`)}}
+ const m=$("p-mouth");if(m)m.setAttribute("d",mouth);
+}
+requestAnimationFrame(animate);
+/* ---------- UI render ---------- */
+function form(){return FORMS[S.form]}
+function branchOf(){const m=Math.max(S.power,S.speed,S.wisdom);return m===S.power?"power":m===S.speed?"speed":"wisdom"}
+function evoReady(){
+ const st=form().stage;
+ if(st===0)return S.growth>=10?{to:"baby",label:"孵化する！"}:null;
+ if(st===1)return S.growth>=45?{to:"child",label:"進化する！"}:null;
+ if(st===2)return S.growth>=110?{to:branchOf(),label:"進化する！（"+({power:"力",speed:"速さ",wisdom:"知恵"}[branchOf()])+"の道）"}:null;
+ if(st===3)return S.growth>=220&&S.boss>=2?{to:S.branch+"U",label:"究極進化する！"}:null;
+ if(st===4)return S.cores>=3&&S.bond>=80?{to:"fusion",label:"合体進化する！！"}:null;
+ return null;
+}
+function render(){
+ if(!S)return;
+ $("partnerWrap").innerHTML=monsterSVG(form(),"p");
+ $("partnerName").textContent=S.name+"（"+form().name+"）";
+ $("stageLabel").textContent=STAGE_NAMES[form().stage]+"・"+S.day+"日目"+(S.injury?"・怪我中":"");
+ const bars=[["絆",S.bond,"#ff8fab"],["満腹",S.hunger,"#ffb84d"],["気分",S.mood,"#ffe27a"],["体力",S.energy,"#58d68a"],["力",Math.min(100,S.power),"#ff5d5d"],["速さ",Math.min(100,S.speed),"#4dd0e1"],["知恵",Math.min(100,S.wisdom),"#bb8fce"],["成長",Math.min(100,S.growth/2.2),"#a8e063"]];
+ $("bars").innerHTML=bars.map(b=>`<div class="bar"><span>${b[0]}</span><div class="track"><div class="fill" style="width:${clamp(b[1])}%;background:${b[2]}"></div></div><b>${Math.round(b[1])}</b></div>`).join("");
+ const ev=evoReady(),btn=$("evoBtn");
+ if(ev){btn.style.display="block";btn.textContent="✨ "+ev.label;btn.onclick=()=>evolve(ev.to)}else btn.style.display="none";
+ const st=form().stage;
+ let goal="";
+ if(st<4)goal=`次の進化まで成長 <b>${Math.round(S.growth)}</b> / ${[10,45,110,220][st]}${st===3?"・ボス撃破 <b>"+S.boss+"</b>/2":""}　進化の道は今 <b>${{power:"力",speed:"速さ",wisdom:"知恵"}[branchOf()]}</b> が優勢`;
+ else if(st===4)goal=`合体進化の条件：精霊コア <b>${S.cores}</b>/3・絆 <b>${S.bond}</b>/80（コアは探検とボス戦で手に入る）`;
+ else goal=`合体体になった！ボス撃破 <b>${S.boss}</b>・勝利 ${S.wins}回`;
+ $("goal").innerHTML=goal+`<br>どうぐ（回復薬）×${S.items}　精霊コア×${S.cores}`;
+ $("log").innerHTML=S.log.map(l=>`<div>${l}</div>`).join("")||"<div>まだ記録はない</div>";
+ save();
+}
+function show(id){document.querySelectorAll(".screen").forEach(e=>e.classList.remove("on"));$(id).classList.add("on")}
+function evolve(to){
+ const from=form().name;S.form=to;
+ if(FORMS[to].stage===3)S.branch=to;
+ log(from+"が"+FORMS[to].name+"に進化した！");forceAnim("happy",2600);bubble("進化した！",2400);
+ if(navigator.vibrate)navigator.vibrate([80,40,160]);
+ render();
+}
+function choice(title,body,opts){
+ $("choiceTitle").textContent=title;$("choiceBody").innerHTML=body?`<div class="guide">${body}</div>`:"";
+ $("choiceBtns").innerHTML="";
+ opts.forEach(o=>{const b=document.createElement("button");b.className="choice";b.innerHTML=o.label+(o.sub?`<small>${o.sub}</small>`:"");
+  b.onclick=()=>{$("choiceModal").classList.remove("on");o.fn&&o.fn()};$("choiceBtns").appendChild(b)});
+ $("choiceModal").classList.add("on");
+}
+function needEnergy(n){if(S.energy<n){bubble("つかれた…",1600);forceAnim("sad",1400);return false}return true}
+function afterCare(animMode,text){S.growth+=6;S.hunger=clamp(S.hunger-4);log(text);forceAnim(animMode,1800);render()}
+/* ---------- care actions ---------- */
+const ACTIONS={
+ feed(){choice("ご飯をあげる","何をあげる？選び方で育ち方が少し変わる",[
+  {label:"🍙 おにぎり",sub:"満腹+35 気分+8",fn:()=>{S.hunger=clamp(S.hunger+35);S.mood=clamp(S.mood+8);S.bond=clamp(S.bond+2);bubble("もぐもぐ！");afterCare("happy",S.name+"はおにぎりを頬張った")}},
+  {label:"🍖 お肉",sub:"満腹+30 力+3",fn:()=>{S.hunger=clamp(S.hunger+30);S.power+=3;S.bond=clamp(S.bond+2);bubble("にく！にく！");afterCare("happy",S.name+"はお肉にかぶりついた")}},
+  {label:"🍎 果物",sub:"満腹+20 速さ+3 気分+6",fn:()=>{S.hunger=clamp(S.hunger+20);S.speed+=3;S.mood=clamp(S.mood+6);bubble("あまい！");afterCare("happy",S.name+"は果物をかじった")}},
+  {label:"🍬 あめ",sub:"気分+18 絆+3（満腹は少しだけ）",fn:()=>{S.hunger=clamp(S.hunger+6);S.mood=clamp(S.mood+18);S.bond=clamp(S.bond+3);bubble("えへへ");afterCare("happy",S.name+"はあめをなめてにやにやした")}}])},
+ train(){if(!needEnergy(18))return;choice("訓練する","体力-18。何を伸ばす？進化先が変わる",[
+  {label:"🪨 岩割り",sub:"力+6",fn:()=>{S.energy-=18;S.power+=6;S.growth+=4;bubble("おりゃ！");forceAnim("attack",1200);afterCare("attack",S.name+"は岩を割る訓練をした")}},
+  {label:"💨 ダッシュ",sub:"速さ+6",fn:()=>{S.energy-=18;S.speed+=6;S.growth+=4;bubble("はやい！");afterCare("happy",S.name+"は全力で走り回った")}},
+  {label:"🧘 瞑想",sub:"知恵+6 気分+5",fn:()=>{S.energy-=18;S.wisdom+=6;S.mood=clamp(S.mood+5);S.growth+=4;bubble("……");afterCare("sit",S.name+"は静かに瞑想した")}}])},
+ play(){if(!needEnergy(10))return;S.energy-=10;S.bond=clamp(S.bond+6);S.mood=clamp(S.mood+14);bubble(pick(["わーい！","もっと！","えへへ"]));afterCare("happy",S.name+"とボール遊びをした。絆が深まった")},
+ talk(){S.bond=clamp(S.bond+4);S.mood=clamp(S.mood+6);bubble(pick(["うんうん","それで？","すき"]));afterCare("look",S.name+"とゆっくり話した")},
+ rest(){S.day++;S.energy=100;S.hunger=clamp(S.hunger-18);S.mood=clamp(S.mood+10);S.growth+=8;
+  if(S.injury){S.injury=false;log(S.name+"は一晩休んで怪我が治った")}else log(S.name+"はぐっすり眠った");
+  bubble("おはよう！",2000);forceAnim("happy",2000);render();idleReport(6)},
+ home(){show("home");refreshHome()},
+ explore(){if(!needEnergy(14))return;S.energy-=14;exploreEvent(true);render()},
+ battle(){startBattle()}
+};
+document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{if(navigator.vibrate)navigator.vibrate(12);ACTIONS[b.dataset.act]()});
+/* ---------- exploration / idle ---------- */
+const EVENTS=[
+ ()=>{S.items++;return S.name+"は回復薬を拾ってきた"},
+ ()=>{S.cores++;return "精霊コアを見つけた！（"+S.cores+"個目）"},
+ ()=>{S.power+=3;return S.name+"は倒木を押しのけて進んだ。力がついた"},
+ ()=>{S.speed+=3;return S.name+"は川沿いを走り回った。速くなった"},
+ ()=>{S.wisdom+=3;return S.name+"は古い石碑を眺めていた。何か分かったらしい"},
+ ()=>{S.mood=clamp(S.mood+12);return S.name+"は木陰で昼寝した。気持ちよさそう"},
+ ()=>{S.hunger=clamp(S.hunger+16);return S.name+"は木の実を食べてきた"},
+ ()=>{S.bond=clamp(S.bond+4);return S.name+"は帰り道を間違えて、迎えに来てほしそうにしていた"},
+ ()=>{S.growth+=10;return S.name+"は野生のモンスターとにらめっこして勝った"},
+ ()=>{S.energy=clamp(S.energy-8);return S.name+"はぬかるみにはまって疲れて帰ってきた"}];
+function exploreEvent(manual){
+ const n=manual?2:1,msgs=[];
+ for(let i=0;i<n;i++)msgs.push(pick(EVENTS)());
+ S.growth+=manual?8:4;
+ msgs.forEach(m=>log("探検："+m));
+ bubble("ただいま！",1800);forceAnim("happy",1800);
+ if(manual&&Math.random()<.45){
+  setTimeout(()=>choice("探検の分かれ道","光る洞窟と、静かな泉。どっちへ行く？",[
+   {label:"✨ 光る洞窟",sub:"何かあるかも。少し疲れる",fn:()=>{S.energy=clamp(S.energy-8);if(Math.random()<.6){S.cores++;log("洞窟で精霊コアを見つけた！")}else{S.items+=2;log("洞窟で回復薬を2つ見つけた")}render()}},
+   {label:"💧 静かな泉",sub:"気分と絆が回復",fn:()=>{S.mood=clamp(S.mood+15);S.bond=clamp(S.bond+5);log("泉で水遊びした。絆が深まった");forceAnim("happy",1800);render()}}]),600);
+ }
+}
+function idleReport(hours){
+ if(hours<1||!S||form().stage===0)return;
+ const n=Math.min(4,Math.floor(hours/2)+1),msgs=[];
+ for(let i=0;i<n;i++)msgs.push(pick(EVENTS)());
+ S.hunger=clamp(S.hunger-hours*2);S.energy=clamp(S.energy+hours*3);
+ log("留守の間（約"+Math.round(hours)+"時間）の報告："+msgs.join("／"));
+ setTimeout(()=>{bubble("ただいま！",2200);forceAnim("happy",2000)},400);
+}
+/* ---------- command battle ---------- */
+const ENEMIES=[
+ {name:"モジャグモ",c1:"#9b8ec4",c2:"#4a3f6b",hp:60,atk:9,ears:1,tail:1,horns:0,wings:0,size:.92,stage:2},
+ {name:"トゲドリ",c1:"#e8b4b8",c2:"#8e3b46",hp:85,atk:12,ears:1,tail:2,horns:1,wings:1,size:.95,stage:3},
+ {name:"ヨルガラス",c1:"#5d6d7e",c2:"#1b263b",hp:120,atk:16,ears:2,tail:2,horns:1,wings:1,size:1,stage:3},
+ {name:"ボス・グラドン",c1:"#a93226",c2:"#4a0e0e",hp:190,atk:22,ears:1,tail:2,horns:2,wings:1,size:1.12,stage:4}];
+let B=null;
+function myMaxHp(){return 70+S.power*2+form().stage*25}
+function startBattle(){
+ if(form().stage===0){bubble("まだたまご…",1600);return}
+ if(S.injury){bubble("怪我してる…休ませて",2000);forceAnim("sad",1600);return}
+ if(S.energy<12){bubble("つかれた…",1600);return}
+ const bossTurn=(S.wins>0&&(S.wins+1)%3===0);
+ const base=bossTurn?ENEMIES[3]:ENEMIES[Math.min(2,Math.floor(S.wins/2))];
+ const scale=1+S.boss*.35;
+ B={enemy:{...base,maxHp:Math.round(base.hp*scale),hp:Math.round(base.hp*scale),atk:Math.round(base.atk*scale)},
+    myHp:myMaxHp(),myMax:myMaxHp(),guard:false,cheer:0,over:false,boss:bossTurn};
+ $("battleTitle").textContent=bossTurn?"ボスバトル！":"野生バトル";
+ $("enemyArt").innerHTML=monsterSVG(B.enemy,"e");
+ $("enemyName").textContent=B.enemy.name;
+ $("myName").textContent=S.name+"（"+form().name+"）";
+ $("cmds").style.display="grid";$("battleClose").style.display="none";
+ blog(B.enemy.name+"が現れた！どうする？");
+ $("battleModal").classList.add("on");battleRender();
+}
+function blog(t){$("battleLog").innerHTML=t}
+function battleRender(){
+ $("enemyHp").style.width=clamp(B.enemy.hp/B.enemy.maxHp*100)+"%";
+ $("enemyHpText").textContent="HP "+Math.max(0,B.enemy.hp)+" / "+B.enemy.maxHp;
+ $("myHp").style.width=clamp(B.myHp/B.myMax*100)+"%";
+ $("myHpText").textContent="HP "+Math.max(0,B.myHp)+" / "+B.myMax+"　回復薬×"+S.items;
+}
+function endBattle(win,ran){
+ B.over=true;$("cmds").style.display="none";$("battleClose").style.display="block";
+ S.energy=clamp(S.energy-12);
+ if(win){S.wins++;S.growth+=26;S.bond=clamp(S.bond+5);
+  if(B.boss){S.boss++;S.cores++;blog("ボスを倒した！精霊コアを手に入れた（"+S.cores+"個）");log("ボス"+B.enemy.name+"を倒して精霊コアを得た")}
+  else{const got=Math.random()<.5;if(got)S.items++;blog("勝った！"+(got?"回復薬を拾った。":"")+"絆が深まった");log(B.enemy.name+"に勝った")}
+  forceAnim("happy",2400);
+ }else if(ran){S.mood=clamp(S.mood-6);blog("逃げ切った…ちょっと悔しそう");log(B.enemy.name+"から逃げた");forceAnim("sad",1800)}
+ else{S.losses++;S.injury=true;S.energy=8;S.mood=clamp(S.mood-16);S.bond=clamp(S.bond+3);
+  blog("負けた…怪我をした。休ませてあげて（絆は少し深まった）");log(B.enemy.name+"に負けて怪我をした。休養が必要");forceAnim("sad",2400)}
+ render();
+}
+function enemyTurn(){
+ if(B.enemy.hp<=0)return endBattle(true);
+ let dmg=Math.round(B.enemy.atk*rnd(.75,1.25));
+ if(B.guard){dmg=Math.round(dmg*.35);B.guard=false}
+ B.myHp-=dmg;
+ const ea=$("enemyArt");ea.classList.remove("shake");void ea.offsetWidth;ea.classList.add("shake");
+ if(navigator.vibrate)navigator.vibrate(60);
+ if(B.myHp<=0){B.myHp=0;battleRender();return endBattle(false)}
+ blog(B.enemy.name+"の攻撃！"+dmg+"ダメージ。どうする？");battleRender();
+}
+document.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>{
+ if(!B||B.over)return;const cmd=b.dataset.cmd;
+ if(cmd==="run"){if(Math.random()<.72)return endBattle(false,true);blog("逃げられなかった！");return setTimeout(enemyTurn,650)}
+ if(cmd==="item"){if(S.items<=0){blog("回復薬がない！");return}S.items--;B.myHp=Math.min(B.myMax,B.myHp+45);blog("回復薬を使った。HPが回復した");battleRender();return setTimeout(enemyTurn,650)}
+ if(cmd==="guard"){B.guard=true;blog(S.name+"は身を守っている");return setTimeout(enemyTurn,650)}
+ if(cmd==="cheer"){B.cheer++;S.bond=clamp(S.bond+2);blog("「がんばれ！」"+S.name+"の目が光った（次の攻撃アップ）");battleRender();return setTimeout(enemyTurn,650)}
+ let dmg=cmd==="skill"?Math.round((S.power+S.wisdom)*.9+form().stage*9+rnd(4,14))
+                      :Math.round(S.power*1.1+S.speed*.35+form().stage*6+rnd(2,10));
+ dmg=Math.round(dmg*(1+B.cheer*.35)*(S.bond>=60?1.15:1));B.cheer=0;
+ B.enemy.hp-=dmg;forceAnim("attack",1100);
+ const ea=$("enemyArt");ea.classList.remove("flash","shake");void ea.offsetWidth;ea.classList.add("flash","shake");
+ if(navigator.vibrate)navigator.vibrate(cmd==="skill"?[70,40,120]:45);
+ blog((cmd==="skill"?"必殺技！":"攻撃！")+dmg+"ダメージ！");battleRender();
+ setTimeout(()=>{if(B.enemy.hp<=0)endBattle(true);else enemyTurn()},750);
+});
+$("battleClose").onclick=()=>{$("battleModal").classList.remove("on");render()};
+/* ---------- home / init ---------- */
+function refreshHome(){
+ const saved=load();
+ $("continueBtn").style.display=saved?"block":"none";
+ $("resetBtn").style.display=saved?"block":"none";
+ $("startBox").style.display=saved?"none":"block";
+ if(saved)$("continueBtn").textContent="つづきから（"+saved.name+"・"+saved.day+"日目）";
+}
+$("sceneHome").innerHTML=`<div style="height:210px;border-radius:20px;overflow:hidden;border:2px solid #ffffff33;background:linear-gradient(#7ec3ee,#cdeffd 60%,#69b96a);display:flex;align-items:flex-end;justify-content:center"><div style="width:180px;height:196px">${monsterSVG(FORMS.child,"h")}</div></div>`;
+$("startBtn").onclick=()=>{
+ S=newState($("nameInput").value.trim());
+ log("たまごを預かった。名前は"+S.name);
+ show("main");render();bubble("こんこん…",2000);
+};
+$("continueBtn").onclick=()=>{
+ S=load();if(!S)return;
+ const hours=(Date.now()-(S.lastSeen||Date.now()))/3600000;
+ show("main");render();idleReport(hours);render();
+};
+$("resetBtn").onclick=()=>choice("最初からやり直す？","今の相棒のデータは消えるよ",[
+ {label:"消してやり直す",fn:()=>{localStorage.removeItem(KEY);S=null;refreshHome()}},
+ {label:"やめる",fn:null}]);
+refreshHome();
+if(location.search.includes("demo")){S=newState("ゲラ");S.form="child";S.growth=70;S.bond=46;S.power=22;S.speed=14;S.wisdom=10;log("探検：木陰で昼寝した");show("main");render();forceAnim(new URLSearchParams(location.search).get("anim")||"walk",60000)}
+window.__pm={get state(){return S},set state(v){S=v},render,show,evolve,exploreEvent,startBattle,idleReport,ACTIONS,FORMS};
+</script>
+<script src="../counter.js" data-app="partner-memory"></script>
+</body></html>
