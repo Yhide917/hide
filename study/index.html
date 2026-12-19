@@ -104,27 +104,33 @@ ruby rt{font-size:.48em;font-weight:700;color:#c9f7e4;letter-spacing:0}
 .exp{display:block;visibility:hidden;height:154px;overflow-y:auto}
 .exp.show{display:block;visibility:visible}
 @media(max-width:520px){.q{height:126px}.choice{height:80px}.exp{height:150px}}
+
+/* word-tap-memorize-v1 */
+.tapSelected{min-height:58px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:14px;background:rgba(4,30,54,.30);border:1px dashed rgba(255,255,255,.5);margin:10px 0}
+.tapWords{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tapWord,.tapChip{padding:11px 14px;border-radius:999px;font-size:16px}
+.tapWord:disabled{opacity:.28}
+.tapChip.posOk{background:linear-gradient(145deg,rgba(16,185,129,.72),rgba(5,150,105,.72))}
+.tapChip.posNg{background:linear-gradient(145deg,rgba(239,68,68,.72),rgba(185,28,28,.72))}
+.tapTools{display:flex;gap:8px}.tapTools button{flex:1;padding:10px}
 </style></head><body>
 <header><h1>常識・高卒認定クイズ</h1><div class="sub">常識／会話／反論／コミュニケーション／高卒認定レベル</div>
-<div class="stats"><span class="pill" id="levelPill"></span><span class="pill" id="xpPill"></span><span class="pill" id="ticketPill"></span><span class="pill" id="streakPill"></span></div><div class="toast" id="toast" role="status"></div></header>
+<div class="stats"><span class="pill" id="levelPill"></span><span class="pill" id="xpPill"></span><span class="pill" id="streakPill"></span></div><div class="toast" id="toast" role="status"></div></header>
 <main>
 <section class="screen active" id="screen-home">
-<div class="card hero"><h2>1日5問で、少しずつ強くなる</h2><p>分からなくて普通です。間違えた問題は苦手復習に入ります。常識、会話、反論、コミュニケーション、国語・数学・英語・理科・地理・歴史・公共・情報まで学べます。</p></div>
 <div class="card" id="resumeCard" style="display:none"><h2>途中のクイズがあります</h2><p class="small" id="resumeStatus"></p><button class="green" id="resumeBtn" style="width:100%">続きから再開する</button></div><div class="card"><h2>今日の5問</h2><p class="small" id="dailyStatus"></p><button class="gold" id="dailyBtn" style="width:100%">今日の5問を始める</button></div>
 <div class="card"><h2>苦手復習</h2><p class="small" id="weakStatus"></p><button class="green" id="weakBtn" style="width:100%">苦手を復習する</button></div>
-<div class="card"><h2>ガチャ</h2><p class="small" id="gachaInfo"></p><div class="row"><button id="gachaBtn">1回引く 🎫1</button><button class="gold" id="gacha10Btn">10連 🎫10</button><button class="secondary" id="collectionBtn">カードを見る</button></div><div id="gachaResult" style="margin-top:12px"></div></div>
 </section>
-<section class="screen" id="screen-stage"><div class="card"><h2>ステージ</h2><p class="small">科目を選んで基本10問。7回正解で敵を撃破してクリアです。撃破後も残りの基本問題を解いて、全問確認とXP獲得ができます。間違えた問題は基本問題とは別に再出題されます。</p><div class="grid" id="catGrid"></div></div></section>
+<section class="screen" id="screen-stage"><div class="card"><h2>ステージ</h2><p class="small">科目を選んで10問。7回正解でクリアです。間違えた問題は最後にもう一度出ます。</p><div class="grid" id="catGrid"></div></div></section>
 <section class="screen" id="screen-quiz">
-<div class="card"><div class="enemy"><div class="enemyIcon" id="enemyIcon">👾</div><div style="flex:1"><b id="enemyName"></b><div class="bar"><i id="enemyHp"></i></div><div class="hpText" id="hpText"></div><div class="small" id="progressText"></div><button class="secondary" id="leaveQuizBtn" style="margin-top:10px;padding:9px 12px">クイズをやめる</button></div></div></div>
-<div class="card"><div class="quizTools"><button class="secondary" id="furiBtn" type="button"></button><button class="secondary" id="calcBtn" type="button" style="display:none">🧮 電卓</button><button class="secondary" id="memoBtn" type="button">✏️ メモ</button></div><div class="meta" id="qMeta"></div><div class="q" id="qText"></div><div class="choices" id="choices"></div><div class="exp" id="exp"></div>
-<div id="typeBox" style="display:none;margin-top:14px"><p class="small" id="typePrompt">覚えるために、正解をそのまま入力してください。</p><input id="typeAnswer" placeholder="正解を入力" autocomplete="off"><button class="green" id="typeCheck" style="width:100%;margin-top:10px">入力を確認</button><p class="small" id="typeMsg"></p></div>
+<div class="card"><div class="quizTools"><button class="secondary" id="furiBtn" type="button"></button><button class="secondary" id="calcBtn" type="button" style="display:none">🧮 電卓</button><button class="secondary" id="memoBtn" type="button">✏️ メモ</button><button class="secondary" id="leaveQuizBtn" type="button">やめる</button></div><div class="small" id="progressText"></div><div class="meta" id="qMeta"></div><div class="q" id="qText"></div><div class="choices" id="choices"></div><div class="exp" id="exp"></div>
+<div id="typeBox" style="display:none;margin-top:14px"><p class="small" id="typePrompt"></p><div id="tapBox"><div class="tapSelected" id="tapSelected"></div><div class="tapWords" id="tapWords"></div><div class="tapTools"><button class="secondary" id="tapUndo" type="button">一つ戻す</button><button class="secondary" id="tapReset" type="button">全部戻す</button></div></div><div id="typeInputBox"><input id="typeAnswer" placeholder="正解を入力" autocomplete="off"><button class="green" id="typeCheck" style="width:100%;margin-top:10px">入力を確認</button></div><p class="small" id="typeMsg"></p></div>
 <button class="gold" id="nextBtn" style="display:none">次の問題へ</button></div>
 </section>
 <section class="screen" id="screen-result"><div class="card"><h2 id="resultTitle">結果</h2><div class="resultBig" id="resultScore"></div><p class="small" id="resultDetail" style="text-align:center"></p><div id="resultWrong"></div><div class="row" style="margin-top:14px"><button id="resultHome">ホームへ</button><button class="secondary" id="resultStage">ステージへ</button><button class="green" id="resultWeak">苦手復習</button></div></div></section>
 <section class="screen" id="screen-dict"><div class="card"><h2>用語辞典</h2><input id="dictSearch" placeholder="言葉を検索"><div id="termList"></div></div>
 <div class="card"><h2>公式・考え方ヘルプ</h2><div class="term"><b>反論の型</b><p>結論 → 理由 → 具体例。相手の主張をまず正確に理解する。</p></div><div class="term"><b>会話の型</b><p>相手の言葉を受ける → 質問する → 自分の話を短く足す。</p></div><div class="term"><b>百分率</b><p>割合 × 100。例：20%は0.2倍。</p></div><div class="term"><b>平均</b><p>合計 ÷ 個数。</p></div><div class="term"><b>三平方の定理</b><p>直角三角形で a²＋b²＝c²。</p></div></div></section>
-<section class="screen" id="screen-settings"><div class="card"><h2>設定</h2><p class="small">絶対覚えるモード（正解を入力しないと次へ進めない）</p><button class="gold" id="memorizeBtn" style="width:100%"></button><p class="small">選択肢なしモード</p><button class="secondary" id="noChoiceBtn" style="width:100%"></button><p class="small">チンパンジーモード（バナナで例える）</p><button class="secondary" id="chimpBtn" style="width:100%"></button><p class="small">ふりがな（問題文と選択肢の漢字に読みを表示）</p><button class="secondary" id="furiSetBtn" style="width:100%"></button><p class="small">文字サイズ</p><div class="row"><button class="secondary" data-font="16">標準</button><button class="secondary" data-font="18">大きい</button><button class="secondary" data-font="20">特大</button></div>
+<section class="screen" id="screen-settings"><div class="card"><h2>設定</h2><p class="small">絶対覚えるモード（正解を入力しないと次へ進めない）</p><button class="gold" id="memorizeBtn" style="width:100%"></button><p class="small">絶対覚える入力方法</p><button class="secondary" id="memorizeMethodBtn" style="width:100%"></button><p class="small">選択肢なしモード</p><button class="secondary" id="noChoiceBtn" style="width:100%"></button><p class="small">チンパンジーモード（バナナで例える）</p><button class="secondary" id="chimpBtn" style="width:100%"></button><p class="small">ふりがな（問題文と選択肢の漢字に読みを表示）</p><button class="secondary" id="furiSetBtn" style="width:100%"></button><p class="small">文字サイズ</p><div class="row"><button class="secondary" data-font="16">標準</button><button class="secondary" data-font="18">大きい</button><button class="secondary" data-font="20">特大</button></div>
 <p class="small">通知（今日の5問が終わっていないとき、設定した時刻に知らせます）</p><p class="small" id="notifyStatus"></p><div class="row"><input type="time" id="notifyTime" value="20:00" style="flex:1"><button class="secondary" id="notifyBtn" style="flex:2"></button></div><button class="secondary" id="notifyTestBtn" style="width:100%;margin-top:10px">通知をテストする</button><p class="small">正直な制限：アプリやタブを完全に閉じている間は通知できません。開いている間（バックグラウンドのタブや、ホーム画面から開いたアプリを含む）に、時刻を過ぎていて今日の5問が未完了なら1日1回だけ知らせます。</p>
 <p class="small">高卒認定の科目は、国語・地理・歴史・公共・数学・理科・英語・情報です。理科は選択科目があります。このアプリは学習用で、合格を保証するものではありません。</p>
 <button class="red" id="resetBtn" style="width:100%">データを消す</button></div></section>
@@ -139,17 +145,17 @@ const $=id=>document.getElementById(id);
 const cats=[...new Set(DATA.questions.map(q=>q.cat))];
 const enemies={"国語":"📚 漢字モンスター","数学":"🧮 計算モンスター","英語":"🔤 英単語モンスター","理科":"🧪 理科モンスター","地理":"🗺️ 地理モンスター","歴史":"🏯 歴史モンスター","公共":"🏛️ 社会モンスター","情報":"💻 情報モンスター","常識":"🧠 常識モンスター","会話":"💬 会話モンスター","反論":"🛡️ 反論モンスター","社会性":"🤝 社会性モンスター"};
 const cards=["集中力","根拠","要約力","相づち","質問力","計算力","語彙力","観察力","冷静さ","継続力"];const cardMeta={"集中力":{rarity:"R",weight:20,icon:"🎯",skill:"一点突破"},"根拠":{rarity:"SR",weight:10,icon:"📎",skill:"論破の証拠"},"要約力":{rarity:"SR",weight:10,icon:"✂️",skill:"三行圧縮"},"相づち":{rarity:"N",weight:30,icon:"🙂",skill:"うんうん連打"},"質問力":{rarity:"R",weight:20,icon:"❓",skill:"なんでなんで砲"},"計算力":{rarity:"R",weight:20,icon:"🧮",skill:"暗算ラッシュ"},"語彙力":{rarity:"R",weight:20,icon:"📚",skill:"言葉の雨"},"観察力":{rarity:"SR",weight:10,icon:"👀",skill:"見逃しゼロ"},"冷静さ":{rarity:"SR",weight:10,icon:"🧊",skill:"心拍ゼロ"},"継続力":{rarity:"SSR",weight:5,icon:"🔥",skill:"毎日コツコツ最終奥義"}};let gachaBusy=false;
-let save=JSON.parse(localStorage.getItem("study_quiz_v1")||"null")||{xp:0,tickets:10,weak:{},daily:{},cards:{},font:16,streak:0,lastDay:"",memorize:true,review:{},mastery:{},noChoice:false,chimp:false}; if(save.memorize===undefined)save.memorize=true; save.review=save.review||{}; save.mastery=save.mastery||{}; save.weak=save.weak||{}; save.daily=save.daily||{}; save.cards=save.cards||{}; if(save.noChoice===undefined)save.noChoice=false; if(save.chimp===undefined)save.chimp=false; if(save.furigana===undefined)save.furigana=true; if(!save.font)save.font=16;
+let save=JSON.parse(localStorage.getItem("study_quiz_v1")||"null")||{xp:0,tickets:10,weak:{},daily:{},cards:{},font:16,streak:0,lastDay:"",memorize:true,review:{},mastery:{},noChoice:false,chimp:false}; if(save.memorize===undefined)save.memorize=true; save.review=save.review||{}; save.mastery=save.mastery||{}; save.weak=save.weak||{}; save.daily=save.daily||{}; save.cards=save.cards||{}; if(save.noChoice===undefined)save.noChoice=false; if(save.chimp===undefined)save.chimp=false; if(save.furigana===undefined)save.furigana=true; if(!save.memorizeMethod)save.memorizeMethod="tap"; save.absReview=save.absReview||{}; if(!save.font)save.font=16;
 let quiz=null;
 function persist(){localStorage.setItem("study_quiz_v1",JSON.stringify(save))}
 let toastTimer=null;function toast(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",2600)}
 function fmtDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}function today(){return fmtDate(new Date())}function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return fmtDate(d)}
 function level(){return Math.floor(save.xp/100)+1}
 function attack(){return 20+Object.keys(save.cards).length*2}
-function renderStats(){$("levelPill").textContent="Lv."+level();$("xpPill").textContent="XP "+save.xp;$("ticketPill").textContent="🎫 "+save.tickets;$("streakPill").textContent="🔥 "+save.streak+"日";
-$("dailyStatus").textContent=save.daily[today()]?"今日の5問は完了しています。再挑戦は練習で、XP・チケットは入りません。":"常識・会話・反論・高卒認定レベルから、今日固定の5問が出ます。報酬は初回のみです。";$("dailyBtn").textContent=save.daily[today()]?"今日の5問は完了（練習する）":"今日の5問を始める";
+function renderStats(){$("levelPill").textContent="Lv."+level();$("xpPill").textContent="XP "+save.xp;$("streakPill").textContent="🔥 "+save.streak+"日";
+$("dailyStatus").textContent=save.daily[today()]?"今日の5問は完了しています。再挑戦は練習で、XP・チケットは入りません。":"常識・会話・反論・高卒認定レベルから、今日固定の5問が出ます。";$("dailyBtn").textContent=save.daily[today()]?"今日の5問は完了（練習する）":"今日の5問を始める";
 const w=Object.keys(save.weak).length;$("weakStatus").textContent=w?("苦手が"+w+"問あります。"):"苦手はまだありません。";$("weakBtn").disabled=!w;$("weakBtn").textContent=w?"苦手を復習する":"苦手はありません";document.body.style.fontSize=save.font+"px";renderGachaInfo()}
-function renderGachaInfo(){const owned=cards.filter(c=>save.cards[c]).length;$("gachaInfo").textContent="全"+cards.length+"種類中 "+owned+"種類所持。新しい種類を集めるごとに攻撃力+2（現在 "+attack()+"）。重複でLvアップし、Lv.2で覚醒、Lv.3で進化、Lv.5で最終進化、Lv.8で伝説形態になります（攻撃力は増えません）。排出率は N約21%・R約55%・SR約21%・SSR約3%です。";const b1=$("gachaBtn"),b10=$("gacha10Btn");if(b1){b1.disabled=gachaBusy||save.tickets<1;b1.textContent=gachaBusy?"開封中…":"1回引く 🎫1"}if(b10){b10.disabled=gachaBusy||save.tickets<10;b10.textContent=gachaBusy?"開封中…":(save.tickets<10?"10連 🎫10（あと"+(10-save.tickets)+"枚）":"10連 🎫10")}}
+function renderGachaInfo(){}
 const SESSION_KEY="study_quiz_session_v1";let pendingScreen=null;
 function saveSession(){if(!quiz){localStorage.removeItem(SESSION_KEY);return}try{localStorage.setItem(SESSION_KEY,JSON.stringify({list:quiz.list.map(q=>q.q),flags:quiz.flags,index:quiz.index,score:quiz.score,attempts:quiz.attempts,need:quiz.need,hp:quiz.hp,maxHp:quiz.maxHp,title:quiz.title,mode:quiz.mode,answered:quiz.answered,selected:quiz.selected,direct:quiz.direct,memorizeDone:quiz.memorizeDone,wrong:quiz.wrong.map(q=>q.q),wrongAll:Object.keys(quiz.wrongAll),retried:quiz.retried,retryCount:quiz.retryCount,xpGained:quiz.xpGained,noReward:quiz.noReward,baseCount:quiz.baseCount,baseScore:quiz.baseScore,baseAttempts:quiz.baseAttempts,retryScore:quiz.retryScore,retryAttempts:quiz.retryAttempts}))}catch(e){}}
 function clearSession(){localStorage.removeItem(SESSION_KEY);$("resumeCard").style.display="none"}
@@ -165,27 +171,27 @@ $("resumeBtn").onclick=()=>{if(!quiz)return;show("quiz");renderQ(true)};
 window.addEventListener("beforeunload",e=>{if(quiz){saveSession();e.preventDefault();e.returnValue=""}});
 function norm(t){return String(t).trim().replace(/[\s　]/g,"").replace(/[。．.、,]/g,"").toLowerCase()}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function seededDaily(){let seed=[...today()].reduce((a,c)=>a+c.charCodeAt(0),0);const arr=[...DATA.questions];for(let i=arr.length-1;i>0;i--){seed=(seed*9301+49297)%233280;const j=Math.floor(seed/233280*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr.slice(0,5)}
+function seededDaily(){let seed=[...today()].reduce((a,c)=>a+c.charCodeAt(0),0);const arr=[...DATA.questions];for(let i=arr.length-1;i>0;i--){seed=(seed*9301+49297)%233280;const j=Math.floor(seed/233280*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}const due=DATA.questions.find(q=>save.absReview&&save.absReview[q.q]&&save.absReview[q.q]<=today());if(due)return [due,...arr.filter(q=>q!==due).slice(0,4)];return arr.slice(0,5)}
 function weightedPick(list,n){const pool=[...list];const out=[];while(pool.length&&out.length<n){const weights=pool.map(q=>{const m=save.mastery[q.q]||0;const due=save.review[q.q]&&save.review[q.q]<=today();return (due?5:1)/(1+m)});let r=Math.random()*weights.reduce((a,b)=>a+b,0);let idx=0;while(r>weights[idx]){r-=weights[idx];idx++}out.push(pool.splice(idx,1)[0])}return out}
 function startQuiz(list,title,mode,practice){const need=Math.ceil(list.length*0.7);quiz={list:[...list],flags:list.map(()=>false),index:0,score:0,attempts:0,need,hp:need*attack(),maxHp:need*attack(),title,mode,answered:false,selected:null,direct:false,memorizeDone:false,wrong:[],wrongAll:{},retried:false,retryCount:{},xpGained:0,noReward:!!practice||(mode==="daily"&&!!save.daily[today()]),baseCount:list.length,baseScore:0,baseAttempts:0,retryScore:0,retryAttempts:0};$("resumeCard").style.display="none";show("quiz");renderQ();if(quiz.noReward)toast("練習モードです。XP・チケットは入りません")}
-function updateBars(){if(!quiz)return;$("enemyHp").style.width=Math.max(0,quiz.hp/quiz.maxHp*100)+"%";const left=Math.max(0,Math.ceil(quiz.hp/attack()));$("hpText").textContent="敵HP "+Math.max(0,quiz.hp)+" / "+quiz.maxHp+(left?"（あと"+left+"回正解で撃破）":"（撃破済み。残りは全問確認とXPのため）");const isRetry=!!quiz.flags[quiz.index];const basePos=quiz.flags.slice(0,quiz.index+1).filter(x=>!x).length;const retryTotal=quiz.flags.filter(Boolean).length;$("progressText").textContent=(isRetry?"再出題（基本"+quiz.baseCount+"問とは別）":"基本 "+basePos+" / "+quiz.baseCount+"問")+"　基本正解 "+quiz.baseScore+"回"+(retryTotal?"　再出題 "+retryTotal+"問":"")+(quiz.noReward?"　練習（報酬なし）":"")}
-function renderQ(keepState){const q=quiz.list[quiz.index];if(!keepState){quiz.answered=false;quiz.selected=null;quiz.direct=false;quiz.memorizeDone=false}window.scrollTo(0,0);$("enemyName").textContent=quiz.title;$("enemyIcon").textContent=(enemies[q.cat]||"👾").split(" ")[0];
+function updateBars(){if(!quiz)return;const isRetry=!!quiz.flags[quiz.index];const basePos=quiz.flags.slice(0,quiz.index+1).filter(x=>!x).length;const retryTotal=quiz.flags.filter(Boolean).length;$("progressText").textContent=(isRetry?"再出題 "+(quiz.index-quiz.baseCount+1)+" / "+retryTotal:"基本 "+basePos+" / "+quiz.baseCount)+"　正解 "+quiz.baseScore+"回"}
+function renderQ(keepState){const q=quiz.list[quiz.index];if(!keepState){quiz.answered=false;quiz.selected=null;quiz.direct=false;quiz.memorizeDone=false}window.scrollTo(0,0);
 updateBars();
 $("qMeta").textContent=q.cat;$("qText").innerHTML=furiHtml(q.q);$("calcBtn").style.display=q.cat==="数学"?"":"none";if(q.cat!=="数学")$("calcPanel").classList.remove("show");renderFuri();$("exp").className="exp";$("exp").textContent="";$("nextBtn").style.display="none";$("typeBox").style.display="none";$("typeAnswer").value="";$("typeMsg").textContent="";
 $("choices").innerHTML="";if(save.noChoice){const input=document.createElement("input");input.placeholder="選択肢なしで答えを入力";input.id="directAnswer";const b=document.createElement("button");b.className="green";b.textContent="答える";b.onclick=()=>{const ok=norm(input.value)===norm(q.choices[q.answer]);quiz.direct=true;answer(ok?q.answer:-1,b)};input.addEventListener("keydown",e=>{if(e.key==="Enter")b.click()});$("choices").append(input,b)}else{q.choices.forEach((c,i)=>{const b=document.createElement("button");b.className="choice";b.innerHTML=["A","B","C","D"][i]+"．"+furiHtml(c);b.onclick=()=>answer(i,b);$("choices").appendChild(b)})}
 saveSession();if(keepState&&quiz.answered)answer(quiz.selected,null,true)}
 function answer(i,btn,restoring){if(quiz.answered&&!restoring)return;const q=quiz.list[quiz.index];const ok=i===q.answer;const beforeLevel=level();if(!restoring){quiz.answered=true;quiz.selected=i;quiz.attempts++;if(quiz.flags[quiz.index]){quiz.retryAttempts++;if(ok)quiz.retryScore++}else{quiz.baseAttempts++;if(ok)quiz.baseScore++}}
 [...$("choices").children].forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add("correct");if(j===i&&!ok)b.classList.add("wrong")});
-if(ok){if(!restoring){quiz.score++;quiz.hp=Math.max(0,quiz.hp-attack());quiz.wrong=quiz.wrong.filter(x=>x.q!==q.q);if(!quiz.noReward){save.xp+=10;quiz.xpGained+=10}if(quiz.mode==="weak"&&!quiz.wrongAll[q.q])delete save.weak[q.q];save.mastery[q.q]=(save.mastery[q.q]||0)+1;const days=[1,3,7][Math.min(2,save.mastery[q.q]-1)];save.review[q.q]=addDays(days);toast(level()>beforeLevel?"🎉 レベルアップ！ Lv."+level():"正解！敵に"+attack()+"ダメージ")}}else if(!restoring){save.weak[q.q]=1;save.mastery[q.q]=0;save.review[q.q]=addDays(1);if(!quiz.noReward){save.xp+=2;quiz.xpGained+=2}quiz.wrongAll[q.q]=q;if(!quiz.wrong.some(x=>x.q===q.q))quiz.wrong.push(q);if(!quiz.retried&&!quiz.retryCount[q.q]){quiz.retryCount[q.q]=1;quiz.list.splice(quiz.index+1,0,q);quiz.flags.splice(quiz.index+1,0,true)}toast(level()>beforeLevel?"🎉 レベルアップ！ Lv."+level():"不正解。苦手復習に入りました")}
+if(ok){if(!restoring){quiz.score++;quiz.hp=Math.max(0,quiz.hp-attack());quiz.wrong=quiz.wrong.filter(x=>x.q!==q.q);if(!quiz.noReward){save.xp+=10;quiz.xpGained+=10}if(quiz.mode==="weak"&&!quiz.wrongAll[q.q])delete save.weak[q.q];save.mastery[q.q]=(save.mastery[q.q]||0)+1;const days=[1,3,7][Math.min(2,save.mastery[q.q]-1)];save.review[q.q]=addDays(days);toast(level()>beforeLevel?"🎉 レベルアップ！ Lv."+level():"正解！")}}else if(!restoring){save.weak[q.q]=1;save.mastery[q.q]=0;save.review[q.q]=addDays(1);if(!quiz.noReward){save.xp+=2;quiz.xpGained+=2}quiz.wrongAll[q.q]=q;if(!quiz.wrong.some(x=>x.q===q.q))quiz.wrong.push(q);if(!quiz.retried&&!quiz.retryCount[q.q]){quiz.retryCount[q.q]=1;quiz.list.splice(quiz.index+1,0,q);quiz.flags.splice(quiz.index+1,0,true)}toast(level()>beforeLevel?"🎉 レベルアップ！ Lv."+level():"不正解。苦手復習に入りました")}
 updateBars();$("exp").innerHTML=furiHtml((ok?"正解です。":"不正解です。")+"正解は「")+furiHtml(q.choices[q.answer])+furiHtml("」です。")+furiHtml(q.exp)+(save.chimp?furiHtml(" 🍌"+chimpText(q)):"");$("exp").className="exp show";
-$("nextBtn").textContent=quiz.index===quiz.list.length-1?"結果を見る":"次の問題へ";const skipType=!save.memorize||quiz.memorizeDone||(quiz.direct&&ok);if(!skipType){$("typePrompt").innerHTML=furiHtml("絶対覚える：正解「")+furiHtml(q.choices[q.answer])+furiHtml("」をそのまま入力してください。");$("typeBox").style.display="block";$("nextBtn").style.display="none";if(!restoring)setTimeout(()=>$("typeAnswer").focus(),100)}else{$("typeBox").style.display="none";$("nextBtn").style.display="block"}persist();renderStats();saveSession()}
-$("typeCheck").onclick=()=>{const q=quiz.list[quiz.index];if(norm($("typeAnswer").value)===norm(q.choices[q.answer])){quiz.memorizeDone=true;$("typeMsg").textContent="OK。次へ進めます。";$("nextBtn").style.display="block";$("typeBox").style.display="none";saveSession()}else{$("typeMsg").textContent="違います。正解をそのまま入力してください。"}};
+$("nextBtn").textContent=quiz.index===quiz.list.length-1?"結果を見る":"次の問題へ";const skipType=!save.memorize||quiz.memorizeDone||(quiz.direct&&ok);if(!skipType){setupMemorize(q);$("typeBox").style.display="block";$("nextBtn").style.display="none";if(save.memorizeMethod!=="tap"&&!restoring)setTimeout(()=>$("typeAnswer").focus(),100)}else{$("typeBox").style.display="none";$("nextBtn").style.display="block"}persist();renderStats();saveSession()}
+$("typeCheck").onclick=()=>{const q=quiz.list[quiz.index];if(norm($("typeAnswer").value)===norm(q.choices[q.answer])){quiz.memorizeDone=true;scheduleAbsReview(q);$("typeMsg").textContent="OK。次へ進めます。";$("nextBtn").style.display="block";$("typeBox").style.display="none";saveSession()}else{$("typeMsg").textContent="違います。正解をそのまま入力してください。"}};
 $("typeAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")$("typeCheck").click()});
 function finishQuiz(){const finished=quiz;const clear=quiz.hp<=0;const tickets=quiz.noReward?0:(clear?3:1);save.tickets+=tickets;
 if(quiz.mode==="daily"&&!save.daily[today()]){save.daily[today()]=1;save.streak=save.lastDay===addDays(-1)?save.streak+1:1;save.lastDay=today()}
 persist();renderStats();$("nextBtn").style.display="none";
-$("resultTitle").textContent=quiz.title+"　結果";$("resultScore").textContent=(clear?"🎉 撃破クリア！":"終了")+"　基本"+quiz.baseCount+"問中 "+quiz.baseScore+"問正解"+(quiz.retryAttempts?"　再出題 "+quiz.retryScore+" / "+quiz.retryAttempts+"回正解":"");
-$("resultDetail").textContent="撃破条件："+quiz.need+"回正解　敵HP "+Math.max(0,quiz.hp)+" / "+quiz.maxHp+"　獲得XP +"+quiz.xpGained+"　チケット +"+tickets+(quiz.noReward?"（練習のため報酬なし）":"");
+$("resultTitle").textContent=quiz.title+"　結果";$("resultScore").textContent=(clear?"🎉 クリア！":"終了")+"　基本"+quiz.baseCount+"問中 "+quiz.baseScore+"問正解"+(quiz.retryAttempts?"　再出題 "+quiz.retryScore+" / "+quiz.retryAttempts+"回正解":"");
+$("resultDetail").textContent="クリア条件："+quiz.need+"回正解　獲得XP +"+quiz.xpGained+(quiz.noReward?"（練習のため報酬なし）":"");
 const wrongs=Object.values(quiz.wrongAll);$("resultWrong").innerHTML=wrongs.length?"<h3>間違えた問題（"+wrongs.length+"問）</h3>"+wrongs.map(q=>"<div class='term'><b>"+furiHtml(q.q)+"</b><p>正解："+furiHtml(q.choices[q.answer])+"</p><p>"+furiHtml(q.exp)+"</p></div>").join(""):"<p class='small' style='text-align:center'>間違えた問題はありません。全問正解です！</p>";
 const weakLeft=Object.keys(save.weak).length;$("resultWeak").disabled=!weakLeft;$("resultWeak").textContent=weakLeft?"苦手復習（"+weakLeft+"問）":"苦手はありません";quiz=null;clearSession();show("result")}
 $("nextBtn").onclick=()=>{if(!quiz)return;if(quiz.index<quiz.list.length-1){quiz.index++;renderQ();return}
@@ -194,16 +200,16 @@ finishQuiz()};
 $("resultHome").onclick=()=>show("home");$("resultStage").onclick=()=>show("stage");$("resultWeak").onclick=()=>$("weakBtn").click();
 $("dailyBtn").onclick=()=>startQuiz(seededDaily(),"今日の5問","daily",!!save.daily[today()]);
 $("weakBtn").onclick=()=>{const list=DATA.questions.filter(q=>save.weak[q.q]);if(!list.length){toast("苦手はまだありません");return}startQuiz(shuffle(list).slice(0,10),"苦手復習","weak")};
-cats.forEach(cat=>{const b=document.createElement("button");b.className="catbtn";const n=DATA.questions.filter(q=>q.cat===cat).length;b.innerHTML="<b>"+(enemies[cat]||cat)+"</b><span>"+n+"問から10問・7回正解で撃破</span>";b.onclick=()=>startQuiz(weightedPick(DATA.questions.filter(q=>q.cat===cat),10),enemies[cat]||cat,"stage");$("catGrid").appendChild(b)});
+cats.forEach(cat=>{const b=document.createElement("button");b.className="catbtn";const n=DATA.questions.filter(q=>q.cat===cat).length;b.innerHTML="<b>"+cat+"</b><span>"+n+"問から10問</span>";b.onclick=()=>startQuiz(weightedPick(DATA.questions.filter(q=>q.cat===cat),10),cat,"stage");$("catGrid").appendChild(b)});
 function evolutionInfo(lv){const stages=[{lv:1,label:"通常形態",icon:"🌱"},{lv:2,label:"覚醒形態",icon:"🔥"},{lv:3,label:"進化形態",icon:"⚡"},{lv:5,label:"最終進化",icon:"👑"},{lv:8,label:"伝説形態",icon:"🌈"}];let cur=stages[0],next=null;for(const st of stages){if(lv>=st.lv)cur=st;else{next=st;break}}return{cur,next}}
 function cardDisplayName(card,lv){const e=evolutionInfo(lv||1);return e.cur.lv===1?card:e.cur.label.replace("形態","")+"・"+card}
 function drawOneCard(){let r=Math.random()*cards.reduce((a,c)=>a+cardMeta[c].weight,0);for(const c of cards){if(r<cardMeta[c].weight)return c;r-=cardMeta[c].weight}return cards[cards.length-1]}
 function applyGachaDraw(card){const before=save.cards[card]||0;const after=before+1;save.cards[card]=after;const beforeForm=evolutionInfo(Math.max(1,before)).cur;const afterForm=evolutionInfo(after).cur;return{card,rarity:cardMeta[card].rarity,isNew:before===0,lv:after,evolved:before>0&&beforeForm.lv!==afterForm.lv,form:afterForm}}
 function gachaResultCard(r,index){const meta=cardMeta[r.card];const badges=(r.isNew?"<span class='gachaBadge'>NEW！</span>":"")+(r.evolved?"<span class='gachaBadge evoBadge'>✨ "+r.form.label+"！</span>":"");const note=r.isNew?"新しい種類なので攻撃力+2":(r.evolved?"重複でLv."+r.lv+"になり進化しました！":"重複：Lv."+r.lv+"になりました");return "<div class='gachaCard rarity-"+r.rarity+"' style='animation-delay:"+(index*90)+"ms'><div class='gachaIcon'>"+meta.icon+"</div><div class='gachaRarity'>"+r.rarity+"</div>"+badges+"<div class='gachaName'>"+cardDisplayName(r.card,r.lv)+"</div><div class='small'>"+r.form.icon+" "+r.form.label+"　Lv."+r.lv+"</div><div class='gachaSkill'>必殺技「"+meta.skill+"」</div><p class='small'>"+note+"</p></div>"}
 function playGacha(count){if(gachaBusy)return;if(save.tickets<count){toast("チケットが足りません（"+count+"枚必要・現在"+save.tickets+"枚）");return}gachaBusy=true;save.tickets-=count;const results=Array.from({length:count},()=>applyGachaDraw(drawOneCard()));persist();renderStats();const rank={N:0,R:1,SR:2,SSR:3};const best=results.reduce((a,r)=>rank[r.rarity]>rank[a]?r.rarity:a,"N");const orb={N:"⚪",R:"🔵",SR:"🟣",SSR:"🌈"}[best];$("gachaResult").innerHTML="<div class='gachaOpening rarity-"+best+"'><div class='gachaOrb'>"+orb+"</div><div class='gachaOpeningText'>"+(count===10?"10連開封中…":"開封中…")+"</div><p class='small'>"+best+"の光が見える…！</p></div>";$("gachaResult").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>{gachaBusy=false;renderStats();const counts={N:0,R:0,SR:0,SSR:0};results.forEach(r=>counts[r.rarity]++);const news=results.filter(r=>r.isNew).length;const evos=results.filter(r=>r.evolved).length;const summary=count===10?"<p class='gachaSummary'>🎉 10連結果<br>SSR "+counts.SSR+"　SR "+counts.SR+"　R "+counts.R+"　N "+counts.N+(news?"<br>NEW "+news+"枚":"")+(evos?"　進化 "+evos+"回":"")+"</p>":"";$("gachaResult").innerHTML=summary+(count===1?gachaResultCard(results[0],0):"<div class='gachaGrid'>"+results.map((r,i)=>gachaResultCard(r,i)).join("")+"</div>")},count===10?1250:950)}
-$("gachaBtn").onclick=()=>playGacha(1);
-$("gacha10Btn").onclick=()=>playGacha(10);
-$("collectionBtn").onclick=()=>{if(gachaBusy)return;const owned=cards.filter(c=>save.cards[c]).length;$("gachaResult").innerHTML="<p class='small'>コレクション "+owned+" / "+cards.length+"種類。重複でLvアップ＆進化します。新しい種類だけ攻撃力+2です。</p>"+cards.map(c=>{const v=save.cards[c]||0;const e=evolutionInfo(Math.max(1,v));return "<div class='term"+(v?"":" lockedCard")+"'><b>"+(v?cardMeta[c].icon+" "+cardDisplayName(c,v):"？？？")+"</b> <span class='rarity'>"+cardMeta[c].rarity+"</span><p>"+(v?"所持 Lv."+v+"　"+e.cur.icon+" "+e.cur.label+(e.next?"　次はLv."+e.next.lv+"で"+e.next.label:"　最大形態")+"<br>必殺技「"+cardMeta[c].skill+"」":"未所持<br>必殺技「？？？」")+"</p></div>"}).join("")};
+if($("gachaBtn"))$("gachaBtn").onclick=()=>playGacha(1);
+if($("gacha10Btn"))$("gacha10Btn").onclick=()=>playGacha(10);
+if($("collectionBtn"))$("collectionBtn").onclick=()=>{if(gachaBusy)return;const owned=cards.filter(c=>save.cards[c]).length;$("gachaResult").innerHTML="<p class='small'>コレクション "+owned+" / "+cards.length+"種類。重複でLvアップ＆進化します。新しい種類だけ攻撃力+2です。</p>"+cards.map(c=>{const v=save.cards[c]||0;const e=evolutionInfo(Math.max(1,v));return "<div class='term"+(v?"":" lockedCard")+"'><b>"+(v?cardMeta[c].icon+" "+cardDisplayName(c,v):"？？？")+"</b> <span class='rarity'>"+cardMeta[c].rarity+"</span><p>"+(v?"所持 Lv."+v+"　"+e.cur.icon+" "+e.cur.label+(e.next?"　次はLv."+e.next.lv+"で"+e.next.label:"　最大形態")+"<br>必殺技「"+cardMeta[c].skill+"」":"未所持<br>必殺技「？？？」")+"</p></div>"}).join("")};
 function renderTerms(){const key=$("dictSearch").value.trim();$("termList").innerHTML=DATA.terms.filter(t=>!key||t.term.includes(key)||t.desc.includes(key)).map(t=>"<div class='term'><b>"+t.term+"</b><p>"+t.desc+"</p></div>").join("")||"<p class='small'>見つかりませんでした。</p>"}
 $("dictSearch").oninput=renderTerms;
 function renderFont(){document.querySelectorAll("[data-font]").forEach(b=>{const on=Number(b.dataset.font)===save.font;b.classList.toggle("fontSelected",on);b.classList.toggle("secondary",!on);b.setAttribute("aria-pressed",on?"true":"false")})}
@@ -216,6 +222,60 @@ $("noChoiceBtn").onclick=()=>{save.noChoice=!save.noChoice;persist();renderNoCho
 function renderChimp(){const b=$("chimpBtn");b.textContent="チンパンジーモード："+(save.chimp?"ON":"OFF");b.className=save.chimp?"toggleOn":"toggleOff";b.setAttribute("aria-pressed",save.chimp?"true":"false")}
 $("chimpBtn").onclick=()=>{save.chimp=!save.chimp;persist();renderChimp();toast("チンパンジーモードを"+(save.chimp?"ON":"OFF")+"にしました")};
 
+
+
+/* word-tap-memorize-v1: same behavior as molding quiz tap mode */
+function scheduleAbsReview(q){
+ save.absReview=save.absReview||{};
+ if(save.absReview[q.q]&&save.absReview[q.q]<=today())delete save.absReview[q.q];
+ else save.absReview[q.q]=addDays(1);
+ persist()}
+function tapParts(ans){
+ const text=String(ans||"");let parts=null;
+ try{if(typeof Intl!=="undefined"&&Intl.Segmenter)parts=Array.from(new Intl.Segmenter("ja",{granularity:"word"}).segment(text),x=>x.segment)}catch(e){}
+ if(!parts||!parts.length)parts=text.match(/[A-Za-z0-9]+|[ァ-ヶー]+|[一-龯々]+|[ぁ-ん]+|./g)||[text];
+ const out=[];const attach=/^([、。・：；！？）」』\s]+|は|が|を|に|で|と|や|も|へ|の|から|まで|より|して|した|する|し|て|た|る|ない|です|ます|だ|である|こと|もの|ため|よう|か|ね|よ)$/;
+ parts.forEach(p=>{if(out.length&&(attach.test(p)||/^[ぁ-ん]{1,2}[、。]?$/.test(p)))out[out.length-1]+=p;else out.push(p)});
+ while(out.length>10){let bi=0,bl=Infinity;for(let i=0;i<out.length-1;i++){const l=out[i].length+out[i+1].length;if(l<bl){bl=l;bi=i}}out.splice(bi,2,out[bi]+out[bi+1])}
+ return out.filter(Boolean)}
+let tapState=null;
+function setupMemorize(q){
+ const ans=q.choices[q.answer],tap=save.memorizeMethod==="tap";
+ $("tapBox").style.display=tap?"block":"none";
+ $("typeInputBox").style.display=tap?"none":"block";
+ $("typePrompt").innerHTML=tap?furiHtml("絶対覚える：単語をタップして、正解「")+furiHtml(ans)+furiHtml("」の順番に並べてください。並べた単語をタップすると戻せます。"):furiHtml("絶対覚える：正解「")+furiHtml(ans)+furiHtml("」をそのまま入力してください。");
+ if(!tap)return;
+ const parts=tapParts(ans);
+ let order=parts.map((text,id)=>({id,text}));
+ for(let attempt=0;attempt<12&&order.length>1;attempt++){order=shuffle(order);if(order.some((x,i)=>x.id!==i))break}
+ tapState={q,ans,parts,order,selected:[]};
+ renderTap()}
+function renderTap(){
+ if(!tapState)return;const {ans,parts,order,selected}=tapState;
+ const all=selected.length===parts.length&&parts.length>0;
+ const correct=all&&selected.map(x=>x.text).join("")===ans;
+ $("tapSelected").innerHTML=selected.length?selected.map((x,i)=>{
+   const cls=all?(x.text===parts[i]?" posOk":" posNg"):"";
+   return '<button type="button" class="tapChip'+cls+'" data-pos="'+i+'">'+furiHtml(x.text)+'</button>'}).join("")
+   :'<span class="small">単語をタップして並べてください</span>';
+ [...$("tapSelected").querySelectorAll(".tapChip")].forEach(chip=>chip.onclick=()=>{selected.splice(Number(chip.dataset.pos),1);renderTap()});
+ $("tapWords").innerHTML=order.map(x=>'<button type="button" class="secondary tapWord" data-id="'+x.id+'"'+(selected.some(y=>y.id===x.id)?" disabled":"")+'>'+furiHtml(x.text)+'</button>').join("");
+ [...$("tapWords").querySelectorAll(".tapWord")].forEach(btn=>btn.onclick=()=>{const x=order.find(y=>y.id===Number(btn.dataset.id));if(x&&!selected.some(y=>y.id===x.id)){selected.push(x);renderTap()}});
+ $("tapUndo").disabled=!selected.length;$("tapReset").disabled=!selected.length;
+ if(correct){
+   quiz.memorizeDone=true;scheduleAbsReview(tapState.q);
+   $("typeMsg").textContent="できました。次へ進めます。";
+   $("nextBtn").style.display="block";$("typeBox").style.display="none";saveSession();
+ }else if(all){
+   $("typeMsg").textContent="並びが違います。赤い単語だけタップして戻し、直してください。";
+ }else{
+   $("typeMsg").textContent="単語をタップして並べてください（"+selected.length+" / "+parts.length+"）";
+ }}
+$("tapUndo").onclick=()=>{if(tapState){tapState.selected.pop();renderTap()}};
+$("tapReset").onclick=()=>{if(tapState){tapState.selected=[];renderTap()}};
+function renderMemorizeMethod(){const b=$("memorizeMethodBtn");if(b)b.textContent="入力方法："+(save.memorizeMethod==="tap"?"単語タップ":"入力")}
+$("memorizeMethodBtn").onclick=()=>{save.memorizeMethod=save.memorizeMethod==="tap"?"input":"tap";persist();renderMemorizeMethod();toast("絶対覚える入力方法を"+(save.memorizeMethod==="tap"?"単語タップ":"入力")+"にしました")};
+renderMemorizeMethod();
 
 /* chimp-explanations-v1: per-question analogies, not one reused sentence */
 function chimpHash(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h}
