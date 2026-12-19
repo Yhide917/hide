@@ -30,6 +30,8 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px}
 .news:first-of-type{border-top:none;padding-top:2px}
 .news.gone{opacity:0;transform:translateX(24px)}
 .news h3{font-size:16px;margin:0 0 6px;line-height:1.55}
+.news h3 a{color:inherit;display:block}
+.news{cursor:pointer}
 .news p{margin:0 0 8px;font-size:14px;color:#3f444b}
 .meta{font-size:12px;color:var(--sub);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 a{color:var(--accent);text-decoration:none}
@@ -84,7 +86,7 @@ footer{margin-top:26px;font-size:12px;color:var(--sub);text-align:center;line-he
   <section>
     <h2>話題ニュース <span class="small" id="remainLabel"></span></h2>
     <div id="news"><p class="small">読み込み中</p></div>
-    <p class="small">NHK主要ニュースの上位を話題として表示してるよ（取得元に人気順はない）。読んだら「読んだ」で片付く。</p>
+    <p class="small">NHK主要ニュースの上位を話題として表示してるよ（取得元に人気順はない）。見出しをタップで元記事へ。読んだら「読んだ」で片付く。</p>
   </section>
 
   <section>
@@ -246,12 +248,18 @@ function renderNews(){
     $('news').innerHTML='<div class="center"><div class="big">✓</div><p>話題ニュース3本、全部読んだよ。画面が片付いたね。</p></div>';
   }else{
     $('news').innerHTML=rest.map(it=>
-      '<article class="news" data-link="'+encodeURIComponent(it.link)+'"><h3>'+escapeHtml(it.title)+'</h3>'+
+      '<article class="news" data-link="'+encodeURIComponent(it.link)+'"><h3><a href="'+it.link+'" target="_blank" rel="noopener">'+escapeHtml(it.title)+'</a></h3>'+
       (it.desc?'<p>'+escapeHtml(it.desc)+'</p>':'')+
       '<div class="meta"><span>'+timeLabel(it.date)+'</span><a href="'+it.link+'" target="_blank" rel="noopener">元記事</a>'+
       '<button class="read-btn">読んだ</button></div></article>').join('');
+    document.querySelectorAll('.news').forEach(card=>{
+      card.onclick=e=>{
+        if(e.target.closest('button')||e.target.closest('a'))return;
+        window.open(decodeURIComponent(card.dataset.link),'_blank','noopener');
+      };
+    });
     document.querySelectorAll('.read-btn').forEach(btn=>{
-      btn.onclick=()=>{
+      btn.onclick=e=>{e.stopPropagation();
         const card=btn.closest('.news');const link=decodeURIComponent(card.dataset.link);
         S.read[TODAY]=S.read[TODAY]||[];
         if(!S.read[TODAY].includes(link)){S.read[TODAY].push(link);S.points+=5;save();}
