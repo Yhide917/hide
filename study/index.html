@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>常識・高卒認定クイズ</title><meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>常識・高卒認定クイズ</title><meta name="theme-color" content="#0b3d91"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#0f172a;color:#e5e7eb}
 header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.94);backdrop-filter:blur(10px);padding:12px 14px;border-bottom:1px solid #334155}
@@ -36,6 +36,30 @@ input,select{width:100%;padding:14px;border-radius:14px;border:1px solid #475569
 @keyframes gachaSpin{to{transform:rotate(360deg)}}@keyframes gachaPulse{from{transform:scale(.9) rotate(-4deg)}to{transform:scale(1.12) rotate(4deg)}}@keyframes gachaPop{0%{transform:scale(.55) rotateY(90deg);opacity:0}70%{transform:scale(1.06) rotateY(-8deg);opacity:1}100%{transform:scale(1) rotateY(0);opacity:1}}@keyframes gachaShine{to{left:125%}}@keyframes gachaRainbow{0%{box-shadow:0 0 24px #f59e0b}33%{box-shadow:0 0 34px #ec4899}66%{box-shadow:0 0 34px #38bdf8}100%{box-shadow:0 0 24px #f59e0b}}
 @media(prefers-reduced-motion:reduce){.gachaOpening:before,.gachaOrb,.gachaCard,.gachaCard:after{animation:none!important}}
 @media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.q{font-size:20px}.hero h2{font-size:24px}}
+
+/* glass-ui-v1 */
+body{background:linear-gradient(160deg,#082f6e 0%,#0b4fa8 42%,#0e7fc4 78%,#19a7c9 100%);background-attachment:fixed;color:#f2f8ff;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 12% 8%,rgba(125,211,252,.55),transparent 34%),radial-gradient(circle at 88% 22%,rgba(96,165,250,.45),transparent 38%),radial-gradient(circle at 50% 96%,rgba(45,212,191,.35),transparent 42%)}
+header{background:rgba(8,47,110,.42);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid rgba(255,255,255,.28);box-shadow:0 8px 32px rgba(2,32,71,.28)}
+.sub,.small,.catbtn span,.term p{color:#d7e9fb}
+.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card,.catbtn,.choice,.exp,.modalCard{background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.38);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 14px 38px rgba(2,32,71,.30),inset 0 1px 0 rgba(255,255,255,.45);color:#f7fbff}
+.hero{background:linear-gradient(140deg,rgba(255,255,255,.30),rgba(56,189,248,.22) 55%,rgba(37,99,235,.28));border:1px solid rgba(255,255,255,.5)}
+button{background:linear-gradient(145deg,rgba(59,160,255,.88),rgba(21,94,239,.88));border:1px solid rgba(255,255,255,.42);box-shadow:0 8px 24px rgba(2,48,110,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+.secondary,.toggleOff{background:rgba(255,255,255,.16)!important;color:#eef7ff!important;border:1px solid rgba(255,255,255,.35)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.green,.toggleOn{background:linear-gradient(145deg,rgba(16,185,129,.9),rgba(5,130,105,.9))!important}
+.red{background:linear-gradient(145deg,rgba(239,68,68,.9),rgba(185,28,28,.9))}
+.gold{background:linear-gradient(145deg,rgba(245,158,11,.92),rgba(234,88,12,.92))}
+.tabs{background:rgba(7,42,96,.55);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border-top:1px solid rgba(255,255,255,.32)}
+.tabs button{background:transparent;border:0;box-shadow:none;color:#dbeafe}
+.tabs button.active{background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.4);color:#fff}
+.choice{color:#f7fbff}.choice.correct{background:rgba(6,95,70,.55);border-color:#34d399}.choice.wrong{background:rgba(127,29,29,.55);border-color:#f87171}
+.exp{background:rgba(14,64,140,.45);border-color:rgba(147,197,253,.65)}
+input,select{background:rgba(4,32,74,.42);border:1px solid rgba(255,255,255,.42);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+input::placeholder{color:#bcd8f5}
+.bar{background:rgba(255,255,255,.22)}.meta{color:#bae6fd}.term{border-bottom-color:rgba(255,255,255,.25)}
+.toast{background:rgba(255,255,255,.92);color:#0b3d91}
+.gachaOpening,.gachaCard{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 </style></head><body>
 <header><h1>常識・高卒認定クイズ</h1><div class="sub">常識／会話／反論／コミュニケーション／高卒認定レベル</div>
 <div class="stats"><span class="pill" id="levelPill"></span><span class="pill" id="xpPill"></span><span class="pill" id="ticketPill"></span><span class="pill" id="streakPill"></span></div><div class="toast" id="toast" role="status"></div></header>
@@ -57,6 +81,7 @@ input,select{width:100%;padding:14px;border-radius:14px;border:1px solid #475569
 <section class="screen" id="screen-dict"><div class="card"><h2>用語辞典</h2><input id="dictSearch" placeholder="言葉を検索"><div id="termList"></div></div>
 <div class="card"><h2>公式・考え方ヘルプ</h2><div class="term"><b>反論の型</b><p>結論 → 理由 → 具体例。相手の主張をまず正確に理解する。</p></div><div class="term"><b>会話の型</b><p>相手の言葉を受ける → 質問する → 自分の話を短く足す。</p></div><div class="term"><b>百分率</b><p>割合 × 100。例：20%は0.2倍。</p></div><div class="term"><b>平均</b><p>合計 ÷ 個数。</p></div><div class="term"><b>三平方の定理</b><p>直角三角形で a²＋b²＝c²。</p></div></div></section>
 <section class="screen" id="screen-settings"><div class="card"><h2>設定</h2><p class="small">絶対覚えるモード（正解を入力しないと次へ進めない）</p><button class="gold" id="memorizeBtn" style="width:100%"></button><p class="small">選択肢なしモード</p><button class="secondary" id="noChoiceBtn" style="width:100%"></button><p class="small">チンパンジーモード（バナナで例える）</p><button class="secondary" id="chimpBtn" style="width:100%"></button><p class="small">文字サイズ</p><div class="row"><button class="secondary" data-font="16">標準</button><button class="secondary" data-font="18">大きい</button><button class="secondary" data-font="20">特大</button></div>
+<p class="small">通知（今日の5問が終わっていないとき、設定した時刻に知らせます）</p><p class="small" id="notifyStatus"></p><div class="row"><input type="time" id="notifyTime" value="20:00" style="flex:1"><button class="secondary" id="notifyBtn" style="flex:2"></button></div><button class="secondary" id="notifyTestBtn" style="width:100%;margin-top:10px">通知をテストする</button><p class="small">正直な制限：アプリやタブを完全に閉じている間は通知できません。開いている間（バックグラウンドのタブや、ホーム画面から開いたアプリを含む）に、時刻を過ぎていて今日の5問が未完了なら1日1回だけ知らせます。</p>
 <p class="small">高卒認定の科目は、国語・地理・歴史・公共・数学・理科・英語・情報です。理科は選択科目があります。このアプリは学習用で、合格を保証するものではありません。</p>
 <button class="red" id="resetBtn" style="width:100%">データを消す</button></div></section>
 </main>
@@ -145,6 +170,33 @@ $("noChoiceBtn").onclick=()=>{save.noChoice=!save.noChoice;persist();renderNoCho
 function renderChimp(){const b=$("chimpBtn");b.textContent="チンパンジーモード："+(save.chimp?"ON":"OFF");b.className=save.chimp?"toggleOn":"toggleOff";b.setAttribute("aria-pressed",save.chimp?"true":"false")}
 $("chimpBtn").onclick=()=>{save.chimp=!save.chimp;persist();renderChimp();toast("チンパンジーモードを"+(save.chimp?"ON":"OFF")+"にしました")};
 restoreSession();renderStats();renderTerms();renderMemorize();renderNoChoice();renderChimp();renderFont();
+
+/* study-notify-v1 */
+save.notify=save.notify||{enabled:false,time:"20:00",lastNotified:""};
+function notifySupported(){return "Notification" in window}
+function renderNotify(){const st=$("notifyStatus"),b=$("notifyBtn");if(!st||!b)return;$("notifyTime").value=save.notify.time||"20:00";
+ if(!notifySupported()){st.textContent="このブラウザは通知に対応していません。";b.textContent="通知は使えません";b.disabled=true;return}
+ const perm=Notification.permission;
+ st.textContent=save.notify.enabled?(perm==="granted"?"通知ON："+save.notify.time+"を過ぎて今日の5問が未完了なら知らせます。":"通知ONですが、ブラウザの許可がまだありません。"):"通知OFF";
+ b.textContent=save.notify.enabled?"通知をOFFにする":"通知をONにする";b.className=save.notify.enabled?"toggleOn":"toggleOff";b.setAttribute("aria-pressed",save.notify.enabled?"true":"false")}
+async function showStudyNotification(title,body){if(!notifySupported()||Notification.permission!=="granted")return false;
+ try{if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,{body,icon:"icon.svg",badge:"icon.svg",tag:"study-daily"});return true}}catch(e){}
+ try{new Notification(title,{body,icon:"icon.svg",tag:"study-daily"});return true}catch(e){return false}}
+async function checkNotify(){if(!save.notify.enabled||!notifySupported()||Notification.permission!=="granted")return;
+ if(save.daily[today()]||save.notify.lastNotified===today())return;
+ const now=new Date();const hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ if(hm>=(save.notify.time||"20:00")){if(await showStudyNotification("今日の5問がまだだよ","常識・高卒認定クイズを開いて、今日の5問をやろう。")){save.notify.lastNotified=today();persist()}}}
+$("notifyBtn").onclick=async()=>{if(save.notify.enabled){save.notify.enabled=false;persist();renderNotify();toast("通知をOFFにしました");return}
+ if(!notifySupported()){toast("このブラウザは通知に対応していません");return}
+ let perm=Notification.permission;if(perm==="default")perm=await Notification.requestPermission();
+ if(perm!=="granted"){toast("通知が許可されませんでした。ブラウザの設定で許可してください");renderNotify();return}
+ save.notify.enabled=true;save.notify.time=$("notifyTime").value||"20:00";persist();renderNotify();toast("通知をONにしました");checkNotify()};
+$("notifyTime").onchange=()=>{save.notify.time=$("notifyTime").value||"20:00";persist();renderNotify()};
+$("notifyTestBtn").onclick=async()=>{if(!notifySupported()){toast("このブラウザは通知に対応していません");return}
+ let perm=Notification.permission;if(perm==="default")perm=await Notification.requestPermission();
+ if(perm!=="granted"){toast("通知が許可されませんでした");return}
+ toast(await showStudyNotification("通知テスト","この形で知らせます。閉じている間は通知できません。")?"通知を送りました":"通知を送れませんでした")};
+renderNotify();checkNotify();setInterval(checkNotify,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNotify()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script><script src="../counter.js" data-app="study" defer></script>
 </body></html>
