@@ -28,7 +28,21 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px}
 .day .p{color:var(--accent)}
 .news{border-top:1px solid var(--line);padding:16px 0;transition:opacity .45s,transform .45s}
 .news:first-of-type{border-top:none;padding-top:2px}
-.news.gone{opacity:0;transform:translateX(24px)}
+.news{position:relative}
+.news.gone{opacity:0;transform:scale(.96)}
+.shard{position:absolute;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:5;animation:burst .65s ease-out forwards}
+.flash{position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle,rgba(255,214,120,.95),rgba(255,140,0,.35) 55%,transparent 75%);pointer-events:none;z-index:4;animation:flashout .45s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+@keyframes flashout{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.25)}}
+body.shake main{animation:screenshake .55s ease-out}
+@keyframes screenshake{0%{transform:translate(0,0)}15%{transform:translate(-10px,6px) rotate(-.6deg)}30%{transform:translate(9px,-7px) rotate(.6deg)}45%{transform:translate(-7px,-5px)}60%{transform:translate(6px,5px) rotate(.4deg)}75%{transform:translate(-4px,3px)}90%{transform:translate(2px,-2px)}100%{transform:translate(0,0)}}
+.bigflash{position:fixed;inset:0;background:radial-gradient(circle at var(--fx) var(--fy),rgba(255,240,200,.98),rgba(255,170,40,.75) 35%,rgba(255,90,0,.35) 60%,transparent 80%);pointer-events:none;z-index:60;animation:bigflashout .6s ease-out forwards}
+@keyframes bigflashout{0%{opacity:1}100%{opacity:0}}
+.shock{position:fixed;border:4px solid rgba(255,170,40,.9);border-radius:50%;pointer-events:none;z-index:59;transform:translate(-50%,-50%);animation:shockwave .7s ease-out forwards}
+.choice.correct{animation:correctpop .55s ease-out;box-shadow:0 0 0 0 rgba(21,128,61,.55)}
+@keyframes correctpop{0%{transform:scale(1)}35%{transform:scale(1.06)}60%{transform:scale(.98);box-shadow:0 0 0 18px rgba(21,128,61,0)}100%{transform:scale(1)}}
+.spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:60;animation:burst .6s ease-out forwards}
+@keyframes shockwave{0%{width:30px;height:30px;opacity:1;border-width:10px}100%{width:900px;height:900px;opacity:0;border-width:1px}}
 .news h3{font-size:16px;margin:0 0 6px;line-height:1.55}
 .news h3 a{color:inherit;display:block}
 .news{cursor:pointer}
@@ -263,12 +277,56 @@ function renderNews(){
         const card=btn.closest('.news');const link=decodeURIComponent(card.dataset.link);
         S.read[TODAY]=S.read[TODAY]||[];
         if(!S.read[TODAY].includes(link)){S.read[TODAY].push(link);S.points+=5;save();}
-        card.classList.add('gone');
-        setTimeout(()=>{renderNews();renderProgress();},460);
+        explode(card);
+        setTimeout(()=>{renderNews();renderProgress();},680);
       };
     });
   }
   renderProgress();
+}
+function explode(card,keep){
+  if(navigator.vibrate)navigator.vibrate([80,40,140,40,220]);
+  const r=card.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const big=document.createElement('div');big.className='bigflash';
+  big.style.setProperty('--fx',cx+'px');big.style.setProperty('--fy',cy+'px');
+  document.body.appendChild(big);setTimeout(()=>big.remove(),650);
+  const shock=document.createElement('div');shock.className='shock';
+  shock.style.left=cx+'px';shock.style.top=cy+'px';
+  document.body.appendChild(shock);setTimeout(()=>shock.remove(),750);
+  document.body.classList.remove('shake');void document.body.offsetWidth;
+  document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600);
+  const flash=document.createElement('div');flash.className='flash';card.appendChild(flash);
+  const colors=['#f59e0b','#ef4444','#2563eb','#facc15','#9ca3af','#1c1e21'];
+  const w=card.offsetWidth,h=card.offsetHeight;
+  for(let i=0;i<70;i++){
+    const s=document.createElement('span');s.className='shard';
+    const ang=Math.random()*Math.PI*2,dist=80+Math.random()*260;
+    s.style.left=(w/2+(Math.random()-.5)*w*.85)+'px';
+    s.style.top=(h/2+(Math.random()-.5)*h*.8)+'px';
+    s.style.background=colors[i%colors.length];
+    s.style.setProperty('--dx',Math.cos(ang)*dist+'px');
+    s.style.setProperty('--dy',(Math.sin(ang)*dist-50)+'px');
+    s.style.setProperty('--rot',(Math.random()*900-450)+'deg');
+    const sz=4+Math.random()*12;s.style.width=sz+'px';s.style.height=sz+'px';
+    card.appendChild(s);
+  }
+  if(!keep)requestAnimationFrame(()=>card.classList.add('gone'));
+  else setTimeout(()=>card.querySelectorAll('.shard,.flash').forEach(n=>n.remove()),750);
+}
+function celebrate(btn){
+  if(navigator.vibrate)navigator.vibrate(40);
+  const r=btn.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const colors=['#15803d','#facc15','#2563eb','#f59e0b'];
+  for(let i=0;i<26;i++){
+    const s=document.createElement('span');s.className='spark';
+    const ang=Math.random()*Math.PI*2,dist=50+Math.random()*110;
+    s.style.left=cx+'px';s.style.top=cy+'px';s.style.background=colors[i%colors.length];
+    s.style.setProperty('--dx',Math.cos(ang)*dist+'px');
+    s.style.setProperty('--dy',(Math.sin(ang)*dist-40)+'px');
+    s.style.setProperty('--rot','0deg');
+    document.body.appendChild(s);setTimeout(()=>s.remove(),650);
+  }
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function initNews(){
@@ -496,8 +554,9 @@ function runQuiz(el,questions,mode){
           else if(j===i)b.classList.add('wrong');
         });
         recordStat(q.cat,ok);
-        if(ok)correct++;
-        else if(mode==='today'){
+        if(ok){correct++;celebrate(btn);}
+        else explode(el,true);
+        if(!ok&&mode==='today'){
           if(!S.wrong.some(w=>w.q===q.q))S.wrong.push({q:q.q,choices:q.choices,answer:q.answer,exp:q.exp,cat:q.cat,added:TODAY});
         }
         if(mode==='review'&&ok){S.wrong=S.wrong.filter(w=>w.q!==q.q);}
