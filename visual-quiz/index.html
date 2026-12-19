@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>目で分かる計算クイズ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#1d4e89 0%,#102f5c 45%,#081c3a 100%);min-height:100dvh}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-weight:900;letter-spacing:.08em;font-size:15px;color:#bfe3ff}
+.score{font-weight:800;color:#dff2ff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px}
+.board{margin-top:16px;background:linear-gradient(180deg,#123a6e,#0b2750);border:1px solid rgba(160,210,255,.45);border-radius:22px;padding:22px 18px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);min-height:300px}
+.theme{display:inline-block;color:#081c3a;background:#8fd0ff;font-weight:900;border-radius:999px;padding:4px 12px;font-size:13px}
+.q{font-size:clamp(24px,6vw,38px);font-weight:900;line-height:1.45;margin:16px 0 6px}
+.big{font-size:clamp(44px,13vw,92px);font-weight:900;line-height:1.15;text-align:center;margin:18px 0 6px;color:#fff;text-shadow:0 2px 0 #9fd4ff,0 4px 0 #5ea9e6,0 7px 0 #2f6fb3,0 12px 22px rgba(0,0,0,.55);word-break:break-all}
+.big .hl{color:#8fd0ff}
+.big .warn{color:#ffd166}
+.sub{text-align:center;color:#cfeaff;font-size:17px;font-weight:700;min-height:26px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+button{font:inherit;cursor:pointer;border:none;border-radius:16px}
+.choice{background:linear-gradient(180deg,#ffffff,#dcefff);color:#0b2750;font-size:clamp(20px,5.5vw,30px);font-weight:900;padding:18px 8px;box-shadow:0 6px 0 #6fa8d8,0 12px 20px rgba(0,0,0,.35)}
+.choice:active{transform:translateY(3px);box-shadow:0 3px 0 #6fa8d8}
+.choice.correct{background:linear-gradient(180deg,#b8ffd2,#57d98a);box-shadow:0 6px 0 #1f9d55}
+.choice.wrong{background:linear-gradient(180deg,#ffc4c4,#ff7b7b);box-shadow:0 6px 0 #c0392b}
+.choice:disabled{opacity:.92}
+.steps{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.step{background:rgba(255,255,255,.1);border:1px solid rgba(160,210,255,.35);border-radius:16px;padding:14px 16px;opacity:0;transform:translateY(14px) scale(.98);transition:.45s}
+.step.show{opacity:1;transform:none}
+.step .sbig{font-size:clamp(30px,9vw,54px);font-weight:900;text-align:center;text-shadow:0 3px 0 #2f6fb3,0 8px 16px rgba(0,0,0,.5);word-break:break-all}
+.step .sbig .hl{color:#8fd0ff}.step .sbig .warn{color:#ffd166}
+.step p{margin:6px 0 0;text-align:center;color:#dff2ff;font-weight:700;font-size:16px}
+.row{display:flex;gap:12px;margin-top:18px}
+.main{flex:1;background:linear-gradient(180deg,#8fd0ff,#3d9be9);color:#06203f;font-size:20px;font-weight:900;padding:16px;box-shadow:0 6px 0 #1c6cb5}
+.ghost{flex:1;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:17px;font-weight:800;padding:16px}
+.verdict{text-align:center;font-size:30px;font-weight:900;margin-top:14px}
+.progress{height:10px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#8fd0ff,#57d98a);width:0;transition:.4s}
+.hidden{display:none}
+.note{color:#bfe3ff;text-align:center;margin-top:14px;font-size:14px}
+@media(max-width:420px){.choices{grid-template-columns:1fr 1fr}.board{min-height:260px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">目で分かる計算クイズ</div><div class="score" id="score">0 / 0</div></header>
+<div class="progress"><i id="bar"></i></div>
+
+<section id="home" class="board">
+<div class="theme">全15問</div>
+<div class="big">% = <span class="hl">1/100</span></div>
+<p class="sub">数字が動く。目で分かる。</p>
+<p class="sub" id="best"></p>
+<div class="row"><button class="main" id="start">はじめる</button><button class="ghost hidden" id="reviewBtn">間違い復習</button></div>
+<p class="note">パーセント・割引・税込み・分数・掛け算の裏技</p>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="board">
+<span class="theme" id="theme"></span>
+<div class="q" id="question"></div>
+<div class="big" id="visual"></div>
+<div class="verdict hidden" id="verdict"></div>
+<div class="steps" id="steps"></div>
+</div>
+<div class="choices" id="choices"></div>
+<div class="row hidden" id="after">
+<button class="ghost" id="replay">解説をもう一度</button>
+<button class="main" id="next">次へ</button>
+</div>
+</section>
+
+<section id="result" class="board hidden">
+<div class="theme">結果</div>
+<div class="big" id="resultBig"></div>
+<p class="sub" id="resultSub"></p>
+<div class="row"><button class="ghost" id="again">もう一度</button><button class="main hidden" id="review2">間違い復習</button></div>
+</section>
+</div>
+<script>
+const Q=[
+{theme:"パーセント",q:"30% は、小数にすると？",visual:"30<span class='hl'>%</span>",choices:["3.0","0.3","0.03","30"],answer:1,steps:[["% = <span class='hl'>1/100</span>","%は、100で割るという意味"],["30% = 30 ÷ <span class='hl'>100</span>","30を100で割る"],["= <span class='hl'>0.3</span>","小数点を2つ左へ"]]},
+{theme:"パーセント",q:"200円の30%は、いくら？",visual:"200 × 30<span class='hl'>%</span>",choices:["30円","60円","90円","600円"],answer:1,steps:[["30% = <span class='hl'>0.3</span>","まず小数にする"],["200 × <span class='hl'>0.3</span>","200に0.3を掛ける"],["= <span class='hl'>60円</span>","200の3割は60"]]},
+{theme:"割引",q:"3,000円の30%引きは？",visual:"3,000円 <span class='warn'>30%引き</span>",choices:["900円","2,100円","2,700円","1,000円"],answer:1,steps:[["引かれる分 = <span class='warn'>900円</span>","3,000の30%は900"],["3,000 − 900","元の値段から引く"],["= <span class='hl'>2,100円</span>","払うのは7割分"]]},
+{theme:"税込み",q:"1,000円に消費税10%を足すと？",visual:"1,000円 + <span class='hl'>10%</span>",choices:["1,010円","1,100円","1,200円","100円"],answer:1,steps:[["税 = <span class='hl'>100円</span>","1,000の10%は100"],["1,000 + 100","本体に税を足す"],["= <span class='hl'>1,100円</span>","1.1倍でも同じ"]]},
+{theme:"税込み",q:"税込み1,100円。税抜きは？（税10%）",visual:"1,100円 → <span class='hl'>税抜き</span>",choices:["990円","1,000円","1,010円","1,090円"],answer:1,steps:[["税込み = 税抜き × <span class='hl'>1.1</span>","10%足すと1.1倍"],["1,100 ÷ <span class='hl'>1.1</span>","逆に割って戻す"],["= <span class='hl'>1,000円</span>","110円引くのは間違い"]]},
+{theme:"分数と小数",q:"3/4 は、小数にすると？",visual:"<span class='hl'>3/4</span>",choices:["0.34","0.75","1.33","0.43"],answer:1,steps:[["3/4 = 3 ÷ <span class='hl'>4</span>","分数は割り算"],["3 ÷ 4 = <span class='hl'>0.75</span>","4分の3は75%"]]},
+{theme:"分数と小数",q:"0.6 は、何%？",visual:"<span class='hl'>0.6</span> = ?%",choices:["6%","60%","0.6%","600%"],answer:1,steps:[["%は100で割る","逆にすると100倍"],["0.6 × <span class='hl'>100</span>","小数点を2つ右へ"],["= <span class='hl'>60%</span>","0.6は6割"]]},
+{theme:"掛け算の裏技",q:"25 × 16 は？",visual:"25 × <span class='hl'>16</span>",choices:["250","400","425","160"],answer:1,steps:[["25 × 4 = <span class='hl'>100</span>","25は4つで100"],["16 = 4 × 4","16を分ける"],["100 × 4 = <span class='hl'>400</span>","100が4つ"]]},
+{theme:"掛け算の裏技",q:"99 × 7 は？",visual:"<span class='warn'>99</span> × 7",choices:["637","693","707","690"],answer:1,steps:[["99 = 100 − <span class='warn'>1</span>","100から1引いた数"],["100×7 − 1×7","700から7を引く"],["= <span class='hl'>693</span>","700 − 7"]]},
+{theme:"割合",q:"40人中10人は、何%？",visual:"10 / <span class='hl'>40</span>",choices:["10%","25%","40%","4%"],answer:1,steps:[["10 ÷ 40 = <span class='hl'>0.25</span>","部分を全体で割る"],["0.25 × 100 = <span class='hl'>25%</span>","100倍して%に"]]},
+{theme:"増減",q:"5,000円が6,000円になった。何%増えた？",visual:"5,000 → <span class='hl'>6,000</span>",choices:["10%","20%","25%","120%"],answer:1,steps:[["増えた分 = <span class='warn'>1,000円</span>","6,000 − 5,000"],["1,000 ÷ 5,000 = <span class='hl'>0.2</span>","増えた分を元で割る"],["= <span class='hl'>20%</span>","2割増えた"]]},
+{theme:"比",q:"2 : 3 で分けると、500円のうち小さい方は？",visual:"<span class='hl'>2 : 3</span>　500円",choices:["150円","200円","250円","300円"],answer:1,steps:[["2 + 3 = <span class='hl'>5</span>","全部で5つ分"],["500 ÷ 5 = <span class='hl'>100円</span>","1つ分は100円"],["100 × 2 = <span class='hl'>200円</span>","小さい方は2つ分"]]},
+{theme:"速さ",q:"時速60kmで30分進むと、何km？",visual:"60km/h × <span class='hl'>30分</span>",choices:["15km","30km","60km","120km"],answer:1,steps:[["30分 = <span class='hl'>0.5時間</span>","1時間の半分"],["60 × 0.5 = <span class='hl'>30km</span>","距離も半分"]]},
+{theme:"割り算",q:"120 ÷ 0.5 は？",visual:"120 ÷ <span class='warn'>0.5</span>",choices:["60","120","240","24"],answer:2,steps:[["0.5で割る = <span class='hl'>2倍</span>","半分ずつ分けると個数は2倍"],["120 × 2 = <span class='hl'>240</span>","割る数が小さいほど答えは大きい"]]},
+{theme:"割引",q:"10,000円の2割引きは？",visual:"10,000円 <span class='warn'>2割引き</span>",choices:["2,000円","8,000円","9,800円","8,200円"],answer:1,steps:[["2割 = <span class='warn'>20%</span>","1割は10%"],["払うのは <span class='hl'>8割</span>","10割から2割引く"],["10,000 × 0.8 = <span class='hl'>8,000円</span>","8割分を払う"]]}
+];
+let list=[],idx=0,score=0,wrong=[],answered=false,timers=[];
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem("visualQuiz",JSON.stringify({best:Math.max(score,+(localStorage.getItem("visualQuizBest")||0)),wrong:wrong.map(q=>Q.indexOf(q))}));localStorage.setItem("visualQuizBest",Math.max(score,+(localStorage.getItem("visualQuizBest")||0)))}catch(e){}}
+function loadBest(){const b=localStorage.getItem("visualQuizBest");if(b)$("best").textContent="ベスト "+b+" / "+Q.length+"問正解";
+ try{const w=JSON.parse(localStorage.getItem("visualQuiz")||"{}").wrong||[];if(w.length){$("reviewBtn").classList.remove("hidden");$("reviewBtn").onclick=()=>start(w.map(i=>Q[i]))}}catch(e){}}
+function start(qs){list=qs.slice();idx=0;score=0;wrong=[];$("home").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");show()}
+function show(){answered=false;timers.forEach(clearTimeout);timers=[];const q=list[idx];
+ $("theme").textContent=q.theme+"　"+(idx+1)+" / "+list.length;$("question").textContent=q.q;$("visual").innerHTML=q.visual;
+ $("verdict").classList.add("hidden");$("steps").innerHTML="";$("after").classList.add("hidden");
+ $("score").textContent=score+" / "+idx;$("bar").style.width=(idx/list.length*100)+"%";
+ const box=$("choices");box.innerHTML="";
+ q.choices.forEach((c,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=c;b.onclick=()=>answer(i,b);box.appendChild(b)})}
+function answer(i,btn){if(answered)return;answered=true;const q=list[idx];const ok=i===q.answer;
+ [...$("choices").children].forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add("correct");else if(j===i)b.classList.add("wrong")});
+ if(ok)score++;else wrong.push(q);
+ $("verdict").textContent=ok?"正解！":"不正解";$("verdict").style.color=ok?"#57d98a":"#ff9b9b";$("verdict").classList.remove("hidden");
+ $("score").textContent=score+" / "+(idx+1);$("bar").style.width=((idx+1)/list.length*100)+"%";
+ $("after").classList.remove("hidden");$("next").textContent=idx+1>=list.length?"結果へ":"次へ";playSteps();save()}
+function playSteps(){timers.forEach(clearTimeout);timers=[];const q=list[idx];const box=$("steps");box.innerHTML="";
+ q.steps.forEach((s,i)=>{const d=document.createElement("div");d.className="step";d.innerHTML="<div class='sbig'>"+s[0]+"</div><p>"+s[1]+"</p>";box.appendChild(d);
+  timers.push(setTimeout(()=>d.classList.add("show"),350+i*950))})}
+$("replay").onclick=playSteps;
+$("next").onclick=()=>{idx++;if(idx>=list.length)finish();else show()};
+$("start").onclick=()=>start(Q);
+$("again").onclick=()=>start(Q);
+$("review2").onclick=()=>start(wrong);
+function finish(){$("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ $("resultBig").innerHTML=score+" / "+list.length+"<span class='hl'>問</span>";
+ $("resultSub").textContent=score===list.length?"全部正解。目で見えたね。":wrong.length?"間違えた"+wrong.length+"問を復習しよう。":"おつかれさま。";
+ $("review2").classList.toggle("hidden",!wrong.length);save();loadBest()}
+loadBest();
+</script>
+<script src="../counter.js" data-app="visual-quiz"></script>
+</body>
+</html>
