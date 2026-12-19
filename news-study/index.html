@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ニュースメモリー</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1e21;--sub:#6b7280;--line:#e5e5e0;--accent:#2563eb;--ok:#15803d;--ng:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.65}
+main{max-width:560px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.02em}
+.date{color:var(--sub);font-size:13px;margin-top:2px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px}
+h2{font-size:15px;font-weight:700;margin:0 0 12px}
+.small{font-size:12px;color:var(--sub)}
+.bar{height:8px;background:#ececea;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+.today{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.today b{font-size:20px}
+.done-mark{color:var(--ok);font-weight:700}
+.weather-now{display:flex;align-items:baseline;gap:14px}
+.weather-now .temp{font-size:40px;font-weight:700}
+.weather-now .cond{font-size:17px}
+.days{display:flex;gap:8px;margin-top:14px;overflow-x:auto}
+.day{flex:1;min-width:0;text-align:center;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.day .c{font-size:13px}
+.day .p{color:var(--accent)}
+.news{border-top:1px solid var(--line);padding:16px 0;transition:opacity .45s,transform .45s}
+.news:first-of-type{border-top:none;padding-top:2px}
+.news.gone{opacity:0;transform:translateX(24px)}
+.news h3{font-size:16px;margin:0 0 6px;line-height:1.55}
+.news p{margin:0 0 8px;font-size:14px;color:#3f444b}
+.meta{font-size:12px;color:var(--sub);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+a{color:var(--accent);text-decoration:none}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font-size:14px;color:var(--ink)}
+button:active{background:#f0f0ee}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+button:disabled{opacity:.45}
+.read-btn{margin-left:auto}
+.word{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.word:first-of-type{border-top:none;padding-top:2px}
+.word b{font-size:16px;white-space:nowrap}
+.word span{font-size:14px;color:#3f444b}
+.qcat{font-size:12px;color:var(--sub);margin-bottom:4px}
+.qtext{font-size:17px;font-weight:700;margin:0 0 14px;line-height:1.6}
+.choices{display:grid;gap:10px}
+.choice{text-align:left;padding:14px 16px;font-size:15px;line-height:1.55;border-radius:12px}
+.choice.correct{border-color:var(--ok);background:#f0fdf4}
+.choice.wrong{border-color:var(--ng);background:#fef2f2}
+.exp{margin-top:14px;font-size:14px;background:#fafaf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.exp b.ok{color:var(--ok)} .exp b.ng{color:var(--ng)}
+.next{margin-top:14px;width:100%;padding:13px}
+.graph-row{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:10px;font-size:13px;padding:6px 0}
+.graph-row .bar{margin:0}
+.err{color:var(--ng);font-size:14px}
+.center{text-align:center;padding:12px 0}
+.big{font-size:34px}
+footer{margin-top:26px;font-size:12px;color:var(--sub);text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+  <h1>ニュースメモリー</h1>
+  <div class="date" id="dateLabel"></div>
+
+  <section>
+    <h2>今日やること</h2>
+    <div class="today">
+      <div>ニュース <b id="readCount">0/3</b></div>
+      <div>クイズ <b id="quizCount">0/3</b></div>
+      <div>連続 <b id="streak">0日</b></div>
+    </div>
+    <div class="bar"><i id="progress" style="width:0%"></i></div>
+    <div class="small" id="progressText">天気とニュース3本、クイズ3問。1分で終わるよ。</div>
+    <div class="small" id="bonusText"></div>
+  </section>
+
+  <section>
+    <h2>天気 <span class="small" id="placeLabel"></span></h2>
+    <div id="weather"><p class="small">読み込み中</p></div>
+  </section>
+
+  <section>
+    <h2>話題ニュース <span class="small" id="remainLabel"></span></h2>
+    <div id="news"><p class="small">読み込み中</p></div>
+    <p class="small">NHK主要ニュースの上位を話題として表示してるよ（取得元に人気順はない）。読んだら「読んだ」で片付く。</p>
+  </section>
+
+  <section>
+    <h2>今日の言葉</h2>
+    <div id="words"><p class="small">ニュースから探してるよ</p></div>
+  </section>
+
+  <section>
+    <h2>今日の3問</h2>
+    <div id="quiz"></div>
+  </section>
+
+  <section id="reviewSection" hidden>
+    <h2>昨日の間違いだけ復習</h2>
+    <div id="review"></div>
+  </section>
+
+  <section>
+    <h2>弱点グラフ</h2>
+    <div id="graph"></div>
+    <p class="small">カテゴリ別の正答率だよ。答えるほど正確になる。</p>
+  </section>
+
+  <footer>ニュース: NHK NEWS WEB（RSS）／天気: Open-Meteo<br>記録はこの端末の中だけに保存されるよ</footer>
+</main>
+
+<script src="questions.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const TODAY=todayStr();
+$('dateLabel').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'long'});
+
+/* ---------- 保存 ---------- */
+const KEY='news-study-v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
+S.read=S.read||{};           // {date:[newsId]}
+S.quiz=S.quiz||{};           // {date:{done:bool,correct:n}}
+S.days=S.days||[];           // クイズ完了した日
+S.stats=S.stats||{};         // {cat:{a:回答数,c:正解数}}
+S.wrong=S.wrong||[];         // 間違えた問題 {q,choices,answer,exp,cat,added}
+S.points=S.points||0;
+S.lastVisit=S.lastVisit||'';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+/* 復帰ボーナス（罰なし） */
+(function(){
+  if(S.lastVisit && S.lastVisit!==TODAY){
+    const gap=Math.round((new Date(TODAY)-new Date(S.lastVisit))/86400000);
+    if(gap>=2){S.points+=20;$('bonusText').textContent='おかえり。復帰ボーナス +20ポイント。途切れても罰はないよ。';}
+  }
+  S.lastVisit=TODAY;save();
+})();
+
+function streak(){
+  const set=new Set(S.days);let n=0;const d=new Date();
+  if(!set.has(todayStr()))d.setDate(d.getDate()-1);
+  while(true){const s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(set.has(s)){n++;d.setDate(d.getDate()-1);}else break;}
+  return n;
+}
+let newsTotal=3;
+function renderProgress(){
+  const read=Math.min((S.read[TODAY]||[]).length,3);
+  const q=S.quiz[TODAY];const quiz=q&&q.done?3:(q?q.answered||0:0);
+  $('readCount').textContent=read+'/3';
+  $('quizCount').textContent=quiz+'/3';
+  $('streak').textContent=streak()+'日';
+  const pct=Math.round((read+quiz)/6*100);
+  $('progress').style.width=pct+'%';
+  $('progressText').textContent=pct>=100?'今日の分、完了。おつかれさま。':'あと'+(6-read-quiz)+'個で今日の分が終わるよ。';
+}
+
+/* ---------- 天気（Open-Meteo） ---------- */
+const WCODE={0:'快晴',1:'晴れ',2:'晴れ時々くもり',3:'くもり',45:'霧',48:'霧',51:'弱い霧雨',53:'霧雨',55:'強い霧雨',56:'霧雨',57:'霧雨',61:'弱い雨',63:'雨',65:'強い雨',66:'雨',67:'雨',71:'弱い雪',73:'雪',75:'強い雪',77:'雪',80:'にわか雨',81:'にわか雨',82:'激しいにわか雨',85:'にわか雪',86:'にわか雪',95:'雷雨',96:'雷雨',99:'雷雨'};
+async function loadWeather(lat,lon,label){
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+
+    '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=5';
+  const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  $('placeLabel').textContent=label;
+  const d=j.daily;
+  let days='';
+  for(let i=0;i<d.time.length;i++){
+    const dt=new Date(d.time[i]+'T00:00:00');
+    const name=i===0?'今日':dt.toLocaleDateString('ja-JP',{weekday:'short'});
+    days+='<div class="day"><div>'+name+'</div><div class="c">'+(WCODE[d.weather_code[i]]||'—')+'</div>'+
+      '<div>'+Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°</div>'+
+      '<div class="p">降水 '+(d.precipitation_probability_max[i]??'—')+'%</div></div>';
+  }
+  $('weather').innerHTML='<div class="weather-now"><span class="temp">'+Math.round(j.current.temperature_2m)+'°</span>'+
+    '<span class="cond">'+(WCODE[j.current.weather_code]||'')+'</span>'+
+    '<span class="small">今日 '+Math.round(d.temperature_2m_max[0])+'° / '+Math.round(d.temperature_2m_min[0])+'°　降水確率 '+(d.precipitation_probability_max[0]??'—')+'%</span></div>'+
+    '<div class="days">'+days+'</div>';
+}
+function weatherError(){
+  $('weather').innerHTML='<p class="err">天気を取得できなかったよ。</p><button onclick="initWeather()">もう一度</button>';
+}
+function initWeather(){
+  $('weather').innerHTML='<p class="small">読み込み中</p>';
+  const hamamatsu=()=>loadWeather(34.7108,137.7261,'浜松市').catch(weatherError);
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      p=>loadWeather(p.coords.latitude.toFixed(3),p.coords.longitude.toFixed(3),'現在地').catch(hamamatsu),
+      hamamatsu,{timeout:4000,maximumAge:600000});
+  }else hamamatsu();
+}
+
+/* ---------- ニュース ---------- */
+const NHK='https://news.web.nhk/n-data/conf/na/rss/cat0.xml';
+const YAHOO='https://news.yahoo.co.jp/rss/topics/top-picks.xml';
+function stripHtml(s){const d=document.createElement('div');d.innerHTML=s||'';return d.textContent.replace(/\s+/g,' ').trim();}
+async function fetchRss2json(url){
+  const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  if(j.status!=='ok'||!j.items||!j.items.length)throw new Error('empty');
+  return j.items.map(it=>({title:stripHtml(it.title),desc:stripHtml(it.description),link:it.link,
+    date:new Date(it.pubDate.replace(' ','T')+'Z')}));
+}
+async function fetchXml(url){
+  const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
+  const t=await r.text();
+  const doc=new DOMParser().parseFromString(t,'text/xml');
+  const items=[...doc.querySelectorAll('item')];
+  if(!items.length)throw new Error('empty');
+  return items.map(it=>({title:it.querySelector('title')?.textContent||'',
+    desc:stripHtml(it.querySelector('description')?.textContent||''),
+    link:it.querySelector('link')?.textContent||'',
+    date:new Date(it.querySelector('pubDate')?.textContent||'')}));
+}
+async function fetchNews(){
+  const tries=[
+    ()=>fetchRss2json(NHK),
+    ()=>fetchXml('https://api.allorigins.win/raw?url='+encodeURIComponent(NHK)),
+    ()=>fetchXml('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(NHK)),
+    ()=>fetchRss2json(YAHOO)
+  ];
+  let lastErr;
+  for(const t of tries){try{return await t();}catch(e){lastErr=e;}}
+  throw lastErr;
+}
+let newsItems=[];
+function timeLabel(d){
+  if(isNaN(d))return'';
+  const diff=Math.round((Date.now()-d)/60000);
+  if(diff<1)return'たった今';if(diff<60)return diff+'分前';
+  if(diff<1440)return Math.floor(diff/60)+'時間前';
+  return d.toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})+' '+d.toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'});
+}
+function renderNews(){
+  const read=new Set(S.read[TODAY]||[]);
+  const top=newsItems.slice(0,3);
+  const rest=top.filter(it=>!read.has(it.link));
+  $('remainLabel').textContent=rest.length?'残り'+rest.length+'本':'';
+  if(!rest.length){
+    $('news').innerHTML='<div class="center"><div class="big">✓</div><p>話題ニュース3本、全部読んだよ。画面が片付いたね。</p></div>';
+  }else{
+    $('news').innerHTML=rest.map(it=>
+      '<article class="news" data-link="'+encodeURIComponent(it.link)+'"><h3>'+escapeHtml(it.title)+'</h3>'+
+      (it.desc?'<p>'+escapeHtml(it.desc)+'</p>':'')+
+      '<div class="meta"><span>'+timeLabel(it.date)+'</span><a href="'+it.link+'" target="_blank" rel="noopener">元記事</a>'+
+      '<button class="read-btn">読んだ</button></div></article>').join('');
+    document.querySelectorAll('.read-btn').forEach(btn=>{
+      btn.onclick=()=>{
+        const card=btn.closest('.news');const link=decodeURIComponent(card.dataset.link);
+        S.read[TODAY]=S.read[TODAY]||[];
+        if(!S.read[TODAY].includes(link)){S.read[TODAY].push(link);S.points+=5;save();}
+        card.classList.add('gone');
+        setTimeout(()=>{renderNews();renderProgress();},460);
+      };
+    });
+  }
+  renderProgress();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function initNews(){
+  $('news').innerHTML='<p class="small">読み込み中</p>';
+  try{
+    newsItems=await fetchNews();
+    renderNews();renderWords();buildQuiz();
+  }catch(e){
+    $('news').innerHTML='<p class="err">ニュースを取得できなかったよ。通信を確認してね。</p><button onclick="initNews()">もう一度</button>';
+    renderWords();buildQuiz();
+  }
+}
+
+/* ---------- 今日の言葉 ---------- */
+const WORDS=[
+['不正アクセス','他人のコンピューターやサーバーに、許可なく入り込むこと'],
+['情報漏えい','個人情報などが外に漏れてしまうこと'],
+['容疑','犯罪をしたのではないかと疑われていること'],
+['逮捕','警察が容疑者の身柄を拘束すること'],
+['起訴','検察が裁判にかけることを決めること'],
+['判決','裁判所が出す最終的な判断'],
+['控訴','判決に不服で、上の裁判所に判断を求めること'],
+['補正予算','年度の途中で追加・変更する予算'],
+['予算','1年間に使うお金の計画'],
+['増税','税金の負担を増やすこと'],
+['物価','ものの値段全体の水準'],
+['インフレ','物価が上がり続けること'],
+['景気','世の中のお金の回り方の良し悪し'],
+['株価','会社の株の値段'],
+['為替','円とドルなど、通貨同士の交換比率'],
+['円安','円の価値が下がり、輸入品が高くなる状態'],
+['円高','円の価値が上がり、輸入品が安くなる状態'],
+['金利','お金を借りるときに払う利息の割合'],
+['賃上げ','給料を上げること'],
+['最低賃金','法律で決まった、時給の下限'],
+['少子化','生まれる子供の数が減っていくこと'],
+['高齢化','お年寄りの割合が増えていくこと'],
+['介護','日常生活が難しい人を手伝うこと'],
+['年金','老後などに国からもらえるお金'],
+['医療費','病院などでかかるお金'],
+['感染症','ウイルスや細菌でうつる病気'],
+['ワクチン','病気を予防するために打つ薬'],
+['熱中症','暑さで体調を崩すこと'],
+['避難','危険な場所から安全な場所へ逃げること'],
+['警報','大きな災害の恐れを知らせる注意'],
+['震度','地震の揺れの強さを表す数字'],
+['マグニチュード','地震そのものの規模を表す数字'],
+['津波','地震などで海の水が押し寄せる波'],
+['台風','強い風と雨を伴う熱帯の低気圧'],
+['猛暑日','最高気温が35度以上の日'],
+['真夏日','最高気温が30度以上の日'],
+['熱帯夜','夜の最低気温が25度以上の夜'],
+['外交','国と国との付き合いや交渉'],
+['首脳会談','国のトップ同士が話し合うこと'],
+['制裁','相手国に圧力をかけるための制限'],
+['停戦','戦いを止める約束'],
+['難民','戦争や迫害から逃げてきた人'],
+['選挙','代表者を投票で選ぶこと'],
+['投票率','投票した人の割合'],
+['内閣','総理大臣と大臣たちの集まり'],
+['国会','法律を作る国の会議'],
+['法案','法律のもとになる案'],
+['条例','自治体が作る決まり'],
+['補助金','国や自治体が出す支援のお金'],
+['給付金','条件に合う人に配られるお金'],
+['確定申告','1年間の収入と税金を税務署に申告すること'],
+['源泉徴収','給料からあらかじめ税金が引かれること'],
+['社会保険','健康保険や年金など、みんなで支え合う仕組み'],
+['雇用保険','失業したときに給付が出る保険'],
+['労災','仕事中や通勤中のけが・病気'],
+['残業','決まった時間を超えて働くこと'],
+['有給休暇','給料が出る休み'],
+['育児休業','子供を育てるために仕事を休む制度'],
+['リコール','欠陥のある製品を回収・修理すること'],
+['欠陥','製品の不具合や欠点'],
+['事故','思いがけず起きた悪い出来事'],
+['捜査','警察が事件を調べること'],
+['取材','記者が話を聞いたり調べたりすること'],
+['発表','公式に知らせること'],
+['検討','よく考えて決めようとすること'],
+['方針','これからどうするかの方向性'],
+['対策','問題に対処するための方法'],
+['影響','他のものに及ぼす作用'],
+['懸念','心配すること'],
+['見通し','これからどうなるかの予想'],
+['実態','本当の姿・ありさま'],
+['課題','解決しなければならない問題'],
+['連携','力を合わせて取り組むこと'],
+['推進','物事を前に進めること'],
+['確保','確実に手に入れておくこと'],
+['維持','そのままの状態を保つこと'],
+['改善','良くすること'],
+['削減','減らすこと'],
+['拡大','広げること'],
+['縮小','小さくすること'],
+['回復','元の良い状態に戻ること'],
+['悪化','悪い状態になること'],
+['深刻','重大で軽く見られないこと'],
+['異例','いつもと違う珍しいこと'],
+['前例','前にあった例'],
+['過去最多','今までで一番多いこと'],
+['自己ベスト','自分の今までの最高記録'],
+['優勝','大会で一番になること'],
+['連勝','続けて勝つこと'],
+['引退','現役をやめること'],
+['移籍','所属するチームを移ること']
+];
+let todayWords=[];
+function renderWords(){
+  const text=newsItems.slice(0,3).map(i=>i.title+' '+i.desc).join(' ');
+  todayWords=WORDS.filter(w=>text.includes(w[0])).slice(0,3);
+  if(!todayWords.length){
+    const seed=daySeed();
+    todayWords=[WORDS[seed%WORDS.length],WORDS[(seed+17)%WORDS.length],WORDS[(seed+41)%WORDS.length]];
+    $('words').innerHTML='<p class="small">今日のニュースからは見つからなかったから、常識の言葉を出すね。</p>'+
+      todayWords.map(w=>'<div class="word"><b>'+w[0]+'</b><span>'+w[1]+'</span></div>').join('');
+    return;
+  }
+  $('words').innerHTML=todayWords.map(w=>'<div class="word"><b>'+w[0]+'</b><span>'+w[1]+'</span></div>').join('');
+}
+function daySeed(){return Math.floor(new Date(TODAY)/86400000);}
+
+/* ---------- クイズ問題バンク（新規） ---------- */
+const MONEY=[
+{q:'給料明細の「総支給額」とは？',choices:['税金などを引く前の金額','手取りの金額','ボーナスだけの金額','残業代だけの金額'],answer:0,exp:'総支給額は引かれる前の合計。実際に振り込まれるのは「差引支給額（手取り）」だよ。'},
+{q:'給料から引かれる「所得税」は何の税金？',choices:['収入にかかる税金','買い物にかかる税金','家にかかる税金','車にかかる税金'],answer:0,exp:'所得税は収入にかかる税金。買い物は消費税だよ。'},
+{q:'「住民税」はどこに払う税金？',choices:['住んでいる市区町村と都道府県','国だけ','会社','銀行'],answer:0,exp:'住民税は住んでいる自治体に払う税金だよ。'},
+{q:'健康保険に入っていると、病院の窓口で払うのは原則何割？',choices:['3割','10割','5割','0割'],answer:0,exp:'原則3割負担。残りは保険から出てるよ。'},
+{q:'「厚生年金」は誰が入る年金？',choices:['会社員など勤めている人','自営業の人だけ','学生だけ','公務員だけ'],answer:0,exp:'会社員は厚生年金、自営業などは国民年金が基本だよ。'},
+{q:'失業したときに給付が出る保険は？',choices:['雇用保険','健康保険','自動車保険','火災保険'],answer:0,exp:'雇用保険から失業給付が出るよ。'},
+{q:'仕事中のけがで使える保険は？',choices:['労災保険','雇用保険','生命保険','学資保険'],answer:0,exp:'仕事中・通勤中のけがは労災保険だよ。'},
+{q:'年末調整とは何をする手続き？',choices:['1年間の所得税の過不足を精算する','ボーナスを決める','有給を買い取る','住民税を決める'],answer:0,exp:'引かれすぎた所得税が戻ってくることが多いよ。'},
+{q:'消費税の標準税率は？',choices:['10%','8%','5%','15%'],answer:0,exp:'標準は10%、食料品などは軽減税率8%だよ。'},
+{q:'「手取り」とは？',choices:['税金や保険料を引いた後に受け取る金額','引く前の金額','残業代','ボーナス'],answer:0,exp:'実際に振り込まれる金額が手取りだよ。'},
+{q:'確定申告が必要なのは主にどんな人？',choices:['自営業の人や副収入が多い人','会社員全員','学生全員','年金だけの人全員'],answer:0,exp:'会社員は年末調整で済むことが多いよ。'},
+{q:'源泉徴収とは？',choices:['給料からあらかじめ税金が引かれること','税金が免除されること','給料が増えること','ボーナスのこと'],answer:0,exp:'会社が先に税金を引いて国に納めてるよ。'}
+];
+const KIDS=[
+{q:'タコの心臓はいくつある？',choices:['3つ','1つ','2つ','5つ'],answer:0,exp:'タコの心臓は3つあるよ。子供に自慢できるね。'},
+{q:'キリンの首の骨の数は、人間と比べて？',choices:['同じ7個','2倍ある','半分','骨がない'],answer:0,exp:'キリンも人間も首の骨は7個。1個が長いだけだよ。'},
+{q:'バナナは木になる？',choices:['草になる','木になる','土の中で育つ','海で育つ'],answer:0,exp:'バナナは大きな草の実だよ。'},
+{q:'カタツムリの歯は約何本？',choices:['約1万本','10本','100本','ない'],answer:0,exp:'小さい歯が約1万本も並んでるよ。'},
+{q:'虹の色は日本では何色と言われる？',choices:['7色','5色','3色','10色'],answer:0,exp:'赤・橙・黄・緑・青・藍・紫の7色だよ。'},
+{q:'ペンギンは鳥の仲間？',choices:['鳥の仲間','魚の仲間','哺乳類','両生類'],answer:0,exp:'飛べないけど鳥だよ。泳ぎは得意。'},
+{q:'月まで歩いて行くと約何年かかる？',choices:['約9年','約1年','約100年','約1か月'],answer:0,exp:'休まず歩いて約9年。遠いね。'},
+{q:'イチゴの表面のつぶつぶは何？',choices:['実（種にあたる部分）','飾り','虫','花びら'],answer:0,exp:'つぶつぶ1つ1つが本当の実だよ。'},
+{q:'コアラの指紋は人間に似てる？',choices:['そっくり','全然違う','指紋がない','星の形'],answer:0,exp:'人間の指紋と見分けがつきにくいほど似てるよ。'},
+{q:'日本で一番長い川は？',choices:['信濃川','利根川','石狩川','天竜川'],answer:0,exp:'信濃川が日本一長い川だよ。'},
+{q:'太陽の光が地球に届くまで約何分？',choices:['約8分','約1秒','約1時間','約1日'],answer:0,exp:'光でも約8分かかるよ。'},
+{q:'シロクマの毛は何色？',choices:['透明（白く見える）','真っ白','黒','茶色'],answer:0,exp:'毛は透明で、光の反射で白く見えるよ。'}
+];
+/* おふざけ回答（投げやり系・30種類以上） */
+const FUNNY=['だるい','帰れ','知らん','寝る','明日やる','誰かやって','見なかったことにする','聞いてない','気のせい','運に任せる','班長に聞け','とりあえず再起動','叩けば直る','気合いで乗り切る','なかったことにする','来世でやる','お腹すいた','トイレ行ってくる','スマホ見てた','寝てた','夢の中でやった','神頼み','サイコロで決める','じゃんけんで決める','上司のせいにする','機械のせいにする','天気のせいにする','やる気スイッチが見つからない','心の目で見る','テレパシーで伝える','念じておく','忘れたことにしておく','誰も見てないからセーフ','気持ちだけ参加する','心の中で拍手する'];
+function withFunny(q){
+  // 70%の確率で、不正解の選択肢を1個おふざけ回答に差し替える
+  const choices=q.choices.slice();
+  if(Math.random()<0.7){
+    const wrongIdx=choices.map((_,i)=>i).filter(i=>i!==q.answer);
+    const i=wrongIdx[Math.floor(Math.random()*wrongIdx.length)];
+    choices[i]=FUNNY[Math.floor(Math.random()*FUNNY.length)];
+  }
+  // シャッフルして正解位置を更新
+  const order=choices.map((c,i)=>({c,ok:i===q.answer}));
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  return {q:q.q,cat:q.cat,exp:q.exp,choices:order.map(o=>o.c),answer:order.findIndex(o=>o.ok)};
+}
+
+/* ---------- 今日の3問 ---------- */
+function pick(arr,seed){return arr[((seed%arr.length)+arr.length)%arr.length];}
+function wordQuestion(){
+  const w=todayWords[0]||WORDS[daySeed()%WORDS.length];
+  const others=WORDS.filter(x=>x[0]!==w[0]);
+  const ds=[pick(others,daySeed()+3)[1],pick(others,daySeed()+29)[1],pick(others,daySeed()+53)[1]];
+  return {cat:'言葉',q:'「'+w[0]+'」の意味は？',choices:[w[1],...ds],answer:0,exp:'「'+w[0]+'」は、'+w[1]+'だよ。'};
+}
+function buildQuiz(){
+  const seed=daySeed();
+  const study=window.STUDY_QUESTIONS||[];
+  const talk=study.filter(q=>q.cat==='会話'||q.cat==='反論');
+  const common=study.filter(q=>q.cat==='常識');
+  const school=study.filter(q=>['国語','数学','英語','理科','地理','歴史','公共'].includes(q.cat));
+  // 2問目は日替わりで 会話・反論／お金／子供豆知識 を回す
+  const rot=seed%3;
+  let q2;
+  if(rot===0&&talk.length){const t=pick(talk,seed);q2={...t,cat:'会話・反論'};}
+  else if(rot===1){q2={...pick(MONEY,seed),cat:'お金'};}
+  else{q2={...pick(KIDS,seed),cat:'子供豆知識'};}
+  const q3src=seed%2===0?common:school;
+  const q3raw=q3src.length?pick(q3src,seed*7+1):pick(study,seed);
+  const q3={...q3raw,cat:q3raw.cat==='常識'?'常識':'高卒認定（'+q3raw.cat+'）'};
+  const questions=[wordQuestion(),q2,q3].map(withFunny);
+  runQuiz($('quiz'),questions,'today');
+  renderReview();renderGraph();renderProgress();
+}
+function runQuiz(el,questions,mode){
+  const state=S.quiz[TODAY]||{};
+  if(mode==='today'&&state.done){
+    el.innerHTML='<div class="center"><div class="big">✓</div><p>今日の3問、完了。'+state.correct+'/3 正解だったよ。</p><p class="small">また明日、新しい3問が出るよ。</p></div>';
+    return;
+  }
+  let idx=0,correct=0;
+  function show(){
+    if(idx>=questions.length){
+      if(mode==='today'){
+        S.quiz[TODAY]={done:true,correct,answered:3};
+        if(!S.days.includes(TODAY))S.days.push(TODAY);
+        S.points+=correct*10+10;save();renderProgress();
+        el.innerHTML='<div class="center"><div class="big">✓</div><p>終わり。'+correct+'/3 正解。</p><p class="small">連続'+streak()+'日。1分で終わったね。</p></div>';
+      }else{
+        el.innerHTML='<div class="center"><p>復習おわり。'+correct+'/'+questions.length+' 正解。</p></div>';
+      }
+      renderGraph();
+      return;
+    }
+    const q=questions[idx];
+    el.innerHTML='<div class="qcat">'+escapeHtml(q.cat)+'　'+(idx+1)+'/'+questions.length+'</div>'+
+      '<p class="qtext">'+escapeHtml(q.q)+'</p><div class="choices">'+
+      q.choices.map((c,i)=>'<button class="choice" data-i="'+i+'">'+escapeHtml(c)+'</button>').join('')+'</div><div id="expArea"></div>';
+    el.querySelectorAll('.choice').forEach(btn=>{
+      btn.onclick=()=>{
+        const i=+btn.dataset.i;const ok=i===q.answer;
+        el.querySelectorAll('.choice').forEach((b,j)=>{
+          b.disabled=true;
+          if(j===q.answer)b.classList.add('correct');
+          else if(j===i)b.classList.add('wrong');
+        });
+        recordStat(q.cat,ok);
+        if(ok)correct++;
+        else if(mode==='today'){
+          if(!S.wrong.some(w=>w.q===q.q))S.wrong.push({q:q.q,choices:q.choices,answer:q.answer,exp:q.exp,cat:q.cat,added:TODAY});
+        }
+        if(mode==='review'&&ok){S.wrong=S.wrong.filter(w=>w.q!==q.q);}
+        save();
+        if(mode==='today'){S.quiz[TODAY]={done:false,answered:idx+1,correct};save();renderProgress();}
+        el.querySelector('#expArea').innerHTML='<div class="exp"><b class="'+(ok?'ok':'ng')+'">'+(ok?'正解':'不正解')+'</b>　'+escapeHtml(q.exp||'')+
+          (ok?'':'<br><span class="small">明日、復習に出てくるよ。</span>')+'</div>'+
+          '<button class="next primary">'+(idx+1>=questions.length?'結果を見る':'次へ')+'</button>';
+        el.querySelector('.next').onclick=()=>{idx++;show();};
+      };
+    });
+  }
+  show();
+}
+function recordStat(cat,ok){
+  const key=cat.startsWith('高卒認定')?'高卒認定':cat;
+  S.stats[key]=S.stats[key]||{a:0,c:0};
+  S.stats[key].a++;if(ok)S.stats[key].c++;
+}
+/* ---------- 昨日の間違い復習 ---------- */
+function renderReview(){
+  const list=S.wrong.filter(w=>w.added<TODAY);
+  if(!list.length){$('reviewSection').hidden=true;return;}
+  $('reviewSection').hidden=false;
+  $('review').innerHTML='<p class="small">間違えた問題が'+list.length+'問あるよ。1分で終わる。</p>'+
+    '<button class="primary" id="reviewStart" style="width:100%;padding:13px">復習する</button>';
+  $('reviewStart').onclick=()=>{
+    runQuiz($('review'),list.map(w=>({q:w.q,choices:w.choices,answer:w.answer,exp:w.exp,cat:w.cat})),'review');
+  };
+}
+/* ---------- 弱点グラフ ---------- */
+function renderGraph(){
+  const cats=['会話・反論','お金','言葉','常識','高卒認定','子供豆知識'];
+  $('graph').innerHTML=cats.map(c=>{
+    const st=S.stats[c];
+    if(!st||!st.a)return '<div class="graph-row"><span>'+c+'</span><div class="bar"><i style="width:0%"></i></div><span class="small">未回答</span></div>';
+    const pct=Math.round(st.c/st.a*100);
+    return '<div class="graph-row"><span>'+c+'</span><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+pct+'%（'+st.c+'/'+st.a+'）</span></div>';
+  }).join('');
+}
+
+initWeather();
+initNews();
+renderProgress();
+</script>
+<script src="../counter.js" data-app="news-study"></script>
+</body>
+</html>
