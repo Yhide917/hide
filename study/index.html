@@ -144,6 +144,9 @@ ruby rt{color:#a7f3d0}
 .toolQ{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.28);max-height:30%;overflow-y:auto}
 .toolQ .tqText{font-size:19px;font-weight:800;line-height:1.8}
 .toolQ .tqChoices{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px;font-size:14px;color:#d7dee2;line-height:1.6}
+/* next-fixed-v1: next button fixed at bottom, explanation scrolls clear of it */
+#nextBtn{position:fixed;left:14px;right:14px;bottom:86px;z-index:45;width:auto;max-width:732px;margin:0 auto;height:58px;font-size:18px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+#screen-quiz{padding-bottom:170px}
 </style></head><body>
 <header><h1>常識・高卒認定クイズ</h1><div class="sub">常識／会話／反論／コミュニケーション／高卒認定レベル</div>
 <div class="stats"><span class="pill" id="levelPill"></span><span class="pill" id="xpPill"></span><span class="pill" id="streakPill"></span></div><div class="toast" id="toast" role="status"></div></header>
@@ -156,7 +159,7 @@ ruby rt{color:#a7f3d0}
 <section class="screen" id="screen-quiz">
 <div class="card"><div class="quizTools"><button class="secondary" id="furiBtn" type="button"></button><button class="secondary" id="calcBtn" type="button" style="display:none">🧮 電卓</button><button class="secondary" id="memoBtn" type="button">✏️ メモ</button><button class="secondary" id="leaveQuizBtn" type="button">やめる</button></div><div class="small" id="progressText"></div><div class="meta" id="qMeta"></div><div class="q" id="qText"></div><div class="choices" id="choices"></div><div class="exp" id="exp"></div>
 <div id="typeBox" style="display:none;margin-top:14px"><p class="small" id="typePrompt"></p><div id="tapBox"><div class="tapSelected" id="tapSelected"></div><div class="tapWords" id="tapWords"></div><div class="tapTools"><button class="secondary" id="tapUndo" type="button">一つ戻す</button><button class="secondary" id="tapReset" type="button">全部戻す</button></div></div><div id="typeInputBox"><input id="typeAnswer" placeholder="正解を入力" autocomplete="off"><button class="green" id="typeCheck" style="width:100%;margin-top:10px">入力を確認</button></div><p class="small" id="typeMsg"></p></div>
-<button class="gold" id="nextBtn" style="display:none">次の問題へ</button></div>
+</div>
 </section>
 <section class="screen" id="screen-result"><div class="card"><h2 id="resultTitle">結果</h2><div class="resultBig" id="resultScore"></div><p class="small" id="resultDetail" style="text-align:center"></p><div id="resultWrong"></div><div class="row" style="margin-top:14px"><button id="resultHome">ホームへ</button><button class="secondary" id="resultStage">ステージへ</button><button class="green" id="resultWeak">苦手復習</button></div></div></section>
 <section class="screen" id="screen-dict"><div class="card"><h2>用語辞典</h2><input id="dictSearch" placeholder="言葉を検索"><div id="termList"></div></div>
@@ -166,6 +169,7 @@ ruby rt{color:#a7f3d0}
 <p class="small">高卒認定の科目は、国語・地理・歴史・公共・数学・理科・英語・情報です。理科は選択科目があります。このアプリは学習用で、合格を保証するものではありません。</p>
 <button class="red" id="resetBtn" style="width:100%">データを消す</button></div></section>
 </main>
+<button class="gold" id="nextBtn" style="display:none">次の問題へ</button>
 <nav class="tabs"><button data-screen="home" class="active">ホーム</button><button data-screen="stage">ステージ</button><button data-screen="quiz">クイズ</button><button data-screen="dict">用語</button><button data-screen="settings">設定</button></nav>
 <div class="toolPanel" id="calcPanel" role="dialog" aria-label="電卓"><div class="toolHead"><b>電卓</b><button class="secondary" id="calcToMemo" type="button">✏️ メモ</button><button class="secondary" id="calcClose" type="button">閉じる</button></div><div class="toolQ" id="calcQ"></div><div id="calcDisplay">0</div><div class="calcGrid" id="calcGrid"></div></div>
 <div class="toolPanel" id="memoPanel" role="dialog" aria-label="手書きメモ"><div class="toolHead"><b>手書きメモ</b><button class="secondary" id="memoToCalc" type="button">🧮 電卓</button><button class="secondary" id="memoClear" type="button">消す</button><button class="secondary" id="memoClose" type="button">閉じる</button></div><div class="toolQ" id="memoQ"></div><canvas id="memoCanvas"></canvas></div>
