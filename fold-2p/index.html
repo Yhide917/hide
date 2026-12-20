@@ -938,10 +938,10 @@ function startCardBattle(){
   /* バトルスタート: 互いのカードが順番に画面全体にバン！ あお → あか */
   cardReveal=2;renderCard("");
   later(()=>{showBanCard("bottom");if(cardPick.bottom.num>=7){const el=botEl.querySelector(".card.revealed");if(el)sparkles(el,42);}},150);
-  later(()=>{showBanCard("top");if(cardPick.top.num>=7){const el=topEl.querySelector(".card.revealed");if(el)sparkles(el,42);}},1050);
-  later(()=>{document.querySelectorAll(".banOverlay").forEach(e=>e.remove());},1950);
+  later(()=>{showBanCard("top");if(cardPick.top.num>=7){const el=topEl.querySelector(".card.revealed");if(el)sparkles(el,42);}},1950);
+  later(()=>{document.querySelectorAll(".banOverlay").forEach(e=>e.remove());},3750);
   /* 両方のカードが表になったら、互いの数字が大きくドン！ */
-  later(()=>{cardNumDon=true;playDon();vibrate([70,40,70]);renderCard("");},2300);
+  later(()=>{cardNumDon=true;playDon();vibrate([70,40,70]);renderCard("");},4100);
   /* 大きい数字のカードがちょっと大きくなる */
   later(()=>{
     const w=cardWinner();
@@ -952,7 +952,7 @@ function startCardBattle(){
       if(el)sparkles(el,30);
       vibrate([40,50,40]);
     }
-  },3150);
+  },4950);
   /* バトル開始 */
   later(()=>{
     const w=cardWinner();
@@ -1010,7 +1010,7 @@ function startCardBattle(){
         },560);
       },600);
     },420);
-  },3550);
+  },5350);
 }
 function bindCardInputs(){
   document.querySelectorAll(".deckPile[data-deck]").forEach(b=>{
