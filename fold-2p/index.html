@@ -660,13 +660,15 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 <script src="cards-a.js"></script>
 <script src="cards-b.js"></script>
 <script src="cards-c.js"></script>
+<script src="cards-d.js"></script>
+<script src="cards-e.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const topEl=$("sideTop"),botEl=$("sideBottom"),centerEl=$("center");
 /* ユーザーが送ったカード画像。あとで追加する時はここに {num:数字,img:"data:..."} を足すだけ。
    数字は画像に書かれた数字をそのまま強さにする。既存の生き物イラストは削除済み。 */
-const CARD_CARDS=[...(window.CARD_CARDS_A||[]),...(window.CARD_CARDS_B||[]),...(window.CARD_CARDS_C||[])]
+const CARD_CARDS=[...(window.CARD_CARDS_A||[]),...(window.CARD_CARDS_B||[]),...(window.CARD_CARDS_C||[]),...(window.CARD_CARDS_D||[]),...(window.CARD_CARDS_E||[])]
 const rand=n=>Math.floor(Math.random()*n);
 function esc(s){return String(s)}
 function sparkles(el,n=26){
