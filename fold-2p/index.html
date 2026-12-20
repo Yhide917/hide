@@ -210,6 +210,33 @@ button:disabled{opacity:.45}
 .card .gemNum{max-width:64px!important}
 .card .rareStars{font-size:clamp(14px,3vmin,22px)!important}
 @media (max-aspect-ratio:3/4){.card{width:min(30vw,23.5dvh,300px)!important}}
+
+/* 誤操作対策: ボタン間に余白 */
+.menu{gap:18px}.center .row{gap:16px}#gearPanel{gap:16px}
+#hideWrap .row{gap:16px}#hideWrap .mapPick{gap:16px}
+.hand{gap:16px!important}#hockeyCenter{gap:16px}
+.peekBtn{font-size:clamp(15px,2.8vmin,22px);padding:12px 22px;max-width:94vw;line-height:1.35}
+#gearPanel .deckRow{display:flex;gap:12px}
+#gearPanel .deckRow button{flex:1;text-align:center;padding:11px 4px;white-space:nowrap;font-size:clamp(15px,2.6vmin,20px)}
+#confirmOverlay{position:fixed;inset:0;background:rgba(10,14,30,.72);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}
+#confirmOverlay .confirmBox{background:#fff;color:#222;border-radius:24px;padding:26px 24px;display:flex;flex-direction:column;gap:20px;align-items:center;max-width:92vw;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#confirmOverlay .confirmMsg{font-size:clamp(19px,3.6vmin,27px);font-weight:900;line-height:1.45}
+#confirmOverlay .row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+/* かくれんぼ: 背景はぼかして画面全体、地図は切れずに全体表示。印は地図の上に固定 */
+#hideWrap .mapWrap img.mapBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.15);display:block}
+#hideWrap .mapStage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;border-radius:18px;border:3px solid rgba(255,255,255,.85);box-shadow:0 10px 34px rgba(0,0,0,.55)}
+#hideWrap .mapStage img.mapImg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.hotspot{display:flex;align-items:center;justify-content:center}
+.hotspot .mark{width:36%;min-width:24px;aspect-ratio:1;border-radius:50%;background:rgba(255,217,77,.94);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.55),0 0 0 3px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:clamp(17px,3.6vmin,27px);line-height:1;pointer-events:none}
+.hotspot.chosen{background:transparent;border:none}
+.hotspot.chosen .mark{width:56%;background:rgba(126,224,138,.96);border:4px solid #fff;box-shadow:0 0 0 4px #2e7d46,0 0 24px 9px rgba(126,224,138,.95);animation:markPulse .5s ease-in-out infinite alternate}
+@keyframes markPulse{from{transform:scale(1)}to{transform:scale(1.18)}}
+.hotspot.miss{background:transparent;border:none;opacity:1}
+.hotspot.miss .mark{background:rgba(40,40,40,.78);color:#ff6b6b;border-color:rgba(255,255,255,.85)}
+.hotspot.found{background:transparent;border:none;animation:none}
+.hotspot.found .mark{width:68%;background:rgba(255,217,77,.96);box-shadow:0 0 28px 11px rgba(255,217,77,.95)}
+.hotspot:focus-visible{outline:none}
+.hotspot:focus-visible .mark{box-shadow:0 0 0 4px #4cc9f0,0 0 20px 7px rgba(76,201,240,.9)}
 </style>
 </head>
 <body>
@@ -233,6 +260,12 @@ button:disabled{opacity:.45}
   <button id="gNum" class="sub">🔢 すうじ</button>
   <button id="gJan" class="sub">✊ じゃんけん</button>
   <button id="gHide" class="sub">🙈 かくしてえらぶ</button>
+  <div class="sub2">デッキの まいすう</div>
+  <div class="deckRow">
+    <button id="gDeck5" class="sub">5まい</button>
+    <button id="gDeck10" class="sub">10まい</button>
+    <button id="gDeck20" class="sub">20まい</button>
+  </div>
 </div>
 <script src="../counter.js" data-app="fold-2p"></script>
 <script>
@@ -392,18 +425,65 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="fsBtn"){try{if
 document.addEventListener("fullscreenchange",()=>{const b=document.getElementById("fsBtn");if(b)b.textContent=document.fullscreenElement?"⛶ もどす":"⛶ ぜんがめん";});
 function vibrate(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 let cardAutoTimer=null;
-function gearClose(){$("gearPanel").style.display="none";}
+let currentGame="home"; /* home / card / hockey / hide */
+let hockeyGearPaused=false;
+function gearClose(resume=true){
+  const was=$("gearPanel").style.display==="flex";
+  $("gearPanel").style.display="none";
+  if(resume&&was&&hockeyGearPaused&&hockeyState){hockeyState.paused=false;hockeyGearPaused=false;}
+}
+function gameInProgress(){
+  if(currentGame==="hockey")return !!(hockeyState&&hockeyState.playing&&!hockeyState.over);
+  if(currentGame==="card")return !cardOver&&(cardScore.top+cardScore.bottom>0||!!cardPick.top||!!cardPick.bottom);
+  if(currentGame==="hide")return !!(hideState&&hideState.phase!=="choose");
+  return false;
+}
+function askConfirm(msg,onOk){
+  const old=$("confirmOverlay");if(old)old.remove();
+  const ov=document.createElement("div");ov.id="confirmOverlay";
+  ov.innerHTML=`<div class="confirmBox"><div class="confirmMsg">${msg}</div>
+    <div class="row"><button id="confirmYes">もどる</button><button id="confirmNo" class="sub">やめる</button></div></div>`;
+  document.body.appendChild(ov);
+  const resume=()=>{if(hockeyGearPaused&&hockeyState){hockeyState.paused=false;hockeyGearPaused=false;}};
+  $("confirmYes").onclick=()=>{ov.remove();hockeyGearPaused=false;vibrate(20);onOk();};
+  $("confirmNo").onclick=()=>{ov.remove();vibrate(10);resume();};
+}
 document.addEventListener("DOMContentLoaded",()=>{});
-$("gearBtn").onclick=e=>{e.stopPropagation();const gp=$("gearPanel");gp.style.display=gp.style.display==="flex"?"none":"flex";};
+$("gearBtn").onclick=e=>{
+  e.stopPropagation();
+  const gp=$("gearPanel");
+  if(gp.style.display==="flex"){gearClose();return;}
+  gp.style.display="flex";
+  updateDeckBtns();
+  /* 設定を開いたらホッケーを一時停止 */
+  if(currentGame==="hockey"&&hockeyState&&hockeyState.playing&&!hockeyState.over){
+    hockeyState.paused=true;hockeyGearPaused=true;
+  }
+};
 document.addEventListener("click",e=>{if(!$("gearPanel").contains(e.target)&&e.target.id!=="gearBtn")gearClose();});
-$("gHome").onclick=()=>{gearClose();home();};
+$("gHome").onclick=()=>{
+  if(gameInProgress()){
+    gearClose(false); /* 確認中はホッケーを止めたまま */
+    askConfirm("たいせんを おわって<br>ホームに もどる？",home);
+  }else{gearClose();home();}
+};
 $("gFs").onclick=()=>{gearClose();try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(err){}};
 $("gNum").onclick=()=>{gearClose();startCard("num");};
 $("gJan").onclick=()=>{gearClose();startCard("jan");};
 $("gHide").onclick=()=>{gearClose();startCard("hide");};
+function updateDeckBtns(){
+  [5,10,20].forEach(n=>{const b=$("gDeck"+n);if(b)b.classList.toggle("on",cardDeckSize===n);});
+}
+[5,10,20].forEach(n=>{
+  $("gDeck"+n).onclick=()=>{
+    cardDeckSize=n;updateDeckBtns();vibrate(15);
+    if(currentGame==="card"){gearClose();startCard(cardMode);}
+  };
+});
 
 /* ---------- ホーム ---------- */
 function home(){
+  currentGame="home";
   stopHockey();
   if(cardAutoTimer){clearTimeout(cardAutoTimer);cardAutoTimer=null;}
   centerEl.style.padding="";
@@ -422,14 +502,18 @@ function home(){
 }
 
 /* ---------- カード ---------- */
-let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null,cardBattleReady=false,cardReveal=0,cardBigger=null,cardBattleTimers=[],cardWaitPick=false;
+let cardMode="num",cardDeckSize=20,cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null,cardBattleReady=false,cardReveal=0,cardBigger=null,cardBattleTimers=[],cardWaitPick=false;
 function newDeck(){
   const pool=[...CREATURES];
   for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
-  return pool.slice(0,20).map(c=>({def:c,name:c[0],num:1+rand(9),hand:rand(3),design:CREATURES.indexOf(c)%10}));
+  return pool.slice(0,cardDeckSize).map(c=>({def:c,name:c[0],num:1+rand(9),hand:rand(3),design:CREATURES.indexOf(c)%10}));
 }
 function startCard(mode){
+  currentGame="card";
   if(cardAutoTimer){clearTimeout(cardAutoTimer);cardAutoTimer=null;}
+  /* 前のゲーム画面を必ず閉じる（ホッケー画面が残る不具合対策） */
+  stopHockey();
+  $("hockeyWrap").style.display="none";
   $("hideWrap").style.display="none";
   cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardWaitPick=false;cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
   cardDecks={top:newDeck(),bottom:newDeck()};cardHands={top:cardDecks.top.splice(0,3),bottom:cardDecks.bottom.splice(0,3)};
@@ -461,7 +545,7 @@ function sideCardHTML(who,msg){
   let body="";
   if(cardOver){
     const other=who==="top"?"bottom":"top";
-    body=`<div class="bigresult">${cardScore[who]>cardScore[other]?"かった！🎉":cardScore[who]<cardScore[other]?"まけた":"あいこ"}</div><div class="msg">デッキ20まい おわり！<br>あか かち ${cardScore.top} まけ ${cardScore.bottom} ／ あお かち ${cardScore.bottom} まけ ${cardScore.top}<br>かちの すうじが おおい ほうが かち</div>`;
+    body=`<div class="bigresult">${cardScore[who]>cardScore[other]?"かった！🎉":cardScore[who]<cardScore[other]?"まけた":"あいこ"}</div><div class="msg">デッキ${cardDeckSize}まい おわり！<br>あか かち ${cardScore.top} まけ ${cardScore.bottom} ／ あお かち ${cardScore.bottom} まけ ${cardScore.top}<br>かちの すうじが おおい ほうが かち</div>`;
   }else if(cardWaitPick){
     body=`<div class="card back">？</div><div class="msg">じゅんび できたら おしてね</div>`;
   }else if(cardBattleReady){
@@ -484,14 +568,15 @@ function sideCardHTML(who,msg){
   }else if(cardConfirm&&cardConfirm.who===who){
     body=`<div class="card back">？</div>
     <div class="msg">これで いい？</div>
-    <div class="row" style="display:flex;gap:8px"><button id="confirmOk-${who}">OK</button><button id="confirmCancel-${who}" class="sub">やめる</button></div>`;
+    <div class="row" style="display:flex;gap:16px"><button id="confirmOk-${who}">OK</button><button id="confirmCancel-${who}" class="sub">やめる</button></div>`;
   }else if(cardPick[who]){
     body=`<div class="card back">？</div><div class="msg">えらんだ！ あいてを まってね</div>`;
   }else{
     body=`<div class="hand" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="backFace">？<small>${i+1}</small></span><span class="face">${faceHTML(c)}</span></button>`).join("")}</div>
-    <button class="peekBtn" data-peek="${who}">👆 おして みる</button>`;
+    <button class="peekBtn" data-peek="${who}">👆 おしている あいだ、カードが みえるよ</button>`;
   }
-  const inner=`<div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div>${body}`;
+  const remain=cardHands[who].length+cardDecks[who].length;
+  const inner=`<div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div><div class="deckinfo">のこり ${remain}まい</div>${body}`;
   return who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${inner}</div>`:inner;
 }
 function jankenWin(a,b){if(a===b)return 0;return (a-b+3)%3===2?1:-1} /* グー0 チョキ1 パー2 */
@@ -508,11 +593,11 @@ function renderCard(msg){
       const otherWho=who==="bottom"?"top":"bottom";
       /* 選ぶ人は自分の側の向きで見る。赤は上側（上下逆さま）、青は下側（そのまま） */
       const pickerHTML=cardConfirm&&cardConfirm.who===who
-      ?`<div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div>
+      ?`<div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div><div class="deckinfo">のこり ${cardHands[who].length+cardDecks[who].length}まい</div>
         ${cardHTML(cardHands[who][cardConfirm.idx])}
         <div class="msg">これで いい？</div>
-        <div style="display:flex;gap:8px"><button id="confirmOk-${who}">OK</button><button id="confirmCancel-${who}" class="sub">やめる</button></div>`
-      :`<div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div>
+        <div style="display:flex;gap:16px"><button id="confirmOk-${who}">OK</button><button id="confirmCancel-${who}" class="sub">やめる</button></div>`
+      :`<div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div><div class="deckinfo">のこり ${cardHands[who].length+cardDecks[who].length}まい</div>
         <div class="hand peeking" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="face" style="display:flex">${faceHTML(c)}</span></button>`).join("")}</div>
         <div class="msg">${label}の ばん。カードを タッチしてね</div>`;
       const waitHTML=`<div style="text-align:center"><div class="title">🙈</div><div class="msg">${otherLabel}は みないでね</div></div>`;
@@ -538,7 +623,7 @@ function renderCard(msg){
     :cardBattleReady?(cardReveal===0?`<button id="battleBtn">⚔️ バトル！</button>`
       :`<div class="title" style="font-size:clamp(22px,5vmin,38px)">${cardBigger?"バトル かいし！":"めくるよ…"}</div>`)
     :cardDone?`<div class="title" style="font-size:clamp(22px,5vmin,38px)">こうげき！</div>`
-    :`<div class="sub2">${cardMode==="jan"?"じゃんけんの てで かち":"おおきい すうじの かち"} ／ デッキ20まい、かちが おおい ほうが かち</div>`;
+    :`<div class="sub2">${cardMode==="jan"?"じゃんけんの てで かち":"おおきい すうじの かち"} ／ デッキ${cardDeckSize}まい、かちが おおい ほうが かち</div>`;
   const ab=$("againCardBtn");if(ab)ab.onclick=()=>startCard(cardMode);
   const bb=$("battleBtn");if(bb)bb.onclick=startCardBattle;
   const pk=$("pickBtn");if(pk)pk.onclick=()=>{cardWaitPick=false;vibrate(20);nextRound();};
@@ -602,7 +687,7 @@ function bindCardInputs(){
   document.querySelectorAll(".peekBtn[data-peek]").forEach(b=>{
     const who=b.dataset.peek,hand=$("hand-"+who);
     const show=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(err){}peekState[who]=true;if(hand)hand.classList.add("peeking");b.classList.add("holding");b.textContent="👀 みえてるよ！ はなすと かくれる";};
-    const hide=()=>{peekState[who]=false;if(hand)hand.classList.remove("peeking");b.classList.remove("holding");b.textContent="👆 おして みる";};
+    const hide=()=>{peekState[who]=false;if(hand)hand.classList.remove("peeking");b.classList.remove("holding");b.textContent="👆 おしている あいだ、カードが みえるよ";};
     b.addEventListener("pointerdown",show);
     b.addEventListener("pointerup",hide);
     b.addEventListener("pointercancel",hide);
@@ -638,9 +723,12 @@ function bindCardInputs(){
 /* ---------- ホッケー ---------- */
 let hockeyRAF=null,hockeyState=null;
 function startHockey(){
+  currentGame="hockey";
+  stopHockey();
+  $("hideWrap").style.display="none";
   $("hockeyWrap").style.display="block";
   const cv=$("hockey"),ctx=cv.getContext("2d");
-  const S={score:{top:0,bottom:0},puck:null,paddle:{top:.5,bottom:.5},playing:false,over:false,particles:[],shake:0,flash:0,trail:[],goalText:null,pauseUntil:0,waitTap:false,launchDir:1,cracks:[]};
+  const S={score:{top:0,bottom:0},puck:null,paddle:{top:.5,bottom:.5},playing:false,over:false,paused:false,particles:[],shake:0,flash:0,trail:[],goalText:null,pauseUntil:0,waitTap:false,launchDir:1,cracks:[]};
   hockeyState=S;
   function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;}
   resize();addEventListener("resize",resize);
@@ -682,6 +770,7 @@ function startHockey(){
   centerUI(`<button id="hStart">▶ スタート</button><div class="sub2" style="color:#173a5e;font-weight:900">ゆびで うごかして、5てん さきに とった かち</div>`);
   const pointers=new Map();
   cv.onpointerdown=cv.onpointermove=e=>{
+    if(S.paused)return;
     if(e.type==="pointerdown"&&S.waitTap&&S.playing&&!S.over){
       S.waitTap=false;S.goalText=null;resetPuck(S.launchDir);vibrate(30);burst(.5,.5,36,["#ffffff","#ffd94d","#8be9ff"],1);
     }
@@ -726,7 +815,7 @@ function startHockey(){
     drawPaddle("top",H*.07,"#e74c3c");
     drawPaddle("bottom",H*.93-ph,"#2e86c1");
     const p=S.puck,r=Math.min(W,H)*.035;
-    if(S.playing&&!S.over&&now>=S.pauseUntil){
+    if(S.playing&&!S.over&&!S.paused&&now>=S.pauseUntil){
       p.x+=p.vx*dt;p.y+=p.vy*dt;
       S.trail.push({x:p.x,y:p.y});if(S.trail.length>16)S.trail.shift();
       if(p.x<r/W){p.x=r/W;p.vx=Math.abs(p.vx);burst(p.x,p.y,14,["#ffffff","#8be9ff","#ffd94d"],.7);S.shake=Math.max(S.shake,5);vibrate(12);}
@@ -781,7 +870,13 @@ function startHockey(){
       c.rings.forEach(pts=>drawPts(pts,1.5));
       ctx.fillStyle=`rgba(255,255,255,${.9*a})`;ctx.beginPath();ctx.arc(c.x*W,c.y*H,(c.big?9:6)*dpr,0,7);ctx.fill();
       ctx.restore();});
-    if(S.waitTap){
+    if(S.paused){
+      ctx.save();ctx.textAlign="center";
+      ctx.font=`900 ${Math.min(W,H)*.07}px sans-serif`;ctx.lineWidth=8*dpr;ctx.strokeStyle="#173a5e";ctx.fillStyle="#fff";
+      ctx.strokeText("いちじ ていし",W/2,H/2);ctx.fillText("いちじ ていし",W/2,H/2);
+      ctx.restore();
+    }
+    if(S.waitTap&&!S.paused){
       ctx.save();ctx.textAlign="center";
       ctx.font=`900 ${Math.min(W,H)*.075}px sans-serif`;ctx.lineWidth=8*dpr;ctx.strokeStyle="#173a5e";ctx.fillStyle="#fff";
       const pulse=1+Math.sin(now/180)*.06;
@@ -871,18 +966,38 @@ function hideMapSVG(){
 }
 function hideMapHTML(S,mode){
   const spots=SPOTS.map((sp,i)=>{
-    let cls="hotspot",inner="";
-    if(mode==="seek"&&S.missed.has(i)){cls+=" miss";inner="✕";}
-    if(mode==="done"&&i===S.spot){cls+=" found";inner="🐰";}
+    let cls="hotspot",inner=`<span class="mark"></span>`;
+    if(mode==="seek"&&S.missed.has(i)){cls+=" miss";inner=`<span class="mark">✕</span>`;}
+    if(mode==="done"&&i===S.spot){cls+=" found";inner=`<span class="mark">🐰</span>`;}
     if(mode==="hide"&&S.spot===i){cls+=" chosen";}
     const dis=(mode==="done"||(mode==="seek"&&S.missed.has(i)))?"disabled":"";
     return `<button class="${cls}" data-i="${i}" style="left:${sp.x}%;top:${sp.y}%" aria-label="${sp.label}" ${dis}>${inner}</button>`;
   }).join("");
-  return `<div class="mapWrap"><img class="mapImg" src="${HIDE_MAPS[S.mapIdx||0].src}" alt="かくれんぼのマップ">${spots}</div>`;
+  const src=HIDE_MAPS[S.mapIdx||0].src;
+  /* 背景はぼかして画面全体に。地図自体は切れずに全体表示し、印は地図の上に置くので位置がずれない */
+  requestAnimationFrame(layoutHideMap);
+  return `<div class="mapWrap"><img class="mapBg" src="${src}" alt="" aria-hidden="true"><div class="mapStage"><img class="mapImg" src="${src}" alt="かくれんぼのマップ">${spots}</div></div>`;
 }
+function layoutHideMap(){
+  document.querySelectorAll("#hideWrap .mapWrap").forEach(wrap=>{
+    const img=wrap.querySelector("img.mapImg"),stage=wrap.querySelector(".mapStage");
+    if(!img||!stage)return;
+    const apply=()=>{
+      const iw=img.naturalWidth||4,ih=img.naturalHeight||3;
+      const W=wrap.clientWidth,H=wrap.clientHeight;
+      if(!W||!H)return;
+      const scale=Math.min(W/iw,H/ih); /* 地図全体が入る大きさ。切れないので印と建物がずれない */
+      stage.style.width=(iw*scale)+"px";
+      stage.style.height=(ih*scale)+"px";
+    };
+    if(img.complete&&img.naturalWidth)apply();
+    else img.addEventListener("load",apply,{once:true});
+  });
+}
+addEventListener("resize",()=>{if(hideState&&$("hideWrap").style.display!=="none")layoutHideMap();});
 
 let hideState=null;
-function startHide(){hideState={hider:null,spot:null,tries:3,missed:new Set(),phase:"choose",score:{top:0,bottom:0},mapIdx:Math.floor(Math.random()*HIDE_MAPS.length)};renderHide();}
+function startHide(){currentGame="hide";stopHockey();$("hockeyWrap").style.display="none";hideState={hider:null,spot:null,tries:3,missed:new Set(),phase:"choose",score:{top:0,bottom:0},mapIdx:Math.floor(Math.random()*HIDE_MAPS.length)};renderHide();}
 function renderHide(){
   const S=hideState,wrap=$("hideWrap");
   wrap.style.display="flex";
