@@ -27,8 +27,37 @@ button:disabled{opacity:.45}
 .menu{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .menu button{font-size:clamp(19px,3.6vmin,30px);padding:16px 22px;border-radius:22px}
 .hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.card{width:clamp(54px,13.5vmin,96px);aspect-ratio:3/4.1;border-radius:14px;background:linear-gradient(160deg,#fffbe8,#ffe9a8);color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.3);border:3px solid #fff;position:relative;overflow:hidden;padding:2px}
+.card{width:clamp(56px,13.2vmin,98px);aspect-ratio:3/4.45;border-radius:14px;background:linear-gradient(160deg,#fffbe8,#ffe9a8);color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.3);border:3px solid #fff;position:relative;overflow:hidden;padding:2px}
 .card .creature{font-size:clamp(30px,8vmin,58px);line-height:1.05;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.card .creature{width:100%}
+.card .creature svg{width:100%;height:auto;display:block;border-radius:9px;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.card .face{width:100%;height:100%;justify-content:flex-start}
+.card .band{display:flex;align-items:center;justify-content:space-between;width:100%;padding:1px 7px 0}
+.card .band .num{font-size:clamp(24px,5.6vmin,40px);font-weight:900;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.card .handIcon{width:clamp(26px,6vmin,42px);height:clamp(26px,6vmin,42px);background:rgba(255,255,255,.92);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.card .handIcon svg{width:82%;height:82%}
+.hand.peeking .card,.card.revealed{padding:5px!important;color:#fff}
+.hand.peeking .card.design-0.design-0.design-0,.card.revealed.design-0.design-0{background:linear-gradient(170deg,#ff7b00,#c9180a 55%,#5c0a06);border:4px solid #ffcf3f;box-shadow:0 0 18px 4px rgba(255,110,0,.8),0 5px 0 rgba(0,0,0,.35);border-radius:8px 18px 8px 18px}
+.hand.peeking .card.design-1.design-1.design-1,.card.revealed.design-1.design-1{background:linear-gradient(170deg,#7fe3ff,#1d9bf0 55%,#0b4f9e);border:4px solid #d8f6ff;box-shadow:0 0 16px 3px rgba(80,200,255,.75),0 5px 0 rgba(0,0,0,.3);border-radius:26px 26px 18px 18px}
+.hand.peeking .card.design-2.design-2.design-2,.card.revealed.design-2.design-2{background:linear-gradient(170deg,#a7e08a,#3f9e4d 55%,#1e5c2e);border:4px solid #d9f7c4;box-shadow:0 0 14px 3px rgba(110,220,120,.65),0 5px 0 rgba(0,0,0,.3);border-radius:20px 8px 20px 8px}
+.hand.peeking .card.design-3.design-3.design-3,.card.revealed.design-3.design-3{background:linear-gradient(170deg,#ffe600,#ffb703 55%,#7a5200);border:4px solid #222;box-shadow:0 0 18px 4px rgba(255,220,0,.85),0 5px 0 rgba(0,0,0,.4);border-radius:6px 20px 6px 20px;color:#222}
+.hand.peeking .card.design-4.design-4.design-4,.card.revealed.design-4.design-4{background:linear-gradient(170deg,#ffe5f1,#ff9ec7 55%,#e7549b);border:4px dashed #fff;box-shadow:0 0 16px 3px rgba(255,150,200,.8),0 5px 0 rgba(0,0,0,.25);border-radius:24px}
+.hand.peeking .card.design-5.design-5.design-5,.card.revealed.design-5.design-5{background:linear-gradient(170deg,#5a189a,#2b0a4a 60%,#12041f);border:4px solid #c77dff;box-shadow:0 0 18px 4px rgba(160,80,255,.8),0 5px 0 rgba(0,0,0,.45);border-radius:8px 8px 20px 20px}
+.hand.peeking .card.design-6.design-6.design-6,.card.revealed.design-6.design-6{background:linear-gradient(170deg,#eaf9ff,#8fd8f7 55%,#3a8fd9);border:4px solid #fff;box-shadow:0 0 16px 3px rgba(160,230,255,.9),0 5px 0 rgba(0,0,0,.25);border-radius:16px;color:#0b3a5c}
+.hand.peeking .card.design-7.design-7.design-7,.card.revealed.design-7.design-7{background:repeating-linear-gradient(92deg,#a9713f 0 10px,#8a5a33 10px 20px);border:4px solid #5f4127;box-shadow:0 0 12px 2px rgba(160,110,60,.7),0 5px 0 rgba(0,0,0,.35);border-radius:18px}
+.hand.peeking .card.design-8.design-8.design-8,.card.revealed.design-8.design-8{background:linear-gradient(170deg,#3a2c00,#171200 60%,#000);border:4px solid #ffd60a;box-shadow:0 0 22px 6px rgba(255,214,10,.9),0 5px 0 rgba(0,0,0,.5);border-radius:10px;color:#ffd60a}
+.hand.peeking .card.design-9.design-9.design-9,.card.revealed.design-9.design-9{background:linear-gradient(160deg,#ff8fab,#ffd60a 28%,#7ee08a 52%,#4cc9f0 76%,#c77dff);border:4px solid #fff;box-shadow:0 0 20px 5px rgba(255,180,240,.9),0 5px 0 rgba(0,0,0,.3);border-radius:22px;color:#333}
+.hand.peeking .card[class*="design-"]::after,.card.revealed[class*="design-"]::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9}
+.hand.peeking .card.design-0.design-0.design-0::after,.card.revealed.design-0.design-0::after{background:radial-gradient(circle at 12% 96%,#ffd60a 0 7%,transparent 12%),radial-gradient(circle at 88% 96%,#ff7b00 0 8%,transparent 14%),radial-gradient(circle at 50% 102%,#fff3a0 0 6%,transparent 11%)}
+.hand.peeking .card.design-1.design-1.design-1::after,.card.revealed.design-1.design-1::after{background:radial-gradient(circle at 16% 14%,rgba(255,255,255,.85) 0 4%,transparent 7%),radial-gradient(circle at 84% 26%,rgba(255,255,255,.7) 0 5%,transparent 8%),radial-gradient(circle at 76% 88%,rgba(255,255,255,.6) 0 4%,transparent 7%)}
+.hand.peeking .card.design-2.design-2.design-2::after,.card.revealed.design-2.design-2::after{background:radial-gradient(ellipse 16% 8% at 12% 8%,#d9f7c4 60%,transparent 62%),radial-gradient(ellipse 16% 8% at 88% 8%,#a7e08a 60%,transparent 62%),radial-gradient(ellipse 16% 8% at 88% 94%,#d9f7c4 60%,transparent 62%)}
+.hand.peeking .card.design-3.design-3.design-3::after,.card.revealed.design-3.design-3::after{background:linear-gradient(115deg,transparent 44%,#fff 47%,transparent 50%),linear-gradient(65deg,transparent 78%,#222 81%,transparent 84%)}
+.hand.peeking .card.design-4.design-4.design-4::after,.card.revealed.design-4.design-4::after{background:radial-gradient(ellipse 13% 7% at 14% 12%,#fff 60%,transparent 62%),radial-gradient(ellipse 13% 7% at 86% 20%,#ffe5f1 60%,transparent 62%),radial-gradient(ellipse 13% 7% at 80% 90%,#fff 60%,transparent 62%)}
+.hand.peeking .card.design-5.design-5.design-5::after,.card.revealed.design-5.design-5::after{background:radial-gradient(circle at 84% 10%,#f4f1de 0 6%,transparent 8%),radial-gradient(circle at 16% 22%,#e0aaff 0 2.5%,transparent 4%),radial-gradient(circle at 70% 88%,#c77dff 0 3%,transparent 5%)}
+.hand.peeking .card.design-6.design-6.design-6::after,.card.revealed.design-6.design-6::after{background:radial-gradient(circle at 14% 12%,#fff 0 3%,transparent 5%),radial-gradient(circle at 86% 18%,#fff 0 4%,transparent 6%),radial-gradient(circle at 78% 90%,#fff 0 3%,transparent 5%),radial-gradient(circle at 22% 86%,#fff 0 2.5%,transparent 4%)}
+.hand.peeking .card.design-7.design-7.design-7::after,.card.revealed.design-7.design-7::after{background:radial-gradient(ellipse 15% 8% at 10% 6%,#57b96e 60%,transparent 62%),radial-gradient(ellipse 15% 8% at 90% 6%,#2e7d46 60%,transparent 62%)}
+.hand.peeking .card.design-8.design-8.design-8::after,.card.revealed.design-8.design-8::after{background:radial-gradient(circle at 50% 4%,#fff8d6 0 4%,transparent 7%),radial-gradient(circle at 12% 92%,#ffd60a 0 3%,transparent 5%),radial-gradient(circle at 88% 92%,#ffd60a 0 3%,transparent 5%)}
+.hand.peeking .card.design-9.design-9.design-9::after,.card.revealed.design-9.design-9::after{background:radial-gradient(circle at 16% 14%,rgba(255,255,255,.9) 0 4%,transparent 7%),radial-gradient(circle at 86% 84%,rgba(255,255,255,.8) 0 5%,transparent 8%)}
 .card .num{font-size:clamp(20px,5vmin,36px);font-weight:900;line-height:1}
 .card .cname{font-size:clamp(10px,2vmin,14px);font-weight:700;opacity:.75}
 .card.back{background:repeating-linear-gradient(45deg,#4a5aa8 0 12px,#3a478c 12px 24px);color:#fff;font-size:clamp(30px,8vmin,54px)}
@@ -39,7 +68,6 @@ button:disabled{opacity:.45}
 .hand.peeking .card.tier-strong::before,.card.revealed.tier-strong::before{content:"✦ ✧ ✦";position:absolute;top:3px;left:0;right:0;text-align:center;color:#fff;font-size:13px;text-shadow:0 0 6px #ffae00;animation:twinkle .7s ease-in-out infinite alternate}
 .hand.peeking .card.tier-max,.card.revealed.tier-max{background:linear-gradient(135deg,#fff3a0,#ffd94d 30%,#ff9de2 55%,#8be9ff 80%,#fff3a0);background-size:220% 220%;border-color:#fff;box-shadow:0 0 26px 8px rgba(255,217,77,.95),0 5px 0 rgba(0,0,0,.3);animation:rainbowShift 1.6s linear infinite}
 .hand.peeking .card.tier-max::before,.card.revealed.tier-max::before{content:"✦ ✧ ⭐ ✧ ✦";position:absolute;top:2px;left:0;right:0;text-align:center;font-size:14px;text-shadow:0 0 8px #fff;animation:twinkle .45s ease-in-out infinite alternate}
-.hand.peeking .card.tier-max::after,.card.revealed.tier-max::after{content:"✧ ✦ ✧";position:absolute;bottom:2px;left:0;right:0;text-align:center;color:#fff;font-size:13px;text-shadow:0 0 6px #ffae00;animation:twinkle .55s ease-in-out infinite alternate-reverse}
 .hand.peeking .card.tier-max .creature,.card.revealed.tier-max .creature{filter:drop-shadow(0 0 8px #fff36b)}
 @keyframes twinkle{from{opacity:.35;transform:scale(.92)}to{opacity:1;transform:scale(1.12)}}
 @keyframes rainbowShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
@@ -55,7 +83,7 @@ button:disabled{opacity:.45}
 .hud.top{top:8px}.hud.bottom{bottom:8px}
 .hud span{background:rgba(17,24,46,.85);border-radius:999px;padding:6px 18px;font-size:clamp(18px,3.4vmin,28px);font-weight:900}
 .hud.top span{transform:rotate(180deg)}
-#hockeyCenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;gap:8px;align-items:center}
+#hockeyCenter{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:38vw}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(92vw,560px)}
 .spot{aspect-ratio:1;border-radius:16px;background:linear-gradient(160deg,#3f7d4e,#2c5c39);font-size:clamp(30px,8vmin,54px);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.25);position:relative}
 .spot.miss{background:#555;opacity:.75}
@@ -71,6 +99,29 @@ button:disabled{opacity:.45}
 .peekBtn{touch-action:none;background:#7ee08a;font-size:clamp(17px,3.2vmin,24px);padding:10px 24px;border-radius:999px}
 .peekBtn.holding{background:#ffd94d}
 .deckinfo{font-size:clamp(14px,2.8vmin,20px);font-weight:900;background:rgba(0,0,0,.28);border-radius:999px;padding:4px 16px}
+.boomFlash{position:fixed;inset:0;background:radial-gradient(circle at var(--bx) var(--by),#fff 0,#ffe97a 18%,rgba(255,140,0,.55) 38%,transparent 62%);pointer-events:none;z-index:98;animation:boomFlash .65s ease-out forwards}
+@keyframes boomFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.boomRing{position:fixed;border:8px solid #ffd94d;border-radius:50%;pointer-events:none;z-index:98;transform:translate(-50%,-50%);animation:boomRing .8s ease-out forwards;box-shadow:0 0 30px #ffae00,inset 0 0 30px #ffae00}
+@keyframes boomRing{0%{width:20px;height:20px;opacity:1}100%{width:420px;height:420px;opacity:0;border-width:2px}}
+.boomBit{position:fixed;pointer-events:none;z-index:99;border-radius:3px;animation:boomBit 1s cubic-bezier(.1,.8,.3,1) forwards}
+@keyframes boomBit{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.4)}}
+.boomWord{position:fixed;z-index:100;pointer-events:none;font-weight:900;color:#fff;text-shadow:0 0 6px #ff6b00,0 4px 0 #c0392b;transform:translate(-50%,-50%);animation:boomWord 1.1s ease-out forwards;white-space:nowrap}
+@keyframes boomWord{0%{opacity:0;font-size:20px}25%{opacity:1;font-size:64px}70%{opacity:1}100%{opacity:0;font-size:72px}}
+.shakeScreen{animation:shakeScreen .55s ease-in-out}
+@keyframes shakeScreen{0%,100%{transform:translate(0,0)}15%{transform:translate(-14px,8px) rotate(-.6deg)}30%{transform:translate(12px,-10px) rotate(.6deg)}45%{transform:translate(-10px,-6px)}60%{transform:translate(9px,7px)}75%{transform:translate(-6px,3px)}90%{transform:translate(4px,-3px)}}
+.card.attacking{position:relative;z-index:60;transition:transform .42s cubic-bezier(.5,-0.2,.8,.4)}
+.card.returning{transition:transform .45s ease-in-out}
+.card.defeated{animation:defeated .7s ease-in forwards}
+@keyframes defeated{0%{transform:scale(1.06) rotate(3deg)}35%{transform:scale(.92) rotate(-7deg)}100%{transform:scale(.86) rotate(-11deg) translateY(14px);opacity:.45;filter:grayscale(.85)}}
+.mapWrap{position:relative;width:min(94vw,540px,52dvh);aspect-ratio:4/3;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.4);border:4px solid #fff;flex:0 0 auto}
+.mapWrap svg{width:100%;height:100%;display:block}
+.hotspot{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);background:transparent;box-shadow:none;border-radius:50%;padding:0;font-size:clamp(26px,6vmin,44px);color:#ff3b30;text-shadow:0 2px 0 #fff}
+.hotspot:active{transform:translate(-50%,-50%) scale(.92);box-shadow:none}
+.hotspot.miss{background:rgba(0,0,0,.28);border:4px dashed rgba(255,255,255,.8)}
+.hotspot.found{background:rgba(255,217,77,.55);border:5px solid #ffd94d;animation:winGlow .5s ease-in-out infinite alternate}
+.hotspot.chosen{background:rgba(126,224,138,.45);border:5px solid #7ee08a}
+.hand.peeking .card.tier-strong,.card.revealed.tier-strong{box-shadow:0 0 20px 6px rgba(255,217,77,.95),0 5px 0 rgba(0,0,0,.35)}
+.hand.peeking .card.tier-max,.card.revealed.tier-max{box-shadow:0 0 30px 10px rgba(255,220,90,1),0 0 44px 14px rgba(255,150,230,.75),0 5px 0 rgba(0,0,0,.35)}
 .hidden{display:none!important}
 @media (max-aspect-ratio:3/4){.card{width:clamp(52px,17vw,84px)}.menu button{padding:13px 15px}}
 </style>
@@ -92,7 +143,168 @@ button:disabled{opacity:.45}
 "use strict";
 const $=id=>document.getElementById(id);
 const topEl=$("sideTop"),botEl=$("sideBottom"),centerEl=$("center");
-const CREATURES=[["🦖", "きょうりゅう"], ["🦕", "くびながりゅう"], ["🐞", "てんとうむし"], ["🐠", "さかな"], ["🦁", "ライオン"], ["🐢", "かめ"], ["🦋", "ちょうちょ"], ["🐙", "たこ"], ["🦉", "ふくろう"], ["🐸", "かえる"], ["🦀", "かに"], ["🐰", "うさぎ"], ["🦊", "きつね"], ["🐳", "くじら"], ["🦒", "きりん"], ["🐼", "パンダ"], ["🦄", "ユニコーン"], ["🐝", "はち"], ["🦈", "さめ"], ["🐧", "ペンギン"], ["🦎", "とかげ"], ["🐘", "ぞう"], ["🦓", "しまうま"], ["🦛", "かば"], ["🦏", "さい"], ["🐊", "わに"], ["🦩", "フラミンゴ"], ["🦚", "くじゃく"], ["🦜", "オウム"], ["🐬", "いるか"], ["🦭", "あざらし"], ["🦦", "かわうそ"], ["🦥", "なまけもの"], ["🦔", "はりねずみ"], ["🐿️", "りす"], ["🦇", "こうもり"], ["🐌", "かたつむり"], ["🦗", "こおろぎ"], ["🕷️", "くも"], ["🦂", "さそり"], ["🦑", "いか"], ["🦐", "えび"], ["🐡", "ふぐ"], ["🐍", "へび"], ["🦅", "わし"], ["🦆", "あひる"], ["🐴", "うま"], ["🐷", "ぶた"], ["🐮", "うし"], ["🐯", "とら"]];
+/* 生き物50種類: [名前, 種類, 主な色, サブ色, アクセント, 特徴, 場所] */
+const CREATURES=[
+["きょうりゅう","dino","#58b368","#dff3c9","#2e7d46","spikes","land"],
+["くびながりゅう","longneck","#7fb069","#eaf6d8","#4c956c","","land"],
+["てんとうむし","ladybug","#e63946","#222222","#ffffff","","land"],
+["さかな","fish","#ffb703","#fff3d6","#fb8500","stripes","sea"],
+["ライオン","quad","#f2b544","#ffe8bd","#b5651d","mane","land"],
+["かめ","turtle","#5aa469","#d9edc2","#386641","","sea"],
+["ちょうちょ","butterfly","#c77dff","#ffe5f1","#5a189a","","sky"],
+["たこ","octopus","#ef6f9c","#ffd6e0","#c9184a","","sea"],
+["ふくろう","bird","#9c6644","#f1e3d3","#5f4127","owl","sky"],
+["かえる","frog","#70c24a","#e9f9d8","#2f7d32","","land"],
+["かに","crab","#f2542d","#ffd9c9","#a4133c","","sea"],
+["うさぎ","quad","#f4f1de","#ffffff","#e5989b","rabbit","land"],
+["きつね","quad","#f08c3c","#fff4e6","#9c4a12","fox","land"],
+["くじら","whale","#4a90d9","#e3f2fd","#1d5c99","","sea"],
+["きりん","quad","#f6c453","#fff3d6","#b5651d","giraffe","land"],
+["パンダ","quad","#ffffff","#ffffff","#222222","panda","land"],
+["ユニコーン","quad","#ffffff","#ffe5f1","#c77dff","unicorn","sky"],
+["はち","bee","#ffd60a","#fff8d6","#222222","","sky"],
+["さめ","shark","#7d8597","#f1faee","#3d405b","","sea"],
+["ペンギン","bird","#2b2d42","#ffffff","#ffb703","penguin","sea"],
+["とかげ","lizard","#8ac926","#eef9d8","#386641","","land"],
+["ぞう","quad","#9aa7b8","#e8eef5","#5c6b7a","elephant","land"],
+["しまうま","quad","#ffffff","#ffffff","#222222","zebra","land"],
+["かば","quad","#a78bca","#e6dcf5","#6d597a","hippo","sea"],
+["さい","quad","#8d99ae","#e8eef5","#4a5568","rhino","land"],
+["わに","croc","#588157","#e9f5db","#344e41","","sea"],
+["フラミンゴ","bird","#ff8fab","#ffe5ec","#c9184a","flamingo","sea"],
+["くじゃく","bird","#118ab2","#caf0f8","#06d6a0","peacock","land"],
+["オウム","bird","#06d6a0","#fff3d6","#ef476f","parrot","sky"],
+["いるか","dolphin","#5aa9e6","#e3f2fd","#2a6f97","","sea"],
+["あざらし","seal","#b8c4ce","#ffffff","#5c6b7a","","sea"],
+["かわうそ","quad","#9c6644","#f1e3d3","#5f4127","otter","sea"],
+["なまけもの","quad","#b08968","#f1e3d3","#6f4e37","sloth","land"],
+["はりねずみ","hedgehog","#a98467","#f6ead9","#6f4e37","","land"],
+["りす","quad","#d97b36","#ffe8d6","#8a4b1f","squirrel","land"],
+["こうもり","bat","#6d597a","#e6dcf5","#35243f","","sky"],
+["かたつむり","snail","#f2b544","#fff3d6","#b5651d","","land"],
+["こおろぎ","cricket","#6a994e","#eef9d8","#386641","","land"],
+["くも","spider","#4a4e69","#e6dcf5","#22223b","","land"],
+["さそり","scorpion","#c96f2e","#ffe8d6","#7f3f16","","land"],
+["いか","squid","#ff9e7d","#ffe5d9","#d95d39","","sea"],
+["えび","shrimp","#ff8fa3","#ffe5ec","#c9184a","","sea"],
+["ふぐ","puffer","#ffd166","#fff8d6","#b5651d","","sea"],
+["へび","snake","#57a773","#e9f9d8","#1b4332","","land"],
+["わし","bird","#8a5a33","#ffffff","#ffb703","eagle","sky"],
+["あひる","bird","#ffd60a","#fff8d6","#fb8500","duck","sea"],
+["うま","quad","#b08968","#f6ead9","#5f4127","horse","land"],
+["ぶた","quad","#ffb3c6","#ffe5ec","#c9184a","pig","land"],
+["うし","quad","#ffffff","#ffffff","#3a3a3a","cow","land"],
+["とら","quad","#f59e42","#fff3d6","#222222","tiger","land"]];
+let svgUid=0;
+function creatureSVG(c){
+  const[name,kind,m,sub,acc,feat,hab]=c.def;const u="g"+(++svgUid);
+  const sky=hab==="sea"?["#7fd4f7","#1d7fb8"]:hab==="sky"?["#bde0fe","#7fb8e8"]:["#cdeffd","#8fd0a8"];
+  let bg=`<defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+  <rect width="200" height="160" fill="url(#${u})"/>`;
+  if(hab==="sea")bg+=`<circle cx="28" cy="30" r="4" fill="#fff" opacity=".7"/><circle cx="172" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="156" cy="22" r="3" fill="#fff" opacity=".8"/><path d="M0 132 Q25 120 50 132 T100 132 T150 132 T200 132 V160 H0Z" fill="#ffffff" opacity=".22"/><path d="M12 150 q6-18 0-30 M188 152 q-6-20 0-34" stroke="#2e9e6b" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  else if(hab==="sky")bg+=`<circle cx="168" cy="28" r="15" fill="#ffe66d"/><ellipse cx="38" cy="30" rx="24" ry="10" fill="#fff" opacity=".9"/><ellipse cx="58" cy="24" rx="16" ry="9" fill="#fff" opacity=".9"/><ellipse cx="150" cy="52" rx="20" ry="8" fill="#fff" opacity=".75"/>`;
+  else bg+=`<circle cx="170" cy="27" r="15" fill="#ffe66d"/><ellipse cx="36" cy="28" rx="23" ry="9" fill="#fff" opacity=".9"/><path d="M0 126 Q50 106 100 124 T200 120 V160 H0Z" fill="#5cb85c"/><path d="M0 142 Q60 128 120 140 T200 138 V160 H0Z" fill="#3f9e4d"/><circle cx="24" cy="140" r="4" fill="#ff8fab"/><circle cx="178" cy="146" r="4" fill="#ffd60a"/><circle cx="160" cy="136" r="3" fill="#fff"/>`;
+  const eye=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#222"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.38}" fill="#fff"/>`;
+  const shadow=`<ellipse cx="100" cy="140" rx="52" ry="9" fill="#000" opacity=".18"/>`;
+  let b="";
+  if(kind==="quad"){
+    const long=feat==="giraffe",hx=long?148:142,hy=long?42:74;
+    let tail=`<path d="M48 96 Q26 88 24 66" stroke="${acc}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+    if(feat==="fox"||feat==="squirrel")tail=`<path d="M50 104 Q14 104 18 66 Q34 46 52 76 Q60 94 50 104Z" fill="${m}"/><path d="M24 62 Q34 48 46 66 Q34 76 24 62Z" fill="${sub}"/>`;
+    if(feat==="otter")tail=`<path d="M50 112 Q18 124 12 138 Q40 140 56 124Z" fill="${acc}"/>`;
+    if(feat==="unicorn"||feat==="horse"||feat==="zebra")tail=`<path d="M50 88 Q28 104 34 132 Q46 116 52 104Z" fill="${acc}"/>`;
+    let legs=[62,84,112,128].map(x=>`<rect x="${x}" y="112" width="13" height="28" rx="6" fill="${m}"/><rect x="${x}" y="132" width="13" height="8" rx="4" fill="${acc}"/>`).join("");
+    if(long)legs=[64,88,116,132].map(x=>`<rect x="${x}" y="106" width="12" height="36" rx="6" fill="${m}"/>`).join("");
+    let pattern="";
+    if(feat==="tiger"||feat==="zebra")pattern=[70,92,114].map(x=>`<path d="M${x} 78 q7 18 0 38" stroke="${acc}" stroke-width="7" fill="none" stroke-linecap="round"/>`).join("");
+    if(feat==="cow")pattern=`<ellipse cx="78" cy="92" rx="17" ry="13" fill="${acc}"/><ellipse cx="118" cy="108" rx="13" ry="10" fill="${acc}"/>`;
+    if(feat==="giraffe")pattern=`<circle cx="80" cy="94" r="10" fill="${acc}"/><circle cx="112" cy="104" r="8" fill="${acc}"/><circle cx="132" cy="66" r="7" fill="${acc}"/><circle cx="126" cy="88" r="6" fill="${acc}"/>`;
+    let neck=long?`<path d="M118 96 L140 44 L160 52 L142 104Z" fill="${m}"/>`:"";
+    let mane="";
+    if(feat==="mane")mane=`<circle cx="${hx}" cy="${hy}" r="36" fill="${acc}"/><circle cx="${hx-24}" cy="${hy-22}" r="15" fill="${acc}"/><circle cx="${hx+24}" cy="${hy-22}" r="15" fill="${acc}"/><circle cx="${hx-28}" cy="${hy+16}" r="15" fill="${acc}"/><circle cx="${hx+28}" cy="${hy+16}" r="15" fill="${acc}"/>`;
+    if(feat==="unicorn")mane=`<path d="M126 48 Q108 76 118 108 Q132 88 134 62Z" fill="#ff8fab"/><path d="M134 44 Q122 74 128 100 Q140 80 140 56Z" fill="#8be9ff"/>`;
+    if(feat==="horse"||feat==="zebra")mane=`<path d="M124 48 Q110 78 120 108 Q134 86 136 58Z" fill="${acc}"/>`;
+    let ears=`<circle cx="${hx-17}" cy="${hy-22}" r="10" fill="${m}"/><circle cx="${hx+17}" cy="${hy-22}" r="10" fill="${m}"/><circle cx="${hx-17}" cy="${hy-22}" r="5" fill="${acc}"/><circle cx="${hx+17}" cy="${hy-22}" r="5" fill="${acc}"/>`;
+    if(feat==="rabbit")ears=`<ellipse cx="${hx-14}" cy="${hy-48}" rx="10" ry="30" fill="${m}" transform="rotate(-10 ${hx-14} ${hy-48})"/><ellipse cx="${hx+14}" cy="${hy-48}" rx="10" ry="30" fill="${m}" transform="rotate(10 ${hx+14} ${hy-48})"/><ellipse cx="${hx-14}" cy="${hy-48}" rx="5" ry="20" fill="${acc}" transform="rotate(-10 ${hx-14} ${hy-48})"/><ellipse cx="${hx+14}" cy="${hy-48}" rx="5" ry="20" fill="${acc}" transform="rotate(10 ${hx+14} ${hy-48})"/>`;
+    if(feat==="fox"||feat==="tiger"&&false)ears=`<path d="M${hx-24} ${hy-16} L${hx-28} ${hy-42} L${hx-4} ${hy-26}Z" fill="${m}"/><path d="M${hx+24} ${hy-16} L${hx+28} ${hy-42} L${hx+4} ${hy-26}Z" fill="${m}"/>`;
+    if(feat==="panda")ears=`<circle cx="${hx-20}" cy="${hy-20}" r="12" fill="${acc}"/><circle cx="${hx+20}" cy="${hy-20}" r="12" fill="${acc}"/>`;
+    if(feat==="elephant")ears=`<ellipse cx="${hx-24}" cy="${hy+2}" rx="20" ry="26" fill="${acc}"/><ellipse cx="${hx-24}" cy="${hy+2}" rx="12" ry="18" fill="${m}"/>`;
+    let extra="";
+    if(feat==="unicorn")extra=`<path d="M${hx+4} ${hy-28} L${hx+14} ${hy-58} L${hx+22} ${hy-26}Z" fill="#ffd60a" stroke="#e0a800" stroke-width="2"/>`;
+    if(feat==="rhino")extra=`<path d="M${hx+24} ${hy-6} L${hx+44} ${hy-34} L${hx+34} ${hy+4}Z" fill="#e8eef5" stroke="${acc}" stroke-width="2"/>`;
+    if(feat==="cow")extra=`<path d="M${hx-24} ${hy-18} Q${hx-40} ${hy-34} ${hx-26} ${hy-38} Q${hx-16} ${hy-28} ${hx-18} ${hy-16}Z" fill="#e8dcc8"/><path d="M${hx+24} ${hy-18} Q${hx+40} ${hy-34} ${hx+26} ${hy-38} Q${hx+16} ${hy-28} ${hx+18} ${hy-16}Z" fill="#e8dcc8"/>`;
+    if(feat==="giraffe")extra=`<path d="M${hx-10} ${hy-24} v-14 M${hx+10} ${hy-24} v-14" stroke="${acc}" stroke-width="6" stroke-linecap="round"/><circle cx="${hx-10}" cy="${hy-40}" r="6" fill="${acc}"/><circle cx="${hx+10}" cy="${hy-40}" r="6" fill="${acc}"/>`;
+    let muzzle=`<ellipse cx="${hx+12}" cy="${hy+13}" rx="17" ry="12" fill="${sub}"/><circle cx="${hx+22}" cy="${hy+9}" r="4" fill="#333"/><path d="M${hx+12} ${hy+16} q6 5 12 0" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    if(feat==="elephant")muzzle=`<path d="M${hx+22} ${hy+2} Q${hx+44} ${hy+22} ${hx+34} ${hy+52} Q${hx+24} ${hy+56} ${hx+24} ${hy+44} Q${hx+30} ${hy+24} ${hx+12} ${hy+12}Z" fill="${m}"/><path d="M${hx+14} ${hy+24} q14 8 10 20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    if(feat==="hippo")muzzle=`<rect x="${hx-2}" y="${hy+2}" width="44" height="30" rx="14" fill="${m}"/><circle cx="${hx+12}" cy="${hy+12}" r="4" fill="${acc}"/><circle cx="${hx+30}" cy="${hy+12}" r="4" fill="${acc}"/><rect x="${hx+10}" y="${hy+28}" width="9" height="10" rx="3" fill="#fff"/><rect x="${hx+26}" y="${hy+28}" width="9" height="10" rx="3" fill="#fff"/>`;
+    if(feat==="pig")muzzle=`<ellipse cx="${hx+16}" cy="${hy+12}" rx="15" ry="11" fill="${acc}"/><circle cx="${hx+11}" cy="${hy+12}" r="3" fill="#8a2b4a"/><circle cx="${hx+21}" cy="${hy+12}" r="3" fill="#8a2b4a"/>`;
+    if(feat==="rabbit")muzzle=`<ellipse cx="${hx+8}" cy="${hy+14}" rx="14" ry="10" fill="#fff"/><path d="M${hx+14} ${hy+8} l5 5 l-5 5" stroke="${acc}" stroke-width="3" fill="none"/><rect x="${hx+8}" y="${hy+20}" width="10" height="9" rx="2" fill="#fff" stroke="#ddd"/>`;
+    let faceMark="";
+    if(feat==="panda")faceMark=`<ellipse cx="${hx+2}" cy="${hy-4}" rx="10" ry="13" fill="${acc}" transform="rotate(-18 ${hx+2} ${hy-4})"/>`;
+    if(feat==="sloth")faceMark=`<ellipse cx="${hx+4}" cy="${hy}" rx="20" ry="17" fill="${sub}"/><path d="M${hx-8} ${hy-10} q10 8 4 18 M${hx+18} ${hy-10} q-10 8-4 18" stroke="${acc}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    if(feat==="tiger")faceMark=`<path d="M${hx-14} ${hy-24} v12 M${hx+2} ${hy-27} v12 M${hx+18} ${hy-24} v12" stroke="${acc}" stroke-width="5" stroke-linecap="round"/>`;
+    b=`${shadow}${tail}${legs}<ellipse cx="96" cy="98" rx="54" ry="34" fill="${m}"/><ellipse cx="100" cy="110" rx="38" ry="20" fill="${sub}" opacity=".75"/>${pattern}${neck}${mane}${ears}<circle cx="${hx}" cy="${hy}" r="27" fill="${m}"/>${faceMark}${extra}${eye(hx+4,hy-5,5.5)}${muzzle}<circle cx="${hx-8}" cy="${hy+12}" r="6" fill="#ff9eb5" opacity=".65"/>`;
+  }
+  else if(kind==="bird"){
+    let tail=`<path d="M58 104 L28 128 L52 132 L40 146 L72 128Z" fill="${acc}"/>`;
+    if(feat==="peacock")tail=`<g>${[-52,-32,-12,10,32,52].map(a=>`<path d="M76 112 Q${76+a} 44 ${100+a*1.25} 26 Q${104+a} 76 92 114Z" fill="#06d6a0" opacity=".9"/><circle cx="${100+a*1.25}" cy="34" r="10" fill="#118ab2"/><circle cx="${100+a*1.25}" cy="34" r="5" fill="#ffd60a"/>`).join("")}</g>`;
+    if(feat==="flamingo")b=`${shadow}<path d="M92 108 v34 M112 108 v34" stroke="${acc}" stroke-width="6" stroke-linecap="round"/><ellipse cx="100" cy="96" rx="46" ry="28" fill="${m}"/><path d="M132 88 Q158 78 150 44" stroke="${m}" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="150" cy="40" r="17" fill="${m}"/><path d="M164 38 l26 8 l-24 10 q-8-8-2-18Z" fill="#fff"/><path d="M182 44 l8 2 l-8 6Z" fill="#222"/>${eye(154,36,4.5)}<path d="M72 88 Q104 72 126 96 Q98 116 72 104Z" fill="${acc}" opacity=".55"/>`;
+    else if(feat==="penguin")b=`${shadow}<ellipse cx="100" cy="92" rx="42" ry="54" fill="${m}"/><ellipse cx="100" cy="104" rx="27" ry="40" fill="#fff"/><path d="M60 78 Q38 104 52 128 Q68 112 68 88Z" fill="${m}"/><path d="M140 78 Q162 104 148 128 Q132 112 132 88Z" fill="${m}"/>${eye(86,58,5)}${eye(114,58,5)}<path d="M92 68 h16 l-8 10Z" fill="${acc}"/><ellipse cx="82" cy="148" rx="14" ry="6" fill="${acc}"/><ellipse cx="118" cy="148" rx="14" ry="6" fill="${acc}"/><circle cx="72" cy="74" r="7" fill="#ff9eb5" opacity=".7"/><circle cx="128" cy="74" r="7" fill="#ff9eb5" opacity=".7"/>`;
+    else{
+      let crest="",beak=`<path d="M132 62 l28 8 l-28 12 q-6-10 0-20Z" fill="${acc}"/>`,eyes=eye(116,60,6);
+      if(feat==="owl"){crest=`<path d="M84 38 l-8-20 l22 12Z M124 38 l8-20 l-22 12Z" fill="${acc}"/>`;beak=`<path d="M98 72 h16 l-8 12Z" fill="#ffb703"/>`;eyes=`<circle cx="90" cy="60" r="15" fill="#fff"/><circle cx="122" cy="60" r="15" fill="#fff"/>${eye(90,60,6.5)}${eye(122,60,6.5)}`;}
+      if(feat==="parrot"){crest=`<path d="M102 34 Q96 12 78 10 Q94 26 92 40Z M114 32 Q116 8 100 2 Q112 20 108 38Z" fill="${acc}"/>`;beak=`<path d="M130 54 Q158 58 150 80 Q138 92 126 78 Q136 68 128 60Z" fill="#f4f1de" stroke="#d9c9a3"/>`;}
+      if(feat==="eagle"){beak=`<path d="M130 52 Q160 58 148 82 Q140 70 128 72Z" fill="${acc}"/>`;}
+      if(feat==="duck"){beak=`<ellipse cx="146" cy="70" rx="24" ry="11" fill="${acc}"/><path d="M126 70 h38" stroke="#d97706" stroke-width="3"/>`;}
+      const headFill=feat==="eagle"?"#ffffff":m;
+      b=`${shadow}${tail}<path d="M88 124 v18 M112 124 v18" stroke="${acc}" stroke-width="6" stroke-linecap="round"/><ellipse cx="98" cy="98" rx="48" ry="36" fill="${m}"/><ellipse cx="104" cy="110" rx="32" ry="22" fill="${sub}" opacity=".85"/><path d="M66 84 Q104 66 128 98 Q96 124 66 110Z" fill="${acc}" opacity=".8"/><path d="M76 92 Q104 80 118 98" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/>${crest}<circle cx="112" cy="62" r="29" fill="${headFill}"/>${eyes}${beak}<circle cx="96" cy="78" r="6" fill="#ff9eb5" opacity=".65"/>`;
+    }
+  }
+  else if(kind==="fish"||kind==="whale"||kind==="shark"||kind==="dolphin"||kind==="seal"||kind==="puffer"){
+    if(kind==="puffer")b=`${shadow}${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return `<path d="M${100+Math.cos(a)*42} ${88+Math.sin(a)*42} l${Math.cos(a)*16} ${Math.sin(a)*16}" stroke="${acc}" stroke-width="6" stroke-linecap="round"/>`}).join("")}<circle cx="100" cy="88" r="48" fill="${m}"/><circle cx="78" cy="70" r="8" fill="${acc}" opacity=".6"/><circle cx="122" cy="112" r="9" fill="${acc}" opacity=".6"/><ellipse cx="100" cy="108" rx="28" ry="18" fill="${sub}"/>${eye(84,80,6)}${eye(116,80,6)}<ellipse cx="100" cy="98" rx="9" ry="7" fill="#c9184a"/><circle cx="66" cy="96" r="7" fill="#ff9eb5"/><circle cx="134" cy="96" r="7" fill="#ff9eb5"/>`;
+    else if(kind==="seal")b=`${shadow}<path d="M44 112 Q22 128 30 142 Q52 140 62 124Z" fill="${acc}"/><ellipse cx="102" cy="102" rx="56" ry="36" fill="${m}"/><ellipse cx="108" cy="114" rx="38" ry="20" fill="${sub}"/><circle cx="146" cy="76" r="27" fill="${m}"/><ellipse cx="158" cy="88" rx="16" ry="11" fill="${sub}"/><circle cx="166" cy="83" r="4" fill="#333"/><path d="M150 92 q8 6 16 0 M142 88 l-18-4 M144 94 l-18 4" stroke="#666" stroke-width="2.5" fill="none" stroke-linecap="round"/>${eye(142,70,5.5)}<path d="M92 126 Q76 146 58 142 Q72 124 92 118Z" fill="${acc}"/>`;
+    else{
+      const big=kind==="whale";
+      let extra="";
+      if(big)extra=`<path d="M118 34 q-4-20-20-24 M124 32 q4-22 20-26 M121 30 v-26" stroke="#bde0fe" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="96" cy="8" r="5" fill="#bde0fe"/><circle cx="146" cy="6" r="5" fill="#bde0fe"/>`;
+      if(kind==="shark")extra=`<path d="M92 52 L112 22 L124 54Z" fill="${acc}"/><path d="M128 96 l6 10 l6-10 l6 10 l6-10" fill="#fff"/>`;
+      if(kind==="dolphin")extra=`<path d="M92 54 L110 28 L122 56Z" fill="${acc}"/><path d="M158 82 l30 6 l-28 10Z" fill="${m}"/>`;
+      const stripes=feat==="stripes"?[76,98,120].map(x=>`<path d="M${x} 58 q10 26 0 54" stroke="${acc}" stroke-width="8" fill="none" opacity=".75"/>`).join(""):"";
+      b=`${shadow}${extra}<path d="M46 86 L14 58 Q24 86 14 114Z" fill="${acc}"/><path d="M40 86 Q70 44 124 50 Q168 56 178 86 Q168 118 122 124 Q68 128 40 86Z" fill="${m}"/><path d="M52 100 Q104 126 160 100 Q146 124 110 126 Q70 126 52 100Z" fill="${sub}"/>${stripes}<path d="M96 108 Q82 132 62 130 Q78 108 96 100Z" fill="${acc}" opacity=".85"/>${eye(146,78,6)}<path d="M150 96 q12 8 24 0" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="132" cy="94" r="7" fill="#ff9eb5" opacity=".7"/>`;
+    }
+  }
+  else if(kind==="octopus"||kind==="squid"){
+    const tent=kind==="octopus"?[52,76,100,124,148].map((x,i)=>`<path d="M${x} 112 q${i%2?14:-14} 16 0 30" stroke="${m}" stroke-width="15" fill="none" stroke-linecap="round"/>`).join("")
+      :[70,92,114,134].map((x,i)=>`<path d="M${x} 112 q${i%2?16:-16} 18-4 34" stroke="${m}" stroke-width="12" fill="none" stroke-linecap="round"/>`).join("");
+    const head=kind==="octopus"?`<path d="M52 116 Q46 44 100 38 Q154 44 148 116 Q124 102 100 116 Q76 102 52 116Z" fill="${m}"/>`
+      :`<path d="M100 14 Q140 52 132 116 Q100 100 68 116 Q60 52 100 14Z" fill="${m}"/><path d="M68 58 L38 84 L70 92Z M132 58 L162 84 L130 92Z" fill="${acc}" opacity=".8"/>`;
+    b=`${shadow}${tent}${head}<circle cx="76" cy="62" r="8" fill="${sub}" opacity=".8"/><circle cx="126" cy="52" r="6" fill="${sub}" opacity=".8"/><circle cx="118" cy="84" r="5" fill="${sub}" opacity=".7"/>${eye(84,86,6)}${eye(116,86,6)}<ellipse cx="100" cy="102" rx="8" ry="6" fill="#8a2b4a"/><circle cx="68" cy="100" r="7" fill="#ff9eb5"/><circle cx="132" cy="100" r="7" fill="#ff9eb5"/>`;
+  }
+  else if(kind==="crab")b=`${shadow}${[0,1,2].map(i=>`<path d="M56 ${104+i*12} L26 ${116+i*12} M144 ${104+i*12} L174 ${116+i*12}" stroke="${acc}" stroke-width="8" stroke-linecap="round"/>`).join("")}<circle cx="34" cy="66" r="24" fill="${m}"/><path d="M34 44 L52 62 L34 72Z" fill="${sub}"/><circle cx="166" cy="66" r="24" fill="${m}"/><path d="M166 44 L148 62 L166 72Z" fill="${sub}"/><ellipse cx="100" cy="102" rx="54" ry="36" fill="${m}"/><path d="M62 88 Q100 70 138 88" stroke="${acc}" stroke-width="6" fill="none" opacity=".7"/><path d="M84 74 v-18 M116 74 v-18" stroke="${acc}" stroke-width="6" stroke-linecap="round"/><circle cx="84" cy="50" r="11" fill="#fff"/><circle cx="116" cy="50" r="11" fill="#fff"/>${eye(84,50,5)}${eye(116,50,5)}<path d="M88 112 q12 9 24 0" stroke="#7f1d2d" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="68" cy="108" r="7" fill="#ff9eb5"/><circle cx="132" cy="108" r="7" fill="#ff9eb5"/>`;
+  else if(kind==="turtle")b=`${shadow}<path d="M58 116 Q34 128 40 142 Q62 140 70 126Z M142 116 Q166 128 160 142 Q138 140 130 126Z" fill="${m}"/><circle cx="162" cy="88" r="21" fill="${m}"/>${eye(166,82,5)}<path d="M168 96 q8 5 14 0" stroke="#274e13" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 122 Q40 62 100 56 Q160 62 166 122 Q100 138 34 122Z" fill="${acc}"/><path d="M52 116 Q58 74 100 68 Q142 74 148 116 Q100 128 52 116Z" fill="${m}"/><polygon points="100,76 124,90 116,114 84,114 76,90" fill="${sub}" opacity=".85"/><path d="M76 90 L52 96 M124 90 L148 96 M100 76 V62" stroke="${acc}" stroke-width="5"/>`;
+  else if(kind==="shrimp")b=`${shadow}<path d="M132 52 Q176 30 188 12 M126 44 Q160 14 168 2" stroke="${acc}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M138 62 Q92 34 56 66 Q28 92 44 124 Q58 150 96 146 Q72 128 76 104 Q82 78 112 74 Q146 72 154 92 Q164 66 138 62Z" fill="${m}"/><path d="M66 66 q14 22 8 48 M92 56 q16 24 10 54 M120 62 q12 20 6 44" stroke="${acc}" stroke-width="6" fill="none" opacity=".65"/><path d="M44 124 L18 142 L46 146 L30 158 L66 148Z" fill="${acc}"/>${eye(140,72,6)}<circle cx="126" cy="90" r="7" fill="#ff9eb5"/><path d="M104 126 l-12 18 M126 120 l-6 20" stroke="${acc}" stroke-width="6" stroke-linecap="round"/>`;
+  else if(kind==="ladybug"||kind==="bee"||kind==="butterfly"||kind==="cricket"||kind==="spider"||kind==="scorpion"||kind==="snail"||kind==="bat"||kind==="hedgehog"||kind==="frog"){
+    if(kind==="butterfly")b=`${shadow}<ellipse cx="58" cy="66" rx="44" ry="34" fill="${m}" transform="rotate(-24 58 66)"/><ellipse cx="142" cy="66" rx="44" ry="34" fill="${m}" transform="rotate(24 142 66)"/><ellipse cx="62" cy="112" rx="36" ry="27" fill="${acc}" opacity=".85" transform="rotate(20 62 112)"/><ellipse cx="138" cy="112" rx="36" ry="27" fill="${acc}" opacity=".85" transform="rotate(-20 138 112)"/><circle cx="52" cy="62" r="11" fill="${sub}"/><circle cx="148" cy="62" r="11" fill="${sub}"/><circle cx="66" cy="112" r="8" fill="#ffd60a"/><circle cx="134" cy="112" r="8" fill="#ffd60a"/><ellipse cx="100" cy="92" rx="13" ry="42" fill="#3a2b4f"/><circle cx="100" cy="46" r="15" fill="#3a2b4f"/><path d="M94 34 Q78 12 62 14 M106 34 Q122 12 138 14" stroke="#3a2b4f" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="60" cy="14" r="6" fill="${acc}"/><circle cx="140" cy="14" r="6" fill="${acc}"/>${eye(95,44,3.5)}${eye(105,44,3.5)}`;
+    else if(kind==="bee")b=`${shadow}<ellipse cx="76" cy="48" rx="34" ry="18" fill="#eaf6ff" opacity=".9" transform="rotate(-28 76 48)"/><ellipse cx="126" cy="48" rx="34" ry="18" fill="#eaf6ff" opacity=".9" transform="rotate(28 126 48)"/><ellipse cx="100" cy="96" rx="50" ry="42" fill="${m}"/><path d="M72 60 q-12 36 0 72 M104 54 q-12 42 0 84" stroke="${acc}" stroke-width="15" fill="none"/><path d="M148 96 l24 8 l-24 10Z" fill="${acc}"/><circle cx="128" cy="82" r="24" fill="${m}"/>${eye(134,78,5.5)}<path d="M132 94 q8 6 16 0" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M120 60 Q112 42 98 40 M134 58 Q136 40 124 32" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="96" cy="40" r="6" fill="${acc}"/><circle cx="124" cy="30" r="6" fill="${acc}"/><circle cx="116" cy="94" r="7" fill="#ff9eb5"/>`;
+    else if(kind==="ladybug")b=`${shadow}${[0,1,2].map(i=>`<path d="M58 ${96+i*16} L30 ${106+i*14} M142 ${96+i*16} L170 ${106+i*14}" stroke="#222" stroke-width="7" stroke-linecap="round"/>`).join("")}<path d="M38 128 Q38 52 100 48 Q162 52 162 128 Q100 142 38 128Z" fill="${m}"/><path d="M100 50 V134" stroke="#222" stroke-width="7"/><circle cx="68" cy="82" r="11" fill="#222"/><circle cx="132" cy="82" r="11" fill="#222"/><circle cx="76" cy="114" r="9" fill="#222"/><circle cx="126" cy="114" r="9" fill="#222"/><path d="M70 58 Q100 38 130 58 Q124 82 100 84 Q76 82 70 58Z" fill="#222"/>${eye(88,62,5)}${eye(112,62,5)}<path d="M84 44 Q72 26 56 26 M116 44 Q128 26 144 26" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    else if(kind==="spider")b=`${shadow}${[0,1,2,3].map(i=>`<path d="M64 ${78+i*16} Q30 ${66+i*20} 18 ${96+i*16} M136 ${78+i*16} Q170 ${66+i*20} 182 ${96+i*16}" stroke="${acc}" stroke-width="8" fill="none" stroke-linecap="round"/>`).join("")}<circle cx="100" cy="106" r="42" fill="${m}"/><circle cx="100" cy="64" r="28" fill="${m}"/><circle cx="84" cy="112" r="9" fill="${sub}" opacity=".7"/><circle cx="118" cy="122" r="7" fill="${sub}" opacity=".7"/>${eye(88,60,6)}${eye(112,60,6)}${eye(76,72,3.5)}${eye(124,72,3.5)}<path d="M88 80 q12 9 24 0 M92 84 l4 10 l5-8 M108 84 l-4 10 l-5-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    else if(kind==="scorpion")b=`${shadow}<path d="M142 104 Q186 96 178 48 Q174 24 150 20" stroke="${m}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M150 8 L138 34 L164 34Z" fill="${acc}"/><ellipse cx="96" cy="106" rx="52" ry="32" fill="${m}"/><path d="M66 82 q8 24 0 48 M94 76 q8 30 0 60 M122 82 q8 24 0 48" stroke="${acc}" stroke-width="6" fill="none" opacity=".7"/><circle cx="34" cy="76" r="23" fill="${m}"/><path d="M34 54 L54 72 L34 84Z" fill="${sub}"/><circle cx="52" cy="132" r="17" fill="${m}"/><path d="M52 116 L68 130 L52 140Z" fill="${sub}"/>${[0,1,2].map(i=>`<path d="M70 ${126+i*8} L44 ${140+i*6} M118 ${126+i*8} L142 ${140+i*6}" stroke="${acc}" stroke-width="7" stroke-linecap="round"/>`).join("")}${eye(112,94,5.5)}<path d="M116 108 q10 6 20 0" stroke="#5c2e0e" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    else if(kind==="snail")b=`${shadow}<path d="M34 140 Q40 104 92 100 L156 100 Q178 100 178 122 Q178 142 152 142 L52 142 Q34 142 34 140Z" fill="#ffd6a5"/><circle cx="82" cy="88" r="50" fill="${m}"/><circle cx="82" cy="88" r="36" fill="${acc}" opacity=".55"/><circle cx="82" cy="88" r="23" fill="${m}"/><circle cx="82" cy="88" r="11" fill="${sub}"/><path d="M82 38 a50 50 0 0 1 44 72 M48 62 a40 40 0 0 1 62 44" stroke="${acc}" stroke-width="5" fill="none" opacity=".6"/><path d="M150 102 Q146 70 132 58 M166 102 Q168 68 182 56" stroke="#e8a87c" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="130" cy="54" r="10" fill="#fff"/><circle cx="184" cy="52" r="10" fill="#fff"/>${eye(130,54,4.5)}${eye(184,52,4.5)}<path d="M156 124 q10 7 20 0" stroke="#8a4b1f" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="146" cy="118" r="7" fill="#ff9eb5"/>`;
+    else if(kind==="bat")b=`<circle cx="172" cy="26" r="14" fill="#f4f1de"/><path d="M78 84 Q34 44 8 62 Q24 78 16 98 Q36 92 44 112 Q62 96 80 108Z" fill="${acc}"/><path d="M122 84 Q166 44 192 62 Q176 78 184 98 Q164 92 156 112 Q138 96 120 108Z" fill="${acc}"/><ellipse cx="100" cy="100" rx="34" ry="40" fill="${m}"/><ellipse cx="100" cy="112" rx="20" ry="26" fill="${sub}"/><path d="M76 66 L68 34 L94 52Z M124 66 L132 34 L106 52Z" fill="${m}"/><path d="M78 58 L74 42 L88 52Z M122 58 L126 42 L112 52Z" fill="#ff9eb5"/>${eye(88,82,5.5)}${eye(112,82,5.5)}<path d="M88 98 q12 9 24 0 M93 102 l4 11 l5-9 M107 102 l-4 11 l-5-9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="76" cy="96" r="6" fill="#ff9eb5"/><circle cx="124" cy="96" r="6" fill="#ff9eb5"/>`;
+    else if(kind==="hedgehog")b=`${shadow}${Array.from({length:16},(_,i)=>{const a=Math.PI*(0.95-i/15*0.95);return `<path d="M${92+Math.cos(a)*52} ${104-Math.sin(a)*46} l${Math.cos(a)*20} ${-Math.sin(a)*20}" stroke="${acc}" stroke-width="10" stroke-linecap="round"/>`}).join("")}<ellipse cx="92" cy="106" rx="56" ry="40" fill="${m}"/><circle cx="146" cy="102" r="27" fill="${sub}"/><path d="M166 98 l24 8 l-24 10Z" fill="${sub}"/><circle cx="188" cy="106" r="5" fill="#333"/>${eye(148,94,5.5)}<circle cx="136" cy="112" r="7" fill="#ff9eb5"/><ellipse cx="76" cy="144" rx="13" ry="6" fill="${acc}"/><ellipse cx="118" cy="144" rx="13" ry="6" fill="${acc}"/>`;
+    else if(kind==="frog")b=`${shadow}<ellipse cx="52" cy="126" rx="28" ry="17" fill="${acc}"/><ellipse cx="148" cy="126" rx="28" ry="17" fill="${acc}"/><ellipse cx="100" cy="104" rx="54" ry="42" fill="${m}"/><ellipse cx="100" cy="118" rx="34" ry="26" fill="${sub}"/><circle cx="70" cy="62" r="19" fill="${m}"/><circle cx="130" cy="62" r="19" fill="${m}"/><circle cx="70" cy="60" r="13" fill="#fff"/><circle cx="130" cy="60" r="13" fill="#fff"/>${eye(70,60,6)}${eye(130,60,6)}<path d="M72 102 Q100 122 128 102" stroke="#1b4332" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="58" cy="100" r="8" fill="#ff9eb5"/><circle cx="142" cy="100" r="8" fill="#ff9eb5"/><circle cx="84" cy="82" r="5" fill="${acc}" opacity=".6"/><circle cx="118" cy="78" r="4" fill="${acc}" opacity=".6"/>`;
+    else b=`${shadow}<path d="M70 116 L34 146 M92 122 L70 150 M128 116 L164 144" stroke="${acc}" stroke-width="8" stroke-linecap="round"/><ellipse cx="102" cy="100" rx="56" ry="32" fill="${m}" transform="rotate(-8 102 100)"/><path d="M58 84 Q104 58 150 84 Q104 96 58 84Z" fill="${acc}" opacity=".75"/><circle cx="152" cy="82" r="24" fill="${m}"/>${eye(158,76,5.5)}<path d="M146 62 Q132 34 108 28 M160 60 Q160 30 142 16" stroke="${acc}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M150 96 q10 6 20 0" stroke="#274e13" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  }
+  else{ /* dino longneck lizard croc snake */
+    if(kind==="snake")b=`${shadow}<ellipse cx="100" cy="130" rx="62" ry="18" fill="${acc}"/><ellipse cx="100" cy="116" rx="48" ry="17" fill="${m}"/><ellipse cx="100" cy="102" rx="34" ry="15" fill="${acc}"/><path d="M112 100 Q132 76 128 50" stroke="${m}" stroke-width="24" fill="none" stroke-linecap="round"/><ellipse cx="130" cy="44" rx="24" ry="18" fill="${m}"/>${eye(136,38,5.5)}<path d="M152 48 h20 M172 48 l10-7 M172 48 l10 7" stroke="#e63946" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="118" cy="54" r="6" fill="#ff9eb5"/><path d="M58 116 q14 8 28 0 M76 102 q12 7 24 0" stroke="${sub}" stroke-width="5" fill="none" opacity=".8"/>`;
+    else if(kind==="croc")b=`${shadow}<path d="M44 108 L8 128 L46 134Z" fill="${acc}"/><ellipse cx="96" cy="110" rx="58" ry="30" fill="${m}"/><path d="M62 88 l10-14 l10 14 M92 84 l10-14 l10 14 M122 88 l10-14 l10 14" fill="${acc}"/><path d="M138 92 h52 q10 0 8 12 q-2 12-16 12 h-44Z" fill="${m}"/><path d="M146 116 l6 12 l7-12 l7 12 l7-12 l7 12" fill="#fff"/><circle cx="140" cy="80" r="13" fill="${m}"/><circle cx="140" cy="78" r="8" fill="#fff"/>${eye(140,78,4.5)}<rect x="66" y="128" width="14" height="16" rx="6" fill="${acc}"/><rect x="116" y="128" width="14" height="16" rx="6" fill="${acc}"/><ellipse cx="96" cy="120" rx="38" ry="15" fill="${sub}" opacity=".8"/>`;
+    else if(kind==="longneck")b=`${shadow}<path d="M52 104 Q20 112 10 136 Q38 134 58 118Z" fill="${m}"/><rect x="66" y="112" width="15" height="30" rx="7" fill="${m}"/><rect x="112" y="112" width="15" height="30" rx="7" fill="${m}"/><ellipse cx="98" cy="102" rx="54" ry="34" fill="${m}"/><ellipse cx="100" cy="114" rx="36" ry="19" fill="${sub}"/><path d="M132 96 Q150 58 144 30" stroke="${m}" stroke-width="24" fill="none" stroke-linecap="round"/><ellipse cx="150" cy="26" rx="21" ry="16" fill="${m}"/>${eye(156,22,5)}<path d="M154 34 q8 5 15 0" stroke="#274e13" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="78" cy="90" r="9" fill="${acc}" opacity=".55"/><circle cx="108" cy="82" r="7" fill="${acc}" opacity=".55"/><circle cx="140" cy="58" r="5" fill="${acc}" opacity=".55"/>`;
+    else if(kind==="lizard")b=`${shadow}<path d="M52 112 Q16 122 8 146 Q44 142 62 124Z" fill="${acc}"/><path d="M70 124 l-18 16 M122 124 l18 16" stroke="${acc}" stroke-width="11" stroke-linecap="round"/><ellipse cx="100" cy="104" rx="54" ry="32" fill="${m}"/><ellipse cx="102" cy="116" rx="36" ry="18" fill="${sub}"/><path d="M62 82 l10-16 l10 14 M92 76 l10-16 l10 14 M122 82 l10-16 l8 14" fill="${acc}"/><ellipse cx="152" cy="90" rx="27" ry="21" fill="${m}"/><circle cx="148" cy="72" r="11" fill="${m}"/><circle cx="148" cy="70" r="7" fill="#fff"/>${eye(148,70,4)}<path d="M156 100 q12 7 22 0 M178 102 h14 M192 102 l8-6 M192 102 l8 6" stroke="#e63946" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="84" cy="94" r="7" fill="${acc}" opacity=".6"/><circle cx="112" cy="88" r="5" fill="${acc}" opacity=".6"/>`;
+    else b=`${shadow}<path d="M54 100 Q18 104 8 132 Q40 130 60 116Z" fill="${m}"/><rect x="68" y="110" width="17" height="32" rx="8" fill="${m}"/><rect x="112" y="110" width="17" height="32" rx="8" fill="${m}"/><ellipse cx="98" cy="100" rx="54" ry="36" fill="${m}"/><ellipse cx="102" cy="114" rx="36" ry="20" fill="${sub}"/><path d="M58 76 l12-20 l12 18 M88 68 l12-20 l12 18 M118 72 l12-18 l10 16" fill="${acc}"/><path d="M132 92 Q124 118 140 126" stroke="${m}" stroke-width="13" fill="none" stroke-linecap="round"/><ellipse cx="148" cy="72" rx="31" ry="26" fill="${m}"/><path d="M158 86 h24 q6 10-6 14 h-22Z" fill="${m}"/><path d="M160 100 l5 10 l6-10 l6 10" fill="#fff"/>${eye(146,64,6)}<circle cx="170" cy="76" r="3.5" fill="#274e13"/><circle cx="132" cy="86" r="6" fill="#ff9eb5" opacity=".7"/>`;
+  }
+  return `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${name}">${bg}${b}</svg>`;
+}
+
 const rand=n=>Math.floor(Math.random()*n);
 function esc(s){return String(s)}
 function sparkles(el,n=26){
@@ -107,6 +319,28 @@ function sparkles(el,n=26){
     s.style.animationDelay=(Math.random()*.35)+"s";
     document.body.appendChild(s);setTimeout(()=>s.remove(),1500);
   }
+}
+function explosion(x,y,big=1,word=""){
+  const flash=document.createElement("div");flash.className="boomFlash";
+  flash.style.setProperty("--bx",x+"px");flash.style.setProperty("--by",y+"px");
+  document.body.appendChild(flash);setTimeout(()=>flash.remove(),700);
+  for(let r=0;r<2;r++){const ring=document.createElement("div");ring.className="boomRing";
+    ring.style.left=x+"px";ring.style.top=y+"px";ring.style.animationDelay=(r*.14)+"s";
+    document.body.appendChild(ring);setTimeout(()=>ring.remove(),1100);}
+  const colors=["#ffd94d","#ff8c42","#ff5252","#fff3a0","#ffffff","#8be9ff"];
+  const n=Math.round(46*big);
+  for(let i=0;i<n;i++){const bit=document.createElement("div");bit.className="boomBit";
+    const sz=5+Math.random()*13*big;bit.style.width=sz+"px";bit.style.height=(sz*(0.5+Math.random()))+"px";
+    bit.style.background=colors[rand(colors.length)];bit.style.left=x+"px";bit.style.top=y+"px";
+    const a=Math.random()*Math.PI*2,d=(70+Math.random()*230)*big;
+    bit.style.setProperty("--dx",Math.cos(a)*d+"px");bit.style.setProperty("--dy",Math.sin(a)*d+70+"px");
+    bit.style.setProperty("--rot",(Math.random()*720-360)+"deg");
+    document.body.appendChild(bit);setTimeout(()=>bit.remove(),1050);}
+  if(word){const w=document.createElement("div");w.className="boomWord";w.textContent=word;
+    w.style.left=x+"px";w.style.top=y+"px";document.body.appendChild(w);setTimeout(()=>w.remove(),1150);}
+  document.body.classList.remove("shakeScreen");void document.body.offsetWidth;document.body.classList.add("shakeScreen");
+  setTimeout(()=>document.body.classList.remove("shakeScreen"),600);
+  vibrate([70,40,90,40,60]);
 }
 function fsBtn(){return `<button id="fsBtn" class="sub">⛶ ぜんがめん</button>`}
 function bindFs(){}
@@ -131,31 +365,37 @@ function home(){
 }
 
 /* ---------- カード ---------- */
-let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,peekState={top:false,bottom:false};
+let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1";
 function newDeck(){
   const pool=[...CREATURES];
   for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
-  return pool.slice(0,20).map(c=>({icon:c[0],name:c[1],num:1+rand(9)}));
+  return pool.slice(0,20).map(c=>({def:c,name:c[0],num:1+rand(9),hand:rand(3),design:CREATURES.indexOf(c)%10}));
 }
 function startCard(mode){
-  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;peekState={top:false,bottom:false};
-  if(mode==="num"){cardDecks={top:newDeck(),bottom:newDeck()};cardHands={top:cardDecks.top.splice(0,3),bottom:cardDecks.bottom.splice(0,3)};}
-  else{cardDecks={top:[],bottom:[]};cardHands={top:[],bottom:[]};}
+  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";
+  cardDecks={top:newDeck(),bottom:newDeck()};cardHands={top:cardDecks.top.splice(0,3),bottom:cardDecks.bottom.splice(0,3)};
   renderCard("");
 }
 function nextRound(){
-  if(cardMode==="num"){
+  {
     for(const who of["top","bottom"]){
       if(cardPickIdx[who]>=0)cardHands[who].splice(cardPickIdx[who],1);
       if(cardDecks[who].length)cardHands[who].push(cardDecks[who].shift());
     }
     if(!cardHands.top.length&&!cardHands.bottom.length){cardOver=true;cardDone=false;cardPick={top:null,bottom:null};renderCard("");return;}
   }
-  cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;peekState={top:false,bottom:false};
+  cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;peekState={top:false,bottom:false};cardHidePhase="p1";
   renderCard("");
 }
+function handSVG(j){
+  const skin="#ffcf9e",line="#b5651d";
+  if(j===0)return `<svg viewBox="0 0 100 100"><rect x="24" y="38" width="52" height="46" rx="16" fill="${skin}" stroke="${line}" stroke-width="5"/><path d="M30 42 q4-18 16-14 q10 3 8 14 M48 40 q2-18 14-16 q11 2 10 16 M64 42 q6-14 16-10 q9 4 4 16" fill="${skin}" stroke="${line}" stroke-width="5"/><path d="M24 62 q-14 2-12 14 q2 12 18 10" fill="${skin}" stroke="${line}" stroke-width="5"/></svg>`;
+  if(j===1)return `<svg viewBox="0 0 100 100"><path d="M42 52 L30 12 q-2-8 6-9 q8-1 10 8 l6 34 M58 50 L70 12 q3-8 10-5 q7 3 4 11 l-14 34" fill="${skin}" stroke="${line}" stroke-width="5" stroke-linejoin="round"/><rect x="30" y="48" width="44" height="40" rx="15" fill="${skin}" stroke="${line}" stroke-width="5"/><path d="M38 62 q10 8 22 4 M40 76 q10 6 20 2" stroke="${line}" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 100 100"><rect x="27" y="30" width="13" height="34" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="43" y="18" width="13" height="46" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="59" y="22" width="13" height="42" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="75" y="34" width="12" height="30" rx="6" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="26" y="56" width="62" height="36" rx="14" fill="${skin}" stroke="${line}" stroke-width="5"/><path d="M28 76 Q9 72 11 57 Q13 44 28 53" fill="${skin}" stroke="${line}" stroke-width="5"/></svg>`;
+}
+function faceHTML(c){return `<span class="creature">${creatureSVG(c)}</span><span class="band"><span class="num">${c.num}</span><span class="handIcon">${handSVG(c.hand)}</span></span>`}
 function tier(c){return c.num>=9?"tier-max":c.num>=7?"tier-strong":c.num>=4?"tier-mid":"tier-weak"}
-function cardHTML(c,cls=""){return `<div class="card revealed ${tier(c)} ${cls}"><div class="creature">${c.icon}</div><div class="num">${c.num}</div><div class="cname">${c.name}</div></div>`}
+function cardHTML(c,cls=""){return `<div class="card revealed design-${c.design} ${tier(c)} ${cls}"><span class="face" style="display:flex">${faceHTML(c)}</span></div>`}
 function sideCardHTML(who,msg){
   const label=who==="top"?"あか":"あお";
   let body="";
@@ -165,41 +405,70 @@ function sideCardHTML(who,msg){
   }else if(cardDone){
     const mine=cardPick[who],other=cardPick[who==="top"?"bottom":"top"];
     let cls="",res="";
-    if(cardMode==="num"){cls=mine.num>other.num?"win":mine.num<other.num?"lose":"";res=mine.num>other.num?"かった！🎉":mine.num<other.num?"まけた":"あいこ";}
-    else{const w=jankenWin(mine.j,other.j);cls=w>0?"win":w<0?"lose":"";res=w>0?"かった！🎉":w<0?"まけた":"あいこ";}
-    body=cardMode==="num"?cardHTML(mine,cls):`<div class="card revealed ${cls}"><div class="creature">${mine.icon}</div><div class="cname">${mine.name}</div></div>`;
+    const w=cardMode==="num"?(mine.num>other.num?1:mine.num<other.num?-1:0):jankenWin(mine.hand,other.hand);
+    cls=w>0?"win":w<0?"lose":"";res=w>0?"かった！🎉":w<0?"まけた":"あいこ";
+    body=cardHTML(mine,cls);
     body+=`<div class="bigresult">${res}</div>`;
   }else if(cardPick[who]){
     body=`<div class="card back">？</div><div class="msg">えらんだ！ あいてを まってね</div>`;
-  }else if(cardMode==="num"){
+  }else{
     body=`<div class="deckinfo">🃏 デッキ のこり ${cardDecks[who].length}まい</div>
-    <div class="hand" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="backFace">？<small>${i+1}</small></span><span class="face"><span class="creature">${c.icon}</span><span class="num">${c.num}</span><span class="cname">${c.name}</span></span></button>`).join("")}</div>
+    <div class="hand" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="backFace">？<small>${i+1}</small></span><span class="face">${faceHTML(c)}</span></button>`).join("")}</div>
     <button class="peekBtn" data-peek="${who}">👆 おして みる</button>
     <div class="msg">おして みて、おぼえたら はなして<br>カードを タッチしてね</div>`;
-  }else{
-    const js=[["✊","グー"],["✌️","チョキ"],["✋","パー"]];
-    body=`<div class="hand" id="hand-${who}">${js.map((j,i)=>`<button class="card" data-who="${who}" data-j="${i}" style="padding:2px"><span class="backFace">？</span><span class="face"><span class="creature">${j[0]}</span><span class="cname">${j[1]}</span></span></button>`).join("")}</div>
-    <button class="peekBtn" data-peek="${who}">👆 おして みる</button>
-    <div class="msg">じゃんけん！ おして みて、おぼえたら<br>はなして タッチしてね</div>`;
   }
   const inner=`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>${body}`;
   return who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${inner}</div>`:inner;
 }
 function jankenWin(a,b){if(a===b)return 0;return (a-b+3)%3===2?1:-1} /* グー0 チョキ1 パー2 */
 function renderCard(msg){
+  if(cardMode==="hide"&&!cardDone&&!cardOver){
+    if(cardHidePhase==="pass"){
+      topEl.innerHTML=`<div class="flip" style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかに わたしてね</div></div>`;
+      botEl.innerHTML=`<div style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかに わたしてね</div><button id="passBtn">わたした ▶</button></div>`;
+    }else{
+      const who=cardHidePhase==="p1"?"bottom":"top";
+      const label=who==="bottom"?"あお":"あか";
+      const otherLabel=who==="bottom"?"あか":"あお";
+      topEl.innerHTML=`<div class="flip" style="text-align:center"><div class="title">🙈</div><div class="msg">${otherLabel}は みないでね</div></div>`;
+      botEl.innerHTML=`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>
+        <div class="deckinfo">🃏 デッキ のこり ${cardDecks[who].length}まい</div>
+        <div class="hand" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="backFace">？<small>${i+1}</small></span><span class="face">${faceHTML(c)}</span></button>`).join("")}</div>
+        <button class="peekBtn" data-peek="${who}">👆 おして みる</button>
+        <div class="msg">${label}の ばん。おして みて、おぼえたら<br>はなして カードを タッチしてね</div>`;
+    }
+    centerEl.innerHTML=`<div class="row">
+      <button id="modeNum" class="sub">🔢 すうじモード</button>
+      <button id="modeJan" class="sub">✊ じゃんけんモード</button>
+      <button id="modeHide" class="on">🙈 かくしてえらぶ</button>
+      <button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div>
+      <div class="sub2">ひとりずつ えらんで、さいごに バトル！ おおきい すうじの かち</div>`;
+    $("modeNum").onclick=()=>startCard("num");
+    $("modeJan").onclick=()=>startCard("jan");
+    $("modeHide").onclick=()=>startCard("hide");
+    $("homeBtn").onclick=home;
+    const pb=$("passBtn");if(pb)pb.onclick=()=>{cardHidePhase="p2";vibrate(20);renderCard("");};
+    bindCardInputs();
+    return;
+  }
   topEl.innerHTML=sideCardHTML("top",msg);
   botEl.innerHTML=sideCardHTML("bottom",msg);
   centerEl.innerHTML=`<div class="row">
-    <button id="modeNum" class="${cardMode==="num"?"on":"sub"}">🔢 すうじ</button>
-    <button id="modeJan" class="${cardMode==="jan"?"on":"sub"}">✊ じゃんけん</button>
-    ${cardOver?`<button id="againCardBtn">もういっかい</button>`:cardDone?`<button id="nextBtn">つぎへ ▶</button>`:""}
+    <button id="modeNum" class="${cardMode==="num"?"on":"sub"}">🔢 すうじモード</button>
+    <button id="modeJan" class="${cardMode==="jan"?"on":"sub"}">✊ じゃんけんモード</button>
+    <button id="modeHide" class="${cardMode==="hide"?"on":"sub"}">🙈 かくしてえらぶ</button>
+    ${cardOver?`<button id="againCardBtn">もういっかい</button>`:cardDone?`<button id="nextBtn" ${cardAnimating?"disabled":""}>つぎへ ▶</button>`:""}
     <button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div>
-    <div class="sub2">${cardMode==="num"?"おおきい すうじの かち":"じゃんけんで かち"}</div>`;
+    <div class="sub2">${cardMode==="num"?"おおきい すうじの かち":"じゃんけんの てで かち"}</div>`;
   $("modeNum").onclick=()=>startCard("num");
   $("modeJan").onclick=()=>startCard("jan");
+  $("modeHide").onclick=()=>startCard("hide");
   $("homeBtn").onclick=home;
   const nb=$("nextBtn");if(nb)nb.onclick=nextRound;
   const ab=$("againCardBtn");if(ab)ab.onclick=()=>startCard(cardMode);
+  bindCardInputs();
+}
+function bindCardInputs(){
   document.querySelectorAll(".peekBtn[data-peek]").forEach(b=>{
     const who=b.dataset.peek,hand=$("hand-"+who);
     const show=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(err){}peekState[who]=true;if(hand)hand.classList.add("peeking");b.classList.add("holding");b.textContent="👀 みえてるよ！ はなすと かくれる";};
@@ -213,17 +482,38 @@ function renderCard(msg){
   document.querySelectorAll(".card[data-who]").forEach(b=>{
     b.onclick=()=>{
       const who=b.dataset.who;if(cardPick[who]||cardDone||cardOver||peekState[who])return;
-      if(cardMode==="num"){cardPickIdx[who]=+b.dataset.i;cardPick[who]=cardHands[who][cardPickIdx[who]];}
-      else{const js=[["✊","グー"],["✌️","チョキ"],["✋","パー"]];cardPick[who]={j:+b.dataset.j,icon:js[+b.dataset.j][0],name:js[+b.dataset.j][1]};}
+      cardPickIdx[who]=+b.dataset.i;cardPick[who]=cardHands[who][cardPickIdx[who]];
       vibrate(20);
+      if(cardMode==="hide"&&cardHidePhase==="p1"){cardHidePhase="pass";renderCard("");return;}
       if(cardPick.top&&cardPick.bottom){
         cardDone=true;
         let w=0;
-        if(cardMode==="num")w=cardPick.top.num>cardPick.bottom.num?1:cardPick.top.num<cardPick.bottom.num?-1:0;
-        else w=jankenWin(cardPick.top.j,cardPick.bottom.j);
+        w=cardMode==="num"?(cardPick.top.num>cardPick.bottom.num?1:cardPick.top.num<cardPick.bottom.num?-1:0):jankenWin(cardPick.top.hand,cardPick.bottom.hand);
         if(w>0)cardScore.top++;else if(w<0)cardScore.bottom++;
+        cardAnimating=w!==0;
         renderCard("");
-        if(w!==0){const winEl=w>0?topEl:botEl;const c=winEl.querySelector(".card.win");if(c)sparkles(c,34);vibrate([40,60,40]);}
+        if(w!==0){
+          const winSide=w>0?"top":"bottom",loseSide=w>0?"bottom":"top";
+          const winCard=(w>0?topEl:botEl).querySelector(".card.win");
+          const loseCard=(w>0?botEl:topEl).querySelector(".card.lose");
+          sparkles(winCard,26);vibrate([40,60,40]);
+          setTimeout(()=>{
+            if(!winCard||!loseCard){cardAnimating=false;renderCard("");return;}
+            const wr=winCard.getBoundingClientRect(),lr=loseCard.getBoundingClientRect();
+            let dx=(lr.left+lr.width/2)-(wr.left+wr.width/2);
+            let dy=(lr.top+lr.height/2)-(wr.top+wr.height/2);
+            if(winSide==="top"){dx=-dx;dy=-dy;}
+            winCard.classList.add("attacking");
+            winCard.style.transform=`translate(${dx}px,${dy}px) scale(1.18) rotate(${winSide==="top"?14:-14}deg)`;
+            setTimeout(()=>{
+              explosion(lr.left+lr.width/2,lr.top+lr.height/2,1.25,"ドカーン！");
+              loseCard.classList.add("defeated");
+              winCard.classList.remove("attacking");winCard.classList.add("returning");
+              winCard.style.transform="";
+              setTimeout(()=>{cardAnimating=false;const nb2=$("nextBtn");if(nb2)nb2.disabled=false;},520);
+            },450);
+          },420);
+        }
       }else renderCard("");
     };
   });
@@ -234,14 +524,26 @@ let hockeyRAF=null,hockeyState=null;
 function startHockey(){
   $("hockeyWrap").style.display="block";
   const cv=$("hockey"),ctx=cv.getContext("2d");
-  const S={score:{top:0,bottom:0},puck:null,paddle:{top:.5,bottom:.5},playing:false,over:false};
+  const S={score:{top:0,bottom:0},puck:null,paddle:{top:.5,bottom:.5},playing:false,over:false,particles:[],shake:0,flash:0,trail:[],goalText:null,pauseUntil:0};
   hockeyState=S;
   function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;}
   resize();addEventListener("resize",resize);
   function resetPuck(dir){
-    S.puck={x:.5,y:.5,vx:(Math.random()*.5-.25),vy:dir*(.55+Math.random()*.2)};
+    S.puck={x:.5,y:.5,vx:(Math.random()*.7-.35),vy:dir*(.85+Math.random()*.3)};S.trail=[];
   }
   resetPuck(Math.random()<.5?1:-1);
+  function burst(x,y,n,colors,speed=1){
+    for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(.15+Math.random()*.75)*speed;
+      S.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.55+Math.random()*.6,t:0,
+        size:3+Math.random()*9,color:colors[rand(colors.length)],rot:Math.random()*6.28,vr:Math.random()*14-7});}
+  }
+  function goalExplosion(x,y,scorer){
+    burst(x,y,150,["#ffd94d","#ff8c42","#ff5252","#ffffff","#8be9ff","#7ee08a"],1.5);
+    burst(x,y,60,["#ffffff","#ffe97a"],.8);
+    S.shake=26;S.flash=1;
+    S.goalText={text:"ゴール！",sub:(scorer==="top"?"あか":"あお")+"の てん",t:0,scorer};
+    vibrate([90,40,120,40,90]);
+  }
   function centerUI(html){$("hockeyCenter").innerHTML=html;
     const st=$("hStart"),hm=$("hHome");
     if(st)st.onclick=()=>{S.playing=true;S.over=false;if(S.score.top>=5||S.score.bottom>=5){S.score={top:0,bottom:0};}resetPuck(Math.random()<.5?1:-1);centerUI(`<button id="hHome" class="sub">🏠 もどる</button>`);};
@@ -262,40 +564,71 @@ function startHockey(){
     if(hockeyState!==S)return;
     const dt=Math.min(.033,(now-last)/1000);last=now;
     const W=cv.width,H=cv.height,dpr=devicePixelRatio;
-    ctx.fillStyle="#dff3ff";ctx.fillRect(0,0,W,H);
+    ctx.save();
+    if(S.shake>0){ctx.translate((Math.random()*2-1)*S.shake*dpr,(Math.random()*2-1)*S.shake*dpr);S.shake*=.86;if(S.shake<.4)S.shake=0;}
+    ctx.fillStyle="#dff3ff";ctx.fillRect(-40*dpr,-40*dpr,W+80*dpr,H+80*dpr);
     ctx.strokeStyle="#7fb6d9";ctx.lineWidth=4*dpr;
     ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
     ctx.beginPath();ctx.arc(W/2,H/2,Math.min(W,H)*.14,0,7);ctx.stroke();
     const goalW=W*.34,gx=(W-goalW)/2;
     ctx.fillStyle="#c0392b";ctx.fillRect(gx,0,goalW,14*dpr);
     ctx.fillStyle="#2471a3";ctx.fillRect(gx,H-14*dpr,goalW,14*dpr);
-    const pw=W*.24,ph=16*dpr;
-    const drawPaddle=(who,y,color)=>{ctx.fillStyle=color;const x=S.paddle[who]*W-pw/2;ctx.beginPath();ctx.roundRect(x,y,pw,ph,ph/2);ctx.fill();};
+    const pw=W*.24,ph=18*dpr;
+    const drawPaddle=(who,y,color)=>{ctx.save();ctx.shadowColor=color;ctx.shadowBlur=18*dpr;ctx.fillStyle=color;const x=S.paddle[who]*W-pw/2;ctx.beginPath();ctx.roundRect(x,y,pw,ph,ph/2);ctx.fill();ctx.restore();
+      ctx.fillStyle="rgba(255,255,255,.75)";ctx.beginPath();ctx.roundRect(S.paddle[who]*W-pw/2+6*dpr,y+3*dpr,pw-12*dpr,5*dpr,3*dpr);ctx.fill();};
     drawPaddle("top",H*.07,"#e74c3c");
     drawPaddle("bottom",H*.93-ph,"#2e86c1");
     const p=S.puck,r=Math.min(W,H)*.035;
-    if(S.playing&&!S.over){
+    if(S.playing&&!S.over&&now>=S.pauseUntil){
       p.x+=p.vx*dt;p.y+=p.vy*dt;
-      if(p.x<r/W){p.x=r/W;p.vx=Math.abs(p.vx)}if(p.x>1-r/W){p.x=1-r/W;p.vx=-Math.abs(p.vx)}
+      S.trail.push({x:p.x,y:p.y});if(S.trail.length>16)S.trail.shift();
+      if(p.x<r/W){p.x=r/W;p.vx=Math.abs(p.vx);burst(p.x,p.y,14,["#ffffff","#8be9ff","#ffd94d"],.7);S.shake=Math.max(S.shake,5);vibrate(12);}
+      if(p.x>1-r/W){p.x=1-r/W;p.vx=-Math.abs(p.vx);burst(p.x,p.y,14,["#ffffff","#8be9ff","#ffd94d"],.7);S.shake=Math.max(S.shake,5);vibrate(12);}
       const hit=(who,py,dir)=>{
         if(Math.abs(p.y-py)<(r+ph/2)/H&&Math.abs(p.x-S.paddle[who])<pw/W/2+r/W){
-          p.vy=dir*Math.min(1.35,Math.abs(p.vy)*1.06+.06);
-          p.vx+=(p.x-S.paddle[who])*2.2;p.vx=Math.max(-1,Math.min(1,p.vx));
-          p.y=py+dir*(r+ph/2)/H;vibrate(15);
+          p.vy=dir*Math.min(2.1,Math.abs(p.vy)*1.09+.1);
+          p.vx+=(p.x-S.paddle[who])*2.6;p.vx=Math.max(-1.35,Math.min(1.35,p.vx));
+          p.y=py+dir*(r+ph/2)/H;
+          burst(p.x,p.y,30,["#ffffff","#ffd94d","#ff8c42","#8be9ff"],.95);
+          S.shake=Math.max(S.shake,9);S.flash=Math.max(S.flash,.35);vibrate(28);
         }};
       hit("top",.07+ph/H/2,1);hit("bottom",.93-ph/H/2,-1);
       const inGoal=p.x*W>gx&&p.x*W<gx+goalW;
       if(p.y<0||p.y>1){
         if(inGoal){
-          const scorer=p.y<0?"bottom":"top";S.score[scorer]++;vibrate([60,50,60]);
-          if(S.score[scorer]>=5){S.over=true;S.playing=false;
-            centerUI(`<div class="bigresult" style="color:#173a5e">${scorer==="top"?"あか":"あお"}の かち！🎉</div><button id="hStart">もういっかい</button><button id="hHome" class="sub">🏠 もどる</button>`);
-          }else resetPuck(p.y<0?-1:1);
-        }else{p.y=p.y<0?r/H:1-r/H;p.vy=-p.vy;}
+          const scorer=p.y<0?"bottom":"top";S.score[scorer]++;
+          goalExplosion(p.x,p.y<0?0.02:0.98,scorer);
+          S.pauseUntil=now+1150;
+          const dir=p.y<0?-1:1;
+          setTimeout(()=>{if(hockeyState!==S||S.over)return;resetPuck(dir);},1150);
+          if(S.score[scorer]>=5){S.over=true;
+            setTimeout(()=>{if(hockeyState!==S)return;S.playing=false;
+              centerUI(`<div class="bigresult" style="color:#173a5e">${scorer==="top"?"あか":"あお"}の かち！🎉</div><button id="hStart">もういっかい</button><button id="hHome" class="sub">🏠 もどる</button>`);},1250);
+          }
+          p.y=p.y<0?-0.08:1.08;p.vx=0;p.vy=0;
+        }else{p.y=p.y<0?r/H:1-r/H;p.vy=-p.vy;burst(p.x,p.y,18,["#ffffff","#ffd94d"],.8);S.shake=Math.max(S.shake,6);}
       }
     }
-    ctx.fillStyle="#222";ctx.beginPath();ctx.arc(p.x*W,p.y*H,r,0,7);ctx.fill();
+    S.trail.forEach((t,i)=>{ctx.fillStyle=`rgba(255,140,66,${i/S.trail.length*.4})`;ctx.beginPath();ctx.arc(t.x*W,t.y*H,r*(0.35+i/S.trail.length*.6),0,7);ctx.fill();});
+    ctx.save();ctx.shadowColor="#ff8c42";ctx.shadowBlur=24*dpr;
+    ctx.fillStyle="#222";ctx.beginPath();ctx.arc(p.x*W,p.y*H,r,0,7);ctx.fill();ctx.restore();
     ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p.x*W-r*.3,p.y*H-r*.3,r*.32,0,7);ctx.fill();
+    S.particles=S.particles.filter(pt=>{pt.t+=dt;if(pt.t>pt.life)return false;
+      pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=.55*dt;pt.rot+=pt.vr*dt;
+      ctx.save();ctx.globalAlpha=1-pt.t/pt.life;ctx.translate(pt.x*W,pt.y*H);ctx.rotate(pt.rot);
+      ctx.fillStyle=pt.color;ctx.fillRect(-pt.size*dpr/2,-pt.size*dpr/4,pt.size*dpr,pt.size*dpr/2);ctx.restore();return true;});
+    if(S.flash>0){ctx.fillStyle=`rgba(255,240,180,${S.flash*.75})`;ctx.fillRect(-40*dpr,-40*dpr,W+80*dpr,H+80*dpr);S.flash-=.045;}
+    if(S.goalText){S.goalText.t+=dt;const gt=S.goalText,sc=1+Math.max(0,.55-gt.t)*1.4;
+      ctx.save();ctx.translate(W/2,H/2);ctx.scale(sc,sc);ctx.textAlign="center";
+      ctx.font=`900 ${Math.min(W,H)*.13}px sans-serif`;ctx.lineWidth=10*dpr;ctx.strokeStyle="#c0392b";
+      ctx.strokeText(gt.text,0,0);ctx.fillStyle="#ffd94d";ctx.fillText(gt.text,0,0);
+      ctx.font=`900 ${Math.min(W,H)*.055}px sans-serif`;ctx.lineWidth=7*dpr;ctx.strokeStyle="#173a5e";
+      ctx.strokeText(gt.sub,0,Math.min(W,H)*.1);ctx.fillStyle="#fff";ctx.fillText(gt.sub,0,Math.min(W,H)*.1);ctx.restore();
+      ctx.save();ctx.translate(W/2,H/2);ctx.rotate(Math.PI);ctx.scale(sc,sc);ctx.textAlign="center";
+      ctx.font=`900 ${Math.min(W,H)*.13}px sans-serif`;ctx.lineWidth=10*dpr;ctx.strokeStyle="#c0392b";
+      ctx.globalAlpha=.0;ctx.fillText(gt.text,0,0);ctx.restore();
+      if(gt.t>1.25)S.goalText=null;}
+    ctx.restore();
     $("scoreTop").textContent="あか "+S.score.top;
     $("scoreBottom").textContent="あお "+S.score.bottom;
     hockeyRAF=requestAnimationFrame(frame);
@@ -305,7 +638,73 @@ function startHockey(){
 function stopHockey(){if(hockeyRAF)cancelAnimationFrame(hockeyRAF);hockeyRAF=null;hockeyState=null;}
 
 /* ---------- かくれんぼ ---------- */
-const SPOTS=["🌳","🏠","🌻","⛺","🌲","🏰","🌋","🎪","🌴","🏯","🍄","🗼","🌵","🏡","🎡","🌈"];
+const SPOTS=[
+ {x:13,y:34,label:"おおきな木"},{x:34,y:30,label:"おうち"},{x:56,y:24,label:"おしろ"},
+ {x:80,y:32,label:"テント"},{x:92,y:58,label:"きのこ"},{x:70,y:56,label:"ふうしゃ"},
+ {x:46,y:58,label:"いけ"},{x:24,y:64,label:"しげみ"},{x:10,y:82,label:"いわ"},
+ {x:34,y:84,label:"はなばたけ"},{x:60,y:84,label:"はし"},{x:86,y:84,label:"たからばこ"}];
+function hideMapSVG(){
+ return `<svg viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="かくれんぼのマップ">
+ <defs><linearGradient id="hmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aee3ff"/><stop offset="1" stop-color="#e8fbff"/></linearGradient>
+ <linearGradient id="hmGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ed081"/><stop offset="1" stop-color="#4c956c"/></linearGradient></defs>
+ <rect width="640" height="480" fill="url(#hmSky)"/>
+ <circle cx="576" cy="58" r="34" fill="#ffe66d"/><circle cx="576" cy="58" r="46" fill="#ffe66d" opacity=".3"/>
+ <ellipse cx="110" cy="56" rx="58" ry="20" fill="#fff"/><ellipse cx="150" cy="44" rx="40" ry="18" fill="#fff"/>
+ <ellipse cx="430" cy="42" rx="48" ry="16" fill="#fff" opacity=".9"/>
+ <path d="M0 210 L120 110 L240 210Z" fill="#7fb069"/><path d="M96 132 L120 110 L146 132 L132 124 L120 134 L108 124Z" fill="#fff"/>
+ <path d="M400 215 L520 105 L640 215Z" fill="#6a994e"/><path d="M494 128 L520 105 L548 128 L532 119 L520 130 L508 119Z" fill="#fff"/>
+ <rect y="205" width="640" height="275" fill="url(#hmGrass)"/>
+ <path d="M0 300 Q160 268 320 296 T640 288 V480 H0Z" fill="#57a773" opacity=".65"/>
+ <path d="M250 480 Q300 400 330 340 Q352 296 340 250 L392 250 Q390 310 370 356 Q350 414 392 480Z" fill="#f2d492"/>
+ <!-- おしろ -->
+ <g><rect x="322" y="128" width="76" height="92" fill="#cfd8dc"/><rect x="306" y="104" width="30" height="116" fill="#b0bec5"/><rect x="384" y="104" width="30" height="116" fill="#b0bec5"/>
+ <path d="M300 106 L321 72 L342 106Z" fill="#c9184a"/><path d="M378 106 L399 72 L420 106Z" fill="#c9184a"/><path d="M336 130 L360 92 L384 130Z" fill="#7b2cbf"/>
+ <rect x="352" y="176" width="18" height="44" rx="9" fill="#5f4127"/><rect x="314" y="128" width="14" height="20" rx="7" fill="#ffe66d"/><rect x="392" y="128" width="14" height="20" rx="7" fill="#ffe66d"/>
+ <path d="M360 92 v-24 l26 8 l-26 9Z" fill="#ffd60a"/></g>
+ <!-- おうち -->
+ <g><rect x="178" y="150" width="86" height="72" fill="#fff3d6"/><path d="M168 154 L221 108 L274 154Z" fill="#c0392b"/><rect x="208" y="182" width="26" height="40" rx="4" fill="#8a5a33"/><circle cx="228" cy="204" r="3" fill="#ffd60a"/>
+ <rect x="186" y="166" width="20" height="20" fill="#aee3ff" stroke="#8a5a33" stroke-width="4"/><rect x="238" y="166" width="20" height="20" fill="#aee3ff" stroke="#8a5a33" stroke-width="4"/><rect x="244" y="116" width="14" height="28" fill="#b08968"/></g>
+ <!-- おおきな木 -->
+ <g><path d="M76 238 Q84 190 80 150 L96 150 Q94 196 104 238Z" fill="#7f4f24"/><circle cx="88" cy="118" r="52" fill="#2e7d46"/><circle cx="52" cy="142" r="34" fill="#38a05a"/><circle cx="126" cy="140" r="36" fill="#38a05a"/><circle cx="88" cy="92" r="34" fill="#57b96e"/>
+ <circle cx="66" cy="112" r="7" fill="#e63946"/><circle cx="108" cy="128" r="7" fill="#e63946"/><circle cx="88" cy="152" r="7" fill="#e63946"/><circle cx="124" cy="104" r="6" fill="#e63946"/></g>
+ <!-- テント -->
+ <g><path d="M462 226 L514 146 L566 226Z" fill="#fb8500"/><path d="M514 146 L566 226 L514 226Z" fill="#e06f00"/><path d="M514 178 L540 226 L488 226Z" fill="#5f4127"/><path d="M514 146 v-22 l24 8 l-24 8Z" fill="#e63946"/></g>
+ <!-- ふうしゃ -->
+ <g><path d="M432 300 L448 214 L472 214 L488 300Z" fill="#f4f1de"/><path d="M460 214 L460 158 M460 214 L516 214 M460 214 L460 270 M460 214 L404 214" stroke="#8a5a33" stroke-width="10" stroke-linecap="round"/>
+ <path d="M460 158 l22-14 l-4 24Z M516 214 l14 22 l-24-4Z M460 270 l-22 14 l4-24Z M404 214 l-14-22 l24 4Z" fill="#e63946"/><circle cx="460" cy="214" r="11" fill="#5f4127"/><rect x="450" y="264" width="20" height="36" rx="9" fill="#8a5a33"/></g>
+ <!-- いけ -->
+ <g><ellipse cx="294" cy="292" rx="76" ry="34" fill="#4cc9f0"/><ellipse cx="294" cy="286" rx="62" ry="25" fill="#90e0ef"/><path d="M248 288 q16-10 32 0 M306 298 q16-10 32 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="262" cy="282" rx="17" ry="8" fill="#57b96e"/><circle cx="262" cy="276" r="7" fill="#ff8fab"/><path d="M352 282 q4-24-4-38 M364 284 q8-22 2-36" stroke="#2e7d46" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+ <!-- しげみ -->
+ <g><circle cx="128" cy="312" r="36" fill="#2e7d46"/><circle cx="164" cy="322" r="30" fill="#38a05a"/><circle cx="96" cy="326" r="27" fill="#57b96e"/><circle cx="120" cy="300" r="6" fill="#ff8fab"/><circle cx="152" cy="316" r="6" fill="#ffd60a"/><circle cx="100" cy="330" r="5" fill="#fff"/></g>
+ <!-- きのこ -->
+ <g><path d="M556 292 Q560 250 590 248 Q620 250 624 292Z" fill="#fff3d6"/><path d="M540 256 Q590 196 640 256 Q590 276 540 256Z" fill="#e63946"/><circle cx="574" cy="232" r="11" fill="#fff"/><circle cx="610" cy="242" r="8" fill="#fff"/><rect x="580" y="268" width="20" height="24" rx="8" fill="#5f4127"/></g>
+ <!-- いわ -->
+ <g><path d="M18 430 L44 376 L96 366 L122 404 L112 436Z" fill="#8d99ae"/><path d="M44 376 L76 404 L112 436 L62 436Z" fill="#6c7a89"/><path d="M44 376 L96 366 L86 392 L58 398Z" fill="#c3cedb"/></g>
+ <!-- はなばたけ -->
+ <g><ellipse cx="218" cy="412" rx="78" ry="34" fill="#57b96e"/>
+ ${[[168,398],[202,386],[240,394],[272,406],[188,420],[228,424],[262,430],[150,416]].map(([x,y],i)=>`<path d="M${x} ${y+16} v-16" stroke="#2e7d46" stroke-width="4"/><circle cx="${x}" cy="${y-6}" r="8" fill="${["#ff8fab","#ffd60a","#c77dff","#ffffff"][i%4]}"/><circle cx="${x}" cy="${y-6}" r="3.5" fill="#fb8500"/>`).join("")}</g>
+ <!-- はしと川 -->
+ <g><path d="M330 480 Q372 420 420 404 Q500 380 640 404 V480Z" fill="#4cc9f0"/><path d="M338 448 Q430 398 540 430" stroke="#8a5a33" stroke-width="18" fill="none"/><path d="M338 432 Q430 382 540 414" stroke="#b08968" stroke-width="8" fill="none"/>
+ ${[360,396,432,468,504].map(x=>`<path d="M${x} ${446-(x-360)*0.12} v-26" stroke="#8a5a33" stroke-width="7"/>`).join("")}</g>
+ <!-- たからばこ -->
+ <g><rect x="520" y="396" width="76" height="48" rx="8" fill="#8a5a33"/><path d="M520 404 Q558 368 596 404Z" fill="#a9713f"/><rect x="520" y="400" width="76" height="12" fill="#ffd60a"/><rect x="550" y="398" width="16" height="24" rx="4" fill="#ffd60a" stroke="#b8860b" stroke-width="3"/><circle cx="558" cy="410" r="4" fill="#7f4f24"/></g>
+ <!-- 小さい木と花 -->
+ <g><rect x="24" y="262" width="10" height="34" fill="#7f4f24"/><circle cx="29" cy="244" r="28" fill="#38a05a"/><rect x="606" y="316" width="9" height="30" fill="#7f4f24"/><circle cx="610" cy="300" r="24" fill="#2e7d46"/>
+ <circle cx="420" cy="340" r="5" fill="#ff8fab"/><circle cx="180" cy="356" r="5" fill="#ffd60a"/><circle cx="520" cy="340" r="5" fill="#fff"/></g>
+ </svg>`;
+}
+function hideMapHTML(S,mode){
+  const spots=SPOTS.map((sp,i)=>{
+    let cls="hotspot",inner="";
+    if(mode==="seek"&&S.missed.has(i)){cls+=" miss";inner="✕";}
+    if(mode==="done"&&i===S.spot){cls+=" found";inner="🐰";}
+    if(mode==="hide"&&S.spot===i){cls+=" chosen";}
+    const dis=(mode==="done"||(mode==="seek"&&S.missed.has(i)))?"disabled":"";
+    return `<button class="${cls}" data-i="${i}" style="left:${sp.x}%;top:${sp.y}%" aria-label="${sp.label}" ${dis}>${inner}</button>`;
+  }).join("");
+  return `<div class="mapWrap">${hideMapSVG()}${spots}</div>`;
+}
+
 let hideState=null;
 function startHide(){hideState={hider:null,spot:null,tries:3,missed:new Set(),phase:"choose",score:{top:0,bottom:0}};renderHide();}
 function renderHide(){
@@ -315,19 +714,20 @@ function renderHide(){
     topEl.innerHTML=`<div class="flip" style="text-align:center"><div class="title">かくれんぼ</div><div class="msg">あか が かくれる？</div><button id="hideTop">🙈 あか が かくれる</button></div>`;
     botEl.innerHTML=`<div style="text-align:center"><div class="title">かくれんぼ</div><div class="msg">あお が かくれる？</div><button id="hideBottom">🙈 あお が かくれる</button></div>`;
     centerEl.innerHTML=`<div class="row"><button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div>`;centerEl.innerHTML=`<div class="row"><button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div><div class="sub2">かくれる ひとを えらんでね（あか ${S.score.top}てん / あお ${S.score.bottom}てん）</div>`;
-    $("hideTop").onclick=()=>{S.hider="top";S.phase="hide";renderHide();};
-    $("hideBottom").onclick=()=>{S.hider="bottom";S.phase="hide";renderHide();};
+    $("hideTop").onclick=()=>{S.hider="top";S.spot=null;S.phase="hide";renderHide();};
+    $("hideBottom").onclick=()=>{S.hider="bottom";S.spot=null;S.phase="hide";renderHide();};
     $("homeBtn").onclick=home;return;
   }
   if(S.phase==="hide"){
-    const grid=`<div class="grid">${SPOTS.map((s,i)=>`<button class="spot" data-i="${i}">${s}</button>`).join("")}</div>`;
-    const hiderHTML=`<div class="msg">${label(S.hider)}：かくれる ばしょを タッチ！<br><span class="sub2">さがす ひとは みないでね🙈</span></div>${grid}`;
+    const grid=hideMapHTML(S,"hide");
+    const hiderHTML=`<div class="msg">${label(S.hider)}：マップで かくれる ばしょを タッチ！<br><span class="sub2">さがす ひとは みないでね🙈</span></div>${grid}${S.spot!==null&&S.spot!==undefined?`<button id="hideOk">ここに かくれる！</button>`:""}`;
     const seekerHTML=`<div class="title">🙈</div><div class="msg">みないで まっててね</div>`;
     topEl.innerHTML=S.hider==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${hiderHTML}</div>`:`<div class="flip" style="text-align:center">${seekerHTML}</div>`;
     botEl.innerHTML=S.hider==="bottom"?hiderHTML:`<div style="text-align:center">${seekerHTML}</div>`;
     centerEl.innerHTML=`<div class="row"><button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div>`;centerEl.innerHTML=`<div class="row"><button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div>`;
     $("homeBtn").onclick=home;
-    document.querySelectorAll(".spot[data-i]").forEach(b=>b.onclick=()=>{S.spot=+b.dataset.i;S.phase="pass";vibrate(30);renderHide();});
+    document.querySelectorAll(".hotspot[data-i]").forEach(b=>b.onclick=()=>{S.spot=+b.dataset.i;vibrate(20);renderHide();});
+    const ok=$("hideOk");if(ok)ok.onclick=()=>{S.phase="pass";vibrate(30);renderHide();};
     return;
   }
   if(S.phase==="pass"){
@@ -343,12 +743,7 @@ function renderHide(){
   /* seek / done */
   const seeker=S.hider==="top"?"bottom":"top";
   const done=S.phase==="done";
-  const grid=`<div class="grid">${SPOTS.map((s,i)=>{
-    let cls="spot",inner=s;
-    if(S.missed.has(i))cls+=" miss";
-    if(done&&i===S.spot){cls+=" found";inner="🐰";}
-    return `<button class="${cls}" data-i="${i}" ${done||S.missed.has(i)?"disabled":""}>${inner}</button>`;
-  }).join("")}</div>`;
+  const grid=hideMapHTML(S,done?"done":"seek");
   const hearts="❤️".repeat(Math.max(0,S.tries))+"🤍".repeat(3-Math.max(0,S.tries));
   let seekerMsg;
   if(done)seekerMsg=S.found?`みつけた！ ${label(seeker)}の かち🎉`:`ざんねん… ${label(S.hider)}の かち🎉`;
@@ -361,16 +756,19 @@ function renderHide(){
     <div class="sub2">あか ${S.score.top}てん / あお ${S.score.bottom}てん</div>`;
   $("homeBtn").onclick=home;
   if(done){
-    $("againBtn").onclick=()=>{S.phase="choose";renderHide();};
-    $("swapBtn").onclick=()=>{S.hider=seeker;S.phase="hide";renderHide();};
-    const f=document.querySelector(".spot.found");if(f&&!S._sparked){S._sparked=true;sparkles(f,30);}
+    $("againBtn").onclick=()=>{S.phase="choose";S.spot=null;S._sparked=false;renderHide();};
+    $("swapBtn").onclick=()=>{S.hider=seeker;S.spot=null;S._sparked=false;S.phase="hide";renderHide();};
+    const f=document.querySelector(".hotspot.found");if(f&&!S._sparked){S._sparked=true;sparkles(f,30);}
   }else{
-    document.querySelectorAll(".spot[data-i]").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".hotspot[data-i]").forEach(b=>b.onclick=()=>{
       const i=+b.dataset.i;
-      if(i===S.spot){S.found=true;S.phase="done";S.score[seeker]++;vibrate([50,60,50]);}
+      const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+      if(i===S.spot){S.found=true;S.phase="done";S.score[seeker]++;}
       else{S.missed.add(i);S.tries--;vibrate(40);
         if(S.tries<=0){S.found=false;S.phase="done";S.score[S.hider]++;}}
       renderHide();
+      if(i===S.spot)explosion(cx,cy,1.1,"みつけた！");
+      else if(S.phase==="done")explosion(cx,cy,.8,"ざんねん");
     });
   }
 }
