@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ふたりで対決！</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Noto Sans JP",sans-serif;background:#1b2340;color:#fff}
 #app{height:100dvh;display:flex;flex-direction:column}
-.side{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;min-height:0;position:relative}
+.side{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;min-height:0;position:relative}
 .side.top{background:linear-gradient(180deg,#5b2333,#7a2b3d)}
 .side.bottom{background:linear-gradient(0deg,#173a5e,#1f4e79)}
 .flip{transform:rotate(180deg)}
 .name{font-size:clamp(18px,3.4vmin,28px);font-weight:900;letter-spacing:.08em}
 .name .score{display:inline-block;background:#fff;color:#222;border-radius:999px;min-width:1.7em;padding:0 .35em;margin-left:.4em;text-align:center}
-.msg{font-size:clamp(16px,3vmin,24px);font-weight:700;min-height:1.4em;text-align:center}
+.msg{font-size:clamp(14px,2.7vmin,21px);font-weight:700;min-height:1.4em;text-align:center}
 .center{flex:0 0 auto;background:#11182e;border-top:3px solid #ffd94d;border-bottom:3px solid #ffd94d;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:5}
 .center .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 button{font-family:inherit;font-weight:900;border:none;border-radius:18px;cursor:pointer;color:#222;background:#ffd94d;box-shadow:0 4px 0 rgba(0,0,0,.35);padding:12px 20px;font-size:clamp(17px,3vmin,24px)}
@@ -27,20 +27,20 @@ button:disabled{opacity:.45}
 .menu{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .menu button{font-size:clamp(19px,3.6vmin,30px);padding:16px 22px;border-radius:22px}
 .hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.card{width:clamp(58px,15vmin,104px);aspect-ratio:3/4.1;border-radius:14px;background:linear-gradient(160deg,#fffbe8,#ffe9a8);color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.3);border:3px solid #fff;position:relative;overflow:hidden;padding:2px}
+.card{width:clamp(54px,13.5vmin,96px);aspect-ratio:3/4.1;border-radius:14px;background:linear-gradient(160deg,#fffbe8,#ffe9a8);color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.3);border:3px solid #fff;position:relative;overflow:hidden;padding:2px}
 .card .creature{font-size:clamp(30px,8vmin,58px);line-height:1.05;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 .card .num{font-size:clamp(20px,5vmin,36px);font-weight:900;line-height:1}
 .card .cname{font-size:clamp(10px,2vmin,14px);font-weight:700;opacity:.75}
 .card.back{background:repeating-linear-gradient(45deg,#4a5aa8 0 12px,#3a478c 12px 24px);color:#fff;font-size:clamp(30px,8vmin,54px)}
-.card.tier-weak{background:linear-gradient(160deg,#e8e8e8,#cfcfcf);border-color:#bbb}
-.card.tier-weak .creature{filter:grayscale(.45);opacity:.85}
-.card.tier-mid{background:linear-gradient(160deg,#fffbe8,#ffe9a8)}
-.card.tier-strong{background:linear-gradient(160deg,#fff7c4,#ffd94d 55%,#ffb347);border-color:#fff3a0;box-shadow:0 0 16px 4px rgba(255,217,77,.85),0 5px 0 rgba(0,0,0,.3)}
-.card.tier-strong::before{content:"✦ ✧ ✦";position:absolute;top:3px;left:0;right:0;text-align:center;color:#fff;font-size:13px;text-shadow:0 0 6px #ffae00;animation:twinkle .7s ease-in-out infinite alternate}
-.card.tier-max{background:linear-gradient(135deg,#fff3a0,#ffd94d 30%,#ff9de2 55%,#8be9ff 80%,#fff3a0);background-size:220% 220%;border-color:#fff;box-shadow:0 0 26px 8px rgba(255,217,77,.95),0 5px 0 rgba(0,0,0,.3);animation:rainbowShift 1.6s linear infinite}
-.card.tier-max::before{content:"✦ ✧ ⭐ ✧ ✦";position:absolute;top:2px;left:0;right:0;text-align:center;font-size:14px;text-shadow:0 0 8px #fff;animation:twinkle .45s ease-in-out infinite alternate}
-.card.tier-max::after{content:"✧ ✦ ✧";position:absolute;bottom:2px;left:0;right:0;text-align:center;color:#fff;font-size:13px;text-shadow:0 0 6px #ffae00;animation:twinkle .55s ease-in-out infinite alternate-reverse}
-.card.tier-max .creature{filter:drop-shadow(0 0 8px #fff36b)}
+.hand.peeking .card.tier-weak,.card.revealed.tier-weak{background:linear-gradient(160deg,#e8e8e8,#cfcfcf);border-color:#bbb}
+.hand.peeking .card.tier-weak .creature,.card.revealed.tier-weak .creature{filter:grayscale(.45);opacity:.85}
+.hand.peeking .card.tier-mid,.card.revealed.tier-mid{background:linear-gradient(160deg,#fffbe8,#ffe9a8)}
+.hand.peeking .card.tier-strong,.card.revealed.tier-strong{background:linear-gradient(160deg,#fff7c4,#ffd94d 55%,#ffb347);border-color:#fff3a0;box-shadow:0 0 16px 4px rgba(255,217,77,.85),0 5px 0 rgba(0,0,0,.3)}
+.hand.peeking .card.tier-strong::before,.card.revealed.tier-strong::before{content:"✦ ✧ ✦";position:absolute;top:3px;left:0;right:0;text-align:center;color:#fff;font-size:13px;text-shadow:0 0 6px #ffae00;animation:twinkle .7s ease-in-out infinite alternate}
+.hand.peeking .card.tier-max,.card.revealed.tier-max{background:linear-gradient(135deg,#fff3a0,#ffd94d 30%,#ff9de2 55%,#8be9ff 80%,#fff3a0);background-size:220% 220%;border-color:#fff;box-shadow:0 0 26px 8px rgba(255,217,77,.95),0 5px 0 rgba(0,0,0,.3);animation:rainbowShift 1.6s linear infinite}
+.hand.peeking .card.tier-max::before,.card.revealed.tier-max::before{content:"✦ ✧ ⭐ ✧ ✦";position:absolute;top:2px;left:0;right:0;text-align:center;font-size:14px;text-shadow:0 0 8px #fff;animation:twinkle .45s ease-in-out infinite alternate}
+.hand.peeking .card.tier-max::after,.card.revealed.tier-max::after{content:"✧ ✦ ✧";position:absolute;bottom:2px;left:0;right:0;text-align:center;color:#fff;font-size:13px;text-shadow:0 0 6px #ffae00;animation:twinkle .55s ease-in-out infinite alternate-reverse}
+.hand.peeking .card.tier-max .creature,.card.revealed.tier-max .creature{filter:drop-shadow(0 0 8px #fff36b)}
 @keyframes twinkle{from{opacity:.35;transform:scale(.92)}to{opacity:1;transform:scale(1.12)}}
 @keyframes rainbowShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .card.win{border-color:#ffd94d;animation:winGlow .55s ease-in-out infinite alternate}
@@ -62,6 +62,15 @@ button:disabled{opacity:.45}
 .spot.miss::after{content:"✕";position:absolute;color:#ff6b6b;font-size:1.1em;font-weight:900}
 .spot.found{background:#ffd94d;border-color:#fff;animation:winGlow .5s ease-in-out infinite alternate}
 .hearts{font-size:clamp(20px,4vmin,32px);letter-spacing:.2em}
+.card .face{display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.hand.peeking .card .face{display:flex}
+.hand.peeking .card .backFace{display:none}
+.card .backFace{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:clamp(30px,8vmin,54px);line-height:1.05}
+.card .backFace small{font-size:clamp(12px,2.4vmin,17px);font-weight:900;opacity:.85}
+.hand:not(.peeking) .card{background:repeating-linear-gradient(45deg,#4a5aa8 0 12px,#3a478c 12px 24px);color:#fff;border-color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);animation:none}
+.peekBtn{touch-action:none;background:#7ee08a;font-size:clamp(17px,3.2vmin,24px);padding:10px 24px;border-radius:999px}
+.peekBtn.holding{background:#ffd94d}
+.deckinfo{font-size:clamp(14px,2.8vmin,20px);font-weight:900;background:rgba(0,0,0,.28);border-radius:999px;padding:4px 16px}
 .hidden{display:none!important}
 @media (max-aspect-ratio:3/4){.card{width:clamp(52px,17vw,84px)}.menu button{padding:13px 15px}}
 </style>
@@ -122,37 +131,56 @@ function home(){
 }
 
 /* ---------- カード ---------- */
-let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardHands={top:[],bottom:[]},cardDone=false;
-function newHand(){
-  const used=new Set(),hand=[];
-  while(hand.length<5){const c=CREATURES[rand(CREATURES.length)];if(used.has(c[0]))continue;used.add(c[0]);hand.push({icon:c[0],name:c[1],num:1+rand(9)});}
-  return hand;
+let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,peekState={top:false,bottom:false};
+function newDeck(){
+  const pool=[...CREATURES];
+  for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
+  return pool.slice(0,20).map(c=>({icon:c[0],name:c[1],num:1+rand(9)}));
 }
-function startCard(mode){cardMode=mode;cardScore={top:0,bottom:0};nextRound();}
+function startCard(mode){
+  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;peekState={top:false,bottom:false};
+  if(mode==="num"){cardDecks={top:newDeck(),bottom:newDeck()};cardHands={top:cardDecks.top.splice(0,3),bottom:cardDecks.bottom.splice(0,3)};}
+  else{cardDecks={top:[],bottom:[]};cardHands={top:[],bottom:[]};}
+  renderCard("");
+}
 function nextRound(){
-  cardPick={top:null,bottom:null};cardDone=false;
-  cardHands={top:newHand(),bottom:newHand()};
-  renderCard("カードを えらんでね");
+  if(cardMode==="num"){
+    for(const who of["top","bottom"]){
+      if(cardPickIdx[who]>=0)cardHands[who].splice(cardPickIdx[who],1);
+      if(cardDecks[who].length)cardHands[who].push(cardDecks[who].shift());
+    }
+    if(!cardHands.top.length&&!cardHands.bottom.length){cardOver=true;cardDone=false;cardPick={top:null,bottom:null};renderCard("");return;}
+  }
+  cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;peekState={top:false,bottom:false};
+  renderCard("");
 }
 function tier(c){return c.num>=9?"tier-max":c.num>=7?"tier-strong":c.num>=4?"tier-mid":"tier-weak"}
-function cardHTML(c,cls=""){return `<div class="card ${tier(c)} ${cls}"><div class="creature">${c.icon}</div><div class="num">${c.num}</div><div class="cname">${c.name}</div></div>`}
+function cardHTML(c,cls=""){return `<div class="card revealed ${tier(c)} ${cls}"><div class="creature">${c.icon}</div><div class="num">${c.num}</div><div class="cname">${c.name}</div></div>`}
 function sideCardHTML(who,msg){
   const label=who==="top"?"あか":"あお";
   let body="";
-  if(cardDone){
+  if(cardOver){
+    const other=who==="top"?"bottom":"top";
+    body=`<div class="bigresult">${cardScore[who]>cardScore[other]?"かった！🎉":cardScore[who]<cardScore[other]?"まけた":"あいこ"}</div><div class="msg">デッキを ぜんぶ つかったよ</div>`;
+  }else if(cardDone){
     const mine=cardPick[who],other=cardPick[who==="top"?"bottom":"top"];
     let cls="",res="";
     if(cardMode==="num"){cls=mine.num>other.num?"win":mine.num<other.num?"lose":"";res=mine.num>other.num?"かった！🎉":mine.num<other.num?"まけた":"あいこ";}
     else{const w=jankenWin(mine.j,other.j);cls=w>0?"win":w<0?"lose":"";res=w>0?"かった！🎉":w<0?"まけた":"あいこ";}
-    body=cardMode==="num"?cardHTML(mine,cls):`<div class="card ${cls}"><div class="creature">${mine.icon}</div><div class="cname">${mine.name}</div></div>`;
+    body=cardMode==="num"?cardHTML(mine,cls):`<div class="card revealed ${cls}"><div class="creature">${mine.icon}</div><div class="cname">${mine.name}</div></div>`;
     body+=`<div class="bigresult">${res}</div>`;
   }else if(cardPick[who]){
     body=`<div class="card back">？</div><div class="msg">えらんだ！ あいてを まってね</div>`;
   }else if(cardMode==="num"){
-    body=`<div class="hand">${cardHands[who].map((c,i)=>`<button class="card ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><div class="creature">${c.icon}</div><div class="num">${c.num}</div><div class="cname">${c.name}</div></button>`).join("")}</div><div class="msg">${msg}</div>`;
+    body=`<div class="deckinfo">🃏 デッキ のこり ${cardDecks[who].length}まい</div>
+    <div class="hand" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="backFace">？<small>${i+1}</small></span><span class="face"><span class="creature">${c.icon}</span><span class="num">${c.num}</span><span class="cname">${c.name}</span></span></button>`).join("")}</div>
+    <button class="peekBtn" data-peek="${who}">👆 おして みる</button>
+    <div class="msg">おして みて、おぼえたら はなして<br>カードを タッチしてね</div>`;
   }else{
     const js=[["✊","グー"],["✌️","チョキ"],["✋","パー"]];
-    body=`<div class="hand">${js.map((j,i)=>`<button class="card" data-who="${who}" data-j="${i}" style="padding:2px"><div class="creature">${j[0]}</div><div class="cname">${j[1]}</div></button>`).join("")}</div><div class="msg">じゃんけん！ えらんでね</div>`;
+    body=`<div class="hand" id="hand-${who}">${js.map((j,i)=>`<button class="card" data-who="${who}" data-j="${i}" style="padding:2px"><span class="backFace">？</span><span class="face"><span class="creature">${j[0]}</span><span class="cname">${j[1]}</span></span></button>`).join("")}</div>
+    <button class="peekBtn" data-peek="${who}">👆 おして みる</button>
+    <div class="msg">じゃんけん！ おして みて、おぼえたら<br>はなして タッチしてね</div>`;
   }
   const inner=`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>${body}`;
   return who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${inner}</div>`:inner;
@@ -164,17 +192,28 @@ function renderCard(msg){
   centerEl.innerHTML=`<div class="row">
     <button id="modeNum" class="${cardMode==="num"?"on":"sub"}">🔢 すうじ</button>
     <button id="modeJan" class="${cardMode==="jan"?"on":"sub"}">✊ じゃんけん</button>
-    ${cardDone?`<button id="nextBtn">つぎへ ▶</button>`:""}
+    ${cardOver?`<button id="againCardBtn">もういっかい</button>`:cardDone?`<button id="nextBtn">つぎへ ▶</button>`:""}
     <button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div>
     <div class="sub2">${cardMode==="num"?"おおきい すうじの かち":"じゃんけんで かち"}</div>`;
   $("modeNum").onclick=()=>startCard("num");
   $("modeJan").onclick=()=>startCard("jan");
   $("homeBtn").onclick=home;
   const nb=$("nextBtn");if(nb)nb.onclick=nextRound;
+  const ab=$("againCardBtn");if(ab)ab.onclick=()=>startCard(cardMode);
+  document.querySelectorAll(".peekBtn[data-peek]").forEach(b=>{
+    const who=b.dataset.peek,hand=$("hand-"+who);
+    const show=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(err){}peekState[who]=true;if(hand)hand.classList.add("peeking");b.classList.add("holding");b.textContent="👀 みえてるよ！ はなすと かくれる";};
+    const hide=()=>{peekState[who]=false;if(hand)hand.classList.remove("peeking");b.classList.remove("holding");b.textContent="👆 おして みる";};
+    b.addEventListener("pointerdown",show);
+    b.addEventListener("pointerup",hide);
+    b.addEventListener("pointercancel",hide);
+    b.addEventListener("lostpointercapture",hide);
+    b.addEventListener("contextmenu",e=>e.preventDefault());
+  });
   document.querySelectorAll(".card[data-who]").forEach(b=>{
     b.onclick=()=>{
-      const who=b.dataset.who;if(cardPick[who]||cardDone)return;
-      if(cardMode==="num")cardPick[who]=cardHands[who][+b.dataset.i];
+      const who=b.dataset.who;if(cardPick[who]||cardDone||cardOver||peekState[who])return;
+      if(cardMode==="num"){cardPickIdx[who]=+b.dataset.i;cardPick[who]=cardHands[who][cardPickIdx[who]];}
       else{const js=[["✊","グー"],["✌️","チョキ"],["✋","パー"]];cardPick[who]={j:+b.dataset.j,icon:js[+b.dataset.j][0],name:js[+b.dataset.j][1]};}
       vibrate(20);
       if(cardPick.top&&cardPick.bottom){
@@ -185,7 +224,7 @@ function renderCard(msg){
         if(w>0)cardScore.top++;else if(w<0)cardScore.bottom++;
         renderCard("");
         if(w!==0){const winEl=w>0?topEl:botEl;const c=winEl.querySelector(".card.win");if(c)sparkles(c,34);vibrate([40,60,40]);}
-      }else renderCard("カードを えらんでね");
+      }else renderCard("");
     };
   });
 }
