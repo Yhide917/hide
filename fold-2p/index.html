@@ -276,6 +276,29 @@ button:disabled{opacity:.45}
 .card.tier-strong .frameFx,.card.tier-max .frameFx{border:6px solid rgba(255,255,255,.95);
  box-shadow:inset 0 0 0 3px rgba(255,150,230,.9),inset 0 0 30px rgba(255,220,90,.95),inset 0 -26px 30px rgba(90,0,120,.35),0 0 28px rgba(255,200,0,.95)}
 .card.tier-max .gemNum{background:radial-gradient(circle at 32% 24%,#fff 0 10%,#ffb3ec 26%,#c77dff 58%,#4cc9f0 100%)!important}
+/* 丸い光の点をやめて、虹色ホログラムの光の帯＋星型の輝きに */
+.hand.peeking .card[class*="design-"]::after,.card.revealed[class*="design-"]::after{background:none!important}
+.card .shine{overflow:hidden;mix-blend-mode:screen}
+.card.tier-mid .shine,.card.tier-strong .shine,.card.tier-max .shine{
+ background:linear-gradient(115deg,transparent 26%,rgba(255,45,149,.34) 38%,rgba(255,140,0,.38) 45%,rgba(255,240,110,.55) 50%,rgba(60,255,170,.40) 55%,rgba(40,170,255,.44) 61%,rgba(170,80,255,.38) 67%,transparent 79%);
+ background-size:280% 100%;animation:holoSweep 2.6s ease-in-out infinite}
+.card.tier-strong .shine{animation-duration:1.9s}
+.card.tier-max .shine{animation-duration:1.3s;filter:saturate(1.5)}
+@keyframes holoSweep{0%{background-position:125% 0}55%{background-position:-60% 0}100%{background-position:-125% 0}}
+.card .shine::before,.card .shine::after{content:"";position:absolute;width:34px;height:34px;
+ background:linear-gradient(180deg,#fff,#ffe97a 55%,#ffb703);
+ clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+ filter:drop-shadow(0 0 7px rgba(255,220,90,.95));opacity:0;animation:starTwinkle 1.5s ease-in-out infinite}
+.card .shine::before{top:12%;right:14%}
+.card .shine::after{bottom:14%;left:12%;width:24px;height:24px;animation-delay:.7s}
+.card.tier-weak .shine::before,.card.tier-weak .shine::after{display:none}
+.card.tier-max .shine::before{width:44px;height:44px;animation-duration:.9s}
+.card.tier-max .shine::after{width:32px;height:32px;animation-duration:.9s}
+@keyframes starTwinkle{0%,100%{opacity:0;transform:scale(.35) rotate(0deg)}45%{opacity:1;transform:scale(1) rotate(35deg)}}
+.card.tier-strong .frameFx,.card.tier-max .frameFx{
+ box-shadow:inset 0 0 0 3px rgba(255,120,220,.9),inset 0 0 0 6px rgba(90,200,255,.75),
+ inset 0 0 34px rgba(255,220,90,.85),inset 0 -26px 30px rgba(90,0,120,.30),
+ 0 0 20px rgba(255,90,200,.75),0 0 38px rgba(80,190,255,.65)}
 </style>
 </head>
 <body>
