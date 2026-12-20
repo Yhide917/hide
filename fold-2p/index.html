@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ふたりで対決！</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Noto Sans JP",sans-serif;background:#1b2340;color:#fff}
+#app{height:100dvh;display:flex;flex-direction:column}
+.side{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;min-height:0;position:relative}
+.side.top{background:linear-gradient(180deg,#5b2333,#7a2b3d)}
+.side.bottom{background:linear-gradient(0deg,#173a5e,#1f4e79)}
+.flip{transform:rotate(180deg)}
+.name{font-size:clamp(18px,3.4vmin,28px);font-weight:900;letter-spacing:.08em}
+.name .score{display:inline-block;background:#fff;color:#222;border-radius:999px;min-width:1.7em;padding:0 .35em;margin-left:.4em;text-align:center}
+.msg{font-size:clamp(16px,3vmin,24px);font-weight:700;min-height:1.4em;text-align:center}
+.center{flex:0 0 auto;background:#11182e;border-top:3px solid #ffd94d;border-bottom:3px solid #ffd94d;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:5}
+.center .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+button{font-family:inherit;font-weight:900;border:none;border-radius:18px;cursor:pointer;color:#222;background:#ffd94d;box-shadow:0 4px 0 rgba(0,0,0,.35);padding:12px 20px;font-size:clamp(17px,3vmin,24px)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+button.sub{background:#e8ecf7}
+button.on{background:#7ee08a}
+button:disabled{opacity:.45}
+.title{font-size:clamp(26px,6vmin,48px);font-weight:900;text-align:center;line-height:1.15}
+.sub2{font-size:clamp(14px,2.6vmin,20px);opacity:.9;text-align:center}
+.menu{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.menu button{font-size:clamp(19px,3.6vmin,30px);padding:16px 22px;border-radius:22px}
+.hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.card{width:clamp(58px,15vmin,104px);aspect-ratio:3/4.1;border-radius:14px;background:linear-gradient(160deg,#fffbe8,#ffe9a8);color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.3);border:3px solid #fff;position:relative;overflow:hidden;padding:2px}
+.card .creature{font-size:clamp(30px,8vmin,58px);line-height:1.05;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.card .num{font-size:clamp(20px,5vmin,36px);font-weight:900;line-height:1}
+.card .cname{font-size:clamp(10px,2vmin,14px);font-weight:700;opacity:.75}
+.card.back{background:repeating-linear-gradient(45deg,#4a5aa8 0 12px,#3a478c 12px 24px);color:#fff;font-size:clamp(30px,8vmin,54px)}
+.card.tier-weak{background:linear-gradient(160deg,#e8e8e8,#cfcfcf);border-color:#bbb}
+.card.tier-weak .creature{filter:grayscale(.45);opacity:.85}
+.card.tier-mid{background:linear-gradient(160deg,#fffbe8,#ffe9a8)}
+.card.tier-strong{background:linear-gradient(160deg,#fff7c4,#ffd94d 55%,#ffb347);border-color:#fff3a0;box-shadow:0 0 16px 4px rgba(255,217,77,.85),0 5px 0 rgba(0,0,0,.3)}
+.card.tier-strong::before{content:"✦ ✧ ✦";position:absolute;top:3px;left:0;right:0;text-align:center;color:#fff;font-size:13px;text-shadow:0 0 6px #ffae00;animation:twinkle .7s ease-in-out infinite alternate}
+.card.tier-max{background:linear-gradient(135deg,#fff3a0,#ffd94d 30%,#ff9de2 55%,#8be9ff 80%,#fff3a0);background-size:220% 220%;border-color:#fff;box-shadow:0 0 26px 8px rgba(255,217,77,.95),0 5px 0 rgba(0,0,0,.3);animation:rainbowShift 1.6s linear infinite}
+.card.tier-max::before{content:"✦ ✧ ⭐ ✧ ✦";position:absolute;top:2px;left:0;right:0;text-align:center;font-size:14px;text-shadow:0 0 8px #fff;animation:twinkle .45s ease-in-out infinite alternate}
+.card.tier-max::after{content:"✧ ✦ ✧";position:absolute;bottom:2px;left:0;right:0;text-align:center;color:#fff;font-size:13px;text-shadow:0 0 6px #ffae00;animation:twinkle .55s ease-in-out infinite alternate-reverse}
+.card.tier-max .creature{filter:drop-shadow(0 0 8px #fff36b)}
+@keyframes twinkle{from{opacity:.35;transform:scale(.92)}to{opacity:1;transform:scale(1.12)}}
+@keyframes rainbowShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.card.win{border-color:#ffd94d;animation:winGlow .55s ease-in-out infinite alternate}
+.card.lose{opacity:.55;filter:grayscale(.5)}
+@keyframes winGlow{from{box-shadow:0 0 6px 2px #ffd94d,0 5px 0 rgba(0,0,0,.3);transform:scale(1)}to{box-shadow:0 0 34px 12px #ffe97a,0 5px 0 rgba(0,0,0,.3);transform:scale(1.09) rotate(-1.5deg)}}
+.sparkle{position:absolute;pointer-events:none;font-size:22px;animation:spark 1s ease-out forwards;z-index:9;text-shadow:0 0 8px #fff36b}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(160deg)}}
+.bigresult{font-size:clamp(24px,5.4vmin,44px);font-weight:900;text-align:center;min-height:1.25em}
+#hockeyWrap{position:fixed;inset:0;display:none;background:#dff3ff;z-index:50}
+#hockey{width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:3}
+.hud.top{top:8px}.hud.bottom{bottom:8px}
+.hud span{background:rgba(17,24,46,.85);border-radius:999px;padding:6px 18px;font-size:clamp(18px,3.4vmin,28px);font-weight:900}
+.hud.top span{transform:rotate(180deg)}
+#hockeyCenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(92vw,560px)}
+.spot{aspect-ratio:1;border-radius:16px;background:linear-gradient(160deg,#3f7d4e,#2c5c39);font-size:clamp(30px,8vmin,54px);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.25);position:relative}
+.spot.miss{background:#555;opacity:.75}
+.spot.miss::after{content:"✕";position:absolute;color:#ff6b6b;font-size:1.1em;font-weight:900}
+.spot.found{background:#ffd94d;border-color:#fff;animation:winGlow .5s ease-in-out infinite alternate}
+.hearts{font-size:clamp(20px,4vmin,32px);letter-spacing:.2em}
+.hidden{display:none!important}
+@media (max-aspect-ratio:3/4){.card{width:clamp(52px,17vw,84px)}.menu button{padding:13px 15px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="side top" id="sideTop"></section>
+  <div class="center" id="center"></div>
+  <section class="side bottom" id="sideBottom"></section>
+</div>
+<div id="hockeyWrap">
+  <canvas id="hockey"></canvas>
+  <div class="hud top"><span id="scoreTop">あか 0</span></div>
+  <div class="hud bottom"><span id="scoreBottom">あお 0</span></div>
+  <div id="hockeyCenter"></div>
+</div>
+<script src="../counter.js" data-app="fold-2p"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const topEl=$("sideTop"),botEl=$("sideBottom"),centerEl=$("center");
+const CREATURES=[["🦖","きょうりゅう"],["🐞","てんとうむし"],["🐠","さかな"],["🦁","ライオン"],["🐢","かめ"],["🦋","ちょうちょ"],["🐙","たこ"],["🦉","ふくろう"],["🐸","かえる"],["🦀","かに"],["🐰","うさぎ"],["🦊","きつね"],["🐳","くじら"],["🦒","きりん"],["🐼","パンダ"],["🦄","ユニコーン"],["🐝","はち"],["🦈","さめ"],["🐧","ペンギン"],["🦎","とかげ"]];
+const rand=n=>Math.floor(Math.random()*n);
+function esc(s){return String(s)}
+function sparkles(el,n=26){
+  const r=el.getBoundingClientRect();
+  for(let i=0;i<n;i++){
+    const s=document.createElement("div");s.className="sparkle";
+    s.textContent=["✨","⭐","🌟","💛"][rand(4)];
+    s.style.left=(r.left+r.width/2)+"px";s.style.top=(r.top+r.height/2)+"px";
+    s.style.position="fixed";s.style.zIndex=99;
+    s.style.setProperty("--dx",(Math.random()*320-160)+"px");
+    s.style.setProperty("--dy",(Math.random()*320-160)+"px");
+    s.style.animationDelay=(Math.random()*.35)+"s";
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1500);
+  }
+}
+function vibrate(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ---------- ホーム ---------- */
+function home(){
+  stopHockey();
+  $("hockeyWrap").style.display="none";
+  topEl.innerHTML=`<div class="flip"><div class="title">ふたりで<br>たいけつ！</div><div class="sub2">あかい ひと</div></div>`;
+  botEl.innerHTML=`<div class="title">ふたりで<br>たいけつ！</div><div class="sub2">あおい ひと</div>`;
+  centerEl.innerHTML=`<div class="menu">
+    <button id="mCard">🃏 カード</button>
+    <button id="mHockey">🏒 ホッケー</button>
+    <button id="mHide">🙈 かくれんぼ</button></div>
+    <div class="sub2">スマホを まん中に おいて、むかいあって あそぼう</div>`;
+  $("mCard").onclick=()=>startCard("num");
+  $("mHockey").onclick=startHockey;
+  $("mHide").onclick=startHide;
+}
+
+/* ---------- カード ---------- */
+let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardHands={top:[],bottom:[]},cardDone=false;
+function newHand(){
+  const used=new Set(),hand=[];
+  while(hand.length<5){const c=CREATURES[rand(CREATURES.length)];if(used.has(c[0]))continue;used.add(c[0]);hand.push({icon:c[0],name:c[1],num:1+rand(9)});}
+  return hand;
+}
+function startCard(mode){cardMode=mode;cardScore={top:0,bottom:0};nextRound();}
+function nextRound(){
+  cardPick={top:null,bottom:null};cardDone=false;
+  cardHands={top:newHand(),bottom:newHand()};
+  renderCard("カードを えらんでね");
+}
+function tier(c){return c.num>=9?"tier-max":c.num>=7?"tier-strong":c.num>=4?"tier-mid":"tier-weak"}
+function cardHTML(c,cls=""){return `<div class="card ${tier(c)} ${cls}"><div class="creature">${c.icon}</div><div class="num">${c.num}</div><div class="cname">${c.name}</div></div>`}
+function sideCardHTML(who,msg){
+  const label=who==="top"?"あか":"あお";
+  let body="";
+  if(cardDone){
+    const mine=cardPick[who],other=cardPick[who==="top"?"bottom":"top"];
+    let cls="",res="";
+    if(cardMode==="num"){cls=mine.num>other.num?"win":mine.num<other.num?"lose":"";res=mine.num>other.num?"かった！🎉":mine.num<other.num?"まけた":"あいこ";}
+    else{const w=jankenWin(mine.j,other.j);cls=w>0?"win":w<0?"lose":"";res=w>0?"かった！🎉":w<0?"まけた":"あいこ";}
+    body=cardMode==="num"?cardHTML(mine,cls):`<div class="card ${cls}"><div class="creature">${mine.icon}</div><div class="cname">${mine.name}</div></div>`;
+    body+=`<div class="bigresult">${res}</div>`;
+  }else if(cardPick[who]){
+    body=`<div class="card back">？</div><div class="msg">えらんだ！ あいてを まってね</div>`;
+  }else if(cardMode==="num"){
+    body=`<div class="hand">${cardHands[who].map((c,i)=>`<button class="card ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><div class="creature">${c.icon}</div><div class="num">${c.num}</div><div class="cname">${c.name}</div></button>`).join("")}</div><div class="msg">${msg}</div>`;
+  }else{
+    const js=[["✊","グー"],["✌️","チョキ"],["✋","パー"]];
+    body=`<div class="hand">${js.map((j,i)=>`<button class="card" data-who="${who}" data-j="${i}" style="padding:2px"><div class="creature">${j[0]}</div><div class="cname">${j[1]}</div></button>`).join("")}</div><div class="msg">じゃんけん！ えらんでね</div>`;
+  }
+  const inner=`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>${body}`;
+  return who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${inner}</div>`:inner;
+}
+function jankenWin(a,b){if(a===b)return 0;return (a-b+3)%3===2?1:-1} /* グー0 チョキ1 パー2 */
+function renderCard(msg){
+  topEl.innerHTML=sideCardHTML("top",msg);
+  botEl.innerHTML=sideCardHTML("bottom",msg);
+  centerEl.innerHTML=`<div class="row">
+    <button id="modeNum" class="${cardMode==="num"?"on":"sub"}">🔢 すうじ</button>
+    <button id="modeJan" class="${cardMode==="jan"?"on":"sub"}">✊ じゃんけん</button>
+    ${cardDone?`<button id="nextBtn">つぎへ ▶</button>`:""}
+    <button id="homeBtn" class="sub">🏠 もどる</button></div>
+    <div class="sub2">${cardMode==="num"?"おおきい すうじの かち":"じゃんけんで かち"}</div>`;
+  $("modeNum").onclick=()=>startCard("num");
+  $("modeJan").onclick=()=>startCard("jan");
+  $("homeBtn").onclick=home;
+  const nb=$("nextBtn");if(nb)nb.onclick=nextRound;
+  document.querySelectorAll(".card[data-who]").forEach(b=>{
+    b.onclick=()=>{
+      const who=b.dataset.who;if(cardPick[who]||cardDone)return;
+      if(cardMode==="num")cardPick[who]=cardHands[who][+b.dataset.i];
+      else{const js=[["✊","グー"],["✌️","チョキ"],["✋","パー"]];cardPick[who]={j:+b.dataset.j,icon:js[+b.dataset.j][0],name:js[+b.dataset.j][1]};}
+      vibrate(20);
+      if(cardPick.top&&cardPick.bottom){
+        cardDone=true;
+        let w=0;
+        if(cardMode==="num")w=cardPick.top.num>cardPick.bottom.num?1:cardPick.top.num<cardPick.bottom.num?-1:0;
+        else w=jankenWin(cardPick.top.j,cardPick.bottom.j);
+        if(w>0)cardScore.top++;else if(w<0)cardScore.bottom++;
+        renderCard("");
+        if(w!==0){const winEl=w>0?topEl:botEl;const c=winEl.querySelector(".card.win");if(c)sparkles(c,34);vibrate([40,60,40]);}
+      }else renderCard("カードを えらんでね");
+    };
+  });
+}
+
+/* ---------- ホッケー ---------- */
+let hockeyRAF=null,hockeyState=null;
+function startHockey(){
+  $("hockeyWrap").style.display="block";
+  const cv=$("hockey"),ctx=cv.getContext("2d");
+  const S={score:{top:0,bottom:0},puck:null,paddle:{top:.5,bottom:.5},playing:false,over:false};
+  hockeyState=S;
+  function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;}
+  resize();addEventListener("resize",resize);
+  function resetPuck(dir){
+    S.puck={x:.5,y:.5,vx:(Math.random()*.5-.25),vy:dir*(.55+Math.random()*.2)};
+  }
+  resetPuck(Math.random()<.5?1:-1);
+  function centerUI(html){$("hockeyCenter").innerHTML=html;
+    const st=$("hStart"),hm=$("hHome");
+    if(st)st.onclick=()=>{S.playing=true;S.over=false;if(S.score.top>=5||S.score.bottom>=5){S.score={top:0,bottom:0};}resetPuck(Math.random()<.5?1:-1);centerUI(`<button id="hHome" class="sub">🏠 もどる</button>`);};
+    if(hm)hm.onclick=home;
+  }
+  centerUI(`<button id="hStart">▶ スタート</button><button id="hHome" class="sub">🏠 もどる</button><div class="sub2" style="color:#173a5e;font-weight:900">ゆびで うごかして、5てん さきに とった かち</div>`);
+  const pointers=new Map();
+  cv.onpointerdown=cv.onpointermove=e=>{
+    if(e.type==="pointerdown")cv.setPointerCapture(e.pointerId);
+    if(e.type==="pointermove"&&!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,e.clientY);
+    const who=e.clientY<innerHeight/2?"top":"bottom";
+    S.paddle[who]=Math.max(.08,Math.min(.92,e.clientX/innerWidth));
+  };
+  cv.onpointerup=cv.onpointercancel=e=>pointers.delete(e.pointerId);
+  let last=performance.now();
+  function frame(now){
+    if(hockeyState!==S)return;
+    const dt=Math.min(.033,(now-last)/1000);last=now;
+    const W=cv.width,H=cv.height,dpr=devicePixelRatio;
+    ctx.fillStyle="#dff3ff";ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle="#7fb6d9";ctx.lineWidth=4*dpr;
+    ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+    ctx.beginPath();ctx.arc(W/2,H/2,Math.min(W,H)*.14,0,7);ctx.stroke();
+    const goalW=W*.34,gx=(W-goalW)/2;
+    ctx.fillStyle="#c0392b";ctx.fillRect(gx,0,goalW,14*dpr);
+    ctx.fillStyle="#2471a3";ctx.fillRect(gx,H-14*dpr,goalW,14*dpr);
+    const pw=W*.24,ph=16*dpr;
+    const drawPaddle=(who,y,color)=>{ctx.fillStyle=color;const x=S.paddle[who]*W-pw/2;ctx.beginPath();ctx.roundRect(x,y,pw,ph,ph/2);ctx.fill();};
+    drawPaddle("top",H*.07,"#e74c3c");
+    drawPaddle("bottom",H*.93-ph,"#2e86c1");
+    const p=S.puck,r=Math.min(W,H)*.035;
+    if(S.playing&&!S.over){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(p.x<r/W){p.x=r/W;p.vx=Math.abs(p.vx)}if(p.x>1-r/W){p.x=1-r/W;p.vx=-Math.abs(p.vx)}
+      const hit=(who,py,dir)=>{
+        if(Math.abs(p.y-py)<(r+ph/2)/H&&Math.abs(p.x-S.paddle[who])<pw/W/2+r/W){
+          p.vy=dir*Math.min(1.35,Math.abs(p.vy)*1.06+.06);
+          p.vx+=(p.x-S.paddle[who])*2.2;p.vx=Math.max(-1,Math.min(1,p.vx));
+          p.y=py+dir*(r+ph/2)/H;vibrate(15);
+        }};
+      hit("top",.07+ph/H/2,1);hit("bottom",.93-ph/H/2,-1);
+      const inGoal=p.x*W>gx&&p.x*W<gx+goalW;
+      if(p.y<0||p.y>1){
+        if(inGoal){
+          const scorer=p.y<0?"bottom":"top";S.score[scorer]++;vibrate([60,50,60]);
+          if(S.score[scorer]>=5){S.over=true;S.playing=false;
+            centerUI(`<div class="bigresult" style="color:#173a5e">${scorer==="top"?"あか":"あお"}の かち！🎉</div><button id="hStart">もういっかい</button><button id="hHome" class="sub">🏠 もどる</button>`);
+          }else resetPuck(p.y<0?-1:1);
+        }else{p.y=p.y<0?r/H:1-r/H;p.vy=-p.vy;}
+      }
+    }
+    ctx.fillStyle="#222";ctx.beginPath();ctx.arc(p.x*W,p.y*H,r,0,7);ctx.fill();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p.x*W-r*.3,p.y*H-r*.3,r*.32,0,7);ctx.fill();
+    $("scoreTop").textContent="あか "+S.score.top;
+    $("scoreBottom").textContent="あお "+S.score.bottom;
+    hockeyRAF=requestAnimationFrame(frame);
+  }
+  hockeyRAF=requestAnimationFrame(frame);
+}
+function stopHockey(){if(hockeyRAF)cancelAnimationFrame(hockeyRAF);hockeyRAF=null;hockeyState=null;}
+
+/* ---------- かくれんぼ ---------- */
+const SPOTS=["🌳","🏠","🌻","⛺","🌲","🏰","🌋","🎪","🌴","🏯","🍄","🗼","🌵","🏡","🎡","🌈"];
+let hideState=null;
+function startHide(){hideState={hider:null,spot:null,tries:3,missed:new Set(),phase:"choose",score:{top:0,bottom:0}};renderHide();}
+function renderHide(){
+  const S=hideState;
+  const label=w=>w==="top"?"あか":"あお";
+  if(S.phase==="choose"){
+    topEl.innerHTML=`<div class="flip" style="text-align:center"><div class="title">かくれんぼ</div><div class="msg">あか が かくれる？</div><button id="hideTop">🙈 あか が かくれる</button></div>`;
+    botEl.innerHTML=`<div style="text-align:center"><div class="title">かくれんぼ</div><div class="msg">あお が かくれる？</div><button id="hideBottom">🙈 あお が かくれる</button></div>`;
+    centerEl.innerHTML=`<div class="row"><button id="homeBtn" class="sub">🏠 もどる</button></div><div class="sub2">かくれる ひとを えらんでね（あか ${S.score.top}てん / あお ${S.score.bottom}てん）</div>`;
+    $("hideTop").onclick=()=>{S.hider="top";S.phase="hide";renderHide();};
+    $("hideBottom").onclick=()=>{S.hider="bottom";S.phase="hide";renderHide();};
+    $("homeBtn").onclick=home;return;
+  }
+  if(S.phase==="hide"){
+    const grid=`<div class="grid">${SPOTS.map((s,i)=>`<button class="spot" data-i="${i}">${s}</button>`).join("")}</div>`;
+    const hiderHTML=`<div class="msg">${label(S.hider)}：かくれる ばしょを タッチ！<br><span class="sub2">さがす ひとは みないでね🙈</span></div>${grid}`;
+    const seekerHTML=`<div class="title">🙈</div><div class="msg">みないで まっててね</div>`;
+    topEl.innerHTML=S.hider==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${hiderHTML}</div>`:`<div class="flip" style="text-align:center">${seekerHTML}</div>`;
+    botEl.innerHTML=S.hider==="bottom"?hiderHTML:`<div style="text-align:center">${seekerHTML}</div>`;
+    centerEl.innerHTML=`<div class="row"><button id="homeBtn" class="sub">🏠 もどる</button></div>`;
+    $("homeBtn").onclick=home;
+    document.querySelectorAll(".spot[data-i]").forEach(b=>b.onclick=()=>{S.spot=+b.dataset.i;S.phase="pass";vibrate(30);renderHide();});
+    return;
+  }
+  if(S.phase==="pass"){
+    const seeker=S.hider==="top"?"bottom":"top";
+    const html=`<div class="title">かくれたよ！</div><div class="msg">${label(seeker)}、3かいまで タッチできるよ</div><button id="seekStart">🔍 さがす スタート</button>`;
+    topEl.innerHTML=seeker==="top"?`<div class="flip" style="text-align:center">${html}</div>`:`<div class="flip" style="text-align:center"><div class="title">🤫</div><div class="msg">しーっ</div></div>`;
+    botEl.innerHTML=seeker==="bottom"?`<div style="text-align:center">${html}</div>`:`<div style="text-align:center"><div class="title">🤫</div><div class="msg">しーっ</div></div>`;
+    centerEl.innerHTML=`<div class="row"><button id="homeBtn" class="sub">🏠 もどる</button></div>`;
+    $("homeBtn").onclick=home;
+    $("seekStart").onclick=()=>{S.phase="seek";S.tries=3;S.missed=new Set();renderHide();};
+    return;
+  }
+  /* seek / done */
+  const seeker=S.hider==="top"?"bottom":"top";
+  const done=S.phase==="done";
+  const grid=`<div class="grid">${SPOTS.map((s,i)=>{
+    let cls="spot",inner=s;
+    if(S.missed.has(i))cls+=" miss";
+    if(done&&i===S.spot){cls+=" found";inner="🐰";}
+    return `<button class="${cls}" data-i="${i}" ${done||S.missed.has(i)?"disabled":""}>${inner}</button>`;
+  }).join("")}</div>`;
+  const hearts="❤️".repeat(Math.max(0,S.tries))+"🤍".repeat(3-Math.max(0,S.tries));
+  let seekerMsg;
+  if(done)seekerMsg=S.found?`みつけた！ ${label(seeker)}の かち🎉`:`ざんねん… ${label(S.hider)}の かち🎉`;
+  else seekerMsg=`どこに かくれてるかな？`;
+  const seekerHTML=`<div class="msg">${seekerMsg}</div><div class="hearts">${hearts}</div>${grid}`;
+  const hiderHTML=done?`<div class="title">${S.found?"みつかった！":"にげきった！"}</div>`:`<div class="title">🤫</div><div class="msg">みつからないように…</div><div class="hearts">${hearts}</div>`;
+  topEl.innerHTML=seeker==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:6px">${seekerHTML}</div>`:`<div class="flip" style="text-align:center">${hiderHTML}</div>`;
+  botEl.innerHTML=seeker==="bottom"?seekerHTML:`<div style="text-align:center">${hiderHTML}</div>`;
+  centerEl.innerHTML=`<div class="row">${done?`<button id="againBtn">もういっかい</button><button id="swapBtn">こうたいして あそぶ</button>`:""}<button id="homeBtn" class="sub">🏠 もどる</button></div>
+    <div class="sub2">あか ${S.score.top}てん / あお ${S.score.bottom}てん</div>`;
+  $("homeBtn").onclick=home;
+  if(done){
+    $("againBtn").onclick=()=>{S.phase="choose";renderHide();};
+    $("swapBtn").onclick=()=>{S.hider=seeker;S.phase="hide";renderHide();};
+    const f=document.querySelector(".spot.found");if(f&&!S._sparked){S._sparked=true;sparkles(f,30);}
+  }else{
+    document.querySelectorAll(".spot[data-i]").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;
+      if(i===S.spot){S.found=true;S.phase="done";S.score[seeker]++;vibrate([50,60,50]);}
+      else{S.missed.add(i);S.tries--;vibrate(40);
+        if(S.tries<=0){S.found=false;S.phase="done";S.score[S.hider]++;}}
+      renderHide();
+    });
+  }
+}
+home();
+const go=new URLSearchParams(location.search).get("go");
+if(go==="card")startCard("num");else if(go==="jan")startCard("jan");else if(go==="hockey")startHockey();else if(go==="hide")startHide();
+</script>
+</body>
+</html>
