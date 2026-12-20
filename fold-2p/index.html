@@ -27,7 +27,7 @@ button:disabled{opacity:.45}
 .menu{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .menu button{font-size:clamp(19px,3.6vmin,30px);padding:16px 22px;border-radius:22px}
 .hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.card{width:clamp(56px,13.2vmin,98px);aspect-ratio:3/4.45;border-radius:14px;background:linear-gradient(160deg,#fffbe8,#ffe9a8);color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.3);border:3px solid #fff;position:relative;overflow:hidden;padding:2px}
+.card{width:clamp(72px,17.5vmin,138px);aspect-ratio:3/4.25;border-radius:14px;background:linear-gradient(160deg,#fffbe8,#ffe9a8);color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.3);border:3px solid #fff;position:relative;overflow:hidden;padding:2px}
 .card .creature{font-size:clamp(30px,8vmin,58px);line-height:1.05;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 .card .creature{width:100%}
 .card .creature svg{width:100%;height:auto;display:block;border-radius:9px;box-shadow:0 2px 5px rgba(0,0,0,.3)}
@@ -83,7 +83,7 @@ button:disabled{opacity:.45}
 .hud.top{top:8px}.hud.bottom{bottom:8px}
 .hud span{background:rgba(17,24,46,.85);border-radius:999px;padding:6px 18px;font-size:clamp(18px,3.4vmin,28px);font-weight:900}
 .hud.top span{transform:rotate(180deg)}
-#hockeyCenter{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:38vw}
+#hockeyCenter{position:absolute;left:10px;top:calc(50% - 96px);transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:38vw}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(92vw,560px)}
 .spot{aspect-ratio:1;border-radius:16px;background:linear-gradient(160deg,#3f7d4e,#2c5c39);font-size:clamp(30px,8vmin,54px);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.25);position:relative}
 .spot.miss{background:#555;opacity:.75}
@@ -126,8 +126,33 @@ button:disabled{opacity:.45}
 #hideWrap .mapWrap{width:min(96vw,calc((100dvh - 215px)*4/3),900px)}
 #hideWrap .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:52px}
 #hideWrap .passIcon{font-size:clamp(70px,18vmin,140px);line-height:1.1}
+#gearBtn{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:70;width:52px;height:52px;border-radius:50%;padding:0;font-size:26px;background:rgba(232,236,247,.92)}
+#gearBtn:active{transform:translateY(-50%) scale(.94)}
+#gearPanel{position:fixed;left:70px;top:50%;transform:translateY(-50%);z-index:71;display:none;flex-direction:column;gap:8px;background:rgba(17,24,46,.96);border:3px solid #ffd94d;border-radius:20px;padding:14px;max-width:78vw}
+#gearPanel button{font-size:clamp(16px,2.8vmin,21px);padding:11px 16px;text-align:left}
+.card .shine{position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit}
+.card.tier-mid .shine{background:radial-gradient(circle at 18% 16%,#fff 0 2.5%,transparent 5%),radial-gradient(circle at 82% 30%,#fff8d6 0 2%,transparent 4.5%),radial-gradient(circle at 66% 78%,#fff 0 2%,transparent 4.5%);opacity:.55;animation:shinePulse 1.4s ease-in-out infinite alternate}
+.card.tier-strong .shine{background:radial-gradient(circle at 14% 12%,#fff 0 3.5%,transparent 7%),radial-gradient(circle at 86% 18%,#fff3a0 0 3%,transparent 6.5%),radial-gradient(circle at 74% 52%,#fff 0 2.5%,transparent 5.5%),radial-gradient(circle at 22% 70%,#ffe97a 0 3%,transparent 6.5%),radial-gradient(circle at 52% 88%,#fff 0 2.5%,transparent 5.5%),linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,260% 100%;animation:shineSweep 1.15s linear infinite,shinePulse .55s ease-in-out infinite alternate}
+.card.tier-max .shine{background:radial-gradient(circle at 10% 10%,#fff 0 4.5%,transparent 9%),radial-gradient(circle at 90% 14%,#ffe97a 0 4%,transparent 8.5%),radial-gradient(circle at 78% 44%,#ffb3ec 0 3.5%,transparent 7.5%),radial-gradient(circle at 16% 52%,#8be9ff 0 3.5%,transparent 7.5%),radial-gradient(circle at 50% 68%,#fff 0 3%,transparent 6.5%),radial-gradient(circle at 28% 88%,#ffe97a 0 4%,transparent 8.5%),radial-gradient(circle at 84% 90%,#fff 0 3.5%,transparent 7.5%),linear-gradient(115deg,transparent 32%,rgba(255,255,255,.8) 50%,transparent 68%);background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,240% 100%;animation:shineSweep .75s linear infinite,shinePulse .38s ease-in-out infinite alternate}
+@keyframes shineSweep{0%{background-position:0 0,0 0,0 0,0 0,0 0,130% 0}100%{background-position:0 0,0 0,0 0,0 0,0 0,-130% 0}}
+.card.tier-max .shine{animation-name:shineSweepMax,shinePulse}
+@keyframes shineSweepMax{0%{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,130% 0}100%{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,-130% 0}}
+@keyframes shinePulse{from{opacity:.45;filter:brightness(1)}to{opacity:1;filter:brightness(1.35)}}
+.hand.peeking .card.tier-strong::before,.card.revealed.tier-strong::before{content:"✦ ✧ ⭐ ✧ ✦";font-size:16px;z-index:4}
+.hand.peeking .card.tier-max::before,.card.revealed.tier-max::before{content:"✦ ⭐ ✧ 🌟 ✧ ⭐ ✦";font-size:17px;z-index:4}
+/* レアカード感: 強いほど豪華な枠・虹色・星たくさん */
+.hand.peeking .card.tier-strong,.card.revealed.tier-strong{border:5px solid #ffd60a;outline:3px solid #b8860b;outline-offset:-9px;box-shadow:0 0 26px 8px rgba(255,214,10,.95),0 0 52px 16px rgba(255,160,0,.55),0 5px 0 rgba(0,0,0,.35);animation:rareGlowGold .8s ease-in-out infinite alternate}
+.hand.peeking .card.tier-max,.card.revealed.tier-max{border:6px solid #fff;outline:4px dashed #ffd60a;outline-offset:-11px;box-shadow:0 0 34px 12px rgba(255,220,90,1),0 0 64px 24px rgba(255,120,230,.8),0 0 96px 36px rgba(90,200,255,.6),0 5px 0 rgba(0,0,0,.35);animation:rainbowShift 1.2s linear infinite,rareGlowRainbow .55s ease-in-out infinite alternate}
+@keyframes rareGlowGold{from{filter:brightness(1)}to{filter:brightness(1.16)}}
+@keyframes rareGlowRainbow{from{filter:brightness(1.05) saturate(1.25)}to{filter:brightness(1.28) saturate(1.7)}}
+.hand.peeking .card.tier-strong::before,.card.revealed.tier-strong::before{content:"★ ✦ ★ ⭐ ★ ✦ ★";color:#fff8d6;text-shadow:0 0 8px #ffae00,0 2px 0 #b8860b}
+.hand.peeking .card.tier-max::before,.card.revealed.tier-max::before{content:"🌟 ★ ✦ ⭐ ✦ ★ 🌟";text-shadow:0 0 10px #fff,0 0 16px #ff9de2,0 2px 0 #7b2cbf}
+.hand.peeking .card.tier-max::after,.card.revealed.tier-max::after{background:linear-gradient(160deg,rgba(255,120,230,.28),transparent 35%,rgba(120,220,255,.3) 65%,rgba(255,230,120,.32));mix-blend-mode:screen}
+/* 7以上は全部レアカード */
+.hand.peeking .card.tier-strong.tier-strong.tier-strong,.card.revealed.tier-strong.tier-strong.tier-strong{background:linear-gradient(150deg,#fff3a0,#ffd94d 30%,#ffb3ec 58%,#8be9ff 82%,#fff3a0);background-size:230% 230%;animation:rainbowShift 1.5s linear infinite,rareGlowGold .7s ease-in-out infinite alternate}
+.card.tier-strong .shine{animation-duration:.85s,.42s}
 .hidden{display:none!important}
-@media (max-aspect-ratio:3/4){.card{width:clamp(52px,17vw,84px)}.menu button{padding:13px 15px}}
+@media (max-aspect-ratio:3/4){.card{width:clamp(70px,21.5vw,104px)}.menu button{padding:13px 15px}}
 </style>
 </head>
 <body>
@@ -143,6 +168,15 @@ button:disabled{opacity:.45}
   <div id="hockeyCenter"></div>
 </div>
 <div id="hideWrap"></div>
+<button id="gearBtn" aria-label="せってい">⚙️</button>
+<div id="gearPanel">
+  <button id="gHome" class="sub">🏠 もどる</button>
+  <button id="gFs" class="sub">⛶ ぜんがめん</button>
+  <div class="sub2">カードの モード</div>
+  <button id="gNum" class="sub">🔢 すうじ</button>
+  <button id="gJan" class="sub">✊ じゃんけん</button>
+  <button id="gHide" class="sub">🙈 かくしてえらぶ</button>
+</div>
 <script src="../counter.js" data-app="fold-2p"></script>
 <script>
 "use strict";
@@ -352,10 +386,22 @@ function bindFs(){}
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="fsBtn"){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(err){}}});
 document.addEventListener("fullscreenchange",()=>{const b=document.getElementById("fsBtn");if(b)b.textContent=document.fullscreenElement?"⛶ もどす":"⛶ ぜんがめん";});
 function vibrate(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let cardAutoTimer=null;
+function gearClose(){$("gearPanel").style.display="none";}
+document.addEventListener("DOMContentLoaded",()=>{});
+$("gearBtn").onclick=e=>{e.stopPropagation();const gp=$("gearPanel");gp.style.display=gp.style.display==="flex"?"none":"flex";};
+document.addEventListener("click",e=>{if(!$("gearPanel").contains(e.target)&&e.target.id!=="gearBtn")gearClose();});
+$("gHome").onclick=()=>{gearClose();home();};
+$("gFs").onclick=()=>{gearClose();try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(err){}};
+$("gNum").onclick=()=>{gearClose();startCard("num");};
+$("gJan").onclick=()=>{gearClose();startCard("jan");};
+$("gHide").onclick=()=>{gearClose();startCard("hide");};
 
 /* ---------- ホーム ---------- */
 function home(){
   stopHockey();
+  if(cardAutoTimer){clearTimeout(cardAutoTimer);cardAutoTimer=null;}
+  centerEl.style.padding="";
   $("hockeyWrap").style.display="none";
   $("hideWrap").style.display="none";
   topEl.innerHTML=`<div class="flip"><div class="title">ふたりで<br>たいけつ！</div><div class="sub2">あかい ひと</div></div>`;
@@ -364,21 +410,23 @@ function home(){
     <button id="mCard">🃏 カード</button>
     <button id="mHockey">🏒 ホッケー</button>
     <button id="mHide">🙈 かくれんぼ</button></div>
-    <div class="sub2">スマホを まん中に おいて、むかいあって あそぼう</div><div class="row">${fsBtn()}</div>`;bindFs();
+    <div class="sub2">スマホを まん中に おいて、むかいあって あそぼう</div>`;
   $("mCard").onclick=()=>startCard("num");
   $("mHockey").onclick=startHockey;
   $("mHide").onclick=startHide;
 }
 
 /* ---------- カード ---------- */
-let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1";
+let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null;
 function newDeck(){
   const pool=[...CREATURES];
   for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
   return pool.slice(0,20).map(c=>({def:c,name:c[0],num:1+rand(9),hand:rand(3),design:CREATURES.indexOf(c)%10}));
 }
 function startCard(mode){
-  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";
+  if(cardAutoTimer){clearTimeout(cardAutoTimer);cardAutoTimer=null;}
+  $("hideWrap").style.display="none";
+  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;
   cardDecks={top:newDeck(),bottom:newDeck()};cardHands={top:cardDecks.top.splice(0,3),bottom:cardDecks.bottom.splice(0,3)};
   renderCard("");
 }
@@ -390,7 +438,7 @@ function nextRound(){
     }
     if(!cardHands.top.length&&!cardHands.bottom.length){cardOver=true;cardDone=false;cardPick={top:null,bottom:null};renderCard("");return;}
   }
-  cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;peekState={top:false,bottom:false};cardHidePhase="p1";
+  cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;
   renderCard("");
 }
 function handSVG(j){
@@ -399,7 +447,7 @@ function handSVG(j){
   if(j===1)return `<svg viewBox="0 0 100 100"><path d="M42 52 L30 12 q-2-8 6-9 q8-1 10 8 l6 34 M58 50 L70 12 q3-8 10-5 q7 3 4 11 l-14 34" fill="${skin}" stroke="${line}" stroke-width="5" stroke-linejoin="round"/><rect x="30" y="48" width="44" height="40" rx="15" fill="${skin}" stroke="${line}" stroke-width="5"/><path d="M38 62 q10 8 22 4 M40 76 q10 6 20 2" stroke="${line}" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
   return `<svg viewBox="0 0 100 100"><rect x="27" y="30" width="13" height="34" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="43" y="18" width="13" height="46" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="59" y="22" width="13" height="42" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="75" y="34" width="12" height="30" rx="6" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="26" y="56" width="62" height="36" rx="14" fill="${skin}" stroke="${line}" stroke-width="5"/><path d="M28 76 Q9 72 11 57 Q13 44 28 53" fill="${skin}" stroke="${line}" stroke-width="5"/></svg>`;
 }
-function faceHTML(c){return `<span class="creature">${creatureSVG(c)}</span><span class="band"><span class="num">${c.num}</span><span class="handIcon">${handSVG(c.hand)}</span></span>`}
+function faceHTML(c){return `<span class="shine"></span><span class="creature">${creatureSVG(c)}</span><span class="band"><span class="num">${c.num}</span><span class="handIcon">${handSVG(c.hand)}</span></span>`}
 function tier(c){return c.num>=9?"tier-max":c.num>=7?"tier-strong":c.num>=4?"tier-mid":"tier-weak"}
 function cardHTML(c,cls=""){return `<div class="card revealed design-${c.design} ${tier(c)} ${cls}"><span class="face" style="display:flex">${faceHTML(c)}</span></div>`}
 function sideCardHTML(who,msg){
@@ -415,13 +463,15 @@ function sideCardHTML(who,msg){
     cls=w>0?"win":w<0?"lose":"";res=w>0?"かった！🎉":w<0?"まけた":"あいこ";
     body=cardHTML(mine,cls);
     body+=`<div class="bigresult">${res}</div>`;
+  }else if(cardConfirm&&cardConfirm.who===who){
+    body=`<div class="card back">？</div>
+    <div class="msg">これで いい？</div>
+    <div class="row" style="display:flex;gap:8px"><button id="confirmOk-${who}">OK</button><button id="confirmCancel-${who}" class="sub">やめる</button></div>`;
   }else if(cardPick[who]){
     body=`<div class="card back">？</div><div class="msg">えらんだ！ あいてを まってね</div>`;
   }else{
-    body=`<div class="deckinfo">🃏 デッキ のこり ${cardDecks[who].length}まい</div>
-    <div class="hand" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="backFace">？<small>${i+1}</small></span><span class="face">${faceHTML(c)}</span></button>`).join("")}</div>
-    <button class="peekBtn" data-peek="${who}">👆 おして みる</button>
-    <div class="msg">おして みて、おぼえたら はなして<br>カードを タッチしてね</div>`;
+    body=`<div class="hand" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="backFace">？<small>${i+1}</small></span><span class="face">${faceHTML(c)}</span></button>`).join("")}</div>
+    <button class="peekBtn" data-peek="${who}">👆 おして みる</button>`;
   }
   const inner=`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>${body}`;
   return who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${inner}</div>`:inner;
@@ -437,40 +487,26 @@ function renderCard(msg){
       const label=who==="bottom"?"あお":"あか";
       const otherLabel=who==="bottom"?"あか":"あお";
       topEl.innerHTML=`<div class="flip" style="text-align:center"><div class="title">🙈</div><div class="msg">${otherLabel}は みないでね</div></div>`;
-      botEl.innerHTML=`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>
-        <div class="deckinfo">🃏 デッキ のこり ${cardDecks[who].length}まい</div>
-        <div class="hand" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="backFace">？<small>${i+1}</small></span><span class="face">${faceHTML(c)}</span></button>`).join("")}</div>
-        <button class="peekBtn" data-peek="${who}">👆 おして みる</button>
-        <div class="msg">${label}の ばん。おして みて、おぼえたら<br>はなして カードを タッチしてね</div>`;
+      botEl.innerHTML=cardConfirm&&cardConfirm.who===who
+      ?`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>
+        ${cardHTML(cardHands[who][cardConfirm.idx])}
+        <div class="msg">これで いい？</div>
+        <div style="display:flex;gap:8px"><button id="confirmOk-${who}">OK</button><button id="confirmCancel-${who}" class="sub">やめる</button></div>`
+      :`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>
+        <div class="hand peeking" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="face" style="display:flex">${faceHTML(c)}</span></button>`).join("")}</div>
+        <div class="msg">${label}の ばん。カードを タッチしてね</div>`;
     }
-    centerEl.innerHTML=`<div class="row">
-      <button id="modeNum" class="sub">🔢 すうじモード</button>
-      <button id="modeJan" class="sub">✊ じゃんけんモード</button>
-      <button id="modeHide" class="on">🙈 かくしてえらぶ</button>
-      <button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div>
-      <div class="sub2">ひとりずつ えらんで、さいごに バトル！ おおきい すうじの かち</div>`;
-    $("modeNum").onclick=()=>startCard("num");
-    $("modeJan").onclick=()=>startCard("jan");
-    $("modeHide").onclick=()=>startCard("hide");
-    $("homeBtn").onclick=home;
+    centerEl.style.padding="2px 10px";
+    centerEl.innerHTML=`<div class="sub2">ひとりずつ えらんで、さいごに バトル！</div>`;
     const pb=$("passBtn");if(pb)pb.onclick=()=>{cardHidePhase="p2";vibrate(20);renderCard("");};
     bindCardInputs();
     return;
   }
   topEl.innerHTML=sideCardHTML("top",msg);
   botEl.innerHTML=sideCardHTML("bottom",msg);
-  centerEl.innerHTML=`<div class="row">
-    <button id="modeNum" class="${cardMode==="num"?"on":"sub"}">🔢 すうじモード</button>
-    <button id="modeJan" class="${cardMode==="jan"?"on":"sub"}">✊ じゃんけんモード</button>
-    <button id="modeHide" class="${cardMode==="hide"?"on":"sub"}">🙈 かくしてえらぶ</button>
-    ${cardOver?`<button id="againCardBtn">もういっかい</button>`:cardDone?`<button id="nextBtn" ${cardAnimating?"disabled":""}>つぎへ ▶</button>`:""}
-    <button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div>
-    <div class="sub2">${cardMode==="num"?"おおきい すうじの かち":"じゃんけんの てで かち"}</div>`;
-  $("modeNum").onclick=()=>startCard("num");
-  $("modeJan").onclick=()=>startCard("jan");
-  $("modeHide").onclick=()=>startCard("hide");
-  $("homeBtn").onclick=home;
-  const nb=$("nextBtn");if(nb)nb.onclick=nextRound;
+  centerEl.style.padding="2px 10px";
+  centerEl.innerHTML=cardOver?`<div class="row"><button id="againCardBtn">もういっかい</button></div>`
+    :`<div class="sub2">${cardMode==="num"?"おおきい すうじの かち":cardMode==="jan"?"じゃんけんの てで かち":"おおきい すうじの かち"}</div>`;
   const ab=$("againCardBtn");if(ab)ab.onclick=()=>startCard(cardMode);
   bindCardInputs();
 }
@@ -485,10 +521,21 @@ function bindCardInputs(){
     b.addEventListener("lostpointercapture",hide);
     b.addEventListener("contextmenu",e=>e.preventDefault());
   });
+  document.querySelectorAll("[id^='confirmCancel-']").forEach(b=>{
+    b.onclick=()=>{cardConfirm=null;vibrate(10);renderCard("");};
+  });
   document.querySelectorAll(".card[data-who]").forEach(b=>{
     b.onclick=()=>{
-      const who=b.dataset.who;if(cardPick[who]||cardDone||cardOver||peekState[who])return;
-      cardPickIdx[who]=+b.dataset.i;cardPick[who]=cardHands[who][cardPickIdx[who]];
+      const who=b.dataset.who;if(cardPick[who]||cardDone||cardOver||peekState[who]||cardConfirm)return;
+      cardConfirm={who,idx:+b.dataset.i};vibrate(15);renderCard("");return;
+    };
+  });
+  document.querySelectorAll("[id^='confirmOk-']").forEach(b=>{
+    b.onclick=()=>{
+      if(!cardConfirm)return;
+      const who=cardConfirm.who;
+      cardPickIdx[who]=cardConfirm.idx;cardPick[who]=cardHands[who][cardPickIdx[who]];
+      cardConfirm=null;
       vibrate(20);
       if(cardMode==="hide"&&cardHidePhase==="p1"){cardHidePhase="pass";renderCard("");return;}
       if(cardPick.top&&cardPick.bottom){
@@ -498,11 +545,12 @@ function bindCardInputs(){
         if(w>0)cardScore.top++;else if(w<0)cardScore.bottom++;
         cardAnimating=w!==0;
         renderCard("");
+        if(w===0){cardAutoTimer=setTimeout(()=>{cardAutoTimer=null;if(cardDone&&!cardOver)nextRound();},1700);}
         if(w!==0){
           const winSide=w>0?"top":"bottom",loseSide=w>0?"bottom":"top";
           const winCard=(w>0?topEl:botEl).querySelector(".card.win");
           const loseCard=(w>0?botEl:topEl).querySelector(".card.lose");
-          sparkles(winCard,26);vibrate([40,60,40]);
+          sparkles(winCard,26+(w>0?cardPick.top.num:cardPick.bottom.num)*9);vibrate([40,60,40]);
           setTimeout(()=>{
             if(!winCard||!loseCard){cardAnimating=false;renderCard("");return;}
             const wr=winCard.getBoundingClientRect(),lr=loseCard.getBoundingClientRect();
@@ -516,7 +564,9 @@ function bindCardInputs(){
               loseCard.classList.add("defeated");
               winCard.classList.remove("attacking");winCard.classList.add("returning");
               winCard.style.transform="";
-              setTimeout(()=>{cardAnimating=false;const nb2=$("nextBtn");if(nb2)nb2.disabled=false;},520);
+              setTimeout(()=>{cardAnimating=false;
+              cardAutoTimer=setTimeout(()=>{cardAutoTimer=null;if(cardDone&&!cardOver)nextRound();},1000);
+            },520);
             },450);
           },420);
         }
@@ -552,10 +602,10 @@ function startHockey(){
   }
   function centerUI(html){$("hockeyCenter").innerHTML=html;
     const st=$("hStart"),hm=$("hHome");
-    if(st)st.onclick=()=>{S.playing=true;S.over=false;if(S.score.top>=5||S.score.bottom>=5){S.score={top:0,bottom:0};}resetPuck(Math.random()<.5?1:-1);centerUI(`<button id="hHome" class="sub">🏠 もどる</button>`);};
+    if(st)st.onclick=()=>{S.playing=true;S.over=false;if(S.score.top>=5||S.score.bottom>=5){S.score={top:0,bottom:0};}resetPuck(Math.random()<.5?1:-1);centerUI(``);};
     if(hm)hm.onclick=home;
   }
-  centerUI(`<button id="hStart">▶ スタート</button><button id="hHome" class="sub">🏠 もどる</button><div class="sub2" style="color:#173a5e;font-weight:900">ゆびで うごかして、5てん さきに とった かち</div>`);
+  centerUI(`<button id="hStart">▶ スタート</button><div class="sub2" style="color:#173a5e;font-weight:900">ゆびで うごかして、5てん さきに とった かち</div>`);
   const pointers=new Map();
   cv.onpointerdown=cv.onpointermove=e=>{
     if(e.type==="pointerdown")cv.setPointerCapture(e.pointerId);
@@ -719,7 +769,7 @@ function renderHide(){
   const label=w=>w==="top"?"あか":"あお";
   const seeker=S.hider==="top"?"bottom":"top";
   const scoreLine=`<div class="sub2">あか ${S.score.top}てん / あお ${S.score.bottom}てん</div>`;
-  const foot=extra=>`<div class="row">${extra}<button id="homeBtn" class="sub">🏠 もどる</button>${fsBtn()}</div>`;
+  const foot=extra=>`<div class="row">${extra}</div>`;
   if(S.phase==="choose"){
     wrap.innerHTML=`<div class="title">🙈 かくれんぼ</div>
       <div class="msg">かくれる ひとが スマホを もってね</div>
@@ -727,13 +777,12 @@ function renderHide(){
       ${scoreLine}${foot("")}`;
     $("hideTop").onclick=()=>{S.hider="top";S.spot=null;S.phase="hide";vibrate(20);renderHide();};
     $("hideBottom").onclick=()=>{S.hider="bottom";S.spot=null;S.phase="hide";vibrate(20);renderHide();};
-    $("homeBtn").onclick=home;return;
+    return;
   }
   if(S.phase==="hide"){
     wrap.innerHTML=`<div class="msg">${label(S.hider)}の ばん。マップで かくれる ばしょを タッチ！<br><span class="sub2">おにの ひとは みないでね🙈</span></div>
       ${hideMapHTML(S,"hide")}
       ${foot(`<button id="hideOk" ${S.spot===null||S.spot===undefined?"disabled":""}>ここに かくれる！</button>`)}`;
-    $("homeBtn").onclick=home;
     wrap.querySelectorAll(".hotspot[data-i]").forEach(b=>b.onclick=()=>{S.spot=+b.dataset.i;vibrate(20);renderHide();});
     $("hideOk").onclick=()=>{S.phase="pass";vibrate(30);renderHide();};
     return;
@@ -744,7 +793,6 @@ function renderHide(){
       <div class="title">かくれたよ！</div>
       <div class="msg">おに（${label(seeker)}）に スマホを わたしてね</div>
       ${foot(`<button id="seekStart">わたした ▶ さがす スタート</button>`)}`;
-    $("homeBtn").onclick=home;
     $("seekStart").onclick=()=>{S.phase="seek";S.tries=3;S.missed=new Set();vibrate(20);renderHide();};
     return;
   }
@@ -754,7 +802,6 @@ function renderHide(){
       <div class="title">つぎは ${label(S.hider)}が かくれるよ</div>
       <div class="msg">${label(S.hider)}に スマホを わたしてね</div>
       ${foot(`<button id="hideStart">わたした ▶ かくれる</button>`)}`;
-    $("homeBtn").onclick=home;
     $("hideStart").onclick=()=>{S.phase="hide";vibrate(20);renderHide();};
     return;
   }
@@ -768,7 +815,6 @@ function renderHide(){
     ${hideMapHTML(S,done?"done":"seek")}
     ${scoreLine}
     ${foot(done?`<button id="swapBtn">こうたいして あそぶ</button><button id="againBtn">もういっかい</button>`:"")}`;
-  $("homeBtn").onclick=home;
   if(done){
     $("againBtn").onclick=()=>{S.phase="choose";S.spot=null;S._sparked=false;renderHide();};
     $("swapBtn").onclick=()=>{S.hider=seeker;S.spot=null;S._sparked=false;S.phase="passHide";renderHide();};
