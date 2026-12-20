@@ -578,8 +578,8 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 @keyframes soloDeckPulse{from{box-shadow:6px 6px 0 rgba(0,0,0,.55),0 0 14px rgba(201,162,39,.5)}to{box-shadow:6px 6px 0 rgba(0,0,0,.55),0 0 34px 8px rgba(255,214,10,.95);transform:translateY(-3px)!important}}
 .soloZoneLabel{font-size:clamp(12px,2.2vmin,17px);font-weight:900;letter-spacing:.35em;color:#c9d8ff;text-align:center;text-shadow:0 2px 6px #000;flex:0 0 auto}
 .soloField{display:flex;gap:12px;justify-content:center;align-items:center;flex:0 0 auto;min-height:0}
-.soloField .card{width:min(25vw,11.4dvh,280px)!important}
-.soloWrap.normal .soloField .card{width:min(40vw,15dvh,340px)!important}
+.soloField .card{width:min(27vw,14.2dvh,320px)!important}
+.soloWrap.normal .soloField .card{width:min(42vw,21dvh,380px)!important}
 .soloSlot{display:flex;flex-direction:column;align-items:center;gap:2px}
 .soloSlot.empty .card{display:flex;align-items:center;justify-content:center;font-size:clamp(26px,5vmin,46px);font-weight:900;color:rgba(200,220,255,.5);border:3px dashed rgba(160,190,255,.55)!important;background:rgba(14,20,40,.5)!important;box-shadow:inset 0 0 30px rgba(0,0,0,.7)}
 .soloEff{font-weight:900;font-size:clamp(19px,3.8vmin,34px);line-height:1.1;color:#fff3c4;text-shadow:0 0 14px rgba(255,170,0,.9),0 3px 0 #8a4b00,0 6px 14px rgba(0,0,0,.85);min-height:1.15em;text-align:center}
@@ -591,8 +591,8 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 .soloBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .soloBtns button{font-size:clamp(16px,3vmin,24px);padding:8px 28px}
 .soloHand{display:flex;gap:9px;justify-content:center;align-items:flex-end;flex:0 0 auto;padding-top:8px}
-.soloHand .card{width:min(18.4vw,11.6dvh,230px)!important;cursor:pointer}
-.soloWrap.normal .soloHand .card{width:min(29vw,15dvh,300px)!important}
+.soloHand .card{width:min(18.6vw,11.8dvh,250px)!important;cursor:pointer}
+.soloWrap.normal .soloHand .card{width:min(30vw,16.5dvh,320px)!important}
 .soloHand .card.inField{outline:4px solid #ffd60a;outline-offset:2px;transform:translateY(-9px)}
 .soloMenu{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
 .soloMenu .title{font-size:clamp(38px,9vmin,76px)}
@@ -623,6 +623,13 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 .cardDetailFx{font-weight:900;font-size:clamp(18px,3.6vmin,28px);color:#fff3c4;text-align:center;text-shadow:0 2px 8px #000;line-height:1.4;max-width:min(92vw,560px)}
 .cardDetailBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .cardDetailBtns button{font-size:clamp(18px,3.6vmin,28px);padding:12px 30px}
+
+.soloCpuHand{display:flex;gap:8px;justify-content:center;align-items:center;height:30px;flex:0 0 auto}
+.soloCpuHand .strip{width:min(17vw,170px);height:22px;border-radius:6px;border:2px solid rgba(180,200,255,.65);
+ background:repeating-linear-gradient(45deg,#16213f 0 8px,#0b1226 8px 16px);box-shadow:0 4px 10px rgba(0,0,0,.55)}
+.soloFieldBox{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;justify-content:center;
+ border:2px solid rgba(201,162,39,.55);border-radius:20px;padding:10px 8px;background:rgba(10,14,30,.45)}
+.soloTurn{font-weight:900;font-size:clamp(16px,3vmin,26px);color:#ffe9a8;text-shadow:0 2px 8px #000;white-space:nowrap;align-self:center}
 </style>
 </head>
 
@@ -1944,7 +1951,7 @@ function startSolo(variant){
     decks:{me:soloDeck(complex?35:20),cpu:soloDeck(complex?35:20)},
     hands:{me:[],cpu:[]},field:{me:[],cpu:[]},defense:{me:[],cpu:[]},defenseMode:false,
     score:{me:0,cpu:0},buff:{me:0,cpu:0},peekNext:false,
-    phase:"draw",reveal:-1,results:[],calcs:[],over:false,lastMsg:"",lastSub:""
+    phase:"draw",reveal:-1,results:[],calcs:[],over:false,lastMsg:"",lastSub:"",turn:1
   };
   /* NPCは先に引いておく。自分は山札をタップして引く */
   while(soloState.hands.cpu.length<soloState.handSize&&soloState.decks.cpu.length)
@@ -2022,7 +2029,7 @@ function soloFieldHTML(who){
       const cls=res===undefined?"":res===0?"":((who==="cpu")===(res>0)?"win":"lose");
       const defSaved=res!==undefined&&res!==0&&S.defense[who][i]&&((who==="cpu")!==(res>0));
       const mark=res===undefined?"":res===0?"相打ち":defSaved?"守備成功・点なし":((who==="cpu")===(res>0)?"勝ち！":"負け");
-      slots+=`<div class="soloSlot ${cls}">${shown?cardHTML(c,i===S.reveal?"flipIn":""):`<div class="card back">？</div>`}<div class="soloEff">${shown?eff+" "+mark:""}</div></div>`;
+      slots+=`<div class="soloSlot ${cls}">${shown?`<div data-solo-detail="${who}:${i}" style="cursor:pointer">${cardHTML(c,i===S.reveal?"flipIn":"")}</div>`:`<div class="card back">？</div>`}<div class="soloEff">${shown?eff+" "+mark:""}</div></div>`;
     }
   }
   return `<div class="soloField" id="soloField-${who}">${slots}</div>`;
@@ -2062,11 +2069,16 @@ function renderSolo(){
     const ord=S.field.me.indexOf(c);
     return `<button class="card design-${c.design} ${tier(c)}${ord>=0?" inField":""}" data-solo-i="${i}" style="padding:2px"><span class="face" style="display:flex">${faceHTML(c,true)}</span>${ord>=0?`<span class="orderBadge">${ord+1}</span>`:""}</button>`;
   }).join("");
+  const cpuHandCount=Math.max(0,S.hands.cpu.length-((S.phase==="place"||S.phase==="battle")?S.field.cpu.length:0));
+  const cpuHandHTML=`<div class="soloCpuHand">${"<div class=\"strip\"></div>".repeat(cpuHandCount)}</div>`;
   w.innerHTML=`<div class="soloInner">
-    <div class="soloBar">${soloScoreHTML("cpu")}${soloDeckHTML("cpu",false)}</div>
-    ${soloFieldHTML("cpu")}
+    <div class="soloBar">${soloScoreHTML("cpu")}<div class="soloTurn">ターン ${S.turn||1}</div>${soloDeckHTML("cpu",false)}</div>
+    ${cpuHandHTML}
+    <div class="soloFieldBox">
+      ${soloFieldHTML("cpu")}
+      ${soloFieldHTML("me")}
+    </div>
     <div class="soloCenter">${msg?`<div class="soloMsg">${msg}${sub?`<span class="sub">${sub}</span>`:""}</div>`:""}<div class="soloBtns">${btns}</div></div>
-    ${soloFieldHTML("me")}
     ${peekHTML}
     <div class="soloHand">${handHTML||'<div class="msg">手札なし</div>'}</div>
     <div class="soloBar">${soloScoreHTML("me")}${soloDeckHTML("me",S.phase==="draw"||S.phase==="result")}</div>
@@ -2178,7 +2190,7 @@ function showCardDetail(o){
   const c=o.card,fx=cardEffect(c);
   const ov=document.createElement("div");ov.className="cardDetail"+(o.flip?" flipDetail":"");
   const attr=o.complex?`　属性 ${cxAttrOf(c).label}`:"";
-  const placeBtns=o.inField
+  const placeBtns=o.readOnly?"":o.inField
     ?`<button data-d="face">表にする</button><button data-d="back">裏にする（守備）</button><button data-d="remove" class="sub">手札に戻す</button>`
     :`<button data-d="face">表で置く</button><button data-d="back">裏で置く（守備）</button>`;
   ov.innerHTML=`<div class="cardDetailBox">
@@ -2221,6 +2233,10 @@ function bindSoloInputs(){
         onPlace:def=>soloPlaceCard(c,i,def),
         onRemove:()=>soloRemoveField(i)});};
   });
+  document.querySelectorAll("[data-solo-detail]").forEach(el=>{
+    el.onclick=()=>{const [who,i]=el.dataset.soloDetail.split(":");const c=S.field[who][+i];if(!c)return;
+      showCardDetail({card:c,complex:S.complex,readOnly:true,onPlace:()=>{}});};
+  });
   const bb=$("soloBattle");if(bb)bb.onclick=startSoloBattle;
   const sk=$("soloSkip");if(sk)sk.onclick=skipSoloBattle;
   const nx=$("soloNext");if(nx)nx.onclick=soloDraw;
@@ -2232,6 +2248,7 @@ function bindSoloInputs(){
 function soloDraw(){
   const S=soloState;
   if(!(S.phase==="draw"||S.phase==="result"))return;
+  if(S.phase==="result")S.turn=(S.turn||1)+1;
   while(S.hands.me.length<S.handSize&&S.decks.me.length)S.hands.me.push(S.decks.me.shift());
   while(S.hands.cpu.length<S.handSize&&S.decks.cpu.length)S.hands.cpu.push(S.decks.cpu.shift());
   S.field={me:[],cpu:[]};S.defense={me:[],cpu:[]};S.reveal=-1;S.results=[];S.calcs=[];S.lastSub="";
