@@ -819,7 +819,7 @@ button:not(.card):not(.deckPile):focus-visible{outline:1px solid rgba(255,214,90
 </style>
 
 <style>
-/* 連打用: ガチャを引く / スキップ / 続けて引く は全部まったく同じ場所 */
+/* 連打用: ガチャを引く / スキップ / 続けてガチャを引く は全部まったく同じ場所 */
 .gachaMainAction,.gachaVideoSkip{position:fixed!important;left:50%!important;right:auto!important;bottom:26px!important;transform:translateX(-50%);z-index:150;
  width:min(78vw,340px);height:68px;padding:0 18px!important;font-size:clamp(24px,4.6vmin,34px)!important;
  background:rgba(5,8,18,.78)!important;border-bottom:3px solid #c9a227!important;border-radius:0!important}
@@ -2795,21 +2795,23 @@ function gachaVideoPattern(pack){
 }
 let gachaVideosLoading=null;
 function loadGachaVideos(){
-  if(window.GACHA_VIDEOS&&window.GACHA_VIDEOS.length)return Promise.resolve(true);
+  if(window.GACHA_VIDEOS&&window.GACHA_VIDEOS.length>=5)return Promise.resolve(true);
   if(gachaVideosLoading)return gachaVideosLoading;
   gachaVideosLoading=new Promise(resolve=>{
-    const sc=document.createElement("script");
-    sc.src="gacha-videos.js";
-    sc.onload=()=>resolve(!!(window.GACHA_VIDEOS&&window.GACHA_VIDEOS.length));
-    sc.onerror=()=>resolve(false);
-    document.head.appendChild(sc);
+    const loadOne=src=>new Promise(done=>{
+      const sc=document.createElement("script");
+      sc.src=src;sc.onload=()=>done(true);sc.onerror=()=>done(false);
+      document.head.appendChild(sc);
+    });
+    loadOne("gacha-videos.js").then(()=>loadOne("gacha-videos-ten.js"))
+      .then(()=>resolve(!!(window.GACHA_VIDEOS&&window.GACHA_VIDEOS.length)));
   });
   return gachaVideosLoading;
 }
 async function playGachaVideo(pack,done,forcedPattern=0){
   const pattern=forcedPattern||gachaVideoPattern(pack);
   await loadGachaVideos();
-  const src=(window.GACHA_VIDEOS||[])[(pattern>10?pattern-10:pattern)-1];
+  const src=(window.GACHA_VIDEOS||[])[pattern===12?3:pattern===13?4:pattern-1];
   if(!src){done();return;}
   document.querySelectorAll(".gachaVideoOverlay").forEach(e=>e.remove());
   const ov=document.createElement("div");ov.className="gachaVideoOverlay";
@@ -2843,6 +2845,7 @@ function showGacha(){
   $("hockeyWrap").style.display="none";$("hideWrap").style.display="none";
   gachaCurrentPack=null;
   renderGachaHome();
+  setTimeout(()=>loadGachaVideos(),300); /* 連打で待たないよう先読み */
   updateSkipFixed();
 }
 function renderGachaHome(){
@@ -2909,7 +2912,7 @@ function renderGachaPack(){
       <button id="packHome" class="sub">ホーム</button>
     </div>
     <div class="gachaNote">${allOpen?(gs.packsLeft?`今日はあと${gs.packsLeft}パック。`:"今日の5パックは開け終わった。明日また5パック。"):"最後の1枚は、レアなら開ける前から強く光る。"}</div>
-    <button id="openNextPack" class="gachaMainAction" ${gs.packsLeft?"":"disabled"}>続けて引く</button>
+    <button id="openNextPack" class="gachaMainAction" ${gs.packsLeft?"":"disabled"}>続けてガチャを引く</button>
   </div>`;
   w.querySelectorAll("[data-pack-pos]").forEach(b=>{
     b.onclick=()=>{
@@ -2948,7 +2951,7 @@ function renderGachaTen(){
       <button id="tenCollection" class="sub">コレクション</button>
       <button id="tenHome" class="sub">ホーム</button>
     </div>
-    <button id="tenNext" class="gachaMainAction" ${gs.packsLeft?"":"disabled"}>続けて引く</button>
+    <button id="tenNext" class="gachaMainAction" ${gs.packsLeft?"":"disabled"}>続けてガチャを引く</button>
   </div>`;
   w.querySelectorAll("[data-ten-idx]").forEach(b=>b.onclick=()=>showCollectionDetail(+b.dataset.tenIdx));
   $("tenCollection").onclick=()=>showCollection();
