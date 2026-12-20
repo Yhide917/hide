@@ -193,6 +193,16 @@ button:disabled{opacity:.45}
 .card.tier-max .gemNum{background:radial-gradient(circle at 32% 26%,#fff 0 12%,#ffb3ec 28%,#c77dff 58%,#4cc9f0 100%)}
 .card.tier-strong .rareStars,.card.tier-max .rareStars{animation:twinkle .45s ease-in-out infinite alternate}
 </style>
+
+<style>
+/* カードとイラストを大きく */
+.card{width:min(30vw,23.5dvh,300px)!important}
+.hand{gap:10px!important;flex-wrap:nowrap!important}
+.card .creatureImg{transform:scale(1.22);object-position:center 42%}
+.card .gemNum{max-width:64px!important}
+.card .rareStars{font-size:clamp(14px,3vmin,22px)!important}
+@media (max-aspect-ratio:3/4){.card{width:min(30vw,23.5dvh,300px)!important}}
+</style>
 </head>
 <body>
 <div id="app">
