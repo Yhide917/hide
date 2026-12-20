@@ -151,6 +151,11 @@ button:disabled{opacity:.45}
 /* 7以上は全部レアカード */
 .hand.peeking .card.tier-strong.tier-strong.tier-strong,.card.revealed.tier-strong.tier-strong.tier-strong{background:linear-gradient(150deg,#fff3a0,#ffd94d 30%,#ffb3ec 58%,#8be9ff 82%,#fff3a0);background-size:230% 230%;animation:rainbowShift 1.5s linear infinite,rareGlowGold .7s ease-in-out infinite alternate}
 .card.tier-strong .shine{animation-duration:.85s,.42s}
+#battleBtn{font-size:clamp(30px,7vmin,52px);padding:18px 54px;border-radius:999px;background:linear-gradient(180deg,#ffe97a,#ffb703);color:#7a2b00;border:5px solid #fff;box-shadow:0 7px 0 rgba(0,0,0,.4),0 0 30px 8px rgba(255,190,0,.85);animation:battlePulse .55s ease-in-out infinite alternate}
+@keyframes battlePulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+.card.flipIn{animation:flipIn .55s ease-out}
+@keyframes flipIn{0%{transform:rotateY(90deg) scale(.92)}60%{transform:rotateY(-14deg) scale(1.04)}100%{transform:rotateY(0) scale(1)}}
+.card.bigger{transform:scale(1.17);transition:transform .45s cubic-bezier(.3,1.6,.5,1);z-index:55;position:relative}
 .hidden{display:none!important}
 @media (max-aspect-ratio:3/4){.card{width:clamp(70px,21.5vw,104px)}.menu button{padding:13px 15px}}
 </style>
@@ -417,7 +422,7 @@ function home(){
 }
 
 /* ---------- カード ---------- */
-let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null;
+let cardMode="num",cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null,cardBattleReady=false,cardReveal=0,cardBigger=null,cardBattleTimers=[];
 function newDeck(){
   const pool=[...CREATURES];
   for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
@@ -426,7 +431,7 @@ function newDeck(){
 function startCard(mode){
   if(cardAutoTimer){clearTimeout(cardAutoTimer);cardAutoTimer=null;}
   $("hideWrap").style.display="none";
-  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;
+  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
   cardDecks={top:newDeck(),bottom:newDeck()};cardHands={top:cardDecks.top.splice(0,3),bottom:cardDecks.bottom.splice(0,3)};
   renderCard("");
 }
@@ -438,7 +443,7 @@ function nextRound(){
     }
     if(!cardHands.top.length&&!cardHands.bottom.length){cardOver=true;cardDone=false;cardPick={top:null,bottom:null};renderCard("");return;}
   }
-  cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;
+  cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;
   renderCard("");
 }
 function handSVG(j){
@@ -447,7 +452,7 @@ function handSVG(j){
   if(j===1)return `<svg viewBox="0 0 100 100"><path d="M42 52 L30 12 q-2-8 6-9 q8-1 10 8 l6 34 M58 50 L70 12 q3-8 10-5 q7 3 4 11 l-14 34" fill="${skin}" stroke="${line}" stroke-width="5" stroke-linejoin="round"/><rect x="30" y="48" width="44" height="40" rx="15" fill="${skin}" stroke="${line}" stroke-width="5"/><path d="M38 62 q10 8 22 4 M40 76 q10 6 20 2" stroke="${line}" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
   return `<svg viewBox="0 0 100 100"><rect x="27" y="30" width="13" height="34" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="43" y="18" width="13" height="46" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="59" y="22" width="13" height="42" rx="6.5" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="75" y="34" width="12" height="30" rx="6" fill="${skin}" stroke="${line}" stroke-width="4.5"/><rect x="26" y="56" width="62" height="36" rx="14" fill="${skin}" stroke="${line}" stroke-width="5"/><path d="M28 76 Q9 72 11 57 Q13 44 28 53" fill="${skin}" stroke="${line}" stroke-width="5"/></svg>`;
 }
-function faceHTML(c){return `<span class="shine"></span><span class="creature">${creatureSVG(c)}</span><span class="band"><span class="num">${c.num}</span><span class="handIcon">${handSVG(c.hand)}</span></span>`}
+function faceHTML(c){const hand=cardMode==="jan"?`<span class="handIcon">${handSVG(c.hand)}</span>`:"";return `<span class="shine"></span><span class="creature">${creatureSVG(c)}</span><span class="band"><span class="num">${c.num}</span>${hand}</span>`}
 function tier(c){return c.num>=9?"tier-max":c.num>=7?"tier-strong":c.num>=4?"tier-mid":"tier-weak"}
 function cardHTML(c,cls=""){return `<div class="card revealed design-${c.design} ${tier(c)} ${cls}"><span class="face" style="display:flex">${faceHTML(c)}</span></div>`}
 function sideCardHTML(who,msg){
@@ -456,6 +461,15 @@ function sideCardHTML(who,msg){
   if(cardOver){
     const other=who==="top"?"bottom":"top";
     body=`<div class="bigresult">${cardScore[who]>cardScore[other]?"かった！🎉":cardScore[who]<cardScore[other]?"まけた":"あいこ"}</div><div class="msg">デッキを ぜんぶ つかったよ</div>`;
+  }else if(cardBattleReady){
+    const shown=who==="bottom"?cardReveal>=1:cardReveal>=2;
+    if(shown){
+      const cls=(cardReveal===(who==="bottom"?1:2)?"flipIn ":"")+(cardBigger===who?"bigger":"");
+      body=cardHTML(cardPick[who],cls);
+      body+=`<div class="msg">${cardBigger===who?"おおきい！":cardBigger?"":""}</div>`;
+    }else{
+      body=`<div class="card back">？</div><div class="msg">${cardReveal===0?"えらんだ！":"つぎは こっち…"}</div>`;
+    }
   }else if(cardDone){
     const mine=cardPick[who],other=cardPick[who==="top"?"bottom":"top"];
     let cls="",res="";
@@ -478,7 +492,7 @@ function sideCardHTML(who,msg){
 }
 function jankenWin(a,b){if(a===b)return 0;return (a-b+3)%3===2?1:-1} /* グー0 チョキ1 パー2 */
 function renderCard(msg){
-  if(cardMode==="hide"&&!cardDone&&!cardOver){
+  if(cardMode==="hide"&&!cardDone&&!cardOver&&!cardBattleReady){
     if(cardHidePhase==="pass"){
       /* 次に選ぶのは赤（上側）。渡す画面も赤側の向きで出す。端末は回さない */
       topEl.innerHTML=`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><div class="title">えらんだ！</div><div class="msg">あかは ここで えらんでね</div><button id="passBtn">わたした ▶</button></div>`;
@@ -515,9 +529,66 @@ function renderCard(msg){
   botEl.innerHTML=sideCardHTML("bottom",msg);
   centerEl.style.padding="2px 10px";
   centerEl.innerHTML=cardOver?`<div class="row"><button id="againCardBtn">もういっかい</button></div>`
+    :cardBattleReady?(cardReveal===0?`<button id="battleBtn">⚔️ バトル！</button>`
+      :`<div class="title" style="font-size:clamp(22px,5vmin,38px)">${cardBigger?"バトル かいし！":"めくるよ…"}</div>`)
     :`<div class="sub2">${cardMode==="num"?"おおきい すうじの かち":cardMode==="jan"?"じゃんけんの てで かち":"おおきい すうじの かち"}</div>`;
   const ab=$("againCardBtn");if(ab)ab.onclick=()=>startCard(cardMode);
+  const bb=$("battleBtn");if(bb)bb.onclick=startCardBattle;
   bindCardInputs();
+}
+function cardWinner(){
+  if(cardMode==="jan")return jankenWin(cardPick.top.hand,cardPick.bottom.hand);
+  return cardPick.top.num>cardPick.bottom.num?1:cardPick.top.num<cardPick.bottom.num?-1:0;
+}
+function startCardBattle(){
+  if(!cardBattleReady||cardReveal!==0)return;
+  vibrate([30,40,30]);
+  const later=(fn,ms)=>cardBattleTimers.push(setTimeout(fn,ms));
+  /* 一枚ずつめくる: あお → あか */
+  later(()=>{cardReveal=1;vibrate(25);renderCard("");},250);
+  later(()=>{cardReveal=2;vibrate(25);renderCard("");},1150);
+  /* 大きい数字（じゃんけんは勝った手）のカードがちょっと大きくなる */
+  later(()=>{
+    const w=cardWinner();
+    cardBigger=w>0?"top":w<0?"bottom":null;
+    renderCard("");
+    if(cardBigger){
+      const el=(cardBigger==="top"?topEl:botEl).querySelector(".card.bigger");
+      if(el)sparkles(el,30);
+      vibrate([40,50,40]);
+    }
+  },2050);
+  /* バトル開始 */
+  later(()=>{
+    const w=cardWinner();
+    cardBattleReady=false;cardReveal=0;cardBigger=null;cardDone=true;
+    if(w>0)cardScore.top++;else if(w<0)cardScore.bottom++;
+    cardAnimating=w!==0;
+    renderCard("");
+    if(w===0){cardAutoTimer=setTimeout(()=>{cardAutoTimer=null;if(cardDone&&!cardOver)nextRound();},1700);return;}
+    const winSide=w>0?"top":"bottom";
+    const winCard=(w>0?topEl:botEl).querySelector(".card.win");
+    const loseCard=(w>0?botEl:topEl).querySelector(".card.lose");
+    sparkles(winCard,26+(w>0?cardPick.top.num:cardPick.bottom.num)*9);vibrate([40,60,40]);
+    setTimeout(()=>{
+      if(!winCard||!loseCard){cardAnimating=false;renderCard("");return;}
+      const wr=winCard.getBoundingClientRect(),lr=loseCard.getBoundingClientRect();
+      let dx=(lr.left+lr.width/2)-(wr.left+wr.width/2);
+      let dy=(lr.top+lr.height/2)-(wr.top+wr.height/2);
+      if(winSide==="top"){dx=-dx;dy=-dy;}
+      winCard.classList.add("attacking");
+      winCard.style.transform=`translate(${dx}px,${dy}px) scale(1.18) rotate(${winSide==="top"?14:-14}deg)`;
+      setTimeout(()=>{
+        explosion(lr.left+lr.width/2,lr.top+lr.height/2,1.25,"ドカーン！");
+        loseCard.classList.add("defeated");
+        winCard.classList.remove("attacking");winCard.classList.add("returning");
+        winCard.style.transform="";
+        setTimeout(()=>{cardAnimating=false;
+          cardAutoTimer=setTimeout(()=>{cardAutoTimer=null;if(cardDone&&!cardOver)nextRound();},1000);
+        },520);
+      },450);
+    },420);
+  },2950);
 }
 function bindCardInputs(){
   document.querySelectorAll(".peekBtn[data-peek]").forEach(b=>{
@@ -548,37 +619,9 @@ function bindCardInputs(){
       vibrate(20);
       if(cardMode==="hide"&&cardHidePhase==="p1"){cardHidePhase="pass";renderCard("");return;}
       if(cardPick.top&&cardPick.bottom){
-        cardDone=true;
-        let w=0;
-        w=cardMode==="num"?(cardPick.top.num>cardPick.bottom.num?1:cardPick.top.num<cardPick.bottom.num?-1:0):jankenWin(cardPick.top.hand,cardPick.bottom.hand);
-        if(w>0)cardScore.top++;else if(w<0)cardScore.bottom++;
-        cardAnimating=w!==0;
+        cardBattleReady=true;cardReveal=0;cardBigger=null;
+        vibrate([30,50,30]);
         renderCard("");
-        if(w===0){cardAutoTimer=setTimeout(()=>{cardAutoTimer=null;if(cardDone&&!cardOver)nextRound();},1700);}
-        if(w!==0){
-          const winSide=w>0?"top":"bottom",loseSide=w>0?"bottom":"top";
-          const winCard=(w>0?topEl:botEl).querySelector(".card.win");
-          const loseCard=(w>0?botEl:topEl).querySelector(".card.lose");
-          sparkles(winCard,26+(w>0?cardPick.top.num:cardPick.bottom.num)*9);vibrate([40,60,40]);
-          setTimeout(()=>{
-            if(!winCard||!loseCard){cardAnimating=false;renderCard("");return;}
-            const wr=winCard.getBoundingClientRect(),lr=loseCard.getBoundingClientRect();
-            let dx=(lr.left+lr.width/2)-(wr.left+wr.width/2);
-            let dy=(lr.top+lr.height/2)-(wr.top+wr.height/2);
-            if(winSide==="top"){dx=-dx;dy=-dy;}
-            winCard.classList.add("attacking");
-            winCard.style.transform=`translate(${dx}px,${dy}px) scale(1.18) rotate(${winSide==="top"?14:-14}deg)`;
-            setTimeout(()=>{
-              explosion(lr.left+lr.width/2,lr.top+lr.height/2,1.25,"ドカーン！");
-              loseCard.classList.add("defeated");
-              winCard.classList.remove("attacking");winCard.classList.add("returning");
-              winCard.style.transform="";
-              setTimeout(()=>{cardAnimating=false;
-              cardAutoTimer=setTimeout(()=>{cardAutoTimer=null;if(cardDone&&!cardOver)nextRound();},1000);
-            },520);
-            },450);
-          },420);
-        }
       }else renderCard("");
     };
   });
