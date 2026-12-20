@@ -745,6 +745,90 @@ button:not(.card):not(.deckPile):focus-visible{outline:1px solid rgba(255,214,90
 @media (max-aspect-ratio:3/4){.soloBtns{top:calc(100% + 165px)}}
 .infoPanel{background:rgba(8,11,24,.66)}
 </style>
+
+<style>
+/* カードガチャ・コレクション */
+#gachaWrap{position:fixed;inset:0;z-index:65;display:none;overflow:auto;color:#fff;
+ background:radial-gradient(ellipse 90% 55% at 50% -10%,rgba(255,190,80,.28),transparent 62%),radial-gradient(ellipse 70% 45% at 85% 105%,rgba(120,80,255,.24),transparent 65%),linear-gradient(180deg,#11182e,#070a16 72%)}
+.gachaInner{min-height:100dvh;max-width:980px;margin:0 auto;padding:18px 16px 92px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.gachaTop{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.gachaTitle{font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,serif;font-size:clamp(30px,6vmin,52px);font-weight:700;letter-spacing:.14em;color:#fff3c4;text-shadow:0 0 18px rgba(255,190,60,.45),0 3px 8px #000;line-height:1.15}
+.gachaSub{color:#d9c9a3;font-weight:700;letter-spacing:.08em;margin-top:6px;line-height:1.55}
+.gachaStats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.gachaStat{border-bottom:1px solid rgba(201,162,39,.75);padding:4px 8px 7px;text-align:center;min-width:92px}
+.gachaStat b{display:block;font-size:clamp(20px,3.6vmin,30px);color:#fff3c4;line-height:1.1}
+.gachaStat span{font-size:12px;color:#d9c9a3;letter-spacing:.12em}
+.packStage{width:min(92vw,620px);min-height:min(52dvh,500px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative}
+.packSmoke{position:absolute;inset:8% 4%;pointer-events:none;filter:blur(28px);opacity:.72;
+ background:radial-gradient(ellipse 42% 30% at 28% 62%,rgba(255,90,190,.55),transparent 70%),radial-gradient(ellipse 44% 32% at 72% 38%,rgba(80,200,255,.5),transparent 70%),radial-gradient(ellipse 38% 28% at 52% 78%,rgba(255,205,70,.5),transparent 70%);animation:packSmoke 4.5s ease-in-out infinite alternate}
+@keyframes packSmoke{from{transform:translateX(-14px) scale(.96)}to{transform:translateX(14px) scale(1.05)}}
+.packCard{position:relative;width:min(54vw,250px);aspect-ratio:3/4.25;border-radius:18px;overflow:hidden;cursor:pointer;
+ background:linear-gradient(155deg,#2b3358,#11182e 48%,#05070f);border:2px solid rgba(255,214,90,.9);
+ box-shadow:0 24px 50px rgba(0,0,0,.65),0 0 34px rgba(255,190,60,.35),inset 0 0 0 8px rgba(0,0,0,.28),inset 0 0 42px rgba(140,170,255,.22);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:packFloat 2.2s ease-in-out infinite alternate}
+.packCard:before{content:"";position:absolute;inset:12px;border:1px solid rgba(255,233,168,.65);border-radius:12px;pointer-events:none}
+.packCard:after{content:"";position:absolute;inset:-45%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.32) 50%,transparent 58%);animation:packShine 2.8s linear infinite;pointer-events:none}
+@keyframes packFloat{from{transform:translateY(5px) rotate(-1deg)}to{transform:translateY(-8px) rotate(1deg)}}
+@keyframes packShine{from{transform:translateX(-55%)}to{transform:translateX(55%)}}
+.packCard .packName{font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,serif;font-size:clamp(28px,6vmin,44px);letter-spacing:.18em;color:#fff3c4;text-shadow:0 0 16px rgba(255,190,60,.7)}
+.packCard .packInfo{color:#d9c9a3;font-weight:800;letter-spacing:.12em;text-align:center;line-height:1.7}
+.packCard.empty{opacity:.48;filter:grayscale(.55);animation:none;cursor:default}
+.gachaBtns{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:center}
+.gachaBtns button{font-size:clamp(19px,3.6vmin,28px);padding:10px 18px 13px}
+.gachaNote{color:#c9d8ff;text-align:center;line-height:1.65;font-weight:700;max-width:720px}
+.packCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(96vw,860px);align-items:start}
+.packSlot{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.packSlot .slotLabel{color:#d9c9a3;font-weight:900;letter-spacing:.12em;font-size:13px}
+.packSlot.rareSlot .slotLabel{color:#ffd60a;text-shadow:0 0 10px rgba(255,190,60,.8)}
+.gachaCardBtn{position:relative;width:100%;aspect-ratio:3/4.25;padding:0;border:none!important;border-bottom:none!important;border-radius:14px!important;overflow:hidden;background:#11182e!important;cursor:pointer;perspective:700px;box-shadow:0 14px 30px rgba(0,0,0,.45)!important}
+.gachaCardBtn .cardFace,.gachaCardBtn .cardBack{position:absolute;inset:0;backface-visibility:hidden;transition:transform .62s cubic-bezier(.25,.8,.3,1)}
+.gachaCardBtn .cardFace{transform:rotateY(90deg)}
+.gachaCardBtn.open .cardFace{transform:rotateY(0)}
+.gachaCardBtn.open .cardBack{transform:rotateY(-90deg)}
+.gachaCardBtn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gachaCardBtn .cardBack{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#ffe9a8;
+ background:radial-gradient(circle at 50% 38%,rgba(255,214,90,.24),transparent 34%),linear-gradient(155deg,#2b3358,#11182e 52%,#05070f);border:2px solid rgba(255,214,90,.85)}
+.gachaCardBtn .cardBack b{font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,serif;font-size:clamp(22px,4.5vmin,36px);letter-spacing:.16em}
+.gachaCardBtn .cardBack span{font-size:12px;letter-spacing:.14em;color:#d9c9a3}
+.gachaCardBtn.rareGlow{box-shadow:0 0 28px 7px rgba(255,190,60,.75),0 0 58px 16px rgba(255,100,220,.35)}
+.gachaCardBtn.rareGlow .cardBack{border-color:#fff3a0;background:radial-gradient(circle at 50% 38%,rgba(255,240,170,.55),transparent 38%),linear-gradient(155deg,#4a2b68,#171233 52%,#070512)}
+.gachaBadge{position:absolute;left:7px;top:7px;z-index:3;background:rgba(5,8,18,.78);color:#ffd60a;border:1px solid rgba(255,214,90,.9);border-radius:999px;padding:3px 9px;font-weight:900;font-size:13px;letter-spacing:.08em}
+.gachaBadge.newBadge{left:auto;right:7px;background:#ffd60a;color:#3a2400}
+.gachaMeta{text-align:center;font-weight:900;line-height:1.45;color:#fff3c4;min-height:2.9em}
+.gachaMeta small{display:block;color:#c9d8ff;font-weight:700}
+.collectionTools{width:100%;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center}
+.collectionTools button{font-size:17px;padding:7px 12px 10px}
+.collectionProgress{width:min(92vw,760px);height:10px;border:1px solid rgba(255,214,90,.75);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08)}
+.collectionProgress i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#ffd60a,#ff9de2,#8be9ff);transition:width .5s ease}
+.collectionGrid{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.collectionItem{position:relative;padding:0;border:1px solid rgba(255,214,90,.35)!important;border-bottom:1px solid rgba(255,214,90,.35)!important;border-radius:12px!important;overflow:hidden;background:#11182e!important;cursor:pointer;aspect-ratio:3/4.25;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.35)!important}
+.collectionItem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.collectionItem.unowned img{filter:brightness(.16) saturate(.25) blur(1px)}
+.collectionItem .ownCount{position:absolute;right:6px;bottom:6px;background:rgba(5,8,18,.82);color:#fff3c4;border:1px solid rgba(255,214,90,.75);border-radius:999px;padding:2px 8px;font-weight:900;font-size:13px}
+.collectionItem .rareTag{position:absolute;left:6px;top:6px;background:rgba(5,8,18,.78);color:#ffd60a;border-radius:999px;padding:2px 8px;font-weight:900;font-size:12px}
+.collectionItem.unowned .unknown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;color:rgba(255,243,196,.82);text-shadow:0 0 16px #000}
+@media (max-width:640px){.gachaTop{flex-direction:column;align-items:center;text-align:center}.gachaStats{justify-content:center}.packCards{gap:7px}.collectionGrid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.gachaInner{padding-inline:10px}}
+</style>
+
+<style>
+/* ガチャ縦画面動画: 通常 / レア / 最高レアの3パターン */
+.gachaVideoOverlay{position:fixed;inset:0;z-index:140;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gachaVideoOverlay video{width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));object-fit:cover;display:block;background:#000}
+.gachaVideoSkip{position:absolute;right:18px;bottom:22px;z-index:2;font-size:18px;padding:9px 16px 12px;background:rgba(0,0,0,.45)!important}
+.gachaVideoLabel{position:absolute;left:18px;bottom:22px;z-index:2;color:#fff3c4;font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,serif;font-weight:700;letter-spacing:.18em;text-shadow:0 0 14px rgba(255,190,60,.8),0 2px 8px #000}
+</style>
+
+<style>
+/* 連打用: ガチャを引く / スキップ / 続けて引く は全部まったく同じ場所 */
+.gachaMainAction,.gachaVideoSkip{position:fixed!important;left:50%!important;right:auto!important;bottom:26px!important;transform:translateX(-50%);z-index:150;
+ width:min(78vw,340px);height:68px;padding:0 18px!important;font-size:clamp(24px,4.6vmin,34px)!important;
+ background:rgba(5,8,18,.78)!important;border-bottom:3px solid #c9a227!important;border-radius:0!important}
+.gachaMainAction:disabled{opacity:.38}
+.gachaInner{padding-bottom:132px}
+.tenGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(96vw,900px)}
+.tenGrid .packSlot .slotLabel{font-size:11px}
+@media(max-width:640px){.tenGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}}
+</style>
 </head>
 
 
@@ -762,12 +846,15 @@ button:not(.card):not(.deckPile):focus-visible{outline:1px solid rgba(255,214,90
 </div>
 <div id="hideWrap"></div>
 <div id="soloWrap"></div>
+<div id="gachaWrap"></div>
 <button id="gearBtn" aria-label="せってい">せってい</button>
 <button id="skipFixed" class="sub">スキップ ▶</button>
 <div id="gearPanel">
   <button id="gHome" class="sub">もどる</button>
   <button id="gFs" class="sub">ぜんがめん</button>
   <div class="sub2">モード</div>
+  <button id="gGacha" class="sub">パック</button>
+  <button id="gCollection" class="sub">コレクション</button>
   <button id="gFutari" class="sub">ふたりモード</button>
   <button id="gHitori" class="sub">ひとりモード</button>
   <button id="gRules" class="sub">ルール</button>
@@ -903,6 +990,7 @@ function showRules(){
   const ov=document.createElement("div");ov.className="soloFxList";
   ov.innerHTML=`<div class="soloFxBox"><h2>ルール</h2>
   <div class="sub2" style="text-align:left;line-height:1.7">
+  <b>パックとコレクション</b>　毎日5パック開けられる。1パック4枚で、最初の3枚は1〜6、最後の1枚は40%でレアカード（7〜10）が入る。10連は1日1回でレアが確定する。集めたカードはコレクションに残る。ひとりモードの自分の山札は、集めたカードから作られる。<br>
   <b>基本</b>　バトルフィールドは6マス（両側3マス）。1ターン1枚だけ出す。手札はイラストだけ見える。カードをタップすると、そのカードの効果が見える。表は上へスワイプ、守備は下へスワイプで表の下に置く。場のカードは残る。<br>
   <b>ふたりモード</b>　端末を渡して順番に選ぶ。相手の番は見ないでね。勝敗は数字のみで、大きい数字の勝ち。<br>
   <b>ひとりモード</b>　NPCと対戦。全種類のカードに効果がある。表でも守備でも効果は同じ。<br>
@@ -1034,17 +1122,22 @@ function home(){
   centerEl.style.padding="";
   $("hockeyWrap").style.display="none";
   $("hideWrap").style.display="none";
+  hideGacha();
   stopSolo();
   topEl.innerHTML=`<div class="flip"><div class="title">ふたりで<br>たいけつ！</div><div class="sub2">あかい ひと</div></div>`;
   botEl.innerHTML=`<div class="title">ふたりで<br>たいけつ！</div><div class="sub2">あおい ひと</div>`;
+  const gs=gachaSummary();
   centerEl.innerHTML=`<div class="menu">
-    <div class="sub2">ふたりモード（端末を渡して隠して選ぶ・数字のみ）</div>
+    <button id="mGacha">パックを開ける（今日あと${gs.packsLeft}）</button>
+    <button id="mCollection">コレクション ${gs.ownedKinds}/${CARD_CARDS.length}</button>
+    <button id="mSolo">ひとりモード</button>
     <div class="lenRow">
-      <button id="mCard10">さくっと 10まい</button>
-      <button id="mCard20">じっくり 20まい</button>
-    </div>
-    <button id="mSolo">ひとりモード</button></div>
-    <div class="sub2">ふたりは端末を渡して順番に選ぼう</div>`;
+      <button id="mCard10">ふたり 10まい</button>
+      <button id="mCard20">ふたり 20まい</button>
+    </div></div>
+    <div class="sub2">毎日5パック・1パック4枚　最後の1枚は40%でレア</div>`;
+  $("mGacha").onclick=()=>showGacha();
+  $("mCollection").onclick=()=>showCollection();
   $("mCard10").onclick=()=>{cardDeckSize=10;startCard("hide");};
   $("mCard20").onclick=()=>{cardDeckSize=20;startCard("hide");};
   $("mSolo").onclick=startSoloMenu;
@@ -1174,7 +1267,7 @@ function startCard(mode){
   currentGame="card";
   if(cardAutoTimer){clearTimeout(cardAutoTimer);cardAutoTimer=null;}
   /* 前のゲーム画面を必ず閉じる（ホッケー画面が残る不具合対策） */
-  stopHockey();stopSolo();
+  stopHockey();hideGacha();stopSolo();
   $("hockeyWrap").style.display="none";
   $("hideWrap").style.display="none";
   cardMode=mode;cardScore={top:0,bottom:0};cxDirect={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardWaitPick=false;cardScored=false;cardDrawPhase=true;cardDrawn={top:false,bottom:false};cardDrawnOne={top:true,bottom:true};cxPhase="draw";cxField={top:[null,null,null],bottom:[null,null,null]};cxDefense={top:[null,null,null],bottom:[null,null,null]};cxTurn=1;cxPlayed={top:false,bottom:false};cxReveal=-1;cxResults=[];cxScoredUpTo=-1;cxCalcs=[];cxDrawn={top:false,bottom:false};cardJustDrawn={top:-1,bottom:-1};cardSettled=true;clearVictoryFx();cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
@@ -2139,12 +2232,16 @@ function stopSolo(){
   const w=$("soloWrap");if(w)w.style.display="none";
   document.querySelectorAll(".soloFxList").forEach(e=>e.remove());
 }
-function soloDeck(size){
+function soloDeck(size,fromCollection=false){
   const deck=[];
   while(deck.length<size){
-    const pool=CARD_CARDS.map((c,i)=>({img:c.img,num:c.num,idx:i}));
+    let pool=CARD_CARDS.map((c,i)=>({img:c.img,num:c.num,idx:i}));
+    if(fromCollection){
+      const owned=pool.flatMap(c=>Array.from({length:gachaCount(c.idx)},()=>c));
+      if(owned.length)pool=owned;
+    }
     for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
-    for(const c of pool){if(deck.length>=size)break;deck.push({img:c.img,num:c.num,design:0});}
+    for(const c of pool){if(deck.length>=size)break;deck.push({img:c.img,num:c.num,idx:c.idx,design:0});}
   }
   return deck;
 }
@@ -2153,7 +2250,7 @@ const SOLO_NPC_LEVELS=[
   {id:"normal",label:"普通のNPC",desc:"ほどほどに強い"},
   {id:"strong",label:"強いNPC",desc:"隣と守備を考えて出す"}
 ];
-function startSoloMenu(){startSolo("complex");}
+function startSoloMenu(){if(gachaSummary().ownedCopies===0){showGacha();return;}startSolo("complex");}
 function showSoloFxList(){
   document.querySelectorAll(".soloFxList").forEach(e=>e.remove());
   const ov=document.createElement("div");ov.className="soloFxList";
@@ -2166,13 +2263,13 @@ function showSoloFxList(){
   ov.onclick=e=>{if(e.target===ov)ov.remove();};
 }
 function startSolo(variant){
-  currentGame="solo";stopSolo();clearVictoryFx();
+  currentGame="solo";hideGacha();stopSolo();clearVictoryFx();
   const complex=variant==="complex";
   const npc=SOLO_NPC_LEVELS[rand(3)]; /* 強さは対戦ごとにランダム */
   soloState={
     variant,complex,npc,
     handSize:complex?5:3,fieldSize:3,deckSize:complex?35:20,
-    decks:{me:soloDeck(complex?35:20),cpu:soloDeck(complex?35:20)},
+    decks:{me:soloDeck(complex?35:20,true),cpu:soloDeck(complex?35:20)},
     hands:{me:[],cpu:[]},field:{me:[null,null,null],cpu:[null,null,null]},defense:{me:[null,null,null],cpu:[null,null,null]},playedMe:false,
     score:{me:0,cpu:0},direct:{me:0,cpu:0},
     phase:"draw",reveal:-1,results:[],calcs:[],over:false,lastMsg:"",lastSub:"",turn:1
@@ -2570,9 +2667,353 @@ function finishSoloBattle(skipped){
   renderSolo();
 }
 
+
+/* ---------- カードパック・コレクション ----------
+   毎日5パック、1パック4枚。最初の3枚は1〜6。
+   最後の1枚は40%でレアカード（7〜10）、60%で1〜6。 */
+const GACHA_KEY="fold2p-collection-v1";
+let gachaState=null,gachaCurrentPack=null,gachaFilter="all";
+function gachaToday(){
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function gachaLoad(){
+  if(gachaState)return gachaState;
+  let data=null;
+  try{data=JSON.parse(localStorage.getItem(GACHA_KEY)||"null");}catch(e){}
+  if(!data||typeof data!=="object")data={};
+  gachaState={
+    counts:(data.counts&&typeof data.counts==="object")?data.counts:{},
+    first:(data.first&&typeof data.first==="object")?data.first:{},
+    date:typeof data.date==="string"?data.date:"",
+    packsLeft:Number.isFinite(data.packsLeft)?data.packsLeft:5,
+    tenLeft:Number.isFinite(data.tenLeft)?data.tenLeft:1,
+    totalPacks:Number.isFinite(data.totalPacks)?data.totalPacks:0
+  };
+  gachaRefreshDay(false);
+  return gachaState;
+}
+function gachaSave(){
+  try{localStorage.setItem(GACHA_KEY,JSON.stringify(gachaState));}catch(e){}
+}
+function gachaRefreshDay(save=true){
+  const st=gachaState||gachaLoad(),today=gachaToday();
+  if(st.date!==today){st.date=today;st.packsLeft=5;st.tenLeft=1;if(save)gachaSave();}
+  st.packsLeft=Math.max(0,Math.min(5,st.packsLeft));
+  st.tenLeft=Math.max(0,Math.min(1,st.tenLeft));
+  return st;
+}
+function gachaKey(idx){
+  /* カードを大量追加・並び替えしても所持がずれないよう、画像から安定したキーを作る */
+  const c=CARD_CARDS[idx];if(!c)return String(idx);
+  const img=String(c.img||"");
+  return c.num+"-"+img.length+"-"+img.slice(80,112)+"-"+img.slice(Math.max(0,img.length-48));
+}
+function gachaCount(idx){const st=gachaLoad();return Math.max(0,Number(st.counts[gachaKey(idx)])||0);}
+function gachaSummary(){
+  const st=gachaRefreshDay();
+  let ownedKinds=0,ownedCopies=0;
+  CARD_CARDS.forEach((c,i)=>{const n=gachaCount(i);if(n>0)ownedKinds++;ownedCopies+=n;});
+  return {packsLeft:st.packsLeft,tenLeft:st.tenLeft,ownedKinds,ownedCopies,totalPacks:st.totalPacks};
+}
+function gachaRarity(num){
+  if(num>=10)return {label:"UR",name:"一番レア"};
+  if(num>=9)return {label:"SSR",name:"レア"};
+  if(num>=7)return {label:"SR",name:"レア"};
+  if(num>=4)return {label:"R",name:""};
+  return {label:"N",name:""};
+}
+function gachaPick(cards){
+  return cards[rand(cards.length)];
+}
+function gachaDrawNormal(){
+  const low=CARD_CARDS.map((c,i)=>({c,i})).filter(x=>x.c.num<=3);
+  const mid=CARD_CARDS.map((c,i)=>({c,i})).filter(x=>x.c.num>=4&&x.c.num<=6);
+  /* 最初の3枚と、レアでなかった最後の1枚。1〜3が60%、4〜6が40% */
+  return gachaPick(Math.random()<.60?low:mid).i;
+}
+function gachaDrawRare(){
+  const r=Math.random();
+  const num=r<.35?7:r<.70?8:r<.95?9:10;
+  const pool=CARD_CARDS.map((c,i)=>({c,i})).filter(x=>x.c.num===num);
+  return gachaPick(pool).i;
+}
+function gachaMakePack(forceRare=false){
+  const st=gachaRefreshDay();
+  st.totalPacks++;
+  const rareLast=forceRare||Math.random()<.40;
+  const ids=[gachaDrawNormal(),gachaDrawNormal(),gachaDrawNormal(),rareLast?gachaDrawRare():gachaDrawNormal()];
+  const cards=ids.map((idx,pos)=>{
+    const before=gachaCount(idx),key=gachaKey(idx);
+    st.counts[key]=before+1;
+    if(before===0)st.first[key]=st.date;
+    return {idx,pos,rare:pos===3&&CARD_CARDS[idx].num>=7,isNew:before===0,count:before+1,opened:false};
+  });
+  gachaSave();
+  return {cards,rareLast};
+}
+function gachaOpenPack(){
+  const st=gachaRefreshDay();
+  if(st.packsLeft<=0)return null;
+  st.packsLeft--;
+  gachaCurrentPack=gachaMakePack(false);
+  return gachaCurrentPack;
+}
+let gachaCurrentTen=null;
+function gachaOpenTen(){
+  const st=gachaRefreshDay();
+  if(st.tenLeft<=0)return null;
+  st.tenLeft--;
+  const packs=[];
+  for(let i=0;i<10;i++)packs.push(gachaMakePack(false));
+  /* 10連はレア確定: 1枚もなければ最後のパックの最後をレアにする */
+  let guaranteed=false;
+  if(!packs.some(pack=>pack.rareLast)){
+    guaranteed=true;
+    const extra=gachaMakePack(true);
+    /* 差し替え分はコレクションから戻す */
+    packs[9].cards.forEach(item=>{
+      const key=gachaKey(item.idx);
+      st.counts[key]=Math.max(0,(st.counts[key]||1)-1);
+      if(st.counts[key]===0)delete st.first[key];
+    });
+    st.totalPacks--; /* makePackで増えた分を調整 */
+    packs[9]=extra;
+    /* 差し替えで増えた分を数え直す */
+    extra.cards.forEach(item=>{item.count=gachaCount(item.idx);item.isNew=item.count===1;});
+    gachaSave();
+  }
+  const rareCount=packs.filter(pack=>pack.rareLast).length;
+  const best=Math.max(...packs.map(pack=>CARD_CARDS[pack.cards[3].idx].num));
+  gachaCurrentTen={packs,guaranteed,rareCount,best};
+  return gachaCurrentTen;
+}
+
+function gachaVideoPattern(pack){
+  const last=CARD_CARDS[pack.cards[3].idx];
+  return last.num>=9?3:last.num>=7?2:1;
+}
+let gachaVideosLoading=null;
+function loadGachaVideos(){
+  if(window.GACHA_VIDEOS&&window.GACHA_VIDEOS.length)return Promise.resolve(true);
+  if(gachaVideosLoading)return gachaVideosLoading;
+  gachaVideosLoading=new Promise(resolve=>{
+    const sc=document.createElement("script");
+    sc.src="gacha-videos.js";
+    sc.onload=()=>resolve(!!(window.GACHA_VIDEOS&&window.GACHA_VIDEOS.length));
+    sc.onerror=()=>resolve(false);
+    document.head.appendChild(sc);
+  });
+  return gachaVideosLoading;
+}
+async function playGachaVideo(pack,done,forcedPattern=0){
+  const pattern=forcedPattern||gachaVideoPattern(pack);
+  await loadGachaVideos();
+  const src=(window.GACHA_VIDEOS||[])[(pattern>10?pattern-10:pattern)-1];
+  if(!src){done();return;}
+  document.querySelectorAll(".gachaVideoOverlay").forEach(e=>e.remove());
+  const ov=document.createElement("div");ov.className="gachaVideoOverlay";
+  const label=forcedPattern===13?"10連レア確定演出":forcedPattern===12?"10連演出":pattern===3?"最高レア演出":pattern===2?"レア演出":"開封演出";
+  ov.innerHTML=`<video src="${src}" autoplay muted playsinline preload="auto"></video><div class="gachaVideoLabel">${label}</div><button class="gachaVideoSkip sub">スキップ</button>`;
+  document.body.appendChild(ov);
+  const video=ov.querySelector("video");
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;clearTimeout(timer);ov.remove();done();};
+  const timer=setTimeout(finish,8000);
+  video.onended=finish;
+  video.onerror=finish;
+  ov.querySelector(".gachaVideoSkip").onclick=finish;
+  const played=video.play();
+  if(played&&played.catch)played.catch(()=>{});
+  vibrate(pattern===3||pattern===13?[80,50,120,50,180]:pattern===2||pattern===12?[60,40,100]:[40,30,60]);
+  if(pattern>=2)playFanfare();else playDon();
+}
+function hideGacha(){const w=$("gachaWrap");if(w)w.style.display="none";}
+function gachaHeader(title,sub){
+  const gs=gachaSummary();
+  return `<div class="gachaTop"><div><div class="gachaTitle">${title}</div><div class="gachaSub">${sub}</div></div>
+    <div class="gachaStats">
+      <div class="gachaStat"><b>${gs.packsLeft}/5</b><span>今日のパック</span></div>
+      <div class="gachaStat"><b>${gs.ownedKinds}/${CARD_CARDS.length}</b><span>コレクション</span></div>
+      <div class="gachaStat"><b>${gs.ownedCopies}</b><span>持っている枚数</span></div>
+    </div></div>`;
+}
+function showGacha(){
+  currentGame="gacha";stopHockey();stopSolo();clearVictoryFx();
+  $("hockeyWrap").style.display="none";$("hideWrap").style.display="none";
+  gachaCurrentPack=null;
+  renderGachaHome();
+  updateSkipFixed();
+}
+function renderGachaHome(){
+  const gs=gachaSummary(),w=$("gachaWrap");
+  w.style.display="block";
+  w.innerHTML=`<div class="gachaInner">
+    ${gachaHeader("カードパック","毎日5パック　1パック4枚<br>最後の1枚は40%でレアカード")}
+    <div class="packStage"><div class="packSmoke"></div>
+      <div id="packCard" class="packCard${gs.packsLeft?"":" empty"}" role="button" aria-label="パックを開ける">
+        <div class="packName">パック</div>
+        <div class="packInfo">4枚入り<br>最後はレア40%</div>
+      </div>
+    </div>
+    <div class="gachaBtns">
+      <button id="openTen" class="sub" ${gs.tenLeft?"":"disabled"}>10連を引く（レア確定）</button>
+      <button id="goCollection" class="sub">コレクション</button>
+      <button id="gachaHome" class="sub">ホーム</button>
+    </div>
+    <div class="gachaNote">${gs.packsLeft?`今日はあと${gs.packsLeft}パック。10連は1日1回、レア確定。集めたカードはひとりモードの山札になる。`:"今日の5パックは開け終わった。明日また5パック開けられる。"}</div>
+    <button id="openPack" class="gachaMainAction" ${gs.packsLeft?"":"disabled"}>ガチャを引く</button>
+    <div class="gachaBtns">
+      <button class="sub" data-video-preview="1">演出1</button>
+      <button class="sub" data-video-preview="2">演出2</button>
+      <button class="sub" data-video-preview="3">演出3</button>
+    </div>
+  </div>`;
+  const open=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,renderGachaPack);};
+  $("openPack").onclick=open;
+  $("packCard").onclick=()=>{if(gs.packsLeft)open();};
+  const tenBtn=$("openTen");if(tenBtn)tenBtn.onclick=()=>{
+    const ten=gachaOpenTen();if(!ten)return;
+    const forced=(ten.best>=9||ten.rareCount>=3)?13:12;
+    playGachaVideo(null,renderGachaTen,forced);
+  };
+  $("goCollection").onclick=()=>showCollection();
+  w.querySelectorAll("[data-video-preview]").forEach(b=>b.onclick=()=>playGachaVideo(null,()=>{},+b.dataset.videoPreview));
+  $("gachaHome").onclick=home;
+}
+function renderGachaPack(){
+  const pack=gachaCurrentPack;if(!pack){renderGachaHome();return;}
+  const gs=gachaSummary(),allOpen=pack.cards.every(c=>c.opened);
+  const cards=pack.cards.map(item=>{
+    const c=CARD_CARDS[item.idx],rarity=gachaRarity(c.num),fx=cardEffect(c);
+    return `<div class="packSlot${item.pos===3?" rareSlot":""}">
+      <div class="slotLabel">${item.pos===3?"最後の1枚":(item.pos+1)+"枚目"}</div>
+      <button class="gachaCardBtn${item.opened?" open":""}${item.pos===3&&item.rare?" rareGlow":""}" data-pack-pos="${item.pos}" aria-label="${item.pos+1}枚目をめくる">
+        <span class="cardBack"><b>カード</b><span>${item.pos===3?"レア40%":"タップでめくる"}</span></span>
+        <span class="cardFace"><img src="${c.img}" alt="">
+          <span class="gachaBadge">${rarity.label} ${c.num}</span>
+          ${item.isNew?'<span class="gachaBadge newBadge">NEW</span>':""}
+        </span>
+      </button>
+      <div class="gachaMeta">${item.opened?`${rarity.label}　${c.num}「${fx.name}」<small>${item.isNew?"新しいカード":`所持 ${item.count}枚`}</small>`:""}</div>
+    </div>`;
+  }).join("");
+  const w=$("gachaWrap");w.style.display="block";
+  w.innerHTML=`<div class="gachaInner">
+    ${gachaHeader("パック開封",pack.rareLast?"最後の1枚にレアカードが入っている":"カードをタップしてめくろう")}
+    <div class="packCards">${cards}</div>
+    <div class="gachaBtns">
+      ${allOpen?"":'<button id="openAllPack">全部めくる</button>'}
+
+      <button id="packCollection" class="sub">コレクション</button>
+      <button id="packHome" class="sub">ホーム</button>
+    </div>
+    <div class="gachaNote">${allOpen?(gs.packsLeft?`今日はあと${gs.packsLeft}パック。`:"今日の5パックは開け終わった。明日また5パック。"):"最後の1枚は、レアなら開ける前から強く光る。"}</div>
+    <button id="openNextPack" class="gachaMainAction" ${gs.packsLeft?"":"disabled"}>続けて引く</button>
+  </div>`;
+  w.querySelectorAll("[data-pack-pos]").forEach(b=>{
+    b.onclick=()=>{
+      const item=pack.cards[+b.dataset.packPos];
+      if(!item.opened){item.opened=true;playDon();vibrate(item.rare?[70,40,90,40,120]:[35,30,45]);renderGachaPack();}
+      else showCollectionDetail(item.idx);
+    };
+  });
+  const all=$("openAllPack");if(all)all.onclick=()=>{pack.cards.forEach(c=>c.opened=true);playFanfare();vibrate([50,40,80]);renderGachaPack();};
+  const next=$("openNextPack");if(next)next.onclick=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,renderGachaPack);};
+  $("packCollection").onclick=()=>showCollection();
+  $("packHome").onclick=home;
+}
+
+function renderGachaTen(){
+  const ten=gachaCurrentTen;if(!ten){renderGachaHome();return;}
+  const gs=gachaSummary();
+  const slots=ten.packs.flatMap((pack,pi)=>pack.cards.map(item=>{
+    const c=CARD_CARDS[item.idx],rarity=gachaRarity(c.num),fx=cardEffect(c);
+    return `<div class="packSlot${item.pos===3?" rareSlot":""}">
+      <div class="slotLabel">${pi+1}パック目 ${item.pos===3?"最後":""}</div>
+      <button class="gachaCardBtn open${item.pos===3&&item.rare?" rareGlow":""}" data-ten-idx="${item.idx}">
+        <span class="cardFace"><img src="${c.img}" alt="" loading="lazy" decoding="async">
+          <span class="gachaBadge">${rarity.label} ${c.num}</span>
+          ${item.isNew?'<span class="gachaBadge newBadge">NEW</span>':""}
+        </span>
+      </button>
+      <div class="gachaMeta">${rarity.label}　${c.num}「${fx.name}」</div>
+    </div>`;
+  })).join("");
+  const w=$("gachaWrap");w.style.display="block";
+  w.innerHTML=`<div class="gachaInner">
+    ${gachaHeader("10連結果",`レア確定　レア${ten.rareCount}パック${ten.guaranteed?"（確定で入った）":""}`)}
+    <div class="tenGrid">${slots}</div>
+    <div class="gachaBtns">
+      <button id="tenCollection" class="sub">コレクション</button>
+      <button id="tenHome" class="sub">ホーム</button>
+    </div>
+    <button id="tenNext" class="gachaMainAction" ${gs.packsLeft?"":"disabled"}>続けて引く</button>
+  </div>`;
+  w.querySelectorAll("[data-ten-idx]").forEach(b=>b.onclick=()=>showCollectionDetail(+b.dataset.tenIdx));
+  $("tenCollection").onclick=()=>showCollection();
+  $("tenHome").onclick=home;
+  const next=$("tenNext");if(next)next.onclick=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,renderGachaPack);};
+}
+function showCollection(){
+  currentGame="collection";stopHockey();stopSolo();clearVictoryFx();
+  $("hockeyWrap").style.display="none";$("hideWrap").style.display="none";
+  renderCollection();
+  updateSkipFixed();
+}
+function renderCollection(){
+  const gs=gachaSummary(),w=$("gachaWrap");
+  const percent=CARD_CARDS.length?Math.round(gs.ownedKinds/CARD_CARDS.length*100):0;
+  let items=CARD_CARDS.map((c,i)=>({c,i,count:gachaCount(i)}));
+  if(gachaFilter==="owned")items=items.filter(x=>x.count>0);
+  if(gachaFilter==="missing")items=items.filter(x=>x.count===0);
+  items.sort((a,b)=>b.c.num-a.c.num||a.i-b.i);
+  const grid=items.map(({c,i,count})=>{
+    const rarity=gachaRarity(c.num);
+    return `<button class="collectionItem${count?"":" unowned"}" data-collection-i="${i}" aria-label="数字${c.num}のカード">
+      <img src="${c.img}" alt="" loading="lazy" decoding="async">
+      <span class="rareTag">${rarity.label} ${c.num}</span>
+      ${count?`<span class="ownCount">×${count}</span>`:'<span class="unknown">？</span>'}
+    </button>`;
+  }).join("");
+  w.style.display="block";
+  w.innerHTML=`<div class="gachaInner">
+    ${gachaHeader("コレクション",`${gs.ownedKinds}/${CARD_CARDS.length}種類　${percent}%`)}
+    <div class="collectionProgress"><i style="width:${percent}%"></i></div>
+    <div class="collectionTools">
+      <button data-filter="all" class="${gachaFilter==="all"?"on":"sub"}">全部</button>
+      <button data-filter="owned" class="${gachaFilter==="owned"?"on":"sub"}">持っている</button>
+      <button data-filter="missing" class="${gachaFilter==="missing"?"on":"sub"}">まだない</button>
+      <button id="collectionPack" class="sub">パック</button>
+      <button id="collectionHome" class="sub">ホーム</button>
+    </div>
+    <div class="collectionGrid">${grid||'<div class="gachaNote">ここにはまだカードがない。</div>'}</div>
+  </div>`;
+  w.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{gachaFilter=b.dataset.filter;renderCollection();});
+  w.querySelectorAll("[data-collection-i]").forEach(b=>b.onclick=()=>showCollectionDetail(+b.dataset.collectionI));
+  $("collectionPack").onclick=()=>showGacha();
+  $("collectionHome").onclick=home;
+}
+function showCollectionDetail(idx){
+  const c=CARD_CARDS[idx];if(!c)return;
+  const count=gachaCount(idx),rarity=gachaRarity(c.num),fx=cardEffect(c),st=gachaLoad();
+  document.querySelectorAll(".cardDetail").forEach(e=>e.remove());
+  const ov=document.createElement("div");ov.className="cardDetail";
+  ov.innerHTML=`<div class="cardDetailBox">
+    <div class="card ${tier(c)}" style="${count?"":"filter:brightness(.22) saturate(.3)"}"><span class="face" style="display:flex">${faceHTML(c,true)}</span></div>
+    <div class="cardDetailFx">${rarity.label}　${c.num}「${fx.name}」<br>${fx.desc}<br>
+      <span style="font-size:.78em;color:#c9d8ff">${count?`所持 ${count}枚${st.first[gachaKey(idx)]?"　初めて集めた日 "+st.first[gachaKey(idx)]:""}`:"まだ持っていない"}</span></div>
+    <div class="cardDetailBtns"><button data-close class="sub">閉じる</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.onclick=e=>{if(e.target===ov||e.target.closest("[data-close]"))ov.remove();};
+}
+$("gGacha").onclick=()=>{gearClose();showGacha();};
+$("gCollection").onclick=()=>{gearClose();showCollection();};
+
 home();
 const go=new URLSearchParams(location.search).get("go");
-if(go==="hitori"||go==="solo")startSoloMenu();else if(go==="futari"||go==="card"||go==="hidepick")startCard("hide");
+if(go==="gacha"||go==="pack")showGacha();else if(go==="collection")showCollection();else if(go==="hitori"||go==="solo")startSoloMenu();else if(go==="futari"||go==="card"||go==="hidepick")startCard("hide");
 </script>
 </body>
 </html>
