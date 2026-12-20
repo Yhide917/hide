@@ -580,12 +580,12 @@ let hockeyRAF=null,hockeyState=null;
 function startHockey(){
   $("hockeyWrap").style.display="block";
   const cv=$("hockey"),ctx=cv.getContext("2d");
-  const S={score:{top:0,bottom:0},puck:null,paddle:{top:.5,bottom:.5},playing:false,over:false,particles:[],shake:0,flash:0,trail:[],goalText:null,pauseUntil:0};
+  const S={score:{top:0,bottom:0},puck:null,paddle:{top:.5,bottom:.5},playing:false,over:false,particles:[],shake:0,flash:0,trail:[],goalText:null,pauseUntil:0,waitTap:false,launchDir:1};
   hockeyState=S;
   function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;}
   resize();addEventListener("resize",resize);
   function resetPuck(dir){
-    S.puck={x:.5,y:.5,vx:(Math.random()*.7-.35),vy:dir*(.85+Math.random()*.3)};S.trail=[];
+    S.puck={x:.5,y:.5,vx:(Math.random()*.5-.25),vy:dir*(.6+Math.random()*.22)};S.trail=[];
   }
   resetPuck(Math.random()<.5?1:-1);
   function burst(x,y,n,colors,speed=1){
@@ -608,6 +608,9 @@ function startHockey(){
   centerUI(`<button id="hStart">▶ スタート</button><div class="sub2" style="color:#173a5e;font-weight:900">ゆびで うごかして、5てん さきに とった かち</div>`);
   const pointers=new Map();
   cv.onpointerdown=cv.onpointermove=e=>{
+    if(e.type==="pointerdown"&&S.waitTap&&S.playing&&!S.over){
+      S.waitTap=false;S.goalText=null;resetPuck(S.launchDir);vibrate(30);burst(.5,.5,36,["#ffffff","#ffd94d","#8be9ff"],1);
+    }
     if(e.type==="pointerdown")cv.setPointerCapture(e.pointerId);
     if(e.type==="pointermove"&&!pointers.has(e.pointerId))return;
     pointers.set(e.pointerId,e.clientY);
@@ -642,8 +645,8 @@ function startHockey(){
       if(p.x>1-r/W){p.x=1-r/W;p.vx=-Math.abs(p.vx);burst(p.x,p.y,14,["#ffffff","#8be9ff","#ffd94d"],.7);S.shake=Math.max(S.shake,5);vibrate(12);}
       const hit=(who,py,dir)=>{
         if(Math.abs(p.y-py)<(r+ph/2)/H&&Math.abs(p.x-S.paddle[who])<pw/W/2+r/W){
-          p.vy=dir*Math.min(2.1,Math.abs(p.vy)*1.09+.1);
-          p.vx+=(p.x-S.paddle[who])*2.6;p.vx=Math.max(-1.35,Math.min(1.35,p.vx));
+          p.vy=dir*Math.min(1.5,Math.abs(p.vy)*1.05+.05);
+          p.vx+=(p.x-S.paddle[who])*2.0;p.vx=Math.max(-1.0,Math.min(1.0,p.vx));
           p.y=py+dir*(r+ph/2)/H;
           burst(p.x,p.y,30,["#ffffff","#ffd94d","#ff8c42","#8be9ff"],.95);
           S.shake=Math.max(S.shake,9);S.flash=Math.max(S.flash,.35);vibrate(28);
@@ -654,9 +657,11 @@ function startHockey(){
         if(inGoal){
           const scorer=p.y<0?"bottom":"top";S.score[scorer]++;
           goalExplosion(p.x,p.y<0?0.02:0.98,scorer);
-          S.pauseUntil=now+1150;
+          S.pauseUntil=now+900;
           const dir=p.y<0?-1:1;
-          setTimeout(()=>{if(hockeyState!==S||S.over)return;resetPuck(dir);},1150);
+          S.launchDir=dir;
+          setTimeout(()=>{if(hockeyState!==S||S.over)return;
+            S.puck={x:.5,y:.5,vx:0,vy:0};S.trail=[];S.waitTap=true;},900);
           if(S.score[scorer]>=5){S.over=true;
             setTimeout(()=>{if(hockeyState!==S)return;S.playing=false;
               centerUI(`<div class="bigresult" style="color:#173a5e">${scorer==="top"?"あか":"あお"}の かち！🎉</div><button id="hStart">もういっかい</button><button id="hHome" class="sub">🏠 もどる</button>`);},1250);
@@ -674,6 +679,18 @@ function startHockey(){
       ctx.save();ctx.globalAlpha=1-pt.t/pt.life;ctx.translate(pt.x*W,pt.y*H);ctx.rotate(pt.rot);
       ctx.fillStyle=pt.color;ctx.fillRect(-pt.size*dpr/2,-pt.size*dpr/4,pt.size*dpr,pt.size*dpr/2);ctx.restore();return true;});
     if(S.flash>0){ctx.fillStyle=`rgba(255,240,180,${S.flash*.75})`;ctx.fillRect(-40*dpr,-40*dpr,W+80*dpr,H+80*dpr);S.flash-=.045;}
+    if(S.waitTap){
+      ctx.save();ctx.textAlign="center";
+      ctx.font=`900 ${Math.min(W,H)*.075}px sans-serif`;ctx.lineWidth=8*dpr;ctx.strokeStyle="#173a5e";ctx.fillStyle="#fff";
+      const pulse=1+Math.sin(now/180)*.06;
+      ctx.translate(W/2,H/2+Math.min(W,H)*.16);ctx.scale(pulse,pulse);
+      ctx.strokeText("タップで はっしゃ！",0,0);ctx.fillText("タップで はっしゃ！",0,0);
+      ctx.restore();
+      ctx.save();ctx.translate(W/2,H/2-Math.min(W,H)*.16);ctx.rotate(Math.PI);ctx.scale(pulse,pulse);ctx.textAlign="center";
+      ctx.font=`900 ${Math.min(W,H)*.075}px sans-serif`;ctx.lineWidth=8*dpr;ctx.strokeStyle="#173a5e";ctx.fillStyle="#fff";
+      ctx.strokeText("タップで はっしゃ！",0,0);ctx.fillText("タップで はっしゃ！",0,0);
+      ctx.restore();
+    }
     if(S.goalText){S.goalText.t+=dt;const gt=S.goalText,sc=1+Math.max(0,.55-gt.t)*1.4;
       ctx.save();ctx.translate(W/2,H/2);ctx.scale(sc,sc);ctx.textAlign="center";
       ctx.font=`900 ${Math.min(W,H)*.13}px sans-serif`;ctx.lineWidth=10*dpr;ctx.strokeStyle="#c0392b";
