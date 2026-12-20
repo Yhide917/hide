@@ -849,10 +849,6 @@ function sideCardHTML(who,msg){
     cls=w>0?"win":w<0?"lose":"";res=w>0?"勝ち！":w<0?"まけた":"あいこ";
     body=cardHTML(mine,cls);
     body+=`<div class="bigresult">${res}</div>`;
-  }else if(cardConfirm&&cardConfirm.who===who){
-    body=`<div class="card back confirmCard">？</div>
-    <div class="msg">これで いい？</div>
-    <div class="confirmRow"><button id="confirmOk-${who}">OK</button><button id="confirmCancel-${who}" class="sub">やめる</button></div>`;
   }else if(cardPick[who]){
     body=`<div class="card back">？</div><div class="msg">えらんだ！ あいてを まってね</div>`;
   }else{
@@ -876,12 +872,7 @@ function renderCard(msg){
       const otherLabel=who==="bottom"?"あか":"あお";
       const otherWho=who==="bottom"?"top":"bottom";
       /* 選ぶ人は自分の側の向きで見る。赤は上側（上下逆さま）、青は下側（そのまま） */
-      const pickerHTML=cardConfirm&&cardConfirm.who===who
-      ?`<div class="infoPanel"><div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div><div class="deckinfo">のこり ${cardHands[who].length+cardDecks[who].length}まい</div></div>
-        ${cardHTML(cardHands[who][cardConfirm.idx],"confirmCard")}
-        <div class="msg">これで いい？</div>
-        <div class="confirmRow"><button id="confirmOk-${who}">OK</button><button id="confirmCancel-${who}" class="sub">やめる</button></div>`
-      :`<div class="infoPanel"><div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div><div class="deckinfo">のこり ${cardHands[who].length+cardDecks[who].length}まい</div></div>
+      const pickerHTML=`<div class="infoPanel"><div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div><div class="deckinfo">のこり ${cardHands[who].length+cardDecks[who].length}まい</div></div>
         <div class="hand peeking" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}${(cardJustDrawn[who]>=0&&i>=cardJustDrawn[who])?" drawIn":""}" data-who="${who}" data-i="${i}" style="padding:2px;animation-delay:${(i-Math.max(0,cardJustDrawn[who]))*0.16}s"><span class="face" style="display:flex">${faceHTML(c)}</span></button>`).join("")}</div>
         <div class="msg">${label}の ばん。カードを タッチしてね</div>`;
       const waitHTML=`<div style="text-align:center"><div class="title">みないでね</div><div class="msg">${otherLabel}は みないでね</div></div>`;
@@ -905,12 +896,10 @@ function renderCard(msg){
   centerEl.innerHTML=cardOver?`<div class="row"><button id="againCardBtn">もういっかい</button></div>`
     :cardDrawPhase?""
     :cardWaitPick?`<button id="pickBtn">${(cardDecks.top.length||cardDecks.bottom.length)?"1まい ひいて えらぶ":"えらぶ"}</button>`
-    :cardBattleReady?(cardReveal===0?`<button id="battleBtn">バトル！</button>`
-      :`<button id="skipBtn" class="sub">スキップ ▶</button>`)
+    :cardBattleReady?`<button id="skipBtn" class="sub">スキップ ▶</button>`
     :cardDone?`<button id="skipBtn" class="sub">スキップ ▶</button>`
     :"";
   const ab=$("againCardBtn");if(ab)ab.onclick=()=>startCard(cardMode);
-  const bb=$("battleBtn");if(bb)bb.onclick=startCardBattle;
   const sk=$("skipBtn");if(sk)sk.onclick=skipCardBattle;
   const pk=$("pickBtn");if(pk)pk.onclick=()=>{cardWaitPick=false;vibrate(20);nextRound();};
   bindCardInputs();
@@ -1027,20 +1016,11 @@ function bindCardInputs(){
     b.addEventListener("lostpointercapture",hide);
     b.addEventListener("contextmenu",e=>e.preventDefault());
   });
-  document.querySelectorAll("[id^='confirmCancel-']").forEach(b=>{
-    b.onclick=()=>{cardConfirm=null;vibrate(10);renderCard("");};
-  });
+  /* テンポ優先: カードをタッチしたら即確定。両方そろったら「バトル！」を押さずに自動で開始 */
   document.querySelectorAll(".card[data-who]").forEach(b=>{
     b.onclick=()=>{
-      const who=b.dataset.who;if(cardPick[who]||cardDone||cardOver||peekState[who]||cardConfirm)return;
-      cardConfirm={who,idx:+b.dataset.i};vibrate(15);renderCard("");return;
-    };
-  });
-  document.querySelectorAll("[id^='confirmOk-']").forEach(b=>{
-    b.onclick=()=>{
-      if(!cardConfirm)return;
-      const who=cardConfirm.who;
-      cardPickIdx[who]=cardConfirm.idx;cardPick[who]=cardHands[who][cardPickIdx[who]];
+      const who=b.dataset.who;if(cardPick[who]||cardDone||cardOver||peekState[who]||cardBattleReady)return;
+      cardPickIdx[who]=+b.dataset.i;cardPick[who]=cardHands[who][cardPickIdx[who]];
       cardConfirm=null;
       vibrate(20);
       if(cardMode==="hide"&&cardHidePhase==="p1"){cardHidePhase="pass";renderCard("");return;}
@@ -1048,6 +1028,7 @@ function bindCardInputs(){
         cardBattleReady=true;cardReveal=0;cardBigger=null;cardNumDon=false;
         vibrate([30,50,30]);
         renderCard("");
+        startCardBattle();
       }else renderCard("");
     };
   });
