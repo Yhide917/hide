@@ -529,6 +529,34 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 .menu .lenRow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;width:100%}
 .menu>.sub2{width:100%}
 </style>
+<style>
+/* 複雑モード: 属性5種・特殊カード・フィールド3枚・手札5枚・デッキ35枚 */
+.attrBadge{position:absolute;left:4px;top:4px;z-index:9;font-weight:900;font-size:clamp(13px,2.4vmin,19px);line-height:1;padding:4px 9px;border-radius:999px;color:#fff;border:2px solid rgba(255,255,255,.85);text-shadow:0 1px 3px #000;box-shadow:0 3px 10px rgba(0,0,0,.55)}
+.attr-fire{background:linear-gradient(180deg,#ff8a3d,#c9180a)}
+.attr-water{background:linear-gradient(180deg,#4cc9f0,#0b4f9e)}
+.attr-grass{background:linear-gradient(180deg,#7ee08a,#1e7a34)}
+.attr-thunder{background:linear-gradient(180deg,#ffe600,#b8860b);color:#3a2c00;text-shadow:none}
+.attr-earth{background:linear-gradient(180deg,#c98a4b,#6b3f16)}
+.effectBadge{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:9;font-weight:900;font-size:clamp(12px,2.2vmin,17px);line-height:1;padding:4px 10px;border-radius:999px;white-space:nowrap;color:#2a0a2e;background:linear-gradient(180deg,#ffd6f5,#ff7ad9);border:2px solid #fff;box-shadow:0 0 14px rgba(255,122,217,.85),0 3px 10px rgba(0,0,0,.5)}
+.orderBadge{position:absolute;right:4px;top:4px;z-index:10;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#171106;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd60a 65%,#b8860b);border:2px solid #fff;box-shadow:0 0 14px rgba(255,214,10,.9)}
+.cxField{display:flex;gap:8px;justify-content:center;align-items:flex-start}
+.cxSlot{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cxSlot .card{width:min(25vw,21.5dvh,300px)!important}
+.cxSlot.empty .card{display:flex;align-items:center;justify-content:center;font-size:clamp(26px,5vmin,44px);font-weight:900;color:rgba(200,220,255,.55);border-style:dashed!important;background:rgba(16,24,44,.45)!important}
+.cxPlace .cxSlot .card{width:min(13vw,9dvh,150px)!important}
+.cxHand{display:flex;gap:6px;justify-content:center}
+.cxHand .card{width:min(15.5vw,10.4dvh,170px)!important;cursor:pointer}
+.cxHand .card.inField{outline:4px solid #ffd60a;outline-offset:2px;transform:translateY(-8px)}
+.cxEff{font-weight:900;font-size:clamp(20px,4vmin,34px);line-height:1.1;color:#fff3c4;text-shadow:0 0 14px rgba(255,170,0,.9),0 3px 0 #8a4b00,0 6px 14px rgba(0,0,0,.8);min-height:1.15em}
+.cxSlot.win .card{outline:4px solid #ffd60a;outline-offset:2px;box-shadow:0 0 26px 6px rgba(255,214,90,.8),0 12px 26px rgba(0,0,0,.6)!important}
+.cxSlot.lose .card{filter:grayscale(.55) brightness(.72)}
+.cxLegend{font-size:clamp(11px,2vmin,15px);font-weight:800;color:#d8e8ff;text-align:center;line-height:1.45;text-shadow:0 2px 4px #000}
+.cxPeek{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;font-weight:900;color:#ffd6f5;font-size:clamp(12px,2.2vmin,16px)}
+.cxPeek .pill{background:rgba(42,10,46,.85);border:2px solid #ff7ad9;border-radius:999px;padding:3px 11px;color:#fff}
+.cxConfirm{font-size:clamp(16px,3vmin,23px);padding:11px 30px}
+.cxConfirm:disabled{opacity:.38;cursor:default}
+.cxNote{font-weight:900;font-size:clamp(14px,2.7vmin,21px);color:#fff3c4;text-align:center;text-shadow:0 2px 5px #000,0 0 14px rgba(255,190,60,.55);line-height:1.4}
+</style>
 </head>
 
 
@@ -553,6 +581,7 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
   <div class="sub2">カードの モード</div>
   <button id="gNum" class="sub">ランダム</button>
   <button id="gHide" class="sub">かくしてえらぶ</button>
+  <button id="gComplex" class="sub">ふくざつモード</button>
   <button id="gSound" class="sub">おと ON</button>
   <div class="sub2">えんしゅつ</div>
   <div class="fxRow">
@@ -666,7 +695,7 @@ $("gHome").onclick=()=>{
 };
 $("gFs").onclick=()=>{gearClose();try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(err){}};
 function switchCardMode(mode){
-  const label=mode==="hide"?"かくしてえらぶ":"ランダム";
+  const label=mode==="hide"?"かくしてえらぶ":mode==="complex"?"ふくざつモード":"ランダム";
   if(currentGame==="card"&&gameInProgress()){
     gearClose();
     askConfirm(`いまの たいせんを おわって<br>「${label}」に かえる？<br>かちまけは リセットされるよ`,()=>startCard(mode),"かえる");
@@ -674,12 +703,15 @@ function switchCardMode(mode){
 }
 $("gNum").onclick=()=>switchCardMode("num");
 $("gHide").onclick=()=>switchCardMode("hide");
+$("gComplex").onclick=()=>switchCardMode("complex");
 function updateModeBtns(){
-  const n=$("gNum"),h=$("gHide");if(!n||!h)return;
+  const n=$("gNum"),h=$("gHide"),c=$("gComplex");if(!n||!h)return;
   n.classList.toggle("on",currentGame==="card"&&cardMode==="num");
   h.classList.toggle("on",currentGame==="card"&&cardMode==="hide");
+  if(c)c.classList.toggle("on",currentGame==="card"&&cardMode==="complex");
   n.textContent=(currentGame==="card"&&cardMode==="num"?"● ":"")+"ランダム";
   h.textContent=(currentGame==="card"&&cardMode==="hide"?"● ":"")+"かくしてえらぶ";
+  if(c)c.textContent=(currentGame==="card"&&cardMode==="complex"?"● ":"")+"ふくざつモード";
 }
 function updateDeckBtns(){
   [5,10,20].forEach(n=>{const b=$("gDeck"+n);if(b)b.classList.toggle("on",cardDeckSize===n);});
@@ -707,7 +739,7 @@ let cardGuideSeen=false;
 try{cardGuideSeen=localStorage.getItem("fold2p-guide")==="seen";}catch(e){}
 function updateSkipFixed(){
   const b=$("skipFixed");if(!b)return;
-  b.style.display=(currentGame==="card"&&((cardBattleReady&&cardReveal>0)||cardDone)&&!cardOver)?"block":"none";
+  b.style.display=(currentGame==="card"&&(((cardBattleReady&&cardReveal>0)||cardDone)||(cardMode==="complex"&&cxPhase==="battle"))&&!cardOver)?"block":"none";
 }
 $("skipFixed").onclick=()=>skipCardBattle();
 function playFanfare(){
@@ -798,37 +830,56 @@ function home(){
       <button id="mCard10">さくっと 10まい</button>
       <button id="mCard20">じっくり 20まい</button>
     </div>
+    <button id="mComplex">ふくざつモード（35まい）</button>
     <button id="mHockey">ホッケー</button>
     <button id="mHide">かくれんぼ</button></div>
     <div class="sub2">スマホを まん中に おいて、むかいあって あそぼう</div>`;
   $("mCard10").onclick=()=>{cardDeckSize=10;startCard("num");};
   $("mCard20").onclick=()=>{cardDeckSize=20;startCard("num");};
+  $("mComplex").onclick=()=>startCard("complex");
   updateSkipFixed();
   $("mHockey").onclick=startHockey;
   $("mHide").onclick=startHide;
 }
 
 /* ---------- カード ---------- */
-let cardMode="num",cardDeckSize=20,cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null,cardBattleReady=false,cardReveal=0,cardBigger=null,cardNumDon=false,cardBattleTimers=[],cardWaitPick=false,cardScored=false,cardDrawPhase=false,cardDrawn={top:false,bottom:false},cardDrawnOne={top:true,bottom:true},cardJustDrawn={top:-1,bottom:-1},cardSettled=true;
+let cardMode="num",cardDeckSize=20,cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null,cardBattleReady=false,cardReveal=0,cardBigger=null,cardNumDon=false,cardBattleTimers=[],cardWaitPick=false,cardScored=false,cardDrawPhase=false,cardDrawn={top:false,bottom:false},cardDrawnOne={top:true,bottom:true},cardJustDrawn={top:-1,bottom:-1},cardSettled=true,cxPhase="draw",cxField={top:[],bottom:[]},cxReveal=-1,cxResults=[],cxScoredUpTo=-1,cxPeekNext={top:false,bottom:false},cxDrawn={top:false,bottom:false};
+const CX_ATTRS=[
+  {id:"fire",label:"火",beats:["grass","earth"]},
+  {id:"water",label:"水",beats:["fire","earth"]},
+  {id:"grass",label:"草",beats:["water","earth"]},
+  {id:"thunder",label:"雷",beats:["water","grass"]},
+  {id:"earth",label:"土",beats:["thunder","fire"]}
+];
+function cxAttrOf(c){return CX_ATTRS.find(a=>a.id===(c&&c.attr))||CX_ATTRS[0];}
+function cxBeats(a,b){return cxAttrOf(a).beats.includes(b&&b.attr);}
+function cxEffectLabel(c){return c&&c.effect==="reverse"?"逆転":c&&c.effect==="double"?"2倍":c&&c.effect==="peek"?"手札を見る":"";}
 function newDeck(){
   /* 送られたカード画像を繰り返し使ってデッキを作る。画像が増えたら自動で混ざる */
   const deck=[];
   while(deck.length<cardDeckSize){
-    const pool=[...CARD_CARDS];
+    const pool=CARD_CARDS.map((c,i)=>({img:c.img,num:c.num,idx:i}));
     for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
-    for(const c of pool){if(deck.length>=cardDeckSize)break;deck.push({img:c.img,num:c.num,design:0});}
+    for(const c of pool){if(deck.length>=cardDeckSize)break;deck.push({img:c.img,num:c.num,design:0,attr:CX_ATTRS[c.idx%5].id,effect:null});}
+  }
+  if(cardMode==="complex"){
+    /* 特殊カードを混ぜる: 逆転2枚・2倍2枚・相手の手札を見る2枚 */
+    const pos=deck.map((_,i)=>i);
+    for(let i=pos.length-1;i>0;i--){const j=rand(i+1);[pos[i],pos[j]]=[pos[j],pos[i]];}
+    ["reverse","reverse","double","double","peek","peek"].forEach((ef,k)=>{if(pos[k]!==undefined)deck[pos[k]].effect=ef;});
   }
   return deck;
 }
 function startCard(mode){
-  mode=mode==="hide"?"hide":"num"; /* ランダムか、かくしてえらぶの2つだけ */
+  mode=(mode==="hide"||mode==="complex")?mode:"num";
+  if(mode==="complex")cardDeckSize=35; /* 複雑モードはデッキ35枚・手札5枚・フィールド3枚 */
   currentGame="card";
   if(cardAutoTimer){clearTimeout(cardAutoTimer);cardAutoTimer=null;}
   /* 前のゲーム画面を必ず閉じる（ホッケー画面が残る不具合対策） */
   stopHockey();
   $("hockeyWrap").style.display="none";
   $("hideWrap").style.display="none";
-  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardWaitPick=false;cardScored=false;cardDrawPhase=true;cardDrawn={top:false,bottom:false};cardDrawnOne={top:true,bottom:true};cardJustDrawn={top:-1,bottom:-1};cardSettled=true;clearVictoryFx();cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
+  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardWaitPick=false;cardScored=false;cardDrawPhase=mode!=="complex";cardDrawn={top:false,bottom:false};cardDrawnOne={top:true,bottom:true};cxPhase="draw";cxField={top:[],bottom:[]};cxReveal=-1;cxResults=[];cxScoredUpTo=-1;cxPeekNext={top:false,bottom:false};cxDrawn={top:false,bottom:false};cardJustDrawn={top:-1,bottom:-1};cardSettled=true;clearVictoryFx();cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
   cardDecks={top:newDeck(),bottom:newDeck()};cardHands={top:[],bottom:[]};
   updateModeBtns();
   renderCard("");
@@ -898,7 +949,8 @@ function nextRound(){
   cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardWaitPick=false;cardScored=false;cardSettled=false;clearVictoryFx();
   renderCard("");
 }
-function faceHTML(c){const stars=c.num>=10?"★★★★★":c.num>=9?"★★★★":c.num>=7?"★★★":c.num>=4?"★★":"★";const starFx=[[12,16],[84,12],[70,38],[18,58],[88,66],[34,84],[62,90]].map((p,i)=>`<i class="starFx" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*0.17).toFixed(2)}s"></i>`).join("");return `<span class="creature"><img class="creatureImg" src="${c.img}" alt=""></span><span class="holoFx"></span><span class="shine"></span>${starFx}<span class="rareStars">${stars}</span>`}
+function faceHTML(c){const stars=c.num>=10?"★★★★★":c.num>=9?"★★★★":c.num>=7?"★★★":c.num>=4?"★★":"★";const starFx=[[12,16],[84,12],[70,38],[18,58],[88,66],[34,84],[62,90]].map((p,i)=>`<i class="starFx" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*0.17).toFixed(2)}s"></i>`).join("");const cxBadges=cardMode==="complex"?`<span class="attrBadge attr-${cxAttrOf(c).id}">${cxAttrOf(c).label}</span>${c.effect?`<span class="effectBadge">${cxEffectLabel(c)}</span>`:""}`:"";
+  return `<span class="creature"><img class="creatureImg" src="${c.img}" alt=""></span><span class="holoFx"></span><span class="shine"></span>${starFx}<span class="rareStars">${stars}</span>${cxBadges}`}
 function tier(c){return c.num>=9?"tier-max":c.num>=7?"tier-strong":c.num>=4?"tier-mid":"tier-weak"}
 function cardHTML(c,cls=""){return `<div class="card revealed design-${c.design} ${tier(c)} ${cls}"><span class="face" style="display:flex">${faceHTML(c)}</span></div>`}
 function sideCardHTML(who,msg){
@@ -950,6 +1002,7 @@ function sideCardHTML(who,msg){
   return (who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${inner}</div>`:inner)+pile;
 }
 function renderCard(msg){
+  if(cardMode==="complex"){renderComplex();return;}
   if(cardMode==="hide"&&!cardDone&&!cardOver&&!cardBattleReady&&!cardWaitPick&&!cardDrawPhase){
     if(cardHidePhase==="pass"){
       /* 次に選ぶのは赤（上側）。渡す画面も赤側の向きで出す。端末は回さない */
@@ -995,6 +1048,7 @@ function cardWinner(){
   return cardPick.top.num>cardPick.bottom.num?1:cardPick.top.num<cardPick.bottom.num?-1:0;
 }
 function skipCardBattle(){
+  if(cardMode==="complex"){skipCxBattle();return;}
   if(!(cardBattleReady||cardDone)||cardOver)return;
   /* 演出スキップ: 勝敗は1回だけ数えて、デッキタップで1枚引く画面へ */
   cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
@@ -1093,6 +1147,211 @@ function startCardBattle(){
       },T.fly);
     },T.attack);
   },T.done);
+}
+
+/* ---------- 複雑モード: 属性5種・特殊カード・フィールド3枚・手札5枚・デッキ35枚 ---------- */
+function cxPlaceCount(who){return Math.min(3,cardHands[who].length);}
+function cxInfoHTML(who){
+  const label=who==="top"?"あか":"あお",other=who==="top"?"bottom":"top";
+  return `<div class="infoPanel"><div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[other]}</span></div><div class="deckinfo">てふだ ${cardHands[who].length}まい ／ のこり ${cardHands[who].length+cardDecks[who].length}まい</div><div class="modeLine">ふくざつ ・ フィールドに3まい</div></div>`;
+}
+function cxLegendHTML(){
+  return `<div class="cxLegend">火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火（強い属性は+5）<br>逆転=小さい数字の勝ち　2倍=数字が2倍　手札を見る=つぎに相手の手札が見える</div>`;
+}
+function cxPairCalc(i){
+  const t=cxField.top[i],b=cxField.bottom[i];
+  const eff=(c,o)=>c.num*(c.effect==="double"?2:1)+(cxBeats(c,o)?5:0);
+  const topEff=eff(t,b),bottomEff=eff(b,t);
+  const reverse=((t.effect==="reverse")+(b.effect==="reverse"))%2===1;
+  let winner=topEff===bottomEff?0:(topEff>bottomEff?1:-1);
+  if(reverse)winner=-winner;
+  const notes=[];
+  if(cxBeats(t,b))notes.push(`${cxAttrOf(t).label}は${cxAttrOf(b).label}に強い +5`);
+  if(cxBeats(b,t))notes.push(`${cxAttrOf(b).label}は${cxAttrOf(t).label}に強い +5`);
+  if(t.effect==="double"||b.effect==="double")notes.push("2倍！");
+  if(reverse)notes.push("逆転！ 小さい数字の勝ち");
+  if(t.effect==="peek"||b.effect==="peek")notes.push("手札を見る！ つぎに相手の手札が見える");
+  return {topEff,bottomEff,winner,reverse,note:notes.join("　")};
+}
+function cxFieldHTML(who,mode){
+  const count=Math.max(cxField.top.length,cxField.bottom.length,cxPlaceCount(who));
+  let slots="";
+  for(let i=0;i<count;i++){
+    const c=cxField[who][i];
+    if(!c){slots+=`<div class="cxSlot empty"><div class="card">${i+1}</div>${mode==="battle"?'<div class="cxEff"></div>':""}</div>`;continue;}
+    if(mode==="backs"){
+      slots+=`<div class="cxSlot"><div class="card back">？</div><div class="cxEff"></div></div>`;
+    }else if(mode==="battle"){
+      const shown=i<=cxReveal;
+      const calc=shown?cxPairCalc(i):null;
+      const eff=calc?(who==="top"?calc.topEff:calc.bottomEff):null;
+      const res=cxResults[i];
+      const cls=res===undefined?"":res===0?"":((who==="top")===(res>0)?"win":"lose");
+      const mark=res===undefined?"":res===0?"あいこ":((who==="top")===(res>0)?"勝ち！":"まけ");
+      slots+=`<div class="cxSlot ${cls}">${shown?cardHTML(c,i===cxReveal?"flipIn":""):`<div class="card back">？</div>`}<div class="cxEff">${shown?eff+" "+mark:""}</div></div>`;
+    }else{
+      slots+=`<div class="cxSlot">${cardHTML(c)}</div>`;
+    }
+  }
+  return `<div class="cxField${mode==="place"?" cxPlace":""}">${slots}</div>`;
+}
+function cxPeekHTML(who){
+  if(!cxPeekNext[who])return "";
+  const other=who==="top"?"bottom":"top";
+  const cards=cardHands[other].filter(c=>!cxField[other].includes(c));
+  if(!cards.length)return "";
+  return `<div class="cxPeek">相手の手札 ${cards.map(c=>`<span class="pill">${c.num} ${cxAttrOf(c).label}${c.effect?" "+cxEffectLabel(c):""}</span>`).join("")}</div>`;
+}
+function cxPlaceHTML(who){
+  const label=who==="top"?"あか":"あお";
+  const need=cxPlaceCount(who);
+  const hand=cardHands[who].map((c,i)=>{
+    const ord=cxField[who].indexOf(c);
+    return `<button class="card design-${c.design} ${tier(c)}${ord>=0?" inField":""}" data-cx-who="${who}" data-cx-i="${i}" style="padding:2px"><span class="face" style="display:flex">${faceHTML(c)}</span>${ord>=0?`<span class="orderBadge">${ord+1}</span>`:""}</button>`;
+  }).join("");
+  return `${cxInfoHTML(who)}${cxFieldHTML(who,"place")}
+    <div class="cxHand">${hand}</div>
+    ${cxPeekHTML(who)}
+    <div class="msg">${label}の ばん。たたかう じゅんばんに ${need}まい えらんでね（${cxField[who].length}/${need}）</div>
+    ${cxLegendHTML()}
+    <button class="cxConfirm" id="cxConfirm" ${cxField[who].length===need?"":"disabled"}>${who==="bottom"?"これで わたす":"これで バトルじゅんび"}</button>`;
+}
+function cxSideWrap(who,html){
+  return (who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:5px">${html}</div>`:html)+deckPileHTML(who,false);
+}
+function renderComplex(){
+  centerEl.style.padding="2px 10px";
+  if(cardOver){
+    const side=who=>{
+      const other=who==="top"?"bottom":"top";
+      const won=cardScore[who]>cardScore[other],lost=cardScore[who]<cardScore[other];
+      return cxSideWrap(who,`${cxInfoHTML(who)}<div class="bigresult">${won?"かった！":lost?"まけた":"あいこ"}</div>${won?`<div class="medalPill">しょうりメダル ×${cardScore[who]}</div>`:""}<div class="msg">ふくざつモード おわり！<br>あか かち ${cardScore.top} まけ ${cardScore.bottom} ／ あお かち ${cardScore.bottom} まけ ${cardScore.top}</div>`);
+    };
+    topEl.innerHTML=side("top");botEl.innerHTML=side("bottom");
+    centerEl.innerHTML=`<div class="row"><button id="againCardBtn">もういっかい</button></div>`;
+    $("againCardBtn").onclick=()=>startCard("complex");
+  }else if(cxPhase==="draw"||cxPhase==="drawWait"){
+    const first=cxPhase==="draw";
+    const side=who=>{
+      const can=!cxDrawn[who]&&cardDecks[who].length>0;
+      const msg=can?(first?"デッキを タップして<br>カードを 5まい ひいてね":"のこした カードは そのまま。<br>デッキを タップして ひいてね"):"ひいた！ あいてを まってね";
+      const backs=cardHands[who].length?`<div class="cxHand">${cardHands[who].map(()=>`<div class="card back" style="width:min(15.5vw,10.4dvh,170px)!important">？</div>`).join("")}</div>`:"";
+      const inner=`${cxInfoHTML(who)}${backs}<div class="msg">${msg}</div>${first?cxLegendHTML():""}`;
+      return (who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:5px">${inner}</div>`:inner)+deckPileHTML(who,can);
+    };
+    topEl.innerHTML=side("top");botEl.innerHTML=side("bottom");
+    centerEl.innerHTML="";
+  }else if(cxPhase==="placeBottom"||cxPhase==="placeTop"){
+    const who=cxPhase==="placeBottom"?"bottom":"top";
+    const other=who==="bottom"?"top":"bottom";
+    const wait=`<div style="text-align:center"><div class="title">みないでね</div><div class="msg">${other==="top"?"あか":"あお"}は みないでね</div></div>`;
+    if(who==="bottom"){botEl.innerHTML=cxSideWrap("bottom",cxPlaceHTML("bottom"));topEl.innerHTML=cxSideWrap("top",wait);}
+    else{topEl.innerHTML=cxSideWrap("top",cxPlaceHTML("top"));botEl.innerHTML=cxSideWrap("bottom",wait);}
+    centerEl.innerHTML="";
+  }else if(cxPhase==="pass"){
+    topEl.innerHTML=cxSideWrap("top",`<div style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかは ここで えらんでね</div><button id="cxPassBtn">わたした ▶</button></div>`);
+    botEl.innerHTML=cxSideWrap("bottom",`<div style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかに わたしてね</div><button id="cxRepickBtn" class="sub">えらびなおす</button></div>`);
+    centerEl.innerHTML="";
+  }else if(cxPhase==="ready"){
+    topEl.innerHTML=cxSideWrap("top",`${cxInfoHTML("top")}${cxFieldHTML("top","backs")}<div class="msg">えらんだ！ スマホを まん中に おいてね</div>`);
+    botEl.innerHTML=cxSideWrap("bottom",`${cxInfoHTML("bottom")}${cxFieldHTML("bottom","backs")}<div class="msg">えらんだ！ スマホを まん中に おいてね</div>`);
+    centerEl.innerHTML=`<button id="cxBattleBtn">まん中に おいたら バトル！</button>`;
+  }else if(cxPhase==="battle"){
+    topEl.innerHTML=cxSideWrap("top",`${cxInfoHTML("top")}${cxFieldHTML("top","battle")}`);
+    botEl.innerHTML=cxSideWrap("bottom",`${cxInfoHTML("bottom")}${cxFieldHTML("bottom","battle")}`);
+    let note="バトルスタート！";
+    if(cxReveal>=0){
+      const calc=cxPairCalc(cxReveal);
+      note=`${cxReveal+1}ばんめ　あか ${calc.topEff} ／ あお ${calc.bottomEff}${calc.note?"<br>"+calc.note:""}`;
+    }
+    centerEl.innerHTML=`<div class="cxNote">${note}</div>`;
+  }
+  updateSkipFixed();
+  bindCxInputs();
+}
+function bindCxInputs(){
+  document.querySelectorAll(".deckPile[data-deck]").forEach(b=>{
+    b.onclick=()=>cxDraw(b.dataset.deck);
+  });
+  document.querySelectorAll("[data-cx-who]").forEach(b=>{
+    b.onclick=()=>{
+      const who=b.dataset.cxWho,c=cardHands[who][+b.dataset.cxI];
+      const at=cxField[who].indexOf(c);
+      if(at>=0)cxField[who].splice(at,1);
+      else if(cxField[who].length<cxPlaceCount(who))cxField[who].push(c);
+      else return;
+      vibrate(15);renderComplex();
+    };
+  });
+  const cf=$("cxConfirm");
+  if(cf)cf.onclick=()=>{
+    vibrate(20);
+    if(cxPhase==="placeBottom"){cxPeekNext.bottom=false;cxPhase="pass";}
+    else if(cxPhase==="placeTop"){cxPeekNext.top=false;cxPhase="ready";}
+    renderComplex();
+  };
+  const pb=$("cxPassBtn");if(pb)pb.onclick=()=>{cxPhase="placeTop";vibrate(20);renderComplex();};
+  const rb=$("cxRepickBtn");if(rb)rb.onclick=()=>{cxPhase="placeBottom";vibrate(15);renderComplex();};
+  const bb=$("cxBattleBtn");if(bb)bb.onclick=startCxBattle;
+}
+function cxDraw(who){
+  if(!(cxPhase==="draw"||cxPhase==="drawWait")||cxDrawn[who])return;
+  const target=5;
+  while(cardHands[who].length<target&&cardDecks[who].length)cardHands[who].push(cardDecks[who].shift());
+  cxDrawn[who]=true;
+  vibrate([25,40,25]);
+  if(cxDrawn.top&&cxDrawn.bottom){cxPhase="placeBottom";}
+  renderComplex();
+}
+function startCxBattle(){
+  if(cxPhase!=="ready")return;
+  cxPhase="battle";cxReveal=-1;cxResults=[];cxScoredUpTo=-1;
+  vibrate([30,40,30]);
+  renderComplex();
+  const stepMs=cardFxMode==="flashy"?2300:1500;
+  const total=cxField.top.length;
+  for(let i=0;i<total;i++){
+    cardBattleTimers.push(setTimeout(()=>revealCxPair(i),350+i*stepMs));
+  }
+  cardBattleTimers.push(setTimeout(()=>enterCxDrawWait(),350+total*stepMs+400));
+}
+function revealCxPair(i){
+  if(cxPhase!=="battle"||i<=cxScoredUpTo)return;
+  cxReveal=i;
+  const calc=cxPairCalc(i);
+  cxResults[i]=calc.winner;
+  if(calc.winner>0)cardScore.top++;else if(calc.winner<0)cardScore.bottom++;
+  cxScoredUpTo=i;
+  playDon();vibrate([60,40,60]);
+  renderComplex();
+}
+function skipCxBattle(){
+  if(cxPhase!=="battle"||cardOver)return;
+  cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
+  for(let i=cxScoredUpTo+1;i<cxField.top.length;i++){
+    const calc=cxPairCalc(i);cxResults[i]=calc.winner;
+    if(calc.winner>0)cardScore.top++;else if(calc.winner<0)cardScore.bottom++;
+    cxScoredUpTo=i;
+  }
+  vibrate(15);
+  enterCxDrawWait();
+}
+function enterCxDrawWait(){
+  /* 手札を見るカードを出した側は、つぎの選択で相手の手札が見える */
+  for(const who of["top","bottom"]){
+    if(cxField[who].some(c=>c.effect==="peek"))cxPeekNext[who]=true;
+    cardHands[who]=cardHands[who].filter(c=>!cxField[who].includes(c));
+  }
+  cxField={top:[],bottom:[]};cxReveal=-1;cxResults=[];cxScoredUpTo=-1;
+  if(!cardHands.top.length&&!cardHands.bottom.length&&!cardDecks.top.length&&!cardDecks.bottom.length){
+    cardOver=true;cxPhase="over";renderComplex();return;
+  }
+  if(!cardDecks.top.length&&!cardDecks.bottom.length){
+    cxPhase="placeBottom";renderComplex();return;
+  }
+  cxDrawn={top:!cardDecks.top.length,bottom:!cardDecks.bottom.length};
+  cxPhase="drawWait";
+  renderComplex();
 }
 function bindCardInputs(){
   document.querySelectorAll(".deckPile[data-deck]").forEach(b=>{
