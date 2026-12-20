@@ -541,7 +541,7 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 .orderBadge{position:absolute;right:4px;top:4px;z-index:10;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#171106;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd60a 65%,#b8860b);border:2px solid #fff;box-shadow:0 0 14px rgba(255,214,10,.9)}
 .cxField{display:flex;gap:8px;justify-content:center;align-items:flex-start}
 .cxSlot{display:flex;flex-direction:column;align-items:center;gap:2px}
-.cxSlot .card{width:min(25vw,21.5dvh,300px)!important}
+.cxSlot .card{width:min(25vw,15dvh,300px)!important}
 .cxSlot.empty .card{display:flex;align-items:center;justify-content:center;font-size:clamp(26px,5vmin,44px);font-weight:900;color:rgba(200,220,255,.55);border-style:dashed!important;background:rgba(16,24,44,.45)!important}
 .cxPlace .cxSlot .card{width:min(13vw,9dvh,150px)!important}
 .cxHand{display:flex;gap:6px;justify-content:center}
@@ -579,7 +579,7 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 .soloZoneLabel{font-size:clamp(12px,2.2vmin,17px);font-weight:900;letter-spacing:.35em;color:#c9d8ff;text-align:center;text-shadow:0 2px 6px #000;flex:0 0 auto}
 .soloField{display:flex;gap:12px;justify-content:center;align-items:center;flex:0 0 auto;min-height:0}
 .soloField .card{width:min(27vw,14.2dvh,320px)!important}
-.soloWrap.normal .soloField .card{width:min(42vw,21dvh,380px)!important}
+.soloWrap.normal .soloField .card{width:min(27vw,14.2dvh,320px)!important}
 .soloSlot{display:flex;flex-direction:column;align-items:center;gap:2px}
 .soloSlot.empty .card{display:flex;align-items:center;justify-content:center;font-size:clamp(26px,5vmin,46px);font-weight:900;color:rgba(200,220,255,.5);border:3px dashed rgba(160,190,255,.55)!important;background:rgba(14,20,40,.5)!important;box-shadow:inset 0 0 30px rgba(0,0,0,.7)}
 .soloEff{font-weight:900;font-size:clamp(19px,3.8vmin,34px);line-height:1.1;color:#fff3c4;text-shadow:0 0 14px rgba(255,170,0,.9),0 3px 0 #8a4b00,0 6px 14px rgba(0,0,0,.85);min-height:1.15em;text-align:center}
@@ -662,6 +662,15 @@ button:not(.card):not(.deckPile):focus-visible{outline:1px solid rgba(255,214,90
 .cxHand .card,.cxField [data-cx-field]{touch-action:none;cursor:grab}
 .cxDragClone{position:fixed!important;z-index:95;pointer-events:none;margin:0!important;filter:drop-shadow(0 22px 26px rgba(0,0,0,.75)) brightness(1.1)}
 .cxDraggingSrc{opacity:.3!important}
+
+/* 6マス戦闘: 両側3マス、守備カードは表カードの下 */
+.stackWrap{position:relative;display:flex;align-items:flex-start;justify-content:center}
+.stackWrap .defUnder{position:absolute;left:50%;top:42px;transform:translateX(-50%) scale(.96);z-index:0;opacity:.95}
+.stackWrap .faceTop{position:relative;z-index:1}
+.stackWrap.hasDef{margin-bottom:42px}
+.stackWrap .defUnder .defBadge{bottom:2px;padding:2px 9px;font-size:clamp(11px,2vmin,15px)}
+.soloSlot .stackWrap .card,.cxSlot .stackWrap .card{flex:0 0 auto}
+.turnNote{font-weight:900;color:#ffe9a8;text-align:center;text-shadow:0 2px 6px #000}
 /* 地図を選ぶ画像ボタンは候補5の対象外に戻す */
 #hideWrap .mapPick button{background:rgba(255,255,255,.92)!important;border:none!important;border-bottom:none!important;border-radius:14px!important;color:#222!important;font-family:inherit!important;letter-spacing:normal;text-shadow:none!important}
 </style>
@@ -828,13 +837,13 @@ function showRules(){
   const fxRows=Object.keys(CARD_EFFECTS).map(n=>`<tr><td>${n} ${CARD_EFFECTS[n].name}</td><td>${CARD_EFFECTS[n].desc}</td></tr>`).join("");
   ov.innerHTML=`<div class="soloFxBox"><h2>ルール</h2>
   <div class="sub2" style="text-align:left;line-height:1.7">
-  <b>基本</b>　数字が大きいカードの勝ち。手札はイラストだけ見える。カードをタップすると効果だけが見える。表は上へスワイプ、裏（守備）は下へスワイプで置く。相手の手札以外のカードはタップで詳細が見える。<br>
+  <b>基本</b>　バトルフィールドは6マス（両側3マス）。1ターン1枚だけ出す。手札はイラストだけ見える。カードをタップすると効果だけが見える。表は上へスワイプ、守備は下へスワイプで表の下に置く。場のカードは残る。<br>
   <b>表</b>　数字と効果で戦う。<br>
-  <b>裏（守備）</b>　裏向きで置く。効果は2番「偵察」になる。負けても相手に点は入らない。勝ったら1点。<br>
-  <b>ダイレクトアタック</b>　表のカードがいない時（場にカードがない・守備のみ）は、相手の表カードからダイレクトアタックを受ける。3回受けたら負け。命 ●●● で表示。<br>
+  <b>守備</b>　表カードの下に裏向きで置く。表が負けた時は守備が代わりに消えて表が残る。守備だけのマスが攻撃された時は効果が2番「偵察」になり、勝ったら1点、負けても相手に点は入らない。<br>
+  <b>ダイレクトアタック</b>　表カードの正面のマスが空だと直撃。1ターンに受けるのは1回まで。3回受けたら負け。命 ●●● で表示。<br>
   <b>生贄召喚</b>　フィールドのカードを足して手札のカードの数字になる組み合わせがある時、そのカードをタップして生贄召喚できる。例: 1+2→3、2+3→5、1+2+3→6。生け贄は消えて、出したカードの数字が倍になる。<br>
-  <b>複雑モード</b>　手札5枚・フィールド3枚・山札35枚。属性は火・水・草・雷・土の5種類。火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火。強い属性は+5。<br>
-  <b>ソロモード</b>　相手はNPCで強さはランダム。ターン数が表示される。手札はスワイプでも場に置ける。<br>
+  <b>複雑モード</b>　手札5枚・6マス・山札35枚・1ターン1枚。属性は火・水・草・雷・土の5種類。火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火。強い属性は+5。<br>
+  <b>ソロモード</b>　相手はNPCで強さはランダム。ターン数が表示される。NPCも1ターン1枚出す。<br>
   <b>2人モード</b>　端末を渡して順番に選ぶ。両方選んだら真ん中に置いてバトル。
   </div>
   <h2 style="margin-top:14px">効果一覧</h2><table>${fxRows}</table>
@@ -987,7 +996,7 @@ function home(){
 }
 
 /* ---------- カード ---------- */
-let cardMode="num",cardDeckSize=20,cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null,cardBattleReady=false,cardReveal=0,cardBigger=null,cardNumDon=false,cardBattleTimers=[],cardWaitPick=false,cardScored=false,cardDrawPhase=false,cardDrawn={top:false,bottom:false},cardDrawnOne={top:true,bottom:true},cardJustDrawn={top:-1,bottom:-1},cardSettled=true,cxPhase="draw",cxField={top:[],bottom:[]},cxDefense={top:[],bottom:[]},cxDirect={top:0,bottom:0},cxReveal=-1,cxResults=[],cxScoredUpTo=-1,cxPeekNext={top:false,bottom:false},cxDrawn={top:false,bottom:false};
+let cardMode="num",cardDeckSize=20,cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null,cardBattleReady=false,cardReveal=0,cardBigger=null,cardNumDon=false,cardBattleTimers=[],cardWaitPick=false,cardScored=false,cardDrawPhase=false,cardDrawn={top:false,bottom:false},cardDrawnOne={top:true,bottom:true},cardJustDrawn={top:-1,bottom:-1},cardSettled=true,cxPhase="draw",cxField={top:[null,null,null],bottom:[null,null,null]},cxDefense={top:[null,null,null],bottom:[null,null,null]},cxTurn=1,cxPlayed={top:false,bottom:false},cxDirect={top:0,bottom:0},cxReveal=-1,cxResults=[],cxScoredUpTo=-1,cxPeekNext={top:false,bottom:false},cxDrawn={top:false,bottom:false};
 const CX_ATTRS=[
   {id:"fire",label:"火",beats:["grass","earth"]},
   {id:"water",label:"水",beats:["fire","earth"]},
@@ -1052,6 +1061,92 @@ function calcPair(top,bottom,buffTop,buffBottom,useAttr,opts){
     nextBuffBottom:actBottom?(bottomFx===1?4:bottomFx===4?2:0):0,
     peekTop:actTop&&topFx===2,peekBottom:actBottom&&bottomFx===2,notes};
 }
+
+/* ---------- 6マス戦闘（両側3マス・1ターン1枚・守備は表の下） ---------- */
+function emptyField(){return [null,null,null];}
+function fieldCards(face,def){return [...face,...def].filter(Boolean);}
+function makeColumn(topFace,topDef,botFace,botDef,buffTop,buffBottom,useAttr){
+  const col={kind:"none",winner:0,topEff:null,bottomEff:null,scoreTop:0,scoreBottom:0,
+    nextBuffTop:buffTop||0,nextBuffBottom:buffBottom||0,peekTop:false,peekBottom:false,notes:[],direct:null,
+    topFace,topDef,botFace,botDef};
+  const finishCalc=(r,topCard,botCard,topDefense,botDefense)=>{
+    col.calc=r;col.winner=r.winner;col.topEff=r.topEff;col.bottomEff=r.bottomEff;
+    col.nextBuffTop=r.nextBuffTop;col.nextBuffBottom=r.nextBuffBottom;
+    col.peekTop=r.peekTop;col.peekBottom=r.peekBottom;col.notes=r.notes;
+    if(topFace&&botFace){
+      if(r.winner>0&&!botDef)col.scoreTop=1;
+      if(r.winner<0&&!topDef)col.scoreBottom=1;
+    }else if(topFace&&botDef&&!botFace){
+      if(r.winner<0&&!topDef)col.scoreBottom=1; /* 守備が勝ったら1点 */
+    }else if(botFace&&topDef&&!topFace){
+      if(r.winner>0&&!botDef)col.scoreTop=1;
+    }
+    return col;
+  };
+  if(topFace&&botFace){
+    col.kind="face";
+    const r=calcPair(topFace,botFace,buffTop,buffBottom,useAttr,{});
+    r.noteFor(topFace,r.actTop,!r.actTop,"あか",false);r.noteFor(botFace,r.actBottom,!r.actBottom,"あお",false);
+    if(useAttr&&cxBeats(topFace,botFace))r.notes.push(`${cxAttrOf(topFace).label}は${cxAttrOf(botFace).label}に強い`);
+    if(useAttr&&cxBeats(botFace,topFace))r.notes.push(`${cxAttrOf(botFace).label}は${cxAttrOf(topFace).label}に強い`);
+    return finishCalc(r);
+  }
+  if(topFace&&botDef){
+    col.kind="attackDefense";
+    const r=calcPair(topFace,botDef,buffTop,buffBottom,useAttr,{bottomDefense:true});
+    r.noteFor(topFace,r.actTop,!r.actTop,"あか",false);r.noteFor(botDef,r.actBottom,!r.actBottom,"あお",true);
+    return finishCalc(r);
+  }
+  if(botFace&&topDef){
+    col.kind="attackDefense";
+    const r=calcPair(topDef,botFace,buffTop,buffBottom,useAttr,{topDefense:true});
+    r.noteFor(topDef,r.actTop,!r.actTop,"あか",true);r.noteFor(botFace,r.actBottom,!r.actBottom,"あお",false);
+    return finishCalc(r);
+  }
+  if(topFace&&!botFace&&!botDef){
+    col.kind="direct";col.direct="bottom";col.winner=1;col.topEff=topFace.num*(topFace.doubleNum?2:1);
+    col.nextBuffTop=topFace.num===1?4:topFace.num===4?2:0;col.peekTop=topFace.num===2;
+    col.notes.push("ダイレクトアタック！");return col;
+  }
+  if(botFace&&!topFace&&!topDef){
+    col.kind="direct";col.direct="top";col.winner=-1;col.bottomEff=botFace.num*(botFace.doubleNum?2:1);
+    col.nextBuffBottom=botFace.num===1?4:botFace.num===4?2:0;col.peekBottom=botFace.num===2;
+    col.notes.push("ダイレクトアタック！");return col;
+  }
+  return col;
+}
+function hitStack(faceArr,defArr,i){
+  /* 守備が下にあれば守備が代わりに消えて表が残る */
+  if(defArr[i]){defArr[i]=null;return "defense";}
+  if(faceArr[i]){faceArr[i]=null;return "face";}
+  return null;
+}
+function applyColumn(topFace,topDef,botFace,botDef,i,col){
+  if(col.kind==="face"){
+    if(col.winner>0)hitStack(botFace,botDef,i);
+    else if(col.winner<0)hitStack(topFace,topDef,i);
+    else{hitStack(topFace,topDef,i);hitStack(botFace,botDef,i);}
+  }else if(col.kind==="attackDefense"){
+    if(col.topFace&&col.botDef&&!col.botFace){
+      if(col.winner>0)botDef[i]=null;
+      else if(col.winner<0)hitStack(topFace,topDef,i);
+      else{botDef[i]=null;hitStack(topFace,topDef,i);}
+    }else if(col.botFace&&col.topDef&&!col.topFace){
+      if(col.winner<0)topDef[i]=null;
+      else if(col.winner>0)hitStack(botFace,botDef,i);
+      else{topDef[i]=null;hitStack(botFace,botDef,i);}
+    }
+  }
+}
+function canPlayTo(face,def,defense){
+  return defense?def.some((d,i)=>!d):face.some(f=>!f);
+}
+function firstPlaySlot(face,def,defense,preferred){
+  const ok=i=>defense?!def[i]:!face[i];
+  if(preferred!==undefined&&preferred>=0&&preferred<3&&ok(preferred))return preferred;
+  for(let i=0;i<3;i++)if(ok(i))return i;
+  return -1;
+}
 function newDeck(){
   /* 送られたカード画像を繰り返し使ってデッキを作る。画像が増えたら自動で混ざる */
   const deck=[];
@@ -1065,14 +1160,14 @@ function newDeck(){
 }
 function startCard(mode){
   mode=(mode==="hide"||mode==="complex")?mode:"num";
-  if(mode==="complex")cardDeckSize=35; /* 複雑モードはデッキ35枚・手札5枚・フィールド3枚 */
+  if(mode==="complex")cardDeckSize=35; /* 複雑モードはデッキ35枚・手札5枚・6マス・1ターン1枚 */
   currentGame="card";
   if(cardAutoTimer){clearTimeout(cardAutoTimer);cardAutoTimer=null;}
   /* 前のゲーム画面を必ず閉じる（ホッケー画面が残る不具合対策） */
   stopHockey();stopSolo();
   $("hockeyWrap").style.display="none";
   $("hideWrap").style.display="none";
-  cardMode=mode;cardScore={top:0,bottom:0};cxDirect={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardWaitPick=false;cardScored=false;cardDrawPhase=mode!=="complex";cardDrawn={top:false,bottom:false};cardDrawnOne={top:true,bottom:true};cxPhase="draw";cxField={top:[],bottom:[]};cxDefense={top:[],bottom:[]};cxReveal=-1;cxResults=[];cxScoredUpTo=-1;cxCalcs=[];cxBuff={top:0,bottom:0};cxPeekNext={top:false,bottom:false};cxDrawn={top:false,bottom:false};cardJustDrawn={top:-1,bottom:-1};cardSettled=true;clearVictoryFx();cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
+  cardMode=mode;cardScore={top:0,bottom:0};cxDirect={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardWaitPick=false;cardScored=false;cardDrawPhase=mode!=="complex";cardDrawn={top:false,bottom:false};cardDrawnOne={top:true,bottom:true};cxPhase="draw";cxField={top:[null,null,null],bottom:[null,null,null]};cxDefense={top:[null,null,null],bottom:[null,null,null]};cxTurn=1;cxPlayed={top:false,bottom:false};cxReveal=-1;cxResults=[];cxScoredUpTo=-1;cxCalcs=[];cxBuff={top:0,bottom:0};cxPeekNext={top:false,bottom:false};cxDrawn={top:false,bottom:false};cardJustDrawn={top:-1,bottom:-1};cardSettled=true;clearVictoryFx();cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
   cardDecks={top:newDeck(),bottom:newDeck()};cardHands={top:[],bottom:[]};
   updateModeBtns();
   renderCard("");
@@ -1345,86 +1440,80 @@ function startCardBattle(){
 }
 
 /* ---------- 複雑モード: 属性5種・特殊カード・フィールド3枚・手札5枚・デッキ35枚 ---------- */
-function cxPlaceCount(who){return Math.min(3,cardHands[who].length);}
 function cxInfoHTML(who){
   const label=who==="top"?"あか":"あお",other=who==="top"?"bottom":"top";
   const lives="●".repeat(Math.max(0,3-cxDirect[who]))+"○".repeat(Math.min(3,cxDirect[who]));
-  return `<div class="infoPanel"><div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[other]} ／ 命 ${lives}</span></div><div class="deckinfo">てふだ ${cardHands[who].length}まい ／ のこり ${cardHands[who].length+cardDecks[who].length}まい</div><div class="modeLine">ふくざつ ・ フィールドに3まい</div></div>`;
+  return `<div class="infoPanel"><div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[other]} ／ 命 ${lives}</span></div><div class="deckinfo">てふだ ${cardHands[who].length}まい ／ のこり ${cardHands[who].length+cardDecks[who].length}まい</div><div class="modeLine">ふくざつ ・ 6マス ・ 1ターン1まい ・ ターン ${cxTurn}</div></div>`;
 }
 function cxLegendHTML(){
-  return `<div class="cxLegend">火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火（強い属性は+5）<br>効果　1生贄:次+4　2偵察:手札が見える　3守護:属性を消す　4連携:次+2　5増幅:属性2倍<br>6強襲:+3　7逆境:相手8以上で+5　8封印:相手の効果を消す　9王威:+4　10覇王:数字2倍</div>`;
+  return `<div class="cxLegend">6マス（両側3マス）・1ターン1まい　上へスワイプで表、下へスワイプで守備（表の下）<br>火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火（強い属性は+5）<br>効果　1生贄:次+4　2偵察:手札が見える　3守護:属性を消す　4連携:次+2　5増幅:属性2倍<br>6強襲:+3　7逆境:相手8以上で+5　8封印:相手の効果を消す　9王威:+4　10覇王:数字2倍</div>`;
 }
 let cxCalcs=[],cxBuff={top:0,bottom:0};
-function cxPairCalc(i){
-  if(cxCalcs[i])return cxCalcs[i];
-  const t=cxField.top[i],b=cxField.bottom[i];
-  const r=calcPair(t,b,0,0,true);
-  r.noteFor(t,r.actTop,!r.actTop,"あか");r.noteFor(b,r.actBottom,!r.actBottom,"あお");
-  if(cxBeats(t,b))r.notes.push(`${cxAttrOf(t).label}は${cxAttrOf(b).label}に強い`);
-  if(cxBeats(b,t))r.notes.push(`${cxAttrOf(b).label}は${cxAttrOf(t).label}に強い`);
-  r.note=r.notes.join("　");
-  return r;
-}
+function cxPairCalc(i){return cxCalcs[i];}
 function cxPrecompute(){
-  /* 生贄・連携の強化を順番に受け継ぐため、戦闘開始時に全部計算しておく */
-  cxCalcs=[];
-  let bt=cxBuff.top,bb=cxBuff.bottom;
-  for(let i=0;i<cxField.top.length;i++){
-    const t=cxField.top[i],b=cxField.bottom[i];
-    const r=calcPair(t,b,bt,bb,true,{topDefense:!!cxDefense.top[i],bottomDefense:!!cxDefense.bottom[i]});
-    r.noteFor(t,r.actTop,!r.actTop,"あか");r.noteFor(b,r.actBottom,!r.actBottom,"あお");
-    if(bt)r.notes.push(`あかは前のカードから+${bt}`);
-    if(bb)r.notes.push(`あおは前のカードから+${bb}`);
-    if(cxBeats(t,b))r.notes.push(`${cxAttrOf(t).label}は${cxAttrOf(b).label}に強い`);
-    if(cxBeats(b,t))r.notes.push(`${cxAttrOf(b).label}は${cxAttrOf(t).label}に強い`);
-    r.note=r.notes.join("　");
+  cxCalcs=[];let bt=cxBuff.top,bb=cxBuff.bottom;
+  for(let i=0;i<3;i++){
+    const r=makeColumn(cxField.top[i],cxDefense.top[i],cxField.bottom[i],cxDefense.bottom[i],bt,bb,true);
     cxCalcs[i]=r;bt=r.nextBuffTop;bb=r.nextBuffBottom;
   }
   cxBuff={top:bt,bottom:bb};
 }
+function cxStackHTML(who,i,mode){
+  const face=cxField[who][i],def=cxDefense[who][i];
+  const shown=mode!=="battle"||i<=cxReveal;
+  let main="",under="";
+  if(mode==="backs"){
+    if(def)under=`<div class="card back defUnder">？</div>`;
+    main=face?`<div class="card back faceTop">？</div>`:def?`<div class="card back faceTop">？</div>`:`<div class="card faceTop">${i+1}</div>`;
+  }else if(mode==="battle"){
+    if(def&&face)under=`<div class="card back defUnder">？</div>`;
+    if(face)main=`<div class="faceTop" data-cx-detail="${who}:${i}:face">${cardHTML(face,i===cxReveal?"flipIn":"")}</div>`;
+    else if(def&&shown)main=`<div class="faceTop" data-cx-detail="${who}:${i}:def">${cardHTML(def,i===cxReveal?"flipIn":"")}</div>`;
+    else if(def)main=`<div class="card back faceTop">？</div>`;
+    else main=`<div class="card faceTop">${i+1}</div>`;
+  }else{ /* place: 自分の場だけ見える */
+    if(def&&face)under=`<div class="card back defUnder" data-cx-detail="${who}:${i}:def" style="position:absolute">？<span class="defBadge">守備 ${def.num}</span></div>`;
+    if(face)main=`<div class="faceTop" data-cx-detail="${who}:${i}:face">${cardHTML(face)}</div>`;
+    else if(def)main=`<div class="card back faceTop" data-cx-detail="${who}:${i}:def" style="position:relative">？<span class="defBadge">守備 ${def.num}</span></div>`;
+    else main=`<div class="card faceTop">${i+1}</div>`;
+  }
+  return `<div class="stackWrap${def&&face?" hasDef":""}">${under}${main}</div>`;
+}
 function cxFieldHTML(who,mode){
-  const count=Math.max(cxField.top.length,cxField.bottom.length,cxPlaceCount(who));
   let slots="";
-  for(let i=0;i<count;i++){
-    const c=cxField[who][i];
-    if(!c){slots+=`<div class="cxSlot empty"><div class="card">${i+1}</div>${mode==="battle"?'<div class="cxEff"></div>':""}</div>`;continue;}
-    if(mode==="backs"){
-      slots+=`<div class="cxSlot"><div class="card back">？</div><div class="cxEff"></div></div>`;
-    }else if(mode==="battle"){
-      const shown=i<=cxReveal;
-      const calc=shown?cxPairCalc(i):null;
-      const eff=calc?(who==="top"?calc.topEff:calc.bottomEff):null;
-      const res=cxResults[i];
-      const cls=res===undefined?"":res===0?"":((who==="top")===(res>0)?"win":"lose");
-      const defSaved=res!==undefined&&res!==0&&cxDefense[who][i]&&((who==="top")!==(res>0));
-      const mark=res===undefined?"":res===0?"あいこ":defSaved?"守備成功・点なし":((who==="top")===(res>0)?"勝ち！":"まけ");
-      slots+=`<div class="cxSlot ${cls}">${shown?cardHTML(c,i===cxReveal?"flipIn":""):`<div class="card back">？</div>`}<div class="cxEff">${shown?eff+" "+mark:""}</div></div>`;
-    }else{
-      slots+=cxDefense[who][i]
-        ?`<div class="cxSlot"><div class="card back" data-cx-field-who="${who}" data-cx-field-i="${i}" style="position:relative">？<span class="defBadge">守備 ${c.num}</span></div></div>`
-        :`<div class="cxSlot"><div data-cx-field-who="${who}" data-cx-field-i="${i}">${cardHTML(c)}</div></div>`;
+  for(let i=0;i<3;i++){
+    let eff="",cls="";
+    if(mode==="battle"&&i<=cxReveal&&cxCalcs[i]){
+      const col=cxCalcs[i],res=cxResults[i];
+      const v=who==="top"?col.topEff:col.bottomEff;
+      eff=v===null||v===undefined?"":String(v);
+      if(col.kind==="direct"&&col.direct!==who)eff="直撃！";
+      if(res!==undefined&&res!==0)cls=((who==="top")===(res>0))?"win":"lose";
+      if(eff)eff+=" "+(res===0?"あいこ":res===undefined?"":((who==="top")===(res>0)?"勝ち！":"まけ"));
     }
+    slots+=`<div class="cxSlot ${(!cxField[who][i]&&!cxDefense[who][i])?"empty":""} ${cls}" ${mode==="place"?`data-cx-slot-who="${who}" data-cx-slot-i="${i}"`:""}>${cxStackHTML(who,i,mode)}${mode==="battle"?`<div class="cxEff">${eff}</div>`:""}</div>`;
   }
   return `<div class="cxField${mode==="place"?" cxPlace":""}">${slots}</div>`;
 }
 function cxPeekHTML(who){
   if(!cxPeekNext[who])return "";
   const other=who==="top"?"bottom":"top";
-  const cards=cardHands[other].filter(c=>!cxField[other].includes(c));
-  if(!cards.length)return "";
-  return `<div class="cxPeek">相手の手札 ${cards.map(c=>`<span class="pill">${c.num} ${cxAttrOf(c).label} ${cxEffectLabel(c)}</span>`).join("")}</div>`;
+  if(!cardHands[other].length)return "";
+  return `<div class="cxPeek">相手の手札 ${cardHands[other].map(c=>`<span class="pill">${c.num} ${cxAttrOf(c).label} ${cxEffectLabel(c)}</span>`).join("")}</div>`;
+}
+function cxCanPlay(who){
+  return cardHands[who].length>0&&(canPlayTo(cxField[who],cxDefense[who],false)||canPlayTo(cxField[who],cxDefense[who],true));
 }
 function cxPlaceHTML(who){
-  const label=who==="top"?"あか":"あお";
-  const need=cxPlaceCount(who);
-  const hand=cardHands[who].map((c,i)=>{
-    const ord=cxField[who].indexOf(c);
-    return `<button class="card design-${c.design} ${tier(c)}${ord>=0?" inField":""}" data-cx-who="${who}" data-cx-i="${i}" style="padding:2px"><span class="face" style="display:flex">${faceHTML(c,true)}</span>${ord>=0?`<span class="orderBadge">${ord+1}</span>`:""}</button>`;
-  }).join("");
+  const hand=cardHands[who].map((c,i)=>
+    `<button class="card design-${c.design} ${tier(c)}" data-cx-who="${who}" data-cx-i="${i}" style="padding:2px"><span class="face" style="display:flex">${faceHTML(c,true)}</span></button>`).join("");
+  const played=cxPlayed[who],can=cxCanPlay(who);
+  const note=played?"1まい出した。":can?"1ターン1まい。上へスワイプで表、下へスワイプで守備（表の下）":"出せるカードがない。";
   return `${cxInfoHTML(who)}${cxFieldHTML(who,"place")}
-    <div class="cxHand">${hand}</div>
+    <div class="turnNote">${note}</div>
+    <div class="cxHand">${hand||'<div class="msg">てふだなし</div>'}</div>
     ${cxPeekHTML(who)}
-    <button class="cxConfirm" id="cxConfirm" ${cxField[who].length===need?"":"disabled"}>${who==="bottom"?"これで わたす":"これで バトルじゅんび"}</button>`;
+    <button class="cxConfirm" id="cxConfirm" ${played||!can?"":"disabled"}>${played?(who==="bottom"?"これで わたす":"これで バトルじゅんび"):"出さずに すすむ"}</button>`;
 }
 function cxSideWrap(who,html){
   return (who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:5px">${html}</div>`:html)+deckPileHTML(who,false);
@@ -1444,9 +1533,9 @@ function renderComplex(){
     const first=cxPhase==="draw";
     const side=who=>{
       const can=!cxDrawn[who]&&cardDecks[who].length>0;
-      const msg=can?(first?"デッキを タップして<br>カードを 5まい ひいてね":"のこした カードは そのまま。<br>デッキを タップして ひいてね"):"ひいた！ あいてを まってね";
+      const msg=can?(first?"デッキを タップして<br>カードを 5まい ひいてね":"場のカードは そのまま。<br>デッキを タップして 手札を5まいまで ひいてね"):"ひいた！ あいてを まってね";
       const backs=cardHands[who].length?`<div class="cxHand">${cardHands[who].map(()=>`<div class="card back" style="width:min(18.4vw,11.6dvh,220px)!important">？</div>`).join("")}</div>`:"";
-      const inner=`${cxInfoHTML(who)}${backs}<div class="msg">${msg}</div>${first?cxLegendHTML():""}`;
+      const inner=`${cxInfoHTML(who)}${first?"":cxFieldHTML(who,"backs")}${backs}<div class="msg">${msg}</div>${first?cxLegendHTML():""}`;
       return (who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:5px">${inner}</div>`:inner)+deckPileHTML(who,can);
     };
     topEl.innerHTML=side("top");botEl.innerHTML=side("bottom");
@@ -1460,7 +1549,7 @@ function renderComplex(){
     centerEl.innerHTML="";
   }else if(cxPhase==="pass"){
     topEl.innerHTML=cxSideWrap("top",`<div style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかは ここで えらんでね</div><button id="cxPassBtn">わたした ▶</button></div>`);
-    botEl.innerHTML=cxSideWrap("bottom",`<div style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかに わたしてね</div><button id="cxRepickBtn" class="sub">えらびなおす</button></div>`);
+    botEl.innerHTML=cxSideWrap("bottom",`<div style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかに わたしてね</div><div class="msg">1まい出したよ</div></div>`);
     centerEl.innerHTML="";
   }else if(cxPhase==="ready"){
     topEl.innerHTML=cxSideWrap("top",`${cxInfoHTML("top")}${cxFieldHTML("top","backs")}<div class="msg">えらんだ！ スマホを まん中に おいてね</div>`);
@@ -1476,27 +1565,24 @@ function renderComplex(){
 }
 
 let cxSuppressClickUntil=0;
-function cxSwipePlace(who,c,def){
-  const i=cxField[who].indexOf(c);
-  if(i>=0)cxDefense[who][i]=def;
-  else if(cxField[who].length<cxPlaceCount(who)){cxField[who].push(c);cxDefense[who].push(def);}
-  else return false;
+function cxSwipePlace(who,c,def,slotIdx){
+  if(cxPlayed[who])return false;
+  const slot=firstPlaySlot(cxField[who],cxDefense[who],def,slotIdx);
+  if(slot<0)return false;
+  cardHands[who]=cardHands[who].filter(x=>x!==c);
+  if(def)cxDefense[who][slot]=c;else cxField[who][slot]=c;
+  cxPlayed[who]=true;
   vibrate([20,30,20]);renderComplex();return true;
 }
-function cxSwipeRemove(who,i){
-  if(i<0||i>=cxField[who].length)return;
-  cxField[who].splice(i,1);cxDefense[who].splice(i,1);
-  vibrate(15);renderComplex();
-}
-/* 複雑モードもタップは効果だけ。表は自分の上へ、裏は自分の下へスワイプ。
-   あか（上側）は画面では逆向きになる */
-function bindCxSwipe(el,who,getCard,fromFieldIdx){
+/* 複雑モードもタップは効果だけ。表は自分の上へ、守備は自分の下へスワイプ。
+   あか（上側）は画面では逆向きになる。マスへ引っ張るとそのマスに出る */
+function bindCxSwipe(el,who,getCard){
   el.addEventListener("pointerdown",e=>{
     if(!(cxPhase==="placeBottom"||cxPhase==="placeTop"))return;
     if((cxPhase==="placeBottom")!==(who==="bottom"))return;
+    if(cxPlayed[who])return;
     const card=getCard();if(!card)return;
     const startX=e.clientX,startY=e.clientY,rect=el.getBoundingClientRect();
-    const handEl=document.querySelector(".cxHand");
     let clone=null,dragging=false,lastY=startY,lastT=performance.now(),velY=0;
     try{el.setPointerCapture(e.pointerId);}catch(err){}
     const move=ev=>{
@@ -1525,65 +1611,67 @@ function bindCxSwipe(el,who,getCard,fromFieldIdx){
       const dy=ev.clientY-startY;
       const playerUp=who==="top"?dy:-dy;
       const playerVelUp=who==="top"?velY:-velY;
-      if(fromFieldIdx!==null){
-        const hr=handEl?handEl.getBoundingClientRect():null;
-        const nearHand=hr&&(who==="top"?ev.clientY<=hr.bottom+10:ev.clientY>=hr.top-10);
-        if(-playerUp>115&&nearHand){cxSwipeRemove(who,fromFieldIdx);return;}
-      }
-      if(playerUp>45||playerVelUp>0.45)cxSwipePlace(who,card,false);
-      else if(playerUp<-45||playerVelUp<-0.45)cxSwipePlace(who,card,true);
+      const slotEl=[...document.querySelectorAll(`[data-cx-slot-who="${who}"]`)].find(sl=>{
+        const r=sl.getBoundingClientRect();
+        return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top-24&&ev.clientY<=r.bottom+24;
+      });
+      const slotIdx=slotEl?+slotEl.dataset.cxSlotI:undefined;
+      if(playerUp>45||playerVelUp>0.45)cxSwipePlace(who,card,false,slotIdx);
+      else if(playerUp<-45||playerVelUp<-0.45)cxSwipePlace(who,card,true,slotIdx);
     };
     el.addEventListener("pointermove",move);
     el.addEventListener("pointerup",up);
     el.addEventListener("pointercancel",up);
   });
 }
+function cxMaterials(who){
+  const mats=[];
+  cxField[who].forEach((c,i)=>{if(c)mats.push({card:c,kind:"face",i});});
+  cxDefense[who].forEach((c,i)=>{if(c)mats.push({card:c,kind:"def",i});});
+  return mats;
+}
 function bindCxInputs(){
   document.querySelectorAll(".deckPile[data-deck]").forEach(b=>{
     b.onclick=()=>cxDraw(b.dataset.deck);
   });
   document.querySelectorAll("[data-cx-who]").forEach(b=>{
-    bindCxSwipe(b,b.dataset.cxWho,()=>cardHands[b.dataset.cxWho][+b.dataset.cxI],null);
+    bindCxSwipe(b,b.dataset.cxWho,()=>cardHands[b.dataset.cxWho][+b.dataset.cxI]);
     b.onclick=()=>{
       if(Date.now()<cxSuppressClickUntil)return;
       const who=b.dataset.cxWho,c=cardHands[who][+b.dataset.cxI];
-      const at=cxField[who].indexOf(c);
-      const sacCombos=at<0?sacrificeCombos(cxField[who],c.num):[];
-      showCardDetail({card:c,complex:true,flip:who==="top",inField:at>=0,
-        sacrificeOptions:sacCombos.map(idx=>({label:idx.map(i=>cxField[who][i].num).join("+")+"→"+c.num,action:()=>{
-          if(idx.reduce((a,i)=>a+cxField[who][i].num,0)!==c.num)return;
-          const sac=idx.map(i=>cxField[who][i]),slot=Math.min(...idx);
-          idx.slice().sort((a,b)=>b-a).forEach(i=>{cxField[who].splice(i,1);cxDefense[who].splice(i,1);});
-          cardHands[who]=cardHands[who].filter(x=>!sac.includes(x));
+      const mats=cxPlayed[who]?[]:cxMaterials(who);
+      const sacCombos=sacrificeCombos(mats.map(m=>m.card),c.num);
+      showCardDetail({card:c,complex:true,flip:who==="top",inField:false,
+        sacrificeOptions:sacCombos.map(idx=>({label:idx.map(i=>mats[i].card.num).join("+")+"→"+c.num,action:()=>{
+          if(cxPlayed[who])return;
+          const chosen=idx.map(i=>mats[i]);
+          if(chosen.reduce((a,m)=>a+m.card.num,0)!==c.num)return;
+          chosen.forEach(m=>{if(m.kind==="face")cxField[who][m.i]=null;else cxDefense[who][m.i]=null;});
+          cardHands[who]=cardHands[who].filter(x=>x!==c);
           c.doubleNum=true;
-          cxField[who].splice(Math.min(slot,cxField[who].length),0,c);
-          cxDefense[who].splice(Math.min(slot,cxDefense[who].length),0,false);
-          renderComplex();
+          const slot=firstPlaySlot(cxField[who],cxDefense[who],false,chosen.find(m=>m.kind==="face")?.i);
+          if(slot<0)return;
+          cxField[who][slot]=c;cxPlayed[who]=true;
+          vibrate([40,40,80]);renderComplex();
         }})),
-        onPlace:def=>{
-          const i=cxField[who].indexOf(c);
-          if(i>=0)cxDefense[who][i]=def;
-          else if(cxField[who].length<cxPlaceCount(who)){cxField[who].push(c);cxDefense[who].push(def);}
-          else return;
-          renderComplex();
-        },
-        onRemove:()=>{const i=cxField[who].indexOf(c);if(i>=0){cxField[who].splice(i,1);cxDefense[who].splice(i,1);}renderComplex();}});
+        onPlace:()=>{},onRemove:()=>{}});
     };
   });
-  document.querySelectorAll("[data-cx-field-who]").forEach(el=>{
-    const who=el.dataset.cxFieldWho,i=+el.dataset.cxFieldI;
-    bindCxSwipe(el,who,()=>cxField[who][i],i);
+  document.querySelectorAll("[data-cx-detail]").forEach(el=>{
     el.onclick=()=>{
-      if(Date.now()<cxSuppressClickUntil)return;
-      const c=cxField[who][i];if(!c)return;
-      showCardDetail({card:c,complex:true,flip:who==="top",inField:true,onPlace:()=>{},onRemove:()=>{}});
+      const [who,i,kind]=el.dataset.cxDetail.split(":");
+      const c=kind==="def"?cxDefense[who][+i]:cxField[who][+i];if(!c)return;
+      /* 相手の守備は見せない */
+      const mine=(cxPhase==="placeBottom"&&who==="bottom")||(cxPhase==="placeTop"&&who==="top")||cxPhase==="battle";
+      if(kind==="def"&&!mine)return;
+      showCardDetail({card:c,complex:true,flip:who==="top",inField:true,readOnly:cxPhase==="battle",onPlace:()=>{},onRemove:()=>{}});
     };
   });
   const cf=$("cxConfirm");
   if(cf)cf.onclick=()=>{
     vibrate(20);
-    if(cxPhase==="placeBottom"){cxPeekNext.bottom=false;cxPhase="pass";}
-    else if(cxPhase==="placeTop"){cxPeekNext.top=false;cxPhase="ready";}
+    if(cxPhase==="placeBottom"){cxPlayed.bottom=true;cxPeekNext.bottom=false;cxPhase="pass";}
+    else if(cxPhase==="placeTop"){cxPlayed.top=true;cxPeekNext.top=false;cxPhase="ready";}
     renderComplex();
   };
   const pb=$("cxPassBtn");if(pb)pb.onclick=()=>{cxPhase="placeTop";vibrate(20);renderComplex();};
@@ -1592,11 +1680,10 @@ function bindCxInputs(){
 }
 function cxDraw(who){
   if(!(cxPhase==="draw"||cxPhase==="drawWait")||cxDrawn[who])return;
-  const target=5;
-  while(cardHands[who].length<target&&cardDecks[who].length)cardHands[who].push(cardDecks[who].shift());
+  while(cardHands[who].length<5&&cardDecks[who].length)cardHands[who].push(cardDecks[who].shift());
   cxDrawn[who]=true;
   vibrate([25,40,25]);
-  if(cxDrawn.top&&cxDrawn.bottom){cxPhase="placeBottom";}
+  if(cxDrawn.top&&cxDrawn.bottom){cxPlayed={top:false,bottom:false};cxPhase="placeBottom";}
   renderComplex();
 }
 function startCxBattle(){
@@ -1605,47 +1692,53 @@ function startCxBattle(){
   vibrate([30,40,30]);
   renderComplex();
   const stepMs=cardFxMode==="flashy"?2300:1500;
-  const total=cxField.top.length;
-  for(let i=0;i<total;i++){
-    cardBattleTimers.push(setTimeout(()=>revealCxPair(i),350+i*stepMs));
-  }
-  cardBattleTimers.push(setTimeout(()=>enterCxDrawWait(),350+total*stepMs+400));
+  for(let i=0;i<3;i++)cardBattleTimers.push(setTimeout(()=>revealCxPair(i),350+i*stepMs));
+  cardBattleTimers.push(setTimeout(()=>enterCxDrawWait(),350+3*stepMs+400));
 }
 function revealCxPair(i){
   if(cxPhase!=="battle"||i<=cxScoredUpTo)return;
   cxReveal=i;
-  const calc=cxPairCalc(i);
-  cxResults[i]=calc.winner;
-  if(calc.winner>0&&!cxDefense.bottom[i])cardScore.top++;else if(calc.winner<0&&!cxDefense.top[i])cardScore.bottom++;
+  const col=cxCalcs[i];
+  cxResults[i]=col.winner;
+  cardScore.top+=col.scoreTop;cardScore.bottom+=col.scoreBottom;
   cxScoredUpTo=i;
-  playDon();vibrate([60,40,60]);
+  if(col.kind!=="none"){playDon();vibrate([60,40,60]);}
   renderComplex();
 }
 function skipCxBattle(){
   if(cxPhase!=="battle"||cardOver)return;
   cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
-  for(let i=cxScoredUpTo+1;i<cxField.top.length;i++){
-    const calc=cxPairCalc(i);cxResults[i]=calc.winner;
-    if(calc.winner>0&&!cxDefense.bottom[i])cardScore.top++;else if(calc.winner<0&&!cxDefense.top[i])cardScore.bottom++;
+  for(let i=cxScoredUpTo+1;i<3;i++){
+    const col=cxCalcs[i];cxResults[i]=col.winner;
+    cardScore.top+=col.scoreTop;cardScore.bottom+=col.scoreBottom;
     cxScoredUpTo=i;
   }
+  cxReveal=2;
   vibrate(15);
   enterCxDrawWait();
 }
 function enterCxDrawWait(){
-  /* ダイレクトアタック: 表のカードがいない（場にない・守備のみ）側へ1回。3回で負け */
-  const faceTop=cxField.top.some((c,i)=>!cxDefense.top[i]),faceBottom=cxField.bottom.some((c,i)=>!cxDefense.bottom[i]);
-  if(faceTop&&!faceBottom)cxDirect.bottom++;
-  if(faceBottom&&!faceTop)cxDirect.top++;
-  /* 手札を見るカードを出した側は、つぎの選択で相手の手札が見える */
-  for(const who of["top","bottom"]){
-    if(cxCalcs.some(r=>who==="top"?r.peekTop:r.peekBottom))cxPeekNext[who]=true;
-    cardHands[who]=cardHands[who].filter(c=>!cxField[who].includes(c));
+  /* 勝敗を場へ反映。守備が下にあれば守備が代わりに消える。直撃は1ターン1回まで */
+  let directTop=false,directBottom=false;
+  for(let i=0;i<3;i++){
+    const col=cxCalcs[i];if(!col)continue;
+    applyColumn(cxField.top,cxDefense.top,cxField.bottom,cxDefense.bottom,i,col);
+    if(col.direct==="top")directTop=true;
+    if(col.direct==="bottom")directBottom=true;
+    if(col.peekTop)cxPeekNext.top=true;
+    if(col.peekBottom)cxPeekNext.bottom=true;
   }
-  cxField={top:[],bottom:[]};cxDefense={top:[],bottom:[]};cxReveal=-1;cxResults=[];cxScoredUpTo=-1;
-  if(cxDirect.top>=3||cxDirect.bottom>=3||(!cardHands.top.length&&!cardHands.bottom.length&&!cardDecks.top.length&&!cardDecks.bottom.length)){
+  if(directTop)cxDirect.top++;
+  if(directBottom)cxDirect.bottom++;
+  cxReveal=-1;cxResults=[];cxScoredUpTo=-1;cxCalcs=[];
+  const noCards=who=>!cardHands[who].length&&!cardDecks[who].length&&!fieldCards(cxField[who],cxDefense[who]).length;
+  const noFace=!cxField.top.some(Boolean)&&!cxField.bottom.some(Boolean);
+  const noSupply=!cardHands.top.length&&!cardHands.bottom.length&&!cardDecks.top.length&&!cardDecks.bottom.length;
+  if(cxDirect.top>=3||cxDirect.bottom>=3||(noSupply&&noFace)||(noCards("top")&&noCards("bottom"))){
     cardOver=true;cxPhase="over";renderComplex();return;
   }
+  cxTurn++;
+  cxPlayed={top:false,bottom:false};
   if(!cardDecks.top.length&&!cardDecks.bottom.length){
     cxPhase="placeBottom";renderComplex();return;
   }
@@ -2067,9 +2160,9 @@ function startSoloMenu(){
   const w=$("soloWrap");w.className="";w.style.display="block";
   w.innerHTML=`<div class="soloMenu">
     <div class="title">ソロモード</div>
-    <div class="sub2">相手はNPC。強さは対戦ごとにランダムに変わる<br>全カードに数字ごとの効果がある</div>
-    <button id="soloNormal">通常（手札3枚・場1枚・山札20枚）</button>
-    <button id="soloComplex">複雑（手札5枚・場3枚・山札35枚・属性あり）</button>
+    <div class="sub2">相手はNPC。強さは対戦ごとにランダムに変わる<br>6マス・1ターン1枚・守備は表の下</div>
+    <button id="soloNormal">通常（手札3枚・6マス・山札20枚）</button>
+    <button id="soloComplex">複雑（手札5枚・6マス・山札35枚・属性あり）</button>
     <button id="soloFxBtn" class="sub">効果一覧</button>
     <button id="soloHomeBtn" class="sub">戻る</button>
   </div>`;
@@ -2084,7 +2177,7 @@ function showSoloFxList(){
   const ov=document.createElement("div");ov.className="soloFxList";
   const rows=Object.keys(CARD_EFFECTS).map(n=>`<tr><td>${n} ${CARD_EFFECTS[n].name}</td><td>${CARD_EFFECTS[n].desc}</td></tr>`).join("");
   ov.innerHTML=`<div class="soloFxBox"><h2>効果一覧</h2><table>${rows}</table>
-    <div class="sub2" style="margin-top:10px">守備　裏向きで置く。効果は2番「偵察」になる。負けても相手に点は入らない。勝ったら1点<br>ダイレクトアタック　表のカードがいない（場にない・守備のみ）と直撃を受ける。3回で負け<br>生贄召喚　場のカードを足してその数字になる組み合わせで生贄召喚。数字が倍になる<br>属性（複雑のみ）　火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火　強い属性は+5</div>
+    <div class="sub2" style="margin-top:10px">6マス・1ターン1枚　守備は表の下。表が負けたら守備が代わりに消える。守備だけの時は効果が2番「偵察」で、勝ったら1点<br>ダイレクトアタック　表の正面が空だと直撃。1ターン1回まで、3回で負け<br>生贄召喚　場のカードを足してその数字になる組み合わせで生贄召喚。数字が倍になる<br>属性（複雑のみ）　火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火　強い属性は+5</div>
     <button id="soloFxClose">閉じる</button></div>`;
   document.body.appendChild(ov);
   $("soloFxClose").onclick=()=>ov.remove();
@@ -2096,9 +2189,9 @@ function startSolo(variant){
   const npc=SOLO_NPC_LEVELS[rand(3)]; /* 強さは対戦ごとにランダム */
   soloState={
     variant,complex,npc,
-    handSize:complex?5:3,fieldSize:complex?3:1,deckSize:complex?35:20,
+    handSize:complex?5:3,fieldSize:3,deckSize:complex?35:20,
     decks:{me:soloDeck(complex?35:20),cpu:soloDeck(complex?35:20)},
-    hands:{me:[],cpu:[]},field:{me:[],cpu:[]},defense:{me:[],cpu:[]},defenseMode:false,
+    hands:{me:[],cpu:[]},field:{me:[null,null,null],cpu:[null,null,null]},defense:{me:[null,null,null],cpu:[null,null,null]},playedMe:false,
     score:{me:0,cpu:0},buff:{me:0,cpu:0},peekNext:false,direct:{me:0,cpu:0},
     phase:"draw",reveal:-1,results:[],calcs:[],over:false,lastMsg:"",lastSub:"",turn:1
   };
@@ -2108,41 +2201,59 @@ function startSolo(variant){
   updateModeBtns();
   renderSolo();
 }
-function soloPlaceCount(){return Math.min(soloState.fieldSize,soloState.hands.me.length);}
+function soloCanPlay(who){
+  const S=soloState;
+  return S.hands[who].length>0&&(canPlayTo(S.field[who],S.defense[who],false)||canPlayTo(S.field[who],S.defense[who],true));
+}
 function soloCardValue(c){
-  /* NPCの判断用。効果込みのおおよその強さ */
   let v=c.num;
   if(c.num===10)v=20;else if(c.num===9)v=13;else if(c.num===6)v=9;
   else if(c.num===8)v=10;else if(c.num===7)v=9;else if(c.num===5)v=8;
   else if(c.num===4)v=6;else if(c.num===3)v=5;else if(c.num===2)v=4;else if(c.num===1)v=5;
   return v;
 }
-function soloCpuChoose(){
-  const S=soloState,need=Math.min(S.fieldSize,S.hands.cpu.length);
+function soloCpuPlayOne(){
+  const S=soloState;
+  if(!soloCanPlay("cpu"))return;
   const hand=S.hands.cpu.slice();
-  let chosen;
+  let card,def=false,slot=-1;
+  const faceSlots=[0,1,2].filter(i=>!S.field.cpu[i]);
+  const defSlots=[0,1,2].filter(i=>!S.defense.cpu[i]);
+  const targetFace=c=>{
+    /* 空きマス（直撃）か、相手の弱い表を狙う */
+    let best=faceSlots[0],bestScore=-1e9;
+    for(const i of faceSlots){
+      const opp=S.field.me[i],oppDef=S.defense.me[i];
+      let sc=opp?-soloCardValue(opp):(oppDef?2:6);
+      if(S.npc.id==="weak")sc+=Math.random()*8;
+      if(sc>bestScore){bestScore=sc;best=i;}
+    }
+    return best;
+  };
   if(S.npc.id==="weak"){
-    /* 弱い: 弱いカードを出しがち。たまに強いカードも混ざる */
-    hand.sort((a,b)=>(soloCardValue(a)+Math.random()*7)-(soloCardValue(b)+Math.random()*7));
-    chosen=hand.slice(0,need);
-  }else if(S.npc.id==="normal"){
-    hand.sort((a,b)=>(soloCardValue(b)+Math.random()*5)-(soloCardValue(a)+Math.random()*5));
-    chosen=hand.slice(0,need);
+    card=hand[rand(hand.length)];
+    def=defSlots.length>0&&(!faceSlots.length||Math.random()<.3);
+    slot=def?defSlots[rand(defSlots.length)]:faceSlots[rand(faceSlots.length)];
   }else{
-    /* 強い: 強いカードを選ぶ。生贄・連携は先に出して次を強くする */
-    hand.sort((a,b)=>soloCardValue(b)-soloCardValue(a));
-    chosen=hand.slice(0,need);
-    const setup=chosen.filter(c=>c.num===1||c.num===4);
-    const rest=chosen.filter(c=>c.num!==1&&c.num!==4).sort((a,b)=>soloCardValue(b)-soloCardValue(a));
-    if(setup.length&&rest.length)chosen=[setup[0],...rest,...setup.slice(1)];
+    const sorted=hand.slice().sort((a,b)=>soloCardValue(b)-soloCardValue(a));
+    const weak=hand.slice().sort((a,b)=>soloCardValue(a)-soloCardValue(b))[0];
+    const setup=hand.find(c=>c.num===1||c.num===4);
+    const faceWithoutDef=[0,1,2].filter(i=>S.field.cpu[i]&&!S.defense.cpu[i]);
+    if(weak&&weak.num<=3&&faceWithoutDef.length&&defSlots.length){
+      card=weak;def=true;
+      slot=faceWithoutDef.sort((a,b)=>soloCardValue(S.field.cpu[b])-soloCardValue(S.field.cpu[a]))[0];
+    }else if(S.npc.id==="strong"&&setup&&faceSlots.length&&!S.buff.cpu){
+      card=setup;def=false;slot=targetFace(card);
+    }else if(faceSlots.length){
+      card=S.npc.id==="normal"&&Math.random()<.35?hand[rand(hand.length)]:sorted[0];
+      def=false;slot=targetFace(card);
+    }else{
+      card=weak;def=true;slot=defSlots[0];
+    }
   }
-  S.field.cpu=chosen;
-  /* NPCも守備を使う。弱いNPCは適当、強いNPCは弱いカードを守備に回す */
-  S.defense.cpu=chosen.map(c=>{
-    if(S.npc.id==="weak")return Math.random()<.3;
-    if(S.npc.id==="normal")return c.num<=3&&Math.random()<.6;
-    return c.num<=3||(c.num===5&&Math.random()<.4);
-  });
+  if(!card||slot===undefined||slot<0)return;
+  S.hands.cpu=S.hands.cpu.filter(x=>x!==card);
+  if(def)S.defense.cpu[slot]=card;else S.field.cpu[slot]=card;
 }
 function soloScoreHTML(who){
   const S=soloState;
@@ -2156,31 +2267,40 @@ function soloDeckHTML(who,canDraw){
   const S=soloState;
   return `<button class="deckPile soloDeck${canDraw?" canDraw":""}" data-solo-deck="${who}" ${canDraw?"":"disabled"} aria-label="山札"><span class="deckMark">？</span><span class="deckCount">山札 ${S.decks[who].length}枚</span></button>`;
 }
+function soloStackHTML(who,i){
+  const S=soloState,face=S.field[who][i],def=S.defense[who][i];
+  const shown=S.phase!=="battle"||i<=S.reveal;
+  let main="",under="";
+  if(who==="cpu"&&(S.phase==="place"||S.phase==="draw")){
+    if(def&&face)under=`<div class="card back defUnder">？</div>`;
+    main=face||def?`<div class="card back faceTop">？</div>`:`<div class="card faceTop">${i+1}</div>`;
+  }else if(S.phase==="battle"){
+    if(def&&face)under=`<div class="card back defUnder">？</div>`;
+    if(face)main=`<div class="faceTop" data-solo-detail="${who}:${i}:face">${cardHTML(face,i===S.reveal?"flipIn":"")}</div>`;
+    else if(def&&shown)main=`<div class="faceTop" data-solo-detail="${who}:${i}:def">${cardHTML(def,i===S.reveal?"flipIn":"")}</div>`;
+    else if(def)main=`<div class="card back faceTop">？</div>`;
+    else main=`<div class="card faceTop">${i+1}</div>`;
+  }else{
+    if(def&&face)under=`<div class="card back defUnder" data-solo-detail="${who}:${i}:def" style="position:absolute">？<span class="defBadge">守備 ${def.num}</span></div>`;
+    if(face)main=`<div class="faceTop" data-solo-detail="${who}:${i}:face">${cardHTML(face)}</div>`;
+    else if(def)main=`<div class="card back faceTop" data-solo-detail="${who}:${i}:def" style="position:relative">？<span class="defBadge">守備 ${def.num}</span></div>`;
+    else main=`<div class="card faceTop">${i+1}</div>`;
+  }
+  return `<div class="stackWrap${def&&face?" hasDef":""}">${under}${main}</div>`;
+}
 function soloFieldHTML(who){
-  const S=soloState,count=Math.max(S.field.me.length,S.field.cpu.length,soloPlaceCount(),1);
-  let slots="";
-  for(let i=0;i<count;i++){
-    const c=S.field[who][i];
-    if(!c){slots+=`<div class="soloSlot empty" ${who==="me"?`data-solo-slot="${i}"`:""}><div class="card">${i+1}</div><div class="soloEff"></div></div>`;continue;}
-    if(S.phase==="place"||S.phase==="draw"){
-      /* 選択中: 自分の場は表、NPCの場は裏 */
-      if(who==="me"&&S.defense.me[i]){
-        slots+=`<div class="soloSlot" data-solo-slot="${i}"><div class="card back" data-solo-field="${i}" style="position:relative">？<span class="defBadge">守備 ${c.num}</span></div><div class="soloEff">${i+1}番目・守備</div></div>`;
-      }else{
-        slots+=who==="me"
-          ?`<div class="soloSlot" data-solo-slot="${i}"><div data-solo-field="${i}">${cardHTML(c)}</div><div class="soloEff">${i+1}番目</div></div>`
-          :`<div class="soloSlot"><div class="card back">？</div><div class="soloEff"></div></div>`;
-      }
-    }else{
-      const shown=i<=S.reveal;
-      const calc=shown?S.calcs[i]:null;
-      const eff=calc?(who==="me"?calc.bottomEff:calc.topEff):null;
-      const res=S.results[i];
-      const cls=res===undefined?"":res===0?"":((who==="cpu")===(res>0)?"win":"lose");
-      const defSaved=res!==undefined&&res!==0&&S.defense[who][i]&&((who==="cpu")!==(res>0));
-      const mark=res===undefined?"":res===0?"相打ち":defSaved?"守備成功・点なし":((who==="cpu")===(res>0)?"勝ち！":"負け");
-      slots+=`<div class="soloSlot ${cls}">${shown?`<div data-solo-detail="${who}:${i}" style="cursor:pointer">${cardHTML(c,i===S.reveal?"flipIn":"")}</div>`:`<div class="card back">？</div>`}<div class="soloEff">${shown?eff+" "+mark:""}</div></div>`;
+  const S=soloState;let slots="";
+  for(let i=0;i<3;i++){
+    let eff="",cls="";
+    if(S.phase==="battle"&&i<=S.reveal&&S.calcs[i]){
+      const col=S.calcs[i],res=S.results[i];
+      const v=who==="cpu"?col.topEff:col.bottomEff;
+      eff=v===null||v===undefined?"":String(v);
+      if(col.kind==="direct"&&((who==="cpu")!==(col.direct==="me")))eff="直撃！";
+      if(res!==undefined&&res!==0)cls=((who==="cpu")===(res>0))?"win":"lose";
+      if(eff)eff+=" "+(res===0?"あいこ":res===undefined?"":((who==="cpu")===(res>0)?"勝ち！":"負け"));
     }
+    slots+=`<div class="soloSlot ${(!S.field[who][i]&&!S.defense[who][i])?"empty":""} ${cls}" ${who==="me"&&S.phase==="place"?`data-solo-slot="${i}"`:""}>${soloStackHTML(who,i)}<div class="soloEff">${eff}</div></div>`;
   }
   return `<div class="soloField" id="soloField-${who}">${slots}</div>`;
 }
@@ -2189,7 +2309,6 @@ function renderSolo(){
   const w=$("soloWrap");
   w.className=S.complex?"complex":"normal";
   w.style.display="block";
-  const need=soloPlaceCount();
   let msg="",sub="",btns="";
   if(S.over){
     const won=S.score.me>S.score.cpu,lost=S.score.me<S.score.cpu;
@@ -2200,9 +2319,9 @@ function renderSolo(){
     msg="";
     sub="";
   }else if(S.phase==="place"){
-    msg="";
+    msg=S.playedMe?"1枚出した。":soloCanPlay("me")?"1ターン1枚。上へスワイプで表、下へスワイプで守備（表の下）":"出せるカードがない。";
     sub="";
-    btns=`<button id="soloBattle" ${S.field.me.length===need?"":"disabled"}>戦闘開始</button><button id="soloFxBtn2" class="sub">効果一覧</button>`;
+    btns=`<button id="soloBattle" ${S.playedMe||!soloCanPlay("me")?"":"disabled"}>戦闘開始</button><button id="soloFxBtn2" class="sub">効果一覧</button>`;
   }else if(S.phase==="battle"){
     if(S.reveal>=0&&S.calcs[S.reveal]){
       const r=S.calcs[S.reveal];
@@ -2215,11 +2334,9 @@ function renderSolo(){
   }
   const peekHTML=(S.phase==="place"&&S.peekNext&&S.hands.cpu.length)
     ?`<div class="cxPeek">偵察！ 相手の手札 ${S.hands.cpu.map(c=>`<span class="pill">${c.num} ${cxEffectLabel(c)}${S.complex?" "+cxAttrOf(c).label:""}</span>`).join("")}</div>`:"";
-  const handHTML=S.hands.me.map((c,i)=>{
-    const ord=S.field.me.indexOf(c);
-    return `<button class="card design-${c.design} ${tier(c)}${ord>=0?" inField":""}" data-solo-i="${i}" style="padding:2px"><span class="face" style="display:flex">${faceHTML(c,true)}</span>${ord>=0?`<span class="orderBadge">${ord+1}</span>`:""}</button>`;
-  }).join("");
-  const cpuHandCount=Math.max(0,S.hands.cpu.length-((S.phase==="place"||S.phase==="battle")?S.field.cpu.length:0));
+  const handHTML=S.hands.me.map((c,i)=>
+    `<button class="card design-${c.design} ${tier(c)}" data-solo-i="${i}" style="padding:2px"><span class="face" style="display:flex">${faceHTML(c,true)}</span></button>`).join("");
+  const cpuHandCount=S.hands.cpu.length;
   const cpuHandHTML=`<div class="soloCpuHand">${"<div class=\"strip\"></div>".repeat(cpuHandCount)}</div>`;
   w.innerHTML=`<div class="soloInner">
     <div class="soloBar">${soloScoreHTML("cpu")}<div class="soloTurn">ターン ${S.turn||1}</div>${soloDeckHTML("cpu",false)}</div>
@@ -2236,60 +2353,48 @@ function renderSolo(){
   bindSoloInputs();
 }
 let soloSuppressClickUntil=0;
-function soloPlaceCard(c,slotIdx,defenseOverride){
-  const S=soloState,need=soloPlaceCount();
-  const existing=S.field.me.indexOf(c);
-  if(existing>=0){ /* 場の中で順番を入れ替える */
-    S.field.me.splice(existing,1);
-    const def=defenseOverride!==undefined?!!defenseOverride:S.defense.me.splice(existing,1)[0];
-    if(defenseOverride!==undefined)S.defense.me.splice(existing,1);
-    const at=Math.max(0,Math.min(slotIdx===undefined?S.field.me.length:slotIdx,S.field.me.length));
-    S.field.me.splice(at,0,c);S.defense.me.splice(at,0,def);
-  }else if(S.field.me.length<need){
-    const at=Math.max(0,Math.min(slotIdx===undefined?S.field.me.length:slotIdx,S.field.me.length));
-    S.field.me.splice(at,0,c);S.defense.me.splice(at,0,defenseOverride!==undefined?!!defenseOverride:!!S.defenseMode);
-  }else if(slotIdx!==undefined&&slotIdx<S.field.me.length){
-    /* 場がいっぱいの時は、その場所のカードと入れ替える */
-    S.field.me[slotIdx]=c;S.defense.me[slotIdx]=defenseOverride!==undefined?!!defenseOverride:!!S.defenseMode;
-  }else return false;
-  S.lastSub=(defenseOverride!==undefined?defenseOverride:S.defenseMode)&&existing<0
-    ?`守備で置いた。効果は2番「偵察」。負けても点は取られない`
+function soloPlaceCard(c,slotIdx,defense){
+  const S=soloState;
+  if(S.playedMe)return false;
+  const slot=firstPlaySlot(S.field.me,S.defense.me,!!defense,slotIdx);
+  if(slot<0)return false;
+  S.hands.me=S.hands.me.filter(x=>x!==c);
+  if(defense)S.defense.me[slot]=c;else S.field.me[slot]=c;
+  S.playedMe=true;
+  S.lastSub=defense?`守備を表の下に置いた。効果は2番「偵察」。負けても点は取られない`
     :`${c.num}「${cardEffect(c).name}」　${cardEffect(c).desc}`;
   vibrate([20,30,20]);
   renderSolo();
   return true;
 }
-function soloSacrificeSummon(c,idx){
+function soloMaterials(){
+  const S=soloState,mats=[];
+  S.field.me.forEach((c,i)=>{if(c)mats.push({card:c,kind:"face",i});});
+  S.defense.me.forEach((c,i)=>{if(c)mats.push({card:c,kind:"def",i});});
+  return mats;
+}
+function soloSacrificeSummon(c,chosen){
   const S=soloState;
-  if(!idx||idx.length<2||idx.reduce((a,i)=>a+S.field.me[i].num,0)!==c.num)return;
-  const sac=idx.map(i=>S.field.me[i]);
-  const slot=Math.min(...idx);
-  idx.slice().sort((a,b)=>b-a).forEach(i=>{S.field.me.splice(i,1);S.defense.me.splice(i,1);});
-  S.hands.me=S.hands.me.filter(x=>!sac.includes(x));
+  if(S.playedMe||!chosen||chosen.length<2||chosen.reduce((a,m)=>a+m.card.num,0)!==c.num)return;
+  chosen.forEach(m=>{if(m.kind==="face")S.field.me[m.i]=null;else S.defense.me[m.i]=null;});
+  S.hands.me=S.hands.me.filter(x=>x!==c);
   c.doubleNum=true;
-  S.field.me.splice(Math.min(slot,S.field.me.length),0,c);
-  S.defense.me.splice(Math.min(slot,S.defense.me.length),0,false);
+  const slot=firstPlaySlot(S.field.me,S.defense.me,false,chosen.find(m=>m.kind==="face")?.i);
+  if(slot<0)return;
+  S.field.me[slot]=c;S.playedMe=true;
   S.lastSub="生贄召喚！ "+c.num+"の数字が倍になって"+(c.num*2);
   vibrate([40,40,80]);renderSolo();
 }
-function soloRemoveField(i){
-  const S=soloState;
-  if(i<0||i>=S.field.me.length)return;
-  S.field.me.splice(i,1);S.defense.me.splice(i,1);
-  S.lastSub="手札に戻した";
-  vibrate(15);renderSolo();
-}
-/* 手札を実際にスワイプして場に置く。場のカードを下へ引くと手札に戻る */
-function bindSoloDrag(el,getCard,fromFieldIdx){
+/* 手札を実際にスワイプして場に置く。上で表、下で守備（表の下） */
+function bindSoloDrag(el,getCard){
   el.addEventListener("pointerdown",e=>{
     const S=soloState;
-    if(!S||S.phase!=="place")return;
+    if(!S||S.phase!=="place"||S.playedMe)return;
     const card=getCard();if(!card)return;
     const startX=e.clientX,startY=e.clientY;
     const rect=el.getBoundingClientRect();
     let clone=null,dragging=false,lastY=startY,lastT=performance.now(),velY=0;
     const slots=[...document.querySelectorAll("[data-solo-slot]")];
-    const handEl=document.querySelector(".soloHand");
     try{el.setPointerCapture(e.pointerId);}catch(err){}
     const move=ev=>{
       const dx=ev.clientX-startX,dy=ev.clientY-startY;
@@ -2305,7 +2410,6 @@ function bindSoloDrag(el,getCard,fromFieldIdx){
         document.body.appendChild(clone);
         el.classList.add("soloDraggingSrc");
         slots.forEach(sl=>sl.classList.add("dropHint"));
-        if(fromFieldIdx!==null&&handEl)handEl.classList.add("dropHint");
         vibrate(10);
       }
       if(dragging&&clone){
@@ -2323,29 +2427,15 @@ function bindSoloDrag(el,getCard,fromFieldIdx){
       el.removeEventListener("pointerup",up);
       el.removeEventListener("pointercancel",up);
       slots.forEach(sl=>sl.classList.remove("dropHint","dropOver"));
-      if(handEl)handEl.classList.remove("dropHint");
       if(clone)clone.remove();
       el.classList.remove("soloDraggingSrc");
       if(!dragging)return;
       soloSuppressClickUntil=Date.now()+350;
       const dy=ev.clientY-startY;
-      if(fromFieldIdx!==null){
-        /* 場のカード: 上へスワイプで表、下へスワイプで裏。
-           手札まで大きく引いた時だけ手札に戻る */
-        const hr=handEl?handEl.getBoundingClientRect():null;
-        if(dy>115&&(hr&&ev.clientY>=hr.top-10)){soloRemoveField(fromFieldIdx);return;}
-        if(dy<-45||velY<-0.45){soloPlaceCard(card,fromFieldIdx,false);return;}
-        if(dy>45||velY>0.45){soloPlaceCard(card,fromFieldIdx,true);return;}
-        const slot=slots.find(sl=>{const r=sl.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top-24&&ev.clientY<=r.bottom+24;});
-        if(slot)soloPlaceCard(card,+slot.dataset.soloSlot);
-        return;
-      }
-      const existing=S.field.me.indexOf(card);
       const slot=slots.find(sl=>{const r=sl.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top-30&&ev.clientY<=r.bottom+30;});
-      if(slot){soloPlaceCard(card,+slot.dataset.soloSlot,false);return;}
-      /* 手札: 上へスワイプで表、下へスワイプで裏（守備） */
-      if(dy<-45||velY<-0.45)soloPlaceCard(card,existing>=0?existing:undefined,false);
-      else if(dy>45||velY>0.45)soloPlaceCard(card,existing>=0?existing:undefined,true);
+      const slotIdx=slot?+slot.dataset.soloSlot:undefined;
+      if(dy<-45||velY<-0.45)soloPlaceCard(card,slotIdx,false);
+      else if(dy>45||velY>0.45)soloPlaceCard(card,slotIdx,true);
     };
     el.addEventListener("pointermove",move);
     el.addEventListener("pointerup",up);
@@ -2373,8 +2463,8 @@ function showCardDetail(o){
   const placeBtns=""; /* タップは効果だけ。表は上へ、裏は下へスワイプで置く */
   ov.innerHTML=`<div class="cardDetailBox">
     <div class="card design-${c.design} ${tier(c)}"><span class="face" style="display:flex">${faceHTML(c,true)}</span></div>
-    <div class="cardDetailFx">${c.num}「${fx.name}」${c.doubleNum?"　生贄召喚で数字2倍（"+(c.num*2)+"）":""}${attr}<br>${fx.desc}<br><span style="font-size:.72em;color:#c9d8ff">裏（守備）は効果が2番「偵察」になり、負けても点は取られない</span></div>
-    ${o.readOnly?"":'<div class="cardDetailHint">上へスワイプで表　下へスワイプで裏（守備）</div>'}
+    <div class="cardDetailFx">${c.num}「${fx.name}」${c.doubleNum?"　生贄召喚で数字2倍（"+(c.num*2)+"）":""}${attr}<br>${fx.desc}<br><span style="font-size:.72em;color:#c9d8ff">守備は表の下。表が負けたら守備が代わりに消える</span></div>
+    ${o.readOnly?"":'<div class="cardDetailHint">上へスワイプで表　下へスワイプで守備（表の下）</div>'}
     <div class="cardDetailBtns">${sacBtn}<button data-d="close" class="sub">閉じる</button></div>
   </div>`;
   document.body.appendChild(ov);
@@ -2394,31 +2484,26 @@ function bindSoloInputs(){
     b.onclick=()=>{if(b.dataset.soloDeck==="me")soloDraw();};
   });
   document.querySelectorAll("[data-solo-i]").forEach(b=>{
-    bindSoloDrag(b,()=>S.hands.me[+b.dataset.soloI],null);
+    bindSoloDrag(b,()=>S.hands.me[+b.dataset.soloI]);
     b.onclick=()=>{
       if(Date.now()<soloSuppressClickUntil)return;
       if(S.phase!=="place")return;
       const c=S.hands.me[+b.dataset.soloI];
-      const at=S.field.me.indexOf(c);
-      const sacCombos=at<0?sacrificeCombos(S.field.me,c.num):[];
-      showCardDetail({card:c,complex:S.complex,inField:at>=0,
-        sacrificeOptions:sacCombos.map(idx=>({label:idx.map(i=>S.field.me[i].num).join("+")+"→"+c.num,action:()=>soloSacrificeSummon(c,idx)})),
-        onPlace:def=>soloPlaceCard(c,at>=0?at:undefined,def),
-        onRemove:()=>{const i=S.field.me.indexOf(c);if(i>=0)soloRemoveField(i);}});
+      const mats=S.playedMe?[]:soloMaterials();
+      const sacCombos=sacrificeCombos(mats.map(m=>m.card),c.num);
+      showCardDetail({card:c,complex:S.complex,inField:false,
+        sacrificeOptions:sacCombos.map(idx=>({label:idx.map(i=>mats[i].card.num).join("+")+"→"+c.num,
+          action:()=>soloSacrificeSummon(c,idx.map(i=>mats[i]))})),
+        onPlace:()=>{},onRemove:()=>{}});
     };
   });
-  document.querySelectorAll("[data-solo-field]").forEach(el=>{
-    const i=+el.dataset.soloField;
-    bindSoloDrag(el,()=>S.field.me[i],i);
-    el.onclick=()=>{if(Date.now()<soloSuppressClickUntil||S.phase!=="place")return;
-      const c=S.field.me[i];if(!c)return;
-      showCardDetail({card:c,complex:S.complex,inField:true,
-        onPlace:def=>soloPlaceCard(c,i,def),
-        onRemove:()=>soloRemoveField(i)});};
-  });
   document.querySelectorAll("[data-solo-detail]").forEach(el=>{
-    el.onclick=()=>{const [who,i]=el.dataset.soloDetail.split(":");const c=S.field[who][+i];if(!c)return;
-      showCardDetail({card:c,complex:S.complex,readOnly:true,onPlace:()=>{}});};
+    el.onclick=()=>{
+      const [who,i,kind]=el.dataset.soloDetail.split(":");
+      const c=kind==="def"?S.defense[who][+i]:S.field[who][+i];if(!c)return;
+      if(who==="cpu"&&kind==="def"&&S.phase!=="battle")return;
+      showCardDetail({card:c,complex:S.complex,inField:true,readOnly:S.phase==="battle",onPlace:()=>{},onRemove:()=>{}});
+    };
   });
   const bb=$("soloBattle");if(bb)bb.onclick=startSoloBattle;
   const sk=$("soloSkip");if(sk)sk.onclick=skipSoloBattle;
@@ -2434,29 +2519,20 @@ function soloDraw(){
   if(S.phase==="result")S.turn=(S.turn||1)+1;
   while(S.hands.me.length<S.handSize&&S.decks.me.length)S.hands.me.push(S.decks.me.shift());
   while(S.hands.cpu.length<S.handSize&&S.decks.cpu.length)S.hands.cpu.push(S.decks.cpu.shift());
-  S.field={me:[],cpu:[]};S.defense={me:[],cpu:[]};S.reveal=-1;S.results=[];S.calcs=[];S.lastSub="";
-  if(!S.hands.me.length&&!S.hands.cpu.length){S.over=true;S.phase="over";renderSolo();return;}
-  soloCpuChoose();
+  S.reveal=-1;S.results=[];S.calcs=[];S.lastSub="";S.playedMe=false;
+  soloCpuPlayOne(); /* NPCも1ターン1枚 */
   S.phase="place";
   vibrate([25,40,25]);
   renderSolo();
 }
 function startSoloBattle(){
   const S=soloState;
-  if(S.phase!=="place"||S.field.me.length!==soloPlaceCount())return;
+  if(S.phase!=="place"||(!S.playedMe&&soloCanPlay("me")))return;
   S.peekNext=false;
-  /* 生贄・連携の強化を順番に受け継ぐため、先に全部計算する */
   S.calcs=[];S.results=[];S.reveal=-1;
   let bCpu=S.buff.cpu,bMe=S.buff.me;
-  for(let i=0;i<S.field.me.length;i++){
-    const t=S.field.cpu[i],b=S.field.me[i];
-    const r=calcPair(t,b,bCpu,bMe,S.complex,{topDefense:!!S.defense.cpu[i],bottomDefense:!!S.defense.me[i]});
-    r.noteFor(t,r.actTop,!r.actTop,"相手",!!S.defense.cpu[i]);r.noteFor(b,r.actBottom,!r.actBottom,"自分",!!S.defense.me[i]);
-    if(bCpu)r.notes.push(`相手は前のカードから+${bCpu}`);
-    if(bMe)r.notes.push(`自分は前のカードから+${bMe}`);
-    if(S.complex&&cxBeats(t,b))r.notes.push(`${cxAttrOf(t).label}は${cxAttrOf(b).label}に強い`);
-    if(S.complex&&cxBeats(b,t))r.notes.push(`${cxAttrOf(b).label}は${cxAttrOf(t).label}に強い`);
-    r.note=r.notes.join("　");
+  for(let i=0;i<3;i++){
+    const r=makeColumn(S.field.cpu[i],S.defense.cpu[i],S.field.me[i],S.defense.me[i],bCpu,bMe,S.complex);
     S.calcs[i]=r;bCpu=r.nextBuffTop;bMe=r.nextBuffBottom;
     if(r.peekBottom)S.peekNext=true;
   }
@@ -2465,59 +2541,59 @@ function startSoloBattle(){
   vibrate([30,40,30]);
   renderSolo();
   const stepMs=cardFxMode==="flashy"?2100:1400;
-  const total=S.field.me.length;
-  for(let i=0;i<total;i++)soloTimers.push(setTimeout(()=>revealSoloPair(i),400+i*stepMs));
-  soloTimers.push(setTimeout(()=>finishSoloBattle(),400+total*stepMs+350));
+  for(let i=0;i<3;i++)soloTimers.push(setTimeout(()=>revealSoloPair(i),400+i*stepMs));
+  soloTimers.push(setTimeout(()=>finishSoloBattle(),400+3*stepMs+350));
 }
 function revealSoloPair(i){
   const S=soloState;
   if(!S||S.phase!=="battle"||S.results[i]!==undefined)return;
   S.reveal=i;
-  const r=S.calcs[i];
-  S.results[i]=r.winner;
-  if(r.winner>0&&!S.defense.me[i])S.score.cpu++;
-  else if(r.winner<0&&!S.defense.cpu[i])S.score.me++;
-  playDon();vibrate([60,40,60]);
+  const col=S.calcs[i];
+  S.results[i]=col.winner;
+  S.score.cpu+=col.scoreTop;S.score.me+=col.scoreBottom;
+  if(col.kind!=="none"){playDon();vibrate([60,40,60]);}
   renderSolo();
-  if(r.winner<0){const el=$("soloWrap").querySelectorAll(".soloField")[1];if(el)sparkles(el,36);}
+  if(col.winner<0){const el=$("soloWrap").querySelectorAll(".soloField")[1];if(el)sparkles(el,36);}
 }
 function skipSoloBattle(){
   const S=soloState;
   if(!S||S.phase!=="battle")return;
   soloTimers.forEach(clearTimeout);soloTimers=[];
-  for(let i=0;i<S.field.me.length;i++){
+  for(let i=0;i<3;i++){
     if(S.results[i]===undefined){
       S.results[i]=S.calcs[i].winner;
-      if(S.calcs[i].winner>0&&!S.defense.me[i])S.score.cpu++;
-      else if(S.calcs[i].winner<0&&!S.defense.cpu[i])S.score.me++;
+      S.score.cpu+=S.calcs[i].scoreTop;S.score.me+=S.calcs[i].scoreBottom;
     }
   }
-  S.reveal=S.field.me.length-1;
+  S.reveal=2;
   vibrate(15);
   finishSoloBattle(true);
 }
 function finishSoloBattle(skipped){
   const S=soloState;
   if(!S||S.phase!=="battle")return;
-  const roundWin=S.results.filter(r=>r<0).length,roundLose=S.results.filter(r=>r>0).length;
-  /* ダイレクトアタック: 表のカードがいない（場にない・守備のみ）側へ、表のある側から1回。3回で負け */
-  const faceMe=S.field.me.some((c,i)=>!S.defense.me[i]),faceCpu=S.field.cpu.some((c,i)=>!S.defense.cpu[i]);
-  let directMsg="";
-  if(faceMe&&!faceCpu){S.direct.cpu++;directMsg="ダイレクトアタック！ 相手に直撃 "+S.direct.cpu+"/3";}
-  if(faceCpu&&!faceMe){S.direct.me++;directMsg="ダイレクトアタック！ 自分に直撃 "+S.direct.me+"/3";}
-  S.hands.me=S.hands.me.filter(c=>!S.field.me.includes(c));
-  S.hands.cpu=S.hands.cpu.filter(c=>!S.field.cpu.includes(c));
-  const directDone=S.direct.me>=3||S.direct.cpu>=3;
-  const done=directDone||(!S.hands.me.length&&!S.hands.cpu.length&&!S.decks.me.length&&!S.decks.cpu.length);
-  if(done){
-    S.over=true;S.phase="over";S.field={me:[],cpu:[]};S.defense={me:[],cpu:[]};
-    if(S.score.me>S.score.cpu){confettiRain(90);playFanfare();}
+  let directMe=false,directCpu=false;
+  for(let i=0;i<3;i++){
+    const col=S.calcs[i];if(!col)continue;
+    applyColumn(S.field.cpu,S.defense.cpu,S.field.me,S.defense.me,i,col);
+    if(col.direct==="me")directMe=true;
+    if(col.direct==="cpu")directCpu=true;
+  }
+  if(directMe)S.direct.me++;
+  if(directCpu)S.direct.cpu++;
+  const directMsg=directCpu?"ダイレクトアタック！ 相手に直撃 "+S.direct.cpu+"/3":
+    directMe?"ダイレクトアタック！ 自分に直撃 "+S.direct.me+"/3":"";
+  const noCards=who=>!S.hands[who].length&&!S.decks[who].length&&!fieldCards(S.field[who],S.defense[who]).length;
+  const noFace=!S.field.me.some(Boolean)&&!S.field.cpu.some(Boolean);
+  const noSupply=!S.hands.me.length&&!S.hands.cpu.length&&!S.decks.me.length&&!S.decks.cpu.length;
+  if(S.direct.me>=3||S.direct.cpu>=3||(noSupply&&noFace)||(noCards("me")&&noCards("cpu"))){
+    S.over=true;S.phase="over";
+    if(S.score.me>S.score.cpu||S.direct.cpu>=3){confettiRain(90);playFanfare();}
     renderSolo();return;
   }
   S.phase="result";
-  S.lastMsg=directMsg||(roundWin>roundLose?"この回は勝ち！":roundWin<roundLose?"この回は負け":"この回は相打ち");
-  S.lastSub=`勝 ${S.score.me}　負 ${S.score.cpu}　残した手札はそのまま。山札をタップして引く`;
-  if(roundWin>roundLose)playFanfare();
+  S.lastMsg=directMsg;
+  S.lastSub=`勝 ${S.score.me}　負 ${S.score.cpu}　場のカードはそのまま。山札をタップして引く`;
   renderSolo();
 }
 
