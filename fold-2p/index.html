@@ -480,14 +480,15 @@ function jankenWin(a,b){if(a===b)return 0;return (a-b+3)%3===2?1:-1} /* グー0 
 function renderCard(msg){
   if(cardMode==="hide"&&!cardDone&&!cardOver){
     if(cardHidePhase==="pass"){
-      topEl.innerHTML=`<div class="flip" style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかに わたしてね</div></div>`;
-      botEl.innerHTML=`<div style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかに わたしてね</div><button id="passBtn">わたした ▶</button></div>`;
+      /* 次に選ぶのは赤（上側）。渡す画面も赤側の向きで出す。端末は回さない */
+      topEl.innerHTML=`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><div class="title">えらんだ！</div><div class="msg">あかは ここで えらんでね</div><button id="passBtn">わたした ▶</button></div>`;
+      botEl.innerHTML=`<div style="text-align:center"><div class="title">えらんだ！</div><div class="msg">あかに わたしてね</div></div>`;
     }else{
       const who=cardHidePhase==="p1"?"bottom":"top";
       const label=who==="bottom"?"あお":"あか";
       const otherLabel=who==="bottom"?"あか":"あお";
-      topEl.innerHTML=`<div class="flip" style="text-align:center"><div class="title">🙈</div><div class="msg">${otherLabel}は みないでね</div></div>`;
-      botEl.innerHTML=cardConfirm&&cardConfirm.who===who
+      /* 選ぶ人は自分の側の向きで見る。赤は上側（上下逆さま）、青は下側（そのまま） */
+      const pickerHTML=cardConfirm&&cardConfirm.who===who
       ?`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>
         ${cardHTML(cardHands[who][cardConfirm.idx])}
         <div class="msg">これで いい？</div>
@@ -495,6 +496,14 @@ function renderCard(msg){
       :`<div class="name">${label}<span class="score">${cardScore[who]}</span></div>
         <div class="hand peeking" id="hand-${who}">${cardHands[who].map((c,i)=>`<button class="card design-${c.design} ${tier(c)}" data-who="${who}" data-i="${i}" style="padding:2px"><span class="face" style="display:flex">${faceHTML(c)}</span></button>`).join("")}</div>
         <div class="msg">${label}の ばん。カードを タッチしてね</div>`;
+      const waitHTML=`<div style="text-align:center"><div class="title">🙈</div><div class="msg">${otherLabel}は みないでね</div></div>`;
+      if(who==="top"){
+        topEl.innerHTML=`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${pickerHTML}</div>`;
+        botEl.innerHTML=waitHTML;
+      }else{
+        topEl.innerHTML=`<div class="flip">${waitHTML}</div>`;
+        botEl.innerHTML=pickerHTML;
+      }
     }
     centerEl.style.padding="2px 10px";
     centerEl.innerHTML=`<div class="sub2">ひとりずつ えらんで、さいごに バトル！</div>`;
