@@ -473,6 +473,27 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 .side{gap:3px}
 .msg{min-height:1.1em}
 </style>
+
+<style>
+/* 上側が途切れる修正: 各プレイヤーの半分（約50dvh）の中に
+   情報パネル＋カード＋案内＋ボタンの全部が収まる高さにカードを制限する。
+   カードの高さ = 幅 × 4.25/3 なので、幅をdvhで上限にする */
+.side{min-height:0;overflow:hidden}
+.side>.flip{gap:4px!important;max-height:100%;min-height:0}
+.card{width:min(30.5vw,21.5dvh,340px)!important}
+.card.revealed{width:min(56vw,25.5dvh,420px)!important}
+.card.confirmCard{width:min(42vw,21.5dvh,380px)!important}
+.confirmRow button{padding:10px 0}
+.peekBtn{padding:9px 18px}
+@media (max-height:560px){
+  .infoPanel{display:none}
+  .msg{font-size:12px}
+  .confirmRow button{padding:7px 0;font-size:16px}
+  .card{width:min(30.5vw,19dvh,340px)!important}
+  .card.revealed{width:min(56vw,23dvh,420px)!important}
+  .card.confirmCard{width:min(42vw,19dvh,380px)!important}
+}
+</style>
 </head>
 
 
