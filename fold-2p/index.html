@@ -876,6 +876,29 @@ body button.gachaMainAction.gachaMainAction.gachaMainAction.gachaMainAction.gach
 body button#gearBtn{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04))!important;
  color:#fff3c4!important;border:1px solid rgba(255,214,90,.72)!important;border-radius:999px!important}
 </style>
+
+<style>
+/* ガチャ: 1枚ずつバン！ */
+.gachaRevealOverlay{position:fixed;inset:0;z-index:145;background:radial-gradient(ellipse 90% 55% at 50% 38%,rgba(255,205,80,.30),transparent 62%),radial-gradient(ellipse 70% 50% at 12% 95%,rgba(255,90,190,.24),transparent 66%),radial-gradient(ellipse 70% 50% at 90% 92%,rgba(80,200,255,.26),transparent 66%),linear-gradient(180deg,#151d3d,#05070f 78%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 14px 118px;overflow:hidden;cursor:pointer}
+.gachaRevealOverlay.rare{background:radial-gradient(ellipse 95% 60% at 50% 36%,rgba(255,225,120,.48),transparent 62%),radial-gradient(ellipse 75% 55% at 10% 95%,rgba(255,90,220,.38),transparent 66%),radial-gradient(ellipse 75% 55% at 92% 92%,rgba(90,220,255,.40),transparent 66%),linear-gradient(180deg,#24184d,#05070f 80%)}
+.banCount{color:#fff3c4;font-weight:900;letter-spacing:.22em;font-size:clamp(16px,3vmin,22px);text-shadow:0 0 14px rgba(255,190,60,.75),0 2px 8px #000;margin-bottom:8px}
+.banLabel{color:#ffd60a;font-weight:900;letter-spacing:.28em;font-size:clamp(14px,2.6vmin,19px);text-shadow:0 0 12px rgba(255,190,60,.8);min-height:1.5em}
+.banStage{position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-height:0;width:100%}
+.banRing{position:absolute;left:50%;top:50%;width:min(88vw,520px);aspect-ratio:1;border:5px solid rgba(255,224,130,.95);border-radius:50%;transform:translate(-50%,-50%);animation:banRing .65s cubic-bezier(.2,.8,.3,1) forwards;box-shadow:0 0 42px rgba(255,190,60,.85),inset 0 0 42px rgba(255,190,60,.55);pointer-events:none}
+.banRing.r2{animation-delay:.13s;border-color:rgba(255,140,230,.9);box-shadow:0 0 42px rgba(255,100,220,.8),inset 0 0 42px rgba(255,100,220,.5)}
+@keyframes banRing{from{transform:translate(-50%,-50%) scale(.28);opacity:1}to{transform:translate(-50%,-50%) scale(1.45);opacity:0}}
+.banCard{position:relative;height:min(62dvh,560px);aspect-ratio:3/4.25;max-width:82vw;border-radius:20px;overflow:hidden;border:3px solid rgba(255,233,168,.95);box-shadow:0 34px 80px rgba(0,0,0,.78),0 0 52px rgba(255,190,60,.55);animation:banSlam .48s cubic-bezier(.18,1.45,.32,1) both;background:#11182e}
+.banCard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.banCard.rare{box-shadow:0 34px 80px rgba(0,0,0,.78),0 0 34px 8px rgba(255,214,90,.95),0 0 90px 24px rgba(255,100,220,.55),0 0 130px 36px rgba(80,200,255,.40)}
+.banCard:after{content:"";position:absolute;inset:-45%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);animation:packShine 1.15s linear .08s both;pointer-events:none}
+@keyframes banSlam{0%{transform:scale(2.35) rotate(-7deg);opacity:0;filter:brightness(2.4)}45%{transform:scale(.93) rotate(1.5deg);opacity:1;filter:brightness(1.45)}68%{transform:scale(1.045) rotate(-.6deg)}100%{transform:scale(1) rotate(0);opacity:1;filter:brightness(1)}}
+.banMeta{color:#fff3c4;font-weight:900;font-size:clamp(24px,5vmin,40px);letter-spacing:.14em;text-shadow:0 0 18px rgba(255,190,60,.85),0 3px 10px #000;animation:banMetaIn .38s cubic-bezier(.2,1.5,.35,1) .08s both;text-align:center}
+.banMeta small{display:block;font-size:.48em;color:#c9d8ff;letter-spacing:.18em;margin-top:2px}
+@keyframes banMetaIn{from{transform:translateY(22px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.banSkipAll{position:absolute!important;right:16px;top:16px;z-index:3;font-size:16px!important;padding:10px 18px!important}
+.gachaRevealOverlay .sparkle{z-index:146}
+@media(max-height:700px){.banCard{height:56dvh}.gachaRevealOverlay{padding-top:12px}}
+</style>
 </head>
 
 
@@ -1093,6 +1116,88 @@ function playDon(){
     g.gain.setValueAtTime(.5,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.4);
     o.connect(g).connect(audioCtx.destination);o.start(t0);o.stop(t0+.45);
   }catch(e){}
+}
+
+/* ガチャ音: 重低音ドン＋金属キラキラ。激しいけど気持ちいい合成音 */
+let gachaMaster=null;
+function gachaAudio(){
+  if(!soundOn)return null;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    if(!gachaMaster){
+      const comp=audioCtx.createDynamicsCompressor();
+      comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=7;comp.attack.value=.002;comp.release.value=.18;
+      const master=audioCtx.createGain();master.gain.value=.92;
+      master.connect(comp).connect(audioCtx.destination);
+      gachaMaster=master;
+    }
+    return audioCtx;
+  }catch(e){return null;}
+}
+function gachaTone(ctx,t0,freq,dur,vol,type="sine",slideTo=0){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t0);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(vol,t0+.008);
+  g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+  o.connect(g).connect(gachaMaster);o.start(t0);o.stop(t0+dur+.05);
+}
+function gachaNoise(ctx,t0,dur,vol,filterType,freqFrom,freqTo,q=1){
+  const len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+  const buf=ctx.createBuffer(1,len,ctx.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);
+  const src=ctx.createBufferSource();src.buffer=buf;
+  const f=ctx.createBiquadFilter();f.type=filterType;f.Q.value=q;
+  f.frequency.setValueAtTime(freqFrom,t0);
+  f.frequency.exponentialRampToValueAtTime(Math.max(40,freqTo),t0+dur);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.012);
+  g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+  src.connect(f).connect(g).connect(gachaMaster);src.start(t0);
+}
+function playGachaBan(num,isNew=false){
+  const ctx=gachaAudio();if(!ctx)return;
+  const t0=ctx.currentTime+.01,rare=num>=7,top=num>=9;
+  /* ドン！の芯: 重低音＋衝撃ノイズ */
+  gachaTone(ctx,t0,rare?190:165,.52,rare?.95:.78,"sine",36);
+  gachaTone(ctx,t0,rare?95:82,.62,rare?.62:.48,"triangle",40);
+  gachaNoise(ctx,t0,.30,rare?.52:.40,"lowpass",5200,180,.7);
+  gachaNoise(ctx,t0,.16,.20,"highpass",2600,7200,.8);
+  /* 気持ちいいキラキラ: 数字が大きいほど高く多い */
+  const scale=[659.25,783.99,987.77,1174.66,1318.51,1567.98,1975.53,2349.32,2637.02,3135.96];
+  const notes=rare?6:4,base=Math.max(0,Math.min(6,num-3));
+  for(let i=0;i<notes;i++){
+    const f=scale[Math.min(scale.length-1,base+i)];
+    gachaTone(ctx,t0+.035+i*.055,f,.42,.16,"triangle");
+    gachaTone(ctx,t0+.035+i*.055,f*2,.30,.055,"sine");
+  }
+  if(rare){
+    /* レアは和音でドカンと広がる */
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>gachaTone(ctx,t0+.10+i*.035,f,1.05,.17,"triangle"));
+    gachaNoise(ctx,t0+.08,.85,.16,"bandpass",900,6800,2.2);
+  }
+  if(top){
+    [392,523.25,659.25,783.99,1046.5,1318.51].forEach((f,i)=>gachaTone(ctx,t0+.28+i*.075,f,1.15,.18,"triangle"));
+    gachaTone(ctx,t0+.28,131,.85,.72,"sine",34);
+    gachaNoise(ctx,t0+.28,.55,.42,"lowpass",7000,160,.7);
+  }
+  if(isNew)gachaTone(ctx,t0+(top?.78:.42),2093,.5,.14,"sine");
+}
+function playGachaVideoSound(pattern){
+  const ctx=gachaAudio();if(!ctx)return;
+  const t0=ctx.currentTime+.01,rare=pattern>=2,top=pattern===3||pattern===13;
+  /* 演出音: 吸い込むような上昇音→心臓みたいなドン、ドン→爆発 */
+  gachaNoise(ctx,t0,1.15,.20,"bandpass",240,5200,3.2);
+  gachaTone(ctx,t0,110,1.15,.16,"sawtooth",660);
+  gachaTone(ctx,t0+.18,120,.34,.55,"sine",46);
+  gachaTone(ctx,t0+.58,140,.38,.68,"sine",42);
+  gachaNoise(ctx,t0+1.08,.75,rare?.62:.48,"lowpass",7600,150,.7);
+  gachaTone(ctx,t0+1.08,rare?210:180,.85,.95,"sine",34);
+  const notes=top?[523.25,659.25,783.99,1046.5,1318.51,1567.98,2093]:rare?[523.25,659.25,783.99,1046.5,1318.51]:[659.25,783.99,987.77];
+  notes.forEach((f,i)=>{gachaTone(ctx,t0+1.12+i*.07,f,.85,.17,"triangle");gachaTone(ctx,t0+1.12+i*.07,f*2,.55,.05,"sine");});
+  if(top)gachaNoise(ctx,t0+1.35,1.0,.18,"bandpass",1000,8200,2.4);
 }
 function confettiRain(n=90){
   const colors=["#ffd94d","#ff8fab","#7ee08a","#4cc9f0","#c77dff","#ff8c42","#ffffff"];
@@ -2814,7 +2919,7 @@ async function playGachaVideo(pack,done,forcedPattern=0){
   const played=video.play();
   if(played&&played.catch)played.catch(()=>{});
   vibrate(pattern===3||pattern===13?[80,50,120,50,180]:pattern===2||pattern===12?[60,40,100]:[40,30,60]);
-  if(pattern>=2)playFanfare();else playDon();
+  playGachaVideoSound(pattern);
 }
 function hideGacha(){const w=$("gachaWrap");if(w)w.style.display="none";}
 function gachaHeader(title,sub){
@@ -2852,15 +2957,89 @@ function renderGachaHome(){
     <div class="gachaNote">無限に引ける。10連も無限でレア確定。集めたカードはコレクションに残る。</div>
     <button id="openPack" class="gachaMainAction">ガチャを引く</button>
   </div>`;
-  const open=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,renderGachaPack);};
+  const open=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,()=>revealPackThen(pack));};
   $("openPack").onclick=open;
   $("packCard").onclick=open;
   const tenBtn=$("openTen");if(tenBtn)tenBtn.onclick=()=>{
     const ten=gachaOpenTen();if(!ten)return;
     const forced=(ten.best>=9||ten.rareCount>=3)?13:12;
-    playGachaVideo(null,renderGachaTen,forced);
+    playGachaVideo(null,()=>revealTenThen(ten),forced);
   };
   $("goCollection").onclick=()=>showCollection();
+}
+
+/* 1枚ずつバン！と出す。単発も10連も全部。タップ／主ボタンで次へ、自動でも進む */
+let gachaRevealTimer=null;
+function startGachaReveal(items,done,fast=false){
+  document.querySelectorAll(".gachaRevealOverlay").forEach(e=>e.remove());
+  if(gachaRevealTimer){clearTimeout(gachaRevealTimer);gachaRevealTimer=null;}
+  if(!items.length){done();return;}
+  const ov=document.createElement("div");ov.className="gachaRevealOverlay";
+  document.body.appendChild(ov);
+  let pos=0,finished=false;
+  const finish=()=>{
+    if(finished)return;finished=true;
+    if(gachaRevealTimer){clearTimeout(gachaRevealTimer);gachaRevealTimer=null;}
+    ov.remove();done();
+  };
+  const next=()=>{
+    if(finished)return;
+    if(gachaRevealTimer){clearTimeout(gachaRevealTimer);gachaRevealTimer=null;}
+    pos++;
+    if(pos>=items.length)finish();else show();
+  };
+  const show=()=>{
+    const item=items[pos],c=CARD_CARDS[item.idx],rarity=gachaRarity(c.num);
+    const rare=c.num>=7,top=c.num>=9;
+    ov.className="gachaRevealOverlay"+(rare?" rare":"");
+    ov.innerHTML=`
+      <button class="banSkipAll sub" type="button">ぜんぶ見る</button>
+      <div class="banCount">${pos+1} / ${items.length}</div>
+      <div class="banLabel">${item.label||""}</div>
+      <div class="banStage">
+        <div class="banRing"></div>${rare?'<div class="banRing r2"></div>':""}
+        <div class="banCard${rare?" rare":""}"><img src="${c.img}" alt="">
+          <span class="gachaBadge">${rarity.label} ${c.num}</span>
+          ${item.isNew?'<span class="gachaBadge newBadge">NEW</span>':""}
+        </div>
+      </div>
+      <div class="banMeta">${top?"最高レア！":rare?"レア！":"バン！"} ${rarity.label} ${c.num}
+        <small>${item.isNew?"新しいカード":`所持 ${item.count}枚`}</small>
+      </div>
+      <button class="gachaMainAction" type="button">${pos===items.length-1?"結果を見る":"つぎへ"}</button>`;
+    playGachaBan(c.num,item.isNew);
+    vibrate(top?[90,45,130,45,190]:rare?[70,40,110]:[45,30,65]);
+    const cardEl=ov.querySelector(".banCard");
+    if(rare&&cardEl){const r=cardEl.getBoundingClientRect();
+      for(let i=0;i<(top?34:20);i++){
+        const sp=document.createElement("div");sp.className="sparkle";
+        sp.style.left=(r.left+r.width/2)+"px";sp.style.top=(r.top+r.height/2)+"px";
+        sp.style.position="fixed";sp.style.zIndex=146;
+        sp.style.setProperty("--dx",(Math.random()*420-210)+"px");
+        sp.style.setProperty("--dy",(Math.random()*420-210)+"px");
+        sp.style.animationDelay=(Math.random()*.3)+"s";
+        ov.appendChild(sp);setTimeout(()=>sp.remove(),1500);
+      }
+    }
+    ov.querySelector(".banSkipAll").onclick=e=>{e.stopPropagation();finish();};
+    ov.querySelector(".gachaMainAction").onclick=e=>{e.stopPropagation();next();};
+    const wait=top?1150:rare?(fast?820:1450):(fast?430:920);
+    gachaRevealTimer=setTimeout(next,wait);
+  };
+  ov.onclick=()=>next();
+  show();
+}
+function revealPackThen(pack){
+  pack.cards.forEach(c=>c.opened=true);
+  const items=pack.cards.map(item=>({idx:item.idx,isNew:item.isNew,count:item.count,
+    label:item.pos===3?"最後の1枚":(item.pos+1)+"枚目"}));
+  startGachaReveal(items,renderGachaPack,false);
+}
+function revealTenThen(ten){
+  const items=ten.packs.flatMap((pack,pi)=>pack.cards.map(item=>({
+    idx:item.idx,isNew:item.isNew,count:item.count,
+    label:(pi+1)+"パック目"+(item.pos===3?"・最後の1枚":"・"+(item.pos+1)+"枚目")})));
+  startGachaReveal(items,renderGachaTen,true);
 }
 function renderGachaPack(){
   const pack=gachaCurrentPack;if(!pack){renderGachaHome();return;}
@@ -2895,12 +3074,12 @@ function renderGachaPack(){
   w.querySelectorAll("[data-pack-pos]").forEach(b=>{
     b.onclick=()=>{
       const item=pack.cards[+b.dataset.packPos];
-      if(!item.opened){item.opened=true;playDon();vibrate(item.rare?[70,40,90,40,120]:[35,30,45]);renderGachaPack();}
+      if(!item.opened){item.opened=true;playGachaBan(CARD_CARDS[item.idx].num,item.isNew);vibrate(item.rare?[70,40,90,40,120]:[35,30,45]);renderGachaPack();}
       else showCollectionDetail(item.idx);
     };
   });
   const all=$("openAllPack");if(all)all.onclick=()=>{pack.cards.forEach(c=>c.opened=true);playFanfare();vibrate([50,40,80]);renderGachaPack();};
-  const next=$("openNextPack");if(next)next.onclick=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,renderGachaPack);};
+  const next=$("openNextPack");if(next)next.onclick=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,()=>revealPackThen(pack));};
   $("packCollection").onclick=()=>showCollection();
   $("packHome").onclick=home;
 }
@@ -2934,7 +3113,7 @@ function renderGachaTen(){
   w.querySelectorAll("[data-ten-idx]").forEach(b=>b.onclick=()=>showCollectionDetail(+b.dataset.tenIdx));
   $("tenCollection").onclick=()=>showCollection();
   $("tenHome").onclick=home;
-  const next=$("tenNext");if(next)next.onclick=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,renderGachaPack);};
+  const next=$("tenNext");if(next)next.onclick=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,()=>revealPackThen(pack));};
 }
 function showCollection(){
   currentGame="collection";stopHockey();stopSolo();clearVictoryFx();
