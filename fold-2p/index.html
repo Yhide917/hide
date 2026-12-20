@@ -605,6 +605,14 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 .soloFxBox td:first-child{color:#ffd60a;white-space:nowrap;font-weight:900}
 .soloFxBox button{display:block;margin:14px auto 0}
 .effectBadge{max-width:94%}
+.soloHand .card,.soloField .card{touch-action:none}
+.soloHand .card{cursor:grab}
+.soloDragClone{position:fixed!important;z-index:95;pointer-events:none;margin:0!important;filter:drop-shadow(0 22px 26px rgba(0,0,0,.75)) brightness(1.1)}
+.soloDraggingSrc{opacity:.3!important}
+.soloSlot.dropHint .card{border-color:#7ee08a!important;box-shadow:0 0 26px 8px rgba(126,224,138,.75),inset 0 0 30px rgba(126,224,138,.35)!important}
+.soloSlot.dropOver .card{transform:scale(1.07);border-color:#ffd60a!important;box-shadow:0 0 34px 12px rgba(255,214,10,.9)!important}
+.soloHand.dropHint{outline:3px dashed rgba(126,224,138,.8);outline-offset:5px;border-radius:16px}
+.defBadge{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:9;font-weight:900;font-size:clamp(13px,2.5vmin,19px);padding:4px 13px;border-radius:999px;color:#dff4ff;background:linear-gradient(180deg,#1d4e79,#0b2748);border:2px solid #8be9ff;box-shadow:0 0 16px rgba(76,201,240,.85);white-space:nowrap}
 .soloDeck .deckCount{white-space:nowrap;font-size:clamp(11px,2vmin,15px)}
 .soloDeck .deckMark{font-size:clamp(20px,4vmin,32px);line-height:1}
 </style>
@@ -929,40 +937,44 @@ const CARD_EFFECTS={
 function cardEffect(c){return CARD_EFFECTS[c&&c.num]||{name:"",desc:""};}
 function cxEffectLabel(c){return cardEffect(c).name;}
 /* 1対の勝敗計算。buffは前のカード（生贄・連携）から受け継いだ強化 */
-function calcPair(top,bottom,buffTop,buffBottom,useAttr){
-  const negTop=bottom.num===10||(bottom.num===8&&top.num!==10);
-  const negBottom=top.num===10||(top.num===8&&bottom.num!==10);
+function calcPair(top,bottom,buffTop,buffBottom,useAttr,opts){
+  const topFx=(opts&&opts.topDefense)?2:top.num;    /* 守備: 効果は2番「偵察」 */
+  const bottomFx=(opts&&opts.bottomDefense)?2:bottom.num;
+  const negTop=bottomFx===10||(bottomFx===8&&topFx!==10);
+  const negBottom=topFx===10||(topFx===8&&bottomFx!==10);
   const actTop=!negTop,actBottom=!negBottom;
-  const eff=(c,o,act,oAct,buff)=>{
-    let v=c.num*(act&&c.num===10?2:1)+buff;
-    if(act&&c.num===6)v+=3;
-    if(act&&c.num===9)v+=4;
-    if(act&&c.num===7&&o.num>=8)v+=5;
-    if(useAttr&&cxBeats(c,o)&&!(oAct&&o.num===3))v+=(act&&c.num===5)?10:5;
-    if(!useAttr&&act&&c.num===5)v+=2;
+  const eff=(c,o,fx,oFx,act,oAct,buff)=>{
+    let v=c.num*(act&&fx===10?2:1)+buff;
+    if(act&&fx===6)v+=3;
+    if(act&&fx===9)v+=4;
+    if(act&&fx===7&&o.num>=8)v+=5;
+    if(useAttr&&cxBeats(c,o)&&!(oAct&&oFx===3))v+=(act&&fx===5)?10:5;
+    if(!useAttr&&act&&fx===5)v+=2;
     return v;
   };
-  const topEff=eff(top,bottom,actTop,actBottom,buffTop||0);
-  const bottomEff=eff(bottom,top,actBottom,actTop,buffBottom||0);
+  const topEff=eff(top,bottom,topFx,bottomFx,actTop,actBottom,buffTop||0);
+  const bottomEff=eff(bottom,top,bottomFx,topFx,actBottom,actTop,buffBottom||0);
   const winner=topEff===bottomEff?0:(topEff>bottomEff?1:-1);
   const notes=[];
-  const noteFor=(c,act,neg,who)=>{
-    if(neg){notes.push(`${who}の${c.num}「${cardEffect(c).name}」は封じられた`);return;}
-    if(c.num===1)notes.push(`${who}の生贄！ 次のカード+4`);
-    if(c.num===2)notes.push(`${who}の偵察！ 次に相手の手札が見える`);
-    if(c.num===3&&useAttr)notes.push(`${who}の守護！ 属性ボーナスを消した`);
-    if(c.num===4)notes.push(`${who}の連携！ 次のカード+2`);
-    if(c.num===5)notes.push(`${who}の増幅！`);
-    if(c.num===6)notes.push(`${who}の強襲+3`);
-    if(c.num===7)notes.push(`${who}の逆境${(who==="上"||who==="相手"||who==="あか")?"":""}`);
-    if(c.num===8)notes.push(`${who}の封印！`);
-    if(c.num===9)notes.push(`${who}の王威+4`);
-    if(c.num===10)notes.push(`${who}の覇王！ 数字が2倍`);
+  const noteFor=(c,act,neg,who,defense)=>{
+    const fx=defense?2:c.num;
+    if(defense)notes.push(`${who}は守備！ 効果は2番「偵察」`);
+    if(neg){notes.push(`${who}の${fx}「${CARD_EFFECTS[fx].name}」は封じられた`);return;}
+    if(fx===1)notes.push(`${who}の生贄！ 次のカード+4`);
+    if(fx===2)notes.push(`${who}の偵察！ 次に相手の手札が見える`);
+    if(fx===3&&useAttr)notes.push(`${who}の守護！ 属性ボーナスを消した`);
+    if(fx===4)notes.push(`${who}の連携！ 次のカード+2`);
+    if(fx===5)notes.push(`${who}の増幅！`);
+    if(fx===6)notes.push(`${who}の強襲+3`);
+    if(fx===7)notes.push(`${who}の逆境`);
+    if(fx===8)notes.push(`${who}の封印！`);
+    if(fx===9)notes.push(`${who}の王威+4`);
+    if(fx===10)notes.push(`${who}の覇王！ 数字が2倍`);
   };
   return {topEff,bottomEff,winner,actTop,actBottom,noteFor,
-    nextBuffTop:actTop?(top.num===1?4:top.num===4?2:0):0,
-    nextBuffBottom:actBottom?(bottom.num===1?4:bottom.num===4?2:0):0,
-    peekTop:actTop&&top.num===2,peekBottom:actBottom&&bottom.num===2,notes};
+    nextBuffTop:actTop?(topFx===1?4:topFx===4?2:0):0,
+    nextBuffBottom:actBottom?(bottomFx===1?4:bottomFx===4?2:0):0,
+    peekTop:actTop&&topFx===2,peekBottom:actBottom&&bottomFx===2,notes};
 }
 function newDeck(){
   /* 送られたカード画像を繰り返し使ってデッキを作る。画像が増えたら自動で混ざる */
@@ -1904,7 +1916,7 @@ function showSoloFxList(){
   const ov=document.createElement("div");ov.className="soloFxList";
   const rows=Object.keys(CARD_EFFECTS).map(n=>`<tr><td>${n} ${CARD_EFFECTS[n].name}</td><td>${CARD_EFFECTS[n].desc}</td></tr>`).join("");
   ov.innerHTML=`<div class="soloFxBox"><h2>効果一覧</h2><table>${rows}</table>
-    <div class="sub2" style="margin-top:10px">属性（複雑のみ）　火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火　強い属性は+5</div>
+    <div class="sub2" style="margin-top:10px">守備　裏向きで置く。効果は2番「偵察」になる。負けても相手に点は入らない。勝ったら1点<br>属性（複雑のみ）　火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火　強い属性は+5</div>
     <button id="soloFxClose">閉じる</button></div>`;
   document.body.appendChild(ov);
   $("soloFxClose").onclick=()=>ov.remove();
@@ -1918,7 +1930,7 @@ function startSolo(variant){
     variant,complex,npc,
     handSize:complex?5:3,fieldSize:complex?3:1,deckSize:complex?35:20,
     decks:{me:soloDeck(complex?35:20),cpu:soloDeck(complex?35:20)},
-    hands:{me:[],cpu:[]},field:{me:[],cpu:[]},
+    hands:{me:[],cpu:[]},field:{me:[],cpu:[]},defense:{me:[],cpu:[]},defenseMode:false,
     score:{me:0,cpu:0},buff:{me:0,cpu:0},peekNext:false,
     phase:"draw",reveal:-1,results:[],calcs:[],over:false,lastMsg:"",lastSub:""
   };
@@ -1957,6 +1969,12 @@ function soloCpuChoose(){
     if(setup.length&&rest.length)chosen=[setup[0],...rest,...setup.slice(1)];
   }
   S.field.cpu=chosen;
+  /* NPCも守備を使う。弱いNPCは適当、強いNPCは弱いカードを守備に回す */
+  S.defense.cpu=chosen.map(c=>{
+    if(S.npc.id==="weak")return Math.random()<.3;
+    if(S.npc.id==="normal")return c.num<=3&&Math.random()<.6;
+    return c.num<=3||(c.num===5&&Math.random()<.4);
+  });
 }
 function soloScoreHTML(who){
   const S=soloState;
@@ -1974,23 +1992,28 @@ function soloFieldHTML(who){
   let slots="";
   for(let i=0;i<count;i++){
     const c=S.field[who][i];
-    if(!c){slots+=`<div class="soloSlot empty"><div class="card">${i+1}</div><div class="soloEff"></div></div>`;continue;}
+    if(!c){slots+=`<div class="soloSlot empty" ${who==="me"?`data-solo-slot="${i}"`:""}><div class="card">${i+1}</div><div class="soloEff"></div></div>`;continue;}
     if(S.phase==="place"||S.phase==="draw"){
       /* 選択中: 自分の場は表、NPCの場は裏 */
-      slots+=who==="me"
-        ?`<div class="soloSlot">${cardHTML(c)}<div class="soloEff">${i+1}番目</div></div>`
-        :`<div class="soloSlot"><div class="card back">？</div><div class="soloEff"></div></div>`;
+      if(who==="me"&&S.defense.me[i]){
+        slots+=`<div class="soloSlot" data-solo-slot="${i}"><div class="card back" data-solo-field="${i}" style="position:relative">？<span class="defBadge">守備 ${c.num}</span></div><div class="soloEff">${i+1}番目・守備</div></div>`;
+      }else{
+        slots+=who==="me"
+          ?`<div class="soloSlot" data-solo-slot="${i}"><div data-solo-field="${i}">${cardHTML(c)}</div><div class="soloEff">${i+1}番目</div></div>`
+          :`<div class="soloSlot"><div class="card back">？</div><div class="soloEff"></div></div>`;
+      }
     }else{
       const shown=i<=S.reveal;
       const calc=shown?S.calcs[i]:null;
       const eff=calc?(who==="me"?calc.bottomEff:calc.topEff):null;
       const res=S.results[i];
       const cls=res===undefined?"":res===0?"":((who==="cpu")===(res>0)?"win":"lose");
-      const mark=res===undefined?"":res===0?"相打ち":((who==="cpu")===(res>0)?"勝ち！":"負け");
+      const defSaved=res!==undefined&&res!==0&&S.defense[who][i]&&((who==="cpu")!==(res>0));
+      const mark=res===undefined?"":res===0?"相打ち":defSaved?"守備成功・点なし":((who==="cpu")===(res>0)?"勝ち！":"負け");
       slots+=`<div class="soloSlot ${cls}">${shown?cardHTML(c,i===S.reveal?"flipIn":""):`<div class="card back">？</div>`}<div class="soloEff">${shown?eff+" "+mark:""}</div></div>`;
     }
   }
-  return `<div class="soloField">${slots}</div>`;
+  return `<div class="soloField" id="soloField-${who}">${slots}</div>`;
 }
 function renderSolo(){
   const S=soloState;if(!S)return;
@@ -2008,9 +2031,9 @@ function renderSolo(){
     msg="山札をタップして引く";
     sub=S.hands.me.length?`残した手札はそのまま。手札${S.handSize}枚まで引く`:`手札${S.handSize}枚を引く`;
   }else if(S.phase==="place"){
-    msg=`場に出す順番に${need}枚選ぶ（${S.field.me.length}/${need}）`;
-    sub=S.lastSub||(S.complex?"属性と効果を考えて順番を決める":"効果を考えて順番を決める");
-    btns=`<button id="soloBattle" ${S.field.me.length===need?"":"disabled"}>戦闘開始</button><button id="soloFxBtn2" class="sub">効果一覧</button>`;
+    msg=`手札をスワイプして場に置く（${S.field.me.length}/${need}）`;
+    sub=S.lastSub||"上にスワイプで置く。場のカードを下に引くと戻せる";
+    btns=`<button id="soloBattle" ${S.field.me.length===need?"":"disabled"}>戦闘開始</button><button id="soloDefense" class="${S.defenseMode?"":"sub"}">守備で置く ${S.defenseMode?"ON":"OFF"}</button><button id="soloFxBtn2" class="sub">効果一覧</button>`;
   }else if(S.phase==="battle"){
     if(S.reveal>=0&&S.calcs[S.reveal]){
       const r=S.calcs[S.reveal];
@@ -2042,23 +2065,127 @@ function renderSolo(){
   </div>`;
   bindSoloInputs();
 }
+let soloSuppressClickUntil=0;
+function soloPlaceCard(c,slotIdx){
+  const S=soloState,need=soloPlaceCount();
+  const existing=S.field.me.indexOf(c);
+  if(existing>=0){ /* 場の中で順番を入れ替える */
+    S.field.me.splice(existing,1);
+    const def=S.defense.me.splice(existing,1)[0];
+    const at=Math.max(0,Math.min(slotIdx===undefined?S.field.me.length:slotIdx,S.field.me.length));
+    S.field.me.splice(at,0,c);S.defense.me.splice(at,0,def);
+  }else if(S.field.me.length<need){
+    const at=Math.max(0,Math.min(slotIdx===undefined?S.field.me.length:slotIdx,S.field.me.length));
+    S.field.me.splice(at,0,c);S.defense.me.splice(at,0,!!S.defenseMode);
+  }else if(slotIdx!==undefined&&slotIdx<S.field.me.length){
+    /* 場がいっぱいの時は、その場所のカードと入れ替える */
+    S.field.me[slotIdx]=c;S.defense.me[slotIdx]=!!S.defenseMode;
+  }else return false;
+  S.lastSub=S.defenseMode&&existing<0
+    ?`守備で置いた。効果は2番「偵察」。負けても点は取られない`
+    :`${c.num}「${cardEffect(c).name}」　${cardEffect(c).desc}`;
+  vibrate([20,30,20]);
+  renderSolo();
+  return true;
+}
+function soloRemoveField(i){
+  const S=soloState;
+  if(i<0||i>=S.field.me.length)return;
+  S.field.me.splice(i,1);S.defense.me.splice(i,1);
+  S.lastSub="手札に戻した";
+  vibrate(15);renderSolo();
+}
+/* 手札を実際にスワイプして場に置く。場のカードを下へ引くと手札に戻る */
+function bindSoloDrag(el,getCard,fromFieldIdx){
+  el.addEventListener("pointerdown",e=>{
+    const S=soloState;
+    if(!S||S.phase!=="place")return;
+    const card=getCard();if(!card)return;
+    const startX=e.clientX,startY=e.clientY;
+    const rect=el.getBoundingClientRect();
+    let clone=null,dragging=false,lastY=startY,lastT=performance.now(),velY=0;
+    const slots=[...document.querySelectorAll("[data-solo-slot]")];
+    const handEl=document.querySelector(".soloHand");
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
+    const move=ev=>{
+      const dx=ev.clientX-startX,dy=ev.clientY-startY;
+      const now=performance.now();
+      if(now>lastT)velY=(ev.clientY-lastY)/(now-lastT);
+      lastY=ev.clientY;lastT=now;
+      if(!dragging&&Math.hypot(dx,dy)>12){
+        dragging=true;
+        clone=el.cloneNode(true);
+        clone.classList.add("soloDragClone");
+        clone.style.width=rect.width+"px";clone.style.height=rect.height+"px";
+        clone.style.left=rect.left+"px";clone.style.top=rect.top+"px";
+        document.body.appendChild(clone);
+        el.classList.add("soloDraggingSrc");
+        slots.forEach(sl=>sl.classList.add("dropHint"));
+        if(fromFieldIdx!==null&&handEl)handEl.classList.add("dropHint");
+        vibrate(10);
+      }
+      if(dragging&&clone){
+        clone.style.left=(rect.left+dx)+"px";
+        clone.style.top=(rect.top+dy)+"px";
+        clone.style.transform=`rotate(${Math.max(-8,Math.min(8,dx/18))}deg) scale(1.06)`;
+        slots.forEach(sl=>{
+          const r=sl.getBoundingClientRect();
+          sl.classList.toggle("dropOver",ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top-24&&ev.clientY<=r.bottom+24);
+        });
+      }
+    };
+    const up=ev=>{
+      el.removeEventListener("pointermove",move);
+      el.removeEventListener("pointerup",up);
+      el.removeEventListener("pointercancel",up);
+      slots.forEach(sl=>sl.classList.remove("dropHint","dropOver"));
+      if(handEl)handEl.classList.remove("dropHint");
+      if(clone)clone.remove();
+      el.classList.remove("soloDraggingSrc");
+      if(!dragging)return;
+      soloSuppressClickUntil=Date.now()+350;
+      const dy=ev.clientY-startY;
+      if(fromFieldIdx!==null){
+        /* 場から下へ引く・手札の上で離すと戻る */
+        const hr=handEl?handEl.getBoundingClientRect():null;
+        if(dy>55||(hr&&ev.clientY>=hr.top-20)){soloRemoveField(fromFieldIdx);return;}
+        const slot=slots.find(sl=>{const r=sl.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top-24&&ev.clientY<=r.bottom+24;});
+        if(slot)soloPlaceCard(card,+slot.dataset.soloSlot);
+        return;
+      }
+      const slot=slots.find(sl=>{const r=sl.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top-30&&ev.clientY<=r.bottom+30;});
+      if(slot){soloPlaceCard(card,+slot.dataset.soloSlot);return;}
+      /* 上へ勢いよくスワイプしたら、そのまま場に置く */
+      if(dy<-70||velY<-0.55)soloPlaceCard(card);
+    };
+    el.addEventListener("pointermove",move);
+    el.addEventListener("pointerup",up);
+    el.addEventListener("pointercancel",up);
+  });
+}
 function bindSoloInputs(){
   const S=soloState;
   document.querySelectorAll("[data-solo-deck]").forEach(b=>{
     b.onclick=()=>{if(b.dataset.soloDeck==="me")soloDraw();};
   });
   document.querySelectorAll("[data-solo-i]").forEach(b=>{
+    bindSoloDrag(b,()=>S.hands.me[+b.dataset.soloI],null);
     b.onclick=()=>{
+      if(Date.now()<soloSuppressClickUntil)return;
       if(S.phase!=="place")return;
       const c=S.hands.me[+b.dataset.soloI];
       const at=S.field.me.indexOf(c);
-      if(at>=0)S.field.me.splice(at,1);
-      else if(S.field.me.length<soloPlaceCount())S.field.me.push(c);
-      else return;
-      S.lastSub=`${c.num}「${cardEffect(c).name}」　${cardEffect(c).desc}`;
-      vibrate(15);renderSolo();
+      if(at>=0)soloRemoveField(at);
+      else soloPlaceCard(c);
     };
   });
+  document.querySelectorAll("[data-solo-field]").forEach(el=>{
+    const i=+el.dataset.soloField;
+    bindSoloDrag(el,()=>S.field.me[i],i);
+    el.onclick=()=>{if(Date.now()>=soloSuppressClickUntil&&S.phase==="place")soloRemoveField(i);};
+  });
+  const df=$("soloDefense");
+  if(df)df.onclick=()=>{S.defenseMode=!S.defenseMode;S.lastSub=S.defenseMode?"守備で置く。裏向き・効果は2番「偵察」・負けても点は取られない":"通常で置く";vibrate(15);renderSolo();};
   const bb=$("soloBattle");if(bb)bb.onclick=startSoloBattle;
   const sk=$("soloSkip");if(sk)sk.onclick=skipSoloBattle;
   const nx=$("soloNext");if(nx)nx.onclick=soloDraw;
@@ -2072,7 +2199,7 @@ function soloDraw(){
   if(!(S.phase==="draw"||S.phase==="result"))return;
   while(S.hands.me.length<S.handSize&&S.decks.me.length)S.hands.me.push(S.decks.me.shift());
   while(S.hands.cpu.length<S.handSize&&S.decks.cpu.length)S.hands.cpu.push(S.decks.cpu.shift());
-  S.field={me:[],cpu:[]};S.reveal=-1;S.results=[];S.calcs=[];S.lastSub="";
+  S.field={me:[],cpu:[]};S.defense={me:[],cpu:[]};S.reveal=-1;S.results=[];S.calcs=[];S.lastSub="";
   if(!S.hands.me.length&&!S.hands.cpu.length){S.over=true;S.phase="over";renderSolo();return;}
   soloCpuChoose();
   S.phase="place";
@@ -2088,8 +2215,8 @@ function startSoloBattle(){
   let bCpu=S.buff.cpu,bMe=S.buff.me;
   for(let i=0;i<S.field.me.length;i++){
     const t=S.field.cpu[i],b=S.field.me[i];
-    const r=calcPair(t,b,bCpu,bMe,S.complex);
-    r.noteFor(t,r.actTop,!r.actTop,"相手");r.noteFor(b,r.actBottom,!r.actBottom,"自分");
+    const r=calcPair(t,b,bCpu,bMe,S.complex,{topDefense:!!S.defense.cpu[i],bottomDefense:!!S.defense.me[i]});
+    r.noteFor(t,r.actTop,!r.actTop,"相手",!!S.defense.cpu[i]);r.noteFor(b,r.actBottom,!r.actBottom,"自分",!!S.defense.me[i]);
     if(bCpu)r.notes.push(`相手は前のカードから+${bCpu}`);
     if(bMe)r.notes.push(`自分は前のカードから+${bMe}`);
     if(S.complex&&cxBeats(t,b))r.notes.push(`${cxAttrOf(t).label}は${cxAttrOf(b).label}に強い`);
@@ -2113,7 +2240,8 @@ function revealSoloPair(i){
   S.reveal=i;
   const r=S.calcs[i];
   S.results[i]=r.winner;
-  if(r.winner>0)S.score.cpu++;else if(r.winner<0)S.score.me++;
+  if(r.winner>0&&!S.defense.me[i])S.score.cpu++;
+  else if(r.winner<0&&!S.defense.cpu[i])S.score.me++;
   playDon();vibrate([60,40,60]);
   renderSolo();
   if(r.winner<0){const el=$("soloWrap").querySelectorAll(".soloField")[1];if(el)sparkles(el,36);}
@@ -2125,7 +2253,8 @@ function skipSoloBattle(){
   for(let i=0;i<S.field.me.length;i++){
     if(S.results[i]===undefined){
       S.results[i]=S.calcs[i].winner;
-      if(S.calcs[i].winner>0)S.score.cpu++;else if(S.calcs[i].winner<0)S.score.me++;
+      if(S.calcs[i].winner>0&&!S.defense.me[i])S.score.cpu++;
+      else if(S.calcs[i].winner<0&&!S.defense.cpu[i])S.score.me++;
     }
   }
   S.reveal=S.field.me.length-1;
@@ -2140,7 +2269,7 @@ function finishSoloBattle(skipped){
   S.hands.cpu=S.hands.cpu.filter(c=>!S.field.cpu.includes(c));
   const done=!S.hands.me.length&&!S.hands.cpu.length&&!S.decks.me.length&&!S.decks.cpu.length;
   if(done){
-    S.over=true;S.phase="over";S.field={me:[],cpu:[]};
+    S.over=true;S.phase="over";S.field={me:[],cpu:[]};S.defense={me:[],cpu:[]};
     if(S.score.me>S.score.cpu){confettiRain(90);playFanfare();}
     renderSolo();return;
   }
