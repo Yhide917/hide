@@ -498,7 +498,7 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 <style>
 /* バトルスタート: 互いのカードが順番に画面全体にバン！と出る */
 .banOverlay{position:fixed;inset:0;z-index:94;display:flex;align-items:center;justify-content:center;
- background:radial-gradient(circle at 50% 50%,rgba(20,26,48,.55),rgba(3,5,12,.92) 78%);pointer-events:none}
+ background:radial-gradient(circle at 50% 50%,#141a30,#03050c 78%);pointer-events:none}
 .banOverlay .banCard{height:min(94dvh,132vw);aspect-ratio:3/4.25;border-radius:18px;overflow:hidden;position:relative;
  border:3px solid rgba(220,232,255,.8);
  box-shadow:0 0 60px 14px rgba(160,205,255,.45),0 30px 70px rgba(0,0,0,.85);
@@ -809,7 +809,7 @@ function home(){
 }
 
 /* ---------- カード ---------- */
-let cardMode="num",cardDeckSize=20,cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null,cardBattleReady=false,cardReveal=0,cardBigger=null,cardNumDon=false,cardBattleTimers=[],cardWaitPick=false,cardScored=false,cardDrawPhase=false,cardDrawn={top:false,bottom:false},cardJustDrawn={top:-1,bottom:-1},cardSettled=true;
+let cardMode="num",cardDeckSize=20,cardScore={top:0,bottom:0},cardPick={top:null,bottom:null},cardPickIdx={top:-1,bottom:-1},cardHands={top:[],bottom:[]},cardDecks={top:[],bottom:[]},cardDone=false,cardOver=false,cardAnimating=false,peekState={top:false,bottom:false},cardHidePhase="p1",cardConfirm=null,cardBattleReady=false,cardReveal=0,cardBigger=null,cardNumDon=false,cardBattleTimers=[],cardWaitPick=false,cardScored=false,cardDrawPhase=false,cardDrawn={top:false,bottom:false},cardDrawnOne={top:true,bottom:true},cardJustDrawn={top:-1,bottom:-1},cardSettled=true;
 function newDeck(){
   /* 送られたカード画像を繰り返し使ってデッキを作る。画像が増えたら自動で混ざる */
   const deck=[];
@@ -828,7 +828,7 @@ function startCard(mode){
   stopHockey();
   $("hockeyWrap").style.display="none";
   $("hideWrap").style.display="none";
-  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardWaitPick=false;cardScored=false;cardDrawPhase=true;cardDrawn={top:false,bottom:false};cardJustDrawn={top:-1,bottom:-1};cardSettled=true;clearVictoryFx();cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
+  cardMode=mode;cardScore={top:0,bottom:0};cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;cardOver=false;cardAnimating=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardWaitPick=false;cardScored=false;cardDrawPhase=true;cardDrawn={top:false,bottom:false};cardDrawnOne={top:true,bottom:true};cardJustDrawn={top:-1,bottom:-1};cardSettled=true;clearVictoryFx();cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
   cardDecks={top:newDeck(),bottom:newDeck()};cardHands={top:[],bottom:[]};
   updateModeBtns();
   renderCard("");
@@ -853,29 +853,49 @@ function settleHands(){
   cardSettled=true;
 }
 function enterWaitPick(){
-  /* 次のカードは自動補充。「1まいひいてえらぶ」は押さなくてよい */
+  /* 次の1枚は自動補充しない。残した2枚のまま、各自デッキをタップして1枚引く */
   settleHands();
-  cardDone=false;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardAnimating=false;cardWaitPick=false;
+  cardDone=false;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardAnimating=false;
+  cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};peekState={top:false,bottom:false};cardConfirm=null;
+  cardJustDrawn={top:-1,bottom:-1};
   if(!cardHands.top.length&&!cardHands.bottom.length&&!cardDecks.top.length&&!cardDecks.bottom.length){
-    cardOver=true;cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};
+    cardOver=true;cardWaitPick=false;
     renderCard("");
-  }else{
+    return;
+  }
+  /* デッキにカードがあり手札が3枚未満の側だけ、デッキタップ待ちにする */
+  cardDrawnOne={
+    top:!(cardDecks.top.length&&cardHands.top.length<3),
+    bottom:!(cardDecks.bottom.length&&cardHands.bottom.length<3)
+  };
+  if(cardDrawnOne.top&&cardDrawnOne.bottom){
+    /* 引くカードがない終盤は、そのまま残りの手札で選ぶ */
+    cardWaitPick=false;
     nextRound();
+  }else{
+    cardWaitPick=true;
+    renderCard("");
+  }
+}
+function drawOne(who){
+  if(!cardWaitPick||cardDrawnOne[who])return;
+  if(cardDecks[who].length&&cardHands[who].length<3){
+    cardHands[who].push(cardDecks[who].shift());
+    cardJustDrawn[who]=cardHands[who].length-1;
+  }
+  cardDrawnOne[who]=true;
+  vibrate([25,40,25]);
+  if(cardDrawnOne.top&&cardDrawnOne.bottom){
+    cardWaitPick=false;
+    nextRound();
+  }else{
+    renderCard("");
   }
 }
 function nextRound(){
-  /* デッキから1枚引く。さっき残した2枚はそのまま、手札の右に新しい1枚が増える */
-  settleHands();
-  for(const who of["top","bottom"]){
-    cardJustDrawn[who]=-1;
-    if(cardDecks[who].length&&cardHands[who].length<3){
-      cardHands[who].push(cardDecks[who].shift());
-      cardJustDrawn[who]=cardHands[who].length-1;
-    }
-  }
+  /* 両方1枚引いたら選ぶ画面へ。さっき残した2枚はそのまま */
   if(!cardHands.top.length&&!cardHands.bottom.length){cardOver=true;cardDone=false;cardWaitPick=false;cardPick={top:null,bottom:null};renderCard("");return;}
   cardPick={top:null,bottom:null};cardPickIdx={top:-1,bottom:-1};cardDone=false;peekState={top:false,bottom:false};cardHidePhase="p1";cardConfirm=null;cardBattleReady=false;cardReveal=0;cardBigger=null;cardNumDon=false;cardWaitPick=false;cardScored=false;cardSettled=false;clearVictoryFx();
-  vibrate([25,40,25]);
   renderCard("");
 }
 function faceHTML(c){const stars=c.num>=10?"★★★★★":c.num>=9?"★★★★":c.num>=7?"★★★":c.num>=4?"★★":"★";const starFx=[[12,16],[84,12],[70,38],[18,58],[88,66],[34,84],[62,90]].map((p,i)=>`<i class="starFx" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*0.17).toFixed(2)}s"></i>`).join("");return `<span class="creature"><img class="creatureImg" src="${c.img}" alt=""></span><span class="holoFx"></span><span class="shine"></span>${starFx}<span class="rareStars">${stars}</span>`}
@@ -897,7 +917,10 @@ function sideCardHTML(who,msg){
       ?`<div class="hand">${cardHands[who].map((c,i)=>`<div class="card back drawIn" style="animation-delay:${i*0.16}s">？</div>`).join("")}</div><div class="msg">3まい ひいた！ あいてを まってね</div>`
       :`<div class="msg">みぎしたの デッキを おして<br>カードを 3まい ひいてね</div>`;
   }else if(cardWaitPick){
-    body=`<div class="hand">${cardHands[who].map(c=>`<div class="card back">？</div>`).join("")}</div><div class="msg">${cardDecks[who].length?"のこした カードは そのまま。デッキから 1まい ひくよ":"のこした カードで つづけるよ"}</div>`;
+    const drawMsg=!cardDrawnOne[who]
+      ?"のこした カードは そのまま。<br>デッキを タップして 1まい ひいてね"
+      :(cardJustDrawn[who]>=0?"1まい ひいた！ あいてを まってね":"のこした カードで つづけるよ。あいてを まってね");
+    body=`<div class="hand">${cardHands[who].map((c,i)=>`<div class="card back${i===cardJustDrawn[who]?" drawIn":""}">？</div>`).join("")}</div><div class="msg">${drawMsg}</div>`;
   }else if(cardBattleReady){
     const shown=who==="bottom"?cardReveal>=1:cardReveal>=2;
     if(shown){
@@ -923,7 +946,7 @@ function sideCardHTML(who,msg){
   }
   const remain=cardHands[who].length+cardDecks[who].length;
   const inner=`<div class="infoPanel"><div class="name">${label}<span class="score">かち ${cardScore[who]} ／ まけ ${cardScore[otherWho]}</span></div><div class="deckinfo">てふだ ${cardHands[who].length}まい ／ のこり ${remain}まい</div><div class="modeLine">${cardMode==="hide"?"かくしてえらぶ ・ じゅんばんに えらぶ":"ランダム ・ おして見て えらぶ"}</div></div>${body}`;
-  const pile=deckPileHTML(who,cardDrawPhase&&!cardDrawn[who]);
+  const pile=deckPileHTML(who,(cardDrawPhase&&!cardDrawn[who])||(cardWaitPick&&!cardDrawnOne[who]));
   return (who==="top"?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:8px">${inner}</div>`:inner)+pile;
 }
 function renderCard(msg){
@@ -973,7 +996,7 @@ function cardWinner(){
 }
 function skipCardBattle(){
   if(!(cardBattleReady||cardDone)||cardOver)return;
-  /* 演出スキップ: 勝敗は1回だけ数えて、すぐ次のカードへ（自動補充） */
+  /* 演出スキップ: 勝敗は1回だけ数えて、デッキタップで1枚引く画面へ */
   cardBattleTimers.forEach(clearTimeout);cardBattleTimers=[];
   if(cardAutoTimer){clearTimeout(cardAutoTimer);cardAutoTimer=null;}
   clearVictoryFx();
@@ -991,12 +1014,12 @@ function startCardBattle(){
   vibrate([30,40,30]);
   if(!cardGuideSeen){cardGuideSeen=true;try{localStorage.setItem("fold2p-guide","seen");}catch(e){}}
   const T=cardFxMode==="flashy"
-    ?{ban1:150,ban2:1950,banOff:3750,don:4100,bigger:4950,done:5350,attack:420,fly:600,pose:560,wait:2100,drawWait:1700}
-    :{ban1:100,ban2:900,banOff:1700,don:1850,bigger:2250,done:2550,attack:250,fly:420,pose:380,wait:1250,drawWait:1000};
+    ?{ban2:1800,banOff:3600,don:3950,bigger:4800,done:5200,attack:420,fly:600,pose:560,wait:2100,drawWait:1700}
+    :{ban2:800,banOff:1600,don:1750,bigger:2150,done:2450,attack:250,fly:420,pose:380,wait:1250,drawWait:1000};
   const later=(fn,ms)=>cardBattleTimers.push(setTimeout(fn,ms));
-  /* バトルスタート: 互いのカードが順番に画面全体にバン！ あお → あか */
+  /* バトルスタート: フィールドを一瞬も映さず、あおのカードをすぐ画面全体にバン！ 次にあか */
   cardReveal=2;renderCard("");
-  later(()=>{showBanCard("bottom");if(cardPick.bottom.num>=7){const el=botEl.querySelector(".card.revealed");if(el)sparkles(el,42);}},T.ban1);
+  showBanCard("bottom");if(cardPick.bottom.num>=7){const el=botEl.querySelector(".card.revealed");if(el)sparkles(el,42);}
   later(()=>{showBanCard("top");if(cardPick.top.num>=7){const el=topEl.querySelector(".card.revealed");if(el)sparkles(el,42);}},T.ban2);
   later(()=>{document.querySelectorAll(".banOverlay").forEach(e=>e.remove());},T.banOff);
   /* 両方のカードが表になったら、互いの数字が大きくドン！ */
@@ -1073,7 +1096,7 @@ function startCardBattle(){
 }
 function bindCardInputs(){
   document.querySelectorAll(".deckPile[data-deck]").forEach(b=>{
-    b.onclick=()=>drawThree(b.dataset.deck);
+    b.onclick=()=>{if(cardWaitPick)drawOne(b.dataset.deck);else drawThree(b.dataset.deck);};
   });
   document.querySelectorAll(".peekBtn[data-peek]").forEach(b=>{
     const who=b.dataset.peek,hand=$("hand-"+who);
