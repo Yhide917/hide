@@ -798,7 +798,7 @@ function showRules(){
   <b>表</b>　数字と効果で戦う。<br>
   <b>裏（守備）</b>　裏向きで置く。効果は2番「偵察」になる。負けても相手に点は入らない。勝ったら1点。<br>
   <b>ダイレクトアタック</b>　表のカードがいない時（場にカードがない・守備のみ）は、相手の表カードからダイレクトアタックを受ける。3回受けたら負け。命 ●●● で表示。<br>
-  <b>生贄召喚</b>　1と2のカードがフィールドにいる時、手札の3をタップして生贄召喚できる。1と2は消えて、3の数字が倍（6）になる。<br>
+  <b>生贄召喚</b>　フィールドのカードを足して手札のカードの数字になる組み合わせがある時、そのカードをタップして生贄召喚できる。例: 1+2→3、2+3→5、1+2+3→6。生け贄は消えて、出したカードの数字が倍になる。<br>
   <b>複雑モード</b>　手札5枚・フィールド3枚・山札35枚。属性は火・水・草・雷・土の5種類。火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火。強い属性は+5。<br>
   <b>ソロモード</b>　相手はNPCで強さはランダム。ターン数が表示される。手札はスワイプでも場に置ける。<br>
   <b>2人モード</b>　端末を渡して順番に選ぶ。両方選んだら真ん中に置いてバトル。
@@ -1448,19 +1448,18 @@ function bindCxInputs(){
     b.onclick=()=>{
       const who=b.dataset.cxWho,c=cardHands[who][+b.dataset.cxI];
       const at=cxField[who].indexOf(c);
-      const canSac=c.num===3&&at<0&&cxField[who].some(x=>x.num===1)&&cxField[who].some(x=>x.num===2);
-      showCardDetail({card:c,complex:true,flip:who==="top",inField:at>=0,canSacrifice:canSac,
-        onSacrifice:()=>{
-          const i1=cxField[who].findIndex(x=>x.num===1),i2=cxField[who].findIndex(x=>x.num===2);
-          if(i1<0||i2<0)return;
-          const sac=[cxField[who][i1],cxField[who][i2]],slot=Math.min(i1,i2);
-          [i1,i2].sort((a,b)=>b-a).forEach(i=>{cxField[who].splice(i,1);cxDefense[who].splice(i,1);});
+      const sacCombos=at<0?sacrificeCombos(cxField[who],c.num):[];
+      showCardDetail({card:c,complex:true,flip:who==="top",inField:at>=0,
+        sacrificeOptions:sacCombos.map(idx=>({label:idx.map(i=>cxField[who][i].num).join("+")+"→"+c.num,action:()=>{
+          if(idx.reduce((a,i)=>a+cxField[who][i].num,0)!==c.num)return;
+          const sac=idx.map(i=>cxField[who][i]),slot=Math.min(...idx);
+          idx.slice().sort((a,b)=>b-a).forEach(i=>{cxField[who].splice(i,1);cxDefense[who].splice(i,1);});
           cardHands[who]=cardHands[who].filter(x=>!sac.includes(x));
           c.doubleNum=true;
           cxField[who].splice(Math.min(slot,cxField[who].length),0,c);
           cxDefense[who].splice(Math.min(slot,cxDefense[who].length),0,false);
           renderComplex();
-        },
+        }})),
         onPlace:def=>{
           const i=cxField[who].indexOf(c);
           if(i>=0)cxDefense[who][i]=def;
@@ -1976,7 +1975,7 @@ function showSoloFxList(){
   const ov=document.createElement("div");ov.className="soloFxList";
   const rows=Object.keys(CARD_EFFECTS).map(n=>`<tr><td>${n} ${CARD_EFFECTS[n].name}</td><td>${CARD_EFFECTS[n].desc}</td></tr>`).join("");
   ov.innerHTML=`<div class="soloFxBox"><h2>効果一覧</h2><table>${rows}</table>
-    <div class="sub2" style="margin-top:10px">守備　裏向きで置く。効果は2番「偵察」になる。負けても相手に点は入らない。勝ったら1点<br>ダイレクトアタック　表のカードがいない（場にない・守備のみ）と直撃を受ける。3回で負け<br>生贄召喚　1と2が場にいる時、手札の3をタップして生贄召喚。3の数字が倍になる<br>属性（複雑のみ）　火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火　強い属性は+5</div>
+    <div class="sub2" style="margin-top:10px">守備　裏向きで置く。効果は2番「偵察」になる。負けても相手に点は入らない。勝ったら1点<br>ダイレクトアタック　表のカードがいない（場にない・守備のみ）と直撃を受ける。3回で負け<br>生贄召喚　場のカードを足してその数字になる組み合わせで生贄召喚。数字が倍になる<br>属性（複雑のみ）　火&gt;草・土　水&gt;火・土　草&gt;水・土　雷&gt;水・草　土&gt;雷・火　強い属性は+5</div>
     <button id="soloFxClose">閉じる</button></div>`;
   document.body.appendChild(ov);
   $("soloFxClose").onclick=()=>ov.remove();
@@ -2151,18 +2150,17 @@ function soloPlaceCard(c,slotIdx,defenseOverride){
   renderSolo();
   return true;
 }
-function soloSacrificeSummon(c){
+function soloSacrificeSummon(c,idx){
   const S=soloState;
-  const i1=S.field.me.findIndex(x=>x.num===1),i2=S.field.me.findIndex(x=>x.num===2);
-  if(c.num!==3||i1<0||i2<0)return;
-  const sac=[S.field.me[i1],S.field.me[i2]];
-  const slot=Math.min(i1,i2);
-  [i1,i2].sort((a,b)=>b-a).forEach(i=>{S.field.me.splice(i,1);S.defense.me.splice(i,1);});
+  if(!idx||idx.length<2||idx.reduce((a,i)=>a+S.field.me[i].num,0)!==c.num)return;
+  const sac=idx.map(i=>S.field.me[i]);
+  const slot=Math.min(...idx);
+  idx.slice().sort((a,b)=>b-a).forEach(i=>{S.field.me.splice(i,1);S.defense.me.splice(i,1);});
   S.hands.me=S.hands.me.filter(x=>!sac.includes(x));
   c.doubleNum=true;
   S.field.me.splice(Math.min(slot,S.field.me.length),0,c);
   S.defense.me.splice(Math.min(slot,S.defense.me.length),0,false);
-  S.lastSub="生贄召喚！ 3の数字が倍になって6";
+  S.lastSub="生贄召喚！ "+c.num+"の数字が倍になって"+(c.num*2);
   vibrate([40,40,80]);renderSolo();
 }
 function soloRemoveField(i){
@@ -2241,12 +2239,23 @@ function bindSoloDrag(el,getCard,fromFieldIdx){
   });
 }
 
+function sacrificeCombos(field,target){
+  /* 足してその数字になる組み合わせ全部（2枚以上） */
+  const out=[],n=field.length;
+  for(let mask=0;mask<(1<<n);mask++){
+    const idx=[];let sum=0;
+    for(let i=0;i<n;i++)if(mask>>i&1){idx.push(i);sum+=field[i].num;}
+    if(idx.length>=2&&sum===target)out.push(idx);
+  }
+  return out;
+}
 function showCardDetail(o){
   document.querySelectorAll(".cardDetail").forEach(e=>e.remove());
   const c=o.card,fx=cardEffect(c);
   const ov=document.createElement("div");ov.className="cardDetail"+(o.flip?" flipDetail":"");
   const attr=o.complex?`　属性 ${cxAttrOf(c).label}`:"";
-  const sacBtn=(!o.readOnly&&o.canSacrifice)?`<button data-d="sacrifice">生贄召喚（1と2を生け贄・数字2倍）</button>`:"";
+  const sacOpts=o.sacrificeOptions||[];
+  const sacBtn=o.readOnly?"":sacOpts.map((x,i)=>`<button data-sac="${i}">生贄召喚（${x.label}・数字2倍）</button>`).join("");
   const placeBtns=o.readOnly?"":o.inField
     ?`<button data-d="face">表にする</button><button data-d="back">裏にする（守備）</button><button data-d="remove" class="sub">手札に戻す</button>`
     :`<button data-d="face">表で置く</button><button data-d="back">裏で置く（守備）</button>`;
@@ -2257,6 +2266,7 @@ function showCardDetail(o){
   </div>`;
   document.body.appendChild(ov);
   ov.onclick=e=>{if(e.target===ov)ov.remove();};
+  ov.querySelectorAll("[data-sac]").forEach(b=>{b.onclick=()=>{const x=sacOpts[+b.dataset.sac];ov.remove();vibrate(15);if(x)x.action();};});
   ov.querySelectorAll("[data-d]").forEach(b=>{b.onclick=()=>{
     const d=b.dataset.d;ov.remove();vibrate(15);
     if(d==="sacrifice"&&o.onSacrifice)o.onSacrifice();
@@ -2277,9 +2287,9 @@ function bindSoloInputs(){
       if(S.phase!=="place")return;
       const c=S.hands.me[+b.dataset.soloI];
       const at=S.field.me.indexOf(c);
-      const canSac=c.num===3&&at<0&&S.field.me.some(x=>x.num===1)&&S.field.me.some(x=>x.num===2);
-      showCardDetail({card:c,complex:S.complex,inField:at>=0,canSacrifice:canSac,
-        onSacrifice:()=>soloSacrificeSummon(c),
+      const sacCombos=at<0?sacrificeCombos(S.field.me,c.num):[];
+      showCardDetail({card:c,complex:S.complex,inField:at>=0,
+        sacrificeOptions:sacCombos.map(idx=>({label:idx.map(i=>S.field.me[i].num).join("+")+"→"+c.num,action:()=>soloSacrificeSummon(c,idx)})),
         onPlace:def=>soloPlaceCard(c,at>=0?at:undefined,def),
         onRemove:()=>{const i=S.field.me.indexOf(c);if(i>=0)soloRemoveField(i);}});
     };
