@@ -777,6 +777,7 @@ button:not(.card):not(.deckPile):focus-visible{outline:1px solid rgba(255,214,90
 .gachaBtns button{font-size:clamp(19px,3.6vmin,28px);padding:10px 18px 13px}
 .gachaNote{color:#c9d8ff;text-align:center;line-height:1.65;font-weight:700;max-width:720px}
 .packCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(96vw,860px);align-items:start}
+.packCards.singlePack{grid-template-columns:minmax(0,1fr);width:min(68vw,300px);margin-inline:auto}
 .packSlot{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
 .packSlot .slotLabel{color:#d9c9a3;font-weight:900;letter-spacing:.12em;font-size:13px}
 .packSlot.rareSlot .slotLabel{color:#ffd60a;text-shadow:0 0 10px rgba(255,190,60,.8)}
@@ -819,7 +820,7 @@ button:not(.card):not(.deckPile):focus-visible{outline:1px solid rgba(255,214,90
 </style>
 
 <style>
-/* 連打用: ガチャを引く / スキップ / 続けてガチャを引く は全部まったく同じ場所 */
+/* 連打用: 1回系は下段、10回系は上段。横位置と大きさは全部同じ */
 .gachaMainAction,.gachaVideoSkip{position:fixed!important;left:50%!important;right:auto!important;bottom:26px!important;transform:translateX(-50%);z-index:150;
  width:min(78vw,340px);height:68px;padding:0 18px!important;font-size:clamp(24px,4.6vmin,34px)!important;
  background:rgba(5,8,18,.78)!important;border-bottom:3px solid #c9a227!important;border-radius:0!important}
@@ -941,6 +942,16 @@ button{pointer-events:auto;touch-action:manipulation}
 .tenGrid .gachaBadge.newBadge{top:auto;bottom:6px;right:6px;font-size:10px}
 .tenGrid .slotLabel{white-space:nowrap;font-size:10px}
 @media(max-height:700px){.banCard{height:46dvh}.packCard{height:min(32dvh,300px)}.gachaTitle{font-size:clamp(30px,7vw,48px)}}
+
+/* 連打ボタン座標固定: 1回系=下段 / 10回系=上段、横位置・幅・高さは全部同じ */
+:root{--gachaBtnW:min(78vw,340px);--gachaBtnH:62px;--gachaBtnBottom:max(12px,env(safe-area-inset-bottom))}
+body button.gachaMainAction,body button.gachaVideoSkip{position:fixed!important;left:50%!important;right:auto!important;bottom:var(--gachaBtnBottom)!important;width:var(--gachaBtnW)!important;height:var(--gachaBtnH)!important;transform:translateX(-50%)!important}
+body button.gachaMainAction.gachaUpper,body button.gachaVideoSkip.gachaUpper{bottom:calc(var(--gachaBtnBottom) + var(--gachaBtnH) + 10px)!important}
+body button.gachaMainAction:active,body button.gachaVideoSkip:active{transform:translateX(-50%)!important}
+.gachaHome,.gachaTenResult{padding-bottom:calc(var(--gachaBtnBottom) + var(--gachaBtnH)*2 + 30px)!important}
+.gachaRevealOverlay.gachaUpperReveal{padding-bottom:calc(var(--gachaBtnBottom) + var(--gachaBtnH)*2 + 30px)}
+.gachaSub,.gachaNote,.packInfo,.gachaVideoLabel,.banLabel,.slotLabel{display:none!important}
+.packCard .packName{font-size:clamp(22px,5.2vmin,38px)!important;letter-spacing:.03em!important;max-width:92%;text-align:center}
 </style>
 </head>
 
@@ -966,7 +977,6 @@ button{pointer-events:auto;touch-action:manipulation}
   <button id="gHome" class="sub">ホーム</button>
   <button id="gGacha" class="sub">ガチャ</button>
   <button id="gCollection" class="sub">コレクション</button>
-  <button id="gRules" class="sub">ルール</button>
   <button id="gSound" class="sub">音 ON</button>
 </div>
 <script src="../counter.js" data-app="fold-2p"></script>
@@ -1078,23 +1088,6 @@ function switchCardMode(mode){
 }
 /* カードガチャのみ */
 
-function showRules(){
-  document.querySelectorAll(".soloFxList").forEach(e=>e.remove());
-  const ov=document.createElement("div");ov.className="soloFxList";
-  ov.innerHTML=`<div class="soloFxBox"><h2>カードガチャ</h2>
-  <div class="sub2" style="text-align:left;line-height:1.8">
-  <b>ガチャ</b>　無限に引ける。1パック4枚で、最初の3枚は1〜6、最後の1枚は40%でレアカード（7〜10）が入る。<br>
-  <b>10連</b>　無限に引ける。10枚出て、最後の1枚はレア確定。<br>
-  <b>星</b>　カードの強さは星の数で出る。最大は星15。キラキラのカードは星が増える。<br>
-  <b>コレクション</b>　集めたカードはコレクションに残る。カードをタップすると大きく見える。<br>
-  <b>連打</b>　「ガチャを引く」「スキップ」「続けてガチャを引く」は同じ場所にある。同じ場所を連打して進められる。
-  </div>
-  <button id="rulesClose">閉じる</button></div>`;
-  document.body.appendChild(ov);
-  $("rulesClose").onclick=()=>ov.remove();
-  ov.onclick=e=>{if(e.target===ov)ov.remove();};
-}
-$("gRules").onclick=()=>{gearClose();showRules();};
 function updateModeBtns(){
   const f=$("gFutari"),h=$("gHitori");if(!f||!h)return;
   f.classList.toggle("on",currentGame==="card");
@@ -2824,8 +2817,8 @@ function finishSoloBattle(skipped){
 
 
 /* ---------- カードガチャ・コレクション ----------
-   無限に引ける。1パック4枚。最初の3枚は1〜6。
-   最後の1枚は40%でレアカード（7〜10）、60%で1〜6。10連も無限でレア確定。 */
+   無限に引ける。通常は1枚。40%でレアカード（7〜10）、60%で1〜6。
+   10回引くも無限で、10枚の最後はレア確定。 */
 const GACHA_KEY="fold2p-collection-v1";
 let gachaState=null,gachaCurrentPack=null,gachaFilter="all";
 function gachaToday(){
@@ -2893,7 +2886,7 @@ function gachaPick(cards){
 function gachaDrawNormal(){
   const low=CARD_CARDS.map((c,i)=>({c,i})).filter(x=>x.c.num<=3);
   const mid=CARD_CARDS.map((c,i)=>({c,i})).filter(x=>x.c.num>=4&&x.c.num<=6);
-  /* 最初の3枚と、レアでなかった最後の1枚。1〜3が60%、4〜6が40% */
+  /* 通常カード。1〜3が60%、4〜6が40% */
   return gachaPick(Math.random()<.60?low:mid).i;
 }
 function gachaDrawRare(){
@@ -2915,7 +2908,7 @@ function gachaMakePack(forceRare=false){
   const st=gachaRefreshDay();
   st.totalPacks++;
   const rareLast=forceRare||Math.random()<.40;
-  const ids=[gachaDrawNormal(),gachaDrawNormal(),gachaDrawNormal(),rareLast?gachaDrawRare():gachaDrawNormal()];
+  const ids=[rareLast?gachaDrawRare():gachaDrawNormal()]; /* 通常は1枚だけ */
   const cards=ids.map((idx,pos)=>gachaAddCard(idx,pos));
   gachaSave();
   return {cards,rareLast};
@@ -2944,7 +2937,7 @@ function gachaOpenTen(){
 }
 
 function gachaVideoPattern(pack){
-  const last=CARD_CARDS[pack.cards[3].idx];
+  const last=CARD_CARDS[pack.cards[0].idx];
   return last.num>=9?3:last.num>=7?2:1;
 }
 let gachaVideosLoading={};
@@ -2970,9 +2963,8 @@ async function playGachaVideo(pack,done,forcedPattern=0){
   const kind=pattern>=12?"ten":"single";
   document.querySelectorAll(".gachaVideoOverlay").forEach(e=>e.remove());
   const ov=document.createElement("div");ov.className="gachaVideoOverlay";
-  const label=forcedPattern===13?"10連レア確定演出":forcedPattern===12?"10連演出":pattern===3?"最高レア演出":pattern===2?"レア演出":"開封演出";
   /* 押した瞬間に画面を出す。動画の読み込み待ちで無反応にしない */
-  ov.innerHTML=`<div class="gachaVideoLabel">${label}</div><button class="gachaVideoSkip sub" type="button">スキップ</button>`;
+  ov.innerHTML=`<button class="gachaVideoSkip${kind==="ten"?" gachaUpper":""}" type="button">スキップ</button>`;
   document.body.appendChild(ov);
   let finished=false;
   const finish=()=>{if(finished)return;finished=true;clearTimeout(timer);ov.remove();done();};
@@ -2995,9 +2987,8 @@ async function playGachaVideo(pack,done,forcedPattern=0){
 function hideGacha(){const w=$("gachaWrap");if(w)w.style.display="none";}
 function gachaHeader(title,sub){
   const gs=gachaSummary();
-  return `<div class="gachaTop"><div><div class="gachaTitle">${title}</div><div class="gachaSub">${sub}</div></div>
+  return `<div class="gachaTop"><div><div class="gachaTitle">${title}</div></div>
     <div class="gachaStats">
-      <div class="gachaStat"><b>無限</b><span>ガチャ</span></div>
       <div class="gachaStat"><b>${gs.ownedKinds}/${CARD_CARDS.length}</b><span>コレクション</span></div>
       <div class="gachaStat"><b>${gs.ownedCopies}</b><span>所持枚数</span></div>
     </div></div>`;
@@ -3014,19 +3005,17 @@ function renderGachaHome(){
   const gs=gachaSummary(),w=$("gachaWrap");
   w.style.display="block";
   w.innerHTML=`<div class="gachaInner gachaHome">
-    ${gachaHeader("カードガチャ","無限に引ける　1パック4枚<br>最後の1枚は40%でレア")}
+    ${gachaHeader("カードガチャ","")}
     <div class="packStage"><div class="packSmoke"></div>
-      <div id="packCard" class="packCard" role="button" aria-label="パックを開ける">
+      <div id="packCard" class="packCard" role="button" aria-label="1回引く">
         <div class="packName">カードガチャ</div>
-        <div class="packInfo">4枚入り<br>最後はレア40%</div>
       </div>
     </div>
     <div class="gachaBtns">
-      <button id="openTen" class="sub" type="button">10連・レア確定</button>
       <button id="goCollection" class="sub" type="button">コレクション</button>
     </div>
-    <div class="gachaNote">10連は10枚。最後の1枚はレア確定。</div>
-    <button id="openPack" class="gachaMainAction" type="button">ガチャを引く</button>
+    <button id="openTen" class="gachaMainAction gachaUpper" type="button">10回引く</button>
+    <button id="openPack" class="gachaMainAction" type="button">1回引く</button>
   </div>`;
   const open=()=>{const pack=gachaOpenPack();if(pack)playGachaVideo(pack,()=>revealPackThen(pack));};
   $("openPack").onclick=open;
@@ -3041,11 +3030,11 @@ function renderGachaHome(){
 
 /* 1枚ずつバン！と出す。単発も10連も全部。タップ／主ボタンで次へ、自動でも進む */
 let gachaRevealTimer=null;
-function startGachaReveal(items,done,fast=false){
+function startGachaReveal(items,done,fast=false,upper=false){
   document.querySelectorAll(".gachaRevealOverlay").forEach(e=>e.remove());
   if(gachaRevealTimer){clearTimeout(gachaRevealTimer);gachaRevealTimer=null;}
   if(!items.length){done();return;}
-  const ov=document.createElement("div");ov.className="gachaRevealOverlay";
+  const ov=document.createElement("div");ov.className="gachaRevealOverlay"+(upper?" gachaUpperReveal":"");
   document.body.appendChild(ov);
   let pos=0,finished=false;
   const finish=()=>{
@@ -3063,11 +3052,10 @@ function startGachaReveal(items,done,fast=false){
     const item=items[pos],c=CARD_CARDS[item.idx];
     const stars=item.stars||c.num,foil=item.foil||"";
     const rare=c.num>=7,top=c.num>=9||stars>=13;
-    ov.className="gachaRevealOverlay"+(rare?" rare":"");
+    ov.className="gachaRevealOverlay"+(rare?" rare":"")+(upper?" gachaUpperReveal":"");
     ov.innerHTML=`
       <button class="banSkipAll sub" type="button">全部見る</button>
       <div class="banCount">${pos+1} / ${items.length}</div>
-      <div class="banLabel">${item.label||""}</div>
       <div class="banStage">
         <div class="banRing"></div>${rare?'<div class="banRing r2"></div>':""}
         <div class="banCard${rare?" rare":""}${foil?" "+foil:""}"><img src="${c.img}" alt="">
@@ -3075,11 +3063,9 @@ function startGachaReveal(items,done,fast=false){
           ${item.isNew?'<span class="gachaBadge newBadge">NEW</span>':""}
         </div>
       </div>
-      <div class="banMeta">${top?"最高レア！":rare?"レア！":"バン！"} 星${stars}${foil?"　"+foilLabel(foil):""}
-        <small>${item.isNew?"新しいカード":`所持 ${item.count}枚`}</small>
-      </div>
+      <div class="banMeta">★${stars}<small>×${item.count}</small></div>
       <div class="banStars" aria-label="星${stars}">${Array.from({length:stars},()=>'<span class="star">★</span>').join("")}</div>
-      <button class="gachaMainAction" type="button">${pos===items.length-1?"結果を見る":"次へ"}</button>`;
+      <button class="gachaMainAction${upper?" gachaUpper":""}" type="button">${pos===items.length-1?"結果を見る":"次へ"}</button>`;
     playGachaBan(c.num,item.isNew);
     playStarBurst(stars);
     ov.querySelectorAll(".banStars .star").forEach((el,i)=>setTimeout(()=>el.classList.add("on"),120+i*75));
@@ -3108,44 +3094,42 @@ function startGachaReveal(items,done,fast=false){
 function revealPackThen(pack){
   pack.cards.forEach(c=>c.opened=true);
   const items=pack.cards.map(item=>({idx:item.idx,isNew:item.isNew,count:item.count,stars:item.stars,foil:item.foil,
-    label:item.pos===3?"最後の1枚":(item.pos+1)+"枚目"}));
+    label:"1枚"}));
   startGachaReveal(items,renderGachaPack,false);
 }
 function revealTenThen(ten){
   const items=ten.cards.map(item=>({
     idx:item.idx,isNew:item.isNew,count:item.count,stars:item.stars,foil:item.foil,
     label:item.pos===9?"最後の1枚・レア確定":(item.pos+1)+"枚目"}));
-  startGachaReveal(items,renderGachaTen,true);
+  startGachaReveal(items,renderGachaTen,true,true);
 }
 function renderGachaPack(){
   const pack=gachaCurrentPack;if(!pack){renderGachaHome();return;}
   const gs=gachaSummary(),allOpen=pack.cards.every(c=>c.opened);
   const cards=pack.cards.map(item=>{
     const c=CARD_CARDS[item.idx];
-    return `<div class="packSlot${item.pos===3?" rareSlot":""}">
-      <div class="slotLabel">${item.pos===3?"最後の1枚":(item.pos+1)+"枚目"}</div>
+    return `<div class="packSlot${item.rare?" rareSlot":""}">
       <button class="gachaCardBtn${item.opened?" open":""}${item.rare?" rareGlow":""}${item.foil?" "+item.foil:""}" data-pack-pos="${item.pos}" aria-label="${item.pos+1}枚目を開く" type="button">
-        <span class="cardBack"><b>カード</b><span>${item.pos===3?"レア40%":"押して開く"}</span></span>
+        <span class="cardBack"></span>
         <span class="cardFace"><img src="${c.img}" alt="">
           <span class="gachaBadge">★${item.stars}</span>
           ${item.isNew?'<span class="gachaBadge newBadge">NEW</span>':""}
         </span>
       </button>
-      <div class="gachaMeta">${item.opened?`星${item.stars}${item.foil?"　"+foilLabel(item.foil):""}<small>${item.isNew?"新しいカード":`所持 ${item.count}枚`}</small>`:""}</div>
+      <div class="gachaMeta">${item.opened?`★${item.stars}<small>×${item.count}</small>`:""}</div>
     </div>`;
   }).join("");
   const w=$("gachaWrap");w.style.display="block";
   w.innerHTML=`<div class="gachaInner">
-    ${gachaHeader("パック開封",pack.rareLast?"最後の1枚にレアが入っている":"カードを押して開こう")}
-    <div class="packCards">${cards}</div>
+    ${gachaHeader("ガチャ結果",pack.rareLast?"レアが出た":"1枚")}
+    <div class="packCards singlePack">${cards}</div>
     <div class="gachaBtns">
       ${allOpen?"":'<button id="openAllPack" type="button">全部開く</button>'}
 
       <button id="packCollection" class="sub" type="button">コレクション</button>
       <button id="packHome" class="sub" type="button">ホーム</button>
     </div>
-    <div class="gachaNote">${allOpen?"無限に引ける。同じ場所を連打して続けられる。":"最後の1枚は、レアなら開ける前から強く光る。"}</div>
-    <button id="openNextPack" class="gachaMainAction" type="button">続けてガチャを引く</button>
+    <button id="openNextPack" class="gachaMainAction" type="button">続けて1回引く</button>
   </div>`;
   w.querySelectorAll("[data-pack-pos]").forEach(b=>{
     b.onclick=()=>{
@@ -3165,25 +3149,24 @@ function renderGachaTen(){
   const slots=ten.cards.map(item=>{
     const c=CARD_CARDS[item.idx];
     return `<div class="packSlot${item.pos===9?" rareSlot":""}">
-      <div class="slotLabel">${item.pos===9?"最後・確定":(item.pos+1)+"枚目"}</div>
       <button class="gachaCardBtn open${item.rare?" rareGlow":""}${item.foil?" "+item.foil:""}" data-ten-idx="${item.idx}" type="button">
         <span class="cardFace"><img src="${c.img}" alt="" loading="lazy" decoding="async">
           <span class="gachaBadge">★${item.stars}</span>
           ${item.isNew?'<span class="gachaBadge newBadge">NEW</span>':""}
         </span>
       </button>
-      <div class="gachaMeta">星${item.stars}${item.foil?`<small>${foilLabel(item.foil)}</small>`:""}</div>
+      <div class="gachaMeta">★${item.stars}</div>
     </div>`;
   }).join("");
   const w=$("gachaWrap");w.style.display="block";
-  w.innerHTML=`<div class="gachaInner">
-    ${gachaHeader("10連結果",`10枚　レア${ten.rareCount}枚　最大 星${ten.bestStars}`)}
+  w.innerHTML=`<div class="gachaInner gachaTenResult">
+    ${gachaHeader("10回引いた結果","")}
     <div class="tenGrid">${slots}</div>
     <div class="gachaBtns">
       <button id="tenCollection" class="sub" type="button">コレクション</button>
       <button id="tenHome" class="sub" type="button">ホーム</button>
     </div>
-    <button id="tenNext" class="gachaMainAction" type="button">続けて10連を引く</button>
+    <button id="tenNext" class="gachaMainAction gachaUpper" type="button">続けて10回引く</button>
   </div>`;
   w.querySelectorAll("[data-ten-idx]").forEach(b=>b.onclick=()=>showCollectionDetail(+b.dataset.tenIdx));
   $("tenCollection").onclick=()=>showCollection();
@@ -3217,7 +3200,7 @@ function renderCollection(){
   }).join("");
   w.style.display="block";
   w.innerHTML=`<div class="gachaInner">
-    ${gachaHeader("コレクション",`${gs.ownedKinds}/${CARD_CARDS.length}種類　${percent}%`)}
+    ${gachaHeader("コレクション","")}
     <div class="collectionProgress"><i style="width:${percent}%"></i></div>
     <div class="collectionTools">
       <button data-filter="all" class="${gachaFilter==="all"?"on":"sub"}" type="button">全部</button>
@@ -3226,7 +3209,7 @@ function renderCollection(){
       <button id="collectionPack" class="sub" type="button">ガチャ</button>
       <button id="collectionHome" class="sub" type="button">ホーム</button>
     </div>
-    <div class="collectionGrid">${grid||'<div class="gachaNote">ここにはまだカードがない。</div>'}</div>
+    <div class="collectionGrid">${grid}</div>
   </div>`;
   w.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{gachaFilter=b.dataset.filter;renderCollection();});
   w.querySelectorAll("[data-collection-i]").forEach(b=>b.onclick=()=>showCollectionDetail(+b.dataset.collectionI));
@@ -3240,8 +3223,8 @@ function showCollectionDetail(idx){
   const ov=document.createElement("div");ov.className="cardDetail";
   ov.innerHTML=`<div class="cardDetailBox">
     <div class="card ${tier(c)}" style="${count?"":"filter:brightness(.22) saturate(.3)"}"><span class="face" style="display:flex">${faceHTML(c,true)}</span></div>
-    <div class="cardDetailFx">星${stars}<div class="starRow">${starText(stars)}</div>
-      <span style="font-size:.78em;color:#c9d8ff">${count?`所持 ${count}枚${st.first[gachaKey(idx)]?"　初めて集めた日 "+st.first[gachaKey(idx)]:""}`:"まだ持っていない"}</span></div>
+    <div class="cardDetailFx">★${stars}<div class="starRow">${starText(stars)}</div>
+      <span style="font-size:.78em;color:#c9d8ff">×${count}</span></div>
     <div class="cardDetailBtns"><button data-close class="sub" type="button">閉じる</button></div>
   </div>`;
   document.body.appendChild(ov);
