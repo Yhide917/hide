@@ -502,7 +502,7 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
 .banOverlay .banCard{height:min(94dvh,132vw);aspect-ratio:3/4.25;border-radius:18px;overflow:hidden;position:relative;
  border:3px solid rgba(220,232,255,.8);
  box-shadow:0 0 60px 14px rgba(160,205,255,.45),0 30px 70px rgba(0,0,0,.85);
- animation:banSlam .5s cubic-bezier(.16,1.4,.3,1) both}
+ animation:banSlam .65s cubic-bezier(.16,1.25,.3,1) both}
 .banOverlay .banCard img{width:100%;height:100%;object-fit:cover;display:block}
 .banOverlay.flipBan .banCard{animation-name:banSlamFlip}
 .banOverlay .banLabel{position:absolute;left:50%;bottom:4.5dvh;transform:translateX(-50%);z-index:2;
@@ -510,8 +510,9 @@ button.on{background:linear-gradient(180deg,#5c1440,#2a071c 58%,#420f30);border-
  background:rgba(5,8,18,.72);border:2px solid rgba(255,214,90,.75);border-radius:999px;padding:6px 26px;
  text-shadow:0 0 18px rgba(255,170,0,.95),0 4px 0 #8a4b00,0 8px 22px rgba(0,0,0,.9)}
 .banOverlay.flipBan .banLabel{bottom:auto;top:4.5dvh;transform:translateX(-50%) rotate(180deg)}
-@keyframes banSlam{0%{opacity:0;transform:scale(2.4) rotate(-6deg)}55%{opacity:1;transform:scale(.94) rotate(1.5deg)}78%{transform:scale(1.04) rotate(-.6deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
-@keyframes banSlamFlip{0%{opacity:0;transform:scale(2.4) rotate(174deg)}55%{opacity:1;transform:scale(.94) rotate(181.5deg)}78%{transform:scale(1.04) rotate(179.4deg)}100%{opacity:1;transform:scale(1) rotate(180deg)}}
+/* 下のカードは下から、上（あか）のカードは上から逆向きで出る */
+@keyframes banSlam{0%{opacity:0;transform:translateY(75dvh) scale(1.12) rotate(-4deg)}55%{opacity:1;transform:translateY(-2.5dvh) scale(.98) rotate(1deg)}78%{transform:translateY(1.2dvh) scale(1.02) rotate(-.5deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes banSlamFlip{0%{opacity:0;transform:translateY(-75dvh) scale(1.12) rotate(184deg)}55%{opacity:1;transform:translateY(2.5dvh) scale(.98) rotate(179deg)}78%{transform:translateY(-1.2dvh) scale(1.02) rotate(180.5deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(180deg)}}
 </style>
 </head>
 
