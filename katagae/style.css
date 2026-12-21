@@ -6337,3 +6337,9 @@ html[data-theme="dark"] .modal.ann.chuck-mode #annSave {
   font-size: 17px;
   white-space: normal;
 }
+
+/* v409: 乾燥の仕様欄（琥珀色）。金型温度の青・中子の緑・ホットの赤・バルブの紫と区別する */
+.spec-item.drying { background: linear-gradient(145deg, rgba(217, 147, 13, .30), rgba(217, 147, 13, .14)); border-color: rgba(217, 147, 13, .38); }
+.spec-item.drying::before { background: #d9930d; }
+html[data-theme="dark"] .spec-item.drying { background: linear-gradient(145deg, rgba(217, 147, 13, .42), rgba(217, 147, 13, .20)); border-color: rgba(245, 197, 100, .45); }
+html[data-theme="dark"] .spec-item.drying::before { background: #d9930d; }

@@ -783,7 +783,8 @@ const SPEC_LIMITS = {
   hot: { max: 400, unit: '℃', step: 1 },
   valve: { max: 60, unit: '秒', step: 0.1 },
   core: { max: 99, unit: 'セット', step: 1, integer: true },
-  mold: { max: 200, unit: '℃', step: 1 }
+  mold: { max: 200, unit: '℃', step: 1 },
+  drying: { max: 300, unit: '℃', step: 1 }
 };
 function specLimitVal(kind, v) {
   const lim = SPEC_LIMITS[kind];
@@ -796,15 +797,41 @@ function specLimitVal(kind, v) {
 function moldTempVal(v) {
   return specLimitVal('mold', v);
 }
+/* 金型温度の種類：チラー／温調機／両方。未設定は空 */
+function moldTempKindText(sp) {
+  sp = sp || {};
+  if (sp.moldTempKind === 'both') return 'チラー・温調機';
+  if (sp.moldTempKind === 'chiller') return 'チラー';
+  if (sp.moldTempKind === 'controller') return '温調機';
+  return '';
+}
 function moldTempText(m) {
   const sp = (m && m.specs) || {};
+  const kind = moldTempKindText(sp);
+  let temp = '';
   if (sp.moldTempMode === 'split') {
     const parts = [];
     if (moldTempVal(sp.moldTempFixed)) parts.push('固定 ' + moldTempVal(sp.moldTempFixed) + '℃');
     if (moldTempVal(sp.moldTempMoving)) parts.push('可動 ' + moldTempVal(sp.moldTempMoving) + '℃');
-    return parts.length ? '金型温度 ' + parts.join('・') : '';
+    temp = parts.join('・');
+  } else if (moldTempVal(sp.moldTempBoth)) {
+    temp = '両側 ' + moldTempVal(sp.moldTempBoth) + '℃';
   }
-  return moldTempVal(sp.moldTempBoth) ? '金型温度 両側 ' + moldTempVal(sp.moldTempBoth) + '℃' : '';
+  if (!kind && !temp) return '';
+  return '金型温度 ' + [kind, temp].filter(Boolean).join(' ');
+}
+/* 乾燥：あり（温度つき）／なし／未設定。なしは未設定と区別して残す */
+function dryingTempVal(v) {
+  return specLimitVal('drying', v);
+}
+function dryingText(m) {
+  const sp = (m && m.specs) || {};
+  if (sp.drying === 'yes') {
+    const t = dryingTempVal(sp.dryingTemp);
+    return '乾燥 あり' + (t ? ' ' + t + '℃' : '');
+  }
+  if (sp.drying === 'no') return '乾燥 なし';
+  return '';
 }
 function posNum(v) {
   const n = Number(v);
@@ -913,6 +940,8 @@ function qrSpecLines(m) {
     if (fields.length) lines.push({ label: '仕様', value: fields.join('/') });
     const temp = moldTempText(m);
     if (temp) lines.push({ label: '温度', value: temp.replace('金型温度 ', '').replace(/ /g, '') });
+    const drying = dryingText(m);
+    if (drying) lines.push({ label: '乾燥', value: drying.replace('乾燥 ', '').replace(/ /g, '') });
   }
   return lines;
 }
@@ -1036,6 +1065,9 @@ function normalizeManual(m) {
         moldTempBoth: moldTempVal(m.specs.moldTempBoth),
         moldTempFixed: moldTempVal(m.specs.moldTempFixed),
         moldTempMoving: moldTempVal(m.specs.moldTempMoving),
+        moldTempKind: ['chiller', 'controller', 'both'].includes(m.specs.moldTempKind) ? m.specs.moldTempKind : null,
+        drying: m.specs.drying === 'yes' ? 'yes' : m.specs.drying === 'no' ? 'no' : null,
+        dryingTemp: m.specs.drying === 'yes' ? dryingTempVal(m.specs.dryingTemp) : null,
         coreCount: specLimitVal('core', m.specs.coreCount),
         hotTemps: Array.from({ length: 10 }, (_, i) => specLimitVal('hot', (m.specs.hotTemps || [])[i])),
         hotShow: Math.min(10, Math.max(1, parseInt(m.specs.hotShow, 10) || 1)),
@@ -1497,6 +1529,11 @@ function qrResumeData(m, scrollY, zoomId) {
         if (sp.moldTempFixed) out.moldTempFixed = sp.moldTempFixed;
         if (sp.moldTempMoving) out.moldTempMoving = sp.moldTempMoving;
       } else if (sp.moldTempBoth) out.moldTempBoth = sp.moldTempBoth;
+      if (['chiller', 'controller', 'both'].includes(sp.moldTempKind)) out.moldTempKind = sp.moldTempKind;
+      if (sp.drying === 'yes' || sp.drying === 'no') {
+        out.drying = sp.drying;
+        if (sp.drying === 'yes' && sp.dryingTemp) out.dryingTemp = sp.dryingTemp;
+      }
       return out;
     })();
     summary = {
@@ -2443,6 +2480,7 @@ function haystackParts(m) {
     ['core', 'valve', 'hot'].forEach((k) => { if (m.specs[k]) parts.push(SPEC_LABEL[k]); });
     if (m.specs.valve) parts.push('バルブゲート 開く 閉じる 開ける 閉める');
     parts.push(moldTempText(m));
+    parts.push(dryingText(m));
     /* バルブゲートの秒数・ホットランナーの温度・中子の数も検索できるように */
     specDetailLines(m).forEach((d) => {
       parts.push(d.name, d.value, d.value.replace(/\s/g, ''));
@@ -2647,6 +2685,7 @@ function hasSpecContent(m) {
   const sp = m.specs || {};
   if (sp.clamp === 'auto' || sp.clamp === 'hand' || sp.clamp === 'both') return true;
   if (moldTempText(m)) return true;
+  if (dryingText(m)) return true;
   if (sp.core || sp.hot || sp.valve) return true;
   return false;
 }
@@ -2869,6 +2908,15 @@ function renderEditClamp() {
   const delValveBtn = $('#btnDelValve');
   if (delValveBtn) delValveBtn.disabled = valveShow <= 1;
   renderEditMoldTemp(sp);
+  /* 金型温度の種類（チラー／温調機は両方選択もできる） */
+  const kind = sp.moldTempKind;
+  $$('input[name="editMoldTempKind"]').forEach((r) => {
+    r.checked = kind === 'both' || r.value === kind;
+  });
+  /* 乾燥（あり／なし。未設定はどちらも選ばれていない） */
+  $$('input[name="editDrying"]').forEach((r) => { r.checked = r.value === sp.drying; });
+  show('#editDryingDetail', sp.drying === 'yes');
+  setNum('#editDryingTemp', sp.drying === 'yes' ? sp.dryingTemp : null, 'drying');
 }
 function renderEditMoldTemp(sp) {
   sp = sp || {};
@@ -3537,6 +3585,8 @@ function historySnapshotText(old) {
     if (cm) lines.push(`クランプ方法：${cm.short}${(cm.key === 'auto' || cm.key === 'both') && old.specs.clampWidth ? ' ' + old.specs.clampWidth + 'mm' : ''}`);
     const temp = moldTempText(old);
     if (temp) lines.push(temp);
+    const drying = dryingText(old);
+    if (drying) lines.push(drying);
     specDetailLines(old).forEach((d) => lines.push(`${d.name}：${d.value}`));
   }
   const steps = (old.steps || []).filter((s) => !isEmptyStep(s));
@@ -7034,6 +7084,9 @@ function specBoxHTML(m, showAll, withCond) {
   const temp = moldTempText(m);
   if (temp) parts.push(specItemHTML('temp', '金型温度', esc(temp.replace(/^金型温度\s*/, ''))));
   else if (showAll) parts.push(specItemHTML('temp', '金型温度', 'なし', true));
+  const drying = dryingText(m);
+  if (drying) parts.push(specItemHTML('drying', '乾燥', esc(drying.replace(/^乾燥\s*/, ''))));
+  else if (showAll) parts.push(specItemHTML('drying', '乾燥', '未設定', true));
   ['中子', 'ホットランナー', 'バルブゲート'].forEach((name) => {
     const d = detail.find((x) => x.name === name);
     const cls = SPEC_CHIP_CLASS[name];
@@ -7058,6 +7111,7 @@ function hasAnySpec(m) {
   const sp = m.specs || {};
   if (sp.clamp === 'hand' || sp.clamp === 'auto' || sp.clamp === 'both') return true;
   if (moldTempText(m)) return true;
+  if (dryingText(m)) return true;
   if (specDetailLines(m).length) return true;
   if (String(m.moldingCondition || '').trim()) return true;
   if (String(m.takeoutCondition || '').trim()) return true;
@@ -7593,7 +7647,7 @@ function thanksHasContent(m) {
       || String(m.moldingCondition || '').trim() || String(m.takeoutCondition || '').trim()) return true;
   if ((m.steps || []).some((st) => !isEmptyStep(st))) return true;
   const sp = m.specs || {};
-  if (moldTempText(m) || sp.core || sp.hot || sp.valve) return true;
+  if (moldTempText(m) || dryingText(m) || sp.core || sp.hot || sp.valve) return true;
   if (Array.isArray(sp.clampMethods) && sp.clampMethods.length) return true;
   if (String(sp.clampMethod || '').trim()) return true;
   return false;
@@ -9623,7 +9677,8 @@ function manualFromPlainQrText(text) {
   const data = { title: '', moldingCondition: '', takeoutCondition: '', safety: '', failures: '', toolsOnly: false,
     basicDefault: false, sample: false, steps: [] };
   const specs = { clamp: null, clampWidth: null, core: false, hot: false, valve: false,
-    moldTempMode: 'both', moldTempBoth: null, moldTempFixed: null, moldTempMoving: null };
+    moldTempMode: 'both', moldTempBoth: null, moldTempFixed: null, moldTempMoving: null,
+    moldTempKind: null, drying: null, dryingTemp: null };
   let hasSpecs = false;
   let step = null;
   let lastOther = null;
@@ -9704,8 +9759,22 @@ function manualFromPlainQrText(text) {
       }
       lastOther = null;
     }
+    else if ((hit = /^乾燥:([\s\S]*)$/.exec(line))) {
+      hasSpecs = true;
+      if (hit[1].indexOf('なし') >= 0) { specs.drying = 'no'; specs.dryingTemp = null; }
+      else if (hit[1].indexOf('あり') >= 0) {
+        specs.drying = 'yes';
+        const dt = /(\d+(?:\.\d+)?)\s*℃/.exec(hit[1]);
+        specs.dryingTemp = dt ? dryingTempVal(dt[1]) : null;
+      }
+      lastOther = null;
+    }
     else if ((hit = /^(?:金型温度|温度):([\s\S]*)$/.exec(line))) {
       hasSpecs = true;
+      const hasChiller = hit[1].indexOf('チラー') >= 0;
+      const hasController = hit[1].indexOf('温調機') >= 0;
+      specs.moldTempKind = hasChiller && hasController ? 'both'
+        : hasChiller ? 'chiller' : hasController ? 'controller' : null;
       const fixed = /固定\s*(\d+(?:\.\d+)?)/.exec(hit[1]);
       const moving = /可動\s*(\d+(?:\.\d+)?)/.exec(hit[1]);
       const both = /両側\s*(\d+(?:\.\d+)?)/.exec(hit[1]);
@@ -9889,7 +9958,7 @@ function normalizePlainQrText(text) {
     /* 改行が消えた形：見出しの境目で切り直す */
     t = t.replace(/^型替えメモリー/, '型替えメモリー\n')
       .replace(/(置き場)(製品:)/, '$1\n$2')
-      .replace(/([^\n])(製品:|クランプ:|金型温度:|中子:|ホットランナー:|バルブゲート:|版:|写真:)/g, '$1\n$2')
+      .replace(/([^\n])(製品:|クランプ:|金型温度:|温度:|乾燥:|仕様:|中子:|ホットランナー:|バルブゲート:|版:|写真:)/g, '$1\n$2')
       .replace(/([^\n])(\d+[:：])/g, '$1\n$2')
       .replace(/([^\n])(・)/g, '$1\n$2');
   }
@@ -15900,13 +15969,13 @@ function bindEvents() {
       renderEditClamp();
     });
   });
-  const specNum = (id, apply) => {
+  const specNum = (id, apply, kindOverride) => {
     const el = $(id); const cu = $(id + 'Custom');
     if (!el) return;
     customWrap(el, cu);
-    if (cu && id.includes('HotTemp')) cu.placeholder = '℃';
-    const kind = id.includes('HotTemp') ? 'hot'
-      : (id.includes('Sec') || id.includes('Valve')) ? 'valve' : 'core';
+    if (cu && (id.includes('HotTemp') || id.includes('DryingTemp'))) cu.placeholder = '℃';
+    const kind = kindOverride || (id.includes('HotTemp') ? 'hot'
+      : (id.includes('Sec') || id.includes('Valve')) ? 'valve' : 'core');
     bindCustomLimit(cu, kind);
     const save = (v) => {
       const m = editManual();
@@ -16031,6 +16100,38 @@ function bindEvents() {
       scheduleSave();
     });
   });
+  $$('input[name="editMoldTempKind"]').forEach((r) => {
+    r.addEventListener('click', () => {
+      const m = editManual();
+      if (!m) return;
+      const cur = (m.specs || {}).moldTempKind;
+      const set = new Set(cur === 'both' ? ['chiller', 'controller'] : cur ? [cur] : []);
+      if (set.has(r.value)) set.delete(r.value); else set.add(r.value);
+      const next = set.size > 1 ? 'both' : set.size ? [...set][0] : null;
+      m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs), moldTempKind: next };
+      renderEditClamp();
+      touch(m);
+      scheduleSave();
+    });
+  });
+  $$('input[name="editDrying"]').forEach((r) => {
+    r.addEventListener('click', () => {
+      const m = editManual();
+      if (!m) return;
+      const cur = (m.specs || {}).drying;
+      /* もう一度押したら未設定に戻す。なしの時は乾燥温度を残さない */
+      const next = cur === r.value ? null : r.value;
+      m.specs = { ...(m.specs || {}), clamp: clampKey(m.specs), drying: next,
+        dryingTemp: next === 'yes' ? dryingTempVal((m.specs || {}).dryingTemp) : null };
+      renderEditClamp();
+      touch(m);
+      scheduleSave();
+    });
+  });
+  specNum('#editDryingTemp', (sp, v) => {
+    sp.drying = 'yes';
+    sp.dryingTemp = v;
+  }, 'drying');
   $('#btnSaveBack').addEventListener('click', () => commitEdit());
   $('#btnCancelEdit').addEventListener('click', cancelEdit);
   { const addTagBtn = $('#btnAddEditorTag');
