@@ -4542,10 +4542,10 @@ function stepCard(s, i, total) {
       <div class="photo-add">
          <div class="photo-add-btns">
            ${photos.length >= 10
-             ? '<p class="photo-warn">イラストは10枚までです</p>'
-             : `<button class="btn primary photo-btn" type="button" data-act="photo-add">＋ イラストを追加</button>`}
+             ? '<p class="photo-warn">写真・イラストは10枚までです</p>'
+             : `<button class="btn primary photo-btn" type="button" data-act="photo-add">＋ 写真・イラストを追加</button>`}
          </div>
-         <p class="photo-warn">イラストは10枚まで（今${photos.length}枚）・オフラインでは見えません</p>
+         <p class="photo-warn">写真・イラストは10枚まで（今${photos.length}枚）・オフラインでは見えません</p>
        </div>
     </div>`;
   const photoNote = '';
@@ -5766,8 +5766,10 @@ function openPhotoSheet(stepId, opts) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const box = $('#sheetItems');
   box.innerHTML = '';
-  /* 写真で追加は消した。イラスト選択とAIイラスト作成だけ。
-   * すでに登録済みの写真はそのまま残る */
+  /* 写真追加も戻した。写真は登録するとサーバーにも送られる（QRのメモリーの場合）。
+   * 名前や番号が写ったら、追加後に「写真を直す」で隠せる */
+  box.appendChild(sheetItem('カメラで撮る', () => pickPhoto(stepId, 'camera', { photoRegister })));
+  box.appendChild(sheetItem('アルバムから選ぶ', () => pickPhoto(stepId, 'album', { photoRegister })));
   box.appendChild(sheetItem('機械イラストから選ぶ', () => openFactoryIllustrationPicker(stepId, { photoRegister })));
   box.appendChild(sheetItem('AIでイラストを作る', () => openAiIllustration(stepId, { photoRegister })));
   box.appendChild(sheetItem('チャック位置を追加', () => addFactoryIllustration(CHUCK_ITEM, stepId, { photoRegister })));
@@ -5775,8 +5777,12 @@ function openPhotoSheet(stepId, opts) {
 }
 
 function openQualityPhotoSheet(qid) {
-  /* 写真で追加は消した（登録済みの写真は残る） */
-  toast('写真の追加はできません');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const box = $('#sheetItems');
+  box.innerHTML = '';
+  box.appendChild(sheetItem('カメラで撮る', () => pickQualityPhoto(qid, 'camera')));
+  box.appendChild(sheetItem('アルバムから選ぶ', () => pickQualityPhoto(qid, 'album')));
+  showSheetModal();
 }
 
 /* 写真の追加先（ポイント／不良サンプル）を覚えてからファイル選択を開く */
@@ -7263,10 +7269,10 @@ function renderGuide() {
       + (emptyFetchedQr ? (state.qrEdit
         ? '<button class="btn wide" type="button" id="btnQrEdit">編集に戻る</button>'
         : '<div class="qr-empty-actions">'
-          + '<button class="btn primary wide qr-empty-choice" type="button" id="btnQrPhoto"><b>イラストで登録</b><span>イラストを選んで、そのまま残す</span></button>'
+          + '<button class="btn primary wide qr-empty-choice" type="button" id="btnQrPhoto"><b>写真・イラストで登録</b><span>写真を撮る・選ぶ、イラストを選んで、そのまま残す</span></button>'
           + '<button class="btn wide qr-empty-choice" type="button" id="btnQrChuck"><b>チャック位置を追加</b><span>タッチして選んで、そのまま残す</span></button>'
-          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>注意点やイラストを残す</span></button>'
-          + '<p class="qr-empty-note">困ったらここ。あとからイラストも文字も追加できます。</p></div>') : '')
+          + '<button class="btn wide qr-empty-choice" type="button" id="btnQrNew"><b>新規登録</b><span>注意点や写真・イラストを残す</span></button>'
+          + '<p class="qr-empty-note">困ったらここ。あとから写真もイラストも文字も追加できます。</p></div>') : '')
       + (unknownKind || m.qrOldUnavailable || emptyFetchedQr ? '' : failuresBlockHTML(m) + confirmBlockHTML(m))
       + (qrScroll && !unknownKind && !m.qrOldUnavailable && !emptyFetchedQr ? qrBasicCardHTML(m) : '')
       + (unknownKind || emptyFetchedQr ? '' : qualityBarHTML(m));
@@ -10917,7 +10923,7 @@ function showPhotoRegisterNext(step, added) {
   box.innerHTML = '';
   const note = document.createElement('p');
   note.className = 'sheet-lock-note';
-  note.textContent = `イラストを${added}枚追加しました（今${count}枚／10枚まで）`;
+  note.textContent = `${added}枚追加しました（今${count}枚／10枚まで）`;
   box.appendChild(note);
   /* 写真で登録する時もタグを付けられる（空欄でもOK。ボタンは小さく） */
   const tagBox = document.createElement('div');
@@ -10950,11 +10956,11 @@ function showPhotoRegisterNext(step, added) {
   tagInp.addEventListener('blur', () => flushEditorTagInput());
   tagRow.append(tagInp, tagAdd);
   box.appendChild(tagRow);
-  const done = sheetItem('このイラストで登録する', () => finishPhotoRegister());
+  const done = sheetItem('この内容で登録する', () => finishPhotoRegister());
   done.classList.add('primary-action');
   box.appendChild(done);
   if (count < 10) {
-    box.appendChild(sheetItem('イラストをもう1枚追加', () => openPhotoSheet(step.id, { photoRegister: true })));
+    box.appendChild(sheetItem('もう1枚追加（写真・イラスト）', () => openPhotoSheet(step.id, { photoRegister: true })));
   }
   box.appendChild(sheetItem('文字も書く（編集に戻る）', () => {
     state.photoRegisterStepId = '';
