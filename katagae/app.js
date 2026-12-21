@@ -991,6 +991,8 @@ function normalizeManual(m) {
     created: m.created || nowISO(),
     updated: m.updated || nowISO(),
     sample: !!m.sample,
+    /* 作例（金型2・置き場2・チャック1）：表示専用。保存・サーバー送信・編集・削除の対象にしない */
+    example: !!m.example,
     builtin: !!m.builtin,
     /* 道具だけバージョン：道具名と置き場だけを表示し、設定・基本の型替え等は出さない */
     toolsOnly: !!m.toolsOnly,
@@ -1100,7 +1102,7 @@ function saveNow() {
     /* QRから開いたメモリーは端末に保存しない */
     /* QRから開いたメモリーと、何も書かれていない空のメモリーは端末に保存しない。
      * ただし、まとめて発行した空のQRは、一覧で見失わないよう端末に残す（ホームには出さない） */
-    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.qrView && !m.qrEdit && !m.listGuideTemp && (!isEmptyManual(m) || m.emptyQr)) }));
+    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, app: 'katagae', updated: nowISO(), manuals: state.manuals.filter((m) => !m.example && !m.qrView && !m.qrEdit && !m.listGuideTemp && (!isEmptyManual(m) || m.emptyQr)) }));
     const el = $('#saveState');
     /* QRから登録・追加している間は、まだサーバーに保存されていないので
      * 「保存しました」とは出さない（登録ボタンを押すまで未保存） */
@@ -2434,6 +2436,7 @@ function haystackParts(m) {
   if (m.toolsOnly) parts.push('置き場', '道具', '部品');
   if (isBasicManual(m)) parts.push('基本の型替え', '成形機 A B', '取り出し機 スター ユーシン', '温調機 チラー 冷却');
   if (m.sample) parts.push('見本', 'サンプル');
+  if (m.example) parts.push('作例', '書き方');
   if (m.specs) {
     const cm = clampMode(m);
     if (cm) parts.push(cm.label, cm.short, cm.note);
@@ -2541,9 +2544,12 @@ function renderHome() {
   // ヘッダーの件数：検索中は「検索結果 X件 / 全Y件」で実際の件数に合わせる
   // （パソコン分割表示ではメモリー表示中も左で検索できるので、その時も出す）
   if (state.screen === 'home' || pcSplitActive()) {
+    const realCount = visible.filter((m) => !m.example).length;
+    const exampleCount = visible.length - realCount;
     $('#topSub').textContent = q
       ? `検索結果 ${shownCount}件 / 全${visible.length}件`
-      : (visible.length ? `${visible.length}件のメモリー` : '');
+      : (realCount ? `${realCount}件のメモリー${exampleCount ? `・作例${exampleCount}件` : ''}`
+        : (exampleCount ? `作例${exampleCount}件` : ''));
   }
 
   builtinEl.innerHTML = '';
@@ -2563,7 +2569,17 @@ function renderHome() {
     }
   } else {
     $('#emptyHome').hidden = true;
-    items.forEach((m) => listEl.appendChild(manualCard(m, q)));
+    let exampleHeadingShown = false;
+    items.forEach((m) => {
+      if (m.example && !exampleHeadingShown) {
+        exampleHeadingShown = true;
+        const h = document.createElement('p');
+        h.className = 'example-heading';
+        h.textContent = '作例（書き方の見本・読み取り専用）';
+        listEl.appendChild(h);
+      }
+      listEl.appendChild(manualCard(m, q));
+    });
     hydrateImages(builtinEl);
     hydrateImages(listEl);
   }
@@ -2578,13 +2594,14 @@ function manualCard(m, q) {
     <button class="card-main" type="button" data-act="guide">
       <span class="card-body">
         <span class="card-title">${esc(displayTitle(m)) || (m.emptyQr ? '空のQR（まだ中身なし）' : '（無題のメモリー）')}</span>
+        ${m.example ? '<span class="example-badge">作例・読み取り専用</span>' : ''}
         ${cardChipsHTML(m)}
       </span>
     </button>
-    <button class="card-menu" type="button" data-act="menu" aria-label="このメモリーのメニュー">⋯</button>
+    ${m.example ? '' : '<button class="card-menu" type="button" data-act="menu" aria-label="このメモリーのメニュー">⋯</button>'}
     <div class="card-actions">
       <button type="button" class="mini-btn go" data-act="guide">見る</button>
-      ${m.builtin ? '<button type="button" class="mini-btn edit" data-act="copy">コピー</button>' : '<button type="button" class="mini-btn edit" data-act="edit">編集</button>'}
+      ${m.example ? '<span class="mini-btn example-note">作例</span>' : m.builtin ? '<button type="button" class="mini-btn edit" data-act="copy">コピー</button>' : '<button type="button" class="mini-btn edit" data-act="edit">編集</button>'}
     </div>`;
   return card;
 }
@@ -2593,6 +2610,7 @@ function manualCard(m, q) {
 function openCardMenu(id) {
   const m = manualById(id);
   if (!m) return;
+  if (m.example) { openGuide(id); return; }
   const locked = editLockOn() || !!m.qrView;
   const box = $('#sheetItems');
   box.innerHTML = '';
@@ -3456,6 +3474,7 @@ async function openEditorInner(id, isNew, opts) {
   if (!m) return;
   const qrEditing = !!(state.qrEdit && m.qrEdit);
   if ((m.qrView || state.qrView) && !qrEditing) return toast('QRから開いているため、編集はできません');
+  if (m.example) return toast('作例は読み取り専用です。編集はできません');
   if (m.builtin && !qrEditing) return toast('このメモリーは編集できません。コピーして編集してください');
   /* 新規作成ではパスワード入力を求めない（既存の編集・削除は今まで通り） */
   if (!qrEditing && !isNew && !(await requireEditPassword(m))) return;
@@ -7367,14 +7386,14 @@ function renderGuide() {
   const stepsHtml = `<div class="g-scroll-steps">${displaySteps.map((st, i) => stepHTML(m, st, i, false, total)).join('')}</div>` +
     failuresBlockHTML(m) +
     `<p class="g-scroll-end">ここまでです（全${total}${toolsOnly ? '件' : 'ポイント'}）</p>` +
-    thanksBlockHTML(m) +
+    (m.example ? '' : thanksBlockHTML(m)) +
     (confirmBlockHTML(m) +
-    `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>` + qualityBarHTML(m));
+    (m.example ? '' : `<button class="btn wide req-btn" type="button" id="btnEditRequest">編集依頼を送る</button>`) + qualityBarHTML(m));
   body.innerHTML = (isBasicManual(m) ? basicMachineSelectorHTML() : '') +
     safetyBlock(m) + clampBarHTML(m) + targetHtml + stepsHtml;
   hydrateImages(body);
   syncGuidePhotoOrientation(body);
-  setGuidePageNav(nav, { showAdd: !m.builtin && !isProtectedBasicManual(m) });
+  setGuidePageNav(nav, { showAdd: !m.example && !m.builtin && !isProtectedBasicManual(m) });
   if (qrScroll) signalQrShown();
 }
 
@@ -7850,6 +7869,9 @@ function qrBasicCardHTML(m) {
   </section>`;
 }
 function guideTargetHtml(m) {
+  if (m.example) {
+    return `<div class="g-target"><b>作例</b>です。書き方の見本で、実際の金型・置き場の内容ではありません。読み取り専用です。</div>`;
+  }
   if (!m.sample && !m.target) return '';
   if (m.sample && m.target === SAMPLE_TARGET) {
     return `<div class="g-target"><b>見本</b>です。コピーして自分の現場用に編集してください。</div>`;
@@ -8254,7 +8276,7 @@ function isEditedBasicManual(m) {
 /* 編集済みのサンプルか。通常は確定時に sample が外れて通常メモリーになるが、
  * 履歴復元など sample が残ったまま内容が変わった場合も拾う */
 function isEditedSampleManual(m) {
-  if (!m || !m.sample || isBasicManual(m)) return false;
+  if (!m || m.example || !m.sample || isBasicManual(m)) return false;
   if ((m.changeLog || []).length || (m.rev || 1) > 1) return true;
   const photoEdited = (m.steps || []).some((st) =>
     stepPhotos(st).some((ph) => ph && ph.id && !String(ph.id).startsWith('sample-photo-')))
@@ -8275,14 +8297,14 @@ function exportAll() {
    * 編集済みの基本・サンプルは、編集内容が消えないよう含める。
    * 読み込み側は基本・見本と同名のものを名前を変えて追加するので、本体は上書きされない */
   return exportManuals(
-    visibleManuals().filter((m) => !m.builtin &&
+    visibleManuals().filter((m) => !m.example && !m.builtin &&
       (!isBasicManual(m) || isEditedBasicManual(m)) &&
       (!m.sample || isEditedSampleManual(m) || isEditedBasicManual(m))),
     `katagae-all-${stamp}.json`);
 }
 function exportOne(id) {
   const m = manualById(id);
-  if (!m) return;
+  if (!m || m.example) return;
   const stamp = new Date().toISOString().slice(0, 10);
   return exportManuals([m], `katagae-${stamp}.json`);
 }
@@ -8640,6 +8662,7 @@ async function duplicateManual(id, openAfter) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m || m.qrView) return editLockedToast();
+  if (m.example) return toast('作例は読み取り専用です');
   if (!(await requireEditPassword(m))) return;
   if (m.pw) {
     const okPw = await ask('複製したメモリーには、編集パスワードは付きません。変更履歴と確認記録は複製先にも移ります。複製後に必要なら設定してください。複製しますか？',
@@ -8754,6 +8777,7 @@ async function deleteManualInner(id) {
   if (editLockOn()) return editLockedToast();
   const m = manualById(id);
   if (!m || m.qrView) return editLockedToast();
+  if (m.example) return toast('作例は読み取り専用です。削除はできません');
   if (m.builtin || isProtectedBasicManual(m)) return toast('基本の型替えは消せません');
   if (!(await requireEditPassword(m))) return;
   /* QRの部屋: 一覧・QR編集のセッション、またはこの端末で発行した記録 */
@@ -8862,7 +8886,7 @@ async function deleteAll() {
   /* 本体の編集パスワードでは全削除を止めない（本体は残るため）。
    * 他のメモリーに編集パスワードがある時は従来通り中止する */
   if (state.manuals.some((m) => m.pw && m !== body)) return toast('編集パスワード付きのメモリーがあります。先に1つずつ消してください');
-  const others = state.manuals.filter((m) => m !== body);
+  const others = state.manuals.filter((m) => m !== body && !m.example);
   if (!others.length) return toast(body ? '消せるメモリーがありません。基本の型替えは残ります' : '消せるメモリーがありません');
   const ok = await ask(body
   ? '基本の型替え（編集内容・写真・変更履歴・確認記録・QR登録を含む）だけ残し、他のすべてのメモリーと写真をこの端末から削除します。元に戻せません。'
@@ -8922,6 +8946,7 @@ async function deleteAll() {
       createdBody = true;
       await importSamplePhotos().catch(() => false);
     }
+    seedExamples();
     state.search = '';
     $('#searchInput').value = '';
     saveNow();
@@ -12019,6 +12044,7 @@ async function openQr(id, mode) {
 }
 async function openQrInner(id, mode) {
   const m = manualById(id);
+  if (m && m.example) return toast('作例のQRコードは作れません');
   if (!m || m.qrView || state.qrView) return toast('QRから開いているため、QRコードは作れません');
   const issue = qrIssueCheck(m);
   if (!issue.canIssue) {
@@ -13610,11 +13636,13 @@ function openMenu() {
     const locked = editLockOn();
     const gm = manualById(state.guideId) || {};
     if (locked) box.appendChild(sheetLockNote());
-    box.appendChild(sheetItem(gm.builtin ? 'コピーして編集' : 'このメモリーを編集する', () => {
-      if (gm.builtin) duplicateManual(state.guideId, true);
-      else openEditor(state.guideId);
-    }, false, locked));
-    box.appendChild(sheetItem(qrMenuLabel(state.guideId), () => openQr(state.guideId)));
+    if (!gm.example) {
+      box.appendChild(sheetItem(gm.builtin ? 'コピーして編集' : 'このメモリーを編集する', () => {
+        if (gm.builtin) duplicateManual(state.guideId, true);
+        else openEditor(state.guideId);
+      }, false, locked));
+      box.appendChild(sheetItem(qrMenuLabel(state.guideId), () => openQr(state.guideId)));
+    }
     box.appendChild(sheetItem('使い方', help));
     box.appendChild(sheetItem('名前を登録', openNameSettings));
     box.appendChild(sheetItem('タグを登録', openTagSettings));
@@ -13630,8 +13658,10 @@ function openMenu() {
       b.appendChild(sheetItem('一覧', openListPage));
       b.appendChild(sheetItem('まとめて発行（空のQRを9個）', issueBulkQr));
       b.appendChild(sheetItem('QRを9個並べて保存（A4印刷用）', openQrPick));
-      b.appendChild(sheetItem('このメモリーを書き出す（JSON）', () => exportOne(state.guideId)));
-      b.appendChild(sheetItem('このメモリーのAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
+      if (!gm.example) {
+        b.appendChild(sheetItem('このメモリーを書き出す（JSON）', () => exportOne(state.guideId)));
+        b.appendChild(sheetItem('このメモリーのAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
+      }
       b.appendChild(sheetItem('全メモリーを書き出す（JSON）', exportAll));
       b.appendChild(sheetItem('ファイルから読み込む', () => $('#inpImport').click(), false, locked));
       b.appendChild(sheetItem('共有のメモリー', openShareGuide));
@@ -13696,7 +13726,7 @@ function openMenu() {
   } else {
     const locked = editLockOn();
     if (locked) box.appendChild(sheetLockNote());
-    if (!state.qrView) {
+    if (!state.qrView && !(manualById(state.guideId) || {}).example) {
       box.appendChild(sheetItem((manualById(state.guideId) || {}).builtin ? 'コピーして編集' : 'このメモリーを編集する', () => { const gm = manualById(state.guideId); if (gm && gm.builtin) duplicateManual(state.guideId, true); else openEditor(state.guideId); }, false, locked));
       box.appendChild(sheetItem(qrMenuLabel(state.guideId), () => openQr(state.guideId)));
     }
@@ -13718,7 +13748,7 @@ function openMenu() {
     box.appendChild(sheetItem('その他', () => openOtherMenu((b) => {
       if (locked) b.appendChild(sheetLockNote());
       if (!state.qrView) b.appendChild(sheetItem('一覧', openListPage));
-      if (!state.qrView) {
+      if (!state.qrView && !guideManual.example) {
         b.appendChild(sheetItem('このメモリーを書き出す（JSON）', () => exportOne(state.guideId)));
         b.appendChild(sheetItem('このメモリーのAI清書プロンプトをコピー', () => copyManualPrompt(state.guideId)));
       }
@@ -14818,6 +14848,164 @@ async function seedSampleManuals(force) {
   if (changed) { saveNow(); if (state.screen === 'home') renderHome(); }
 }
 /* ===== サンプルメモリーここまで ===== */
+
+/* ===== 作例5個（金型2・置き場2・チャック1） =====
+ * 初めて開いた人が「どう書けばいいか」分かる見本。
+ * 実データと混ざらないよう、端末にもサーバーにも保存しない表示専用データ。
+ * 起動のたびにメモリー上へ作り直し、saveNow・書き出し・QR・編集・削除の
+ * 対象から外す。製品名・顧客名・会社名は入れない。数値は書き方の例。 */
+const EXAMPLE_TARGET = '作例です。書き方の見本で、実際の金型・置き場の内容ではありません。';
+function exampleStep(title, desc, illKind) {
+  return {
+    title,
+    desc,
+    photos: illKind ? [{ id: 'example-ill-' + illKind, w: illKind === 'chuck-square' ? 640 : 800, h: illKind === 'chuck-square' ? 1024 : 560 }] : [],
+    photoFirst: !!illKind
+  };
+}
+function exampleManualDefs() {
+  return [
+    {
+      id: 'example-mold-hot-v1', sortOrder: 901,
+      title: '作例・金型：ホットランナー温度の書き方',
+      specs: { clamp: 'auto', clampWidth: 45, moldTempBoth: 60, hot: true, hotShow: 4, hotTemps: [230, 235, 235, 240] },
+      steps: [
+        exampleStep('温度は番号ごとに書く',
+          'ホットランナーは1番230℃、2番235℃、3番235℃、4番240℃\n金型温度は60℃。上がりきるまで待ってから試し成形する\n⚠ 温度が安定する前に射出しない。冷えたまま無理に流すと詰まる',
+          'hot'),
+        exampleStep('1か所だけ上がらないとき',
+          'まず配線の番号違いを確認する（2番と3番が逆になりやすい）\nヒーター断線なら、その番だけ表示が下がり続ける\n⚠ 番号を声に出して確認する。思い込みで差し替えない'),
+        exampleStep('初品で見る場所',
+          'ゲート部の糸引きと色ムラを最初に見る\n糸引きが続くときは、温度を一度に大きく変えず5℃ずつ\n変えたら、このメモリーの温度も書き直す')
+      ]
+    },
+    {
+      id: 'example-mold-core-valve-v1', sortOrder: 902,
+      title: '作例・金型：中子とバルブゲートの注意',
+      specs: { clamp: 'hand', moldTempMode: 'split', moldTempFixed: 50, moldTempMoving: 45, core: true, coreCount: 2, valve: true, valveShow: 4,
+        valveItems: [{ open: 0.5, close: 2.0 }, { open: 0.5, close: 2.0 }, { open: 0.8, close: 2.4 }, { open: 0.8, close: 2.4 }] },
+      steps: [
+        exampleStep('中子の配管は番号で合わせる',
+          '中子は2セット。配管と信号線は、控えた番号どおりに接続する\n接続したら低速で原点復帰し、型開閉との連動を見る\n⚠ インターロックを外したまま運転しない',
+          'core'),
+        exampleStep('バルブゲートの秒数',
+          '1番・2番は開0.5秒／閉2.0秒、3番・4番は開0.8秒／閉2.4秒\n秒数を変えたら、変えた番と理由をここに残す\n⚠ 冷えた状態でピンを無理に動かさない。昇温してから確認する',
+          'valve'),
+        exampleStep('型を閉じる前の確認',
+          '中子が引いているか、目で見てから型を閉じる\n異音や引っかかりがあれば、止めて報告する\n⚠ 可動部に手を入れない')
+      ]
+    },
+    {
+      id: 'example-place-box-v1', sortOrder: 903, toolsOnly: true,
+      title: '作例・置き場：空箱の置き場',
+      steps: [
+        exampleStep('大きい空箱は下段、小さい空箱は上段',
+          '大きい空箱は棚の下段に重ねる\n小さい空箱は上段。似た大きさの箱は、色のシールで分ける\n⚠ 通路にはみ出して置かない',
+          'shelf-box'),
+        exampleStep('箱の種類で迷ったら',
+          '箱の側面の表示と、入れるものの形を合わせる\n分からない箱は、勝手に使わず置き場の端に寄せて聞く\n似た箱は、ふたの形が違うのでそこで見分ける'),
+        exampleStep('なくなったら',
+          '最後の1束を使ったら、その場で補充を頼む\n空になった場所に、別の箱を入れない\n⚠ 違う箱に入れると、後で全部入れ直しになる')
+      ]
+    },
+    {
+      id: 'example-place-tools-v1', sortOrder: 904, toolsOnly: true,
+      title: '作例・置き場：道具と予備部品の置き場',
+      steps: [
+        exampleStep('よく使う道具は壁側の棚',
+          '六角レンチは壁側の棚、上段の左\nトルクレンチは同じ棚の中段。使ったら必ず戻す\n⚠ 工具の数が合わないまま作業を終えない',
+          'tools'),
+        exampleStep('予備部品は箱ごと決まった場所へ',
+          '予備のヒーターは青い箱、予備の継手は小さい引き出し\n箱の中身が減ったら、箱の外側に残りの数を書く\n似た部品は、袋の表示で見分ける。混ぜない'),
+        exampleStep('持ち出したら',
+          '持ち出した道具は、置き場の札を裏返す\n戻したら札を表に戻す\n壊れた道具は、使える道具と混ぜず、端の箱に入れて報告する')
+      ]
+    },
+    {
+      id: 'example-chuck-v1', sortOrder: 905,
+      title: '作例・チャック：チャック位置の書き方',
+      steps: [
+        exampleStep('赤丸が使う吸着、黒丸は使わない',
+          '図の赤い丸が、吸着を使う位置\n黒い丸だけの位置は使わない（吸着パッドを付けない）\n⚠ 丸の位置を変えたら、図も作り直す。古い図を残さない',
+          'chuck-square'),
+        exampleStep('吸着1と吸着2、LH／RHも書く',
+          '吸着1は左側、吸着2は右側につなぐ\nこの作例はLH。RHのときは図の下のRHを選ぶ\n⚠ 吸着1と2を逆につなぐと、取り出しの順番が合わない'),
+        exampleStep('取り出しで落ちるとき',
+          'まず赤丸の位置にパッドがあるか見る\nパッドの汚れと、ホースの折れも確認する\n落ちた製品は金型に残っていないか、型を閉じる前に確認する')
+      ]
+    }
+  ];
+}
+/* 作例をメモリー上にだけ入れる（保存しない）。
+ * 既にある作例は作り直し、実データには触らない */
+function seedExamples() {
+  state.manuals = state.manuals.filter((m) => !m.example);
+  const made = exampleManualDefs().map((d) => normalizeManual({
+    ...d,
+    target: EXAMPLE_TARGET,
+    sample: true,
+    example: true,
+    seedVersion: SEED_VERSION,
+    imagesSeeded: true,
+    qualitySeeded: true,
+    rev: 1,
+    steps: d.steps.map((st) => normalizeStep(st))
+  }));
+  state.manuals.push(...made);
+  ensureExampleImages().catch(() => {});
+  return made;
+}
+let exampleImagesPromise = null;
+/* 作例のイラストは、その場で画像にして表示だけに使う。
+ * 端末の写真保存（IndexedDB）にもサーバーにも入れない */
+function ensureExampleImages() {
+  if (exampleImagesPromise) return exampleImagesPromise;
+  exampleImagesPromise = (async () => {
+    const targets = [];
+    state.manuals.filter((m) => m.example).forEach((m) => {
+      (m.steps || []).forEach((st) => stepPhotos(st).forEach((ph) => {
+        if (String(ph.id || '').startsWith('example-ill-') && !ph.src) targets.push(ph);
+      }));
+    });
+    for (const ph of targets) {
+      const kind = String(ph.id).slice('example-ill-'.length);
+      try {
+        const item = kind === 'chuck-square' ? CHUCK_ITEM
+          : (typeof FACTORY_ILLUSTRATIONS !== 'undefined'
+            ? FACTORY_ILLUSTRATIONS.find((x) => x[3] === kind || x[0] === kind)
+            : null) || [kind, kind, '', kind, ''];
+        const img = await loadImage(new Blob([factoryIllustrationSvg(item)], { type: 'image/svg+xml' }));
+        const w = kind === 'chuck-square' ? 640 : 800;
+        const h = kind === 'chuck-square' ? 1024 : 560;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        if (kind === 'chuck-square') {
+          /* 赤丸=使う吸着、黒丸=使わない。吸着1=左・吸着2=右、LH */
+          const circles = [
+            [200, 220, true], [440, 220, true], [320, 360, true],
+            [200, 500, false], [440, 500, false], [320, 640, true],
+            [200, 740, true], [440, 740, true]
+          ];
+          circles.forEach(([x, y, used]) => drawStroke(ctx, { type: 'chuck-circle', x, y, used }, w, h));
+          drawStroke(ctx, { type: 'chuck-hose', side: 'left', num: 1 }, w, h);
+          drawStroke(ctx, { type: 'chuck-hose', side: 'right', num: 2 }, w, h);
+          drawStroke(ctx, { type: 'chuck-side', side: 'LH' }, w, h);
+        }
+        ph.src = c.toDataURL('image/png');
+        ph.w = w; ph.h = h;
+      } catch (e) { /* 画像が作れなくても文字は読める */ }
+    }
+    if (targets.length && state.screen === 'guide') {
+      const gm = manualById(state.guideId);
+      if (gm && gm.example) renderGuide();
+    }
+    if (targets.length && state.screen === 'home') renderHome();
+  })().finally(() => { exampleImagesPromise = null; });
+  return exampleImagesPromise;
+}
+
 
 function seedTemplates() {
   return templateList().map((t) => {
@@ -16589,6 +16777,7 @@ function init() {
   step(() => applyDefaultBasic(had));
   step(() => saveNow());
   step(() => seedSampleManuals());
+  step(() => seedExamples());
   step(() => bindEvents());
   step(() => bindPicker());
   step(() => bindKbNav());
@@ -16632,7 +16821,7 @@ function init() {
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
     editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, thanksBlockHTML, pressThanks, fetchThanksCountById, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, viewMinutesValue, viewMinutesIsOff, viewSessionExpired, qrResumeData, syncQrViewMinutes, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
-    haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, pcWide, pcSplitActive, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
+    haystack, searchNorm, seedExamples, exampleManualDefs, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, pcWide, pcSplitActive, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
     duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk, issueBulkQr, drawQrImageCanvas, drawEmptyQrLabelCanvas, makeQrSheet9From, setQrSheetSizeCm, getQrSheetSizeCm: () => qrSheetSizeCm, loadListEntries,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,
     downloadServerPhotos, markChecked, ask, closeConfirm, saveNow, leaveEdit, IMPORT_LIMITS, safeId
