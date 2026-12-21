@@ -380,7 +380,7 @@
   /* 部品一覧はスクロールし、個数と「次へ」だけ下に固定する。
    * 「その他」は次のページ（確認画面）の納入希望日の上に置く。 */
   #other-order { scroll-margin-bottom: 120px; }
-  #screen-main { padding-bottom: 250px; }
+  #screen-main { padding-bottom: 130px; }
   .main-bottom-bar {
     position: fixed; left: 50%; transform: translateX(-50%);
     bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20;
@@ -397,8 +397,14 @@
   .main-bottom-bar .custom-row { margin-top: 10px; }
   .main-bottom-bar .custom-row input { padding: 12px 18px; }
   .main-bottom-bar .big-btn {
-    font-size: 21px; padding: 15px 18px; margin-top: 12px;
+    font-size: 21px; padding: 15px 18px; margin-top: 0; width: 100%;
   }
+  .main-qty-box { margin-top: 18px; }
+  .main-qty-box .label { font-size: 15px; margin: 0 4px 8px; }
+  .main-qty-box .qty button { font-size: 20px; padding: 12px 0; }
+  .main-qty-box .custom-row { margin-top: 10px; }
+  .main-qty-box .custom-row input { padding: 12px 18px; }
+  .main-qty-box .big-btn { margin-top: 12px; }
   .order-bottom-btns {
     display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top: 18px;
   }
@@ -436,6 +442,7 @@
     #screen-main > .label, #qty-main, #btn-to-name,
     .main-bottom-bar { display: none; }
     #custom-main-row { display: none !important; }
+    .main-qty-box { display: none; }
     #screen-main { min-width: 0; }
     .search-row .label { font-size: 20px; }
     #search { font-size: 20px; padding: 16px 22px; }
@@ -579,7 +586,7 @@
     box-shadow: 0 -6px 18px rgba(60, 80, 110, .14);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     opacity: 0; pointer-events: none; transform: translateY(110%);
-    transition: opacity .16s ease, transform .16s ease;
+    transition: opacity .107s ease, transform .107s ease;
   }
   .keyboard-done-bar.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
   .keyboard-done-btn {
@@ -809,16 +816,16 @@
     <div class="error" id="main-error"></div>
 
     <div id="cart-list-main"></div>
-    <div class="main-bottom-bar">
+    <div class="main-qty-box">
       <div class="label">個数</div>
       <div class="qty" id="qty-main"></div>
       <div class="custom-row" id="custom-main-row">
         <input type="number" id="custom-main" min="1" max="9999" inputmode="numeric" placeholder="個数を入力">
       </div>
-      <div class="main-btn-row">
-        <button class="big-btn btn-add-cart" id="btn-add-cart-main" type="button">注文に追加</button>
-        <button class="big-btn" id="btn-to-name" type="button">次へ</button>
-      </div>
+      <button class="big-btn btn-add-cart" id="btn-add-cart-main" type="button">注文に追加</button>
+    </div>
+    <div class="main-bottom-bar">
+      <button class="big-btn" id="btn-to-name" type="button">次へ</button>
     </div>
   </main>
 
