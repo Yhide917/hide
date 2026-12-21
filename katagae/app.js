@@ -2936,7 +2936,7 @@ async function trySessionPw(hash, salt) {
   }
   return null;
 }
-let pwCancelFn = null; /* 下スワイプ・外側タッチで閉じた時に待ち受けを終わらせる */
+let pwCancelFn = null; /* 上スワイプ・外側タッチで閉じた時に待ち受けを終わらせる */
 function pwAsk(title, msg, confirmTwice, opts) {
   /* 重ねて呼ばれたら、先の待ちはキャンセル扱いで終わらせる
    * （先のPromiseが永久に返らなくなるのを防ぐ） */
@@ -3777,17 +3777,19 @@ function effectiveChangerName(m) {
   return input || String((m && m.updatedBy) || '').trim() || changerName();
 }
 /* 編集画面の入力欄を、今の内容で描き直す（開く時と履歴から戻す時） */
-/* 金型と置き場は統一。仕様は閉じたまま置き、開けば使える。
+/* 金型と置き場は統一。新規登録の時だけ、クランプ・仕様と
+ * 過去の失敗例・タグを最初から開いておく（書く場所に迷わないため）。
+ * 既存の編集では今まで通り仕様は閉じ、失敗例・タグは中身がある時だけ開く。
  * 既存データの toolsOnly の印と名前は壊さず残す */
 function applyEditorMode(m) {
   const show = (sel, on) => { const el = $(sel); if (el) el.hidden = !on; };
   show('#editorSettingsTop', true);
   const settingsFold = $('#editorSettingsTop');
-  if (settingsFold) settingsFold.open = false;
+  if (settingsFold) settingsFold.open = !!state.editIsNew;
   show('#failuresHead', true);
   show('#failuresField', true);
   const extraFold = $('#editorExtraFold');
-  if (extraFold) extraFold.open = !!(m && (String(m.failures || '').trim() || (m.tags || []).length));
+  if (extraFold) extraFold.open = !!state.editIsNew || !!(m && (String(m.failures || '').trim() || (m.tags || []).length));
   const head = $('#stepsHead');
   if (head) head.textContent = '注意・ポイント（置き場も残せます）';
   const add = $('#btnAddStep');
@@ -3848,8 +3850,7 @@ function fillEditorInputs(m) {
   renderSteps();
   renderQuality();
   autoGrowEditor();
-  updateQrTitlePreview();
-  requestAnimationFrame(() => { autoGrowEditor(); updateQrTitlePreview(); });
+  requestAnimationFrame(() => { autoGrowEditor(); });
 }
 /* 変更履歴から前の内容に戻す。管理者が間違えて変更した時に戻せる形。
  * 戻す前の今の内容も履歴に残るので、また戻せる */
@@ -4470,13 +4471,13 @@ function renderSteps() {
   const basicNote = $('#basicMachineNote');
   if (isBasicManual(m)) {
     const shown = basicMachineSteps(m).length;
-    $('#stepCount').textContent = `${m.steps.length}（表示${shown}）`;
+    { const sc = $('#stepCount'); if (sc) sc.textContent = `${m.steps.length}（表示${shown}）`; }
     if (basicNote) {
       basicNote.hidden = false;
       basicNote.textContent = `表示では、選んだ機械（成形機・冷却・取り出し機）の確認が差し込まれて全${shown}ポイントになります。ここで編集できるのは元の${m.steps.length}ポイントで、差し込み分は編集できません。機械の選択は表示画面の「扱う機械」で変えられます。`;
     }
   } else {
-    $('#stepCount').textContent = `${m.steps.length}`;
+    { const sc = $('#stepCount'); if (sc) sc.textContent = `${m.steps.length}`; }
     if (basicNote) basicNote.hidden = true;
   }
   const wrap = $('#stepList');
@@ -4551,8 +4552,8 @@ function stepCard(s, i, total) {
   const photoNote = '';
 
   const textBlock = `
-    <label class="fl">注意・ポイント（置き場も残せます）
-      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" placeholder="注意ポイントを書く（置き場も残せます）&#10;例：水を流すのを忘れない&#10;例：空箱は棚の2段目&#10;（「整理する」で番号が付きます）"></textarea></span>
+    <label class="fl">
+      <span class="memo-wrap"><span class="memo-nums" aria-hidden="true"></span><textarea class="inp memo-inp" data-f="memo" rows="3" maxlength="3000" aria-label="注意・ポイント（置き場も残せます）" placeholder="例：水を流すのを忘れない&#10;例：空箱は棚の2段目&#10;（「整理する」で番号が付きます）"></textarea></span>
     </label>
     <div class="memo-tidy-row"><button class="btn tiny danger" type="button" data-act="memo-del-one">1個消す</button><button class="btn tiny soft" type="button" data-act="memo-tidy">整理する</button>${tidyUndoByStep.has(s.id) ? '<button class="btn tiny soft" type="button" data-act="memo-tidy-undo">元に戻す</button>' : ''}<button class="btn tiny soft memo-fmt-toggle" type="button" data-act="fmt-toggle" aria-expanded="false">文字の設定</button></div>
     <div class="memo-fmt" hidden></div>`;
@@ -5356,8 +5357,8 @@ function factoryIllustrationSvg(item) {
     const pillLine=dark?'rgba(255,255,255,.55)':'rgba(71,92,116,.55)';
     const pillInk=dark?'#ffffff':'#243447';
     const sideBg=dark?'rgba(248,250,252,.94)':'rgba(255,255,255,.78)';
-    const hose=(x,y,n)=>`<rect x="${x-46}" y="${y-34}" width="92" height="68" rx="34" fill="${pill}" stroke="${pillLine}" stroke-width="3"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="29" font-weight="700" fill="${pillInk}">吸着${n}</text>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="1024" viewBox="0 0 640 1024"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${grad[0]}"/><stop offset=".46" stop-color="${grad[1]}"/><stop offset="1" stop-color="${grad[2]}"/></linearGradient></defs><rect width="640" height="1024" fill="url(#g)"/><rect x="14" y="14" width="612" height="996" rx="52" fill="${glass}" stroke="${glassLine}" stroke-width="2"/><rect x="112" y="56" width="416" height="792" rx="46" fill="${plate}" stroke="${dark?'rgba(255,255,255,.55)':'rgba(71,92,116,.35)'}" stroke-width="4"/>${hose(58,238,1)}${hose(58,382,2)}${hose(582,238,1)}${hose(582,382,2)}<rect x="112" y="872" width="416" height="104" rx="36" fill="${sideBg}" stroke="${glassLine}" stroke-width="2"/><line x1="320" y1="872" x2="320" y2="976" stroke="${dark?'#334155':'#64748b'}" stroke-width="3"/><text x="216" y="926" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="54" font-weight="800" fill="#111827">LH</text><text x="424" y="926" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="54" font-weight="800" fill="#111827">RH</text></svg>`;
+    const hose=(x,y,n)=>`<rect x="${x-54}" y="${y-34}" width="108" height="68" rx="12" fill="${pill}" stroke="${pillLine}" stroke-width="3"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="29" font-weight="700" fill="${pillInk}">吸着${n}</text>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="1024" viewBox="0 0 640 1024"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${grad[0]}"/><stop offset=".46" stop-color="${grad[1]}"/><stop offset="1" stop-color="${grad[2]}"/></linearGradient></defs><rect width="640" height="1024" fill="url(#g)"/><rect x="14" y="14" width="612" height="996" rx="18" fill="${glass}" stroke="${glassLine}" stroke-width="2"/><rect x="64" y="56" width="512" height="792" rx="14" fill="${plate}" stroke="${dark?'rgba(255,255,255,.55)':'rgba(71,92,116,.35)'}" stroke-width="4"/>${hose(58,238,1)}${hose(58,382,2)}${hose(582,238,1)}${hose(582,382,2)}<rect x="64" y="872" width="512" height="104" rx="14" fill="${sideBg}" stroke="${glassLine}" stroke-width="2"/><line x1="320" y1="872" x2="320" y2="976" stroke="${dark?'#334155':'#64748b'}" stroke-width="3"/><text x="192" y="926" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="54" font-weight="800" fill="#111827">LH</text><text x="448" y="926" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="54" font-weight="800" fill="#111827">RH</text></svg>`;
   }
   const R=(x,y,w,h,f,r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
   const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
@@ -5651,8 +5652,23 @@ function openAiIllustration(stepId, opts) {
   const body = $('#reqBody');
   const titleEl = $('#reqTitle');
   if (titleEl) titleEl.textContent = 'AIでイラストを作る';
-  const closeModal = () => { $('#reqModal').hidden = true; };
   let lastWish = '';
+  /* 作った候補は捨てずに全部保持し、最後に一覧から1つ選べる */
+  const candidates = [];
+  let selectedIdx = -1;
+  let cleaned = false;
+  const cleanupCandidates = () => {
+    if (cleaned) return;
+    cleaned = true;
+    candidates.forEach((c) => { try { URL.revokeObjectURL(c.url); } catch (e) {} });
+    candidates.length = 0;
+  };
+  const closeModal = () => { cleanupCandidates(); $('#reqModal').hidden = true; };
+  /* 「閉じる」・背景タップ・Escなど、どの閉じ方でも候補URLを解放する */
+  const hideObserver = new MutationObserver(() => {
+    if ($('#reqModal').hidden) { cleanupCandidates(); hideObserver.disconnect(); }
+  });
+  hideObserver.observe($('#reqModal'), { attributes: true, attributeFilter: ['hidden'] });
 
   const showInput = (note) => {
     const used = aiIllustrationUsedToday();
@@ -5678,27 +5694,51 @@ function openAiIllustration(stepId, opts) {
     $('#aiIllustRun').onclick = () => run(ta.value);
   };
 
-  const showResult = (blob, url) => {
+  const showResult = () => {
+    const left = Math.max(0, AI_ILLUST_DAILY_LIMIT - aiIllustrationUsedToday());
+    if (selectedIdx < 0 || selectedIdx >= candidates.length) selectedIdx = candidates.length - 1;
+    const thumbs = candidates.map((c, i) => `
+        <button class="ai-illust-thumb${i === selectedIdx ? ' is-selected' : ''}" type="button" data-cand="${i}" aria-label="候補${i + 1}を選ぶ" aria-pressed="${i === selectedIdx ? 'true' : 'false'}">
+          <img alt="候補${i + 1}">
+          <span>${i + 1}</span>
+        </button>`).join('');
     body.innerHTML = `
-      <p class="hint">できました。使うか、作り直すか選んでください。</p>
+      <p class="hint">${left ? 'できました。使うか、文字を追加・修正して作り直すか選んでください。' : '今日の5回を作り切りました。一覧から使う1つを選んでください。'}</p>
       <img class="ai-illust-result" alt="AIが作ったイラスト">
+      <p class="hint">候補 ${selectedIdx + 1} / ${candidates.length}（タップで切り替え）</p>
+      <div class="ai-illust-thumbs">${thumbs}</div>
+      <textarea id="aiIllustWishRetry" class="inp tidy-ai-text" rows="3" maxlength="300"
+        placeholder="例：銀色のランナーと製品が混ざったイラスト"></textarea>
+      <p class="hint">AIイラストは1日5回までです（今日あと${left}回）。</p>
+      <p class="hint ai-illust-warn">⚠ 製品名、製品番号、客先名は入れないでください。書いた文字はAIに送ります（AI側には保存しません）。</p>
       <div class="tidy-ai-btns">
-        <button class="btn ghost" id="aiIllustRetry" type="button">作り直す</button>
+        <button class="btn ghost" id="aiIllustRetry" type="button" ${left ? '' : 'disabled'}>作り直す</button>
         <button class="btn primary" id="aiIllustUse" type="button">これを使う</button>
       </div>
       <div class="tidy-ai-btns">
         <button class="btn soft" id="aiIllustPicker2" type="button">機械イラストから選ぶ</button>
       </div>`;
-    body.querySelector('.ai-illust-result').src = url;
-    $('#aiIllustRetry').onclick = () => { URL.revokeObjectURL(url); run(lastWish); };
+    body.querySelector('.ai-illust-result').src = candidates[selectedIdx].url;
+    body.querySelectorAll('.ai-illust-thumb').forEach((btn) => {
+      const i = Number(btn.dataset.cand);
+      btn.querySelector('img').src = candidates[i].url;
+      btn.onclick = () => { selectedIdx = i; const keep = $('#aiIllustWishRetry').value; showResult(); $('#aiIllustWishRetry').value = keep; };
+    });
+    const retryTa = $('#aiIllustWishRetry');
+    retryTa.value = lastWish;
+    $('#aiIllustRetry').onclick = () => {
+      const wish = retryTa.value;
+      if (!String(wish || '').trim()) return toast('作りたいイラストを書いてください');
+      run(wish);
+    };
     $('#aiIllustPicker2').onclick = () => {
-      URL.revokeObjectURL(url); closeModal(); openFactoryIllustrationPicker(stepId, opts);
+      closeModal(); openFactoryIllustrationPicker(stepId, opts);
     };
     $('#aiIllustUse').onclick = async () => {
       const useBtn = $('#aiIllustUse');
+      const chosen = candidates[selectedIdx];
       useBtn.disabled = true; useBtn.textContent = '追加しています…';
-      const ok = await addAiIllustrationBlob(blob, stepId, opts);
-      URL.revokeObjectURL(url);
+      const ok = await addAiIllustrationBlob(chosen.blob, stepId, opts);
       if (ok) closeModal(); else { useBtn.disabled = false; useBtn.textContent = 'これを使う'; }
     };
   };
@@ -5707,6 +5747,7 @@ function openAiIllustration(stepId, opts) {
     const wish = String(wishRaw || '').replace(/\s+/g, ' ').trim();
     if (!wish) return toast('作りたいイラストを書いてください');
     if (aiIllustrationUsedToday() >= AI_ILLUST_DAILY_LIMIT) {
+      if (candidates.length) return showResult();
       return showInput('今日の5回を使い切りました。機械イラストから選んでください。');
     }
     lastWish = wish;
@@ -5717,9 +5758,15 @@ function openAiIllustration(stepId, opts) {
     try {
       const blob = await fetchAiIllustration(wish);
       aiIllustrationMarkUsed();
-      showResult(blob, URL.createObjectURL(blob));
+      candidates.push({ blob, url: URL.createObjectURL(blob), wish });
+      selectedIdx = candidates.length - 1;
+      showResult();
     } catch (e) {
       const quota = e && (e.code === 'ai quota' || e.code === 'rate limited');
+      if (candidates.length) {
+        toast(quota ? '今日のAIの無料分を使い切りました。候補から選んでください。' : 'AIで作れませんでした。候補はそのまま残っています。');
+        return showResult();
+      }
       showInput(quota
         ? '今日のAIの無料分を使い切りました。機械イラストから選んでください。'
         : 'AIで作れませんでした。ネット接続を確認してください。機械イラストからも選べます。');
@@ -5940,7 +5987,7 @@ function syncAnnChuckSide() {
 }
 function annHint() {
   $('#annHintText').textContent = ann.chuck
-    ? 'タッチで丸を追加。もう一度で黒、次で消える'
+    ? 'タッチで丸を追加。もう一度で赤、次で消える'
     : ann.tool === 'hide'
     ? '隠す：名前の上を指でなぞる。保存すると元に戻せません'
     : ann.legacy
@@ -6082,7 +6129,7 @@ function annDown(e) {
       redrawAnn();
       return;
     }
-    if (fy >= 872 / 1024 && fy <= 976 / 1024 && fx >= 112 / 640 && fx <= 528 / 640) {
+    if (fy >= 872 / 1024 && fy <= 976 / 1024 && fx >= 64 / 640 && fx <= 576 / 640) {
       const side = fx < 0.5 ? 'LH' : 'RH';
       const cur = annChuckSide();
       ann.strokes = ann.strokes.filter((x) => x.type !== 'chuck-side');
@@ -6091,16 +6138,16 @@ function annDown(e) {
       redrawAnn();
       return;
     }
-    if (fx < 112 / 640 || fx > 528 / 640 || fy < 56 / 1024 || fy > 848 / 1024) return;
+    if (fx < 64 / 640 || fx > 576 / 640 || fy < 56 / 1024 || fy > 848 / 1024) return;
     const hit = ann.strokes
       .map((st, i) => ({ st, i }))
       .filter(({ st }) => st.type === 'chuck-circle')
       .sort((a, b) => Math.hypot(a.st.x - p.x, a.st.y - p.y) - Math.hypot(b.st.x - p.x, b.st.y - p.y))[0];
     if (hit && Math.hypot(hit.st.x - p.x, hit.st.y - p.y) <= ann.w * 0.075) {
-      if (hit.st.used) hit.st.used = false;
-      else ann.strokes.splice(hit.i, 1);
+      if (!hit.st.used) hit.st.used = true; /* 2回目で赤 */
+      else ann.strokes.splice(hit.i, 1); /* 3回目で消える */
     } else {
-      ann.strokes.push({ type: 'chuck-circle', x: p.x, y: p.y, used: true });
+      ann.strokes.push({ type: 'chuck-circle', x: p.x, y: p.y, used: false }); /* 1回目は普通の丸 */
     }
     redrawAnn();
     return;
@@ -6159,11 +6206,11 @@ function drawStroke(ctx, s, W, H) {
     ctx.lineWidth = Math.max(3, W * 8 / 640);
     ctx.stroke();
   } else if (s.type === 'chuck-side') {
-    const bx = (s.side === 'LH' ? 112 : 320) / 640 * W;
-    const bw = 208 / 640 * W;
+    const bx = (s.side === 'LH' ? 64 : 320) / 640 * W;
+    const bw = 256 / 640 * W;
     const by = 872 / 1024 * H;
     const bh = 104 / 1024 * H;
-    const rr = 36 / 640 * W;
+    const rr = 14 / 640 * W;
     ctx.beginPath();
     if (s.side === 'LH') {
       ctx.moveTo(bx + rr, by);
@@ -6192,10 +6239,10 @@ function drawStroke(ctx, s, W, H) {
   } else if (s.type === 'chuck-hose') {
     const cx = (s.side === 'right' ? 582 : 58) / 640 * W;
     const cy = (s.num === 2 ? 382 : 238) / 1024 * H;
-    const bw = 92 / 640 * W;
+    const bw = 108 / 640 * W;
     const bh = 68 / 1024 * H;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, bh / 2);
+    if (ctx.roundRect) ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 12 / 640 * W);
     else ctx.rect(cx - bw / 2, cy - bh / 2, bw, bh);
     ctx.fillStyle = currentTheme() === 'dark' ? '#3b82f6' : '#2563eb';
     ctx.fill();
@@ -9016,21 +9063,6 @@ function qrTitleLayout(title) {
   }
   return { lines, fontSize, lineHeight: Math.round(fontSize * 1.12) };
 }
-function updateQrTitlePreview() {
-  const box = $('#qrTitlePreview');
-  const textEl = $('#qrTitlePreviewText');
-  if (!box || !textEl) return;
-  /* 通常QRも空QRと同じ文字にする。名前はプリントしない */
-  textEl.innerHTML = '<span class="qr-title-preview-en">KANAGATA MEMORY</span>'
-    + '<span class="qr-title-preview-caption">困ったらここ</span>';
-  const previewWidth = box.querySelector('.qr-title-preview-box')?.clientWidth || 300;
-  /* 保存画像（横1200px）と同じ文字の大きさの割合にする */
-  const en = textEl.querySelector('.qr-title-preview-en');
-  const caption = textEl.querySelector('.qr-title-preview-caption');
-  if (en) en.style.fontSize = (56 * previewWidth / 1200) + 'px';
-  if (caption) caption.style.fontSize = (76 * previewWidth / 1200) + 'px';
-}
-
 function bytesToB64url(bytes) {
   /* 1バイトずつ足すと写真数枚で目に見えて遅くなるため、まとめて変換する */
   let bin = '';
@@ -15300,21 +15332,20 @@ function bindEvents() {
     }
   });
   /* 表示（モーダル・シート）の閉じ方を統一する：
-   * 下にスワイプで閉じる（写真の拡大だけは上にスワイプで閉じる）／
+   * 上にスワイプ（パッて投げる感じ）で閉じる／
    * ✕・閉じるボタン／端から横スワイプで戻る。
-   * 描く画面（annModal）は操作を邪魔するので除く。
+   * 描く画面（annModal）と一覧（listModal）は操作を邪魔するので除く。
    *
-   * 実機（Android Chrome）で下スワイプが効かなかった原因への対策：
-   * ブラウザが下スワイプをスクロール／引っ張り更新として奪うと touchcancel で
-   * 閉じる動きが消える。そこで表示のパネルは CSS で touch-action:none にし、
-   * 中身のスクロールもここで動かす。指を下へ動かすと、まず中身が先頭まで戻り、
-   * 余った分だけ表示全体が下がって、離すと閉じる。 */
+   * 表示のパネルは CSS で touch-action:none にし、中身のスクロールも
+   * ここで動かす。指を上へ動かすと、まず中身が一番下まで進み、
+   * 余った分だけ表示全体が上がって、離すと閉じる。
+   * 中身がスクロールできる間は閉じないので、読み進める動きと競合しない。 */
   let modalSwipe = null;
   let modalMomentum = 0;
   document.addEventListener('touchstart', (e) => {
     if (modalMomentum) { cancelAnimationFrame(modalMomentum); modalMomentum = 0; }
     const modal = e.target.closest('.modal');
-    /* 描く画面（annModal）と一覧（listModal）は下スワイプで閉じない。
+    /* 描く画面（annModal）と一覧（listModal）は上スワイプで閉じない。
        一覧はフル画面で、「閉じる」ボタンだけで閉じる（間違えて閉じないため）。
        */
     if (!modal || modal.hidden || modal.id === 'annModal' || modal.id === 'listModal') { modalSwipe = null; return; }
@@ -15336,8 +15367,8 @@ function bindEvents() {
     if (!scroller && panel.scrollHeight > panel.clientHeight + 4) scroller = panel;
     modalSwipe = {
       modal, panel, scroller,
-      /* 写真の拡大だけは上にスワイプで閉じる。他は下にスワイプで閉じる */
-      up: modal.id === 'zoomModal',
+      /* どの表示も上にスワイプ（投げる動き）で閉じる */
+      up: true,
       /* 入力欄のスクロールや写真のピンチを壊さない表示は、ブラウザ任せのスクロールにする */
       manual: modal.id !== 'bulkModal' && modal.id !== 'zoomModal',
       x: t.clientX, y: t.clientY, anchorY: t.clientY,
@@ -15365,12 +15396,14 @@ function bindEvents() {
     const dyTotal = Math.abs(t.clientY - ms.y);
     if (!ms.engaged && dx > 24 && dx > dyTotal * 1.5) { ms.dead = true; return; } /* 横スワイプは戻る操作に任せる */
     if (!ms.manual) {
-      /* ブラウザ任せの表示：閉じる向きへ引いた時だけ、すぐ止めて閉じる動きにする。
-       * 写真の拡大は上へ、それ以外は先頭で下へ引いた時だけ */
-      const atTop = ms.up || !ms.scroller || ms.scroller.scrollTop <= 0;
+      /* ブラウザ任せの表示：中身が一番下まで来てから上へ引いた時だけ、
+       * すぐ止めて閉じる動きにする（スクロールできる間は閉じない）。
+       * 写真の拡大はスクロールする中身がないので、そのまま上へ投げられる */
+      const atBottom = !ms.scroller
+        || ms.scroller.scrollTop + ms.scroller.clientHeight >= ms.scroller.scrollHeight - 2;
       if (!ms.engaged) {
-        if (!atTop) { ms.anchorY = t.clientY; return; }
-        const pull = ms.up ? ms.anchorY - t.clientY : t.clientY - ms.anchorY;
+        if (!atBottom) { ms.anchorY = t.clientY; return; }
+        const pull = ms.anchorY - t.clientY;
         if (pull <= 3 || pull <= dx) {
           if (pull < 0) ms.anchorY = t.clientY;
           return;
@@ -15378,28 +15411,28 @@ function bindEvents() {
         ms.engaged = true;
       }
       if (e.cancelable) e.preventDefault();
-      /* 指を戻したら閉じない。写真の拡大は上向き（マイナス）に動かす */
-      ms.dy = ms.up
-        ? -Math.max(0, ms.anchorY - t.clientY)
-        : Math.max(0, t.clientY - ms.anchorY);
+      /* 指を戻したら閉じない。上向き（マイナス）に動かす */
+      ms.dy = -Math.max(0, ms.anchorY - t.clientY);
     } else {
       if (e.cancelable) e.preventDefault();
-      if (delta > 0) { /* 指を下へ：まず中身を先頭まで戻し、余りで表示を下げる */
-        if (ms.scroller && ms.scroller.scrollTop > 0) {
-          const use = Math.min(delta, ms.scroller.scrollTop);
-          ms.scroller.scrollTop -= use;
-          delta -= use;
-        }
-        if (delta > 0) ms.dy += delta;
-      } else if (delta < 0) { /* 指を上へ：まず表示を戻し、余りで中身をスクロール */
-        if (ms.dy > 0) {
-          const use = Math.min(-delta, ms.dy);
-          ms.dy -= use;
+      if (delta < 0) { /* 指を上へ：まず中身を一番下まで進め、余りで表示を上げる */
+        if (ms.scroller) {
+          const maxTop = Math.max(0, ms.scroller.scrollHeight - ms.scroller.clientHeight);
+          const room = Math.max(0, maxTop - ms.scroller.scrollTop);
+          const use = Math.min(-delta, room);
+          ms.scroller.scrollTop += use;
           delta += use;
         }
-        if (delta < 0 && ms.scroller) ms.scroller.scrollTop -= delta;
+        if (delta < 0) ms.dy += delta;
+      } else if (delta > 0) { /* 指を下へ：まず表示を戻し、余りで中身を先頭へ戻す */
+        if (ms.dy < 0) {
+          const use = Math.min(delta, -ms.dy);
+          ms.dy += use;
+          delta -= use;
+        }
+        if (delta > 0 && ms.scroller) ms.scroller.scrollTop -= delta;
       }
-      if (ms.dy > 3) ms.engaged = true;
+      if (ms.dy < -3) ms.engaged = true;
     }
     if (ms.engaged) {
       ms.panel.style.transform = 'translateY(' + Math.max(-280, Math.min(ms.dy, 280)) + 'px)';
@@ -15427,11 +15460,9 @@ function bindEvents() {
     const { modal, panel, dy, vel } = ms;
     panel.style.transition = 'transform .18s ease';
     const closeIt = (modal.id === 'confirmModal' && confirmNoDismiss) ? false
-      : ms.up
-        ? (dy < -70 || (dy < -35 && vel < -0.45))
-        : (dy > 70 || (dy > 35 && vel > 0.45));
+      : (dy < -70 || (dy < -35 && vel < -0.45));
     if (!cancelled && closeIt) {
-      panel.style.transform = ms.up ? 'translateY(-110%)' : 'translateY(110%)';
+      panel.style.transform = 'translateY(-110%)';
       setTimeout(() => {
         if (modal.id === 'confirmModal') dismissConfirm();
         else if (modal.id === 'pwModal' && pwCancelFn) pwCancelFn();
@@ -15509,9 +15540,9 @@ function bindEvents() {
     title.className = 'sheet-title';
     title.textContent = '新規メモリー追加';
     box.appendChild(title);
-    box.appendChild(sheetItem('登録画面を開く', () => createNewMemory()));
-    box.appendChild(sheetItem('イラストから選ぶ', () => createNewMemoryWithIllustration()));
+    box.appendChild(sheetItem('金型・置き場を追加', () => createNewMemory()));
     box.appendChild(sheetItem('チャック位置を追加', () => createNewMemoryWithIllustration('チャック位置')));
+    box.appendChild(sheetItem('イラストから選ぶ', () => createNewMemoryWithIllustration()));
     showSheetModal();
   });
   /* 新規登録：製品名の入力欄は出さず、いきなり登録画面を開く。
@@ -16609,7 +16640,7 @@ function init() {
     state, formatMemo, splitMemoItems, hasSafetyWord, bulkCreateSteps, sampleIllustration, sampleQualityIllustration,
     buildSteps, buildManualFromSpecs, templateList, commitEdit, cancelEdit, editDirty,
     updateNextLock, normalizeStep, normalizeManual, normalizeQuality, QUALITY_TYPES, qualitySamplesFor, serverQrRefFromLocation, openFromQrHash, clearQrHash, plainQrText,
-    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, updateQrTitlePreview, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, thanksBlockHTML, pressThanks, fetchThanksCountById, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, viewMinutesValue, viewMinutesIsOff, viewSessionExpired, qrResumeData, syncQrViewMinutes, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
+    editLockOn, toggleEditLock, setEditPassword, removeEditPassword, requireEditPassword, syncEditLock, openQr, qrTitleLayout, loadQrLogo, drawQrLogo, drawQrPattern21, forceOpenQrPage, qrCheckBannerHTML, returnToQrPage, isQrCheckMode: () => qrCheckMode, openGuide, renderGuide, makeQrUrl, makeServerQrUrl, isQrHash, bounceQrToSeparatePage, forgetServerQr, downloadServerPhotos, qrSummaryCacheSaveManual, qrSummaryCacheGet, encryptPhotoBundle, decryptPhotoBundle, qrHeadManual, serverManualOf, applyServerBundle, serverQrRegistry, photoServerBase, unlockQrEdit, syncServerManual, collectServerPhotos, commitEdit, openEditor, deleteManual, getQrCurrentUrl: () => qrCurrentUrl, manualFromQrPayload, plainQrUrlOf, manualFromPlainQrText, qrByteLength, ensureDefaultManual, defaultManual, toolsOnlyManual, applyDefaultBasic, isBasicManual, basicMachineSel, setBasicMachineSel, basicMachineSteps, basicMachineSelectorHTML, qrBasicCardHTML, historySnapshotText, historySnapshotData, restoreFromHistory, dtimeStr, confirmBlockHTML, thanksBlockHTML, pressThanks, fetchThanksCountById, mergeConfirmLogs, normalizeConfirmLog, lastConfirmOf, markChecked, fetchConfirmLog, confirmTarget, ensureViewUnlock, viewUnlockGet, viewUnlockSet, viewViewerId, VIEW_UNLOCK_MS, viewMinutesOf, viewMinutesLabel, viewMinutesValue, viewMinutesIsOff, viewSessionExpired, qrResumeData, syncQrViewMinutes, setViewMinutes, openViewMinutesPicker, startViewTimer, expireView, checkViewExpiry, isPristineBasicForQr, jpegStripHeader, jpegRestoreHeader, qrCharCount, qrCharLimitExceeded, qrTextBytes, qrIssueCheck, qrTargetBits, qrSpecLines, qrPrintGuideText, isProtectedBasicManual, migrateBasicBody, manualPhotoIds, remapHistoryPhotoIds, addTemplates, stripDescNumber, descProcRows, MAX_DESC_ITEMS,
     haystack, searchNorm, isEmptyHistoryData, isEditedBasicManual, isEditedSampleManual, openBugReport, bugReportTarget, openMenu, openCardMenu, APP_VERSION, pcWide, pcSplitActive, safetyBlock, tidyMemoText, guideHeadSubText, guideHeadTitleText,
     duplicateManual, exportManuals, exportAll, importFromFile, deleteAll, pwAsk, issueBulkQr, drawQrImageCanvas, drawEmptyQrLabelCanvas, makeQrSheet9From, setQrSheetSizeCm, getQrSheetSizeCm: () => qrSheetSizeCm, loadListEntries,
     specDetailLines, valveItemsOf, qrLimitExempt, renderHome, renderQrGauge, openGuide,
