@@ -11680,12 +11680,12 @@ let qrCurrentMode = 'text';
 let qrPrintSize = '4cm';
 let qrSheetSizeCm = 3; /* 9個シートのQR本体。3cmか5cm、初期値は3cm */
 let qrCurrentModules = 0;
-/* 作成するQRコードは全部、21番の形にする。
- * 点は半径が1マスの0.43倍で、色は中の四角が明るいオレンジ（#cd5200）、
+/* 作成するQRコードは全部、注文メモリーと同じ21番の形にする。
+ * 点は丸で半径が1マスの0.43倍、色は中の四角が明るい緑（#008746）、
  * 外へ急に黒（#111111）になる。3つの目印は黒（#111111）。
  * 真ん中のアイコンは必須で、読めなければQRを作らない。
  * アイコンは別ページでも欠けないよう、アプリの中に埋め込む */
-const QR_PATTERN21_INNER = [205, 82, 0]; /* #cd5200 */
+const QR_PATTERN21_INNER = [0, 135, 70]; /* #008746（注文メモリーと同じ） */
 const QR_PATTERN21_OUTER = [17, 17, 17]; /* #111111 */
 const QR_PATTERN21_FINDER_COLOR = '#111111';
 const QR_PATTERN21_BG = '#ffffff';
@@ -11866,11 +11866,11 @@ function qrRoundedRectPath(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + radius, y, radius);
   ctx.closePath();
 }
-/* 見本案6：四角いブロックを1マスの1.08倍で少し太めに描く（白い隙間が少し狭い）。
+/* 注文メモリーと同じ21番：丸い点を半径1マスの0.43倍で描く。
  * 色は中心からの四角い距離
  * d = max(|x-cx|, |y-cy|) / (N/2) とし、t = max(0, (d - 0.38) / 0.62) を
- * 0〜1に収めて、明るいオレンジ #cd5200 から黒 #111111 へ混ぜる。
- * 中の四角は明るいオレンジのまま、外へ急に黒くなる。
+ * 0〜1に収めて、明るい緑 #008746 から黒 #111111 へ混ぜる。
+ * 中の四角は明るい緑のまま、外へ急に黒くなる。
  * 3つの目印は黒 #111111 で、外側の丸い四角の角丸は1.7マス分、
  * 白い内側は1.2マス分、真ん中の丸は半径1.5マス分。
  * QRの一辺760pxの中に周囲4マス分の白い余白を含め、誤り訂正Hのまま描く。
@@ -11889,16 +11889,6 @@ function drawQrPattern21(ctx, qr, left, top, qrPx, opts) {
   const cx = (size - 1) / 2;
   const cy = (size - 1) / 2;
   const dotColor = (x, y) => {
-    if (opts && opts.gradient4) {
-      /* 空QRラベル専用（グラデーション案4）：中心だけ濃いオレンジ
-       * （188,62,0）で、外側はすぐ黒になる。中心からの直線距離で混ぜる */
-      const maxd = Math.hypot(cx, cy);
-      const t = Math.min(1, (Math.hypot(x - cx, y - cy) / maxd) * 1.75) ** 0.8;
-      const inner = [188, 62, 0];
-      const rgb = inner.map((v, i) =>
-        Math.round(v + (QR_PATTERN21_OUTER[i] - v) * t));
-      return 'rgb(' + rgb.join(',') + ')';
-    }
     const d = Math.max(Math.abs(x - cx), Math.abs(y - cy)) / (size / 2);
     const t = Math.min(1, Math.max(0, (d - 0.38) / 0.62));
     const rgb = QR_PATTERN21_INNER.map((v, i) =>
@@ -11909,9 +11899,10 @@ function drawQrPattern21(ctx, qr, left, top, qrPx, opts) {
     row.forEach((dark, x) => {
       if (!dark || isFinder(x, y)) return;
       ctx.fillStyle = dotColor(x, y);
-      const block = cell * 1.08;
-      ctx.fillRect(originX + (x + 0.5) * cell - block / 2,
-        originY + (y + 0.5) * cell - block / 2, block, block);
+      ctx.beginPath();
+      ctx.arc(originX + (x + 0.5) * cell, originY + (y + 0.5) * cell,
+        cell * 0.43, 0, Math.PI * 2);
+      ctx.fill();
     });
   });
   [[0, 0], [size - 7, 0], [0, size - 7]].forEach(([fx, fy]) => {
@@ -12188,7 +12179,7 @@ function drawQrImageCanvas(canvas, title, caption, url, opts) {
   if (qr) canvas._qrBlackPx = canvas._emptyQrBlackPx;
   return qr;
 }
-/* まとめて発行の空QRラベル専用（デザイン案6＋グラデーション案4＋背景案10）。
+/* QRラベル（通常・空QR共通）。QR本体は注文メモリーと同じ21番の緑ドット。
  * 黒背景、上に小さく字間広めの英字「KANAGATA MEMORY」、QR（白い余白を
  * 4マス分残す）、下に小さく字間広め「困ったらここ」（！なし、太字にしない）。
  * 通常QRと同じ1200×1460で描き、QR本体（黒い模様の部分）のピクセル数を
@@ -12227,8 +12218,8 @@ function drawEmptyQrLabelCanvas(canvas, url) {
     '500 56px "Noto Sans JP", sans-serif', 18, '#e8e8e8');
   fillTrackedText('困ったらここ', QR_LABEL_CAPTION_Y,
     '500 76px "Noto Sans JP", sans-serif', 16, '#ffffff');
-  if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx, { gradient4: true })
-      || !drawQrLogo(ctx, canvas, qr, qrY, qrPx, { boxPx: blackPx * 0.245 })) return null;
+  if (!drawQrPattern21(ctx, qr, qrX, qrY, qrPx)
+      || !drawQrLogo(ctx, canvas, qr, qrY, qrPx, { boxPx: qrPx * 0.283 })) return null;
   return qr;
 }
 /* 9個シートで選べるか：この端末でQRを作ったメモリーだけ。
