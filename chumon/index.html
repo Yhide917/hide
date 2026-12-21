@@ -778,6 +778,30 @@
     header .pill { font-size: 14px; padding: 10px 11px; }
     .theme-btn { width: 40px; height: 40px; }
   }
+
+  /* v61: 青に青を直す。選んだカードの青は薄く、
+     選んだサイズは白地に青文字＋太い青枠 */
+  .part.on, #screen-main .part.on {
+    background: rgba(37,99,235,.10);
+    border: 2px solid rgba(37,99,235,.55);
+  }
+  .size-chip.on, #screen-main .size-chip.on, #screen-order .size-chip.on {
+    background: #fff; color: #1d4ed8;
+    border: 3px solid #2563eb;
+    box-shadow: 0 4px 14px rgba(37,99,235,.18);
+  }
+  html[data-theme="dark"] .part.on,
+  html[data-theme="dark"] #screen-main .part.on {
+    background: rgba(96,165,250,.16);
+    border: 2px solid rgba(147,197,253,.75);
+  }
+  html[data-theme="dark"] .size-chip.on,
+  html[data-theme="dark"] #screen-main .size-chip.on,
+  html[data-theme="dark"] #screen-order .size-chip.on {
+    background: #fff; color: #1d4ed8;
+    border: 3px solid #60a5fa;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  }
 </style>
 </head>
 <body>
