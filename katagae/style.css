@@ -2114,13 +2114,6 @@ body { font-size: 19px; line-height: 1.8; }
 .qr-mode .btn:first-child { margin-top: 0; }
 .qr-name { margin: 0 0 10px; font-size: 20px; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
 .qr-caption { margin: 10px 0 0; font-size: 15px; line-height: 1.4; font-weight: 700; }
-.qr-title-preview { margin: 18px 0; text-align: center; }
-.qr-title-preview-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.qr-title-preview-box { width: min(300px, 100%); margin: 0 auto; padding: 12px 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-.qr-title-preview-text { color: #202a33; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
-.qr-title-preview-en, .qr-title-preview-caption { display: block; }
-.qr-title-preview-en { color: #e8e8e8; letter-spacing: .32em; margin-right: -.32em; }
-.qr-title-preview-caption { color: #ffffff; letter-spacing: .21em; margin-right: -.21em; }
 .qr-box { background: #fff; border-radius: 18px; padding: 14px; }
 .qr-box canvas { display: block; width: 100%; height: auto; image-rendering: auto; }
 .qr-hint { text-align: left; }
@@ -2453,7 +2446,7 @@ html[data-theme="dark"] .qr-gauge-warn { color: #ff9a9a; }
 #reqText { margin-bottom: 12px; }
 #btnEditRequest { margin: 16px 0 8px; }
 
-/* v103: 表示は下スワイプで閉じられる。つまみを見せる */
+/* 表示は上スワイプ（投げる動き）で閉じられる。つまみを見せる */
 .modal .dialog { position: relative; }
 .modal .dialog::before {
   content: ''; display: block; width: 40px; height: 4px; border-radius: 999px;
@@ -2708,10 +2701,10 @@ body { font-size: 20px; }
   position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); z-index: 2;
 }
 
-/* v140: 下スワイプで閉じる動きの復活。表示の中のスクロールを裏に伝えない */
+/* 上スワイプで閉じる動き。表示の中のスクロールを裏に伝えない */
 .modal .dialog, .sheet-panel { overscroll-behavior: contain; }
 
-/* v142: 実機で下スワイプがブラウザに奪われて閉じなかった対策。
+/* 実機でスワイプがブラウザに奪われて閉じなかった対策。
    パネルのタッチはアプリ側で受け取り、中身のスクロールもアプリ側で動かす。
    入力欄スクロール（bulk）と写真ピンチ（zoom）はブラウザ任せのまま */
 .modal .dialog, .sheet-panel, .picker-panel { touch-action: none; overscroll-behavior: contain; }
@@ -3976,7 +3969,7 @@ select, .picker-item {
 }
 
 /* 一覧ページ（その他 → 一覧。専用パスワード必須）
-   フル画面で開く。下スワイプでは閉じず、「閉じる」ボタンだけで閉じる
+   フル画面で開く。上スワイプでは閉じず、「閉じる」ボタンだけで閉じる
    （整理中に間違えて閉じないため） */
 #listModal.modal.center { padding: 0; background: var(--surface); }
 #listModal .list-dialog {
@@ -3985,7 +3978,7 @@ select, .picker-item {
   padding: calc(18px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom));
   touch-action: auto; /* 中身はブラウザ任せのスクロール */
 }
-#listModal .dialog::before { display: none; } /* 下スワイプのつまみは出さない */
+#listModal .dialog::before { display: none; } /* スワイプのつまみは出さない */
 .list-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
 .list-chip {
   border: 1px solid var(--line-2); background: var(--fill); color: var(--ink-2);
@@ -4183,6 +4176,8 @@ html[data-theme="dark"] .editor-settings-fold > summary.spec-fold-head::after {
 }
 .editor-settings-fold[open] .spec-fold-state-closed { display: none; }
 .editor-settings-fold[open] .spec-fold-state-open { display: inline; }
+.editor-extra-fold[open] .spec-fold-state-closed { display: none; }
+.editor-extra-fold[open] .spec-fold-state-open { display: inline; }
 .editor-settings-fold[open] > .spec-fold-page {
   position: relative;
   z-index: 1;
@@ -4403,8 +4398,6 @@ body.pc-split .pc-guide-head { background: var(--guide-bg); }
 /* v339: 通常QRも空QRと同じ黒背景デザインにそろえたため、QR作成画面の
  * 枠と編集画面の名前プレビューも黒地・白文字にする */
 .qr-box { background: #111111; }
-.qr-title-preview-box { background: #111111; border-color: #111111; }
-.qr-title-preview-text { color: #ffffff; }
 
 /* 「助かった！」ボタン：手順の最後、確認記録の前に置く。
    回数とボタンを1行に収め、邪魔にならない大きさにする */
@@ -6228,6 +6221,11 @@ html[data-theme="dark"] .customer-info-note summary { color: #ff9d94; }
 .ai-illust-warn { color: #c93f36; font-weight: 700; }
 html[data-theme="dark"] .ai-illust-warn { color: #ff9d94; }
 .ai-illust-result { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 20px; margin-top: 12px; background: #202936; }
+.ai-illust-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.ai-illust-thumb { position: relative; width: 56px; height: 56px; padding: 0; border: 3px solid transparent; border-radius: 14px; overflow: hidden; background: #202936; cursor: pointer; }
+.ai-illust-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ai-illust-thumb span { position: absolute; left: 4px; bottom: 4px; min-width: 20px; padding: 1px 5px; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
+.ai-illust-thumb.is-selected { border-color: #2f7cf6; }
 
 
 /* v401: チャック位置は縦画面いっぱい、丸っこくミニマム。ライト／ダークで色を替える */
@@ -6258,7 +6256,7 @@ html[data-theme="dark"] .modal.ann.chuck-mode .ann-tools .btn {
 .modal.ann.chuck-mode .ann-hint { color: rgba(36,52,71,.68); font-size: 12px; }
 html[data-theme="dark"] .modal.ann.chuck-mode .ann-hint { color: rgba(245,247,250,.68); }
 .modal.ann.chuck-mode .ann-stage { padding: 2px 6px; }
-.modal.ann.chuck-mode .ann-fit { border-radius: 34px; box-shadow: 0 18px 48px rgba(36,52,71,.18); }
+.modal.ann.chuck-mode .ann-fit { border-radius: 14px; box-shadow: 0 18px 48px rgba(36,52,71,.18); }
 html[data-theme="dark"] .modal.ann.chuck-mode .ann-fit { box-shadow: 0 18px 48px rgba(0,0,0,.34); }
 .modal.ann.chuck-mode #annBase {
   max-width: calc(100vw - 12px);

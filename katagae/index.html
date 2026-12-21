@@ -104,8 +104,8 @@
     }).then(reveal, reveal);
   })();
 </script>
-<link rel="preload" href="app.js?v=403" as="script">
-<link rel="stylesheet" href="style.css?v=403">
+<link rel="preload" href="app.js?v=404" as="script">
+<link rel="stylesheet" href="style.css?v=404">
 </head>
 <body>
 <div id="qrLoading" role="status" aria-label="読み込み中">
@@ -349,10 +349,7 @@
   </div>
 
 
-  <div class="section-head">
-    <h2 id="stepsHead">注意・ポイント（置き場も残せます）</h2>
-    <span id="stepCount" class="badge"></span>
-  </div>
+  <!-- 注意・ポイントの見出しは枠（ページ）の中に1つだけ置く。枠の外には出さない -->
   <p class="hint" id="basicMachineNote" hidden></p>
 
 
@@ -384,11 +381,6 @@
   </div>
   </details>
 
-  <div class="qr-title-preview" id="qrTitlePreview" aria-live="polite">
-    <span class="qr-title-preview-label">QRコードではこう表示されます</span>
-    <div class="qr-title-preview-box"><div class="qr-title-preview-text" id="qrTitlePreviewText"><span class="qr-title-preview-en">KANAGATA MEMORY</span><span class="qr-title-preview-caption">困ったらここ</span></div></div>
-  </div>
-
   <details class="customer-info-note">
     <summary>客先情報の書き換え方 <span>開く ▼</span></summary>
     <div class="customer-info-note-body">
@@ -398,6 +390,7 @@
       <p>・写真に名前や番号が写ったら隠す<br>・分からない時は、機械のイラストを使う<br>・自分で付けた記号や色で分ける</p>
     </div>
   </details>
+
 
   <div class="edit-actions">
     <div class="qr-gauge" id="qrGauge">
@@ -563,7 +556,7 @@
   <div class="dialog help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h2 id="helpTitle">使い方</h2>
     <ol class="help-list">
-      <li>「＋ 新規メモリー追加」を押して、登録画面を開くか「イラストから選ぶ」「チャック位置を追加」を選びます。注意・ポイントも置き場も同じ画面で残せます。内容を入力してから、カードの「⋯」の中の「QRコードを作る」でQRコードを作ります。</li>
+      <li>「＋ 新規メモリー追加」を押して、「金型・置き場を追加」「チャック位置を追加」「イラストから選ぶ」から選びます。注意・ポイントも置き場も同じ画面で残せます。内容を入力してから、カードの「⋯」の中の「QRコードを作る」でQRコードを作ります。</li>
       <li>内容を書いて、写真を貼ります。QRコードを発行できるのは仕様を含めて1000文字までです（仕様を含めて1000文字を超えると新しいQRコードは発行できません。メモリー自体は保存でき、既存のQRコードは更新できます。基本・見本は例外です）。入力は自動保存され、終わったら「登録する」を押します。</li>
       <li>「QRコードを作る」でQRを作って貼ります。読むと全文と写真が出ます。QRコードを作ると、確認のため自動で別ページで開きます（開けなかった時は「開いて確認する」を押してください）。別ページに「別ページで開いています」「オフラインで約100文字表示可能」「このページを閉じても大丈夫です」と出ます。「QRコードのページに戻る」を押すと、QRコードのページに戻れます。作った端末では、その後ネットが無くてもQRの中の文字（約100文字）が表示されます。他の端末では、その端末で一度もQRを開いたことがないと、ネットが無い時は表示できません。先に一度、ネットがある所でQRを開いておいてください。ブラウザのデータを消すとオフライン表示も消えるため、ネットがある所で一度開き直してください。写真と全文は、ネットがある時に読み直すと出ます。</li>
       <li>QRを撮られた人は見られます。貼る場所に注意してください。</li>
@@ -730,7 +723,7 @@
 <div id="busy" class="busy" hidden><div class="busy-box"><span class="spinner"></span><span id="busyText">処理中…</span></div></div>
 
 <script src="qr.js?v=89"></script>
-<script src="app.js?v=403"></script>
+<script src="app.js?v=404"></script>
 <div id="pickerModal" class="modal picker" hidden>
   <div class="picker-panel" role="dialog" aria-modal="true" aria-label="選択">
     <div id="pickerList" class="picker-list"></div>
