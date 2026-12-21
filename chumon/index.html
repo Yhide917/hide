@@ -763,30 +763,6 @@
   /* v54追記: 題名が切れないようにし、写真AIの文字色を青にそろえる */
   html[data-theme="dark"] .ai-photo-btn { color: var(--blue-ink); }
 
-  /* v56: 作例（書き方の見本）。実データではなく、注文はできない。 */
-  .examples { margin-top: 26px; }
-  .examples-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 4px 6px; }
-  .examples-head h2 { font-size: 21px; font-weight: 800; margin: 0; }
-  .example-badge {
-    flex: none; font-size: 13px; font-weight: 800; color: #7a4d00;
-    background: rgba(245,158,11,.28); border: 1.5px dashed #d9a441;
-    border-radius: 999px; padding: 4px 12px;
-  }
-  html[data-theme="dark"] .example-badge { color: #fde8bd; }
-  .examples-note { font-size: 15px; color: var(--muted); line-height: 1.7; margin: 0 4px 14px; }
-  .example-part {
-    background: rgba(255,243,214,.45); border: 2px dashed #d9a441;
-    border-radius: 28px; padding: 16px 22px; margin-bottom: 12px;
-    color: var(--ink);
-  }
-  html[data-theme="dark"] .example-part { background: rgba(245,158,11,.12); }
-  .example-part .name { font-size: 24px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
-  .example-part .no { font-size: 15.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; overflow-wrap: anywhere; }
-  .example-size {
-    display: inline-block; font-size: 16px; font-weight: 800;
-    border: 2px dashed #d9a441; border-radius: 999px; padding: 8px 15px;
-    background: var(--glass-card); color: var(--ink); line-height: 1.4;
-  }
   @media (max-width: 480px) {
     header { gap: 6px; }
     header h1 { font-size: 18px; }
@@ -829,16 +805,6 @@
     <div class="chips" id="genre-chips"></div>
     <div id="part-list"></div>
 
-    <!-- 作例: 初めて開いた人向けの書き方の見本。実データではなく注文できない。 -->
-    <section class="examples" id="examples" aria-label="作例">
-      <div class="examples-head">
-        <h2>作例（書き方の見本）</h2>
-        <span class="example-badge">注文できません</span>
-      </div>
-      <p class="examples-note">初めての人向けの見本です。実際の部品ではありません。<br>
-      設定で登録するときは、名前・サイズ・入り数・呼び方をこのように書きます。サイズが複数ある部品は、同じ名前でサイズごとに1件ずつ登録します。</p>
-      <div id="example-list"></div>
-    </section>
 
     <div class="error" id="main-error"></div>
 
@@ -2217,55 +2183,6 @@ function renderParts() {
   syncPcOrder();
 }
 
-/* 作例10個（v56）。表示だけの見本で、state・サーバーには入れない。
- * 押しても選べず、注文・カート・送信の経路にはつながっていない。
- * 製品名・顧客名・会社名・実在の業者名やメールは入れない。 */
-var EXAMPLE_PARTS = [
-  { name: '六角ボルト', genre: '部品', number: '作例-B01', alias: 'ボルト、六角',
-    sizes: [['M6×20', '100'], ['M8×25', '50'], ['M10×30', '50']] },
-  { name: '六角ナット', genre: '部品', number: '作例-N01', alias: 'ナット',
-    sizes: [['M6', '100'], ['M8', '100'], ['M10', '50']] },
-  { name: '平ワッシャー', genre: '部品', number: '作例-W01', alias: 'ワッシャー、座金',
-    sizes: [['M6', '100'], ['M8', '100'], ['M10', '50']] },
-  { name: '結束バンド', genre: '消耗品', number: '', alias: 'バンド、結束',
-    sizes: [['100mm', '100'], ['200mm', '100'], ['300mm', '50']] },
-  { name: '軍手', genre: '消耗品', number: '', alias: '手袋',
-    sizes: [['S', '12'], ['M', '12'], ['L', '12']] },
-  { name: 'ウエス', genre: '消耗品', number: '', alias: '拭き取り、布',
-    sizes: [['1kg', '1'], ['5kg', '1'], ['10kg', '1']] },
-  { name: 'パージ材', genre: '消耗品', number: '作例-P01', alias: 'パージ',
-    sizes: [['5kg', '1'], ['10kg', '1'], ['25kg', '1']] },
-  { name: '機械油', genre: '消耗品', number: '', alias: 'オイル、油',
-    sizes: [['1L', '1'], ['4L', '1'], ['18L', '1']] },
-  { name: '乾電池', genre: '消耗品', number: '', alias: '電池',
-    sizes: [['単3', '4'], ['単4', '4'], ['単1', '2']] },
-  { name: 'ビニールテープ', genre: '消耗品', number: '', alias: 'テープ、絶縁テープ',
-    sizes: [['黒 19mm×10m', '10'], ['赤 19mm×10m', '10'], ['青 19mm×10m', '10']] }
-];
-function renderExamples() {
-  var box = $('example-list');
-  if (!box) return;
-  box.innerHTML = '';
-  EXAMPLE_PARTS.forEach(function (ex) {
-    var card = document.createElement('div');
-    card.className = 'example-part';
-    var meta = 'ジャンル：' + ex.genre +
-      '　番号：' + (ex.number || 'なしでもOK') +
-      '　呼び方：' + ex.alias;
-    card.innerHTML = '<div class="name"><span class="example-badge">作例</span> ' +
-      esc(ex.name) + '</div><div class="no">' + esc(meta) + '</div>';
-    var chips = document.createElement('div');
-    chips.className = 'size-chips';
-    ex.sizes.forEach(function (sz) {
-      var chip = document.createElement('span');
-      chip.className = 'example-size';
-      chip.textContent = 'サイズ：' + sz[0] + '（入り数' + sz[1] + '）';
-      chips.appendChild(chip);
-    });
-    card.appendChild(chips);
-    box.appendChild(card);
-  });
-}
 function renderQty(boxId, current, onPick) {
   var box = $(boxId);
   box.innerHTML = '';
@@ -5644,7 +5561,6 @@ $('btn-cancel-order').onclick = function () { decideApproval('cancel'); };
 // ホーム画面を先に表示し、共通データは後から最新に合わせる（読み込みを長くしない）。
 renderGenres();
 renderParts();
-renderExamples();
 renderQtyMain();
 renderCart();
 if (restoreUnlock()) {
