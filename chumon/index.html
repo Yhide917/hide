@@ -801,7 +801,6 @@
       <input type="text" id="search" placeholder="名前・番号・サイズで検索" autocomplete="off">
     </div>
     <button class="scan-btn" id="btn-scan-home" type="button">バーコードで検索</button>
-    <button class="scan-btn ai-photo-btn" id="btn-photo-ai" type="button">写真で探す（AI）</button>
     <div class="chips" id="genre-chips"></div>
     <div id="part-list"></div>
 
@@ -4875,7 +4874,7 @@ function closePhotoAi() {
   $('overlay-photo-ai').classList.remove('show');
   aiPhotoDataUrl = '';
 }
-$('btn-photo-ai').onclick = openPhotoAi;
+/* 写真で探す入口は一旦削除（2026-12-21） */
 $('btn-ai-close').onclick = closePhotoAi;
 $('btn-ai-pick').onclick = function () { $('ai-file').click(); };
 $('ai-file').addEventListener('change', function () {
