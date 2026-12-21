@@ -986,6 +986,17 @@
     <div class="card">
       <div class="label">登録済みの部品</div>
       <div id="settings-part-list"></div>
+      <div id="part-qr-box" class="hidden" style="text-align:center;margin:14px 0">
+        <div id="part-qr"></div>
+        <p class="sub" id="part-qr-url" style="word-break:break-all"></p>
+        <button class="big-btn hidden" id="btn-save-part-qr" type="button"
+          style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
+          QRコード画像を保存する</button>
+        <button class="big-btn hidden" id="btn-save-part-qr-9" type="button"
+          style="background:#dbeafe;color:#1d4ed8;box-shadow:none;font-size:18px;padding:15px 0">
+          9個並べて保存する（A4印刷用）</button>
+        <p class="sub hidden" id="part-qr-9-hint">A4にそのまま印刷するとQRが約5cmになります。切って貼れます。</p>
+      </div>
     </div>
 
     <div class="card">
@@ -1326,6 +1337,12 @@ var GROUP_ID = (function () {
   } catch (e) { return 'main'; }
 })();
 var groupName = GROUP_ID === 'main' ? '最初のグループ' : '';
+var PART_ID_FROM_URL = (function () {
+  try {
+    var v = new URLSearchParams(window.location.search).get('part') || '';
+    return /^[A-Za-z0-9_-]{1,80}$/.test(v) ? v : '';
+  } catch (e) { return ''; }
+})();
 var CACHE_KEY = 'chumon-memory-shared-cache-v14-' + GROUP_ID;
 var MIGRATED_KEY = 'chumon-memory-migrated-v3';
 
@@ -1499,7 +1516,7 @@ function setGroupName(name) {
 }
 function applyShared(shared) {
   if (!validState(shared)) return;
-  var selectedId = selectedPart ? selectedPart.id : null;
+  var selectedId = selectedPart ? selectedPart.id : (PART_ID_FROM_URL || null);
   state = {
     parts: shared.parts,
     genres: shared.genres,
@@ -3061,6 +3078,15 @@ function renderSettingsParts() {
       showError('delete-error', '');
       $('overlay-delete').classList.add('show');
     };
+    var qrBtn = document.createElement('button');
+    qrBtn.type = 'button';
+    qrBtn.className = 'mini';
+    qrBtn.textContent = 'QR';
+    qrBtn.onclick = function () {
+      if (!requireUnlocked('reg-error')) return;
+      showPartQr(part);
+    };
+    row.appendChild(qrBtn);
     row.appendChild(edit);
     row.appendChild(del);
     box.appendChild(row);
@@ -4310,6 +4336,64 @@ async function showGroupQr(id, name) {
   $('group-qr-box').scrollIntoView({ block: 'center' });
 }
 $('btn-group-qr').onclick = function () { showGroupQr(GROUP_ID, groupName); };
+var partQrCanvas = null;
+var partQrTitle = '';
+function partUrl(part) {
+  return PAGE_URL + (GROUP_ID === 'main' ? '?' : '?g=' + encodeURIComponent(GROUP_ID) + '&') +
+    'part=' + encodeURIComponent(part.id);
+}
+async function showPartQr(part) {
+  var url = partUrl(part);
+  var title = part.name + (part.size ? ' ' + part.size : '');
+  $('part-qr-box').classList.remove('hidden');
+  $('part-qr-url').textContent = url;
+  $('part-qr').textContent = '';
+  $('btn-save-part-qr').classList.add('hidden');
+  $('btn-save-part-qr-9').classList.add('hidden');
+  $('part-qr-9-hint').classList.add('hidden');
+  partQrCanvas = null;
+  partQrTitle = title;
+  try {
+    partQrCanvas = await renderQrWithLogo(url, title);
+    $('part-qr').appendChild(partQrCanvas);
+    $('btn-save-part-qr').classList.remove('hidden');
+    $('btn-save-part-qr-9').classList.remove('hidden');
+    $('part-qr-9-hint').classList.remove('hidden');
+  } catch (e) {
+    $('part-qr').textContent = 'ロゴ入りのQRコードを作れませんでした。下のアドレスを使ってください。';
+  }
+  $('part-qr-box').scrollIntoView({ block: 'center' });
+}
+function saveQrCanvas(canvas, fileName) {
+  var save = function (href) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  if (canvas.toBlob) {
+    canvas.toBlob(function (blob) {
+      if (!blob) { save(canvas.toDataURL('image/png')); return; }
+      var href = URL.createObjectURL(blob);
+      save(href);
+      setTimeout(function () { URL.revokeObjectURL(href); }, 10000);
+    }, 'image/png');
+  } else {
+    save(canvas.toDataURL('image/png'));
+  }
+}
+$('btn-save-part-qr').onclick = function () {
+  if (!partQrCanvas) return;
+  saveQrCanvas(partQrCanvas, (partQrTitle || '注文メモリー')
+    .replace(/[\\/:*?"<>|]/g, '') + '-注文メモリーQR.png');
+};
+$('btn-save-part-qr-9').onclick = function () {
+  if (!partQrCanvas) return;
+  saveQrCanvas(makeQrSheet9(partQrCanvas), (partQrTitle || '注文メモリー')
+    .replace(/[\\/:*?"<>|]/g, '') + '-注文メモリーQR-9個-A4.png');
+};
 $('btn-save-group-qr').onclick = function () {
   if (!currentQrCanvas) return;
   var fileName = (currentQrTitle || '注文メモリー')
