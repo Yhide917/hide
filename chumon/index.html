@@ -848,7 +848,7 @@
       <div class="custom-row" id="custom-main-row">
         <input type="number" id="custom-main" min="1" max="9999" inputmode="numeric" placeholder="個数を入力">
       </div>
-      <button class="big-btn btn-add-cart" id="btn-add-cart-main" type="button">注文に追加</button>
+      <button class="big-btn btn-add-cart" id="btn-add-cart-main" type="button">カートに追加</button>
     </div>
     <div class="main-bottom-bar">
       <button class="big-btn" id="btn-to-name" type="button">次へ</button>
@@ -860,7 +860,7 @@
     <div class="back-row">
       <h2 id="order-title">注文依頼</h2>
     </div>
-    <div class="card order-part">
+    <div class="card order-part" id="order-part-card">
       <div class="name" id="order-name"></div>
       <div class="no" id="order-no"></div>
       <div class="size-chips" id="order-sizes"></div>
@@ -876,7 +876,7 @@
       </div>
     </div>
 
-    <button class="big-btn btn-add-cart" id="btn-add-cart-order" type="button">注文に追加</button>
+    <button class="big-btn btn-add-cart" id="btn-add-cart-order" type="button">カートに追加</button>
     <div id="order-other-block">
       <div class="label">その他</div>
       <textarea id="other-order" maxlength="500" placeholder="自由に書けます"></textarea>
@@ -1895,8 +1895,8 @@ function effectiveItems() {
 }
 function cartHtml() {
   if (!cartItems.length) return '';
-  var html = '<div class="cart-box"><div class="cart-title">注文に追加したもの（' +
-    cartItems.length + '品目）</div>';
+  var html = '<div class="cart-box"><div class="cart-title">カート（' +
+    cartItems.length + '件）</div>';
   cartItems.forEach(function (item, i) {
     html += '<div class="cart-row"><div class="cart-name">' + esc(item.name) +
       (item.size ? '（' + esc(item.size) + '）' : '') + '</div>' +
@@ -1935,7 +1935,7 @@ function renderCart() {
     });
   });
   var next = $('btn-to-name');
-  if (next) next.textContent = cartItems.length ? '次へ（' + cartItems.length + '品目）' : '次へ';
+  if (next) next.textContent = cartItems.length ? '次へ・カート ' + cartItems.length + '件' : '次へ';
   saveUiState();
   if (!restoringUi) prepareSendSoon();
 }
@@ -2313,8 +2313,8 @@ function renderOrderMode() {
   $('order-date-block').classList.toggle('hidden', aiReceiverOnly || (!isPc() && !confirm));
   $('order-name-block').classList.toggle('hidden', !isPc() && !confirm);
   var lines = $('order-confirm-lines');
-  lines.classList.toggle('hidden', !confirm);
-  if (confirm && orderPart) {
+  lines.classList.toggle('hidden', !confirm || cartItems.length > 0);
+  if (confirm && orderPart && !cartItems.length) {
     lines.innerHTML = effectiveItems().map(function (item) {
       return summaryLineHtml('部品名：', item.name) +
         '<div class="summary-line">' + specHtml(item) + '</div>' +
@@ -2324,8 +2324,9 @@ function renderOrderMode() {
   var addBtn = $('btn-add-cart-order');
   if (addBtn) addBtn.classList.toggle('hidden', confirm);
   var multiConfirm = confirm && cartItems.length > 1;
-  $('cart-list-order').classList.toggle('hidden', multiConfirm);
+  $('cart-list-order').classList.toggle('hidden', false);
   $('order-name').classList.toggle('hidden', multiConfirm);
+  var opc = $('order-part-card'); if (opc) opc.classList.toggle('hidden', confirm && cartItems.length > 0);
   $('order-no').classList.toggle('hidden', multiConfirm);
   $('order-title').textContent = confirm ? '確認' : orderBaseTitle;
   $('btn-send').textContent = confirm || isPc() ? '注文依頼' : '次へ';
