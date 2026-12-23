@@ -78,7 +78,7 @@
   .temp-side { flex:none; font-size: clamp(24px,7vw,34px); font-weight:800; color:#111; line-height:1.2; }
   .temp-num { font-size: clamp(28px, 8vw, 40px); }
   .temp-num .unit { font-size: .55em; }
-  .temp-kind { margin-top: 6px; font-size: 16px; }
+  .temp-kind { display:inline-block; margin-left:14px; font-size:17px; vertical-align:baseline; }
 
   /* 中子・乾燥などの単独値 */
   .big-value { font-size: clamp(26px, 7.6vw, 38px); }
@@ -106,10 +106,10 @@
 
   /* 注意点 */
   .caution-text p {
-    margin: 0; font-size: clamp(21px, 6.2vw, 28px); font-weight: 800;
-    line-height: 1.45; color: #000; text-wrap: balance;
+    margin: 0; font-size: clamp(20px, 5.8vw, 26px); font-weight: 800;
+    line-height: 1.42; color: #000; word-break: keep-all; overflow-wrap: anywhere;
   }
-  .caution-text p + p { margin-top: 7px; }
+  .caution-text p + p { margin-top: 6px; }
 
   /* 注意点のみ：画面いっぱい */
   .only-caution {
@@ -332,8 +332,8 @@
       lines.appendChild(line("固定", fixed));
       lines.appendChild(line("可動", movable));
     }
+    if (kindText) lines.appendChild(el("span", "sub temp-kind", kindText));
     c.appendChild(lines);
-    if (kindText) c.appendChild(el("div", "sub temp-kind", kindText));
     return c;
   }
 
