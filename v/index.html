@@ -152,6 +152,12 @@
     background: none; border: none; color: #1668c4; font-size: 15px; font-weight: 700;
     padding: 10px 4px; text-decoration: underline; text-underline-offset: 3px;
   }
+
+  .expire-note { margin: 10px 2px 0; text-align: center; font-size: 13px; color: #777; }
+
+  /* 3時間経過後 */
+  .expired { min-height: 80dvh; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .expired p { font-size: 20px; font-weight: 800; line-height: 1.7; color: #333; margin: 0; }
 </style>
 </head>
 <body>
@@ -202,6 +208,85 @@
 
   var app = document.getElementById("app");
   var renderToken = 0;
+
+  /* ---------- 3時間で真っ白にする ----------
+     コード読み取り（新規ナビゲーション）で開始時刻を端末内に保存し、
+     3時間たったら内容を消す。リロードでは開始時刻を更新しないので
+     真っ白のまま。コードを読み直すと開始時刻が更新されてまた見れる。
+     テスト用に ?expireTest=秒（1〜60）で短くできる。本番QRには付かない。 */
+  var EXPIRE_MS = (function () {
+    var m = /[?&]expireTest=(\d+)/.exec(location.search);
+    if (m) {
+      var sec = parseInt(m[1], 10);
+      if (sec >= 1 && sec <= 60) return sec * 1000;
+    }
+    return 3 * 60 * 60 * 1000;
+  })();
+  var EXPIRE_KEY = "katagae-view-start-v1";
+  var expireTimer = null;
+  var expiredShown = false;
+
+  function hashId(encoded) {
+    var h = 5381;
+    for (var i = 0; i < encoded.length; i++) {
+      h = ((h << 5) + h + encoded.charCodeAt(i)) >>> 0;
+    }
+    return "h" + h.toString(36) + "-" + encoded.length;
+  }
+  function loadStarts() {
+    try {
+      var raw = localStorage.getItem(EXPIRE_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === "object") ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveStarts(obj) {
+    try { localStorage.setItem(EXPIRE_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  function isReloadNavigation() {
+    try {
+      var entries = performance.getEntriesByType("navigation");
+      if (entries && entries[0]) return entries[0].type === "reload";
+    } catch (e) {}
+    return !!(performance.navigation && performance.navigation.type === 1);
+  }
+  // 表示開始時刻を決める。reset=true（読み取り・読み直し）なら今に更新。
+  function viewStart(encoded, reset) {
+    var id = hashId(encoded);
+    var starts = loadStarts();
+    var now = Date.now();
+    // 古い記録を掃除（7日より前）
+    Object.keys(starts).forEach(function (k) {
+      if (!(starts[k] > now - 7 * 24 * 60 * 60 * 1000)) delete starts[k];
+    });
+    if (reset || !(starts[id] > 0)) starts[id] = now;
+    saveStarts(starts);
+    return starts[id];
+  }
+  function isExpired(encoded) {
+    var starts = loadStarts();
+    var start = starts[hashId(encoded)];
+    return start > 0 && (Date.now() - start >= EXPIRE_MS);
+  }
+  function renderExpired() {
+    expiredShown = true;
+    renderToken++;
+    app.textContent = "";
+    document.body.style.background = "#fff";
+    var wrap = el("div", "expired");
+    wrap.appendChild(el("p", "", "もう一度コードを読み取ってください"));
+    app.appendChild(wrap);
+    window.scrollTo(0, 0);
+  }
+  function checkExpiry() {
+    var encoded = location.hash.replace(/^#/, "");
+    if (!encoded || expiredShown) return;
+    if (isExpired(encoded)) renderExpired();
+  }
+  function startExpireWatch() {
+    if (expireTimer) clearInterval(expireTimer);
+    expireTimer = setInterval(checkExpiry, 15000);
+  }
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -559,6 +644,7 @@
     }
 
     app.appendChild(stack);
+    app.appendChild(el("p", "expire-note", "3時間後に見れなくなります"));
     window.scrollTo(0, 0);
   }
 
@@ -572,15 +658,30 @@
     window.scrollTo(0, 0);
   }
 
+  var firstRender = true;
   function render() {
     var token = ++renderToken;
     var encoded = location.hash.replace(/^#/, "");
     if (!encoded) {
+      expiredShown = false;
+      document.body.style.background = "";
       renderPicker();
       return;
     }
+    // 初回表示: リロードなら開始時刻を更新しない（真っ白のまま）。
+    // コード読み取り・履歴からの再表示・画面内での切り替えは更新する。
+    var reset = firstRender ? !isReloadNavigation() : true;
+    firstRender = false;
+    viewStart(encoded, reset);
+    if (isExpired(encoded)) {
+      renderExpired();
+      return;
+    }
+    expiredShown = false;
+    document.body.style.background = "";
     decompressFromHash(encoded).then(function (text) {
       if (token !== renderToken) return;
+      if (isExpired(encoded)) { renderExpired(); return; }
       renderFields(parseData(text), encoded.length);
     }).catch(function (err) {
       if (token !== renderToken) return;
@@ -589,6 +690,12 @@
   }
 
   window.addEventListener("hashchange", render);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) checkExpiry();
+  });
+  window.addEventListener("pageshow", checkExpiry);
+  window.addEventListener("focus", checkExpiry);
+  startExpireWatch();
   render();
 })();
 </script>
