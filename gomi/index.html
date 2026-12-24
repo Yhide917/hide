@@ -158,7 +158,7 @@ function load(){
   }catch(e){}
   return {week:["","","","","","",""],memo:"",photos:[],place:"",dates:{},dateFrom:"",dateTo:""};
 }
-function save(d){ try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} }
+function save(d){ try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} if(typeof pushSyncSoon==="function")pushSyncSoon(); }
 var data=load();
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -530,6 +530,7 @@ function renderHome(){
   }
 
   h+='<button class="big-btn" id="setBtn">設定</button>';
+  h+='<button class="sub-btn" id="pushBtn">🔔 前日の夜20時通知：'+(pushCfg()?"ON":"OFF")+'</button>';
   h+='<button class="sub-btn qr-icon-btn" id="qrBtn" aria-label="QR"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button>';
   app.innerHTML=h;
   app.querySelectorAll(".hero-card [data-howto]").forEach(function(el){
@@ -539,6 +540,7 @@ function renderHome(){
   document.getElementById("segMonth").onclick=function(){setHomeView("month");};
   fillSegBody();
   document.getElementById("setBtn").onclick=renderSettings;
+  document.getElementById("pushBtn").onclick=function(){renderSettings();var el=document.getElementById("pushCard");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});};
   document.getElementById("qrBtn").onclick=renderAppQr;
 }
 
@@ -712,6 +714,13 @@ function applyArea(ds,head,row){
 
 function renderSettings(){
   var h="<h2>設定</h2>"
+    +'<div class="card" id="pushCard"><h2>通知</h2>'
+    +'<p style="font-size:20px">明日がゴミの日のとき、前日の夜20時ごろに「明日は○○の日」と知らせるよ。タップすると捨て方が開くよ。</p>'
+    +'<p style="font-size:20px;font-weight:700" id="pushState">'+(pushCfg()?"いま：通知ON":"いま：通知OFF")+'</p>'
+    +'<button class="big-btn" id="pushOnBtn">通知をONにする</button>'
+    +'<button class="sub-btn" id="pushTestBtn">テスト通知を出す</button>'
+    +'<button class="quiet-btn" id="pushOffBtn">通知をOFFにする</button>'
+    +'<p style="font-size:18px" id="pushMsg"></p></div>'
     +'<div class="card"><h2>住んでいる場所</h2>'
     +(data.place?'<div class="memo-text">'+esc(data.place)+'</div>':'<p style="font-size:20px">場所を登録すると、取れる市町村はゴミの日一覧に自動で入るよ。</p>')
     +'<button class="big-btn" id="placeBtn">位置情報を登録する</button></div>'
@@ -727,6 +736,19 @@ function renderSettings(){
     +'<div class="settings-actions"><button class="quiet-btn" id="backBtn">戻る</button>'
     +'<button class="big-btn" id="saveBtn">保存</button></div>';
   app.innerHTML=h;
+  (function(){
+    var msgEl=document.getElementById("pushMsg");
+    function refresh(){document.getElementById("pushState").textContent=pushCfg()?"いま：通知ON":"いま：通知OFF";}
+    document.getElementById("pushOnBtn").onclick=function(){pushEnable(msgEl).then(refresh);};
+    document.getElementById("pushOffBtn").onclick=function(){pushDisable(msgEl).then(refresh);};
+    document.getElementById("pushTestBtn").onclick=function(){
+      var t=new Date();t.setDate(t.getDate()+1);
+      var what=whatOn(t);
+      pushTest("🗑 明日は"+(what||"ゴミ収集なし")+"の日（テスト）","タップすると捨て方が開くよ","./?howto="+dateKey(t))
+        .then(function(){msgEl.textContent="テスト通知を出したよ";})
+        .catch(function(e){msgEl.textContent="テスト通知を出せなかったよ："+(e&&e.message?e.message:e);});
+    };
+  })();
   document.getElementById("placeBtn").onclick=renderPlace;
   document.getElementById("saveBtn").onclick=function(){
     for(var i=0;i<7;i++)data.week[i]=document.getElementById("day"+i).value.trim();
@@ -799,8 +821,111 @@ function renderAppQr(){
   document.getElementById("backBtn").onclick=function(){renderHome();};
 }
 
+
+var PUSH_LS="gomi-push-cfg",PUSH_COURSE="gomi",PUSH_SH=20,PUSH_EH=23;
+var PUSH_ON_MSG="通知をONにしました！明日がゴミの日なら、前日の夜20時ごろに知らせるよ";
+function pushLabel(){
+  var o={w:data.week,s:(data.seeded&&!data.manual)?1:0};
+  if(!o.s&&data.dates&&Object.keys(data.dates).length){o.d=data.dates;o.f=data.dateFrom;o.t=data.dateTo;}
+  return "G|"+JSON.stringify(o);
+}
+/* ---------- 通知（Web Push・成形クイズと同じ基盤） ---------- */
+var PUSH_API="https://script.google.com/macros/s/AKfycbzGu3y786xkNS7Zr5cHWRkcXe-IIOB_XNOT6DdleeTWRZoI3CbeST1W87z7XF_A8i9dXA/exec";
+var PUSH_VAPID="BOKuQ_M-Jnds2EoT4WsAznhgrDNRE7fHMiMWtwZN8hDnjn1tLi4opsOa-2jFXr9f1LwfxPE3ht-uRqNVNGQNCY0";
+function pushCfg(){try{return JSON.parse(localStorage.getItem(PUSH_LS)||"null");}catch(e){return null;}}
+function pushSaveCfg(o){try{if(o)localStorage.setItem(PUSH_LS,JSON.stringify(o));else localStorage.removeItem(PUSH_LS);}catch(e){}}
+function pushB64ToU8(s){var pad="=".repeat((4-s.length%4)%4);var b=atob((s+pad).replace(/-/g,"+").replace(/_/g,"/"));var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function pushEnc64(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function pushApi(params){
+  return fetch(PUSH_API+"?"+params+"&_="+Date.now(),{method:"GET",credentials:"omit",redirect:"follow",cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();})
+    .then(function(t){return JSON.parse(t);});
+}
+var pushReg=null;
+function pushEnsureSW(){
+  if(!("serviceWorker" in navigator))return Promise.reject(new Error("このブラウザは通知に対応していません"));
+  if(pushReg)return Promise.resolve(pushReg);
+  return navigator.serviceWorker.register("sw.js").then(function(r){
+    return navigator.serviceWorker.ready.then(function(){pushReg=r;return r;});
+  });
+}
+function pushSubscribePayload(sub){
+  var j=sub.toJSON();
+  return {action:"subscribe",endpoint:j.endpoint,keys:j.keys,intervalMin:1440,
+    sh:PUSH_SH,eh:PUSH_EH,course:PUSH_COURSE,label:pushLabel(),ua:navigator.userAgent};
+}
+function pushSync(){
+  var c=pushCfg();if(!c)return Promise.resolve(false);
+  return pushEnsureSW().then(function(r){return r.pushManager.getSubscription();}).then(function(sub){
+    if(!sub)return false;
+    return pushApi("action=subscribe&data="+encodeURIComponent(pushEnc64(pushSubscribePayload(sub))))
+      .then(function(res){return !!(res&&res.ok);});
+  }).catch(function(){return false;});
+}
+var pushSyncTimer=null;
+function pushSyncSoon(){
+  if(!pushCfg())return;
+  if(pushSyncTimer)clearTimeout(pushSyncTimer);
+  pushSyncTimer=setTimeout(function(){pushSyncTimer=null;pushSync();},800);
+}
+function pushEnable(msgEl){
+  function msg(t){if(msgEl)msgEl.textContent=t;}
+  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  if(isIOS&&!standalone){msg("iPhoneは共有ボタン→「ホーム画面に追加」で開いてから通知ONにしてね");return Promise.resolve(false);}
+  if(!("Notification" in window)||!("PushManager" in window)){msg("このブラウザはプッシュ通知に対応していません");return Promise.resolve(false);}
+  if(Notification.permission==="denied"){msg("通知がブロックされています。ブラウザ／スマホの設定から許可してね");return Promise.resolve(false);}
+  msg("設定中…");
+  return Notification.requestPermission().then(function(perm){
+    if(perm!=="granted"){msg("通知が許可されませんでした");return false;}
+    return pushEnsureSW().then(function(r){
+      return r.pushManager.getSubscription().then(function(sub){
+        if(sub)return sub;
+        return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64ToU8(PUSH_VAPID)});
+      });
+    }).then(function(sub){
+      return pushApi("action=subscribe&data="+encodeURIComponent(pushEnc64(pushSubscribePayload(sub)))).then(function(res){
+        if(!res||!res.ok){msg((res&&res.message)||"登録できませんでした");return false;}
+        pushSaveCfg({id:res.id,savedAt:Date.now()});
+        msg(PUSH_ON_MSG);
+        return true;
+      });
+    });
+  }).catch(function(e){msg("設定できませんでした："+(e&&e.message?e.message:e));return false;});
+}
+function pushDisable(msgEl){
+  function msg(t){if(msgEl)msgEl.textContent=t;}
+  var c=pushCfg();
+  return pushEnsureSW().then(function(r){return r.pushManager.getSubscription();}).then(function(sub){
+    if(!sub){
+      if(c&&c.id)return pushApi("action=unsubscribe&data="+encodeURIComponent(pushEnc64({id:c.id}))).catch(function(){});
+      return null;
+    }
+    var ep=sub.endpoint;
+    return sub.unsubscribe().then(function(){
+      return pushApi("action=unsubscribe&data="+encodeURIComponent(pushEnc64({endpoint:ep})));
+    }).catch(function(){});
+  }).catch(function(){}).then(function(){
+    pushSaveCfg(null);msg("通知をOFFにしました");return true;
+  });
+}
+function pushTest(title,body,url){
+  return pushEnsureSW().then(function(r){
+    return r.showNotification(title,{body:body,tag:PUSH_COURSE+"-test",data:{url:url}});
+  });
+}
+
 seedLocalCalendarIfUnset();
 renderHome();
+(function(){
+  var m=/[?&]howto=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+  if(m){
+    var d=new Date(m[1]+"T00:00:00");
+    if(!isNaN(d))showHowTo(whatOn(d));
+    try{history.replaceState(null,"",location.pathname);}catch(e){}
+  }
+  if(pushCfg())pushSync();
+})();
 })();
 </script>
 </body>

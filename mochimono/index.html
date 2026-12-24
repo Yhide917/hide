@@ -144,7 +144,7 @@ function load(){
   }catch(e){}
   return {items:{}};
 }
-function save(d){ try{localStorage.setItem(KEY,JSON.stringify(d));return true;}catch(e){alert("保存できませんでした。写真が多すぎるかもしれません。");return false;} }
+function save(d){ try{localStorage.setItem(KEY,JSON.stringify(d));if(typeof pushSyncSoon==="function")pushSyncSoon();return true;}catch(e){alert("保存できませんでした。写真が多すぎるかもしれません。");return false;} }
 var data=load();
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -351,6 +351,8 @@ function renderHome(){
     +'<button class="tab'+(filter==="deadline"?" on":"")+'" data-f="deadline">期限順</button>'
     +(ids.length>5?"</div>":"");
   h+='<div id="list"></div>';
+  h+='<button class="quiet-btn" id="pushBtn">🔔 期限の前日14時通知：'+(pushCfg()?"ON":"OFF")+'</button>';
+  h+='<div id="pushMsg" style="font-size:18px;text-align:center"></div>';
   if(ids.length)h+='<button class="quiet-btn" id="resetCheck">チェックを全部外す</button>';
   h+='<button class="quiet-btn qr-bottom" id="issueBtn" aria-label="QR"><svg viewBox="0 0 24 24" width="30" height="30" fill="#3f5f6f"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button>';
   if(data.undo&&data.undo.it)h+='<div class="undo-bar"><span class="undo-name">「'+esc(data.undo.it.name)+'」を捨てた</span><button class="undo-btn" id="undoBtn">戻す</button><button class="undo-close" id="undoClose" aria-label="閉じる">×</button></div>';
@@ -403,6 +405,14 @@ function renderHome(){
   if(undoClose)undoClose.onclick=function(){delete data.undo;save(data);renderHome();};
   var searchEl=document.getElementById("search");if(searchEl)searchEl.oninput=function(e){renderList(e.target.value.trim());};
   document.getElementById("issueBtn").onclick=renderAppQr;
+  document.getElementById("pushBtn").onclick=function(){
+    var msgEl=document.getElementById("pushMsg");
+    if(pushCfg()){
+      if(confirm("期限の通知をOFFにしますか？"))pushDisable(msgEl).then(function(){renderHome();});
+    }else{
+      pushEnable(msgEl).then(function(ok){if(ok)renderHome();});
+    }
+  };
   document.getElementById("photoBtn").onclick=addByPhoto;
   document.getElementById("addBtn").onclick=function(){renderForm(newId(),null,false);};
   app.querySelectorAll(".tab").forEach(function(t){
@@ -691,6 +701,104 @@ function renderDetail(id,showQr){
   };
 }
 
+
+var PUSH_LS="kiroku-push-cfg",PUSH_COURSE="kiroku",PUSH_SH=14,PUSH_EH=17;
+var PUSH_ON_MSG="通知をONにしました！期限の前日14時ごろに知らせるよ";
+function pushLabel(){
+  var today=todayStr();
+  var items=Object.keys(data.items).map(function(id){return{id:id,it:data.items[id]};})
+    .filter(function(x){return x.it.deadline&&x.it.deadline>=today;})
+    .sort(function(a,b){return a.it.deadline<b.it.deadline?-1:1;})
+    .slice(0,50)
+    .map(function(x){return{i:x.id,d:x.it.deadline,t:String(x.it.name||"メモ").slice(0,40)};});
+  return "K|"+JSON.stringify(items);
+}
+/* ---------- 通知（Web Push・成形クイズと同じ基盤） ---------- */
+var PUSH_API="https://script.google.com/macros/s/AKfycbzGu3y786xkNS7Zr5cHWRkcXe-IIOB_XNOT6DdleeTWRZoI3CbeST1W87z7XF_A8i9dXA/exec";
+var PUSH_VAPID="BOKuQ_M-Jnds2EoT4WsAznhgrDNRE7fHMiMWtwZN8hDnjn1tLi4opsOa-2jFXr9f1LwfxPE3ht-uRqNVNGQNCY0";
+function pushCfg(){try{return JSON.parse(localStorage.getItem(PUSH_LS)||"null");}catch(e){return null;}}
+function pushSaveCfg(o){try{if(o)localStorage.setItem(PUSH_LS,JSON.stringify(o));else localStorage.removeItem(PUSH_LS);}catch(e){}}
+function pushB64ToU8(s){var pad="=".repeat((4-s.length%4)%4);var b=atob((s+pad).replace(/-/g,"+").replace(/_/g,"/"));var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function pushEnc64(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function pushApi(params){
+  return fetch(PUSH_API+"?"+params+"&_="+Date.now(),{method:"GET",credentials:"omit",redirect:"follow",cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();})
+    .then(function(t){return JSON.parse(t);});
+}
+var pushReg=null;
+function pushEnsureSW(){
+  if(!("serviceWorker" in navigator))return Promise.reject(new Error("このブラウザは通知に対応していません"));
+  if(pushReg)return Promise.resolve(pushReg);
+  return navigator.serviceWorker.register("sw.js").then(function(r){
+    return navigator.serviceWorker.ready.then(function(){pushReg=r;return r;});
+  });
+}
+function pushSubscribePayload(sub){
+  var j=sub.toJSON();
+  return {action:"subscribe",endpoint:j.endpoint,keys:j.keys,intervalMin:1440,
+    sh:PUSH_SH,eh:PUSH_EH,course:PUSH_COURSE,label:pushLabel(),ua:navigator.userAgent};
+}
+function pushSync(){
+  var c=pushCfg();if(!c)return Promise.resolve(false);
+  return pushEnsureSW().then(function(r){return r.pushManager.getSubscription();}).then(function(sub){
+    if(!sub)return false;
+    return pushApi("action=subscribe&data="+encodeURIComponent(pushEnc64(pushSubscribePayload(sub))))
+      .then(function(res){return !!(res&&res.ok);});
+  }).catch(function(){return false;});
+}
+var pushSyncTimer=null;
+function pushSyncSoon(){
+  if(!pushCfg())return;
+  if(pushSyncTimer)clearTimeout(pushSyncTimer);
+  pushSyncTimer=setTimeout(function(){pushSyncTimer=null;pushSync();},800);
+}
+function pushEnable(msgEl){
+  function msg(t){if(msgEl)msgEl.textContent=t;}
+  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  if(isIOS&&!standalone){msg("iPhoneは共有ボタン→「ホーム画面に追加」で開いてから通知ONにしてね");return Promise.resolve(false);}
+  if(!("Notification" in window)||!("PushManager" in window)){msg("このブラウザはプッシュ通知に対応していません");return Promise.resolve(false);}
+  if(Notification.permission==="denied"){msg("通知がブロックされています。ブラウザ／スマホの設定から許可してね");return Promise.resolve(false);}
+  msg("設定中…");
+  return Notification.requestPermission().then(function(perm){
+    if(perm!=="granted"){msg("通知が許可されませんでした");return false;}
+    return pushEnsureSW().then(function(r){
+      return r.pushManager.getSubscription().then(function(sub){
+        if(sub)return sub;
+        return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64ToU8(PUSH_VAPID)});
+      });
+    }).then(function(sub){
+      return pushApi("action=subscribe&data="+encodeURIComponent(pushEnc64(pushSubscribePayload(sub)))).then(function(res){
+        if(!res||!res.ok){msg((res&&res.message)||"登録できませんでした");return false;}
+        pushSaveCfg({id:res.id,savedAt:Date.now()});
+        msg(PUSH_ON_MSG);
+        return true;
+      });
+    });
+  }).catch(function(e){msg("設定できませんでした："+(e&&e.message?e.message:e));return false;});
+}
+function pushDisable(msgEl){
+  function msg(t){if(msgEl)msgEl.textContent=t;}
+  var c=pushCfg();
+  return pushEnsureSW().then(function(r){return r.pushManager.getSubscription();}).then(function(sub){
+    if(!sub){
+      if(c&&c.id)return pushApi("action=unsubscribe&data="+encodeURIComponent(pushEnc64({id:c.id}))).catch(function(){});
+      return null;
+    }
+    var ep=sub.endpoint;
+    return sub.unsubscribe().then(function(){
+      return pushApi("action=unsubscribe&data="+encodeURIComponent(pushEnc64({endpoint:ep})));
+    }).catch(function(){});
+  }).catch(function(){}).then(function(){
+    pushSaveCfg(null);msg("通知をOFFにしました");return true;
+  });
+}
+function pushTest(title,body,url){
+  return pushEnsureSW().then(function(r){
+    return r.showNotification(title,{body:body,tag:PUSH_COURSE+"-test",data:{url:url}});
+  });
+}
+
 /* ---------- 起動 ---------- */
 var params=new URLSearchParams(location.search);
 var id=params.get("id");
@@ -700,6 +808,7 @@ if(id){
 }else{
   renderHome();
 }
+if(pushCfg())pushSync();
 })();
 </script>
 </body>

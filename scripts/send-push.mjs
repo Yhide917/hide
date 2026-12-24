@@ -165,11 +165,56 @@ console.log("today both:", bothIdsList.map((x) => x.kind + "-" + x.id).join(",")
 /* 購読者のコース: 新しい記録は c、古いGASは label(lb) の先頭 M|/E|/B| で判定。未設定は成形。 */
 function courseOf(s) {
   const c = String(s.c || s.course || "").toLowerCase();
-  if (c === "exam" || c === "molding" || c === "both") return c;
+  if (c === "exam" || c === "molding" || c === "both" || c === "gomi" || c === "kiroku") return c;
   const lb = String(s.lb || "");
   if (lb.startsWith("E|")) return "exam";
   if (lb.startsWith("B|")) return "both";
+  if (lb.startsWith("G|")) return "gomi";
+  if (lb.startsWith("K|")) return "kiroku";
   return "molding";
+}
+
+/* ---- ゴミメモリー / 記録メモリー ---- */
+const GOMI_URL = "https://yhide917.github.io/hide/gomi/";
+const KIROKU_URL = "https://yhide917.github.io/hide/mochimono/";
+/* 浜松市中央区市野町 令和8年度カレンダー（ゴミメモリーの初期値と同一） */
+const GOMI_CATS = ["もえるごみ（可燃）","もえないごみ（不燃）","プラスチック製容器包装（プラマーク）","びん・かん・ペットボトル","特定品目（特定）"];
+const GOMI_MONTHS = {
+"2026-04":[[3,7,10,14,17,21,24,28],[8,22],[6,13,20,27],[1,15,29],[9]],
+"2026-05":[[1,8,12,15,19,22,26,29],[6,20],[11,18,25],[13,27],[7]],
+"2026-06":[[2,5,9,12,16,19,23,26,30],[3,17],[1,8,15,22,29],[10,24],[4]],
+"2026-07":[[3,7,10,14,17,21,24,28,31],[1,15,29],[6,13,20,27],[8,22],[2,30]],
+"2026-08":[[4,7,11,14,18,21,25,28],[12,26],[3,10,17,24,31],[5,19],[27]],
+"2026-09":[[1,4,8,11,15,18,22,25,29],[9,23],[7,14,21,28],[2,16,30],[24]],
+"2026-10":[[2,6,9,13,16,20,23,27,30],[7,21],[5,12,19,26],[14,28],[22]],
+"2026-11":[[3,6,10,13,17,20,24,27],[4,18],[2,9,16,23,30],[11,25],[19]],
+"2026-12":[[1,4,8,11,15,18,22,25,29],[2,16,30],[7,14,21,28],[9,23],[17]],
+"2027-01":[[5,8,12,15,19,22,26,29],[13,27],[4,11,18,25],[6,20],[14]],
+"2027-02":[[2,5,9,12,16,19,23,26],[10,24],[1,8,15,22],[3,17],[11]],
+"2027-03":[[2,5,9,12,16,19,23,26,30],[10,24],[1,8,15,22,29],[3,17,31],[11]]
+};
+function pad2(n) { return String(n).padStart(2, "0"); }
+function tomorrowParts(p) {
+  const d = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), dow: d.getUTCDay() };
+}
+function gomiWhatOn(cfg, tp) {
+  const key = tp.y + "-" + pad2(tp.m) + "-" + pad2(tp.d);
+  if (cfg && cfg.s) {
+    if (key < "2026-04-01" || key > "2027-03-31") return String((cfg.w || [])[tp.dow] || "").trim();
+    const months = GOMI_MONTHS[tp.y + "-" + pad2(tp.m)] || [];
+    const found = [];
+    months.forEach((days, ci) => { if (days.includes(tp.d)) found.push(GOMI_CATS[ci]); });
+    return found.join("、");
+  }
+  if (cfg && cfg.d && cfg.f && cfg.t && key >= cfg.f && key <= cfg.t) {
+    return String(cfg.d[key] || "").trim();
+  }
+  return String(((cfg && cfg.w) || [])[tp.dow] || "").trim();
+}
+function labelJson(s) {
+  const lb = String(s.lb || "");
+  try { return JSON.parse(lb.slice(2)); } catch (e) { return null; }
 }
 
 function pickFor(course, n) {
@@ -207,6 +252,59 @@ for (const s of subs) {
   let last = Number(s.last) || 0;
   let sday = s.day || "";
   if (sday !== day) { sday = day; n = 0; last = 0; updates.push({ id: s.id, day: sday, n: n, last: last }); }
+
+  const course0 = courseOf(s);
+  if (course0 === "gomi" || course0 === "kiroku") {
+    /* 1日1回だけ判定する（記録メモリーは期限メモをまとめて送る） */
+    if (n >= 1) { skipped++; continue; }
+    const sh = Number(s.sh) || (course0 === "gomi" ? 20 : 14);
+    const eh = Number(s.eh) || (course0 === "gomi" ? 23 : 17);
+    if (!inWindow(hour, sh, eh)) { skipped++; continue; }
+    const tp = tomorrowParts(p);
+    const tKey = tp.y + "-" + pad2(tp.m) + "-" + pad2(tp.d);
+    const payloads = [];
+    if (course0 === "gomi") {
+      const what = gomiWhatOn(labelJson(s) || {}, tp);
+      if (what) {
+        payloads.push(JSON.stringify({
+          title: "🗑 明日は" + what + "の日",
+          body: "朝8時30分までに集積所へ。タップすると捨て方が開くよ",
+          url: GOMI_URL + "?howto=" + tKey,
+          tag: "gomi-" + tKey
+        }));
+      }
+    } else {
+      const items = Array.isArray(labelJson(s)) ? labelJson(s) : [];
+      items.filter((it) => it && it.d === tKey).slice(0, 5).forEach((it) => {
+        payloads.push(JSON.stringify({
+          title: "📌 明日が期限：" + String(it.t || "メモ").slice(0, 40),
+          body: "期限 " + tKey + "。タップするとメモが開くよ",
+          url: KIROKU_URL + "?id=" + encodeURIComponent(it.i || ""),
+          tag: "kiroku-" + String(it.i || "") + "-" + tKey
+        }));
+      });
+    }
+    let okCount = 0;
+    for (const payload of payloads) {
+      try {
+        await webpush.sendNotification(
+          { endpoint: s.e, keys: { p256dh: s.k.p256dh, auth: s.k.auth } },
+          payload,
+          { TTL: 3600, urgency: "normal" }
+        );
+        okCount++; sent++;
+      } catch (err) {
+        const code = err && err.statusCode;
+        if (code === 404 || code === 410) { deletes.push(s.id); console.log("gone:", s.id, code); break; }
+        failed++;
+        console.log("send failed:", s.id, code || "", (err && err.body ? String(err.body).slice(0, 120) : err.message));
+      }
+    }
+    /* 対象なしの日も判定済みにして、同じ日に繰り返さない */
+    updates.push({ id: s.id, day: day, n: Math.max(1, okCount), last: now });
+    continue;
+  }
+
   if (n >= MAX_PER_DAY) { skipped++; continue; }
   if (!inWindow(hour, s.sh, s.eh)) { skipped++; continue; }
   let iv = Number(s.i) || 0;
