@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>モンスター育成</title>
+<meta name="theme-color" content="#12142b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23b06aff'/%3E%3Ccircle cx='38' cy='42' r='8' fill='%23fff'/%3E%3Ccircle cx='62' cy='42' r='8' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b0c1d;color:#fff;
+ font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+#app{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0}
+canvas#room{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.panel{background:rgba(16,18,44,.78);border:1.5px solid rgba(150,160,255,.35);border-radius:16px;
+ backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#hud{position:absolute;top:10px;left:10px;padding:10px 14px;max-width:min(340px,62vw);z-index:5}
+#hud .name{font-size:22px;font-weight:800;letter-spacing:.02em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#hud .form{font-size:13px;color:#b9c2ff;font-weight:700}
+#hud .sub{font-size:12px;color:#cfd6ff;margin-top:2px}
+#coins{color:#ffd76a;font-weight:800}
+#stats{position:absolute;top:10px;right:10px;padding:10px 12px;width:196px;z-index:5}
+.bar{margin:5px 0}
+.bar label{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:#dbe1ff;margin-bottom:2px}
+.bar .track{height:10px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar .fill{height:100%;border-radius:6px;transition:width .45s ease}
+#growthFill{background:linear-gradient(90deg,#8f7bff,#ff7bd5)}
+#hungerFill{background:linear-gradient(90deg,#ffb347,#ff7b54)}
+#energyFill{background:linear-gradient(90deg,#57d9ff,#4f7bff)}
+#cleanFill{background:linear-gradient(90deg,#5ff2c0,#2fbf8f)}
+#happyFill{background:linear-gradient(90deg,#ffd76a,#ff9de2)}
+#pow{display:flex;gap:6px;margin-top:8px}
+#pow div{flex:1;text-align:center;background:rgba(255,255,255,.08);border-radius:10px;padding:5px 2px}
+#pow b{display:block;font-size:16px}
+#pow span{font-size:10.5px;color:#b9c2ff;font-weight:700}
+#tend{font-size:11.5px;color:#ffe9a8;font-weight:700;margin-top:7px;text-align:center}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;max-width:min(520px,92vw);
+ padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.94);color:#23264d;font-weight:800;
+ font-size:15px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;transition:opacity .25s;pointer-events:none}
+#msg.show{opacity:1}
+#tools{position:absolute;left:10px;bottom:10px;z-index:5;display:flex;gap:8px}
+.tool{width:42px;height:42px;border-radius:12px;border:1.5px solid rgba(150,160,255,.4);
+ background:rgba(16,18,44,.78);color:#dbe1ff;font-size:17px;cursor:pointer}
+#battleHud{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:6;display:none;
+ gap:14px;width:min(760px,96vw)}
+#battleHud.show{display:flex}
+.fighter{flex:1;padding:8px 12px}
+.fighter .fname{font-weight:800;font-size:14px;display:flex;justify-content:space-between}
+.fighter .track{height:13px;border-radius:7px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:4px}
+.fighter .fill{height:100%;background:linear-gradient(90deg,#5ff2c0,#a6ff6a);transition:width .4s}
+.fighter.enemy .fill{background:linear-gradient(90deg,#ff7b54,#ffd76a)}
+#submenu{position:relative;z-index:7;display:none;gap:8px;padding:8px 10px 0;justify-content:center;flex-wrap:wrap}
+#submenu.show{display:flex}
+.sub-btn{border:1.5px solid rgba(255,215,106,.55);background:rgba(38,34,80,.95);color:#fff;border-radius:14px;
+ padding:10px 14px;font-size:14.5px;font-weight:800;cursor:pointer;min-width:104px}
+.sub-btn small{display:block;font-size:11px;color:#ffd76a;font-weight:700;margin-top:2px}
+.sub-btn:active{transform:scale(.96)}
+#actions{display:flex;gap:8px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(11,12,29,0),#0b0c1d 30%);z-index:7}
+.act{flex:1;border:none;border-radius:18px;padding:10px 2px 8px;cursor:pointer;color:#fff;
+ font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:3px;
+ box-shadow:0 5px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.35);transition:transform .08s}
+.act:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.act svg{width:26px;height:26px}
+.act:disabled{opacity:.42;pointer-events:none}
+#btnFood{background:linear-gradient(180deg,#ff9a5c,#f06a2e)}
+#btnTrain{background:linear-gradient(180deg,#ff6a8a,#d63a5e)}
+#btnSleep{background:linear-gradient(180deg,#6a7bff,#3f4fd6)}
+#btnClean{background:linear-gradient(180deg,#3fd6b0,#1d9e7e)}
+#btnBattle{background:linear-gradient(180deg,#b06aff,#7a3fd6)}
+#overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+ background:rgba(5,6,20,.55);padding:18px}
+#overlay.show{display:flex}
+.card{max-width:520px;width:100%;padding:22px;text-align:center;background:rgba(20,22,54,.96);
+ border:2px solid rgba(255,215,106,.6);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h1{margin:0 0 8px;font-size:26px}
+.card p{margin:6px 0;color:#dbe1ff;line-height:1.65;font-size:15px}
+.card .big{font-size:19px;font-weight:800;color:#ffd76a}
+.card button{margin-top:14px;border:none;border-radius:999px;padding:13px 34px;font-size:17px;font-weight:800;
+ background:linear-gradient(180deg,#ffd76a,#ff9a3d);color:#4a2c00;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.card input{margin-top:10px;width:100%;padding:12px;border-radius:12px;border:2px solid rgba(150,160,255,.5);
+ background:rgba(255,255,255,.08);color:#fff;font-size:17px;text-align:center;font-weight:700}
+.evo-flash{animation:evoflash 1.1s ease}
+@keyframes evoflash{0%{filter:brightness(3) saturate(.2)}100%{filter:none}}
+@media (max-width:760px){
+ #stats{width:150px;padding:8px 9px}
+ #hud{padding:8px 10px}
+ #hud .name{font-size:17px}
+ #msg{top:auto;bottom:8px;font-size:13.5px}
+ .act{font-size:13px;border-radius:15px}
+ #pow span{font-size:9px;white-space:nowrap}
+ #pow b{font-size:14px}
+ .act svg{width:22px;height:22px}
+ #battleHud{top:118px}
+}
+@media (max-height:520px){
+ #stats{transform:scale(.86);transform-origin:top right}
+ #hud{transform:scale(.88);transform-origin:top left}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage">
+  <canvas id="room"></canvas>
+  <div id="hud" class="panel">
+   <div class="name"><span id="mName">たまご</span><span class="form" id="mForm"></span></div>
+   <div class="sub"><span id="mMeta"></span>　<span id="coins"></span></div>
+  </div>
+  <div id="stats" class="panel">
+   <div class="bar"><label><span id="growthLabel">成長</span><span id="growthNum"></span></label>
+    <div class="track"><div class="fill" id="growthFill"></div></div></div>
+   <div class="bar"><label><span>満腹</span><span id="hungerNum"></span></label>
+    <div class="track"><div class="fill" id="hungerFill"></div></div></div>
+   <div class="bar"><label><span>元気</span><span id="energyNum"></span></label>
+    <div class="track"><div class="fill" id="energyFill"></div></div></div>
+   <div class="bar"><label><span>きれい</span><span id="cleanNum"></span></label>
+    <div class="track"><div class="fill" id="cleanFill"></div></div></div>
+   <div class="bar"><label><span>ごきげん</span><span id="happyNum"></span></label>
+    <div class="track"><div class="fill" id="happyFill"></div></div></div>
+   <div id="pow">
+    <div><b id="powP">0</b><span>ちから</span></div>
+    <div><b id="powS">0</b><span>すばやさ</span></div>
+    <div><b id="powC">0</b><span>世話</span></div>
+   </div>
+   <div id="tend"></div>
+  </div>
+  <div id="msg"></div>
+  <div id="battleHud">
+   <div class="fighter panel"><div class="fname"><span id="bfName"></span><span id="bfHp"></span></div>
+    <div class="track"><div class="fill" id="bfFill"></div></div></div>
+   <div class="fighter enemy panel"><div class="fname"><span id="efName"></span><span id="efHp"></span></div>
+    <div class="track"><div class="fill" id="efFill"></div></div></div>
+  </div>
+  <div id="tools">
+   <button class="tool" id="btnSound" title="音">♪</button>
+   <button class="tool" id="btnHelp" title="遊び方">？</button>
+   <button class="tool" id="btnReset" title="最初から">↺</button>
+  </div>
+  <div id="overlay"><div class="card" id="card"></div></div>
+ </div>
+ <div id="submenu"></div>
+ <div id="actions">
+  <button class="act" id="btnFood"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0Z" fill="rgba(255,255,255,.25)"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg>ごはん</button>
+  <button class="act" id="btnTrain"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>トレーニング</button>
+  <button class="act" id="btnSleep"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.3)" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg><span id="sleepLabel">ねむる</span></button>
+  <button class="act" id="btnClean"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="8" cy="15" r="4.5" fill="rgba(255,255,255,.25)"/><circle cx="16.5" cy="9" r="3.5" fill="rgba(255,255,255,.25)"/><circle cx="18" cy="17" r="2.2" fill="rgba(255,255,255,.25)"/></svg>そうじ</button>
+  <button class="act" id="btnBattle"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 17 7M14 4l6 6-3 1-4-4 1-3ZM19 19 7 7M10 4 4 10l3 1 4-4-1-3Z"/></svg>バトル</button>
+ </div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const LINES={
+ power:{label:'ちから寄り',egg:'egg-power',juv:'juv-power',fin:'fin-power',
+  juvName:'マグマング',finName:'ヨウガンオー',color:'#ff7b3d'},
+ speed:{label:'すばやさ寄り',egg:'egg-speed',juv:'juv-speed',fin:'fin-speed',
+  juvName:'カゼリュウ',finName:'ソラリュウオー',color:'#57c8ff'},
+ care:{label:'世話寄り',egg:'egg-care',juv:'juv-care',fin:'fin-care',
+  juvName:'メダマリン',finName:'ホシノメガミ',color:'#ff9de2'}
+};
+const HATCH_AT=24, EVO_AT=110;
+const FOODS=[
+ {id:'berry',name:'ほしのみ',cost:0,hunger:22,happy:4,pow:null,msg:'ほしのみを食べた'},
+ {id:'meat',name:'がっつり肉',cost:15,hunger:45,happy:6,pow:'power',msg:'肉をがっつり食べた'},
+ {id:'cake',name:'ほしケーキ',cost:20,hunger:30,happy:16,pow:'care',msg:'ケーキでごきげん'}
+];
+const TRAINS=[
+ {id:'power',name:'ちから特訓',msg:'岩を叩いて特訓した'},
+ {id:'speed',name:'すばやさ特訓',msg:'部屋を駆け回った'},
+ {id:'care',name:'なでなで時間',msg:'たくさんなでた'}
+];
+let S=null;
+function freshState(){
+ return {v:1,name:'',stage:'egg',line:null,growth:0,coins:60,
+  hunger:75,energy:85,clean:90,happy:70,
+  power:1,speed:1,care:1,wins:0,battles:0,poops:0,
+  sleeping:false,created:Date.now(),lastSeen:Date.now(),sound:true,hatchedAt:0};
+}
+function save(){S.lastSeen=Date.now();try{localStorage.setItem('monster-raise-v1',JSON.stringify(S));}catch(e){}}
+function load(){
+ try{const raw=localStorage.getItem('monster-raise-v1');if(raw){S=Object.assign(freshState(),JSON.parse(raw));return true;}}catch(e){}
+ S=freshState();return false;
+}
+function tendency(){
+ const arr=[['care',S.care],['speed',S.speed],['power',S.power]];
+ arr.sort((a,b)=>b[1]-a[1]);return arr[0][0];
+}
+function formKey(){
+ const line=S.line||tendency();
+ if(S.stage==='egg')return LINES[line].egg;
+ if(S.stage==='juv')return LINES[line].juv;
+ return LINES[line].fin;
+}
+function formName(){
+ if(S.stage==='egg')return 'たまご';
+ const L=LINES[S.line];
+ return S.stage==='juv'?L.juvName:L.finName;
+}
+function level(){return 1+Math.floor(S.growth/18)+S.wins;}
+/* ---------- sprite loading ---------- */
+const spriteImgs={},spriteLoading={};
+function loadSprite(key){
+ if(spriteImgs[key])return Promise.resolve(spriteImgs[key]);
+ if(spriteLoading[key])return spriteLoading[key];
+ spriteLoading[key]=new Promise(res=>{
+  const done=()=>{
+   const img=new Image();
+   img.onload=()=>{spriteImgs[key]=img;res(img);};
+   img.onerror=()=>res(null);
+   img.src=(window.SPRITES||{})[key]||'';
+  };
+  if((window.SPRITES||{})[key]){done();return;}
+  const sc=document.createElement('script');
+  sc.src='sprites/'+key+'.js';sc.onload=done;sc.onerror=()=>res(null);
+  document.head.appendChild(sc);
+ });
+ return spriteLoading[key];
+}
+function preloadAll(){Object.keys(LINES).forEach(l=>{loadSprite(LINES[l].egg);loadSprite(LINES[l].juv);loadSprite(LINES[l].fin);});}
+/* ---------- sound ---------- */
+let AC=null;
+function beep(f,d,type,g){
+ if(!S.sound)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),gn=AC.createGain();
+  o.type=type||'sine';o.frequency.value=f;
+  gn.gain.setValueAtTime(g||.06,AC.currentTime);
+  gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.15));
+  o.connect(gn);gn.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));
+ }catch(e){}
+}
+const sfx={
+ tap:()=>beep(660,.08,'sine',.04),
+ eat:()=>{beep(420,.1,'triangle',.07);setTimeout(()=>beep(560,.12,'triangle',.07),110);},
+ train:()=>{beep(220,.12,'square',.045);setTimeout(()=>beep(330,.12,'square',.045),120);},
+ clean:()=>{beep(880,.15,'sine',.04);setTimeout(()=>beep(1174,.18,'sine',.04),130);},
+ sleep:()=>beep(392,.35,'sine',.05),
+ hit:()=>beep(150,.13,'sawtooth',.06),
+ win:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.07),i*120));},
+ lose:()=>{[392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle',.06),i*160));},
+ evo:()=>{[440,554,659,880,1108].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.07),i*130));}
+};
+/* ---------- message / overlay ---------- */
+let msgTimer=0;
+function say(text,ms){
+ const m=$('msg');m.textContent=text;m.classList.add('show');
+ clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.remove('show'),ms||2600);
+}
+function showCard(html){$('card').innerHTML=html;$('overlay').classList.add('show');}
+function hideCard(){$('overlay').classList.remove('show');}
+/* ---------- canvas room ---------- */
+const cv=$('room'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){
+ const r=$('stage').getBoundingClientRect();
+ DPR=Math.min(2,window.devicePixelRatio||1);
+ W=r.width;H=r.height;
+ cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize);
+const mon={x:.5,y:.90,tx:.5,ty:.90,dir:1,hop:0,act:'',actT:0,face:1};
+let particles=[],floaters=[];
+function spawn(kind,x,y,n){
+ for(let i=0;i<(n||8);i++)particles.push({kind,x:x+rnd(-30,30),y:y+rnd(-14,6),
+  vx:rnd(-24,24),vy:rnd(-72,-30),life:rnd(.7,1.3),t:0,size:rnd(5,11)});
+}
+function floater(text,x,y,color){floaters.push({text,x,y,color:color||'#ffd76a',t:0});}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+ ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawRoom(t){
+ const floorY=H*.70;
+ const wall=ctx.createLinearGradient(0,0,0,floorY);
+ wall.addColorStop(0,'#232452');wall.addColorStop(1,'#171838');
+ ctx.fillStyle=wall;ctx.fillRect(0,0,W,floorY);
+ ctx.fillStyle='rgba(255,255,255,.05)';
+ for(let i=0;i<70;i++){const sx=(i*137.5)%W,sy=(i*89.3)%(floorY*.92);
+  ctx.fillRect(sx,sy,2,2);}
+ const floor=ctx.createLinearGradient(0,floorY,0,H);
+ floor.addColorStop(0,'#4a3260');floor.addColorStop(1,'#2c1e42');
+ ctx.fillStyle=floor;ctx.fillRect(0,floorY,W,H-floorY);
+ ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=2;
+ for(let i=0;i<9;i++){const y=floorY+(H-floorY)*Math.pow(i/8,1.5);
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ for(let i=-4;i<12;i++){ctx.beginPath();ctx.moveTo(W*.5+i*W*.09,floorY);
+  ctx.lineTo(W*.5+i*W*.17,H);ctx.stroke();}
+ ctx.fillStyle='#141432';ctx.fillRect(0,floorY-7,W,7);
+ /* window */
+ const winW=Math.min(W*.30,330),winH=floorY*.56,winX=W*.5-winW/2,winY=floorY*.10;
+ const sky=ctx.createLinearGradient(0,winY,0,winY+winH);
+ sky.addColorStop(0,'#0d1440');sky.addColorStop(1,'#2c3a7d');
+ ctx.fillStyle='#3a2c58';rr(winX-10,winY-10,winW+20,winH+20,16);ctx.fill();
+ ctx.fillStyle=sky;rr(winX,winY,winW,winH,10);ctx.fill();
+ ctx.save();rr(winX,winY,winW,winH,10);ctx.clip();
+ ctx.fillStyle='#fff6cf';
+ ctx.beginPath();ctx.arc(winX+winW*.76,winY+winH*.26,winH*.13,0,7);ctx.fill();
+ ctx.fillStyle='#1b245c';
+ ctx.beginPath();ctx.arc(winX+winW*.71,winY+winH*.21,winH*.11,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.9)';
+ for(let i=0;i<42;i++){const sx=winX+((i*71.7)%winW),sy=winY+((i*43.9)%winH);
+  const tw=.5+.5*Math.sin(t/700+i);ctx.globalAlpha=.35+.6*tw;ctx.fillRect(sx,sy,2.4,2.4);}
+ ctx.globalAlpha=1;
+ ctx.fillStyle='rgba(10,12,40,.85)';
+ ctx.beginPath();ctx.moveTo(winX,winY+winH);
+ for(let i=0;i<=6;i++)ctx.lineTo(winX+winW*i/6,winY+winH*(.78+.1*Math.sin(i*2.1)));
+ ctx.lineTo(winX+winW,winY+winH);ctx.closePath();ctx.fill();
+ ctx.restore();
+ ctx.strokeStyle='#3a2c58';ctx.lineWidth=7;
+ ctx.beginPath();ctx.moveTo(winX+winW/2,winY);ctx.lineTo(winX+winW/2,winY+winH);
+ ctx.moveTo(winX,winY+winH/2);ctx.lineTo(winX+winW,winY+winH/2);ctx.stroke();
+ /* curtains */
+ ctx.fillStyle='#6d2a5e';
+ [winX-16,winX+winW-16].forEach(cx=>{
+  ctx.beginPath();ctx.moveTo(cx,winY-14);
+  ctx.quadraticCurveTo(cx+26,winY+winH*.5,cx+8,winY+winH+16);
+  ctx.lineTo(cx-14,winY+winH+16);
+  ctx.quadraticCurveTo(cx-22,winY+winH*.5,cx-14,winY-14);ctx.closePath();ctx.fill();});
+ /* shelf left */
+ const shX=W*.055,shY=floorY*.30,shW=Math.min(W*.16,180);
+ ctx.fillStyle='#3a2c58';rr(shX,shY,shW,10,4);ctx.fill();rr(shX,shY+64,shW,10,4);ctx.fill();
+ const bookCols=['#ff7b8a','#ffd76a','#57c8ff','#5ff2c0','#b06aff','#ff9a5c'];
+ bookCols.forEach((c,i)=>{ctx.fillStyle=c;
+  ctx.fillRect(shX+10+i*(shW-24)/6,shY-34-(i%3)*5,(shW-30)/6,34+(i%3)*5);});
+ ctx.fillStyle='#8a5a3b';rr(shX+shW*.55,shY+34,34,30,5);ctx.fill();
+ ctx.strokeStyle='#3fd68f';ctx.lineWidth=4;ctx.lineCap='round';
+ for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(shX+shW*.55+17,shY+36);
+  ctx.quadraticCurveTo(shX+shW*.55+17+(i-2)*13,shY+14,shX+shW*.55+17+(i-2)*18,shY+2-Math.abs(i-2)*3);ctx.stroke();}
+ ctx.fillStyle='#ffd76a';ctx.beginPath();
+ ctx.arc(shX+30,shY+46,13,0,7);ctx.fill();
+ ctx.fillStyle='#232452';ctx.beginPath();ctx.arc(shX+25,shY+42,10,0,7);ctx.fill();
+ /* lamp right */
+ const lampX=W*.925,lampBase=floorY;
+ const glow=ctx.createRadialGradient(lampX,floorY*.42,10,lampX,floorY*.42,Math.min(W,H)*.42);
+ glow.addColorStop(0,'rgba(255,205,110,.34)');glow.addColorStop(1,'rgba(255,205,110,0)');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#241a3d';ctx.lineWidth=7;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(lampX,lampBase);ctx.lineTo(lampX,floorY*.56);ctx.stroke();
+ ctx.fillStyle='#ffb85c';
+ ctx.beginPath();ctx.moveTo(lampX-34,floorY*.56);ctx.lineTo(lampX+34,floorY*.56);
+ ctx.lineTo(lampX+20,floorY*.40);ctx.lineTo(lampX-20,floorY*.40);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(255,240,200,.95)';
+ ctx.beginPath();ctx.ellipse(lampX,floorY*.555,30,6,0,0,7);ctx.fill();
+ /* poster */
+ const poX=W*.745,poY=floorY*.13,poW=Math.min(W*.085,92),poH=poW*1.3;
+ ctx.fillStyle='#efe6ff';rr(poX,poY,poW,poH,6);ctx.fill();
+ ctx.fillStyle='#2c3a7d';rr(poX+6,poY+6,poW-12,poH-12,4);ctx.fill();
+ ctx.fillStyle='#ffd76a';
+ ctx.beginPath();
+ const cxp=poX+poW/2,cyp=poY+poH*.42,R=poW*.26;
+ for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.45:R;
+  const px=cxp+Math.cos(a)*r,py=cyp+Math.sin(a)*r;
+  i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+ ctx.closePath();ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='800 '+Math.max(10,poW*.16)+'px sans-serif';
+ ctx.textAlign='center';ctx.fillText('ほしぞら',cxp,poY+poH*.82);
+ /* rug */
+ ctx.fillStyle='#5e2a63';
+ ctx.beginPath();ctx.ellipse(W*.5,H*.875,W*.34,H*.085,0,0,7);ctx.fill();
+ ctx.strokeStyle='#8a4a92';ctx.lineWidth=5;
+ ctx.beginPath();ctx.ellipse(W*.5,H*.875,W*.30,H*.07,0,0,7);ctx.stroke();
+ ctx.strokeStyle='rgba(255,215,106,.55)';ctx.lineWidth=3;
+ ctx.beginPath();ctx.ellipse(W*.5,H*.875,W*.235,H*.052,0,0,7);ctx.stroke();
+ /* bed left */
+ const bedW=Math.min(W*.20,240),bedH=bedW*.30,bedX=W*.04,bedY=H*.925-bedH;
+ ctx.fillStyle='#2e2148';rr(bedX,bedY-bedH*.85,bedW*.13,bedH*1.55,9);ctx.fill();
+ ctx.fillStyle='#463266';rr(bedX+bedW*.02,bedY-bedH*.72,bedW*.09,bedH*1.3,7);ctx.fill();
+ ctx.fillStyle='#3f63d8';rr(bedX,bedY,bedW,bedH,13);ctx.fill();
+ ctx.fillStyle='#6f96ff';rr(bedX+bedW*.34,bedY+bedH*.08,bedW*.63,bedH*.84,12);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;
+ for(let i=0;i<3;i++){ctx.beginPath();
+  ctx.moveTo(bedX+bedW*(.48+i*.17),bedY+bedH*.12);
+  ctx.lineTo(bedX+bedW*(.48+i*.17),bedY+bedH*.88);ctx.stroke();}
+ ctx.fillStyle='#fff4fb';
+ ctx.beginPath();ctx.ellipse(bedX+bedW*.20,bedY+bedH*.30,bedW*.15,bedH*.34,-.12,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.8)';
+ for(let i=0;i<5;i++){ctx.beginPath();
+  ctx.arc(bedX+bedW*(.46+i*.12),bedY+bedH*.5,3.4,0,7);ctx.fill();}
+ /* toy ball + bowl */
+ ctx.fillStyle='#ff6a8a';ctx.beginPath();ctx.arc(W*.83,H*.905,17,0,7);ctx.fill();
+ ctx.strokeStyle='#fff';ctx.lineWidth=4;
+ ctx.beginPath();ctx.arc(W*.83,H*.905,17,-.6,1.2);ctx.stroke();
+ ctx.fillStyle='#57c8ff';
+ ctx.beginPath();ctx.ellipse(W*.715,H*.925,34,12,0,0,Math.PI);ctx.fill();
+ ctx.fillStyle='#2c6fb8';ctx.beginPath();ctx.ellipse(W*.715,H*.925,34,9,0,0,7);ctx.fill();
+ /* poops */
+ for(let i=0;i<S.poops;i++){
+  const px=W*(.30+i*.13),py=H*.935;
+  ctx.fillStyle='#7a4a2b';
+  ctx.beginPath();ctx.ellipse(px,py,17,9,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(px,py-9,12,8,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(px+2,py-17,7,6,0,0,7);ctx.fill();
+ }
+ if(S.sleeping){ctx.fillStyle='rgba(8,10,36,.34)';ctx.fillRect(0,0,W,H);}
+}
+function monsterSize(){
+ const base=Math.min(W,H);
+ if(S.stage==='egg')return base*.34;
+ if(S.stage==='juv')return base*.40;
+ return base*.58;
+}
+function drawMonsterImg(img,cx,groundY,size,flip,alpha,flash){
+ if(!img)return;
+ const ar=img.naturalWidth/img.naturalHeight;
+ let h=size,w=size*ar;
+ if(w>size*1.25){w=size*1.25;h=w/ar;}
+ ctx.save();
+ ctx.globalAlpha=alpha==null?1:alpha;
+ ctx.translate(cx,groundY);
+ if(flip)ctx.scale(-1,1);
+ ctx.imageSmoothingEnabled=true;
+ if(flash)ctx.filter='brightness(2.6) saturate(.3)';
+ ctx.drawImage(img,-w/2,-h,w,h);
+ ctx.restore();
+}
+let battle=null;
+function draw(t,dt){
+ drawRoom(t);
+ const floorMin=H*.74,floorMax=H*.96;
+ if(battle){
+  const size=monsterSize()*(S.stage==='fin'?.92:1.05);
+  const gy=H*.93;
+  const lungeP=battle.anim==='p'?Math.sin(battle.animT*Math.PI)*W*.10:0;
+  const lungeE=battle.anim==='e'?Math.sin(battle.animT*Math.PI)*W*.10:0;
+  const bobP=Math.sin(t/280)*5,bobE=Math.sin(t/300+2)*5;
+  drawMonsterImg(spriteImgs[formKey()],W*.30+lungeP,gy+bobP,size,false,1,battle.flashP>0);
+  drawMonsterImg(battle.enemyImg,W*.70-lungeE,gy+bobE,size*.96,true,1,battle.flashE>0);
+ }else{
+  /* wander */
+  if(S.stage!=='egg'&&!S.sleeping&&!mon.act){
+   mon.hop+=dt;
+   const dx=mon.tx-mon.x,dy=mon.ty-mon.y;
+   if(Math.abs(dx)<.012&&Math.abs(dy)<.012){
+    if(Math.random()<dt*.25){mon.tx=rnd(.26,.76);mon.ty=rnd(.86,.95);}
+   }else{
+    mon.x+=dx*dt*.55;mon.y+=dy*dt*.55;
+    mon.face=dx<0?-1:1;
+   }
+  }
+  let cx,gy;
+  if(S.sleeping){cx=W*.14;gy=H*.915;}
+  else if(S.stage==='egg'){cx=W*.5;gy=H*.905;}
+  else{cx=mon.x*W;gy=mon.y*H;}
+  let bob=0,shake=0;
+  if(S.stage==='egg')shake=Math.sin(t/90)*Math.min(4,S.growth*.25);
+  else if(S.sleeping)bob=Math.sin(t/900)*3;
+  else if(mon.act==='train')bob=-Math.abs(Math.sin(t/110))*22;
+  else if(mon.act==='eat')bob=-Math.abs(Math.sin(t/150))*9;
+  else bob=-Math.abs(Math.sin(mon.hop*7))*7;
+  /* shadow */
+  ctx.fillStyle='rgba(0,0,0,.35)';
+  ctx.beginPath();ctx.ellipse(cx,gy+4,monsterSize()*.30,monsterSize()*.055,0,0,7);ctx.fill();
+  const flip=S.stage!=='egg'&&mon.face<0&&LINES[S.line||tendency()]&&((S.line||tendency())==='speed');
+  drawMonsterImg(spriteImgs[formKey()],cx+shake,gy+bob,monsterSize(),flip,1,false);
+  if(S.sleeping&&Math.random()<dt*1.4)
+   floaters.push({text:'Z',x:cx+monsterSize()*.22,y:gy-monsterSize()*.72,color:'#b9c2ff',t:0,big:true});
+  mon.cx=cx;mon.gy=gy;
+ }
+ /* particles */
+ particles=particles.filter(p=>p.t<p.life);
+ particles.forEach(p=>{
+  p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=46*dt;
+  const a=1-p.t/p.life;ctx.save();ctx.globalAlpha=a;
+  if(p.kind==='heart'){ctx.fillStyle='#ff7ba9';ctx.font=p.size*1.7+'px sans-serif';
+   ctx.textAlign='center';ctx.fillText('♥',p.x,p.y);}
+  else if(p.kind==='bubble'){ctx.strokeStyle='#aef3ff';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(p.x,p.y,p.size*.7,0,7);ctx.stroke();}
+  else if(p.kind==='star'){ctx.fillStyle='#ffd76a';ctx.font=p.size*1.8+'px sans-serif';
+   ctx.textAlign='center';ctx.fillText('★',p.x,p.y);}
+  else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.size*.4,0,7);ctx.fill();}
+  ctx.restore();
+ });
+ floaters=floaters.filter(f=>f.t<1.25);
+ floaters.forEach(f=>{
+  f.t+=dt;f.y-=34*dt;
+  ctx.save();ctx.globalAlpha=1-f.t/1.25;
+  ctx.font='800 '+(f.big?30:23)+'px sans-serif';ctx.textAlign='center';
+  ctx.lineWidth=5;ctx.strokeStyle='rgba(10,10,35,.8)';
+  ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);
+  ctx.restore();
+ });
+}
+let lastT=performance.now();
+function loop(now){
+ const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(battle){battle.animT+=dt*1.7;if(battle.animT>1){battle.anim='';battle.animT=0;}
+  battle.flashP=Math.max(0,battle.flashP-dt);battle.flashE=Math.max(0,battle.flashE-dt);}
+ draw(now,dt);
+ requestAnimationFrame(loop);
+}
+/* ---------- UI ---------- */
+function refresh(){
+ const line=S.line||tendency();
+ $('mName').textContent=S.name||(S.stage==='egg'?'たまご':formName());
+ $('mForm').textContent=S.stage==='egg'?'':formName()+'（'+LINES[line].label+'）';
+ const days=Math.max(1,Math.floor((Date.now()-S.created)/86400000)+1);
+ $('mMeta').textContent='Lv.'+level()+'　'+days+'日目　'+S.wins+'勝';
+ $('coins').textContent='● '+S.coins;
+ let gPct,gLabel,gNum;
+ if(S.stage==='egg'){gPct=S.growth/HATCH_AT*100;gLabel='ふ化まで';gNum=Math.min(S.growth,HATCH_AT)+' / '+HATCH_AT;}
+ else if(S.stage==='juv'){gPct=(S.growth-HATCH_AT)/(EVO_AT-HATCH_AT)*100;gLabel='進化まで';gNum=S.growth+' / '+EVO_AT;}
+ else{gPct=100;gLabel='最終進化';gNum=S.growth;}
+ $('growthLabel').textContent=gLabel;$('growthNum').textContent=gNum;
+ $('growthFill').style.width=clamp(gPct,0,100)+'%';
+ [['hunger',S.hunger],['energy',S.energy],['clean',S.clean],['happy',S.happy]].forEach(([k,v])=>{
+  $(k+'Fill').style.width=clamp(v,0,100)+'%';$(k+'Num').textContent=Math.round(v);});
+ $('powP').textContent=S.power;$('powS').textContent=S.speed;$('powC').textContent=S.care;
+ $('tend').textContent=S.stage==='fin'?'':('今の育ち方：'+LINES[tendency()].label);
+ $('sleepLabel').textContent=S.sleeping?'おこす':'ねむる';
+ const busy=!!battle;
+ $('btnFood').disabled=busy||S.sleeping;
+ $('btnTrain').disabled=busy||S.sleeping;
+ $('btnClean').disabled=busy||S.sleeping;
+ $('btnBattle').disabled=busy||S.sleeping||S.stage==='egg';
+ $('btnSleep').disabled=busy;
+ $('btnSound').textContent=S.sound?'♪':'×';
+}
+function addGrowth(n){
+ S.growth+=n;
+ if(S.stage==='egg'&&S.growth>=HATCH_AT){hatch();return;}
+ if(S.stage==='juv'&&S.growth>=EVO_AT){evolve();return;}
+}
+function hatch(){
+ S.stage='juv';S.line=tendency();S.hatchedAt=Date.now();
+ loadSprite(formKey());preloadAll();
+ sfx.evo();spawn('star',W*.5,H*.62,26);
+ cv.classList.remove('evo-flash');void cv.offsetWidth;cv.classList.add('evo-flash');
+ showCard('<h1>生まれた！</h1><p class="big">'+formName()+'</p>'+
+  '<p>'+LINES[S.line].label+'に育ったよ。名前をつけてあげて</p>'+
+  '<input id="nameInput" maxlength="8" placeholder="なまえ（8文字まで）" value="">'+
+  '<br><button id="nameOk">決定</button>');
+ $('nameOk').onclick=()=>{
+  S.name=($('nameInput').value||'').trim()||formName();
+  hideCard();save();refresh();say(S.name+'、よろしくね！');
+ };
+ save();refresh();
+}
+function evolve(){
+ S.stage='fin';loadSprite(formKey());
+ sfx.evo();spawn('star',mon.cx||W*.5,(mon.gy||H*.8)-120,34);
+ cv.classList.remove('evo-flash');void cv.offsetWidth;cv.classList.add('evo-flash');
+ showCard('<h1>進化した！</h1><p class="big">'+formName()+'</p>'+
+  '<p>'+(S.name||formName())+'は最終進化した。バトルで強さを試そう</p>'+
+  '<button id="evoOk">やった！</button>');
+ $('evoOk').onclick=()=>{hideCard();say(formName()+'になった！');};
+ save();refresh();
+}
+function actAnim(kind,ms){
+ mon.act=kind;setTimeout(()=>{if(mon.act===kind)mon.act='';},ms||1400);
+}
+function needCheck(){
+ if(S.hunger<18)return 'おなかペコペコ…ごはんがほしい';
+ if(S.energy<15)return '眠くてふらふら…寝かせて';
+ if(S.clean<25)return '汚れて気持ち悪い…';
+ return '';
+}
+function doFood(food){
+ if(S.sleeping||battle)return;
+ if(S.coins<food.cost){say('コインが足りない。バトルで稼ごう');return;}
+ S.coins-=food.cost;
+ S.hunger=clamp(S.hunger+food.hunger,0,100);
+ S.happy=clamp(S.happy+food.happy,0,100);
+ if(food.pow)S[food.pow]+=1;
+ if(Math.random()<.45&&S.poops<3)S.poops++;
+ actAnim('eat');sfx.eat();
+ spawn('heart',mon.cx||W*.5,(mon.gy||H*.85)-monsterSize()*.55,7);
+ say(food.msg);addGrowth(3);save();refresh();closeSub();
+}
+function doTrain(tr){
+ if(S.sleeping||battle)return;
+ if(S.energy<12){say('疲れてる。先に寝かせてあげて');return;}
+ S.energy=clamp(S.energy-13,0,100);
+ S.hunger=clamp(S.hunger-7,0,100);
+ S[tr.id]+=2;
+ if(tr.id==='care')S.happy=clamp(S.happy+13,0,100);
+ else S.happy=clamp(S.happy+3,0,100);
+ actAnim('train',1600);sfx.train();
+ spawn(tr.id==='care'?'heart':'star',mon.cx||W*.5,(mon.gy||H*.85)-monsterSize()*.6,9);
+ floater(tr.id==='power'?'ちから+2':tr.id==='speed'?'すばやさ+2':'世話+2',
+  mon.cx||W*.5,(mon.gy||H*.85)-monsterSize()*.85,'#ffd76a');
+ say(tr.msg);addGrowth(5);save();refresh();closeSub();
+}
+function doSleep(){
+ if(battle)return;
+ S.sleeping=!S.sleeping;sfx.sleep();closeSub();
+ if(S.sleeping)say('おやすみ…元気が回復していくよ');
+ else say('起きた！'+(S.energy>75?'元気いっぱい':'まだ眠そう'));
+ save();refresh();
+}
+function doClean(){
+ if(S.sleeping||battle)return;
+ const had=S.poops>0;
+ S.poops=0;S.clean=100;S.happy=clamp(S.happy+6,0,100);S.care+=1;
+ actAnim('clean');sfx.clean();
+ spawn('bubble',mon.cx||W*.5,(mon.gy||H*.85)-monsterSize()*.5,16);
+ say(had?'きれいになった！':'ピカピカになった！');
+ addGrowth(2);save();refresh();closeSub();
+}
+/* ---------- battle ---------- */
+const ENEMIES=[
+ {line:'power',name:'あばれマグマン'},{line:'speed',name:'はやてリュウ'},
+ {line:'care',name:'いたずらメダマ'},{line:'power',name:'ごついヨウガン'},
+ {line:'speed',name:'そらのハンター'},{line:'care',name:'ゆめくいメダマ'}
+];
+async function doBattle(){
+ if(battle||S.sleeping||S.stage==='egg')return;
+ if(S.energy<10){say('疲れてて戦えない。寝かせてあげて');return;}
+ closeSub();
+ const e=ENEMIES[Math.floor(Math.random()*ENEMIES.length)];
+ const eKey=S.stage==='fin'?LINES[e.line].fin:LINES[e.line].juv;
+ const eImg=await loadSprite(eKey);
+ const base=S.stage==='fin'?150:95;
+ const pMax=base+S.power*4+S.care*2+level()*5;
+ const eMax=Math.round(base*(0.82+Math.random()*.4)+level()*5);
+ battle={enemyName:e.name,enemyImg:eImg,pHp:pMax,pMax,eHp:eMax,eMax,
+  anim:'',animT:0,flashP:0,flashE:0,turn:0};
+ S.battles++;S.energy=clamp(S.energy-16,0,100);S.hunger=clamp(S.hunger-9,0,100);
+ $('battleHud').classList.add('show');
+ $('bfName').textContent=S.name||formName();$('efName').textContent=e.name;
+ updateBattleHud();refresh();
+ say(e.name+'が現れた！',1500);
+ const pFirst=S.speed>=8||Math.random()<.5;
+ let attacker=pFirst?'p':'e';
+ const step=()=>{
+  if(!battle)return;
+  battle.turn++;
+  const isP=attacker==='p';
+  battle.anim=isP?'p':'e';battle.animT=0;
+  setTimeout(()=>{
+   if(!battle)return;
+   const dodgeChance=isP?.06:clamp(.04+S.speed*.006,0,.2);
+   const tx=isP?W*.70:W*.30,ty=H*.90-monsterSize()*.62;
+   if(Math.random()<dodgeChance){
+    floater('かわした！',tx,ty,'#aef3ff');sfx.tap();
+   }else{
+    let dmg;
+    if(isP){dmg=S.power*2.1+S.speed*.8+S.care*.7+level()*1.6+rnd(0,10);
+     if(Math.random()<.14){dmg*=1.7;floater('会心！',tx,ty-34,'#ffd76a');}
+     battle.eHp-=dmg;battle.flashE=.28;}
+    else{dmg=eMax*.085+rnd(0,11);battle.pHp-=dmg;battle.flashP=.28;}
+    floater('-'+Math.round(dmg),tx,ty,isP?'#ffd76a':'#ff9a8a');
+    spawn('star',tx,ty+30,6);sfx.hit();
+   }
+   updateBattleHud();
+   if(battle.eHp<=0||battle.pHp<=0||battle.turn>26){setTimeout(endBattle,650);return;}
+   attacker=isP?'e':'p';
+   setTimeout(step,620);
+  },430);
+ };
+ setTimeout(step,900);
+}
+function updateBattleHud(){
+ if(!battle)return;
+ $('bfHp').textContent=Math.max(0,Math.ceil(battle.pHp))+' / '+battle.pMax;
+ $('efHp').textContent=Math.max(0,Math.ceil(battle.eHp))+' / '+battle.eMax;
+ $('bfFill').style.width=clamp(battle.pHp/battle.pMax*100,0,100)+'%';
+ $('efFill').style.width=clamp(battle.eHp/battle.eMax*100,0,100)+'%';
+}
+function endBattle(){
+ const win=battle.eHp<=0||(battle.pHp/battle.pMax>battle.eHp/battle.eMax);
+ const eName=battle.enemyName;
+ battle=null;$('battleHud').classList.remove('show');
+ if(win){
+  const reward=24+Math.floor(Math.random()*26)+(S.stage==='fin'?18:0);
+  S.coins+=reward;S.wins++;S.happy=clamp(S.happy+12,0,100);
+  sfx.win();spawn('star',W*.5,H*.55,24);
+  say(eName+'に勝った！ ●'+reward+'ゲット',3400);
+  addGrowth(8);
+ }else{
+  S.happy=clamp(S.happy-8,0,100);S.coins+=6;
+  sfx.lose();say(eName+'に負けた…育ててリベンジしよう',3400);
+  addGrowth(3);
+ }
+ save();refresh();
+}
+/* ---------- submenu ---------- */
+let subKind='';
+function closeSub(){$('submenu').classList.remove('show');$('submenu').innerHTML='';subKind='';}
+function openSub(kind){
+ if(subKind===kind){closeSub();return;}
+ subKind=kind;
+ const box=$('submenu');box.innerHTML='';
+ const items=kind==='food'?FOODS:TRAINS;
+ items.forEach(it=>{
+  const b=document.createElement('button');b.className='sub-btn';
+  if(kind==='food')b.innerHTML=it.name+'<small>'+(it.cost?'●'+it.cost:'無料')+'　満腹+'+it.hunger+'</small>';
+  else b.innerHTML=it.name+'<small>'+(it.id==='power'?'ちから+2':it.id==='speed'?'すばやさ+2':'世話+2・ごきげんUP')+'</small>';
+  b.onclick=()=>kind==='food'?doFood(it):doTrain(it);
+  box.appendChild(b);
+ });
+ box.classList.add('show');
+}
+$('btnFood').onclick=()=>{sfx.tap();openSub('food');};
+$('btnTrain').onclick=()=>{sfx.tap();openSub('train');};
+$('btnSleep').onclick=doSleep;
+$('btnClean').onclick=doClean;
+$('btnBattle').onclick=doBattle;
+$('btnSound').onclick=()=>{S.sound=!S.sound;save();refresh();if(S.sound)sfx.tap();};
+$('btnHelp').onclick=()=>{
+ showCard('<h1>遊び方</h1>'+
+ '<p>ごはん・トレーニング・睡眠・掃除で育てよう。<br>閉じている間も時間が進むよ。</p>'+
+ '<p><b>ちから</b>を伸ばすと溶岩獣、<b>すばやさ</b>を伸ばすと翼竜、<b>世話</b>を大事にすると目玉モンスターに育つ。</p>'+
+ '<p>卵の模様は今の育ち方で変わる。幼体になったら系統が決まって、さらに育つと最終進化する。</p>'+
+ '<p>モンスターをタップしても喜ぶよ。</p><button id="helpOk">わかった</button>');
+ $('helpOk').onclick=hideCard;
+};
+$('btnReset').onclick=()=>{
+ showCard('<h1>最初からにする？</h1><p>今のモンスターとはお別れになるよ。</p>'+
+ '<button id="resetYes">最初から</button> <button id="resetNo">やめる</button>');
+ $('resetNo').onclick=hideCard;
+ $('resetYes').onclick=()=>{
+  localStorage.removeItem('monster-raise-v1');
+  S=freshState();battle=null;$('battleHud').classList.remove('show');
+  mon.x=.5;mon.y=.85;loadSprite(formKey());hideCard();save();refresh();
+  say('新しいたまごが来た！育て方で姿が変わるよ',3600);
+ };
+};
+cv.addEventListener('pointerdown',ev=>{
+ if(battle)return;
+ const r=cv.getBoundingClientRect();
+ const x=ev.clientX-r.left,y=ev.clientY-r.top;
+ const cx=S.stage==='egg'?W*.5:(mon.cx||W*.5),gy=S.stage==='egg'?H*.905:(mon.gy||H*.85);
+ const size=monsterSize();
+ if(Math.abs(x-cx)<size*.42&&y>gy-size&&y<gy+16){
+  sfx.tap();spawn('heart',cx,gy-size*.62,5);
+  if(S.stage==='egg'){say('たまごが少し動いた…');addGrowth(1);}
+  else if(!S.sleeping){S.happy=clamp(S.happy+2,0,100);S.care+=0;
+   say(['きもちいい','もっと！','へへっ','だいすき'][Math.floor(Math.random()*4)]);}
+  save();refresh();
+ }
+});
+/* ---------- time ---------- */
+function applyElapsed(ms,announce){
+ const hours=Math.min(72,ms/3600000);
+ if(hours<=0)return;
+ if(S.sleeping)S.energy=clamp(S.energy+hours*16,0,100);
+ else S.energy=clamp(S.energy-hours*4.5,0,100);
+ S.hunger=clamp(S.hunger-hours*6.5,0,100);
+ S.clean=clamp(S.clean-hours*4,0,100);
+ if(S.hunger<25)S.happy=clamp(S.happy-hours*2.5,0,100);
+ if(hours>3&&S.poops<3&&Math.random()<.7)S.poops++;
+ if(announce&&ms>10*60000){
+  const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
+  say('おかえり！'+(h?h+'時間':'')+m+'分たってたよ',3600);
+ }
+}
+setInterval(()=>{
+ applyElapsed(30000,false);
+ if(S.sleeping)S.energy=clamp(S.energy+1.1,0,100);
+ const warn=needCheck();
+ if(warn&&Math.random()<.25&&!battle)say(warn,2400);
+ save();refresh();
+},30000);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)save();
+ else{applyElapsed(Date.now()-S.lastSeen,true);save();refresh();}
+});
+/* ---------- init ---------- */
+const hadSave=load();
+resize();
+loadSprite(formKey()).then(()=>{preloadAll();});
+if(hadSave)applyElapsed(Date.now()-S.lastSeen,true);
+refresh();save();
+requestAnimationFrame(loop);
+if(!hadSave){
+ showCard('<h1>モンスター育成</h1>'+
+ '<p>不思議なたまごが届いた。<br>ごはん・トレーニング・睡眠・掃除で育てよう。</p>'+
+ '<p><b>ちから／すばやさ／世話</b>のどれを伸ばすかで、<br>生まれるモンスターが変わるよ。</p>'+
+ '<button id="startOk">育て始める</button>');
+ $('startOk').onclick=()=>{hideCard();say('まずはごはんやトレーニングをしてみて',3400);};
+}
+window.__MR={get state(){return S;},doFood,doTrain,doSleep,doClean,doBattle,addGrowth,refresh,save,
+ setState(patch){Object.assign(S,patch);loadSprite(formKey());save();refresh();}};
+</script>
+</body>
+</html>
